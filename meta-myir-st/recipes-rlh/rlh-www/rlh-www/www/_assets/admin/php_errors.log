@@ -1,0 +1,155 @@
+[24-Jun-2024 19:39:19 UTC] PHP Warning:  Undefined array key "modbus_tcp_enable" in /var/www/_assets/admin/admin-modbus-tcp.php on line 24
+[24-Jun-2024 19:39:19 UTC] PHP Fatal error:  Uncaught mysqli_sql_exception: Incorrect integer value: '' for column `smart_db`.`modbus_func_conf`.`f4_addr` at row 1 in /var/www/_assets/admin/admin-modbus-tcp.php:75
+Stack trace:
+#0 /var/www/_assets/admin/admin-modbus-tcp.php(75): mysqli_query()
+#1 {main}
+  thrown in /var/www/_assets/admin/admin-modbus-tcp.php on line 75
+[24-Jun-2024 20:10:46 UTC] PHP Fatal error:  Uncaught mysqli_sql_exception: Incorrect integer value: '' for column `smart_db`.`modbus_func_conf`.`f4_addr` at row 1 in /var/www/_assets/admin/admin-modbus-tcp.php:75
+Stack trace:
+#0 /var/www/_assets/admin/admin-modbus-tcp.php(75): mysqli_query()
+#1 {main}
+  thrown in /var/www/_assets/admin/admin-modbus-tcp.php on line 75
+[24-Jun-2024 20:10:51 UTC] PHP Fatal error:  Uncaught mysqli_sql_exception: Incorrect integer value: '' for column `smart_db`.`modbus_func_conf`.`f4_addr` at row 1 in /var/www/_assets/admin/admin-modbus-tcp.php:75
+Stack trace:
+#0 /var/www/_assets/admin/admin-modbus-tcp.php(75): mysqli_query()
+#1 {main}
+  thrown in /var/www/_assets/admin/admin-modbus-tcp.php on line 75
+[24-Jun-2024 20:12:12 UTC] PHP Fatal error:  Uncaught mysqli_sql_exception: Incorrect integer value: '' for column `smart_db`.`modbus_func_conf`.`f4_addr` at row 1 in /var/www/_assets/admin/admin-modbus-tcp.php:75
+Stack trace:
+#0 /var/www/_assets/admin/admin-modbus-tcp.php(75): mysqli_query()
+#1 {main}
+  thrown in /var/www/_assets/admin/admin-modbus-tcp.php on line 75
+[24-Jun-2024 20:19:13 UTC] PHP Warning:  Undefined array key "modbus_tcp_enable" in /var/www/_assets/admin/admin-modbus-tcp.php on line 24
+[24-Jun-2024 20:19:13 UTC] PHP Fatal error:  Uncaught mysqli_sql_exception: Incorrect integer value: '' for column `smart_db`.`modbus_func_conf`.`f4_addr` at row 1 in /var/www/_assets/admin/admin-modbus-tcp.php:75
+Stack trace:
+#0 /var/www/_assets/admin/admin-modbus-tcp.php(75): mysqli_query()
+#1 {main}
+  thrown in /var/www/_assets/admin/admin-modbus-tcp.php on line 75
+[24-Jun-2024 20:19:42 UTC] PHP Fatal error:  Uncaught mysqli_sql_exception: Incorrect integer value: '' for column `smart_db`.`modbus_func_conf`.`f4_addr` at row 1 in /var/www/_assets/admin/admin-modbus-tcp.php:75
+Stack trace:
+#0 /var/www/_assets/admin/admin-modbus-tcp.php(75): mysqli_query()
+#1 {main}
+  thrown in /var/www/_assets/admin/admin-modbus-tcp.php on line 75
+[24-Jun-2024 20:19:54 UTC] PHP Fatal error:  Uncaught mysqli_sql_exception: Incorrect integer value: '' for column `smart_db`.`modbus_func_conf`.`f4_addr` at row 1 in /var/www/_assets/admin/admin-modbus-tcp.php:75
+Stack trace:
+#0 /var/www/_assets/admin/admin-modbus-tcp.php(75): mysqli_query()
+#1 {main}
+  thrown in /var/www/_assets/admin/admin-modbus-tcp.php on line 75
+[24-Jun-2024 20:23:06 UTC] PHP Fatal error:  Uncaught mysqli_sql_exception: Incorrect integer value: '' for column `smart_db`.`modbus_func_conf`.`f4_addr` at row 1 in /var/www/_assets/admin/admin-modbus-tcp.php:76
+Stack trace:
+#0 /var/www/_assets/admin/admin-modbus-tcp.php(76): mysqli_query()
+#1 {main}
+  thrown in /var/www/_assets/admin/admin-modbus-tcp.php on line 76
+[24-Jun-2024 20:31:55 UTC] PHP Warning:  Undefined array key "modbus_f2_quantity" in /var/www/_assets/admin/admin-modbus-tcp.php on line 31
+[24-Jun-2024 20:31:55 UTC] PHP Warning:  Undefined variable $modbus_f1_addr in /var/www/_assets/admin/admin-modbus-tcp.php on line 72
+[24-Jun-2024 20:31:55 UTC] PHP Warning:  Undefined variable $modbus_f1_quantity in /var/www/_assets/admin/admin-modbus-tcp.php on line 72
+[24-Jun-2024 20:31:55 UTC] PHP Warning:  Undefined variable $modbus_f2_addr in /var/www/_assets/admin/admin-modbus-tcp.php on line 72
+[24-Jun-2024 20:31:55 UTC] PHP Warning:  Undefined variable $modbus_f2_quantity in /var/www/_assets/admin/admin-modbus-tcp.php on line 72
+[24-Jun-2024 20:31:55 UTC] PHP Warning:  Undefined variable $modbus_f3_addr in /var/www/_assets/admin/admin-modbus-tcp.php on line 72
+[24-Jun-2024 20:31:55 UTC] PHP Warning:  Undefined variable $modbus_f3_quantity in /var/www/_assets/admin/admin-modbus-tcp.php on line 72
+[24-Jun-2024 20:31:55 UTC] PHP Warning:  Undefined variable $modbus_f4_addr in /var/www/_assets/admin/admin-modbus-tcp.php on line 72
+[24-Jun-2024 20:31:55 UTC] PHP Warning:  Undefined variable $modbus_f4_quantity in /var/www/_assets/admin/admin-modbus-tcp.php on line 72
+[24-Jun-2024 20:31:55 UTC] PHP Fatal error:  Uncaught mysqli_sql_exception: Incorrect integer value: '' for column `smart_db`.`modbus_func_conf`.`f1_addr` at row 1 in /var/www/_assets/admin/admin-modbus-tcp.php:76
+Stack trace:
+#0 /var/www/_assets/admin/admin-modbus-tcp.php(76): mysqli_query()
+#1 {main}
+  thrown in /var/www/_assets/admin/admin-modbus-tcp.php on line 76
+[24-Jun-2024 20:33:01 UTC] PHP Warning:  Undefined array key "modbus_f2_quantity" in /var/www/_assets/admin/admin-modbus-tcp.php on line 31
+[24-Jun-2024 20:33:01 UTC] PHP Warning:  Undefined variable $modbus_f1_addr in /var/www/_assets/admin/admin-modbus-tcp.php on line 72
+[24-Jun-2024 20:33:01 UTC] PHP Warning:  Undefined variable $modbus_f1_quantity in /var/www/_assets/admin/admin-modbus-tcp.php on line 72
+[24-Jun-2024 20:33:01 UTC] PHP Warning:  Undefined variable $modbus_f2_addr in /var/www/_assets/admin/admin-modbus-tcp.php on line 72
+[24-Jun-2024 20:33:01 UTC] PHP Warning:  Undefined variable $modbus_f2_quantity in /var/www/_assets/admin/admin-modbus-tcp.php on line 72
+[24-Jun-2024 20:33:01 UTC] PHP Fatal error:  Uncaught mysqli_sql_exception: You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near ' f1_quantity = , f2_addr = , f2_quantity = '' at line 1 in /var/www/_assets/admin/admin-modbus-tcp.php:76
+Stack trace:
+#0 /var/www/_assets/admin/admin-modbus-tcp.php(76): mysqli_query()
+#1 {main}
+  thrown in /var/www/_assets/admin/admin-modbus-tcp.php on line 76
+[24-Jun-2024 20:34:22 UTC] PHP Warning:  Undefined array key "modbus_f2_quantity" in /var/www/_assets/admin/admin-modbus-tcp.php on line 31
+[24-Jun-2024 20:34:22 UTC] PHP Warning:  Undefined variable $modbus_f1_addr in /var/www/_assets/admin/admin-modbus-tcp.php on line 72
+[24-Jun-2024 20:34:22 UTC] PHP Warning:  Undefined variable $modbus_f1_quantity in /var/www/_assets/admin/admin-modbus-tcp.php on line 72
+[24-Jun-2024 20:34:22 UTC] PHP Warning:  Undefined variable $modbus_f2_addr in /var/www/_assets/admin/admin-modbus-tcp.php on line 72
+[24-Jun-2024 20:34:22 UTC] PHP Warning:  Undefined variable $modbus_f2_quantity in /var/www/_assets/admin/admin-modbus-tcp.php on line 72
+[24-Jun-2024 20:34:22 UTC] PHP Fatal error:  Uncaught mysqli_sql_exception: You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near ' f1_quantity = , f2_addr = , f2_quantity = '' at line 1 in /var/www/_assets/admin/admin-modbus-tcp.php:76
+Stack trace:
+#0 /var/www/_assets/admin/admin-modbus-tcp.php(76): mysqli_query()
+#1 {main}
+  thrown in /var/www/_assets/admin/admin-modbus-tcp.php on line 76
+[24-Jun-2024 20:44:24 UTC] PHP Warning:  Undefined array key "modbus_f2_quantity" in /var/www/_assets/admin/admin-modbus-tcp.php on line 31
+[24-Jun-2024 20:44:24 UTC] PHP Warning:  Undefined variable $modbus_f1_addr in /var/www/_assets/admin/admin-modbus-tcp.php on line 72
+[24-Jun-2024 20:44:24 UTC] PHP Warning:  Undefined variable $modbus_f1_quantity in /var/www/_assets/admin/admin-modbus-tcp.php on line 72
+[24-Jun-2024 20:44:24 UTC] PHP Warning:  Undefined variable $modbus_f2_addr in /var/www/_assets/admin/admin-modbus-tcp.php on line 72
+[24-Jun-2024 20:44:24 UTC] PHP Warning:  Undefined variable $modbus_f2_quantity in /var/www/_assets/admin/admin-modbus-tcp.php on line 72
+[24-Jun-2024 20:44:24 UTC] PHP Fatal error:  Uncaught mysqli_sql_exception: You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near ' f1_quantity = , f2_addr = , f2_quantity = '' at line 1 in /var/www/_assets/admin/admin-modbus-tcp.php:76
+Stack trace:
+#0 /var/www/_assets/admin/admin-modbus-tcp.php(76): mysqli_query()
+#1 {main}
+  thrown in /var/www/_assets/admin/admin-modbus-tcp.php on line 76
+[24-Jun-2024 20:46:27 UTC] PHP Warning:  Undefined array key "modbus_f2_quantity" in /var/www/_assets/admin/admin-modbus-tcp.php on line 31
+[24-Jun-2024 20:46:27 UTC] PHP Warning:  Undefined variable $modbus_f1_addr in /var/www/_assets/admin/admin-modbus-tcp.php on line 72
+[24-Jun-2024 20:46:27 UTC] PHP Warning:  Undefined variable $modbus_f1_quantity in /var/www/_assets/admin/admin-modbus-tcp.php on line 72
+[24-Jun-2024 20:46:27 UTC] PHP Warning:  Undefined variable $modbus_f2_addr in /var/www/_assets/admin/admin-modbus-tcp.php on line 72
+[24-Jun-2024 20:46:27 UTC] PHP Warning:  Undefined variable $modbus_f2_quantity in /var/www/_assets/admin/admin-modbus-tcp.php on line 72
+[24-Jun-2024 20:46:27 UTC] PHP Fatal error:  Uncaught mysqli_sql_exception: You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near ' f1_quantity = , f2_addr = , f2_quantity = '' at line 1 in /var/www/_assets/admin/admin-modbus-tcp.php:76
+Stack trace:
+#0 /var/www/_assets/admin/admin-modbus-tcp.php(76): mysqli_query()
+#1 {main}
+  thrown in /var/www/_assets/admin/admin-modbus-tcp.php on line 76
+[24-Jun-2024 20:46:53 UTC] PHP Warning:  Undefined array key "modbus_f2_quantity" in /var/www/_assets/admin/admin-modbus-tcp.php on line 31
+[24-Jun-2024 20:46:53 UTC] PHP Warning:  Undefined variable $modbus_f1_addr in /var/www/_assets/admin/admin-modbus-tcp.php on line 72
+[24-Jun-2024 20:46:53 UTC] PHP Warning:  Undefined variable $modbus_f1_quantity in /var/www/_assets/admin/admin-modbus-tcp.php on line 72
+[24-Jun-2024 20:46:53 UTC] PHP Warning:  Undefined variable $modbus_f2_addr in /var/www/_assets/admin/admin-modbus-tcp.php on line 72
+[24-Jun-2024 20:46:53 UTC] PHP Warning:  Undefined variable $modbus_f2_quantity in /var/www/_assets/admin/admin-modbus-tcp.php on line 72
+[24-Jun-2024 20:46:53 UTC] PHP Fatal error:  Uncaught mysqli_sql_exception: You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near ' f1_quantity = , f2_addr = , f2_quantity =' at line 1 in /var/www/_assets/admin/admin-modbus-tcp.php:76
+Stack trace:
+#0 /var/www/_assets/admin/admin-modbus-tcp.php(76): mysqli_query()
+#1 {main}
+  thrown in /var/www/_assets/admin/admin-modbus-tcp.php on line 76
+[24-Jun-2024 20:46:59 UTC] PHP Warning:  Undefined array key "modbus_f2_quantity" in /var/www/_assets/admin/admin-modbus-tcp.php on line 31
+[24-Jun-2024 20:46:59 UTC] PHP Warning:  Undefined variable $modbus_f1_addr in /var/www/_assets/admin/admin-modbus-tcp.php on line 72
+[24-Jun-2024 20:46:59 UTC] PHP Warning:  Undefined variable $modbus_f1_quantity in /var/www/_assets/admin/admin-modbus-tcp.php on line 72
+[24-Jun-2024 20:46:59 UTC] PHP Warning:  Undefined variable $modbus_f2_addr in /var/www/_assets/admin/admin-modbus-tcp.php on line 72
+[24-Jun-2024 20:46:59 UTC] PHP Warning:  Undefined variable $modbus_f2_quantity in /var/www/_assets/admin/admin-modbus-tcp.php on line 72
+[24-Jun-2024 20:46:59 UTC] PHP Fatal error:  Uncaught mysqli_sql_exception: You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near ' f1_quantity = , f2_addr = , f2_quantity =' at line 1 in /var/www/_assets/admin/admin-modbus-tcp.php:76
+Stack trace:
+#0 /var/www/_assets/admin/admin-modbus-tcp.php(76): mysqli_query()
+#1 {main}
+  thrown in /var/www/_assets/admin/admin-modbus-tcp.php on line 76
+[24-Jun-2024 20:49:05 UTC] PHP Warning:  Undefined array key "modbus_f2_quantity" in /var/www/_assets/admin/admin-modbus-tcp.php on line 31
+[24-Jun-2024 20:49:05 UTC] PHP Warning:  Undefined variable $modbus_f1_addr in /var/www/_assets/admin/admin-modbus-tcp.php on line 72
+[24-Jun-2024 20:49:05 UTC] PHP Warning:  Undefined variable $modbus_f1_quantity in /var/www/_assets/admin/admin-modbus-tcp.php on line 72
+[24-Jun-2024 20:49:05 UTC] PHP Warning:  Undefined variable $modbus_f2_addr in /var/www/_assets/admin/admin-modbus-tcp.php on line 72
+[24-Jun-2024 20:49:05 UTC] PHP Warning:  Undefined variable $modbus_f2_quantity in /var/www/_assets/admin/admin-modbus-tcp.php on line 72
+[24-Jun-2024 20:49:05 UTC] PHP Fatal error:  Uncaught mysqli_sql_exception: Incorrect integer value: '' for column `smart_db`.`modbus_func_conf`.`f1_addr` at row 1 in /var/www/_assets/admin/admin-modbus-tcp.php:76
+Stack trace:
+#0 /var/www/_assets/admin/admin-modbus-tcp.php(76): mysqli_query()
+#1 {main}
+  thrown in /var/www/_assets/admin/admin-modbus-tcp.php on line 76
+[24-Jun-2024 20:49:48 UTC] PHP Warning:  Undefined array key "modbus_f2_quantity" in /var/www/_assets/admin/admin-modbus-tcp.php on line 31
+[24-Jun-2024 20:49:48 UTC] PHP Warning:  Undefined variable $modbus_f1_addr in /var/www/_assets/admin/admin-modbus-tcp.php on line 72
+[24-Jun-2024 20:49:48 UTC] PHP Warning:  Undefined variable $modbus_f1_quantity in /var/www/_assets/admin/admin-modbus-tcp.php on line 72
+[24-Jun-2024 20:49:48 UTC] PHP Warning:  Undefined variable $modbus_f2_addr in /var/www/_assets/admin/admin-modbus-tcp.php on line 72
+[24-Jun-2024 20:49:48 UTC] PHP Warning:  Undefined variable $modbus_f2_quantity in /var/www/_assets/admin/admin-modbus-tcp.php on line 72
+[24-Jun-2024 20:55:26 UTC] PHP Warning:  Undefined array key "modbus_f2_quantity" in /var/www/_assets/admin/admin-modbus-tcp.php on line 31
+[24-Jun-2024 20:55:26 UTC] PHP Fatal error:  Uncaught mysqli_sql_exception: Incorrect integer value: '' for column `smart_db`.`modbus_func_conf`.`f2_quantity` at row 1 in /var/www/_assets/admin/admin-modbus-tcp.php:74
+Stack trace:
+#0 /var/www/_assets/admin/admin-modbus-tcp.php(74): mysqli_query()
+#1 {main}
+  thrown in /var/www/_assets/admin/admin-modbus-tcp.php on line 74
+[24-Jun-2024 20:58:28 UTC] PHP Warning:  Undefined array key "modbus_f2_quantity" in /var/www/_assets/admin/admin-modbus-tcp.php on line 31
+[24-Jun-2024 20:59:43 UTC] PHP Warning:  Undefined array key "modbus_f2_quantity" in /var/www/_assets/admin/admin-modbus-tcp.php on line 31
+[24-Jun-2024 20:59:53 UTC] PHP Warning:  Undefined array key "modbus_f2_quantity" in /var/www/_assets/admin/admin-modbus-tcp.php on line 31
+[24-Jun-2024 21:00:33 UTC] PHP Warning:  Undefined array key "modbus_f2_quantity" in /var/www/_assets/admin/admin-modbus-tcp.php on line 31
+[24-Jun-2024 21:01:11 UTC] PHP Warning:  Undefined array key "modbus_f2_quantity" in /var/www/_assets/admin/admin-modbus-tcp.php on line 31
+[24-Jun-2024 21:01:11 UTC] PHP Fatal error:  Uncaught mysqli_sql_exception: Incorrect integer value: '' for column `smart_db`.`modbus_func_conf`.`f2_quantity` at row 1 in /var/www/_assets/admin/admin-modbus-tcp.php:66
+Stack trace:
+#0 /var/www/_assets/admin/admin-modbus-tcp.php(66): mysqli_query()
+#1 {main}
+  thrown in /var/www/_assets/admin/admin-modbus-tcp.php on line 66
+[24-Jun-2024 21:02:00 UTC] PHP Warning:  Undefined array key "modbus_f2_quantity" in /var/www/_assets/admin/admin-modbus-tcp.php on line 31
+[24-Jun-2024 21:02:35 UTC] PHP Warning:  Undefined array key "modbus_f2_quantity" in /var/www/_assets/admin/admin-modbus-tcp.php on line 31
+[24-Jun-2024 21:05:52 UTC] PHP Warning:  Undefined array key "modbus_f2_quantity" in /var/www/_assets/admin/admin-modbus-tcp.php on line 31
+[24-Jun-2024 21:05:52 UTC] PHP Fatal error:  Uncaught mysqli_sql_exception: Incorrect integer value: '' for column `smart_db`.`modbus_func_conf`.`f2_quantity` at row 1 in /var/www/_assets/admin/admin-modbus-tcp.php:66
+Stack trace:
+#0 /var/www/_assets/admin/admin-modbus-tcp.php(66): mysqli_query()
+#1 {main}
+  thrown in /var/www/_assets/admin/admin-modbus-tcp.php on line 66

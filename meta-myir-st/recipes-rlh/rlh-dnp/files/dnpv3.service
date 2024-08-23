@@ -1,0 +1,16 @@
+[Unit]
+Description=The DNPv3 Server
+Requires=mysqld.service 
+After=network.target remote-fs.target nss-lookup.target mysqld.service
+
+[Service]
+Type=simple
+Environment=LANG=C
+ExecStart=/usr/bin/dnpd
+ExecStop=/bin/kill -WINCH ${MAINPID}
+KillSignal=SIGCONT
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
+

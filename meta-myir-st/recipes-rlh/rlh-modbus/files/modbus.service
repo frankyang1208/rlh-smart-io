@@ -1,0 +1,18 @@
+[Unit]
+Description=The Modbus Server
+Requires=mysqld.service 
+After=network.target remote-fs.target nss-lookup.target mysqld.service check-system-updated.service
+
+[Service]
+Type=simple
+Environment=LANG=C
+ExecStart=/usr/bin/modbus-test-server
+ExecStop=/bin/kill -WINCH ${MAINPID}
+KillSignal=SIGCONT
+PrivateTmp=true
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
+
