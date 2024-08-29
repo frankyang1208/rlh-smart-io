@@ -198,14 +198,14 @@ else {
 		                </div>
 		                
 		                <div class="form-group row">
-		                    <label for="snmp_traps_community_1" class="col-sm-2 col-form-label">Community 1:</label>
+		                    <label for="snmp_traps_community_1" class="col-sm-2 col-form-label">Host Server 1 Community:</label>
 		                    <div class="col-sm-10">
 		                        <input type="text" class="form-control" id="snmp_traps_community_1" name="snmp_traps_community_1" value="<?php echo $snmp_traps_community_1; ?>">
 		                    </div>
 		                </div>
 		                
 		                <div class="form-group row">
-		                    <label for="snmp_traps_community_2" class="col-sm-2 col-form-label">Community 2:</label>
+		                    <label for="snmp_traps_community_2" class="col-sm-2 col-form-label">Host Server 2 Community:</label>
 		                    <div class="col-sm-10">
 		                        <input type="text" class="form-control" id="snmp_traps_community_2" name="snmp_traps_community_2" value="<?php echo $snmp_traps_community_2; ?>">
 		                    </div>

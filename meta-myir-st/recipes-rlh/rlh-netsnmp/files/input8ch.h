@@ -91,6 +91,7 @@ Netsnmp_Node_Handler handle_writecommunity1;
 Netsnmp_Node_Handler handle_writecommunity2;
 Netsnmp_Node_Handler handle_snmpv3enable;
 Netsnmp_Node_Handler handle_usmuser;
+Netsnmp_Node_Handler handle_usracl;
 Netsnmp_Node_Handler handle_securitylevel;
 Netsnmp_Node_Handler handle_authalgorithm;
 Netsnmp_Node_Handler handle_authpassword;

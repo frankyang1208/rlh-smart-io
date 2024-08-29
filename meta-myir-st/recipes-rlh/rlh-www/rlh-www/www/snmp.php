@@ -40,7 +40,9 @@ $write_community1 = $row['wrcom1'];
 $write_community2 = $row['wrcom2'];
 $enable_snmp_v3 = $row['snmpv3'];
 $user_name = $row['usm'];
-$context_name = $row['context'];
+$acl = $row['acl'];
+//$context_name = $row['context'];
+$context_name = "<empty>";
 $auth_algorithm = $row['auth'];
 $auth_password = $row['auth_pass'];
 $privacy_algorithm = $row['privacy'];
@@ -99,6 +101,14 @@ else {
     $chosen7 = 'selected="selected"';
 }
 
+if ($acl == 0) {
+    $chosen8 = 'selected="selected"';
+    $chosen9 = '';
+}
+else {
+    $chosen8 = '';
+    $chosen9 = 'selected="selected"';
+}
 ?>
 
 
@@ -218,11 +228,21 @@ else {
 		                    </div>
 		                </div>
 			            
-			              <div class="form-group row">
+			            <div class="form-group row">
 		                    <label for="snmp_user_name" class="col-sm-2 col-form-label">USM User:</label>
 		                    <div class="col-sm-10">
 		                        <input type="text" class="form-control" id="snmp_user_name" name="snmp_user_name" value="<?php echo $user_name; ?>">
 		                    </div>
+		                </div>
+                        
+                        <div class="form-group row">
+		                    <label for="snmp_user_acl" class="col-sm-2 col-form-label">User ACL:</label>
+		                    <div class="col-sm-10">
+                                <select class="form-control default_select" id="snmp_user_acl" name="snmp_user_acl">
+                                    <option id="snmp_user_acl1" value="0" <?php echo $chosen8; ?>>Read</option>
+                                    <option id="snmp_user_acl2" value="1" <?php echo $chosen9; ?>>Read & Write</option>
+                                </select>
+                            </div>
 		                </div>
                     
 		                <div class="form-group row">
@@ -269,7 +289,7 @@ else {
                         <div class="form-group row">
 		                    <label for="snmp_context_name" class="col-sm-2 col-form-label">Context Name:</label>
 		                    <div class="col-sm-10">
-		                        <input type="text" class="form-control" id="snmp_context_name" name="snmp_context_name" value="<?php echo $context_name; ?>">
+		                        <input type="text" class="form-control" id="snmp_context_name" name="snmp_context_name" value="<?php echo $context_name; ?>" disabled>
 		                    </div>
 		                </div>
 		               

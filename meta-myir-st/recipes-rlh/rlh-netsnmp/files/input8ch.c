@@ -84,12 +84,13 @@ init_input8ch(void)
     
     const oid snmpv3enable_oid[] =        { 1,3,6,1,4,1,38714,1,6,3,1 };
     const oid usmuser_oid[] =             { 1,3,6,1,4,1,38714,1,6,3,2 };
-    const oid securitylevel_oid[] =       { 1,3,6,1,4,1,38714,1,6,3,3 };
-    const oid authalgorithm_oid[] =       { 1,3,6,1,4,1,38714,1,6,3,4 };
-    const oid authpassword_oid[] =        { 1,3,6,1,4,1,38714,1,6,3,5 };
-    const oid privacyalgorithm_oid[] =    { 1,3,6,1,4,1,38714,1,6,3,6 };
-    const oid privacypassword_oid[] =     { 1,3,6,1,4,1,38714,1,6,3,7 };
-    const oid context_oid[] =             { 1,3,6,1,4,1,38714,1,6,3,8 };
+    const oid usracl_oid[] =              { 1,3,6,1,4,1,38714,1,6,3,3 };
+    const oid securitylevel_oid[] =       { 1,3,6,1,4,1,38714,1,6,3,4 };
+    const oid authalgorithm_oid[] =       { 1,3,6,1,4,1,38714,1,6,3,5 };
+    const oid authpassword_oid[] =        { 1,3,6,1,4,1,38714,1,6,3,6 };
+    const oid privacyalgorithm_oid[] =    { 1,3,6,1,4,1,38714,1,6,3,7 };
+    const oid privacypassword_oid[] =     { 1,3,6,1,4,1,38714,1,6,3,8 };
+    const oid context_oid[] =             { 1,3,6,1,4,1,38714,1,6,3,9 };
     
     
     const oid hostserver1_oid[] =         { 1,3,6,1,4,1,38714,1,6,4,1,1 };
@@ -496,6 +497,11 @@ init_input8ch(void)
                                usmuser_oid, OID_LENGTH(usmuser_oid),
                                HANDLER_CAN_RWRITE
         ));
+    netsnmp_register_scalar(
+        netsnmp_create_handler_registration("usracl", handle_usracl,
+                               usracl_oid, OID_LENGTH(usracl_oid),
+                               HANDLER_CAN_RWRITE
+        ));    
     netsnmp_register_scalar(
         netsnmp_create_handler_registration("securitylevel", handle_securitylevel,
                                securitylevel_oid, OID_LENGTH(securitylevel_oid),
@@ -6090,6 +6096,107 @@ handle_usmuser(netsnmp_mib_handler *handler,
     mysql_close(&mysql);
     return ret;
 }
+
+int
+handle_usracl(netsnmp_mib_handler *handler,
+                          netsnmp_handler_registration *reginfo,
+                          netsnmp_agent_request_info   *reqinfo,
+                          netsnmp_request_info         *requests)
+{
+    int value;
+    int flag; 
+    char sql_w[50];   
+    
+    int ret = SNMP_ERR_NOERROR; 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    const char *sql_r = "select acl from snmp for update;";
+    
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
+    {
+         ret = SNMP_ERR_NOACCESS;
+    }
+    
+    mysql_query(&mysql, "use smart_db;");
+    
+    switch(reqinfo->mode) {
+
+        case MODE_GET:
+            flag = mysql_query(&mysql, sql_r);
+            if (flag) {
+                    netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                    ret = SNMP_ERR_NOACCESS;
+                    break;
+              }
+              res = mysql_store_result(&mysql);
+              if (res != NULL) {
+                   row = mysql_fetch_row(res);
+                   if (row[0] != NULL) {
+                               value = atoi(row[0]);
+                               snmp_set_var_typed_value(requests->requestvb, ASN_INTEGER,
+                                                &value,
+                                                sizeof(value));
+                         }
+                         mysql_free_result(res);
+                  }
+            break;
+
+        case MODE_SET_RESERVE1:
+            ret = netsnmp_check_vb_type(requests->requestvb, ASN_INTEGER);
+            if ( ret != SNMP_ERR_NOERROR ) {
+                netsnmp_set_request_error(reqinfo, requests, ret );
+            }
+            break;
+
+        case MODE_SET_RESERVE2:
+            if (0) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_RESOURCEUNAVAILABLE);
+            }
+            break;
+
+        case MODE_SET_FREE:
+            break;
+
+        case MODE_SET_ACTION:
+            value = *(requests->requestvb->val.integer);
+            
+            if (value < 0 || value > 1) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
+                ret = SNMP_ERR_WRONGVALUE;
+                break;
+            }
+            
+              sprintf(sql_w, "update snmp set acl=%d;", value);
+                  flag = mysql_query(&mysql,sql_w);
+                  
+            if (flag) {
+                    netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                    ret = SNMP_ERR_NOACCESS;
+              }
+              else {
+                         strcpy(sql_w, "update updated set snmp=1;");
+                       mysql_query(&mysql,sql_w);
+                  }
+            break;
+
+        case MODE_SET_COMMIT:
+            break;
+
+        case MODE_SET_UNDO:
+            break;
+
+        default:
+            // we should never get here, so this is a really bad error 
+            snmp_log(LOG_ERR, "unknown mode (%d) in handle_usracl\n", reqinfo->mode );
+            ret = SNMP_ERR_GENERR;
+    }
+    mysql_close(&mysql);
+    return ret;
+}
+
 int
 handle_securitylevel(netsnmp_mib_handler *handler,
                           netsnmp_handler_registration *reginfo,
@@ -15887,11 +15994,11 @@ send_trap_notification(unsigned int clientreg, void *clientarg)
     
     //tmpstatus = get_input_status();
     //changed = tmpstatus ^ currentstatus;
-    changed = 255;
+    changed = 01;
     if (changed) 
     {
         currentstatus = tmpstatus; 
-        currentstatus = 255;
+        currentstatus = 01;
         mysql_init(&mysql);
         if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0)) 
         {

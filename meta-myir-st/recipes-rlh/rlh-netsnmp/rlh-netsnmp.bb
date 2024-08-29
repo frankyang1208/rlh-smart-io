@@ -14,7 +14,6 @@ SRC_URI = " \
            file://input8ch.c  \
            file://input8ch.h  \
            file://snmpd.conf  \
-           file://snmptrapd.conf  \
            "
 S = "${WORKDIR}"
 
@@ -43,7 +42,6 @@ do_install (){
         
         install -d ${D}${sysconfdir}/snmp
         install -m 0655 ${S}/snmpd.conf ${D}${sysconfdir}/snmp/snmpd.conf
-        install -m 0655 ${S}/snmptrapd.conf ${D}${sysconfdir}/snmp/snmptrapd.conf
 }
 
 #do_install () {
@@ -58,7 +56,8 @@ do_install (){
 FILES:${PN} += " \
              ${libdir}/input8ch.so \
              {sysconfdir}/snmp/snmpd.conf \
-             {sysconfdir}/snmp/snmptrapd.conf \
              " 
+             
+       
 
 RDEPENDS:${PN} = " "

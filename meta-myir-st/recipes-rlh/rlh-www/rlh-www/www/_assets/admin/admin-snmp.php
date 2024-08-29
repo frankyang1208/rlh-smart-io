@@ -31,13 +31,14 @@ if (isset($_POST['submit'])) { // the form was actually submitted
     
     $snmp_enable_v3 = $_POST['snmp_enable_v3']; // *** this is the second checkbox
     
-    $snmp_user_name = addcslashes($_POST['snmp_user_name'], "'"); // *** this is first custom info fiel
-    $snmp_context_name = addcslashes($_POST['snmp_context_name'], "'"); // *** this is second custom info fiel
-    $snmp_auth_algorithm = $_POST['snmp_auth_algorithm']; // *** this is third custom info fiel
-    $snmp_auth_password = addcslashes($_POST['snmp_auth_password'], "'"); // *** this is fourth custom info fiel
-    $snmp_privacy_algorithm = $_POST['snmp_privacy_algorithm']; // *** this is fifth custom info field
-    $snmp_privacy_password = addcslashes($_POST['snmp_privacy_password'], "'"); // *** this is sixth custom info field
-    $snmp_security_level = $_POST['snmp_security_level']; // *** this is seventh custom info field
+    $snmp_user_name = addcslashes($_POST['snmp_user_name'], "'"); 
+    $snmp_user_acl = $_POST['snmp_user_acl']; 
+    $snmp_context_name = addcslashes($_POST['snmp_context_name'], "'"); 
+    $snmp_auth_algorithm = $_POST['snmp_auth_algorithm']; 
+    $snmp_auth_password = addcslashes($_POST['snmp_auth_password'], "'"); 
+    $snmp_privacy_algorithm = $_POST['snmp_privacy_algorithm']; 
+    $snmp_privacy_password = addcslashes($_POST['snmp_privacy_password'], "'"); 
+    $snmp_security_level = $_POST['snmp_security_level']; 
     $x = 0;
     if ( isset($_POST['snmp_port']) ) {
         
@@ -89,13 +90,12 @@ if (isset($_POST['submit'])) { // the form was actually submitted
     // second checkbox is checked and input fields are set
     if ( isset($_POST['snmp_enable_v3']) ) { // *** name of the checkbox
         // is the data input empty
-        if ( $snmp_user_name == '' || $snmp_context_name == '' || $snmp_auth_algorithm == '' || $snmp_auth_password == '' || $snmp_privacy_algorithm == '' || $snmp_privacy_password == '' || $snmp_security_level == '') {
-        //if ( $snmp_user_name == '' || $snmp_auth_algorithm == '' || $snmp_auth_password == '' || $snmp_privacy_algorithm == '' || $snmp_privacy_password == '' || $snmp_security_level == '') {
-        	
+        //if ( $snmp_user_name == '' || $snmp_context_name == '' || $snmp_auth_algorithm == '' || $snmp_auth_password == '' || $snmp_privacy_algorithm == '' || $snmp_privacy_password == '' || $snmp_security_level == '') {
+        if ( $snmp_user_name == '' || $snmp_auth_algorithm == '' || $snmp_auth_password == '' || $snmp_privacy_algorithm == '' || $snmp_privacy_password == '' || $snmp_security_level == '') {
             $x = 3;
         }
         else {
-            $sql = "UPDATE snmp SET snmpv3 = 1, usm = '$snmp_user_name', context = '$snmp_context_name', auth = $snmp_auth_algorithm, auth_pass = '$snmp_auth_password', privacy = $snmp_privacy_algorithm, pri_pass = '$snmp_privacy_password', sec_lev = $snmp_security_level"; // *** table, column to update (the check box is checked)
+            $sql = "UPDATE snmp SET snmpv3 = 1, usm = '$snmp_user_name', acl = $snmp_user_acl, context = '$snmp_context_name', auth = $snmp_auth_algorithm, auth_pass = '$snmp_auth_password', privacy = $snmp_privacy_algorithm, pri_pass = '$snmp_privacy_password', sec_lev = $snmp_security_level"; // *** table, column to update (the check box is checked)
             $sql2 = "UPDATE updated SET snmp = 1"; // *** table, column to update
             if ( mysqli_query($con, $sql) && mysqli_query($con, $sql2) ) {
                 // nothing

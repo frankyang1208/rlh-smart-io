@@ -8,7 +8,6 @@ Type=simple
 Environment=OPTIONS="-Ls0-6d"
 EnvironmentFile=-/etc/default/snmpd
 ExecStart=/usr/sbin/snmpd $OPTIONS -a -f
-#ExecStart=/usr/sbin/snmpd -C -c /etc/snmp/snmpd.conf
 ExecReload=/bin/kill -HUP $MAINPID
 Restart=on-failure
 RestartSec=10s

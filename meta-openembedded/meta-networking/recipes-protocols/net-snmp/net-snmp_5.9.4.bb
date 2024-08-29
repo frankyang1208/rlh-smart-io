@@ -73,6 +73,19 @@ PACKAGECONFIG[systemd] = "--with-systemd, --without-systemd"
 #    --disable-manuals \
 #"
 
+#EXTRA_OECONF = " \
+#    --enable-shared \
+#    --disable-manuals \
+#    --with-defaults \
+#    --with-install-prefix=${D} \
+#    --with-persistent-directory=${localstatedir}/lib/net-snmp \
+#    --with-endianness=${@oe.utils.conditional('SITEINFO_ENDIANNESS', 'le', 'little', 'big', d)} \
+#    --with-mib-modules='${MIB_MODULES}' \
+#    --with-logfile=/var/log/snmpd.log \
+#    --with-security-modules="usm" \
+#    --with-default-snmp-version="3" \
+#"
+
 EXTRA_OECONF = " \
     --enable-shared \
     --disable-manuals \
@@ -80,10 +93,12 @@ EXTRA_OECONF = " \
     --with-install-prefix=${D} \
     --with-persistent-directory=${localstatedir}/lib/net-snmp \
     --with-endianness=${@oe.utils.conditional('SITEINFO_ENDIANNESS', 'le', 'little', 'big', d)} \
-    --with-mib-modules='${MIB_MODULES}' \
-    --with-logfile \
-    --with-security-modules="usm" \
-    --with-default-snmp-version="3" \
+    --without-logfile \
+    --disable-embedded-perl \
+    --disable-ucd-snmp-compatibility \
+    --enable-ipv6 \
+    --enable-as-needed \
+    --disable-scripts \
 "
 
 MIB_MODULES = ""
@@ -146,6 +161,7 @@ do_install:append() {
     install -d ${D}${systemd_unitdir}/system
     install -m 0644 ${WORKDIR}/snmpd.service ${D}${systemd_unitdir}/system
     install -m 0644 ${WORKDIR}/snmptrapd.service ${D}${systemd_unitdir}/system
+    
     sed -e "s@^NSC_SRCDIR=.*@NSC_SRCDIR=.@g" \
         -i ${D}${bindir}/net-snmp-create-v3-user
     sed -e 's@^NSC_SRCDIR=.*@NSC_SRCDIR=.@g' \
@@ -283,7 +299,7 @@ SYSTEMD_PACKAGES = "${PN}-server-snmpd \
                     ${PN}-server-snmptrapd"                    
 
 SYSTEMD_SERVICE:${PN}-server-snmpd = "snmpd.service"
-SYSTEMD_SERVICE:${PN}-server-snmptrapd =  "snmptrapd.service"
+#SYSTEMD_SERVICE:${PN}-server-snmptrapd =  "snmptrapd.service"
 
 RDEPENDS:${PN} += "${@bb.utils.contains('PACKAGECONFIG', 'perl', 'net-snmp-perl-modules', '', d)}"
 RDEPENDS:${PN} += "net-snmp-client"
