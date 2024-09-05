@@ -7,6 +7,8 @@ LIC_FILES_CHKSUM = "file://${COMMON_LICENSE_DIR}/MIT;md5=0835ade698e0bcf8506ecda
 SRC_URI = " \
             file://modbus-server.c \
             file://modbus.service \
+            file://modbus-server-1.c \
+            file://unit-test.h \
           "
 
 DEPENDS += "libmodbus mariadb"

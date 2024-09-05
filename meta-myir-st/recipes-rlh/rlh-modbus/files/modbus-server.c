@@ -62,11 +62,24 @@ typedef struct
 {
     int enable;
     int port;
-    int func_address[4];
-    int func_quantity[4];
+    int func_1_address;
+    int func_1_quantity;
+    int func_2_address;
+    int func_2_quantity;
+    int func_3_address;
+    int func_3_quantity;
+    int func_4_address;
+    int func_4_quantity;
 } t_modbus;
 
 t_modbus modbus;
+
+fd_set active_fd_set, read_fd_set;
+
+uint8_t  ut_bits_tab[NUM_INPUT]; //only one byte (total 8 channels)
+uint8_t  ut_input_bits_tab[NUM_INPUT]; //only one byte (total 8 channels)
+uint16_t ut_holding_registers_tab[NUM_INPUT];
+uint16_t ut_input_registers_tab[NUM_INPUT];
 
 bool is_bit_set(int number, int bit_position);
 void set_bit(char *a, int i);
@@ -74,6 +87,7 @@ void clear_bit(char *a, int i);
 int gpio_get_level(char *port, char *level);
 unsigned char get_input_status(void);
 void check_modbus_parameters(void);
+void modbusdaemon(void);
 
  
 //******************************************************************************
@@ -218,38 +232,38 @@ void check_modbus_parameters(void)
                 row = mysql_fetch_row(res);
                 if (row[0] != NULL) 
                 {
-                    modbus.func_address[0] = atoi(row[0]);
+                    modbus.func_1_address = atoi(row[0]);
                 }
                 if (row[1] != NULL) 
                 {
-                    modbus.func_quantity[0] = atoi(row[1]);
+                    modbus.func_1_quantity = atoi(row[1]);
                 }
                 
                 if (row[2] != NULL) 
                 {
-                    modbus.func_address[1] = atoi(row[2]);
+                    modbus.func_2_address = atoi(row[2]);
                 }
                 if (row[3] != NULL) 
                 {
-                    modbus.func_quantity[1] = atoi(row[3]);
+                    modbus.func_2_quantity = atoi(row[3]);
                 }
                 
                 if (row[4] != NULL) 
                 {
-                    modbus.func_address[2] = atoi(row[4]);
+                    modbus.func_3_address = atoi(row[4]);
                 }
                 if (row[5] != NULL) 
                 {
-                    modbus.func_quantity[2] = atoi(row[5]);
+                    modbus.func_3_quantity = atoi(row[5]);
                 }
                 
                 if (row[6] != NULL) 
                 {
-                    modbus.func_address[3] = atoi(row[6]);
+                    modbus.func_4_address = atoi(row[6]);
                 }
                 if (row[7] != NULL) 
                 {
-                    modbus.func_quantity[3] = atoi(row[7]);
+                    modbus.func_4_quantity = atoi(row[7]);
                 }
                 
                 mysql_free_result(res);
@@ -261,20 +275,22 @@ void check_modbus_parameters(void)
 }
 
 
-int main(void)
+void modbusdaemon(void)
 {
-    int              tempport = 0;
-    int              server_socket = -1;
+    static int              tempport = 0;
+    static int              server_socket = -1;
     static modbus_t         *ctx, *client_ctx;
     static modbus_mapping_t *mb_mapping;
     
-    int              client_sockets[MAX_CONNECTIONS] = {0};
-    int              max_sd, sd, new_socket, activity, valread;
-    fd_set           readfds;
-    uint8_t          query[MODBUS_TCP_MAX_ADU_LENGTH];
+    static int              client_sockets[MAX_CONNECTIONS] = {0};
+    int                     new_socket, activity, valread;
+    uint8_t                 query[MODBUS_TCP_MAX_ADU_LENGTH];
     
-    static time_t    checkstart;
-    struct timeval   timeout = {3, 0};  //初始化超时时间3 seconds
+    static time_t           checkstart;
+    struct timeval          timeout = {3, 0};  //初始化超时时间3 seconds
+    int                     header_length;
+    int                     rc;
+    int                     i;
     
     static enum _ModbusState
     {
@@ -292,9 +308,6 @@ int main(void)
     unsigned char  tmpstatus;
     unsigned char  value;
     
-    modbus.enable = 1;
-    modbus.port = 502;
-    while(1) {
     switch (modbusstate)
     {
         case SM_PREPARE:
@@ -323,8 +336,10 @@ int main(void)
                     }
                     tempport = modbus.port;
                     modbusstate = SM_CREATE_SOCK;
+                    dbg_printf("go to SM_CREATE_SOCK\n");
                 }
-                else {  //modbus.enable and modbus.port are same as before.
+                else 
+                {  //modbus.enable and modbus.port are same as before.
                     if (server_socket == -1) 
                     {
                         modbusstate = SM_CREATE_SOCK;
@@ -347,20 +362,28 @@ int main(void)
   
         case SM_CREATE_SOCK:
             //  Initialize modbus TCP context
-            ctx = modbus_new_tcp("127.0.0.1", modbus.port);
+            ctx = modbus_new_tcp(NULL, modbus.port);
             if (ctx == NULL) 
             {
                 modbusstate = SM_PREPARE;    
             }
             else 
             {
+                header_length = modbus_get_header_length(ctx);
+                modbus_set_debug(ctx, TRUE);
                 // Allocate and initialize modbus mapping
-                mb_mapping = modbus_mapping_new(NUM_INPUT, NUM_INPUT, NUM_INPUT, NUM_INPUT);
+                mb_mapping = modbus_mapping_new_start_address(modbus.func_1_address, 
+                                                              modbus.func_1_quantity,
+                                                              modbus.func_2_address, 
+                                                              modbus.func_2_quantity,
+                                                              modbus.func_3_address, 
+                                                              modbus.func_3_quantity,
+                                                              modbus.func_4_address,
+                                                              modbus.func_4_quantity); 
+                
                 if (mb_mapping == NULL) 
                 {
-                    //fprintf(stderr, "Failed to allocate the mapping: %s\n", modbus_strerror(errno));
                     dbg_printf("Failed to allocate the mapping: %\n", modbus_strerror(errno));
-                    modbus_close(ctx);
                     modbus_free(ctx);
                     modbusstate = SM_PREPARE;
                 } 
@@ -371,76 +394,83 @@ int main(void)
                 }
             }
             break;
-            
+
         case SM_LISTEN:    
             // Create and start a TCP Modbus server
-            server_socket = modbus_tcp_listen(ctx, 10);
+            server_socket = modbus_tcp_listen(ctx, MAX_CONNECTIONS);
             if (server_socket == -1) 
             {
                 if (time(NULL) - checkstart > 10) 
                 {
 	      		    dbg_printf("Unable to listen on port: %s\n", modbus_strerror(errno));
-                    modbus_mapping_free(mb_mapping);
-                    modbus_free(ctx);
+                    if (mb_mapping != NULL)
+                        modbus_mapping_free(mb_mapping);
+                    if (ctx != NULL) 
+                        modbus_free(ctx);
                     modbusstate = SM_PREPARE;
 	      		}
             }
             else 
             {
                 // Set server socket to non-blocking mode
-                fcntl(server_socket, F_SETFL, O_NONBLOCK);
+                //fcntl(server_socket, F_SETFL, O_NONBLOCK);
+                fcntl(server_socket, F_SETFL, fcntl(server_socket, F_GETFL) | O_NONBLOCK); 
                 modbusstate = SM_GET_PORT_VALUE;
-                dbg_printf("Modbus TCP server is listening on port %d\n", modbus.port);
+                FD_ZERO(&active_fd_set);
+                FD_SET(server_socket, &active_fd_set);
+                dbg_printf("Reset active_fd_set\n");
             }
             break;
-            
+                        
         case SM_GET_PORT_VALUE:
-            // Successfully received data
-            dbg_printf("Received Modbus request\n");
-            // Assign the mapping values(functions 1, 2, 3, 4)
             //tmpstatus = get_input_status();
-            tmpstatus = 255;
-            // Set beginning addresses
-            /**
-            int start_address_coils = modbus.func_address[0];
-            int start_address_discrete_inputs = modbus.func_address[1];
-            int start_address_holding_registers = modbus.func_address[2];
-            int start_address_input_registers = modbus.func_address[3];
-            ***/
-            int start_address_coils = 0;
-            int start_address_discrete_inputs = 0;
-            int start_address_holding_registers = 0;
-            int start_address_input_registers = 0;
-            
-            for (int i = 0; i < NUM_INPUT; i++) {
-                if (is_bit_set(tmpstatus, 0)) {
-                    value = 1;
-                } else {
-                    value = 0;
+            tmpstatus         = 0xff;  //for debug
+            ut_bits_tab[0]       = tmpstatus; //only one byte (total 8 channels)
+            ut_input_bits_tab[0] = tmpstatus; //only one byte (total 8 channels)
+            //dbg_printf("Modbus TCP step-1\n");
+            for (int i=0; i<NUM_INPUT; i++) 
+            {
+                if (is_bit_set(tmpstatus, i)) 
+                {                    
+                    ut_holding_registers_tab[i] = 1; 
+                    ut_input_registers_tab[i] = 1;
                 }
-                mb_mapping->tab_input_bits[start_address_discrete_inputs + i - start_address_discrete_inputs] = value;    // Function 2: Discrete Inputs
-                mb_mapping->tab_bits[start_address_coils + i - start_address_coils] = value;                              // Function 1: Coils
-                mb_mapping->tab_input_registers[start_address_input_registers + i - start_address_input_registers] = value; // Function 4: Input Registers
-                mb_mapping->tab_registers[start_address_holding_registers + i - start_address_holding_registers] = value;  // Function 3: Holding Registers
+                else 
+                {
+                    ut_holding_registers_tab[i] = 0; 
+                    ut_input_registers_tab[i] = 0;    
+                }
             }
             
-            
-            
+            // Initialize array to store Coils
+            modbus_set_bits_from_bytes(
+                mb_mapping->tab_bits, 0, modbus.func_1_quantity, ut_bits_tab);  
+            // Initialize array to store Discrete Inputs
+            modbus_set_bits_from_bytes(
+                mb_mapping->tab_input_bits, 0, modbus.func_2_quantity, ut_input_bits_tab);
+            //Initialize values of HOLDING REGISTERS 
+            for (i = 0; i < modbus.func_4_quantity; i++) {
+                mb_mapping->tab_registers[i] = ut_holding_registers_tab[i];
+            }
+            // Initialize values of INPUT REGISTERS 
+            for (i = 0; i < modbus.func_4_quantity; i++) {
+                mb_mapping->tab_input_registers[i] = ut_input_registers_tab[i];
+            }
             modbusstate = SM_ACCEPT;
-            //break; 
+            //break;             
             
         case SM_ACCEPT:    
             while(1) 
             {
+                read_fd_set = active_fd_set;  //every loop, we need assign read_fd_set again 
                 timeout.tv_sec = 0;  //every loop, we need assign timeout again
                 timeout.tv_usec = 1000;
                 // Wait for activity on any of the sockets (server or client)
                 //activity = select(max_sd + 1, &readfds, NULL, NULL, &timeout);
-                activity = select(max_sd + 1, &readfds, NULL, NULL, NULL);
-                if ((activity < 0) && (errno != EINTR))
+                activity = select (FD_SETSIZE, &read_fd_set, NULL, NULL, &timeout);
+                if ((activity < 0) && (errno != -1))
                 {
                     dbg_perror ("select");
-                    //sleep(2);
                     modbusstate = SM_CLOSE_SOCK;
                     break;
                 }
@@ -448,58 +478,46 @@ int main(void)
                 {
                 	break;
                 }
-                //else if (activity == 0 ) //timeout
-                //{
-                //	dbg_printf("Timeout\n");
-                //	break;
-                //}
+                else if (activity == 0 ) //timeout
+                {
+                	//dbg_printf("Timeout\n");
+                	break; //after break, goto check modbus parameters
+                }
                 
                 // Check if there’s activity on the server socket (new connection)
-                if (FD_ISSET(server_socket, &readfds)) 
+                for (i = 0; i < FD_SETSIZE; i++)
                 {
-                    new_socket = modbus_tcp_accept(ctx, &server_socket);
-                    if (new_socket == -1) 
+                    if (FD_ISSET (i, &read_fd_set))
                     {
-                        if (errno != EAGAIN && errno != EWOULDBLOCK) 
+                        if (i == server_socket)
                         {
-                            dbg_printf("Failed to accept new connection: %s\n", modbus_strerror(errno));
-                        }
-                    } 
-                    else 
-                    {
-                        dbg_printf("New connection accepted\n");
-                        // Add new socket to array of client sockets
-                        for (int i = 0; i < MAX_CONNECTIONS; i++) 
-                        {
-                            if (client_sockets[i] == 0) 
+                            new_socket = modbus_tcp_accept(ctx, &server_socket);
+                            if (new_socket < 0) 
                             {
-                                client_sockets[i] = new_socket;
-                                fcntl(new_socket, F_SETFL, O_NONBLOCK); // Set new socket to non-blocking mode
+                                dbg_perror ("accept");
+                                break;
+                            } 
+                            FD_SET (new_socket, &active_fd_set);
+                        }
+                        else 
+                        {
+                            valread = modbus_receive(ctx, query);
+                            if (valread > 0) 
+                            {
+                                rc = modbus_reply(ctx, query, rc, mb_mapping);
+                                if (rc == -1) {
+                                    break;
+                                }
+                            } 
+                            else if (valread == -1 && errno != EAGAIN && errno != EWOULDBLOCK) 
+                            {
+                                printf("Client disconnected\n");
+                                close(i);
+                                FD_CLR(i, &active_fd_set);
                                 break;
                             }
                         }
-                    }
-                }
-                
-                // Check for activity on client sockets (incoming data)
-                for (int i = 0; i < MAX_CONNECTIONS; i++) 
-                {
-                    sd = client_sockets[i];
-                
-                    if (FD_ISSET(sd, &readfds)) 
-                    {
-                        valread = modbus_receive(ctx, query);
-                        if (valread > 0) 
-                        {
-                            modbus_reply(ctx, query, valread, mb_mapping);
-                        } 
-                        else if (valread == -1 && errno != EAGAIN && errno != EWOULDBLOCK) 
-                        {
-                            dbg_printf("Client disconnected\n");
-                            close(sd);
-                            client_sockets[i] = 0;
-                        }
-                    }
+                    }    
                 }
             }
             modbusstate = SM_CHECK_UPDATED;
@@ -509,6 +527,7 @@ int main(void)
             if (server_socket != -1)
             {
                 close(server_socket);
+                server_socket = -1;
             }
             if (mb_mapping != NULL) 
             {
@@ -523,24 +542,22 @@ int main(void)
             break;
         
         default:
-             modbusstate = SM_PREPARE;
-             break;
+            modbusstate = SM_PREPARE;
+            break;
     }
-    }
-    return 0;
 }
 
 
-/***
+
 int main(void)
 {
     while(1) 
     { 
-    	dbg_printf("modbus.enable : %d\n", modbus.enable);
-        dbg_printf("modbus.port : %d\n", modbus.port);
+    	//dbg_printf("modbus.enable : %d\n", modbus.enable);
+        //dbg_printf("modbus.port : %d\n", modbus.port);
         check_modbus_parameters();
         modbusdaemon();
     } 
     return 0;   
 }
-***/
+
