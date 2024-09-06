@@ -147,7 +147,7 @@ else {
 				<div class="form-group row">
 		                    <label for="modbus_f1_quantity" class="col-sm-2 col-form-label">Quantity :</label>
 		                    <div class="col-sm-10">
-		                        <input type="number" class="form-control" id="modbus_f1_quantity" name="modbus_f1_quantity" value="<?php echo $f1_quantity; ?>" min="0" max="7">
+		                        <input type="number" class="form-control" id="modbus_f1_quantity" name="modbus_f1_quantity" value="<?php echo $f1_quantity; ?>" min="1" max="8">
 		                    </div>
 		                </div>
 						
@@ -168,7 +168,7 @@ else {
 				<div class="form-group row">
 		                    <label for="modbus_f2_quantity" class="col-sm-2 col-form-label">Quantity :</label>
 		                    <div class="col-sm-10">
-		                        <input type="number" class="form-control" id="modbus_f2_quantity" name="modbus_f2_quantity" value="<?php echo $f2_quantity; ?>" min="0" max="7">
+		                        <input type="number" class="form-control" id="modbus_f2_quantity" name="modbus_f2_quantity" value="<?php echo $f2_quantity; ?>" min="1" max="8">
 		                    </div>
 		                </div>
                         
@@ -189,7 +189,7 @@ else {
 						<div class="form-group row">
 		                    <label for="modbus_f3_quantity" class="col-sm-2 col-form-label">Quantity :</label>
 		                    <div class="col-sm-10">
-		                        <input type="number" class="form-control" id="modbus_f3_quantity" name="modbus_f3_quantity" value="<?php echo $f3_quantity; ?>" min="0" max="7">
+		                        <input type="number" class="form-control" id="modbus_f3_quantity" name="modbus_f3_quantity" value="<?php echo $f3_quantity; ?>" min="1" max="8">
 		                    </div>
 		                </div>
                         
@@ -210,7 +210,7 @@ else {
 				<div class="form-group row">
 		                    <label for="modbus_f4_quantity" class="col-sm-2 col-form-label">Quantity :</label>
 		                    <div class="col-sm-10">
-		                        <input type="number" class="form-control" id="modbus_f4_quantity" name="modbus_f4_quantity" value="<?php echo $f4_quantity; ?>" min="0" max="7">
+		                        <input type="number" class="form-control" id="modbus_f4_quantity" name="modbus_f4_quantity" value="<?php echo $f4_quantity; ?>" min="1" max="8">
 		                    </div>
 		                </div>        
 		                
