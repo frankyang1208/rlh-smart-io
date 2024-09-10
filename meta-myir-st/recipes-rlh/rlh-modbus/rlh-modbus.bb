@@ -14,8 +14,7 @@ DEPENDS += "libmodbus mariadb"
 
 S = "${WORKDIR}"
 
-#inherit autotools pkgconfig update-rc.d systemd
-inherit autotools pkgconfig 
+inherit autotools pkgconfig update-rc.d systemd
 
 TARGET_CC_ARCH += "${LDFLAGS}"
 
