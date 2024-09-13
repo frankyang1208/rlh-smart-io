@@ -148,10 +148,6 @@ else {
             
             <!-- form -->
 			<div class="card mb-4">
-		        <div class="card-header bg-white font-weight-bold">
-		            SNMP Configuration
-		        </div>
-		        
 		        <div class="card-body">
                     
                     <p>
