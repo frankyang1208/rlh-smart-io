@@ -168,7 +168,7 @@ else {
 		                            <div class="form-check">
 									                  <input id="system_pairing_radio1" class="form-check-input" type="radio" name="system_pairing_radio" value="0" <?php echo $checked2; ?>>
 									                  <label class="form-check-label" for="system_pairing_radio1">
-			                                      Pair with One Remote Relay Output Unit
+			                                      Pair with One Remote Relay Output Unit (Client)
 									                  </label>
 			            		    </div>
 		                        </div>
@@ -197,7 +197,7 @@ else {
 		                            <div class="form-check">
 									                <input id="system_pairing_radio2" class="form-check-input" type="radio" name="system_pairing_radio" value="1" <?php echo $checked2a; ?>>
 									                <label class="form-check-label" for="system_pairing_radio2">
-			                                    Pair with Many Remote Relay Output Units
+			                                    Pair with Many Remote Relay Output Units (Server)
 									                </label>
 			            		    </div>
 		                        </div>
@@ -209,8 +209,13 @@ else {
 		                            <div class="form-check">
 		                                <input class="form-check-input" type="checkbox" id="system_pairing_enable_tls" name="system_pairing_enable_tls" <?php echo $checked3; ?>>
 		                                <label class="form-check-label" for="system_pairing_enable_tls">
-		                                    Enable TLS Encryption (Will Use Self-signed Certificate)
+		                                    Enable TLS Encryption
 		                                </label>
+                                        <h6>
+                                        <div class="alert alert-warning alert-dismissible">
+                    	                    Using previously saved certificates or upload new ones if needed.
+                                        </div>
+                                        </h6>
 		                            </div>
 		                        </div>
 		                </div>

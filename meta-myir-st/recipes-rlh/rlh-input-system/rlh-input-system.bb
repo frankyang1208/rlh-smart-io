@@ -4,15 +4,22 @@ DESCRIPTION = "RLH Input Connection Application, it will connect to the Output d
 LICENSE = "MIT"
 LIC_FILES_CHKSUM = "file://${COMMON_LICENSE_DIR}/MIT;md5=0835ade698e0bcf8506ecda2f7b4f302"
 
+#SRC_URI = " \
+#            file://ca.crt \
+#            file://client.crt \
+#            file://client.key \
+#            file://input-system.c \
+#            file://input-system.h \
+#            file://GenericTypeDefs.h \
+#            file://input-system.service \
+#          "
+          
 SRC_URI = " \
-            file://ca.crt \
-            file://client.crt \
-            file://client.key \
             file://input-system.c \
             file://input-system.h \
             file://GenericTypeDefs.h \
             file://input-system.service \
-          "
+          "          
 
 DEPENDS += " mariadb openssl"
 
@@ -36,14 +43,23 @@ do_compile() {
 }
 
 
+#do_install (){
+#        install -d ${D}/usr/local/certs
+#        install -m 0755 ${S}/client.crt ${D}/usr/local/certs/client.crt
+#        
+#        install -d ${D}/usr/local/private
+#        install -m 0755 ${S}/ca.crt ${D}/usr/local/private/ca.crt
+#        install -m 0755 ${S}/client.key ${D}/usr/local/private/client.key
+#        
+#        install -d ${D}${bindir}
+#        install -m 0755 input-system ${D}${bindir}/input-system
+#
+#        
+#        install -d ${D}${systemd_system_unitdir}
+#        install -m 0644 ${S}/input-system.service  ${D}${systemd_system_unitdir}
+#}
+
 do_install (){
-        install -d ${D}/usr/local/certs
-        install -m 0755 ${S}/client.crt ${D}/usr/local/certs/client.crt
-        
-        install -d ${D}/usr/local/private
-        install -m 0755 ${S}/ca.crt ${D}/usr/local/private/ca.crt
-        install -m 0755 ${S}/client.key ${D}/usr/local/private/client.key
-        
         install -d ${D}${bindir}
         install -m 0755 input-system ${D}${bindir}/input-system
 
@@ -58,12 +74,17 @@ SYSTEMD_SERVICE:${PN} = "input-system.service"
 SYSTEMD_AUTO_ENABLE:${PN} = "enable"
 
 
+#FILES:${PN} += " \
+#             /usr/local/private/client.key \
+#             /usr/local/private/ca.crt \
+#             /usr/local/certs/client.crt \
+#             ${bindir}/input-system \
+#             ${systemd_system_unitdir}/input-system.service \
+#             " 
+             
 FILES:${PN} += " \
-             /usr/local/private/client.key \
-             /usr/local/private/ca.crt \
-             /usr/local/certs/client.crt \
              ${bindir}/input-system \
              ${systemd_system_unitdir}/input-system.service \
-             " 
+             "             
 
 RDEPENDS:${PN} = ""
