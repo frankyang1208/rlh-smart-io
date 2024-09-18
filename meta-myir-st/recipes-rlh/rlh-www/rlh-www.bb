@@ -9,6 +9,12 @@ PR = "v1"
 SRC_URI = " \
 	   file://httpd.conf  \
 	   file://httpd-ssl.conf \
+	   file://server.crt \
+           file://server.key \
+           file://client.crt \
+           file://client.key \
+           file://ca.crt \
+           file://ca.key \
            file://www \
            file://php.ini \
           "
@@ -27,6 +33,14 @@ do_install (){
         
         install -d ${D}/etc/apache2
         install -m 0755 ${S}/httpd.conf ${D}/etc/apache2/
+        
+        install -d ${D}/etc/ssl/certs
+        install -m 0755 ${S}/server.crt ${D}/etc/ssl/certs/
+        install -m 0755 ${S}/server.key ${D}/etc/ssl/certs/ 
+        install -m 0755 ${S}/client.crt ${D}/etc/ssl/certs/
+        install -m 0755 ${S}/client.key ${D}/etc/ssl/certs/ 
+        install -m 0755 ${S}/ca.crt ${D}/etc/ssl/certs/
+        install -m 0755 ${S}/ca.key ${D}/etc/ssl/certs/ 
 
         install -d ${D}/etc/apache2/extra
         install -m 0755 ${S}/httpd-ssl.conf ${D}/etc/apache2/extra/
@@ -44,6 +58,12 @@ do_install (){
 FILES:${PN} += " \
              /etc/apache2/httpd.conf \
 	     /etc/apache2/extra/httpd-ssl.conf \
+             /etc/ssl/certs/server.crt \
+             /etc/ssl/certs/server.key \
+             /etc/ssl/certs/client.crt \
+             /etc/ssl/certs/client.key \
+             /etc/ssl/certs/ca.crt \
+             /etc/ssl/certs/ca.key \
              /var/www/* \
              /etc/php/apache2-php8/php.ini \
              " 

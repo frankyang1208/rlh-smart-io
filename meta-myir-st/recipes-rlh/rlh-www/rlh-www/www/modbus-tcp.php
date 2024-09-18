@@ -40,14 +40,45 @@ $sql = "SELECT * FROM modbus_func_conf FOR UPDATE;";
 $results2 = mysqli_query($con, $sql);
 $row2 = mysqli_fetch_assoc($results2);
 
-$f1_address  = $row2['f1_addr'];
-$f1_quantity = $row2['f1_quantity'];
-$f2_address  = $row2['f2_addr'];
-$f2_quantity = $row2['f2_quantity'];
-$f3_address  = $row2['f3_addr'];
-$f3_quantity = $row2['f3_quantity'];
-$f4_address  = $row2['f4_addr'];
-$f4_quantity = $row2['f4_quantity'];
+    // f1
+    $f1_address  = $row2['f1_addr'];
+    $f1_quantity = $row2['f1_quantity'];
+    if ($f1_address != '') { // not empty
+        $f1_address_plc = '0' . $f1_address; // output plc
+    }
+    else {
+        $f1_address_plc = '00000'; // output generic for plc
+    }
+
+    // f2
+    $f2_address  = $row2['f2_addr'];
+    $f2_quantity = $row2['f2_quantity'];
+    if ($f2_address != '') { // not empty
+        $f2_address_plc = '1' . $f2_address; // output plc
+    }
+    else {
+        $f2_address_plc = '10000'; // output generic for plc
+    }
+
+    // f3
+    $f3_address  = $row2['f3_addr'];
+    $f3_quantity = $row2['f3_quantity'];
+    if ($f3_address != '') { // not empty
+        $f3_address_plc = '4' . $f3_address; // output plc
+    }
+    else {
+        $f3_address_plc = '40000'; // output generic for plc
+    }
+
+    // f4
+    $f4_address  = $row2['f4_addr'];
+    $f4_quantity = $row2['f4_quantity'];
+    if ($f4_address != '') { // not empty
+        $f4_address_plc = '3' . $f4_address; // output plc
+    }
+    else {
+        $f4_address_plc = '30000'; // output generic for plc
+    }
 
 
 if ($enable_modbus_tcp == 1) {
@@ -141,7 +172,7 @@ else {
 		                <div class="form-group row">
 		                    <label for="modbus_f1_addr" class="col-sm-2 col-form-label">Address:</label>
 		                    <div class="col-sm-10">
-		                        <input type="number" class="form-control" id="modbus_f1_addr" name="modbus_f1_addr" value="<?php echo $f1_address; ?>" min="0" max="9998"> (PLC address + 00000)
+		                        <input type="number" class="form-control" id="modbus_f1_addr" name="modbus_f1_addr" value="<?php echo $f1_address; ?>" min="0" max="9998"> (PLC address: <?php echo $f1_address_plc; ?>)
 		                    </div>
 		                </div>
 				<div class="form-group row">
@@ -162,7 +193,7 @@ else {
 		                <div class="form-group row">
 		                    <label for="modbus_f2_addr" class="col-sm-2 col-form-label">Address:</label>
 		                    <div class="col-sm-10">
-		                        <input type="number" class="form-control" id="modbus_f2_addr" name="modbus_f2_addr" value="<?php echo $f2_address; ?>" min="0" max="9998"> (PLC address + 10000)
+		                        <input type="number" class="form-control" id="modbus_f2_addr" name="modbus_f2_addr" value="<?php echo $f2_address; ?>" min="0" max="9998"> (PLC address: <?php echo $f2_address_plc; ?>)
 		                    </div>
 		                </div>
 				<div class="form-group row">
@@ -183,7 +214,7 @@ else {
 		                <div class="form-group row">
 		                    <label for="modbus_f3_addr" class="col-sm-2 col-form-label">Address:</label>
 		                    <div class="col-sm-10">
-		                        <input type="number" class="form-control" id="modbus_f3_addr" name="modbus_f3_addr" value="<?php echo $f3_address; ?>" min="0" max="9998"> (PLC address + 40000)
+		                        <input type="number" class="form-control" id="modbus_f3_addr" name="modbus_f3_addr" value="<?php echo $f3_address; ?>" min="0" max="9998"> (PLC address: <?php echo $f3_address_plc; ?>)
 		                    </div>
 		                </div>
 						<div class="form-group row">
@@ -204,7 +235,7 @@ else {
 		                <div class="form-group row">
 		                    <label for="modbus_f4_addr" class="col-sm-2 col-form-label">Address:</label>
 		                    <div class="col-sm-10">
-		                        <input type="number" class="form-control" id="modbus_f4_addr" name="modbus_f4_addr" value="<?php echo $f4_address; ?>" min="0" max="9998"> (PLC address + 30000)
+		                        <input type="number" class="form-control" id="modbus_f4_addr" name="modbus_f4_addr" value="<?php echo $f4_address; ?>" min="0" max="9998"> (PLC address: <?php echo $f4_address_plc; ?>)
 		                    </div>
 		                </div>
 				<div class="form-group row">
@@ -214,11 +245,9 @@ else {
 		                    </div>
 		                </div>        
 		                
-		                <hr>
-		                
 		                <div class="card-footer bg-white">
-                                    <button type="submit" id="save_button" class="btn btn-primary btn-lg" name="submit">Save</button>
-                                </div>
+                            <button type="submit" id="save_button" class="btn btn-primary btn-lg" name="submit">Save</button>
+                        </div>
 		                
 		            </form>
 		        </div>

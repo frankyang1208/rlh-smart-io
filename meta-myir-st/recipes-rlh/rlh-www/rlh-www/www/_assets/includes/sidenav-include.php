@@ -59,17 +59,26 @@ else if ($page == '/modbus-tcp.php') {
 else if ($page == '/dnp.php') {
     $current_page = 17;
 }
-else if ($page == '/snmp.php') {
+else if ($page == '/snmp-port.php') {
     $current_page = 18;
 }
-else if ($page == '/snmp-traps.php') {
+else if ($page == '/snmp-v2-config.php') {
     $current_page = 19;
 }
-else if ($page == '/configuration.php') {
+else if ($page == '/snmp-v3-user-config.php') {
     $current_page = 20;
 }
-else if ($page == '/restart.php') {
+else if ($page == '/snmp-v3-view-config.php') {
     $current_page = 21;
+}
+else if ($page == '/snmp-traps.php') {
+    $current_page = 22;
+}
+else if ($page == '/configuration.php') {
+    $current_page = 23;
+}
+else if ($page == '/restart.php') {
+    $current_page = 24;
 }
 ?>
 
@@ -85,71 +94,71 @@ else if ($page == '/restart.php') {
             <a href="#rlh_config" data-toggle="collapse">
                 <i class="fa fa-fw fa-cog"></i> Configuration
             </a>
-            <ul id="rlh_config" class="list-unstyled collapse 
-                                       <?php  
+            <ul id="rlh_config" class="list-unstyled collapse
+                                       <?php
                                             if ($current_page > 0 && $current_page < 10) {
                                                 echo 'show'; // keep the accordion open
                                             }
                                        ?>
                                        " data-parent="#accordion">
                 <li><a href="input-1.php">Input 1
-                    <?php 
+                    <?php
                         if ($current_page == 1) {
                             echo ' <i class="fa fa-fw fa-check"></i>';}
                     ?>
                     </a>
                 </li>
                 <li><a href="input-2.php">Input 2
-                    <?php 
+                    <?php
                         if ($current_page == 2) {
                             echo ' <i class="fa fa-fw fa-check"></i>';}
                     ?>
                     </a>
                 </li>
                 <li><a href="input-3.php">Input 3
-                    <?php 
+                    <?php
                         if ($current_page == 3) {
                             echo ' <i class="fa fa-fw fa-check"></i>';}
                     ?>
                     </a>
                 </li>
                 <li><a href="input-4.php">Input 4
-                    <?php 
+                    <?php
                         if ($current_page == 4) {
                             echo ' <i class="fa fa-fw fa-check"></i>';}
                     ?>
                     </a>
                 </li>
                 <li><a href="input-5.php">Input 5
-                    <?php 
+                    <?php
                         if ($current_page == 5) {
                             echo ' <i class="fa fa-fw fa-check"></i>';}
                     ?>
                     </a>
                 </li>
                 <li><a href="input-6.php">Input 6
-                    <?php 
+                    <?php
                         if ($current_page == 6) {
                             echo ' <i class="fa fa-fw fa-check"></i>';}
                     ?>
                     </a>
                 </li>
                 <li><a href="input-7.php">Input 7
-                    <?php 
+                    <?php
                         if ($current_page == 7) {
                             echo ' <i class="fa fa-fw fa-check"></i>';}
                     ?>
                     </a>
                 </li>
                 <li><a href="input-8.php">Input 8
-                    <?php 
+                    <?php
                         if ($current_page == 8) {
                             echo ' <i class="fa fa-fw fa-check"></i>';}
                     ?>
                     </a>
                 </li>
                 <li><a href="system-pairing.php">System Pairing
-                    <?php 
+                    <?php
                         if ($current_page == 9) {
                             echo ' <i class="fa fa-fw fa-check"></i>';}
                     ?>
@@ -165,92 +174,119 @@ else if ($page == '/restart.php') {
                 <i class="fa fa-fw fa-users-cog"></i> Admin
             </a>
             <ul id="rlh_admin" class="list-unstyled collapse
-                                      <?php  
+                                      <?php
                                             if ($current_page > 9) {
                                                 echo 'show'; // keep the accordion open
                                             }
                                        ?>
                                       " data-parent="#accordion">
                 <li><a href="network.php">Network
-                    <?php 
+                    <?php
                         if ($current_page == 10) {
                             echo ' <i class="fa fa-fw fa-check"></i>';}
                     ?>
                     </a>
                 </li>
                 <li><a href="web.php">Web
-                    <?php 
+                    <?php
                         if ($current_page == 11) {
                             echo ' <i class="fa fa-fw fa-check"></i>';}
                     ?>
                     </a>
                 </li>
                 <li><a href="ethernet-port-speed.php">Ethernet Port Speed
-                    <?php 
+                    <?php
                         if ($current_page == 12) {
                             echo ' <i class="fa fa-fw fa-check"></i>';}
                     ?>
                     </a>
                 </li>
                 <li><a href="date-time.php">Date &amp; Time
-                    <?php 
+                    <?php
                         if ($current_page == 13) {
                             echo ' <i class="fa fa-fw fa-check"></i>';}
                     ?>
                     </a>
                 </li>
                 <li><a href="user.php">User Profile
-                    <?php 
+                    <?php
                         if ($current_page == 14) {
                             echo ' <i class="fa fa-fw fa-check"></i>';}
                     ?>
                     </a>
                 </li>
                 <li><a href="email-notifications.php">Email Notifications
-                    <?php 
+                    <?php
                         if ($current_page == 15) {
                             echo ' <i class="fa fa-fw fa-check"></i>';}
                     ?>
                     </a>
                 </li>
                 <li><a href="modbus-tcp.php">Modbus TCP
-                    <?php 
+                    <?php
                         if ($current_page == 16) {
                             echo ' <i class="fa fa-fw fa-check"></i>';}
                     ?>
                     </a>
                 </li>
                 <li><a href="dnp.php">DNP
-                    <?php 
+                    <?php
                         if ($current_page == 17) {
                             echo ' <i class="fa fa-fw fa-check"></i>';}
                     ?>
                     </a>
                 </li>
-                <li><a href="snmp.php">SNMP
-                    <?php 
+                
+                <li>
+                    <a href="#">SNMP</a>
+                </li>
+
+                <li><a href="snmp-port.php">&nbsp;&nbsp;&nbsp;- SNMP Port
+                    <?php
                         if ($current_page == 18) {
                             echo ' <i class="fa fa-fw fa-check"></i>';}
                     ?>
                     </a>
                 </li>
-                <li><a href="snmp-traps.php">SNMP Traps
-                    <?php 
+                <li><a href="snmp-v2-config.php">&nbsp;&nbsp;&nbsp;- SNMPv2 Config
+                    <?php
                         if ($current_page == 19) {
                             echo ' <i class="fa fa-fw fa-check"></i>';}
                     ?>
                     </a>
                 </li>
-                <li><a href="configuration.php">Configuration
-                    <?php 
+                <li><a href="snmp-v3-user-config.php">&nbsp;&nbsp;&nbsp;- SNMPv3 User Config
+                    <?php
                         if ($current_page == 20) {
                             echo ' <i class="fa fa-fw fa-check"></i>';}
                     ?>
                     </a>
                 </li>
-                <li><a href="restart.php">Restart
-                    <?php 
+                <li><a href="snmp-v3-view-config.php">&nbsp;&nbsp;&nbsp;- SNMPv3 View Config
+                    <?php
                         if ($current_page == 21) {
+                            echo ' <i class="fa fa-fw fa-check"></i>';}
+                    ?>
+                    </a>
+                </li>
+                <li><a href="snmp-traps.php">&nbsp;&nbsp;&nbsp;- SNMP Traps
+                    <?php
+                        if ($current_page == 22) {
+                            echo ' <i class="fa fa-fw fa-check"></i>';}
+                    ?>
+                    </a>
+                </li>
+
+                <li><a href="configuration.php">Configuration
+                    <?php
+                        if ($current_page == 23) {
+                            echo ' <i class="fa fa-fw fa-check"></i>';}
+                    ?>
+                    </a>
+                </li>
+                <li><a href="restart.php">Restart
+                    <?php
+                        if ($current_page == 24) {
                             echo ' <i class="fa fa-fw fa-check"></i>';}
                     ?>
                     </a>
@@ -260,7 +296,7 @@ else if ($page == '/restart.php') {
         
         <?php endif; ?>
         
-        <li class="text_in_sidenav copyright">&copy; 2020 RLH Industries</li>
+        <li class="text_in_sidenav copyright">&copy; <?php echo date('Y'); ?> RLH Industries, Inc.</li>
         
         <li class="text_in_sidenav grouped extra_indent">Firmware #xxx-xxx</li>
         <li class="text_in_sidenav extra_indent">Hardware #xxx-xxx</li>

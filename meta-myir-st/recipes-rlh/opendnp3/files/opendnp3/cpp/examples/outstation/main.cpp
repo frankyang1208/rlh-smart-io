@@ -194,3 +194,154 @@ void AddUpdates(UpdateBuilder& builder, State& state, const std::string& argumen
         }
     }
 }
+
+// File: src/main.cpp
+
+#include <opendnp3/outstation/OutstationStackConfig.h>
+#include <opendnp3/outstation/SimpleOutstationApplication.h>
+#include <opendnp3/logging/LogLevels.h>
+#include <asiodnp3/DefaultOutstationApplication.h>
+#include <asiodnp3/OutstationStack.h>
+#include <asiopal/LogRoot.h>
+#include <asiopal/IOServiceThreadPool.h>
+#include <asiopal/tls/TLSConfig.h>
+#include <asiopal/tls/TLSContext.h>
+#include <asiopal/tls/TLSServer.h>
+#include <openpal/executor/TimeDuration.h>
+#include <openpal/logging/LogLevels.h>
+
+#include <iostream>
+#include <memory>
+#include <vector>
+#include <chrono>
+#include <thread>
+
+using namespace opendnp3;
+using namespace asiodnp3;
+using namespace asiopal;
+using namespace openpal;
+
+// Handler to manage binary inputs
+class BinaryInputHandler
+{
+public:
+    BinaryInputHandler(IDatabase& database)
+        : database(database)
+    {
+        // Initialize 8 binary inputs to OFF
+        for (uint16_t i = 0; i < 8; ++i)
+        {
+            database.Update(Binary(i, false, Time::Utc()));
+        }
+    }
+
+    // Toggle binary input states periodically
+    void Run()
+    {
+        bool state = false;
+        while (running)
+        {
+            state = !state;
+            for (uint16_t i = 0; i < 8; ++i)
+            {
+                database.Update(Binary(i, state, Time::Utc()));
+            }
+            std::this_thread::sleep_for(std::chrono::seconds(5));
+        }
+    }
+
+    void Stop()
+    {
+        running = false;
+    }
+
+private:
+    IDatabase& database;
+    bool running = true;
+};
+
+int main(int argc, char* argv[])
+{
+    // Configure logging
+    auto logLevels = levels::NORMAL;
+    LogRoot log("Outstation", logLevels, levels::NORMAL);
+    
+    // TLS configuration paths
+    const std::string certPath = "certs/outstation.crt";
+    const std::string keyPath = "certs/outstation.key";
+    const std::string caPath = "certs/ca.crt";
+    const std::string keyPassword = ""; // Set if your key is password protected
+
+    // Initialize TLS configuration
+    TLSConfig tlsConfig(
+        certPath,  // Certificate file
+        keyPath,   // Private key file
+        caPath,    // CA certificate file
+        keyPassword, // Key password (empty if not needed)
+        TLSVersions::TLSv12  // Minimum TLS version
+    );
+
+    // Create an I/O service thread pool with 1 thread
+    auto threads = std::make_shared<IOServiceThreadPool>(1);
+    threads->Start();
+
+    // Create TLS server context
+    auto tlsContext = std::make_shared<TLSServer>(threads->GetIOService(), log, tlsConfig);
+    if (!tlsContext->IsValid())
+    {
+        std::cerr << "Failed to create TLS context." << std::endl;
+        return -1;
+    }
+
+    // Configure Outstation
+    OutstationStackConfig stackConfig = OutstationStackConfig::Default();
+    stackConfig.link.LocalAddr = 10;    // Outstation address
+    stackConfig.link.RemoteAddr = 1;    // Master address
+    stackConfig.link.numRetry = 3;
+    stackConfig.link.timeout = TimeDuration::Seconds(3);
+    
+    // Configure database sizes (only binary inputs)
+    stackConfig.database.binaryInputs = 8;
+    stackConfig.database.maxBinaryInputs = 8;
+
+    // Configure event buffer sizes
+    stackConfig.outstation.eventBufferConfig.maxBinaryEvents = 10;
+
+    // Create the outstation application
+    auto application = DefaultOutstationApplication::Create();
+
+    // Create the outstation stack
+    auto outstation = OutstationStack::Create(
+        log,
+        threads->GetIOService(),
+        application,
+        stackConfig
+    );
+
+    if (!outstation)
+    {
+        std::cerr << "Failed to create Outstation stack." << std::endl;
+        return -1;
+    }
+
+    // Create Binary Input Handler
+    auto handler = std::make_shared<BinaryInputHandler>(outstation->GetDatabase());
+
+    // Start accepting TLS connections
+    tlsContext->StartAcceptingConnections(outstation);
+
+    std::cout << "TLS-enabled OpenDNP3 Outstation is running with 8 Binary Inputs." << std::endl;
+
+    // Start the Binary Input state toggling in a separate thread
+    std::thread handlerThread(&BinaryInputHandler::Run, handler);
+
+    // Keep the main thread running
+    threads->Run();
+
+    // Cleanup
+    handler->Stop();
+    handlerThread.join();
+
+    return 0;
+}
+

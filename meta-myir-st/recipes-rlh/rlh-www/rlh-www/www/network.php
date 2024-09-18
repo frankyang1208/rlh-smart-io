@@ -88,7 +88,7 @@ else {
 
 <?php require '_assets/includes/head-include.php'; ?>
 
-    <title>Network</title>
+<title>Network</title>
 </head>
 <body class="bg-light">
 
@@ -99,10 +99,7 @@ else {
         <?php require '_assets/includes/sidenav-include.php'; ?>
 
         <div class="content p-4">
-        	<!--
-            <h2 class="mb-4">Network Configuration</h2>
-			
-			-->
+        	<h2 class="mb-4">Network</h2>
             
             <div id="error_message_battery_pack" class="error_message">
                 <p>
@@ -122,12 +119,16 @@ else {
             </div>
 
 		    <div class="card mb-4">
-                <h2 class="mb-0">Copper Port</h2>
+                <div class="card-header bg-white font-weight-bold">
+		            Copper Port
+		        </div>
+		        
+		        <div class="card-body">
 				
 				<div class="form-group row">
 		            <label class="col-sm-2 col-form-label">Server Name:</label>
 		            <div class="col-sm-10">
-		                <input type="text" class="form-control" value="<?php echo $servername1; ?>" readonly>
+		                <input type="text" class="form-control" style="pointer-events:none;" value="<?php echo $servername1; ?>" readonly>
 		            </div>
 		        </div>
 				
@@ -135,54 +136,60 @@ else {
                 <div class="form-group row">
 		            <label class="col-sm-2 col-form-label">IP Address:</label>
 		            <div class="col-sm-10">
-		                <input type="text" class="form-control" value="<?php echo $ip1; ?>" readonly>
+		                <input type="text" class="form-control" style="pointer-events:none;" value="<?php echo $ip1; ?>" readonly>
 		            </div>
 		        </div>
                 
                 <div class="form-group row">
 		            <label class="col-sm-2 col-form-label">Mask Length:</label>
                     <div class="col-sm-10">
-		                <input type="text" class="form-control" value="<?php echo $mask1; ?>" readonly>
+		                <input type="text" class="form-control" style="pointer-events:none;" value="<?php echo $mask1; ?>" readonly>
 		            </div>
 		        </div>
                 
                 <div class="form-group row">
 		            <label class="col-sm-2 col-form-label">Default:</label>
                     <div class="col-sm-10">
-		                <input type="text" class="form-control" value="<?php echo $gateway1; ?>" readonly>
+		                <input type="text" class="form-control" style="pointer-events:none;" value="<?php echo $gateway1; ?>" readonly>
 		            </div>
 		        </div>
 				
                 <div class="form-group row">
 		            <label class="col-sm-2 col-form-label">Primary DNS:</label>
                     <div class="col-sm-10">
-		                <input type="text" class="form-control" value="<?php echo $primarydns1; ?>" readonly>
+		                <input type="text" class="form-control" style="pointer-events:none;" value="<?php echo $primarydns1; ?>" readonly>
 		            </div>
 		        </div>
                 
                 <div class="form-group row">
 		            <label class="col-sm-2 col-form-label">Secondary DNS:</label>
                     <div class="col-sm-10">
-		                <input type="text" class="form-control" value="<?php echo $secondarydns1; ?>" readonly>
+		                <input type="text" class="form-control" style="pointer-events:none;" value="<?php echo $secondarydns1; ?>" readonly>
 		            </div>
 		        </div>
                 
                 <div class="form-group row">
 		            <label class="col-sm-2 col-form-label">Mac Address:</label>
                     <div class="col-sm-10">
-		                <input type="text" class="form-control" value="<?php echo $mac1; ?>" readonly>
+		                <input type="text" class="form-control" style="pointer-events:none;" value="<?php echo $mac1; ?>" readonly>
 		            </div>
 		        </div>
+		        
+            </div>
 		    
         </div>
 
 		<div class="card mb-4">
-                <h2 class="mb-0">Fiber Port</h2>
+            <div class="card-header bg-white font-weight-bold">
+                Fiber Port
+            </div>
+                
+                <div class="card-body">
 		                
                 <div class="form-group row">
 		            <label class="col-sm-2 col-form-label">Server Name:</label>
 		            <div class="col-sm-10">
-		                <input type="text" class="form-control" value="<?php echo $servername2; ?>" readonly>
+		                <input type="text" class="form-control" style="pointer-events:none;" value="<?php echo $servername2; ?>" readonly>
 		            </div>
 		        </div>
 				
@@ -190,49 +197,55 @@ else {
                 <div class="form-group row">
 		            <label class="col-sm-2 col-form-label">IP Address:</label>
 		            <div class="col-sm-10">
-		                <input type="text" class="form-control" value="<?php echo $ip2; ?>" readonly>
+		                <input type="text" class="form-control" style="pointer-events:none;" value="<?php echo $ip2; ?>" readonly>
 		            </div>
 		        </div>
                 
                 <div class="form-group row">
 		            <label class="col-sm-2 col-form-label">Mask Length:</label>
                     <div class="col-sm-10">
-		                <input type="text" class="form-control" value="<?php echo $mask2; ?>" readonly>
+		                <input type="text" class="form-control" style="pointer-events:none;" value="<?php echo $mask2; ?>" readonly>
 		            </div>
 		        </div>
                 
                 <div class="form-group row">
 		            <label class="col-sm-2 col-form-label">Default:</label>
                     <div class="col-sm-10">
-		                <input type="text" class="form-control" value="<?php echo $gateway2; ?>" readonly>
+		                <input type="text" class="form-control" style="pointer-events:none;" value="<?php echo $gateway2; ?>" readonly>
 		            </div>
 		        </div>
 				
                 <div class="form-group row">
 		            <label class="col-sm-2 col-form-label">Primary DNS:</label>
                     <div class="col-sm-10">
-		                <input type="text" class="form-control" value="<?php echo $primarydns2; ?>" readonly>
+		                <input type="text" class="form-control" style="pointer-events:none;" value="<?php echo $primarydns2; ?>" readonly>
 		            </div>
 		        </div>
                 
                 <div class="form-group row">
 		            <label class="col-sm-2 col-form-label">Secondary DNS:</label>
                     <div class="col-sm-10">
-		                <input type="text" class="form-control" value="<?php echo $secondarydns2; ?>" readonly>
+		                <input type="text" class="form-control" style="pointer-events:none;" value="<?php echo $secondarydns2; ?>" readonly>
 		            </div>
 		        </div>
                 
                 <div class="form-group row">
 		            <label class="col-sm-2 col-form-label">Mac Address:</label>
                     <div class="col-sm-10">
-		                <input type="text" class="form-control" value="<?php echo $mac2; ?>" readonly>
+		                <input type="text" class="form-control" style="pointer-events:none;" value="<?php echo $mac2; ?>" readonly>
 		            </div>
 		        </div>
-        </div>		
+		        
+            </div>
+        </div>	
+        
+        		
         <div class="content">
 	        <!-- form -->
 			<div class="card mb-4">
-                <h2 class="mb-0">Configuration</h2>
+                <div class="card-header bg-white font-weight-bold">
+		            Configuration
+            </div>
 		        
 		        <div class="card-body">
 		            <form action="_assets/admin/admin-network.php"  method="post">
