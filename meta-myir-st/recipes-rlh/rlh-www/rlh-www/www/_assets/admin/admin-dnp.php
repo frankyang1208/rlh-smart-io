@@ -31,7 +31,7 @@ if (isset($_POST['submit'])) { // the form was actually submitted
     
     $dnp_timeout = $_POST['dnp_timeout']; 
     
-    $dnp_sync_time = $_POST['dnp_sync_time']; 
+    //$dnp_sync_time = $_POST['dnp_sync_time']; 
     
     // first checkbox is checked and first input field is set
     if ( isset($_POST['dnp_enable']) ) { // *** name of the checkbox
@@ -42,7 +42,7 @@ if (isset($_POST['submit'])) { // the form was actually submitted
             $x = 1;
         }
         else {
-            $sql = "UPDATE dnp SET link = 1, dnp_port = $dnp_port, crypto = $dnp_crypto, src_addr = $dnp_source, dst_addr = $dnp_destination, static_type = $static_object_type, event_type = $event_object_type, di = $dnp_object_class, unsolicited = $dnp_unsolicited_messages, timeout = $dnp_timeout, synctime = $dnp_sync_time"; // *** table, column to update (the check box is checked)
+            $sql = "UPDATE dnp SET link = 1, dnp_port = $dnp_port, crypto = $dnp_crypto, src_addr = $dnp_source, dst_addr = $dnp_destination, static_type = $static_object_type, event_type = $event_object_type, di = $dnp_object_class, unsolicited = $dnp_unsolicited_messages, timeout = $dnp_timeout;"; // *** table, column to update (the check box is checked)
             $sql2 = "UPDATE updated SET dnp = 1"; // *** table, column to update
             if ( mysqli_query($con, $sql) && mysqli_query($con, $sql2) ) {
                 // nothing

@@ -10,8 +10,8 @@ ExecStart=/usr/bin/opendnp3-outstation
 ExecStop=/bin/kill -WINCH ${MAINPID}
 KillSignal=SIGCONT
 PrivateTmp=true
-Restart=always
-RestartSec=10
+#Restart=always
+#RestartSec=10
 
 [Install]
 WantedBy=multi-user.target

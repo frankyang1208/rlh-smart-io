@@ -53,17 +53,17 @@ do_install() {
     ln -sf libopendnp3.so.3.1.2 ${D}${libdir}/libopendnp3.so.3
     ln -sf libopendnp3.so.3.1.2 ${D}${libdir}/libopendnp3.so
     
-    install -d ${D}${bindir}
-    install -m 0755 ${B}/cpp/examples/outstation/opendnp3-outstation ${D}${bindir}/opendnp3-outstation
+   # install -d ${D}${bindir}
+   # install -m 0755 ${B}/cpp/examples/outstation/opendnp3-outstation ${D}${bindir}/opendnp3-outstation
     
-    install -d ${D}${systemd_system_unitdir}
-    install -m 0644 ${WORKDIR}/opendnp3-outstation.service  ${D}${systemd_system_unitdir}
+   # install -d ${D}${systemd_system_unitdir}
+   # install -m 0644 ${WORKDIR}/opendnp3-outstation.service  ${D}${systemd_system_unitdir}
 }
 
 SYSTEMD_PACKAGES = "${PN}"
 INITSCRIPT_PACKAGES = "${PN}"
 SYSTEMD_SERVICE:${PN} = "opendnp3-outstation.service"
-SYSTEMD_AUTO_ENABLE:${PN} = "disable"
+SYSTEMD_AUTO_ENABLE:${PN} = "enable"
 
 PACKAGES = "${PN}-dbg ${PN}-dev ${PN}"
 

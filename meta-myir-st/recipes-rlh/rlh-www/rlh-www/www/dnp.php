@@ -238,14 +238,14 @@ else {
 		            </div>
 		            
 		            <div class="form-group row">
-		                <label for="dnp_source" class="col-sm-2 col-form-label">Source:</label>
+		                <label for="dnp_source" class="col-sm-2 col-form-label">Local:</label>
 		                <div class="col-sm-10">
 		                    <input type="number" class="form-control" id="dnp_source" name="dnp_source" value="<?php echo $source; ?>" min="0" max="65535">
 		                </div>
 		            </div>
 		            
 		            <div class="form-group row">
-		                <label for="dnp_destination" class="col-sm-2 col-form-label">Destination:</label>
+		                <label for="dnp_destination" class="col-sm-2 col-form-label">Remote:</label>
 		                <div class="col-sm-10">
 		                    <input type="number" class="form-control" id="dnp_destination" name="dnp_destination" value="<?php echo $destination; ?>" min="0" max="65535">
 		                </div>
@@ -304,7 +304,7 @@ else {
 		                    <input type="number" class="form-control" id="dnp_timeout" name="dnp_timeout" value="<?php echo $timout; ?>" min="0" max="65535">
 		                </div>
 		            </div>
-                    
+                    <!--
                     <div class="form-group row">
 		                <label for="dnp_sync_time" class="col-sm-2 col-form-label">Time Synchronization:</label>
 		                <div class="col-sm-10">
@@ -314,6 +314,7 @@ else {
                             </select>
                         </div>
 		            </div>
+                    -->
                     <div class="card-footer bg-white">
                         <button type="submit" id="save_button" class="btn btn-primary btn-lg" name="submit">Save</button>
                     </div>

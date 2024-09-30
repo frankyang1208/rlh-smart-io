@@ -74,11 +74,17 @@ else if ($page == '/snmp-v3-view-config.php') {
 else if ($page == '/snmp-traps.php') {
     $current_page = 22;
 }
-else if ($page == '/configuration.php') {
+else if ($page == '/8021x.php') {
     $current_page = 23;
 }
+else if ($page == '/certificates.php') {
+    $current_page = 25;
+}
+else if ($page == '/configuration.php') {
+    $current_page = 26;
+}
 else if ($page == '/restart.php') {
-    $current_page = 24;
+    $current_page = 27;
 }
 ?>
 
@@ -229,7 +235,7 @@ else if ($page == '/restart.php') {
                     ?>
                     </a>
                 </li>
-                <li><a href="dnp.php">DNP
+                <li><a href="dnp.php">DNP TCP
                     <?php
                         if ($current_page == 17) {
                             echo ' <i class="fa fa-fw fa-check"></i>';}
@@ -276,17 +282,41 @@ else if ($page == '/restart.php') {
                     ?>
                     </a>
                 </li>
+                
+                <li>
+                    <a href="#">Security</a>
+                </li>
 
-                <li><a href="configuration.php">Configuration
+                <li><a href="8021x.php">&nbsp;&nbsp;&nbsp;- 802.1x
                     <?php
                         if ($current_page == 23) {
                             echo ' <i class="fa fa-fw fa-check"></i>';}
                     ?>
                     </a>
                 </li>
-                <li><a href="restart.php">Restart
+                
+                <li><a href="certificates.php">&nbsp;&nbsp;&nbsp;- Certificates
                     <?php
-                        if ($current_page == 24) {
+                        if ($current_page == 25) {
+                            echo ' <i class="fa fa-fw fa-check"></i>';}
+                    ?>
+                    </a>
+                </li>
+                
+                <li>
+                    <a href="#">Maintenance</a>
+                </li>
+                
+                <li><a href="configuration.php">&nbsp;&nbsp;&nbsp;- Configuration
+                    <?php
+                        if ($current_page == 26) {
+                            echo ' <i class="fa fa-fw fa-check"></i>';}
+                    ?>
+                    </a>
+                </li>
+                <li><a href="restart.php">&nbsp;&nbsp;&nbsp;- Restart Device
+                    <?php
+                        if ($current_page == 27) {
                             echo ' <i class="fa fa-fw fa-check"></i>';}
                     ?>
                     </a>
