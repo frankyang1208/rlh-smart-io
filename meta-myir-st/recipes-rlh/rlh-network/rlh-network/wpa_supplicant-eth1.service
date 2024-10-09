@@ -1,0 +1,14 @@
+#wpa_supplicant-eth1.service
+[Unit]
+Description=WPA Supplicant for eth1
+Before=network.target
+Wants=network.target
+
+[Service]
+ExecStart=/usr/sbin/wpa_supplicant -i eth1 -Dwired -c /etc/wpa_supplicant/wpa_supplicant-wired-eth1.conf
+ExecStop=/bin/killall -q wpa_supplicant
+Type=simple
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

@@ -1,36 +1,65 @@
 SUMMARY = "Using Systemd-network to set static ip"
 
 DESCRIPTION = "Using Systemd-network to set static ip"
-LICENSE = "GPLv2"
-LIC_FILES_CHKSUM = "file://licenses/GPL-2;md5=94d55d512a9ba36caa9b7df079bae19f"
+LICENSE = "MIT"
+LIC_FILES_CHKSUM = "file://${COMMON_LICENSE_DIR}/MIT;md5=0835ade698e0bcf8506ecda2f7b4f302"
 PV = "0.1"
 PR = "v1"
 
-
 SRC_URI = " \
-           file://licenses/GPL-2 \
-	   file://10-eth0.network  \
-	   file://10-eth1.network  \
-           file://hostname  \
-           file://hosts  \
+        file://licenses/GPL-2 \
+	    file://10-eth0.network  \
+	    file://10-eth1.network  \
+        file://hostname  \
+        file://hosts  \
+        file://wpa_supplicant-wired-eth0.conf \
+        file://wpa_supplicant-wired-eth1.conf \
+        file://wpa_supplicant-eth0.service \
+        file://wpa_supplicant-eth1.service  \
+        file://radiusclient.conf \
+        file://servers \
           "
-          
+
 S = "${WORKDIR}"
 
+inherit systemd
+
 do_install (){
-        install -d ${D}/etc
-        install -m 0655 ${S}/hostname ${D}/etc/
-        install -m 0655 ${S}/hosts ${D}/etc/
-        install -d ${D}/etc/systemd/network
-        install -m 0655 ${S}/10-eth0.network ${D}/etc/systemd/network/
-        install -m 0655 ${S}/10-eth1.network ${D}/etc/systemd/network/
+    install -d ${D}/etc
+    install -m 0655 ${S}/hostname ${D}/etc/
+    install -m 0655 ${S}/hosts ${D}/etc/
+    install -d ${D}/etc/systemd/network
+    install -m 0655 ${S}/10-eth0.network ${D}/etc/systemd/network/
+    install -m 0655 ${S}/10-eth1.network ${D}/etc/systemd/network/
+    
+    install -d ${D}/etc/wpa_supplicant
+    install -m 0644 ${S}/wpa_supplicant-wired-eth0.conf ${D}/etc/wpa_supplicant/
+    install -m 0644 ${S}/wpa_supplicant-wired-eth1.conf ${D}/etc/wpa_supplicant/
+    
+    install -d ${D}${systemd_system_unitdir}
+    install -m 0644 ${S}/wpa_supplicant-eth0.service ${D}${systemd_system_unitdir}/
+    install -m 0644 ${S}/wpa_supplicant-eth1.service ${D}${systemd_system_unitdir}/
+    
+    install -d ${D}/etc/radiusclient/
+    install -m 0644 ${S}/radiusclient.conf ${D}/etc/radiusclient/
+    install -m 0644 ${S}/servers ${D}/etc/radiusclient/
 }
+
+SYSTEMD_SERVICE:${PN} = "wpa_supplicant-eth0.service wpa_supplicant-eth1.service"
+SYSTEMD_AUTO_ENABLE = "disable"
+
 
 FILES:${PN} += " \
              /etc/hostname  \
              /etc/hosts  \
              /etc/systemd/network/10-eth0.network \
              /etc/systemd/network/10-eth1.network \
+             /etc/wpa_supplicant/wpa_supplicant-wired-eth0.conf \
+             /etc/wpa_supplicant/wpa_supplicant-wired-eth1.conf \
+             /etc/radiusclient/radiusclient.conf \
+             /etc/radiusclient/servers \
+             ${systemd_system_unitdir}/wpa_supplicant-eth0.service \
+             ${systemd_system_unitdir}/wpa_supplicant-eth1.service \
              " 
 
 RDEPENDS:${PN} = ""

@@ -63,15 +63,10 @@ else {
 <title>SNMP Port</title>
 </head>
 <body class="bg-light">
-
     <?php require '_assets/includes/topnav-include.php'; ?>
-
     <div class="d-flex">
-        
         <?php require '_assets/includes/sidenav-include.php'; ?>
-
         <div class="content p-4">
-        	
             <h2 class="mb-4">SNMP Configuration</h2>
             
             <div id="error_message_snmp" class="error_message">

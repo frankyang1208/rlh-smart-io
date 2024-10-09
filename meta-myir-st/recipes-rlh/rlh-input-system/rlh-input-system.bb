@@ -19,7 +19,7 @@ SRC_URI = " \
             file://input-system.h \
             file://GenericTypeDefs.h \
             file://input-system.service \
-          "          
+          "
 
 DEPENDS += " mariadb openssl"
 

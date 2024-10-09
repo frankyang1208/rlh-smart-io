@@ -89,14 +89,21 @@ auto app = DefaultOutstationApplication::Create();
 
 DatabaseConfig ConfigureDatabase(const DNPParameters& dnp_parameters)
 {
-    DatabaseConfig config(10); // 10 of each type with default settings
-
+    // Manually initialize a DatabaseConfig object that only configures 8 binary inputs
+    DatabaseConfig config;  // Default constructor
+    
+    // Initialize 8 binary inputs by inserting them into the map
     for (size_t i = 0; i < 8; ++i)
     {
-        config.binary_input[i].clazz = static_cast<PointClass>(dnp_parameters.bi_class);
-        config.binary_input[i].svariation = (dnp_parameters.bi_static_type == 0) ? StaticBinaryVariation::Group1Var1 : StaticBinaryVariation::Group1Var2;
-        config.binary_input[i].evariation = static_cast<EventBinaryVariation>(dnp_parameters.bi_event_type);
+        BinaryConfig binaryConfig;
+        binaryConfig.clazz = static_cast<PointClass>(dnp_parameters.bi_class);
+        binaryConfig.svariation = (dnp_parameters.bi_static_type == 0) ? StaticBinaryVariation::Group1Var1 : StaticBinaryVariation::Group1Var2;
+        binaryConfig.evariation = static_cast<EventBinaryVariation>(dnp_parameters.bi_event_type);
+        // Insert the configuration for each binary input into the map
+        config.binary_input[i] = binaryConfig;
     }
+    
+    // No need to configure other types (double_binary, analog_input, etc.)
     return config;
 }
 
@@ -257,10 +264,10 @@ int main()
     db_result =  checkdnpupdated(pre_params);
     pre_params = db_result.first;
     
-    cout << "pre_params port:" << pre_params.port << endl;
-    cout << "pre_params local_addr:" << pre_params.local_addr << endl;
-    cout << "pre_params remote_addr:" << pre_params.remote_addr << endl;
-    cout << "pre_params response_timeout:" << pre_params.response_timeout << endl;
+    //cout << "pre_params port:" << pre_params.port << endl;
+    //cout << "pre_params local_addr:" << pre_params.local_addr << endl;
+    //cout << "pre_params remote_addr:" << pre_params.remote_addr << endl;
+    //cout << "pre_params response_timeout:" << pre_params.response_timeout << endl;
     
     while (true)
     {
@@ -289,8 +296,9 @@ int main()
                 }
                 catch(const std::exception& e)
                 {
-                    std::cerr << e.what() << '\n';
-                    return -1;
+                    //std::cerr << e.what() << '\n';
+                    //return -1;
+                    break;
                 }
             }
             else 
@@ -306,8 +314,9 @@ int main()
                 }
                 catch(const std::exception& e)
                 {
-                    std::cerr << e.what() << '\n';
-                    return -1;
+                    //std::cerr << e.what() << '\n';
+                    break;
+                    //return -1;
                 }    
             }
             
@@ -319,8 +328,8 @@ int main()
             // If you want a dedicated event buffer for binary inputs, use BinaryOnly with desired size
             //You can also use EventBufferConfig::AllTypes() if you have multiple event types (e.g., analog, counters, etc.), but since you are using binary inputs, BinaryOnly() might be sufficient.
 
-            config.outstation.eventBufferConfig = EventBufferConfig(100);
-            config.outstation.eventBufferConfig = EventBufferConfig::AllTypes(100);
+            config.outstation.eventBufferConfig = EventBufferConfig(100,0,0,0,0,0,0,0);
+            //config.outstation.eventBufferConfig = EventBufferConfig::AllTypes(100);
             
             // you can override an default outstation parameters here
             // in this example, we've enabled the oustation to use unsolicted reporting
@@ -358,9 +367,10 @@ int main()
                 if (db_result.second)  //parameters changed, need to reconfigure outstation ans restart
                 {
                     pre_params = db_result.first;
-                    cout << "params changed! shutdown outstation!" << endl;
+                    //cout << "params changed! shutdown outstation!" << endl;
                     break;
                 }
+                std::this_thread::sleep_for(std::chrono::milliseconds(1000)); // Adjust the duration as needed
             }
             
             outstation->Shutdown();

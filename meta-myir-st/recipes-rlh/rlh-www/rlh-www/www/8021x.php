@@ -65,6 +65,8 @@ $cable_phase2_auth = $cable_row['phase_2'];
 $cable_identity = $cable_row['identity'];
 $cable_anonymous_identity = $cable_row['anonymous_id'];
 $cable_passphrase = $cable_row['passphrase'];
+//$cable_auth_timeout    = $cable_row['auth_timeout'];
+//$cable_auth_interval   = $cable_row['reauth_interval'];
 
 $fiber_8021x_enable       = $fiber_row['enable'];
 $fiber_eap_method         = $fiber_row['eap'];
@@ -72,11 +74,15 @@ $fiber_phase2_auth        = $fiber_row['phase_2'];
 $fiber_identity           = $fiber_row['identity'];
 $fiber_anonymous_identity = $fiber_row['anonymous_id'];
 $fiber_passphrase         = $fiber_row['passphrase'];
+//$fiber_auth_timeout       = $fiber_row['auth_timeout'];
+//$fiber_auth_interval      = $fiber_row['reauth_interval'];
 
 $radius_server_ip         = $radius_row['ip'];
 $radius_server_port       = $radius_row['port'];
 $radius_shared_secret     = $radius_row['shared_key'];
-$nas_identifier          = $radius_row['nas_id'];
+$nas_identifier           = $radius_row['nas_id'];
+$auth_timeout             = $radius_row['auth_timeout'];
+$reauth_interval          = $radius_row['reauth_interval'];
 
 
 if ($cable_8021x_enable == 1) {
@@ -276,206 +282,236 @@ else if ($fiber_phase2_auth == 'MD5') {
     <?php require '_assets/includes/topnav-include.php'; ?>
 
     <div class="d-flex">
-        
         <?php require '_assets/includes/sidenav-include.php'; ?>
-
         <div class="content p-4">
-            <h2 class="mb-4">802.1x Authentication Settings</h2>
-            <div id="error_message_dnp" class="error_message">
+            <h2 class="mb-4">802.1x Authentication</h2>
+            <div id="error_message_wap" class="error_message">
                 <p>
                     <?php 
-                        $error_message_dnp = $_SESSION['error_message_dnp'];
-                        echo $error_message_dnp;
+                        $error_message_wap = $_SESSION['error_message_wap'];
+                        echo $error_message_wap;
                     ?>
                 </p>
             </div>
-            <div id="success_message_dnp" class="success_message">
+            <div id="success_message_wap" class="success_message">
                 <p>
                     <?php 
-                        $success_message_dnp = $_SESSION['success_message_dnp'];
-                        echo $success_message_dnp;
+                        $success_message_wap = $_SESSION['success_message_wap'];
+                        echo $success_message_wap;
                     ?>
                 </p>
             </div>
             
+            <div class="card mb-4">  
+                <div class="card-header bg-white font-weight-bold">
+		           Copper Port
+		        </div>
+                <div class="card-body">     
+		            <form action="_assets/admin/admin-wap-supplicant.php"  method="post">
+                        <div class="form-group row mb-0">
+                            <label class="col-sm-2 col-form-label"> </label>
+                            <div class="col-sm-10">
+		                        <div class="form-check">
+		                            <input class="form-check-input" type="checkbox" id="cable_8021x_enable" name="cable_8021x_enable" <?php echo $checked1; ?>>
+		                            <label class="form-check-label" for="cable_8021x_enable">
+		                                Enable 802.1x 
+		                            </label>
+		                        </div>
+                            </div>
+		                </div>
+                        
+                        <div class="form-group row">
+		                    <label for="cable_eap_method" class="col-sm-2 col-form-label"> EAP Method:</label>
+                            <div class="col-sm-10">
+                                <select class="form-control default_select" id="cable_eap_method" name="cable_eap_method" onchange="togglePhase2Auth()">
+                                        <option id="eap_method_type_cable_0" value="EAP-TLS"  <?php echo $chosen2; ?>>EAP-TLS</option>
+                                        <option id="eap_method_type_cable_1" value="EAP-TTLS" <?php echo $chosen3; ?>>EAP-TTLS</option>
+                                        <option id="eap_method_type_cable_2" value="PEAP"     <?php echo $chosen4; ?>>PEAP</option>
+                                        <option id="eap_method_type_cable_3" value="EAP-MD5"  <?php echo $chosen5; ?>>EAP-MD5</option>
+                                        <option id="eap_method_type_cable_4" value="LEAP"     <?php echo $chosen6; ?>>LEAP</option>
+                                </select>
+                            </div>
+		                </div>
+                            
+                        <div class="form-group row">
+		                    <label for="cable_phase2_auth" class="col-sm-2 col-form-label"> Phase 2 Auth (Inner Auth):</label>
+                            <div class="col-sm-10">
+                                <select class="form-control default_select" id="cable_phase2_auth" name="cable_phase2_auth" disabled>
+                                        <option id="phase2-auth_cable_0" value="MSCHAPV2"  <?php echo $chosen7; ?>>MSCHAPV2</option>
+                                        <option id="phase2-auth_cable_1" value="PAP"       <?php echo $chosen8; ?>>PAP</option>
+                                        <option id="phase2-auth_cable_2" value="CHAP"      <?php echo $chosen9; ?>>CHAP</option>
+                                        <option id="phase2-auth_cable_3" value="GTC"       <?php echo $chosen10; ?>>GTC</option>
+                                        <option id="phase2-auth_cable_4" value="MD5"       <?php echo $chosen11; ?>>MD5</option>
+                                </select>
+                            </div>
+		                </div>
+                        
+                        <div class="form-group row">
+		                    <label for="cable_identity" class="col-sm-2 col-form-label">Identity:</label>
+		                    <div class="col-sm-10">
+		                        <input type="text" class="form-control" id="cable_identity" name="cable_identity" value="<?php echo $cable_identity; ?>">
+		                    </div>
+		                </div>
+                        
+                        <div class="form-group row">
+		                    <label for="cable_anonymous_identity" class="col-sm-2 col-form-label">Anonymous Identity:</label>
+		                    <div class="col-sm-10">
+		                        <input type="text" class="form-control" id="cable_anonymous_identity" name="cable_anonymous_identity" value="<?php echo $cable_anonymous_identity; ?>">
+		                    </div>
+		                </div>
+                        
+                        <div class="form-group row">
+		                    <label for="cable_passphrase" class="col-sm-2 col-form-label">Password:</label>
+		                    <div class="col-sm-10">
+		                        <input type="text" class="form-control" id="cable_passphrase" name="cable_passphrase" value="<?php echo $cable_passphrase; ?>">
+		                    </div>
+		                </div>
+                        
+                </div>
+            </div> 
+            
+            <div class="card mb-4">
+                <div class="card-header bg-white font-weight-bold">
+		           Fiber Port
+		        </div>
+                <div class="card-body">    
+                        <div class="form-group row mb-0">
+                            <label for="form-check" class="col-sm-2 col-form-label"></label>
+                            <div class="col-sm-10">
+		                    <div class="form-check">
+		                        <input class="form-check-input" type="checkbox" id="fiber_8021x_enable" name="fiber_8021x_enable" <?php echo $checked51; ?>>
+		                        <label class="form-check-label" for="fiber_8021x_enable">
+		                            Enable 802.1x 
+		                        </label>
+		                    </div>
+                            </div>
+		                </div>
+                        
+                        <div class="form-group row">
+		                    <label for="fiber_eap_method" class="col-sm-2 col-form-label"> EAP Method:</label>
+                            <div class="col-sm-10">
+                                <select class="form-control default_select" id="fiber_eap_method" name="fiber_eap_method" onchange="togglePhase2Auth2()">
+                                        <option id="eap_method_type_fiber_0" value="EAP-TLS"  <?php echo $chosen52; ?>>EAP-TLS</option>
+                                        <option id="eap_method_type_fiber_1" value="EAP-TTLS" <?php echo $chosen53; ?>>EAP-TTLS</option>
+                                        <option id="eap_method_type_fiber_2" value="PEAP"     <?php echo $chosen54; ?>>PEAP</option>
+                                        <option id="eap_method_type_fiber_3" value="EAP-MD5"  <?php echo $chosen55; ?>>EAP-MD5</option>
+                                        <option id="eap_method_type_fiber_4" value="LEAP"     <?php echo $chosen56; ?>>LEAP</option>
+                                </select>
+                            </div>
+		                </div>
+                        
+                        <div class="form-group row">
+		                    <label for="fiber_phase2_auth" class="col-sm-2 col-form-label"> Phase 2 Auth (Inner Auth):</label>
+                            <div class="col-sm-10">
+                                <select class="form-control default_select" id="fiber_phase2_auth" name="fiber_phase2_auth" disabled>
+                                        <option id="phase2-auth_fiber_0" value="MSCHAPV2"  <?php echo $chosen57; ?>>MSCHAPV2</option>
+                                        <option id="phase2-auth_fiber_1" value="PAP"       <?php echo $chosen58; ?>>PAP</option>
+                                        <option id="phase2-auth_fiber_2" value="CHAP"      <?php echo $chosen59; ?>>CHAP</option>
+                                        <option id="phase2-auth_fiber_3" value="GTC"       <?php echo $chosen60; ?>>GTC</option>
+                                        <option id="phase2-auth_fiber_4" value="MD5"       <?php echo $chosen60; ?>>MD5</option>
+                                </select>
+                            </div>
+		                </div>
+                        
+                        <div class="form-group row">
+		                    <label for="fiber_identity" class="col-sm-2 col-form-label">Identity:</label>
+		                    <div class="col-sm-10">
+		                        <input type="text" class="form-control" id="fiber_identity" name="fiber_identity" value="<?php echo $fiber_identity; ?>">
+		                    </div>
+		                </div>
+                        
+                        <div class="form-group row">
+		                    <label for="fiber_anonymous_identity" class="col-sm-2 col-form-label">Anonymous Identity:</label>
+		                    <div class="col-sm-10">
+		                        <input type="text" class="form-control" id="fiber_anonymous_identity" name="fiber_anonymous_identity" value="<?php echo $fiber_anonymous_identity; ?>">
+		                    </div>
+		                </div>
+                        
+                        <div class="form-group row">
+		                    <label for="fiber_passphrase" class="col-sm-2 col-form-label">Password:</label>
+		                    <div class="col-sm-10">
+		                        <input type="text" class="form-control" id="fiber_passphrase" name="fiber_passphrase" value="<?php echo $fiber_passphrase; ?>">
+		                    </div>
+		                </div>
+                </div>
+            </div>
+            
+            <div class="card mb-4">
+                <div class="card-header bg-white font-weight-bold">
+		               RADIUS Server Settings
+		        </div>
+                <div class="card-body">   
+                        <div class="form-group row">
+		                    <label for="radius_server_ip" class="col-sm-2 col-form-label">RADIUS Server IP:</label>
+		                    <div class="col-sm-10">
+		                        <input type="text" class="form-control" id="radius_server_ip" name="radius_server_ip" value="<?php echo $radius_server_ip; ?>">
+		                    </div>
+		                </div>
+                        
+                        <div class="form-group row">
+		                    <label for="radius_server_port" class="col-sm-2 col-form-label">RADIUS Server Port:</label>
+		                    <div class="col-sm-10">
+		                        <input type="number" class="form-control" id="radius_server_port" name="radius_server_port" value="<?php echo $radius_server_port; ?>">
+		                    </div>
+		                </div>
+                        
+                        <div class="form-group row">
+		                    <label for="radius_shared_secret" class="col-sm-2 col-form-label">Shared Secret:</label>
+		                    <div class="col-sm-10">
+		                        <input type="text" class="form-control" id="radius_shared_secret" name="radius_shared_secret" value="<?php echo $radius_shared_secret; ?>">
+		                    </div>
+		                </div>
+                        
+                        <div class="form-group row">
+		                    <label for="nas_identifier" class="col-sm-2 col-form-label">NAS Identifier:</label>
+		                    <div class="col-sm-10">
+		                        <input type="text" class="form-control" id="nas_identifier" name="nas_identifier" value="<?php echo $nas_identifier; ?>">
+		                    </div>
+		                </div>
+                        
+                        <div class="form-group row">
+		                    <label for="auth_timeout" class="col-sm-2 col-form-label">Auth Timeout (s):</label>
+		                    <div class="col-sm-10">
+		                        <input type="text" class="form-control" id="auth_timeout" name="auth_timeout" value="<?php echo $auth_timeout; ?>">
+		                    </div>
+		                </div>
+                        
+                        <div class="form-group row">
+		                    <label for="reauth_interval" class="col-sm-2 col-form-label">Re-auth Interval(s):</label>
+		                    <div class="col-sm-10">
+		                        <input type="text" class="form-control" id="reauth_interval" name="reauth_interval" value="<?php echo $reauth_interval; ?>">
+		                    </div>
+		                </div>
+                </div>
+            </div>                
             <div class="card mb-4">            
-		        <form action="_assets/admin/admin-wap-supplicant.php"  method="post">
-			        <strong><h3>Cable Port </h3></strong>
-                    <hr>
-		            <div class="col-sm-12">
-		                <div class="form-check">
-		                    <input class="form-check-input" type="checkbox" id="cable_8021x_enable" name="cable_8021x_enable" <?php echo $checked1; ?>>
-		                    <label class="form-check-label" for="cable_8021x_enable">
-		                        Enable 802.1x 
-		                    </label>
-		                </div>
-		            </div>
-                    
-                    <div class="form-group row">
-		                <label for="cable_eap_method" class="col-sm-2 col-form-label"> EAP Method:</label>
-                        <div class="col-sm-10">
-                            <select class="form-control default_select" id="cable_eap_method" name="cable_eap_method" onchange="togglePhase2Auth()">
-                                    <option id="eap_method_type_cable_0" value="EAP-TLS"  <?php echo $chosen2; ?>>EAP-TLS</option>
-                                    <option id="eap_method_type_cable_1" value="EAP-TTLS" <?php echo $chosen3; ?>>EAP-TTLS</option>
-                                    <option id="eap_method_type_cable_2" value="PEAP"     <?php echo $chosen4; ?>>PEAP</option>
-                                    <option id="eap_method_type_cable_3" value="EAP-MD5"  <?php echo $chosen5; ?>>EAP-MD5</option>
-                                    <option id="eap_method_type_cable_4" value="LEAP"     <?php echo $chosen6; ?>>LEAP</option>
-                            </select>
+                        <div class="alert alert-warning alert-dismissible">
+                        	If certificate is not available, you may upload it via the Certificates page.
+                        </div> 
+                        <div class="form-group row">
+                            <label for="message_cable" class="col-sm-2 col-form-label">Private Key file:</label>
+                            <div class="col-sm-10">
+                                <span class="form-control-plaintext" id="message_cable"><?php echo $client_key_presence ?></span>
+                            </div>
+                            <label for="message_cable" class="col-sm-2 col-form-label">CA Certificate::</label>
+                            <div class="col-sm-10">
+                                <span class="form-control-plaintext" id="message_cable"><?php echo $ca_crt_presence ?></span>
+                            </div>
+                            <label for="message_cable" class="col-sm-2 col-form-label">Client Certificate::</label>
+                            <div class="col-sm-10">
+                                <span class="form-control-plaintext" id="message_cable"><?php echo $client_crt_presence ?></span>
+                            </div>
                         </div>
-		            </div>
-                    
-                    <div class="form-group row">
-		                <label for="cable_phase2_auth" class="col-sm-2 col-form-label"> Phase 2 Auth (Inner Auth):</label>
-                        <div class="col-sm-10">
-                            <select class="form-control default_select" id="cable_phase2_auth" name="cable_phase2_auth" disabled>
-                                    <option id="phase2-auth_cable_0" value="MSCHAPV2"  <?php echo $chosen7; ?>>MSCHAPV2</option>
-                                    <option id="phase2-auth_cable_1" value="PAP"       <?php echo $chosen8; ?>>PAP</option>
-                                    <option id="phase2-auth_cable_2" value="CHAP"      <?php echo $chosen9; ?>>CHAP</option>
-                                    <option id="phase2-auth_cable_3" value="GTC"       <?php echo $chosen10; ?>>GTC</option>
-                                    <option id="phase2-auth_cable_4" value="MD5"       <?php echo $chosen11; ?>>MD5</option>
-                            </select>
+            </div>
+            <div class="card mb-4">
+            
+                        <div class="card-footer bg-white">
+                            <button type="submit" id="save_button" class="btn btn-primary btn-lg" name="submit">Save</button>
                         </div>
-		            </div>
-                    
-                    <div class="form-group row">
-		                <label for="cable_identity" class="col-sm-2 col-form-label">Identity:</label>
-		                <div class="col-sm-10">
-		                    <input type="text" class="form-control" id="cable_identity" name="cable_identity" value="<?php echo $cable_identity; ?>">
-		                </div>
-		            </div>
-                    
-                    <div class="form-group row">
-		                <label for="cable_anonymous_identity" class="col-sm-2 col-form-label">Anonymous Identity:</label>
-		                <div class="col-sm-10">
-		                    <input type="text" class="form-control" id="cable_anonymous_identity" name="cable_anonymous_identity" value="<?php echo $cable_anonymous_identity; ?>">
-		                </div>
-		            </div>
-                    
-                    <div class="form-group row">
-		                <label for="cable_passphrase" class="col-sm-2 col-form-label">Password:</label>
-		                <div class="col-sm-10">
-		                    <input type="text" class="form-control" id="cable_passphrase" name="cable_passphrase" value="<?php echo $cable_passphrase; ?>">
-		                </div>
-		            </div>
-                    
-                    <hr>
-                    
-                    <strong><h3>Fiber Port </h3></strong>
-                    <hr>
-		            <div class="col-sm-12">
-		                <div class="form-check">
-		                    <input class="form-check-input" type="checkbox" id="fiber_8021x_enable" name="fiber_8021x_enable" <?php echo $checked51; ?>>
-		                    <label class="form-check-label" for="fiber_8021x_enable">
-		                        Enable 802.1x 
-		                    </label>
-		                </div>
-		            </div>
-                    
-                    <div class="form-group row">
-		                <label for="fiber_eap_method" class="col-sm-2 col-form-label"> EAP Method:</label>
-                        <div class="col-sm-10">
-                            <select class="form-control default_select" id="fiber_eap_method" name="fiber_eap_method" onchange="togglePhase2Auth2()">
-                                    <option id="eap_method_type_fiber_0" value="EAP-TLS"  <?php echo $chosen52; ?>>EAP-TLS</option>
-                                    <option id="eap_method_type_fiber_1" value="EAP-TTLS" <?php echo $chosen53; ?>>EAP-TTLS</option>
-                                    <option id="eap_method_type_fiber_2" value="PEAP"     <?php echo $chosen54; ?>>PEAP</option>
-                                    <option id="eap_method_type_fiber_3" value="EAP-MD5"  <?php echo $chosen55; ?>>EAP-MD5</option>
-                                    <option id="eap_method_type_fiber_4" value="LEAP"     <?php echo $chosen56; ?>>LEAP</option>
-                            </select>
-                        </div>
-		            </div>
-                    
-                    <div class="form-group row">
-		                <label for="fiber_phase2_auth" class="col-sm-2 col-form-label"> Phase 2 Auth (Inner Auth):</label>
-                        <div class="col-sm-10">
-                            <select class="form-control default_select" id="fiber_phase2_auth" name="fiber_phase2_auth" disabled>
-                                    <option id="phase2-auth_fiber_0" value="MSCHAPV2"  <?php echo $chosen57; ?>>MSCHAPV2</option>
-                                    <option id="phase2-auth_fiber_1" value="PAP"       <?php echo $chosen58; ?>>PAP</option>
-                                    <option id="phase2-auth_fiber_2" value="CHAP"      <?php echo $chosen59; ?>>CHAP</option>
-                                    <option id="phase2-auth_fiber_3" value="GTC"       <?php echo $chosen60; ?>>GTC</option>
-                                    <option id="phase2-auth_fiber_4" value="MD5"       <?php echo $chosen60; ?>>MD5</option>
-                            </select>
-                        </div>
-		            </div>
-                    
-                    <div class="form-group row">
-		                <label for="fiber_identity" class="col-sm-2 col-form-label">Identity:</label>
-		                <div class="col-sm-10">
-		                    <input type="text" class="form-control" id="fiber_identity" name="fiber_identity" value="<?php echo $fiber_identity; ?>">
-		                </div>
-		            </div>
-                    
-                    <div class="form-group row">
-		                <label for="fiber_anonymous_identity" class="col-sm-2 col-form-label">Anonymous Identity:</label>
-		                <div class="col-sm-10">
-		                    <input type="text" class="form-control" id="fiber_anonymous_identity" name="fiber_anonymous_identity" value="<?php echo $fiber_anonymous_identity; ?>">
-		                </div>
-		            </div>
-                    
-                    <div class="form-group row">
-		                <label for="fiber_passphrase" class="col-sm-2 col-form-label">Password:</label>
-		                <div class="col-sm-10">
-		                    <input type="text" class="form-control" id="fiber_passphrase" name="fiber_passphrase" value="<?php echo $fiber_passphrase; ?>">
-		                </div>
-		            </div>
-                    
-                    <hr>
-                    
-                    <strong><h3>RADIUS Server Settings </h3></strong>
-                    <hr>
-                    
-                    <div class="form-group row">
-		                <label for="radius_server_ip" class="col-sm-2 col-form-label">RADIUS Server IP:</label>
-		                <div class="col-sm-10">
-		                    <input type="text" class="form-control" id="radius_server_ip" name="radius_server_ip" value="<?php echo $radius_server_ip; ?>">
-		                </div>
-		            </div>
-                    
-                    <div class="form-group row">
-		                <label for="radius_server_port" class="col-sm-2 col-form-label">RADIUS Server Port:</label>
-		                <div class="col-sm-10">
-		                    <input type="number" class="form-control" id="radius_server_port" name="radius_server_port" value="<?php echo $radius_server_port; ?>">
-		                </div>
-		            </div>
-                    
-                    <div class="form-group row">
-		                <label for="radius_shared_secret" class="col-sm-2 col-form-label">Shared Secret:</label>
-		                <div class="col-sm-10">
-		                    <input type="text" class="form-control" id="radius_shared_secret" name="radius_shared_secret" value="<?php echo $radius_shared_secret; ?>">
-		                </div>
-		            </div>
-                    
-                    <div class="form-group row">
-		                <label for="nas_identifier" class="col-sm-2 col-form-label">NAS Identifier:</label>
-		                <div class="col-sm-10">
-		                    <input type="text" class="form-control" id="nas_identifier" name="nas_identifier" value="<?php echo $nas_identifier; ?>">
-		                </div>
-		            </div>
-
-                    <hr>
-                    <div class="alert alert-warning alert-dismissible">
-                    	If certificate is not available, you may upload it via the Certificates page.
-                    </div> 
-                    <div class="form-group row">
-                        <label for="message_cable" class="col-sm-2 col-form-label">Private Key file:</label>
-                        <div class="col-sm-10">
-                            <span class="form-control-plaintext" id="message_cable"><?php echo $client_key_presence ?></span>
-                        </div>
-                        <label for="message_cable" class="col-sm-2 col-form-label">CA Certificate::</label>
-                        <div class="col-sm-10">
-                            <span class="form-control-plaintext" id="message_cable"><?php echo $ca_crt_presence ?></span>
-                        </div>
-                        <label for="message_cable" class="col-sm-2 col-form-label">Client Certificate::</label>
-                        <div class="col-sm-10">
-                            <span class="form-control-plaintext" id="message_cable"><?php echo $client_crt_presence ?></span>
-                        </div>
-                    </div>
-                    
-                    <div class="card-footer bg-white">
-                        <button type="submit" id="save_button" class="btn btn-primary btn-lg" name="submit">Save</button>
-                    </div>
-		        </form>
-                <!-- end form -->
-		    </div>
+		            </form>
+                      <!-- end form -->
+		    </div>    
+            
         </div>
     </div>
     

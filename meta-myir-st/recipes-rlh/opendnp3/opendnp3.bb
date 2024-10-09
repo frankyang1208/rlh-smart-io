@@ -21,26 +21,6 @@ inherit cmake update-rc.d systemd
 
 EXTRA_OECMAKE += "-DDNP3_EXAMPLES=ON"
 
-#do_install() {
-#    # Create necessary directories
-#    install -d ${D}${libdir}
-#
-#    # Build the library and install it into the appropriate directory
-#    # install -m 0755 ${B}/cpp/lib/libopendnp3.so ${D}${libdir}/libopendnp3.so.${PV}
-#    install -m 0755 ${B}/cpp/lib/libopendnp3.so.3.1.2 ${D}${libdir}/libopendnp3.so.3.1.2
-#    
-#    # Create a symlink for the .so file
-#    ln -sf libopendnp3.so.3.1.2 ${D}${libdir}/libopendnp3.so.3
-#    ln -sf libopendnp3.so.3  ${D}${libdir}/libopendnp3.so
-#    
-#    install -d ${D}${bindir}
-#    install -m 0755 ${B}/cpp/examples/outstation/opendnp3-outstation ${D}${bindir}/opendnp3-outstation
-#    
-#    install -d ${D}${systemd_system_unitdir}
-#    install -m 0644 ${WORKDIR}/opendnp3-outstation.service  ${D}${systemd_system_unitdir}
-#}
-
-
 do_install() {
     # Create necessary directories
     install -d ${D}${libdir}
@@ -51,14 +31,34 @@ do_install() {
     
     # Create a symlink for the .so file
     ln -sf libopendnp3.so.3.1.2 ${D}${libdir}/libopendnp3.so.3
-    ln -sf libopendnp3.so.3.1.2 ${D}${libdir}/libopendnp3.so
+    ln -sf libopendnp3.so.3  ${D}${libdir}/libopendnp3.so
     
-   # install -d ${D}${bindir}
-   # install -m 0755 ${B}/cpp/examples/outstation/opendnp3-outstation ${D}${bindir}/opendnp3-outstation
+    install -d ${D}${bindir}
+    install -m 0755 ${B}/cpp/examples/outstation/opendnp3-outstation ${D}${bindir}/opendnp3-outstation
     
-   # install -d ${D}${systemd_system_unitdir}
-   # install -m 0644 ${WORKDIR}/opendnp3-outstation.service  ${D}${systemd_system_unitdir}
+    install -d ${D}${systemd_system_unitdir}
+    install -m 0644 ${WORKDIR}/opendnp3-outstation.service  ${D}${systemd_system_unitdir}
 }
+
+#The below is for debug
+#do_install() {
+#    # Create necessary directories
+#    install -d ${D}${libdir}
+#
+#    # Build the library and install it into the appropriate directory
+#    # install -m 0755 ${B}/cpp/lib/libopendnp3.so ${D}${libdir}/libopendnp3.so.${PV}
+#    install -m 0755 ${B}/cpp/lib/libopendnp3.so.3.1.2 ${D}${libdir}/libopendnp3.so.3.1.2
+#    
+#    # Create a symlink for the .so file
+#    ln -sf libopendnp3.so.3.1.2 ${D}${libdir}/libopendnp3.so.3
+#    ln -sf libopendnp3.so.3.1.2 ${D}${libdir}/libopendnp3.so
+#    
+#   # install -d ${D}${bindir}
+#   # install -m 0755 ${B}/cpp/examples/outstation/opendnp3-outstation ${D}${bindir}/opendnp3-outstation
+#    
+#   # install -d ${D}${systemd_system_unitdir}
+#   # install -m 0644 ${WORKDIR}/opendnp3-outstation.service  ${D}${systemd_system_unitdir}
+#}
 
 SYSTEMD_PACKAGES = "${PN}"
 INITSCRIPT_PACKAGES = "${PN}"
@@ -86,8 +86,10 @@ FILES_${PN}-dbg += "${libdir}/.debug"
 #                 ${libdir}/libopendnp3.so  \
 #                 ${bindir}/opendnp3-outstation \
 #                 ${systemd_system_unitdir}/opendnp3-outstation.service \
-#                 "                 
+#                 "  
+               
 RDEPENDS:${PN} = ""
+
 
 
 

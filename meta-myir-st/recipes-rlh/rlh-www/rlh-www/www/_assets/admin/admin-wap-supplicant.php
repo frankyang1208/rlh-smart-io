@@ -20,6 +20,8 @@ if (isset($_POST['submit'])) { // the form was actually submitted
     $cable_identity           = addcslashes($_POST['cable_identity'], "'"); 
     $cable_anonymous_identity = addcslashes($_POST['cable_anonymous_identity'], "'"); 
     $cable_passphrase         = addcslashes($_POST['cable_passphrase'], "'");
+    //$cable_auth_timeout       = $_POST['cable_auth_timeout'];
+    //$cable_auth_interval      = $_POST['cable_auth_interval'];
     
     //$fiber_8021x_enable       = $_POST['fiber_8021x_enable']; 
    // echo "$fiber_8021x_enable<br>";
@@ -29,10 +31,13 @@ if (isset($_POST['submit'])) { // the form was actually submitted
     $fiber_anonymous_identity = addcslashes($_POST['fiber_anonymous_identity'], "'");
     $fiber_passphrase         = addcslashes($_POST['fiber_passphrase'], "'");
     
+    
     $radius_server_ip         = addcslashes($_POST['radius_server_ip'], "'");
     $radius_server_port       = $_POST['radius_server_port'];
     $radius_shared_secret     = addcslashes($_POST['radius_shared_secret'], "'");
-    $nas_identifier           = addcslashes($_POST['nas_identifier'], "'");  
+    $nas_identifier           = addcslashes($_POST['nas_identifier'], "'"); 
+    $auth_timeout             = $_POST['auth_timeout'];
+    $reauth_interval            = $_POST['reauth_interval'];    
     
     
     if ( isset($_POST['cable_8021x_enable']) ) { // enable of cable
@@ -43,24 +48,25 @@ if (isset($_POST['submit'])) { // the form was actually submitted
     }  
 
     if ( isset($_POST['fiber_8021x_enable']) ) { // enable fiber   
-        $sql_fiber = "UPDATE wap_supplicant SET enable = 1, eap = '$fiber_eap_method', phase_2 = '$fiber_phase2_auth', identity = '$fiber_identity', anonymous_id = '$fiber_anonymous_identity', passphrase = '$fiber_passphrase' WHERE id = 2;";
+        $sql_fiber = "UPDATE wap_supplicant SET enable = 1, eap = '$fiber_eap_method', phase_2 = '$fiber_phase2_auth', identity = '$fiber_identity', anonymous_id = '$fiber_anonymous_identity', passphrase = '$fiber_passphrase'  WHERE id = 2;";
     }
     else {
         $sql_cable = "UPDATE wap_supplicant SET enable = 0 WHERE id = 2;";    
     }
 
-    $sql_radius= "UPDATE radius_server SET ip = '$radius_server_ip', port = $radius_server_port, shared_key = '$radius_shared_secret', nas_id = '$nas_identifier';";
+    $sql_radius= "UPDATE radius_server SET ip = '$radius_server_ip', port = $radius_server_port, shared_key = '$radius_shared_secret', nas_id = '$nas_identifier', auth_timeout = $auth_timeout, reauth_interval = $reauth_interval;";
+    $sql_updated = "UPDATE updated SET wap = 1;"; 
 
     //if ( mysqli_query($con, $sql_cable) && mysqli_query($con, $sql_fiber) && mysqli_query($con, $sql_radius)) {
-    if ( mysqli_query($con, $sql_cable) && mysqli_query($con, $sql_fiber) && mysqli_query($con, $sql_radius)) {    
+    if ( mysqli_query($con, $sql_cable) && mysqli_query($con, $sql_fiber) && mysqli_query($con, $sql_radius) && mysqli_query($con, $sql_updated)) {    
         // nothing
     }
     else {
         echo "ERROR: Was not able to execute $sql. " . mysqli_error($link);
     }
     
-    $_SESSION['success_message_dnp'] = 'You successfully updated the 802.1x Authentication configuration.'; // *** success message
-    $_SESSION['error_message_dnp'] = ''; // *** clear the error message because it was successful
+    $_SESSION['success_message_wap'] = 'You successfully updated the 802.1x Authentication configuration.'; // *** success message
+    $_SESSION['error_message_wap'] = ''; // *** clear the error message because it was successful
     
 }
 

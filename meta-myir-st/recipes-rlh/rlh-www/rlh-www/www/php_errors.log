@@ -1055,3 +1055,1280 @@
 [30-Sep-2024 10:35:37 America/Los_Angeles] PHP Warning:  Undefined variable $chosen59 in /var/www/8021x.php on line 393
 [30-Sep-2024 10:35:37 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 394
 [30-Sep-2024 10:35:37 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 395
+[30-Sep-2024 11:12:51 America/Los_Angeles] PHP Warning:  Undefined array key "success_message" in /var/www/login.php on line 56
+[30-Sep-2024 11:12:51 America/Los_Angeles] PHP Warning:  Undefined array key "login_error_message" in /var/www/login.php on line 57
+[30-Sep-2024 11:12:54 America/Los_Angeles] PHP Warning:  Undefined array key "success_message" in /var/www/login.php on line 56
+[30-Sep-2024 11:12:54 America/Los_Angeles] PHP Warning:  Undefined array key "login_error_message" in /var/www/login.php on line 57
+[30-Sep-2024 11:13:19 America/Los_Angeles] PHP Warning:  Undefined array key "success_message" in /var/www/login.php on line 56
+[30-Sep-2024 11:13:19 America/Los_Angeles] PHP Warning:  Undefined array key "login_error_message" in /var/www/login.php on line 57
+[30-Sep-2024 11:13:22 America/Los_Angeles] PHP Warning:  Undefined array key "success_message" in /var/www/login.php on line 56
+[30-Sep-2024 11:13:22 America/Los_Angeles] PHP Warning:  Undefined array key "login_error_message" in /var/www/login.php on line 57
+[30-Sep-2024 12:34:07 America/Los_Angeles] PHP Warning:  Undefined array key "success_message" in /var/www/login.php on line 56
+[30-Sep-2024 12:34:07 America/Los_Angeles] PHP Warning:  Undefined array key "login_error_message" in /var/www/login.php on line 57
+[30-Sep-2024 12:34:12 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 12:34:12 America/Los_Angeles] PHP Warning:  Undefined variable $host_name in /var/www/overview.php on line 74
+[30-Sep-2024 12:34:20 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 12:34:20 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_dnp" in /var/www/8021x.php on line 287
+[30-Sep-2024 12:34:20 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_dnp" in /var/www/8021x.php on line 295
+[30-Sep-2024 12:34:20 America/Los_Angeles] PHP Warning:  Undefined variable $chosen7 in /var/www/8021x.php on line 331
+[30-Sep-2024 12:34:20 America/Los_Angeles] PHP Warning:  Undefined variable $chosen8 in /var/www/8021x.php on line 332
+[30-Sep-2024 12:34:20 America/Los_Angeles] PHP Warning:  Undefined variable $chosen9 in /var/www/8021x.php on line 333
+[30-Sep-2024 12:34:20 America/Los_Angeles] PHP Warning:  Undefined variable $chosen10 in /var/www/8021x.php on line 334
+[30-Sep-2024 12:34:20 America/Los_Angeles] PHP Warning:  Undefined variable $chosen11 in /var/www/8021x.php on line 335
+[30-Sep-2024 12:34:20 America/Los_Angeles] PHP Warning:  Undefined variable $chosen57 in /var/www/8021x.php on line 391
+[30-Sep-2024 12:34:20 America/Los_Angeles] PHP Warning:  Undefined variable $chosen58 in /var/www/8021x.php on line 392
+[30-Sep-2024 12:34:20 America/Los_Angeles] PHP Warning:  Undefined variable $chosen59 in /var/www/8021x.php on line 393
+[30-Sep-2024 12:34:20 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 394
+[30-Sep-2024 12:34:20 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 395
+[30-Sep-2024 13:18:40 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 13:18:40 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_dnp" in /var/www/8021x.php on line 291
+[30-Sep-2024 13:18:40 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_dnp" in /var/www/8021x.php on line 299
+[30-Sep-2024 13:18:40 America/Los_Angeles] PHP Warning:  Undefined variable $chosen7 in /var/www/8021x.php on line 335
+[30-Sep-2024 13:18:40 America/Los_Angeles] PHP Warning:  Undefined variable $chosen8 in /var/www/8021x.php on line 336
+[30-Sep-2024 13:18:40 America/Los_Angeles] PHP Warning:  Undefined variable $chosen9 in /var/www/8021x.php on line 337
+[30-Sep-2024 13:18:40 America/Los_Angeles] PHP Warning:  Undefined variable $chosen10 in /var/www/8021x.php on line 338
+[30-Sep-2024 13:18:40 America/Los_Angeles] PHP Warning:  Undefined variable $chosen11 in /var/www/8021x.php on line 339
+[30-Sep-2024 13:18:40 America/Los_Angeles] PHP Warning:  Undefined variable $chosen57 in /var/www/8021x.php on line 409
+[30-Sep-2024 13:18:40 America/Los_Angeles] PHP Warning:  Undefined variable $chosen58 in /var/www/8021x.php on line 410
+[30-Sep-2024 13:18:40 America/Los_Angeles] PHP Warning:  Undefined variable $chosen59 in /var/www/8021x.php on line 411
+[30-Sep-2024 13:18:40 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 412
+[30-Sep-2024 13:18:40 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 413
+[30-Sep-2024 13:19:34 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 13:19:34 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_dnp" in /var/www/8021x.php on line 291
+[30-Sep-2024 13:19:34 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_dnp" in /var/www/8021x.php on line 299
+[30-Sep-2024 13:19:34 America/Los_Angeles] PHP Warning:  Undefined variable $chosen7 in /var/www/8021x.php on line 335
+[30-Sep-2024 13:19:34 America/Los_Angeles] PHP Warning:  Undefined variable $chosen8 in /var/www/8021x.php on line 336
+[30-Sep-2024 13:19:34 America/Los_Angeles] PHP Warning:  Undefined variable $chosen9 in /var/www/8021x.php on line 337
+[30-Sep-2024 13:19:34 America/Los_Angeles] PHP Warning:  Undefined variable $chosen10 in /var/www/8021x.php on line 338
+[30-Sep-2024 13:19:34 America/Los_Angeles] PHP Warning:  Undefined variable $chosen11 in /var/www/8021x.php on line 339
+[30-Sep-2024 13:19:34 America/Los_Angeles] PHP Warning:  Undefined variable $chosen57 in /var/www/8021x.php on line 409
+[30-Sep-2024 13:19:34 America/Los_Angeles] PHP Warning:  Undefined variable $chosen58 in /var/www/8021x.php on line 410
+[30-Sep-2024 13:19:34 America/Los_Angeles] PHP Warning:  Undefined variable $chosen59 in /var/www/8021x.php on line 411
+[30-Sep-2024 13:19:34 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 412
+[30-Sep-2024 13:19:34 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 413
+[30-Sep-2024 13:24:29 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 13:24:29 America/Los_Angeles] PHP Warning:  Undefined variable $chosen7 in /var/www/8021x.php on line 335
+[30-Sep-2024 13:24:29 America/Los_Angeles] PHP Warning:  Undefined variable $chosen8 in /var/www/8021x.php on line 336
+[30-Sep-2024 13:24:29 America/Los_Angeles] PHP Warning:  Undefined variable $chosen9 in /var/www/8021x.php on line 337
+[30-Sep-2024 13:24:29 America/Los_Angeles] PHP Warning:  Undefined variable $chosen10 in /var/www/8021x.php on line 338
+[30-Sep-2024 13:24:29 America/Los_Angeles] PHP Warning:  Undefined variable $chosen11 in /var/www/8021x.php on line 339
+[30-Sep-2024 13:24:29 America/Los_Angeles] PHP Warning:  Undefined variable $chosen57 in /var/www/8021x.php on line 409
+[30-Sep-2024 13:24:29 America/Los_Angeles] PHP Warning:  Undefined variable $chosen58 in /var/www/8021x.php on line 410
+[30-Sep-2024 13:24:29 America/Los_Angeles] PHP Warning:  Undefined variable $chosen59 in /var/www/8021x.php on line 411
+[30-Sep-2024 13:24:29 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 412
+[30-Sep-2024 13:24:29 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 413
+[30-Sep-2024 13:25:31 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 13:25:31 America/Los_Angeles] PHP Warning:  Undefined variable $chosen7 in /var/www/8021x.php on line 335
+[30-Sep-2024 13:25:31 America/Los_Angeles] PHP Warning:  Undefined variable $chosen8 in /var/www/8021x.php on line 336
+[30-Sep-2024 13:25:31 America/Los_Angeles] PHP Warning:  Undefined variable $chosen9 in /var/www/8021x.php on line 337
+[30-Sep-2024 13:25:31 America/Los_Angeles] PHP Warning:  Undefined variable $chosen10 in /var/www/8021x.php on line 338
+[30-Sep-2024 13:25:31 America/Los_Angeles] PHP Warning:  Undefined variable $chosen11 in /var/www/8021x.php on line 339
+[30-Sep-2024 13:25:31 America/Los_Angeles] PHP Warning:  Undefined variable $chosen57 in /var/www/8021x.php on line 409
+[30-Sep-2024 13:25:31 America/Los_Angeles] PHP Warning:  Undefined variable $chosen58 in /var/www/8021x.php on line 410
+[30-Sep-2024 13:25:31 America/Los_Angeles] PHP Warning:  Undefined variable $chosen59 in /var/www/8021x.php on line 411
+[30-Sep-2024 13:25:31 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 412
+[30-Sep-2024 13:25:31 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 413
+[30-Sep-2024 13:34:35 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 13:34:35 America/Los_Angeles] PHP Warning:  Undefined variable $chosen7 in /var/www/8021x.php on line 335
+[30-Sep-2024 13:34:35 America/Los_Angeles] PHP Warning:  Undefined variable $chosen8 in /var/www/8021x.php on line 336
+[30-Sep-2024 13:34:35 America/Los_Angeles] PHP Warning:  Undefined variable $chosen9 in /var/www/8021x.php on line 337
+[30-Sep-2024 13:34:35 America/Los_Angeles] PHP Warning:  Undefined variable $chosen10 in /var/www/8021x.php on line 338
+[30-Sep-2024 13:34:35 America/Los_Angeles] PHP Warning:  Undefined variable $chosen11 in /var/www/8021x.php on line 339
+[30-Sep-2024 13:34:35 America/Los_Angeles] PHP Warning:  Undefined variable $chosen57 in /var/www/8021x.php on line 409
+[30-Sep-2024 13:34:35 America/Los_Angeles] PHP Warning:  Undefined variable $chosen58 in /var/www/8021x.php on line 410
+[30-Sep-2024 13:34:35 America/Los_Angeles] PHP Warning:  Undefined variable $chosen59 in /var/www/8021x.php on line 411
+[30-Sep-2024 13:34:35 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 412
+[30-Sep-2024 13:34:35 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 413
+[30-Sep-2024 13:55:03 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 13:55:03 America/Los_Angeles] PHP Warning:  Undefined variable $chosen7 in /var/www/8021x.php on line 335
+[30-Sep-2024 13:55:03 America/Los_Angeles] PHP Warning:  Undefined variable $chosen8 in /var/www/8021x.php on line 336
+[30-Sep-2024 13:55:03 America/Los_Angeles] PHP Warning:  Undefined variable $chosen9 in /var/www/8021x.php on line 337
+[30-Sep-2024 13:55:03 America/Los_Angeles] PHP Warning:  Undefined variable $chosen10 in /var/www/8021x.php on line 338
+[30-Sep-2024 13:55:03 America/Los_Angeles] PHP Warning:  Undefined variable $chosen11 in /var/www/8021x.php on line 339
+[30-Sep-2024 13:55:03 America/Los_Angeles] PHP Warning:  Undefined variable $chosen57 in /var/www/8021x.php on line 409
+[30-Sep-2024 13:55:03 America/Los_Angeles] PHP Warning:  Undefined variable $chosen58 in /var/www/8021x.php on line 410
+[30-Sep-2024 13:55:03 America/Los_Angeles] PHP Warning:  Undefined variable $chosen59 in /var/www/8021x.php on line 411
+[30-Sep-2024 13:55:03 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 412
+[30-Sep-2024 13:55:03 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 413
+[30-Sep-2024 13:55:06 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 13:55:06 America/Los_Angeles] PHP Warning:  Undefined variable $chosen7 in /var/www/8021x.php on line 335
+[30-Sep-2024 13:55:06 America/Los_Angeles] PHP Warning:  Undefined variable $chosen8 in /var/www/8021x.php on line 336
+[30-Sep-2024 13:55:06 America/Los_Angeles] PHP Warning:  Undefined variable $chosen9 in /var/www/8021x.php on line 337
+[30-Sep-2024 13:55:06 America/Los_Angeles] PHP Warning:  Undefined variable $chosen10 in /var/www/8021x.php on line 338
+[30-Sep-2024 13:55:06 America/Los_Angeles] PHP Warning:  Undefined variable $chosen11 in /var/www/8021x.php on line 339
+[30-Sep-2024 13:55:06 America/Los_Angeles] PHP Warning:  Undefined variable $chosen57 in /var/www/8021x.php on line 409
+[30-Sep-2024 13:55:06 America/Los_Angeles] PHP Warning:  Undefined variable $chosen58 in /var/www/8021x.php on line 410
+[30-Sep-2024 13:55:06 America/Los_Angeles] PHP Warning:  Undefined variable $chosen59 in /var/www/8021x.php on line 411
+[30-Sep-2024 13:55:06 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 412
+[30-Sep-2024 13:55:06 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 413
+[30-Sep-2024 14:12:56 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 14:12:56 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_network" in /var/www/network.php on line 107
+[30-Sep-2024 14:12:56 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_network" in /var/www/network.php on line 115
+[30-Sep-2024 14:13:27 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 14:13:27 America/Los_Angeles] PHP Warning:  Undefined variable $chosen7 in /var/www/8021x.php on line 337
+[30-Sep-2024 14:13:27 America/Los_Angeles] PHP Warning:  Undefined variable $chosen8 in /var/www/8021x.php on line 338
+[30-Sep-2024 14:13:27 America/Los_Angeles] PHP Warning:  Undefined variable $chosen9 in /var/www/8021x.php on line 339
+[30-Sep-2024 14:13:27 America/Los_Angeles] PHP Warning:  Undefined variable $chosen10 in /var/www/8021x.php on line 340
+[30-Sep-2024 14:13:27 America/Los_Angeles] PHP Warning:  Undefined variable $chosen11 in /var/www/8021x.php on line 341
+[30-Sep-2024 14:13:27 America/Los_Angeles] PHP Warning:  Undefined variable $chosen57 in /var/www/8021x.php on line 411
+[30-Sep-2024 14:13:27 America/Los_Angeles] PHP Warning:  Undefined variable $chosen58 in /var/www/8021x.php on line 412
+[30-Sep-2024 14:13:27 America/Los_Angeles] PHP Warning:  Undefined variable $chosen59 in /var/www/8021x.php on line 413
+[30-Sep-2024 14:13:27 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 414
+[30-Sep-2024 14:13:27 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 415
+[30-Sep-2024 14:13:39 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 14:13:39 America/Los_Angeles] PHP Warning:  Undefined variable $chosen7 in /var/www/8021x.php on line 336
+[30-Sep-2024 14:13:39 America/Los_Angeles] PHP Warning:  Undefined variable $chosen8 in /var/www/8021x.php on line 337
+[30-Sep-2024 14:13:39 America/Los_Angeles] PHP Warning:  Undefined variable $chosen9 in /var/www/8021x.php on line 338
+[30-Sep-2024 14:13:39 America/Los_Angeles] PHP Warning:  Undefined variable $chosen10 in /var/www/8021x.php on line 339
+[30-Sep-2024 14:13:39 America/Los_Angeles] PHP Warning:  Undefined variable $chosen11 in /var/www/8021x.php on line 340
+[30-Sep-2024 14:13:39 America/Los_Angeles] PHP Warning:  Undefined variable $chosen57 in /var/www/8021x.php on line 410
+[30-Sep-2024 14:13:39 America/Los_Angeles] PHP Warning:  Undefined variable $chosen58 in /var/www/8021x.php on line 411
+[30-Sep-2024 14:13:39 America/Los_Angeles] PHP Warning:  Undefined variable $chosen59 in /var/www/8021x.php on line 412
+[30-Sep-2024 14:13:39 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 413
+[30-Sep-2024 14:13:39 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 414
+[30-Sep-2024 14:14:01 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 14:14:01 America/Los_Angeles] PHP Warning:  Undefined variable $chosen7 in /var/www/8021x.php on line 336
+[30-Sep-2024 14:14:01 America/Los_Angeles] PHP Warning:  Undefined variable $chosen8 in /var/www/8021x.php on line 337
+[30-Sep-2024 14:14:01 America/Los_Angeles] PHP Warning:  Undefined variable $chosen9 in /var/www/8021x.php on line 338
+[30-Sep-2024 14:14:01 America/Los_Angeles] PHP Warning:  Undefined variable $chosen10 in /var/www/8021x.php on line 339
+[30-Sep-2024 14:14:01 America/Los_Angeles] PHP Warning:  Undefined variable $chosen11 in /var/www/8021x.php on line 340
+[30-Sep-2024 14:14:01 America/Los_Angeles] PHP Warning:  Undefined variable $chosen57 in /var/www/8021x.php on line 411
+[30-Sep-2024 14:14:01 America/Los_Angeles] PHP Warning:  Undefined variable $chosen58 in /var/www/8021x.php on line 412
+[30-Sep-2024 14:14:01 America/Los_Angeles] PHP Warning:  Undefined variable $chosen59 in /var/www/8021x.php on line 413
+[30-Sep-2024 14:14:01 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 414
+[30-Sep-2024 14:14:01 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 415
+[30-Sep-2024 14:14:10 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 14:14:10 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_network" in /var/www/network.php on line 107
+[30-Sep-2024 14:14:10 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_network" in /var/www/network.php on line 115
+[30-Sep-2024 14:14:57 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 14:14:57 America/Los_Angeles] PHP Warning:  Undefined variable $chosen7 in /var/www/8021x.php on line 336
+[30-Sep-2024 14:14:57 America/Los_Angeles] PHP Warning:  Undefined variable $chosen8 in /var/www/8021x.php on line 337
+[30-Sep-2024 14:14:57 America/Los_Angeles] PHP Warning:  Undefined variable $chosen9 in /var/www/8021x.php on line 338
+[30-Sep-2024 14:14:57 America/Los_Angeles] PHP Warning:  Undefined variable $chosen10 in /var/www/8021x.php on line 339
+[30-Sep-2024 14:14:57 America/Los_Angeles] PHP Warning:  Undefined variable $chosen11 in /var/www/8021x.php on line 340
+[30-Sep-2024 14:14:57 America/Los_Angeles] PHP Warning:  Undefined variable $chosen57 in /var/www/8021x.php on line 411
+[30-Sep-2024 14:14:57 America/Los_Angeles] PHP Warning:  Undefined variable $chosen58 in /var/www/8021x.php on line 412
+[30-Sep-2024 14:14:57 America/Los_Angeles] PHP Warning:  Undefined variable $chosen59 in /var/www/8021x.php on line 413
+[30-Sep-2024 14:14:57 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 414
+[30-Sep-2024 14:14:57 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 415
+[30-Sep-2024 14:16:37 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 14:16:37 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_network" in /var/www/network.php on line 107
+[30-Sep-2024 14:16:37 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_network" in /var/www/network.php on line 115
+[30-Sep-2024 14:16:57 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 14:16:57 America/Los_Angeles] PHP Warning:  Undefined variable $chosen7 in /var/www/8021x.php on line 337
+[30-Sep-2024 14:16:57 America/Los_Angeles] PHP Warning:  Undefined variable $chosen8 in /var/www/8021x.php on line 338
+[30-Sep-2024 14:16:57 America/Los_Angeles] PHP Warning:  Undefined variable $chosen9 in /var/www/8021x.php on line 339
+[30-Sep-2024 14:16:57 America/Los_Angeles] PHP Warning:  Undefined variable $chosen10 in /var/www/8021x.php on line 340
+[30-Sep-2024 14:16:57 America/Los_Angeles] PHP Warning:  Undefined variable $chosen11 in /var/www/8021x.php on line 341
+[30-Sep-2024 14:16:57 America/Los_Angeles] PHP Warning:  Undefined variable $chosen57 in /var/www/8021x.php on line 413
+[30-Sep-2024 14:16:57 America/Los_Angeles] PHP Warning:  Undefined variable $chosen58 in /var/www/8021x.php on line 414
+[30-Sep-2024 14:16:57 America/Los_Angeles] PHP Warning:  Undefined variable $chosen59 in /var/www/8021x.php on line 415
+[30-Sep-2024 14:16:57 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 416
+[30-Sep-2024 14:16:57 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 417
+[30-Sep-2024 14:17:06 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 14:17:06 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_network" in /var/www/network.php on line 107
+[30-Sep-2024 14:17:06 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_network" in /var/www/network.php on line 115
+[30-Sep-2024 14:17:16 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 14:17:16 America/Los_Angeles] PHP Warning:  Undefined variable $chosen7 in /var/www/8021x.php on line 337
+[30-Sep-2024 14:17:16 America/Los_Angeles] PHP Warning:  Undefined variable $chosen8 in /var/www/8021x.php on line 338
+[30-Sep-2024 14:17:16 America/Los_Angeles] PHP Warning:  Undefined variable $chosen9 in /var/www/8021x.php on line 339
+[30-Sep-2024 14:17:16 America/Los_Angeles] PHP Warning:  Undefined variable $chosen10 in /var/www/8021x.php on line 340
+[30-Sep-2024 14:17:16 America/Los_Angeles] PHP Warning:  Undefined variable $chosen11 in /var/www/8021x.php on line 341
+[30-Sep-2024 14:17:16 America/Los_Angeles] PHP Warning:  Undefined variable $chosen57 in /var/www/8021x.php on line 413
+[30-Sep-2024 14:17:16 America/Los_Angeles] PHP Warning:  Undefined variable $chosen58 in /var/www/8021x.php on line 414
+[30-Sep-2024 14:17:16 America/Los_Angeles] PHP Warning:  Undefined variable $chosen59 in /var/www/8021x.php on line 415
+[30-Sep-2024 14:17:16 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 416
+[30-Sep-2024 14:17:16 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 417
+[30-Sep-2024 14:18:28 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 14:18:28 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_network" in /var/www/network.php on line 107
+[30-Sep-2024 14:18:28 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_network" in /var/www/network.php on line 115
+[30-Sep-2024 14:18:36 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 14:18:36 America/Los_Angeles] PHP Warning:  Undefined variable $chosen7 in /var/www/8021x.php on line 337
+[30-Sep-2024 14:18:36 America/Los_Angeles] PHP Warning:  Undefined variable $chosen8 in /var/www/8021x.php on line 338
+[30-Sep-2024 14:18:36 America/Los_Angeles] PHP Warning:  Undefined variable $chosen9 in /var/www/8021x.php on line 339
+[30-Sep-2024 14:18:36 America/Los_Angeles] PHP Warning:  Undefined variable $chosen10 in /var/www/8021x.php on line 340
+[30-Sep-2024 14:18:36 America/Los_Angeles] PHP Warning:  Undefined variable $chosen11 in /var/www/8021x.php on line 341
+[30-Sep-2024 14:18:36 America/Los_Angeles] PHP Warning:  Undefined variable $chosen57 in /var/www/8021x.php on line 413
+[30-Sep-2024 14:18:36 America/Los_Angeles] PHP Warning:  Undefined variable $chosen58 in /var/www/8021x.php on line 414
+[30-Sep-2024 14:18:36 America/Los_Angeles] PHP Warning:  Undefined variable $chosen59 in /var/www/8021x.php on line 415
+[30-Sep-2024 14:18:36 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 416
+[30-Sep-2024 14:18:36 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 417
+[30-Sep-2024 14:20:46 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 14:20:46 America/Los_Angeles] PHP Warning:  Undefined variable $chosen7 in /var/www/8021x.php on line 338
+[30-Sep-2024 14:20:46 America/Los_Angeles] PHP Warning:  Undefined variable $chosen8 in /var/www/8021x.php on line 339
+[30-Sep-2024 14:20:46 America/Los_Angeles] PHP Warning:  Undefined variable $chosen9 in /var/www/8021x.php on line 340
+[30-Sep-2024 14:20:46 America/Los_Angeles] PHP Warning:  Undefined variable $chosen10 in /var/www/8021x.php on line 341
+[30-Sep-2024 14:20:46 America/Los_Angeles] PHP Warning:  Undefined variable $chosen11 in /var/www/8021x.php on line 342
+[30-Sep-2024 14:20:46 America/Los_Angeles] PHP Warning:  Undefined variable $chosen57 in /var/www/8021x.php on line 415
+[30-Sep-2024 14:20:46 America/Los_Angeles] PHP Warning:  Undefined variable $chosen58 in /var/www/8021x.php on line 416
+[30-Sep-2024 14:20:46 America/Los_Angeles] PHP Warning:  Undefined variable $chosen59 in /var/www/8021x.php on line 417
+[30-Sep-2024 14:20:46 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 418
+[30-Sep-2024 14:20:46 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 419
+[30-Sep-2024 14:21:16 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 14:21:16 America/Los_Angeles] PHP Warning:  Undefined variable $chosen7 in /var/www/8021x.php on line 338
+[30-Sep-2024 14:21:16 America/Los_Angeles] PHP Warning:  Undefined variable $chosen8 in /var/www/8021x.php on line 339
+[30-Sep-2024 14:21:16 America/Los_Angeles] PHP Warning:  Undefined variable $chosen9 in /var/www/8021x.php on line 340
+[30-Sep-2024 14:21:16 America/Los_Angeles] PHP Warning:  Undefined variable $chosen10 in /var/www/8021x.php on line 341
+[30-Sep-2024 14:21:16 America/Los_Angeles] PHP Warning:  Undefined variable $chosen11 in /var/www/8021x.php on line 342
+[30-Sep-2024 14:21:16 America/Los_Angeles] PHP Warning:  Undefined variable $chosen57 in /var/www/8021x.php on line 415
+[30-Sep-2024 14:21:16 America/Los_Angeles] PHP Warning:  Undefined variable $chosen58 in /var/www/8021x.php on line 416
+[30-Sep-2024 14:21:16 America/Los_Angeles] PHP Warning:  Undefined variable $chosen59 in /var/www/8021x.php on line 417
+[30-Sep-2024 14:21:16 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 418
+[30-Sep-2024 14:21:16 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 419
+[30-Sep-2024 14:21:34 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 14:21:34 America/Los_Angeles] PHP Warning:  Undefined variable $chosen7 in /var/www/8021x.php on line 339
+[30-Sep-2024 14:21:34 America/Los_Angeles] PHP Warning:  Undefined variable $chosen8 in /var/www/8021x.php on line 340
+[30-Sep-2024 14:21:34 America/Los_Angeles] PHP Warning:  Undefined variable $chosen9 in /var/www/8021x.php on line 341
+[30-Sep-2024 14:21:34 America/Los_Angeles] PHP Warning:  Undefined variable $chosen10 in /var/www/8021x.php on line 342
+[30-Sep-2024 14:21:34 America/Los_Angeles] PHP Warning:  Undefined variable $chosen11 in /var/www/8021x.php on line 343
+[30-Sep-2024 14:21:34 America/Los_Angeles] PHP Warning:  Undefined variable $chosen57 in /var/www/8021x.php on line 416
+[30-Sep-2024 14:21:34 America/Los_Angeles] PHP Warning:  Undefined variable $chosen58 in /var/www/8021x.php on line 417
+[30-Sep-2024 14:21:34 America/Los_Angeles] PHP Warning:  Undefined variable $chosen59 in /var/www/8021x.php on line 418
+[30-Sep-2024 14:21:34 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 419
+[30-Sep-2024 14:21:34 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 420
+[30-Sep-2024 14:22:09 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 14:22:09 America/Los_Angeles] PHP Warning:  Undefined variable $chosen7 in /var/www/8021x.php on line 339
+[30-Sep-2024 14:22:09 America/Los_Angeles] PHP Warning:  Undefined variable $chosen8 in /var/www/8021x.php on line 340
+[30-Sep-2024 14:22:09 America/Los_Angeles] PHP Warning:  Undefined variable $chosen9 in /var/www/8021x.php on line 341
+[30-Sep-2024 14:22:09 America/Los_Angeles] PHP Warning:  Undefined variable $chosen10 in /var/www/8021x.php on line 342
+[30-Sep-2024 14:22:09 America/Los_Angeles] PHP Warning:  Undefined variable $chosen11 in /var/www/8021x.php on line 343
+[30-Sep-2024 14:22:09 America/Los_Angeles] PHP Warning:  Undefined variable $chosen57 in /var/www/8021x.php on line 416
+[30-Sep-2024 14:22:09 America/Los_Angeles] PHP Warning:  Undefined variable $chosen58 in /var/www/8021x.php on line 417
+[30-Sep-2024 14:22:09 America/Los_Angeles] PHP Warning:  Undefined variable $chosen59 in /var/www/8021x.php on line 418
+[30-Sep-2024 14:22:09 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 419
+[30-Sep-2024 14:22:09 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 420
+[30-Sep-2024 14:22:31 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 14:22:31 America/Los_Angeles] PHP Warning:  Undefined variable $chosen7 in /var/www/8021x.php on line 339
+[30-Sep-2024 14:22:31 America/Los_Angeles] PHP Warning:  Undefined variable $chosen8 in /var/www/8021x.php on line 340
+[30-Sep-2024 14:22:31 America/Los_Angeles] PHP Warning:  Undefined variable $chosen9 in /var/www/8021x.php on line 341
+[30-Sep-2024 14:22:31 America/Los_Angeles] PHP Warning:  Undefined variable $chosen10 in /var/www/8021x.php on line 342
+[30-Sep-2024 14:22:31 America/Los_Angeles] PHP Warning:  Undefined variable $chosen11 in /var/www/8021x.php on line 343
+[30-Sep-2024 14:22:31 America/Los_Angeles] PHP Warning:  Undefined variable $chosen57 in /var/www/8021x.php on line 417
+[30-Sep-2024 14:22:31 America/Los_Angeles] PHP Warning:  Undefined variable $chosen58 in /var/www/8021x.php on line 418
+[30-Sep-2024 14:22:31 America/Los_Angeles] PHP Warning:  Undefined variable $chosen59 in /var/www/8021x.php on line 419
+[30-Sep-2024 14:22:31 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 420
+[30-Sep-2024 14:22:31 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 421
+[30-Sep-2024 14:23:46 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 14:23:46 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_network" in /var/www/network.php on line 107
+[30-Sep-2024 14:23:46 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_network" in /var/www/network.php on line 115
+[30-Sep-2024 14:26:31 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 14:26:31 America/Los_Angeles] PHP Warning:  Undefined variable $chosen7 in /var/www/8021x.php on line 338
+[30-Sep-2024 14:26:31 America/Los_Angeles] PHP Warning:  Undefined variable $chosen8 in /var/www/8021x.php on line 339
+[30-Sep-2024 14:26:31 America/Los_Angeles] PHP Warning:  Undefined variable $chosen9 in /var/www/8021x.php on line 340
+[30-Sep-2024 14:26:31 America/Los_Angeles] PHP Warning:  Undefined variable $chosen10 in /var/www/8021x.php on line 341
+[30-Sep-2024 14:26:31 America/Los_Angeles] PHP Warning:  Undefined variable $chosen11 in /var/www/8021x.php on line 342
+[30-Sep-2024 14:26:31 America/Los_Angeles] PHP Warning:  Undefined variable $chosen57 in /var/www/8021x.php on line 416
+[30-Sep-2024 14:26:31 America/Los_Angeles] PHP Warning:  Undefined variable $chosen58 in /var/www/8021x.php on line 417
+[30-Sep-2024 14:26:31 America/Los_Angeles] PHP Warning:  Undefined variable $chosen59 in /var/www/8021x.php on line 418
+[30-Sep-2024 14:26:31 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 419
+[30-Sep-2024 14:26:31 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 420
+[30-Sep-2024 14:26:39 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 14:26:39 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_network" in /var/www/network.php on line 107
+[30-Sep-2024 14:26:39 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_network" in /var/www/network.php on line 115
+[30-Sep-2024 14:32:24 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 14:32:24 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_network" in /var/www/network.php on line 107
+[30-Sep-2024 14:32:24 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_network" in /var/www/network.php on line 115
+[30-Sep-2024 14:32:27 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 14:32:27 America/Los_Angeles] PHP Warning:  Undefined variable $chosen7 in /var/www/8021x.php on line 335
+[30-Sep-2024 14:32:27 America/Los_Angeles] PHP Warning:  Undefined variable $chosen8 in /var/www/8021x.php on line 336
+[30-Sep-2024 14:32:27 America/Los_Angeles] PHP Warning:  Undefined variable $chosen9 in /var/www/8021x.php on line 337
+[30-Sep-2024 14:32:27 America/Los_Angeles] PHP Warning:  Undefined variable $chosen10 in /var/www/8021x.php on line 338
+[30-Sep-2024 14:32:27 America/Los_Angeles] PHP Warning:  Undefined variable $chosen11 in /var/www/8021x.php on line 339
+[30-Sep-2024 14:32:27 America/Los_Angeles] PHP Warning:  Undefined variable $chosen57 in /var/www/8021x.php on line 412
+[30-Sep-2024 14:32:27 America/Los_Angeles] PHP Warning:  Undefined variable $chosen58 in /var/www/8021x.php on line 413
+[30-Sep-2024 14:32:27 America/Los_Angeles] PHP Warning:  Undefined variable $chosen59 in /var/www/8021x.php on line 414
+[30-Sep-2024 14:32:27 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 415
+[30-Sep-2024 14:32:27 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 416
+[30-Sep-2024 14:33:37 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 14:33:37 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_network" in /var/www/network.php on line 107
+[30-Sep-2024 14:33:37 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_network" in /var/www/network.php on line 115
+[30-Sep-2024 14:37:00 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 14:37:00 America/Los_Angeles] PHP Warning:  Undefined variable $chosen7 in /var/www/8021x.php on line 336
+[30-Sep-2024 14:37:00 America/Los_Angeles] PHP Warning:  Undefined variable $chosen8 in /var/www/8021x.php on line 337
+[30-Sep-2024 14:37:00 America/Los_Angeles] PHP Warning:  Undefined variable $chosen9 in /var/www/8021x.php on line 338
+[30-Sep-2024 14:37:00 America/Los_Angeles] PHP Warning:  Undefined variable $chosen10 in /var/www/8021x.php on line 339
+[30-Sep-2024 14:37:00 America/Los_Angeles] PHP Warning:  Undefined variable $chosen11 in /var/www/8021x.php on line 340
+[30-Sep-2024 14:37:00 America/Los_Angeles] PHP Warning:  Undefined variable $chosen57 in /var/www/8021x.php on line 413
+[30-Sep-2024 14:37:00 America/Los_Angeles] PHP Warning:  Undefined variable $chosen58 in /var/www/8021x.php on line 414
+[30-Sep-2024 14:37:00 America/Los_Angeles] PHP Warning:  Undefined variable $chosen59 in /var/www/8021x.php on line 415
+[30-Sep-2024 14:37:00 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 416
+[30-Sep-2024 14:37:00 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 417
+[30-Sep-2024 14:37:54 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 14:37:54 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_snmp" in /var/www/snmp-port.php on line 80
+[30-Sep-2024 14:37:54 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_snmp" in /var/www/snmp-port.php on line 88
+[30-Sep-2024 14:38:53 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 14:38:53 America/Los_Angeles] PHP Warning:  Undefined variable $chosen7 in /var/www/8021x.php on line 336
+[30-Sep-2024 14:38:53 America/Los_Angeles] PHP Warning:  Undefined variable $chosen8 in /var/www/8021x.php on line 337
+[30-Sep-2024 14:38:53 America/Los_Angeles] PHP Warning:  Undefined variable $chosen9 in /var/www/8021x.php on line 338
+[30-Sep-2024 14:38:53 America/Los_Angeles] PHP Warning:  Undefined variable $chosen10 in /var/www/8021x.php on line 339
+[30-Sep-2024 14:38:53 America/Los_Angeles] PHP Warning:  Undefined variable $chosen11 in /var/www/8021x.php on line 340
+[30-Sep-2024 14:38:53 America/Los_Angeles] PHP Warning:  Undefined variable $chosen57 in /var/www/8021x.php on line 413
+[30-Sep-2024 14:38:53 America/Los_Angeles] PHP Warning:  Undefined variable $chosen58 in /var/www/8021x.php on line 414
+[30-Sep-2024 14:38:53 America/Los_Angeles] PHP Warning:  Undefined variable $chosen59 in /var/www/8021x.php on line 415
+[30-Sep-2024 14:38:53 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 416
+[30-Sep-2024 14:38:53 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 417
+[30-Sep-2024 14:38:55 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 14:38:55 America/Los_Angeles] PHP Warning:  Undefined variable $chosen7 in /var/www/8021x.php on line 336
+[30-Sep-2024 14:38:55 America/Los_Angeles] PHP Warning:  Undefined variable $chosen8 in /var/www/8021x.php on line 337
+[30-Sep-2024 14:38:55 America/Los_Angeles] PHP Warning:  Undefined variable $chosen9 in /var/www/8021x.php on line 338
+[30-Sep-2024 14:38:55 America/Los_Angeles] PHP Warning:  Undefined variable $chosen10 in /var/www/8021x.php on line 339
+[30-Sep-2024 14:38:55 America/Los_Angeles] PHP Warning:  Undefined variable $chosen11 in /var/www/8021x.php on line 340
+[30-Sep-2024 14:38:55 America/Los_Angeles] PHP Warning:  Undefined variable $chosen57 in /var/www/8021x.php on line 413
+[30-Sep-2024 14:38:55 America/Los_Angeles] PHP Warning:  Undefined variable $chosen58 in /var/www/8021x.php on line 414
+[30-Sep-2024 14:38:55 America/Los_Angeles] PHP Warning:  Undefined variable $chosen59 in /var/www/8021x.php on line 415
+[30-Sep-2024 14:38:55 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 416
+[30-Sep-2024 14:38:55 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 417
+[30-Sep-2024 14:39:34 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 14:39:34 America/Los_Angeles] PHP Warning:  Undefined variable $chosen7 in /var/www/8021x.php on line 338
+[30-Sep-2024 14:39:34 America/Los_Angeles] PHP Warning:  Undefined variable $chosen8 in /var/www/8021x.php on line 339
+[30-Sep-2024 14:39:34 America/Los_Angeles] PHP Warning:  Undefined variable $chosen9 in /var/www/8021x.php on line 340
+[30-Sep-2024 14:39:34 America/Los_Angeles] PHP Warning:  Undefined variable $chosen10 in /var/www/8021x.php on line 341
+[30-Sep-2024 14:39:34 America/Los_Angeles] PHP Warning:  Undefined variable $chosen11 in /var/www/8021x.php on line 342
+[30-Sep-2024 14:39:34 America/Los_Angeles] PHP Warning:  Undefined variable $chosen57 in /var/www/8021x.php on line 415
+[30-Sep-2024 14:39:34 America/Los_Angeles] PHP Warning:  Undefined variable $chosen58 in /var/www/8021x.php on line 416
+[30-Sep-2024 14:39:34 America/Los_Angeles] PHP Warning:  Undefined variable $chosen59 in /var/www/8021x.php on line 417
+[30-Sep-2024 14:39:34 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 418
+[30-Sep-2024 14:39:34 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 419
+[30-Sep-2024 14:39:59 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 14:39:59 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_snmp" in /var/www/snmp-port.php on line 80
+[30-Sep-2024 14:39:59 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_snmp" in /var/www/snmp-port.php on line 88
+[30-Sep-2024 14:40:09 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 14:40:09 America/Los_Angeles] PHP Warning:  Undefined variable $chosen7 in /var/www/8021x.php on line 338
+[30-Sep-2024 14:40:09 America/Los_Angeles] PHP Warning:  Undefined variable $chosen8 in /var/www/8021x.php on line 339
+[30-Sep-2024 14:40:09 America/Los_Angeles] PHP Warning:  Undefined variable $chosen9 in /var/www/8021x.php on line 340
+[30-Sep-2024 14:40:09 America/Los_Angeles] PHP Warning:  Undefined variable $chosen10 in /var/www/8021x.php on line 341
+[30-Sep-2024 14:40:09 America/Los_Angeles] PHP Warning:  Undefined variable $chosen11 in /var/www/8021x.php on line 342
+[30-Sep-2024 14:40:09 America/Los_Angeles] PHP Warning:  Undefined variable $chosen57 in /var/www/8021x.php on line 415
+[30-Sep-2024 14:40:09 America/Los_Angeles] PHP Warning:  Undefined variable $chosen58 in /var/www/8021x.php on line 416
+[30-Sep-2024 14:40:09 America/Los_Angeles] PHP Warning:  Undefined variable $chosen59 in /var/www/8021x.php on line 417
+[30-Sep-2024 14:40:09 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 418
+[30-Sep-2024 14:40:09 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 419
+[30-Sep-2024 14:40:50 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 14:40:50 America/Los_Angeles] PHP Warning:  Undefined variable $chosen7 in /var/www/8021x.php on line 339
+[30-Sep-2024 14:40:50 America/Los_Angeles] PHP Warning:  Undefined variable $chosen8 in /var/www/8021x.php on line 340
+[30-Sep-2024 14:40:50 America/Los_Angeles] PHP Warning:  Undefined variable $chosen9 in /var/www/8021x.php on line 341
+[30-Sep-2024 14:40:50 America/Los_Angeles] PHP Warning:  Undefined variable $chosen10 in /var/www/8021x.php on line 342
+[30-Sep-2024 14:40:50 America/Los_Angeles] PHP Warning:  Undefined variable $chosen11 in /var/www/8021x.php on line 343
+[30-Sep-2024 14:40:50 America/Los_Angeles] PHP Warning:  Undefined variable $chosen57 in /var/www/8021x.php on line 416
+[30-Sep-2024 14:40:50 America/Los_Angeles] PHP Warning:  Undefined variable $chosen58 in /var/www/8021x.php on line 417
+[30-Sep-2024 14:40:50 America/Los_Angeles] PHP Warning:  Undefined variable $chosen59 in /var/www/8021x.php on line 418
+[30-Sep-2024 14:40:50 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 419
+[30-Sep-2024 14:40:50 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 420
+[30-Sep-2024 14:41:59 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 14:41:59 America/Los_Angeles] PHP Warning:  Undefined variable $chosen7 in /var/www/8021x.php on line 339
+[30-Sep-2024 14:41:59 America/Los_Angeles] PHP Warning:  Undefined variable $chosen8 in /var/www/8021x.php on line 340
+[30-Sep-2024 14:41:59 America/Los_Angeles] PHP Warning:  Undefined variable $chosen9 in /var/www/8021x.php on line 341
+[30-Sep-2024 14:41:59 America/Los_Angeles] PHP Warning:  Undefined variable $chosen10 in /var/www/8021x.php on line 342
+[30-Sep-2024 14:41:59 America/Los_Angeles] PHP Warning:  Undefined variable $chosen11 in /var/www/8021x.php on line 343
+[30-Sep-2024 14:41:59 America/Los_Angeles] PHP Warning:  Undefined variable $chosen57 in /var/www/8021x.php on line 428
+[30-Sep-2024 14:41:59 America/Los_Angeles] PHP Warning:  Undefined variable $chosen58 in /var/www/8021x.php on line 429
+[30-Sep-2024 14:41:59 America/Los_Angeles] PHP Warning:  Undefined variable $chosen59 in /var/www/8021x.php on line 430
+[30-Sep-2024 14:41:59 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 431
+[30-Sep-2024 14:41:59 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 432
+[30-Sep-2024 14:42:20 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 14:42:20 America/Los_Angeles] PHP Warning:  Undefined variable $chosen7 in /var/www/8021x.php on line 339
+[30-Sep-2024 14:42:20 America/Los_Angeles] PHP Warning:  Undefined variable $chosen8 in /var/www/8021x.php on line 340
+[30-Sep-2024 14:42:20 America/Los_Angeles] PHP Warning:  Undefined variable $chosen9 in /var/www/8021x.php on line 341
+[30-Sep-2024 14:42:20 America/Los_Angeles] PHP Warning:  Undefined variable $chosen10 in /var/www/8021x.php on line 342
+[30-Sep-2024 14:42:20 America/Los_Angeles] PHP Warning:  Undefined variable $chosen11 in /var/www/8021x.php on line 343
+[30-Sep-2024 14:42:20 America/Los_Angeles] PHP Warning:  Undefined variable $chosen57 in /var/www/8021x.php on line 420
+[30-Sep-2024 14:42:20 America/Los_Angeles] PHP Warning:  Undefined variable $chosen58 in /var/www/8021x.php on line 421
+[30-Sep-2024 14:42:20 America/Los_Angeles] PHP Warning:  Undefined variable $chosen59 in /var/www/8021x.php on line 422
+[30-Sep-2024 14:42:20 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 423
+[30-Sep-2024 14:42:20 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 424
+[30-Sep-2024 14:47:35 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 14:47:35 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_wap" in /var/www/8021x.php on line 289
+[30-Sep-2024 14:47:35 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_wap" in /var/www/8021x.php on line 297
+[30-Sep-2024 14:47:35 America/Los_Angeles] PHP Warning:  Undefined variable $chosen7 in /var/www/8021x.php on line 339
+[30-Sep-2024 14:47:35 America/Los_Angeles] PHP Warning:  Undefined variable $chosen8 in /var/www/8021x.php on line 340
+[30-Sep-2024 14:47:35 America/Los_Angeles] PHP Warning:  Undefined variable $chosen9 in /var/www/8021x.php on line 341
+[30-Sep-2024 14:47:35 America/Los_Angeles] PHP Warning:  Undefined variable $chosen10 in /var/www/8021x.php on line 342
+[30-Sep-2024 14:47:35 America/Los_Angeles] PHP Warning:  Undefined variable $chosen11 in /var/www/8021x.php on line 343
+[30-Sep-2024 14:47:35 America/Los_Angeles] PHP Warning:  Undefined variable $chosen57 in /var/www/8021x.php on line 420
+[30-Sep-2024 14:47:35 America/Los_Angeles] PHP Warning:  Undefined variable $chosen58 in /var/www/8021x.php on line 421
+[30-Sep-2024 14:47:35 America/Los_Angeles] PHP Warning:  Undefined variable $chosen59 in /var/www/8021x.php on line 422
+[30-Sep-2024 14:47:35 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 423
+[30-Sep-2024 14:47:35 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 424
+[30-Sep-2024 14:48:07 America/Los_Angeles] PHP Warning:  Undefined array key "success_message" in /var/www/login.php on line 56
+[30-Sep-2024 14:48:07 America/Los_Angeles] PHP Warning:  Undefined array key "login_error_message" in /var/www/login.php on line 57
+[30-Sep-2024 14:48:19 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 14:48:19 America/Los_Angeles] PHP Warning:  Undefined variable $host_name in /var/www/overview.php on line 74
+[30-Sep-2024 14:48:28 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 14:48:28 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_wap" in /var/www/8021x.php on line 289
+[30-Sep-2024 14:48:28 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_wap" in /var/www/8021x.php on line 297
+[30-Sep-2024 14:48:28 America/Los_Angeles] PHP Warning:  Undefined variable $chosen7 in /var/www/8021x.php on line 339
+[30-Sep-2024 14:48:28 America/Los_Angeles] PHP Warning:  Undefined variable $chosen8 in /var/www/8021x.php on line 340
+[30-Sep-2024 14:48:28 America/Los_Angeles] PHP Warning:  Undefined variable $chosen9 in /var/www/8021x.php on line 341
+[30-Sep-2024 14:48:28 America/Los_Angeles] PHP Warning:  Undefined variable $chosen10 in /var/www/8021x.php on line 342
+[30-Sep-2024 14:48:28 America/Los_Angeles] PHP Warning:  Undefined variable $chosen11 in /var/www/8021x.php on line 343
+[30-Sep-2024 14:48:28 America/Los_Angeles] PHP Warning:  Undefined variable $chosen57 in /var/www/8021x.php on line 420
+[30-Sep-2024 14:48:28 America/Los_Angeles] PHP Warning:  Undefined variable $chosen58 in /var/www/8021x.php on line 421
+[30-Sep-2024 14:48:28 America/Los_Angeles] PHP Warning:  Undefined variable $chosen59 in /var/www/8021x.php on line 422
+[30-Sep-2024 14:48:28 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 423
+[30-Sep-2024 14:48:28 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 424
+[30-Sep-2024 14:49:05 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 14:49:05 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_wap" in /var/www/8021x.php on line 289
+[30-Sep-2024 14:49:05 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_wap" in /var/www/8021x.php on line 297
+[30-Sep-2024 14:49:05 America/Los_Angeles] PHP Warning:  Undefined variable $chosen7 in /var/www/8021x.php on line 339
+[30-Sep-2024 14:49:05 America/Los_Angeles] PHP Warning:  Undefined variable $chosen8 in /var/www/8021x.php on line 340
+[30-Sep-2024 14:49:05 America/Los_Angeles] PHP Warning:  Undefined variable $chosen9 in /var/www/8021x.php on line 341
+[30-Sep-2024 14:49:05 America/Los_Angeles] PHP Warning:  Undefined variable $chosen10 in /var/www/8021x.php on line 342
+[30-Sep-2024 14:49:05 America/Los_Angeles] PHP Warning:  Undefined variable $chosen11 in /var/www/8021x.php on line 343
+[30-Sep-2024 14:49:05 America/Los_Angeles] PHP Warning:  Undefined variable $chosen57 in /var/www/8021x.php on line 420
+[30-Sep-2024 14:49:05 America/Los_Angeles] PHP Warning:  Undefined variable $chosen58 in /var/www/8021x.php on line 421
+[30-Sep-2024 14:49:05 America/Los_Angeles] PHP Warning:  Undefined variable $chosen59 in /var/www/8021x.php on line 422
+[30-Sep-2024 14:49:05 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 423
+[30-Sep-2024 14:49:05 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 424
+[30-Sep-2024 14:49:30 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 14:49:30 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_wap" in /var/www/8021x.php on line 289
+[30-Sep-2024 14:49:30 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_wap" in /var/www/8021x.php on line 297
+[30-Sep-2024 14:49:30 America/Los_Angeles] PHP Warning:  Undefined variable $chosen7 in /var/www/8021x.php on line 339
+[30-Sep-2024 14:49:30 America/Los_Angeles] PHP Warning:  Undefined variable $chosen8 in /var/www/8021x.php on line 340
+[30-Sep-2024 14:49:30 America/Los_Angeles] PHP Warning:  Undefined variable $chosen9 in /var/www/8021x.php on line 341
+[30-Sep-2024 14:49:30 America/Los_Angeles] PHP Warning:  Undefined variable $chosen10 in /var/www/8021x.php on line 342
+[30-Sep-2024 14:49:30 America/Los_Angeles] PHP Warning:  Undefined variable $chosen11 in /var/www/8021x.php on line 343
+[30-Sep-2024 14:49:30 America/Los_Angeles] PHP Warning:  Undefined variable $chosen57 in /var/www/8021x.php on line 420
+[30-Sep-2024 14:49:30 America/Los_Angeles] PHP Warning:  Undefined variable $chosen58 in /var/www/8021x.php on line 421
+[30-Sep-2024 14:49:30 America/Los_Angeles] PHP Warning:  Undefined variable $chosen59 in /var/www/8021x.php on line 422
+[30-Sep-2024 14:49:30 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 423
+[30-Sep-2024 14:49:30 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 424
+[30-Sep-2024 14:49:47 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 14:49:47 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_wap" in /var/www/8021x.php on line 289
+[30-Sep-2024 14:49:47 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_wap" in /var/www/8021x.php on line 297
+[30-Sep-2024 14:49:47 America/Los_Angeles] PHP Warning:  Undefined variable $chosen7 in /var/www/8021x.php on line 339
+[30-Sep-2024 14:49:47 America/Los_Angeles] PHP Warning:  Undefined variable $chosen8 in /var/www/8021x.php on line 340
+[30-Sep-2024 14:49:47 America/Los_Angeles] PHP Warning:  Undefined variable $chosen9 in /var/www/8021x.php on line 341
+[30-Sep-2024 14:49:47 America/Los_Angeles] PHP Warning:  Undefined variable $chosen10 in /var/www/8021x.php on line 342
+[30-Sep-2024 14:49:47 America/Los_Angeles] PHP Warning:  Undefined variable $chosen11 in /var/www/8021x.php on line 343
+[30-Sep-2024 14:49:47 America/Los_Angeles] PHP Warning:  Undefined variable $chosen57 in /var/www/8021x.php on line 418
+[30-Sep-2024 14:49:47 America/Los_Angeles] PHP Warning:  Undefined variable $chosen58 in /var/www/8021x.php on line 419
+[30-Sep-2024 14:49:47 America/Los_Angeles] PHP Warning:  Undefined variable $chosen59 in /var/www/8021x.php on line 420
+[30-Sep-2024 14:49:47 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 421
+[30-Sep-2024 14:49:47 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 422
+[30-Sep-2024 14:49:48 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 14:49:48 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_wap" in /var/www/8021x.php on line 289
+[30-Sep-2024 14:49:48 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_wap" in /var/www/8021x.php on line 297
+[30-Sep-2024 14:49:48 America/Los_Angeles] PHP Warning:  Undefined variable $chosen7 in /var/www/8021x.php on line 339
+[30-Sep-2024 14:49:48 America/Los_Angeles] PHP Warning:  Undefined variable $chosen8 in /var/www/8021x.php on line 340
+[30-Sep-2024 14:49:48 America/Los_Angeles] PHP Warning:  Undefined variable $chosen9 in /var/www/8021x.php on line 341
+[30-Sep-2024 14:49:48 America/Los_Angeles] PHP Warning:  Undefined variable $chosen10 in /var/www/8021x.php on line 342
+[30-Sep-2024 14:49:48 America/Los_Angeles] PHP Warning:  Undefined variable $chosen11 in /var/www/8021x.php on line 343
+[30-Sep-2024 14:49:48 America/Los_Angeles] PHP Warning:  Undefined variable $chosen57 in /var/www/8021x.php on line 418
+[30-Sep-2024 14:49:48 America/Los_Angeles] PHP Warning:  Undefined variable $chosen58 in /var/www/8021x.php on line 419
+[30-Sep-2024 14:49:48 America/Los_Angeles] PHP Warning:  Undefined variable $chosen59 in /var/www/8021x.php on line 420
+[30-Sep-2024 14:49:48 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 421
+[30-Sep-2024 14:49:48 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 422
+[30-Sep-2024 14:49:48 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 14:49:48 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_wap" in /var/www/8021x.php on line 289
+[30-Sep-2024 14:49:48 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_wap" in /var/www/8021x.php on line 297
+[30-Sep-2024 14:49:48 America/Los_Angeles] PHP Warning:  Undefined variable $chosen7 in /var/www/8021x.php on line 339
+[30-Sep-2024 14:49:48 America/Los_Angeles] PHP Warning:  Undefined variable $chosen8 in /var/www/8021x.php on line 340
+[30-Sep-2024 14:49:48 America/Los_Angeles] PHP Warning:  Undefined variable $chosen9 in /var/www/8021x.php on line 341
+[30-Sep-2024 14:49:48 America/Los_Angeles] PHP Warning:  Undefined variable $chosen10 in /var/www/8021x.php on line 342
+[30-Sep-2024 14:49:48 America/Los_Angeles] PHP Warning:  Undefined variable $chosen11 in /var/www/8021x.php on line 343
+[30-Sep-2024 14:49:48 America/Los_Angeles] PHP Warning:  Undefined variable $chosen57 in /var/www/8021x.php on line 418
+[30-Sep-2024 14:49:48 America/Los_Angeles] PHP Warning:  Undefined variable $chosen58 in /var/www/8021x.php on line 419
+[30-Sep-2024 14:49:48 America/Los_Angeles] PHP Warning:  Undefined variable $chosen59 in /var/www/8021x.php on line 420
+[30-Sep-2024 14:49:48 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 421
+[30-Sep-2024 14:49:48 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 422
+[30-Sep-2024 14:49:49 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 14:49:49 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_wap" in /var/www/8021x.php on line 289
+[30-Sep-2024 14:49:49 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_wap" in /var/www/8021x.php on line 297
+[30-Sep-2024 14:49:49 America/Los_Angeles] PHP Warning:  Undefined variable $chosen7 in /var/www/8021x.php on line 339
+[30-Sep-2024 14:49:49 America/Los_Angeles] PHP Warning:  Undefined variable $chosen8 in /var/www/8021x.php on line 340
+[30-Sep-2024 14:49:49 America/Los_Angeles] PHP Warning:  Undefined variable $chosen9 in /var/www/8021x.php on line 341
+[30-Sep-2024 14:49:49 America/Los_Angeles] PHP Warning:  Undefined variable $chosen10 in /var/www/8021x.php on line 342
+[30-Sep-2024 14:49:49 America/Los_Angeles] PHP Warning:  Undefined variable $chosen11 in /var/www/8021x.php on line 343
+[30-Sep-2024 14:49:49 America/Los_Angeles] PHP Warning:  Undefined variable $chosen57 in /var/www/8021x.php on line 418
+[30-Sep-2024 14:49:49 America/Los_Angeles] PHP Warning:  Undefined variable $chosen58 in /var/www/8021x.php on line 419
+[30-Sep-2024 14:49:49 America/Los_Angeles] PHP Warning:  Undefined variable $chosen59 in /var/www/8021x.php on line 420
+[30-Sep-2024 14:49:49 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 421
+[30-Sep-2024 14:49:49 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 422
+[30-Sep-2024 14:50:07 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 14:50:07 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_wap" in /var/www/8021x.php on line 289
+[30-Sep-2024 14:50:07 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_wap" in /var/www/8021x.php on line 297
+[30-Sep-2024 14:50:07 America/Los_Angeles] PHP Warning:  Undefined variable $chosen7 in /var/www/8021x.php on line 339
+[30-Sep-2024 14:50:07 America/Los_Angeles] PHP Warning:  Undefined variable $chosen8 in /var/www/8021x.php on line 340
+[30-Sep-2024 14:50:07 America/Los_Angeles] PHP Warning:  Undefined variable $chosen9 in /var/www/8021x.php on line 341
+[30-Sep-2024 14:50:07 America/Los_Angeles] PHP Warning:  Undefined variable $chosen10 in /var/www/8021x.php on line 342
+[30-Sep-2024 14:50:07 America/Los_Angeles] PHP Warning:  Undefined variable $chosen11 in /var/www/8021x.php on line 343
+[30-Sep-2024 14:50:07 America/Los_Angeles] PHP Warning:  Undefined variable $chosen57 in /var/www/8021x.php on line 419
+[30-Sep-2024 14:50:07 America/Los_Angeles] PHP Warning:  Undefined variable $chosen58 in /var/www/8021x.php on line 420
+[30-Sep-2024 14:50:07 America/Los_Angeles] PHP Warning:  Undefined variable $chosen59 in /var/www/8021x.php on line 421
+[30-Sep-2024 14:50:07 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 422
+[30-Sep-2024 14:50:07 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 423
+[30-Sep-2024 14:50:23 America/Los_Angeles] PHP Warning:  Undefined array key "success_message" in /var/www/login.php on line 56
+[30-Sep-2024 14:50:23 America/Los_Angeles] PHP Warning:  Undefined array key "login_error_message" in /var/www/login.php on line 57
+[30-Sep-2024 14:50:32 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 14:50:32 America/Los_Angeles] PHP Warning:  Undefined variable $host_name in /var/www/overview.php on line 74
+[30-Sep-2024 14:50:40 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 14:50:40 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_wap" in /var/www/8021x.php on line 289
+[30-Sep-2024 14:50:40 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_wap" in /var/www/8021x.php on line 297
+[30-Sep-2024 14:50:40 America/Los_Angeles] PHP Warning:  Undefined variable $chosen7 in /var/www/8021x.php on line 339
+[30-Sep-2024 14:50:40 America/Los_Angeles] PHP Warning:  Undefined variable $chosen8 in /var/www/8021x.php on line 340
+[30-Sep-2024 14:50:40 America/Los_Angeles] PHP Warning:  Undefined variable $chosen9 in /var/www/8021x.php on line 341
+[30-Sep-2024 14:50:40 America/Los_Angeles] PHP Warning:  Undefined variable $chosen10 in /var/www/8021x.php on line 342
+[30-Sep-2024 14:50:40 America/Los_Angeles] PHP Warning:  Undefined variable $chosen11 in /var/www/8021x.php on line 343
+[30-Sep-2024 14:50:40 America/Los_Angeles] PHP Warning:  Undefined variable $chosen57 in /var/www/8021x.php on line 418
+[30-Sep-2024 14:50:40 America/Los_Angeles] PHP Warning:  Undefined variable $chosen58 in /var/www/8021x.php on line 419
+[30-Sep-2024 14:50:40 America/Los_Angeles] PHP Warning:  Undefined variable $chosen59 in /var/www/8021x.php on line 420
+[30-Sep-2024 14:50:40 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 421
+[30-Sep-2024 14:50:40 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 422
+[30-Sep-2024 14:51:11 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 14:51:11 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_wap" in /var/www/8021x.php on line 289
+[30-Sep-2024 14:51:11 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_wap" in /var/www/8021x.php on line 297
+[30-Sep-2024 14:51:11 America/Los_Angeles] PHP Warning:  Undefined variable $chosen7 in /var/www/8021x.php on line 339
+[30-Sep-2024 14:51:11 America/Los_Angeles] PHP Warning:  Undefined variable $chosen8 in /var/www/8021x.php on line 340
+[30-Sep-2024 14:51:11 America/Los_Angeles] PHP Warning:  Undefined variable $chosen9 in /var/www/8021x.php on line 341
+[30-Sep-2024 14:51:11 America/Los_Angeles] PHP Warning:  Undefined variable $chosen10 in /var/www/8021x.php on line 342
+[30-Sep-2024 14:51:11 America/Los_Angeles] PHP Warning:  Undefined variable $chosen11 in /var/www/8021x.php on line 343
+[30-Sep-2024 14:51:11 America/Los_Angeles] PHP Warning:  Undefined variable $chosen57 in /var/www/8021x.php on line 418
+[30-Sep-2024 14:51:11 America/Los_Angeles] PHP Warning:  Undefined variable $chosen58 in /var/www/8021x.php on line 419
+[30-Sep-2024 14:51:11 America/Los_Angeles] PHP Warning:  Undefined variable $chosen59 in /var/www/8021x.php on line 420
+[30-Sep-2024 14:51:11 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 421
+[30-Sep-2024 14:51:11 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 422
+[30-Sep-2024 14:51:15 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 14:51:15 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_wap" in /var/www/8021x.php on line 289
+[30-Sep-2024 14:51:15 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_wap" in /var/www/8021x.php on line 297
+[30-Sep-2024 14:51:15 America/Los_Angeles] PHP Warning:  Undefined variable $chosen7 in /var/www/8021x.php on line 339
+[30-Sep-2024 14:51:15 America/Los_Angeles] PHP Warning:  Undefined variable $chosen8 in /var/www/8021x.php on line 340
+[30-Sep-2024 14:51:15 America/Los_Angeles] PHP Warning:  Undefined variable $chosen9 in /var/www/8021x.php on line 341
+[30-Sep-2024 14:51:15 America/Los_Angeles] PHP Warning:  Undefined variable $chosen10 in /var/www/8021x.php on line 342
+[30-Sep-2024 14:51:15 America/Los_Angeles] PHP Warning:  Undefined variable $chosen11 in /var/www/8021x.php on line 343
+[30-Sep-2024 14:51:15 America/Los_Angeles] PHP Warning:  Undefined variable $chosen57 in /var/www/8021x.php on line 418
+[30-Sep-2024 14:51:15 America/Los_Angeles] PHP Warning:  Undefined variable $chosen58 in /var/www/8021x.php on line 419
+[30-Sep-2024 14:51:15 America/Los_Angeles] PHP Warning:  Undefined variable $chosen59 in /var/www/8021x.php on line 420
+[30-Sep-2024 14:51:15 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 421
+[30-Sep-2024 14:51:15 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 422
+[30-Sep-2024 14:51:23 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 14:51:26 America/Los_Angeles] PHP Warning:  Undefined variable $chosen1 in /var/www/date-time.php on line 47
+[30-Sep-2024 14:51:26 America/Los_Angeles] PHP Warning:  Undefined variable $chosen2 in /var/www/date-time.php on line 48
+[30-Sep-2024 14:51:26 America/Los_Angeles] PHP Warning:  Undefined variable $chosen3 in /var/www/date-time.php on line 49
+[30-Sep-2024 14:51:26 America/Los_Angeles] PHP Warning:  Undefined variable $chosen4 in /var/www/date-time.php on line 50
+[30-Sep-2024 14:51:26 America/Los_Angeles] PHP Warning:  Undefined variable $chosen5 in /var/www/date-time.php on line 51
+[30-Sep-2024 14:51:26 America/Los_Angeles] PHP Warning:  Undefined variable $chosen6 in /var/www/date-time.php on line 52
+[30-Sep-2024 14:51:26 America/Los_Angeles] PHP Warning:  Undefined variable $chosen7 in /var/www/date-time.php on line 53
+[30-Sep-2024 14:51:26 America/Los_Angeles] PHP Warning:  Undefined variable $chosen8 in /var/www/date-time.php on line 54
+[30-Sep-2024 14:51:26 America/Los_Angeles] PHP Warning:  Undefined variable $chosen9 in /var/www/date-time.php on line 55
+[30-Sep-2024 14:51:26 America/Los_Angeles] PHP Warning:  Undefined variable $chosen10 in /var/www/date-time.php on line 56
+[30-Sep-2024 14:51:26 America/Los_Angeles] PHP Warning:  Undefined variable $chosen11 in /var/www/date-time.php on line 57
+[30-Sep-2024 14:51:26 America/Los_Angeles] PHP Warning:  Undefined variable $chosen12 in /var/www/date-time.php on line 58
+[30-Sep-2024 14:51:26 America/Los_Angeles] PHP Warning:  Undefined variable $chosen13 in /var/www/date-time.php on line 59
+[30-Sep-2024 14:51:26 America/Los_Angeles] PHP Warning:  Undefined variable $chosen14 in /var/www/date-time.php on line 60
+[30-Sep-2024 14:51:26 America/Los_Angeles] PHP Warning:  Undefined variable $chosen15 in /var/www/date-time.php on line 61
+[30-Sep-2024 14:51:26 America/Los_Angeles] PHP Warning:  Undefined variable $chosen16 in /var/www/date-time.php on line 62
+[30-Sep-2024 14:51:26 America/Los_Angeles] PHP Warning:  Undefined variable $chosen17 in /var/www/date-time.php on line 63
+[30-Sep-2024 14:51:26 America/Los_Angeles] PHP Warning:  Undefined variable $chosen18 in /var/www/date-time.php on line 64
+[30-Sep-2024 14:51:26 America/Los_Angeles] PHP Warning:  Undefined variable $chosen19 in /var/www/date-time.php on line 65
+[30-Sep-2024 14:51:26 America/Los_Angeles] PHP Warning:  Undefined variable $chosen20 in /var/www/date-time.php on line 66
+[30-Sep-2024 14:51:26 America/Los_Angeles] PHP Warning:  Undefined variable $chosen21 in /var/www/date-time.php on line 67
+[30-Sep-2024 14:51:26 America/Los_Angeles] PHP Warning:  Undefined variable $chosen22 in /var/www/date-time.php on line 68
+[30-Sep-2024 14:51:26 America/Los_Angeles] PHP Warning:  Undefined variable $chosen23 in /var/www/date-time.php on line 69
+[30-Sep-2024 14:51:26 America/Los_Angeles] PHP Warning:  Undefined variable $chosen24 in /var/www/date-time.php on line 70
+[30-Sep-2024 14:51:26 America/Los_Angeles] PHP Warning:  Undefined variable $chosen25 in /var/www/date-time.php on line 71
+[30-Sep-2024 14:51:26 America/Los_Angeles] PHP Warning:  Undefined variable $chosen26 in /var/www/date-time.php on line 72
+[30-Sep-2024 14:51:26 America/Los_Angeles] PHP Warning:  Undefined variable $chosen27 in /var/www/date-time.php on line 73
+[30-Sep-2024 14:51:27 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 14:51:27 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_date_time" in /var/www/date-time.php on line 229
+[30-Sep-2024 14:51:27 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_date_time" in /var/www/date-time.php on line 237
+[30-Sep-2024 14:51:27 America/Los_Angeles] PHP Warning:  Undefined variable $chosen1 in /var/www/_assets/includes/time-zone-include.php on line 4
+[30-Sep-2024 14:51:27 America/Los_Angeles] PHP Warning:  Undefined variable $chosen2 in /var/www/_assets/includes/time-zone-include.php on line 5
+[30-Sep-2024 14:51:27 America/Los_Angeles] PHP Warning:  Undefined variable $chosen3 in /var/www/_assets/includes/time-zone-include.php on line 6
+[30-Sep-2024 14:51:27 America/Los_Angeles] PHP Warning:  Undefined variable $chosen4 in /var/www/_assets/includes/time-zone-include.php on line 7
+[30-Sep-2024 14:51:27 America/Los_Angeles] PHP Warning:  Undefined variable $chosen6 in /var/www/_assets/includes/time-zone-include.php on line 9
+[30-Sep-2024 14:51:27 America/Los_Angeles] PHP Warning:  Undefined variable $chosen7 in /var/www/_assets/includes/time-zone-include.php on line 10
+[30-Sep-2024 14:51:27 America/Los_Angeles] PHP Warning:  Undefined variable $chosen8 in /var/www/_assets/includes/time-zone-include.php on line 11
+[30-Sep-2024 14:51:27 America/Los_Angeles] PHP Warning:  Undefined variable $chosen9 in /var/www/_assets/includes/time-zone-include.php on line 12
+[30-Sep-2024 14:51:27 America/Los_Angeles] PHP Warning:  Undefined variable $chosen10 in /var/www/_assets/includes/time-zone-include.php on line 13
+[30-Sep-2024 14:51:27 America/Los_Angeles] PHP Warning:  Undefined variable $chosen11 in /var/www/_assets/includes/time-zone-include.php on line 14
+[30-Sep-2024 14:51:27 America/Los_Angeles] PHP Warning:  Undefined variable $chosen12 in /var/www/_assets/includes/time-zone-include.php on line 15
+[30-Sep-2024 14:51:27 America/Los_Angeles] PHP Warning:  Undefined variable $chosen13 in /var/www/_assets/includes/time-zone-include.php on line 16
+[30-Sep-2024 14:51:27 America/Los_Angeles] PHP Warning:  Undefined variable $chosen14 in /var/www/_assets/includes/time-zone-include.php on line 17
+[30-Sep-2024 14:51:27 America/Los_Angeles] PHP Warning:  Undefined variable $chosen15 in /var/www/_assets/includes/time-zone-include.php on line 18
+[30-Sep-2024 14:51:27 America/Los_Angeles] PHP Warning:  Undefined variable $chosen16 in /var/www/_assets/includes/time-zone-include.php on line 19
+[30-Sep-2024 14:51:27 America/Los_Angeles] PHP Warning:  Undefined variable $chosen18 in /var/www/_assets/includes/time-zone-include.php on line 20
+[30-Sep-2024 14:51:27 America/Los_Angeles] PHP Warning:  Undefined variable $chosen20 in /var/www/_assets/includes/time-zone-include.php on line 21
+[30-Sep-2024 14:51:27 America/Los_Angeles] PHP Warning:  Undefined variable $chosen21 in /var/www/_assets/includes/time-zone-include.php on line 22
+[30-Sep-2024 14:51:27 America/Los_Angeles] PHP Warning:  Undefined variable $chosen22 in /var/www/_assets/includes/time-zone-include.php on line 23
+[30-Sep-2024 14:51:27 America/Los_Angeles] PHP Warning:  Undefined variable $chosen23 in /var/www/_assets/includes/time-zone-include.php on line 24
+[30-Sep-2024 14:51:27 America/Los_Angeles] PHP Warning:  Undefined variable $chosen24 in /var/www/_assets/includes/time-zone-include.php on line 25
+[30-Sep-2024 14:51:27 America/Los_Angeles] PHP Warning:  Undefined variable $chosen25 in /var/www/_assets/includes/time-zone-include.php on line 26
+[30-Sep-2024 14:51:27 America/Los_Angeles] PHP Warning:  Undefined variable $chosen26 in /var/www/_assets/includes/time-zone-include.php on line 27
+[30-Sep-2024 14:51:27 America/Los_Angeles] PHP Warning:  Undefined variable $chosen27 in /var/www/_assets/includes/time-zone-include.php on line 28
+[30-Sep-2024 14:51:38 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 14:51:38 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_email_notifications" in /var/www/email-notifications.php on line 89
+[30-Sep-2024 14:51:38 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_email_notifications" in /var/www/email-notifications.php on line 97
+[30-Sep-2024 14:51:38 America/Los_Angeles] PHP Warning:  Undefined variable $checked4 in /var/www/email-notifications.php on line 201
+[30-Sep-2024 14:51:47 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 14:51:47 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_network" in /var/www/network.php on line 107
+[30-Sep-2024 14:51:47 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_network" in /var/www/network.php on line 115
+[30-Sep-2024 14:54:22 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 14:54:22 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_wap" in /var/www/8021x.php on line 289
+[30-Sep-2024 14:54:22 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_wap" in /var/www/8021x.php on line 297
+[30-Sep-2024 14:54:22 America/Los_Angeles] PHP Warning:  Undefined variable $chosen7 in /var/www/8021x.php on line 339
+[30-Sep-2024 14:54:22 America/Los_Angeles] PHP Warning:  Undefined variable $chosen8 in /var/www/8021x.php on line 340
+[30-Sep-2024 14:54:22 America/Los_Angeles] PHP Warning:  Undefined variable $chosen9 in /var/www/8021x.php on line 341
+[30-Sep-2024 14:54:22 America/Los_Angeles] PHP Warning:  Undefined variable $chosen10 in /var/www/8021x.php on line 342
+[30-Sep-2024 14:54:22 America/Los_Angeles] PHP Warning:  Undefined variable $chosen11 in /var/www/8021x.php on line 343
+[30-Sep-2024 14:54:22 America/Los_Angeles] PHP Warning:  Undefined variable $chosen57 in /var/www/8021x.php on line 420
+[30-Sep-2024 14:54:22 America/Los_Angeles] PHP Warning:  Undefined variable $chosen58 in /var/www/8021x.php on line 421
+[30-Sep-2024 14:54:22 America/Los_Angeles] PHP Warning:  Undefined variable $chosen59 in /var/www/8021x.php on line 422
+[30-Sep-2024 14:54:22 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 423
+[30-Sep-2024 14:54:22 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 424
+[30-Sep-2024 14:54:48 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 14:54:48 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_wap" in /var/www/8021x.php on line 289
+[30-Sep-2024 14:54:48 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_wap" in /var/www/8021x.php on line 297
+[30-Sep-2024 14:54:48 America/Los_Angeles] PHP Warning:  Undefined variable $chosen7 in /var/www/8021x.php on line 339
+[30-Sep-2024 14:54:48 America/Los_Angeles] PHP Warning:  Undefined variable $chosen8 in /var/www/8021x.php on line 340
+[30-Sep-2024 14:54:48 America/Los_Angeles] PHP Warning:  Undefined variable $chosen9 in /var/www/8021x.php on line 341
+[30-Sep-2024 14:54:48 America/Los_Angeles] PHP Warning:  Undefined variable $chosen10 in /var/www/8021x.php on line 342
+[30-Sep-2024 14:54:48 America/Los_Angeles] PHP Warning:  Undefined variable $chosen11 in /var/www/8021x.php on line 343
+[30-Sep-2024 14:54:48 America/Los_Angeles] PHP Warning:  Undefined variable $chosen57 in /var/www/8021x.php on line 419
+[30-Sep-2024 14:54:48 America/Los_Angeles] PHP Warning:  Undefined variable $chosen58 in /var/www/8021x.php on line 420
+[30-Sep-2024 14:54:48 America/Los_Angeles] PHP Warning:  Undefined variable $chosen59 in /var/www/8021x.php on line 421
+[30-Sep-2024 14:54:48 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 422
+[30-Sep-2024 14:54:48 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 423
+[30-Sep-2024 14:56:01 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 14:56:01 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_network" in /var/www/network.php on line 107
+[30-Sep-2024 14:56:01 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_network" in /var/www/network.php on line 115
+[30-Sep-2024 14:56:11 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 14:56:11 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_wap" in /var/www/8021x.php on line 289
+[30-Sep-2024 14:56:11 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_wap" in /var/www/8021x.php on line 297
+[30-Sep-2024 14:56:11 America/Los_Angeles] PHP Warning:  Undefined variable $chosen7 in /var/www/8021x.php on line 339
+[30-Sep-2024 14:56:11 America/Los_Angeles] PHP Warning:  Undefined variable $chosen8 in /var/www/8021x.php on line 340
+[30-Sep-2024 14:56:11 America/Los_Angeles] PHP Warning:  Undefined variable $chosen9 in /var/www/8021x.php on line 341
+[30-Sep-2024 14:56:11 America/Los_Angeles] PHP Warning:  Undefined variable $chosen10 in /var/www/8021x.php on line 342
+[30-Sep-2024 14:56:11 America/Los_Angeles] PHP Warning:  Undefined variable $chosen11 in /var/www/8021x.php on line 343
+[30-Sep-2024 14:56:11 America/Los_Angeles] PHP Warning:  Undefined variable $chosen57 in /var/www/8021x.php on line 419
+[30-Sep-2024 14:56:11 America/Los_Angeles] PHP Warning:  Undefined variable $chosen58 in /var/www/8021x.php on line 420
+[30-Sep-2024 14:56:11 America/Los_Angeles] PHP Warning:  Undefined variable $chosen59 in /var/www/8021x.php on line 421
+[30-Sep-2024 14:56:11 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 422
+[30-Sep-2024 14:56:11 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 423
+[30-Sep-2024 14:56:39 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 14:56:39 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_network" in /var/www/network.php on line 107
+[30-Sep-2024 14:56:39 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_network" in /var/www/network.php on line 115
+[30-Sep-2024 14:57:45 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 14:57:45 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_wap" in /var/www/8021x.php on line 289
+[30-Sep-2024 14:57:45 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_wap" in /var/www/8021x.php on line 297
+[30-Sep-2024 14:57:45 America/Los_Angeles] PHP Warning:  Undefined variable $chosen7 in /var/www/8021x.php on line 339
+[30-Sep-2024 14:57:45 America/Los_Angeles] PHP Warning:  Undefined variable $chosen8 in /var/www/8021x.php on line 340
+[30-Sep-2024 14:57:45 America/Los_Angeles] PHP Warning:  Undefined variable $chosen9 in /var/www/8021x.php on line 341
+[30-Sep-2024 14:57:45 America/Los_Angeles] PHP Warning:  Undefined variable $chosen10 in /var/www/8021x.php on line 342
+[30-Sep-2024 14:57:45 America/Los_Angeles] PHP Warning:  Undefined variable $chosen11 in /var/www/8021x.php on line 343
+[30-Sep-2024 14:57:45 America/Los_Angeles] PHP Warning:  Undefined variable $chosen57 in /var/www/8021x.php on line 419
+[30-Sep-2024 14:57:45 America/Los_Angeles] PHP Warning:  Undefined variable $chosen58 in /var/www/8021x.php on line 420
+[30-Sep-2024 14:57:45 America/Los_Angeles] PHP Warning:  Undefined variable $chosen59 in /var/www/8021x.php on line 421
+[30-Sep-2024 14:57:45 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 422
+[30-Sep-2024 14:57:45 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 423
+[30-Sep-2024 14:59:15 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 14:59:15 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_wap" in /var/www/8021x.php on line 289
+[30-Sep-2024 14:59:15 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_wap" in /var/www/8021x.php on line 297
+[30-Sep-2024 14:59:15 America/Los_Angeles] PHP Warning:  Undefined variable $chosen7 in /var/www/8021x.php on line 339
+[30-Sep-2024 14:59:15 America/Los_Angeles] PHP Warning:  Undefined variable $chosen8 in /var/www/8021x.php on line 340
+[30-Sep-2024 14:59:15 America/Los_Angeles] PHP Warning:  Undefined variable $chosen9 in /var/www/8021x.php on line 341
+[30-Sep-2024 14:59:15 America/Los_Angeles] PHP Warning:  Undefined variable $chosen10 in /var/www/8021x.php on line 342
+[30-Sep-2024 14:59:15 America/Los_Angeles] PHP Warning:  Undefined variable $chosen11 in /var/www/8021x.php on line 343
+[30-Sep-2024 14:59:15 America/Los_Angeles] PHP Warning:  Undefined variable $chosen57 in /var/www/8021x.php on line 419
+[30-Sep-2024 14:59:15 America/Los_Angeles] PHP Warning:  Undefined variable $chosen58 in /var/www/8021x.php on line 420
+[30-Sep-2024 14:59:15 America/Los_Angeles] PHP Warning:  Undefined variable $chosen59 in /var/www/8021x.php on line 421
+[30-Sep-2024 14:59:15 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 422
+[30-Sep-2024 14:59:15 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 423
+[30-Sep-2024 14:59:17 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 14:59:17 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_wap" in /var/www/8021x.php on line 289
+[30-Sep-2024 14:59:17 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_wap" in /var/www/8021x.php on line 297
+[30-Sep-2024 14:59:17 America/Los_Angeles] PHP Warning:  Undefined variable $chosen7 in /var/www/8021x.php on line 339
+[30-Sep-2024 14:59:17 America/Los_Angeles] PHP Warning:  Undefined variable $chosen8 in /var/www/8021x.php on line 340
+[30-Sep-2024 14:59:17 America/Los_Angeles] PHP Warning:  Undefined variable $chosen9 in /var/www/8021x.php on line 341
+[30-Sep-2024 14:59:17 America/Los_Angeles] PHP Warning:  Undefined variable $chosen10 in /var/www/8021x.php on line 342
+[30-Sep-2024 14:59:17 America/Los_Angeles] PHP Warning:  Undefined variable $chosen11 in /var/www/8021x.php on line 343
+[30-Sep-2024 14:59:17 America/Los_Angeles] PHP Warning:  Undefined variable $chosen57 in /var/www/8021x.php on line 419
+[30-Sep-2024 14:59:17 America/Los_Angeles] PHP Warning:  Undefined variable $chosen58 in /var/www/8021x.php on line 420
+[30-Sep-2024 14:59:17 America/Los_Angeles] PHP Warning:  Undefined variable $chosen59 in /var/www/8021x.php on line 421
+[30-Sep-2024 14:59:17 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 422
+[30-Sep-2024 14:59:17 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 423
+[30-Sep-2024 14:59:23 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 14:59:25 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 14:59:25 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_wap" in /var/www/8021x.php on line 289
+[30-Sep-2024 14:59:25 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_wap" in /var/www/8021x.php on line 297
+[30-Sep-2024 14:59:25 America/Los_Angeles] PHP Warning:  Undefined variable $chosen7 in /var/www/8021x.php on line 339
+[30-Sep-2024 14:59:25 America/Los_Angeles] PHP Warning:  Undefined variable $chosen8 in /var/www/8021x.php on line 340
+[30-Sep-2024 14:59:25 America/Los_Angeles] PHP Warning:  Undefined variable $chosen9 in /var/www/8021x.php on line 341
+[30-Sep-2024 14:59:25 America/Los_Angeles] PHP Warning:  Undefined variable $chosen10 in /var/www/8021x.php on line 342
+[30-Sep-2024 14:59:25 America/Los_Angeles] PHP Warning:  Undefined variable $chosen11 in /var/www/8021x.php on line 343
+[30-Sep-2024 14:59:25 America/Los_Angeles] PHP Warning:  Undefined variable $chosen57 in /var/www/8021x.php on line 419
+[30-Sep-2024 14:59:25 America/Los_Angeles] PHP Warning:  Undefined variable $chosen58 in /var/www/8021x.php on line 420
+[30-Sep-2024 14:59:25 America/Los_Angeles] PHP Warning:  Undefined variable $chosen59 in /var/www/8021x.php on line 421
+[30-Sep-2024 14:59:25 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 422
+[30-Sep-2024 14:59:25 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 423
+[30-Sep-2024 15:00:01 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 15:00:01 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_wap" in /var/www/8021x.php on line 289
+[30-Sep-2024 15:00:01 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_wap" in /var/www/8021x.php on line 297
+[30-Sep-2024 15:00:01 America/Los_Angeles] PHP Warning:  Undefined variable $chosen7 in /var/www/8021x.php on line 339
+[30-Sep-2024 15:00:01 America/Los_Angeles] PHP Warning:  Undefined variable $chosen8 in /var/www/8021x.php on line 340
+[30-Sep-2024 15:00:02 America/Los_Angeles] PHP Warning:  Undefined variable $chosen9 in /var/www/8021x.php on line 341
+[30-Sep-2024 15:00:02 America/Los_Angeles] PHP Warning:  Undefined variable $chosen10 in /var/www/8021x.php on line 342
+[30-Sep-2024 15:00:02 America/Los_Angeles] PHP Warning:  Undefined variable $chosen11 in /var/www/8021x.php on line 343
+[30-Sep-2024 15:00:02 America/Los_Angeles] PHP Warning:  Undefined variable $chosen57 in /var/www/8021x.php on line 419
+[30-Sep-2024 15:00:02 America/Los_Angeles] PHP Warning:  Undefined variable $chosen58 in /var/www/8021x.php on line 420
+[30-Sep-2024 15:00:02 America/Los_Angeles] PHP Warning:  Undefined variable $chosen59 in /var/www/8021x.php on line 421
+[30-Sep-2024 15:00:02 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 422
+[30-Sep-2024 15:00:02 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 423
+[30-Sep-2024 15:00:50 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 15:00:50 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_wap" in /var/www/8021x.php on line 289
+[30-Sep-2024 15:00:50 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_wap" in /var/www/8021x.php on line 297
+[30-Sep-2024 15:00:50 America/Los_Angeles] PHP Warning:  Undefined variable $chosen7 in /var/www/8021x.php on line 339
+[30-Sep-2024 15:00:50 America/Los_Angeles] PHP Warning:  Undefined variable $chosen8 in /var/www/8021x.php on line 340
+[30-Sep-2024 15:00:50 America/Los_Angeles] PHP Warning:  Undefined variable $chosen9 in /var/www/8021x.php on line 341
+[30-Sep-2024 15:00:50 America/Los_Angeles] PHP Warning:  Undefined variable $chosen10 in /var/www/8021x.php on line 342
+[30-Sep-2024 15:00:50 America/Los_Angeles] PHP Warning:  Undefined variable $chosen11 in /var/www/8021x.php on line 343
+[30-Sep-2024 15:00:50 America/Los_Angeles] PHP Warning:  Undefined variable $chosen57 in /var/www/8021x.php on line 419
+[30-Sep-2024 15:00:50 America/Los_Angeles] PHP Warning:  Undefined variable $chosen58 in /var/www/8021x.php on line 420
+[30-Sep-2024 15:00:50 America/Los_Angeles] PHP Warning:  Undefined variable $chosen59 in /var/www/8021x.php on line 421
+[30-Sep-2024 15:00:50 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 422
+[30-Sep-2024 15:00:50 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 423
+[30-Sep-2024 15:01:17 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 15:01:17 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_wap" in /var/www/8021x.php on line 289
+[30-Sep-2024 15:01:17 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_wap" in /var/www/8021x.php on line 297
+[30-Sep-2024 15:01:17 America/Los_Angeles] PHP Warning:  Undefined variable $chosen7 in /var/www/8021x.php on line 339
+[30-Sep-2024 15:01:17 America/Los_Angeles] PHP Warning:  Undefined variable $chosen8 in /var/www/8021x.php on line 340
+[30-Sep-2024 15:01:17 America/Los_Angeles] PHP Warning:  Undefined variable $chosen9 in /var/www/8021x.php on line 341
+[30-Sep-2024 15:01:17 America/Los_Angeles] PHP Warning:  Undefined variable $chosen10 in /var/www/8021x.php on line 342
+[30-Sep-2024 15:01:17 America/Los_Angeles] PHP Warning:  Undefined variable $chosen11 in /var/www/8021x.php on line 343
+[30-Sep-2024 15:01:17 America/Los_Angeles] PHP Warning:  Undefined variable $chosen57 in /var/www/8021x.php on line 419
+[30-Sep-2024 15:01:17 America/Los_Angeles] PHP Warning:  Undefined variable $chosen58 in /var/www/8021x.php on line 420
+[30-Sep-2024 15:01:17 America/Los_Angeles] PHP Warning:  Undefined variable $chosen59 in /var/www/8021x.php on line 421
+[30-Sep-2024 15:01:17 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 422
+[30-Sep-2024 15:01:17 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 423
+[30-Sep-2024 15:01:30 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 15:01:30 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_snmp" in /var/www/snmp-port.php on line 75
+[30-Sep-2024 15:01:30 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_snmp" in /var/www/snmp-port.php on line 83
+[30-Sep-2024 15:01:42 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 15:01:42 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_wap" in /var/www/8021x.php on line 289
+[30-Sep-2024 15:01:42 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_wap" in /var/www/8021x.php on line 297
+[30-Sep-2024 15:01:42 America/Los_Angeles] PHP Warning:  Undefined variable $chosen7 in /var/www/8021x.php on line 339
+[30-Sep-2024 15:01:42 America/Los_Angeles] PHP Warning:  Undefined variable $chosen8 in /var/www/8021x.php on line 340
+[30-Sep-2024 15:01:42 America/Los_Angeles] PHP Warning:  Undefined variable $chosen9 in /var/www/8021x.php on line 341
+[30-Sep-2024 15:01:42 America/Los_Angeles] PHP Warning:  Undefined variable $chosen10 in /var/www/8021x.php on line 342
+[30-Sep-2024 15:01:42 America/Los_Angeles] PHP Warning:  Undefined variable $chosen11 in /var/www/8021x.php on line 343
+[30-Sep-2024 15:01:42 America/Los_Angeles] PHP Warning:  Undefined variable $chosen57 in /var/www/8021x.php on line 419
+[30-Sep-2024 15:01:42 America/Los_Angeles] PHP Warning:  Undefined variable $chosen58 in /var/www/8021x.php on line 420
+[30-Sep-2024 15:01:42 America/Los_Angeles] PHP Warning:  Undefined variable $chosen59 in /var/www/8021x.php on line 421
+[30-Sep-2024 15:01:42 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 422
+[30-Sep-2024 15:01:42 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 423
+[30-Sep-2024 15:02:51 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 15:02:51 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_wap" in /var/www/8021x.php on line 289
+[30-Sep-2024 15:02:51 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_wap" in /var/www/8021x.php on line 297
+[30-Sep-2024 15:02:51 America/Los_Angeles] PHP Warning:  Undefined variable $chosen7 in /var/www/8021x.php on line 351
+[30-Sep-2024 15:02:51 America/Los_Angeles] PHP Warning:  Undefined variable $chosen8 in /var/www/8021x.php on line 352
+[30-Sep-2024 15:02:51 America/Los_Angeles] PHP Warning:  Undefined variable $chosen9 in /var/www/8021x.php on line 353
+[30-Sep-2024 15:02:51 America/Los_Angeles] PHP Warning:  Undefined variable $chosen10 in /var/www/8021x.php on line 354
+[30-Sep-2024 15:02:51 America/Los_Angeles] PHP Warning:  Undefined variable $chosen11 in /var/www/8021x.php on line 355
+[30-Sep-2024 15:02:51 America/Los_Angeles] PHP Warning:  Undefined variable $chosen57 in /var/www/8021x.php on line 431
+[30-Sep-2024 15:02:51 America/Los_Angeles] PHP Warning:  Undefined variable $chosen58 in /var/www/8021x.php on line 432
+[30-Sep-2024 15:02:51 America/Los_Angeles] PHP Warning:  Undefined variable $chosen59 in /var/www/8021x.php on line 433
+[30-Sep-2024 15:02:51 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 434
+[30-Sep-2024 15:02:51 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 435
+[30-Sep-2024 15:03:25 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 15:03:25 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_wap" in /var/www/8021x.php on line 289
+[30-Sep-2024 15:03:25 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_wap" in /var/www/8021x.php on line 297
+[30-Sep-2024 15:03:25 America/Los_Angeles] PHP Warning:  Undefined variable $chosen7 in /var/www/8021x.php on line 339
+[30-Sep-2024 15:03:25 America/Los_Angeles] PHP Warning:  Undefined variable $chosen8 in /var/www/8021x.php on line 340
+[30-Sep-2024 15:03:25 America/Los_Angeles] PHP Warning:  Undefined variable $chosen9 in /var/www/8021x.php on line 341
+[30-Sep-2024 15:03:25 America/Los_Angeles] PHP Warning:  Undefined variable $chosen10 in /var/www/8021x.php on line 342
+[30-Sep-2024 15:03:25 America/Los_Angeles] PHP Warning:  Undefined variable $chosen11 in /var/www/8021x.php on line 343
+[30-Sep-2024 15:03:25 America/Los_Angeles] PHP Warning:  Undefined variable $chosen57 in /var/www/8021x.php on line 419
+[30-Sep-2024 15:03:25 America/Los_Angeles] PHP Warning:  Undefined variable $chosen58 in /var/www/8021x.php on line 420
+[30-Sep-2024 15:03:25 America/Los_Angeles] PHP Warning:  Undefined variable $chosen59 in /var/www/8021x.php on line 421
+[30-Sep-2024 15:03:25 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 422
+[30-Sep-2024 15:03:25 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 423
+[30-Sep-2024 15:03:47 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 15:03:47 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_wap" in /var/www/8021x.php on line 289
+[30-Sep-2024 15:03:47 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_wap" in /var/www/8021x.php on line 297
+[30-Sep-2024 15:03:47 America/Los_Angeles] PHP Warning:  Undefined variable $chosen7 in /var/www/8021x.php on line 339
+[30-Sep-2024 15:03:47 America/Los_Angeles] PHP Warning:  Undefined variable $chosen8 in /var/www/8021x.php on line 340
+[30-Sep-2024 15:03:47 America/Los_Angeles] PHP Warning:  Undefined variable $chosen9 in /var/www/8021x.php on line 341
+[30-Sep-2024 15:03:47 America/Los_Angeles] PHP Warning:  Undefined variable $chosen10 in /var/www/8021x.php on line 342
+[30-Sep-2024 15:03:47 America/Los_Angeles] PHP Warning:  Undefined variable $chosen11 in /var/www/8021x.php on line 343
+[30-Sep-2024 15:03:47 America/Los_Angeles] PHP Warning:  Undefined variable $chosen57 in /var/www/8021x.php on line 419
+[30-Sep-2024 15:03:47 America/Los_Angeles] PHP Warning:  Undefined variable $chosen58 in /var/www/8021x.php on line 420
+[30-Sep-2024 15:03:47 America/Los_Angeles] PHP Warning:  Undefined variable $chosen59 in /var/www/8021x.php on line 421
+[30-Sep-2024 15:03:47 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 422
+[30-Sep-2024 15:03:47 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 423
+[30-Sep-2024 15:03:48 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 15:03:48 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_wap" in /var/www/8021x.php on line 289
+[30-Sep-2024 15:03:48 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_wap" in /var/www/8021x.php on line 297
+[30-Sep-2024 15:03:48 America/Los_Angeles] PHP Warning:  Undefined variable $chosen7 in /var/www/8021x.php on line 339
+[30-Sep-2024 15:03:48 America/Los_Angeles] PHP Warning:  Undefined variable $chosen8 in /var/www/8021x.php on line 340
+[30-Sep-2024 15:03:48 America/Los_Angeles] PHP Warning:  Undefined variable $chosen9 in /var/www/8021x.php on line 341
+[30-Sep-2024 15:03:48 America/Los_Angeles] PHP Warning:  Undefined variable $chosen10 in /var/www/8021x.php on line 342
+[30-Sep-2024 15:03:48 America/Los_Angeles] PHP Warning:  Undefined variable $chosen11 in /var/www/8021x.php on line 343
+[30-Sep-2024 15:03:48 America/Los_Angeles] PHP Warning:  Undefined variable $chosen57 in /var/www/8021x.php on line 419
+[30-Sep-2024 15:03:48 America/Los_Angeles] PHP Warning:  Undefined variable $chosen58 in /var/www/8021x.php on line 420
+[30-Sep-2024 15:03:48 America/Los_Angeles] PHP Warning:  Undefined variable $chosen59 in /var/www/8021x.php on line 421
+[30-Sep-2024 15:03:48 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 422
+[30-Sep-2024 15:03:48 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 423
+[30-Sep-2024 15:04:02 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 15:04:02 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_wap" in /var/www/8021x.php on line 289
+[30-Sep-2024 15:04:02 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_wap" in /var/www/8021x.php on line 297
+[30-Sep-2024 15:04:02 America/Los_Angeles] PHP Warning:  Undefined variable $chosen7 in /var/www/8021x.php on line 339
+[30-Sep-2024 15:04:02 America/Los_Angeles] PHP Warning:  Undefined variable $chosen8 in /var/www/8021x.php on line 340
+[30-Sep-2024 15:04:02 America/Los_Angeles] PHP Warning:  Undefined variable $chosen9 in /var/www/8021x.php on line 341
+[30-Sep-2024 15:04:02 America/Los_Angeles] PHP Warning:  Undefined variable $chosen10 in /var/www/8021x.php on line 342
+[30-Sep-2024 15:04:02 America/Los_Angeles] PHP Warning:  Undefined variable $chosen11 in /var/www/8021x.php on line 343
+[30-Sep-2024 15:04:02 America/Los_Angeles] PHP Warning:  Undefined variable $chosen57 in /var/www/8021x.php on line 419
+[30-Sep-2024 15:04:02 America/Los_Angeles] PHP Warning:  Undefined variable $chosen58 in /var/www/8021x.php on line 420
+[30-Sep-2024 15:04:02 America/Los_Angeles] PHP Warning:  Undefined variable $chosen59 in /var/www/8021x.php on line 421
+[30-Sep-2024 15:04:02 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 422
+[30-Sep-2024 15:04:02 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 423
+[30-Sep-2024 15:05:43 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 15:05:43 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_wap" in /var/www/8021x.php on line 289
+[30-Sep-2024 15:05:43 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_wap" in /var/www/8021x.php on line 297
+[30-Sep-2024 15:05:43 America/Los_Angeles] PHP Warning:  Undefined variable $chosen7 in /var/www/8021x.php on line 338
+[30-Sep-2024 15:05:43 America/Los_Angeles] PHP Warning:  Undefined variable $chosen8 in /var/www/8021x.php on line 339
+[30-Sep-2024 15:05:43 America/Los_Angeles] PHP Warning:  Undefined variable $chosen9 in /var/www/8021x.php on line 340
+[30-Sep-2024 15:05:43 America/Los_Angeles] PHP Warning:  Undefined variable $chosen10 in /var/www/8021x.php on line 341
+[30-Sep-2024 15:05:43 America/Los_Angeles] PHP Warning:  Undefined variable $chosen11 in /var/www/8021x.php on line 342
+[30-Sep-2024 15:05:43 America/Los_Angeles] PHP Warning:  Undefined variable $chosen57 in /var/www/8021x.php on line 418
+[30-Sep-2024 15:05:43 America/Los_Angeles] PHP Warning:  Undefined variable $chosen58 in /var/www/8021x.php on line 419
+[30-Sep-2024 15:05:43 America/Los_Angeles] PHP Warning:  Undefined variable $chosen59 in /var/www/8021x.php on line 420
+[30-Sep-2024 15:05:43 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 421
+[30-Sep-2024 15:05:43 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 422
+[30-Sep-2024 15:09:24 America/Los_Angeles] PHP Warning:  Undefined variable $chosen1 in /var/www/date-time.php on line 47
+[30-Sep-2024 15:09:24 America/Los_Angeles] PHP Warning:  Undefined variable $chosen2 in /var/www/date-time.php on line 48
+[30-Sep-2024 15:09:24 America/Los_Angeles] PHP Warning:  Undefined variable $chosen3 in /var/www/date-time.php on line 49
+[30-Sep-2024 15:09:24 America/Los_Angeles] PHP Warning:  Undefined variable $chosen4 in /var/www/date-time.php on line 50
+[30-Sep-2024 15:09:24 America/Los_Angeles] PHP Warning:  Undefined variable $chosen5 in /var/www/date-time.php on line 51
+[30-Sep-2024 15:09:24 America/Los_Angeles] PHP Warning:  Undefined variable $chosen6 in /var/www/date-time.php on line 52
+[30-Sep-2024 15:09:24 America/Los_Angeles] PHP Warning:  Undefined variable $chosen7 in /var/www/date-time.php on line 53
+[30-Sep-2024 15:09:24 America/Los_Angeles] PHP Warning:  Undefined variable $chosen8 in /var/www/date-time.php on line 54
+[30-Sep-2024 15:09:24 America/Los_Angeles] PHP Warning:  Undefined variable $chosen9 in /var/www/date-time.php on line 55
+[30-Sep-2024 15:09:24 America/Los_Angeles] PHP Warning:  Undefined variable $chosen10 in /var/www/date-time.php on line 56
+[30-Sep-2024 15:09:24 America/Los_Angeles] PHP Warning:  Undefined variable $chosen11 in /var/www/date-time.php on line 57
+[30-Sep-2024 15:09:24 America/Los_Angeles] PHP Warning:  Undefined variable $chosen12 in /var/www/date-time.php on line 58
+[30-Sep-2024 15:09:24 America/Los_Angeles] PHP Warning:  Undefined variable $chosen13 in /var/www/date-time.php on line 59
+[30-Sep-2024 15:09:24 America/Los_Angeles] PHP Warning:  Undefined variable $chosen14 in /var/www/date-time.php on line 60
+[30-Sep-2024 15:09:24 America/Los_Angeles] PHP Warning:  Undefined variable $chosen15 in /var/www/date-time.php on line 61
+[30-Sep-2024 15:09:24 America/Los_Angeles] PHP Warning:  Undefined variable $chosen16 in /var/www/date-time.php on line 62
+[30-Sep-2024 15:09:24 America/Los_Angeles] PHP Warning:  Undefined variable $chosen17 in /var/www/date-time.php on line 63
+[30-Sep-2024 15:09:24 America/Los_Angeles] PHP Warning:  Undefined variable $chosen18 in /var/www/date-time.php on line 64
+[30-Sep-2024 15:09:24 America/Los_Angeles] PHP Warning:  Undefined variable $chosen19 in /var/www/date-time.php on line 65
+[30-Sep-2024 15:09:24 America/Los_Angeles] PHP Warning:  Undefined variable $chosen20 in /var/www/date-time.php on line 66
+[30-Sep-2024 15:09:24 America/Los_Angeles] PHP Warning:  Undefined variable $chosen21 in /var/www/date-time.php on line 67
+[30-Sep-2024 15:09:24 America/Los_Angeles] PHP Warning:  Undefined variable $chosen22 in /var/www/date-time.php on line 68
+[30-Sep-2024 15:09:24 America/Los_Angeles] PHP Warning:  Undefined variable $chosen23 in /var/www/date-time.php on line 69
+[30-Sep-2024 15:09:24 America/Los_Angeles] PHP Warning:  Undefined variable $chosen24 in /var/www/date-time.php on line 70
+[30-Sep-2024 15:09:24 America/Los_Angeles] PHP Warning:  Undefined variable $chosen25 in /var/www/date-time.php on line 71
+[30-Sep-2024 15:09:24 America/Los_Angeles] PHP Warning:  Undefined variable $chosen26 in /var/www/date-time.php on line 72
+[30-Sep-2024 15:09:24 America/Los_Angeles] PHP Warning:  Undefined variable $chosen27 in /var/www/date-time.php on line 73
+[30-Sep-2024 15:09:24 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 15:09:24 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_date_time" in /var/www/date-time.php on line 229
+[30-Sep-2024 15:09:24 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_date_time" in /var/www/date-time.php on line 237
+[30-Sep-2024 15:09:24 America/Los_Angeles] PHP Warning:  Undefined variable $chosen1 in /var/www/_assets/includes/time-zone-include.php on line 4
+[30-Sep-2024 15:09:24 America/Los_Angeles] PHP Warning:  Undefined variable $chosen2 in /var/www/_assets/includes/time-zone-include.php on line 5
+[30-Sep-2024 15:09:24 America/Los_Angeles] PHP Warning:  Undefined variable $chosen3 in /var/www/_assets/includes/time-zone-include.php on line 6
+[30-Sep-2024 15:09:24 America/Los_Angeles] PHP Warning:  Undefined variable $chosen4 in /var/www/_assets/includes/time-zone-include.php on line 7
+[30-Sep-2024 15:09:24 America/Los_Angeles] PHP Warning:  Undefined variable $chosen6 in /var/www/_assets/includes/time-zone-include.php on line 9
+[30-Sep-2024 15:09:24 America/Los_Angeles] PHP Warning:  Undefined variable $chosen7 in /var/www/_assets/includes/time-zone-include.php on line 10
+[30-Sep-2024 15:09:24 America/Los_Angeles] PHP Warning:  Undefined variable $chosen8 in /var/www/_assets/includes/time-zone-include.php on line 11
+[30-Sep-2024 15:09:24 America/Los_Angeles] PHP Warning:  Undefined variable $chosen9 in /var/www/_assets/includes/time-zone-include.php on line 12
+[30-Sep-2024 15:09:24 America/Los_Angeles] PHP Warning:  Undefined variable $chosen10 in /var/www/_assets/includes/time-zone-include.php on line 13
+[30-Sep-2024 15:09:24 America/Los_Angeles] PHP Warning:  Undefined variable $chosen11 in /var/www/_assets/includes/time-zone-include.php on line 14
+[30-Sep-2024 15:09:24 America/Los_Angeles] PHP Warning:  Undefined variable $chosen12 in /var/www/_assets/includes/time-zone-include.php on line 15
+[30-Sep-2024 15:09:24 America/Los_Angeles] PHP Warning:  Undefined variable $chosen13 in /var/www/_assets/includes/time-zone-include.php on line 16
+[30-Sep-2024 15:09:24 America/Los_Angeles] PHP Warning:  Undefined variable $chosen14 in /var/www/_assets/includes/time-zone-include.php on line 17
+[30-Sep-2024 15:09:24 America/Los_Angeles] PHP Warning:  Undefined variable $chosen15 in /var/www/_assets/includes/time-zone-include.php on line 18
+[30-Sep-2024 15:09:24 America/Los_Angeles] PHP Warning:  Undefined variable $chosen16 in /var/www/_assets/includes/time-zone-include.php on line 19
+[30-Sep-2024 15:09:24 America/Los_Angeles] PHP Warning:  Undefined variable $chosen18 in /var/www/_assets/includes/time-zone-include.php on line 20
+[30-Sep-2024 15:09:24 America/Los_Angeles] PHP Warning:  Undefined variable $chosen20 in /var/www/_assets/includes/time-zone-include.php on line 21
+[30-Sep-2024 15:09:24 America/Los_Angeles] PHP Warning:  Undefined variable $chosen21 in /var/www/_assets/includes/time-zone-include.php on line 22
+[30-Sep-2024 15:09:24 America/Los_Angeles] PHP Warning:  Undefined variable $chosen22 in /var/www/_assets/includes/time-zone-include.php on line 23
+[30-Sep-2024 15:09:24 America/Los_Angeles] PHP Warning:  Undefined variable $chosen23 in /var/www/_assets/includes/time-zone-include.php on line 24
+[30-Sep-2024 15:09:24 America/Los_Angeles] PHP Warning:  Undefined variable $chosen24 in /var/www/_assets/includes/time-zone-include.php on line 25
+[30-Sep-2024 15:09:24 America/Los_Angeles] PHP Warning:  Undefined variable $chosen25 in /var/www/_assets/includes/time-zone-include.php on line 26
+[30-Sep-2024 15:09:24 America/Los_Angeles] PHP Warning:  Undefined variable $chosen26 in /var/www/_assets/includes/time-zone-include.php on line 27
+[30-Sep-2024 15:09:24 America/Los_Angeles] PHP Warning:  Undefined variable $chosen27 in /var/www/_assets/includes/time-zone-include.php on line 28
+[30-Sep-2024 15:09:27 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 15:09:27 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_web" in /var/www/web.php on line 91
+[30-Sep-2024 15:09:27 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_web" in /var/www/web.php on line 99
+[30-Sep-2024 15:09:34 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 15:09:34 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_network" in /var/www/network.php on line 107
+[30-Sep-2024 15:09:34 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_network" in /var/www/network.php on line 115
+[30-Sep-2024 15:09:45 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 15:09:48 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 15:09:48 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_network" in /var/www/network.php on line 107
+[30-Sep-2024 15:09:48 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_network" in /var/www/network.php on line 115
+[30-Sep-2024 15:10:07 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 15:10:07 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_wap" in /var/www/8021x.php on line 289
+[30-Sep-2024 15:10:07 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_wap" in /var/www/8021x.php on line 297
+[30-Sep-2024 15:10:07 America/Los_Angeles] PHP Warning:  Undefined variable $chosen7 in /var/www/8021x.php on line 338
+[30-Sep-2024 15:10:07 America/Los_Angeles] PHP Warning:  Undefined variable $chosen8 in /var/www/8021x.php on line 339
+[30-Sep-2024 15:10:07 America/Los_Angeles] PHP Warning:  Undefined variable $chosen9 in /var/www/8021x.php on line 340
+[30-Sep-2024 15:10:07 America/Los_Angeles] PHP Warning:  Undefined variable $chosen10 in /var/www/8021x.php on line 341
+[30-Sep-2024 15:10:07 America/Los_Angeles] PHP Warning:  Undefined variable $chosen11 in /var/www/8021x.php on line 342
+[30-Sep-2024 15:10:07 America/Los_Angeles] PHP Warning:  Undefined variable $chosen57 in /var/www/8021x.php on line 418
+[30-Sep-2024 15:10:07 America/Los_Angeles] PHP Warning:  Undefined variable $chosen58 in /var/www/8021x.php on line 419
+[30-Sep-2024 15:10:07 America/Los_Angeles] PHP Warning:  Undefined variable $chosen59 in /var/www/8021x.php on line 420
+[30-Sep-2024 15:10:07 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 421
+[30-Sep-2024 15:10:07 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 422
+[30-Sep-2024 15:10:56 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 15:10:56 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_wap" in /var/www/8021x.php on line 289
+[30-Sep-2024 15:10:56 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_wap" in /var/www/8021x.php on line 297
+[30-Sep-2024 15:10:56 America/Los_Angeles] PHP Warning:  Undefined variable $chosen7 in /var/www/8021x.php on line 338
+[30-Sep-2024 15:10:56 America/Los_Angeles] PHP Warning:  Undefined variable $chosen8 in /var/www/8021x.php on line 339
+[30-Sep-2024 15:10:56 America/Los_Angeles] PHP Warning:  Undefined variable $chosen9 in /var/www/8021x.php on line 340
+[30-Sep-2024 15:10:56 America/Los_Angeles] PHP Warning:  Undefined variable $chosen10 in /var/www/8021x.php on line 341
+[30-Sep-2024 15:10:56 America/Los_Angeles] PHP Warning:  Undefined variable $chosen11 in /var/www/8021x.php on line 342
+[30-Sep-2024 15:10:56 America/Los_Angeles] PHP Warning:  Undefined variable $chosen57 in /var/www/8021x.php on line 418
+[30-Sep-2024 15:10:56 America/Los_Angeles] PHP Warning:  Undefined variable $chosen58 in /var/www/8021x.php on line 419
+[30-Sep-2024 15:10:56 America/Los_Angeles] PHP Warning:  Undefined variable $chosen59 in /var/www/8021x.php on line 420
+[30-Sep-2024 15:10:56 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 421
+[30-Sep-2024 15:10:56 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 422
+[30-Sep-2024 15:13:14 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 15:13:14 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_wap" in /var/www/8021x.php on line 289
+[30-Sep-2024 15:13:14 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_wap" in /var/www/8021x.php on line 297
+[30-Sep-2024 15:13:14 America/Los_Angeles] PHP Warning:  Undefined variable $chosen7 in /var/www/8021x.php on line 338
+[30-Sep-2024 15:13:14 America/Los_Angeles] PHP Warning:  Undefined variable $chosen8 in /var/www/8021x.php on line 339
+[30-Sep-2024 15:13:14 America/Los_Angeles] PHP Warning:  Undefined variable $chosen9 in /var/www/8021x.php on line 340
+[30-Sep-2024 15:13:14 America/Los_Angeles] PHP Warning:  Undefined variable $chosen10 in /var/www/8021x.php on line 341
+[30-Sep-2024 15:13:14 America/Los_Angeles] PHP Warning:  Undefined variable $chosen11 in /var/www/8021x.php on line 342
+[30-Sep-2024 15:13:14 America/Los_Angeles] PHP Warning:  Undefined variable $chosen57 in /var/www/8021x.php on line 418
+[30-Sep-2024 15:13:14 America/Los_Angeles] PHP Warning:  Undefined variable $chosen58 in /var/www/8021x.php on line 419
+[30-Sep-2024 15:13:14 America/Los_Angeles] PHP Warning:  Undefined variable $chosen59 in /var/www/8021x.php on line 420
+[30-Sep-2024 15:13:14 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 421
+[30-Sep-2024 15:13:14 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 422
+[30-Sep-2024 15:13:38 America/Los_Angeles] PHP Warning:  Undefined array key "success_message" in /var/www/login.php on line 56
+[30-Sep-2024 15:13:38 America/Los_Angeles] PHP Warning:  Undefined array key "login_error_message" in /var/www/login.php on line 57
+[30-Sep-2024 15:13:48 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 15:13:48 America/Los_Angeles] PHP Warning:  Undefined variable $host_name in /var/www/overview.php on line 74
+[30-Sep-2024 15:13:56 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 15:13:56 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_wap" in /var/www/8021x.php on line 289
+[30-Sep-2024 15:13:56 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_wap" in /var/www/8021x.php on line 297
+[30-Sep-2024 15:13:56 America/Los_Angeles] PHP Warning:  Undefined variable $chosen7 in /var/www/8021x.php on line 338
+[30-Sep-2024 15:13:56 America/Los_Angeles] PHP Warning:  Undefined variable $chosen8 in /var/www/8021x.php on line 339
+[30-Sep-2024 15:13:56 America/Los_Angeles] PHP Warning:  Undefined variable $chosen9 in /var/www/8021x.php on line 340
+[30-Sep-2024 15:13:56 America/Los_Angeles] PHP Warning:  Undefined variable $chosen10 in /var/www/8021x.php on line 341
+[30-Sep-2024 15:13:56 America/Los_Angeles] PHP Warning:  Undefined variable $chosen11 in /var/www/8021x.php on line 342
+[30-Sep-2024 15:13:56 America/Los_Angeles] PHP Warning:  Undefined variable $chosen57 in /var/www/8021x.php on line 418
+[30-Sep-2024 15:13:56 America/Los_Angeles] PHP Warning:  Undefined variable $chosen58 in /var/www/8021x.php on line 419
+[30-Sep-2024 15:13:56 America/Los_Angeles] PHP Warning:  Undefined variable $chosen59 in /var/www/8021x.php on line 420
+[30-Sep-2024 15:13:56 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 421
+[30-Sep-2024 15:13:56 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 422
+[30-Sep-2024 15:15:17 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 15:15:17 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_wap" in /var/www/8021x.php on line 289
+[30-Sep-2024 15:15:17 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_wap" in /var/www/8021x.php on line 297
+[30-Sep-2024 15:15:17 America/Los_Angeles] PHP Warning:  Undefined variable $chosen7 in /var/www/8021x.php on line 338
+[30-Sep-2024 15:15:17 America/Los_Angeles] PHP Warning:  Undefined variable $chosen8 in /var/www/8021x.php on line 339
+[30-Sep-2024 15:15:17 America/Los_Angeles] PHP Warning:  Undefined variable $chosen9 in /var/www/8021x.php on line 340
+[30-Sep-2024 15:15:17 America/Los_Angeles] PHP Warning:  Undefined variable $chosen10 in /var/www/8021x.php on line 341
+[30-Sep-2024 15:15:17 America/Los_Angeles] PHP Warning:  Undefined variable $chosen11 in /var/www/8021x.php on line 342
+[30-Sep-2024 15:15:17 America/Los_Angeles] PHP Warning:  Undefined variable $chosen57 in /var/www/8021x.php on line 418
+[30-Sep-2024 15:15:17 America/Los_Angeles] PHP Warning:  Undefined variable $chosen58 in /var/www/8021x.php on line 419
+[30-Sep-2024 15:15:17 America/Los_Angeles] PHP Warning:  Undefined variable $chosen59 in /var/www/8021x.php on line 420
+[30-Sep-2024 15:15:17 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 421
+[30-Sep-2024 15:15:17 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 422
+[30-Sep-2024 15:15:28 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 15:15:28 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_wap" in /var/www/8021x.php on line 289
+[30-Sep-2024 15:15:28 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_wap" in /var/www/8021x.php on line 297
+[30-Sep-2024 15:15:28 America/Los_Angeles] PHP Warning:  Undefined variable $chosen7 in /var/www/8021x.php on line 338
+[30-Sep-2024 15:15:28 America/Los_Angeles] PHP Warning:  Undefined variable $chosen8 in /var/www/8021x.php on line 339
+[30-Sep-2024 15:15:28 America/Los_Angeles] PHP Warning:  Undefined variable $chosen9 in /var/www/8021x.php on line 340
+[30-Sep-2024 15:15:28 America/Los_Angeles] PHP Warning:  Undefined variable $chosen10 in /var/www/8021x.php on line 341
+[30-Sep-2024 15:15:28 America/Los_Angeles] PHP Warning:  Undefined variable $chosen11 in /var/www/8021x.php on line 342
+[30-Sep-2024 15:15:28 America/Los_Angeles] PHP Warning:  Undefined variable $chosen57 in /var/www/8021x.php on line 418
+[30-Sep-2024 15:15:28 America/Los_Angeles] PHP Warning:  Undefined variable $chosen58 in /var/www/8021x.php on line 419
+[30-Sep-2024 15:15:28 America/Los_Angeles] PHP Warning:  Undefined variable $chosen59 in /var/www/8021x.php on line 420
+[30-Sep-2024 15:15:28 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 421
+[30-Sep-2024 15:15:28 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 422
+[30-Sep-2024 15:20:37 America/Los_Angeles] PHP Warning:  Undefined array key "success_message" in /var/www/login.php on line 56
+[30-Sep-2024 15:20:37 America/Los_Angeles] PHP Warning:  Undefined array key "login_error_message" in /var/www/login.php on line 57
+[30-Sep-2024 15:21:09 America/Los_Angeles] PHP Warning:  Undefined array key "success_message" in /var/www/login.php on line 56
+[30-Sep-2024 15:21:09 America/Los_Angeles] PHP Warning:  Undefined array key "login_error_message" in /var/www/login.php on line 57
+[30-Sep-2024 15:34:14 America/Los_Angeles] PHP Warning:  Undefined array key "success_message" in /var/www/login.php on line 56
+[30-Sep-2024 15:34:14 America/Los_Angeles] PHP Warning:  Undefined array key "login_error_message" in /var/www/login.php on line 57
+[30-Sep-2024 15:34:21 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 15:34:21 America/Los_Angeles] PHP Warning:  Undefined variable $host_name in /var/www/overview.php on line 74
+[30-Sep-2024 15:34:24 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 15:34:24 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_system_pairing" in /var/www/system-pairing.php on line 117
+[30-Sep-2024 15:34:24 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_system_pairing" in /var/www/system-pairing.php on line 125
+[30-Sep-2024 15:34:26 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 15:34:26 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_input_1" in /var/www/input-1.php on line 101
+[30-Sep-2024 15:34:26 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_input_1" in /var/www/input-1.php on line 109
+[30-Sep-2024 15:34:27 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 15:34:27 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_input_2" in /var/www/input-2.php on line 101
+[30-Sep-2024 15:34:27 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_input_2" in /var/www/input-2.php on line 109
+[30-Sep-2024 15:34:28 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 15:34:28 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_input_2" in /var/www/input-2.php on line 101
+[30-Sep-2024 15:34:28 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_input_2" in /var/www/input-2.php on line 109
+[30-Sep-2024 15:34:34 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 15:34:34 America/Los_Angeles] PHP Warning:  Undefined variable $host_name in /var/www/overview.php on line 74
+[30-Sep-2024 15:34:43 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 15:34:43 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_wap" in /var/www/8021x.php on line 289
+[30-Sep-2024 15:34:43 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_wap" in /var/www/8021x.php on line 297
+[30-Sep-2024 15:34:43 America/Los_Angeles] PHP Warning:  Undefined variable $chosen7 in /var/www/8021x.php on line 338
+[30-Sep-2024 15:34:43 America/Los_Angeles] PHP Warning:  Undefined variable $chosen8 in /var/www/8021x.php on line 339
+[30-Sep-2024 15:34:43 America/Los_Angeles] PHP Warning:  Undefined variable $chosen9 in /var/www/8021x.php on line 340
+[30-Sep-2024 15:34:43 America/Los_Angeles] PHP Warning:  Undefined variable $chosen10 in /var/www/8021x.php on line 341
+[30-Sep-2024 15:34:43 America/Los_Angeles] PHP Warning:  Undefined variable $chosen11 in /var/www/8021x.php on line 342
+[30-Sep-2024 15:34:43 America/Los_Angeles] PHP Warning:  Undefined variable $chosen57 in /var/www/8021x.php on line 418
+[30-Sep-2024 15:34:43 America/Los_Angeles] PHP Warning:  Undefined variable $chosen58 in /var/www/8021x.php on line 419
+[30-Sep-2024 15:34:43 America/Los_Angeles] PHP Warning:  Undefined variable $chosen59 in /var/www/8021x.php on line 420
+[30-Sep-2024 15:34:43 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 421
+[30-Sep-2024 15:34:43 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 422
+[30-Sep-2024 15:35:52 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 15:35:52 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_dnp" in /var/www/dnp.php on line 169
+[30-Sep-2024 15:35:52 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_dnp" in /var/www/dnp.php on line 177
+[30-Sep-2024 15:35:56 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 15:35:56 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_wap" in /var/www/8021x.php on line 289
+[30-Sep-2024 15:35:56 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_wap" in /var/www/8021x.php on line 297
+[30-Sep-2024 15:35:56 America/Los_Angeles] PHP Warning:  Undefined variable $chosen7 in /var/www/8021x.php on line 338
+[30-Sep-2024 15:35:56 America/Los_Angeles] PHP Warning:  Undefined variable $chosen8 in /var/www/8021x.php on line 339
+[30-Sep-2024 15:35:56 America/Los_Angeles] PHP Warning:  Undefined variable $chosen9 in /var/www/8021x.php on line 340
+[30-Sep-2024 15:35:56 America/Los_Angeles] PHP Warning:  Undefined variable $chosen10 in /var/www/8021x.php on line 341
+[30-Sep-2024 15:35:56 America/Los_Angeles] PHP Warning:  Undefined variable $chosen11 in /var/www/8021x.php on line 342
+[30-Sep-2024 15:35:56 America/Los_Angeles] PHP Warning:  Undefined variable $chosen57 in /var/www/8021x.php on line 418
+[30-Sep-2024 15:35:56 America/Los_Angeles] PHP Warning:  Undefined variable $chosen58 in /var/www/8021x.php on line 419
+[30-Sep-2024 15:35:56 America/Los_Angeles] PHP Warning:  Undefined variable $chosen59 in /var/www/8021x.php on line 420
+[30-Sep-2024 15:35:56 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 421
+[30-Sep-2024 15:35:56 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 422
+[30-Sep-2024 15:36:02 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 15:36:02 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_network" in /var/www/network.php on line 107
+[30-Sep-2024 15:36:02 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_network" in /var/www/network.php on line 115
+[30-Sep-2024 15:36:09 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 15:36:09 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_disable" in /var/www/user.php on line 96
+[30-Sep-2024 15:36:09 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_disable" in /var/www/user.php on line 104
+[30-Sep-2024 15:36:09 America/Los_Angeles] PHP Warning:  Undefined array key "error_message" in /var/www/user.php on line 146
+[30-Sep-2024 15:36:11 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 15:36:11 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_input_1" in /var/www/input-1.php on line 101
+[30-Sep-2024 15:36:11 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_input_1" in /var/www/input-1.php on line 109
+[30-Sep-2024 15:36:12 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 15:36:12 America/Los_Angeles] PHP Warning:  Undefined variable $host_name in /var/www/overview.php on line 74
+[30-Sep-2024 15:37:16 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 15:37:16 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_wap" in /var/www/8021x.php on line 289
+[30-Sep-2024 15:37:16 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_wap" in /var/www/8021x.php on line 297
+[30-Sep-2024 15:37:16 America/Los_Angeles] PHP Warning:  Undefined variable $chosen7 in /var/www/8021x.php on line 338
+[30-Sep-2024 15:37:16 America/Los_Angeles] PHP Warning:  Undefined variable $chosen8 in /var/www/8021x.php on line 339
+[30-Sep-2024 15:37:16 America/Los_Angeles] PHP Warning:  Undefined variable $chosen9 in /var/www/8021x.php on line 340
+[30-Sep-2024 15:37:16 America/Los_Angeles] PHP Warning:  Undefined variable $chosen10 in /var/www/8021x.php on line 341
+[30-Sep-2024 15:37:16 America/Los_Angeles] PHP Warning:  Undefined variable $chosen11 in /var/www/8021x.php on line 342
+[30-Sep-2024 15:37:16 America/Los_Angeles] PHP Warning:  Undefined variable $chosen57 in /var/www/8021x.php on line 418
+[30-Sep-2024 15:37:16 America/Los_Angeles] PHP Warning:  Undefined variable $chosen58 in /var/www/8021x.php on line 419
+[30-Sep-2024 15:37:16 America/Los_Angeles] PHP Warning:  Undefined variable $chosen59 in /var/www/8021x.php on line 420
+[30-Sep-2024 15:37:16 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 421
+[30-Sep-2024 15:37:16 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 422
+[30-Sep-2024 15:38:03 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 15:38:04 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 15:38:04 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_web" in /var/www/web.php on line 91
+[30-Sep-2024 15:38:04 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_web" in /var/www/web.php on line 99
+[30-Sep-2024 15:38:57 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 15:38:57 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_network" in /var/www/network.php on line 107
+[30-Sep-2024 15:38:57 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_network" in /var/www/network.php on line 115
+[30-Sep-2024 15:39:03 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 15:39:03 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_modbus_tcp" in /var/www/modbus-tcp.php on line 116
+[30-Sep-2024 15:39:03 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_modbus_tcp" in /var/www/modbus-tcp.php on line 124
+[30-Sep-2024 15:39:04 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 15:39:04 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_email_notifications" in /var/www/email-notifications.php on line 89
+[30-Sep-2024 15:39:04 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_email_notifications" in /var/www/email-notifications.php on line 97
+[30-Sep-2024 15:39:04 America/Los_Angeles] PHP Warning:  Undefined variable $checked4 in /var/www/email-notifications.php on line 201
+[30-Sep-2024 15:40:58 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 15:40:58 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_disable" in /var/www/user.php on line 96
+[30-Sep-2024 15:40:58 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_disable" in /var/www/user.php on line 104
+[30-Sep-2024 15:40:58 America/Los_Angeles] PHP Warning:  Undefined array key "error_message" in /var/www/user.php on line 146
+[30-Sep-2024 15:41:07 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 15:41:12 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 15:41:14 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 15:41:14 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_wap" in /var/www/8021x.php on line 289
+[30-Sep-2024 15:41:14 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_wap" in /var/www/8021x.php on line 297
+[30-Sep-2024 15:41:14 America/Los_Angeles] PHP Warning:  Undefined variable $chosen7 in /var/www/8021x.php on line 338
+[30-Sep-2024 15:41:14 America/Los_Angeles] PHP Warning:  Undefined variable $chosen8 in /var/www/8021x.php on line 339
+[30-Sep-2024 15:41:14 America/Los_Angeles] PHP Warning:  Undefined variable $chosen9 in /var/www/8021x.php on line 340
+[30-Sep-2024 15:41:14 America/Los_Angeles] PHP Warning:  Undefined variable $chosen10 in /var/www/8021x.php on line 341
+[30-Sep-2024 15:41:14 America/Los_Angeles] PHP Warning:  Undefined variable $chosen11 in /var/www/8021x.php on line 342
+[30-Sep-2024 15:41:14 America/Los_Angeles] PHP Warning:  Undefined variable $chosen57 in /var/www/8021x.php on line 418
+[30-Sep-2024 15:41:14 America/Los_Angeles] PHP Warning:  Undefined variable $chosen58 in /var/www/8021x.php on line 419
+[30-Sep-2024 15:41:14 America/Los_Angeles] PHP Warning:  Undefined variable $chosen59 in /var/www/8021x.php on line 420
+[30-Sep-2024 15:41:14 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 421
+[30-Sep-2024 15:41:14 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 422
+[30-Sep-2024 16:37:48 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[30-Sep-2024 16:37:48 America/Los_Angeles] PHP Warning:  Undefined variable $host_name in /var/www/overview.php on line 74
+[01-Oct-2024 08:15:14 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[01-Oct-2024 08:15:14 America/Los_Angeles] PHP Warning:  Undefined variable $host_name in /var/www/overview.php on line 74
+[01-Oct-2024 08:15:16 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[01-Oct-2024 08:15:16 America/Los_Angeles] PHP Warning:  Undefined variable $host_name in /var/www/overview.php on line 74
+[01-Oct-2024 08:15:20 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[01-Oct-2024 08:15:20 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_wap" in /var/www/8021x.php on line 289
+[01-Oct-2024 08:15:20 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_wap" in /var/www/8021x.php on line 297
+[01-Oct-2024 08:15:20 America/Los_Angeles] PHP Warning:  Undefined variable $chosen7 in /var/www/8021x.php on line 338
+[01-Oct-2024 08:15:20 America/Los_Angeles] PHP Warning:  Undefined variable $chosen8 in /var/www/8021x.php on line 339
+[01-Oct-2024 08:15:20 America/Los_Angeles] PHP Warning:  Undefined variable $chosen9 in /var/www/8021x.php on line 340
+[01-Oct-2024 08:15:20 America/Los_Angeles] PHP Warning:  Undefined variable $chosen10 in /var/www/8021x.php on line 341
+[01-Oct-2024 08:15:20 America/Los_Angeles] PHP Warning:  Undefined variable $chosen11 in /var/www/8021x.php on line 342
+[01-Oct-2024 08:15:20 America/Los_Angeles] PHP Warning:  Undefined variable $chosen57 in /var/www/8021x.php on line 418
+[01-Oct-2024 08:15:20 America/Los_Angeles] PHP Warning:  Undefined variable $chosen58 in /var/www/8021x.php on line 419
+[01-Oct-2024 08:15:20 America/Los_Angeles] PHP Warning:  Undefined variable $chosen59 in /var/www/8021x.php on line 420
+[01-Oct-2024 08:15:20 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 421
+[01-Oct-2024 08:15:20 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 422
+[01-Oct-2024 08:48:22 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[01-Oct-2024 08:48:22 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_wap" in /var/www/8021x.php on line 289
+[01-Oct-2024 08:48:22 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_wap" in /var/www/8021x.php on line 297
+[01-Oct-2024 08:48:22 America/Los_Angeles] PHP Warning:  Undefined variable $chosen7 in /var/www/8021x.php on line 338
+[01-Oct-2024 08:48:22 America/Los_Angeles] PHP Warning:  Undefined variable $chosen8 in /var/www/8021x.php on line 339
+[01-Oct-2024 08:48:22 America/Los_Angeles] PHP Warning:  Undefined variable $chosen9 in /var/www/8021x.php on line 340
+[01-Oct-2024 08:48:22 America/Los_Angeles] PHP Warning:  Undefined variable $chosen10 in /var/www/8021x.php on line 341
+[01-Oct-2024 08:48:22 America/Los_Angeles] PHP Warning:  Undefined variable $chosen11 in /var/www/8021x.php on line 342
+[01-Oct-2024 08:48:22 America/Los_Angeles] PHP Warning:  Undefined variable $chosen57 in /var/www/8021x.php on line 418
+[01-Oct-2024 08:48:22 America/Los_Angeles] PHP Warning:  Undefined variable $chosen58 in /var/www/8021x.php on line 419
+[01-Oct-2024 08:48:22 America/Los_Angeles] PHP Warning:  Undefined variable $chosen59 in /var/www/8021x.php on line 420
+[01-Oct-2024 08:48:22 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 421
+[01-Oct-2024 08:48:22 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 422
+[01-Oct-2024 08:48:24 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[01-Oct-2024 08:48:24 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_snmp_traps" in /var/www/snmp-traps.php on line 128
+[01-Oct-2024 08:48:24 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_snmp_traps" in /var/www/snmp-traps.php on line 136
+[01-Oct-2024 08:48:26 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[01-Oct-2024 08:48:26 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_wap" in /var/www/8021x.php on line 289
+[01-Oct-2024 08:48:26 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_wap" in /var/www/8021x.php on line 297
+[01-Oct-2024 08:48:26 America/Los_Angeles] PHP Warning:  Undefined variable $chosen7 in /var/www/8021x.php on line 338
+[01-Oct-2024 08:48:26 America/Los_Angeles] PHP Warning:  Undefined variable $chosen8 in /var/www/8021x.php on line 339
+[01-Oct-2024 08:48:26 America/Los_Angeles] PHP Warning:  Undefined variable $chosen9 in /var/www/8021x.php on line 340
+[01-Oct-2024 08:48:26 America/Los_Angeles] PHP Warning:  Undefined variable $chosen10 in /var/www/8021x.php on line 341
+[01-Oct-2024 08:48:26 America/Los_Angeles] PHP Warning:  Undefined variable $chosen11 in /var/www/8021x.php on line 342
+[01-Oct-2024 08:48:26 America/Los_Angeles] PHP Warning:  Undefined variable $chosen57 in /var/www/8021x.php on line 418
+[01-Oct-2024 08:48:26 America/Los_Angeles] PHP Warning:  Undefined variable $chosen58 in /var/www/8021x.php on line 419
+[01-Oct-2024 08:48:26 America/Los_Angeles] PHP Warning:  Undefined variable $chosen59 in /var/www/8021x.php on line 420
+[01-Oct-2024 08:48:26 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 421
+[01-Oct-2024 08:48:26 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 422
+[01-Oct-2024 11:59:29 America/Los_Angeles] PHP Warning:  Undefined array key "success_message" in /var/www/login.php on line 56
+[01-Oct-2024 11:59:29 America/Los_Angeles] PHP Warning:  Undefined array key "login_error_message" in /var/www/login.php on line 57
+[01-Oct-2024 11:59:33 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[01-Oct-2024 11:59:33 America/Los_Angeles] PHP Warning:  Undefined variable $host_name in /var/www/overview.php on line 74
+[01-Oct-2024 11:59:35 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[01-Oct-2024 11:59:35 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_input_6" in /var/www/input-6.php on line 101
+[01-Oct-2024 11:59:35 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_input_6" in /var/www/input-6.php on line 109
+[01-Oct-2024 11:59:40 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[01-Oct-2024 11:59:40 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_snmp" in /var/www/snmp-port.php on line 75
+[01-Oct-2024 11:59:40 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_snmp" in /var/www/snmp-port.php on line 83
+[01-Oct-2024 11:59:42 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[01-Oct-2024 11:59:42 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_snmp_v2" in /var/www/snmp-v2-config.php on line 92
+[01-Oct-2024 11:59:42 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_snmp_v2" in /var/www/snmp-v2-config.php on line 100
+[01-Oct-2024 11:59:44 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[01-Oct-2024 11:59:44 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_snmp_v3" in /var/www/snmp-v3-user-config.php on line 141
+[01-Oct-2024 11:59:44 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_snmp_v3" in /var/www/snmp-v3-user-config.php on line 149
+[01-Oct-2024 11:59:44 America/Los_Angeles] PHP Warning:  Undefined variable $enable_snmp_v1v2_message in /var/www/snmp-v3-user-config.php on line 166
+[01-Oct-2024 11:59:44 America/Los_Angeles] PHP Warning:  Undefined variable $enable_snmp_v3_message in /var/www/snmp-v3-user-config.php on line 168
+[01-Oct-2024 11:59:48 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[01-Oct-2024 11:59:48 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_snmp_traps" in /var/www/snmp-traps.php on line 128
+[01-Oct-2024 11:59:48 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_snmp_traps" in /var/www/snmp-traps.php on line 136
+[01-Oct-2024 12:00:23 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[01-Oct-2024 12:00:23 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_snmp_v2" in /var/www/snmp-v2-config.php on line 92
+[01-Oct-2024 12:00:23 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_snmp_v2" in /var/www/snmp-v2-config.php on line 100
+[01-Oct-2024 12:00:24 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[01-Oct-2024 12:00:24 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_snmp" in /var/www/snmp-port.php on line 75
+[01-Oct-2024 12:00:24 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_snmp" in /var/www/snmp-port.php on line 83
+[01-Oct-2024 12:00:27 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[01-Oct-2024 12:00:27 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_snmp_traps" in /var/www/snmp-traps.php on line 128
+[01-Oct-2024 12:00:27 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_snmp_traps" in /var/www/snmp-traps.php on line 136
+[01-Oct-2024 12:00:31 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[01-Oct-2024 12:00:31 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_input_1" in /var/www/input-1.php on line 101
+[01-Oct-2024 12:00:31 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_input_1" in /var/www/input-1.php on line 109
+[01-Oct-2024 12:00:37 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[01-Oct-2024 12:00:37 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_input_2" in /var/www/input-2.php on line 101
+[01-Oct-2024 12:00:37 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_input_2" in /var/www/input-2.php on line 109
+[01-Oct-2024 12:00:38 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[01-Oct-2024 12:00:38 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_input_1" in /var/www/input-1.php on line 101
+[01-Oct-2024 12:00:38 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_input_1" in /var/www/input-1.php on line 109
+[01-Oct-2024 12:00:39 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[01-Oct-2024 12:00:39 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_input_3" in /var/www/input-3.php on line 101
+[01-Oct-2024 12:00:39 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_input_3" in /var/www/input-3.php on line 109
+[01-Oct-2024 12:00:47 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[01-Oct-2024 12:00:47 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_snmp" in /var/www/snmp-port.php on line 75
+[01-Oct-2024 12:00:47 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_snmp" in /var/www/snmp-port.php on line 83
+[01-Oct-2024 12:00:48 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[01-Oct-2024 12:00:48 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_snmp_v2" in /var/www/snmp-v2-config.php on line 92
+[01-Oct-2024 12:00:48 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_snmp_v2" in /var/www/snmp-v2-config.php on line 100
+[01-Oct-2024 12:00:51 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[01-Oct-2024 12:00:51 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_disable" in /var/www/user.php on line 96
+[01-Oct-2024 12:00:51 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_disable" in /var/www/user.php on line 104
+[01-Oct-2024 12:00:51 America/Los_Angeles] PHP Warning:  Undefined array key "error_message" in /var/www/user.php on line 146
+[01-Oct-2024 12:00:53 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[01-Oct-2024 12:00:53 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_modbus_tcp" in /var/www/modbus-tcp.php on line 116
+[01-Oct-2024 12:00:53 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_modbus_tcp" in /var/www/modbus-tcp.php on line 124
+[01-Oct-2024 12:00:59 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[01-Oct-2024 12:00:59 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_snmp" in /var/www/snmp-port.php on line 75
+[01-Oct-2024 12:00:59 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_snmp" in /var/www/snmp-port.php on line 83
+[01-Oct-2024 12:01:00 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[01-Oct-2024 12:01:00 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_snmp_v3a" in /var/www/snmp-v3-view-config.php on line 85
+[01-Oct-2024 12:01:00 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_snmp_v3a" in /var/www/snmp-v3-view-config.php on line 93
+[01-Oct-2024 12:01:00 America/Los_Angeles] PHP Warning:  Undefined variable $enable_snmp_v1v2_message in /var/www/snmp-v3-view-config.php on line 110
+[01-Oct-2024 12:01:00 America/Los_Angeles] PHP Warning:  Undefined variable $enable_snmp_v3_message in /var/www/snmp-v3-view-config.php on line 112
+[01-Oct-2024 12:01:01 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[01-Oct-2024 12:01:01 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_snmp_v3" in /var/www/snmp-v3-user-config.php on line 141
+[01-Oct-2024 12:01:01 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_snmp_v3" in /var/www/snmp-v3-user-config.php on line 149
+[01-Oct-2024 12:01:01 America/Los_Angeles] PHP Warning:  Undefined variable $enable_snmp_v1v2_message in /var/www/snmp-v3-user-config.php on line 166
+[01-Oct-2024 12:01:01 America/Los_Angeles] PHP Warning:  Undefined variable $enable_snmp_v3_message in /var/www/snmp-v3-user-config.php on line 168
+[01-Oct-2024 12:01:05 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[01-Oct-2024 12:01:05 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_snmp_v2" in /var/www/snmp-v2-config.php on line 92
+[01-Oct-2024 12:01:05 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_snmp_v2" in /var/www/snmp-v2-config.php on line 100
+[01-Oct-2024 12:01:06 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[01-Oct-2024 12:01:06 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_snmp_traps" in /var/www/snmp-traps.php on line 128
+[01-Oct-2024 12:01:06 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_snmp_traps" in /var/www/snmp-traps.php on line 136
+[01-Oct-2024 12:01:09 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[01-Oct-2024 12:01:09 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_snmp" in /var/www/snmp-port.php on line 75
+[01-Oct-2024 12:01:09 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_snmp" in /var/www/snmp-port.php on line 83
+[01-Oct-2024 13:12:52 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[01-Oct-2024 13:12:53 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[01-Oct-2024 13:12:53 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_wap" in /var/www/8021x.php on line 289
+[01-Oct-2024 13:12:53 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_wap" in /var/www/8021x.php on line 297
+[01-Oct-2024 13:12:53 America/Los_Angeles] PHP Warning:  Undefined variable $chosen7 in /var/www/8021x.php on line 338
+[01-Oct-2024 13:12:53 America/Los_Angeles] PHP Warning:  Undefined variable $chosen8 in /var/www/8021x.php on line 339
+[01-Oct-2024 13:12:53 America/Los_Angeles] PHP Warning:  Undefined variable $chosen9 in /var/www/8021x.php on line 340
+[01-Oct-2024 13:12:53 America/Los_Angeles] PHP Warning:  Undefined variable $chosen10 in /var/www/8021x.php on line 341
+[01-Oct-2024 13:12:53 America/Los_Angeles] PHP Warning:  Undefined variable $chosen11 in /var/www/8021x.php on line 342
+[01-Oct-2024 13:12:53 America/Los_Angeles] PHP Warning:  Undefined variable $chosen57 in /var/www/8021x.php on line 418
+[01-Oct-2024 13:12:53 America/Los_Angeles] PHP Warning:  Undefined variable $chosen58 in /var/www/8021x.php on line 419
+[01-Oct-2024 13:12:53 America/Los_Angeles] PHP Warning:  Undefined variable $chosen59 in /var/www/8021x.php on line 420
+[01-Oct-2024 13:12:53 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 421
+[01-Oct-2024 13:12:53 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 422
+[01-Oct-2024 13:30:01 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[01-Oct-2024 13:30:05 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[01-Oct-2024 13:30:05 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_wap" in /var/www/8021x.php on line 289
+[01-Oct-2024 13:30:05 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_wap" in /var/www/8021x.php on line 297
+[01-Oct-2024 13:30:05 America/Los_Angeles] PHP Warning:  Undefined variable $chosen7 in /var/www/8021x.php on line 338
+[01-Oct-2024 13:30:05 America/Los_Angeles] PHP Warning:  Undefined variable $chosen8 in /var/www/8021x.php on line 339
+[01-Oct-2024 13:30:05 America/Los_Angeles] PHP Warning:  Undefined variable $chosen9 in /var/www/8021x.php on line 340
+[01-Oct-2024 13:30:05 America/Los_Angeles] PHP Warning:  Undefined variable $chosen10 in /var/www/8021x.php on line 341
+[01-Oct-2024 13:30:05 America/Los_Angeles] PHP Warning:  Undefined variable $chosen11 in /var/www/8021x.php on line 342
+[01-Oct-2024 13:30:05 America/Los_Angeles] PHP Warning:  Undefined variable $chosen57 in /var/www/8021x.php on line 418
+[01-Oct-2024 13:30:05 America/Los_Angeles] PHP Warning:  Undefined variable $chosen58 in /var/www/8021x.php on line 419
+[01-Oct-2024 13:30:05 America/Los_Angeles] PHP Warning:  Undefined variable $chosen59 in /var/www/8021x.php on line 420
+[01-Oct-2024 13:30:05 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 421
+[01-Oct-2024 13:30:05 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 422
+[01-Oct-2024 13:46:45 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[01-Oct-2024 13:46:46 America/Los_Angeles] PHP Warning:  Undefined variable $chosen7 in /var/www/8021x.php on line 338
+[01-Oct-2024 13:46:46 America/Los_Angeles] PHP Warning:  Undefined variable $chosen8 in /var/www/8021x.php on line 339
+[01-Oct-2024 13:46:46 America/Los_Angeles] PHP Warning:  Undefined variable $chosen9 in /var/www/8021x.php on line 340
+[01-Oct-2024 13:46:46 America/Los_Angeles] PHP Warning:  Undefined variable $chosen10 in /var/www/8021x.php on line 341
+[01-Oct-2024 13:46:46 America/Los_Angeles] PHP Warning:  Undefined variable $chosen11 in /var/www/8021x.php on line 342
+[01-Oct-2024 13:46:46 America/Los_Angeles] PHP Warning:  Undefined variable $chosen57 in /var/www/8021x.php on line 418
+[01-Oct-2024 13:46:46 America/Los_Angeles] PHP Warning:  Undefined variable $chosen58 in /var/www/8021x.php on line 419
+[01-Oct-2024 13:46:46 America/Los_Angeles] PHP Warning:  Undefined variable $chosen59 in /var/www/8021x.php on line 420
+[01-Oct-2024 13:46:46 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 421
+[01-Oct-2024 13:46:46 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 422
+[01-Oct-2024 14:51:49 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[01-Oct-2024 14:51:52 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[01-Oct-2024 14:51:52 America/Los_Angeles] PHP Warning:  Undefined variable $chosen7 in /var/www/8021x.php on line 338
+[01-Oct-2024 14:51:52 America/Los_Angeles] PHP Warning:  Undefined variable $chosen8 in /var/www/8021x.php on line 339
+[01-Oct-2024 14:51:52 America/Los_Angeles] PHP Warning:  Undefined variable $chosen9 in /var/www/8021x.php on line 340
+[01-Oct-2024 14:51:52 America/Los_Angeles] PHP Warning:  Undefined variable $chosen10 in /var/www/8021x.php on line 341
+[01-Oct-2024 14:51:52 America/Los_Angeles] PHP Warning:  Undefined variable $chosen11 in /var/www/8021x.php on line 342
+[01-Oct-2024 14:51:52 America/Los_Angeles] PHP Warning:  Undefined variable $chosen57 in /var/www/8021x.php on line 418
+[01-Oct-2024 14:51:52 America/Los_Angeles] PHP Warning:  Undefined variable $chosen58 in /var/www/8021x.php on line 419
+[01-Oct-2024 14:51:52 America/Los_Angeles] PHP Warning:  Undefined variable $chosen59 in /var/www/8021x.php on line 420
+[01-Oct-2024 14:51:52 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 421
+[01-Oct-2024 14:51:52 America/Los_Angeles] PHP Warning:  Undefined variable $chosen60 in /var/www/8021x.php on line 422
+[02-Oct-2024 09:32:26 America/Los_Angeles] PHP Warning:  Undefined array key "success_message" in /var/www/login.php on line 56
+[02-Oct-2024 09:32:26 America/Los_Angeles] PHP Warning:  Undefined array key "login_error_message" in /var/www/login.php on line 57
+[02-Oct-2024 09:32:30 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[02-Oct-2024 09:32:30 America/Los_Angeles] PHP Warning:  Undefined variable $host_name in /var/www/overview.php on line 74
+[02-Oct-2024 09:32:35 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
+[02-Oct-2024 09:32:35 America/Los_Angeles] PHP Warning:  Undefined array key "error_message_dnp" in /var/www/dnp.php on line 169
+[02-Oct-2024 09:32:35 America/Los_Angeles] PHP Warning:  Undefined array key "success_message_dnp" in /var/www/dnp.php on line 177
+[02-Oct-2024 09:32:40 America/Los_Angeles] PHP Notice:  session_start(): Ignoring session_start() because a session is already active in /var/www/_assets/includes/sidenav-include.php on line 3
