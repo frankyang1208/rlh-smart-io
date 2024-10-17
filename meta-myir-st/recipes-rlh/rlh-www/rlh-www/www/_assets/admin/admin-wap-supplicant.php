@@ -25,40 +25,27 @@ if (isset($_POST['submit'])) { // the form was actually submitted
     
     //$fiber_8021x_enable       = $_POST['fiber_8021x_enable']; 
    // echo "$fiber_8021x_enable<br>";
-    $fiber_eap_method         = addcslashes($_POST['fiber_eap_method'], "'");
-    $fiber_phase2_auth        = addcslashes($_POST['fiber_phase2_auth'], "'");
-    $fiber_identity           = addcslashes($_POST['fiber_identity'], "'"); 
-    $fiber_anonymous_identity = addcslashes($_POST['fiber_anonymous_identity'], "'");
-    $fiber_passphrase         = addcslashes($_POST['fiber_passphrase'], "'");
+   // $fiber_eap_method         = addcslashes($_POST['fiber_eap_method'], "'");
+   // $fiber_phase2_auth        = addcslashes($_POST['fiber_phase2_auth'], "'");
+   // $fiber_identity           = addcslashes($_POST['fiber_identity'], "'"); 
+   // $fiber_anonymous_identity = addcslashes($_POST['fiber_anonymous_identity'], "'");
+   // $fiber_passphrase         = addcslashes($_POST['fiber_passphrase'], "'");
     
     
     $radius_server_ip         = addcslashes($_POST['radius_server_ip'], "'");
-    $radius_server_port       = $_POST['radius_server_port'];
+    $radius_auth_port         = $_POST['radius_auth_port'];
+    $radius_acct_port         = $_POST['radius_acct_port'];
     $radius_shared_secret     = addcslashes($_POST['radius_shared_secret'], "'");
     $nas_identifier           = addcslashes($_POST['nas_identifier'], "'"); 
     $auth_timeout             = $_POST['auth_timeout'];
-    $reauth_interval            = $_POST['reauth_interval'];    
+    $reauth_interval          = $_POST['reauth_interval'];    
     
     
-    if ( isset($_POST['cable_8021x_enable']) ) { // enable of cable
-        $sql_cable = "UPDATE wap_supplicant SET enable = 1, eap = '$cable_eap_method', phase_2 = '$cable_phase2_auth', identity = '$cable_identity', anonymous_id = '$cable_anonymous_identity', passphrase = '$cable_passphrase' WHERE id = 1;";
-    }
-    else {
-        $sql_cable = "UPDATE wap_supplicant SET enable = 0 WHERE id = 1;";
-    }  
-
-    if ( isset($_POST['fiber_8021x_enable']) ) { // enable fiber   
-        $sql_fiber = "UPDATE wap_supplicant SET enable = 1, eap = '$fiber_eap_method', phase_2 = '$fiber_phase2_auth', identity = '$fiber_identity', anonymous_id = '$fiber_anonymous_identity', passphrase = '$fiber_passphrase'  WHERE id = 2;";
-    }
-    else {
-        $sql_cable = "UPDATE wap_supplicant SET enable = 0 WHERE id = 2;";    
-    }
-
-    $sql_radius= "UPDATE radius_server SET ip = '$radius_server_ip', port = $radius_server_port, shared_key = '$radius_shared_secret', nas_id = '$nas_identifier', auth_timeout = $auth_timeout, reauth_interval = $reauth_interval;";
-    $sql_updated = "UPDATE updated SET wap = 1;"; 
-
-    //if ( mysqli_query($con, $sql_cable) && mysqli_query($con, $sql_fiber) && mysqli_query($con, $sql_radius)) {
-    if ( mysqli_query($con, $sql_cable) && mysqli_query($con, $sql_fiber) && mysqli_query($con, $sql_radius) && mysqli_query($con, $sql_updated)) {    
+    $sql_cable = "UPDATE wap_supplicant SET eap = '$cable_eap_method', phase_2 = '$cable_phase2_auth', identity = '$cable_identity', anonymous_id = '$cable_anonymous_identity', passphrase = '$cable_passphrase';";
+    $sql_radius= "UPDATE radius_server SET ip = '$radius_server_ip', auth_port = $radius_auth_port, acct_port = $radius_acct_port, shared_key = '$radius_shared_secret', nas_id = '$nas_identifier', auth_timeout = $auth_timeout, reauth_interval = $reauth_interval;";
+    //$sql_updated = "UPDATE updated SET wap = 1;"; 
+    //if ( mysqli_query($con, $sql_cable) && mysqli_query($con, $sql_radius) && mysqli_query($con, $sql_updated)) { 
+    if ( mysqli_query($con, $sql_cable) && mysqli_query($con, $sql_radius)) {    
         // nothing
     }
     else {

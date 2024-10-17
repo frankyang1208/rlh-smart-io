@@ -54,7 +54,7 @@ else {
 
 <?php require '_assets/includes/head-include.php'; ?>
 
-    <title><?=$role?> Profile</title>
+    <title> Local Authentication -<?=$role?></title>
 </head>
 <body class="bg-light">
 
@@ -66,11 +66,11 @@ else {
 
         <div class="content p-4">
         	
-            <h2 class="mb-4">Your User Profile</h2>
+            <h2 class="mb-4">Local Auth - User Profile</h2>
 
 		    <div class="card mb-4">
 		        <div class="card-body">
-		            <h3>Your account details:</h3>
+		            <h3>User account details:</h3>
                     <table>
                         <tr>
                             <td>Username:&nbsp;&nbsp;&nbsp;</td>

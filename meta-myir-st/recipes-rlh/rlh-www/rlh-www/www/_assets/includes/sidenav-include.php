@@ -86,6 +86,9 @@ else if ($page == '/configuration.php') {
 else if ($page == '/restart.php') {
     $current_page = 27;
 }
+else if ($page == '/access-control.php') {
+    $current_page = 28;
+}
 ?>
 
 <div id="accordion" class="sidebar sidebar-dark bg-dark">
@@ -214,13 +217,36 @@ else if ($page == '/restart.php') {
                     ?>
                     </a>
                 </li>
-                <li><a href="user.php">User Profile
+                
+                <li>
+                    <a href="#">Access Control</a>
+                </li>
+                
+                <li><a href="access-control.php">&nbsp;&nbsp;&nbsp;- Method
+                    <?php
+                        if ($current_page == 28) {
+                            echo ' <i class="fa fa-fw fa-check"></i>';}
+                    ?>
+                    </a>
+                </li>
+                
+                <li><a href="user.php">&nbsp;&nbsp;&nbsp;- Local Auth
                     <?php
                         if ($current_page == 14) {
                             echo ' <i class="fa fa-fw fa-check"></i>';}
                     ?>
                     </a>
                 </li>
+                
+                <li><a href="8021x.php">&nbsp;&nbsp;&nbsp;- 802.1x - Radius
+                    <?php
+                        if ($current_page == 23) {
+                            echo ' <i class="fa fa-fw fa-check"></i>';}
+                    ?>
+                    </a>
+                </li>
+                
+                
                 <li><a href="email-notifications.php">Email Notifications
                     <?php
                         if ($current_page == 15) {
@@ -283,19 +309,7 @@ else if ($page == '/restart.php') {
                     </a>
                 </li>
                 
-                <li>
-                    <a href="#">Security</a>
-                </li>
-
-                <li><a href="8021x.php">&nbsp;&nbsp;&nbsp;- 802.1x
-                    <?php
-                        if ($current_page == 23) {
-                            echo ' <i class="fa fa-fw fa-check"></i>';}
-                    ?>
-                    </a>
-                </li>
-                
-                <li><a href="certificates.php">&nbsp;&nbsp;&nbsp;- Certificates
+                <li><a href="certificates.php">Certificates
                     <?php
                         if ($current_page == 25) {
                             echo ' <i class="fa fa-fw fa-check"></i>';}

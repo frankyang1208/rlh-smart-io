@@ -45,13 +45,13 @@ if (mysqli_connect_errno()) {
 }
 
 // get current values for page
-$cable_sql = "SELECT * FROM wap_supplicant WHERE id = 1 FOR UPDATE;";
+$cable_sql = "SELECT * FROM wap_supplicant FOR UPDATE;";
 $cable_results = mysqli_query($con, $cable_sql);
 $cable_row = mysqli_fetch_assoc($cable_results);
 
-$fiber_sql = "SELECT * FROM wap_supplicant WHERE id = 2 FOR UPDATE;";
-$fiber_results = mysqli_query($con, $fiber_sql);
-$fiber_row = mysqli_fetch_assoc($fiber_results);
+//$fiber_sql = "SELECT * FROM wap_supplicant WHERE id = 2 FOR UPDATE;";
+//$fiber_results = mysqli_query($con, $fiber_sql);
+//$fiber_row = mysqli_fetch_assoc($fiber_results);
 
 $radius_sql = "SELECT * FROM radius_server FOR UPDATE;";
 $radius_results = mysqli_query($con, $radius_sql);
@@ -59,7 +59,7 @@ $radius_row = mysqli_fetch_assoc($radius_results);
 
 
 // put sql info in variables
-$cable_8021x_enable = $cable_row['enable'];
+//$cable_8021x_enable = $cable_row['enable'];
 $cable_eap_method = $cable_row['eap'];
 $cable_phase2_auth = $cable_row['phase_2'];
 $cable_identity = $cable_row['identity'];
@@ -68,29 +68,30 @@ $cable_passphrase = $cable_row['passphrase'];
 //$cable_auth_timeout    = $cable_row['auth_timeout'];
 //$cable_auth_interval   = $cable_row['reauth_interval'];
 
-$fiber_8021x_enable       = $fiber_row['enable'];
-$fiber_eap_method         = $fiber_row['eap'];
-$fiber_phase2_auth        = $fiber_row['phase_2'];
-$fiber_identity           = $fiber_row['identity'];
-$fiber_anonymous_identity = $fiber_row['anonymous_id'];
-$fiber_passphrase         = $fiber_row['passphrase'];
+//$fiber_8021x_enable       = $fiber_row['enable'];
+//$fiber_eap_method         = $fiber_row['eap'];
+//$fiber_phase2_auth        = $fiber_row['phase_2'];
+//$fiber_identity           = $fiber_row['identity'];
+//$fiber_anonymous_identity = $fiber_row['anonymous_id'];
+//$fiber_passphrase         = $fiber_row['passphrase'];
 //$fiber_auth_timeout       = $fiber_row['auth_timeout'];
 //$fiber_auth_interval      = $fiber_row['reauth_interval'];
 
 $radius_server_ip         = $radius_row['ip'];
-$radius_server_port       = $radius_row['port'];
+$radius_auth_port         = $radius_row['auth_port'];
+$radius_acct_port         = $radius_row['acct_port'];
 $radius_shared_secret     = $radius_row['shared_key'];
 $nas_identifier           = $radius_row['nas_id'];
 $auth_timeout             = $radius_row['auth_timeout'];
 $reauth_interval          = $radius_row['reauth_interval'];
 
 
-if ($cable_8021x_enable == 1) {
-    $checked1 = 'checked="checked"';
-}
-else {
-    $checked1 = '';
-}
+//if ($cable_8021x_enable == 1) {
+//    $checked1 = 'checked="checked"';
+//}
+//else {
+//    $checked1 = '';
+//}
 
 if ($cable_eap_method == 'EAP-TLS') {
     $chosen2 = 'selected="selected"'; 
@@ -165,84 +166,84 @@ else if ($cable_phase2_auth == 'MD5') {
     $chosen11 = 'selected="selected"';      
 }
 
-if ($fiber_8021x_enable == 1) {
-    $checked51 = 'checked="checked"';
-}
-else {
-    $checked51 = '';
-}
-
-if ($fiber_eap_method == 'EAP-TLS') {
-    $chosen52 = 'selected="selected"'; 
-    $chosen53 = '';  
-    $chosen54 = ''; 
-    $chosen55 = ''; 
-    $chosen56 = '';     
-}
-else if ($fiber_eap_method == 'EAP-TTLS') {
-    $chosen52 = ''; 
-    $chosen53 = 'selected="selected"';  
-    $chosen54 = ''; 
-    $chosen55 = ''; 
-    $chosen56 = '';      
-}
-else if ($fiber_eap_method == 'PEAP') {
-    $chosen52 = ''; 
-    $chosen53 = '';  
-    $chosen54 = 'selected="selected"'; 
-    $chosen55 = ''; 
-    $chosen56 = '';      
-}
-else if ($fiber_eap_method == 'EAP-MD5') {
-    $chosen52 = ''; 
-    $chosen53 = '';  
-    $chosen54 = ''; 
-    $chosen55 = 'selected="selected"'; 
-    $chosen56 = '';      
-}
-else if ($fiber_eap_method == 'LEAP') {
-    $chosen52 = ''; 
-    $chosen53 = '';  
-    $chosen54 = ''; 
-    $chosen55 = ''; 
-    $chosen56 = 'selected="selected"';      
-}
-
-if ($fiber_phase2_auth == 'MSCHAPV2') {
-    $chosen57  = 'selected="selected"'; 
-    $chosen58  = '';  
-    $chosen59  = ''; 
-    $chosen60 = ''; 
-    $chosen61 = '';     
-}
-else if ($fiber_phase2_auth == 'PAP') {
-    $chosen57 = ''; 
-    $chosen58 = 'selected="selected"';  
-    $chosen59 = ''; 
-    $chosen60 = ''; 
-    $chosen61 = '';      
-}
-else if ($fiber_phase2_auth == 'CHAP') {
-    $chosen57 = ''; 
-    $chosen58 = '';  
-    $chosen59 = 'selected="selected"'; 
-    $chosen60 = ''; 
-    $chosen61 = '';      
-}
-else if ($fiber_phase2_auth == 'GTC') {
-    $chosen57 = ''; 
-    $chosen58 = '';  
-    $chosen59 = ''; 
-    $chosen60 = 'selected="selected"'; 
-    $chosen61 = '';      
-}
-else if ($fiber_phase2_auth == 'MD5') {
-    $chosen57 = ''; 
-    $chosen58 = '';  
-    $chosen59 = ''; 
-    $chosen60 = ''; 
-    $chosen61 = 'selected="selected"';      
-}
+//if ($fiber_8021x_enable == 1) {
+//    $checked51 = 'checked="checked"';
+//}
+//else {
+//    $checked51 = '';
+//}
+//
+//if ($fiber_eap_method == 'EAP-TLS') {
+//    $chosen52 = 'selected="selected"'; 
+//    $chosen53 = '';  
+//    $chosen54 = ''; 
+//    $chosen55 = ''; 
+//    $chosen56 = '';     
+//}
+//else if ($fiber_eap_method == 'EAP-TTLS') {
+//    $chosen52 = ''; 
+//    $chosen53 = 'selected="selected"';  
+//    $chosen54 = ''; 
+//    $chosen55 = ''; 
+//    $chosen56 = '';      
+//}
+//else if ($fiber_eap_method == 'PEAP') {
+//    $chosen52 = ''; 
+//    $chosen53 = '';  
+//    $chosen54 = 'selected="selected"'; 
+//    $chosen55 = ''; 
+//    $chosen56 = '';      
+//}
+//else if ($fiber_eap_method == 'EAP-MD5') {
+//    $chosen52 = ''; 
+//    $chosen53 = '';  
+//    $chosen54 = ''; 
+//    $chosen55 = 'selected="selected"'; 
+//    $chosen56 = '';      
+//}
+//else if ($fiber_eap_method == 'LEAP') {
+//    $chosen52 = ''; 
+//    $chosen53 = '';  
+//    $chosen54 = ''; 
+//    $chosen55 = ''; 
+//    $chosen56 = 'selected="selected"';      
+//}
+//
+//if ($fiber_phase2_auth == 'MSCHAPV2') {
+//    $chosen57  = 'selected="selected"'; 
+//    $chosen58  = '';  
+//    $chosen59  = ''; 
+//    $chosen60 = ''; 
+//    $chosen61 = '';     
+//}
+//else if ($fiber_phase2_auth == 'PAP') {
+//    $chosen57 = ''; 
+//    $chosen58 = 'selected="selected"';  
+//    $chosen59 = ''; 
+//    $chosen60 = ''; 
+//    $chosen61 = '';      
+//}
+//else if ($fiber_phase2_auth == 'CHAP') {
+//    $chosen57 = ''; 
+//    $chosen58 = '';  
+//    $chosen59 = 'selected="selected"'; 
+//    $chosen60 = ''; 
+//    $chosen61 = '';      
+//}
+//else if ($fiber_phase2_auth == 'GTC') {
+//    $chosen57 = ''; 
+//    $chosen58 = '';  
+//    $chosen59 = ''; 
+//    $chosen60 = 'selected="selected"'; 
+//    $chosen61 = '';      
+//}
+//else if ($fiber_phase2_auth == 'MD5') {
+//    $chosen57 = ''; 
+//    $chosen58 = '';  
+//    $chosen59 = ''; 
+//    $chosen60 = ''; 
+//    $chosen61 = 'selected="selected"';      
+//}
 ?>
 
 
@@ -304,10 +305,11 @@ else if ($fiber_phase2_auth == 'MD5') {
             
             <div class="card mb-4">  
                 <div class="card-header bg-white font-weight-bold">
-		           Copper Port
+		           Copper & Fiber Ports
 		        </div>
                 <div class="card-body">     
 		            <form action="_assets/admin/admin-wap-supplicant.php"  method="post">
+                        <!--
                         <div class="form-group row mb-0">
                             <label class="col-sm-2 col-form-label"> </label>
                             <div class="col-sm-10">
@@ -319,7 +321,7 @@ else if ($fiber_phase2_auth == 'MD5') {
 		                        </div>
                             </div>
 		                </div>
-                        
+                        -->
                         <div class="form-group row">
 		                    <label for="cable_eap_method" class="col-sm-2 col-form-label"> EAP Method:</label>
                             <div class="col-sm-10">
@@ -349,27 +351,27 @@ else if ($fiber_phase2_auth == 'MD5') {
                         <div class="form-group row">
 		                    <label for="cable_identity" class="col-sm-2 col-form-label">Identity:</label>
 		                    <div class="col-sm-10">
-		                        <input type="text" class="form-control" id="cable_identity" name="cable_identity" value="<?php echo $cable_identity; ?>">
+		                        <input type="text" class="form-control" id="cable_identity" name="cable_identity" value="<?php echo $cable_identity; ?>" maxlength="49" required>
 		                    </div>
 		                </div>
                         
                         <div class="form-group row">
 		                    <label for="cable_anonymous_identity" class="col-sm-2 col-form-label">Anonymous Identity:</label>
 		                    <div class="col-sm-10">
-		                        <input type="text" class="form-control" id="cable_anonymous_identity" name="cable_anonymous_identity" value="<?php echo $cable_anonymous_identity; ?>">
+		                        <input type="text" class="form-control" id="cable_anonymous_identity" name="cable_anonymous_identity" value="<?php echo $cable_anonymous_identity; ?>" maxlength="49" required>
 		                    </div>
 		                </div>
                         
                         <div class="form-group row">
 		                    <label for="cable_passphrase" class="col-sm-2 col-form-label">Password:</label>
 		                    <div class="col-sm-10">
-		                        <input type="text" class="form-control" id="cable_passphrase" name="cable_passphrase" value="<?php echo $cable_passphrase; ?>">
+		                        <input type="text" class="form-control" id="cable_passphrase" name="cable_passphrase" value="<?php echo $cable_passphrase; ?>" maxlength="249" required>
 		                    </div>
 		                </div>
                         
                 </div>
             </div> 
-            
+            <!--
             <div class="card mb-4">
                 <div class="card-header bg-white font-weight-bold">
 		           Fiber Port
@@ -435,6 +437,7 @@ else if ($fiber_phase2_auth == 'MD5') {
 		                </div>
                 </div>
             </div>
+            -->
             
             <div class="card mb-4">
                 <div class="card-header bg-white font-weight-bold">
@@ -442,44 +445,51 @@ else if ($fiber_phase2_auth == 'MD5') {
 		        </div>
                 <div class="card-body">   
                         <div class="form-group row">
-		                    <label for="radius_server_ip" class="col-sm-2 col-form-label">RADIUS Server IP:</label>
+		                    <label for="radius_server_ip" class="col-sm-2 col-form-label">Server IP:</label>
 		                    <div class="col-sm-10">
-		                        <input type="text" class="form-control" id="radius_server_ip" name="radius_server_ip" value="<?php echo $radius_server_ip; ?>">
+		                        <input type="text" class="form-control" id="radius_server_ip" name="radius_server_ip" value="<?php echo $radius_server_ip; ?>" maxlength="49" required>
 		                    </div>
 		                </div>
                         
                         <div class="form-group row">
-		                    <label for="radius_server_port" class="col-sm-2 col-form-label">RADIUS Server Port:</label>
+		                    <label for="radius_auth_port" class="col-sm-2 col-form-label">Auth Port:</label>
 		                    <div class="col-sm-10">
-		                        <input type="number" class="form-control" id="radius_server_port" name="radius_server_port" value="<?php echo $radius_server_port; ?>">
+		                        <input type="number" class="form-control" id="radius_auth_port" name="radius_auth_port" value="<?php echo $radius_auth_port; ?>" required>
 		                    </div>
 		                </div>
+                        
+                        <div class="form-group row">
+		                    <label for="radius_acct_port" class="col-sm-2 col-form-label">Acct Port:</label>
+		                    <div class="col-sm-10">
+		                        <input type="number" class="form-control" id="radius_acct_port" name="radius_acct_port" value="<?php echo $radius_acct_port; ?>" required>
+		                    </div>
+		                </div>                        
                         
                         <div class="form-group row">
 		                    <label for="radius_shared_secret" class="col-sm-2 col-form-label">Shared Secret:</label>
 		                    <div class="col-sm-10">
-		                        <input type="text" class="form-control" id="radius_shared_secret" name="radius_shared_secret" value="<?php echo $radius_shared_secret; ?>">
+		                        <input type="text" class="form-control" id="radius_shared_secret" name="radius_shared_secret" value="<?php echo $radius_shared_secret; ?>" maxlength="249" required>
 		                    </div>
 		                </div>
                         
                         <div class="form-group row">
 		                    <label for="nas_identifier" class="col-sm-2 col-form-label">NAS Identifier:</label>
 		                    <div class="col-sm-10">
-		                        <input type="text" class="form-control" id="nas_identifier" name="nas_identifier" value="<?php echo $nas_identifier; ?>">
+		                        <input type="text" class="form-control" id="nas_identifier" name="nas_identifier" value="<?php echo $nas_identifier; ?>" maxlength="49" required>
 		                    </div>
 		                </div>
                         
                         <div class="form-group row">
 		                    <label for="auth_timeout" class="col-sm-2 col-form-label">Auth Timeout (s):</label>
 		                    <div class="col-sm-10">
-		                        <input type="text" class="form-control" id="auth_timeout" name="auth_timeout" value="<?php echo $auth_timeout; ?>">
+		                        <input type="text" class="form-control" id="auth_timeout" name="auth_timeout" value="<?php echo $auth_timeout; ?>" required>
 		                    </div>
 		                </div>
                         
                         <div class="form-group row">
 		                    <label for="reauth_interval" class="col-sm-2 col-form-label">Re-auth Interval(s):</label>
 		                    <div class="col-sm-10">
-		                        <input type="text" class="form-control" id="reauth_interval" name="reauth_interval" value="<?php echo $reauth_interval; ?>">
+		                        <input type="text" class="form-control" id="reauth_interval" name="reauth_interval" value="<?php echo $reauth_interval; ?>" required>
 		                    </div>
 		                </div>
                 </div>
