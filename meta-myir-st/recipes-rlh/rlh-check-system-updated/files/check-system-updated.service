@@ -11,7 +11,7 @@ ExecStop=/bin/kill -WINCH ${MAINPID}
 KillSignal=SIGCONT
 PrivateTmp=true
 Restart=on-failure
-RestartSec=10s
+RestartSec=20
 
 [Install]
 WantedBy=multi-user.target

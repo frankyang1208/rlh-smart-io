@@ -13,25 +13,12 @@ if (mysqli_connect_errno()) {
 
 // Now we check if the data was submitted, isset() function will check if the data exists.
 if (isset($_POST['submit'])) { // the form was actually submitted
-    //$cable_8021x_enable       = $_POST['cable_8021x_enable']; 
-   // echo "$cable_8021x_enable<br>" ;
     $cable_eap_method         = addcslashes($_POST['cable_eap_method'], "'"); 
     $cable_phase2_auth        = addcslashes($_POST['cable_phase2_auth'], "'"); 
     $cable_identity           = addcslashes($_POST['cable_identity'], "'"); 
     $cable_anonymous_identity = addcslashes($_POST['cable_anonymous_identity'], "'"); 
     $cable_passphrase         = addcslashes($_POST['cable_passphrase'], "'");
-    //$cable_auth_timeout       = $_POST['cable_auth_timeout'];
-    //$cable_auth_interval      = $_POST['cable_auth_interval'];
-    
-    //$fiber_8021x_enable       = $_POST['fiber_8021x_enable']; 
-   // echo "$fiber_8021x_enable<br>";
-   // $fiber_eap_method         = addcslashes($_POST['fiber_eap_method'], "'");
-   // $fiber_phase2_auth        = addcslashes($_POST['fiber_phase2_auth'], "'");
-   // $fiber_identity           = addcslashes($_POST['fiber_identity'], "'"); 
-   // $fiber_anonymous_identity = addcslashes($_POST['fiber_anonymous_identity'], "'");
-   // $fiber_passphrase         = addcslashes($_POST['fiber_passphrase'], "'");
-    
-    
+
     $radius_server_ip         = addcslashes($_POST['radius_server_ip'], "'");
     $radius_auth_port         = $_POST['radius_auth_port'];
     $radius_acct_port         = $_POST['radius_acct_port'];

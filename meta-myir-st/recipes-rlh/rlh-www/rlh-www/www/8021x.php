@@ -1,27 +1,27 @@
 <?php require '_assets/includes/db-connection-include.php'; ?>
 
 <script>
-   function togglePhase2Auth() {
-     var eapMethod = document.getElementById("cable_eap_method").value;
-     var phase2Auth = document.getElementById("cable_phase2_auth");
-
-     if (eapMethod === "EAP-TTLS" || eapMethod === "PEAP") {
-       phase2Auth.disabled = false;
-     } else {
-       phase2Auth.disabled = true;
-     }
-   }
-   
-   function togglePhase2Auth2() {
-     var eapMethod = document.getElementById("fiber_eap_method").value;
-     var phase2Auth = document.getElementById("fiber_phase2_auth");
-
-     if (eapMethod === "EAP-TTLS" || eapMethod === "PEAP") {
-       phase2Auth.disabled = false;
-     } else {
-       phase2Auth.disabled = true;
-     }
-   }
+    function togglePhase2Auth() {
+        var eapMethod = document.getElementById("cable_eap_method").value;
+        var phase2Auth = document.getElementById("cable_phase2_auth");
+        var password = document.getElementById("cable_passphrase");
+        
+        if (eapMethod === "TTLS" || eapMethod === "PEAP") {
+            phase2Auth.disabled = false;
+        } else {
+            phase2Auth.disabled = true;
+        }
+        
+        if (eapMethod === "TLS") {
+            password.disabled = true;
+        } else {
+            password.disabled = false;
+        }
+    }
+    
+    window.onload = function() {
+        togglePhase2Auth();
+    };
 </script>
 
 <?php
@@ -59,23 +59,11 @@ $radius_row = mysqli_fetch_assoc($radius_results);
 
 
 // put sql info in variables
-//$cable_8021x_enable = $cable_row['enable'];
 $cable_eap_method = $cable_row['eap'];
 $cable_phase2_auth = $cable_row['phase_2'];
 $cable_identity = $cable_row['identity'];
 $cable_anonymous_identity = $cable_row['anonymous_id'];
 $cable_passphrase = $cable_row['passphrase'];
-//$cable_auth_timeout    = $cable_row['auth_timeout'];
-//$cable_auth_interval   = $cable_row['reauth_interval'];
-
-//$fiber_8021x_enable       = $fiber_row['enable'];
-//$fiber_eap_method         = $fiber_row['eap'];
-//$fiber_phase2_auth        = $fiber_row['phase_2'];
-//$fiber_identity           = $fiber_row['identity'];
-//$fiber_anonymous_identity = $fiber_row['anonymous_id'];
-//$fiber_passphrase         = $fiber_row['passphrase'];
-//$fiber_auth_timeout       = $fiber_row['auth_timeout'];
-//$fiber_auth_interval      = $fiber_row['reauth_interval'];
 
 $radius_server_ip         = $radius_row['ip'];
 $radius_auth_port         = $radius_row['auth_port'];
@@ -93,14 +81,14 @@ $reauth_interval          = $radius_row['reauth_interval'];
 //    $checked1 = '';
 //}
 
-if ($cable_eap_method == 'EAP-TLS') {
+if ($cable_eap_method == 'TLS') {
     $chosen2 = 'selected="selected"'; 
     $chosen3 = '';  
     $chosen4 = ''; 
     $chosen5 = ''; 
     $chosen6 = '';     
 }
-else if ($cable_eap_method == 'EAP-TTLS') {
+else if ($cable_eap_method == 'TTLS') {
     $chosen2 = ''; 
     $chosen3 = 'selected="selected"';  
     $chosen4 = ''; 
@@ -114,7 +102,7 @@ else if ($cable_eap_method == 'PEAP') {
     $chosen5 = ''; 
     $chosen6 = '';      
 }
-else if ($cable_eap_method == 'EAP-MD5') {
+else if ($cable_eap_method == 'MD5') {
     $chosen2 = ''; 
     $chosen3 = '';  
     $chosen4 = ''; 
@@ -166,84 +154,6 @@ else if ($cable_phase2_auth == 'MD5') {
     $chosen11 = 'selected="selected"';      
 }
 
-//if ($fiber_8021x_enable == 1) {
-//    $checked51 = 'checked="checked"';
-//}
-//else {
-//    $checked51 = '';
-//}
-//
-//if ($fiber_eap_method == 'EAP-TLS') {
-//    $chosen52 = 'selected="selected"'; 
-//    $chosen53 = '';  
-//    $chosen54 = ''; 
-//    $chosen55 = ''; 
-//    $chosen56 = '';     
-//}
-//else if ($fiber_eap_method == 'EAP-TTLS') {
-//    $chosen52 = ''; 
-//    $chosen53 = 'selected="selected"';  
-//    $chosen54 = ''; 
-//    $chosen55 = ''; 
-//    $chosen56 = '';      
-//}
-//else if ($fiber_eap_method == 'PEAP') {
-//    $chosen52 = ''; 
-//    $chosen53 = '';  
-//    $chosen54 = 'selected="selected"'; 
-//    $chosen55 = ''; 
-//    $chosen56 = '';      
-//}
-//else if ($fiber_eap_method == 'EAP-MD5') {
-//    $chosen52 = ''; 
-//    $chosen53 = '';  
-//    $chosen54 = ''; 
-//    $chosen55 = 'selected="selected"'; 
-//    $chosen56 = '';      
-//}
-//else if ($fiber_eap_method == 'LEAP') {
-//    $chosen52 = ''; 
-//    $chosen53 = '';  
-//    $chosen54 = ''; 
-//    $chosen55 = ''; 
-//    $chosen56 = 'selected="selected"';      
-//}
-//
-//if ($fiber_phase2_auth == 'MSCHAPV2') {
-//    $chosen57  = 'selected="selected"'; 
-//    $chosen58  = '';  
-//    $chosen59  = ''; 
-//    $chosen60 = ''; 
-//    $chosen61 = '';     
-//}
-//else if ($fiber_phase2_auth == 'PAP') {
-//    $chosen57 = ''; 
-//    $chosen58 = 'selected="selected"';  
-//    $chosen59 = ''; 
-//    $chosen60 = ''; 
-//    $chosen61 = '';      
-//}
-//else if ($fiber_phase2_auth == 'CHAP') {
-//    $chosen57 = ''; 
-//    $chosen58 = '';  
-//    $chosen59 = 'selected="selected"'; 
-//    $chosen60 = ''; 
-//    $chosen61 = '';      
-//}
-//else if ($fiber_phase2_auth == 'GTC') {
-//    $chosen57 = ''; 
-//    $chosen58 = '';  
-//    $chosen59 = ''; 
-//    $chosen60 = 'selected="selected"'; 
-//    $chosen61 = '';      
-//}
-//else if ($fiber_phase2_auth == 'MD5') {
-//    $chosen57 = ''; 
-//    $chosen58 = '';  
-//    $chosen59 = ''; 
-//    $chosen60 = ''; 
-//    $chosen61 = 'selected="selected"';      
-//}
 ?>
 
 
@@ -326,10 +236,10 @@ else if ($cable_phase2_auth == 'MD5') {
 		                    <label for="cable_eap_method" class="col-sm-2 col-form-label"> EAP Method:</label>
                             <div class="col-sm-10">
                                 <select class="form-control default_select" id="cable_eap_method" name="cable_eap_method" onchange="togglePhase2Auth()">
-                                        <option id="eap_method_type_cable_0" value="EAP-TLS"  <?php echo $chosen2; ?>>EAP-TLS</option>
-                                        <option id="eap_method_type_cable_1" value="EAP-TTLS" <?php echo $chosen3; ?>>EAP-TTLS</option>
+                                        <option id="eap_method_type_cable_0" value="TLS"  <?php echo $chosen2; ?>>TLS</option>
+                                        <option id="eap_method_type_cable_1" value="TTLS" <?php echo $chosen3; ?>>TTLS</option>
                                         <option id="eap_method_type_cable_2" value="PEAP"     <?php echo $chosen4; ?>>PEAP</option>
-                                        <option id="eap_method_type_cable_3" value="EAP-MD5"  <?php echo $chosen5; ?>>EAP-MD5</option>
+                                        <option id="eap_method_type_cable_3" value="MD5"  <?php echo $chosen5; ?>>MD5</option>
                                         <option id="eap_method_type_cable_4" value="LEAP"     <?php echo $chosen6; ?>>LEAP</option>
                                 </select>
                             </div>

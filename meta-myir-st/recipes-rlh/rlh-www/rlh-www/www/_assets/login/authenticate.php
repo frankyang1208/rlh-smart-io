@@ -55,11 +55,11 @@ if ( !isset($_POST['username'], $_POST['password']) ) {
 	die ('Please provide both the username and password field!');
 }
 
-$sql = "SELECT * FROM access_control FOR UPDATE;";
+$sql = "SELECT * FROM updated FOR UPDATE;";
 $results = mysqli_query($con, $sql);
 $row = mysqli_fetch_assoc($results);
 
-$authAccess = $row['auth_access'];
+$authAccess = $row['auth'];
 
 if ($authAccess == 0) {
     // Prepare our SQL, preparing the SQL statement will prevent SQL injection.
