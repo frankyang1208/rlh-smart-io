@@ -1,5 +1,91 @@
 <?php require '_assets/includes/db-connection-include.php'; ?>
 
+<script>
+    // Function to show/hide rows based on Boot Method for copper (boot1) and fiber (boot2)
+    function toggleFields() {
+        // Handle Copper (boot1)
+        var bootMethod1 = document.getElementById("boot1").value;
+        var isDHCP1 = bootMethod1 == "1";  // If 'DHCP' is selected for copper
+
+        // Show/hide copper rows (IP Address, Subnet Mask, Default, DNS)
+        document.getElementById("ip_row1").style.display = isDHCP1 ? "none" : "flex";
+        document.getElementById("mask_row1").style.display = isDHCP1 ? "none" : "flex";
+        document.getElementById("gw_row1").style.display = isDHCP1 ? "none" : "flex";
+        document.getElementById("pridns_row1").style.display = isDHCP1 ? "none" : "flex";
+        document.getElementById("secdns_row1").style.display = isDHCP1 ? "none" : "flex";
+
+        // Handle Fiber (boot2)
+        var bootMethod2 = document.getElementById("boot2").value;
+        var isDHCP2 = bootMethod2 == "1";  // If 'DHCP' is selected for fiber
+
+        // Show/hide fiber rows (IP Address, Subnet Mask, Default, DNS)
+        document.getElementById("ip_row2").style.display = isDHCP2 ? "none" : "flex";
+        document.getElementById("mask_row2").style.display = isDHCP2 ? "none" : "flex";
+        document.getElementById("gw_row2").style.display = isDHCP2 ? "none" : "flex";
+        document.getElementById("pridns_row2").style.display = isDHCP2 ? "none" : "flex";
+        document.getElementById("secdns_row2").style.display = isDHCP2 ? "none" : "flex";
+    }
+
+    // Run the function on page load to set the initial state for both groups
+    window.onload = toggleFields;
+
+    // Add event listeners to update fields when Boot Method changes for both copper and fiber
+    //document.getElementById("boot1").addEventListener("change", toggleFields);
+    //document.getElementById("boot2").addEventListener("change", toggleFields);
+    document.addEventListener("DOMContentLoaded", function () {
+        // Run the function on page load to set the initial state for both groups
+        toggleFields();
+        
+        // Add event listeners to update fields when Boot Method changes for both copper and fiber
+        document.getElementById("boot1").addEventListener("change", toggleFields);
+        document.getElementById("boot2").addEventListener("change", toggleFields);
+        
+        // Attach the validation to the form submission
+        document.getElementById("networkForm").onsubmit = validateForm;
+    });
+
+
+    function validateIPv4(fieldId, fieldLabel) {
+        const input = document.getElementById(fieldId).value;
+       // Updated regular expression to match IPv4 addresses within range 0–255
+        const ipv4Pattern = /^(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\.(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\.(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\.(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])$/;
+        if (!ipv4Pattern.test(input)) {
+            alert(fieldLabel + ' is not a valid IPv4 address.');
+            return false;
+        }
+        return true;
+    }
+    
+    // Validate all input fields before form submission
+    function validateForm() {
+        const fields = {
+            'ip1': 'eth0 IP',
+            'mask1': 'eth0 mask',
+            'gw1': 'eth0 gateway',
+            'pridns1': 'eth0 primary DNS',
+            'secdns1': 'eth0 secondary DNS',
+            'ip2': 'eth1 IP',
+            'mask2': 'eth1 mask',
+            'gw2': 'eth1 gateway',
+            'pridns2': 'eth1 primary DNS',
+            'secdns2': 'eth1 secondary DNS'
+        };
+    
+        for (const fieldId in fields) {
+            const fieldLabel = fields[fieldId];
+            if (!validateIPv4(fieldId, fieldLabel)) {
+                return false; // Stop submission if any field is invalid
+            }
+        }
+        return true; // Submit form if all fields are valid
+    }
+
+</script>
+
+
+
+
+
 <?php
 // We need to use sessions, so you should always start sessions using the below code.
 session_start();
@@ -12,10 +98,6 @@ if ($_SESSION['id'] == 2) { // user is the guest and can only view the overview 
 	header('Location: overview.php');
 	exit();
 }
-
-
-
-
 
 
 // Try and connect using the info above.
@@ -32,54 +114,41 @@ $results = mysqli_query($con, $sql);
 $row = mysqli_fetch_assoc($results);
 
 // put sql info in variables
+$hostname1 = $row['servername1'];
+
 $dhcp1 = $row['dhcp1'];
-$servername1 = $row['servername1'];
 $ip1 = $row['ip1'];
-$mask1 = $row['masklen1'];
+$mask1 = $row['mask1'];
 $gateway1 = $row['gateway1'];
 $primarydns1 = $row['primarydns1'];
 $secondarydns1 = $row['secondarydns1'];
 $mac1 = $row['mac1'];
 
+$hostname2 = $row['servername2'];
 $dhcp2 = $row['dhcp2'];
-$servername2 = $row['servername2'];
 $ip2 = $row['ip2'];
-$mask2 = $row['masklen1'];
+$mask2 = $row['mask2'];
 $gateway2 = $row['gateway2'];
 $primarydns2 = $row['primarydns2'];
 $secondarydns2 = $row['secondarydns2'];
 $mac2 = $row['mac2'];
 
-$port = $row['port_interface'];
-
-if ($port == 0) {
-    if ($dhcp1 == 1) { // they chose the second option last time
-        $checked3 = '';
-        $checked4 = 'checked="checked"';
-    }
-    else { // they chose the first option last time
-        $checked3 = 'checked="checked"';
-        $checked4 = '';
-    }
-}
-else {
-	if ($dhcp2 == 1) { // they chose the second option last time
-        $checked3 = '';
-        $checked4 = 'checked="checked"';
-    }
-    else { // they chose the first option last time
-        $checked3 = 'checked="checked"';
-        $checked4 = '';
-    }
-}
-
-if ($port == 0) {
+if ($dhcp1 == 0) { // they chose the second option last time
     $chosen1 = 'selected="selected"';
     $chosen2 = '';
 }
-else {
+else { // they chose the first option last time
     $chosen1 = '';
     $chosen2 = 'selected="selected"';
+}
+
+if ($dhcp2 == 0) { // they chose the second option last time
+    $chosen3 = 'selected="selected"';
+    $chosen4 = '';
+}
+else { // they chose the first option last time
+    $chosen3 = '';
+    $chosen4 = 'selected="selected"';
 }
 
 ?>
@@ -95,9 +164,7 @@ else {
     <?php require '_assets/includes/topnav-include.php'; ?>
 
     <div class="d-flex">
-        
         <?php require '_assets/includes/sidenav-include.php'; ?>
-
         <div class="content p-4">
         	<h2 class="mb-4">Network</h2>
             
@@ -117,194 +184,160 @@ else {
                     ?>
                 </p>
             </div>
-
+            
+            <form id="networkForm" action="_assets/admin/admin-network.php"  method="post">
 		    <div class="card mb-4">
                 <div class="card-header bg-white font-weight-bold">
-		            Copper Port
+		            Copper Port (eth0)
 		        </div>
 		        
 		        <div class="card-body">
-				
-				<div class="form-group row">
-		            <label class="col-sm-2 col-form-label">Server Name:</label>
+                
+                <div class="form-group row" id="ip_row1">
+		            <label class="col-sm-2 col-form-label">Hostname:</label>
 		            <div class="col-sm-10">
-		                <input type="text" class="form-control" style="pointer-events:none;" value="<?php echo $servername1; ?>" readonly>
+		                <input type="text" class="form-control" id="hostname1" name = "hostname1" value="<?php echo $hostname1; ?>" maxlength="16">
 		            </div>
 		        </div>
-				
                 
                 <div class="form-group row">
+		            <label class="col-sm-2 col-form-label">Boot Method</label>
+                    <div class="col-sm-10">
+		                <select class="form-control default_select" id="boot1" name="boot1" onchange="toggleFields()">
+		                    <option id="network_copper_boot_1" value="0" <?php echo $chosen1; ?>>Static</option>
+		                    <option id="network_copper_boot_2" value="1" <?php echo $chosen2; ?>>DHCP</option>
+		                </select>
+					</div>
+		        </div>
+				
+                <div class="form-group row" id="ip_row1">
 		            <label class="col-sm-2 col-form-label">IP Address:</label>
 		            <div class="col-sm-10">
-		                <input type="text" class="form-control" style="pointer-events:none;" value="<?php echo $ip1; ?>" readonly>
+		                <input type="text" class="form-control" id="ip1" name = "ip1" value="<?php echo $ip1; ?>" >
 		            </div>
 		        </div>
                 
-                <div class="form-group row">
-		            <label class="col-sm-2 col-form-label">Mask Length:</label>
+                <div class="form-group row" id="mask_row1">
+		            <label class="col-sm-2 col-form-label">Subnet Mask:</label>
                     <div class="col-sm-10">
-		                <input type="text" class="form-control" style="pointer-events:none;" value="<?php echo $mask1; ?>" readonly>
+		                <input type="text" class="form-control" id="mask1" name = "mask1" value="<?php echo $mask1; ?>" >
 		            </div>
 		        </div>
                 
-                <div class="form-group row">
-		            <label class="col-sm-2 col-form-label">Default:</label>
+                <div class="form-group row" id="gw_row1">
+		            <label class="col-sm-2 col-form-label">Gateway:</label>
                     <div class="col-sm-10">
-		                <input type="text" class="form-control" style="pointer-events:none;" value="<?php echo $gateway1; ?>" readonly>
+		                <input type="text" class="form-control" id="gw1" name = "gw1" value="<?php echo $gateway1; ?>" >
 		            </div>
 		        </div>
 				
-                <div class="form-group row">
+                <div class="form-group row" id="pridns_row1">
 		            <label class="col-sm-2 col-form-label">Primary DNS:</label>
                     <div class="col-sm-10">
-		                <input type="text" class="form-control" style="pointer-events:none;" value="<?php echo $primarydns1; ?>" readonly>
+		                <input type="text" class="form-control" id="pridns1" name = "pridns1" value="<?php echo $primarydns1; ?>" >
 		            </div>
 		        </div>
                 
-                <div class="form-group row">
+                <div class="form-group row" id="secdns_row1">
 		            <label class="col-sm-2 col-form-label">Secondary DNS:</label>
                     <div class="col-sm-10">
-		                <input type="text" class="form-control" style="pointer-events:none;" value="<?php echo $secondarydns1; ?>" readonly>
+		                <input type="text" class="form-control" id="secdns1" name = "secdns1" value="<?php echo $secondarydns1; ?>" >
 		            </div>
 		        </div>
-                
                 <div class="form-group row">
 		            <label class="col-sm-2 col-form-label">Mac Address:</label>
                     <div class="col-sm-10">
-		                <input type="text" class="form-control" style="pointer-events:none;" value="<?php echo $mac1; ?>" readonly>
+		                <input type="text" class="form-control" id="mac1" name = "mac1" value="<?php echo $mac1; ?>" readonly>
 		            </div>
 		        </div>
-		        
+                
             </div>
-		    
         </div>
+
 
 		<div class="card mb-4">
             <div class="card-header bg-white font-weight-bold">
-                Fiber Port
+                Fiber Port (eth1)
             </div>
-                
                 <div class="card-body">
-		                
-                <div class="form-group row">
-		            <label class="col-sm-2 col-form-label">Server Name:</label>
+                <div class="form-group row" id="ip_row1">
+		            <label class="col-sm-2 col-form-label">Hostname:</label>
 		            <div class="col-sm-10">
-		                <input type="text" class="form-control" style="pointer-events:none;" value="<?php echo $servername2; ?>" readonly>
+		                <input type="text" class="form-control" id="hostname2" name = "hostname2" value="<?php echo $hostname2; ?>" maxlength="16">
 		            </div>
-		        </div>
-				
+		        </div> 
                 
                 <div class="form-group row">
+		            <label class="col-sm-2 col-form-label">Boot Method</label>
+                    <div class="col-sm-10">
+		                <select class="form-control default_select" id="boot2" name="boot2" onchange="toggleFields()">
+		                    <option id="network_fiber_boot_1" value="0" <?php echo $chosen3; ?>>Static</option>
+		                    <option id="network_fiber_boot_2" value="1" <?php echo $chosen4; ?>>DHCP</option>
+		                </select>
+					</div>
+		        </div>
+		        
+                <div class="form-group row" id="ip_row2">
 		            <label class="col-sm-2 col-form-label">IP Address:</label>
 		            <div class="col-sm-10">
-		                <input type="text" class="form-control" style="pointer-events:none;" value="<?php echo $ip2; ?>" readonly>
+		                <input type="text" class="form-control" id="ip2" name = "ip2" value="<?php echo $ip2; ?>" >
 		            </div>
 		        </div>
                 
-                <div class="form-group row">
-		            <label class="col-sm-2 col-form-label">Mask Length:</label>
+                <div class="form-group row" id="mask_row2">
+		            <label class="col-sm-2 col-form-label">Subnet Mask:</label>
                     <div class="col-sm-10">
-		                <input type="text" class="form-control" style="pointer-events:none;" value="<?php echo $mask2; ?>" readonly>
+		                <input type="text" class="form-control" id="mask2" name = "mask2" value="<?php echo $mask2; ?>" >
 		            </div>
 		        </div>
                 
-                <div class="form-group row">
-		            <label class="col-sm-2 col-form-label">Default:</label>
+                <div class="form-group row" id="gw_row2">
+		            <label class="col-sm-2 col-form-label">Gateway:</label>
                     <div class="col-sm-10">
-		                <input type="text" class="form-control" style="pointer-events:none;" value="<?php echo $gateway2; ?>" readonly>
+		                <input type="text" class="form-control" id="gw2" name = "gw2" value="<?php echo $gateway2; ?>" >
 		            </div>
+                    
 		        </div>
 				
-                <div class="form-group row">
+                <div class="form-group row" id="pridns_row2">
 		            <label class="col-sm-2 col-form-label">Primary DNS:</label>
                     <div class="col-sm-10">
-		                <input type="text" class="form-control" style="pointer-events:none;" value="<?php echo $primarydns2; ?>" readonly>
+		                <input type="text" class="form-control" id="pridns2" name = "pridns2" value="<?php echo $primarydns2; ?>" >
 		            </div>
 		        </div>
                 
-                <div class="form-group row">
+                <div class="form-group row" id="secdns_row2">
 		            <label class="col-sm-2 col-form-label">Secondary DNS:</label>
                     <div class="col-sm-10">
-		                <input type="text" class="form-control" style="pointer-events:none;" value="<?php echo $secondarydns2; ?>" readonly>
+		                <input type="text" class="form-control" id="secdns2" name = "secdns2" value="<?php echo $secondarydns2; ?>" >
 		            </div>
 		        </div>
                 
                 <div class="form-group row">
 		            <label class="col-sm-2 col-form-label">Mac Address:</label>
                     <div class="col-sm-10">
-		                <input type="text" class="form-control" style="pointer-events:none;" value="<?php echo $mac2; ?>" readonly>
+		                <input type="text" class="form-control" id="mac2" name = "mac2" value="<?php echo $mac2; ?>" readonly>
 		            </div>
 		        </div>
-		        
             </div>
         </div>	
         
-        		
         <div class="content">
-	        <!-- form -->
-			<div class="card mb-4">
-                <div class="card-header bg-white font-weight-bold">
-		            Configuration
-            </div>
-		        
-		        <div class="card-body">
-		            <form action="_assets/admin/admin-network.php"  method="post">
-					    <div class="form-group row">
-		                    <label for="network_configuration_port" class="col-sm-2 col-form-label">Port Interface:</label>
-							<div class="col-sm-10">
-		                        <select class="form-control default_select" id="network_configuration_port" name="network_configuration_port">
-		                            <option id="network_configuration_port1" value="0" <?php echo $chosen1; ?>>Copper Port</option>
-		                            <option id="network_configuration_port2" value="1" <?php echo $chosen2; ?>>Fiber Port</option>
-		                        </select>
-							</div>
-		                </div>
-						
-		                <div class="form-group row">
-		                    <label for="network_configuration_host_name" class="col-sm-2 col-form-label">Server Name:</label>
-		                    <div class="col-sm-10">
-		                        <input type="text" class="form-control" id="network_configuration_host_name" name="network_configuration_host_name" value="<?php if ($port == 0) echo $servername1; else echo $servername2; ?>">
-		                    </div>
-		                </div>
-		                <fieldset class="form-group">
-		                    <div class="row">
-		                        <legend class="col-form-label col-sm-2 pt-0"></legend>
-		                        <div class="col-sm-10">
-		                            <div class="form-check">
-		                                <input class="form-check-input" type="radio" name="network_radio" id="network_radio1" value="0" <?php echo $checked3; ?>>
-		                                <label class="form-check-label" for="network_radio1">
-		                                    Manual IP
-		                                </label>
-		                                <br>
-		                                <label class="form-check-label" for="network_radio1">
-		                                    <div class="inputs_within_radio">IP Address: <input type="text" id="network_radio1_1" class="form-control" name="network_info_1" value="<?php if ($port == 0) echo $ip1; else echo $ip2; ?>"></div>
-		                                    <div class="inputs_within_radio">Subnet Mask Length: <input type="text" id="network_radio1_2" class="form-control" name="network_info_2" value="<?php if ($port == 0) echo $mask1; else echo $mask2; ?>"></div>
-		                                    <div class="inputs_within_radio">Default Gateway: <input type="text" id="network_radio1_3" class="form-control" name="network_info_3" value="<?php if ($port == 0) echo $gateway1; else echo $gateway2; ?>"></div>
-		                                    <div class="inputs_within_radio">Primary DNS: <input type="text" id="network_radio1_4" class="form-control" name="network_info_4" value="<?php if ($port == 0) echo $primarydns1; else echo $primarydns2;?>"></div>
-		                                    <div class="inputs_within_radio">Secondary DNS: <input type="text" id="network_radio1_5" class="form-control" name="network_info_5" value="<?php if ($port == 0) echo $secondarydns1; else echo $secondarydns2;?>"></div>
-		                                </label>
-		                            </div>
-		                            <div class="form-check">
-		                                <input class="form-check-input" type="radio" name="network_radio" id="network_radio2" value="1" <?php echo $checked4; ?>>
-		                                <label class="form-check-label" for="network_radio2">
-		                                    DHCP Enabled
-		                                </label>
-		                            </div>
-		                        </div>
-		                    </div>
-		                </fieldset>
-                        
-                        <div class="card-footer bg-white">
-                            <button type="submit" id="save_button" class="btn btn-primary btn-lg" name="submit">Save</button>
-                        </div>
-                        
-		            </form>
-		        </div>
-		        
-		    </div>
-		    <!-- end form -->
-        </div>
-     
-        
+            <div class="card mb-4">
+                <div class="card-footer bg-white">
+                    <div class="d-inline">
+                        <button type="submit" id="save_button" class="btn btn-primary btn-md" name="submit">Save</button>
+                    </div>
+                    <div class="d-inline" style="margin-left: 20px;">
+                        <button type="submit" id="config_button" class="btn btn-primary btn-md" name="config">Config</button>
+                    </div>
+                    <!--
+                    <button type="submit" id="save_button" class="btn btn-primary btn-lg" name="submit">Save</button>
+                    -->
+                </div>
+            </div> 
+        </div> 
+        </form>        
     </div>
 
 <?php $con->close(); ?>

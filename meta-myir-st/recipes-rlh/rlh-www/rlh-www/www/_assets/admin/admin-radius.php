@@ -13,11 +13,8 @@ if (mysqli_connect_errno()) {
 
 // Now we check if the data was submitted, isset() function will check if the data exists.
 if (isset($_POST['submit'])) { // the form was actually submitted
-    $cable_eap_method         = addcslashes($_POST['cable_eap_method'], "'"); 
-    $cable_phase2_auth        = addcslashes($_POST['cable_phase2_auth'], "'"); 
-    $cable_identity           = addcslashes($_POST['cable_identity'], "'"); 
-    $cable_anonymous_identity = addcslashes($_POST['cable_anonymous_identity'], "'"); 
-    $cable_passphrase         = addcslashes($_POST['cable_passphrase'], "'");
+    $eap                      = addcslashes($_POST['cable_eap_method'], "'"); 
+    $phase2                   = addcslashes($_POST['cable_phase2_auth'], "'"); 
 
     $radius_server_ip         = addcslashes($_POST['radius_server_ip'], "'");
     $radius_auth_port         = $_POST['radius_auth_port'];
@@ -27,12 +24,10 @@ if (isset($_POST['submit'])) { // the form was actually submitted
     $auth_timeout             = $_POST['auth_timeout'];
     $reauth_interval          = $_POST['reauth_interval'];    
     
-    
-    $sql_cable = "UPDATE wap_supplicant SET eap = '$cable_eap_method', phase_2 = '$cable_phase2_auth', identity = '$cable_identity', anonymous_id = '$cable_anonymous_identity', passphrase = '$cable_passphrase';";
-    $sql_radius= "UPDATE radius_server SET ip = '$radius_server_ip', auth_port = $radius_auth_port, acct_port = $radius_acct_port, shared_key = '$radius_shared_secret', nas_id = '$nas_identifier', auth_timeout = $auth_timeout, reauth_interval = $reauth_interval;";
+    $sql_radius= "UPDATE radius_server SET ip = '$radius_server_ip', auth_port = $radius_auth_port, acct_port = $radius_acct_port, shared_key = '$radius_shared_secret', nas_id = '$nas_identifier', auth_timeout = $auth_timeout, reauth_interval = $reauth_interval,eap = '$eap', phase_2 = '$phase2';";
     //$sql_updated = "UPDATE updated SET wap = 1;"; 
     //if ( mysqli_query($con, $sql_cable) && mysqli_query($con, $sql_radius) && mysqli_query($con, $sql_updated)) { 
-    if ( mysqli_query($con, $sql_cable) && mysqli_query($con, $sql_radius)) {    
+    if (mysqli_query($con, $sql_radius)) {    
         // nothing
     }
     else {
@@ -53,6 +48,6 @@ else {
     echo "ERROR: Was not able to execute $sql. " . mysqli_error($link);
 }
 
-header('Location: ../../8021x.php'); // *** redirect back to page and show success message
+header('Location: ../../radius.php'); // *** redirect back to page and show success message
 mysqli_close($con);
 ?>

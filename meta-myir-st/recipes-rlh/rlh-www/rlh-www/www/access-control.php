@@ -31,12 +31,12 @@ $row = mysqli_fetch_assoc($results);
 $auth_access = $row['auth'];
 
 if ($auth_access == 0) {
-    $enable_local_8021x_message = 'local Authentication is enabled,    802.1x RADIUS is disabled';
+    $enable_local_8021x_message = 'Local authentication is enabled,    Radius authentication is disabled';
     $check1 = 'checked="checked"';
     $check2 = '';
 }
 else {
-    $enable_local_8021x_message = '802.1x RADIUS Authentication is enabled,    local is disabled';
+    $enable_local_8021x_message = 'Radius authentication is enabled,  The local is disabled';
     $check1 = '';
     $check2 = 'checked="checked"';
 }
@@ -53,7 +53,7 @@ else {
     <div class="d-flex">
         <?php require '_assets/includes/sidenav-include.php'; ?>
         <div class="content p-4">
-            <h2 class="mb-4">Access Control Method</h2>
+            <h2 class="mb-4">Web Access Control Method</h2>
             
             <div id="error_message_snmp" class="error_message">
                 <p>
@@ -105,7 +105,7 @@ else {
 		                        <div class="form-check">
 		                            <input class="form-check-input" type="radio" id="enable_local_8021x_2" name="enable_local_8021x" value="1"  <?php echo $check2; ?>>
 		                            <label class="form-check-label" for="enable_local_8021x_2">
-		                                Enable 802.1x RADIUS Authentication
+		                                Enable RADIUS Authentication 
 		                            </label>
 		                        </div>
 		                    </div>

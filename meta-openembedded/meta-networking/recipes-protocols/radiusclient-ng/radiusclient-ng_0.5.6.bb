@@ -19,9 +19,7 @@ inherit autotools-brokensep
 
 DEPENDS += "virtual/crypt"
 
-#EXTRA_OECONF += "--disable-static"
-
-EXTRA_OECONF += "--disable-static --sysconfdir=/etc/radiusclient"
+EXTRA_OECONF += "--disable-static"
 
 do_configure:prepend () {
     export CONFIG_SITE=./config-site.${P}
@@ -35,10 +33,6 @@ do_compile:prepend() {
 
 do_install() {
     oe_runmake DESTDIR=${D} install
-    
-    install -d ${D}${sysconfdir}/radiusclient
-    install -m 0644 ${S}/etc/dictionary* ${D}${sysconfdir}/radiusclient/
-    
     rm -f ${D}${libdir}/*.la
     rm -f ${D}${sbindir}/radexample
 }

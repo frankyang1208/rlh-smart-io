@@ -26,7 +26,7 @@ CONFLICT_DISTRO_FEATURES = "openssl-no-weak-ciphers"
 INITSCRIPT_NAME = "hostapd"
 
 SYSTEMD_SERVICE:${PN} = "hostapd.service"
-SYSTEMD_AUTO_ENABLE:${PN} = "disable"
+SYSTEMD_AUTO_ENABLE:${PN} = "enable"
 
 do_configure:append() {
     install -m 0644 ${WORKDIR}/defconfig ${B}/.config

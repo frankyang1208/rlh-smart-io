@@ -74,7 +74,7 @@ else if ($page == '/snmp-v3-view-config.php') {
 else if ($page == '/snmp-traps.php') {
     $current_page = 22;
 }
-else if ($page == '/8021x.php') {
+else if ($page == '/radius.php') {
     $current_page = 23;
 }
 else if ($page == '/certificates.php') {
@@ -89,6 +89,13 @@ else if ($page == '/restart.php') {
 else if ($page == '/access-control.php') {
     $current_page = 28;
 }
+else if ($page == '/auth-8021x.php') {
+    $current_page = 29;
+}
+
+//else if ($page == '/node-name.php') {
+//    $current_page = 30;
+//}
 ?>
 
 <div id="accordion" class="sidebar sidebar-dark bg-dark">
@@ -196,6 +203,30 @@ else if ($page == '/access-control.php') {
                     ?>
                     </a>
                 </li>
+                <!--
+                <li><a href="node-name.php">&nbsp;&nbsp;&nbsp;- Node Name
+                    <?php
+                        if ($current_page == 30) {
+                            echo ' <i class="fa fa-fw fa-check"></i>';}
+                    ?>
+                    </a>
+                </li>
+                -->
+                <li><a href="ethernet-port-speed.php">&nbsp;&nbsp;&nbsp;- Ethernet Mode
+                    <?php
+                        if ($current_page == 12) {
+                            echo ' <i class="fa fa-fw fa-check"></i>';}
+                    ?>
+                    </a>
+                </li>
+                <li><a href="auth-8021x.php">&nbsp;&nbsp;&nbsp;- Wired 802.1x Auth
+                    <?php
+                        if ($current_page == 29) {
+                            echo ' <i class="fa fa-fw fa-check"></i>';}
+                    ?>
+                    </a>
+                </li>
+                
                 <li><a href="web.php">Web
                     <?php
                         if ($current_page == 11) {
@@ -203,13 +234,7 @@ else if ($page == '/access-control.php') {
                     ?>
                     </a>
                 </li>
-                <li><a href="ethernet-port-speed.php">Ethernet Port Speed
-                    <?php
-                        if ($current_page == 12) {
-                            echo ' <i class="fa fa-fw fa-check"></i>';}
-                    ?>
-                    </a>
-                </li>
+                
                 <li><a href="date-time.php">Date &amp; Time
                     <?php
                         if ($current_page == 13) {
@@ -219,7 +244,7 @@ else if ($page == '/access-control.php') {
                 </li>
                 
                 <li>
-                    <a href="#">Access Control</a>
+                    <a href="#">Web Access Control</a>
                 </li>
                 
                 <li><a href="access-control.php">&nbsp;&nbsp;&nbsp;- Method
@@ -238,7 +263,7 @@ else if ($page == '/access-control.php') {
                     </a>
                 </li>
                 
-                <li><a href="8021x.php">&nbsp;&nbsp;&nbsp;- 802.1x - Radius
+                <li><a href="radius.php">&nbsp;&nbsp;&nbsp;- Radius Auth
                     <?php
                         if ($current_page == 23) {
                             echo ' <i class="fa fa-fw fa-check"></i>';}
