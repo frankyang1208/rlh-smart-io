@@ -108,6 +108,7 @@ else {
                     <?php 
                         $success_message_input_6 = $_SESSION['success_message_input_6'];
                         echo $success_message_input_6;
+                        unset($_SESSION['success_message_input_6']);
                     ?>
                 </p>
             </div>

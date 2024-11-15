@@ -13,11 +13,6 @@ if ($_SESSION['id'] == 2) { // user is the guest and can only view the overview 
 	exit();
 }
 
-
-
-
-
-
 // Try and connect using the info above.
 $con = mysqli_connect($DATABASE_HOST, $DATABASE_USER, $DATABASE_PASS, $DATABASE_NAME);
 if (mysqli_connect_errno()) {
@@ -168,6 +163,7 @@ else {
                     <?php 
                         $error_message_dnp = $_SESSION['error_message_dnp'];
                         echo $error_message_dnp;
+                        unset($_SESSION['error_message_dnp']);
                     ?>
                 </p>
             </div>
@@ -176,6 +172,7 @@ else {
                     <?php 
                         $success_message_dnp = $_SESSION['success_message_dnp'];
                         echo $success_message_dnp;
+                        unset($_SESSION['success_message_dnp']);
                     ?>
                 </p>
             </div>
@@ -304,17 +301,7 @@ else {
 		                    <input type="number" class="form-control" id="dnp_timeout" name="dnp_timeout" value="<?php echo $timout; ?>" min="0" max="65535">
 		                </div>
 		            </div>
-                    <!--
-                    <div class="form-group row">
-		                <label for="dnp_sync_time" class="col-sm-2 col-form-label">Time Synchronization:</label>
-		                <div class="col-sm-10">
-                            <select class="form-control default_select" id="dnp_sync_time" name="dnp_sync_time">
-                                    <option id="dnp_sync_time_0" value="1" <?php echo $chosen14; ?>>Enable</option>
-                                    <option id="dnp_sync_time_1" value="0" <?php echo $chosen15; ?>>Disable</option>
-                            </select>
-                        </div>
-		            </div>
-                    -->
+                    
                     <div class="card-footer bg-white">
                         <button type="submit" id="save_button" class="btn btn-primary btn-lg" name="submit">Save</button>
                     </div>

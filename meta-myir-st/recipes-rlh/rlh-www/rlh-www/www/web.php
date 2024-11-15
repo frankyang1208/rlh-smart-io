@@ -14,10 +14,6 @@ if ($_SESSION['id'] == 2) { // user is the guest and can only view the overview 
 }
 
 
-
-
-
-
 // Try and connect using the info above.
 $con = mysqli_connect($DATABASE_HOST, $DATABASE_USER, $DATABASE_PASS, $DATABASE_NAME);
 if (mysqli_connect_errno()) {
@@ -36,33 +32,24 @@ $enable_http = $row['http'];
 $http_port = $row['http_port'];
 $enable_https = $row['https'];
 $https_port = $row['https_port'];
-$auto_logout = $row['autoout'];
+$webserver_name = $row['webserver_name'];
 
 if ($enable_http == 1) {
-    $enable_http = 'enabled on port ' . $http_port . '.';
+    $enable_http_msg = 'enabled on port ' . $http_port . '.';
     $checked1 = 'checked="checked"';
 }
 else {
-    $enable_http = ' not enabled.';
+    $enable_http_msg = ' not enabled.';
     $checked1 = '';
 }
 
 if ($enable_https == 1) {
-    $enable_https = 'enabled on port ' . $https_port . '.';
+    $enable_https_msg = 'enabled on port ' . $https_port . '.';
     $checked2 = 'checked="checked"';
 }
 else {
-    $enable_https = ' not enabled.';
+    $enable_https_msg = ' not enabled.';
     $checked2 = '';
-}
-
-if ($auto_logout == 1) {
-    $auto_logout = 'enabled.';
-    $checked3 = 'checked="checked"';
-}
-else {
-    $auto_logout = ' not enabled.';
-    $checked3 = '';
 }
 
 ?>
@@ -98,6 +85,7 @@ else {
                     <?php 
                         $success_message_web = $_SESSION['success_message_web'];
                         echo $success_message_web;
+                        unset($_SESSION['success_message_web']);
                     ?>
                 </p>
             </div>
@@ -109,31 +97,29 @@ else {
                     <p>
                         <strong>Current Status: </strong>
                         <br>
-                        &nbsp;&nbsp;&nbsp;HTTP is <?php echo $enable_http; ?>
+                        &nbsp;&nbsp;&nbsp;HTTP is <?php echo $enable_http_msg; ?>
                         <br>
-                        &nbsp;&nbsp;&nbsp;HTTPS is <?php echo $enable_https; ?>
-                        <br>
-                        &nbsp;&nbsp;&nbsp;Auto logout is <?php echo $auto_logout; ?>
+                        &nbsp;&nbsp;&nbsp;HTTPS is <?php echo $enable_https_msg; ?>
                     </p>
                     <hr>
                     
 			        <form action="_assets/admin/admin-web.php"  method="post">
 			            
 			            <div class="form-check">
-			                <input class="form-check-input" type="checkbox" id="web_checkbox1" name="web_checkbox1" <?php echo $checked1; ?>>
+			                <input class="form-check-input" type="checkbox" name="enable_http" <?php echo $checked1; ?>>
 			                    Enable HTTP
-			                    <div class="inputs_within_radio">Set Port: <input type="number" id="web_checkbox1_data" class="form-control" name="web_checkbox1_data" value="<?php echo $http_port; ?>" min="0" max="65535"></div>
+			                    <div class="inputs_within_radio">Set Port: <input type="number" id="http_port" class="form-control" name="http_port" value="<?php echo $http_port; ?>" min="0" max="65535"></div>
 			            </div>
 			            
 			            <div class="form-check">
-			                <input class="form-check-input" type="checkbox" id="web_checkbox2" name="web_checkbox2" <?php echo $checked2; ?>>
+			                <input class="form-check-input" type="checkbox" name="enable_https" <?php echo $checked2; ?>>
 			                    Enable HTTPS
-			                    <div class="inputs_within_radio">Set Port: <input type="number" id="web_checkbox2_data" class="form-control" name="web_checkbox2_data" value="<?php echo $https_port; ?>" min="0" max="65535"></div>
+			                    <div class="inputs_within_radio">Set Port: <input type="number" id="https_port" class="form-control" name="https_port" value="<?php echo $https_port; ?>" min="0" max="65535"></div>
 			            </div>
-			            
-			            <div class="form-check">
-			                <input class="form-check-input" type="checkbox" id="web_checkbox3" name="web_checkbox3" <?php echo $checked3; ?>>
-			                    Enable Auto Logout after 10 minutes of inactivity
+                        
+                        <div class="form-check">
+			                    Web Server Name (example.com):
+                                <input type="text" class="form-control" name = "webname" value="<?php echo $webserver_name; ?>" maxlength="90" required>
 			            </div>
                         
                         <div class="card-footer bg-white">

@@ -142,6 +142,7 @@ else {
                     <?php 
                         $success_message_snmp = $_SESSION['success_message_snmp'];
                         echo $success_message_snmp;
+                        unset($_SESSION['success_message_snmp']);
                     ?>
                 </p>
             </div>

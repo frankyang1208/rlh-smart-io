@@ -55,6 +55,8 @@ else { // do we or don't we lock out the user for 5 minutes
 
 $success_value = $_SESSION['success_message'];
 $login_error_value = $_SESSION['login_error_message'];
+$command = $_SESSION['command'];
+$output  = $_SESSION['output'];
 
 if ( $failure_number > 4 ) {
     // reset the above values since we don't need them because they are getting a too many logins error message and time out
@@ -93,6 +95,13 @@ if ( $failure_number > 4 ) {
     <?php if ( $success_value != '' ): ?> <!-- changed login success -->
         <div class="alert alert-success center">
             <strong><?php echo $success_value; ?></strong>
+            <!--
+            <br>
+            <strong><?php echo $command; ?></strong>
+            <br>
+            <strong><?php echo $output; ?></strong>
+            <br>
+            -->
         </div>
     <?php endif; ?>
     

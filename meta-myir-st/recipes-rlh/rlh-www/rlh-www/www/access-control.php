@@ -23,20 +23,20 @@ if (mysqli_connect_errno()) {
 
 
 // get current values for page and CURRENT STATUS
-$sql = "SELECT * FROM updated FOR UPDATE;";
+$sql = "SELECT * FROM web FOR UPDATE;";
 $results = mysqli_query($con, $sql);
 $row = mysqli_fetch_assoc($results);
 
 // put sql info in variables
-$auth_access = $row['auth'];
+$auth_access = $row['radius'];
 
 if ($auth_access == 0) {
-    $enable_local_8021x_message = 'Local authentication is enabled,    Radius authentication is disabled';
+    $enable_local_8021x_message = 'Local authentication is enabled,    Radius authentication is disabled.';
     $check1 = 'checked="checked"';
     $check2 = '';
 }
 else {
-    $enable_local_8021x_message = 'Radius authentication is enabled,  The local is disabled';
+    $enable_local_8021x_message = 'Radius authentication is enabled,  The local is disabled.';
     $check1 = '';
     $check2 = 'checked="checked"';
 }
@@ -46,28 +46,20 @@ else {
 
 <?php require '_assets/includes/head-include.php'; ?>
 
-<title>Access Control</title>
+<title>Access  Method</title>
 </head>
 <body class="bg-light">
     <?php require '_assets/includes/topnav-include.php'; ?>
     <div class="d-flex">
         <?php require '_assets/includes/sidenav-include.php'; ?>
         <div class="content p-4">
-            <h2 class="mb-4">Web Access Control Method</h2>
-            
-            <div id="error_message_snmp" class="error_message">
-                <p>
-                    <?php 
-                        $error_message = $_SESSION['error_message'];
-                        echo $error_message;
-                    ?>
-                </p>
-            </div>
+            <h2 class="mb-4">Web Access Method</h2>
             <div id="success_message_snmp" class="success_message">
                 <p>
                     <?php 
                         $success_message = $_SESSION['success_message'];
                         echo $success_message;
+                        unset($_SESSION['success_message']);
                     ?>
                 </p>
             </div>
@@ -92,7 +84,7 @@ else {
 		                        <div class="form-check">
 		                            <input class="form-check-input" type="radio" id="enable_local_8021x_1" name="enable_local_8021x" value="0"  <?php echo $check1; ?>>
 		                            <label class="form-check-label" for="enable_local_8021x_1">
-		                                Enable Local Authentication
+		                                Enable Local User Database for Authentication
 		                            </label>
 		                        </div>
 		                    </div>
@@ -105,7 +97,7 @@ else {
 		                        <div class="form-check">
 		                            <input class="form-check-input" type="radio" id="enable_local_8021x_2" name="enable_local_8021x" value="1"  <?php echo $check2; ?>>
 		                            <label class="form-check-label" for="enable_local_8021x_2">
-		                                Enable RADIUS Authentication 
+		                                Enable Remote Radius Server for Authentication 
 		                            </label>
 		                        </div>
 		                    </div>

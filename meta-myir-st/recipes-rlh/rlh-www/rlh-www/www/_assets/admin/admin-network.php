@@ -16,32 +16,30 @@ if (mysqli_connect_errno()) {
 }
 
 if ( isset($_POST['submit'])) { // *** name of input or input group
-    $hostname1    = addcslashes($_POST['hostname1'], "'");
+    $hostname    = addcslashes($_POST['hostname'], "'");
     $boot1   = $_POST['boot1'];
     $ip1     = addcslashes($_POST['ip1'], "'");
     $mask1   = addcslashes($_POST['mask1'], "'");
     $gw1     = addcslashes($_POST['gw1'], "'");
     $pridns1 = addcslashes($_POST['pridns1'], "'");
-    $secdns1 = addcslashes($_POST['secdns1'], "'");
+    //$secdns1 = addcslashes($_POST['secdns1'], "'");
 
-    $hostname2    = addcslashes($_POST['hostname2'], "'");
     $boot2   = $_POST['boot2'];
     $ip2     = addcslashes($_POST['ip2'], "'");
     $mask2   = addcslashes($_POST['mask2'], "'");
     $gw2     = addcslashes($_POST['gw2'], "'");
     $pridns2 = addcslashes($_POST['pridns2'], "'");
-    $secdns2 = addcslashes($_POST['secdns2'], "'");    
+    //$secdns2 = addcslashes($_POST['secdns2'], "'");    
     
-
+    /***
     $sql = "UPDATE network 
-            SET servername1 = '$hostname1',
+            SET servername1 = '$hostname',
                 dhcp1 = $boot1, 
                 ip1 = '$ip1', 
                 mask1 = '$mask1', 
                 gateway1 = '$gw1', 
                 primarydns1 = '$pridns1', 
                 secondarydns1 = '$secdns1',
-                servername2 = '$hostname2',
                 dhcp2 = $boot2, 
                 ip2 = '$ip2', 
                 mask2 = '$mask2', 
@@ -49,7 +47,19 @@ if ( isset($_POST['submit'])) { // *** name of input or input group
                 primarydns2 = '$pridns2', 
                 secondarydns2 = '$secdns2'; "; 
                 
-    
+    ***/
+    $sql = "UPDATE network 
+            SET servername1 = '$hostname',
+                dhcp1 = $boot1, 
+                ip1 = '$ip1', 
+                mask1 = '$mask1', 
+                gateway1 = '$gw1', 
+                primarydns1 = '$pridns1', 
+                dhcp2 = $boot2, 
+                ip2 = '$ip2', 
+                mask2 = '$mask2', 
+                gateway2 = '$gw2', 
+                primarydns2 = '$pridns2';" 
     if ( mysqli_query($con, $sql)) {
        // nothing
     }
@@ -63,13 +73,13 @@ if ( isset($_POST['submit'])) { // *** name of input or input group
 
 
 if ( isset($_POST['config'])) { // *** name of input or input group
-    $hostname1    = addcslashes($_POST['hostname1'], "'");
+    $hostname    = addcslashes($_POST['hostname'], "'");
     $boot1   = $_POST['boot1'];
     $ip1     = addcslashes($_POST['ip1'], "'");
     $mask1   = addcslashes($_POST['mask1'], "'");
     $gw1     = addcslashes($_POST['gw1'], "'");
     $pridns1 = addcslashes($_POST['pridns1'], "'");
-    $secdns1 = addcslashes($_POST['secdns1'], "'");
+    //$secdns1 = addcslashes($_POST['secdns1'], "'");
 
     $hostname2    = addcslashes($_POST['hostname2'], "'");
     $boot2   = $_POST['boot2'];
@@ -77,26 +87,36 @@ if ( isset($_POST['config'])) { // *** name of input or input group
     $mask2   = addcslashes($_POST['mask2'], "'");
     $gw2     = addcslashes($_POST['gw2'], "'");
     $pridns2 = addcslashes($_POST['pridns2'], "'");
-    $secdns2 = addcslashes($_POST['secdns2'], "'");    
+    //$secdns2 = addcslashes($_POST['secdns2'], "'");    
     
-
+    /***
     $sql = "UPDATE network 
-            SET servername1 = '$hostname1',
+            SET servername1 = '$hostname',
                 dhcp1 = $boot1, 
                 ip1 = '$ip1', 
                 mask1 = '$mask1', 
                 gateway1 = '$gw1', 
                 primarydns1 = '$pridns1', 
                 secondarydns1 = '$secdns1',
-                servername2 = '$hostname2',
                 dhcp2 = $boot2, 
                 ip2 = '$ip2', 
                 mask2 = '$mask2', 
                 gateway2 = '$gw2', 
                 primarydns2 = '$pridns2', 
                 secondarydns2 = '$secdns2'; ";  
-                
-    
+    ***/            
+    $sql = "UPDATE network 
+            SET servername1 = '$hostname',
+                dhcp1 = $boot1, 
+                ip1 = '$ip1', 
+                mask1 = '$mask1', 
+                gateway1 = '$gw1', 
+                primarydns1 = '$pridns1', 
+                dhcp2 = $boot2, 
+                ip2 = '$ip2', 
+                mask2 = '$mask2', 
+                gateway2 = '$gw2', 
+                primarydns2 = '$pridns2';" 
     $sql2 = "UPDATE updated SET network=1;";  
     
     if ( mysqli_query($con, $sql) && mysqli_query($con, $sq2)) {

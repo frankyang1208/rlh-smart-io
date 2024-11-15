@@ -6,18 +6,29 @@ LIC_FILES_CHKSUM = "file://${COMMON_LICENSE_DIR}/MIT;md5=0835ade698e0bcf8506ecda
 PV = "0.1"
 PR = "v1"
 
+#SRC_URI = " \
+#        file://licenses/GPL-2 \
+#        file://10-eth0.network  \
+#	file://10-eth1.network  \
+#        file://hostname  \
+#        file://hosts  \
+#        file://wpa_supplicant-wired.conf \
+#        file://wpa_supplicant-eth0.service \
+#        file://wpa_supplicant-eth1.service  \
+#        file://radiusclient.conf \
+#        file://servers \
+#          "
+          
 SRC_URI = " \
         file://licenses/GPL-2 \
         file://10-eth0.network  \
-	file://10-eth1.network  \
+	    file://10-eth1.network  \
         file://hostname  \
         file://hosts  \
         file://wpa_supplicant-wired.conf \
         file://wpa_supplicant-eth0.service \
         file://wpa_supplicant-eth1.service  \
-        file://radiusclient.conf \
-        file://servers \
-          "
+          "          
           
 
 S = "${WORKDIR}"
@@ -39,14 +50,14 @@ do_install (){
     install -m 0644 ${S}/wpa_supplicant-eth0.service ${D}${systemd_system_unitdir}/
     install -m 0644 ${S}/wpa_supplicant-eth1.service ${D}${systemd_system_unitdir}/
     
-    install -d ${D}/etc/radiusclient/
-    install -m 0644 ${S}/radiusclient.conf ${D}/etc/radiusclient/
-    install -m 0644 ${S}/servers ${D}/etc/radiusclient/
+    #install -d ${D}/etc/radiusclient/
+    #install -m 0644 ${S}/radiusclient.conf ${D}/etc/radiusclient/
+    #install -m 0644 ${S}/servers ${D}/etc/radiusclient/
     
     # Create tmpfiles.d configuration to handle /var/log/radiusclient
     install -d ${D}${sysconfdir}/tmpfiles.d
-    echo "d /var/log/radiusclient 0755 root root -" > ${D}${sysconfdir}/tmpfiles.d/radiusclient.conf
-    echo "f /var/log/radiusclient/radiusclient.log 0644 root root -" >> ${D}${sysconfdir}/tmpfiles.d/radiusclient.conf
+    #echo "d /var/log/radiusclient 0755 root root -" > ${D}${sysconfdir}/tmpfiles.d/radiusclient.conf
+    #echo "f /var/log/radiusclient/radiusclient.log 0644 root root -" >> ${D}${sysconfdir}/tmpfiles.d/radiusclient.conf
     
     # Create tmpfiles.d configuration to handle /var/log/wpa_supplicant
     echo "d /var/log/wpa_supplicant 0755 root root -" > ${D}${sysconfdir}/tmpfiles.d/wpa_supplicant.conf
@@ -58,27 +69,31 @@ SYSTEMD_SERVICE:${PN} = "wpa_supplicant-eth0.service wpa_supplicant-eth1.service
 SYSTEMD_AUTO_ENABLE = "disable"
 
 
+#FILES:${PN} += " \
+#             /etc/hostname  \
+#             /etc/hosts  \
+#             /etc/systemd/network/10-eth0.network \
+#             /etc/systemd/network/10-eth1.network \
+#             /etc/wpa_supplicant/wpa_supplicant-wired.conf \
+#             /etc/radiusclient/radiusclient.conf \
+#             /etc/radiusclient/servers \
+#             ${systemd_system_unitdir}/wpa_supplicant-eth0.service \
+#             ${systemd_system_unitdir}/wpa_supplicant-eth1.service \
+#             ${sysconfdir}/tmpfiles.d/radiusclient.conf \
+#             ${sysconfdir}/tmpfiles.d/wpa_supplicant.conf \
+#             " 
+             
 FILES:${PN} += " \
              /etc/hostname  \
              /etc/hosts  \
              /etc/systemd/network/10-eth0.network \
              /etc/systemd/network/10-eth1.network \
              /etc/wpa_supplicant/wpa_supplicant-wired.conf \
-             /etc/radiusclient/radiusclient.conf \
-             /etc/radiusclient/servers \
              ${systemd_system_unitdir}/wpa_supplicant-eth0.service \
              ${systemd_system_unitdir}/wpa_supplicant-eth1.service \
-             ${sysconfdir}/tmpfiles.d/radiusclient.conf \
              ${sysconfdir}/tmpfiles.d/wpa_supplicant.conf \
-             " 
+             "              
              
-#FILES:${PN} += " \
-#             /etc/hostname  \
-#             /etc/hosts  \
-#             /etc/systemd/network/10-eth0.network \
-#             /etc/systemd/network/10-eth1.network \
-#             ${sysconfdir}/tmpfiles.d/radiusclient.conf \
-#             "              
 
 RDEPENDS:${PN} = ""
 

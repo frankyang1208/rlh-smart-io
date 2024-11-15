@@ -135,6 +135,7 @@ else {
                     <?php 
                         $success_message_snmp_traps = $_SESSION['success_message_snmp_traps'];
                         echo $success_message_snmp_traps;
+                        unset($_SESSION['success_message_snmp_traps']);
                     ?>
                 </p>
             </div>

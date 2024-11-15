@@ -13,40 +13,25 @@ if (mysqli_connect_errno()) {
 
 // Now we check if the data was submitted, isset() function will check if the data exists.
 if (isset($_POST['submit'])) { // the form was actually submitted
-    $eap                      = addcslashes($_POST['cable_eap_method'], "'"); 
-    $phase2                   = addcslashes($_POST['cable_phase2_auth'], "'"); 
-
     $radius_server_ip         = addcslashes($_POST['radius_server_ip'], "'");
-    $radius_auth_port         = $_POST['radius_auth_port'];
-    $radius_acct_port         = $_POST['radius_acct_port'];
     $radius_shared_secret     = addcslashes($_POST['radius_shared_secret'], "'");
     $nas_identifier           = addcslashes($_POST['nas_identifier'], "'"); 
     $auth_timeout             = $_POST['auth_timeout'];
     $reauth_interval          = $_POST['reauth_interval'];    
     
-    $sql_radius= "UPDATE radius_server SET ip = '$radius_server_ip', auth_port = $radius_auth_port, acct_port = $radius_acct_port, shared_key = '$radius_shared_secret', nas_id = '$nas_identifier', auth_timeout = $auth_timeout, reauth_interval = $reauth_interval,eap = '$eap', phase_2 = '$phase2';";
-    //$sql_updated = "UPDATE updated SET wap = 1;"; 
-    //if ( mysqli_query($con, $sql_cable) && mysqli_query($con, $sql_radius) && mysqli_query($con, $sql_updated)) { 
-    if (mysqli_query($con, $sql_radius)) {    
+    $sql= "UPDATE radius_server SET ip = '$radius_server_ip', shared_key = '$radius_shared_secret', nas_id = '$nas_identifier', auth_timeout = $auth_timeout, reauth_interval = $reauth_interval;";
+    $sql2 = "UPDATE updated SET radius=1;";
+    $sql3 = "INSERT INTO event_log (log_text) VALUES ('System: Configuration change submitted from web interface 802.1x Authentication Settings page')";
+
+    if (mysqli_query($con, $sql) && mysqli_query($con, $sql2) && mysqli_query($con, $sql3)) {    
         // nothing
     }
     else {
         echo "ERROR: Was not able to execute $sql. " . mysqli_error($link);
     }
-    
-    $_SESSION['success_message_wap'] = 'You successfully updated the 802.1x Authentication configuration.'; // *** success message
-    $_SESSION['error_message_wap'] = ''; // *** clear the error message because it was successful
-    
+    $_SESSION['success_message_radius'] = 'You successfully updated the 802.1x Authentication configuration.'; 
 }
 
-// a configuration change was logged
-$sql = "INSERT INTO event_log (log_text) VALUES ('System: Configuration change submitted from web interface 802.1x Authentication Settings page')";
-if (mysqli_query($con, $sql)) {
-    // nothing
-}
-else {
-    echo "ERROR: Was not able to execute $sql. " . mysqli_error($link);
-}
 
 header('Location: ../../radius.php'); // *** redirect back to page and show success message
 mysqli_close($con);

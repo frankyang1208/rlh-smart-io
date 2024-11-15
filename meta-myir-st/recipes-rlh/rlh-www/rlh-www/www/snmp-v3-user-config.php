@@ -30,62 +30,7 @@ $sql = "SELECT * FROM snmpv3_user FOR UPDATE;";
 $results = mysqli_query($con, $sql);
 $row = mysqli_fetch_assoc($results);
 
-// THESE ARE USED TO FILL THE FIELDS AND I'M NOT SURE WE WANT TO DO THAT !!!
-//$user_name = $row['user_name'];
-//$acl = $row['acl'];
-//$auth_algorithm = $row['auth'];
-//$auth_password = $row['auth_pass'];
-//$privacy_algorithm = $row['priv'];
-//$privacy_password = $row['priv_pass'];
-//$security_level = $row['level'];
-//$views = $row['views'];
-//$context_name = $row['context'];
 $context_name = "<empty>";
-
-//if ($auth_algorithm == 0) {
-//    $chosen1 = 'selected="selected"';
-//    $chosen2 = '';
-//}
-//else {
-//    $chosen1 = '';
-//    $chosen2 = 'selected="selected"';
-//}
-//
-//if ($privacy_algorithm == 0) {
-//    $chosen3 = 'selected="selected"';
-//    $chosen4 = '';
-//}
-//else {
-//    $chosen3 = '';
-//    $chosen4 = 'selected="selected"';
-//}
-//
-//if ($security_level == 0) {
-//    $chosen5 = 'selected="selected"';
-//    $chosen6 = '';
-//    $chosen7 = '';
-//}
-//else if ($security_level == 1) {
-//    $chosen5 = '';
-//    $chosen6 = 'selected="selected"';
-//    $chosen7 = '';
-//}
-//else {
-//	$chosen5 = '';
-//    $chosen6 = '';
-//    $chosen7 = 'selected="selected"';
-//}
-//
-//if ($acl == 0) {
-//    $chosen8 = 'selected="selected"';
-//    $chosen9 = '';
-//}
-//else {
-//    $chosen8 = '';
-//    $chosen9 = 'selected="selected"';
-//}
-
-
 
 // get list of configured users
 $sql2 = "SELECT * FROM snmpv3_user ORDER BY id ASC;";
@@ -148,6 +93,7 @@ if (isset($_POST['delete'])) {
                     <?php
                         $success_message_snmp = $_SESSION['success_message_snmp_v3'];
                         echo $success_message_snmp;
+                        unset($_SESSION['success_message_snmp_v3']);
                     ?>
                 </p>
             </div>

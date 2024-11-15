@@ -92,10 +92,9 @@ else if ($page == '/access-control.php') {
 else if ($page == '/auth-8021x.php') {
     $current_page = 29;
 }
-
-//else if ($page == '/node-name.php') {
-//    $current_page = 30;
-//}
+else if ($page == '/network-method.php') {
+    $current_page = 30;
+}
 ?>
 
 <div id="accordion" class="sidebar sidebar-dark bg-dark">
@@ -196,30 +195,35 @@ else if ($page == '/auth-8021x.php') {
                                             }
                                        ?>
                                       " data-parent="#accordion">
-                <li><a href="network.php">Network
-                    <?php
-                        if ($current_page == 10) {
-                            echo ' <i class="fa fa-fw fa-check"></i>';}
-                    ?>
-                    </a>
+                <li><a href="#">Network </a>
                 </li>
-                <!--
-                <li><a href="node-name.php">&nbsp;&nbsp;&nbsp;- Node Name
-                    <?php
-                        if ($current_page == 30) {
-                            echo ' <i class="fa fa-fw fa-check"></i>';}
-                    ?>
-                    </a>
-                </li>
-                -->
-                <li><a href="ethernet-port-speed.php">&nbsp;&nbsp;&nbsp;- Ethernet Mode
+                
+                <li><a href="ethernet-port-speed.php">&nbsp;&nbsp;&nbsp;- Port Speed
                     <?php
                         if ($current_page == 12) {
                             echo ' <i class="fa fa-fw fa-check"></i>';}
                     ?>
                     </a>
                 </li>
-                <li><a href="auth-8021x.php">&nbsp;&nbsp;&nbsp;- Wired 802.1x Auth
+                
+                <li><a href="network-method.php">&nbsp;&nbsp;&nbsp;- Method
+                    <?php
+                        if ($current_page == 30) {
+                            echo ' <i class="fa fa-fw fa-check"></i>';}
+                    ?>
+                    </a>
+                </li>
+                
+                <li><a href="network.php">&nbsp;&nbsp;&nbsp;- IPv4
+                    <?php
+                        if ($current_page == 10) {
+                            echo ' <i class="fa fa-fw fa-check"></i>';}
+                    ?>
+                    </a>
+                </li>
+                                
+                
+                <li><a href="auth-8021x.php">&nbsp;&nbsp;&nbsp;- Security
                     <?php
                         if ($current_page == 29) {
                             echo ' <i class="fa fa-fw fa-check"></i>';}
@@ -227,9 +231,37 @@ else if ($page == '/auth-8021x.php') {
                     </a>
                 </li>
                 
-                <li><a href="web.php">Web
+                <li>
+                    <a href="#">Web</a>
+                </li>
+                
+                <li><a href="web.php">&nbsp;&nbsp;&nbsp;- HTTP/HTTPS
                     <?php
                         if ($current_page == 11) {
+                            echo ' <i class="fa fa-fw fa-check"></i>';}
+                    ?>
+                    </a>
+                </li>
+                
+                <li><a href="access-control.php">&nbsp;&nbsp;&nbsp;- Access Method
+                    <?php
+                        if ($current_page == 28) {
+                            echo ' <i class="fa fa-fw fa-check"></i>';}
+                    ?>
+                    </a>
+                </li>
+                
+                <li><a href="user.php">&nbsp;&nbsp;&nbsp;- Local User
+                    <?php
+                        if ($current_page == 14) {
+                            echo ' <i class="fa fa-fw fa-check"></i>';}
+                    ?>
+                    </a>
+                </li>
+                
+                <li><a href="radius.php">&nbsp;&nbsp;&nbsp;- Radius Centralized
+                    <?php
+                        if ($current_page == 23) {
                             echo ' <i class="fa fa-fw fa-check"></i>';}
                     ?>
                     </a>
@@ -242,35 +274,6 @@ else if ($page == '/auth-8021x.php') {
                     ?>
                     </a>
                 </li>
-                
-                <li>
-                    <a href="#">Web Access Control</a>
-                </li>
-                
-                <li><a href="access-control.php">&nbsp;&nbsp;&nbsp;- Method
-                    <?php
-                        if ($current_page == 28) {
-                            echo ' <i class="fa fa-fw fa-check"></i>';}
-                    ?>
-                    </a>
-                </li>
-                
-                <li><a href="user.php">&nbsp;&nbsp;&nbsp;- Local Auth
-                    <?php
-                        if ($current_page == 14) {
-                            echo ' <i class="fa fa-fw fa-check"></i>';}
-                    ?>
-                    </a>
-                </li>
-                
-                <li><a href="radius.php">&nbsp;&nbsp;&nbsp;- Radius Auth
-                    <?php
-                        if ($current_page == 23) {
-                            echo ' <i class="fa fa-fw fa-check"></i>';}
-                    ?>
-                    </a>
-                </li>
-                
                 
                 <li><a href="email-notifications.php">Email Notifications
                     <?php

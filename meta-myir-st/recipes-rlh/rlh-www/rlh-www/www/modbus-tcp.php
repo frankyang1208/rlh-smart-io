@@ -115,6 +115,7 @@ else {
                     <?php 
                         $error_message_modbus_tcp = $_SESSION['error_message_modbus_tcp'];
                         echo $error_message_modbus_tcp;
+                        unset($_SESSION['error_message_modbus_tcp']);
                     ?>
                 </p>
             </div>
@@ -123,16 +124,13 @@ else {
                     <?php 
                         $success_message_modbus_tcp = $_SESSION['success_message_modbus_tcp'];
                         echo $success_message_modbus_tcp;
+                        unset($_SESSION['success_message_modbus_tcp']);
                     ?>
                 </p>
             </div>
             
             <!-- form -->
 			<div class="card mb-4">
-		        <!--<div class="card-header bg-white font-weight-bold">
-		            Configuration
-		        </div>-->
-		        
 		        <div class="card-body">
                     
                     <p><strong>Current Status: </strong><?php echo $enable_modbus_tcp_message; ?></p>
@@ -175,7 +173,7 @@ else {
 		                        <input type="number" class="form-control" id="modbus_f1_addr" name="modbus_f1_addr" value="<?php echo $f1_address; ?>" min="0" max="9998"> (PLC address: <?php echo $f1_address_plc; ?>)
 		                    </div>
 		                </div>
-				<div class="form-group row">
+				        <div class="form-group row">
 		                    <label for="modbus_f1_quantity" class="col-sm-2 col-form-label">Quantity :</label>
 		                    <div class="col-sm-10">
 		                        <input type="number" class="form-control" id="modbus_f1_quantity" name="modbus_f1_quantity" value="<?php echo $f1_quantity; ?>" min="1" max="8">
@@ -184,7 +182,7 @@ else {
 						
 				<hr>
 						
-				<div class="form-group row"> <!-- title row -->
+				        <div class="form-group row"> <!-- title row -->
 			                <div class="col-sm-12">
 				                <h5 class="bold">Function 02 Input Status (1x)</h5>
 			                </div>
@@ -196,7 +194,7 @@ else {
 		                        <input type="number" class="form-control" id="modbus_f2_addr" name="modbus_f2_addr" value="<?php echo $f2_address; ?>" min="0" max="9998"> (PLC address: <?php echo $f2_address_plc; ?>)
 		                    </div>
 		                </div>
-				<div class="form-group row">
+				        <div class="form-group row">
 		                    <label for="modbus_f2_quantity" class="col-sm-2 col-form-label">Quantity :</label>
 		                    <div class="col-sm-10">
 		                        <input type="number" class="form-control" id="modbus_f2_quantity" name="modbus_f2_quantity" value="<?php echo $f2_quantity; ?>" min="1" max="8">
@@ -205,7 +203,7 @@ else {
                         
                                 <hr>
 						
-				<div class="form-group row"> <!-- title row -->
+				        <div class="form-group row"> <!-- title row -->
 			                <div class="col-sm-12">
 				                <h5 class="bold">Function 03 Holding Registers (4x)</h5>
 			                </div>
@@ -226,7 +224,7 @@ else {
                         
                                 <hr>
 						
-				<div class="form-group row"> <!-- title row -->
+				        <div class="form-group row"> <!-- title row -->
 			                <div class="col-sm-12">
 				                <h5 class="bold">Function 04 Input Registers (3x)</h5>
 			                </div>
@@ -238,7 +236,7 @@ else {
 		                        <input type="number" class="form-control" id="modbus_f4_addr" name="modbus_f4_addr" value="<?php echo $f4_address; ?>" min="0" max="9998"> (PLC address: <?php echo $f4_address_plc; ?>)
 		                    </div>
 		                </div>
-				<div class="form-group row">
+				        <div class="form-group row">
 		                    <label for="modbus_f4_quantity" class="col-sm-2 col-form-label">Quantity :</label>
 		                    <div class="col-sm-10">
 		                        <input type="number" class="form-control" id="modbus_f4_quantity" name="modbus_f4_quantity" value="<?php echo $f4_quantity; ?>" min="1" max="8">

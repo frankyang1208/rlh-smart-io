@@ -136,6 +136,7 @@ do_configure () {
 INITSCRIPT_NAME = "radiusd"
 
 SYSTEMD_SERVICE:${PN} = "radiusd.service"
+SYSTEMD_AUTO_ENABLE:${PN} = "disable"
 
 USERADD_PACKAGES = "${PN}"
 USERADD_PARAM:${PN} = "--system --no-create-home --shell /bin/false --user-group radiusd"
@@ -150,7 +151,7 @@ do_install() {
 
     export LD_LIBRARY_PATH=${D}/${libdir}
     oe_runmake install R=${D} INSTALLSTRIP=""
-
+    
     # remove unsupported config files
     rm -f ${D}/${raddbdir}/experimental.conf
 

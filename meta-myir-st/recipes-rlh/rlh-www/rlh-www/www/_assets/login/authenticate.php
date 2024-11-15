@@ -1,28 +1,8 @@
-<?php require '../includes/db-connection-include.php'; ?>
+<?php 
 
-<?php
+require '../includes/db-connection-include.php'; 
+
 session_start();
-
-// Authenticate user with RADIUS using command-line
-function authenticate_user($username, $password, $nas_id, $auth_timeout, $re_auth_interval, $config_file) {
-    // Update the RADIUS config file to include the NAS identifier
-    $config_content = file_get_contents($config_file);
-    $config_content = preg_replace('/nas-identifier .*/', "nas-identifier $nas_id", $config_content);
-    file_put_contents($config_file, $config_content);
-
-    // Construct the command to call radiusclient with the config file
-    // `radiusclient` command format: radiusclient -f /path/to/config_file username password
-    $command = "radiusclient -f $config_file $username $password";
-    $output = shell_exec($cmd);
-    
-    // Check if the command executed successfully
-    if (strpos($output, 'Access-Accept') !== false) {
-        // Authentication succeeded
-        return true;  // Authentication successful
-    } else {
-        return false;  // Authentication successful
-    }
-}
 
 // get user IP for event log
 //whether ip is from share internet
@@ -55,11 +35,11 @@ if ( !isset($_POST['username'], $_POST['password']) ) {
 	die ('Please provide both the username and password field!');
 }
 
-$sql = "SELECT * FROM updated FOR UPDATE;";
+$sql = "SELECT radius FROM web FOR UPDATE;";
 $results = mysqli_query($con, $sql);
 $row = mysqli_fetch_assoc($results);
 
-$authAccess = $row['auth'];
+$authAccess = $row['radius'];
 
 if ($authAccess == 0) {
     // Prepare our SQL, preparing the SQL statement will prevent SQL injection.
@@ -147,49 +127,61 @@ if ($authAccess == 0) {
         }
         $stmt_local->close();
     } 
+    $con->close();
 }
-
-if ($authAccess == 1) {  //802.1x acess control
-    // Assuming $con is your valid MySQLi connection
-    $sql = "SELECT ip, port, shared_key, nas_id, auth_timeout, reauth_interval FROM radius_server;";
+else if ($authAccess == 1) {  //802.1x acess control
+    // Sanitize and escape inputs
+    $username = escapeshellarg($_POST['username']);
+    $password = escapeshellarg($_POST['password']);
+    
+    $sql = "SELECT * FROM radius_server FOR UPDATE;";
     $results = mysqli_query($con, $sql);
     $row = mysqli_fetch_assoc($results);
     
-    // put sql info in variables
-    $ip              = $row['ip'];
-    $port            = $row['port'];
-    $sharedKey       = $row['shared_key'];
-    $nas_id          = $row['nas_id'];
-    $auth_timeout    = $row['auth_timeout'];
-    $re_auth_interval = $row['reauth_interval'];
+    $ip         = $row['ip'];
+    $shared_key = $row['shared_key'];
+    $nas_id     = $row['nas_id'];
+    $timeout    = $row['auth_timeout'];
+    $retry      = $row['reauth_interval'];
     
-    $config_file = '/etc/radiusclient/radiusclient.conf'; // Path to your RADIUS config file
-    if (authenticate_user($_POST['username'], $_POST['password'], $nas_id, $auth_timeout, $re_auth_interval, $config_file)) {
-    //if (radius_authenticate($_POST['username'], $_POST['password'])) {
-        echo "Authentication successful!";
-        //echo "Authenticated successfully!";
-        session_regenerate_id();
-        $_SESSION['loggedin'] = TRUE;
-        $_SESSION['name'] = $_POST['username'];
-        $_SESSION['id'] = 1;
-        header('Location: ../../overview.php');
-        exit();  
-    } else {
-        echo "Authentication failed!";
-        //echo "Authentication failed: " . $response['message'];
-        // log failure
-        $sql = "INSERT INTO event_log (log_text) VALUES ('System: Detected an unauthorized user attempting to access the web interface (IP: $ip_address)')";
-        if (mysqli_query($con, $sql)) {
-            // nothing
-        }
-        else {
-            echo "ERROR: Was not able to execute $sql. " . mysqli_error($link);
-        }
-        // message and redirect
+    $command = "echo User-Name=$username,User-Password=$password,NAS-IP-Address=$nas_id | radclient -x -t $timeout $ip:1812 auth $shared_key";
+    //$output = shell_exec($command);
+    $attempt = 0; // Counter for the attempts
+    $success = false; // Flag to check if authentication was successful
+    
+    do {
+       $output = shell_exec($command);
+       $attempt++;
+       // Check if the command executed successfully
+       if (strpos($output, 'Access-Accept') !== false) {
+           $success = true;
+           // Authentication succeeded
+           session_regenerate_id();
+           $_SESSION['loggedin'] = TRUE;
+           $_SESSION['name'] = $_POST['username'];
+           $_SESSION['id'] = 1;
+           $con->close();
+           header('Location: ../../overview.php');
+           exit();  
+       }
+
+       // Optional: Add a delay between retries (e.g., 1 second)
+       sleep(1);
+    } while (!$success && $attempt < $retry);
+
+    if (!$success) {
+        // Log unauthorized access attempt in event_log table
+        $stmt = $con->prepare("INSERT INTO event_log (log_text) VALUES (?)");
+        $log_text = "System: Detected an unauthorized user attempting to access the web interface (IP: $ip_address)";
+        $stmt->bind_param("s", $log_text);
+        $stmt->execute();
+        $stmt->close();
+        $con->close();
+        // Set error message and redirect
         $_SESSION['login_error_message'] = 'Incorrect username or password.';
         header('Location: ../../login.php');
-        exit(); 
+        exit();
     }
 }
-$con->close();
+
 ?>

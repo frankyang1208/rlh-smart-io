@@ -124,6 +124,7 @@ else {
                     <?php 
                         $success_message_system_pairing = $_SESSION['success_message_system_pairing'];
                         echo $success_message_system_pairing;
+                        unset($_SESSION['success_message_system_pairing']);
                     ?>
                 </p>
             </div>

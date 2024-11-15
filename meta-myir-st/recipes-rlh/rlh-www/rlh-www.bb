@@ -34,13 +34,36 @@ do_install (){
         install -d ${D}/etc/apache2
         install -m 0755 ${S}/httpd.conf ${D}/etc/apache2/
         
-        install -d ${D}/etc/ssl/certs
-        install -m 0755 ${S}/server.crt ${D}/etc/ssl/certs/
-        install -m 0755 ${S}/server.key ${D}/etc/ssl/certs/ 
-        install -m 0755 ${S}/client.crt ${D}/etc/ssl/certs/
-        install -m 0755 ${S}/client.key ${D}/etc/ssl/certs/ 
-        install -m 0755 ${S}/ca.crt ${D}/etc/ssl/certs/
-        install -m 0755 ${S}/ca.key ${D}/etc/ssl/certs/ 
+        install -d ${D}/etc/apache2/certs
+        install -m 0755 ${S}/server.crt ${D}/etc/apache2/certs/
+        install -m 0755 ${S}/server.key ${D}/etc/apache2/certs/ 
+        install -m 0755 ${S}/ca.crt ${D}/etc/apache2/certs/
+        install -m 0755 ${S}/ca.key ${D}/etc/apache2/certs/
+        
+        install -d ${D}/etc/ssl/input/certs
+        install -m 0755 ${S}/client.crt ${D}/etc/ssl/input/certs/
+        install -m 0755 ${S}/client.key ${D}/etc/ssl/input/certs/ 
+        install -m 0755 ${S}/ca.crt ${D}/etc/ssl/input/certs/
+        install -m 0755 ${S}/ca.key ${D}/etc/ssl/input/certs/ 
+        
+        install -d ${D}/etc/ssl/dnp/certs
+        install -m 0755 ${S}/server.crt ${D}/etc/ssl/dnp/certs/
+        install -m 0755 ${S}/server.key ${D}/etc/ssl/dnp/certs/ 
+        install -m 0755 ${S}/ca.crt ${D}/etc/ssl/dnp/certs/
+        install -m 0755 ${S}/ca.key ${D}/etc/ssl/dnp/certs/
+        
+        install -d ${D}/etc/ssl/radius/certs
+        install -m 0755 ${S}/client.crt ${D}/etc/ssl/radius/certs/
+        install -m 0755 ${S}/client.key ${D}/etc/ssl/radius/certs/ 
+        install -m 0755 ${S}/ca.crt ${D}/etc/ssl/radius/certs/
+        install -m 0755 ${S}/ca.key ${D}/etc/ssl/radius/certs/
+        
+        install -d ${D}/etc/ssl/supplicant/certs
+        install -m 0755 ${S}/client.crt ${D}/etc/ssl/supplicant/certs/
+        install -m 0755 ${S}/client.key ${D}/etc/ssl/supplicant/certs/ 
+        install -m 0755 ${S}/ca.crt ${D}/etc/ssl/supplicant/certs/
+        install -m 0755 ${S}/ca.key ${D}/etc/ssl/supplicant/certs/
+        
 
         install -d ${D}/etc/apache2/extra
         install -m 0755 ${S}/httpd-ssl.conf ${D}/etc/apache2/extra/
@@ -57,13 +80,27 @@ do_install (){
 
 FILES:${PN} += " \
              /etc/apache2/httpd.conf \
-	     /etc/apache2/extra/httpd-ssl.conf \
-             /etc/ssl/certs/server.crt \
-             /etc/ssl/certs/server.key \
-             /etc/ssl/certs/client.crt \
-             /etc/ssl/certs/client.key \
-             /etc/ssl/certs/ca.crt \
-             /etc/ssl/certs/ca.key \
+	         /etc/apache2/extra/httpd-ssl.conf \
+             /etc/apache2/certs/server.crt \
+             /etc/apache2/certs/server.key \
+             /etc/apache2/certs/ca.crt \
+             /etc/apache2/certs/ca.key \
+             /etc/ssl/input/certs/client.crt \
+             /etc/ssl/input/certs/client.key \
+             /etc/ssl/input/certs/ca.crt \
+             /etc/ssl/input/certs/ca.key \
+             /etc/ssl/dnp/certs/server.crt \
+             /etc/ssl/dnp/certs/server.key \
+             /etc/ssl/dnp/certs/ca.crt \
+             /etc/ssl/dnp/certs/ca.key \
+             /etc/ssl/radius/certs/client.crt \
+             /etc/ssl/radius/certs/client.key \
+             /etc/ssl/radius/certs/ca.crt \
+             /etc/ssl/radius/certs/ca.key \
+             /etc/ssl/supplicant/certs/client.crt \
+             /etc/ssl/supplicant/certs/client.key \
+             /etc/ssl/supplicant/certs/ca.crt \
+             /etc/ssl/supplicant/certs/ca.key \
              /var/www/* \
              /etc/php/apache2-php8/php.ini \
              " 

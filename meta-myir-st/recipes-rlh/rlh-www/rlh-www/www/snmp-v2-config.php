@@ -14,10 +14,6 @@ if ($_SESSION['id'] == 2) { // user is the guest and can only view the overview 
 }
 
 
-
-
-
-
 // Try and connect using the info above.
 $con = mysqli_connect($DATABASE_HOST, $DATABASE_USER, $DATABASE_PASS, $DATABASE_NAME);
 if (mysqli_connect_errno()) {
@@ -35,37 +31,7 @@ $row = mysqli_fetch_assoc($results);
 $read_community1 = $row['readcomm'];
 //$read_community2 = $row['rocom2'];
 $write_community1 = $row['writecomm'];
-//$write_community2 = $row['wrcom2'];
 
-
-// get current values for CURRENT STATUS
-//$sql2 = "SELECT * FROM snmp FOR UPDATE;";
-//$results2 = mysqli_query($con, $sql2);
-//$row2 = mysqli_fetch_assoc($results2);
-
-// put sql info in variables
-//$snmp_port = $row2['snmp_port'];
-//$enable_snmp_v1v2 = $row2['snmpv2'];
-//$enable_snmp_v3 = $row2['snmpv3'];
-
-
-//if ($enable_snmp_v1v2 == 1) {
-//    $enable_snmp_v1v2_message = 'SNMPv1/v2c is enabled';
-//    $checked1 = 'checked="checked"';
-//}
-//else {
-//    $enable_snmp_v1v2_message = 'SNMPv1/v2c is not enabled';
-//    $checked1 = '';
-//}
-
-//if ($enable_snmp_v3 == 1) {
-//    $enable_snmp_v3_message = 'SNMPv3 is enabled';
-//    $checked2 = 'checked="checked"';
-//}
-//else {
-//    $enable_snmp_v3_message = 'SNMPv3 is not enabled';
-//    $checked2 = '';
-//}
 ?>
 
 
@@ -99,6 +65,7 @@ $write_community1 = $row['writecomm'];
                     <?php
                         $success_message_snmp = $_SESSION['success_message_snmp_v2'];
                         echo $success_message_snmp;
+                        unset($_SESSION['success_message_snmp_v2']);
                     ?>
                 </p>
             </div>

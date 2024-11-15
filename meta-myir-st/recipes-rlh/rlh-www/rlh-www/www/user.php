@@ -66,8 +66,8 @@ else {
 
         <div class="content p-4">
         	
-            <h2 class="mb-4">Local Auth - User Profile</h2>
-
+            <h2 class="mb-4">Local User</h2>
+            <!--
 		    <div class="card mb-4">
 		        <div class="card-body">
 		            <h3>User account details:</h3>
@@ -83,7 +83,7 @@ else {
                     </table>
 		        </div>
 		    </div>
-            
+            -->
             <?php if ( $current_user == 1 ): // we only want this block to show for the admin ?>
             <div class="card mb-4">
 		        <div class="card-body">

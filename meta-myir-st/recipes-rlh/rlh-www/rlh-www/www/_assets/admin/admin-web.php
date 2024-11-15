@@ -4,10 +4,6 @@
 // start session
 session_start();
 
-
-
-
-
 // Try and connect using the info above.
 $con = mysqli_connect($DATABASE_HOST, $DATABASE_USER, $DATABASE_PASS, $DATABASE_NAME);
 if (mysqli_connect_errno()) {
@@ -15,115 +11,60 @@ if (mysqli_connect_errno()) {
 	die ('Failed to connect to MySQL: ' . mysqli_connect_error());
 }
 
-
-
 // Now we check if the data was submitted, isset() function will check if the data exists.
 if (isset($_POST['submit']) ) { // the form was actually submitted
+
+    if ( isset($_POST['enable_http']))
+        $http_enable = 1;
+    else    
+        $http_enable = 0;
+
+    if ( isset($_POST['enable_https']))
+        $https_enable = 1;
+    else    
+        $https_enable = 0;
     
-    // first checkbox
-    if ( isset($_POST['web_checkbox1']) && isset($_POST['web_checkbox1_data']) ) { // *** name of the checkbox & checkbox data field
-        $checkbox_data1 = $_POST['web_checkbox1_data'];
-        $sql = "UPDATE web SET http = 1, http_port = $checkbox_data1"; // *** table, column to update (the check box is checked)
+    $http_port = $_POST['http_port'];
+    $https_port = $_POST['https_port'];
+   
+    $x = 0;
+    $server_name = trim($_POST['webname']); 
+    if (filter_var($server_name, FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME) !== false && preg_match('/\.[a-z]{2,}$/i', $server_name))
+    {
+        //;
+    } else {
+        $x = 1;
+    } 
+    
+    if (( $http_enable==1 && $http_port == '') || ( $https_enable==1 && $https_port == ''))
+        $x = 1;
+    
+    if ($x == 0) {
+        $sql  = "UPDATE web SET http = $http_enable, https = $https_enable, http_port = $http_port, https_port = $https_port, webserver_name = '$server_name';"; 
+        
         if ( mysqli_query($con, $sql) ) {
             // nothing
+        }
+        else {
+            echo "ERROR: Was not able to execute $sql. " . mysqli_error($link);
+        }
+
+        $sql  = "UPDATE updated SET web = 1;";  
+        $sql2 = "INSERT INTO event_log (log_text) VALUES ('System: Configuration change submitted from web interface Web page');";
+         
+        if ( mysqli_query($con, $sql) && mysqli_query($con, $sql2) ) {
+            $_SESSION['success_message_web'] = 'You successfully updated the web configuration.'; // *** success message
+            $_SESSION['error_message_web'] = '';  
         }
         else {
             echo "ERROR: Was not able to execute $sql. " . mysqli_error($link);
         }
     }
     else {
-        $sql = "UPDATE web SET http = 0"; // // *** table, column to update (the check box is not checked)
-        if ( mysqli_query($con, $sql) ) {
-            // nothing
-        }
-        else {
-            echo "ERROR: Was not able to execute $sql. " . mysqli_error($link);
-        }
+        $_SESSION['error_message_web'] = 'You failed to update the web configuration, please check it.'; // add an error message to the success message
+        $_SESSION['success_message_web'] = ''; // *** success message
     }
 
-    // second checkbox
-    if ( isset($_POST['web_checkbox2']) && isset($_POST['web_checkbox2_data']) ) { // *** name of the checkbox
-        $checkbox_data2 = $_POST['web_checkbox2_data'];
-        $sql = "UPDATE web SET https = 1, https_port = $checkbox_data2"; // *** table, column to update (the check box is checked)
-        if ( mysqli_query($con, $sql) ) {
-            // nothing
-        }
-        else {
-            echo "ERROR: Was not able to execute $sql. " . mysqli_error($link);
-        }
-    }
-    else {
-        $sql = "UPDATE web SET https = 0"; // // *** table, column to update (the check box is not checked)
-        if ( mysqli_query($con, $sql) ) {
-            // nothing
-        }
-        else {
-            echo "ERROR: Was not able to execute $sql. " . mysqli_error($link);
-        }
-    }
-
-    // third checkbox
-    if ( isset($_POST['web_checkbox3']) ) { // *** name of the checkbox
-        $sql = "UPDATE web SET autoout = 1"; // *** table, column to update (the check box is checked)
-        if ( mysqli_query($con, $sql) ) {
-            // nothing
-        }
-        else {
-            echo "ERROR: Was not able to execute $sql. " . mysqli_error($link);
-        }
-    }
-    else {
-        $sql = "UPDATE web SET autoout = 0"; // // *** table, column to update (the check box is not checked)
-        if ( mysqli_query($con, $sql) ) {
-            // nothing
-        }
-        else {
-            echo "ERROR: Was not able to execute $sql. " . mysqli_error($link);
-        }
-    }
-    
-    // the settings have changed so we tell the db and we prepare messaging
-    $sql2 = "UPDATE updated SET web = 1"; // *** table, column to update
-    if ( mysqli_query($con, $sql2) ) {
-        
-        // set counter and provide default message
-        $x = 0;
-        $_SESSION['success_message_web'] = 'You successfully updated the web configuration.'; // *** success message
-        $_SESSION['error_message_web'] = ''; // *** clear the error message because it was successful
-        
-        // message for first error
-        if ( isset($_POST['web_checkbox1']) && $checkbox_data1 == '' ) {
-            $x = $x + 1; // error counter
-            $_SESSION['error_message_web'] = 'Not all changes were made, because you did not specify an HTTP port. The previous values are being shown for reference.'; // add an error message to the success message
-            $_SESSION['success_message_web'] = 'Other changes to your configuration may have been successful. Please double check the current status below.'; // *** success message
-        }
-        
-        // message for second error
-        if ( isset($_POST['web_checkbox2']) && $checkbox_data2 == '' ) {
-            $x = $x + 1;
-            $_SESSION['error_message_web'] = 'Not all changes were made, because you did not specify an HTTPS port. The previous values are being shown for reference.'; // add an error message to the success message
-            $_SESSION['success_message_web'] = 'Other changes to your configuration may have been successful. Please double check the current status below.'; // *** success message
-        }
-        
-        // message if there are two errors
-        if ( $x == 2 ) {
-            $_SESSION['error_message_web'] = 'Not all changes were made, because you did not specify an HTTP and HTTPS port. The previous values are being shown for reference.'; // add an error message to the success message
-            $_SESSION['success_message_web'] = 'Other changes to your configuration may have been successful. Please double check the current status below.'; // *** success message
-        }
-    }
-    else {
-        echo "ERROR: Was not able to execute $sql. " . mysqli_error($link);
-    }
-    
-}
-
-// a configuration change was logged
-$sql = "INSERT INTO event_log (log_text) VALUES ('System: Configuration change submitted from web interface Web page')";
-if (mysqli_query($con, $sql)) {
-    // nothing
-}
-else {
-    echo "ERROR: Was not able to execute $sql. " . mysqli_error($link);
 }
 
 header('Location: ../../web.php'); // *** redirect back to page and show success message

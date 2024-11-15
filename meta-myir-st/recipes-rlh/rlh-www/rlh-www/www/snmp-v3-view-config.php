@@ -92,6 +92,7 @@ if (isset($_POST['delete'])) {
                     <?php
                         $success_message_snmp = $_SESSION['success_message_snmp_v3a'];
                         echo $success_message_snmp;
+                        unset($_SESSION['success_message_snmp_v3a']);
                     ?>
                 </p>
             </div>
@@ -103,72 +104,49 @@ if (isset($_POST['delete'])) {
 		        </div>
 		        
 		        <div class="card-body">
-                    
-                    <!--<p>
-                        <strong>Current Status: </strong>
-                        <br>
-                        &nbsp;&nbsp;&nbsp;<?php echo $enable_snmp_v1v2_message; ?>
-                        <br>
-                        &nbsp;&nbsp;&nbsp;<?php echo $enable_snmp_v3_message; ?>
-                    </p>
-                    <hr>-->
-                    
                     <p>
-                        <!--<strong>Configured Users: </strong>
-                        <div class="card mb-4">
-                            <div class="card-body">-->
-
-                                <table id="configured_users_table" class="display" style="width:60%">
-                                    <thead>
-                                        <tr>
-                                            <th>&nbsp;</th>
-                                            <th>ID</th>
-                                            <th>Name</th>
-                                            <th>Type</th>
-                                            <th>OID</th>
-                                        </tr>
-                                    </thead>					
-                                    <tbody>
-                                        <?php
-                                            while($row2 = mysqli_fetch_array($results2)) {
-                                                echo '<tr>';
-                                                    echo '<td style="width: 90px;">';
-                                                        echo "<form method='POST' action=''>";
-                                                            echo "<input type='hidden' name='delete_id' value='" . $row2['id'] . "' />";
-                                                            echo "<input type='submit' class='btn btn-outline-danger btn-sm' name='delete' value='Delete' />";
-                                                    echo "</form>";
-                                                    echo '</td>';
-                                                    echo '<td>';
-                                                        echo $row2['id'];
-                                                    echo '</td>';
-                                                    echo '<td>';
-                                                        echo $row2['name'];
-                                                    echo '</td>';
-                                                    echo '<td>';
-                                                        if ($row2['type'] == 0) {
-                                                            echo 'Included';
-                                                        }
-                                                        else {
-                                                            echo 'Excluded';
-                                                        }
-                                                    echo '</td>';
-                                                    echo '<td>';
-                                                        echo $row2['oid'];
-                                                    echo '</td>';
-                                                echo '</tr>';  
-                                            }
-                                        ?>
-                                    </tbody>
-                                    <!--<tfoot>
-                                        <tr>
-                                            <th class="table_foot_date">Date/Time</th>
-                                            <th class="table_foot_message">Message</th>
-                                        </tr>
-                                    </tfoot>-->
-                                </table>
-
-                            <!--</div>
-                        </div>-->
+                        <table id="configured_users_table" class="display" style="width:60%">
+                            <thead>
+                                <tr>
+                                    <th>&nbsp;</th>
+                                    <th>ID</th>
+                                    <th>Name</th>
+                                    <th>Type</th>
+                                    <th>OID</th>
+                                </tr>
+                            </thead>					
+                            <tbody>
+                                <?php
+                                    while($row2 = mysqli_fetch_array($results2)) {
+                                        echo '<tr>';
+                                            echo '<td style="width: 90px;">';
+                                                echo "<form method='POST' action=''>";
+                                                    echo "<input type='hidden' name='delete_id' value='" . $row2['id'] . "' />";
+                                                    echo "<input type='submit' class='btn btn-outline-danger btn-sm' name='delete' value='Delete' />";
+                                            echo "</form>";
+                                            echo '</td>';
+                                            echo '<td>';
+                                                echo $row2['id'];
+                                            echo '</td>';
+                                            echo '<td>';
+                                                echo $row2['name'];
+                                            echo '</td>';
+                                            echo '<td>';
+                                                if ($row2['type'] == 0) {
+                                                    echo 'Included';
+                                                }
+                                                else {
+                                                    echo 'Excluded';
+                                                }
+                                            echo '</td>';
+                                            echo '<td>';
+                                                echo $row2['oid'];
+                                            echo '</td>';
+                                        echo '</tr>';  
+                                    }
+                                ?>
+                            </tbody>
+                        </table>
                     </p>
                     
 		        </div>

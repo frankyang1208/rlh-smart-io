@@ -16,10 +16,9 @@ if (mysqli_connect_errno()) {
 // Now we check if the data was submitted, isset() function will check if the data exists.
 if ( isset($_POST['submit']) ) { // *** name of input or input group
     // the host name custom value cannot be empty
-    $copper_node_name = addcslashes($_POST['copper_node_name'], "'"); // *** this is the custom value input
-    $fiber_node_name = addcslashes($_POST['fiber_node_name'], "'"); // *** this is the custom value input
+    $host_name = addcslashes($_POST['host_name'], "'"); // *** this is the custom value input
     // custom values are not empty, so proceed
-    $sql = "UPDATE network SET servername1 = '$copper_node_name', servername2 = '$fiber_node_name'"; // *** table, column to update
+    $sql = "UPDATE network SET servername1 = '$host_name'"; // *** table, column to update
     $sql2 = "UPDATE updated SET network = 1"; // *** table, column to update
 	
     if ( mysqli_query($con, $sql) && mysqli_query($con, $sql2) ) {

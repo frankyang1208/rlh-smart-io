@@ -1,3 +1,15 @@
+<?php require '_assets/includes/db-connection-include.php'; ?>
+
+<?php
+// Try and connect using the info above.
+$con = mysqli_connect($DATABASE_HOST, $DATABASE_USER, $DATABASE_PASS, $DATABASE_NAME);
+if (mysqli_connect_errno()) {
+	// If there is an error with the connection, stop the script and display the error.
+	die ('Failed to connect to MySQL: ' . mysqli_connect_error());
+}
+?>
+
+
 <?php
 header('Content-Type: application/json');
 
@@ -49,6 +61,21 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                 }
             }
         }
+        
+        $http1   = isset($_POST['https_server1']) ? 1 : 0;
+        $input1  = isset($_POST['input_tls_client1']) ? 1 : 0;
+        $dnp1    = isset($_POST['dnp_tls_server1']) ? 1 : 0;
+        $radius1 = isset($_POST['radius_auth_client1']) ? 1 : 0;
+        
+        $sql = "UPDATE certificate SET http1 = $http1, input1 = $input1, dnp1 = $dnp1, radius1 = $radius1;"; 
+        $sql2 = "UPDATE updated SET cert_upload=1;";
+        if ( mysqli_query($con, $sql) && mysqli_query($con, $sql2)) {
+        //if ( mysqli_query($con, $sql) ) {
+            // nothing
+        }
+        else {
+            echo "ERROR: Was not able to execute $sql. " . mysqli_error($link);
+        }
 
         // Return the response in JSON format
         echo json_encode($response);
@@ -58,5 +85,6 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 } else {
     echo json_encode(["message" => "Invalid request method."]);
 }
+mysqli_close($con);
 ?>
 
