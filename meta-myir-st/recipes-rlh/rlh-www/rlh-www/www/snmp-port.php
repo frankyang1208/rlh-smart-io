@@ -54,6 +54,7 @@ else {
     $enable_snmp_v3_message = 'SNMPv3 is not enabled';
     $checked2 = '';
 }
+
 ?>
 
 
@@ -108,7 +109,7 @@ else {
                         <div class="form-group row">
 		                    <label for="snmp_port" class="col-sm-2 col-form-label">SNMP Port:</label>
 		                    <div class="col-sm-10">
-		                        <input type="number" class="form-control" id="snmp_port" name="snmp_port"  value="<?php echo $snmp_port; ?>" min="0" max="65535">
+		                        <input type="number" class="form-control" id="snmp_port" name="snmp_port"  value="<?php echo $snmp_port; ?>" min="0" max="65535" required>
 		                    </div>
 		                </div>
                         <hr>

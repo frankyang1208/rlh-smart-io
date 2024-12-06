@@ -23,7 +23,7 @@ if (mysqli_connect_errno()) {
 
 
 // get current values for page
-$sql = "SELECT * FROM snmp2 FOR UPDATE;";
+$sql = "SELECT * FROM snmpv2 FOR UPDATE;";
 $results = mysqli_query($con, $sql);
 $row = mysqli_fetch_assoc($results);
 
@@ -32,6 +32,21 @@ $read_community1 = $row['readcomm'];
 //$read_community2 = $row['rocom2'];
 $write_community1 = $row['writecomm'];
 
+// Step 1: Fetch snmpv3_view data into an associative array
+$view_query = "SELECT id, name FROM snmpv3_view";
+$result_view = $con->query($view_query);
+
+$view_names = [];
+while ($row_view = $result_view->fetch_assoc()) {
+    $view_names[$row_view['id']] = $row_view['name'];
+}
+
+// Replace IDs in views column with names
+$views = explode(',', $row['views']);
+$view_names_list = array_map(function($id) use ($view_names) {
+    return $view_names[$id] ?? $id;
+}, $views);
+$views_string = implode(', ', $view_names_list);
 ?>
 
 
@@ -88,6 +103,39 @@ $write_community1 = $row['writecomm'];
 		                        <input type="text" class="form-control" id="snmp_write_community1" name="snmp_write_community1" value="<?php echo $write_community1; ?>">
 		                    </div>
 		                </div>
+                        
+                        <div class="form-group row">
+                            <label for="views" class="col-sm-2 col-form-label">Selected Views:</label>
+                            <div class="col-sm-10 col-form-label">
+                                <?php
+                                    if (empty($views_string)) {
+                                        echo "No View Selected!";
+                                    } else {
+                                        echo $views_string;
+                                    }
+                                 ?>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group row">
+                            <label for="views" class="col-sm-2 col-form-label">Views:</label>
+                            <div class="col-sm-10">
+                                <?php
+                                // Query to select all rows from the 'items' table
+                                $sql4 = "SELECT id, name FROM snmpv3_view ORDER BY id ASC";
+                                $result4 = $con->query($sql4);
+
+                                // Loop through the rows and create checkboxes
+                                while($row4 = $result4->fetch_assoc()) {
+                                    $rowId = $row4["id"];
+                                    echo "<div class='form-check'>";
+                                    echo "<input class='form-check-input' type='checkbox' id='item_$rowId' name='items[]' value='$rowId'> ";
+                                    echo "<label class='form-check-label' for='item_$rowId'>" . $row4["name"] . "</label><br>";
+                                    echo "</div>";
+                                }
+                                ?>
+                            </div>
+                        </div>
 		                
 		                
 		                <hr>

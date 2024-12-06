@@ -13,11 +13,6 @@ if ($_SESSION['id'] == 2) { // user is the guest and can only view the overview 
 	exit();
 }
 
-
-
-
-
-
 // Try and connect using the info above.
 $con = mysqli_connect($DATABASE_HOST, $DATABASE_USER, $DATABASE_PASS, $DATABASE_NAME);
 if (mysqli_connect_errno()) {
@@ -48,14 +43,17 @@ if (isset($_POST['delete'])) {
     $stmt->bind_param("i", $delete_id);
     
     if ($stmt->execute()) {
-        $_SESSION['success_message_snmp_v3'] = 'You successfully deleted a user.'; // *** success message
-        $_SESSION['error_message_snmp_v3'] = ''; // *** clear the error message because it was successful
+        $sql4 = "UPDATE updated SET snmp=1";
+        if ($con->query($sql4)) {
+            $_SESSION['success_message_snmp_v3'] = 'You successfully deleted a user and updated the status.'; // Update success message
+        } else {
+            $_SESSION['error_message_snmp_v3'] = 'User deleted, but failed to update status.'; // Add an error message for the update
+        }
     } else {
         $_SESSION['error_message_snmp_v3'] = 'There was an error deleting the user.'; // add an error message to the success message
     }
 
     $stmt->close();
-
     // Redirect to refresh the page and show the updated table
     header("Location: " . $_SERVER['PHP_SELF']);
     exit();
@@ -105,21 +103,7 @@ if (isset($_POST['delete'])) {
 		        </div>
 		        
 		        <div class="card-body">
-                    
-                    <!--<p>
-                        <strong>Current Status: </strong>
-                        <br>
-                        &nbsp;&nbsp;&nbsp;<?php echo $enable_snmp_v1v2_message; ?>
-                        <br>
-                        &nbsp;&nbsp;&nbsp;<?php echo $enable_snmp_v3_message; ?>
-                    </p>
-                    <hr>-->
-                    
                     <p>
-                        <!--<strong>Configured Users: </strong>
-                        <div class="card mb-4">
-                            <div class="card-body">-->
-
                                 <?php
                                 // Step 1: Fetch snmpv3_view data into an associative array
                                 $view_query = "SELECT id, name FROM snmpv3_view";
@@ -165,22 +149,22 @@ if (isset($_POST['delete'])) {
                                             $acl = 'ERROR!!!';
                                         }
                                     $auth = $row_user['auth'];
+                                    if ($auth != NULL ) {
                                         if ($row_user['auth'] == 0) {
                                             $auth = 'MD5';
                                         } elseif ($row_user['auth'] == 1) {
                                             $auth = 'SHA';
-                                        } else {
-                                            $auth = 'ERROR!!!';
-                                        }
+                                        } 
+                                    } 
                                     $auth_pass = $row_user['auth_pass'];
                                     $priv = $row_user['priv'];
+                                    if ($priv != NULL) {
                                         if ($row_user['priv'] == 0) {
                                             $priv = 'DES';
                                         } elseif ($row_user['priv'] == 1) {
                                             $priv = 'AES';
-                                        } else {
-                                            $priv = 'ERROR!!!';
-                                        }
+                                        } 
+                                    }
                                     $priv_pass = $row_user['priv_pass'];
                                     $level = $row_user['level'];
                                         if ($row_user['level'] == 0) {
@@ -221,11 +205,6 @@ if (isset($_POST['delete'])) {
                                 echo "</tbody>
                                 </table>";
                                 ?>
-
-
-
-                            <!--</div>
-                        </div>-->
                     </p>
                     
 		        </div>
@@ -246,7 +225,7 @@ if (isset($_POST['delete'])) {
                         <div class="form-group row">
 		                    <label for="snmp_user_name" class="col-sm-2 col-form-label">USM User:</label>
 		                    <div class="col-sm-10">
-		                        <input type="text" maxlength="50" class="form-control" id="snmp_user_name" name="snmp_user_name" value="<?php //echo $user_name; ?>">
+		                        <input type="text" maxlength="50" class="form-control" id="snmp_user_name" name="snmp_user_name" value="" required>
 		                    </div>
 		                </div>
                         
@@ -254,77 +233,52 @@ if (isset($_POST['delete'])) {
 		                    <label for="snmp_user_acl" class="col-sm-2 col-form-label">User ACL:</label>
 		                    <div class="col-sm-10">
                                 <select class="form-control default_select" id="snmp_user_acl" name="snmp_user_acl">
-                                    <option id="snmp_user_acl1" value="0" <?php //echo $chosen8; ?>>Read</option>
-                                    <option id="snmp_user_acl2" value="1" <?php //echo $chosen9; ?>>Read &amp; Write</option>
+                                    <option id="snmp_user_acl1" value="0" >Read</option>
+                                    <option id="snmp_user_acl2" value="1" >Read &amp; Write</option>
                                 </select>
                             </div>
+		                </div>
+                        
+                        <div class="form-group row">
+		                    <label for="snmp_security_level" class="col-sm-2 col-form-label">Security Level:</label>
+		                    <div class="col-sm-10">
+		                    <select class="form-control default_select" id="snmp_security_level" name="snmp_security_level" onchange="toggleSecurityLevel()">
+		                        <option id="snmp_security_level1" value="0" >no auth,no priv</option>
+		                        <option id="snmp_security_level2" value="1" >auth,no priv</option>
+		                        <option id="snmp_security_level3" value="2" >auth,priv</option>
+		                    </select>
+		                    </div>
 		                </div>
                     
 		                <div class="form-group row">
 		                    <label for="snmp_auth_algorithm" class="col-sm-2 col-form-label">Auth Algorithm:</label>
-		                    <select class="form-control default_select" id="snmp_auth_algorithm" name="snmp_auth_algorithm">
-		                        <option id="snmp_auth_algorithm1" value="0" <?php //echo $chosen1; ?>>MD5</option>
-		                        <option id="snmp_auth_algorithm2" value="1" <?php //echo $chosen2; ?>>SHA</option>
+		                    <select class="form-control default_select" id="snmp_auth_algorithm" name="snmp_auth_algorithm" disabled>
+		                        <option id="snmp_auth_algorithm1" value="0" >MD5</option>
+		                        <option id="snmp_auth_algorithm2" value="1" >SHA</option>
 		                    </select>
 		                </div>
 		                
 		                <div class="form-group row">
 		                    <label for="snmp_auth_password" class="col-sm-2 col-form-label">Auth Password:</label>
 		                    <div class="col-sm-10">
-		                        <input type="text" minlength="8" maxlength="100" class="form-control" id="snmp_auth_password" name="snmp_auth_password" value="<?php //echo $auth_password; ?>">
+		                        <input type="text" minlength="8" maxlength="100" class="form-control" id="snmp_auth_password" name="snmp_auth_password" value="" disabled>
 		                    </div>
 		                </div>
 		                <div class="form-group row">
 		                    <label for="snmp_privacy_algorithm" class="col-sm-2 col-form-label">Privacy Algorithm:</label>
-		                    <select class="form-control default_select" id="snmp_privacy_algorithm" name="snmp_privacy_algorithm">
-		                        <option value="0" <?php //echo $chosen3; ?>>DES</option>
-		                        <option value="1" <?php //echo $chosen4; ?>>AES</option>
+		                    <select class="form-control default_select" id="snmp_privacy_algorithm" name="snmp_privacy_algorithm" disabled>
+		                        <option value="0" >DES</option>
+		                        <option value="1" >AES</option>
 		                    </select>
 		                </div>
 		                
 		                <div class="form-group row">
 		                    <label for="snmp_privacy_password" class="col-sm-2 col-form-label">Privacy Password:</label>
 		                    <div class="col-sm-10">
-		                        <input type="text" minlength="8" maxlength="100" class="form-control" id="snmp_privacy_password" name="snmp_privacy_password" value="<?php //echo $privacy_password; ?>">
-		                    </div>
-		                </div>
-		                
-		                <div class="form-group row">
-		                    <label for="snmp_security_level" class="col-sm-2 col-form-label">Security Level:</label>
-		                    <div class="col-sm-10">
-		                    <select class="form-control default_select" id="snmp_security_level" name="snmp_security_level">
-		                        <option id="snmp_security_level1" value="0" <?php //echo $chosen5; ?>>no auth,no priv</option>
-		                        <option id="snmp_security_level2" value="1" <?php //echo $chosen6; ?>>auth,no priv</option>
-		                        <option id="snmp_security_level3" value="2" <?php //echo $chosen7; ?>>auth,priv</option>
-		                    </select>
+		                        <input type="text" minlength="8" maxlength="100" class="form-control" id="snmp_privacy_password" name="snmp_privacy_password" value="" disabled>
 		                    </div>
 		                </div>
                         
-<!--
-                        <div class="form-group row">
-                            <label for="views" class="col-sm-2 col-form-label">Views:</label>
-
-                            <div class="col-sm-10">
-                                <div class="form-check">
-                                    <input class="form-check-input" type="checkbox" id="a1" />
-                                    <label class="form-check-label" for="a1">A1</label>
-                                </div>
-                                <div class="form-check">
-                                    <input class="form-check-input" type="checkbox" id="a2" />
-                                    <label class="form-check-label" for="a2">A2</label>
-                                </div>
-                                <div class="form-check">
-                                    <input class="form-check-input" type="checkbox" id="b1" />
-                                    <label class="form-check-label" for="b1">B1</label>
-                                </div>
-                                <div class="form-check">
-                                    <input class="form-check-input" type="checkbox" id="b2" />
-                                    <label class="form-check-label" for="b2">B2</label>
-                                </div>
-                            </div>
-                        </div>
--->
-                          
                         <div class="form-group row">
                             <label for="views" class="col-sm-2 col-form-label">Views:</label>
                             <div class="col-sm-10">
@@ -367,6 +321,43 @@ if (isset($_POST['delete'])) {
         </div>
         
     </div>
+
+
+
+<script>
+    document.getElementById('snmp_security_level').addEventListener('change', toggleSecurityLevel);
+    window.onload = function() {
+        toggleSecurityLevel();
+    };
+    
+    function toggleSecurityLevel() {
+        const snmpSecurityLevelSelect = document.getElementById('snmp_security_level').value;
+        const authalgorithmInput = document.getElementById('snmp_auth_algorithm');
+        const authpasswordInput = document.getElementById('snmp_auth_password');
+        const privacyalgorithmInput = document.getElementById('snmp_privacy_algorithm');
+        const privacypasswordInput = document.getElementById('snmp_privacy_password');
+
+        if (snmpSecurityLevelSelect === "0") {
+            // Disable Auth Algorithm, auth password, Privacy and its password
+            authalgorithmInput.disabled = true;
+            authpasswordInput.disabled = true;
+            privacyalgorithmInput.disabled = true;
+            privacypasswordInput.disabled = true;
+        } else if (snmpSecurityLevelSelect === "1") {
+            // enable Auth Algorithm, auth password; disable Privacy and its password
+            authalgorithmInput.disabled = false;
+            authpasswordInput.disabled = false;
+            privacyalgorithmInput.disabled = true;
+            privacypasswordInput.disabled = true;
+        } else if (snmpSecurityLevelSelect === "2") {
+            //enable all
+            authalgorithmInput.disabled = false;
+            authpasswordInput.disabled = false;
+            privacyalgorithmInput.disabled = false;
+            privacypasswordInput.disabled = false;
+        }
+    }
+</script>
 
 <?php $con->close(); ?>
     

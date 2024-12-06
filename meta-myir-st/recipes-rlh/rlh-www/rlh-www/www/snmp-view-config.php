@@ -65,7 +65,7 @@ if (isset($_POST['delete'])) {
 
 <?php require '_assets/includes/head-include.php'; ?>
 
-<title>SNMP v3 View Configuration</title>
+<title>SNMP View Configuration</title>
 </head>
 <body class="bg-light">
 
@@ -77,7 +77,7 @@ if (isset($_POST['delete'])) {
 
         <div class="content p-4">
         	
-            <h2 class="mb-4">SNMP v3 View Configuration</h2>
+            <h2 class="mb-4">SNMP View Configuration</h2>
             
             <div id="error_message_snmp" class="error_message">
                 <p>
@@ -163,7 +163,7 @@ if (isset($_POST['delete'])) {
 		        
 		        <div class="card-body">
                     
-                    <form action="_assets/admin/admin-snmp-v3-view-config.php"  method="post">
+                    <form action="_assets/admin/admin-snmp-view-config.php"  method="post">
                         <div class="form-group row">
 		                    <label for="snmp_view_name" class="col-sm-2 col-form-label">View Name:</label>
 		                    <div class="col-sm-10">

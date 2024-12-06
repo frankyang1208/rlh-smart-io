@@ -35,7 +35,7 @@ if ($_SESSION['id'] == 2) { // user is the guest and can only view the overview 
 		        <div><b><h3>Backup and Export Device Configuration</h3></b></div>
 		        <div class="card-footer bg-white">
 		            
-		            <form method="post" action="../download/smart_db.csv" enctype="multipart/form-data" id="download_form"> 
+		            <form method="post" action="_assets/admin/admin-download.php"> 
 			            <div class="top_margin">
 				            <button type="submit" id="download_file_button" class="btn btn-primary btn-lg">Download</button>
 			            </div>      
@@ -68,6 +68,20 @@ if ($_SESSION['id'] == 2) { // user is the guest and can only view the overview 
                     </form>
 		            
 		        </div>
+		    </div>
+		    <!-- end form -->
+            
+            <br>
+            <!-- form -->
+		    <div class="card mb-4">
+		        
+		        <div><b><h3>Restore to Factory Settings</h3></b></div>
+		        
+		        <div class="card-footer bg-white">
+					<div class="top_margin">
+				            <button type="submit"  class="btn btn-primary btn-lg">Restore to Factory Settings</button>
+		            </div>
+                </div>
 		    </div>
 		    <!-- end form -->
 			

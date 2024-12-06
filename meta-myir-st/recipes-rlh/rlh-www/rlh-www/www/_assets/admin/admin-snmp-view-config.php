@@ -4,10 +4,6 @@
 // start session
 session_start();
 
-
-
-
-
 // Try and connect using the info above.
 $con = mysqli_connect($DATABASE_HOST, $DATABASE_USER, $DATABASE_PASS, $DATABASE_NAME);
 if (mysqli_connect_errno()) {
@@ -19,11 +15,26 @@ if (mysqli_connect_errno()) {
 
 // Now we check if the data was submitted, isset() function will check if the data exists.
 if (isset($_POST['submit'])) { // the form was actually submitted
+    $sql_max = "SELECT COUNT(*) AS row_count FROM snmpv3_view;";
+    $results = mysqli_query($con, $sql_max);
+    $row = mysqli_fetch_assoc($results);
+    
+    $row_count = $row['row_count'];
+    if ($row_count > 8) {
+        mysqli_close($con);
+        $_SESSION['error_message_snmp_v3a'] = 'You have submitted too much views!'; 
+        header('Location: ../../snmp-v3-view-config.php'); // *** redirect back to page and show success message
+        exit;
+    }
     
     // variables
-    $snmp_view_name = addcslashes($_POST['snmp_view_name'], "'");
+    //$snmp_view_name = addcslashes($_POST['snmp_view_name'], "'");
     $snmp_view_type = $_POST['snmp_view_type'];
-    $snmp_oid = addcslashes($_POST['snmp_oid'], "'");
+    //$snmp_oid = addcslashes($_POST['snmp_oid'], "'");
+    
+    $snmp_view_name = mysqli_real_escape_string($con, $_POST['snmp_view_name']);
+    $snmp_oid = mysqli_real_escape_string($con, $_POST['snmp_oid']);
+
     
     $x = 0; // initially set as no error
     
@@ -65,6 +76,6 @@ else {
     echo "ERROR: Was not able to execute $sql. " . mysqli_error($link);
 }
 
-header('Location: ../../snmp-v3-view-config.php'); // *** redirect back to page and show success message
+header('Location: ../../snmp-view-config.php'); // *** redirect back to page and show success message
 mysqli_close($con);
 ?>

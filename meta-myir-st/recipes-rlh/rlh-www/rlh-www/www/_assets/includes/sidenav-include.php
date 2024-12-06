@@ -35,13 +35,16 @@ else if ($page == '/input-8.php') {
 else if ($page == '/system-pairing.php') {
     $current_page = 9;
 }
-else if ($page == '/network.php') {
+else if ($page == '/network-eth0.php') {
     $current_page = 10;
 }
-else if ($page == '/web.php') {
+else if ($page == '/network-eth1.php') {
     $current_page = 11;
 }
-else if ($page == '/ethernet-port-speed.php') {
+else if ($page == '/network-details.php') {
+    $current_page = 30;
+}
+else if ($page == '/web.php') {
     $current_page = 12;
 }
 else if ($page == '/date-time.php') {
@@ -68,7 +71,7 @@ else if ($page == '/snmp-v2-config.php') {
 else if ($page == '/snmp-v3-user-config.php') {
     $current_page = 20;
 }
-else if ($page == '/snmp-v3-view-config.php') {
+else if ($page == '/snmp-view-config.php') {
     $current_page = 21;
 }
 else if ($page == '/snmp-traps.php') {
@@ -89,12 +92,12 @@ else if ($page == '/restart.php') {
 else if ($page == '/access-control.php') {
     $current_page = 28;
 }
-else if ($page == '/auth-8021x.php') {
+else if ($page == '/network-hostname.php') {
     $current_page = 29;
 }
-else if ($page == '/network-method.php') {
-    $current_page = 30;
-}
+//else if ($page == '/network-method.php') {
+//    $current_page = 30;
+//}
 ?>
 
 <div id="accordion" class="sidebar sidebar-dark bg-dark">
@@ -197,16 +200,7 @@ else if ($page == '/network-method.php') {
                                       " data-parent="#accordion">
                 <li><a href="#">Network </a>
                 </li>
-                
-                <li><a href="ethernet-port-speed.php">&nbsp;&nbsp;&nbsp;- Port Speed
-                    <?php
-                        if ($current_page == 12) {
-                            echo ' <i class="fa fa-fw fa-check"></i>';}
-                    ?>
-                    </a>
-                </li>
-                
-                <li><a href="network-method.php">&nbsp;&nbsp;&nbsp;- Method
+                <li><a href="network-details.php">&nbsp;&nbsp;&nbsp;- Details 
                     <?php
                         if ($current_page == 30) {
                             echo ' <i class="fa fa-fw fa-check"></i>';}
@@ -214,7 +208,15 @@ else if ($page == '/network-method.php') {
                     </a>
                 </li>
                 
-                <li><a href="network.php">&nbsp;&nbsp;&nbsp;- IPv4
+                <li><a href="network-hostname.php">&nbsp;&nbsp;&nbsp;- Hostname 
+                    <?php
+                        if ($current_page == 29) {
+                            echo ' <i class="fa fa-fw fa-check"></i>';}
+                    ?>
+                    </a>
+                </li>
+
+                <li><a href="network-eth0.php">&nbsp;&nbsp;&nbsp;- Copper Port (eth0) 
                     <?php
                         if ($current_page == 10) {
                             echo ' <i class="fa fa-fw fa-check"></i>';}
@@ -223,9 +225,9 @@ else if ($page == '/network-method.php') {
                 </li>
                                 
                 
-                <li><a href="auth-8021x.php">&nbsp;&nbsp;&nbsp;- Security
+                <li><a href="network-eth1.php">&nbsp;&nbsp;&nbsp;- Fiber Port (eth1) 
                     <?php
-                        if ($current_page == 29) {
+                        if ($current_page == 11) {
                             echo ' <i class="fa fa-fw fa-check"></i>';}
                     ?>
                     </a>
@@ -237,7 +239,7 @@ else if ($page == '/network-method.php') {
                 
                 <li><a href="web.php">&nbsp;&nbsp;&nbsp;- HTTP/HTTPS
                     <?php
-                        if ($current_page == 11) {
+                        if ($current_page == 12) {
                             echo ' <i class="fa fa-fw fa-check"></i>';}
                     ?>
                     </a>
@@ -301,9 +303,16 @@ else if ($page == '/network-method.php') {
                     <a href="#">SNMP</a>
                 </li>
 
-                <li><a href="snmp-port.php">&nbsp;&nbsp;&nbsp;- SNMP Port
+                <li><a href="snmp-port.php">&nbsp;&nbsp;&nbsp;- SNMP Enable
                     <?php
                         if ($current_page == 18) {
+                            echo ' <i class="fa fa-fw fa-check"></i>';}
+                    ?>
+                    </a>
+                </li>
+                <li><a href="snmp-view-config.php">&nbsp;&nbsp;&nbsp;- SNMP View Config
+                    <?php
+                        if ($current_page == 21) {
                             echo ' <i class="fa fa-fw fa-check"></i>';}
                     ?>
                     </a>
@@ -315,16 +324,10 @@ else if ($page == '/network-method.php') {
                     ?>
                     </a>
                 </li>
+                
                 <li><a href="snmp-v3-user-config.php">&nbsp;&nbsp;&nbsp;- SNMPv3 User Config
                     <?php
                         if ($current_page == 20) {
-                            echo ' <i class="fa fa-fw fa-check"></i>';}
-                    ?>
-                    </a>
-                </li>
-                <li><a href="snmp-v3-view-config.php">&nbsp;&nbsp;&nbsp;- SNMPv3 View Config
-                    <?php
-                        if ($current_page == 21) {
                             echo ' <i class="fa fa-fw fa-check"></i>';}
                     ?>
                     </a>

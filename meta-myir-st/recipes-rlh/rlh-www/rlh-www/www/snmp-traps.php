@@ -186,7 +186,7 @@ else {
 		                
 		                <hr>
 		                
-		                 <div class="form-group row mb-0">
+		                <div class="form-group row mb-0">
 		                    <div class="col-sm-2"></div>
 		                    <div class="col-sm-10">
 		                        <div class="form-check">
@@ -230,6 +230,15 @@ else {
 		                        <input type="text" class="form-control" id="snmp_traps_usm_users" name="snmp_traps_usm_users" value="<?php echo $usm_user; ?>">
 		                    </div>
 		                </div>
+                        
+                        <div class="form-group row">
+		                    <label for="snmp_traps_security_level" class="col-sm-2 col-form-label">Security Level:</label>
+		                    <select class="form-control default_select" id="snmp_traps_security_level" name="snmp_traps_security_level" onchange="toggleSecurityLevel()">
+		                        <option id="snmp_traps_security_level1" value="0" <?php echo $chosen5; ?>>No Auth, No Priv</option>
+		                        <option id="snmp_traps_security_level2" value="1" <?php echo $chosen6; ?>>Auth, No Priv</option>
+		                        <option id="snmp_traps_security_level3" value="2" <?php echo $chosen7; ?>>Auth, Priv</option>
+		                    </select>
+		                </div>
 		                
 		                <div class="form-group row">
 		                    <label for="snmp_traps_auth_algorithm" class="col-sm-2 col-form-label">Auth Algorithm:</label>
@@ -242,7 +251,7 @@ else {
 		                <div class="form-group row">
 		                    <label for="snmp_traps_auth_password" class="col-sm-2 col-form-label">Auth Password:</label>
 		                    <div class="col-sm-10">
-		                        <input type="password" class="form-control" id="snmp_traps_auth_password" name="snmp_traps_auth_password" value="<?php echo $auth_password; ?>">
+		                        <input type="text" class="form-control" id="snmp_traps_auth_password" name="snmp_traps_auth_password" value="<?php echo $auth_password; ?>">
 		                    </div>
 		                </div>
 		                <div class="form-group row">
@@ -256,18 +265,10 @@ else {
 		                <div class="form-group row">
 		                    <label for="snmp_traps_privacy_password" class="col-sm-2 col-form-label">Privacy Password:</label>
 		                    <div class="col-sm-10">
-		                        <input type="password" class="form-control" id="snmp_traps_privacy_password" name="snmp_traps_privacy_password" value="<?php echo $privacy_password; ?>">
+		                        <input type="text" class="form-control" id="snmp_traps_privacy_password" name="snmp_traps_privacy_password" value="<?php echo $privacy_password; ?>">
 		                    </div>
                         </div>
                         
-                        <div class="form-group row">
-		                    <label for="snmp_traps_security_level" class="col-sm-2 col-form-label">Security Level:</label>
-		                    <select class="form-control default_select" id="snmp_traps_security_level" name="snmp_traps_security_level">
-		                        <option id="snmp_traps_security_level1" value="0" <?php echo $chosen5; ?>>No Auth, No Priv</option>
-		                        <option id="snmp_traps_security_level2" value="1" <?php echo $chosen6; ?>>Auth, No Priv</option>
-		                        <option id="snmp_traps_security_level3" value="2" <?php echo $chosen7; ?>>Auth, Priv</option>
-		                    </select>
-		                </div>
                         
                         <div class="card-footer bg-white">
                             <button type="submit" id="save_button" class="btn btn-primary btn-lg" name="submit">Save</button>
@@ -283,6 +284,66 @@ else {
         
     </div>
 
-<?php $con->close(); ?>
+
+
+<script>
+    //document.getElementById('snmp_traps_security_level').addEventListener('change', toggleSecurityLevel);
+    document.getElementById('snmp_enable_v1v2c').addEventListener('change', toggleSnmpv2);
+    document.getElementById('snmp_enable_v3').addEventListener('change', toggleSnmpv3);
     
+    window.onload = function() {
+        toggleSnmpv2();
+        toggleSnmpv3();
+        //toggleSecurityLevel();
+    };
+    
+    function toggleSnmpv2() {
+        const isChecked = document.getElementById('snmp_enable_v1v2c').checked;    
+        document.getElementById('snmp_traps_community_1').disabled = !isChecked;
+        document.getElementById('snmp_traps_community_2').disabled = !isChecked;
+    }
+    
+    function toggleSnmpv3() {
+        const isChecked = document.getElementById('snmp_enable_v3').checked;
+        if (isChecked) {
+            const securityLevelSelect = document.getElementById('snmp_traps_security_level').value;
+            const authalgorithmInput = document.getElementById('snmp_traps_auth_algorithm');
+            const authpasswordInput = document.getElementById('snmp_traps_auth_password');
+            const privacyalgorithmInput = document.getElementById('snmp_traps_privacy_algorithm');
+            const privacypasswordInput = document.getElementById('snmp_traps_privacy_password');
+            
+            document.getElementById('snmp_traps_usm_users').disabled = false;
+            document.getElementById('snmp_traps_security_level').disabled = false;
+            if (securityLevelSelect === "0") {
+                // Disable Auth Algorithm, auth password, Privacy and its password
+                authalgorithmInput.disabled = true;
+                authpasswordInput.disabled = true;
+                privacyalgorithmInput.disabled = true;
+                privacypasswordInput.disabled = true;
+            } else if (securityLevelSelect === "1") {
+                // enable Auth Algorithm, auth password; disable Privacy and its password
+                authalgorithmInput.disabled = false;
+                authpasswordInput.disabled = false;
+                privacyalgorithmInput.disabled = true;
+                privacypasswordInput.disabled = true;
+            } else if (securityLevelSelect === "2") {
+                //enable all
+                authalgorithmInput.disabled = false;
+                authpasswordInput.disabled = false;
+                privacyalgorithmInput.disabled = false;
+                privacypasswordInput.disabled = false;
+            }    
+        }
+        else {
+            document.getElementById('snmp_traps_usm_users').disabled = true;
+            document.getElementById('snmp_traps_security_level').disabled = true;
+            document.getElementById('snmp_traps_auth_algorithm').disabled = true;
+            document.getElementById('snmp_traps_auth_password').disabled = true;
+            document.getElementById('snmp_traps_privacy_algorithm').disabled = true;
+            document.getElementById('snmp_traps_privacy_password').disabled = true;
+        }
+    }
+</script>
+    
+<?php $con->close(); ?>    
 <?php require '_assets/includes/foot-include.php'; ?>

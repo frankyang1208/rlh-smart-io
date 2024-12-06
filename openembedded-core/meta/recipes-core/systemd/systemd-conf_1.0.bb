@@ -23,9 +23,9 @@ do_install() {
 	install -D -m0644 ${WORKDIR}/logind.conf ${D}${systemd_unitdir}/logind.conf.d/00-${PN}.conf
 	install -D -m0644 ${WORKDIR}/system.conf ${D}${systemd_unitdir}/system.conf.d/00-${PN}.conf
 
-        if ${@bb.utils.contains('PACKAGECONFIG', 'dhcp-ethernet', 'true', 'false', d)}; then
-		install -D -m0644 ${WORKDIR}/wired.network ${D}${systemd_unitdir}/network/80-wired.network
-        fi
+      #  if ${@bb.utils.contains('PACKAGECONFIG', 'dhcp-ethernet', 'true', 'false', d)}; then
+      #		install -D -m0644 ${WORKDIR}/wired.network ${D}${systemd_unitdir}/network/80-wired.network
+      #  fi
 }
 
 # Based on change from YP bug 8141, OE commit 5196d7bacaef1076c361adaa2867be31759c1b52
@@ -35,9 +35,15 @@ do_install:append:qemuall() {
 
 PACKAGE_ARCH = "${MACHINE_ARCH}"
 
+#FILES:${PN} = "\
+#    ${systemd_unitdir}/journald.conf.d/ \
+#    ${systemd_unitdir}/logind.conf.d/ \
+#    ${systemd_unitdir}/system.conf.d/ \
+#    ${systemd_unitdir}/network/ \
+#"
+
 FILES:${PN} = "\
     ${systemd_unitdir}/journald.conf.d/ \
     ${systemd_unitdir}/logind.conf.d/ \
     ${systemd_unitdir}/system.conf.d/ \
-    ${systemd_unitdir}/network/ \
 "
