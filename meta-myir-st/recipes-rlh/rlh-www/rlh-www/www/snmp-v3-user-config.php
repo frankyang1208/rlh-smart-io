@@ -43,8 +43,8 @@ if (isset($_POST['delete'])) {
     $stmt->bind_param("i", $delete_id);
     
     if ($stmt->execute()) {
-        $sql4 = "UPDATE updated SET snmp=1";
-        if ($con->query($sql4)) {
+        $sql5 = "UPDATE updated SET snmp=1";
+        if ($con->query($sql5)) {
             $_SESSION['success_message_snmp_v3'] = 'You successfully deleted a user and updated the status.'; // Update success message
         } else {
             $_SESSION['error_message_snmp_v3'] = 'User deleted, but failed to update status.'; // Add an error message for the update

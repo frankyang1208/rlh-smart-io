@@ -16,6 +16,7 @@ SRC_URI = " \
         file://wpa_supplicant-eth1.service  \
         file://rc.local \
         file://check-8021x-status.py \
+        file://smart_db.sql \
         "          
 S = "${WORKDIR}"
 
@@ -26,6 +27,7 @@ do_install (){
     install -m 0655 ${S}/hostname ${D}/etc/
     install -m 0655 ${S}/hosts ${D}/etc/
     install -m 0755 ${S}/rc.local ${D}/etc/
+    install -m 0755 ${S}/smart_db.sql ${D}/etc/
     
     install -d ${D}/etc/systemd/network
     install -m 0655 ${S}/10-eth0.network ${D}/etc/systemd/network/
@@ -62,6 +64,7 @@ FILES:${PN} += " \
              /etc/hostname  \
              /etc/hosts  \
              /etc/rc.local  \
+             /etc/smart_db.sql  \
              /etc/wpa_supplicant/  \
              /etc/systemd/network/10-eth0.network \
              /etc/systemd/network/10-eth1.network \

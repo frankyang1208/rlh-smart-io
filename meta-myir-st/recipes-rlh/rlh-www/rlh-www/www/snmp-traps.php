@@ -41,7 +41,9 @@ $enable_snmp_v2 = $row['snmpv2'];
 $snmp_traps_community_1 = $row['comm1'];
 $snmp_traps_community_2 = $row['comm2'];
     
-$enable_snmp_v3 = $row['snmpv3'];    
+$enable_snmp_v3 = $row['snmpv3'];  
+$trapv3server = $row['trapv3server']; 
+$trapv3port = $row['trapv3_port']; 
 $usm_user = $row['usm'];
 $auth_algorithm = $row['auth'];
 $auth_password = $row['auth_pass'];
@@ -51,20 +53,20 @@ $security_level = $row['sec_lev'];
 
 
 if ($enable_snmp_v2 == 1) {
-    $enable_snmp_v2_message = 'SNMPv2c is enabled';
+    $enable_snmp_v2_message = 'Trap SNMPv2c is enabled';
     $checked1 = 'checked="checked"';
 }
 else {
-    $enable_snmp_v2_message = 'SNMPv2c is not enabled';
+    $enable_snmp_v2_message = 'Trap SNMPv2c is not enabled';
     $checked1 = '';
 }
 
 if ($enable_snmp_v3 == 1) {
-    $enable_snmp_v3_message = 'SNMPv3 is enabled';
+    $enable_snmp_v3_message = 'Trap SNMPv3 is enabled';
     $checked2 = 'checked="checked"';
 }
 else {
-    $enable_snmp_v3_message = 'SNMPv3 is not enabled';
+    $enable_snmp_v3_message = 'Trap SNMPv3 is not enabled';
     $checked2 = '';
 }
 
@@ -122,20 +124,23 @@ else {
         	
             <h2 class="mb-4">SNMP Traps</h2>
             
-            <div id="error_message_snmp_traps" class="error_message">
+            <div class="error_message">
                 <p>
                     <?php 
-                        $error_message_snmp_traps = $_SESSION['error_message_snmp_traps'];
-                        echo $error_message_snmp_traps;
+                        if (isset($_SESSION['error_download_sql'])) {
+                            echo $_SESSION['error_download_sql'];
+                            unset($_SESSION['error_download_sql']); // Optional: Clear the message after displaying
+                        }
                     ?>
                 </p>
             </div>
-            <div id="success_message_snmp_traps" class="success_message">
+            <div class="success_message">
                 <p>
                     <?php 
-                        $success_message_snmp_traps = $_SESSION['success_message_snmp_traps'];
-                        echo $success_message_snmp_traps;
-                        unset($_SESSION['success_message_snmp_traps']);
+                        if (isset($_SESSION['success_download_sql'])) {
+                            echo $_SESSION['success_download_sql'];
+                            unset($_SESSION['success_download_sql']); // Optional: Clear the message after displaying
+                        }
                     ?>
                 </p>
             </div>
@@ -155,8 +160,19 @@ else {
                     <hr>
                     
 		            <form action="_assets/admin/admin-snmp-traps.php"  method="post">
-			            
-			            <div class="form-group row">
+		                <div class="form-group row mb-0">
+		                    <div class="col-sm-2"></div>
+		                    <div class="col-sm-10">
+		                        <div class="form-check">
+		                            <input class="form-check-input" type="checkbox" id="snmp_enable_v1v2c" name="snmp_enable_v1v2c" <?php echo $checked1; ?>>
+		                            <label class="form-check-label" for="snmp_enable_v1v2c">
+		                                Enable SNMPv2c Trap
+		                            </label>
+		                        </div>
+		                    </div>
+		                </div>
+                        
+                        <div class="form-group row">
 		                    <label for="snmp_traps_host_server_1_address" class="col-sm-2 col-form-label">Host Server 1 Address:</label>
 		                    <div class="col-sm-10">
 		                        <input type="text" class="form-control" id="snmp_traps_host_server_1_address" name="snmp_traps_host_server_1_address" value="<?php echo $host_server1_address; ?>">
@@ -171,6 +187,13 @@ else {
 		                </div>
 		                
 		                <div class="form-group row">
+		                    <label for="snmp_traps_community_1" class="col-sm-2 col-form-label">Host Server 1 Community:</label>
+		                    <div class="col-sm-10">
+		                        <input type="text" class="form-control" id="snmp_traps_community_1" name="snmp_traps_community_1" value="<?php echo $snmp_traps_community_1; ?>">
+		                    </div>
+		                </div>
+                        
+                        <div class="form-group row">
 		                    <label for="snmp_traps_host_server_2_address" class="col-sm-2 col-form-label">Host Server 2 Address:</label>
 		                    <div class="col-sm-10">
 		                        <input type="text" class="form-control" id="snmp_traps_host_server_2_address" name="snmp_traps_host_server_2_address" value="<?php echo $host_server2_address; ?>">
@@ -181,27 +204,6 @@ else {
 		                    <label for="snmp_traps_host_server_2_port" class="col-sm-2 col-form-label">Host Server 2 Port:</label>
 		                    <div class="col-sm-10">
 		                        <input type="number" class="form-control" id="snmp_traps_host_server_2_port" name="snmp_traps_host_server_2_port" value="<?php echo $host_server2_port; ?>" min="0" max="65535">
-		                    </div>
-		                </div>
-		                
-		                <hr>
-		                
-		                <div class="form-group row mb-0">
-		                    <div class="col-sm-2"></div>
-		                    <div class="col-sm-10">
-		                        <div class="form-check">
-		                            <input class="form-check-input" type="checkbox" id="snmp_enable_v1v2c" name="snmp_enable_v1v2c" <?php echo $checked1; ?>>
-		                            <label class="form-check-label" for="snmp_enable_v1v2c">
-		                                Enable SNMPv2c Trap
-		                            </label>
-		                        </div>
-		                    </div>
-		                </div>
-		                
-		                <div class="form-group row">
-		                    <label for="snmp_traps_community_1" class="col-sm-2 col-form-label">Host Server 1 Community:</label>
-		                    <div class="col-sm-10">
-		                        <input type="text" class="form-control" id="snmp_traps_community_1" name="snmp_traps_community_1" value="<?php echo $snmp_traps_community_1; ?>">
 		                    </div>
 		                </div>
 		                
@@ -221,6 +223,20 @@ else {
 		                                Enable SNMPv3 Trap
 		                            </label>
 		                        </div>
+		                    </div>
+		                </div>
+                        
+                        <div class="form-group row">
+		                    <label class="col-sm-2 col-form-label">Host Server Address:</label>
+		                    <div class="col-sm-10">
+		                        <input type="text" class="form-control" id="snmp_trapv3_host_server" name="snmp_trapv3_host_server" value="<?php echo $trapv3server; ?>">
+		                    </div>
+		                </div>
+		                
+		                <div class="form-group row">
+		                    <label class="col-sm-2 col-form-label">Port:</label>
+		                    <div class="col-sm-10">
+		                        <input type="number" class="form-control" id="snmp_trapv3_port" name="snmp_trapv3_port" value="<?php echo $trapv3_port; ?>" min="0" max="65535">
 		                    </div>
 		                </div>
 			            
@@ -301,6 +317,10 @@ else {
         const isChecked = document.getElementById('snmp_enable_v1v2c').checked;    
         document.getElementById('snmp_traps_community_1').disabled = !isChecked;
         document.getElementById('snmp_traps_community_2').disabled = !isChecked;
+        document.getElementById('snmp_traps_host_server_1_address').disabled = !isChecked;
+        document.getElementById('snmp_traps_host_server_1_port').disabled = !isChecked;
+        document.getElementById('snmp_traps_host_server_2_address').disabled = !isChecked;
+        document.getElementById('snmp_traps_host_server_2_port').disabled = !isChecked;
     }
     
     function toggleSnmpv3() {
@@ -314,6 +334,8 @@ else {
             
             document.getElementById('snmp_traps_usm_users').disabled = false;
             document.getElementById('snmp_traps_security_level').disabled = false;
+            document.getElementById('snmp_trapv3_host_server').disabled = false;
+            document.getElementById('snmp_trapv3_port').disabled = false;
             if (securityLevelSelect === "0") {
                 // Disable Auth Algorithm, auth password, Privacy and its password
                 authalgorithmInput.disabled = true;
@@ -341,6 +363,8 @@ else {
             document.getElementById('snmp_traps_auth_password').disabled = true;
             document.getElementById('snmp_traps_privacy_algorithm').disabled = true;
             document.getElementById('snmp_traps_privacy_password').disabled = true;
+            document.getElementById('snmp_trapv3_host_server').disabled = true;
+            document.getElementById('snmp_trapv3_port').disabled = true;
         }
     }
 </script>
