@@ -265,7 +265,7 @@ CREATE TABLE `event_log` (
   `date_time` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
   `log_text` text NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=MyISAM AUTO_INCREMENT=21 DEFAULT CHARSET=utf8mb3;
+) ENGINE=MyISAM AUTO_INCREMENT=128 DEFAULT CHARSET=utf8mb3;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -290,11 +290,118 @@ INSERT INTO `event_log` VALUES
 (13,'2024-12-10 16:42:12','System: User web interface login (IP: 192.168.1.120)'),
 (14,'2024-12-10 16:54:36','System: User web interface login (IP: 192.168.1.120)'),
 (15,'2024-12-10 17:08:51','System: User web interface login (IP: 192.168.1.120)'),
-(16,'2024-12-11 19:23:41','Input_2 status changed to On'),
-(17,'2024-12-11 19:23:41','Input_4 status changed to On'),
-(18,'2024-12-11 19:23:41','Input_6 status changed to On'),
-(19,'2024-12-11 19:23:41','Input_7 status changed to On'),
-(20,'2024-12-11 19:25:42','System: User web interface login (IP: 192.168.1.120)');
+(16,'2024-12-11 20:20:54','Input_2 status changed to On'),
+(17,'2024-12-11 20:20:54','Input_4 status changed to On'),
+(18,'2024-12-11 20:20:54','Input_6 status changed to On'),
+(19,'2024-12-11 20:20:54','Input_7 status changed to On'),
+(20,'2024-12-11 20:29:44','System: User web interface login (IP: 192.168.1.120)'),
+(21,'2024-12-11 20:30:11','System: Configuration change submitted from web interface Modbus TCP page'),
+(22,'2024-12-11 20:54:12','Input_2 status changed to On'),
+(23,'2024-12-11 20:54:12','Input_4 status changed to On'),
+(24,'2024-12-11 20:54:12','Input_6 status changed to On'),
+(25,'2024-12-11 20:54:12','Input_7 status changed to On'),
+(26,'2024-12-11 20:54:56','System: User web interface login (IP: 192.168.1.120)'),
+(27,'2024-12-11 21:48:27','System: User web interface login (IP: 192.168.1.120)'),
+(28,'2024-12-11 22:37:51','System: User web interface login (IP: 192.168.1.120)'),
+(29,'2024-12-11 22:44:49','System: User web interface login (IP: 192.168.1.120)'),
+(30,'2024-12-12 17:18:38','System: User web interface login (IP: 192.168.1.120)'),
+(31,'2024-12-12 17:28:29','System: User web interface login (IP: 192.168.1.120)'),
+(32,'2024-12-12 17:45:12','System: User web interface login (IP: 192.168.1.120)'),
+(33,'2024-12-12 18:29:28','System: User web interface login (IP: 192.168.1.120)'),
+(34,'2024-12-12 18:48:36','System: User web interface login (IP: 192.168.1.120)'),
+(35,'2024-12-12 18:59:27','System: User web interface login (IP: 192.168.1.120)'),
+(36,'2024-12-12 20:06:47','System: User web interface login (IP: 192.168.1.120)'),
+(37,'2024-12-13 22:28:23','System: User web interface login (IP: 192.168.1.120)'),
+(38,'2024-12-16 16:58:46','System: User web interface login (IP: 192.168.1.120)'),
+(39,'2024-12-16 19:21:48','System: User web interface login (IP: 192.168.1.120)'),
+(40,'2024-12-16 19:58:34','System: User web interface login (IP: 192.168.1.120)'),
+(41,'2024-12-16 20:20:43','System: User web interface login (IP: 192.168.1.120)'),
+(42,'2024-12-16 21:20:40','System: User web interface login (IP: 192.168.1.120)'),
+(43,'2024-12-16 21:57:11','System: User web interface login (IP: 192.168.1.120)'),
+(44,'2024-12-16 21:57:22','System: Configuration change submitted from web interface SNMP page'),
+(45,'2024-12-16 21:57:26','System: Configuration change submitted from web interface SNMP page'),
+(46,'2024-12-17 17:51:11','Input_2 status changed to On'),
+(47,'2024-12-17 17:51:11','Input_4 status changed to On'),
+(48,'2024-12-17 17:51:11','Input_6 status changed to On'),
+(49,'2024-12-17 17:51:11','Input_7 status changed to On'),
+(50,'2024-12-17 18:37:39','System: User web interface login (IP: 192.168.1.120)'),
+(51,'2024-12-17 18:51:11','System: User web interface login (IP: 192.168.1.120)'),
+(52,'2024-12-17 18:59:21','System: User web interface login (IP: 192.168.1.120)'),
+(53,'2024-12-18 16:51:46','Input_2 status changed to On'),
+(54,'2024-12-18 16:51:46','Input_4 status changed to On'),
+(55,'2024-12-18 16:51:46','Input_6 status changed to On'),
+(56,'2024-12-18 16:51:46','Input_7 status changed to On'),
+(57,'2024-12-19 21:34:56','Input_2 status changed to On'),
+(58,'2024-12-19 21:34:56','Input_4 status changed to On'),
+(59,'2024-12-19 21:34:56','Input_6 status changed to On'),
+(60,'2024-12-19 21:34:56','Input_7 status changed to On'),
+(61,'2024-12-19 21:54:44','System: User web interface login (IP: 192.168.1.120)'),
+(62,'2024-12-19 21:56:07','System: Configuration change submitted from web interface SNMP Traps page'),
+(63,'2024-12-19 21:56:14','System: Configuration change submitted from web interface SNMP Traps page'),
+(64,'2024-12-20 17:22:11','System: User web interface login (IP: 192.168.1.120)'),
+(65,'2024-12-20 17:28:15','System: User web interface login (IP: 192.168.1.120)'),
+(66,'2024-12-20 17:36:15','System: User web interface login (IP: 192.168.1.120)'),
+(67,'2024-12-20 20:29:39','Input_2 status changed to On'),
+(68,'2024-12-20 20:29:39','Input_4 status changed to On'),
+(69,'2024-12-20 20:29:39','Input_6 status changed to On'),
+(70,'2024-12-20 20:29:39','Input_7 status changed to On'),
+(71,'2024-12-20 20:33:24','Input_2 status changed to On'),
+(72,'2024-12-20 20:33:24','Input_4 status changed to On'),
+(73,'2024-12-20 20:33:24','Input_6 status changed to On'),
+(74,'2024-12-20 20:33:24','Input_7 status changed to On'),
+(75,'2024-12-20 20:36:07','System: User web interface login (IP: 192.168.1.120)'),
+(76,'2024-12-20 20:59:03','System: User web interface login (IP: 192.168.1.120)'),
+(77,'2024-12-20 21:06:39','System: User web interface login (IP: 192.168.1.120)'),
+(78,'2024-12-20 21:11:06','System: Configuration change submitted from web interface SNMP Traps page'),
+(79,'2024-12-20 21:11:34','System: Configuration change submitted from web interface SNMP Traps page'),
+(80,'2024-12-20 21:12:47','System: User web interface login (IP: 192.168.1.120)'),
+(81,'2024-12-20 21:12:54','System: Configuration change submitted from web interface SNMP Traps page'),
+(82,'2024-12-20 21:13:00','System: Configuration change submitted from web interface SNMP Traps page'),
+(83,'2024-12-20 21:16:08','System: Configuration change submitted from web interface SNMP Traps page'),
+(84,'2024-12-20 21:16:21','System: Configuration change submitted from web interface SNMP Traps page'),
+(85,'2024-12-20 21:21:52','System: Configuration change submitted from web interface SNMP Traps page'),
+(86,'2024-12-20 21:21:56','System: User web interface login (IP: 192.168.1.120)'),
+(87,'2024-12-20 21:22:07','System: Configuration change submitted from web interface SNMP Traps page'),
+(88,'2024-12-20 21:26:19','System: Configuration change submitted from web interface SNMP Traps page'),
+(89,'2024-12-20 21:26:48','System: Configuration change submitted from web interface SNMP Traps page'),
+(90,'2024-12-20 21:28:09','System: User web interface login (IP: 192.168.1.120)'),
+(91,'2024-12-20 21:29:52','System: Configuration change submitted from web interface SNMP Traps page'),
+(92,'2024-12-20 21:31:00','System: Configuration change submitted from web interface SNMP Traps page'),
+(93,'2025-01-02 15:46:53','Input_2 status changed to On'),
+(94,'2025-01-02 15:46:53','Input_4 status changed to On'),
+(95,'2025-01-02 15:46:53','Input_6 status changed to On'),
+(96,'2025-01-02 15:46:53','Input_7 status changed to On'),
+(97,'2025-01-02 16:18:56','Input_2 status changed to On'),
+(98,'2025-01-02 16:18:56','Input_4 status changed to On'),
+(99,'2025-01-02 16:18:56','Input_6 status changed to On'),
+(100,'2025-01-02 16:18:57','Input_7 status changed to On'),
+(101,'2025-01-02 17:00:48','Input_2 status changed to On'),
+(102,'2025-01-02 17:00:48','Input_4 status changed to On'),
+(103,'2025-01-02 17:00:48','Input_6 status changed to On'),
+(104,'2025-01-02 17:00:48','Input_7 status changed to On'),
+(105,'2025-01-03 16:34:53','System: User web interface login (IP: 192.168.1.120)'),
+(106,'2025-01-03 16:35:08','System: User web interface login (IP: 192.168.1.120)'),
+(107,'2025-01-03 17:00:22','System: User web interface login (IP: 192.168.1.120)'),
+(108,'2025-01-03 18:30:35','System: User web interface login (IP: 192.168.1.120)'),
+(109,'2025-01-03 18:37:23','System: User web interface login (IP: 192.168.1.120)'),
+(110,'2025-01-03 18:44:54','System: User web interface login (IP: 192.168.1.120)'),
+(111,'2025-01-03 18:45:05','System: Configuration change submitted from web interface SNMP page'),
+(112,'2025-01-03 18:45:17','System: Configuration change submitted from web interface SNMP page'),
+(113,'2025-01-03 18:46:07','System: Configuration change submitted from web interface SNMP page'),
+(114,'2025-01-03 18:46:11','System: User web interface login (IP: 192.168.1.120)'),
+(115,'2025-01-03 18:46:24','System: User web interface login (IP: 192.168.1.120)'),
+(116,'2025-01-03 21:23:16','System: User web interface login (IP: 192.168.1.120)'),
+(117,'2025-01-03 21:23:25','System: Configuration change submitted from web interface SNMP page'),
+(118,'2025-01-03 21:45:44','System: User web interface login (IP: 192.168.1.120)'),
+(119,'2025-01-03 21:53:59','System: User web interface login (IP: 192.168.1.120)'),
+(120,'2025-01-03 21:54:31','System: Configuration change submitted from web interface SNMP Traps page'),
+(121,'2025-01-03 21:55:30','System: Configuration change submitted from web interface SNMP Traps page'),
+(122,'2025-01-03 22:02:51','System: User web interface login (IP: 192.168.1.120)'),
+(123,'2025-01-03 23:09:27','Input_2 status changed to On'),
+(124,'2025-01-03 23:09:27','Input_4 status changed to On'),
+(125,'2025-01-03 23:09:27','Input_6 status changed to On'),
+(126,'2025-01-03 23:09:27','Input_7 status changed to On'),
+(127,'2025-01-03 23:12:39','System: User web interface login (IP: 192.168.1.120)');
 /*!40000 ALTER TABLE `event_log` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -421,7 +528,7 @@ CREATE TABLE `login_failures` (
 LOCK TABLES `login_failures` WRITE;
 /*!40000 ALTER TABLE `login_failures` DISABLE KEYS */;
 INSERT INTO `login_failures` VALUES
-(1,0,'2024-12-12 03:25:42');
+(1,0,'2025-01-04 07:12:39');
 /*!40000 ALTER TABLE `login_failures` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -485,7 +592,7 @@ CREATE TABLE `modbus_func_conf` (
 LOCK TABLES `modbus_func_conf` WRITE;
 /*!40000 ALTER TABLE `modbus_func_conf` DISABLE KEYS */;
 INSERT INTO `modbus_func_conf` VALUES
-(0,1,0,1,0,1,0,1,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL);
+(1000,1,2000,1,3000,1,4000,1,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL);
 /*!40000 ALTER TABLE `modbus_func_conf` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -557,8 +664,8 @@ CREATE TABLE `network` (
 LOCK TABLES `network` WRITE;
 /*!40000 ALTER TABLE `network` DISABLE KEYS */;
 INSERT INTO `network` VALUES
-(1,0,0,'192.168.1.202','255.255.255.0','192.168.1.1','192.168.1.15','D6:2B:B5:AF:EC:8E',5,'TLS','CHAP','testing','leapleapleap123','frankpeap','Inactived','clientpassword'),
-(2,0,0,'192.168.1.203','255.255.255.0','192.168.1.1','192.168.1.15','7E:08:C3:01:EC:6C',5,'TTLS','MSCHAPV2','testuser','1234567890',NULL,'Inactived',NULL);
+(1,0,0,'192.168.1.202','255.255.255.0','192.168.1.1','192.168.1.15','B6:B3:A0:5E:AB:D4',5,'TLS','CHAP','testing','leapleapleap123','frankpeap','Inactived','clientpassword'),
+(2,0,0,'192.168.1.203','255.255.255.0','192.168.1.1','192.168.1.15','1E:DE:ED:54:55:7B',5,'TTLS','MSCHAPV2','testuser','1234567890',NULL,'Inactived',NULL);
 /*!40000 ALTER TABLE `network` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -819,7 +926,7 @@ CREATE TABLE `snmpv2` (
 LOCK TABLES `snmpv2` WRITE;
 /*!40000 ALTER TABLE `snmpv2` DISABLE KEYS */;
 INSERT INTO `snmpv2` VALUES
-('public','private','');
+('public','private','22');
 /*!40000 ALTER TABLE `snmpv2` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -867,7 +974,7 @@ CREATE TABLE `snmpv3_view` (
   `type` tinyint(4) DEFAULT NULL,
   `oid` varchar(100) DEFAULT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=MyISAM AUTO_INCREMENT=14 DEFAULT CHARSET=latin1;
+) ENGINE=MyISAM AUTO_INCREMENT=23 DEFAULT CHARSET=latin1;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -876,6 +983,8 @@ CREATE TABLE `snmpv3_view` (
 
 LOCK TABLES `snmpv3_view` WRITE;
 /*!40000 ALTER TABLE `snmpv3_view` DISABLE KEYS */;
+INSERT INTO `snmpv3_view` VALUES
+(22,'rlhinput',0,'.1.3.6.1.4.1.38714');
 /*!40000 ALTER TABLE `snmpv3_view` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -900,7 +1009,10 @@ CREATE TABLE `trap` (
   `auth` tinyint(4) NOT NULL DEFAULT 0,
   `auth_pass` varchar(20) DEFAULT NULL,
   `privacy` tinyint(4) NOT NULL DEFAULT 0,
-  `pri_pass` varchar(20) DEFAULT NULL
+  `pri_pass` varchar(20) DEFAULT NULL,
+  `trapv3server` varchar(50) DEFAULT NULL,
+  `trapv3port` int(11) DEFAULT NULL,
+  `engineid` varchar(20) DEFAULT NULL
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8mb3;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -911,7 +1023,7 @@ CREATE TABLE `trap` (
 LOCK TABLES `trap` WRITE;
 /*!40000 ALTER TABLE `trap` DISABLE KEYS */;
 INSERT INTO `trap` VALUES
-(1,1,'',162,'',162,'public','public','',2,0,'',0,'');
+(0,0,'',NULL,'',NULL,'','','',0,0,'',0,'','',162,'8000000201098401');
 /*!40000 ALTER TABLE `trap` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -957,7 +1069,7 @@ CREATE TABLE `updated` (
 LOCK TABLES `updated` WRITE;
 /*!40000 ALTER TABLE `updated` DISABLE KEYS */;
 INSERT INTO `updated` VALUES
-(0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0);
+(0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,NULL,0);
 /*!40000 ALTER TABLE `updated` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -1026,4 +1138,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2024-12-11 11:25:57
+-- Dump completed on 2025-01-03 15:20:35

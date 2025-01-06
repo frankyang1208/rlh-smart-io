@@ -94,11 +94,11 @@ Netsnmp_Node_Handler handle_ntpserverConfig;
 Netsnmp_Node_Handler handle_snmpConfigPort;
 Netsnmp_Node_Handler handle_snmpv2Enable;
 Netsnmp_Node_Handler handle_snmpv3Enable;
-Netsnmp_Node_Handler handle_snmpportConfig;
+Netsnmp_Node_Handler handle_snmpConfig;
 Netsnmp_Node_Handler handle_readCommunity;
 Netsnmp_Node_Handler handle_writeCommunity;
 Netsnmp_Node_Handler handle_snmpv2Views;
-Netsnmp_Node_Handler handle_snmpv2commConfig;
+//Netsnmp_Node_Handler handle_snmpv2commConfig;
 Netsnmp_Node_Handler handle_trapEnableSNMPv2;
 Netsnmp_Node_Handler handle_trapServer1Address;
 Netsnmp_Node_Handler handle_trapServer1Port;
@@ -115,7 +115,8 @@ Netsnmp_Node_Handler handle_trapauthAlgorithm;
 Netsnmp_Node_Handler handle_trapauthPassword;
 Netsnmp_Node_Handler handle_trapprivacyPassword;
 Netsnmp_Node_Handler handle_trapprivacyAlgorithm;
-Netsnmp_Node_Handler handle_trapExecConfig;
+Netsnmp_Node_Handler handle_trapEngineID;
+//Netsnmp_Node_Handler handle_trapExecConfig;
 Netsnmp_Node_Handler handle_snmpv3EngineId;
 Netsnmp_Node_Handler handle_snmpv3EngineBoot;
 Netsnmp_Node_Handler handle_snmpv3EngineTime;
@@ -246,23 +247,23 @@ void populate_viewConfigTable();
 void populate_userConfigTable();
 
 /* column number definitions for table viewConfigTable */
-       #define COLUMN_VIEWCONFIGINDEX		1
-       #define COLUMN_VIEWNAME		        2
-       #define COLUMN_VIEWTYPE		        3
-       #define COLUMN_VIEWOID		        4
-       #define COLUMN_VIEWEXECCONFIG        5		
+#define COLUMN_VIEWCONFIGINDEX		        1
+#define COLUMN_VIEWNAME		                2
+#define COLUMN_VIEWTYPE		                3
+#define COLUMN_VIEWOID		                4
+#define COLUMN_VIEWCONFIGTABLEROWSTATUS		5
 
 /* column number definitions for table userConfigTable */
-       #define COLUMN_USERCONFIGINDEX		1
-       #define COLUMN_USMUSER		        2
-       #define COLUMN_ACCESSCONTROL		    3
-       #define COLUMN_SECURITYLEVEL		    4
-       #define COLUMN_AUTHALGORITHM		    5
-       #define COLUMN_AUTHPASSWORD		    6
-       #define COLUMN_PRIVACYALGORITHM		7
-       #define COLUMN_PRIVACYPASSWORD		8
-       #define COLUMN_VIEWARRAY		        9
-       #define COLUMN_USEREXECCONFIG		10
+#define COLUMN_USERCONFIGINDEX		        1
+#define COLUMN_USMUSER		                2
+#define COLUMN_ACCESSCONTROL		        3
+#define COLUMN_SECURITYLEVEL		        4
+#define COLUMN_AUTHALGORITHM		        5
+#define COLUMN_AUTHPASSWORD		            6
+#define COLUMN_PRIVACYALGORITHM		        7
+#define COLUMN_PRIVACYPASSWORD		        8
+#define COLUMN_VIEWARRAY		            9
+#define COLUMN_USERCONFIGTABLEROWSTATUS		10
 
 int IsIPAddress(const char * str);
 void exe_shell_cmd(const char *cmd);

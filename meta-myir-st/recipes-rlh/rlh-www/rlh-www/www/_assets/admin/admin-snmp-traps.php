@@ -3,7 +3,7 @@
 <?php
 // start session
 session_start();
-
+echo "ERROR: Was not able to execute";
 // Try and connect using the info above.
 $con = mysqli_connect($DATABASE_HOST, $DATABASE_USER, $DATABASE_PASS, $DATABASE_NAME);
 if (mysqli_connect_errno()) {
@@ -14,94 +14,122 @@ if (mysqli_connect_errno()) {
 // Now we check if the data was submitted, isset() function will check if the data exists.
 if (isset($_POST['submit'])) { // the form was actually submitted
     $x = 0;
-    $snmp_traps_host_server_1_address = $_POST['snmp_traps_host_server_1_address']; 
-    $snmp_traps_host_server_1_port = $_POST['snmp_traps_host_server_1_port']; 
-    $snmp_traps_host_server_2_address = $_POST['snmp_traps_host_server_2_address']; 
-    $snmp_traps_host_server_2_port = $_POST['snmp_traps_host_server_2_port']; 
-    if ($snmp_traps_host_server_1_address == '' && $snmp_traps_host_server_1_address == '') {
-        $x = 1;
-    }
-    if ($x == 0) {
-        $sql2 = "UPDATE trap SET 
-                        server1 = '$snmp_traps_host_server_1_address', 
-                        port1 = $snmp_traps_host_server_1_port, 
-                        server2 = '$snmp_traps_host_server_2_address', 
-                        port2 = $snmp_traps_host_server_2_port";
-    }
-        
 
     if (isset($_POST['snmp_enable_v1v2c'])) {
         $snmp_traps_community_1 = addcslashes($_POST['snmp_traps_community_1'], "'"); 
         $snmp_traps_community_2 = addcslashes($_POST['snmp_traps_community_2'], "'"); 
-        if (  $snmp_traps_community_1 == '' ||  $snmp_traps_community_2 == '') {
+        $snmp_traps_host_server_1_address = addcslashes($_POST['snmp_traps_host_server_1_address'], "'"); 
+        $snmp_traps_host_server_1_port = $_POST['snmp_traps_host_server_1_port'];
+        $snmp_traps_host_server_2_address = addcslashes($_POST['snmp_traps_host_server_2_address'], "'");  
+        $snmp_traps_host_server_2_port = $_POST['snmp_traps_host_server_2_port']; 
+        if (  $snmp_traps_community_1 == '' 
+              ||  $snmp_traps_community_2 == '' 
+              || $snmp_traps_host_server_1_address == '' 
+              || $snmp_traps_host_server_2_address == '') 
+        {
            $x = 1;
         }  
         if ($x == 0) {
-            $sql3 = "UPDATE trap SET 
+            $sql = "UPDATE trap SET 
                                     snmpv2 = 1, 
+                                    server1 = '$snmp_traps_host_server_1_address',
+                                    port1 = $snmp_traps_host_server_1_port,
+                                    server2 = '$snmp_traps_host_server_2_address',
+                                    port2 = $snmp_traps_host_server_2_port,
                                     comm1 = '$snmp_traps_community_1', 
-                                    comm2 = '$snmp_traps_community_2'";          
+                                    comm2 = '$snmp_traps_community_2';";          
         }
     }
     else {
-        $sql3 = "UPDATE trap SET snmpv2 = 0" ;
+        //$sql = "UPDATE trap SET snmpv2 = 0;" ;
+        $sql = "UPDATE trap SET 
+                                    snmpv2 = 0,  
+                                    server1 = '',
+                                    port1 = NULL,
+                                    server2 = '',
+                                    port2 = NULL,
+                                    comm1 = '', 
+                                    comm2 = '';";
     }
     
     if (isset($_POST['snmp_enable_v3'])) {
         $snmp_traps_usm_users = addcslashes($_POST['snmp_traps_usm_users'], "'"); 
+        $snmp_trapv3_host_server = addcslashes($_POST['snmp_trapv3_host_server'], "'"); 
+        $snmp_trapv3_port = $_POST['snmp_trapv3_port'];
         $snmp_traps_security_level = $_POST['snmp_traps_security_level']; 
+        $snmp_traps_engineid = addcslashes($_POST['snmp_traps_engineid'], "'"); 
 
-        if ($snmp_traps_usm_users == '') {
+        if ($snmp_traps_usm_users == '' || $snmp_trapv3_host_server == '' || $snmp_traps_engineid== '') {
             $x = 1;
         }
         
-        if ($snmp_traps_security_level == 0) {
-            if ($x == 0) {
-                $sql4 = "UPDATE trap SET 
+        if ($x == 0) {
+            if ($snmp_traps_security_level == 0) {
+                $sql2 = "UPDATE trap SET 
                         snmpv3 = 1, 
+                        trapv3server = '$snmp_trapv3_host_server',
+                        trapv3port = $snmp_trapv3_port,
                         usm = '$snmp_traps_usm_users', 
-                        sec_lev = 0";
-            }    
-        }
-        else if ($snmp_traps_security_level == 1) {
-            $snmp_traps_auth_algorithm = $_POST['snmp_traps_auth_algorithm']; 
-            $snmp_traps_auth_password = addcslashes($_POST['snmp_traps_auth_password'], "'"); 
-            if ($snmp_traps_auth_password == '')
-                $x = 1;
-            if ($x == 0) {
-                $sql4 = "UPDATE trap SET 
-                        snmpv3 = 1, 
-                        usm = '$snmp_traps_usm_users',
-                        auth = $snmp_traps_auth_algorithm, 
-                        auth_pass = '$snmp_traps_auth_password',                        
-                        sec_lev = 1";
+                        sec_lev = 0,
+                        engineid = '$snmp_traps_engineid'";
             }
-        }
-        else if ($snmp_traps_security_level == 2) {
-            $snmp_traps_auth_algorithm = $_POST['snmp_traps_auth_algorithm']; 
-            $snmp_traps_auth_password = addcslashes($_POST['snmp_traps_auth_password'], "'"); 
-            $snmp_traps_privacy_algorithm = $_POST['snmp_traps_privacy_algorithm']; 
-            $snmp_traps_privacy_password = addcslashes($_POST['snmp_traps_privacy_password'], "'");
-            if ($snmp_traps_auth_password == '' ||  $snmp_traps_privacy_password == '')
-                $x = 1; 
-            if ($x == 0) {
-                $sql4 = "UPDATE trap SET 
-                        snmpv3 = 1, 
-                        usm = '$snmp_traps_usm_users', 
-                        auth = $snmp_traps_auth_algorithm, 
-                        auth_pass = '$snmp_traps_auth_password', 
-                        privacy = $snmp_traps_privacy_algorithm, 
-                        pri_pass = '$snmp_traps_privacy_password', 
-                        sec_lev = 2";
-            }                
+            else if ($snmp_traps_security_level == 1) {
+                $snmp_traps_auth_algorithm = $_POST['snmp_traps_auth_algorithm']; 
+                $snmp_traps_auth_password = addcslashes($_POST['snmp_traps_auth_password'], "'"); 
+                if ($snmp_traps_auth_password == '')
+                    $x = 1;
+                if ($x == 0) {
+                    $sql2 = "UPDATE trap SET 
+                            snmpv3 = 1, 
+                            trapv3server = '$snmp_trapv3_host_server',
+                            trapv3port = $snmp_trapv3_port,
+                            usm = '$snmp_traps_usm_users',
+                            auth = $snmp_traps_auth_algorithm, 
+                            auth_pass = '$snmp_traps_auth_password',                        
+                            sec_lev = 1,
+                            engineid = '$snmp_traps_engineid'";
+                }
+            }
+            else if ($snmp_traps_security_level == 2) {
+                $snmp_traps_auth_algorithm = $_POST['snmp_traps_auth_algorithm']; 
+                $snmp_traps_auth_password = addcslashes($_POST['snmp_traps_auth_password'], "'"); 
+                $snmp_traps_privacy_algorithm = $_POST['snmp_traps_privacy_algorithm']; 
+                $snmp_traps_privacy_password = addcslashes($_POST['snmp_traps_privacy_password'], "'");
+                if ($snmp_traps_auth_password == '' ||  $snmp_traps_privacy_password == '')
+                    $x = 1; 
+                if ($x == 0) {
+                    $sql2 = "UPDATE trap SET 
+                            snmpv3 = 1, 
+                            trapv3server = '$snmp_trapv3_host_server',
+                            trapv3port = $snmp_trapv3_port,
+                            usm = '$snmp_traps_usm_users', 
+                            auth = $snmp_traps_auth_algorithm, 
+                            auth_pass = '$snmp_traps_auth_password', 
+                            privacy = $snmp_traps_privacy_algorithm, 
+                            pri_pass = '$snmp_traps_privacy_password', 
+                            sec_lev = 2,
+                            engineid = '$snmp_traps_engineid'";
+                }                
+            }
         }
     }
     else {
-        $sql4 = "UPDATE trap SET snmpv3 = 0";
+        //$sql2 = "UPDATE trap SET snmpv3 = 0";
+        $sql2 = "UPDATE trap SET 
+                            snmpv3 = 0, 
+                            trapv3server = '',
+                            trapv3port = 162,
+                            usm = '', 
+                            auth = 0, 
+                            auth_pass = '', 
+                            privacy = 0, 
+                            pri_pass = '', 
+                            sec_lev = 0,
+                            engineid = ''";
     }
-
+    $sql3 = "UPDATE updated SET snmp = 0";
     if ($x == 0) {
-        if ( mysqli_query($con, $sql2)&& mysqli_query($con, $sql3) && mysqli_query($con, $sql4) ) 
+        if ( mysqli_query($con, $sql)&& mysqli_query($con, $sql2) && mysqli_query($con, $sql3) ) 
         {
             // nothing
         }
@@ -114,7 +142,7 @@ if (isset($_POST['submit'])) { // the form was actually submitted
     }
     else {
         $_SESSION['error_message_snmp_traps'] = 'Not all changes were made, because you did not complete all required fields.'; // add an error message to the success message
-        $_SESSION['success_message_snmp_traps'] = 'Other changes to your configuration may have been successful. Please double check the current status below.'; // *** success message
+        $_SESSION['success_message_snmp_traps'] = ''; // *** success message
     }
 }
 
