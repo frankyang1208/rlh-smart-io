@@ -236,7 +236,7 @@ public:
             return CommandStatus::NOT_SUPPORTED; // Unsupported command
         }
 
-        cout << "Binary output [" << index << "] set to " << (binary_outputs[index] ? "ON" : "OFF") << endl;
+        //cout << "Binary output [" << index << "] set to " << (binary_outputs[index] ? "ON" : "OFF") << endl;
         
         // Call handler to notify about the change (if necessary)
         //handler.Update(index);
@@ -265,7 +265,7 @@ private:
             std::lock_guard<std::mutex> lock(mutex);
             binary_outputs[index] = !state;
 
-            cout << "Binary output [" << index << "] pulse completed, reset to " << (binary_outputs[index] ? "ON" : "OFF") << endl;
+            //cout << "Binary output [" << index << "] pulse completed, reset to " << (binary_outputs[index] ? "ON" : "OFF") << endl;
         }).detach();
     }
 };
