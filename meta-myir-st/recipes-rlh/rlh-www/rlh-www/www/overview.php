@@ -32,7 +32,7 @@ if (mysqli_connect_errno()) {
 
 
 // get current values for page
-$sql2 = "SELECT * FROM input";
+$sql2 = "SELECT * FROM output;";
 $results2 = mysqli_query($con, $sql2);
 
 // place column data in an array
@@ -70,16 +70,16 @@ foreach($result_array as &$value) {
 
 		<div class="content p-4">
 
-            <!--
+
 			<h2 class="mb-4">Overview: <?php echo $host_name; ?></h2>
-            -->
+
 
 			<div class="mb-4">
 				<!-- top row info -->
                 <table class="table table-striped">
                     <thead class="bg-dark text-light">
                         <tr>
-                            <th scope="col">Input</th>
+                            <th scope="col">Output</th>
                             <th scope="col">Status</th>
                             <th scope="col">Name</th>
                             <th scope="col">Description</th>
@@ -160,7 +160,7 @@ foreach($result_array as &$value) {
 						            <?php
 							            
 							            // get current values for log
-										$sql = "SELECT * FROM event_log ORDER BY id DESC LIMIT 10";
+										$sql = "SELECT * FROM event_log ORDER BY id DESC LIMIT 10 FOR UPDATE;";
 										$results = mysqli_query($con, $sql);
 							            
 							            // create table contents

@@ -13,11 +13,6 @@ if ($_SESSION['id'] == 2) { // user is the guest and can only view the overview 
 	exit();
 }
 
-
-
-
-
-
 // Try and connect using the info above.
 $con = mysqli_connect($DATABASE_HOST, $DATABASE_USER, $DATABASE_PASS, $DATABASE_NAME);
 if (mysqli_connect_errno()) {
@@ -27,7 +22,7 @@ if (mysqli_connect_errno()) {
 
 
 // get current values for page
-$sql = "SELECT * FROM pair_i FOR UPDATE;";
+$sql = "SELECT * FROM pair_o;";
 $results = mysqli_query($con, $sql);
 $row = mysqli_fetch_assoc($results);
 
@@ -41,54 +36,54 @@ $alarm = $row['alarm'];
 $connection = $row['connection'];
 
 if ($link == 1) {
-    $message_1 = 'System Pairing is enabled';
+    //$message_1 = 'System Pairing is enabled';
     $checked1 = 'checked="checked"';
     $checked5 = '';
 }
 else {
-    $message_1 = 'System Pairing is not enabled';
+    //$message_1 = 'System Pairing is not enabled';
     $checked1 = '';
     $checked5 = 'disabled="disabled"';
 }
 
 if ($type == 1) { // they chose the second option last time
-    if ($link == 1) {
-        $message_1 = $message_1 . ' (pair with many)';
-    }
+    //if ($link == 1) {
+    //    $message_1 = $message_1 . ' (pair with many)';
+    //}
     $checked2 = '';
     $checked2a = 'checked="checked"';
 }
 else { // they chose the first option last time
-    if ($link == 1) {
-        $message_1 = $message_1 . ' (pair with one)';
-    }
+    //if ($link == 1) {
+    //    $message_1 = $message_1 . ' (pair with one)';
+    //}
     $checked2 = 'checked="checked"';
     $checked2a = '';
 }
 
 if ($crypto == 1) {
-    $message_2 = 'TLS Encryption is enabled';
+    //$message_2 = 'TLS Encryption is enabled';
     $checked3 = 'checked="checked"';
 }
 else {
-    $message_2 = 'TLS Encryption is not enabled';
+    //$message_2 = 'TLS Encryption is not enabled';
     $checked3 = '';
 }
 
 if ($alarm == 1) {
-    $message_3 = 'System Alarm and Notifications are enabled';
+    //$message_3 = 'System Alarm and Notifications are enabled';
     $checked4 = 'checked="checked"';
 }
 else {
-    $message_3 = 'System Alarm and Notifications are not enabled';
+    //$message_3 = 'System Alarm and Notifications are not enabled';
     $checked4 = '';
 }
 
 if ($connection == 0) {
-	 $message_4 = 'Link Status: <font color=red>Not connected</font>';
+	 $message_4 = '<font color=red>Not connected</font>';
 }
 else {
-	 $message_4 = 'Link Status: <font color=green>Connected</font>';
+	 $message_4 = '<font color=green>Connected</font>';
 }
 
 ?>
@@ -131,21 +126,10 @@ else {
             
             <!-- form -->
 			<div class="card mb-4">
-		        <!--<div class="card-header bg-white font-weight-bold">
-		            Configuration
-		        </div>-->
-		        
 		        <div class="card-body">
                     
                     <p>
-                        <strong>Current Status: </strong>
-                        <br>
-                        &nbsp;&nbsp;&nbsp;<?php echo $message_1; ?>
-                        <br>
-                        &nbsp;&nbsp;&nbsp;<?php echo $message_2; ?>
-                        <br>
-                        &nbsp;&nbsp;&nbsp;<?php echo $message_3; ?>
-                        <br>
+                        <strong>System Pairing Status: </strong>
                         &nbsp;&nbsp;&nbsp;<?php echo $message_4; ?>
                     </p>
                     <hr>
@@ -155,22 +139,35 @@ else {
                         <div class="form-group row mb-0">
 		                    <div class="col-sm-12">
 		                        <div class="form-check">
-		                            <input class="form-check-input" type="checkbox" id="system_pairing_enable_system_pairing" name="system_pairing_enable_system_pairing" <?php echo $checked1; ?>>
-		                            <label class="form-check-label" for="system_pairing_enable_system_pairing">
+		                            <input class="form-check-input" type="checkbox" id="system_pairing_enable" name="system_pairing_enable" <?php echo $checked1; ?>>
+		                            <label class="form-check-label">
 		                                Enable System Pairing
 		                            </label>
 		                        </div>
 		                    </div>
 		                </div>
+                        
+                        <div class="form-group row mb-0">
+		                    <div class="col-sm-1"></div>
+		                    <div class="col-sm-11">
+		                        <div class="form-check">
+								    <input id="system_pairing_radio1" class="form-check-input" type="radio" name="system_pairing_radio" value="1" <?php echo $checked2a; ?>>
+								    <label class="form-check-label">
+			                              One Relay Pair with Many Remote Input Units (Server)
+								    </label>
+			            	    </div>
+		                    </div>
+		                </div>
+		                
 		               
                         <div class="form-group row mb-0">
 		                        <div class="col-sm-1"></div>
 		                        <div class="col-sm-11">
 		                            <div class="form-check">
-									                  <input id="system_pairing_radio1" class="form-check-input" type="radio" name="system_pairing_radio" value="0" <?php echo $checked2; ?>>
-									                  <label class="form-check-label" for="system_pairing_radio1">
-			                                      Pair with One Remote Relay Output Unit (Client)
-									                  </label>
+									    <input id="system_pairing_radio2" class="form-check-input" type="radio" name="system_pairing_radio" value="0" <?php echo $checked2; ?>>
+									    <label class="form-check-label">
+			                               Many Relays Pair with Single Remote Input Unit (Client)
+									    </label>
 			            		    </div>
 		                        </div>
 		                </div>
@@ -178,38 +175,26 @@ else {
                         <div class="form-group row">
 		                    <div class="col-sm-2"></div>
 		                    <div class="col-sm-10">
-                                <label for="system_pairing_remote_ip" class="col-form-label">Remote IP:</label>
-		                        <input type="text" class="form-control" id="system_pairing_remote_ip" name="system_pairing_remote_ip" value="<?php echo $pairip; ?>">
+                                <label class="col-form-label">Remote IP:</label>
+		                        <input type="text" class="form-control" id="system_pairing_remote_ip" name="system_pairing_remote_ip" maxlength=15 value="<?php echo $pairip; ?>">
 		                    </div>
 		                </div>
                         
                         <div class="form-group row">
 		                    <div class="col-sm-2"></div>
 		                    <div class="col-sm-10">
-                                <label for="system_pairing_remote_port" class="col-form-label">Remote Port:</label>
+                                <label class="col-form-label">Remote Port:</label>
 		                        <input type="text" class="form-control" id="system_pairing_remote_port" name="system_pairing_remote_port" value="<?php echo $port; ?>">
 		                    </div>
 		                </div>
                         
 		                    
 		                <div class="form-group row mb-0">
-		                        <div class="col-sm-1"></div>
-		                        <div class="col-sm-11">
-		                            <div class="form-check">
-									                <input id="system_pairing_radio2" class="form-check-input" type="radio" name="system_pairing_radio" value="1" <?php echo $checked2a; ?>>
-									                <label class="form-check-label" for="system_pairing_radio2">
-			                                    Pair with Many Remote Relay Output Units (Server)
-									                </label>
-			            		    </div>
-		                        </div>
-		                </div>
-		                
-		                <div class="form-group row mb-0">
                             <div class="col-sm-1"></div>
 		                        <div class="col-sm-11">
 		                            <div class="form-check">
 		                                <input class="form-check-input" type="checkbox" id="system_pairing_enable_tls" name="system_pairing_enable_tls" <?php echo $checked3; ?>>
-		                                <label class="form-check-label" for="system_pairing_enable_tls">
+		                                <label class="form-check-label">
 		                                    Enable TLS Encryption
 		                                </label>
                                         <h6>
@@ -224,8 +209,8 @@ else {
                         <div class="form-group row mb-0">
 		                        <div class="col-sm-12">
 		                            <div class="form-check">
-		                                <input class="form-check-input" type="checkbox" id="system_pairing_activate_system_alarm" name="system_pairing_activate_system_alarm" <?php echo $checked4; ?> <?php echo $checked5; ?>>
-		                                <label class="form-check-label" for="system_pairing_activate_system_alarm">
+		                                <input class="form-check-input" type="checkbox" id="activate_system_alarm" name="activate_system_alarm" <?php echo $checked4; ?> <?php echo $checked5; ?>>
+		                                <label class="form-check-label" >
 		                                    Activate System Alarm  &amp; Send Notification on Link Failure
 		                                </label>
 		                            </div>
@@ -245,6 +230,42 @@ else {
         </div>
         
     </div>
+    
+<script>
+    // Get references to all radio buttons and the select element
+    const systemPairingEnable = document.getElementById('system_pairing_enable');
+    const systemPairingRadio1 = document.getElementById('system_pairing_radio1');
+    const systemPairingRadio2 = document.getElementById('system_pairing_radio2');
+    const systemPairingIP = document.getElementById('system_pairing_remote_ip');
+    const systemPairingPort = document.getElementById('system_pairing_remote_port');
+    
+    const systemPairingTLS = document.getElementById('system_pairing_enable_tls');
+
+    // Function to enable or disable the select element based on the selected radio button
+    function toggleSelect() {
+        systemPairingRadio1.disabled = !systemPairingEnable.checked;
+        systemPairingRadio2.disabled = !systemPairingEnable.checked;
+        systemPairingTLS.disabled = !systemPairingEnable.checked;
+        if (systemPairingRadio2.checked && systemPairingEnable.checked) 
+            systemPairingIP.disabled = false;
+        else 
+            systemPairingIP.disabled = true;
+        if (systemPairingRadio2.checked && systemPairingEnable.checked) 
+            systemPairingPort.disabled = false;
+        else 
+            systemPairingPort.disabled = true;
+    }
+    
+    // Add event listeners to all radio buttons
+    systemPairingEnable.addEventListener('change', toggleSelect);
+    systemPairingRadio1.addEventListener('change', toggleSelect);
+    systemPairingRadio2.addEventListener('change', toggleSelect);
+
+    // Initialize the state on page load
+    document.addEventListener('DOMContentLoaded', () => {
+        toggleSelect();
+    });
+</script>    
     
 
 <?php $con->close(); ?>

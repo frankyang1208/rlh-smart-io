@@ -8,28 +8,28 @@ $current_user = $_SESSION['id']; // we need to know who the user is to see if th
 // get the page we're on
 $page = $_SERVER['REQUEST_URI'];
 $current_page = 0;
-if ($page == '/input-1.php') {
+if ($page == '/output-1.php') {
     $current_page = 1;
 }
-else if ($page == '/input-2.php') {
+else if ($page == '/output-2.php') {
     $current_page = 2;
 }
-else if ($page == '/input-3.php') {
+else if ($page == '/output-3.php') {
     $current_page = 3;
 }
-else if ($page == '/input-4.php') {
+else if ($page == '/output-4.php') {
     $current_page = 4;
 }
-else if ($page == '/input-5.php') {
+else if ($page == '/output-5.php') {
     $current_page = 5;
 }
-else if ($page == '/input-6.php') {
+else if ($page == '/output-6.php') {
     $current_page = 6;
 }
-else if ($page == '/input-7.php') {
+else if ($page == '/output-7.php') {
     $current_page = 7;
 }
-else if ($page == '/input-8.php') {
+else if ($page == '/output-8.php') {
     $current_page = 8;
 }
 else if ($page == '/system-pairing.php') {
@@ -119,56 +119,56 @@ else if ($page == '/network-hostname.php') {
                                             }
                                        ?>
                                        " data-parent="#accordion">
-                <li><a href="input-1.php">Input 1
+                <li><a href="output-1.php">Relay 1
                     <?php
                         if ($current_page == 1) {
                             echo ' <i class="fa fa-fw fa-check"></i>';}
                     ?>
                     </a>
                 </li>
-                <li><a href="input-2.php">Input 2
+                <li><a href="output-2.php">Relay 2
                     <?php
                         if ($current_page == 2) {
                             echo ' <i class="fa fa-fw fa-check"></i>';}
                     ?>
                     </a>
                 </li>
-                <li><a href="input-3.php">Input 3
+                <li><a href="output-3.php">Relay 3
                     <?php
                         if ($current_page == 3) {
                             echo ' <i class="fa fa-fw fa-check"></i>';}
                     ?>
                     </a>
                 </li>
-                <li><a href="input-4.php">Input 4
+                <li><a href="output-4.php">Relay 4
                     <?php
                         if ($current_page == 4) {
                             echo ' <i class="fa fa-fw fa-check"></i>';}
                     ?>
                     </a>
                 </li>
-                <li><a href="input-5.php">Input 5
+                <li><a href="output-5.php">Relay 5
                     <?php
                         if ($current_page == 5) {
                             echo ' <i class="fa fa-fw fa-check"></i>';}
                     ?>
                     </a>
                 </li>
-                <li><a href="input-6.php">Input 6
+                <li><a href="output-6.php">Relay 6
                     <?php
                         if ($current_page == 6) {
                             echo ' <i class="fa fa-fw fa-check"></i>';}
                     ?>
                     </a>
                 </li>
-                <li><a href="input-7.php">Input 7
+                <li><a href="output-7.php">Relay 7
                     <?php
                         if ($current_page == 7) {
                             echo ' <i class="fa fa-fw fa-check"></i>';}
                     ?>
                     </a>
                 </li>
-                <li><a href="input-8.php">Input 8
+                <li><a href="output-8.php">Relay 8
                     <?php
                         if ($current_page == 8) {
                             echo ' <i class="fa fa-fw fa-check"></i>';}
