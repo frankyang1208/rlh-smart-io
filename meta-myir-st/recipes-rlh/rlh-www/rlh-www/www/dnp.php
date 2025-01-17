@@ -31,12 +31,12 @@ $enable_dnp_v3 = $row['link'];
 $dnp_port = $row['dnp_port'];
 $source = $row['src_addr'];
 $destination = $row['dst_addr'];
-$class_di = $row['di'];
+//$class_di = $row['di'];
 $enable_send = $row['unsolicited'];
 $enable_sync_time = $row['synctime'];
 $timout = $row['timeout'];
-$static_type = $row['static_type'];
-$event_type = $row['event_type'];
+//$static_type = $row['static_type'];
+//$event_type = $row['event_type'];
 $crypto = $row['crypto'];
 
 if ($enable_dnp_v3 == 1) {
@@ -57,65 +57,6 @@ else {
     $crypto_message = 'DNPv3 Encryption is disabled';
     $chosen16 = 'selected="selected"'; 
     $chosen17 = '';    
-}
-
-if ($static_type == 0) {
-    $static_type_message = 'BI static object type is Binary Input (g1v1)';    
-    $chosen9 = 'selected="selected"';
-    $chosen10 = '';
-}
-else {
-    $static_type_message = 'BI static object type is Binary Input Status(g1v2)';    
-    $chosen9  = '';
-    $chosen10 = 'selected="selected"'; 
-}
-
-if ($event_type == 0) {
-    $event_type_message = 'BI event object type is Binary Input Change No time (g2v1)';    
-    $chosen11 = 'selected="selected"';
-    $chosen12 = '';
-    $chosen13 = '';
-}
-else if ($event_type == 1) {
-    $event_type_message = 'DI event object type is Binary Input Change with time (g2v2)';     
-    $chosen11 = '';
-    $chosen12 = 'selected="selected"';
-    $chosen13 = '';  
-}
-else {
-    $event_type_message = 'BI event object type is Binary Input Change Relative time (g2v3)';   
-    $chosen11 = '';
-    $chosen12 = '';
-    $chosen13 = 'selected="selected"';     
-}
-
-if ($class_di == 0) {
-    $di_message = 'DI in Class is class 0';
-    $chosen3 = 'selected="selected"';
-    $chosen4 = '';
-    $chosen5 = '';
-    $chosen6 = '';
-}
-else if ($class_di == 1) {
-    $di_message = 'DI in Class is class 1';
-    $chosen3 = '';
-    $chosen4 = 'selected="selected"';
-    $chosen5 = '';
-    $chosen6 = '';
-}
-else if ($class_di == 2) {
-    $di_message = 'DI in Class is class 2';
-    $chosen3 = '';
-    $chosen4 = '';
-    $chosen5 = 'selected="selected"';
-    $chosen6 = '';
-}
-else {
-    $di_message = 'DI in Class is class 3';
-    $chosen3 = '';
-    $chosen4 = '';
-    $chosen5 = '';
-    $chosen6 = 'selected="selected"';
 }
 
 if ($enable_send == 1) {
@@ -184,12 +125,6 @@ else {
                 <br>
                 &nbsp;&nbsp;&nbsp;<?php echo $crypto_message; ?>
                 <br>
-                &nbsp;&nbsp;&nbsp;<?php echo $static_type_message; ?>
-                <br>
-                &nbsp;&nbsp;&nbsp;<?php echo $event_type_message; ?>
-                <br>
-                &nbsp;&nbsp;&nbsp;<?php echo $di_message; ?>
-                <br>
                 &nbsp;&nbsp;&nbsp;<?php echo $enable_send_message; ?>
                 <br>
                 &nbsp;&nbsp;&nbsp;<?php echo $enable_sync_time_message ?>
@@ -250,41 +185,6 @@ else {
 		            
 		            <hr>
                     
-                    
-                    <div class="form-group row">
-		                <label for="static_object_type" class="col-sm-2 col-form-label"> BI Static Object Type:</label>
-                        <div class="col-sm-10">
-                            <select class="form-control default_select" id="static_object_type" name="static_object_type">
-                                    <option id="static_object_type_0" value="0" <?php echo $chosen9; ?>>Binary Input (g1v1)</option>
-                                    <option id="static_object_type_1" value="1" <?php echo $chosen10; ?>>Binary Input Status (g1v2)</option>
-                            </select>
-                        </div>
-		            </div>
-                    
-                    <div class="form-group row">
-		                <label for="event_object_type" class="col-sm-2 col-form-label"> BI Event Object Type:</label>
-                        <div class="col-sm-10">
-                            <select class="form-control default_select" id="event_object_type" name="event_object_type">
-                                    <option id="event_object_type_0" value="0" <?php echo $chosen11; ?>>Binary Input Change No Time (g2v1)</option>
-                                    <option id="event_object_type_1" value="1" <?php echo $chosen12; ?>>Binary Input Change with Time (g2v2)</option>
-                                    <option id="event_object_type_2" value="2" <?php echo $chosen13; ?>>Binary Input Change Relative Time (g2v3)</option>
-                            </select>
-                        </div>
-		            </div>
-                    
-                    <div class="form-group row">
-		                <label for="dnp_object_class" class="col-sm-2 col-form-label"> BI in Class:</label>
-                        <div class="col-sm-10">
-                            <select class="form-control default_select" id="dnp_object_class" name="dnp_object_class">
-                                    <option id="dnp_object_class_0" value="0" <?php echo $chosen3; ?>>Class 0 (static data)</option>
-                                    <option id="dnp_object_class_1" value="1" <?php echo $chosen4; ?>>Class 1 (event data)</option>
-                                    <option id="dnp_object_class_2" value="2" <?php echo $chosen5; ?>>Class 2 (event data)</option>
-                                    <option id="dnp_object_class_3" value="3" <?php echo $chosen6; ?>>Class 3 (event data)</option>
-                            </select>
-                        </div>
-		            </div>
-                    
-                    
                     <div class="form-group row">
 		                <label for="dnp_unsolicited_messages" class="col-sm-2 col-form-label"> Send Unsolicited Messages:</label>
                         <div class="col-sm-10">
@@ -302,6 +202,25 @@ else {
 		                </div>
 		            </div>
                     
+                    <hr>
+                    
+                    <div class="form-group row">
+                        <label class="col-sm-2 col-form-label">Features Covered:</label>
+		                <div class="col-sm-10">
+                           <p>
+                           <strong>- Binary Output Variations:</strong> <br>
+                           <span style="padding-left: 20px;">- CROB (Object 12, Variations 1 and 2)</span><br>
+                           <span style="padding-left: 20px;">- Binary Output Status (Object 10, Variations 1 and 2).</span><br>
+                           <strong>- Command Modes:</strong><br> 
+                           <span style="padding-left: 20px;">- LATCH_ON, LATCH_OFF, PULSE_ON, PULSE_OFF.</span><br>
+                           <strong>- Select-Operate Model:</strong><br>
+                           <span style="padding-left: 20px;">Select validates the request, Operate performs the action.</span>
+                           </p>
+		                </div>
+		            </div>
+                    
+                    
+                    
                     <div class="card-footer bg-white">
                         <button type="submit" id="save_button" class="btn btn-primary btn-lg" name="submit">Save</button>
                     </div>
@@ -310,6 +229,35 @@ else {
 		    </div>
         </div>
     </div>
+    
+<script>
+    // Get references to all radio buttons and the select element
+    const dnpEnable      = document.getElementById('dnp_enable');
+    const dnpPort        = document.getElementById('dnp_port');
+    const dnpEncryption  = document.getElementById('dnp_encryption');
+    const dnpSource      = document.getElementById('dnp_source');
+    const dnpDestination = document.getElementById('dnp_destination');
+    const dnpUnsolicited = document.getElementById('dnp_unsolicited_messages');
+    const dnpTimeout     = document.getElementById('dnp_timeout');
+   
+    // Function to enable or disable the select element based on the selected radio button
+    function toggleSelect() {
+        dnpPort.disabled = !dnpEnable.checked;
+        dnpEncryption.disabled = !dnpEnable.checked; 
+        dnpSource.disabled = !dnpEnable.checked;     
+        dnpDestination.disabled = !dnpEnable.checked;
+        dnpUnsolicited.disabled = !dnpEnable.checked;
+        dnpTimeout.disabled = !dnpEnable.checked;    
+    }
+
+    // Add event listeners to all radio buttons
+    dnpEnable.addEventListener('change', toggleSelect);
+
+    // Initialize the state on page load
+    document.addEventListener('DOMContentLoaded', () => {
+        toggleSelect();
+    });
+</script>        
     
 <?php $con->close(); ?>
 

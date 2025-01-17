@@ -13,11 +13,6 @@ if ($_SESSION['id'] == 2) { // user is the guest and can only view the overview 
 	exit();
 }
 
-
-
-
-
-
 // Try and connect using the info above.
 $con = mysqli_connect($DATABASE_HOST, $DATABASE_USER, $DATABASE_PASS, $DATABASE_NAME);
 if (mysqli_connect_errno()) {
@@ -25,9 +20,8 @@ if (mysqli_connect_errno()) {
 	die ('Failed to connect to MySQL: ' . mysqli_connect_error());
 }
 
-
 // get current values for page (modbus table)
-$sql = "SELECT * FROM modbus_conf FOR UPDATE;";
+$sql = "SELECT * FROM modbus_conf;";
 $results1 = mysqli_query($con, $sql);
 $row1 = mysqli_fetch_assoc($results1);
 
@@ -36,48 +30,50 @@ $enable_modbus_tcp = $row1['modbus'];
 $tcp_port    = $row1['modbus_port'];
 
 // get current values for modbus function conf (modbus table)
-$sql = "SELECT * FROM modbus_func_conf FOR UPDATE;";
+$sql = "SELECT * FROM modbus_func_conf;";
 $results2 = mysqli_query($con, $sql);
 $row2 = mysqli_fetch_assoc($results2);
 
-    // f1
-    $f1_address  = $row2['f1_addr'];
-    $f1_quantity = $row2['f1_quantity'];
-    if ($f1_address != '') { // not empty
-        $f1_address_plc = '0' . $f1_address; // output plc
-    }
-    else {
-        $f1_address_plc = '00000'; // output generic for plc
+function formatPLCNumber($type, $number) {
+    // Validate input
+    if (!is_numeric($number) || $number < 0) {
+        throw new InvalidArgumentException('The number must be a non-negative integer.');
     }
 
-    // f2
-    $f2_address  = $row2['f2_addr'];
-    $f2_quantity = $row2['f2_quantity'];
-    if ($f2_address != '') { // not empty
-        $f2_address_plc = '1' . $f2_address; // output plc
-    }
-    else {
-        $f2_address_plc = '10000'; // output generic for plc
+    // Add 1 to the number
+    $adjusted_number = $number + 1;
+
+    // Determine the prefix based on the type
+    $prefix = ($type == 0) ? '1' : '4';
+
+    // Determine the bit width and format the number
+    if (strlen((string)$adjusted_number) <= 4) {
+        $formatted_number = $prefix . str_pad($adjusted_number, 4, '0', STR_PAD_LEFT);
+    } else {
+        $formatted_number = $prefix . str_pad($adjusted_number, 5, '0', STR_PAD_LEFT);
     }
 
-    // f3
-    $f3_address  = $row2['f3_addr'];
-    $f3_quantity = $row2['f3_quantity'];
-    if ($f3_address != '') { // not empty
-        $f3_address_plc = '4' . $f3_address; // output plc
+    return $formatted_number;
+}
+
+    // f5
+    $f5_address  = $row2['f5_addr'];
+   // $f5_quantity = $row2['f5_quantity'];
+    if ($f5_address != '') { // not empty
+        $f5_address_plc = formatPLCNumber(0, $f5_address);
     }
     else {
-        $f3_address_plc = '40000'; // output generic for plc
+        $f5_address_plc = '10001'; // output generic for plc
     }
 
-    // f4
-    $f4_address  = $row2['f4_addr'];
-    $f4_quantity = $row2['f4_quantity'];
-    if ($f4_address != '') { // not empty
-        $f4_address_plc = '3' . $f4_address; // output plc
+    // f6
+    $f6_address  = $row2['f6_addr'];
+  //  $f6_quantity = $row2['f6_quantity'];
+    if ($f6_address != '') { // not empty
+        $f6_address_plc = formatPLCNumber(1, $f6_address);
     }
     else {
-        $f4_address_plc = '30000'; // output generic for plc
+        $f6_address_plc = '40001'; // output generic for plc
     }
 
 
@@ -132,10 +128,6 @@ else {
             <!-- form -->
 			<div class="card mb-4">
 		        <div class="card-body">
-                    
-                    <p><strong>Current Status: </strong><?php echo $enable_modbus_tcp_message; ?></p>
-                    <hr>
-                    
 		            <form action="_assets/admin/admin-modbus-tcp.php"  method="post">
 			            
                         <!-- first section -->
@@ -152,9 +144,9 @@ else {
 		                </div>
                         
                         <div class="form-group row">
-		                    <label for="modbus_tcp_port" class="col-sm-2 col-form-label">TCP Port:</label>
+		                    <label class="col-sm-2 col-form-label">TCP Port:</label>
 		                    <div class="col-sm-10">
-		                        <input type="number" class="form-control" id="modbus_tcp_port" name="modbus_tcp_port" value="<?php echo $tcp_port; ?>" min="0" max="9998">
+		                        <input type="number" class="form-control" id="modbus_tcp_port" name="modbus_tcp_port" value="<?php echo $tcp_port; ?>" min="0" max="65535">
 		                    </div>
 		                </div>
 		                
@@ -163,86 +155,62 @@ else {
                         <!-- second section -->
 		                <div class="form-group row"> <!-- title row -->
 			                <div class="col-sm-12">
-				                <h5 class="bold">Function 01 Coil Status (0x)</h5>
+				                <h5 class="bold">Function 5 Write Single Coil</h5>
+                                <h5 class="bold">Function 15 Write Multiple Coils</h5>
 			                </div>
 		                </div>
 		                
 		                <div class="form-group row">
-		                    <label for="modbus_f1_addr" class="col-sm-2 col-form-label">Address:</label>
+		                    <label class="col-sm-2 col-form-label">Address:</label>
 		                    <div class="col-sm-10">
-		                        <input type="number" class="form-control" id="modbus_f1_addr" name="modbus_f1_addr" value="<?php echo $f1_address; ?>" min="0" max="9998"> (PLC address: <?php echo $f1_address_plc; ?>)
+		                        <input type="number" class="form-control" id="modbus_f5_addr" name="modbus_f5_addr" value="<?php echo $f5_address; ?>" min="0" max="65535"> (PLC address: <?php echo $f5_address_plc; ?>)
 		                    </div>
 		                </div>
+                        <!--
 				        <div class="form-group row">
-		                    <label for="modbus_f1_quantity" class="col-sm-2 col-form-label">Quantity :</label>
+		                    <label class="col-sm-2 col-form-label">Quantity :</label>
 		                    <div class="col-sm-10">
-		                        <input type="number" class="form-control" id="modbus_f1_quantity" name="modbus_f1_quantity" value="<?php echo $f1_quantity; ?>" min="1" max="8">
-		                    </div>
-		                </div>
-						
-				<hr>
-						
-				        <div class="form-group row"> <!-- title row -->
-			                <div class="col-sm-12">
-				                <h5 class="bold">Function 02 Input Status (1x)</h5>
-			                </div>
-		                </div>
-		                
-		                <div class="form-group row">
-		                    <label for="modbus_f2_addr" class="col-sm-2 col-form-label">Address:</label>
-		                    <div class="col-sm-10">
-		                        <input type="number" class="form-control" id="modbus_f2_addr" name="modbus_f2_addr" value="<?php echo $f2_address; ?>" min="0" max="9998"> (PLC address: <?php echo $f2_address_plc; ?>)
-		                    </div>
-		                </div>
-				        <div class="form-group row">
-		                    <label for="modbus_f2_quantity" class="col-sm-2 col-form-label">Quantity :</label>
-		                    <div class="col-sm-10">
-		                        <input type="number" class="form-control" id="modbus_f2_quantity" name="modbus_f2_quantity" value="<?php echo $f2_quantity; ?>" min="1" max="8">
+		                        <input type="number" class="form-control" id="modbus_f5_quantity" name="modbus_f5_quantity" value="<?php echo $f5_quantity; ?>" min="1" max="8">
 		                    </div>
 		                </div>
                         
-                                <hr>
+				        <hr>
 						
-				        <div class="form-group row"> <!-- title row -->
+				        <div class="form-group row"> 
 			                <div class="col-sm-12">
-				                <h5 class="bold">Function 03 Holding Registers (4x)</h5>
+				                <h5 class="bold">Function 15 Write Multiple Coils</h5>
 			                </div>
 		                </div>
 		                
 		                <div class="form-group row">
-		                    <label for="modbus_f3_addr" class="col-sm-2 col-form-label">Address:</label>
+		                    <label class="col-sm-2 col-form-label">Address:</label>
 		                    <div class="col-sm-10">
-		                        <input type="number" class="form-control" id="modbus_f3_addr" name="modbus_f3_addr" value="<?php echo $f3_address; ?>" min="0" max="9998"> (PLC address: <?php echo $f3_address_plc; ?>)
+		                        <input type="number" class="form-control" id="modbus_f15_addr" name="modbus_f15_addr" value="<?php echo $f15_address; ?>" min="0" max="65535"> (PLC address: <?php echo $f15_address_plc; ?>)
 		                    </div>
 		                </div>
-						<div class="form-group row">
-		                    <label for="modbus_f3_quantity" class="col-sm-2 col-form-label">Quantity :</label>
+                       
+				        <div class="form-group row">
+		                    <label class="col-sm-2 col-form-label">Quantity:</label>
 		                    <div class="col-sm-10">
-		                        <input type="number" class="form-control" id="modbus_f3_quantity" name="modbus_f3_quantity" value="<?php echo $f3_quantity; ?>" min="1" max="8">
+		                        <input type="number" class="form-control" id="modbus_f15_quantity" name="modbus_f15_quantity" value="<?php echo $f15_quantity; ?>" min="1" max="8">
+		                    </div>
+		                </div>
+                        -->
+                                <hr>
+				        <div class="form-group row"> 
+			                <div class="col-sm-12">
+				                <h5 class="bold">Function 6 Write Single Register</h5>
+                                <h5 class="bold">Function 16 Write Multiple Registers</h5>
+			                </div>
+		                </div>
+		                
+		                <div class="form-group row">
+		                    <label class="col-sm-2 col-form-label">Address:</label>
+		                    <div class="col-sm-10">
+		                        <input type="number" class="form-control" id="modbus_f6_addr" name="modbus_f6_addr" value="<?php echo $f6_address; ?>" min="0" max="65535"> (PLC address: <?php echo $f6_address_plc; ?>)
 		                    </div>
 		                </div>
                         
-                                <hr>
-						
-				        <div class="form-group row"> <!-- title row -->
-			                <div class="col-sm-12">
-				                <h5 class="bold">Function 04 Input Registers (3x)</h5>
-			                </div>
-		                </div>
-		                
-		                <div class="form-group row">
-		                    <label for="modbus_f4_addr" class="col-sm-2 col-form-label">Address:</label>
-		                    <div class="col-sm-10">
-		                        <input type="number" class="form-control" id="modbus_f4_addr" name="modbus_f4_addr" value="<?php echo $f4_address; ?>" min="0" max="9998"> (PLC address: <?php echo $f4_address_plc; ?>)
-		                    </div>
-		                </div>
-				        <div class="form-group row">
-		                    <label for="modbus_f4_quantity" class="col-sm-2 col-form-label">Quantity :</label>
-		                    <div class="col-sm-10">
-		                        <input type="number" class="form-control" id="modbus_f4_quantity" name="modbus_f4_quantity" value="<?php echo $f4_quantity; ?>" min="1" max="8">
-		                    </div>
-		                </div>        
-		                
 		                <div class="card-footer bg-white">
                             <button type="submit" id="save_button" class="btn btn-primary btn-lg" name="submit">Save</button>
                         </div>
@@ -256,6 +224,42 @@ else {
         </div>
         
     </div>
+    
+    
+<script>
+    // Get references to all radio buttons and the select element
+    const modbusTcpenable = document.getElementById('modbus_tcp_enable');
+    const modbusTcpport = document.getElementById('modbus_tcp_port');
+    const modbusF5addr = document.getElementById('modbus_f5_addr');
+    //const modbusF5quantity = document.getElementById('modbus_f5_quantity');
+    const modbusF6addr = document.getElementById('modbus_f6_addr');
+    //const modbusF6quantity = document.getElementById('modbus_f6_quantity');
+    //const modbusF15addr = document.getElementById('modbus_f15_addr');
+    //const modbusF15quantity = document.getElementById('modbus_f15_quantity');
+    //const modbusF16addr = document.getElementById('modbus_f16_addr');
+    //const modbusF16quantity = document.getElementById('modbus_f16_quantity');
+
+    // Function to enable or disable the select element based on the selected radio button
+    function toggleSelect() {
+        modbusTcpport.disabled = !modbusTcpenable.checked;
+        modbusF5addr.disabled = !modbusTcpenable.checked;
+       // modbusF5quantity.disabled = !modbusTcpenable.checked;
+        modbusF6addr.disabled = !modbusTcpenable.checked;
+        //modbusF6quantity.disabled = !modbusTcpenable.checked;
+        //modbusF15addr.disabled = !modbusTcpenable.checked;
+        //modbusF15quantity.disabled = !modbusTcpenable.checked;
+        //modbusF16addr.disabled = !modbusTcpenable.checked;
+        //modbusF16quantity.disabled = !modbusTcpenable.checked;
+    }
+
+    // Add event listeners to all radio buttons
+    modbusTcpenable.addEventListener('change', toggleSelect);
+
+    // Initialize the state on page load
+    document.addEventListener('DOMContentLoaded', () => {
+        toggleSelect();
+    });
+</script>    
 
 <?php $con->close(); ?>    
     
