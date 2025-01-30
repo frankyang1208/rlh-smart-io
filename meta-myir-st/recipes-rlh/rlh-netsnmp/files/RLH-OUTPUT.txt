@@ -1,0 +1,3291 @@
+
+RLH-OUTPUT DEFINITIONS ::= BEGIN
+              IMPORTS
+                    enterprises, OBJECT-TYPE, NetworkAddress, IpAddress,
+                    Counter, Gauge, TimeTicks
+                    FROM RFC1155-SMI
+                    DisplayString, ifIndex, ipAdEntAddr, ipRouteDest, tcpConnLocalAddress,
+                    tcpConnLocalPort, tcpConnRemAddress, tcpConnRemPort
+                    FROM RFC1213-MIB;
+                    
+
+              rlh MODULE-IDENTITY
+                  LAST-UPDATED "201405010000Z"
+                  ORGANIZATION "RLH Industries, Inc"
+                  CONTACT-INFO
+                                "www.fiberopticlink.com; 
+                                Address: 936 N. Main St, CA 92867
+                                Phone:  Local (714)532-1672
+                                        Toll Free (800)877-1672
+                                Fax:    (714)532-1885"
+                                
+                  DESCRIPTION
+                      "RLH Industries, Inc, Designs, engineers, and manufactures fiber optic links and fiber optic products, 
+                       equipment, enclosures, cable and supplies for the telecommunications, networking, 
+                       power, automation and control, and general commercial industries."
+              
+              	REVISION 	"201405010000Z"
+              	DESCRIPTION
+                      "The MIB module for SMIv2."
+                ::= {  enterprises 38714 } 
+                
+               smartCommonConfig    OBJECT IDENTIFIER ::= { rlh 1 }   
+               smartOutput           OBJECT IDENTIFIER ::= { rlh 4 }
+               networkConfig          OBJECT IDENTIFIER ::=  { smartCommonConfig 1 }
+                    copperConfig       OBJECT IDENTIFIER ::=  { networkConfig 1 }
+                    fiberConfig        OBJECT IDENTIFIER ::=  { networkConfig 2 }
+               webConfig              OBJECT IDENTIFIER ::=  { smartCommonConfig 2 }
+               smtpConfig             OBJECT IDENTIFIER ::=  { smartCommonConfig 3 }
+               ntpConfig              OBJECT IDENTIFIER ::=  { smartCommonConfig 4 }
+               snmpConfig             OBJECT IDENTIFIER ::=  { smartCommonConfig 5 }
+                    snmpPort                OBJECT IDENTIFIER ::=  { snmpConfig 1 }
+                    snmpv2Config            OBJECT IDENTIFIER ::=  { snmpConfig 2 }
+                    viewConfig              OBJECT IDENTIFIER ::=  { snmpConfig 3 }
+                    userConfig              OBJECT IDENTIFIER ::=  { snmpConfig 4 }
+                    trapConfig              OBJECT IDENTIFIER ::=  { snmpConfig 5 }
+                            trapSnmpv2          OBJECT IDENTIFIER ::=  { trapConfig 1 }
+                            trapSnmpv3          OBJECT IDENTIFIER ::=  { trapConfig 2 }
+                    trapReceiverConfig      OBJECT IDENTIFIER ::=  { snmpConfig 7 }
+                            trapReceiverSnmpv1v2c       OBJECT IDENTIFIER ::=  { trapReceiverConfig 2 }
+                            trapReceiverSnmpv3          OBJECT IDENTIFIER ::=  { trapReceiverConfig 3 }         
+               dnpv3Config            OBJECT IDENTIFIER ::=  { smartCommonConfig 6 }
+               modbusConfig           OBJECT IDENTIFIER ::=  { smartCommonConfig 7 }
+               sysConfig              OBJECT IDENTIFIER ::=  { smartCommonConfig 8 }
+                    generateCerts           OBJECT IDENTIFIER ::=  { sysConfig 1 }
+                    deleteCerts             OBJECT IDENTIFIER ::=  { sysConfig 2 }
+                    restoreFactory          OBJECT IDENTIFIER ::=  { sysConfig 3 }
+                    restartDevice           OBJECT IDENTIFIER ::=  { sysConfig 4 }
+               
+               
+       -------------------------------------------------------------------------------------------------------
+       --------------- The below is for Smart-INPUT device.  ---------------------------------------------
+       -------------------------------------------------------------------------------------------------------
+               
+              deviceName          OBJECT-TYPE
+                                   SYNTAX  OCTET STRING (SIZE (0..64))
+                                   MAX-ACCESS read-only
+                                   STATUS current
+                                   DESCRIPTION
+                                       "Device Name"
+                                   ::= { smartOutput 1 }
+                           
+               deviceVersion      OBJECT-TYPE
+                                   SYNTAX  OCTET STRING (SIZE (0..64))
+                                   MAX-ACCESS read-only
+                                   STATUS current
+                                   DESCRIPTION
+                                       "Device Version"
+                                   ::= { smartOutput 2 }
+                                   
+               outputState                 OBJECT IDENTIFIER ::=  { smartOutput 3 }    
+               outputConfig                OBJECT IDENTIFIER ::=  { smartOutput 4 }
+                       output1Config                  OBJECT IDENTIFIER ::=  { outputConfig 1 }
+                              output1TrapOn                OBJECT IDENTIFIER ::=  { output1Config 8 }
+                                    output1TrapOnSnmpv1             OBJECT IDENTIFIER ::=  { output1TrapOn 3 }
+                                    output1TrapOnSnmpv2c            OBJECT IDENTIFIER ::=  { output1TrapOn 4 }
+                                    output1TrapOnSnmpv3             OBJECT IDENTIFIER ::=  { output1TrapOn 5 }
+                              output1TrapOff               OBJECT IDENTIFIER ::=  { output1Config 9 }
+                                    output1TrapOffSnmpv1             OBJECT IDENTIFIER ::=  { output1TrapOff 3 }
+                                    output1TrapOffSnmpv2c            OBJECT IDENTIFIER ::=  { output1TrapOff 4 }
+                                    output1TrapOffSnmpv3             OBJECT IDENTIFIER ::=  { output1TrapOff 5 }      
+                       output2Config                  OBJECT IDENTIFIER ::=  { outputConfig 2 }
+                              output2TrapOn                OBJECT IDENTIFIER ::=  { output2Config 8 }
+                                    output2TrapOnSnmpv1             OBJECT IDENTIFIER ::=  { output2TrapOn 3 }
+                                    output2TrapOnSnmpv2c            OBJECT IDENTIFIER ::=  { output2TrapOn 4 }
+                                    output2TrapOnSnmpv3             OBJECT IDENTIFIER ::=  { output2TrapOn 5 }
+                              output2TrapOff               OBJECT IDENTIFIER ::=  { output2Config 9 }
+                                    output2TrapOffSnmpv1             OBJECT IDENTIFIER ::=  { output2TrapOff 3 }
+                                    output2TrapOffSnmpv2c            OBJECT IDENTIFIER ::=  { output2TrapOff 4 }
+                                    output2TrapOffSnmpv3             OBJECT IDENTIFIER ::=  { output2TrapOff 5 } 
+                       output3Config                  OBJECT IDENTIFIER ::=  { outputConfig 3 }
+                              output3TrapOn                OBJECT IDENTIFIER ::=  { output3Config 8 }
+                                    output3TrapOnSnmpv1             OBJECT IDENTIFIER ::=  { output3TrapOn 3 }
+                                    output3TrapOnSnmpv2c            OBJECT IDENTIFIER ::=  { output3TrapOn 4 }
+                                    output3TrapOnSnmpv3             OBJECT IDENTIFIER ::=  { output3TrapOn 5 }
+                              output3TrapOff               OBJECT IDENTIFIER ::=  { output3Config 9 }
+                                    output3TrapOffSnmpv1             OBJECT IDENTIFIER ::=  { output3TrapOff 3 }
+                                    output3TrapOffSnmpv2c            OBJECT IDENTIFIER ::=  { output3TrapOff 4 }
+                                    output3TrapOffSnmpv3             OBJECT IDENTIFIER ::=  { output3TrapOff 5 } 
+                       output4Config                  OBJECT IDENTIFIER ::=  { outputConfig 4 }
+                             output4TrapOn                OBJECT IDENTIFIER ::=  { output4Config 8 }
+                                    output4TrapOnSnmpv1             OBJECT IDENTIFIER ::=  { output4TrapOn 3 }
+                                    output4TrapOnSnmpv2c            OBJECT IDENTIFIER ::=  { output4TrapOn 4 }
+                                    output4TrapOnSnmpv3             OBJECT IDENTIFIER ::=  { output4TrapOn 5 }
+                              output4TrapOff               OBJECT IDENTIFIER ::=  { output4Config 9 }
+                                    output4TrapOffSnmpv1             OBJECT IDENTIFIER ::=  { output4TrapOff 3 }
+                                    output4TrapOffSnmpv2c            OBJECT IDENTIFIER ::=  { output4TrapOff 4 }
+                                    output4TrapOffSnmpv3             OBJECT IDENTIFIER ::=  { output4TrapOff 5 } 
+                       output5Config                  OBJECT IDENTIFIER ::=  { outputConfig 5 }
+                              output5TrapOn                OBJECT IDENTIFIER ::=  { output5Config 8 }
+                                    output5TrapOnSnmpv1             OBJECT IDENTIFIER ::=  { output5TrapOn 3 }
+                                    output5TrapOnSnmpv2c            OBJECT IDENTIFIER ::=  { output5TrapOn 4 }
+                                    output5TrapOnSnmpv3             OBJECT IDENTIFIER ::=  { output5TrapOn 5 }
+                              output5TrapOff               OBJECT IDENTIFIER ::=  { output5Config 9 }
+                                    output5TrapOffSnmpv1             OBJECT IDENTIFIER ::=  { output5TrapOff 3 }
+                                    output5TrapOffSnmpv2c            OBJECT IDENTIFIER ::=  { output5TrapOff 4 }
+                                    output5TrapOffSnmpv3             OBJECT IDENTIFIER ::=  { output5TrapOff 5 } 
+                       output6Config                  OBJECT IDENTIFIER ::=  { outputConfig 6 }
+                              output6TrapOn                OBJECT IDENTIFIER ::=  { output6Config 8 }
+                                    output6TrapOnSnmpv1             OBJECT IDENTIFIER ::=  { output6TrapOn 3 }
+                                    output6TrapOnSnmpv2c            OBJECT IDENTIFIER ::=  { output6TrapOn 4 }
+                                    output6TrapOnSnmpv3             OBJECT IDENTIFIER ::=  { output6TrapOn 5 }
+                              output6TrapOff               OBJECT IDENTIFIER ::=  { output6Config 9 }
+                                    output6TrapOffSnmpv1             OBJECT IDENTIFIER ::=  { output6TrapOff 3 }
+                                    output6TrapOffSnmpv2c            OBJECT IDENTIFIER ::=  { output6TrapOff 4 }
+                                    output6TrapOffSnmpv3             OBJECT IDENTIFIER ::=  { output6TrapOff 5 } 
+                       output7Config                  OBJECT IDENTIFIER ::=  { outputConfig 7 }
+                              output7TrapOn                OBJECT IDENTIFIER ::=  { output7Config 8 }
+                                    output7TrapOnSnmpv1             OBJECT IDENTIFIER ::=  { output7TrapOn 3 }
+                                    output7TrapOnSnmpv2c            OBJECT IDENTIFIER ::=  { output7TrapOn 4 }
+                                    output7TrapOnSnmpv3             OBJECT IDENTIFIER ::=  { output7TrapOn 5 }
+                              output7TrapOff               OBJECT IDENTIFIER ::=  { output7Config 9 }
+                                    output7TrapOffSnmpv1             OBJECT IDENTIFIER ::=  { output7TrapOff 3 }
+                                    output7TrapOffSnmpv2c            OBJECT IDENTIFIER ::=  { output7TrapOff 4 }
+                                    output7TrapOffSnmpv3             OBJECT IDENTIFIER ::=  { output7TrapOff 5 } 
+                       output8Config                  OBJECT IDENTIFIER ::=  { outputConfig 8 } 
+                              output8TrapOn                OBJECT IDENTIFIER ::=  { output8Config 8 }
+                                    output8TrapOnSnmpv1             OBJECT IDENTIFIER ::=  { output8TrapOn 3 }
+                                    output8TrapOnSnmpv2c            OBJECT IDENTIFIER ::=  { output8TrapOn 4 }
+                                    output8TrapOnSnmpv3             OBJECT IDENTIFIER ::=  { output8TrapOn 5 }
+                              output8TrapOff               OBJECT IDENTIFIER ::=  { output8Config 9 }
+                                    output8TrapOffSnmpv1             OBJECT IDENTIFIER ::=  { output8TrapOff 3 }
+                                    output8TrapOffSnmpv2c            OBJECT IDENTIFIER ::=  { output8TrapOff 4 }
+                                    output8TrapOffSnmpv3             OBJECT IDENTIFIER ::=  { output8TrapOff 5 }                        
+               outputLinkConfig            OBJECT IDENTIFIER ::=  { smartOutput 5 }                       
+                    
+               notification       OBJECT IDENTIFIER ::=  { smartOutput 6 }
+
+               notification1      NOTIFICATION-TYPE
+                    OBJECTS {   
+                        output1name,
+                        output1status
+                       }
+                    STATUS current
+                    DESCRIPTION
+                        ""
+                      ::=   {notification 1}
+                      
+               notification2      NOTIFICATION-TYPE
+                    OBJECTS {   
+                        output2name,
+                        output2status
+                       }
+                    STATUS current
+                    DESCRIPTION
+                        ""
+                      ::=   {notification 2}  
+                      
+              notification3      NOTIFICATION-TYPE
+                    OBJECTS {   
+                        output3name,
+                        output3status
+                       }
+                    STATUS current
+                    DESCRIPTION
+                        ""
+                      ::=   {notification 3}   
+              
+              notification4      NOTIFICATION-TYPE
+                    OBJECTS {   
+                        output4name,
+                        output4status
+                       }
+                    STATUS current
+                    DESCRIPTION
+                        ""
+                      ::=   {notification 4} 
+                      
+              notification5      NOTIFICATION-TYPE
+                    OBJECTS {   
+                        output5name,
+                        output5status
+                       }
+                    STATUS current
+                    DESCRIPTION
+                        ""
+                      ::=   {notification 5} 
+                      
+             notification6      NOTIFICATION-TYPE
+                    OBJECTS {   
+                        output6name,
+                        output6status
+                       }
+                    STATUS current
+                    DESCRIPTION
+                        ""
+                      ::=   {notification 6} 
+                      
+             notification7      NOTIFICATION-TYPE
+                    OBJECTS {   
+                        output7name,
+                        output7status
+                       }
+                    STATUS current
+                    DESCRIPTION
+                        ""
+                      ::=   {notification 7} 
+                      
+             notification8      NOTIFICATION-TYPE
+                    OBJECTS {   
+                        output8name,
+                        output8status
+                       }
+                    STATUS current
+                    DESCRIPTION
+                        ""
+                      ::=   {notification 8}                                                      
+
+               
+            macCopper OBJECT-TYPE
+                SYNTAX      OCTET STRING
+                MAX-ACCESS  read-only
+                STATUS      current
+                DESCRIPTION
+                    "Physical Address for the port, Format: XX-XX-XX-XX-XX-XX."
+                ::= { copperConfig 1 }
+
+            portSpeedCopper OBJECT-TYPE
+                SYNTAX      INTEGER {
+                    autoNegotiation(0), 
+                    tenHalfDuplex(1), 
+                    tenFullDuplex(2), 
+                    hundredHalfDuplex(3), 
+                    hundredFullDuplex(4), 
+                    gigabitFullDuplex(5)
+                }
+                MAX-ACCESS  read-write
+                STATUS      current
+                DESCRIPTION
+                    "Configure the speed and duplex settings for the specified port. Options include:
+                     auto-negotiation, 10 Mbps half-duplex, 10 Mbps full-duplex, 
+                     100 Mbps half-duplex, 100 Mbps full-duplex, and 1000 Mbps full-duplex."
+                ::= { copperConfig 2 }  
+
+            ieee8021xCopper OBJECT-TYPE
+                SYNTAX      INTEGER { 
+                    disable(0), 
+                    enable(1) 
+                }
+                MAX-ACCESS  read-write
+                STATUS      current
+                DESCRIPTION
+                    "Enable or disable IEEE 802.1x security on the port. 
+                     When enabled, the port requires authentication before allowing network access."
+                ::= { copperConfig 3 }  
+
+            authMethodCopper OBJECT-TYPE
+                SYNTAX      INTEGER { 
+                    tls(0), 
+                    ttls(1), 
+                    peap(2), 
+                    md5(3), 
+                    leap(4) 
+                }
+                MAX-ACCESS  read-write
+                STATUS      current
+                DESCRIPTION
+                    "Specifies the authentication method to use: TLS, TTLS, PEAP, MD5, or LEAP."
+                ::= { copperConfig 4 } 
+
+            identityCopper OBJECT-TYPE
+                SYNTAX      OCTET STRING (SIZE (0..64))
+                MAX-ACCESS  read-write
+                STATUS      current
+                DESCRIPTION
+                    "Specifies the identity of the user for authentication."
+                ::= { copperConfig 5 } 
+
+            caCertCopper OBJECT-TYPE
+                SYNTAX      OCTET STRING (SIZE (0..64))
+                MAX-ACCESS  read-only
+                STATUS      current
+                DESCRIPTION
+                    "Indicates whether the file ca.crt exists:
+                     - 'ca.crt is present' if the file exists.
+                     - 'ca.crt is not present' if the file does not exist."
+                ::= { copperConfig 6 } 
+
+            userCertCopper OBJECT-TYPE
+                SYNTAX      OCTET STRING (SIZE (0..64))
+                MAX-ACCESS  read-only
+                STATUS      current
+                DESCRIPTION
+                    "Indicates whether the file client.crt exists:
+                     - 'client.crt is present' if the file exists.
+                     - 'client.crt is not present' if the file does not exist."
+                ::= { copperConfig 7 }                 
+
+            privatekeyCopper OBJECT-TYPE
+                SYNTAX      OCTET STRING (SIZE (0..64))
+                MAX-ACCESS  read-only
+                STATUS      current
+                DESCRIPTION
+                    "Indicates whether the file client.crt exists:
+                     - 'client.key is present' if the file exists.
+                     - 'client.key is not present' if the file does not exist."
+                ::= { copperConfig 8 }
+
+            privateKeyPasswordCopper OBJECT-TYPE
+                SYNTAX      OCTET STRING (SIZE (0..64))
+                MAX-ACCESS  read-write
+                STATUS      current
+                DESCRIPTION
+                    "Specifies the password for the private key used in TLS authentication."
+                ::= { copperConfig 9 }
+
+            anonymousIdentityCopper OBJECT-TYPE
+                SYNTAX      OCTET STRING (SIZE (0..64))
+                MAX-ACCESS  read-write
+                STATUS      current
+                DESCRIPTION
+                    "Specifies the anonymous identity used during the initial authentication phase."
+                ::= { copperConfig 10 }  
+
+            innerAuthenticationMethodCopper OBJECT-TYPE
+                SYNTAX      INTEGER { 
+                    mschapv2(0), 
+                    pap(1), 
+                    chap(2), 
+                    md5(3),
+                    gtc(4)                    
+                }
+                MAX-ACCESS  read-write
+                STATUS      current
+                DESCRIPTION
+                    "Specifies the inner authentication method: MSCHAPv2, PAP, CHAP, GTC or MD5."
+                ::= { copperConfig 11 }               
+
+            enableDhcpCopper OBJECT-TYPE
+                SYNTAX      INTEGER { disable(0), enable(1) }
+                MAX-ACCESS  read-write
+                STATUS      current
+                DESCRIPTION
+                    "Enable or disable DHCP for the port."
+                ::= { copperConfig 12 }
+
+            ipAddressCopper OBJECT-TYPE
+                SYNTAX      IpAddress
+                MAX-ACCESS  read-write
+                STATUS      current
+                DESCRIPTION
+                    "The IP address for the port."
+                ::= { copperConfig 13 }
+
+            gatewayCopper OBJECT-TYPE
+                SYNTAX      IpAddress
+                MAX-ACCESS  read-write
+                STATUS      current
+                DESCRIPTION
+                    "The gateway for the port."
+                ::= { copperConfig 14 }
+
+            subnetMaskCopper OBJECT-TYPE
+                SYNTAX      IpAddress
+                MAX-ACCESS  read-write
+                STATUS      current
+                DESCRIPTION
+                    "The subnet mask for the port."
+                ::= { copperConfig 15 }
+
+            dnsCopper OBJECT-TYPE
+                SYNTAX      IpAddress
+                MAX-ACCESS  read-write
+                STATUS      current
+                DESCRIPTION
+                    "The primary DNS IP address for the port."
+                ::= { copperConfig 16 }
+            
+            copperPortConfig OBJECT-TYPE
+                SYNTAX      INTEGER { Config(1), Save(0) }
+                MAX-ACCESS  read-write
+                STATUS      current
+                DESCRIPTION
+                    "Execute the configuration for the port"
+                ::= { copperConfig 17 }
+                       
+            macFiber OBJECT-TYPE
+                SYNTAX      OCTET STRING
+                MAX-ACCESS  read-only
+                STATUS      current
+                DESCRIPTION
+                    "Physical Address for the port, Format: XX-XX-XX-XX-XX-XX."
+                ::= { fiberConfig 1 }
+
+            portSpeedFiber OBJECT-TYPE
+                SYNTAX      INTEGER {
+                    autoNegotiation(0), 
+                    tenHalfDuplex(1), 
+                    tenFullDuplex(2), 
+                    hundredHalfDuplex(3), 
+                    hundredFullDuplex(4), 
+                    gigabitFullDuplex(5)
+                }
+                MAX-ACCESS  read-write
+                STATUS      current
+                DESCRIPTION
+                    "Configure the speed and duplex settings for the specified port. Options include:
+                     auto-negotiation, 10 Mbps half-duplex, 10 Mbps full-duplex, 
+                     100 Mbps half-duplex, 100 Mbps full-duplex, and 1000 Mbps full-duplex."
+                ::= { fiberConfig 2 }  
+
+            ieee8021xFiber OBJECT-TYPE
+                SYNTAX      INTEGER { 
+                    disable(0), 
+                    enable(1) 
+                }
+                MAX-ACCESS  read-write
+                STATUS      current
+                DESCRIPTION
+                    "Enable or disable IEEE 802.1x security on the port. 
+                     When enabled, the port requires authentication before allowing network access."
+                ::= { fiberConfig 3 }  
+
+            authMethodFiber OBJECT-TYPE
+                SYNTAX      INTEGER { 
+                    tls(0), 
+                    ttls(1), 
+                    peap(2), 
+                    md5(3), 
+                    leap(4) 
+                }
+                MAX-ACCESS  read-write
+                STATUS      current
+                DESCRIPTION
+                    "Specifies the authentication method to use: TLS, TTLS, PEAP, MD5, or LEAP."
+                ::= { fiberConfig 4 } 
+
+            identityFiber OBJECT-TYPE
+                SYNTAX      OCTET STRING (SIZE (0..64))
+                MAX-ACCESS  read-write
+                STATUS      current
+                DESCRIPTION
+                    "Specifies the identity of the user for authentication."
+                ::= { fiberConfig 5 } 
+
+            caCertFiber OBJECT-TYPE
+                SYNTAX      OCTET STRING (SIZE (0..64))
+                MAX-ACCESS  read-only
+                STATUS      current
+                DESCRIPTION
+                    "Indicates whether the file ca.crt exists:
+                     - 'ca.crt is present' if the file exists.
+                     - 'ca.crt is not present' if the file does not exist."
+                ::= { fiberConfig 6 } 
+
+            userCertFiber OBJECT-TYPE
+                SYNTAX      OCTET STRING (SIZE (0..64))
+                MAX-ACCESS  read-only
+                STATUS      current
+                DESCRIPTION
+                    "Indicates whether the file client.crt exists:
+                     - 'client.crt is present' if the file exists.
+                     - 'client.crt is not present' if the file does not exist."
+                ::= { fiberConfig 7 }                 
+
+            privatekeyFiber OBJECT-TYPE
+                SYNTAX      OCTET STRING (SIZE (0..64))
+                MAX-ACCESS  read-only
+                STATUS      current
+                DESCRIPTION
+                    "Indicates whether the file client.crt exists:
+                     - 'client.key is present' if the file exists.
+                     - 'client.key is not present' if the file does not exist."
+                ::= { fiberConfig 8 }
+
+            privateKeyPasswordFiber OBJECT-TYPE
+                SYNTAX      OCTET STRING (SIZE (0..64))
+                MAX-ACCESS  read-write
+                STATUS      current
+                DESCRIPTION
+                    "Specifies the password for the private key used in TLS authentication."
+                ::= { fiberConfig 9 }
+
+            anonymousIdentityFiber OBJECT-TYPE
+                SYNTAX      OCTET STRING (SIZE (0..64))
+                MAX-ACCESS  read-write
+                STATUS      current
+                DESCRIPTION
+                    "Specifies the anonymous identity used during the initial authentication phase."
+                ::= { fiberConfig 10 }  
+
+            innerAuthenticationMethodFiber OBJECT-TYPE
+                SYNTAX      INTEGER { 
+                    mschapv2(0), 
+                    pap(1), 
+                    chap(2), 
+                    md5(3),
+                    gtc(4)                    
+                }
+                MAX-ACCESS  read-write
+                STATUS      current
+                DESCRIPTION
+                    "Specifies the inner authentication method: MSCHAPv2, PAP, CHAP, GTC or MD5."
+                ::= { fiberConfig 11 }               
+
+            enableDhcpFiber OBJECT-TYPE
+                SYNTAX      INTEGER { disable(0), enable(1) }
+                MAX-ACCESS  read-write
+                STATUS      current
+                DESCRIPTION
+                    "Enable or disable DHCP for the port."
+                ::= { fiberConfig 12 }
+
+            ipAddressFiber OBJECT-TYPE
+                SYNTAX      IpAddress
+                MAX-ACCESS  read-write
+                STATUS      current
+                DESCRIPTION
+                    "The IP address for the port."
+                ::= { fiberConfig 13 }
+
+            gatewayFiber OBJECT-TYPE
+                SYNTAX      IpAddress
+                MAX-ACCESS  read-write
+                STATUS      current
+                DESCRIPTION
+                    "The gateway for the port."
+                ::= { fiberConfig 14 }
+
+            subnetMaskFiber OBJECT-TYPE
+                SYNTAX      IpAddress
+                MAX-ACCESS  read-write
+                STATUS      current
+                DESCRIPTION
+                    "The subnet mask for the port."
+                ::= { fiberConfig 15 }
+
+            dnsFiber OBJECT-TYPE
+                SYNTAX      IpAddress
+                MAX-ACCESS  read-write
+                STATUS      current
+                DESCRIPTION
+                    "The primary DNS IP address for the port."
+                ::= { fiberConfig 16 }
+            
+            fiberPortConfig OBJECT-TYPE
+                SYNTAX      INTEGER { Config(1), Save(0) }
+                MAX-ACCESS  read-write
+                STATUS      current
+                DESCRIPTION
+                    "Execute the configuration for the port"
+                ::= { fiberConfig 17 }
+
+
+            hostName  OBJECT-TYPE
+                SYNTAX  OCTET STRING (SIZE (0..15))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "You can name the host"
+                ::= { networkConfig 3 } 
+
+            httpEnable OBJECT-TYPE
+                SYNTAX INTEGER { disable(0), enable(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Enable or disable HTTP"
+                ::= { webConfig 1 }
+
+            httpPort OBJECT-TYPE
+                SYNTAX INTEGER
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Port number for HTTP"
+                ::= { webConfig 2 }
+
+            httpsEnable OBJECT-TYPE
+                SYNTAX INTEGER { disable(0), enable(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Enable or disable HTTPS"
+                ::= { webConfig 3 }
+
+            httpsPort OBJECT-TYPE
+                SYNTAX INTEGER
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Port number for HTTPS"
+                ::= { webConfig 4 }
+
+            webServerName OBJECT-TYPE
+                SYNTAX OCTET STRING (SIZE (0..100))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "The web server's name"
+                ::= { webConfig 5 }
+
+            accessMethod OBJECT-TYPE
+                SYNTAX INTEGER { local(0), remote-radius(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Access method for authentication: 0 - Local Database, 1 - Remote RADIUS Server"
+                ::= { webConfig 6 }
+
+            radiusServer OBJECT-TYPE
+                SYNTAX OCTET STRING (SIZE (0..100))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "RADIUS server address"
+                ::= { webConfig 7 }
+
+            sharedSecret OBJECT-TYPE
+                SYNTAX OCTET STRING (SIZE (0..100))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Shared secret for RADIUS authentication"
+                ::= { webConfig 8 }
+
+            nasIdentifier OBJECT-TYPE
+                SYNTAX OCTET STRING (SIZE (0..100))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "NAS Identifier (IP address)"
+                ::= { webConfig 9 }
+
+            authTimeout OBJECT-TYPE
+                SYNTAX INTEGER
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Authentication timeout in seconds"
+                ::= { webConfig 10 }
+
+            reauthInterval OBJECT-TYPE
+                SYNTAX INTEGER
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Re-authentication interval in seconds"
+                ::= { webConfig 11 }
+                
+            webServerConfig OBJECT-TYPE
+                SYNTAX      INTEGER { Config(1), Save(0) }
+                MAX-ACCESS  read-write
+                STATUS      current
+                DESCRIPTION
+                    "Execute the configuration for web server."
+                ::= { webConfig 12 }  
+                
+            emailServer OBJECT-TYPE
+                SYNTAX      OCTET STRING (SIZE (0..49))
+                MAX-ACCESS  read-write
+                STATUS      current
+                DESCRIPTION
+                    "SMTP server."
+                ::= { smtpConfig 1 }
+
+            emailSmtpPort OBJECT-TYPE
+                SYNTAX      INTEGER
+                MAX-ACCESS  read-write
+                STATUS      current
+                DESCRIPTION
+                    "SMTP port."
+                ::= { smtpConfig 2 }
+
+            emailEncrypted OBJECT-TYPE
+                SYNTAX      INTEGER { none(0), ssl(1), tls(2) }
+                MAX-ACCESS  read-write
+                STATUS      current
+                DESCRIPTION
+                    "Type of encrypted connection for SMTP: 0:none, 1:SSL, 2:TLS."
+                ::= { smtpConfig 3 }
+
+            emailUsername OBJECT-TYPE
+                SYNTAX      OCTET STRING (SIZE (0..49))
+                MAX-ACCESS  read-write
+                STATUS      current
+                DESCRIPTION
+                    "Username for the SMTP server."
+                ::= { smtpConfig 4 }
+
+            emailFrom OBJECT-TYPE
+                SYNTAX      OCTET STRING (SIZE (0..100))
+                MAX-ACCESS  read-write
+                STATUS      current
+                DESCRIPTION
+                    "Email address for the 'From' field."
+                ::= { smtpConfig 5 }
+
+            emailTo OBJECT-TYPE
+                SYNTAX      OCTET STRING (SIZE (0..100))
+                MAX-ACCESS  read-write
+                STATUS      current
+                DESCRIPTION
+                    "Email address for the 'To' field."
+                ::= { smtpConfig 6 }
+
+            emailCc OBJECT-TYPE
+                SYNTAX      OCTET STRING (SIZE (0..100))
+                MAX-ACCESS  read-write
+                STATUS      current
+                DESCRIPTION
+                    "Email address for the 'Cc' field."
+                ::= { smtpConfig 7 }
+
+            emailEnableTest OBJECT-TYPE
+                SYNTAX      INTEGER { no(0), yes(1) }
+                MAX-ACCESS  read-write
+                STATUS      current
+                DESCRIPTION
+                    "Flag to send a test email: 0:No, 1:Yes."
+                ::= { smtpConfig 8 }
+                
+
+            enableNtp OBJECT-TYPE  
+                SYNTAX  INTEGER  { Enable(1), Disable(0) }
+                MAX-ACCESS  read-write
+                STATUS      current
+                DESCRIPTION
+                    "Synchronize with Internet Time"
+                ::= { ntpConfig 1 }
+            
+            ntpServer OBJECT-TYPE
+                SYNTAX  OCTET STRING (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS      current
+                DESCRIPTION
+                    "NTP server address (e.g., pool.ntp.org)"
+                ::= { ntpConfig 2 }
+
+            ntpPort OBJECT-TYPE
+                SYNTAX  INTEGER 
+                MAX-ACCESS read-write
+                STATUS      current
+                DESCRIPTION
+                    "NTP Server Port (default: 123)"
+                ::= { ntpConfig 3 }
+
+            setTimeZone OBJECT-TYPE
+                SYNTAX  INTEGER {
+                    hawaii(0), alaska(1), pacificTime(2), tijuana(3), arizona(4), mountainTime(5),
+                    centralAmerica(6), centralTime(7), mexicoCity(8), limaQuito(9), easternTime(10),
+                    atlanticTime(11), midAtlantic(12), casablanca(13), dublinLisbonLondon(14), 
+                    amsterdamBerlinRome(15), brusselsMadridParis(16), cairo(17), jerusalem(18),
+                    moscow(19), nairobi(20), bangkokHanoiJakarta(21), beijingHongKongUrumqi(22),
+                    singapore(23), taipei(24), tokyo(25), seoul(26), melbourneSydney(27),
+                    guamPortMoresby(28), aucklandWellington(29)
+                }
+                MAX-ACCESS read-write
+                STATUS      current
+                DESCRIPTION
+                    "Set Time Zone, based on the order of the zone table."
+                ::= { ntpConfig 4 }
+
+            dstEnable OBJECT-TYPE  
+                SYNTAX  INTEGER  { yes(1), no(0) }
+                MAX-ACCESS read-write
+                STATUS      current
+                DESCRIPTION
+                    "Automatically adjust clock for Daylight Saving Time in the USA"
+                ::= { ntpConfig 5 }
+                
+            ntpserverConfig OBJECT-TYPE
+                SYNTAX      INTEGER { Config(1), Save(0) }
+                MAX-ACCESS  read-write
+                STATUS      current
+                DESCRIPTION
+                    "Execute the configuration for SNTP."
+                ::= { ntpConfig 6 } 
+
+
+            snmpPortData OBJECT-TYPE
+                SYNTAX INTEGER (0..65535)  -- Valid port range (0 to 65535)
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "The SNMP port used for communication. Typically 161 for SNMP."
+                ::= { snmpPort 1 }
+
+            snmpv2Enable OBJECT-TYPE
+                SYNTAX INTEGER { disable(0), enable(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Enable or disable SNMP v2c support."
+                ::= { snmpPort 2 }
+
+            snmpv3Enable OBJECT-TYPE
+                SYNTAX INTEGER { disable(0), enable(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Enable or disable SNMP v3 support."
+                ::= { snmpPort 3 }
+
+            
+            readCommunity OBJECT-TYPE
+                SYNTAX OCTET STRING (SIZE (0..7))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "The read community name"
+                ::= { snmpv2Config 1 }
+
+            writeCommunity OBJECT-TYPE
+                SYNTAX OCTET STRING (SIZE (0..7))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "The write community name"
+                ::= { snmpv2Config 2 }
+                
+            snmpv2Views  OBJECT-TYPE
+                SYNTAX OCTET STRING (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "The Views for snmpv2"
+                ::= { snmpv2Config 3 }   
+            
+            viewConfigTable OBJECT-TYPE
+                SYNTAX SEQUENCE OF viewConfigEntry
+                MAX-ACCESS not-accessible
+                STATUS current
+                DESCRIPTION "Table containing view configuration settings."
+                ::= { viewConfig 1 }
+            
+            viewConfigEntry OBJECT-TYPE
+                SYNTAX  viewConfigEntry
+                MAX-ACCESS not-accessible
+                STATUS current
+                DESCRIPTION "An entry in the view configuration table."
+                INDEX { viewConfigIndex }
+                ::= { viewConfigTable 1 }
+            
+            viewConfigEntry ::= SEQUENCE {
+                    viewName OCTET STRING (SIZE (0..20)),
+                    viewType INTEGER { included(0), excluded(1) },
+                    viewOID  OCTET STRING (SIZE (0..50)),
+                    viewConfigTableRowStatus RowStatus
+                }
+            viewConfigIndex OBJECT-TYPE
+                SYNTAX INTEGER (1..10)  
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Index for viewConfigTable. Each entry must have a unique index."
+                ::= { viewConfigEntry 1 }
+
+            viewName OBJECT-TYPE
+                SYNTAX OCTET STRING (SIZE (0..20))
+                MAX-ACCESS read-create
+                STATUS current
+                DESCRIPTION "The name of the view."
+                ::= { viewConfigEntry 2 }
+
+            viewType OBJECT-TYPE
+                SYNTAX INTEGER { included(0), excluded(1) }
+                MAX-ACCESS read-create
+                STATUS current
+                DESCRIPTION "The type of the view: included or excluded."
+                ::= { viewConfigEntry 3 }
+
+            viewOID OBJECT-TYPE
+                SYNTAX OCTET STRING (SIZE (0..50))
+                MAX-ACCESS read-create
+                STATUS current
+                DESCRIPTION "The OID associated with the view."
+                ::= { viewConfigEntry 4 }
+            
+            viewConfigTableRowStatus OBJECT-TYPE
+                SYNTAX      RowStatus
+                MAX-ACCESS  read-create
+                STATUS      current
+                DESCRIPTION
+                    "The status of viewConfigTable row."
+                ::= { viewConfigEntry 5 }      
+            
+            userConfigTable OBJECT-TYPE
+                SYNTAX SEQUENCE OF userConfigEntry
+                MAX-ACCESS not-accessible
+                STATUS current
+                DESCRIPTION "Table containing user configuration settings."
+                ::= { userConfig 1 }
+                
+            userConfigEntry OBJECT-TYPE
+                SYNTAX     userConfigEntry
+                MAX-ACCESS not-accessible
+                STATUS current
+                DESCRIPTION "An entry in the user configuration table."
+                INDEX { userConfigIndex }
+                ::= { userConfigTable 1 }
+            
+            userConfigEntry ::= SEQUENCE {
+                    usmUser           OCTET STRING (SIZE (0..20)),
+                    accessControl     INTEGER { read(0), write(1) },
+                    securityLevel     INTEGER { noAuthNoPriv(0), authNoPriv(1), authPriv(2) },
+                    authAlgorithm     INTEGER { MD5(0), SHA(1) },
+                    authPassword      OCTET STRING (SIZE (0..50)),
+                    privacyAlgorithm  INTEGER { DES(0), AES(1) },
+                    privacyPassword   OCTET STRING (SIZE (0..50)),
+                    viewArray         OCTET STRING (SIZE (0..200)),
+                    userConfigTableRowStatus  RowStatus
+                }
+
+            userConfigIndex OBJECT-TYPE
+                SYNTAX INTEGER (1..10)
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Index for userConfigTable. Valid range is 1 to 10."
+                ::= { userConfigEntry 1 }
+
+            usmUser OBJECT-TYPE
+                SYNTAX OCTET STRING (SIZE (0..20))
+                MAX-ACCESS read-create
+                STATUS current
+                DESCRIPTION "The username of the USM user."
+                ::= { userConfigEntry 2 }
+            
+            accessControl OBJECT-TYPE
+                SYNTAX INTEGER { read(0), write(1) }
+                MAX-ACCESS read-create
+                STATUS current
+                DESCRIPTION "Access control level for the user."
+                ::= { userConfigEntry 3 }
+          
+
+            securityLevel OBJECT-TYPE
+                SYNTAX INTEGER { noAuthNoPriv(0), authNoPriv(1), authPriv(2) }
+                MAX-ACCESS read-create
+                STATUS current
+                DESCRIPTION "The security level for the user."
+                ::= { userConfigEntry 4 }
+            
+            authAlgorithm OBJECT-TYPE
+                SYNTAX INTEGER { MD5(0), SHA(1) }
+                MAX-ACCESS read-create
+                STATUS current
+                DESCRIPTION "The authentication algorithm used for the user."
+                ::= { userConfigEntry 5 }
+         
+            authPassword OBJECT-TYPE
+                SYNTAX OCTET STRING (SIZE (0..50))
+                MAX-ACCESS read-create
+                STATUS current
+                DESCRIPTION "The authentication password for the user."
+                ::= { userConfigEntry 6 }
+
+            privacyAlgorithm OBJECT-TYPE
+                SYNTAX INTEGER { DES(0), AES(1) }
+                MAX-ACCESS read-create
+                STATUS current
+                DESCRIPTION "The privacy algorithm used for the user."
+                ::= { userConfigEntry 7 }
+           
+            privacyPassword OBJECT-TYPE
+                SYNTAX OCTET STRING (SIZE (0..50))
+                MAX-ACCESS read-create
+                STATUS current
+                DESCRIPTION "The privacy password for the user."
+                ::= { userConfigEntry 8 }
+
+            viewArray OBJECT-TYPE
+                SYNTAX OCTET STRING (SIZE (0..200))
+                MAX-ACCESS read-create
+                STATUS current
+                DESCRIPTION "An array of view names encoded as a single OCTET STRING. Each view name is separated by a delimiter such as ',' or ';'. Each view name must conform to the format of an OCTET STRING (SIZE (0..20)) and be unique within the array."
+                ::= { userConfigEntry 9 }
+                
+            userConfigTableRowStatus OBJECT-TYPE
+                SYNTAX      RowStatus
+                MAX-ACCESS  read-create
+                STATUS      current
+                DESCRIPTION
+                    "The status of userConfigTable row."
+                ::= { userConfigEntry 10 } 
+            
+            snmpExecConfig  OBJECT-TYPE
+                SYNTAX INTEGER { Config(1), Save(0) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Execute the configuration for SNMP."
+                ::= { snmpConfig 6 }      
+                
+
+            trapEnableSNMPv2 OBJECT-TYPE
+                SYNTAX INTEGER { enabled(1), disabled(0) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Enable SNMPv2 Trap configuration."
+                ::= { trapSnmpv2 1 }     
+                 
+            trapServer1Address OBJECT-TYPE
+                SYNTAX OCTET STRING (SIZE (0..50))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Host Server 1 Address for SNMP Trap."
+                ::= { trapSnmpv2 2 }
+            
+            trapServer1Port OBJECT-TYPE
+                SYNTAX INTEGER
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Host Server 1 Port for SNMP Trap."
+                ::= { trapSnmpv2 3 }
+            
+            trapsnmpv2Community1 OBJECT-TYPE
+                SYNTAX OCTET STRING (SIZE (0..50))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "SNMPv2 Community for Host Server 1."
+                ::= { trapSnmpv2 4 }
+            
+            
+            
+            trapServer2Address OBJECT-TYPE
+                SYNTAX OCTET STRING (SIZE (0..50))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Host Server 2 Address for SNMP Trap."
+                ::= { trapSnmpv2 5 }
+        
+            trapServer2Port OBJECT-TYPE
+                SYNTAX INTEGER
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Host Server 2 Port for SNMP Trap."
+                ::= { trapSnmpv2 6 }
+                
+            trapsnmpv2Community2 OBJECT-TYPE
+                SYNTAX OCTET STRING (SIZE (0..50))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "SNMPv2 Community for Host Server 1."
+                ::= { trapSnmpv2 7 }    
+            
+            
+            
+            trapEnableSNMPv3 OBJECT-TYPE
+                SYNTAX INTEGER { enabled(1), disabled(0) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Enable SNMPv3 Trap configuration."
+                ::= { trapSnmpv3 1 }
+           
+            trapv3ServerAddress OBJECT-TYPE
+                SYNTAX OCTET STRING (SIZE (0..50))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Host Server Address for Trap SNMPv3 ."
+                ::= { trapSnmpv3 2 }
+            
+            trapv3ServerPort OBJECT-TYPE
+                SYNTAX INTEGER
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Host Server Port for Trap SNMPv3."
+                ::= { trapSnmpv3 3 }
+          
+            trapusmUser OBJECT-TYPE
+                SYNTAX OCTET STRING (SIZE (0..20))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "The SNMPv3 USM user for trap."
+                ::= { trapSnmpv3 4 }
+          
+            trapaccessControl OBJECT-TYPE
+                SYNTAX INTEGER { read(0), write(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Access Control for SNMPv3 user."
+                ::= { trapSnmpv3 5 }
+            
+            trapsecurityLevel OBJECT-TYPE
+                SYNTAX INTEGER { noAuthNoPriv(0), authNoPriv(1), authPriv(2) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Security level for SNMPv3."
+                ::= { trapSnmpv3 6 }
+           
+            trapauthAlgorithm OBJECT-TYPE
+                SYNTAX INTEGER { MD5(0), SHA(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Authentication algorithm for SNMPv3."
+                ::= { trapSnmpv3 7 }
+            
+            trapauthPassword OBJECT-TYPE
+                SYNTAX OCTET STRING (SIZE (0..50))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Authentication password for SNMPv3."
+                ::= { trapSnmpv3 8 }
+            
+            trapprivacyAlgorithm OBJECT-TYPE
+                SYNTAX INTEGER { DES(0), AES(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Privacy algorithm for SNMPv3."
+                ::= { trapSnmpv3 9 }
+            
+            trapprivacyPassword OBJECT-TYPE
+                SYNTAX OCTET STRING (SIZE (0..50))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Privacy password for SNMPv3."
+                ::= { trapSnmpv3 10 }
+                
+            trapEngineID OBJECT-TYPE
+                SYNTAX OCTET STRING (SIZE (0..19))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Engine ID"
+                ::= { trapSnmpv3 11 }  
+                
+                
+            trapReceiverPort OBJECT-TYPE
+                SYNTAX INTEGER
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Trap Receiver port"
+                ::= { trapReceiverConfig 1 }     
+                
+            trapReceiverSNMPv1v2cEnable OBJECT-TYPE
+                SYNTAX INTEGER { disable(0), enable(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Enable Trap Receiver for SNMPv1 SNMPv2c"
+                ::= { trapReceiverSnmpv1v2c 1 }
+                
+            trapReceiverSNMPv1v2cSrcIP OBJECT-TYPE
+                SYNTAX OCTET STRING (SIZE (0..50))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Trap Receiver for SNMPv1 SNMPv2c Source IP"
+                ::= { trapReceiverSnmpv1v2c 2 } 
+                
+            trapReceiverSNMPv1v2cCommunity OBJECT-TYPE
+                SYNTAX OCTET STRING (SIZE (0..50))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Trap Receiver for SNMPv1 SNMPv2c Community string"
+                ::= { trapReceiverSnmpv1v2c 3 }  
+                
+                
+            trapReceiverSNMPv3Enable OBJECT-TYPE
+                SYNTAX INTEGER { disable(0), enable(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Enable Trap Receiver for SNMPv3"
+                ::= { trapReceiverSnmpv3 1 }
+                
+            trapReceiverSNMPv3SrcIP OBJECT-TYPE
+                SYNTAX OCTET STRING (SIZE (0..50))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Trap Receiver for SNMPv3 Source IP"
+                ::= { trapReceiverSnmpv3 2 } 
+                
+                
+            trapReceiverSNMPv3Username OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "User name in SNMPv3"
+                ::= { trapReceiverSnmpv3 3 } 
+
+            trapReceiverSNMPv3SecurityLevel OBJECT-TYPE
+                SYNTAX  INTEGER { noAuthnoPriv(0), AuthnoPriv(1), AuthPriv(2)}
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Security Level in SNMPv3"
+                ::= { trapReceiverSnmpv3 4 }                
+            
+           trapReceiverSNMPv3Auth OBJECT-TYPE
+                SYNTAX  INTEGER { MD5(0), SHA(1)}
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Authentication Protocol in SNMPv3"
+                ::= { trapReceiverSnmpv3 5 } 
+
+            trapReceiverSNMPv3AuthPassword OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..249))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Authentication password in SNMPv3"
+                ::= { trapReceiverSnmpv3 6 } 
+
+            trapReceiverSNMPv3Priv OBJECT-TYPE
+                SYNTAX  INTEGER { AES(0), DES(1)}
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Encryption Protocol in SNMPv3"
+                ::= { trapReceiverSnmpv3 7 } 
+
+            trapReceiverSNMPv3PrivPassword OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..249))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Privacy password in SNMPv3"
+                ::= { trapReceiverSnmpv3 8 }  
+                
+            trapReceiverExecConfig OBJECT-TYPE
+                SYNTAX INTEGER { Save(0), Config(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Execute the configuration for Trap Receiver."
+                ::= { trapReceiverConfig 4 }      
+                
+                     
+            dnpv3enable OBJECT-TYPE
+                SYNTAX INTEGER { disable(0), enable(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "DNPv3 enable flag"
+                ::= { dnpv3Config 1 }
+          
+            dnpv3Port OBJECT-TYPE
+                SYNTAX INTEGER
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "DNPv3 port"
+                ::= { dnpv3Config 2 }
+            
+            encryption OBJECT-TYPE
+                SYNTAX INTEGER { None(0), TLS(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Encryption type for DNPv3"
+                ::= { dnpv3Config 3 }
+            
+            localAddress OBJECT-TYPE
+                SYNTAX INTEGER
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Local address for DNPv3 communication"
+                ::= { dnpv3Config 4 }
+            
+            remoteAddress OBJECT-TYPE
+                SYNTAX INTEGER
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Remote address for DNPv3 communication"
+                ::= { dnpv3Config 5 }
+
+            sendUnsolicitedMessages OBJECT-TYPE
+                SYNTAX INTEGER { disable(0), enable(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Send Unsolicited Messages flag"
+                ::= { dnpv3Config 9 }
+            
+            responseTimeout OBJECT-TYPE
+                SYNTAX INTEGER
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Response Timeout for DNPv3 communication"
+                ::= { dnpv3Config 10 }     
+            
+            dnpv3ExecConfig OBJECT-TYPE
+                SYNTAX INTEGER { Save(0), Config(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Execute the configuration for DNPv3 TCP."
+                ::= { dnpv3Config 11 }
+            
+            enableModbusTCP OBJECT-TYPE
+                SYNTAX INTEGER { disable(0), enable(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Enable Modbus TCP flag"
+                ::= { modbusConfig 1 }
+            
+            modbusPort OBJECT-TYPE
+                SYNTAX INTEGER
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Modbus TCP port"
+                ::= { modbusConfig 2 }
+            
+            coilAddress OBJECT-TYPE
+                SYNTAX INTEGER
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Function 05/15 Writing Coil address"
+                ::= { modbusConfig 3 }
+            
+            holdingRegistersAddress OBJECT-TYPE
+                SYNTAX INTEGER
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Function 6/16 Writing Holding Registers address"
+                ::= { modbusConfig 7 }
+            
+            modbusExecConfig  OBJECT-TYPE
+                SYNTAX INTEGER {Config(1), Save(0) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Execute the configuration for Modbus TCP."
+                ::= { modbusConfig 11 }
+
+            generateCertificate OBJECT-TYPE
+                SYNTAX INTEGER { disable(0), enable(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Enable or disable certificate generation"
+                ::= { generateCerts 1 }
+            
+            generateHTTPSServer OBJECT-TYPE
+                SYNTAX INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Enable or disable HTTPS for the server"
+                ::= { generateCerts 2 }
+          
+            generateInputTLSClient OBJECT-TYPE
+                SYNTAX INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Enable or disable TLS for Input (Client)"
+                ::= { generateCerts 3 }
+            
+            generateDnpTLSOutstationServer OBJECT-TYPE
+                SYNTAX INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Enable or disable TLS for DNP3 Outstation (Server)"
+                ::= { generateCerts 4 }
+            
+            generateWebAccessByRadiusClient OBJECT-TYPE
+                SYNTAX INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Enable or disable Web Access by RADIUS Client"
+                ::= { generateCerts 5 }
+            
+            generate8021xSupplicantClient OBJECT-TYPE
+                SYNTAX INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Enable or disable 802.1x Supplicant (Client)"
+                ::= { generateCerts 6 }
+                
+            deleteCertificate OBJECT-TYPE
+                SYNTAX INTEGER { disable(0), enable(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Enable or disable certificate generation"
+                ::= { deleteCerts 1 }
+            
+            deleteHTTPSServer OBJECT-TYPE
+                SYNTAX INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Enable or disable HTTPS for the server"
+                ::= { deleteCerts 2 }
+          
+            deleteInputTLSClient OBJECT-TYPE
+                SYNTAX INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Enable or disable TLS for Input (Client)"
+                ::= { deleteCerts 3 }
+            
+            deleteDnpTLSOutstationServer OBJECT-TYPE
+                SYNTAX INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Enable or disable TLS for DNP3 Outstation (Server)"
+                ::= { deleteCerts 4 }
+            
+            deleteWebAccessByRadiusClient OBJECT-TYPE
+                SYNTAX INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Enable or disable Web Access by RADIUS Client"
+                ::= { deleteCerts 5 }
+            
+            delete8021xSupplicantClient OBJECT-TYPE
+                SYNTAX INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Enable or disable 802.1x Supplicant (Client)"
+                ::= { deleteCerts 6 }    
+                
+            restoreFactorySettings OBJECT-TYPE
+                SYNTAX  INTEGER
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Restart the device !  "
+                ::= { restoreFactory 1 } 
+         
+            rebootDevice OBJECT-TYPE
+                SYNTAX  INTEGER
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Restart the device !  "
+                ::= { restartDevice 1 }     
+                
+                ----------   The below is for Smart-Input Device ------------------
+            relay1status OBJECT-TYPE  
+                SYNTAX INTEGER { off(0), on(1) }
+                MAX-ACCESS read-only
+                STATUS current
+                DESCRIPTION 
+                    "No.1 relay state"
+                ::= { outputState   1 }
+                
+            relay2status OBJECT-TYPE
+                SYNTAX INTEGER { off(0), on(1) }
+                MAX-ACCESS read-only
+                STATUS current
+                DESCRIPTION 
+                    "No.2 Relay state"
+                ::= { outputState   2 }   
+                
+            relay3status OBJECT-TYPE
+                SYNTAX INTEGER  { off(0), on(1) }
+                MAX-ACCESS read-only
+                STATUS current
+                DESCRIPTION 
+                    "No.3 Relay state"
+                ::= { outputState   3 }
+            
+            relay4status OBJECT-TYPE
+                SYNTAX INTEGER  {off(0), on(1) }
+                MAX-ACCESS read-only
+                STATUS current
+                DESCRIPTION 
+                    "No.4 Relay state"
+                ::= { outputState   4 }
+                
+            relay5status OBJECT-TYPE
+                SYNTAX INTEGER  {off(0), on(1) }
+                MAX-ACCESS read-only
+                STATUS current
+                DESCRIPTION 
+                    "No.5 Relay state"
+                ::= { outputState   5 }
+            
+            relay6status OBJECT-TYPE
+                SYNTAX INTEGER  {off(0), on(1) }
+                MAX-ACCESS read-only
+                STATUS current
+                DESCRIPTION 
+                    "No.6 Output state"
+                ::= { outputState   6 }
+              
+            relay7status OBJECT-TYPE
+                SYNTAX INTEGER  {off(0), on(1) }
+                MAX-ACCESS read-only
+                STATUS current
+                DESCRIPTION 
+                    "No.7 Output state"
+                ::= { outputState   7 }   
+              
+            relay8status OBJECT-TYPE
+                SYNTAX INTEGER  {off(0), on(1) }
+                MAX-ACCESS read-only
+                STATUS current
+                DESCRIPTION   
+                    "No.8 Output state"
+                ::= { outputState   8 }  
+                
+            relay1name OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..29))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "No.1 Relay Name. "
+                ::= { output1Config 1 } 
+                
+            relay1description  OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..89))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "No.1 Relay Description attached. "
+                ::= { output1Config 2 }   
+                
+            relay1email  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Report the Relay state changed by email"
+                ::= { output1Config 3 }    
+                
+            relay1trap  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Report the relay state changed by trap"
+                ::= { output1Config 4 }  
+                
+            relay1retain  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Retain relay state on disconnect"
+                ::= { output1Config 5 }  
+                
+            relay1control  OBJECT-TYPE
+                SYNTAX  INTEGER { TurnOff(0), TurnOn(1), Mapping(2) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Control method of relay"
+                ::= { output1Config 6 }                           
+            
+            relay1mapping  OBJECT-TYPE
+                SYNTAX  INTEGER
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Mappying to input"
+                ::= { output1Config 7 }
+                
+            relay1EnableTrapon OBJECT-TYPE
+                SYNTAX  INTEGER { Disable(0), Enable(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Enable/Disable to turn on the relay 1 via SNMP Trap"
+                ::= { output1TrapOn 1 } 
+
+            relay1TrapOnSnmpVersion OBJECT-TYPE
+                SYNTAX  INTEGER { SNMPv1(0), SNMPv2c(1), SNMPv3(2) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "SNMP Version "
+                ::= { output1TrapOn 2 } 
+                
+            relay1TrapOnEnterpriseOID OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Enterprise OID in SNMPv1"
+                ::= { output1TrapOnSnmpv1 1 } 
+
+            relay1TrapOnAgentAddress OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Agent address OID in SNMPv1"
+                ::= { output1TrapOnSnmpv1 2 } 
+
+            relay1TrapOnTrapType OBJECT-TYPE
+                SYNTAX  INTEGER { ColdStart(0), WarmStart(1), LinkDown(2), LinkUp(3), AuthenticationFailure(4), EGPNeighborLoss(5), EnterpriseSpecific(6)}
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Generic Trap Type in SNMPv1"
+                ::= { output1TrapOnSnmpv1 3 } 
+
+            relay1TrapOnSpecificTrapNum OBJECT-TYPE
+                SYNTAX  INTEGER
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Specific trap num in SNMPv1"
+                ::= { output1TrapOnSnmpv1 4 } 
+
+            relay1TrapOnTrapOIDv2 OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Trap OID in SNMPv2c"
+                ::= { output1TrapOnSnmpv2c 1 } 
+            
+            relay1TrapOnTrapValuev2 OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Trap value in SNMPv2c, Enter trap values or varbinds"
+                ::= { output1TrapOnSnmpv2c 2 }
+
+            relay1TrapOnTrapOIDv3 OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Trap OID in SNMPv3"
+                ::= { output1TrapOnSnmpv3 1 } 
+                
+            relay1TrapOnTrapValuev3 OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Trap value in SNMPv3, Enter trap values or varbinds"
+                ::= { output1TrapOnSnmpv3 2 }    
+
+            relay1EnableTrapoff OBJECT-TYPE
+                SYNTAX  INTEGER { Disable(0), Enable(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Enable/Disable to turn off the relay 1 via SNMP Trap"
+                ::= { output1TrapOff 1 } 
+
+            relay1TrapOffSnmpVersion OBJECT-TYPE
+                SYNTAX  INTEGER { SNMPv1(0), SNMPv2c(1), SNMPv3(2) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "SNMP Version "
+                ::= { output1TrapOff 2 } 
+                
+            relay1TrapOffEnterpriseOid OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Enterprise OID in SNMPv1"
+                ::= { output1TrapOffSnmpv1 1 } 
+
+            relay1TrapOffAgentAddress OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Agent address OID in SNMPv1"
+                ::= { output1TrapOffSnmpv1 2 } 
+
+            relay1TrapOffTrapType OBJECT-TYPE
+                SYNTAX  INTEGER { ColdStart(0), WarmStart(1), LinkDown(2), LinkUp(3), AuthenticationFailure(4), EGPNeighborLoss(5), EnterpriseSpecific(6)}
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Generic Trap Type in SNMPv1"
+                ::= { output1TrapOffSnmpv1 3 } 
+
+            relay1TrapOffSpecificTrapNum OBJECT-TYPE
+                SYNTAX  INTEGER
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Specific trap num in SNMPv1"
+                ::= { output1TrapOffSnmpv1 4 } 
+
+            relay1TrapOffTrapOIDv2 OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Trap OID in SNMPv2c"
+                ::= { output1TrapOffSnmpv2c 1 } 
+            
+            relay1TrapOffTrapValuev2 OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Trap value in SNMPv2c, Enter trap values or varbinds"
+                ::= { output1TrapOffSnmpv2c 2 }
+
+            relay1TrapOffTrapOIDv3 OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Trap OID in SNMPv3"
+                ::= { output1TrapOffSnmpv3 1 } 
+                
+            relay1TrapOffTrapValuev3 OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Trap value in SNMPv3, Enter trap values or varbinds"
+                ::= { output1TrapOffSnmpv3 2 }    
+
+
+            relay2name OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..29))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "No.2 Relay Name. "
+                ::= { output2Config 1 } 
+                
+            relay2description  OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..89))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "No.2 Relay Description attached. "
+                ::= { output2Config 2 }   
+                
+            relay2email  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Report the Relay state changed by email"
+                ::= { output2Config 3 }    
+                
+            relay2trap  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Report the relay state changed by trap"
+                ::= { output2Config 4 }  
+                
+            relay2retain  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Retain relay state on disconnect"
+                ::= { output2Config 5 }  
+                
+            relay2control  OBJECT-TYPE
+                SYNTAX  INTEGER { TurnOff(0), TurnOn(1), Mapping(2) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Control method of relay"
+                ::= { output2Config 6 }                           
+            
+            relay2mapping  OBJECT-TYPE
+                SYNTAX  INTEGER
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Mappying to input"
+                ::= { output2Config 7 } 
+
+            relay2EnableTrapon OBJECT-TYPE
+                SYNTAX  INTEGER { Disable(0), Enable(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Enable/Disable to turn on the relay 2 via SNMP Trap"
+                ::= { output2TrapOn 1 } 
+
+            relay2TrapOnSnmpVersion OBJECT-TYPE
+                SYNTAX  INTEGER { SNMPv1(0), SNMPv2c(1), SNMPv3(2) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "SNMP Version "
+                ::= { output2TrapOn 2 } 
+                
+            relay2TrapOnEnterpriseOID OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Enterprise OID in SNMPv1"
+                ::= { output2TrapOnSnmpv1 1 } 
+
+            relay2TrapOnAgentAddress OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Agent address OID in SNMPv1"
+                ::= { output2TrapOnSnmpv1 2 } 
+
+            relay2TrapOnTrapType OBJECT-TYPE
+                SYNTAX  INTEGER { ColdStart(0), WarmStart(1), LinkDown(2), LinkUp(3), AuthenticationFailure(4), EGPNeighborLoss(5), EnterpriseSpecific(6)}
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Generic Trap Type in SNMPv1"
+                ::= { output2TrapOnSnmpv1 3 } 
+
+            relay2TrapOnSpecificTrapNum OBJECT-TYPE
+                SYNTAX  INTEGER
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Specific trap num in SNMPv1"
+                ::= { output2TrapOnSnmpv1 4 } 
+
+            relay2TrapOnTrapOIDv2 OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Trap OID in SNMPv2c"
+                ::= { output2TrapOnSnmpv2c 1 } 
+            
+            relay2TrapOnTrapValuev2 OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Trap value in SNMPv2c, Enter trap values or varbinds"
+                ::= { output2TrapOnSnmpv2c 2 }
+
+            relay2TrapOnTrapOIDv3 OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Trap OID in SNMPv3"
+                ::= { output2TrapOnSnmpv3 1 } 
+                
+            relay2TrapOnTrapValuev3 OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Trap value in SNMPv3, Enter trap values or varbinds"
+                ::= { output2TrapOnSnmpv3 2 }    
+
+            relay2EnableTrapoff OBJECT-TYPE
+                SYNTAX  INTEGER { Disable(0), Enable(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Enable/Disable to turn off the relay 1 via SNMP Trap"
+                ::= { output2TrapOff 1 } 
+
+            relay2TrapOffSnmpVersion OBJECT-TYPE
+                SYNTAX  INTEGER { SNMPv1(0), SNMPv2c(1), SNMPv3(2) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "SNMP Version "
+                ::= { output2TrapOff 2 } 
+                
+            relay2TrapOffEnterpriseOid OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Enterprise OID in SNMPv1"
+                ::= { output2TrapOffSnmpv1 1 } 
+
+            relay2TrapOffAgentAddress OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Agent address OID in SNMPv1"
+                ::= { output2TrapOffSnmpv1 2 } 
+
+            relay2TrapOffTrapType OBJECT-TYPE
+                SYNTAX  INTEGER { ColdStart(0), WarmStart(1), LinkDown(2), LinkUp(3), AuthenticationFailure(4), EGPNeighborLoss(5), EnterpriseSpecific(6)}
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Generic Trap Type in SNMPv1"
+                ::= { output2TrapOffSnmpv1 3 } 
+
+            relay2TrapOffSpecificTrapNum OBJECT-TYPE
+                SYNTAX  INTEGER
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Specific trap num in SNMPv1"
+                ::= { output2TrapOffSnmpv1 4 } 
+
+            relay2TrapOffTrapOIDv2 OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Trap OID in SNMPv2c"
+                ::= { output2TrapOffSnmpv2c 1 } 
+            
+            relay2TrapOffTrapValuev2 OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Trap value in SNMPv2c, Enter trap values or varbinds"
+                ::= { output2TrapOffSnmpv2c 2 }
+
+            relay2TrapOffTrapOIDv3 OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Trap OID in SNMPv3"
+                ::= { output2TrapOffSnmpv3 1 } 
+                
+            relay2TrapOffTrapValuev3 OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Trap value in SNMPv3, Enter trap values or varbinds"
+                ::= { output2TrapOffSnmpv3 2 }  
+            
+            relay3name OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..29))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "No.3 Relay Name. "
+                ::= { output3Config 1 } 
+                
+            relay3description  OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..89))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "No.3 Relay Description attached. "
+                ::= { output3Config 2 }   
+                
+            relay3email  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Report the Relay state changed by email"
+                ::= { output3Config 3 }    
+                
+            relay3trap  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Report the relay state changed by trap"
+                ::= { output3Config 4 }  
+                
+            relay3retain  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Retain relay state on disconnect"
+                ::= { output3Config 5 }  
+                
+            relay3control  OBJECT-TYPE
+                SYNTAX  INTEGER { TurnOff(0), TurnOn(1), Mapping(2) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Control method of relay"
+                ::= { output3Config 6 }                           
+            
+            relay3mapping  OBJECT-TYPE
+                SYNTAX  INTEGER
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Mappying to input"
+                ::= { output3Config 7 }
+
+            relay3EnableTrapon OBJECT-TYPE
+                SYNTAX  INTEGER { Disable(0), Enable(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Enable/Disable to turn on the relay 3 via SNMP Trap"
+                ::= { output3TrapOn 1 } 
+
+            relay3TrapOnSnmpVersion OBJECT-TYPE
+                SYNTAX  INTEGER { SNMPv1(0), SNMPv2c(1), SNMPv3(2) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "SNMP Version "
+                ::= { output3TrapOn 2 } 
+                
+            relay3TrapOnEnterpriseOID OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Enterprise OID in SNMPv1"
+                ::= { output3TrapOnSnmpv1 1 } 
+
+            relay3TrapOnAgentAddress OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Agent address OID in SNMPv1"
+                ::= { output3TrapOnSnmpv1 2 } 
+
+            relay3TrapOnTrapType OBJECT-TYPE
+                SYNTAX  INTEGER { ColdStart(0), WarmStart(1), LinkDown(2), LinkUp(3), AuthenticationFailure(4), EGPNeighborLoss(5), EnterpriseSpecific(6)}
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Generic Trap Type in SNMPv1"
+                ::= { output3TrapOnSnmpv1 3 } 
+
+            relay3TrapOnSpecificTrapNum OBJECT-TYPE
+                SYNTAX  INTEGER
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Specific trap num in SNMPv1"
+                ::= { output3TrapOnSnmpv1 4 } 
+
+            relay3TrapOnTrapOIDv2 OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Trap OID in SNMPv2c"
+                ::= { output3TrapOnSnmpv2c 1 } 
+            
+            relay3TrapOnTrapValuev2 OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Trap value in SNMPv2c, Enter trap values or varbinds"
+                ::= { output3TrapOnSnmpv2c 2 }
+
+            relay3TrapOnTrapOIDv3 OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Trap OID in SNMPv3"
+                ::= { output3TrapOnSnmpv3 1 } 
+                
+            relay3TrapOnTrapValuev3 OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Trap value in SNMPv3, Enter trap values or varbinds"
+                ::= { output3TrapOnSnmpv3 2 }    
+
+            relay3EnableTrapoff OBJECT-TYPE
+                SYNTAX  INTEGER { Disable(0), Enable(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Enable/Disable to turn off the relay 3 via SNMP Trap"
+                ::= { output3TrapOff 1 } 
+
+            relay3TrapOffSnmpVersion OBJECT-TYPE
+                SYNTAX  INTEGER { SNMPv1(0), SNMPv2c(1), SNMPv3(2) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "SNMP Version "
+                ::= { output3TrapOff 2 } 
+                
+            relay3TrapOffEnterpriseOid OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Enterprise OID in SNMPv1"
+                ::= { output3TrapOffSnmpv1 1 } 
+
+            relay3TrapOffAgentAddress OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Agent address OID in SNMPv1"
+                ::= { output3TrapOffSnmpv1 2 } 
+
+            relay3TrapOffTrapType OBJECT-TYPE
+                SYNTAX  INTEGER { ColdStart(0), WarmStart(1), LinkDown(2), LinkUp(3), AuthenticationFailure(4), EGPNeighborLoss(5), EnterpriseSpecific(6)}
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Generic Trap Type in SNMPv1"
+                ::= { output3TrapOffSnmpv1 3 } 
+
+            relay3TrapOffSpecificTrapNum OBJECT-TYPE
+                SYNTAX  INTEGER
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Specific trap num in SNMPv1"
+                ::= { output3TrapOffSnmpv1 4 } 
+
+            relay3TrapOffTrapOIDv2 OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Trap OID in SNMPv2c"
+                ::= { output3TrapOffSnmpv2c 1 } 
+            
+            relay3TrapOffTrapValuev2 OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Trap value in SNMPv2c, Enter trap values or varbinds"
+                ::= { output3TrapOffSnmpv2c 2 }
+
+            relay3TrapOffTrapOIDv3 OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Trap OID in SNMPv3"
+                ::= { output3TrapOffSnmpv3 1 } 
+                
+            relay3TrapOffTrapValuev3 OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Trap value in SNMPv3, Enter trap values or varbinds"
+                ::= { output3TrapOffSnmpv3 2 }    
+                
+            relay4name OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..29))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "No.4 Relay Name. "
+                ::= { output4Config 1 } 
+                
+            relay4description  OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..89))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "No.4 Relay Description attached. "
+                ::= { output4Config 2 }   
+                
+            relay4email  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Report the Relay state changed by email"
+                ::= { output4Config 3 }    
+                
+            relay4trap  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Report the relay state changed by trap"
+                ::= { output4Config 4 }  
+                
+            relay4retain  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Retain relay state on disconnect"
+                ::= { output4Config 5 }  
+                
+            relay4control  OBJECT-TYPE
+                SYNTAX  INTEGER { TurnOff(0), TurnOn(1), Mapping(2) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Control method of relay"
+                ::= { output4Config 6 }                           
+            
+            relay4mapping  OBJECT-TYPE
+                SYNTAX  INTEGER
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Mappying to input"
+                ::= { output4Config 7 }
+
+            relay4EnableTrapon OBJECT-TYPE
+                SYNTAX  INTEGER { Disable(0), Enable(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Enable/Disable to turn on the relay 4 via SNMP Trap"
+                ::= { output4TrapOn 1 } 
+
+            relay4TrapOnSnmpVersion OBJECT-TYPE
+                SYNTAX  INTEGER { SNMPv1(0), SNMPv2c(1), SNMPv3(2) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "SNMP Version "
+                ::= { output4TrapOn 2 } 
+                
+            relay4TrapOnEnterpriseOID OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Enterprise OID in SNMPv1"
+                ::= { output4TrapOnSnmpv1 1 } 
+
+            relay4TrapOnAgentAddress OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Agent address OID in SNMPv1"
+                ::= { output4TrapOnSnmpv1 2 } 
+
+            relay4TrapOnTrapType OBJECT-TYPE
+                SYNTAX  INTEGER { ColdStart(0), WarmStart(1), LinkDown(2), LinkUp(3), AuthenticationFailure(4), EGPNeighborLoss(5), EnterpriseSpecific(6)}
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Generic Trap Type in SNMPv1"
+                ::= { output4TrapOnSnmpv1 3 } 
+
+            relay4TrapOnSpecificTrapNum OBJECT-TYPE
+                SYNTAX  INTEGER
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Specific trap num in SNMPv1"
+                ::= { output4TrapOnSnmpv1 4 } 
+
+            relay4TrapOnTrapOIDv2 OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Trap OID in SNMPv2c"
+                ::= { output4TrapOnSnmpv2c 1 } 
+            
+            relay4TrapOnTrapValuev2 OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Trap value in SNMPv2c, Enter trap values or varbinds"
+                ::= { output4TrapOnSnmpv2c 2 }
+
+            relay4TrapOnTrapOIDv3 OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Trap OID in SNMPv3"
+                ::= { output4TrapOnSnmpv3 1 } 
+                
+            relay4TrapOnTrapValuev3 OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Trap value in SNMPv3, Enter trap values or varbinds"
+                ::= { output4TrapOnSnmpv3 2 }    
+
+            relay4EnableTrapoff OBJECT-TYPE
+                SYNTAX  INTEGER { Disable(0), Enable(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Enable/Disable to turn off the relay 1 via SNMP Trap"
+                ::= { output4TrapOff 1 } 
+
+            relay4TrapOffSnmpVersion OBJECT-TYPE
+                SYNTAX  INTEGER { SNMPv1(0), SNMPv2c(1), SNMPv3(2) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "SNMP Version "
+                ::= { output4TrapOff 2 } 
+                
+            relay4TrapOffEnterpriseOid OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Enterprise OID in SNMPv1"
+                ::= { output4TrapOffSnmpv1 1 } 
+
+            relay4TrapOffAgentAddress OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Agent address OID in SNMPv1"
+                ::= { output4TrapOffSnmpv1 2 } 
+
+            relay4TrapOffTrapType OBJECT-TYPE
+                SYNTAX  INTEGER { ColdStart(0), WarmStart(1), LinkDown(2), LinkUp(3), AuthenticationFailure(4), EGPNeighborLoss(5), EnterpriseSpecific(6)}
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Generic Trap Type in SNMPv1"
+                ::= { output4TrapOffSnmpv1 3 } 
+
+            relay4TrapOffSpecificTrapNum OBJECT-TYPE
+                SYNTAX  INTEGER
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Specific trap num in SNMPv1"
+                ::= { output4TrapOffSnmpv1 4 } 
+
+            relay4TrapOffTrapOIDv2 OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Trap OID in SNMPv2c"
+                ::= { output4TrapOffSnmpv2c 1 } 
+            
+            relay4TrapOffTrapValuev2 OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Trap value in SNMPv2c, Enter trap values or varbinds"
+                ::= { output4TrapOffSnmpv2c 2 }
+
+            relay4TrapOffTrapOIDv3 OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Trap OID in SNMPv3"
+                ::= { output4TrapOffSnmpv3 1 } 
+                
+            relay4TrapOffTrapValuev3 OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Trap value in SNMPv3, Enter trap values or varbinds"
+                ::= { output4TrapOffSnmpv3 2 }                
+                
+            relay5name OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..29))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "No.5 Relay Name. "
+                ::= { output5Config 1 } 
+                
+            relay5description  OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..89))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "No.5 Relay Description attached. "
+                ::= { output5Config 2 }   
+                
+            relay5email  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Report the Relay state changed by email"
+                ::= { output5Config 3 }    
+                
+            relay5trap  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Report the relay state changed by trap"
+                ::= { output5Config 4 }  
+                
+            relay5retain  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Retain relay state on disconnect"
+                ::= { output5Config 5 }  
+                
+            relay5control  OBJECT-TYPE
+                SYNTAX  INTEGER { TurnOff(0), TurnOn(1), Mapping(2) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Control method of relay"
+                ::= { output5Config 6 }                           
+            
+            relay5mapping  OBJECT-TYPE
+                SYNTAX  INTEGER
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Mappying to input"
+                ::= { output5Config 7 }
+                
+            relay5EnableTrapon OBJECT-TYPE
+                SYNTAX  INTEGER { Disable(0), Enable(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Enable/Disable to turn on the relay 5 via SNMP Trap"
+                ::= { output5TrapOn 1 } 
+
+            relay5TrapOnSnmpVersion OBJECT-TYPE
+                SYNTAX  INTEGER { SNMPv1(0), SNMPv2c(1), SNMPv3(2) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "SNMP Version "
+                ::= { output5TrapOn 2 } 
+                
+            relay5TrapOnEnterpriseOID OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Enterprise OID in SNMPv1"
+                ::= { output5TrapOnSnmpv1 1 } 
+
+            relay5TrapOnAgentAddress OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Agent address OID in SNMPv1"
+                ::= { output5TrapOnSnmpv1 2 } 
+
+            relay5TrapOnTrapType OBJECT-TYPE
+                SYNTAX  INTEGER { ColdStart(0), WarmStart(1), LinkDown(2), LinkUp(3), AuthenticationFailure(4), EGPNeighborLoss(5), EnterpriseSpecific(6)}
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Generic Trap Type in SNMPv1"
+                ::= { output5TrapOnSnmpv1 3 } 
+
+            relay5TrapOnSpecificTrapNum OBJECT-TYPE
+                SYNTAX  INTEGER
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Specific trap num in SNMPv1"
+                ::= { output5TrapOnSnmpv1 4 } 
+
+            relay5TrapOnTrapOIDv2 OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Trap OID in SNMPv2c"
+                ::= { output5TrapOnSnmpv2c 1 } 
+            
+            relay5TrapOnTrapValuev2 OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Trap value in SNMPv2c, Enter trap values or varbinds"
+                ::= { output5TrapOnSnmpv2c 2 }
+
+            relay5TrapOnTrapOIDv3 OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Trap OID in SNMPv3"
+                ::= { output5TrapOnSnmpv3 1 } 
+                
+            relay5TrapOnTrapValuev3 OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Trap value in SNMPv3, Enter trap values or varbinds"
+                ::= { output5TrapOnSnmpv3 2 }    
+
+            relay5EnableTrapoff OBJECT-TYPE
+                SYNTAX  INTEGER { Disable(0), Enable(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Enable/Disable to turn off the relay 5 via SNMP Trap"
+                ::= { output5TrapOff 1 } 
+
+            relay5TrapOffSnmpVersion OBJECT-TYPE
+                SYNTAX  INTEGER { SNMPv1(0), SNMPv2c(1), SNMPv3(2) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "SNMP Version "
+                ::= { output5TrapOff 2 } 
+                
+            relay5TrapOffEnterpriseOid OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Enterprise OID in SNMPv1"
+                ::= { output5TrapOffSnmpv1 1 } 
+
+            relay5TrapOffAgentAddress OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Agent address OID in SNMPv1"
+                ::= { output5TrapOffSnmpv1 2 } 
+
+            relay5TrapOffTrapType OBJECT-TYPE
+                SYNTAX  INTEGER { ColdStart(0), WarmStart(1), LinkDown(2), LinkUp(3), AuthenticationFailure(4), EGPNeighborLoss(5), EnterpriseSpecific(6)}
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Generic Trap Type in SNMPv1"
+                ::= { output5TrapOffSnmpv1 3 } 
+
+            relay5TrapOffSpecificTrapNum OBJECT-TYPE
+                SYNTAX  INTEGER
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Specific trap num in SNMPv1"
+                ::= { output5TrapOffSnmpv1 4 } 
+
+            relay5TrapOffTrapOIDv2 OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Trap OID in SNMPv2c"
+                ::= { output5TrapOffSnmpv2c 1 } 
+            
+            relay5TrapOffTrapValuev2 OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Trap value in SNMPv2c, Enter trap values or varbinds"
+                ::= { output5TrapOffSnmpv2c 2 }
+
+            relay5TrapOffTrapOIDv3 OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Trap OID in SNMPv3"
+                ::= { output5TrapOffSnmpv3 1 } 
+                
+            relay5TrapOffTrapValuev3 OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Trap value in SNMPv3, Enter trap values or varbinds"
+                ::= { output5TrapOffSnmpv3 2 }   
+                
+            relay6name OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..29))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "No.6 Relay Name. "
+                ::= { output6Config 1 } 
+                
+            relay6description  OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..89))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "No.6 Relay Description attached. "
+                ::= { output6Config 2 }   
+                
+            relay6email  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Report the Relay state changed by email"
+                ::= { output6Config 3 }    
+                
+            relay6trap  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Report the relay state changed by trap"
+                ::= { output6Config 4 }  
+                
+            relay6retain  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Retain relay state on disconnect"
+                ::= { output6Config 5 }  
+                
+            relay6control  OBJECT-TYPE
+                SYNTAX  INTEGER { TurnOff(0), TurnOn(1), Mapping(2) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Control method of relay"
+                ::= { output6Config 6 }                           
+            
+            relay6mapping  OBJECT-TYPE
+                SYNTAX  INTEGER
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Mappying to input"
+                ::= { output6Config 7 }   
+                
+            relay6EnableTrapon OBJECT-TYPE
+                SYNTAX  INTEGER { Disable(0), Enable(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Enable/Disable to turn on the relay 6 via SNMP Trap"
+                ::= { output6TrapOn 1 } 
+
+            relay6TrapOnSnmpVersion OBJECT-TYPE
+                SYNTAX  INTEGER { SNMPv1(0), SNMPv2c(1), SNMPv3(2) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "SNMP Version "
+                ::= { output6TrapOn 2 } 
+                
+            relay6TrapOnEnterpriseOID OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Enterprise OID in SNMPv1"
+                ::= { output6TrapOnSnmpv1 1 } 
+
+            relay6TrapOnAgentAddress OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Agent address OID in SNMPv1"
+                ::= { output6TrapOnSnmpv1 2 } 
+
+            relay6TrapOnTrapType OBJECT-TYPE
+                SYNTAX  INTEGER { ColdStart(0), WarmStart(1), LinkDown(2), LinkUp(3), AuthenticationFailure(4), EGPNeighborLoss(5), EnterpriseSpecific(6)}
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Generic Trap Type in SNMPv1"
+                ::= { output6TrapOnSnmpv1 3 } 
+
+            relay6TrapOnSpecificTrapNum OBJECT-TYPE
+                SYNTAX  INTEGER
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Specific trap num in SNMPv1"
+                ::= { output6TrapOnSnmpv1 4 } 
+
+            relay6TrapOnTrapOIDv2 OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Trap OID in SNMPv2c"
+                ::= { output6TrapOnSnmpv2c 1 } 
+            
+            relay6TrapOnTrapValuev2 OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Trap value in SNMPv2c, Enter trap values or varbinds"
+                ::= { output6TrapOnSnmpv2c 2 }
+
+            relay6TrapOnTrapOIDv3 OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Trap OID in SNMPv3"
+                ::= { output6TrapOnSnmpv3 1 } 
+                
+            relay6TrapOnTrapValuev3 OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Trap value in SNMPv3, Enter trap values or varbinds"
+                ::= { output6TrapOnSnmpv3 2 }    
+
+            relay6EnableTrapoff OBJECT-TYPE
+                SYNTAX  INTEGER { Disable(0), Enable(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Enable/Disable to turn off the relay 6 via SNMP Trap"
+                ::= { output6TrapOff 1 } 
+
+            relay6TrapOffSnmpVersion OBJECT-TYPE
+                SYNTAX  INTEGER { SNMPv1(0), SNMPv2c(1), SNMPv3(2) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "SNMP Version "
+                ::= { output6TrapOff 2 } 
+                
+            relay6TrapOffEnterpriseOid OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Enterprise OID in SNMPv1"
+                ::= { output6TrapOffSnmpv1 1 } 
+
+            relay6TrapOffAgentAddress OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Agent address OID in SNMPv1"
+                ::= { output6TrapOffSnmpv1 2 } 
+
+            relay6TrapOffTrapType OBJECT-TYPE
+                SYNTAX  INTEGER { ColdStart(0), WarmStart(1), LinkDown(2), LinkUp(3), AuthenticationFailure(4), EGPNeighborLoss(5), EnterpriseSpecific(6)}
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Generic Trap Type in SNMPv1"
+                ::= { output6TrapOffSnmpv1 3 } 
+
+            relay6TrapOffSpecificTrapNum OBJECT-TYPE
+                SYNTAX  INTEGER
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Specific trap num in SNMPv1"
+                ::= { output6TrapOffSnmpv1 4 } 
+
+            relay6TrapOffTrapOIDv2 OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Trap OID in SNMPv2c"
+                ::= { output6TrapOffSnmpv2c 1 } 
+            
+            relay6TrapOffTrapValuev2 OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Trap value in SNMPv2c, Enter trap values or varbinds"
+                ::= { output6TrapOffSnmpv2c 2 }
+
+            relay6TrapOffTrapOIDv3 OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Trap OID in SNMPv3"
+                ::= { output6TrapOffSnmpv3 1 } 
+                
+            relay6TrapOffTrapValuev3 OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Trap value in SNMPv3, Enter trap values or varbinds"
+                ::= { output6TrapOffSnmpv3 2 }                
+                
+            relay7name OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..29))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "No.7 Relay Name. "
+                ::= { output7Config 1 } 
+                
+            relay7description  OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..89))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "No.7 Relay Description attached. "
+                ::= { output7Config 2 }   
+                
+            relay7email  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Report the Relay state changed by email"
+                ::= { output7Config 3 }    
+                
+            relay7trap  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Report the relay state changed by trap"
+                ::= { output7Config 4 }  
+                
+            relay7retain  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Retain relay state on disconnect"
+                ::= { output7Config 5 }  
+                
+            relay7control  OBJECT-TYPE
+                SYNTAX  INTEGER { TurnOff(0), TurnOn(1), Mapping(2) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Control method of relay"
+                ::= { output7Config 6 }                           
+            
+            relay7mapping  OBJECT-TYPE
+                SYNTAX  INTEGER
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Mappying to input"
+                ::= { output7Config 7 }  
+                
+            relay7EnableTrapon OBJECT-TYPE
+                SYNTAX  INTEGER { Disable(0), Enable(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Enable/Disable to turn on the relay 7 via SNMP Trap"
+                ::= { output7TrapOn 1 } 
+
+            relay7TrapOnSnmpVersion OBJECT-TYPE
+                SYNTAX  INTEGER { SNMPv1(0), SNMPv2c(1), SNMPv3(2) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "SNMP Version "
+                ::= { output7TrapOn 2 } 
+                
+            relay7TrapOnEnterpriseOID OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Enterprise OID in SNMPv1"
+                ::= { output7TrapOnSnmpv1 1 } 
+
+            relay7TrapOnAgentAddress OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Agent address OID in SNMPv1"
+                ::= { output7TrapOnSnmpv1 2 } 
+
+            relay7TrapOnTrapType OBJECT-TYPE
+                SYNTAX  INTEGER { ColdStart(0), WarmStart(1), LinkDown(2), LinkUp(3), AuthenticationFailure(4), EGPNeighborLoss(5), EnterpriseSpecific(6)}
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Generic Trap Type in SNMPv1"
+                ::= { output7TrapOnSnmpv1 3 } 
+
+            relay7TrapOnSpecificTrapNum OBJECT-TYPE
+                SYNTAX  INTEGER
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Specific trap num in SNMPv1"
+                ::= { output7TrapOnSnmpv1 4 } 
+
+            relay7TrapOnTrapOIDv2 OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Trap OID in SNMPv2c"
+                ::= { output7TrapOnSnmpv2c 1 } 
+            
+            relay7TrapOnTrapValuev2 OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Trap value in SNMPv2c, Enter trap values or varbinds"
+                ::= { output7TrapOnSnmpv2c 2 }
+
+            relay7TrapOnTrapOIDv3 OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Trap OID in SNMPv3"
+                ::= { output7TrapOnSnmpv3 1 } 
+                
+            relay7TrapOnTrapValuev3 OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Trap value in SNMPv3, Enter trap values or varbinds"
+                ::= { output7TrapOnSnmpv3 2 }    
+
+            relay1EnableTrapoff OBJECT-TYPE
+                SYNTAX  INTEGER { Disable(0), Enable(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Enable/Disable to turn off the relay 7 via SNMP Trap"
+                ::= { output1TrapOff 1 } 
+
+            relay7TrapOffSnmpVersion OBJECT-TYPE
+                SYNTAX  INTEGER { SNMPv1(0), SNMPv2c(1), SNMPv3(2) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "SNMP Version "
+                ::= { output7TrapOff 2 } 
+                
+            relay7TrapOffEnterpriseOid OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Enterprise OID in SNMPv1"
+                ::= { output7TrapOffSnmpv1 1 } 
+
+            relay7TrapOffAgentAddress OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Agent address OID in SNMPv1"
+                ::= { output7TrapOffSnmpv1 2 } 
+
+            relay7TrapOffTrapType OBJECT-TYPE
+                SYNTAX  INTEGER { ColdStart(0), WarmStart(1), LinkDown(2), LinkUp(3), AuthenticationFailure(4), EGPNeighborLoss(5), EnterpriseSpecific(6)}
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Generic Trap Type in SNMPv1"
+                ::= { output7TrapOffSnmpv1 3 } 
+
+            relay7TrapOffSpecificTrapNum OBJECT-TYPE
+                SYNTAX  INTEGER
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Specific trap num in SNMPv1"
+                ::= { output7TrapOffSnmpv1 4 } 
+
+            relay7TrapOffTrapOIDv2 OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Trap OID in SNMPv2c"
+                ::= { output7TrapOffSnmpv2c 1 } 
+            
+            relay7TrapOffTrapValuev2 OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Trap value in SNMPv2c, Enter trap values or varbinds"
+                ::= { output7TrapOffSnmpv2c 2 }
+
+            relay7TrapOffTrapOIDv3 OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Trap OID in SNMPv3"
+                ::= { output7TrapOffSnmpv3 1 } 
+                
+            relay7TrapOffTrapValuev3 OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Trap value in SNMPv3, Enter trap values or varbinds"
+                ::= { output7TrapOffSnmpv3 2 }                
+                
+            relay8name OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..29))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "No.8 Relay Name. "
+                ::= { output8Config 1 } 
+                
+            relay8description  OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..89))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "No.8 Relay Description attached. "
+                ::= { output8Config 2 }   
+                
+            relay8email  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Report the Relay state changed by email"
+                ::= { output8Config 3 }    
+                
+            relay8trap  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Report the relay state changed by trap"
+                ::= { output8Config 4 }  
+                
+            relay8retain  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Retain relay state on disconnect"
+                ::= { output8Config 5 }  
+                
+            relay8control  OBJECT-TYPE
+                SYNTAX  INTEGER { TurnOff(0), TurnOn(1), Mapping(2) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Control method of relay"
+                ::= { output8Config 6 }                           
+            
+            relay8mapping  OBJECT-TYPE
+                SYNTAX  INTEGER
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Mappying to input"
+                ::= { output8Config 7 } 
+
+            relay8EnableTrapon OBJECT-TYPE
+                SYNTAX  INTEGER { Disable(0), Enable(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Enable/Disable to turn on the relay 8 via SNMP Trap"
+                ::= { output8TrapOn 1 } 
+
+            relay8TrapOnSnmpVersion OBJECT-TYPE
+                SYNTAX  INTEGER { SNMPv1(0), SNMPv2c(1), SNMPv3(2) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "SNMP Version "
+                ::= { output8TrapOn 2 } 
+                
+            relay8TrapOnEnterpriseOID OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Enterprise OID in SNMPv1"
+                ::= { output8TrapOnSnmpv1 1 } 
+
+            relay8TrapOnAgentAddress OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Agent address OID in SNMPv1"
+                ::= { output8TrapOnSnmpv1 2 } 
+
+            relay8TrapOnTrapType OBJECT-TYPE
+                SYNTAX  INTEGER { ColdStart(0), WarmStart(1), LinkDown(2), LinkUp(3), AuthenticationFailure(4), EGPNeighborLoss(5), EnterpriseSpecific(6)}
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Generic Trap Type in SNMPv1"
+                ::= { output8TrapOnSnmpv1 3 } 
+
+            relay8TrapOnSpecificTrapNum OBJECT-TYPE
+                SYNTAX  INTEGER
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Specific trap num in SNMPv1"
+                ::= { output8TrapOnSnmpv1 4 } 
+
+            relay8TrapOnTrapOIDv2 OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Trap OID in SNMPv2c"
+                ::= { output8TrapOnSnmpv2c 1 } 
+            
+            relay8TrapOnTrapValuev2 OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Trap value in SNMPv2c, Enter trap values or varbinds"
+                ::= { output8TrapOnSnmpv2c 2 }
+
+            relay8TrapOnTrapOIDv3 OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Trap OID in SNMPv3"
+                ::= { output8TrapOnSnmpv3 1 } 
+                
+            relay8TrapOnTrapValuev3 OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Trap value in SNMPv3, Enter trap values or varbinds"
+                ::= { output8TrapOnSnmpv3 2 }    
+
+            relay8EnableTrapoff OBJECT-TYPE
+                SYNTAX  INTEGER { Disable(0), Enable(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Enable/Disable to turn off the relay 8 via SNMP Trap"
+                ::= { output8TrapOff 1 } 
+
+            relay8TrapOffSnmpVersion OBJECT-TYPE
+                SYNTAX  INTEGER { SNMPv1(0), SNMPv2c(1), SNMPv3(2) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "SNMP Version "
+                ::= { output8TrapOff 2 } 
+                
+            relay1TrapOffEnterpriseOid OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Enterprise OID in SNMPv1"
+                ::= { output8TrapOffSnmpv1 1 } 
+
+            relay8TrapOffAgentAddress OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Agent address OID in SNMPv1"
+                ::= { output8TrapOffSnmpv1 2 } 
+
+            relay8TrapOffTrapType OBJECT-TYPE
+                SYNTAX  INTEGER { ColdStart(0), WarmStart(1), LinkDown(2), LinkUp(3), AuthenticationFailure(4), EGPNeighborLoss(5), EnterpriseSpecific(6)}
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Generic Trap Type in SNMPv1"
+                ::= { output8TrapOffSnmpv1 3 } 
+
+            relay8TrapOffSpecificTrapNum OBJECT-TYPE
+                SYNTAX  INTEGER
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Specific trap num in SNMPv1"
+                ::= { output8TrapOffSnmpv1 4 } 
+
+            relay8TrapOffTrapOIDv2 OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Trap OID in SNMPv2c"
+                ::= { output8TrapOffSnmpv2c 1 } 
+            
+            relay8TrapOffTrapValuev2 OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Trap value in SNMPv2c, Enter trap values or varbinds"
+                ::= { output8TrapOffSnmpv2c 2 }
+
+            relay8TrapOffTrapOIDv3 OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Trap OID in SNMPv3"
+                ::= { output8TrapOffSnmpv3 1 } 
+                
+            relay8TrapOffTrapValuev3 OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Trap value in SNMPv3, Enter trap values or varbinds"
+                ::= { output8TrapOffSnmpv3 2 }  
+                
+            relayExecConfig  OBJECT-TYPE
+                SYNTAX INTEGER { Save(0), Config(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Execute the configuration for Relay Configuration."
+                ::= { outputConfig 9 }                     
+                
+            enableLinkPairing OBJECT-TYPE
+                SYNTAX INTEGER {
+                    disable(0),
+                    enable(1)
+                }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Enable Input Link Pairing: 0 for disable, 1 for enable."
+                ::= { outputLinkConfig 1 }
+            
+            pairingPattern OBJECT-TYPE
+                SYNTAX INTEGER {
+                    manyRemoteInputs(0),
+                    singleRemoteInput(1)
+                }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Pairing Pattern: 0 for Pair with Many Remote Relay Input Unit- Server, 1 for Pair with Single Remote Input Units-Client."
+                ::= { outputLinkConfig 2 }
+            
+            remoteIP OBJECT-TYPE
+                SYNTAX IpAddress
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Remote IP address to connect to."
+                ::= { outputLinkConfig 3 }
+            
+            remotePort OBJECT-TYPE
+                SYNTAX INTEGER (1..65535)
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Remote Port number to connect to."
+                ::= { outputLinkConfig 4 }
+            
+            enableTLSEncryption OBJECT-TYPE
+                SYNTAX INTEGER {
+                    disable(0),
+                    enable(1)
+                }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Enable TLS Encryption: 0 for disable, 1 for enable."
+                ::= { outputLinkConfig 5 }
+           
+            activateLinkFailureAlarm OBJECT-TYPE
+                SYNTAX INTEGER {
+                    disable(0),
+                    enable(1)
+                }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Activate Link Failure Alarm & Send Notification on Link Failure: 0 for disable, 1 for enable."
+                ::= { outputLinkConfig 6 }
+                
+            outputLinkExecConfig  OBJECT-TYPE
+                SYNTAX INTEGER { Save(0), Config(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Execute the configuration for Relay Link Configuration."
+                ::= { outputLinkConfig 7 }    
+                
+                             
+            outputLinkConnectionStatus OBJECT-TYPE
+                SYNTAX  INTEGER  { yes(1), no(0) }
+                MAX-ACCESS read-only
+                STATUS current
+                DESCRIPTION
+                    "Link status with remote input(s) "
+                ::= { outputLinkConfig 8 }     
+
+END   
+                                                
+                        

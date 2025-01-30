@@ -40,46 +40,30 @@ $timout = $row['timeout'];
 $crypto = $row['crypto'];
 
 if ($enable_dnp_v3 == 1) {
-    $enable_dnp_v3_message = 'DNPv3 is enabled';
     $checked1 = 'checked="checked"';
 }
 else {
-    $enable_dnp_v3_message = 'DNPv3 is not enabled';
     $checked1 = '';
 }
 
 if ($crypto == 1) {
-    $crypto_message = 'DNPv3 Encryption is enabled';
     $chosen16 = ''; 
     $chosen17 = 'selected="selected"';     
 }
 else {
-    $crypto_message = 'DNPv3 Encryption is disabled';
     $chosen16 = 'selected="selected"'; 
     $chosen17 = '';    
 }
 
 if ($enable_send == 1) {
-    $enable_send_message = 'Send Unsolicited Messages is enabled';
     $chosen7 = 'selected="selected"';
     $chosen8 = '';
 }
 else {
-    $enable_send_message = 'Send Unsolicited Messages is disabled';
     $chosen7 = '';
     $chosen8 = 'selected="selected"';
 }
 
-if ($enable_sync_time == 1) {
-    $enable_sync_time_message = 'Time Synchronization with the master station is enabled';
-    $chosen14 = 'selected="selected"';
-    $chosen15 = '';
-}
-else {
-    $enable_sync_time_message = 'Time Synchronization with the master station is disabled';
-    $chosen14 = '';
-    $chosen15 = 'selected="selected"';
-}
 
 ?>
 
@@ -117,21 +101,9 @@ else {
                     ?>
                 </p>
             </div>
-            
-            <!-- form -->
-			<div class="card mb-4">
-                <strong>Current Status: </strong>
-                &nbsp;&nbsp;&nbsp;<?php echo $enable_dnp_v3_message; ?>
-                <br>
-                &nbsp;&nbsp;&nbsp;<?php echo $crypto_message; ?>
-                <br>
-                &nbsp;&nbsp;&nbsp;<?php echo $enable_send_message; ?>
-                <br>
-                &nbsp;&nbsp;&nbsp;<?php echo $enable_sync_time_message ?>
-            </div>
             <div class="card mb-4">            
 		        <form action="_assets/admin/admin-dnp.php"  method="post">
-			        
+			        <br>
 			        <div class="form-group row mb-0">
 		                <div class="col-sm-2"></div>
 		                <div class="col-sm-10">

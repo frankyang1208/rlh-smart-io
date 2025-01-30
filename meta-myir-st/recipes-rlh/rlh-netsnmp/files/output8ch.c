@@ -32,541 +32,392 @@ init_output8ch(void)
     initialize_table_viewConfigTable();
     initialize_table_userConfigTable();
 
-    const oid macCopper_oid[] =                        { 1,3,6,1,4,1,38714,1,1,1,1 };
-    const oid portSpeedCopper_oid[] =                  { 1,3,6,1,4,1,38714,1,1,1,2 };
-    const oid ieee8021xCopper_oid[] =                  { 1,3,6,1,4,1,38714,1,1,1,3 };
-    const oid authMethodCopper_oid[] =                 { 1,3,6,1,4,1,38714,1,1,1,4 };
-    const oid identityCopper_oid[] =                   { 1,3,6,1,4,1,38714,1,1,1,5 };
-    const oid caCertCopper_oid[] =                     { 1,3,6,1,4,1,38714,1,1,1,6 };
-    const oid userCertCopper_oid[] =                   { 1,3,6,1,4,1,38714,1,1,1,7 };
-    const oid privatekeyCopper_oid[] =                 { 1,3,6,1,4,1,38714,1,1,1,8 };
-    const oid privateKeyPasswordCopper_oid[] =         { 1,3,6,1,4,1,38714,1,1,1,9 };
-    const oid anonymousIdentityCopper_oid[] =          { 1,3,6,1,4,1,38714,1,1,1,10 };
-    const oid innerAuthenticationMethodCopper_oid[] =  { 1,3,6,1,4,1,38714,1,1,1,11 };
-    const oid enableDhcpCopper_oid[] =                 { 1,3,6,1,4,1,38714,1,1,1,12 };
-    const oid ipAddressCopper_oid[] =                  { 1,3,6,1,4,1,38714,1,1,1,13 };
-    const oid gatewayCopper_oid[] =                    { 1,3,6,1,4,1,38714,1,1,1,14 };
-    const oid subnetMaskCopper_oid[] =                 { 1,3,6,1,4,1,38714,1,1,1,15 };
-    const oid dnsCopper_oid[] =                        { 1,3,6,1,4,1,38714,1,1,1,16 };
-    const oid copperPortConfig_oid[] =                 { 1,3,6,1,4,1,38714,1,1,1,17 };
+    const oid macCopper_oid[] =                       { 1,3,6,1,4,1,38714,1,1,1,1 };
+    const oid portSpeedCopper_oid[] =                 { 1,3,6,1,4,1,38714,1,1,1,2 };
+    const oid ieee8021xCopper_oid[] =                 { 1,3,6,1,4,1,38714,1,1,1,3 };
+    const oid authMethodCopper_oid[] =                { 1,3,6,1,4,1,38714,1,1,1,4 };
+    const oid identityCopper_oid[] =                  { 1,3,6,1,4,1,38714,1,1,1,5 };
+    const oid caCertCopper_oid[] =                    { 1,3,6,1,4,1,38714,1,1,1,6 };
+    const oid userCertCopper_oid[] =                  { 1,3,6,1,4,1,38714,1,1,1,7 };
+    const oid privatekeyCopper_oid[] =                { 1,3,6,1,4,1,38714,1,1,1,8 };
+    const oid privateKeyPasswordCopper_oid[] =        { 1,3,6,1,4,1,38714,1,1,1,9 };
+    const oid anonymousIdentityCopper_oid[] =         { 1,3,6,1,4,1,38714,1,1,1,10 };
+    const oid innerAuthenticationMethodCopper_oid[] = { 1,3,6,1,4,1,38714,1,1,1,11 };
+    const oid enableDhcpCopper_oid[] =                { 1,3,6,1,4,1,38714,1,1,1,12 };
+    const oid ipAddressCopper_oid[] =                 { 1,3,6,1,4,1,38714,1,1,1,13 };
+    const oid gatewayCopper_oid[] =                   { 1,3,6,1,4,1,38714,1,1,1,14 };
+    const oid subnetMaskCopper_oid[] =                { 1,3,6,1,4,1,38714,1,1,1,15 };
+    const oid dnsCopper_oid[] =                       { 1,3,6,1,4,1,38714,1,1,1,16 };
+    const oid copperPortConfig_oid[] =                { 1,3,6,1,4,1,38714,1,1,1,17 };
     
-    const oid macFiber_oid[] =                         { 1,3,6,1,4,1,38714,1,1,2,1 };
-    const oid portSpeedFiber_oid[] =                   { 1,3,6,1,4,1,38714,1,1,2,2 };
-    const oid ieee8021xFiber_oid[] =                   { 1,3,6,1,4,1,38714,1,1,2,3 };
-    const oid authMethodFiber_oid[] =                  { 1,3,6,1,4,1,38714,1,1,2,4 };
-    const oid identityFiber_oid[] =                    { 1,3,6,1,4,1,38714,1,1,2,5 };
-    const oid caCertFiber_oid[] =                      { 1,3,6,1,4,1,38714,1,1,2,6 };
-    const oid userCertFiber_oid[] =                    { 1,3,6,1,4,1,38714,1,1,2,7 };
-    const oid privatekeyFiber_oid[] =                  { 1,3,6,1,4,1,38714,1,1,2,8 };
-    const oid privateKeyPasswordFiber_oid[] =          { 1,3,6,1,4,1,38714,1,1,2,9 };
-    const oid anonymousIdentityFiber_oid[] =           { 1,3,6,1,4,1,38714,1,1,2,10 };
-    const oid innerAuthenticationMethodFiber_oid[] =   { 1,3,6,1,4,1,38714,1,1,2,11 };
-    const oid enableDhcpFiber_oid[] =                  { 1,3,6,1,4,1,38714,1,1,2,12 };
-    const oid ipAddressFiber_oid[] =                   { 1,3,6,1,4,1,38714,1,1,2,13 };
-    const oid gatewayFiber_oid[] =                     { 1,3,6,1,4,1,38714,1,1,2,14 };
-    const oid subnetMaskFiber_oid[] =                  { 1,3,6,1,4,1,38714,1,1,2,15 };
-    const oid dnsFiber_oid[] =                         { 1,3,6,1,4,1,38714,1,1,2,16 };
-    const oid fiberPortConfig_oid[] =                  { 1,3,6,1,4,1,38714,1,1,2,17 };
+    const oid macFiber_oid[] =                        { 1,3,6,1,4,1,38714,1,1,2,1 };
+    const oid portSpeedFiber_oid[] =                  { 1,3,6,1,4,1,38714,1,1,2,2 };
+    const oid ieee8021xFiber_oid[] =                  { 1,3,6,1,4,1,38714,1,1,2,3 };
+    const oid authMethodFiber_oid[] =                 { 1,3,6,1,4,1,38714,1,1,2,4 };
+    const oid identityFiber_oid[] =                   { 1,3,6,1,4,1,38714,1,1,2,5 };
+    const oid caCertFiber_oid[] =                     { 1,3,6,1,4,1,38714,1,1,2,6 };
+    const oid userCertFiber_oid[] =                   { 1,3,6,1,4,1,38714,1,1,2,7 };
+    const oid privatekeyFiber_oid[] =                 { 1,3,6,1,4,1,38714,1,1,2,8 };
+    const oid privateKeyPasswordFiber_oid[] =         { 1,3,6,1,4,1,38714,1,1,2,9 };
+    const oid anonymousIdentityFiber_oid[] =          { 1,3,6,1,4,1,38714,1,1,2,10 };
+    const oid innerAuthenticationMethodFiber_oid[] =  { 1,3,6,1,4,1,38714,1,1,2,11 };
+    const oid enableDhcpFiber_oid[] =                 { 1,3,6,1,4,1,38714,1,1,2,12 };
+    const oid ipAddressFiber_oid[] =                  { 1,3,6,1,4,1,38714,1,1,2,13 };
+    const oid gatewayFiber_oid[] =                    { 1,3,6,1,4,1,38714,1,1,2,14 };
+    const oid subnetMaskFiber_oid[] =                 { 1,3,6,1,4,1,38714,1,1,2,15 };
+    const oid dnsFiber_oid[] =                        { 1,3,6,1,4,1,38714,1,1,2,16 };
+    const oid fiberPortConfig_oid[] =                 { 1,3,6,1,4,1,38714,1,1,2,17 };
     
-    const oid hostName_oid[] =                         { 1,3,6,1,4,1,38714,1,1,3 };
+    const oid hostName_oid[] =                        { 1,3,6,1,4,1,38714,1,1,3 };
     
-    const oid httpEnable_oid[] =                       { 1,3,6,1,4,1,38714,1,2,1 };
-    const oid httpPort_oid[] =                         { 1,3,6,1,4,1,38714,1,2,2 };
-    const oid httpsEnable_oid[] =                      { 1,3,6,1,4,1,38714,1,2,3 };
-    const oid httpsPort_oid[] =                        { 1,3,6,1,4,1,38714,1,2,4 };
-    const oid webServerName_oid[] =                    { 1,3,6,1,4,1,38714,1,2,5 };
-    const oid accessMethod_oid[] =                     { 1,3,6,1,4,1,38714,1,2,6 };
-    const oid radiusServer_oid[] =                     { 1,3,6,1,4,1,38714,1,2,7 };
-    const oid sharedSecret_oid[] =                     { 1,3,6,1,4,1,38714,1,2,8 };
-    const oid nasIdentifier_oid[] =                    { 1,3,6,1,4,1,38714,1,2,9 };
-    const oid authTimeout_oid[] =                      { 1,3,6,1,4,1,38714,1,2,10 };
-    const oid reauthInterval_oid[] =                   { 1,3,6,1,4,1,38714,1,2,11 };
-    const oid webServerConfig_oid[] =                  { 1,3,6,1,4,1,38714,1,2,12 };
+    const oid httpEnable_oid[] =                      { 1,3,6,1,4,1,38714,1,2,1 };
+    const oid httpPort_oid[] =                        { 1,3,6,1,4,1,38714,1,2,2 };
+    const oid httpsEnable_oid[] =                     { 1,3,6,1,4,1,38714,1,2,3 };
+    const oid httpsPort_oid[] =                       { 1,3,6,1,4,1,38714,1,2,4 };
+    const oid webServerName_oid[] =                   { 1,3,6,1,4,1,38714,1,2,5 };
+    const oid accessMethod_oid[] =                    { 1,3,6,1,4,1,38714,1,2,6 };
+    const oid radiusServer_oid[] =                    { 1,3,6,1,4,1,38714,1,2,7 };
+    const oid sharedSecret_oid[] =                    { 1,3,6,1,4,1,38714,1,2,8 };
+    const oid nasIdentifier_oid[] =                   { 1,3,6,1,4,1,38714,1,2,9 };
+    const oid authTimeout_oid[] =                     { 1,3,6,1,4,1,38714,1,2,10 };
+    const oid reauthInterval_oid[] =                  { 1,3,6,1,4,1,38714,1,2,11 };
+    const oid webServerConfig_oid[] =                 { 1,3,6,1,4,1,38714,1,2,12 };
     
-    const oid emailServer_oid[] =                      { 1,3,6,1,4,1,38714,1,3,1 };
-    const oid emailSmtpPort_oid[] =                    { 1,3,6,1,4,1,38714,1,3,2 };
-    const oid emailEncrypted_oid[] =                   { 1,3,6,1,4,1,38714,1,3,3 };
-    const oid emailUsername_oid[] =                    { 1,3,6,1,4,1,38714,1,3,4 };
-    const oid emailFrom_oid[] =                        { 1,3,6,1,4,1,38714,1,3,5 };
-    const oid emailTo_oid[] =                          { 1,3,6,1,4,1,38714,1,3,6 };
-    const oid emailCc_oid[] =                          { 1,3,6,1,4,1,38714,1,3,7 };
-    const oid emailEnableTest_oid[] =                  { 1,3,6,1,4,1,38714,1,3,8 };
+    const oid emailServer_oid[] =                     { 1,3,6,1,4,1,38714,1,3,1 };
+    const oid emailSmtpPort_oid[] =                   { 1,3,6,1,4,1,38714,1,3,2 };
+    const oid emailEncrypted_oid[] =                  { 1,3,6,1,4,1,38714,1,3,3 };
+    const oid emailUsername_oid[] =                   { 1,3,6,1,4,1,38714,1,3,4 };
+    const oid emailFrom_oid[] =                       { 1,3,6,1,4,1,38714,1,3,5 };
+    const oid emailTo_oid[] =                         { 1,3,6,1,4,1,38714,1,3,6 };
+    const oid emailCc_oid[] =                         { 1,3,6,1,4,1,38714,1,3,7 };
+    const oid emailEnableTest_oid[] =                 { 1,3,6,1,4,1,38714,1,3,8 };
     
-    const oid enableNtp_oid[] =                        { 1,3,6,1,4,1,38714,1,4,1 };
-    const oid ntpServer_oid[] =                        { 1,3,6,1,4,1,38714,1,4,2 };
-    const oid ntpPort_oid[] =                          { 1,3,6,1,4,1,38714,1,4,3 };
-    const oid setTimeZone_oid[] =                      { 1,3,6,1,4,1,38714,1,4,4 };
-    const oid dstEnable_oid[] =                        { 1,3,6,1,4,1,38714,1,4,5 };
-    const oid ntpserverConfig_oid[] =                  { 1,3,6,1,4,1,38714,1,4,6 };
+    const oid enableNtp_oid[] =                       { 1,3,6,1,4,1,38714,1,4,1 };
+    const oid ntpServer_oid[] =                       { 1,3,6,1,4,1,38714,1,4,2 };
+    const oid ntpPort_oid[] =                         { 1,3,6,1,4,1,38714,1,4,3 };
+    const oid setTimeZone_oid[] =                     { 1,3,6,1,4,1,38714,1,4,4 };
+    const oid dstEnable_oid[] =                       { 1,3,6,1,4,1,38714,1,4,5 };
+    const oid ntpserverConfig_oid[] =                 { 1,3,6,1,4,1,38714,1,4,6 };
     
-    const oid snmpPort_oid[] =                         { 1,3,6,1,4,1,38714,1,5,1,1 };
-    const oid snmpv2Enable_oid[] =                     { 1,3,6,1,4,1,38714,1,5,1,2 };
-    const oid snmpv3Enable_oid[] =                     { 1,3,6,1,4,1,38714,1,5,1,3 };
+    const oid snmpPortData_oid[] =                    { 1,3,6,1,4,1,38714,1,5,1,1 };
+    const oid snmpv2Enable_oid[] =                    { 1,3,6,1,4,1,38714,1,5,1,2 };
+    const oid snmpv3Enable_oid[] =                    { 1,3,6,1,4,1,38714,1,5,1,3 };
+    const oid readCommunity_oid[] =                   { 1,3,6,1,4,1,38714,1,5,2,1 };
+    const oid writeCommunity_oid[] =                  { 1,3,6,1,4,1,38714,1,5,2,2 };
+    const oid snmpv2Views_oid[] =                     { 1,3,6,1,4,1,38714,1,5,2,3 };
     
-    const oid readCommunity_oid[] =                    { 1,3,6,1,4,1,38714,1,5,2,1 };
-    const oid writeCommunity_oid[] =                   { 1,3,6,1,4,1,38714,1,5,2,2 };
-    const oid snmpv2View_oid[] =                       { 1,3,6,1,4,1,38714,1,5,2,3 };
+    const oid trapEnableSNMPv2_oid[] =                { 1,3,6,1,4,1,38714,1,5,5,1,1 };
+    const oid trapServer1Address_oid[] =              { 1,3,6,1,4,1,38714,1,5,5,1,2 };
+    const oid trapServer1Port_oid[] =                 { 1,3,6,1,4,1,38714,1,5,5,1,3 };
+    const oid trapsnmpv2Community1_oid[] =            { 1,3,6,1,4,1,38714,1,5,5,1,4 };
+    const oid trapServer2Address_oid[] =              { 1,3,6,1,4,1,38714,1,5,5,1,5 };
+    const oid trapServer2Port_oid[] =                 { 1,3,6,1,4,1,38714,1,5,5,1,6 };
+    const oid trapsnmpv2Community2_oid[] =            { 1,3,6,1,4,1,38714,1,5,5,1,7 };
+    const oid trapEnableSNMPv3_oid[] =                { 1,3,6,1,4,1,38714,1,5,5,2,1 };
+    const oid trapv3ServerAddress_oid[] =             { 1,3,6,1,4,1,38714,1,5,5,2,2 };
+    const oid trapv3ServerPort_oid[] =                { 1,3,6,1,4,1,38714,1,5,5,2,3 };
+    const oid trapusmUser_oid[] =                     { 1,3,6,1,4,1,38714,1,5,5,2,4 };
+    const oid trapaccessControl_oid[] =               { 1,3,6,1,4,1,38714,1,5,5,2,5 };
+    const oid trapsecurityLevel_oid[] =               { 1,3,6,1,4,1,38714,1,5,5,2,6 };
+    const oid trapauthAlgorithm_oid[] =               { 1,3,6,1,4,1,38714,1,5,5,2,7 };
+    const oid trapauthPassword_oid[] =                { 1,3,6,1,4,1,38714,1,5,5,2,8 };
+    const oid trapprivacyAlgorithm_oid[] =            { 1,3,6,1,4,1,38714,1,5,5,2,9 };
+    const oid trapprivacyPassword_oid[] =             { 1,3,6,1,4,1,38714,1,5,5,2,10 };
+    const oid trapEngineID_oid[] =                    { 1,3,6,1,4,1,38714,1,5,5,2,11 };
+    const oid snmpExecConfig_oid[] =                  { 1,3,6,1,4,1,38714,1,5,6 };
     
-    const oid trapEnableSNMPv2_oid[] =                 { 1,3,6,1,4,1,38714,1,5,5,1,1 };
-    const oid trapServer1Address_oid[] =               { 1,3,6,1,4,1,38714,1,5,5,1,2 };
-    const oid trapServer1Port_oid[] =                  { 1,3,6,1,4,1,38714,1,5,5,1,3 };
-    const oid trapsnmpv2Community1_oid[] =             { 1,3,6,1,4,1,38714,1,5,5,1,4 };
-    const oid trapServer2Address_oid[] =               { 1,3,6,1,4,1,38714,1,5,5,1,5 };
-    const oid trapServer2Port_oid[] =                  { 1,3,6,1,4,1,38714,1,5,5,1,6 };
-    const oid trapEnableSNMPv3_oid[] =                 { 1,3,6,1,4,1,38714,1,5,5,2,1 };
-    const oid trapv3ServerAddress_oid[] =              { 1,3,6,1,4,1,38714,1,5,5,2,2 };
-    const oid trapv3ServerPort_oid[] =                 { 1,3,6,1,4,1,38714,1,5,5,2,3 };
-    const oid trapusmUser_oid[] =                      { 1,3,6,1,4,1,38714,1,5,5,2,4 };
-    const oid trapaccessControl_oid[] =                { 1,3,6,1,4,1,38714,1,5,5,2,5 };
-    const oid trapsecurityLevel_oid[] =                { 1,3,6,1,4,1,38714,1,5,5,2,6 };
-    const oid trapauthAlgorithm_oid[] =                { 1,3,6,1,4,1,38714,1,5,5,2,7 };
-    const oid trapauthPassword_oid[] =                 { 1,3,6,1,4,1,38714,1,5,5,2,8 };
-    const oid trapprivacyAlgorithm_oid[] =             { 1,3,6,1,4,1,38714,1,5,5,2,9 };
-    const oid trapprivacyPassword_oid[] =              { 1,3,6,1,4,1,38714,1,5,5,2,10 };
-    const oid trapEngineID_oid[] =                     { 1,3,6,1,4,1,38714,1,5,5,2,11 };
-    
-    const oid snmpExecConfig_oid[] =                   { 1,3,6,1,4,1,38714,1,5,6 };
-    
-    const oid dnpv3enable_oid[] =                      { 1,3,6,1,4,1,38714,1,6,1 };
-    const oid dnpv3Port_oid[] =                        { 1,3,6,1,4,1,38714,1,6,2 };
-    const oid encryption_oid[] =                       { 1,3,6,1,4,1,38714,1,6,3 };
-    const oid localAddress_oid[] =                     { 1,3,6,1,4,1,38714,1,6,4 };
-    const oid remoteAddress_oid[] =                    { 1,3,6,1,4,1,38714,1,6,5 };
-    const oid sendUnsolicitedMessages_oid[] =          { 1,3,6,1,4,1,38714,1,6,9 };
-    const oid responseTimeout_oid[] =                  { 1,3,6,1,4,1,38714,1,6,10 };
-    const oid dnpv3ExecConfig_oid[] =                  { 1,3,6,1,4,1,38714,1,6,11 };
-    
-    const oid enableModbusTCP_oid[] =                  { 1,3,6,1,4,1,38714,1,7,1 };
-    const oid modbusPort_oid[] =                       { 1,3,6,1,4,1,38714,1,7,2 };
-    const oid coilStatusAddress_oid[] =                { 1,3,6,1,4,1,38714,1,7,3 };
-    const oid holdingRegistersAddress_oid[] =          { 1,3,6,1,4,1,38714,1,7,7 };
-    const oid modbusExecConfig_oid[] =                 { 1,3,6,1,4,1,38714,1,7,11 };
-    
-    const oid generateCertificate_oid[] =              { 1,3,6,1,4,1,38714,1,8,1,1 };
-    const oid generateHTTPSServer_oid[] =              { 1,3,6,1,4,1,38714,1,8,1,2 };
-    const oid generateInputTLSClient_oid[] =           { 1,3,6,1,4,1,38714,1,8,1,3 };
-    const oid generateDnpTLSOutstationServer_oid[] =   { 1,3,6,1,4,1,38714,1,8,1,4 };
-    const oid generateWebAccessByRadiusClient_oid[] =  { 1,3,6,1,4,1,38714,1,8,1,5 };
-    const oid generate8021xSupplicantClient_oid[] =    { 1,3,6,1,4,1,38714,1,8,1,6 };
-    
-    const oid deleteCertificate_oid[] =                { 1,3,6,1,4,1,38714,1,8,2,1 };
-    const oid deleteHTTPSServer_oid[] =                { 1,3,6,1,4,1,38714,1,8,2,2 };
-    const oid deleteInputTLSClient_oid[] =             { 1,3,6,1,4,1,38714,1,8,2,3 };
-    const oid deleteDnpTLSOutstationServer_oid[] =     { 1,3,6,1,4,1,38714,1,8,2,4 };
-    const oid deleteWebAccessByRadiusClient_oid[] =    { 1,3,6,1,4,1,38714,1,8,2,5 };
-    const oid delete8021xSupplicantClient_oid[] =      { 1,3,6,1,4,1,38714,1,8,2,6 };
-    
-    const oid restoreFactorySettings_oid[] =           { 1,3,6,1,4,1,38714,1,8,3,1 };
-    const oid rebootDevice_oid[] =                     { 1,3,6,1,4,1,38714,1,8,4,1 };
-    
-    const oid deviceName_oid[] =                       { 1,3,6,1,4,1,38714,4,1 };
-    const oid deviceVersion_oid[] =                    { 1,3,6,1,4,1,38714,4,2 };
-    
-    const oid relay1status_oid[] =                     { 1,3,6,1,4,1,38714,4,3,1 };
-    const oid relay2status_oid[] =                     { 1,3,6,1,4,1,38714,4,3,2 };
-    const oid relay3status_oid[] =                     { 1,3,6,1,4,1,38714,4,3,3 };
-    const oid relay4status_oid[] =                     { 1,3,6,1,4,1,38714,4,3,4 };
-    const oid relay5status_oid[] =                     { 1,3,6,1,4,1,38714,4,3,5 };
-    const oid relay6status_oid[] =                     { 1,3,6,1,4,1,38714,4,3,6 };
-    const oid relay7status_oid[] =                     { 1,3,6,1,4,1,38714,4,3,7 };
-    const oid relay8status_oid[] =                     { 1,3,6,1,4,1,38714,4,3,8 };
-    
-    const oid relay1name_oid[] =                       { 1,3,6,1,4,1,38714,4,4,1,1 };
-    const oid relay1description_oid[] =                { 1,3,6,1,4,1,38714,4,4,1,2 };
-    const oid relay1email_oid[] =                      { 1,3,6,1,4,1,38714,4,4,1,3 };
-    const oid relay1trap_oid[] =                       { 1,3,6,1,4,1,38714,4,4,1,4 };
-    const oid relay1retain_oid[] =                     { 1,3,6,1,4,1,38714,4,4,1,5 };
-    const oid relay1control_oid[] =                    { 1,3,6,1,4,1,38714,4,4,1,6 };
-    const oid relay1mapping_oid[] =                    { 1,3,6,1,4,1,38714,4,4,1,7 };
-    const oid relay1EnableTrapon_oid[] =               { 1,3,6,1,4,1,38714,4,4,1,8,1 };
-    const oid relay1TrapOnSnmpVersion_oid[] =          { 1,3,6,1,4,1,38714,4,4,1,8,2 };
-    const oid relay1TrapOnEnterpriseOID_oid[] =        { 1,3,6,1,4,1,38714,4,4,1,8,3,1 };
-    const oid relay1TrapOnAgentAddress_oid[] =         { 1,3,6,1,4,1,38714,4,4,1,8,3,2 };
-    const oid relay1TrapOnTrapType_oid[] =             { 1,3,6,1,4,1,38714,4,4,1,8,3,3 };
-    const oid relay1TrapOnSpecificTrapNum_oid[] =      { 1,3,6,1,4,1,38714,4,4,1,8,3,4 };
-    const oid relay1TrapOnSourceIPv1_oid[] =           { 1,3,6,1,4,1,38714,4,4,1,8,3,5 };
-    const oid relay1TrapOnCommunityv1_oid[] =          { 1,3,6,1,4,1,38714,4,4,1,8,3,6 };
-    const oid relay1TrapOnTrapOIDv2_oid[] =            { 1,3,6,1,4,1,38714,4,4,1,8,4,1 };
-    const oid relay1TrapOnTrapValue_oid[] =            { 1,3,6,1,4,1,38714,4,4,1,8,4,2 };
-    const oid relay1TrapOnSourceIPv2_oid[] =           { 1,3,6,1,4,1,38714,4,4,1,8,4,3 };
-    const oid relay1TrapOnCommunityv2_oid[] =          { 1,3,6,1,4,1,38714,4,4,1,8,4,4 };
-    const oid relay1TrapOnTrapOIDv3_oid[] =            { 1,3,6,1,4,1,38714,4,4,1,8,5,1 };
-    const oid relay1TrapOnUsername_oid[] =             { 1,3,6,1,4,1,38714,4,4,1,8,5,2 };
-    const oid relay1TrapOnSecurityLevel_oid[] =        { 1,3,6,1,4,1,38714,4,4,1,8,5,3 };
-    const oid relay1TrapOnAuth_oid[] =                 { 1,3,6,1,4,1,38714,4,4,1,8,5,4 };
-    const oid relay1TrapOnAuthPassword_oid[] =         { 1,3,6,1,4,1,38714,4,4,1,8,5,5 };
-    const oid relay1TrapOnPriv_oid[] =                 { 1,3,6,1,4,1,38714,4,4,1,8,5,6 };
-    const oid relay1TrapOnPrivPassword_oid[] =         { 1,3,6,1,4,1,38714,4,4,1,8,5,7 };
-    const oid relay1TrapOnSourceIPv3_oid[] =           { 1,3,6,1,4,1,38714,4,4,1,8,5,8 };
-    const oid relay1EnableTrapoff_oid[] =              { 1,3,6,1,4,1,38714,4,4,1,9,1 };
-    const oid relay1TrapOffSnmpVersion_oid[] =         { 1,3,6,1,4,1,38714,4,4,1,9,2 };
-    const oid relay1TrapOffEnterpriseOid_oid[] =       { 1,3,6,1,4,1,38714,4,4,1,9,3,1 };
-    const oid relay1TrapOffAgentAddress_oid[] =        { 1,3,6,1,4,1,38714,4,4,1,9,3,2 };
-    const oid relay1TrapOffTrapType_oid[] =            { 1,3,6,1,4,1,38714,4,4,1,9,3,3 };
-    const oid relay1TrapOffSpecificTrapNum_oid[] =     { 1,3,6,1,4,1,38714,4,4,1,9,3,4 };
-    const oid relay1TrapOffSourceIPv1_oid[] =          { 1,3,6,1,4,1,38714,4,4,1,9,3,5 };
-    const oid relay1TrapOffCommunityv1_oid[] =         { 1,3,6,1,4,1,38714,4,4,1,9,3,6 };
-    const oid relay1TrapOffTrapOIDv2_oid[] =           { 1,3,6,1,4,1,38714,4,4,1,9,4,1 };
-    const oid relay1TrapOffTrapValue_oid[] =           { 1,3,6,1,4,1,38714,4,4,1,9,4,2 };
-    const oid relay1TrapOffSourceIPv2_oid[] =          { 1,3,6,1,4,1,38714,4,4,1,9,4,3 };
-    const oid relay1TrapOffCommunityv2_oid[] =         { 1,3,6,1,4,1,38714,4,4,1,9,4,4 };
-    const oid relay1TrapOffTrapOIDv3_oid[] =           { 1,3,6,1,4,1,38714,4,4,1,9,5,1 };
-    const oid relay1TrapOffUsername_oid[] =            { 1,3,6,1,4,1,38714,4,4,1,9,5,2 };
-    const oid relay1TrapOffSecurityLevel_oid[] =       { 1,3,6,1,4,1,38714,4,4,1,9,5,3 };
-    const oid relay1TrapOffAuth_oid[] =                { 1,3,6,1,4,1,38714,4,4,1,9,5,4 };
-    const oid relay1TrapOffAuthpassword_oid[] =        { 1,3,6,1,4,1,38714,4,4,1,9,5,5 };
-    const oid relay1TrapOffPriv_oid[] =                { 1,3,6,1,4,1,38714,4,4,1,9,5,6 };
-    const oid relay1TrapOffPrivpassword_oid[] =        { 1,3,6,1,4,1,38714,4,4,1,9,5,7 };
-    const oid relay1TrapOffSourceIPv3_oid[] =          { 1,3,6,1,4,1,38714,4,4,1,9,5,8 };
+    const oid trapReceiverPort_oid[] =                { 1,3,6,1,4,1,38714,1,5,7,1 };
+    const oid trapReceiverSNMPv1v2cEnable_oid[] =     { 1,3,6,1,4,1,38714,1,5,7,2,1 };
+    const oid trapReceiverSNMPv1v2cSrcIP_oid[] =      { 1,3,6,1,4,1,38714,1,5,7,2,2 };
+    const oid trapReceiverSNMPv1v2cCommunity_oid[] =  { 1,3,6,1,4,1,38714,1,5,7,2,3 };
+    const oid trapReceiverSNMPv3Enable_oid[] =        { 1,3,6,1,4,1,38714,1,5,7,3,1 };
+    const oid trapReceiverSNMPv3SrcIP_oid[] =         { 1,3,6,1,4,1,38714,1,5,7,3,2 };
+    const oid trapReceiverSNMPv3Username_oid[] =      { 1,3,6,1,4,1,38714,1,5,7,3,3 };
+    const oid trapReceiverSNMPv3SecurityLevel_oid[] = { 1,3,6,1,4,1,38714,1,5,7,3,4 };
+    const oid trapReceiverSNMPv3Auth_oid[] =          { 1,3,6,1,4,1,38714,1,5,7,3,5 };
+    const oid trapReceiverSNMPv3AuthPassword_oid[] =  { 1,3,6,1,4,1,38714,1,5,7,3,6 };
+    const oid trapReceiverSNMPv3Priv_oid[] =          { 1,3,6,1,4,1,38714,1,5,7,3,7 };
+    const oid trapReceiverSNMPv3PrivPassword_oid[] =  { 1,3,6,1,4,1,38714,1,5,7,3,8 };
+    const oid trapReceiverExecConfig_oid[] =          { 1,3,6,1,4,1,38714,1,5,7,4 };
     
     
     
+    const oid dnpv3enable_oid[] =                     { 1,3,6,1,4,1,38714,1,6,1 };
+    const oid dnpv3Port_oid[] =                       { 1,3,6,1,4,1,38714,1,6,2 };
+    const oid encryption_oid[] =                      { 1,3,6,1,4,1,38714,1,6,3 };
+    const oid localAddress_oid[] =                    { 1,3,6,1,4,1,38714,1,6,4 };
+    const oid remoteAddress_oid[] =                   { 1,3,6,1,4,1,38714,1,6,5 };
+    const oid sendUnsolicitedMessages_oid[] =         { 1,3,6,1,4,1,38714,1,6,9 };
+    const oid responseTimeout_oid[] =                 { 1,3,6,1,4,1,38714,1,6,10 };
+    const oid dnpv3ExecConfig_oid[] =                 { 1,3,6,1,4,1,38714,1,6,11 };
     
-    const oid relay2name_oid[] =                       { 1,3,6,1,4,1,38714,4,4,2,1 };
-    const oid relay2description_oid[] =                { 1,3,6,1,4,1,38714,4,4,2,2 };
-    const oid relay2email_oid[] =                      { 1,3,6,1,4,1,38714,4,4,2,3 };
-    const oid relay2trap_oid[] =                       { 1,3,6,1,4,1,38714,4,4,2,4 };
-    const oid relay2retain_oid[] =                     { 1,3,6,1,4,1,38714,4,4,2,5 };
-    const oid relay2control_oid[] =                    { 1,3,6,1,4,1,38714,4,4,2,6 };
-    const oid relay2mapping_oid[] =                    { 1,3,6,1,4,1,38714,4,4,2,7 };
-    const oid relay2EnableTrapon_oid[] =               { 1,3,6,1,4,1,38714,4,4,2,8,1 };
-    const oid relay2TrapOnSnmpVersion_oid[] =          { 1,3,6,1,4,1,38714,4,4,2,8,2 };
-    const oid relay2TrapOnEnterpriseOID_oid[] =        { 1,3,6,1,4,1,38714,4,4,2,8,3,1 };
-    const oid relay2TrapOnAgentAddress_oid[] =         { 1,3,6,1,4,1,38714,4,4,2,8,3,2 };
-    const oid relay2TrapOnTrapType_oid[] =             { 1,3,6,1,4,1,38714,4,4,2,8,3,3 };
-    const oid relay2TrapOnSpecificTrapNum_oid[] =      { 1,3,6,1,4,1,38714,4,4,2,8,3,4 };
-    const oid relay2TrapOnSourceIPv1_oid[] =           { 1,3,6,1,4,1,38714,4,4,2,8,3,5 };
-    const oid relay2TrapOnCommunityv1_oid[] =          { 1,3,6,1,4,1,38714,4,4,2,8,3,6 };
-    const oid relay2TrapOnTrapOIDv2_oid[] =            { 1,3,6,1,4,1,38714,4,4,2,8,4,1 };
-    const oid relay2TrapOnTrapValue_oid[] =            { 1,3,6,1,4,1,38714,4,4,2,8,4,2 };
-    const oid relay2TrapOnSourceIPv2_oid[] =           { 1,3,6,1,4,1,38714,4,4,2,8,4,3 };
-    const oid relay2TrapOnCommunityv2_oid[] =          { 1,3,6,1,4,1,38714,4,4,2,8,4,4 };
-    const oid relay2TrapOnTrapOIDv3_oid[] =            { 1,3,6,1,4,1,38714,4,4,2,8,5,1 };
-    const oid relay2TrapOnUsername_oid[] =             { 1,3,6,1,4,1,38714,4,4,2,8,5,2 };
-    const oid relay2TrapOnSecurityLevel_oid[] =        { 1,3,6,1,4,1,38714,4,4,2,8,5,3 };
-    const oid relay2TrapOnAuth_oid[] =                 { 1,3,6,1,4,1,38714,4,4,2,8,5,4 };
-    const oid relay2TrapOnAuthPassword_oid[] =         { 1,3,6,1,4,1,38714,4,4,2,8,5,5 };
-    const oid relay2TrapOnPriv_oid[] =                 { 1,3,6,1,4,1,38714,4,4,2,8,5,6 };
-    const oid relay2TrapOnPrivPassword_oid[] =         { 1,3,6,1,4,1,38714,4,4,2,8,5,7 };
-    const oid relay2TrapOnSourceIPv3_oid[] =           { 1,3,6,1,4,1,38714,4,4,2,8,5,8 };
-    const oid relay2EnableTrapoff_oid[] =              { 1,3,6,1,4,1,38714,4,4,2,9,1 };
-    const oid relay2TrapOffSnmpVersion_oid[] =         { 1,3,6,1,4,1,38714,4,4,2,9,2 };
-    const oid relay2TrapOffEnterpriseOid_oid[] =       { 1,3,6,1,4,1,38714,4,4,2,9,3,1 };
-    const oid relay2TrapOffAgentAddress_oid[] =        { 1,3,6,1,4,1,38714,4,4,2,9,3,2 };
-    const oid relay2TrapOffTrapType_oid[] =            { 1,3,6,1,4,1,38714,4,4,2,9,3,3 };
-    const oid relay2TrapOffSpecificTrapNum_oid[] =     { 1,3,6,1,4,1,38714,4,4,2,9,3,4 };
-    const oid relay2TrapOffSourceIPv1_oid[] =          { 1,3,6,1,4,1,38714,4,4,2,9,3,5 };
-    const oid relay2TrapOffCommunityv1_oid[] =         { 1,3,6,1,4,1,38714,4,4,2,9,3,6 };
-    const oid relay2TrapOffTrapOIDv2_oid[] =           { 1,3,6,1,4,1,38714,4,4,2,9,4,1 };
-    const oid relay2TrapOffTrapValue_oid[] =           { 1,3,6,1,4,1,38714,4,4,2,9,4,2 };
-    const oid relay2TrapOffSourceIPv2_oid[] =          { 1,3,6,1,4,1,38714,4,4,2,9,4,3 };
-    const oid relay2TrapOffCommunityv2_oid[] =         { 1,3,6,1,4,1,38714,4,4,2,9,4,4 };
-    const oid relay2TrapOffTrapOIDv3_oid[] =           { 1,3,6,1,4,1,38714,4,4,2,9,5,1 };
-    const oid relay2TrapOffUsername_oid[] =            { 1,3,6,1,4,1,38714,4,4,2,9,5,2 };
-    const oid relay2TrapOffSecurityLevel_oid[] =       { 1,3,6,1,4,1,38714,4,4,2,9,5,3 };
-    const oid relay2TrapOffAuth_oid[] =                { 1,3,6,1,4,1,38714,4,4,2,9,5,4 };
-    const oid relay2TrapOffAuthpassword_oid[] =        { 1,3,6,1,4,1,38714,4,4,2,9,5,5 };
-    const oid relay2TrapOffPriv_oid[] =                { 1,3,6,1,4,1,38714,4,4,2,9,5,6 };
-    const oid relay2TrapOffPrivpassword_oid[] =        { 1,3,6,1,4,1,38714,4,4,2,9,5,7 };
-    const oid relay2TrapOffSourceIPv3_oid[] =          { 1,3,6,1,4,1,38714,4,4,2,9,5,8 };
+    const oid enableModbusTCP_oid[] =                 { 1,3,6,1,4,1,38714,1,7,1 };
+    const oid modbusPort_oid[] =                      { 1,3,6,1,4,1,38714,1,7,2 };
+    const oid coilAddress_oid[] =                     { 1,3,6,1,4,1,38714,1,7,3 };
+    const oid holdingRegistersAddress_oid[] =         { 1,3,6,1,4,1,38714,1,7,7 };
+    const oid modbusExecConfig_oid[] =                { 1,3,6,1,4,1,38714,1,7,11 };
     
-    const oid relay3name_oid[] =                       { 1,3,6,1,4,1,38714,4,4,3,1 };
-    const oid relay3description_oid[] =                { 1,3,6,1,4,1,38714,4,4,3,2 };
-    const oid relay3email_oid[] =                      { 1,3,6,1,4,1,38714,4,4,3,3 };
-    const oid relay3trap_oid[] =                       { 1,3,6,1,4,1,38714,4,4,3,4 };
-    const oid relay3retain_oid[] =                     { 1,3,6,1,4,1,38714,4,4,3,5 };
-    const oid relay3control_oid[] =                    { 1,3,6,1,4,1,38714,4,4,3,6 };
-    const oid relay3mapping_oid[] =                    { 1,3,6,1,4,1,38714,4,4,3,7 };
-    const oid relay3EnableTrapon_oid[] =               { 1,3,6,1,4,1,38714,4,4,3,8,1 };
-    const oid relay3TrapOnSnmpVersion_oid[] =          { 1,3,6,1,4,1,38714,4,4,3,8,2 };
-    const oid relay3TrapOnEnterpriseOID_oid[] =        { 1,3,6,1,4,1,38714,4,4,3,8,3,1 };
-    const oid relay3TrapOnAgentAddress_oid[] =         { 1,3,6,1,4,1,38714,4,4,3,8,3,2 };
-    const oid relay3TrapOnTrapType_oid[] =             { 1,3,6,1,4,1,38714,4,4,3,8,3,3 };
-    const oid relay3TrapOnSpecificTrapNum_oid[] =      { 1,3,6,1,4,1,38714,4,4,3,8,3,4 };
-    const oid relay3TrapOnSourceIPv1_oid[] =           { 1,3,6,1,4,1,38714,4,4,3,8,3,5 };
-    const oid relay3TrapOnCommunityv1_oid[] =          { 1,3,6,1,4,1,38714,4,4,3,8,3,6 };
-    const oid relay3TrapOnTrapOIDv2_oid[] =            { 1,3,6,1,4,1,38714,4,4,3,8,4,1 };
-    const oid relay3TrapOnTrapValue_oid[] =            { 1,3,6,1,4,1,38714,4,4,3,8,4,2 };
-    const oid relay3TrapOnSourceIPv2_oid[] =           { 1,3,6,1,4,1,38714,4,4,3,8,4,3 };
-    const oid relay3TrapOnCommunityv2_oid[] =          { 1,3,6,1,4,1,38714,4,4,3,8,4,4 };
-    const oid relay3TrapOnTrapOIDv3_oid[] =            { 1,3,6,1,4,1,38714,4,4,3,8,5,1 };
-    const oid relay3TrapOnUsername_oid[] =             { 1,3,6,1,4,1,38714,4,4,3,8,5,2 };
-    const oid relay3TrapOnSecurityLevel_oid[] =        { 1,3,6,1,4,1,38714,4,4,3,8,5,3 };
-    const oid relay3TrapOnAuth_oid[] =                 { 1,3,6,1,4,1,38714,4,4,3,8,5,4 };
-    const oid relay3TrapOnAuthPassword_oid[] =         { 1,3,6,1,4,1,38714,4,4,3,8,5,5 };
-    const oid relay3TrapOnPriv_oid[] =                 { 1,3,6,1,4,1,38714,4,4,3,8,5,6 };
-    const oid relay3TrapOnPrivPassword_oid[] =         { 1,3,6,1,4,1,38714,4,4,3,8,5,7 };
-    const oid relay3TrapOnSourceIPv3_oid[] =           { 1,3,6,1,4,1,38714,4,4,3,8,5,8 };
-    const oid relay3EnableTrapoff_oid[] =              { 1,3,6,1,4,1,38714,4,4,3,9,1 };
-    const oid relay3TrapOffSnmpVersion_oid[] =         { 1,3,6,1,4,1,38714,4,4,3,9,2 };
-    const oid relay3TrapOffEnterpriseOid_oid[] =       { 1,3,6,1,4,1,38714,4,4,3,9,3,1 };
-    const oid relay3TrapOffAgentAddress_oid[] =        { 1,3,6,1,4,1,38714,4,4,3,9,3,2 };
-    const oid relay3TrapOffTrapType_oid[] =            { 1,3,6,1,4,1,38714,4,4,3,9,3,3 };
-    const oid relay3TrapOffSpecificTrapNum_oid[] =     { 1,3,6,1,4,1,38714,4,4,3,9,3,4 };
-    const oid relay3TrapOffSourceIPv1_oid[] =          { 1,3,6,1,4,1,38714,4,4,3,9,3,5 };
-    const oid relay3TrapOffCommunityv1_oid[] =         { 1,3,6,1,4,1,38714,4,4,3,9,3,6 };
-    const oid relay3TrapOffTrapOIDv2_oid[] =           { 1,3,6,1,4,1,38714,4,4,3,9,4,1 };
-    const oid relay3TrapOffTrapValue_oid[] =           { 1,3,6,1,4,1,38714,4,4,3,9,4,2 };
-    const oid relay3TrapOffSourceIPv2_oid[] =          { 1,3,6,1,4,1,38714,4,4,3,9,4,3 };
-    const oid relay3TrapOffCommunityv2_oid[] =         { 1,3,6,1,4,1,38714,4,4,3,9,4,4 };
-    const oid relay3TrapOffTrapOIDv3_oid[] =           { 1,3,6,1,4,1,38714,4,4,3,9,5,1 };
-    const oid relay3TrapOffUsername_oid[] =            { 1,3,6,1,4,1,38714,4,4,3,9,5,2 };
-    const oid relay3TrapOffSecurityLevel_oid[] =       { 1,3,6,1,4,1,38714,4,4,3,9,5,3 };
-    const oid relay3TrapOffAuth_oid[] =                { 1,3,6,1,4,1,38714,4,4,3,9,5,4 };
-    const oid relay3TrapOffAuthpassword_oid[] =        { 1,3,6,1,4,1,38714,4,4,3,9,5,5 };
-    const oid relay3TrapOffPriv_oid[] =                { 1,3,6,1,4,1,38714,4,4,3,9,5,6 };
-    const oid relay3TrapOffPrivpassword_oid[] =        { 1,3,6,1,4,1,38714,4,4,3,9,5,7 };
-    const oid relay3TrapOffSourceIPv3_oid[] =          { 1,3,6,1,4,1,38714,4,4,3,9,5,8 };
+    const oid generateCertificate_oid[] =             { 1,3,6,1,4,1,38714,1,8,1,1 };
+    const oid generateHTTPSServer_oid[] =             { 1,3,6,1,4,1,38714,1,8,1,2 };
+    const oid generateInputTLSClient_oid[] =          { 1,3,6,1,4,1,38714,1,8,1,3 };
+    const oid generateDnpTLSOutstationServer_oid[] =  { 1,3,6,1,4,1,38714,1,8,1,4 };
+    const oid generateWebAccessByRadiusClient_oid[] = { 1,3,6,1,4,1,38714,1,8,1,5 };
+    const oid generate8021xSupplicantClient_oid[] =   { 1,3,6,1,4,1,38714,1,8,1,6 };
+    const oid deleteCertificate_oid[] =               { 1,3,6,1,4,1,38714,1,8,2,1 };
+    const oid deleteHTTPSServer_oid[] =               { 1,3,6,1,4,1,38714,1,8,2,2 };
+    const oid deleteInputTLSClient_oid[] =            { 1,3,6,1,4,1,38714,1,8,2,3 };
+    const oid deleteDnpTLSOutstationServer_oid[] =    { 1,3,6,1,4,1,38714,1,8,2,4 };
+    const oid deleteWebAccessByRadiusClient_oid[] =   { 1,3,6,1,4,1,38714,1,8,2,5 };
+    const oid delete8021xSupplicantClient_oid[] =     { 1,3,6,1,4,1,38714,1,8,2,6 };
+    const oid restoreFactorySettings_oid[] =          { 1,3,6,1,4,1,38714,1,8,3,1 };
+    const oid rebootDevice_oid[] =                    { 1,3,6,1,4,1,38714,1,8,4,1 };
     
-    const oid relay4name_oid[] =                       { 1,3,6,1,4,1,38714,4,4,4,1 };
-    const oid relay4description_oid[] =                { 1,3,6,1,4,1,38714,4,4,4,2 };
-    const oid relay4email_oid[] =                      { 1,3,6,1,4,1,38714,4,4,4,3 };
-    const oid relay4trap_oid[] =                       { 1,3,6,1,4,1,38714,4,4,4,4 };
-    const oid relay4retain_oid[] =                     { 1,3,6,1,4,1,38714,4,4,4,5 };
-    const oid relay4control_oid[] =                    { 1,3,6,1,4,1,38714,4,4,4,6 };
-    const oid relay4mapping_oid[] =                    { 1,3,6,1,4,1,38714,4,4,4,7 };
-    const oid relay4EnableTrapon_oid[] =               { 1,3,6,1,4,1,38714,4,4,4,8,1 };
-    const oid relay4TrapOnSnmpVersion_oid[] =          { 1,3,6,1,4,1,38714,4,4,4,8,2 };
-    const oid relay4TrapOnEnterpriseOID_oid[] =        { 1,3,6,1,4,1,38714,4,4,4,8,3,1 };
-    const oid relay4TrapOnAgentAddress_oid[] =         { 1,3,6,1,4,1,38714,4,4,4,8,3,2 };
-    const oid relay4TrapOnTrapType_oid[] =             { 1,3,6,1,4,1,38714,4,4,4,8,3,3 };
-    const oid relay4TrapOnSpecificTrapNum_oid[] =      { 1,3,6,1,4,1,38714,4,4,4,8,3,4 };
-    const oid relay4TrapOnSourceIPv1_oid[] =           { 1,3,6,1,4,1,38714,4,4,4,8,3,5 };
-    const oid relay4TrapOnCommunityv1_oid[] =          { 1,3,6,1,4,1,38714,4,4,4,8,3,6 };
-    const oid relay4TrapOnTrapOIDv2_oid[] =            { 1,3,6,1,4,1,38714,4,4,4,8,4,1 };
-    const oid relay4TrapOnTrapValue_oid[] =            { 1,3,6,1,4,1,38714,4,4,4,8,4,2 };
-    const oid relay4TrapOnSourceIPv2_oid[] =           { 1,3,6,1,4,1,38714,4,4,4,8,4,3 };
-    const oid relay4TrapOnCommunityv2_oid[] =          { 1,3,6,1,4,1,38714,4,4,4,8,4,4 };
-    const oid relay4TrapOnTrapOIDv3_oid[] =            { 1,3,6,1,4,1,38714,4,4,4,8,5,1 };
-    const oid relay4TrapOnUsername_oid[] =             { 1,3,6,1,4,1,38714,4,4,4,8,5,2 };
-    const oid relay4TrapOnSecurityLevel_oid[] =        { 1,3,6,1,4,1,38714,4,4,4,8,5,3 };
-    const oid relay4TrapOnAuth_oid[] =                 { 1,3,6,1,4,1,38714,4,4,4,8,5,4 };
-    const oid relay4TrapOnAuthPassword_oid[] =         { 1,3,6,1,4,1,38714,4,4,4,8,5,5 };
-    const oid relay4TrapOnPriv_oid[] =                 { 1,3,6,1,4,1,38714,4,4,4,8,5,6 };
-    const oid relay4TrapOnPrivPassword_oid[] =         { 1,3,6,1,4,1,38714,4,4,4,8,5,7 };
-    const oid relay4TrapOnSourceIPv3_oid[] =           { 1,3,6,1,4,1,38714,4,4,4,8,5,8 };
-    const oid relay4EnableTrapoff_oid[] =              { 1,3,6,1,4,1,38714,4,4,4,9,1 };
-    const oid relay4TrapOffSnmpVersion_oid[] =         { 1,3,6,1,4,1,38714,4,4,4,9,2 };
-    const oid relay4TrapOffEnterpriseOid_oid[] =       { 1,3,6,1,4,1,38714,4,4,4,9,3,1 };
-    const oid relay4TrapOffAgentAddress_oid[] =        { 1,3,6,1,4,1,38714,4,4,4,9,3,2 };
-    const oid relay4TrapOffTrapType_oid[] =            { 1,3,6,1,4,1,38714,4,4,4,9,3,3 };
-    const oid relay4TrapOffSpecificTrapNum_oid[] =     { 1,3,6,1,4,1,38714,4,4,4,9,3,4 };
-    const oid relay4TrapOffSourceIPv1_oid[] =          { 1,3,6,1,4,1,38714,4,4,4,9,3,5 };
-    const oid relay4TrapOffCommunityv1_oid[] =         { 1,3,6,1,4,1,38714,4,4,4,9,3,6 };
-    const oid relay4TrapOffTrapOIDv2_oid[] =           { 1,3,6,1,4,1,38714,4,4,4,9,4,1 };
-    const oid relay4TrapOffTrapValue_oid[] =           { 1,3,6,1,4,1,38714,4,4,4,9,4,2 };
-    const oid relay4TrapOffSourceIPv2_oid[] =          { 1,3,6,1,4,1,38714,4,4,4,9,4,3 };
-    const oid relay4TrapOffCommunityv2_oid[] =         { 1,3,6,1,4,1,38714,4,4,4,9,4,4 };
-    const oid relay4TrapOffTrapOIDv3_oid[] =           { 1,3,6,1,4,1,38714,4,4,4,9,5,1 };
-    const oid relay4TrapOffUsername_oid[] =            { 1,3,6,1,4,1,38714,4,4,4,9,5,2 };
-    const oid relay4TrapOffSecurityLevel_oid[] =       { 1,3,6,1,4,1,38714,4,4,4,9,5,3 };
-    const oid relay4TrapOffAuth_oid[] =                { 1,3,6,1,4,1,38714,4,4,4,9,5,4 };
-    const oid relay4TrapOffAuthpassword_oid[] =        { 1,3,6,1,4,1,38714,4,4,4,9,5,5 };
-    const oid relay4TrapOffPriv_oid[] =                { 1,3,6,1,4,1,38714,4,4,4,9,5,6 };
-    const oid relay4TrapOffPrivpassword_oid[] =        { 1,3,6,1,4,1,38714,4,4,4,9,5,7 };
-    const oid relay4TrapOffSourceIPv3_oid[] =          { 1,3,6,1,4,1,38714,4,4,4,9,5,8 };
+    const oid deviceName_oid[] =                      { 1,3,6,1,4,1,38714,4,1 };
+    const oid deviceVersion_oid[] =                   { 1,3,6,1,4,1,38714,4,2 };
     
-    const oid relay5name_oid[] =                       { 1,3,6,1,4,1,38714,4,4,5,1 };
-    const oid relay5description_oid[] =                { 1,3,6,1,4,1,38714,4,4,5,2 };
-    const oid relay5email_oid[] =                      { 1,3,6,1,4,1,38714,4,4,5,3 };
-    const oid relay5trap_oid[] =                       { 1,3,6,1,4,1,38714,4,4,5,4 };
-    const oid relay5retain_oid[] =                     { 1,3,6,1,4,1,38714,4,4,5,5 };
-    const oid relay5control_oid[] =                    { 1,3,6,1,4,1,38714,4,4,5,6 };
-    const oid relay5mapping_oid[] =                    { 1,3,6,1,4,1,38714,4,4,5,7 };
-    const oid relay5EnableTrapon_oid[] =               { 1,3,6,1,4,1,38714,4,4,5,8,1 };
-    const oid relay5TrapOnSnmpVersion_oid[] =          { 1,3,6,1,4,1,38714,4,4,5,8,2 };
-    const oid relay5TrapOnEnterpriseOID_oid[] =        { 1,3,6,1,4,1,38714,4,4,5,8,3,1 };
-    const oid relay5TrapOnAgentAddress_oid[] =         { 1,3,6,1,4,1,38714,4,4,5,8,3,2 };
-    const oid relay5TrapOnTrapType_oid[] =             { 1,3,6,1,4,1,38714,4,4,5,8,3,3 };
-    const oid relay5TrapOnSpecificTrapNum_oid[] =      { 1,3,6,1,4,1,38714,4,4,5,8,3,4 };
-    const oid relay5TrapOnSourceIPv1_oid[] =           { 1,3,6,1,4,1,38714,4,4,5,8,3,5 };
-    const oid relay5TrapOnCommunityv1_oid[] =          { 1,3,6,1,4,1,38714,4,4,5,8,3,6 };
-    const oid relay5TrapOnTrapOIDv2_oid[] =            { 1,3,6,1,4,1,38714,4,4,5,8,4,1 };
-    const oid relay5TrapOnTrapValue_oid[] =            { 1,3,6,1,4,1,38714,4,4,5,8,4,2 };
-    const oid relay5TrapOnSourceIPv2_oid[] =           { 1,3,6,1,4,1,38714,4,4,5,8,4,3 };
-    const oid relay5TrapOnCommunityv2_oid[] =          { 1,3,6,1,4,1,38714,4,4,5,8,4,4 };
-    const oid relay5TrapOnTrapOIDv3_oid[] =            { 1,3,6,1,4,1,38714,4,4,5,8,5,1 };
-    const oid relay5TrapOnUsername_oid[] =             { 1,3,6,1,4,1,38714,4,4,5,8,5,2 };
-    const oid relay5TrapOnSecurityLevel_oid[] =        { 1,3,6,1,4,1,38714,4,4,5,8,5,3 };
-    const oid relay5TrapOnAuth_oid[] =                 { 1,3,6,1,4,1,38714,4,4,5,8,5,4 };
-    const oid relay5TrapOnAuthPassword_oid[] =         { 1,3,6,1,4,1,38714,4,4,5,8,5,5 };
-    const oid relay5TrapOnPriv_oid[] =                 { 1,3,6,1,4,1,38714,4,4,5,8,5,6 };
-    const oid relay5TrapOnPrivPassword_oid[] =         { 1,3,6,1,4,1,38714,4,4,5,8,5,7 };
-    const oid relay5TrapOnSourceIPv3_oid[] =           { 1,3,6,1,4,1,38714,4,4,5,8,5,8 };
-    const oid relay5EnableTrapoff_oid[] =              { 1,3,6,1,4,1,38714,4,4,5,9,1 };
-    const oid relay5TrapOffSnmpVersion_oid[] =         { 1,3,6,1,4,1,38714,4,4,5,9,2 };
-    const oid relay5TrapOffEnterpriseOid_oid[] =       { 1,3,6,1,4,1,38714,4,4,5,9,3,1 };
-    const oid relay5TrapOffAgentAddress_oid[] =        { 1,3,6,1,4,1,38714,4,4,5,9,3,2 };
-    const oid relay5TrapOffTrapType_oid[] =            { 1,3,6,1,4,1,38714,4,4,5,9,3,3 };
-    const oid relay5TrapOffSpecificTrapNum_oid[] =     { 1,3,6,1,4,1,38714,4,4,5,9,3,4 };
-    const oid relay5TrapOffSourceIPv1_oid[] =          { 1,3,6,1,4,1,38714,4,4,5,9,3,5 };
-    const oid relay5TrapOffCommunityv1_oid[] =         { 1,3,6,1,4,1,38714,4,4,5,9,3,6 };
-    const oid relay5TrapOffTrapOIDv2_oid[] =           { 1,3,6,1,4,1,38714,4,4,5,9,4,1 };
-    const oid relay5TrapOffTrapValue_oid[] =           { 1,3,6,1,4,1,38714,4,4,5,9,4,2 };
-    const oid relay5TrapOffSourceIPv2_oid[] =          { 1,3,6,1,4,1,38714,4,4,5,9,4,3 };
-    const oid relay5TrapOffCommunityv2_oid[] =         { 1,3,6,1,4,1,38714,4,4,5,9,4,4 };
-    const oid relay5TrapOffTrapOIDv3_oid[] =           { 1,3,6,1,4,1,38714,4,4,5,9,5,1 };
-    const oid relay5TrapOffUsername_oid[] =            { 1,3,6,1,4,1,38714,4,4,5,9,5,2 };
-    const oid relay5TrapOffSecurityLevel_oid[] =       { 1,3,6,1,4,1,38714,4,4,5,9,5,3 };
-    const oid relay5TrapOffAuth_oid[] =                { 1,3,6,1,4,1,38714,4,4,5,9,5,4 };
-    const oid relay5TrapOffAuthpassword_oid[] =        { 1,3,6,1,4,1,38714,4,4,5,9,5,5 };
-    const oid relay5TrapOffPriv_oid[] =                { 1,3,6,1,4,1,38714,4,4,5,9,5,6 };
-    const oid relay5TrapOffPrivpassword_oid[] =        { 1,3,6,1,4,1,38714,4,4,5,9,5,7 };
-    const oid relay5TrapOffSourceIPv3_oid[] =          { 1,3,6,1,4,1,38714,4,4,5,9,5,8 };
+    const oid relay1status_oid[] =                    { 1,3,6,1,4,1,38714,4,3,1 };
+    const oid relay2status_oid[] =                    { 1,3,6,1,4,1,38714,4,3,2 };
+    const oid relay3status_oid[] =                    { 1,3,6,1,4,1,38714,4,3,3 };
+    const oid relay4status_oid[] =                    { 1,3,6,1,4,1,38714,4,3,4 };
+    const oid relay5status_oid[] =                    { 1,3,6,1,4,1,38714,4,3,5 };
+    const oid relay6status_oid[] =                    { 1,3,6,1,4,1,38714,4,3,6 };
+    const oid relay7status_oid[] =                    { 1,3,6,1,4,1,38714,4,3,7 };
+    const oid relay8status_oid[] =                    { 1,3,6,1,4,1,38714,4,3,8 };
     
-    const oid relay6name_oid[] =                       { 1,3,6,1,4,1,38714,4,4,6,1 };
-    const oid relay6description_oid[] =                { 1,3,6,1,4,1,38714,4,4,6,2 };
-    const oid relay6email_oid[] =                      { 1,3,6,1,4,1,38714,4,4,6,3 };
-    const oid relay6trap_oid[] =                       { 1,3,6,1,4,1,38714,4,4,6,4 };
-    const oid relay6retain_oid[] =                     { 1,3,6,1,4,1,38714,4,4,6,5 };
-    const oid relay6control_oid[] =                    { 1,3,6,1,4,1,38714,4,4,6,6 };
-    const oid relay6mapping_oid[] =                    { 1,3,6,1,4,1,38714,4,4,6,7 };
-    const oid relay6EnableTrapon_oid[] =               { 1,3,6,1,4,1,38714,4,4,6,8,1 };
-    const oid relay6TrapOnSnmpVersion_oid[] =          { 1,3,6,1,4,1,38714,4,4,6,8,2 };
-    const oid relay6TrapOnEnterpriseOID_oid[] =        { 1,3,6,1,4,1,38714,4,4,6,8,3,1 };
-    const oid relay6TrapOnAgentAddress_oid[] =         { 1,3,6,1,4,1,38714,4,4,6,8,3,2 };
-    const oid relay6TrapOnTrapType_oid[] =             { 1,3,6,1,4,1,38714,4,4,6,8,3,3 };
-    const oid relay6TrapOnSpecificTrapNum_oid[] =      { 1,3,6,1,4,1,38714,4,4,6,8,3,4 };
-    const oid relay6TrapOnSourceIPv1_oid[] =           { 1,3,6,1,4,1,38714,4,4,6,8,3,5 };
-    const oid relay6TrapOnCommunityv1_oid[] =          { 1,3,6,1,4,1,38714,4,4,6,8,3,6 };
-    const oid relay6TrapOnTrapOIDv2_oid[] =            { 1,3,6,1,4,1,38714,4,4,6,8,4,1 };
-    const oid relay6TrapOnTrapValue_oid[] =            { 1,3,6,1,4,1,38714,4,4,6,8,4,2 };
-    const oid relay6TrapOnSourceIPv2_oid[] =           { 1,3,6,1,4,1,38714,4,4,6,8,4,3 };
-    const oid relay6TrapOnCommunityv2_oid[] =          { 1,3,6,1,4,1,38714,4,4,6,8,4,4 };
-    const oid relay6TrapOnTrapOIDv3_oid[] =            { 1,3,6,1,4,1,38714,4,4,6,8,5,1 };
-    const oid relay6TrapOnUsername_oid[] =             { 1,3,6,1,4,1,38714,4,4,6,8,5,2 };
-    const oid relay6TrapOnSecurityLevel_oid[] =        { 1,3,6,1,4,1,38714,4,4,6,8,5,3 };
-    const oid relay6TrapOnAuth_oid[] =                 { 1,3,6,1,4,1,38714,4,4,6,8,5,4 };
-    const oid relay6TrapOnAuthPassword_oid[] =         { 1,3,6,1,4,1,38714,4,4,6,8,5,5 };
-    const oid relay6TrapOnPriv_oid[] =                 { 1,3,6,1,4,1,38714,4,4,6,8,5,6 };
-    const oid relay6TrapOnPrivPassword_oid[] =         { 1,3,6,1,4,1,38714,4,4,6,8,5,7 };
-    const oid relay6TrapOnSourceIPv3_oid[] =           { 1,3,6,1,4,1,38714,4,4,6,8,5,8 };
-    const oid relay6EnableTrapoff_oid[] =              { 1,3,6,1,4,1,38714,4,4,6,9,1 };
-    const oid relay6TrapOffSnmpVersion_oid[] =         { 1,3,6,1,4,1,38714,4,4,6,9,2 };
-    const oid relay6TrapOffEnterpriseOid_oid[] =       { 1,3,6,1,4,1,38714,4,4,6,9,3,1 };
-    const oid relay6TrapOffAgentAddress_oid[] =        { 1,3,6,1,4,1,38714,4,4,6,9,3,2 };
-    const oid relay6TrapOffTrapType_oid[] =            { 1,3,6,1,4,1,38714,4,4,6,9,3,3 };
-    const oid relay6TrapOffSpecificTrapNum_oid[] =     { 1,3,6,1,4,1,38714,4,4,6,9,3,4 };
-    const oid relay6TrapOffSourceIPv1_oid[] =          { 1,3,6,1,4,1,38714,4,4,6,9,3,5 };
-    const oid relay6TrapOffCommunityv1_oid[] =         { 1,3,6,1,4,1,38714,4,4,6,9,3,6 };
-    const oid relay6TrapOffTrapOIDv2_oid[] =           { 1,3,6,1,4,1,38714,4,4,6,9,4,1 };
-    const oid relay6TrapOffTrapValue_oid[] =           { 1,3,6,1,4,1,38714,4,4,6,9,4,2 };
-    const oid relay6TrapOffSourceIPv2_oid[] =          { 1,3,6,1,4,1,38714,4,4,6,9,4,3 };
-    const oid relay6TrapOffCommunityv2_oid[] =         { 1,3,6,1,4,1,38714,4,4,6,9,4,4 };
-    const oid relay6TrapOffTrapOIDv3_oid[] =           { 1,3,6,1,4,1,38714,4,4,6,9,5,1 };
-    const oid relay6TrapOffUsername_oid[] =            { 1,3,6,1,4,1,38714,4,4,6,9,5,2 };
-    const oid relay6TrapOffSecurityLevel_oid[] =       { 1,3,6,1,4,1,38714,4,4,6,9,5,3 };
-    const oid relay6TrapOffAuth_oid[] =                { 1,3,6,1,4,1,38714,4,4,6,9,5,4 };
-    const oid relay6TrapOffAuthpassword_oid[] =        { 1,3,6,1,4,1,38714,4,4,6,9,5,5 };
-    const oid relay6TrapOffPriv_oid[] =                { 1,3,6,1,4,1,38714,4,4,6,9,5,6 };
-    const oid relay6TrapOffPrivpassword_oid[] =        { 1,3,6,1,4,1,38714,4,4,6,9,5,7 };
-    const oid relay6TrapOffSourceIPv3_oid[] =          { 1,3,6,1,4,1,38714,4,4,6,9,5,8 };
+    const oid relay1name_oid[] =                      { 1,3,6,1,4,1,38714,4,4,1,1 };
+    const oid relay1description_oid[] =               { 1,3,6,1,4,1,38714,4,4,1,2 };
+    const oid relay1email_oid[] =                     { 1,3,6,1,4,1,38714,4,4,1,3 };
+    const oid relay1trap_oid[] =                      { 1,3,6,1,4,1,38714,4,4,1,4 };
+    const oid relay1retain_oid[] =                    { 1,3,6,1,4,1,38714,4,4,1,5 };
+    const oid relay1control_oid[] =                   { 1,3,6,1,4,1,38714,4,4,1,6 };
+    const oid relay1mapping_oid[] =                   { 1,3,6,1,4,1,38714,4,4,1,7 };
+    const oid relay1EnableTrapon_oid[] =              { 1,3,6,1,4,1,38714,4,4,1,8,1 };
+    const oid relay1TrapOnSnmpVersion_oid[] =         { 1,3,6,1,4,1,38714,4,4,1,8,2 };
+    const oid relay1TrapOnEnterpriseOID_oid[] =       { 1,3,6,1,4,1,38714,4,4,1,8,3,1 };
+    const oid relay1TrapOnAgentAddress_oid[] =        { 1,3,6,1,4,1,38714,4,4,1,8,3,2 };
+    const oid relay1TrapOnTrapType_oid[] =            { 1,3,6,1,4,1,38714,4,4,1,8,3,3 };
+    const oid relay1TrapOnSpecificTrapNum_oid[] =     { 1,3,6,1,4,1,38714,4,4,1,8,3,4 };
+    const oid relay1TrapOnTrapOIDv2_oid[] =           { 1,3,6,1,4,1,38714,4,4,1,8,4,1 };
+    const oid relay1TrapOnTrapValuev2_oid[] =         { 1,3,6,1,4,1,38714,4,4,1,8,4,2 };
+    const oid relay1TrapOnTrapOIDv3_oid[] =           { 1,3,6,1,4,1,38714,4,4,1,8,5,1 };
+    const oid relay1TrapOnTrapValuev3_oid[] =         { 1,3,6,1,4,1,38714,4,4,1,8,5,2 };
+    const oid relay1EnableTrapoff_oid[] =             { 1,3,6,1,4,1,38714,4,4,1,9,1 };
+    const oid relay1TrapOffSnmpVersion_oid[] =        { 1,3,6,1,4,1,38714,4,4,1,9,2 };
+    const oid relay1TrapOffEnterpriseOid_oid[] =      { 1,3,6,1,4,1,38714,4,4,1,9,3,1 };
+    const oid relay1TrapOffAgentAddress_oid[] =       { 1,3,6,1,4,1,38714,4,4,1,9,3,2 };
+    const oid relay1TrapOffTrapType_oid[] =           { 1,3,6,1,4,1,38714,4,4,1,9,3,3 };
+    const oid relay1TrapOffSpecificTrapNum_oid[] =    { 1,3,6,1,4,1,38714,4,4,1,9,3,4 };
+    const oid relay1TrapOffTrapOIDv2_oid[] =          { 1,3,6,1,4,1,38714,4,4,1,9,4,1 };
+    const oid relay1TrapOffTrapValuev2_oid[] =        { 1,3,6,1,4,1,38714,4,4,1,9,4,2 };
+    const oid relay1TrapOffTrapOIDv3_oid[] =          { 1,3,6,1,4,1,38714,4,4,1,9,5,1 };
+    const oid relay1TrapOffTrapValuev3_oid[] =        { 1,3,6,1,4,1,38714,4,4,1,9,5,2 };
     
-    const oid relay7name_oid[] =                       { 1,3,6,1,4,1,38714,4,4,7,1 };
-    const oid relay7description_oid[] =                { 1,3,6,1,4,1,38714,4,4,7,2 };
-    const oid relay7email_oid[] =                      { 1,3,6,1,4,1,38714,4,4,7,3 };
-    const oid relay7trap_oid[] =                       { 1,3,6,1,4,1,38714,4,4,7,4 };
-    const oid relay7retain_oid[] =                     { 1,3,6,1,4,1,38714,4,4,7,5 };
-    const oid relay7control_oid[] =                    { 1,3,6,1,4,1,38714,4,4,7,6 };
-    const oid relay7mapping_oid[] =                    { 1,3,6,1,4,1,38714,4,4,7,7 };
-    const oid relay7EnableTrapon_oid[] =               { 1,3,6,1,4,1,38714,4,4,7,8,1 };
-    const oid relay7TrapOnSnmpVersion_oid[] =          { 1,3,6,1,4,1,38714,4,4,7,8,2 };
-    const oid relay7TrapOnEnterpriseOID_oid[] =        { 1,3,6,1,4,1,38714,4,4,7,8,3,1 };
-    const oid relay7TrapOnAgentAddress_oid[] =         { 1,3,6,1,4,1,38714,4,4,7,8,3,2 };
-    const oid relay7TrapOnTrapType_oid[] =             { 1,3,6,1,4,1,38714,4,4,7,8,3,3 };
-    const oid relay7TrapOnSpecificTrapNum_oid[] =      { 1,3,6,1,4,1,38714,4,4,7,8,3,4 };
-    const oid relay7TrapOnSourceIPv1_oid[] =           { 1,3,6,1,4,1,38714,4,4,7,8,3,5 };
-    const oid relay7TrapOnCommunityv1_oid[] =          { 1,3,6,1,4,1,38714,4,4,7,8,3,6 };
-    const oid relay7TrapOnTrapOIDv2_oid[] =            { 1,3,6,1,4,1,38714,4,4,7,8,4,1 };
-    const oid relay7TrapOnTrapValue_oid[] =            { 1,3,6,1,4,1,38714,4,4,7,8,4,2 };
-    const oid relay7TrapOnSourceIPv2_oid[] =           { 1,3,6,1,4,1,38714,4,4,7,8,4,3 };
-    const oid relay7TrapOnCommunityv2_oid[] =          { 1,3,6,1,4,1,38714,4,4,7,8,4,4 };
-    const oid relay7TrapOnTrapOIDv3_oid[] =            { 1,3,6,1,4,1,38714,4,4,7,8,5,1 };
-    const oid relay7TrapOnUsername_oid[] =             { 1,3,6,1,4,1,38714,4,4,7,8,5,2 };
-    const oid relay7TrapOnSecurityLevel_oid[] =        { 1,3,6,1,4,1,38714,4,4,7,8,5,3 };
-    const oid relay7TrapOnAuth_oid[] =                 { 1,3,6,1,4,1,38714,4,4,7,8,5,4 };
-    const oid relay7TrapOnAuthPassword_oid[] =         { 1,3,6,1,4,1,38714,4,4,7,8,5,5 };
-    const oid relay7TrapOnPriv_oid[] =                 { 1,3,6,1,4,1,38714,4,4,7,8,5,6 };
-    const oid relay7TrapOnPrivPassword_oid[] =         { 1,3,6,1,4,1,38714,4,4,7,8,5,7 };
-    const oid relay7TrapOnSourceIPv3_oid[] =           { 1,3,6,1,4,1,38714,4,4,7,8,5,8 };
-    const oid relay7EnableTrapoff_oid[] =              { 1,3,6,1,4,1,38714,4,4,7,9,1 };
-    const oid relay7TrapOffSnmpVersion_oid[] =         { 1,3,6,1,4,1,38714,4,4,7,9,2 };
-    const oid relay7TrapOffEnterpriseOid_oid[] =       { 1,3,6,1,4,1,38714,4,4,7,9,3,1 };
-    const oid relay7TrapOffAgentAddress_oid[] =        { 1,3,6,1,4,1,38714,4,4,7,9,3,2 };
-    const oid relay7TrapOffTrapType_oid[] =            { 1,3,6,1,4,1,38714,4,4,7,9,3,3 };
-    const oid relay7TrapOffSpecificTrapNum_oid[] =     { 1,3,6,1,4,1,38714,4,4,7,9,3,4 };
-    const oid relay7TrapOffSourceIPv1_oid[] =          { 1,3,6,1,4,1,38714,4,4,7,9,3,5 };
-    const oid relay7TrapOffCommunityv1_oid[] =         { 1,3,6,1,4,1,38714,4,4,7,9,3,6 };
-    const oid relay7TrapOffTrapOIDv2_oid[] =           { 1,3,6,1,4,1,38714,4,4,7,9,4,1 };
-    const oid relay7TrapOffTrapValue_oid[] =           { 1,3,6,1,4,1,38714,4,4,7,9,4,2 };
-    const oid relay7TrapOffSourceIPv2_oid[] =          { 1,3,6,1,4,1,38714,4,4,7,9,4,3 };
-    const oid relay7TrapOffCommunityv2_oid[] =         { 1,3,6,1,4,1,38714,4,4,7,9,4,4 };
-    const oid relay7TrapOffTrapOIDv3_oid[] =           { 1,3,6,1,4,1,38714,4,4,7,9,5,1 };
-    const oid relay7TrapOffUsername_oid[] =            { 1,3,6,1,4,1,38714,4,4,7,9,5,2 };
-    const oid relay7TrapOffSecurityLevel_oid[] =       { 1,3,6,1,4,1,38714,4,4,7,9,5,3 };
-    const oid relay7TrapOffAuth_oid[] =                { 1,3,6,1,4,1,38714,4,4,7,9,5,4 };
-    const oid relay7TrapOffAuthpassword_oid[] =        { 1,3,6,1,4,1,38714,4,4,7,9,5,5 };
-    const oid relay7TrapOffPriv_oid[] =                { 1,3,6,1,4,1,38714,4,4,7,9,5,6 };
-    const oid relay7TrapOffPrivpassword_oid[] =        { 1,3,6,1,4,1,38714,4,4,7,9,5,7 };
-    const oid relay7TrapOffSourceIPv3_oid[] =          { 1,3,6,1,4,1,38714,4,4,7,9,5,8 };
+    const oid relay2name_oid[] =                      { 1,3,6,1,4,1,38714,4,4,2,1 };
+    const oid relay2description_oid[] =               { 1,3,6,1,4,1,38714,4,4,2,2 };
+    const oid relay2email_oid[] =                     { 1,3,6,1,4,1,38714,4,4,2,3 };
+    const oid relay2trap_oid[] =                      { 1,3,6,1,4,1,38714,4,4,2,4 };
+    const oid relay2retain_oid[] =                    { 1,3,6,1,4,1,38714,4,4,2,5 };
+    const oid relay2control_oid[] =                   { 1,3,6,1,4,1,38714,4,4,2,6 };
+    const oid relay2mapping_oid[] =                   { 1,3,6,1,4,1,38714,4,4,2,7 };
+    const oid relay2EnableTrapon_oid[] =              { 1,3,6,1,4,1,38714,4,4,2,8,1 };
+    const oid relay2TrapOnSnmpVersion_oid[] =         { 1,3,6,1,4,1,38714,4,4,2,8,2 };
+    const oid relay2TrapOnEnterpriseOID_oid[] =       { 1,3,6,1,4,1,38714,4,4,2,8,3,1 };
+    const oid relay2TrapOnAgentAddress_oid[] =        { 1,3,6,1,4,1,38714,4,4,2,8,3,2 };
+    const oid relay2TrapOnTrapType_oid[] =            { 1,3,6,1,4,1,38714,4,4,2,8,3,3 };
+    const oid relay2TrapOnSpecificTrapNum_oid[] =     { 1,3,6,1,4,1,38714,4,4,2,8,3,4 };
+    const oid relay2TrapOnTrapOIDv2_oid[] =           { 1,3,6,1,4,1,38714,4,4,2,8,4,1 };
+    const oid relay2TrapOnTrapValuev2_oid[] =         { 1,3,6,1,4,1,38714,4,4,2,8,4,2 };
+    const oid relay2TrapOnTrapOIDv3_oid[] =           { 1,3,6,1,4,1,38714,4,4,2,8,5,1 };
+    const oid relay2TrapOnTrapValuev3_oid[] =         { 1,3,6,1,4,1,38714,4,4,2,8,5,2 };
+    const oid relay2EnableTrapoff_oid[] =             { 1,3,6,1,4,1,38714,4,4,2,9,1 };
+    const oid relay2TrapOffSnmpVersion_oid[] =        { 1,3,6,1,4,1,38714,4,4,2,9,2 };
+    const oid relay2TrapOffEnterpriseOid_oid[] =      { 1,3,6,1,4,1,38714,4,4,2,9,3,1 };
+    const oid relay2TrapOffAgentAddress_oid[] =       { 1,3,6,1,4,1,38714,4,4,2,9,3,2 };
+    const oid relay2TrapOffTrapType_oid[] =           { 1,3,6,1,4,1,38714,4,4,2,9,3,3 };
+    const oid relay2TrapOffSpecificTrapNum_oid[] =    { 1,3,6,1,4,1,38714,4,4,2,9,3,4 };
+    const oid relay2TrapOffTrapOIDv2_oid[] =          { 1,3,6,1,4,1,38714,4,4,2,9,4,1 };
+    const oid relay2TrapOffTrapValuev2_oid[] =        { 1,3,6,1,4,1,38714,4,4,2,9,4,2 };
+    const oid relay2TrapOffTrapOIDv3_oid[] =          { 1,3,6,1,4,1,38714,4,4,2,9,5,1 };
+    const oid relay2TrapOffTrapValuev3_oid[] =        { 1,3,6,1,4,1,38714,4,4,2,9,5,2 };
     
+    const oid relay3name_oid[] =                      { 1,3,6,1,4,1,38714,4,4,3,1 };
+    const oid relay3description_oid[] =               { 1,3,6,1,4,1,38714,4,4,3,2 };
+    const oid relay3email_oid[] =                     { 1,3,6,1,4,1,38714,4,4,3,3 };
+    const oid relay3trap_oid[] =                      { 1,3,6,1,4,1,38714,4,4,3,4 };
+    const oid relay3retain_oid[] =                    { 1,3,6,1,4,1,38714,4,4,3,5 };
+    const oid relay3control_oid[] =                   { 1,3,6,1,4,1,38714,4,4,3,6 };
+    const oid relay3mapping_oid[] =                   { 1,3,6,1,4,1,38714,4,4,3,7 };
+    const oid relay3EnableTrapon_oid[] =              { 1,3,6,1,4,1,38714,4,4,3,8,1 };
+    const oid relay3TrapOnSnmpVersion_oid[] =         { 1,3,6,1,4,1,38714,4,4,3,8,2 };
+    const oid relay3TrapOnEnterpriseOID_oid[] =       { 1,3,6,1,4,1,38714,4,4,3,8,3,1 };
+    const oid relay3TrapOnAgentAddress_oid[] =        { 1,3,6,1,4,1,38714,4,4,3,8,3,2 };
+    const oid relay3TrapOnTrapType_oid[] =            { 1,3,6,1,4,1,38714,4,4,3,8,3,3 };
+    const oid relay3TrapOnSpecificTrapNum_oid[] =     { 1,3,6,1,4,1,38714,4,4,3,8,3,4 };
+    const oid relay3TrapOnTrapOIDv2_oid[] =           { 1,3,6,1,4,1,38714,4,4,3,8,4,1 };
+    const oid relay3TrapOnTrapValuev2_oid[] =         { 1,3,6,1,4,1,38714,4,4,3,8,4,2 };
+    const oid relay3TrapOnTrapOIDv3_oid[] =           { 1,3,6,1,4,1,38714,4,4,3,8,5,1 };
+    const oid relay3TrapOnTrapValuev3_oid[] =         { 1,3,6,1,4,1,38714,4,4,3,8,5,2 };
+    const oid relay3EnableTrapoff_oid[] =             { 1,3,6,1,4,1,38714,4,4,3,9,1 };
+    const oid relay3TrapOffSnmpVersion_oid[] =        { 1,3,6,1,4,1,38714,4,4,3,9,2 };
+    const oid relay3TrapOffEnterpriseOid_oid[] =      { 1,3,6,1,4,1,38714,4,4,3,9,3,1 };
+    const oid relay3TrapOffAgentAddress_oid[] =       { 1,3,6,1,4,1,38714,4,4,3,9,3,2 };
+    const oid relay3TrapOffTrapType_oid[] =           { 1,3,6,1,4,1,38714,4,4,3,9,3,3 };
+    const oid relay3TrapOffSpecificTrapNum_oid[] =    { 1,3,6,1,4,1,38714,4,4,3,9,3,4 };
+    const oid relay3TrapOffTrapOIDv2_oid[] =          { 1,3,6,1,4,1,38714,4,4,3,9,4,1 };
+    const oid relay3TrapOffTrapValuev2_oid[] =        { 1,3,6,1,4,1,38714,4,4,3,9,4,2 };
+    const oid relay3TrapOffTrapOIDv3_oid[] =          { 1,3,6,1,4,1,38714,4,4,3,9,5,1 };
+    const oid relay3TrapOffTrapValuev3_oid[] =        { 1,3,6,1,4,1,38714,4,4,3,9,5,2 };
     
-    const oid relay8name_oid[] =                       { 1,3,6,1,4,1,38714,4,4,8,1 };
-    const oid relay8description_oid[] =                { 1,3,6,1,4,1,38714,4,4,8,2 };
-    const oid relay8email_oid[] =                      { 1,3,6,1,4,1,38714,4,4,8,3 };
-    const oid relay8trap_oid[] =                       { 1,3,6,1,4,1,38714,4,4,8,4 };
-    const oid relay8retain_oid[] =                     { 1,3,6,1,4,1,38714,4,4,8,5 };
-    const oid relay8control_oid[] =                    { 1,3,6,1,4,1,38714,4,4,8,6 };
-    const oid relay8mapping_oid[] =                    { 1,3,6,1,4,1,38714,4,4,8,7 };
-    const oid relay8EnableTrapon_oid[] =               { 1,3,6,1,4,1,38714,4,4,8,8,1 };
-    const oid relay8TrapOnSnmpVersion_oid[] =          { 1,3,6,1,4,1,38714,4,4,8,8,2 };
-    const oid relay8TrapOnEnterpriseOID_oid[] =        { 1,3,6,1,4,1,38714,4,4,8,8,3,1 };
-    const oid relay8TrapOnAgentAddress_oid[] =         { 1,3,6,1,4,1,38714,4,4,8,8,3,2 };
-    const oid relay8TrapOnTrapType_oid[] =             { 1,3,6,1,4,1,38714,4,4,8,8,3,3 };
-    const oid relay8TrapOnSpecificTrapNum_oid[] =      { 1,3,6,1,4,1,38714,4,4,8,8,3,4 };
-    const oid relay8TrapOnSourceIPv1_oid[] =           { 1,3,6,1,4,1,38714,4,4,8,8,3,5 };
-    const oid relay8TrapOnCommunityv1_oid[] =          { 1,3,6,1,4,1,38714,4,4,8,8,3,6 };
-    const oid relay8TrapOnTrapOIDv2_oid[] =            { 1,3,6,1,4,1,38714,4,4,8,8,4,1 };
-    const oid relay8TrapOnTrapValue_oid[] =            { 1,3,6,1,4,1,38714,4,4,8,8,4,2 };
-    const oid relay8TrapOnSourceIPv2_oid[] =           { 1,3,6,1,4,1,38714,4,4,8,8,4,3 };
-    const oid relay8TrapOnCommunityv2_oid[] =          { 1,3,6,1,4,1,38714,4,4,8,8,4,4 };
-    const oid relay8TrapOnTrapOIDv3_oid[] =            { 1,3,6,1,4,1,38714,4,4,8,8,5,1 };
-    const oid relay8TrapOnUsername_oid[] =             { 1,3,6,1,4,1,38714,4,4,8,8,5,2 };
-    const oid relay8TrapOnSecurityLevel_oid[] =        { 1,3,6,1,4,1,38714,4,4,8,8,5,3 };
-    const oid relay8TrapOnAuth_oid[] =                 { 1,3,6,1,4,1,38714,4,4,8,8,5,4 };
-    const oid relay8TrapOnAuthPassword_oid[] =         { 1,3,6,1,4,1,38714,4,4,8,8,5,5 };
-    const oid relay8TrapOnPriv_oid[] =                 { 1,3,6,1,4,1,38714,4,4,8,8,5,6 };
-    const oid relay8TrapOnPrivPassword_oid[] =         { 1,3,6,1,4,1,38714,4,4,8,8,5,7 };
-    const oid relay8TrapOnSourceIPv3_oid[] =           { 1,3,6,1,4,1,38714,4,4,8,8,5,8 };
-    const oid relay8EnableTrapoff_oid[] =              { 1,3,6,1,4,1,38714,4,4,8,9,1 };
-    const oid relay8TrapOffSnmpVersion_oid[] =         { 1,3,6,1,4,1,38714,4,4,8,9,2 };
-    const oid relay8TrapOffEnterpriseOid_oid[] =       { 1,3,6,1,4,1,38714,4,4,8,9,3,1 };
-    const oid relay8TrapOffAgentAddress_oid[] =        { 1,3,6,1,4,1,38714,4,4,8,9,3,2 };
-    const oid relay8TrapOffTrapType_oid[] =            { 1,3,6,1,4,1,38714,4,4,8,9,3,3 };
-    const oid relay8TrapOffSpecificTrapNum_oid[] =     { 1,3,6,1,4,1,38714,4,4,8,9,3,4 };
-    const oid relay8TrapOffSourceIPv1_oid[] =          { 1,3,6,1,4,1,38714,4,4,8,9,3,5 };
-    const oid relay8TrapOffCommunityv1_oid[] =         { 1,3,6,1,4,1,38714,4,4,8,9,3,6 };
-    const oid relay8TrapOffTrapOIDv2_oid[] =           { 1,3,6,1,4,1,38714,4,4,8,9,4,1 };
-    const oid relay8TrapOffTrapValue_oid[] =           { 1,3,6,1,4,1,38714,4,4,8,9,4,2 };
-    const oid relay8TrapOffSourceIPv2_oid[] =          { 1,3,6,1,4,1,38714,4,4,8,9,4,3 };
-    const oid relay8TrapOffCommunityv2_oid[] =         { 1,3,6,1,4,1,38714,4,4,8,9,4,4 };
-    const oid relay8TrapOffTrapOIDv3_oid[] =           { 1,3,6,1,4,1,38714,4,4,8,9,5,1 };
-    const oid relay8TrapOffUsername_oid[] =            { 1,3,6,1,4,1,38714,4,4,8,9,5,2 };
-    const oid relay8TrapOffSecurityLevel_oid[] =       { 1,3,6,1,4,1,38714,4,4,8,9,5,3 };
-    const oid relay8TrapOffAuth_oid[] =                { 1,3,6,1,4,1,38714,4,4,8,9,5,4 };
-    const oid relay8TrapOffAuthpassword_oid[] =        { 1,3,6,1,4,1,38714,4,4,8,9,5,5 };
-    const oid relay8TrapOffPriv_oid[] =                { 1,3,6,1,4,1,38714,4,4,8,9,5,6 };
-    const oid relay8TrapOffPrivpassword_oid[] =        { 1,3,6,1,4,1,38714,4,4,8,9,5,7 };
-    const oid relay8TrapOffSourceIPv3_oid[] =          { 1,3,6,1,4,1,38714,4,4,8,9,5,8 };
+    const oid relay4name_oid[] =                      { 1,3,6,1,4,1,38714,4,4,4,1 };
+    const oid relay4description_oid[] =               { 1,3,6,1,4,1,38714,4,4,4,2 };
+    const oid relay4email_oid[] =                     { 1,3,6,1,4,1,38714,4,4,4,3 };
+    const oid relay4trap_oid[] =                      { 1,3,6,1,4,1,38714,4,4,4,4 };
+    const oid relay4retain_oid[] =                    { 1,3,6,1,4,1,38714,4,4,4,5 };
+    const oid relay4control_oid[] =                   { 1,3,6,1,4,1,38714,4,4,4,6 };
+    const oid relay4mapping_oid[] =                   { 1,3,6,1,4,1,38714,4,4,4,7 };
+    const oid relay4EnableTrapon_oid[] =              { 1,3,6,1,4,1,38714,4,4,4,8,1 };
+    const oid relay4TrapOnSnmpVersion_oid[] =         { 1,3,6,1,4,1,38714,4,4,4,8,2 };
+    const oid relay4TrapOnEnterpriseOID_oid[] =       { 1,3,6,1,4,1,38714,4,4,4,8,3,1 };
+    const oid relay4TrapOnAgentAddress_oid[] =        { 1,3,6,1,4,1,38714,4,4,4,8,3,2 };
+    const oid relay4TrapOnTrapType_oid[] =            { 1,3,6,1,4,1,38714,4,4,4,8,3,3 };
+    const oid relay4TrapOnSpecificTrapNum_oid[] =     { 1,3,6,1,4,1,38714,4,4,4,8,3,4 };
+    const oid relay4TrapOnTrapOIDv2_oid[] =           { 1,3,6,1,4,1,38714,4,4,4,8,4,1 };
+    const oid relay4TrapOnTrapValuev2_oid[] =         { 1,3,6,1,4,1,38714,4,4,4,8,4,2 };
+    const oid relay4TrapOnTrapOIDv3_oid[] =           { 1,3,6,1,4,1,38714,4,4,4,8,5,1 };
+    const oid relay4TrapOnTrapValuev3_oid[] =         { 1,3,6,1,4,1,38714,4,4,4,8,5,2 };
+    const oid relay4EnableTrapoff_oid[] =             { 1,3,6,1,4,1,38714,4,4,4,9,1 };
+    const oid relay4TrapOffSnmpVersion_oid[] =        { 1,3,6,1,4,1,38714,4,4,4,9,2 };
+    const oid relay4TrapOffEnterpriseOid_oid[] =      { 1,3,6,1,4,1,38714,4,4,4,9,3,1 };
+    const oid relay4TrapOffAgentAddress_oid[] =       { 1,3,6,1,4,1,38714,4,4,4,9,3,2 };
+    const oid relay4TrapOffTrapType_oid[] =           { 1,3,6,1,4,1,38714,4,4,4,9,3,3 };
+    const oid relay4TrapOffSpecificTrapNum_oid[] =    { 1,3,6,1,4,1,38714,4,4,4,9,3,4 };
+    const oid relay4TrapOffTrapOIDv2_oid[] =          { 1,3,6,1,4,1,38714,4,4,4,9,4,1 };
+    const oid relay4TrapOffTrapValuev2_oid[] =        { 1,3,6,1,4,1,38714,4,4,4,9,4,2 };
+    const oid relay4TrapOffTrapOIDv3_oid[] =          { 1,3,6,1,4,1,38714,4,4,4,9,5,1 };
+    const oid relay4TrapOffTrapValuev3_oid[] =        { 1,3,6,1,4,1,38714,4,4,4,9,5,2 };
+    
+    const oid relay5name_oid[] =                      { 1,3,6,1,4,1,38714,4,4,5,1 };
+    const oid relay5description_oid[] =               { 1,3,6,1,4,1,38714,4,4,5,2 };
+    const oid relay5email_oid[] =                     { 1,3,6,1,4,1,38714,4,4,5,3 };
+    const oid relay5trap_oid[] =                      { 1,3,6,1,4,1,38714,4,4,5,4 };
+    const oid relay5retain_oid[] =                    { 1,3,6,1,4,1,38714,4,4,5,5 };
+    const oid relay5control_oid[] =                   { 1,3,6,1,4,1,38714,4,4,5,6 };
+    const oid relay5mapping_oid[] =                   { 1,3,6,1,4,1,38714,4,4,5,7 };
+    const oid relay5EnableTrapon_oid[] =              { 1,3,6,1,4,1,38714,4,4,5,8,1 };
+    const oid relay5TrapOnSnmpVersion_oid[] =         { 1,3,6,1,4,1,38714,4,4,5,8,2 };
+    const oid relay5TrapOnEnterpriseOID_oid[] =       { 1,3,6,1,4,1,38714,4,4,5,8,3,1 };
+    const oid relay5TrapOnAgentAddress_oid[] =        { 1,3,6,1,4,1,38714,4,4,5,8,3,2 };
+    const oid relay5TrapOnTrapType_oid[] =            { 1,3,6,1,4,1,38714,4,4,5,8,3,3 };
+    const oid relay5TrapOnSpecificTrapNum_oid[] =     { 1,3,6,1,4,1,38714,4,4,5,8,3,4 };
+    const oid relay5TrapOnTrapOIDv2_oid[] =           { 1,3,6,1,4,1,38714,4,4,5,8,4,1 };
+    const oid relay5TrapOnTrapValuev2_oid[] =         { 1,3,6,1,4,1,38714,4,4,5,8,4,2 };
+    const oid relay5TrapOnTrapOIDv3_oid[] =           { 1,3,6,1,4,1,38714,4,4,5,8,5,1 };
+    const oid relay5TrapOnTrapValuev3_oid[] =         { 1,3,6,1,4,1,38714,4,4,5,8,5,2 };
+    const oid relay5EnableTrapoff_oid[] =             { 1,3,6,1,4,1,38714,4,4,5,9,1 };
+    const oid relay5TrapOffSnmpVersion_oid[] =        { 1,3,6,1,4,1,38714,4,4,5,9,2 };
+    const oid relay5TrapOffEnterpriseOid_oid[] =      { 1,3,6,1,4,1,38714,4,4,5,9,3,1 };
+    const oid relay5TrapOffAgentAddress_oid[] =       { 1,3,6,1,4,1,38714,4,4,5,9,3,2 };
+    const oid relay5TrapOffTrapType_oid[] =           { 1,3,6,1,4,1,38714,4,4,5,9,3,3 };
+    const oid relay5TrapOffSpecificTrapNum_oid[] =    { 1,3,6,1,4,1,38714,4,4,5,9,3,4 };
+    const oid relay5TrapOffTrapOIDv2_oid[] =          { 1,3,6,1,4,1,38714,4,4,5,9,4,1 };
+    const oid relay5TrapOffTrapValuev2_oid[] =        { 1,3,6,1,4,1,38714,4,4,5,9,4,2 };
+    const oid relay5TrapOffTrapOIDv3_oid[] =          { 1,3,6,1,4,1,38714,4,4,5,9,5,1 };
+    const oid relay5TrapOffTrapValuev3_oid[] =        { 1,3,6,1,4,1,38714,4,4,5,9,5,2 };
+    
+    const oid relay6name_oid[] =                      { 1,3,6,1,4,1,38714,4,4,6,1 };
+    const oid relay6description_oid[] =               { 1,3,6,1,4,1,38714,4,4,6,2 };
+    const oid relay6email_oid[] =                     { 1,3,6,1,4,1,38714,4,4,6,3 };
+    const oid relay6trap_oid[] =                      { 1,3,6,1,4,1,38714,4,4,6,4 };
+    const oid relay6retain_oid[] =                    { 1,3,6,1,4,1,38714,4,4,6,5 };
+    const oid relay6control_oid[] =                   { 1,3,6,1,4,1,38714,4,4,6,6 };
+    const oid relay6mapping_oid[] =                   { 1,3,6,1,4,1,38714,4,4,6,7 };
+    const oid relay6EnableTrapon_oid[] =              { 1,3,6,1,4,1,38714,4,4,6,8,1 };
+    const oid relay6TrapOnSnmpVersion_oid[] =         { 1,3,6,1,4,1,38714,4,4,6,8,2 };
+    const oid relay6TrapOnEnterpriseOID_oid[] =       { 1,3,6,1,4,1,38714,4,4,6,8,3,1 };
+    const oid relay6TrapOnAgentAddress_oid[] =        { 1,3,6,1,4,1,38714,4,4,6,8,3,2 };
+    const oid relay6TrapOnTrapType_oid[] =            { 1,3,6,1,4,1,38714,4,4,6,8,3,3 };
+    const oid relay6TrapOnSpecificTrapNum_oid[] =     { 1,3,6,1,4,1,38714,4,4,6,8,3,4 };
+    const oid relay6TrapOnTrapOIDv2_oid[] =           { 1,3,6,1,4,1,38714,4,4,6,8,4,1 };
+    const oid relay6TrapOnTrapValuev2_oid[] =         { 1,3,6,1,4,1,38714,4,4,6,8,4,2 };
+    const oid relay6TrapOnTrapOIDv3_oid[] =           { 1,3,6,1,4,1,38714,4,4,6,8,5,1 };
+    const oid relay6TrapOnTrapValuev3_oid[] =         { 1,3,6,1,4,1,38714,4,4,6,8,5,2 };
+    const oid relay6EnableTrapoff_oid[] =             { 1,3,6,1,4,1,38714,4,4,6,9,1 };
+    const oid relay6TrapOffSnmpVersion_oid[] =        { 1,3,6,1,4,1,38714,4,4,6,9,2 };
+    const oid relay6TrapOffEnterpriseOid_oid[] =      { 1,3,6,1,4,1,38714,4,4,6,9,3,1 };
+    const oid relay6TrapOffAgentAddress_oid[] =       { 1,3,6,1,4,1,38714,4,4,6,9,3,2 };
+    const oid relay6TrapOffTrapType_oid[] =           { 1,3,6,1,4,1,38714,4,4,6,9,3,3 };
+    const oid relay6TrapOffSpecificTrapNum_oid[] =    { 1,3,6,1,4,1,38714,4,4,6,9,3,4 };
+    const oid relay6TrapOffTrapOIDv2_oid[] =          { 1,3,6,1,4,1,38714,4,4,6,9,4,1 };
+    const oid relay6TrapOffTrapValuev2_oid[] =        { 1,3,6,1,4,1,38714,4,4,6,9,4,2 };
+    const oid relay6TrapOffTrapOIDv3_oid[] =          { 1,3,6,1,4,1,38714,4,4,6,9,5,1 };
+    const oid relay6TrapOffTrapValuev3_oid[] =        { 1,3,6,1,4,1,38714,4,4,6,9,5,2 };
+    
+    const oid relay7name_oid[] =                      { 1,3,6,1,4,1,38714,4,4,7,1 };
+    const oid relay7description_oid[] =               { 1,3,6,1,4,1,38714,4,4,7,2 };
+    const oid relay7email_oid[] =                     { 1,3,6,1,4,1,38714,4,4,7,3 };
+    const oid relay7trap_oid[] =                      { 1,3,6,1,4,1,38714,4,4,7,4 };
+    const oid relay7retain_oid[] =                    { 1,3,6,1,4,1,38714,4,4,7,5 };
+    const oid relay7control_oid[] =                   { 1,3,6,1,4,1,38714,4,4,7,6 };
+    const oid relay7mapping_oid[] =                   { 1,3,6,1,4,1,38714,4,4,7,7 };
+    const oid relay7EnableTrapon_oid[] =              { 1,3,6,1,4,1,38714,4,4,7,8,1 };
+    const oid relay7TrapOnSnmpVersion_oid[] =         { 1,3,6,1,4,1,38714,4,4,7,8,2 };
+    const oid relay7TrapOnEnterpriseOID_oid[] =       { 1,3,6,1,4,1,38714,4,4,7,8,3,1 };
+    const oid relay7TrapOnAgentAddress_oid[] =        { 1,3,6,1,4,1,38714,4,4,7,8,3,2 };
+    const oid relay7TrapOnTrapType_oid[] =            { 1,3,6,1,4,1,38714,4,4,7,8,3,3 };
+    const oid relay7TrapOnSpecificTrapNum_oid[] =     { 1,3,6,1,4,1,38714,4,4,7,8,3,4 };
+    const oid relay7TrapOnTrapOIDv2_oid[] =           { 1,3,6,1,4,1,38714,4,4,7,8,4,1 };
+    const oid relay7TrapOnTrapValuev2_oid[] =         { 1,3,6,1,4,1,38714,4,4,7,8,4,2 };
+    const oid relay7TrapOnTrapOIDv3_oid[] =           { 1,3,6,1,4,1,38714,4,4,7,8,5,1 };
+    const oid relay7TrapOnTrapValuev3_oid[] =         { 1,3,6,1,4,1,38714,4,4,7,8,5,2 };
+    const oid relay7EnableTrapoff_oid[] =             { 1,3,6,1,4,1,38714,4,4,7,9,1 };
+    const oid relay7TrapOffSnmpVersion_oid[] =        { 1,3,6,1,4,1,38714,4,4,7,9,2 };
+    const oid relay7TrapOffEnterpriseOid_oid[] =      { 1,3,6,1,4,1,38714,4,4,7,9,3,1 };
+    const oid relay7TrapOffAgentAddress_oid[] =       { 1,3,6,1,4,1,38714,4,4,7,9,3,2 };
+    const oid relay7TrapOffTrapType_oid[] =           { 1,3,6,1,4,1,38714,4,4,7,9,3,3 };
+    const oid relay7TrapOffSpecificTrapNum_oid[] =    { 1,3,6,1,4,1,38714,4,4,7,9,3,4 };
+    const oid relay7TrapOffTrapOIDv2_oid[] =          { 1,3,6,1,4,1,38714,4,4,7,9,4,1 };
+    const oid relay7TrapOffTrapValuev2_oid[] =        { 1,3,6,1,4,1,38714,4,4,7,9,4,2 };
+    const oid relay7TrapOffTrapOIDv3_oid[] =          { 1,3,6,1,4,1,38714,4,4,7,9,5,1 };
+    const oid relay7TrapOffTrapValuev3_oid[] =        { 1,3,6,1,4,1,38714,4,4,7,9,5,2 };
+    
+    const oid relay8name_oid[] =                      { 1,3,6,1,4,1,38714,4,4,8,1 };
+    const oid relay8description_oid[] =               { 1,3,6,1,4,1,38714,4,4,8,2 };
+    const oid relay8email_oid[] =                     { 1,3,6,1,4,1,38714,4,4,8,3 };
+    const oid relay8trap_oid[] =                      { 1,3,6,1,4,1,38714,4,4,8,4 };
+    const oid relay8retain_oid[] =                    { 1,3,6,1,4,1,38714,4,4,8,5 };
+    const oid relay8control_oid[] =                   { 1,3,6,1,4,1,38714,4,4,8,6 };
+    const oid relay8mapping_oid[] =                   { 1,3,6,1,4,1,38714,4,4,8,7 };
+    const oid relay8EnableTrapon_oid[] =              { 1,3,6,1,4,1,38714,4,4,8,8,1 };
+    const oid relay8TrapOnSnmpVersion_oid[] =         { 1,3,6,1,4,1,38714,4,4,8,8,2 };
+    const oid relay8TrapOnEnterpriseOID_oid[] =       { 1,3,6,1,4,1,38714,4,4,8,8,3,1 };
+    const oid relay8TrapOnAgentAddress_oid[] =        { 1,3,6,1,4,1,38714,4,4,8,8,3,2 };
+    const oid relay8TrapOnTrapType_oid[] =            { 1,3,6,1,4,1,38714,4,4,8,8,3,3 };
+    const oid relay8TrapOnSpecificTrapNum_oid[] =     { 1,3,6,1,4,1,38714,4,4,8,8,3,4 };
+    const oid relay8TrapOnTrapOIDv2_oid[] =           { 1,3,6,1,4,1,38714,4,4,8,8,4,1 };
+    const oid relay8TrapOnTrapValuev2_oid[] =         { 1,3,6,1,4,1,38714,4,4,8,8,4,2 };
+    const oid relay8TrapOnTrapOIDv3_oid[] =           { 1,3,6,1,4,1,38714,4,4,8,8,5,1 };
+    const oid relay8TrapOnTrapValuev3_oid[] =         { 1,3,6,1,4,1,38714,4,4,8,8,5,2 };
+    const oid relay8EnableTrapoff_oid[] =             { 1,3,6,1,4,1,38714,4,4,8,9,1 };
+    const oid relay8TrapOffSnmpVersion_oid[] =        { 1,3,6,1,4,1,38714,4,4,8,9,2 };
+    const oid relay8TrapOffEnterpriseOid_oid[] =      { 1,3,6,1,4,1,38714,4,4,8,9,3,1 };
+    const oid relay8TrapOffAgentAddress_oid[] =       { 1,3,6,1,4,1,38714,4,4,8,9,3,2 };
+    const oid relay8TrapOffTrapType_oid[] =           { 1,3,6,1,4,1,38714,4,4,8,9,3,3 };
+    const oid relay8TrapOffSpecificTrapNum_oid[] =    { 1,3,6,1,4,1,38714,4,4,8,9,3,4 };
+    const oid relay8TrapOffTrapOIDv2_oid[] =          { 1,3,6,1,4,1,38714,4,4,8,9,4,1 };
+    const oid relay8TrapOffTrapValuev2_oid[] =        { 1,3,6,1,4,1,38714,4,4,8,9,4,2 };
+    const oid relay8TrapOffTrapOIDv3_oid[] =          { 1,3,6,1,4,1,38714,4,4,8,9,5,1 };
+    const oid relay8TrapOffTrapValuev3_oid[] =        { 1,3,6,1,4,1,38714,4,4,8,9,5,2 };
 
-    const oid enableLinkPairing_oid[] =                { 1,3,6,1,4,1,38714,4,5,1 };
-    const oid pairingPattern_oid[] =                   { 1,3,6,1,4,1,38714,4,5,2 };
-    const oid remoteIP_oid[] =                         { 1,3,6,1,4,1,38714,4,5,3 };
-    const oid remotePort_oid[] =                       { 1,3,6,1,4,1,38714,4,5,4 };
-    const oid enableTLSEncryption_oid[] =              { 1,3,6,1,4,1,38714,4,5,5 };
-    const oid activateLinkFailureAlarm_oid[] =         { 1,3,6,1,4,1,38714,4,5,6 };
-    const oid outputLinkExecConfig_oid[] =             { 1,3,6,1,4,1,38714,4,5,7 };
-    const oid outputLinkConnectionStatus_oid[] =       { 1,3,6,1,4,1,38714,4,5,8 };
+    const oid relayExecConfig_oid[] =                 { 1,3,6,1,4,1,38714,4,4,9 };
+    
+    const oid enableLinkPairing_oid[] =               { 1,3,6,1,4,1,38714,4,5,1 };
+    const oid pairingPattern_oid[] =                  { 1,3,6,1,4,1,38714,4,5,2 };
+    const oid remoteIP_oid[] =                        { 1,3,6,1,4,1,38714,4,5,3 };
+    const oid remotePort_oid[] =                      { 1,3,6,1,4,1,38714,4,5,4 };
+    const oid enableTLSEncryption_oid[] =             { 1,3,6,1,4,1,38714,4,5,5 };
+    const oid activateLinkFailureAlarm_oid[] =        { 1,3,6,1,4,1,38714,4,5,6 };
+    const oid outputLinkExecConfig_oid[] =            { 1,3,6,1,4,1,38714,4,5,7 };
+    const oid outputLinkConnectionStatus_oid[] =      { 1,3,6,1,4,1,38714,4,5,8 };
     
     
     
@@ -879,8 +730,8 @@ init_output8ch(void)
                                HANDLER_CAN_RWRITE
         ));
     netsnmp_register_scalar(
-        netsnmp_create_handler_registration("snmpConfigPort", handle_snmpPortData,
-                               snmpPort_oid, OID_LENGTH(snmpPort_oid),
+        netsnmp_create_handler_registration("snmpPortData", handle_snmpPortData,
+                               snmpPortData_oid, OID_LENGTH(snmpPortData_oid),
                                HANDLER_CAN_RWRITE
         ));
     netsnmp_register_scalar(
@@ -893,7 +744,6 @@ init_output8ch(void)
                                snmpv3Enable_oid, OID_LENGTH(snmpv3Enable_oid),
                                HANDLER_CAN_RWRITE
         ));
-    
     netsnmp_register_scalar(
         netsnmp_create_handler_registration("readCommunity", handle_readCommunity,
                                readCommunity_oid, OID_LENGTH(readCommunity_oid),
@@ -905,11 +755,10 @@ init_output8ch(void)
                                HANDLER_CAN_RWRITE
         ));
     netsnmp_register_scalar(
-        netsnmp_create_handler_registration("snmpv2View", handle_snmpv2Views,
-                               snmpv2View_oid, OID_LENGTH(snmpv2View_oid),
+        netsnmp_create_handler_registration("snmpv2Views", handle_snmpv2Views,
+                               snmpv2Views_oid, OID_LENGTH(snmpv2Views_oid),
                                HANDLER_CAN_RWRITE
-        ));    
-    
+        ));
     netsnmp_register_scalar(
         netsnmp_create_handler_registration("trapEnableSNMPv2", handle_trapEnableSNMPv2,
                                trapEnableSNMPv2_oid, OID_LENGTH(trapEnableSNMPv2_oid),
@@ -938,6 +787,11 @@ init_output8ch(void)
     netsnmp_register_scalar(
         netsnmp_create_handler_registration("trapServer2Port", handle_trapServer2Port,
                                trapServer2Port_oid, OID_LENGTH(trapServer2Port_oid),
+                               HANDLER_CAN_RWRITE
+        ));
+    netsnmp_register_scalar(
+        netsnmp_create_handler_registration("trapsnmpv2Community2", handle_trapsnmpv2Community2,
+                               trapsnmpv2Community2_oid, OID_LENGTH(trapsnmpv2Community2_oid),
                                HANDLER_CAN_RWRITE
         ));
     netsnmp_register_scalar(
@@ -981,6 +835,11 @@ init_output8ch(void)
                                HANDLER_CAN_RWRITE
         ));
     netsnmp_register_scalar(
+        netsnmp_create_handler_registration("trapprivacyAlgorithm", handle_trapprivacyAlgorithm,
+                               trapprivacyAlgorithm_oid, OID_LENGTH(trapprivacyAlgorithm_oid),
+                               HANDLER_CAN_RWRITE
+        ));
+    netsnmp_register_scalar(
         netsnmp_create_handler_registration("trapprivacyPassword", handle_trapprivacyPassword,
                                trapprivacyPassword_oid, OID_LENGTH(trapprivacyPassword_oid),
                                HANDLER_CAN_RWRITE
@@ -990,41 +849,76 @@ init_output8ch(void)
                                trapEngineID_oid, OID_LENGTH(trapEngineID_oid),
                                HANDLER_CAN_RWRITE
         ));
-    
     netsnmp_register_scalar(
-        netsnmp_create_handler_registration("trapprivacyAlgorithm", handle_trapprivacyAlgorithm,
-                               trapprivacyAlgorithm_oid, OID_LENGTH(trapprivacyAlgorithm_oid),
+        netsnmp_create_handler_registration("trapReceiverPort", handle_trapReceiverPort,
+                               trapReceiverPort_oid, OID_LENGTH(trapReceiverPort_oid),
                                HANDLER_CAN_RWRITE
         ));
-        
+    netsnmp_register_scalar(
+        netsnmp_create_handler_registration("trapReceiverSNMPv1v2cEnable", handle_trapReceiverSNMPv1v2cEnable,
+                               trapReceiverSNMPv1v2cEnable_oid, OID_LENGTH(trapReceiverSNMPv1v2cEnable_oid),
+                               HANDLER_CAN_RWRITE
+        ));
+    netsnmp_register_scalar(
+        netsnmp_create_handler_registration("trapReceiverSNMPv1v2cSrcIP", handle_trapReceiverSNMPv1v2cSrcIP,
+                               trapReceiverSNMPv1v2cSrcIP_oid, OID_LENGTH(trapReceiverSNMPv1v2cSrcIP_oid),
+                               HANDLER_CAN_RWRITE
+        ));
+    netsnmp_register_scalar(
+        netsnmp_create_handler_registration("trapReceiverSNMPv1v2cCommunity", handle_trapReceiverSNMPv1v2cCommunity,
+                               trapReceiverSNMPv1v2cCommunity_oid, OID_LENGTH(trapReceiverSNMPv1v2cCommunity_oid),
+                               HANDLER_CAN_RWRITE
+        ));
+    netsnmp_register_scalar(
+        netsnmp_create_handler_registration("trapReceiverSNMPv3Enable", handle_trapReceiverSNMPv3Enable,
+                               trapReceiverSNMPv3Enable_oid, OID_LENGTH(trapReceiverSNMPv3Enable_oid),
+                               HANDLER_CAN_RWRITE
+        ));
+    netsnmp_register_scalar(
+        netsnmp_create_handler_registration("trapReceiverSNMPv3SrcIP", handle_trapReceiverSNMPv3SrcIP,
+                               trapReceiverSNMPv3SrcIP_oid, OID_LENGTH(trapReceiverSNMPv3SrcIP_oid),
+                               HANDLER_CAN_RWRITE
+        ));
+    netsnmp_register_scalar(
+        netsnmp_create_handler_registration("trapReceiverSNMPv3Username", handle_trapReceiverSNMPv3Username,
+                               trapReceiverSNMPv3Username_oid, OID_LENGTH(trapReceiverSNMPv3Username_oid),
+                               HANDLER_CAN_RWRITE
+        ));
+    netsnmp_register_scalar(
+        netsnmp_create_handler_registration("trapReceiverSNMPv3SecurityLevel", handle_trapReceiverSNMPv3SecurityLevel,
+                               trapReceiverSNMPv3SecurityLevel_oid, OID_LENGTH(trapReceiverSNMPv3SecurityLevel_oid),
+                               HANDLER_CAN_RWRITE
+        ));
+    netsnmp_register_scalar(
+        netsnmp_create_handler_registration("trapReceiverSNMPv3Auth", handle_trapReceiverSNMPv3Auth,
+                               trapReceiverSNMPv3Auth_oid, OID_LENGTH(trapReceiverSNMPv3Auth_oid),
+                               HANDLER_CAN_RWRITE
+        ));
+    netsnmp_register_scalar(
+        netsnmp_create_handler_registration("trapReceiverSNMPv3AuthPassword", handle_trapReceiverSNMPv3AuthPassword,
+                               trapReceiverSNMPv3AuthPassword_oid, OID_LENGTH(trapReceiverSNMPv3AuthPassword_oid),
+                               HANDLER_CAN_RWRITE
+        ));
+    netsnmp_register_scalar(
+        netsnmp_create_handler_registration("trapReceiverSNMPv3Priv", handle_trapReceiverSNMPv3Priv,
+                               trapReceiverSNMPv3Priv_oid, OID_LENGTH(trapReceiverSNMPv3Priv_oid),
+                               HANDLER_CAN_RWRITE
+        ));
+    netsnmp_register_scalar(
+        netsnmp_create_handler_registration("trapReceiverSNMPv3PrivPassword", handle_trapReceiverSNMPv3PrivPassword,
+                               trapReceiverSNMPv3PrivPassword_oid, OID_LENGTH(trapReceiverSNMPv3PrivPassword_oid),
+                               HANDLER_CAN_RWRITE
+        ));
+    netsnmp_register_scalar(
+        netsnmp_create_handler_registration("trapReceiverExecConfig", handle_trapReceiverExecConfig,
+                               trapReceiverExecConfig_oid, OID_LENGTH(trapReceiverExecConfig_oid),
+                               HANDLER_CAN_RWRITE
+        ));
     netsnmp_register_scalar(
         netsnmp_create_handler_registration("snmpExecConfig", handle_snmpExecConfig,
                                snmpExecConfig_oid, OID_LENGTH(snmpExecConfig_oid),
                                HANDLER_CAN_RWRITE
-        ));    
-        
-    /***
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("snmpv3EngineId", handle_snmpv3EngineId,
-                               snmpv3EngineId_oid, OID_LENGTH(snmpv3EngineId_oid),
-                               HANDLER_CAN_RONLY
         ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("snmpv3EngineBoot", handle_snmpv3EngineBoot,
-                               snmpv3EngineBoot_oid, OID_LENGTH(snmpv3EngineBoot_oid),
-                               HANDLER_CAN_RONLY
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("snmpv3EngineTime", handle_snmpv3EngineTime,
-                               snmpv3EngineTime_oid, OID_LENGTH(snmpv3EngineTime_oid),
-                               HANDLER_CAN_RONLY
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("snmpv3EngineMaxMsg", handle_snmpv3EngineMaxMsg,
-                               snmpv3EngineMaxMsg_oid, OID_LENGTH(snmpv3EngineMaxMsg_oid),
-                               HANDLER_CAN_RONLY
-        ));
-    ***/
     netsnmp_register_scalar(
         netsnmp_create_handler_registration("dnpv3enable", handle_dnpv3enable,
                                dnpv3enable_oid, OID_LENGTH(dnpv3enable_oid),
@@ -1076,8 +970,8 @@ init_output8ch(void)
                                HANDLER_CAN_RWRITE
         ));
     netsnmp_register_scalar(
-        netsnmp_create_handler_registration("coilStatusAddress", handle_coilStatusAddress,
-                               coilStatusAddress_oid, OID_LENGTH(coilStatusAddress_oid),
+        netsnmp_create_handler_registration("coilAddress", handle_coilAddress,
+                               coilAddress_oid, OID_LENGTH(coilAddress_oid),
                                HANDLER_CAN_RWRITE
         ));
     netsnmp_register_scalar(
@@ -1276,33 +1170,13 @@ init_output8ch(void)
                                HANDLER_CAN_RWRITE
         ));
     netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay1TrapOnSourceIPv1", handle_relay1TrapOnSourceIPv1,
-                               relay1TrapOnSourceIPv1_oid, OID_LENGTH(relay1TrapOnSourceIPv1_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay1TrapOnCommunityv1", handle_relay1TrapOnCommunityv1,
-                               relay1TrapOnCommunityv1_oid, OID_LENGTH(relay1TrapOnCommunityv1_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
         netsnmp_create_handler_registration("relay1TrapOnTrapOIDv2", handle_relay1TrapOnTrapOIDv2,
                                relay1TrapOnTrapOIDv2_oid, OID_LENGTH(relay1TrapOnTrapOIDv2_oid),
                                HANDLER_CAN_RWRITE
         ));
     netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay1TrapOnTrapValue", handle_relay1TrapOnTrapValue,
-                               relay1TrapOnTrapValue_oid, OID_LENGTH(relay1TrapOnTrapValue_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay1TrapOnSourceIPv2", handle_relay1TrapOnSourceIPv1,
-                               relay1TrapOnSourceIPv2_oid, OID_LENGTH(relay1TrapOnSourceIPv2_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay1TrapOnCommunityv2", handle_relay1TrapOnCommunityv1,
-                               relay1TrapOnCommunityv2_oid, OID_LENGTH(relay1TrapOnCommunityv2_oid),
+        netsnmp_create_handler_registration("relay1TrapOnTrapValuev2", handle_relay1TrapOnTrapValuev2,
+                               relay1TrapOnTrapValuev2_oid, OID_LENGTH(relay1TrapOnTrapValuev2_oid),
                                HANDLER_CAN_RWRITE
         ));
     netsnmp_register_scalar(
@@ -1311,38 +1185,8 @@ init_output8ch(void)
                                HANDLER_CAN_RWRITE
         ));
     netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay1TrapOnUsername", handle_relay1TrapOnUsername,
-                               relay1TrapOnUsername_oid, OID_LENGTH(relay1TrapOnUsername_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay1TrapOnSecurityLevel", handle_relay1TrapOnSecurityLevel,
-                               relay1TrapOnSecurityLevel_oid, OID_LENGTH(relay1TrapOnSecurityLevel_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay1TrapOnAuth", handle_relay1TrapOnAuth,
-                               relay1TrapOnAuth_oid, OID_LENGTH(relay1TrapOnAuth_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay1TrapOnAuthPassword", handle_relay1TrapOnAuthPassword,
-                               relay1TrapOnAuthPassword_oid, OID_LENGTH(relay1TrapOnAuthPassword_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay1TrapOnPriv", handle_relay1TrapOnPriv,
-                               relay1TrapOnPriv_oid, OID_LENGTH(relay1TrapOnPriv_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay1TrapOnPrivPassword", handle_relay1TrapOnPrivPassword,
-                               relay1TrapOnPrivPassword_oid, OID_LENGTH(relay1TrapOnPrivPassword_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay1TrapOnSourceIPv3", handle_relay1TrapOnSourceIPv1,
-                               relay1TrapOnSourceIPv3_oid, OID_LENGTH(relay1TrapOnSourceIPv3_oid),
+        netsnmp_create_handler_registration("relay1TrapOnTrapValuev3", handle_relay1TrapOnTrapValuev3,
+                               relay1TrapOnTrapValuev3_oid, OID_LENGTH(relay1TrapOnTrapValuev3_oid),
                                HANDLER_CAN_RWRITE
         ));
     netsnmp_register_scalar(
@@ -1376,75 +1220,25 @@ init_output8ch(void)
                                HANDLER_CAN_RWRITE
         ));
     netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay1TrapOffSourceIPv1", handle_relay1TrapOffSourceIPv1,
-                               relay1TrapOffSourceIPv1_oid, OID_LENGTH(relay1TrapOffSourceIPv1_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay1TrapOffCommunityv1", handle_relay1TrapOffCommunityv1,
-                               relay1TrapOffCommunityv1_oid, OID_LENGTH(relay1TrapOffCommunityv1_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
         netsnmp_create_handler_registration("relay1TrapOffTrapOIDv2", handle_relay1TrapOffTrapOIDv2,
                                relay1TrapOffTrapOIDv2_oid, OID_LENGTH(relay1TrapOffTrapOIDv2_oid),
                                HANDLER_CAN_RWRITE
         ));
     netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay1TrapOffTrapValue", handle_relay1TrapOffTrapValue,
-                               relay1TrapOffTrapValue_oid, OID_LENGTH(relay1TrapOffTrapValue_oid),
+        netsnmp_create_handler_registration("relay1TrapOffTrapValuev2", handle_relay1TrapOffTrapValuev2,
+                               relay1TrapOffTrapValuev2_oid, OID_LENGTH(relay1TrapOffTrapValuev2_oid),
                                HANDLER_CAN_RWRITE
         ));
     netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay1TrapOffSourceIPv2", handle_relay1TrapOffSourceIPv1,
-                               relay1TrapOffSourceIPv2_oid, OID_LENGTH(relay1TrapOffSourceIPv2_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay1TrapOffCommunityv2", handle_relay1TrapOffCommunityv1,
-                               relay1TrapOffCommunityv2_oid, OID_LENGTH(relay1TrapOffCommunityv2_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay1TrapOffTrapOIDv3", handle_relay1TrapOffTrapOIDv2,
+        netsnmp_create_handler_registration("relay1TrapOffTrapOIDv3", handle_relay1TrapOffTrapOIDv3,
                                relay1TrapOffTrapOIDv3_oid, OID_LENGTH(relay1TrapOffTrapOIDv3_oid),
                                HANDLER_CAN_RWRITE
         ));
     netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay1TrapOffUsername", handle_relay1TrapOffUsername,
-                               relay1TrapOffUsername_oid, OID_LENGTH(relay1TrapOffUsername_oid),
+        netsnmp_create_handler_registration("relay1TrapOffTrapValuev3", handle_relay1TrapOffTrapValuev3,
+                               relay1TrapOffTrapValuev3_oid, OID_LENGTH(relay1TrapOffTrapValuev3_oid),
                                HANDLER_CAN_RWRITE
         ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay1TrapOffSecurityLevel", handle_relay1TrapOffSecurityLevel,
-                               relay1TrapOffSecurityLevel_oid, OID_LENGTH(relay1TrapOffSecurityLevel_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay1TrapOffAuth", handle_relay1TrapOffAuth,
-                               relay1TrapOffAuth_oid, OID_LENGTH(relay1TrapOffAuth_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay1TrapOffAuthpassword", handle_relay1TrapOffAuthpassword,
-                               relay1TrapOffAuthpassword_oid, OID_LENGTH(relay1TrapOffAuthpassword_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay1TrapOffPriv", handle_relay1TrapOffPriv,
-                               relay1TrapOffPriv_oid, OID_LENGTH(relay1TrapOffPriv_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay1TrapOffPrivpassword", handle_relay1TrapOffPrivpassword,
-                               relay1TrapOffPrivpassword_oid, OID_LENGTH(relay1TrapOffPrivpassword_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay1TrapOffSourceIPv3", handle_relay1TrapOffSourceIPv1,
-                               relay1TrapOffSourceIPv3_oid, OID_LENGTH(relay1TrapOffSourceIPv3_oid),
-                               HANDLER_CAN_RWRITE
-        ));    
     netsnmp_register_scalar(
         netsnmp_create_handler_registration("relay2name", handle_relay2name,
                                relay2name_oid, OID_LENGTH(relay2name_oid),
@@ -1511,73 +1305,23 @@ init_output8ch(void)
                                HANDLER_CAN_RWRITE
         ));
     netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay2TrapOnSourceIPv1", handle_relay2TrapOnSourceIPv1,
-                               relay2TrapOnSourceIPv1_oid, OID_LENGTH(relay2TrapOnSourceIPv1_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay2TrapOnCommunityv1", handle_relay2TrapOnCommunityv1,
-                               relay2TrapOnCommunityv1_oid, OID_LENGTH(relay2TrapOnCommunityv1_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
         netsnmp_create_handler_registration("relay2TrapOnTrapOIDv2", handle_relay2TrapOnTrapOIDv2,
                                relay2TrapOnTrapOIDv2_oid, OID_LENGTH(relay2TrapOnTrapOIDv2_oid),
                                HANDLER_CAN_RWRITE
         ));
     netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay2TrapOnTrapValue", handle_relay2TrapOnTrapValue,
-                               relay2TrapOnTrapValue_oid, OID_LENGTH(relay2TrapOnTrapValue_oid),
+        netsnmp_create_handler_registration("relay2TrapOnTrapValuev2", handle_relay2TrapOnTrapValuev2,
+                               relay2TrapOnTrapValuev2_oid, OID_LENGTH(relay2TrapOnTrapValuev2_oid),
                                HANDLER_CAN_RWRITE
         ));
     netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay2TrapOnSourceIPv2", handle_relay2TrapOnSourceIPv1,
-                               relay2TrapOnSourceIPv2_oid, OID_LENGTH(relay2TrapOnSourceIPv2_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay2TrapOnCommunityv2", handle_relay2TrapOnCommunityv1,
-                               relay2TrapOnCommunityv2_oid, OID_LENGTH(relay2TrapOnCommunityv2_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay2TrapOnTrapOIDv3", handle_relay2TrapOnTrapOIDv2,
+        netsnmp_create_handler_registration("relay2TrapOnTrapOIDv3", handle_relay2TrapOnTrapOIDv3,
                                relay2TrapOnTrapOIDv3_oid, OID_LENGTH(relay2TrapOnTrapOIDv3_oid),
                                HANDLER_CAN_RWRITE
         ));
     netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay2TrapOnUsername", handle_relay2TrapOnUsername,
-                               relay2TrapOnUsername_oid, OID_LENGTH(relay2TrapOnUsername_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay2TrapOnSecurityLevel", handle_relay2TrapOnSecurityLevel,
-                               relay2TrapOnSecurityLevel_oid, OID_LENGTH(relay2TrapOnSecurityLevel_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay2TrapOnAuth", handle_relay2TrapOnAuth,
-                               relay2TrapOnAuth_oid, OID_LENGTH(relay2TrapOnAuth_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay2TrapOnAuthPassword", handle_relay2TrapOnAuthPassword,
-                               relay2TrapOnAuthPassword_oid, OID_LENGTH(relay2TrapOnAuthPassword_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay2TrapOnPriv", handle_relay2TrapOnPriv,
-                               relay2TrapOnPriv_oid, OID_LENGTH(relay2TrapOnPriv_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay2TrapOnPrivPassword", handle_relay2TrapOnPrivPassword,
-                               relay2TrapOnPrivPassword_oid, OID_LENGTH(relay2TrapOnPrivPassword_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay2TrapOnSourceIPv3", handle_relay2TrapOnSourceIPv1,
-                               relay2TrapOnSourceIPv3_oid, OID_LENGTH(relay2TrapOnSourceIPv3_oid),
+        netsnmp_create_handler_registration("relay2TrapOnTrapValuev3", handle_relay2TrapOnTrapValuev3,
+                               relay2TrapOnTrapValuev3_oid, OID_LENGTH(relay2TrapOnTrapValuev3_oid),
                                HANDLER_CAN_RWRITE
         ));
     netsnmp_register_scalar(
@@ -1611,75 +1355,25 @@ init_output8ch(void)
                                HANDLER_CAN_RWRITE
         ));
     netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay2TrapOffSourceIPv1", handle_relay2TrapOffSourceIPv1,
-                               relay2TrapOffSourceIPv1_oid, OID_LENGTH(relay2TrapOffSourceIPv1_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay2TrapOffCommunityv1", handle_relay2TrapOffCommunityv1,
-                               relay2TrapOffCommunityv1_oid, OID_LENGTH(relay2TrapOffCommunityv1_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
         netsnmp_create_handler_registration("relay2TrapOffTrapOIDv2", handle_relay2TrapOffTrapOIDv2,
                                relay2TrapOffTrapOIDv2_oid, OID_LENGTH(relay2TrapOffTrapOIDv2_oid),
                                HANDLER_CAN_RWRITE
         ));
     netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay2TrapOffTrapValue", handle_relay2TrapOffTrapValue,
-                               relay2TrapOffTrapValue_oid, OID_LENGTH(relay2TrapOffTrapValue_oid),
+        netsnmp_create_handler_registration("relay2TrapOffTrapValuev2", handle_relay2TrapOffTrapValuev2,
+                               relay2TrapOffTrapValuev2_oid, OID_LENGTH(relay2TrapOffTrapValuev2_oid),
                                HANDLER_CAN_RWRITE
         ));
     netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay2TrapOffSourceIPv2", handle_relay2TrapOffSourceIPv1,
-                               relay2TrapOffSourceIPv2_oid, OID_LENGTH(relay2TrapOffSourceIPv2_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay2TrapOffCommunityv2", handle_relay2TrapOffCommunityv1,
-                               relay2TrapOffCommunityv2_oid, OID_LENGTH(relay2TrapOffCommunityv2_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay2TrapOffTrapOIDv3", handle_relay2TrapOffTrapOIDv2,
+        netsnmp_create_handler_registration("relay2TrapOffTrapOIDv3", handle_relay2TrapOffTrapOIDv3,
                                relay2TrapOffTrapOIDv3_oid, OID_LENGTH(relay2TrapOffTrapOIDv3_oid),
                                HANDLER_CAN_RWRITE
         ));
     netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay2TrapOffUsername", handle_relay2TrapOffUsername,
-                               relay2TrapOffUsername_oid, OID_LENGTH(relay2TrapOffUsername_oid),
+        netsnmp_create_handler_registration("relay2TrapOffTrapValuev3", handle_relay2TrapOffTrapValuev3,
+                               relay2TrapOffTrapValuev3_oid, OID_LENGTH(relay2TrapOffTrapValuev3_oid),
                                HANDLER_CAN_RWRITE
         ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay2TrapOffSecurityLevel", handle_relay2TrapOffSecurityLevel,
-                               relay2TrapOffSecurityLevel_oid, OID_LENGTH(relay2TrapOffSecurityLevel_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay2TrapOffAuth", handle_relay2TrapOffAuth,
-                               relay2TrapOffAuth_oid, OID_LENGTH(relay2TrapOffAuth_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay2TrapOffAuthpassword", handle_relay2TrapOffAuthpassword,
-                               relay2TrapOffAuthpassword_oid, OID_LENGTH(relay2TrapOffAuthpassword_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay2TrapOffPriv", handle_relay2TrapOffPriv,
-                               relay2TrapOffPriv_oid, OID_LENGTH(relay2TrapOffPriv_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay2TrapOffPrivpassword", handle_relay2TrapOffPrivpassword,
-                               relay2TrapOffPrivpassword_oid, OID_LENGTH(relay2TrapOffPrivpassword_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay2TrapOffSourceIPv3", handle_relay2TrapOffSourceIPv3,
-                               relay2TrapOffSourceIPv3_oid, OID_LENGTH(relay2TrapOffSourceIPv3_oid),
-                               HANDLER_CAN_RWRITE
-        ));        
     netsnmp_register_scalar(
         netsnmp_create_handler_registration("relay3name", handle_relay3name,
                                relay3name_oid, OID_LENGTH(relay3name_oid),
@@ -1746,73 +1440,23 @@ init_output8ch(void)
                                HANDLER_CAN_RWRITE
         ));
     netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay3TrapOnSourceIPv1", handle_relay3TrapOnSourceIPv1,
-                               relay3TrapOnSourceIPv1_oid, OID_LENGTH(relay3TrapOnSourceIPv1_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay3TrapOnCommunityv1", handle_relay3TrapOnCommunityv1,
-                               relay3TrapOnCommunityv1_oid, OID_LENGTH(relay3TrapOnCommunityv1_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
         netsnmp_create_handler_registration("relay3TrapOnTrapOIDv2", handle_relay3TrapOnTrapOIDv2,
                                relay3TrapOnTrapOIDv2_oid, OID_LENGTH(relay3TrapOnTrapOIDv2_oid),
                                HANDLER_CAN_RWRITE
         ));
     netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay3TrapOnTrapValue", handle_relay3TrapOnTrapValue,
-                               relay3TrapOnTrapValue_oid, OID_LENGTH(relay3TrapOnTrapValue_oid),
+        netsnmp_create_handler_registration("relay3TrapOnTrapValuev2", handle_relay3TrapOnTrapValuev2,
+                               relay3TrapOnTrapValuev2_oid, OID_LENGTH(relay3TrapOnTrapValuev2_oid),
                                HANDLER_CAN_RWRITE
         ));
     netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay3TrapOnSourceIPv2", handle_relay3TrapOnSourceIPv2,
-                               relay3TrapOnSourceIPv2_oid, OID_LENGTH(relay3TrapOnSourceIPv2_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay3TrapOnCommunityv2", handle_relay3TrapOnCommunityv2,
-                               relay3TrapOnCommunityv2_oid, OID_LENGTH(relay3TrapOnCommunityv2_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay3TrapOnTrapOIDv3", handle_relay3TrapOnTrapOIDv2,
+        netsnmp_create_handler_registration("relay3TrapOnTrapOIDv3", handle_relay3TrapOnTrapOIDv3,
                                relay3TrapOnTrapOIDv3_oid, OID_LENGTH(relay3TrapOnTrapOIDv3_oid),
                                HANDLER_CAN_RWRITE
         ));
     netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay3TrapOnUsername", handle_relay3TrapOnUsername,
-                               relay3TrapOnUsername_oid, OID_LENGTH(relay3TrapOnUsername_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay3TrapOnSecurityLevel", handle_relay3TrapOnSecurityLevel,
-                               relay3TrapOnSecurityLevel_oid, OID_LENGTH(relay3TrapOnSecurityLevel_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay3TrapOnAuth", handle_relay3TrapOnAuth,
-                               relay3TrapOnAuth_oid, OID_LENGTH(relay3TrapOnAuth_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay3TrapOnAuthPassword", handle_relay3TrapOnAuthPassword,
-                               relay3TrapOnAuthPassword_oid, OID_LENGTH(relay3TrapOnAuthPassword_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay3TrapOnPriv", handle_relay3TrapOnPriv,
-                               relay3TrapOnPriv_oid, OID_LENGTH(relay3TrapOnPriv_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay3TrapOnPrivPassword", handle_relay3TrapOnPrivPassword,
-                               relay3TrapOnPrivPassword_oid, OID_LENGTH(relay3TrapOnPrivPassword_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay3TrapOnSourceIPv3", handle_relay3TrapOnSourceIPv1,
-                               relay3TrapOnSourceIPv3_oid, OID_LENGTH(relay3TrapOnSourceIPv3_oid),
+        netsnmp_create_handler_registration("relay3TrapOnTrapValuev3", handle_relay3TrapOnTrapValuev3,
+                               relay3TrapOnTrapValuev3_oid, OID_LENGTH(relay3TrapOnTrapValuev3_oid),
                                HANDLER_CAN_RWRITE
         ));
     netsnmp_register_scalar(
@@ -1846,75 +1490,25 @@ init_output8ch(void)
                                HANDLER_CAN_RWRITE
         ));
     netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay3TrapOffSourceIPv1", handle_relay3TrapOffSourceIPv1,
-                               relay3TrapOffSourceIPv1_oid, OID_LENGTH(relay3TrapOffSourceIPv1_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay3TrapOffCommunityv1", handle_relay3TrapOffCommunityv1,
-                               relay3TrapOffCommunityv1_oid, OID_LENGTH(relay3TrapOffCommunityv1_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
         netsnmp_create_handler_registration("relay3TrapOffTrapOIDv2", handle_relay3TrapOffTrapOIDv2,
                                relay3TrapOffTrapOIDv2_oid, OID_LENGTH(relay3TrapOffTrapOIDv2_oid),
                                HANDLER_CAN_RWRITE
         ));
     netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay3TrapOffTrapValue", handle_relay3TrapOffTrapValue,
-                               relay3TrapOffTrapValue_oid, OID_LENGTH(relay3TrapOffTrapValue_oid),
+        netsnmp_create_handler_registration("relay3TrapOffTrapValuev2", handle_relay3TrapOffTrapValuev2,
+                               relay3TrapOffTrapValuev2_oid, OID_LENGTH(relay3TrapOffTrapValuev2_oid),
                                HANDLER_CAN_RWRITE
         ));
     netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay3TrapOffSourceIPv2", handle_relay3TrapOffSourceIPv1,
-                               relay3TrapOffSourceIPv2_oid, OID_LENGTH(relay3TrapOffSourceIPv2_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay3TrapOffCommunityv2", handle_relay3TrapOffCommunityv1,
-                               relay3TrapOffCommunityv2_oid, OID_LENGTH(relay3TrapOffCommunityv2_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay3TrapOffTrapOIDv3", handle_relay3TrapOffTrapOIDv2,
+        netsnmp_create_handler_registration("relay3TrapOffTrapOIDv3", handle_relay3TrapOffTrapOIDv3,
                                relay3TrapOffTrapOIDv3_oid, OID_LENGTH(relay3TrapOffTrapOIDv3_oid),
                                HANDLER_CAN_RWRITE
         ));
     netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay3TrapOffUsername", handle_relay3TrapOffUsername,
-                               relay3TrapOffUsername_oid, OID_LENGTH(relay3TrapOffUsername_oid),
+        netsnmp_create_handler_registration("relay3TrapOffTrapValuev3", handle_relay3TrapOffTrapValuev3,
+                               relay3TrapOffTrapValuev3_oid, OID_LENGTH(relay3TrapOffTrapValuev3_oid),
                                HANDLER_CAN_RWRITE
         ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay3TrapOffSecurityLevel", handle_relay3TrapOffSecurityLevel,
-                               relay3TrapOffSecurityLevel_oid, OID_LENGTH(relay3TrapOffSecurityLevel_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay3TrapOffAuth", handle_relay3TrapOffAuth,
-                               relay3TrapOffAuth_oid, OID_LENGTH(relay3TrapOffAuth_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay3TrapOffAuthpassword", handle_relay3TrapOffAuthpassword,
-                               relay3TrapOffAuthpassword_oid, OID_LENGTH(relay3TrapOffAuthpassword_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay3TrapOffPriv", handle_relay3TrapOffPriv,
-                               relay3TrapOffPriv_oid, OID_LENGTH(relay3TrapOffPriv_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay3TrapOffPrivpassword", handle_relay3TrapOffPrivpassword,
-                               relay3TrapOffPrivpassword_oid, OID_LENGTH(relay3TrapOffPrivpassword_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay3TrapOffSourceIPv3", handle_relay3TrapOffSourceIPv1,
-                               relay3TrapOffSourceIPv3_oid, OID_LENGTH(relay3TrapOffSourceIPv3_oid),
-                               HANDLER_CAN_RWRITE
-        ));        
     netsnmp_register_scalar(
         netsnmp_create_handler_registration("relay4name", handle_relay4name,
                                relay4name_oid, OID_LENGTH(relay4name_oid),
@@ -1981,33 +1575,13 @@ init_output8ch(void)
                                HANDLER_CAN_RWRITE
         ));
     netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay4TrapOnSourceIPv1", handle_relay4TrapOnSourceIPv1,
-                               relay4TrapOnSourceIPv1_oid, OID_LENGTH(relay4TrapOnSourceIPv1_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay4TrapOnCommunityv1", handle_relay4TrapOnCommunityv1,
-                               relay4TrapOnCommunityv1_oid, OID_LENGTH(relay4TrapOnCommunityv1_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
         netsnmp_create_handler_registration("relay4TrapOnTrapOIDv2", handle_relay4TrapOnTrapOIDv2,
                                relay4TrapOnTrapOIDv2_oid, OID_LENGTH(relay4TrapOnTrapOIDv2_oid),
                                HANDLER_CAN_RWRITE
         ));
     netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay4TrapOnTrapValue", handle_relay4TrapOnTrapValue,
-                               relay4TrapOnTrapValue_oid, OID_LENGTH(relay4TrapOnTrapValue_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay4TrapOnSourceIPv2", handle_relay4TrapOnSourceIPv1,
-                               relay4TrapOnSourceIPv2_oid, OID_LENGTH(relay4TrapOnSourceIPv2_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay4TrapOnCommunityv2", handle_relay4TrapOnCommunityv1,
-                               relay4TrapOnCommunityv2_oid, OID_LENGTH(relay4TrapOnCommunityv2_oid),
+        netsnmp_create_handler_registration("relay4TrapOnTrapValuev2", handle_relay4TrapOnTrapValuev2,
+                               relay4TrapOnTrapValuev2_oid, OID_LENGTH(relay4TrapOnTrapValuev2_oid),
                                HANDLER_CAN_RWRITE
         ));
     netsnmp_register_scalar(
@@ -2016,38 +1590,8 @@ init_output8ch(void)
                                HANDLER_CAN_RWRITE
         ));
     netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay4TrapOnUsername", handle_relay4TrapOnUsername,
-                               relay4TrapOnUsername_oid, OID_LENGTH(relay4TrapOnUsername_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay4TrapOnSecurityLevel", handle_relay4TrapOnSecurityLevel,
-                               relay4TrapOnSecurityLevel_oid, OID_LENGTH(relay4TrapOnSecurityLevel_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay4TrapOnAuth", handle_relay4TrapOnAuth,
-                               relay4TrapOnAuth_oid, OID_LENGTH(relay4TrapOnAuth_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay4TrapOnAuthPassword", handle_relay4TrapOnAuthPassword,
-                               relay4TrapOnAuthPassword_oid, OID_LENGTH(relay4TrapOnAuthPassword_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay4TrapOnPriv", handle_relay4TrapOnPriv,
-                               relay4TrapOnPriv_oid, OID_LENGTH(relay4TrapOnPriv_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay4TrapOnPrivPassword", handle_relay4TrapOnPrivPassword,
-                               relay4TrapOnPrivPassword_oid, OID_LENGTH(relay4TrapOnPrivPassword_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay4TrapOnSourceIPv3", handle_relay4TrapOnSourceIPv1,
-                               relay4TrapOnSourceIPv3_oid, OID_LENGTH(relay4TrapOnSourceIPv3_oid),
+        netsnmp_create_handler_registration("relay4TrapOnTrapValuev3", handle_relay4TrapOnTrapValuev3,
+                               relay4TrapOnTrapValuev3_oid, OID_LENGTH(relay4TrapOnTrapValuev3_oid),
                                HANDLER_CAN_RWRITE
         ));
     netsnmp_register_scalar(
@@ -2081,75 +1625,25 @@ init_output8ch(void)
                                HANDLER_CAN_RWRITE
         ));
     netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay4TrapOffSourceIPv1", handle_relay4TrapOffSourceIPv1,
-                               relay4TrapOffSourceIPv1_oid, OID_LENGTH(relay4TrapOffSourceIPv1_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay4TrapOffCommunityv1", handle_relay4TrapOffCommunityv1,
-                               relay4TrapOffCommunityv1_oid, OID_LENGTH(relay4TrapOffCommunityv1_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
         netsnmp_create_handler_registration("relay4TrapOffTrapOIDv2", handle_relay4TrapOffTrapOIDv2,
                                relay4TrapOffTrapOIDv2_oid, OID_LENGTH(relay4TrapOffTrapOIDv2_oid),
                                HANDLER_CAN_RWRITE
         ));
     netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay4TrapOffTrapValue", handle_relay4TrapOffTrapValue,
-                               relay4TrapOffTrapValue_oid, OID_LENGTH(relay4TrapOffTrapValue_oid),
+        netsnmp_create_handler_registration("relay4TrapOffTrapValuev2", handle_relay4TrapOffTrapValuev2,
+                               relay4TrapOffTrapValuev2_oid, OID_LENGTH(relay4TrapOffTrapValuev2_oid),
                                HANDLER_CAN_RWRITE
         ));
     netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay4TrapOffSourceIPv2", handle_relay4TrapOffSourceIPv1,
-                               relay4TrapOffSourceIPv2_oid, OID_LENGTH(relay4TrapOffSourceIPv2_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay4TrapOffCommunityv2", handle_relay4TrapOffCommunityv1,
-                               relay4TrapOffCommunityv2_oid, OID_LENGTH(relay4TrapOffCommunityv2_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay4TrapOffTrapOIDv3", handle_relay4TrapOffTrapOIDv2,
+        netsnmp_create_handler_registration("relay4TrapOffTrapOIDv3", handle_relay4TrapOffTrapOIDv3,
                                relay4TrapOffTrapOIDv3_oid, OID_LENGTH(relay4TrapOffTrapOIDv3_oid),
                                HANDLER_CAN_RWRITE
         ));
     netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay4TrapOffUsername", handle_relay4TrapOffUsername,
-                               relay4TrapOffUsername_oid, OID_LENGTH(relay4TrapOffUsername_oid),
+        netsnmp_create_handler_registration("relay4TrapOffTrapValuev3", handle_relay4TrapOffTrapValuev3,
+                               relay4TrapOffTrapValuev3_oid, OID_LENGTH(relay4TrapOffTrapValuev3_oid),
                                HANDLER_CAN_RWRITE
         ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay4TrapOffSecurityLevel", handle_relay4TrapOffSecurityLevel,
-                               relay4TrapOffSecurityLevel_oid, OID_LENGTH(relay4TrapOffSecurityLevel_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay4TrapOffAuth", handle_relay4TrapOffAuth,
-                               relay4TrapOffAuth_oid, OID_LENGTH(relay4TrapOffAuth_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay4TrapOffAuthpassword", handle_relay4TrapOffAuthpassword,
-                               relay4TrapOffAuthpassword_oid, OID_LENGTH(relay4TrapOffAuthpassword_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay4TrapOffPriv", handle_relay4TrapOffPriv,
-                               relay4TrapOffPriv_oid, OID_LENGTH(relay4TrapOffPriv_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay4TrapOffPrivpassword", handle_relay4TrapOffPrivpassword,
-                               relay4TrapOffPrivpassword_oid, OID_LENGTH(relay4TrapOffPrivpassword_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay4TrapOffSourceIPv3", handle_relay4TrapOffSourceIPv1,
-                               relay4TrapOffSourceIPv3_oid, OID_LENGTH(relay4TrapOffSourceIPv3_oid),
-                               HANDLER_CAN_RWRITE
-        ));        
     netsnmp_register_scalar(
         netsnmp_create_handler_registration("relay5name", handle_relay5name,
                                relay5name_oid, OID_LENGTH(relay5name_oid),
@@ -2216,73 +1710,23 @@ init_output8ch(void)
                                HANDLER_CAN_RWRITE
         ));
     netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay5TrapOnSourceIPv1", handle_relay5TrapOnSourceIPv1,
-                               relay5TrapOnSourceIPv1_oid, OID_LENGTH(relay5TrapOnSourceIPv1_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay5TrapOnCommunityv1", handle_relay5TrapOnCommunityv1,
-                               relay5TrapOnCommunityv1_oid, OID_LENGTH(relay5TrapOnCommunityv1_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
         netsnmp_create_handler_registration("relay5TrapOnTrapOIDv2", handle_relay5TrapOnTrapOIDv2,
                                relay5TrapOnTrapOIDv2_oid, OID_LENGTH(relay5TrapOnTrapOIDv2_oid),
                                HANDLER_CAN_RWRITE
         ));
     netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay5TrapOnTrapValue", handle_relay5TrapOnTrapValue,
-                               relay5TrapOnTrapValue_oid, OID_LENGTH(relay5TrapOnTrapValue_oid),
+        netsnmp_create_handler_registration("relay5TrapOnTrapValuev2", handle_relay5TrapOnTrapValuev2,
+                               relay5TrapOnTrapValuev2_oid, OID_LENGTH(relay5TrapOnTrapValuev2_oid),
                                HANDLER_CAN_RWRITE
         ));
     netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay5TrapOnSourceIPv2", handle_relay5TrapOnSourceIPv1,
-                               relay5TrapOnSourceIPv2_oid, OID_LENGTH(relay5TrapOnSourceIPv2_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay5TrapOnCommunityv2", handle_relay5TrapOnCommunityv1,
-                               relay5TrapOnCommunityv2_oid, OID_LENGTH(relay5TrapOnCommunityv2_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay5TrapOnTrapOIDv3", handle_relay5TrapOnTrapOIDv2,
+        netsnmp_create_handler_registration("relay5TrapOnTrapOIDv3", handle_relay5TrapOnTrapOIDv3,
                                relay5TrapOnTrapOIDv3_oid, OID_LENGTH(relay5TrapOnTrapOIDv3_oid),
                                HANDLER_CAN_RWRITE
         ));
     netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay5TrapOnUsername", handle_relay5TrapOnUsername,
-                               relay5TrapOnUsername_oid, OID_LENGTH(relay5TrapOnUsername_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay5TrapOnSecurityLevel", handle_relay5TrapOnSecurityLevel,
-                               relay5TrapOnSecurityLevel_oid, OID_LENGTH(relay5TrapOnSecurityLevel_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay5TrapOnAuth", handle_relay5TrapOnAuth,
-                               relay5TrapOnAuth_oid, OID_LENGTH(relay5TrapOnAuth_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay5TrapOnAuthPassword", handle_relay5TrapOnAuthPassword,
-                               relay5TrapOnAuthPassword_oid, OID_LENGTH(relay5TrapOnAuthPassword_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay5TrapOnPriv", handle_relay5TrapOnPriv,
-                               relay5TrapOnPriv_oid, OID_LENGTH(relay5TrapOnPriv_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay5TrapOnPrivPassword", handle_relay5TrapOnPrivPassword,
-                               relay5TrapOnPrivPassword_oid, OID_LENGTH(relay5TrapOnPrivPassword_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay5TrapOnSourceIPv3", handle_relay5TrapOnSourceIPv1,
-                               relay5TrapOnSourceIPv3_oid, OID_LENGTH(relay5TrapOnSourceIPv3_oid),
+        netsnmp_create_handler_registration("relay5TrapOnTrapValuev3", handle_relay5TrapOnTrapValuev3,
+                               relay5TrapOnTrapValuev3_oid, OID_LENGTH(relay5TrapOnTrapValuev3_oid),
                                HANDLER_CAN_RWRITE
         ));
     netsnmp_register_scalar(
@@ -2316,75 +1760,25 @@ init_output8ch(void)
                                HANDLER_CAN_RWRITE
         ));
     netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay5TrapOffSourceIPv1", handle_relay5TrapOffSourceIPv1,
-                               relay5TrapOffSourceIPv1_oid, OID_LENGTH(relay5TrapOffSourceIPv1_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay5TrapOffCommunityv1", handle_relay5TrapOffCommunityv1,
-                               relay5TrapOffCommunityv1_oid, OID_LENGTH(relay5TrapOffCommunityv1_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
         netsnmp_create_handler_registration("relay5TrapOffTrapOIDv2", handle_relay5TrapOffTrapOIDv2,
                                relay5TrapOffTrapOIDv2_oid, OID_LENGTH(relay5TrapOffTrapOIDv2_oid),
                                HANDLER_CAN_RWRITE
         ));
     netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay5TrapOffTrapValue", handle_relay5TrapOffTrapValue,
-                               relay5TrapOffTrapValue_oid, OID_LENGTH(relay5TrapOffTrapValue_oid),
+        netsnmp_create_handler_registration("relay5TrapOffTrapValuev2", handle_relay5TrapOffTrapValuev2,
+                               relay5TrapOffTrapValuev2_oid, OID_LENGTH(relay5TrapOffTrapValuev2_oid),
                                HANDLER_CAN_RWRITE
         ));
     netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay5TrapOffSourceIPv2", handle_relay5TrapOffSourceIPv1,
-                               relay5TrapOffSourceIPv2_oid, OID_LENGTH(relay5TrapOffSourceIPv2_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay5TrapOffCommunityv2", handle_relay5TrapOffCommunityv1,
-                               relay5TrapOffCommunityv2_oid, OID_LENGTH(relay5TrapOffCommunityv2_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay5TrapOffTrapOIDv3", handle_relay5TrapOffTrapOIDv2,
+        netsnmp_create_handler_registration("relay5TrapOffTrapOIDv3", handle_relay5TrapOffTrapOIDv3,
                                relay5TrapOffTrapOIDv3_oid, OID_LENGTH(relay5TrapOffTrapOIDv3_oid),
                                HANDLER_CAN_RWRITE
         ));
     netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay5TrapOffUsername", handle_relay5TrapOffUsername,
-                               relay5TrapOffUsername_oid, OID_LENGTH(relay5TrapOffUsername_oid),
+        netsnmp_create_handler_registration("relay5TrapOffTrapValuev3", handle_relay5TrapOffTrapValuev3,
+                               relay5TrapOffTrapValuev3_oid, OID_LENGTH(relay5TrapOffTrapValuev3_oid),
                                HANDLER_CAN_RWRITE
         ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay5TrapOffSecurityLevel", handle_relay5TrapOffSecurityLevel,
-                               relay5TrapOffSecurityLevel_oid, OID_LENGTH(relay5TrapOffSecurityLevel_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay5TrapOffAuth", handle_relay5TrapOffAuth,
-                               relay5TrapOffAuth_oid, OID_LENGTH(relay5TrapOffAuth_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay5TrapOffAuthpassword", handle_relay5TrapOffAuthpassword,
-                               relay5TrapOffAuthpassword_oid, OID_LENGTH(relay5TrapOffAuthpassword_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay5TrapOffPriv", handle_relay5TrapOffPriv,
-                               relay5TrapOffPriv_oid, OID_LENGTH(relay5TrapOffPriv_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay5TrapOffPrivpassword", handle_relay5TrapOffPrivpassword,
-                               relay5TrapOffPrivpassword_oid, OID_LENGTH(relay5TrapOffPrivpassword_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay5TrapOffSourceIPv3", handle_relay5TrapOffSourceIPv1,
-                               relay5TrapOffSourceIPv3_oid, OID_LENGTH(relay5TrapOffSourceIPv3_oid),
-                               HANDLER_CAN_RWRITE
-        ));        
     netsnmp_register_scalar(
         netsnmp_create_handler_registration("relay6name", handle_relay6name,
                                relay6name_oid, OID_LENGTH(relay6name_oid),
@@ -2403,6 +1797,11 @@ init_output8ch(void)
     netsnmp_register_scalar(
         netsnmp_create_handler_registration("relay6trap", handle_relay6trap,
                                relay6trap_oid, OID_LENGTH(relay6trap_oid),
+                               HANDLER_CAN_RWRITE
+        ));
+    netsnmp_register_scalar(
+        netsnmp_create_handler_registration("relay6retain", handle_relay6retain,
+                               relay6retain_oid, OID_LENGTH(relay6retain_oid),
                                HANDLER_CAN_RWRITE
         ));
     netsnmp_register_scalar(
@@ -2446,73 +1845,23 @@ init_output8ch(void)
                                HANDLER_CAN_RWRITE
         ));
     netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay6TrapOnSourceIPv1", handle_relay6TrapOnSourceIPv1,
-                               relay6TrapOnSourceIPv1_oid, OID_LENGTH(relay6TrapOnSourceIPv1_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay6TrapOnCommunityv1", handle_relay6TrapOnCommunityv1,
-                               relay6TrapOnCommunityv1_oid, OID_LENGTH(relay6TrapOnCommunityv1_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
         netsnmp_create_handler_registration("relay6TrapOnTrapOIDv2", handle_relay6TrapOnTrapOIDv2,
                                relay6TrapOnTrapOIDv2_oid, OID_LENGTH(relay6TrapOnTrapOIDv2_oid),
                                HANDLER_CAN_RWRITE
         ));
     netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay6TrapOnTrapValue", handle_relay6TrapOnTrapValue,
-                               relay6TrapOnTrapValue_oid, OID_LENGTH(relay6TrapOnTrapValue_oid),
+        netsnmp_create_handler_registration("relay6TrapOnTrapValuev2", handle_relay6TrapOnTrapValuev2,
+                               relay6TrapOnTrapValuev2_oid, OID_LENGTH(relay6TrapOnTrapValuev2_oid),
                                HANDLER_CAN_RWRITE
         ));
     netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay6TrapOnSourceIPv2", handle_relay6TrapOnSourceIPv1,
-                               relay6TrapOnSourceIPv2_oid, OID_LENGTH(relay6TrapOnSourceIPv2_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay6TrapOnCommunityv2", handle_relay6TrapOnCommunityv1,
-                               relay6TrapOnCommunityv2_oid, OID_LENGTH(relay6TrapOnCommunityv2_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay6TrapOnTrapOIDv3", handle_relay6TrapOnTrapOIDv2,
+        netsnmp_create_handler_registration("relay6TrapOnTrapOIDv3", handle_relay6TrapOnTrapOIDv3,
                                relay6TrapOnTrapOIDv3_oid, OID_LENGTH(relay6TrapOnTrapOIDv3_oid),
                                HANDLER_CAN_RWRITE
         ));
     netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay6TrapOnUsername", handle_relay6TrapOnUsername,
-                               relay6TrapOnUsername_oid, OID_LENGTH(relay6TrapOnUsername_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay6TrapOnSecurityLevel", handle_relay6TrapOnSecurityLevel,
-                               relay6TrapOnSecurityLevel_oid, OID_LENGTH(relay6TrapOnSecurityLevel_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay6TrapOnAuth", handle_relay6TrapOnAuth,
-                               relay6TrapOnAuth_oid, OID_LENGTH(relay6TrapOnAuth_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay6TrapOnAuthPassword", handle_relay6TrapOnAuthPassword,
-                               relay6TrapOnAuthPassword_oid, OID_LENGTH(relay6TrapOnAuthPassword_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay6TrapOnPriv", handle_relay6TrapOnPriv,
-                               relay6TrapOnPriv_oid, OID_LENGTH(relay6TrapOnPriv_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay6TrapOnPrivPassword", handle_relay6TrapOnPrivPassword,
-                               relay6TrapOnPrivPassword_oid, OID_LENGTH(relay6TrapOnPrivPassword_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay6TrapOnSourceIPv3", handle_relay6TrapOnSourceIPv1,
-                               relay6TrapOnSourceIPv3_oid, OID_LENGTH(relay6TrapOnSourceIPv3_oid),
+        netsnmp_create_handler_registration("relay6TrapOnTrapValuev3", handle_relay6TrapOnTrapValuev3,
+                               relay6TrapOnTrapValuev3_oid, OID_LENGTH(relay6TrapOnTrapValuev3_oid),
                                HANDLER_CAN_RWRITE
         ));
     netsnmp_register_scalar(
@@ -2546,75 +1895,25 @@ init_output8ch(void)
                                HANDLER_CAN_RWRITE
         ));
     netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay6TrapOffSourceIPv1", handle_relay6TrapOffSourceIPv1,
-                               relay6TrapOffSourceIPv1_oid, OID_LENGTH(relay6TrapOffSourceIPv1_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay6TrapOffCommunityv1", handle_relay6TrapOffCommunityv1,
-                               relay6TrapOffCommunityv1_oid, OID_LENGTH(relay6TrapOffCommunityv1_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
         netsnmp_create_handler_registration("relay6TrapOffTrapOIDv2", handle_relay6TrapOffTrapOIDv2,
                                relay6TrapOffTrapOIDv2_oid, OID_LENGTH(relay6TrapOffTrapOIDv2_oid),
                                HANDLER_CAN_RWRITE
         ));
     netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay6TrapOffTrapValue", handle_relay6TrapOffTrapValue,
-                               relay6TrapOffTrapValue_oid, OID_LENGTH(relay6TrapOffTrapValue_oid),
+        netsnmp_create_handler_registration("relay6TrapOffTrapValuev2", handle_relay6TrapOffTrapValuev2,
+                               relay6TrapOffTrapValuev2_oid, OID_LENGTH(relay6TrapOffTrapValuev2_oid),
                                HANDLER_CAN_RWRITE
         ));
     netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay6TrapOffSourceIPv2", handle_relay6TrapOffSourceIPv1,
-                               relay6TrapOffSourceIPv2_oid, OID_LENGTH(relay6TrapOffSourceIPv2_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay6TrapOffCommunityv2", handle_relay6TrapOffCommunityv1,
-                               relay6TrapOffCommunityv2_oid, OID_LENGTH(relay6TrapOffCommunityv2_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay6TrapOffTrapOIDv3", handle_relay6TrapOffTrapOIDv2,
+        netsnmp_create_handler_registration("relay6TrapOffTrapOIDv3", handle_relay6TrapOffTrapOIDv3,
                                relay6TrapOffTrapOIDv3_oid, OID_LENGTH(relay6TrapOffTrapOIDv3_oid),
                                HANDLER_CAN_RWRITE
         ));
     netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay6TrapOffUsername", handle_relay6TrapOffUsername,
-                               relay6TrapOffUsername_oid, OID_LENGTH(relay6TrapOffUsername_oid),
+        netsnmp_create_handler_registration("relay6TrapOffTrapValuev3", handle_relay6TrapOffTrapValuev3,
+                               relay6TrapOffTrapValuev3_oid, OID_LENGTH(relay6TrapOffTrapValuev3_oid),
                                HANDLER_CAN_RWRITE
         ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay6TrapOffSecurityLevel", handle_relay6TrapOffSecurityLevel,
-                               relay6TrapOffSecurityLevel_oid, OID_LENGTH(relay6TrapOffSecurityLevel_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay6TrapOffAuth", handle_relay6TrapOffAuth,
-                               relay6TrapOffAuth_oid, OID_LENGTH(relay6TrapOffAuth_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay6TrapOffAuthpassword", handle_relay6TrapOffAuthpassword,
-                               relay6TrapOffAuthpassword_oid, OID_LENGTH(relay6TrapOffAuthpassword_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay6TrapOffPriv", handle_relay6TrapOffPriv,
-                               relay6TrapOffPriv_oid, OID_LENGTH(relay6TrapOffPriv_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay6TrapOffPrivpassword", handle_relay6TrapOffPrivpassword,
-                               relay6TrapOffPrivpassword_oid, OID_LENGTH(relay6TrapOffPrivpassword_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay6TrapOffSourceIPv3", handle_relay6TrapOffSourceIPv1,
-                               relay6TrapOffSourceIPv3_oid, OID_LENGTH(relay6TrapOffSourceIPv3_oid),
-                               HANDLER_CAN_RWRITE
-        ));        
     netsnmp_register_scalar(
         netsnmp_create_handler_registration("relay7name", handle_relay7name,
                                relay7name_oid, OID_LENGTH(relay7name_oid),
@@ -2633,6 +1932,11 @@ init_output8ch(void)
     netsnmp_register_scalar(
         netsnmp_create_handler_registration("relay7trap", handle_relay7trap,
                                relay7trap_oid, OID_LENGTH(relay7trap_oid),
+                               HANDLER_CAN_RWRITE
+        ));
+    netsnmp_register_scalar(
+        netsnmp_create_handler_registration("relay7retain", handle_relay7retain,
+                               relay7retain_oid, OID_LENGTH(relay7retain_oid),
                                HANDLER_CAN_RWRITE
         ));
     netsnmp_register_scalar(
@@ -2676,78 +1980,23 @@ init_output8ch(void)
                                HANDLER_CAN_RWRITE
         ));
     netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay7TrapOnSourceIPv1", handle_relay7TrapOnSourceIPv1,
-                               relay7TrapOnSourceIPv1_oid, OID_LENGTH(relay7TrapOnSourceIPv1_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay7TrapOnCommunityv1", handle_relay7TrapOnCommunityv1,
-                               relay7TrapOnCommunityv1_oid, OID_LENGTH(relay7TrapOnCommunityv1_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
         netsnmp_create_handler_registration("relay7TrapOnTrapOIDv2", handle_relay7TrapOnTrapOIDv2,
                                relay7TrapOnTrapOIDv2_oid, OID_LENGTH(relay7TrapOnTrapOIDv2_oid),
                                HANDLER_CAN_RWRITE
         ));
     netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay7TrapOnTrapValue", handle_relay7TrapOnTrapValue,
-                               relay7TrapOnTrapValue_oid, OID_LENGTH(relay7TrapOnTrapValue_oid),
+        netsnmp_create_handler_registration("relay7TrapOnTrapValuev2", handle_relay7TrapOnTrapValuev2,
+                               relay7TrapOnTrapValuev2_oid, OID_LENGTH(relay7TrapOnTrapValuev2_oid),
                                HANDLER_CAN_RWRITE
         ));
     netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay7TrapOnSourceIPv2", handle_relay7TrapOnSourceIPv1,
-                               relay7TrapOnSourceIPv2_oid, OID_LENGTH(relay7TrapOnSourceIPv2_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay7TrapOnCommunityv2", handle_relay7TrapOnCommunityv1,
-                               relay7TrapOnCommunityv2_oid, OID_LENGTH(relay7TrapOnCommunityv2_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay7TrapOnTrapOIDv3", handle_relay7TrapOnTrapOIDv2,
+        netsnmp_create_handler_registration("relay7TrapOnTrapOIDv3", handle_relay7TrapOnTrapOIDv3,
                                relay7TrapOnTrapOIDv3_oid, OID_LENGTH(relay7TrapOnTrapOIDv3_oid),
                                HANDLER_CAN_RWRITE
         ));
     netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay7TrapOnUsername", handle_relay7TrapOnUsername,
-                               relay7TrapOnUsername_oid, OID_LENGTH(relay7TrapOnUsername_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay7TrapOnSecurityLevel", handle_relay7TrapOnSecurityLevel,
-                               relay7TrapOnSecurityLevel_oid, OID_LENGTH(relay7TrapOnSecurityLevel_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay7TrapOnAuth", handle_relay7TrapOnAuth,
-                               relay7TrapOnAuth_oid, OID_LENGTH(relay7TrapOnAuth_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay7TrapOnAuthPassword", handle_relay7TrapOnAuthPassword,
-                               relay7TrapOnAuthPassword_oid, OID_LENGTH(relay7TrapOnAuthPassword_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay7TrapOnPriv", handle_relay7TrapOnPriv,
-                               relay7TrapOnPriv_oid, OID_LENGTH(relay7TrapOnPriv_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay7TrapOnPrivPassword", handle_relay7TrapOnPrivPassword,
-                               relay7TrapOnPrivPassword_oid, OID_LENGTH(relay7TrapOnPrivPassword_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay7TrapOnSourceIPv3", handle_relay7TrapOnSourceIPv1,
-                               relay7TrapOnSourceIPv3_oid, OID_LENGTH(relay7TrapOnSourceIPv3_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay7EnableTrapoff", handle_relay7EnableTrapoff,
-                               relay7EnableTrapoff_oid, OID_LENGTH(relay7EnableTrapoff_oid),
+        netsnmp_create_handler_registration("relay7TrapOnTrapValuev3", handle_relay7TrapOnTrapValuev3,
+                               relay7TrapOnTrapValuev3_oid, OID_LENGTH(relay7TrapOnTrapValuev3_oid),
                                HANDLER_CAN_RWRITE
         ));
     netsnmp_register_scalar(
@@ -2776,75 +2025,25 @@ init_output8ch(void)
                                HANDLER_CAN_RWRITE
         ));
     netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay7TrapOffSourceIPv1", handle_relay7TrapOffSourceIPv1,
-                               relay7TrapOffSourceIPv1_oid, OID_LENGTH(relay7TrapOffSourceIPv1_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay7TrapOffCommunityv1", handle_relay7TrapOffCommunityv1,
-                               relay7TrapOffCommunityv1_oid, OID_LENGTH(relay7TrapOffCommunityv1_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
         netsnmp_create_handler_registration("relay7TrapOffTrapOIDv2", handle_relay7TrapOffTrapOIDv2,
                                relay7TrapOffTrapOIDv2_oid, OID_LENGTH(relay7TrapOffTrapOIDv2_oid),
                                HANDLER_CAN_RWRITE
         ));
     netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay7TrapOffTrapValue", handle_relay7TrapOffTrapValue,
-                               relay7TrapOffTrapValue_oid, OID_LENGTH(relay7TrapOffTrapValue_oid),
+        netsnmp_create_handler_registration("relay7TrapOffTrapValuev2", handle_relay7TrapOffTrapValuev2,
+                               relay7TrapOffTrapValuev2_oid, OID_LENGTH(relay7TrapOffTrapValuev2_oid),
                                HANDLER_CAN_RWRITE
         ));
     netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay7TrapOffSourceIPv2", handle_relay7TrapOffSourceIPv1,
-                               relay7TrapOffSourceIPv2_oid, OID_LENGTH(relay7TrapOffSourceIPv2_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay7TrapOffCommunityv2", handle_relay7TrapOffCommunityv1,
-                               relay7TrapOffCommunityv2_oid, OID_LENGTH(relay7TrapOffCommunityv2_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay7TrapOffTrapOIDv3", handle_relay7TrapOffTrapOIDv2,
+        netsnmp_create_handler_registration("relay7TrapOffTrapOIDv3", handle_relay7TrapOffTrapOIDv3,
                                relay7TrapOffTrapOIDv3_oid, OID_LENGTH(relay7TrapOffTrapOIDv3_oid),
                                HANDLER_CAN_RWRITE
         ));
     netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay7TrapOffUsername", handle_relay7TrapOffUsername,
-                               relay7TrapOffUsername_oid, OID_LENGTH(relay7TrapOffUsername_oid),
+        netsnmp_create_handler_registration("relay7TrapOffTrapValuev3", handle_relay7TrapOffTrapValuev3,
+                               relay7TrapOffTrapValuev3_oid, OID_LENGTH(relay7TrapOffTrapValuev3_oid),
                                HANDLER_CAN_RWRITE
         ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay7TrapOffSecurityLevel", handle_relay7TrapOffSecurityLevel,
-                               relay7TrapOffSecurityLevel_oid, OID_LENGTH(relay7TrapOffSecurityLevel_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay7TrapOffAuth", handle_relay7TrapOffAuth,
-                               relay7TrapOffAuth_oid, OID_LENGTH(relay7TrapOffAuth_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay7TrapOffAuthpassword", handle_relay7TrapOffAuthpassword,
-                               relay7TrapOffAuthpassword_oid, OID_LENGTH(relay7TrapOffAuthpassword_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay7TrapOffPriv", handle_relay7TrapOffPriv,
-                               relay7TrapOffPriv_oid, OID_LENGTH(relay7TrapOffPriv_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay7TrapOffPrivpassword", handle_relay7TrapOffPrivpassword,
-                               relay7TrapOffPrivpassword_oid, OID_LENGTH(relay7TrapOffPrivpassword_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay7TrapOffSourceIPv3", handle_relay7TrapOffSourceIPv1,
-                               relay7TrapOffSourceIPv3_oid, OID_LENGTH(relay7TrapOffSourceIPv3_oid),
-                               HANDLER_CAN_RWRITE
-        ));        
     netsnmp_register_scalar(
         netsnmp_create_handler_registration("relay8name", handle_relay8name,
                                relay8name_oid, OID_LENGTH(relay8name_oid),
@@ -2911,73 +2110,23 @@ init_output8ch(void)
                                HANDLER_CAN_RWRITE
         ));
     netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay8TrapOnSourceIPv1", handle_relay8TrapOnSourceIPv1,
-                               relay8TrapOnSourceIPv1_oid, OID_LENGTH(relay8TrapOnSourceIPv1_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay8TrapOnCommunityv1", handle_relay8TrapOnCommunityv1,
-                               relay8TrapOnCommunityv1_oid, OID_LENGTH(relay8TrapOnCommunityv1_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
         netsnmp_create_handler_registration("relay8TrapOnTrapOIDv2", handle_relay8TrapOnTrapOIDv2,
                                relay8TrapOnTrapOIDv2_oid, OID_LENGTH(relay8TrapOnTrapOIDv2_oid),
                                HANDLER_CAN_RWRITE
         ));
     netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay8TrapOnTrapValue", handle_relay8TrapOnTrapValue,
-                               relay8TrapOnTrapValue_oid, OID_LENGTH(relay8TrapOnTrapValue_oid),
+        netsnmp_create_handler_registration("relay8TrapOnTrapValuev2", handle_relay8TrapOnTrapValuev2,
+                               relay8TrapOnTrapValuev2_oid, OID_LENGTH(relay8TrapOnTrapValuev2_oid),
                                HANDLER_CAN_RWRITE
         ));
     netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay8TrapOnSourceIPv2", handle_relay8TrapOnSourceIPv1,
-                               relay8TrapOnSourceIPv2_oid, OID_LENGTH(relay8TrapOnSourceIPv2_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay8TrapOnCommunityv2", handle_relay8TrapOnCommunityv1,
-                               relay8TrapOnCommunityv2_oid, OID_LENGTH(relay8TrapOnCommunityv2_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay8TrapOnTrapOIDv3", handle_relay8TrapOnTrapOIDv2,
+        netsnmp_create_handler_registration("relay8TrapOnTrapOIDv3", handle_relay8TrapOnTrapOIDv3,
                                relay8TrapOnTrapOIDv3_oid, OID_LENGTH(relay8TrapOnTrapOIDv3_oid),
                                HANDLER_CAN_RWRITE
         ));
     netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay8TrapOnUsername", handle_relay8TrapOnUsername,
-                               relay8TrapOnUsername_oid, OID_LENGTH(relay8TrapOnUsername_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay8TrapOnSecurityLevel", handle_relay8TrapOnSecurityLevel,
-                               relay8TrapOnSecurityLevel_oid, OID_LENGTH(relay8TrapOnSecurityLevel_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay8TrapOnAuth", handle_relay8TrapOnAuth,
-                               relay8TrapOnAuth_oid, OID_LENGTH(relay8TrapOnAuth_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay8TrapOnAuthPassword", handle_relay8TrapOnAuthPassword,
-                               relay8TrapOnAuthPassword_oid, OID_LENGTH(relay8TrapOnAuthPassword_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay8TrapOnPriv", handle_relay8TrapOnPriv,
-                               relay8TrapOnPriv_oid, OID_LENGTH(relay8TrapOnPriv_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay8TrapOnPrivPassword", handle_relay8TrapOnPrivPassword,
-                               relay8TrapOnPrivPassword_oid, OID_LENGTH(relay8TrapOnPrivPassword_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay8TrapOnSourceIPv3", handle_relay8TrapOnSourceIPv1,
-                               relay8TrapOnSourceIPv3_oid, OID_LENGTH(relay8TrapOnSourceIPv3_oid),
+        netsnmp_create_handler_registration("relay8TrapOnTrapValuev3", handle_relay8TrapOnTrapValuev3,
+                               relay8TrapOnTrapValuev3_oid, OID_LENGTH(relay8TrapOnTrapValuev3_oid),
                                HANDLER_CAN_RWRITE
         ));
     netsnmp_register_scalar(
@@ -2988,11 +2137,6 @@ init_output8ch(void)
     netsnmp_register_scalar(
         netsnmp_create_handler_registration("relay8TrapOffSnmpVersion", handle_relay8TrapOffSnmpVersion,
                                relay8TrapOffSnmpVersion_oid, OID_LENGTH(relay8TrapOffSnmpVersion_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay8TrapOffEnterpriseOid", handle_relay8TrapOffEnterpriseOid,
-                               relay8TrapOffEnterpriseOid_oid, OID_LENGTH(relay8TrapOffEnterpriseOid_oid),
                                HANDLER_CAN_RWRITE
         ));
     netsnmp_register_scalar(
@@ -3011,75 +2155,30 @@ init_output8ch(void)
                                HANDLER_CAN_RWRITE
         ));
     netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay8TrapOffSourceIPv1", handle_relay8TrapOffSourceIPv1,
-                               relay8TrapOffSourceIPv1_oid, OID_LENGTH(relay8TrapOffSourceIPv1_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay8TrapOffCommunityv1", handle_relay8TrapOffCommunityv1,
-                               relay8TrapOffCommunityv1_oid, OID_LENGTH(relay8TrapOffCommunityv1_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
         netsnmp_create_handler_registration("relay8TrapOffTrapOIDv2", handle_relay8TrapOffTrapOIDv2,
                                relay8TrapOffTrapOIDv2_oid, OID_LENGTH(relay8TrapOffTrapOIDv2_oid),
                                HANDLER_CAN_RWRITE
         ));
     netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay8TrapOffTrapValue", handle_relay8TrapOffTrapValue,
-                               relay8TrapOffTrapValue_oid, OID_LENGTH(relay8TrapOffTrapValue_oid),
+        netsnmp_create_handler_registration("relay8TrapOffTrapValuev2", handle_relay8TrapOffTrapValuev2,
+                               relay8TrapOffTrapValuev2_oid, OID_LENGTH(relay8TrapOffTrapValuev2_oid),
                                HANDLER_CAN_RWRITE
         ));
     netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay8TrapOffSourceIPv2", handle_relay8TrapOffSourceIPv1,
-                               relay8TrapOffSourceIPv2_oid, OID_LENGTH(relay8TrapOffSourceIPv2_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay8TrapOffCommunityv2", handle_relay8TrapOffCommunityv1,
-                               relay8TrapOffCommunityv2_oid, OID_LENGTH(relay8TrapOffCommunityv2_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay8TrapOffTrapOIDv3", handle_relay8TrapOffTrapOIDv2,
+        netsnmp_create_handler_registration("relay8TrapOffTrapOIDv3", handle_relay8TrapOffTrapOIDv3,
                                relay8TrapOffTrapOIDv3_oid, OID_LENGTH(relay8TrapOffTrapOIDv3_oid),
                                HANDLER_CAN_RWRITE
         ));
     netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay8TrapOffUsername", handle_relay8TrapOffUsername,
-                               relay8TrapOffUsername_oid, OID_LENGTH(relay8TrapOffUsername_oid),
+        netsnmp_create_handler_registration("relay8TrapOffTrapValuev3", handle_relay8TrapOffTrapValuev3,
+                               relay8TrapOffTrapValuev3_oid, OID_LENGTH(relay8TrapOffTrapValuev3_oid),
                                HANDLER_CAN_RWRITE
         ));
     netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay8TrapOffSecurityLevel", handle_relay8TrapOffSecurityLevel,
-                               relay8TrapOffSecurityLevel_oid, OID_LENGTH(relay8TrapOffSecurityLevel_oid),
+        netsnmp_create_handler_registration("relayExecConfig", handle_relayExecConfig,
+                               relayExecConfig_oid, OID_LENGTH(relayExecConfig_oid),
                                HANDLER_CAN_RWRITE
         ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay8TrapOffAuth", handle_relay8TrapOffAuth,
-                               relay8TrapOffAuth_oid, OID_LENGTH(relay8TrapOffAuth_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay8TrapOffAuthpassword", handle_relay8TrapOffAuthpassword,
-                               relay8TrapOffAuthpassword_oid, OID_LENGTH(relay8TrapOffAuthpassword_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay8TrapOffPriv", handle_relay8TrapOffPriv,
-                               relay8TrapOffPriv_oid, OID_LENGTH(relay8TrapOffPriv_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay8TrapOffPrivpassword", handle_relay8TrapOffPrivpassword,
-                               relay8TrapOffPrivpassword_oid, OID_LENGTH(relay8TrapOffPrivpassword_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("relay8TrapOffSourceIPv3", handle_relay8TrapOffSourceIPv1,
-                               relay8TrapOffSourceIPv3_oid, OID_LENGTH(relay8TrapOffSourceIPv3_oid),
-                               HANDLER_CAN_RWRITE
-        ));        
     netsnmp_register_scalar(
         netsnmp_create_handler_registration("enableLinkPairing", handle_enableLinkPairing,
                                enableLinkPairing_oid, OID_LENGTH(enableLinkPairing_oid),
@@ -12164,6 +11263,1184 @@ handle_trapEngineID(netsnmp_mib_handler *handler,
 //
 //    return SNMP_ERR_NOERROR;
 //}
+
+int
+handle_trapReceiverPort(netsnmp_mib_handler *handler,
+                          netsnmp_handler_registration *reginfo,
+                          netsnmp_agent_request_info   *reqinfo,
+                          netsnmp_request_info         *requests)
+{
+    int value;
+    int flag; 
+    char sql_w[50];   
+    int ret = SNMP_ERR_NOERROR; 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
+    {
+         ret = SNMP_ERR_NOACCESS;
+    }
+    
+    mysql_query(&mysql, "use smart_db;");
+    
+    switch(reqinfo->mode) {
+
+        case MODE_GET:
+            flag = mysql_query(&mysql, "select port from trap_alarm;");
+            if (flag) {
+                    netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                    ret = SNMP_ERR_NOACCESS;
+                    break;
+            }
+            res = mysql_store_result(&mysql);
+            if (res != NULL) {
+                row = mysql_fetch_row(res);
+                if (row[0] != NULL) {
+                    value = atoi(row[0]);
+                    snmp_set_var_typed_value(requests->requestvb, ASN_INTEGER,
+                                     &value,
+                                     sizeof(value));
+                }
+                mysql_free_result(res);
+            }
+            break;
+
+        case MODE_SET_RESERVE1:
+            ret = netsnmp_check_vb_type(requests->requestvb, ASN_INTEGER);
+            if ( ret != SNMP_ERR_NOERROR ) {
+                netsnmp_set_request_error(reqinfo, requests, ret );
+            }
+            break;
+
+        case MODE_SET_RESERVE2:
+            break;
+
+        case MODE_SET_FREE:
+            break;
+
+        case MODE_SET_ACTION:
+
+            value = *(requests->requestvb->val.integer);
+            
+            if (value < 0) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
+                ret = SNMP_ERR_WRONGVALUE;
+                break;
+            }
+            sprintf(sql_w, "update trap_alarm set port=%d;", value);
+            flag = mysql_query(&mysql,sql_w);
+            if (flag) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                ret = SNMP_ERR_NOACCESS;
+            }
+            break;
+
+        case MODE_SET_COMMIT:
+            break;
+
+        case MODE_SET_UNDO:
+            break;
+
+        default:
+            // we should never get here, so this is a really bad error 
+            snmp_log(LOG_ERR, "unknown mode (%d) in handle_trapReceiverPort\n", reqinfo->mode );
+            ret = SNMP_ERR_GENERR;
+    }
+    mysql_close(&mysql);
+    return ret;
+}
+int
+handle_trapReceiverSNMPv1v2cEnable(netsnmp_mib_handler *handler,
+                          netsnmp_handler_registration *reginfo,
+                          netsnmp_agent_request_info   *reqinfo,
+                          netsnmp_request_info         *requests)
+{
+    int value;
+    int flag; 
+    char sql_w[50];   
+    int ret = SNMP_ERR_NOERROR; 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
+    {
+         ret = SNMP_ERR_NOACCESS;
+    }
+    
+    mysql_query(&mysql, "use smart_db;");
+    
+    switch(reqinfo->mode) {
+
+        case MODE_GET:
+            flag = mysql_query(&mysql, "select enablev12 from trap_alarm;");
+            if (flag) {
+                    netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                    ret = SNMP_ERR_NOACCESS;
+                    break;
+            }
+            res = mysql_store_result(&mysql);
+            if (res != NULL) {
+                row = mysql_fetch_row(res);
+                if (row[0] != NULL) {
+                    value = atoi(row[0]);
+                    snmp_set_var_typed_value(requests->requestvb, ASN_INTEGER,
+                                     &value,
+                                     sizeof(value));
+                }
+                mysql_free_result(res);
+            }
+            break;
+
+        case MODE_SET_RESERVE1:
+            ret = netsnmp_check_vb_type(requests->requestvb, ASN_INTEGER);
+            if ( ret != SNMP_ERR_NOERROR ) {
+                netsnmp_set_request_error(reqinfo, requests, ret );
+            }
+            break;
+
+        case MODE_SET_RESERVE2:
+            break;
+
+        case MODE_SET_FREE:
+            break;
+
+        case MODE_SET_ACTION:
+
+            value = *(requests->requestvb->val.integer);
+            
+            if (value < 0 || value >1) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
+                ret = SNMP_ERR_WRONGVALUE;
+                break;
+            }
+            sprintf(sql_w, "update trap_alarm set enablev12=%d;", value);
+            flag = mysql_query(&mysql,sql_w);
+            if (flag) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                ret = SNMP_ERR_NOACCESS;
+            }
+            break;
+
+        case MODE_SET_COMMIT:
+            break;
+
+        case MODE_SET_UNDO:
+            break;
+
+        default:
+            // we should never get here, so this is a really bad error 
+            snmp_log(LOG_ERR, "unknown mode (%d) in handle_trapReceiverSNMPv1v2cEnable\n", reqinfo->mode );
+            ret = SNMP_ERR_GENERR;
+    }
+    mysql_close(&mysql);
+    return ret;
+}
+int
+handle_trapReceiverSNMPv1v2cSrcIP(netsnmp_mib_handler *handler,
+                          netsnmp_handler_registration *reginfo,
+                          netsnmp_agent_request_info   *reqinfo,
+                          netsnmp_request_info         *requests)
+{
+    char srcip[100];
+    int flag;  
+    char sql_w[70];  
+    int ret = SNMP_ERR_NOERROR; 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
+    {
+         ret = SNMP_ERR_NOACCESS;
+    }
+    
+    mysql_query(&mysql, "use smart_db;");
+    
+    switch(reqinfo->mode) {
+
+        case MODE_GET:
+            flag = mysql_query(&mysql, "select source_ip from trap_alarm;");
+            if (flag) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                ret = SNMP_ERR_NOACCESS;
+                break;
+            }
+            res = mysql_store_result(&mysql);
+            if (res != NULL) {
+                row = mysql_fetch_row(res);
+                if (row[0] != NULL) {
+                   strcpy(srcip, row[0]);
+                   snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,
+                                    srcip,
+                                    strlen(srcip));
+                }
+               mysql_free_result(res);
+            }
+            break;
+            
+        case MODE_SET_RESERVE1:
+            ret = netsnmp_check_vb_type(requests->requestvb, ASN_OCTET_STR);
+            if ( ret != SNMP_ERR_NOERROR ) {
+                netsnmp_set_request_error(reqinfo, requests, ret );
+            }
+            break;
+
+        case MODE_SET_RESERVE2:
+            break;
+
+        case MODE_SET_FREE:
+            break;
+
+        case MODE_SET_ACTION:
+            if (requests->requestvb->val_len > 99) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
+                ret = SNMP_ERR_WRONGVALUE;
+                break;
+            }
+            
+            memcpy(srcip, requests->requestvb->buf, requests->requestvb->val_len);
+            srcip[requests->requestvb->val_len] = 0;
+            sprintf(sql_w, "update trap_alarm set source_ip='%s';", srcip);
+            flag = mysql_query(&mysql,sql_w);
+                  
+            if (flag) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                ret = SNMP_ERR_NOACCESS;
+            }
+            break;
+
+        case MODE_SET_COMMIT:
+            break;
+
+        case MODE_SET_UNDO:
+            break;
+        default:
+            // we should never get here, so this is a really bad error 
+            snmp_log(LOG_ERR, "unknown mode (%d) in handle_trapReceiverSNMPv1v2cSrcIP\n", reqinfo->mode );
+            ret = SNMP_ERR_GENERR;
+    }
+    mysql_close(&mysql);
+    return ret;
+}
+int
+handle_trapReceiverSNMPv1v2cCommunity(netsnmp_mib_handler *handler,
+                          netsnmp_handler_registration *reginfo,
+                          netsnmp_agent_request_info   *reqinfo,
+                          netsnmp_request_info         *requests)
+{
+    char comm[100];
+    int flag;  
+    char sql_w[70];  
+    int ret = SNMP_ERR_NOERROR; 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
+    {
+         ret = SNMP_ERR_NOACCESS;
+    }
+    
+    mysql_query(&mysql, "use smart_db;");
+    
+    switch(reqinfo->mode) {
+
+        case MODE_GET:
+            flag = mysql_query(&mysql, "select source_ip from trap_alarm;");
+            if (flag) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                ret = SNMP_ERR_NOACCESS;
+                break;
+            }
+            res = mysql_store_result(&mysql);
+            if (res != NULL) {
+                row = mysql_fetch_row(res);
+                if (row[0] != NULL) {
+                   strcpy(comm, row[0]);
+                   snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,
+                                    comm,
+                                    strlen(comm));
+                }
+               mysql_free_result(res);
+            }
+            break;
+            
+        case MODE_SET_RESERVE1:
+            ret = netsnmp_check_vb_type(requests->requestvb, ASN_OCTET_STR);
+            if ( ret != SNMP_ERR_NOERROR ) {
+                netsnmp_set_request_error(reqinfo, requests, ret );
+            }
+            break;
+
+        case MODE_SET_RESERVE2:
+            break;
+
+        case MODE_SET_FREE:
+            break;
+
+        case MODE_SET_ACTION:
+            if (requests->requestvb->val_len > 99) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
+                ret = SNMP_ERR_WRONGVALUE;
+                break;
+            }
+            
+            memcpy(comm, requests->requestvb->buf, requests->requestvb->val_len);
+            comm[requests->requestvb->val_len] = 0;
+            sprintf(sql_w, "update trap_alarm set source_ip='%s';", comm);
+            flag = mysql_query(&mysql,sql_w);
+                  
+            if (flag) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                ret = SNMP_ERR_NOACCESS;
+            }
+            break;
+
+        case MODE_SET_COMMIT:
+            break;
+
+        case MODE_SET_UNDO:
+            break;
+        default:
+            // we should never get here, so this is a really bad error 
+            snmp_log(LOG_ERR, "unknown mode (%d) in handle_trapReceiverSNMPv1v2cCommunity\n", reqinfo->mode );
+            ret = SNMP_ERR_GENERR;
+    }
+    mysql_close(&mysql);
+    return ret;
+}
+int
+handle_trapReceiverSNMPv3Enable(netsnmp_mib_handler *handler,
+                          netsnmp_handler_registration *reginfo,
+                          netsnmp_agent_request_info   *reqinfo,
+                          netsnmp_request_info         *requests)
+{
+    int value;
+    int flag; 
+    char sql_w[50];   
+    int ret = SNMP_ERR_NOERROR; 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
+    {
+         ret = SNMP_ERR_NOACCESS;
+    }
+    
+    mysql_query(&mysql, "use smart_db;");
+    
+    switch(reqinfo->mode) {
+
+        case MODE_GET:
+            flag = mysql_query(&mysql, "select enablev3 from trap_alarm;");
+            if (flag) {
+                    netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                    ret = SNMP_ERR_NOACCESS;
+                    break;
+            }
+            res = mysql_store_result(&mysql);
+            if (res != NULL) {
+                row = mysql_fetch_row(res);
+                if (row[0] != NULL) {
+                    value = atoi(row[0]);
+                    snmp_set_var_typed_value(requests->requestvb, ASN_INTEGER,
+                                     &value,
+                                     sizeof(value));
+                }
+                mysql_free_result(res);
+            }
+            break;
+
+        case MODE_SET_RESERVE1:
+            ret = netsnmp_check_vb_type(requests->requestvb, ASN_INTEGER);
+            if ( ret != SNMP_ERR_NOERROR ) {
+                netsnmp_set_request_error(reqinfo, requests, ret );
+            }
+            break;
+
+        case MODE_SET_RESERVE2:
+            break;
+
+        case MODE_SET_FREE:
+            break;
+
+        case MODE_SET_ACTION:
+
+            value = *(requests->requestvb->val.integer);
+            
+            if (value < 0 || value >1) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
+                ret = SNMP_ERR_WRONGVALUE;
+                break;
+            }
+            sprintf(sql_w, "update trap_alarm set enablev3=%d;", value);
+            flag = mysql_query(&mysql,sql_w);
+            if (flag) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                ret = SNMP_ERR_NOACCESS;
+            }
+            break;
+
+        case MODE_SET_COMMIT:
+            break;
+
+        case MODE_SET_UNDO:
+            break;
+
+        default:
+            // we should never get here, so this is a really bad error 
+            snmp_log(LOG_ERR, "unknown mode (%d) in handle_trapReceiverSNMPv3cEnable\n", reqinfo->mode );
+            ret = SNMP_ERR_GENERR;
+    }
+    mysql_close(&mysql);
+    return ret;
+}
+int
+handle_trapReceiverSNMPv3SrcIP(netsnmp_mib_handler *handler,
+                          netsnmp_handler_registration *reginfo,
+                          netsnmp_agent_request_info   *reqinfo,
+                          netsnmp_request_info         *requests)
+{
+    char srcip[100];
+    int flag;  
+    char sql_w[70];  
+    int ret = SNMP_ERR_NOERROR; 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
+    {
+         ret = SNMP_ERR_NOACCESS;
+    }
+    
+    mysql_query(&mysql, "use smart_db;");
+    
+    switch(reqinfo->mode) {
+
+        case MODE_GET:
+            flag = mysql_query(&mysql, "select source_ip_v3 from trap_alarm;");
+            if (flag) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                ret = SNMP_ERR_NOACCESS;
+                break;
+            }
+            res = mysql_store_result(&mysql);
+            if (res != NULL) {
+                row = mysql_fetch_row(res);
+                if (row[0] != NULL) {
+                   strcpy(srcip, row[0]);
+                   snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,
+                                    srcip,
+                                    strlen(srcip));
+                }
+               mysql_free_result(res);
+            }
+            break;
+            
+        case MODE_SET_RESERVE1:
+            ret = netsnmp_check_vb_type(requests->requestvb, ASN_OCTET_STR);
+            if ( ret != SNMP_ERR_NOERROR ) {
+                netsnmp_set_request_error(reqinfo, requests, ret );
+            }
+            break;
+
+        case MODE_SET_RESERVE2:
+            break;
+
+        case MODE_SET_FREE:
+            break;
+
+        case MODE_SET_ACTION:
+            if (requests->requestvb->val_len > 99) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
+                ret = SNMP_ERR_WRONGVALUE;
+                break;
+            }
+            
+            memcpy(srcip, requests->requestvb->buf, requests->requestvb->val_len);
+            srcip[requests->requestvb->val_len] = 0;
+            sprintf(sql_w, "update trap_alarm set source_ip_v3='%s';", srcip);
+            flag = mysql_query(&mysql,sql_w);
+                  
+            if (flag) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                ret = SNMP_ERR_NOACCESS;
+            }
+            break;
+
+        case MODE_SET_COMMIT:
+            break;
+
+        case MODE_SET_UNDO:
+            break;
+        default:
+            // we should never get here, so this is a really bad error 
+            snmp_log(LOG_ERR, "unknown mode (%d) in handle_trapReceiverSNMPv3SrcIP\n", reqinfo->mode );
+            ret = SNMP_ERR_GENERR;
+    }
+    mysql_close(&mysql);
+    return ret;
+}
+int
+handle_trapReceiverSNMPv3Username(netsnmp_mib_handler *handler,
+                          netsnmp_handler_registration *reginfo,
+                          netsnmp_agent_request_info   *reqinfo,
+                          netsnmp_request_info         *requests)
+{
+    char name[100];
+    int flag;
+    char sql_w[370];    
+    int ret = SNMP_ERR_NOERROR; 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+    
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
+    {
+         ret = SNMP_ERR_NOACCESS;
+    }
+    
+    mysql_query(&mysql, "use smart_db;");
+    
+    switch(reqinfo->mode) {
+
+        case MODE_GET:
+            flag = mysql_query(&mysql, "SELECT username FROM trap_alarm");
+            if (flag) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                ret = SNMP_ERR_NOACCESS;
+                break;
+            }
+            res = mysql_store_result(&mysql);
+            
+            if (res != NULL) {
+                row = mysql_fetch_row(res);
+                if (row[0] != NULL) {
+                    if (strlen(row[0]) > 99) {
+                        mysql_free_result(res);
+                        netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
+                        ret = SNMP_ERR_WRONGLENGTH;
+                        break;
+                    }
+                    strcpy(name, row[0]);
+                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR, name, strlen(name));
+                }
+                else {
+                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,"",0);
+                }
+                mysql_free_result(res);
+            }
+            break;
+            
+        case MODE_SET_RESERVE1:
+            ret = netsnmp_check_vb_type(requests->requestvb, ASN_OCTET_STR);
+            if ( ret != SNMP_ERR_NOERROR ) {
+                netsnmp_set_request_error(reqinfo, requests, ret );
+            }
+            break;
+
+        case MODE_SET_RESERVE2:
+            break;
+
+        case MODE_SET_FREE:
+            break;
+
+        case MODE_SET_ACTION:
+            if (requests->requestvb->val_len > 99) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
+                ret = SNMP_ERR_WRONGVALUE;
+                break;
+            }
+            
+            memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
+            name[requests->requestvb->val_len] = 0;
+            
+            sprintf(sql_w, "UPDATE trap_alarm SET username='%s';", name);
+            flag = mysql_query(&mysql,sql_w);
+                  
+            if (flag) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                ret = SNMP_ERR_NOACCESS;
+            }
+            break;
+
+        case MODE_SET_COMMIT:
+            break;
+
+        case MODE_SET_UNDO:
+            break;
+            
+        default:
+            // we should never get here, so this is a really bad error 
+            snmp_log(LOG_ERR, "unknown mode (%d) in handle_trapReceiverSNMPv3Username\n", reqinfo->mode );
+            ret = SNMP_ERR_GENERR;
+    }
+    mysql_close(&mysql);
+    return ret;
+}
+int
+handle_trapReceiverSNMPv3SecurityLevel(netsnmp_mib_handler *handler,
+                          netsnmp_handler_registration *reginfo,
+                          netsnmp_agent_request_info   *reqinfo,
+                          netsnmp_request_info         *requests)
+{
+    int value;
+    int flag;  
+    char sql_w[50];  
+    int ret = SNMP_ERR_NOERROR; 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
+    {
+         ret = SNMP_ERR_NOACCESS;
+    }
+    mysql_query(&mysql, "use smart_db;");
+    switch(reqinfo->mode) {
+        case MODE_GET:
+            flag = mysql_query(&mysql, "SELECT security_level FROM trap_alarm");
+            if (flag) {
+                    netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                    ret = SNMP_ERR_NOACCESS;
+                    break;
+            }
+            res = mysql_store_result(&mysql);
+            if (res != NULL) {
+                 row = mysql_fetch_row(res);
+                 if (row[0] != NULL) {
+                     value = atoi(row[0]);
+                     snmp_set_var_typed_value(requests->requestvb, ASN_INTEGER, &value, sizeof(value));
+                 }
+            }
+            mysql_free_result(res);
+            break;
+
+        case MODE_SET_RESERVE1:
+            ret = netsnmp_check_vb_type(requests->requestvb, ASN_INTEGER);
+            if ( ret != SNMP_ERR_NOERROR ) {
+                netsnmp_set_request_error(reqinfo, requests, ret );
+            }
+            break;
+
+        case MODE_SET_RESERVE2:
+            break;
+
+        case MODE_SET_FREE:
+            break;
+
+        case MODE_SET_ACTION:
+            value = *(requests->requestvb->val.integer);
+            
+            if (value < 0 || value > 2) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
+                ret = SNMP_ERR_WRONGVALUE;
+                break;
+            }
+            
+            sprintf(sql_w, "UPDATE trap_alarm SET security_level=%d", value);
+            flag = mysql_query(&mysql,sql_w);
+                  
+            if (flag) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                ret = SNMP_ERR_NOACCESS;
+            }
+            break;
+
+        case MODE_SET_COMMIT:
+            break;
+
+        case MODE_SET_UNDO:
+            break;
+
+        default:
+            // we should never get here, so this is a really bad error 
+            snmp_log(LOG_ERR, "unknown mode (%d) in handle_trapReceiverSNMPv3SecurityLevel\n", reqinfo->mode );
+            ret = SNMP_ERR_GENERR;
+    }
+    mysql_close(&mysql);
+    return ret;
+}
+int
+handle_trapReceiverSNMPv3Auth(netsnmp_mib_handler *handler,
+                          netsnmp_handler_registration *reginfo,
+                          netsnmp_agent_request_info   *reqinfo,
+                          netsnmp_request_info         *requests)
+{
+    int value;
+    int flag;  
+    char sql_w[50];  
+    int ret = SNMP_ERR_NOERROR; 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
+    {
+         ret = SNMP_ERR_NOACCESS;
+    }
+    
+    mysql_query(&mysql, "use smart_db;");
+    
+    switch(reqinfo->mode) {
+
+        case MODE_GET:
+            flag = mysql_query(&mysql, "SELECT auth FROM trap_alarm");
+            if (flag) {
+                    netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                    ret = SNMP_ERR_NOACCESS;
+                    break;
+            }
+            res = mysql_store_result(&mysql);
+            if (res != NULL) {
+                 row = mysql_fetch_row(res);
+                 if (row[0] != NULL) {
+                     value = atoi(row[0]);
+                     snmp_set_var_typed_value(requests->requestvb, ASN_INTEGER, &value, sizeof(value));
+                 }
+            }
+            mysql_free_result(res);
+            break;
+
+        case MODE_SET_RESERVE1:
+            ret = netsnmp_check_vb_type(requests->requestvb, ASN_INTEGER);
+            if ( ret != SNMP_ERR_NOERROR ) {
+                netsnmp_set_request_error(reqinfo, requests, ret );
+            }
+            break;
+
+        case MODE_SET_RESERVE2:
+            break;
+
+        case MODE_SET_FREE:
+            break;
+
+        case MODE_SET_ACTION:
+            value = *(requests->requestvb->val.integer);
+            
+            if (value < 0 || value > 1) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
+                ret = SNMP_ERR_WRONGVALUE;
+                break;
+            }
+            
+            sprintf(sql_w, "UPDATE trap_alarm SET auth=%d", value);
+            flag = mysql_query(&mysql,sql_w);
+                  
+            if (flag) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                ret = SNMP_ERR_NOACCESS;
+            }
+            break;
+
+        case MODE_SET_COMMIT:
+            break;
+
+        case MODE_SET_UNDO:
+            break;
+
+        default:
+            // we should never get here, so this is a really bad error 
+            snmp_log(LOG_ERR, "unknown mode (%d) in handle_trapReceiverSNMPv3Auth\n", reqinfo->mode );
+            ret = SNMP_ERR_GENERR;
+    }
+    mysql_close(&mysql);
+    return ret;
+}
+int
+handle_trapReceiverSNMPv3AuthPassword(netsnmp_mib_handler *handler,
+                          netsnmp_handler_registration *reginfo,
+                          netsnmp_agent_request_info   *reqinfo,
+                          netsnmp_request_info         *requests)
+{
+    char name[250];
+    int flag;
+    char sql_w[390];    
+    int ret = SNMP_ERR_NOERROR; 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+    
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
+    {
+         ret = SNMP_ERR_NOACCESS;
+    }
+    
+    mysql_query(&mysql, "use smart_db;");
+    
+    switch(reqinfo->mode) {
+
+        case MODE_GET:
+            flag = mysql_query(&mysql, "SELECT auth_psw FROM trap_alarm");
+            if (flag) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                ret = SNMP_ERR_NOACCESS;
+                break;
+            }
+            res = mysql_store_result(&mysql);
+            
+            if (res != NULL) {
+                row = mysql_fetch_row(res);
+                if (row[0] != NULL) {
+                    if (strlen(row[0]) > 249) {
+                        mysql_free_result(res);
+                        netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
+                        ret = SNMP_ERR_WRONGLENGTH;
+                        break;
+                    }
+                    strcpy(name, row[0]);
+                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR, name, strlen(name));
+                }
+                else {
+                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,"",0);
+                }
+                mysql_free_result(res);
+            }
+            break;
+            
+        case MODE_SET_RESERVE1:
+            ret = netsnmp_check_vb_type(requests->requestvb, ASN_OCTET_STR);
+            if ( ret != SNMP_ERR_NOERROR ) {
+                netsnmp_set_request_error(reqinfo, requests, ret );
+            }
+            break;
+
+        case MODE_SET_RESERVE2:
+            break;
+
+        case MODE_SET_FREE:
+            break;
+
+        case MODE_SET_ACTION:
+            if (requests->requestvb->val_len > 249) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
+                ret = SNMP_ERR_WRONGVALUE;
+                break;
+            }
+            
+            memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
+            name[requests->requestvb->val_len] = 0;
+            
+            sprintf(sql_w, "UPDATE trap_alarm SET auth_psw='%s'", name);
+            flag = mysql_query(&mysql,sql_w);
+                  
+            if (flag) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                ret = SNMP_ERR_NOACCESS;
+            }
+            break;
+
+        case MODE_SET_COMMIT:
+            break;
+
+        case MODE_SET_UNDO:
+            break;
+            
+        default:
+            // we should never get here, so this is a really bad error 
+            snmp_log(LOG_ERR, "unknown mode (%d) in handle_trapReceiverSNMPv3AuthPassword\n", reqinfo->mode );
+            ret = SNMP_ERR_GENERR;
+    }
+    mysql_close(&mysql);
+    return ret;
+}
+int
+handle_trapReceiverSNMPv3Priv(netsnmp_mib_handler *handler,
+                          netsnmp_handler_registration *reginfo,
+                          netsnmp_agent_request_info   *reqinfo,
+                          netsnmp_request_info         *requests)
+{
+    int value;
+    int flag;  
+    char sql_w[50];  
+    int ret = SNMP_ERR_NOERROR; 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
+    {
+         ret = SNMP_ERR_NOACCESS;
+    }
+    
+    mysql_query(&mysql, "use smart_db;");
+    
+    switch(reqinfo->mode) {
+
+        case MODE_GET:
+            flag = mysql_query(&mysql, "SELECT priv FROM trap_alarm");
+            if (flag) {
+                    netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                    ret = SNMP_ERR_NOACCESS;
+                    break;
+            }
+            res = mysql_store_result(&mysql);
+            if (res != NULL) {
+                 row = mysql_fetch_row(res);
+                 if (row[0] != NULL) {
+                     value = atoi(row[0]);
+                     snmp_set_var_typed_value(requests->requestvb, ASN_INTEGER, &value, sizeof(value));
+                 }
+            }
+            mysql_free_result(res);
+            break;
+
+        case MODE_SET_RESERVE1:
+            ret = netsnmp_check_vb_type(requests->requestvb, ASN_INTEGER);
+            if ( ret != SNMP_ERR_NOERROR ) {
+                netsnmp_set_request_error(reqinfo, requests, ret );
+            }
+            break;
+
+        case MODE_SET_RESERVE2:
+            break;
+
+        case MODE_SET_FREE:
+            break;
+
+        case MODE_SET_ACTION:
+            value = *(requests->requestvb->val.integer);
+            
+            if (value < 0 || value > 1) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
+                ret = SNMP_ERR_WRONGVALUE;
+                break;
+            }
+            
+            sprintf(sql_w, "UPDATE trap_alarm SET priv=%d", value);
+            flag = mysql_query(&mysql,sql_w);
+                  
+            if (flag) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                ret = SNMP_ERR_NOACCESS;
+            }
+            break;
+
+        case MODE_SET_COMMIT:
+            break;
+
+        case MODE_SET_UNDO:
+            break;
+
+        default:
+            // we should never get here, so this is a really bad error 
+            snmp_log(LOG_ERR, "unknown mode (%d) in handle_trapReceiverSNMPv3Priv\n", reqinfo->mode );
+            ret = SNMP_ERR_GENERR;
+    }
+    mysql_close(&mysql);
+    return ret;
+}
+int
+handle_trapReceiverSNMPv3PrivPassword(netsnmp_mib_handler *handler,
+                          netsnmp_handler_registration *reginfo,
+                          netsnmp_agent_request_info   *reqinfo,
+                          netsnmp_request_info         *requests)
+{
+    char name[250];
+    int flag;
+    char sql_w[390];    
+    int ret = SNMP_ERR_NOERROR; 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+    
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
+    {
+         ret = SNMP_ERR_NOACCESS;
+    }
+    
+    mysql_query(&mysql, "use smart_db;");
+    
+    switch(reqinfo->mode) {
+
+        case MODE_GET:
+            flag = mysql_query(&mysql, "SELECT piv_psw FROM trap_alarm");
+            if (flag) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                ret = SNMP_ERR_NOACCESS;
+                break;
+            }
+            res = mysql_store_result(&mysql);
+            
+            if (res != NULL) {
+                row = mysql_fetch_row(res);
+                if (row[0] != NULL) {
+                    if (strlen(row[0]) > 249) {
+                        mysql_free_result(res);
+                        netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
+                        ret = SNMP_ERR_WRONGLENGTH;
+                        break;
+                    }
+                    strcpy(name, row[0]);
+                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR, name, strlen(name));
+                }
+                else {
+                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,"",0);
+                }
+                mysql_free_result(res);
+            }
+            break;
+            
+        case MODE_SET_RESERVE1:
+            ret = netsnmp_check_vb_type(requests->requestvb, ASN_OCTET_STR);
+            if ( ret != SNMP_ERR_NOERROR ) {
+                netsnmp_set_request_error(reqinfo, requests, ret );
+            }
+            break;
+
+        case MODE_SET_RESERVE2:
+            break;
+
+        case MODE_SET_FREE:
+            break;
+
+        case MODE_SET_ACTION:
+            if (requests->requestvb->val_len > 249) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
+                ret = SNMP_ERR_WRONGVALUE;
+                break;
+            }
+            
+            memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
+            name[requests->requestvb->val_len] = 0;
+            
+            sprintf(sql_w, "UPDATE trap_alarm SET priv_psw='%s'", name);
+            flag = mysql_query(&mysql,sql_w);
+                  
+            if (flag) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                ret = SNMP_ERR_NOACCESS;
+            }
+            break;
+
+        case MODE_SET_COMMIT:
+            break;
+
+        case MODE_SET_UNDO:
+            break;
+            
+        default:
+            // we should never get here, so this is a really bad error 
+            snmp_log(LOG_ERR, "unknown mode (%d) in handle_trapReceiverSNMPv3PrivPassword\n", reqinfo->mode );
+            ret = SNMP_ERR_GENERR;
+    }
+    mysql_close(&mysql);
+    return ret;
+}
+int
+handle_trapReceiverExecConfig(netsnmp_mib_handler *handler,
+                          netsnmp_handler_registration *reginfo,
+                          netsnmp_agent_request_info   *reqinfo,
+                          netsnmp_request_info         *requests)
+{
+    int value;
+    int flag; 
+    
+    char sql_w[50];       
+    int ret = SNMP_ERR_NOERROR; 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
+    {
+         ret = SNMP_ERR_NOACCESS;
+    }
+    
+    mysql_query(&mysql, "use smart_db;");
+    
+    switch(reqinfo->mode) {
+
+        case MODE_GET:
+            flag = mysql_query(&mysql, "select trap_receiver from updated ;");
+            if (flag) {
+                    netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                    ret = SNMP_ERR_NOACCESS;
+                    break;
+              }
+              res = mysql_store_result(&mysql);
+              if (res != NULL) {
+                   row = mysql_fetch_row(res);
+                   if (row[0] != NULL) {
+                       value = atoi(row[0]);
+                       snmp_set_var_typed_value(requests->requestvb, ASN_INTEGER,
+                                       &value,
+                                       sizeof(value));
+                 }
+                 //mysql_free_result(res);
+                  }
+                  mysql_free_result(res);
+            break;
+
+        case MODE_SET_RESERVE1:
+            ret = netsnmp_check_vb_type(requests->requestvb, ASN_INTEGER);
+            if ( ret != SNMP_ERR_NOERROR ) {
+                netsnmp_set_request_error(reqinfo, requests, ret );
+            }
+            break;
+
+        case MODE_SET_RESERVE2:
+            if (0) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_RESOURCEUNAVAILABLE);
+            }
+            break;
+
+        case MODE_SET_FREE:
+            break;
+
+        case MODE_SET_ACTION:
+            value = *(requests->requestvb->val.integer);
+            
+            if (value < 0 || value > 1) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
+                ret = SNMP_ERR_WRONGVALUE;
+                break;
+            }
+            
+            sprintf(sql_w, "update updated set trap_receiver=%d;", value);
+            flag = mysql_query(&mysql,sql_w);
+                 
+            if (flag) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                ret = SNMP_ERR_NOACCESS;
+            }
+            else {
+                // 
+            }
+           break;
+
+        case MODE_SET_COMMIT:
+            break;
+
+        case MODE_SET_UNDO:
+            break;
+
+        default:
+            // we should never get here, so this is a really bad error 
+            snmp_log(LOG_ERR, "unknown mode (%d) in handle_trapReceiverExecConfig\n", reqinfo->mode );
+            ret = SNMP_ERR_GENERR;
+    }
+    mysql_close(&mysql);
+    return ret;
+}
 int
 handle_dnpv3enable(netsnmp_mib_handler *handler,
                           netsnmp_handler_registration *reginfo,
@@ -21401,202 +21678,6 @@ handle_relay1TrapOnSpecificTrapNum(netsnmp_mib_handler *handler,
     return ret;
 }
 int
-handle_relay1TrapOnSourceIPv1(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
-{
-    char name[20];
-    int flag;
-    char sql_w[370];    
-    int ret = SNMP_ERR_NOERROR; 
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-    
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         ret = SNMP_ERR_NOACCESS;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    switch(reqinfo->mode) {
-
-        case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT source_ip FROM trap_alarm_on WHERE id=1");
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-                break;
-            }
-            res = mysql_store_result(&mysql);
-            
-            if (res != NULL) {
-                row = mysql_fetch_row(res);
-                if (row[0] != NULL) {
-                    if (strlen(row[0]) > 19) {
-                        mysql_free_result(res);
-                        netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
-                        ret = SNMP_ERR_WRONGLENGTH;
-                        break;
-                    }
-                    strcpy(name, row[0]);
-                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR, name, strlen(name));
-                }
-                else {
-                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,"",0);
-                }
-                mysql_free_result(res);
-            }
-            break;
-            
-        case MODE_SET_RESERVE1:
-            ret = netsnmp_check_vb_type(requests->requestvb, ASN_OCTET_STR);
-            if ( ret != SNMP_ERR_NOERROR ) {
-                netsnmp_set_request_error(reqinfo, requests, ret );
-            }
-            break;
-
-        case MODE_SET_RESERVE2:
-            break;
-
-        case MODE_SET_FREE:
-            break;
-
-        case MODE_SET_ACTION:
-            if (requests->requestvb->val_len > 19) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
-                ret = SNMP_ERR_WRONGVALUE;
-                break;
-            }
-            
-            memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
-            name[requests->requestvb->val_len] = 0;
-            
-            sprintf(sql_w, "UPDATE trap_alarm_on SET source_ip='%s' where id=1;", name);
-            flag = mysql_query(&mysql,sql_w);
-                  
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-            }
-            break;
-
-        case MODE_SET_COMMIT:
-            break;
-
-        case MODE_SET_UNDO:
-            break;
-            
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay1TrapOnSourceIPv1\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
-    }
-    mysql_close(&mysql);
-    return ret;
-}
-int
-handle_relay1TrapOnCommunityv1(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
-{
-    char name[20];
-    int flag;
-    char sql_w[370];    
-    int ret = SNMP_ERR_NOERROR; 
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-    
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         ret = SNMP_ERR_NOACCESS;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    switch(reqinfo->mode) {
-
-        case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT community FROM trap_alarm_on WHERE id=1");
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-                break;
-            }
-            res = mysql_store_result(&mysql);
-            
-            if (res != NULL) {
-                row = mysql_fetch_row(res);
-                if (row[0] != NULL) {
-                    if (strlen(row[0]) > 19) {
-                        mysql_free_result(res);
-                        netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
-                        ret = SNMP_ERR_WRONGLENGTH;
-                        break;
-                    }
-                    strcpy(name, row[0]);
-                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR, name, strlen(name));
-                }
-                else {
-                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,"",0);
-                }
-                mysql_free_result(res);
-            }
-            break;
-            
-        case MODE_SET_RESERVE1:
-            ret = netsnmp_check_vb_type(requests->requestvb, ASN_OCTET_STR);
-            if ( ret != SNMP_ERR_NOERROR ) {
-                netsnmp_set_request_error(reqinfo, requests, ret );
-            }
-            break;
-
-        case MODE_SET_RESERVE2:
-            break;
-
-        case MODE_SET_FREE:
-            break;
-
-        case MODE_SET_ACTION:
-            if (requests->requestvb->val_len > 19) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
-                ret = SNMP_ERR_WRONGVALUE;
-                break;
-            }
-            
-            memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
-            name[requests->requestvb->val_len] = 0;
-            
-            sprintf(sql_w, "UPDATE trap_alarm_on SET community='%s' where id=1;", name);
-            flag = mysql_query(&mysql,sql_w);
-                  
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-            }
-            break;
-
-        case MODE_SET_COMMIT:
-            break;
-
-        case MODE_SET_UNDO:
-            break;
-            
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay1TrapOnCommunityv1\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
-    }
-    mysql_close(&mysql);
-    return ret;
-}
-int
 handle_relay1TrapOnTrapOIDv2(netsnmp_mib_handler *handler,
                           netsnmp_handler_registration *reginfo,
                           netsnmp_agent_request_info   *reqinfo,
@@ -21621,7 +21702,7 @@ handle_relay1TrapOnTrapOIDv2(netsnmp_mib_handler *handler,
     switch(reqinfo->mode) {
 
         case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT trap_oid FROM trap_alarm_on WHERE id=1");
+            flag = mysql_query(&mysql, "SELECT trap_oid_v2 FROM trap_alarm_on WHERE id=1");
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
@@ -21671,7 +21752,7 @@ handle_relay1TrapOnTrapOIDv2(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET trap_oid='%s' where id=1;", name);
+            sprintf(sql_w, "UPDATE trap_alarm_on SET trap_oid_v2='%s' where id=1;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -21695,7 +21776,7 @@ handle_relay1TrapOnTrapOIDv2(netsnmp_mib_handler *handler,
     return ret;
 }
 int
-handle_relay1TrapOnTrapValue(netsnmp_mib_handler *handler,
+handle_relay1TrapOnTrapValuev2(netsnmp_mib_handler *handler,
                           netsnmp_handler_registration *reginfo,
                           netsnmp_agent_request_info   *reqinfo,
                           netsnmp_request_info         *requests)
@@ -21719,7 +21800,7 @@ handle_relay1TrapOnTrapValue(netsnmp_mib_handler *handler,
     switch(reqinfo->mode) {
 
         case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT trapvalue FROM trap_alarm_on WHERE id=1");
+            flag = mysql_query(&mysql, "SELECT trapvalue_v2 FROM trap_alarm_on WHERE id=1");
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
@@ -21769,7 +21850,7 @@ handle_relay1TrapOnTrapValue(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET trapvalue='%s' where id=1;", name);
+            sprintf(sql_w, "UPDATE trap_alarm_on SET trapvalue_v2='%s' where id=1;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -21786,14 +21867,14 @@ handle_relay1TrapOnTrapValue(netsnmp_mib_handler *handler,
             
         default:
             // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay1TrapOnTrapValue\n", reqinfo->mode );
+            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay1TrapOnTrapValuev2\n", reqinfo->mode );
             ret = SNMP_ERR_GENERR;
     }
     mysql_close(&mysql);
     return ret;
 }
 int
-handle_relay1TrapOnUsername(netsnmp_mib_handler *handler,
+handle_relay1TrapOnTrapOIDv3(netsnmp_mib_handler *handler,
                           netsnmp_handler_registration *reginfo,
                           netsnmp_agent_request_info   *reqinfo,
                           netsnmp_request_info         *requests)
@@ -21817,7 +21898,7 @@ handle_relay1TrapOnUsername(netsnmp_mib_handler *handler,
     switch(reqinfo->mode) {
 
         case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT username FROM trap_alarm_on WHERE id=1");
+            flag = mysql_query(&mysql, "SELECT trap_oid_v3 FROM trap_alarm_on WHERE id=1");
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
@@ -21867,7 +21948,7 @@ handle_relay1TrapOnUsername(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET username='%s' where id=1;", name);
+            sprintf(sql_w, "UPDATE trap_alarm_on SET trap_oid_v3='%s' where id=1;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -21884,195 +21965,21 @@ handle_relay1TrapOnUsername(netsnmp_mib_handler *handler,
             
         default:
             // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay1TrapOnUsername\n", reqinfo->mode );
+            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay1TrapOnTrapOIDv3\n", reqinfo->mode );
             ret = SNMP_ERR_GENERR;
     }
     mysql_close(&mysql);
     return ret;
 }
 int
-handle_relay1TrapOnSecurityLevel(netsnmp_mib_handler *handler,
+handle_relay1TrapOnTrapValuev3(netsnmp_mib_handler *handler,
                           netsnmp_handler_registration *reginfo,
                           netsnmp_agent_request_info   *reqinfo,
                           netsnmp_request_info         *requests)
 {
-    int value;
-    int flag;  
-    char sql_w[50];  
-    int ret = SNMP_ERR_NOERROR; 
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         ret = SNMP_ERR_NOACCESS;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    switch(reqinfo->mode) {
-
-        case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT security_level FROM trap_alarm_on WHERE id=1;");
-            if (flag) {
-                    netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                    ret = SNMP_ERR_NOACCESS;
-                    break;
-            }
-            res = mysql_store_result(&mysql);
-            if (res != NULL) {
-                 row = mysql_fetch_row(res);
-                 if (row[0] != NULL) {
-                     value = atoi(row[0]);
-                     snmp_set_var_typed_value(requests->requestvb, ASN_INTEGER, &value, sizeof(value));
-                 }
-            }
-            mysql_free_result(res);
-            break;
-
-        case MODE_SET_RESERVE1:
-            ret = netsnmp_check_vb_type(requests->requestvb, ASN_INTEGER);
-            if ( ret != SNMP_ERR_NOERROR ) {
-                netsnmp_set_request_error(reqinfo, requests, ret );
-            }
-            break;
-
-        case MODE_SET_RESERVE2:
-            break;
-
-        case MODE_SET_FREE:
-            break;
-
-        case MODE_SET_ACTION:
-            value = *(requests->requestvb->val.integer);
-            
-            if (value < 0 || value > 2) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
-                ret = SNMP_ERR_WRONGVALUE;
-                break;
-            }
-            
-            sprintf(sql_w, "UPDATE trap_alarm_on SET security_level=%d where id=1;", value);
-            flag = mysql_query(&mysql,sql_w);
-                  
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-            }
-            break;
-
-        case MODE_SET_COMMIT:
-            break;
-
-        case MODE_SET_UNDO:
-            break;
-
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay1TrapOnSecurityLevel\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
-    }
-    mysql_close(&mysql);
-    return ret;
-}
-int
-handle_relay1TrapOnAuth(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
-{
-    int value;
-    int flag;  
-    char sql_w[50];  
-    int ret = SNMP_ERR_NOERROR; 
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         ret = SNMP_ERR_NOACCESS;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    switch(reqinfo->mode) {
-
-        case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT auth FROM trap_alarm_on WHERE id=1;");
-            if (flag) {
-                    netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                    ret = SNMP_ERR_NOACCESS;
-                    break;
-            }
-            res = mysql_store_result(&mysql);
-            if (res != NULL) {
-                 row = mysql_fetch_row(res);
-                 if (row[0] != NULL) {
-                     value = atoi(row[0]);
-                     snmp_set_var_typed_value(requests->requestvb, ASN_INTEGER, &value, sizeof(value));
-                 }
-            }
-            mysql_free_result(res);
-            break;
-
-        case MODE_SET_RESERVE1:
-            ret = netsnmp_check_vb_type(requests->requestvb, ASN_INTEGER);
-            if ( ret != SNMP_ERR_NOERROR ) {
-                netsnmp_set_request_error(reqinfo, requests, ret );
-            }
-            break;
-
-        case MODE_SET_RESERVE2:
-            break;
-
-        case MODE_SET_FREE:
-            break;
-
-        case MODE_SET_ACTION:
-            value = *(requests->requestvb->val.integer);
-            
-            if (value < 0 || value > 1) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
-                ret = SNMP_ERR_WRONGVALUE;
-                break;
-            }
-            
-            sprintf(sql_w, "UPDATE trap_alarm_on SET auth=%d where id=1;", value);
-            flag = mysql_query(&mysql,sql_w);
-                  
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-            }
-            break;
-
-        case MODE_SET_COMMIT:
-            break;
-
-        case MODE_SET_UNDO:
-            break;
-
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay1TrapOnAuth\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
-    }
-    mysql_close(&mysql);
-    return ret;
-}
-int
-handle_relay1TrapOnAuthPassword(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
-{
-    char name[250];
+    char name[100];
     int flag;
-    char sql_w[390];    
+    char sql_w[370];    
     int ret = SNMP_ERR_NOERROR; 
     MYSQL mysql;
     MYSQL_RES *res;
@@ -22089,7 +21996,7 @@ handle_relay1TrapOnAuthPassword(netsnmp_mib_handler *handler,
     switch(reqinfo->mode) {
 
         case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT auth_psw FROM trap_alarm_on WHERE id=1");
+            flag = mysql_query(&mysql, "SELECT trapvalue_v3 FROM trap_alarm_on WHERE id=1");
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
@@ -22100,7 +22007,7 @@ handle_relay1TrapOnAuthPassword(netsnmp_mib_handler *handler,
             if (res != NULL) {
                 row = mysql_fetch_row(res);
                 if (row[0] != NULL) {
-                    if (strlen(row[0]) > 249) {
+                    if (strlen(row[0]) > 99) {
                         mysql_free_result(res);
                         netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
                         ret = SNMP_ERR_WRONGLENGTH;
@@ -22130,7 +22037,7 @@ handle_relay1TrapOnAuthPassword(netsnmp_mib_handler *handler,
             break;
 
         case MODE_SET_ACTION:
-            if (requests->requestvb->val_len > 249) {
+            if (requests->requestvb->val_len > 99) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
                 ret = SNMP_ERR_WRONGVALUE;
                 break;
@@ -22139,7 +22046,7 @@ handle_relay1TrapOnAuthPassword(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET auth_psw='%s' where id=1;", name);
+            sprintf(sql_w, "UPDATE trap_alarm_on SET trapvalue_v3='%s' where id=1;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -22156,192 +22063,7 @@ handle_relay1TrapOnAuthPassword(netsnmp_mib_handler *handler,
             
         default:
             // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay1TrapOnAuthPassword\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
-    }
-    mysql_close(&mysql);
-    return ret;
-}
-int
-handle_relay1TrapOnPriv(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
-{
-    int value;
-    int flag;  
-    char sql_w[50];  
-    int ret = SNMP_ERR_NOERROR; 
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         ret = SNMP_ERR_NOACCESS;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    switch(reqinfo->mode) {
-
-        case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT priv FROM trap_alarm_on WHERE id=1;");
-            if (flag) {
-                    netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                    ret = SNMP_ERR_NOACCESS;
-                    break;
-            }
-            res = mysql_store_result(&mysql);
-            if (res != NULL) {
-                 row = mysql_fetch_row(res);
-                 if (row[0] != NULL) {
-                     value = atoi(row[0]);
-                     snmp_set_var_typed_value(requests->requestvb, ASN_INTEGER, &value, sizeof(value));
-                 }
-            }
-            mysql_free_result(res);
-            break;
-
-        case MODE_SET_RESERVE1:
-            ret = netsnmp_check_vb_type(requests->requestvb, ASN_INTEGER);
-            if ( ret != SNMP_ERR_NOERROR ) {
-                netsnmp_set_request_error(reqinfo, requests, ret );
-            }
-            break;
-
-        case MODE_SET_RESERVE2:
-            break;
-
-        case MODE_SET_FREE:
-            break;
-
-        case MODE_SET_ACTION:
-            value = *(requests->requestvb->val.integer);
-            
-            if (value < 0 || value > 1) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
-                ret = SNMP_ERR_WRONGVALUE;
-                break;
-            }
-            
-            sprintf(sql_w, "UPDATE trap_alarm_on SET priv=%d where id=1;", value);
-            flag = mysql_query(&mysql,sql_w);
-                  
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-            }
-            break;
-
-        case MODE_SET_COMMIT:
-            break;
-
-        case MODE_SET_UNDO:
-            break;
-
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay1TrapOnPriv\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
-    }
-    mysql_close(&mysql);
-    return ret;
-}
-int
-handle_relay1TrapOnPrivPassword(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
-{
-    char name[250];
-    int flag;
-    char sql_w[390];    
-    int ret = SNMP_ERR_NOERROR; 
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-    
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         ret = SNMP_ERR_NOACCESS;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    switch(reqinfo->mode) {
-
-        case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT piv_psw FROM trap_alarm_on WHERE id=1");
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-                break;
-            }
-            res = mysql_store_result(&mysql);
-            
-            if (res != NULL) {
-                row = mysql_fetch_row(res);
-                if (row[0] != NULL) {
-                    if (strlen(row[0]) > 249) {
-                        mysql_free_result(res);
-                        netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
-                        ret = SNMP_ERR_WRONGLENGTH;
-                        break;
-                    }
-                    strcpy(name, row[0]);
-                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR, name, strlen(name));
-                }
-                else {
-                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,"",0);
-                }
-                mysql_free_result(res);
-            }
-            break;
-            
-        case MODE_SET_RESERVE1:
-            ret = netsnmp_check_vb_type(requests->requestvb, ASN_OCTET_STR);
-            if ( ret != SNMP_ERR_NOERROR ) {
-                netsnmp_set_request_error(reqinfo, requests, ret );
-            }
-            break;
-
-        case MODE_SET_RESERVE2:
-            break;
-
-        case MODE_SET_FREE:
-            break;
-
-        case MODE_SET_ACTION:
-            if (requests->requestvb->val_len > 249) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
-                ret = SNMP_ERR_WRONGVALUE;
-                break;
-            }
-            
-            memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
-            name[requests->requestvb->val_len] = 0;
-            
-            sprintf(sql_w, "UPDATE trap_alarm_on SET priv_psw='%s' where id=1;", name);
-            flag = mysql_query(&mysql,sql_w);
-                  
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-            }
-            break;
-
-        case MODE_SET_COMMIT:
-            break;
-
-        case MODE_SET_UNDO:
-            break;
-            
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay1TrapOnPrivPassword\n", reqinfo->mode );
+            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay1TrapOnTrapValuev3\n", reqinfo->mode );
             ret = SNMP_ERR_GENERR;
     }
     mysql_close(&mysql);
@@ -22885,202 +22607,6 @@ handle_relay1TrapOffSpecificTrapNum(netsnmp_mib_handler *handler,
     return ret;
 }
 int
-handle_relay1TrapOffSourceIPv1(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
-{
-    char name[20];
-    int flag;
-    char sql_w[370];    
-    int ret = SNMP_ERR_NOERROR; 
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-    
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         ret = SNMP_ERR_NOACCESS;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    switch(reqinfo->mode) {
-
-        case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT source_ip FROM trap_alarm_off WHERE id=1");
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-                break;
-            }
-            res = mysql_store_result(&mysql);
-            
-            if (res != NULL) {
-                row = mysql_fetch_row(res);
-                if (row[0] != NULL) {
-                    if (strlen(row[0]) > 19) {
-                        mysql_free_result(res);
-                        netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
-                        ret = SNMP_ERR_WRONGLENGTH;
-                        break;
-                    }
-                    strcpy(name, row[0]);
-                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR, name, strlen(name));
-                }
-                else {
-                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,"",0);
-                }
-                mysql_free_result(res);
-            }
-            break;
-            
-        case MODE_SET_RESERVE1:
-            ret = netsnmp_check_vb_type(requests->requestvb, ASN_OCTET_STR);
-            if ( ret != SNMP_ERR_NOERROR ) {
-                netsnmp_set_request_error(reqinfo, requests, ret );
-            }
-            break;
-
-        case MODE_SET_RESERVE2:
-            break;
-
-        case MODE_SET_FREE:
-            break;
-
-        case MODE_SET_ACTION:
-            if (requests->requestvb->val_len > 19) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
-                ret = SNMP_ERR_WRONGVALUE;
-                break;
-            }
-            
-            memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
-            name[requests->requestvb->val_len] = 0;
-            
-            sprintf(sql_w, "UPDATE trap_alarm_off SET source_ip='%s' where id=1;", name);
-            flag = mysql_query(&mysql,sql_w);
-                  
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-            }
-            break;
-
-        case MODE_SET_COMMIT:
-            break;
-
-        case MODE_SET_UNDO:
-            break;
-            
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay1TrapOffSourceIPv1\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
-    }
-    mysql_close(&mysql);
-    return ret;
-}
-int
-handle_relay1TrapOffCommunityv1(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
-{
-    char name[20];
-    int flag;
-    char sql_w[370];    
-    int ret = SNMP_ERR_NOERROR; 
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-    
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         ret = SNMP_ERR_NOACCESS;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    switch(reqinfo->mode) {
-
-        case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT community FROM trap_alarm_off WHERE id=1");
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-                break;
-            }
-            res = mysql_store_result(&mysql);
-            
-            if (res != NULL) {
-                row = mysql_fetch_row(res);
-                if (row[0] != NULL) {
-                    if (strlen(row[0]) > 19) {
-                        mysql_free_result(res);
-                        netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
-                        ret = SNMP_ERR_WRONGLENGTH;
-                        break;
-                    }
-                    strcpy(name, row[0]);
-                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR, name, strlen(name));
-                }
-                else {
-                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,"",0);
-                }
-                mysql_free_result(res);
-            }
-            break;
-            
-        case MODE_SET_RESERVE1:
-            ret = netsnmp_check_vb_type(requests->requestvb, ASN_OCTET_STR);
-            if ( ret != SNMP_ERR_NOERROR ) {
-                netsnmp_set_request_error(reqinfo, requests, ret );
-            }
-            break;
-
-        case MODE_SET_RESERVE2:
-            break;
-
-        case MODE_SET_FREE:
-            break;
-
-        case MODE_SET_ACTION:
-            if (requests->requestvb->val_len > 19) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
-                ret = SNMP_ERR_WRONGVALUE;
-                break;
-            }
-            
-            memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
-            name[requests->requestvb->val_len] = 0;
-            
-            sprintf(sql_w, "UPDATE trap_alarm_off SET community='%s' where id=1;", name);
-            flag = mysql_query(&mysql,sql_w);
-                  
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-            }
-            break;
-
-        case MODE_SET_COMMIT:
-            break;
-
-        case MODE_SET_UNDO:
-            break;
-            
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay1TrapOffCommunityv1\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
-    }
-    mysql_close(&mysql);
-    return ret;
-}
-int
 handle_relay1TrapOffTrapOIDv2(netsnmp_mib_handler *handler,
                           netsnmp_handler_registration *reginfo,
                           netsnmp_agent_request_info   *reqinfo,
@@ -23105,7 +22631,7 @@ handle_relay1TrapOffTrapOIDv2(netsnmp_mib_handler *handler,
     switch(reqinfo->mode) {
 
         case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT trap_oid FROM trap_alarm_off WHERE id=1");
+            flag = mysql_query(&mysql, "SELECT trap_oid_v2 FROM trap_alarm_off WHERE id=1");
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
@@ -23155,7 +22681,7 @@ handle_relay1TrapOffTrapOIDv2(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET trap_oid='%s' where id=1;", name);
+            sprintf(sql_w, "UPDATE trap_alarm_off SET trap_oid_v2='%s' where id=1;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -23179,7 +22705,7 @@ handle_relay1TrapOffTrapOIDv2(netsnmp_mib_handler *handler,
     return ret;
 }
 int
-handle_relay1TrapOffTrapValue(netsnmp_mib_handler *handler,
+handle_relay1TrapOffTrapValuev2(netsnmp_mib_handler *handler,
                           netsnmp_handler_registration *reginfo,
                           netsnmp_agent_request_info   *reqinfo,
                           netsnmp_request_info         *requests)
@@ -23203,7 +22729,7 @@ handle_relay1TrapOffTrapValue(netsnmp_mib_handler *handler,
     switch(reqinfo->mode) {
 
         case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT trapvalue FROM trap_alarm_off WHERE id=1");
+            flag = mysql_query(&mysql, "SELECT trapvalue_v2 FROM trap_alarm_off WHERE id=1");
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
@@ -23253,7 +22779,7 @@ handle_relay1TrapOffTrapValue(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET trapvalue='%s' where id=1;", name);
+            sprintf(sql_w, "UPDATE trap_alarm_off SET trapvalue_v2='%s' where id=1;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -23270,14 +22796,14 @@ handle_relay1TrapOffTrapValue(netsnmp_mib_handler *handler,
             
         default:
             // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay1TrapOffTrapValue\n", reqinfo->mode );
+            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay1TrapOffTrapValuev2\n", reqinfo->mode );
             ret = SNMP_ERR_GENERR;
     }
     mysql_close(&mysql);
     return ret;
 }
 int
-handle_relay1TrapOffUsername(netsnmp_mib_handler *handler,
+handle_relay1TrapOffTrapOIDv3(netsnmp_mib_handler *handler,
                           netsnmp_handler_registration *reginfo,
                           netsnmp_agent_request_info   *reqinfo,
                           netsnmp_request_info         *requests)
@@ -23301,7 +22827,7 @@ handle_relay1TrapOffUsername(netsnmp_mib_handler *handler,
     switch(reqinfo->mode) {
 
         case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT username FROM trap_alarm_off WHERE id=1");
+            flag = mysql_query(&mysql, "SELECT trap_oid_v3 FROM trap_alarm_off WHERE id=1");
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
@@ -23351,7 +22877,7 @@ handle_relay1TrapOffUsername(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET username='%s' where id=1;", name);
+            sprintf(sql_w, "UPDATE trap_alarm_off SET trap_oid_v3='%s' where id=1;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -23368,195 +22894,21 @@ handle_relay1TrapOffUsername(netsnmp_mib_handler *handler,
             
         default:
             // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay1TrapOffUsername\n", reqinfo->mode );
+            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay1TrapOffTrapOIDv3\n", reqinfo->mode );
             ret = SNMP_ERR_GENERR;
     }
     mysql_close(&mysql);
     return ret;
 }
 int
-handle_relay1TrapOffSecurityLevel(netsnmp_mib_handler *handler,
+handle_relay1TrapOffTrapValuev3(netsnmp_mib_handler *handler,
                           netsnmp_handler_registration *reginfo,
                           netsnmp_agent_request_info   *reqinfo,
                           netsnmp_request_info         *requests)
 {
-    int value;
-    int flag;  
-    char sql_w[50];  
-    int ret = SNMP_ERR_NOERROR; 
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         ret = SNMP_ERR_NOACCESS;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    switch(reqinfo->mode) {
-
-        case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT security_level FROM trap_alarm_off WHERE id=1;");
-            if (flag) {
-                    netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                    ret = SNMP_ERR_NOACCESS;
-                    break;
-            }
-            res = mysql_store_result(&mysql);
-            if (res != NULL) {
-                 row = mysql_fetch_row(res);
-                 if (row[0] != NULL) {
-                     value = atoi(row[0]);
-                     snmp_set_var_typed_value(requests->requestvb, ASN_INTEGER, &value, sizeof(value));
-                 }
-            }
-            mysql_free_result(res);
-            break;
-
-        case MODE_SET_RESERVE1:
-            ret = netsnmp_check_vb_type(requests->requestvb, ASN_INTEGER);
-            if ( ret != SNMP_ERR_NOERROR ) {
-                netsnmp_set_request_error(reqinfo, requests, ret );
-            }
-            break;
-
-        case MODE_SET_RESERVE2:
-            break;
-
-        case MODE_SET_FREE:
-            break;
-
-        case MODE_SET_ACTION:
-            value = *(requests->requestvb->val.integer);
-            
-            if (value < 0 || value > 2) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
-                ret = SNMP_ERR_WRONGVALUE;
-                break;
-            }
-            
-            sprintf(sql_w, "UPDATE trap_alarm_off SET security_level=%d where id=1;", value);
-            flag = mysql_query(&mysql,sql_w);
-                  
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-            }
-            break;
-
-        case MODE_SET_COMMIT:
-            break;
-
-        case MODE_SET_UNDO:
-            break;
-
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay1TrapOffSecurityLevel\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
-    }
-    mysql_close(&mysql);
-    return ret;
-}
-int
-handle_relay1TrapOffAuth(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
-{
-    int value;
-    int flag;  
-    char sql_w[50];  
-    int ret = SNMP_ERR_NOERROR; 
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         ret = SNMP_ERR_NOACCESS;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    switch(reqinfo->mode) {
-
-        case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT auth FROM trap_alarm_off WHERE id=1;");
-            if (flag) {
-                    netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                    ret = SNMP_ERR_NOACCESS;
-                    break;
-            }
-            res = mysql_store_result(&mysql);
-            if (res != NULL) {
-                 row = mysql_fetch_row(res);
-                 if (row[0] != NULL) {
-                     value = atoi(row[0]);
-                     snmp_set_var_typed_value(requests->requestvb, ASN_INTEGER, &value, sizeof(value));
-                 }
-            }
-            mysql_free_result(res);
-            break;
-
-        case MODE_SET_RESERVE1:
-            ret = netsnmp_check_vb_type(requests->requestvb, ASN_INTEGER);
-            if ( ret != SNMP_ERR_NOERROR ) {
-                netsnmp_set_request_error(reqinfo, requests, ret );
-            }
-            break;
-
-        case MODE_SET_RESERVE2:
-            break;
-
-        case MODE_SET_FREE:
-            break;
-
-        case MODE_SET_ACTION:
-            value = *(requests->requestvb->val.integer);
-            
-            if (value < 0 || value > 1) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
-                ret = SNMP_ERR_WRONGVALUE;
-                break;
-            }
-            
-            sprintf(sql_w, "UPDATE trap_alarm_off SET auth=%d where id=1;", value);
-            flag = mysql_query(&mysql,sql_w);
-                  
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-            }
-            break;
-
-        case MODE_SET_COMMIT:
-            break;
-
-        case MODE_SET_UNDO:
-            break;
-
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay1TrapOffAuth\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
-    }
-    mysql_close(&mysql);
-    return ret;
-}
-int
-handle_relay1TrapOffAuthPassword(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
-{
-    char name[250];
+    char name[100];
     int flag;
-    char sql_w[390];    
+    char sql_w[370];    
     int ret = SNMP_ERR_NOERROR; 
     MYSQL mysql;
     MYSQL_RES *res;
@@ -23573,7 +22925,7 @@ handle_relay1TrapOffAuthPassword(netsnmp_mib_handler *handler,
     switch(reqinfo->mode) {
 
         case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT auth_psw FROM trap_alarm_off WHERE id=1");
+            flag = mysql_query(&mysql, "SELECT trapvalue_v3 FROM trap_alarm_off WHERE id=1");
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
@@ -23584,7 +22936,7 @@ handle_relay1TrapOffAuthPassword(netsnmp_mib_handler *handler,
             if (res != NULL) {
                 row = mysql_fetch_row(res);
                 if (row[0] != NULL) {
-                    if (strlen(row[0]) > 249) {
+                    if (strlen(row[0]) > 99) {
                         mysql_free_result(res);
                         netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
                         ret = SNMP_ERR_WRONGLENGTH;
@@ -23614,7 +22966,7 @@ handle_relay1TrapOffAuthPassword(netsnmp_mib_handler *handler,
             break;
 
         case MODE_SET_ACTION:
-            if (requests->requestvb->val_len > 249) {
+            if (requests->requestvb->val_len > 99) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
                 ret = SNMP_ERR_WRONGVALUE;
                 break;
@@ -23623,7 +22975,7 @@ handle_relay1TrapOffAuthPassword(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET auth_psw='%s' where id=1;", name);
+            sprintf(sql_w, "UPDATE trap_alarm_off SET trapvalue_v3='%s' where id=1;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -23640,198 +22992,12 @@ handle_relay1TrapOffAuthPassword(netsnmp_mib_handler *handler,
             
         default:
             // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay1TrapOffAuthPassword\n", reqinfo->mode );
+            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay1TrapOffTrapValuev3\n", reqinfo->mode );
             ret = SNMP_ERR_GENERR;
     }
     mysql_close(&mysql);
     return ret;
 }
-int
-handle_relay1TrapOffPriv(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
-{
-    int value;
-    int flag;  
-    char sql_w[50];  
-    int ret = SNMP_ERR_NOERROR; 
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         ret = SNMP_ERR_NOACCESS;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    switch(reqinfo->mode) {
-
-        case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT priv FROM trap_alarm_off WHERE id=1;");
-            if (flag) {
-                    netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                    ret = SNMP_ERR_NOACCESS;
-                    break;
-            }
-            res = mysql_store_result(&mysql);
-            if (res != NULL) {
-                 row = mysql_fetch_row(res);
-                 if (row[0] != NULL) {
-                     value = atoi(row[0]);
-                     snmp_set_var_typed_value(requests->requestvb, ASN_INTEGER, &value, sizeof(value));
-                 }
-            }
-            mysql_free_result(res);
-            break;
-
-        case MODE_SET_RESERVE1:
-            ret = netsnmp_check_vb_type(requests->requestvb, ASN_INTEGER);
-            if ( ret != SNMP_ERR_NOERROR ) {
-                netsnmp_set_request_error(reqinfo, requests, ret );
-            }
-            break;
-
-        case MODE_SET_RESERVE2:
-            break;
-
-        case MODE_SET_FREE:
-            break;
-
-        case MODE_SET_ACTION:
-            value = *(requests->requestvb->val.integer);
-            
-            if (value < 0 || value > 1) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
-                ret = SNMP_ERR_WRONGVALUE;
-                break;
-            }
-            
-            sprintf(sql_w, "UPDATE trap_alarm_off SET priv=%d where id=1;", value);
-            flag = mysql_query(&mysql,sql_w);
-                  
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-            }
-            break;
-
-        case MODE_SET_COMMIT:
-            break;
-
-        case MODE_SET_UNDO:
-            break;
-
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay1TrapOffPriv\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
-    }
-    mysql_close(&mysql);
-    return ret;
-}
-int
-handle_relay1TrapOffPrivPassword(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
-{
-    char name[250];
-    int flag;
-    char sql_w[390];    
-    int ret = SNMP_ERR_NOERROR; 
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-    
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         ret = SNMP_ERR_NOACCESS;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    switch(reqinfo->mode) {
-
-        case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT piv_psw FROM trap_alarm_off WHERE id=1");
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-                break;
-            }
-            res = mysql_store_result(&mysql);
-            
-            if (res != NULL) {
-                row = mysql_fetch_row(res);
-                if (row[0] != NULL) {
-                    if (strlen(row[0]) > 249) {
-                        mysql_free_result(res);
-                        netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
-                        ret = SNMP_ERR_WRONGLENGTH;
-                        break;
-                    }
-                    strcpy(name, row[0]);
-                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR, name, strlen(name));
-                }
-                else {
-                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,"",0);
-                }
-                mysql_free_result(res);
-            }
-            break;
-            
-        case MODE_SET_RESERVE1:
-            ret = netsnmp_check_vb_type(requests->requestvb, ASN_OCTET_STR);
-            if ( ret != SNMP_ERR_NOERROR ) {
-                netsnmp_set_request_error(reqinfo, requests, ret );
-            }
-            break;
-
-        case MODE_SET_RESERVE2:
-            break;
-
-        case MODE_SET_FREE:
-            break;
-
-        case MODE_SET_ACTION:
-            if (requests->requestvb->val_len > 249) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
-                ret = SNMP_ERR_WRONGVALUE;
-                break;
-            }
-            
-            memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
-            name[requests->requestvb->val_len] = 0;
-            
-            sprintf(sql_w, "UPDATE trap_alarm_off SET priv_psw='%s' where id=1;", name);
-            flag = mysql_query(&mysql,sql_w);
-                  
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-            }
-            break;
-
-        case MODE_SET_COMMIT:
-            break;
-
-        case MODE_SET_UNDO:
-            break;
-            
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay1TrapOffPrivPassword\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
-    }
-    mysql_close(&mysql);
-    return ret;
-}
-
 int
 handle_relay2EnableTrapon(netsnmp_mib_handler *handler,
                           netsnmp_handler_registration *reginfo,
@@ -24370,202 +23536,6 @@ handle_relay2TrapOnSpecificTrapNum(netsnmp_mib_handler *handler,
     return ret;
 }
 int
-handle_relay2TrapOnSourceIPv1(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
-{
-    char name[20];
-    int flag;
-    char sql_w[370];    
-    int ret = SNMP_ERR_NOERROR; 
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-    
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         ret = SNMP_ERR_NOACCESS;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    switch(reqinfo->mode) {
-
-        case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT source_ip FROM trap_alarm_on WHERE id=2");
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-                break;
-            }
-            res = mysql_store_result(&mysql);
-            
-            if (res != NULL) {
-                row = mysql_fetch_row(res);
-                if (row[0] != NULL) {
-                    if (strlen(row[0]) > 19) {
-                        mysql_free_result(res);
-                        netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
-                        ret = SNMP_ERR_WRONGLENGTH;
-                        break;
-                    }
-                    strcpy(name, row[0]);
-                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR, name, strlen(name));
-                }
-                else {
-                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,"",0);
-                }
-                mysql_free_result(res);
-            }
-            break;
-            
-        case MODE_SET_RESERVE1:
-            ret = netsnmp_check_vb_type(requests->requestvb, ASN_OCTET_STR);
-            if ( ret != SNMP_ERR_NOERROR ) {
-                netsnmp_set_request_error(reqinfo, requests, ret );
-            }
-            break;
-
-        case MODE_SET_RESERVE2:
-            break;
-
-        case MODE_SET_FREE:
-            break;
-
-        case MODE_SET_ACTION:
-            if (requests->requestvb->val_len > 19) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
-                ret = SNMP_ERR_WRONGVALUE;
-                break;
-            }
-            
-            memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
-            name[requests->requestvb->val_len] = 0;
-            
-            sprintf(sql_w, "UPDATE trap_alarm_on SET source_ip='%s' where id=2;", name);
-            flag = mysql_query(&mysql,sql_w);
-                  
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-            }
-            break;
-
-        case MODE_SET_COMMIT:
-            break;
-
-        case MODE_SET_UNDO:
-            break;
-            
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay2TrapOnSourceIPv1\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
-    }
-    mysql_close(&mysql);
-    return ret;
-}
-int
-handle_relay2TrapOnCommunityv1(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
-{
-    char name[20];
-    int flag;
-    char sql_w[370];    
-    int ret = SNMP_ERR_NOERROR; 
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-    
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         ret = SNMP_ERR_NOACCESS;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    switch(reqinfo->mode) {
-
-        case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT community FROM trap_alarm_on WHERE id=2");
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-                break;
-            }
-            res = mysql_store_result(&mysql);
-            
-            if (res != NULL) {
-                row = mysql_fetch_row(res);
-                if (row[0] != NULL) {
-                    if (strlen(row[0]) > 19) {
-                        mysql_free_result(res);
-                        netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
-                        ret = SNMP_ERR_WRONGLENGTH;
-                        break;
-                    }
-                    strcpy(name, row[0]);
-                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR, name, strlen(name));
-                }
-                else {
-                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,"",0);
-                }
-                mysql_free_result(res);
-            }
-            break;
-            
-        case MODE_SET_RESERVE1:
-            ret = netsnmp_check_vb_type(requests->requestvb, ASN_OCTET_STR);
-            if ( ret != SNMP_ERR_NOERROR ) {
-                netsnmp_set_request_error(reqinfo, requests, ret );
-            }
-            break;
-
-        case MODE_SET_RESERVE2:
-            break;
-
-        case MODE_SET_FREE:
-            break;
-
-        case MODE_SET_ACTION:
-            if (requests->requestvb->val_len > 19) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
-                ret = SNMP_ERR_WRONGVALUE;
-                break;
-            }
-            
-            memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
-            name[requests->requestvb->val_len] = 0;
-            
-            sprintf(sql_w, "UPDATE trap_alarm_on SET community='%s' where id=2;", name);
-            flag = mysql_query(&mysql,sql_w);
-                  
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-            }
-            break;
-
-        case MODE_SET_COMMIT:
-            break;
-
-        case MODE_SET_UNDO:
-            break;
-            
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay2TrapOnCommunityv1\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
-    }
-    mysql_close(&mysql);
-    return ret;
-}
-int
 handle_relay2TrapOnTrapOIDv2(netsnmp_mib_handler *handler,
                           netsnmp_handler_registration *reginfo,
                           netsnmp_agent_request_info   *reqinfo,
@@ -24590,7 +23560,7 @@ handle_relay2TrapOnTrapOIDv2(netsnmp_mib_handler *handler,
     switch(reqinfo->mode) {
 
         case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT trap_oid FROM trap_alarm_on WHERE id=2");
+            flag = mysql_query(&mysql, "SELECT trap_oid_v2 FROM trap_alarm_on WHERE id=2");
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
@@ -24640,7 +23610,7 @@ handle_relay2TrapOnTrapOIDv2(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET trap_oid='%s' where id=2;", name);
+            sprintf(sql_w, "UPDATE trap_alarm_on SET trap_oid_v2='%s' where id=2;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -24664,7 +23634,7 @@ handle_relay2TrapOnTrapOIDv2(netsnmp_mib_handler *handler,
     return ret;
 }
 int
-handle_relay2TrapOnTrapValue(netsnmp_mib_handler *handler,
+handle_relay2TrapOnTrapValuev2(netsnmp_mib_handler *handler,
                           netsnmp_handler_registration *reginfo,
                           netsnmp_agent_request_info   *reqinfo,
                           netsnmp_request_info         *requests)
@@ -24688,7 +23658,7 @@ handle_relay2TrapOnTrapValue(netsnmp_mib_handler *handler,
     switch(reqinfo->mode) {
 
         case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT trapvalue FROM trap_alarm_on WHERE id=2");
+            flag = mysql_query(&mysql, "SELECT trapvalue_v2 FROM trap_alarm_on WHERE id=2");
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
@@ -24738,7 +23708,7 @@ handle_relay2TrapOnTrapValue(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET trapvalue='%s' where id=2;", name);
+            sprintf(sql_w, "UPDATE trap_alarm_on SET trapvalue_v2='%s' where id=2;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -24755,14 +23725,14 @@ handle_relay2TrapOnTrapValue(netsnmp_mib_handler *handler,
             
         default:
             // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay2TrapOnTrapValue\n", reqinfo->mode );
+            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay2TrapOnTrapValuev2\n", reqinfo->mode );
             ret = SNMP_ERR_GENERR;
     }
     mysql_close(&mysql);
     return ret;
 }
 int
-handle_relay2TrapOnUsername(netsnmp_mib_handler *handler,
+handle_relay2TrapOnTrapOIDv3(netsnmp_mib_handler *handler,
                           netsnmp_handler_registration *reginfo,
                           netsnmp_agent_request_info   *reqinfo,
                           netsnmp_request_info         *requests)
@@ -24786,7 +23756,7 @@ handle_relay2TrapOnUsername(netsnmp_mib_handler *handler,
     switch(reqinfo->mode) {
 
         case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT username FROM trap_alarm_on WHERE id=2");
+            flag = mysql_query(&mysql, "SELECT trap_oid_v3 FROM trap_alarm_on WHERE id=2");
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
@@ -24836,7 +23806,7 @@ handle_relay2TrapOnUsername(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET username='%s' where id=2;", name);
+            sprintf(sql_w, "UPDATE trap_alarm_on SET trap_oid_v3='%s' where id=2;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -24853,195 +23823,21 @@ handle_relay2TrapOnUsername(netsnmp_mib_handler *handler,
             
         default:
             // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay2TrapOnUsername\n", reqinfo->mode );
+            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay2TrapOnTrapOIDv3\n", reqinfo->mode );
             ret = SNMP_ERR_GENERR;
     }
     mysql_close(&mysql);
     return ret;
 }
 int
-handle_relay2TrapOnSecurityLevel(netsnmp_mib_handler *handler,
+handle_relay2TrapOnTrapValuev3(netsnmp_mib_handler *handler,
                           netsnmp_handler_registration *reginfo,
                           netsnmp_agent_request_info   *reqinfo,
                           netsnmp_request_info         *requests)
 {
-    int value;
-    int flag;  
-    char sql_w[50];  
-    int ret = SNMP_ERR_NOERROR; 
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         ret = SNMP_ERR_NOACCESS;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    switch(reqinfo->mode) {
-
-        case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT security_level FROM trap_alarm_on WHERE id=2;");
-            if (flag) {
-                    netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                    ret = SNMP_ERR_NOACCESS;
-                    break;
-            }
-            res = mysql_store_result(&mysql);
-            if (res != NULL) {
-                 row = mysql_fetch_row(res);
-                 if (row[0] != NULL) {
-                     value = atoi(row[0]);
-                     snmp_set_var_typed_value(requests->requestvb, ASN_INTEGER, &value, sizeof(value));
-                 }
-            }
-            mysql_free_result(res);
-            break;
-
-        case MODE_SET_RESERVE1:
-            ret = netsnmp_check_vb_type(requests->requestvb, ASN_INTEGER);
-            if ( ret != SNMP_ERR_NOERROR ) {
-                netsnmp_set_request_error(reqinfo, requests, ret );
-            }
-            break;
-
-        case MODE_SET_RESERVE2:
-            break;
-
-        case MODE_SET_FREE:
-            break;
-
-        case MODE_SET_ACTION:
-            value = *(requests->requestvb->val.integer);
-            
-            if (value < 0 || value > 2) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
-                ret = SNMP_ERR_WRONGVALUE;
-                break;
-            }
-            
-            sprintf(sql_w, "UPDATE trap_alarm_on SET security_level=%d where id=2;", value);
-            flag = mysql_query(&mysql,sql_w);
-                  
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-            }
-            break;
-
-        case MODE_SET_COMMIT:
-            break;
-
-        case MODE_SET_UNDO:
-            break;
-
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay2TrapOnSecurityLevel\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
-    }
-    mysql_close(&mysql);
-    return ret;
-}
-int
-handle_relay2TrapOnAuth(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
-{
-    int value;
-    int flag;  
-    char sql_w[50];  
-    int ret = SNMP_ERR_NOERROR; 
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         ret = SNMP_ERR_NOACCESS;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    switch(reqinfo->mode) {
-
-        case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT auth FROM trap_alarm_on WHERE id=2;");
-            if (flag) {
-                    netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                    ret = SNMP_ERR_NOACCESS;
-                    break;
-            }
-            res = mysql_store_result(&mysql);
-            if (res != NULL) {
-                 row = mysql_fetch_row(res);
-                 if (row[0] != NULL) {
-                     value = atoi(row[0]);
-                     snmp_set_var_typed_value(requests->requestvb, ASN_INTEGER, &value, sizeof(value));
-                 }
-            }
-            mysql_free_result(res);
-            break;
-
-        case MODE_SET_RESERVE1:
-            ret = netsnmp_check_vb_type(requests->requestvb, ASN_INTEGER);
-            if ( ret != SNMP_ERR_NOERROR ) {
-                netsnmp_set_request_error(reqinfo, requests, ret );
-            }
-            break;
-
-        case MODE_SET_RESERVE2:
-            break;
-
-        case MODE_SET_FREE:
-            break;
-
-        case MODE_SET_ACTION:
-            value = *(requests->requestvb->val.integer);
-            
-            if (value < 0 || value > 1) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
-                ret = SNMP_ERR_WRONGVALUE;
-                break;
-            }
-            
-            sprintf(sql_w, "UPDATE trap_alarm_on SET auth=%d where id=2;", value);
-            flag = mysql_query(&mysql,sql_w);
-                  
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-            }
-            break;
-
-        case MODE_SET_COMMIT:
-            break;
-
-        case MODE_SET_UNDO:
-            break;
-
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay2TrapOnAuth\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
-    }
-    mysql_close(&mysql);
-    return ret;
-}
-int
-handle_relay2TrapOnAuthPassword(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
-{
-    char name[250];
+    char name[100];
     int flag;
-    char sql_w[390];    
+    char sql_w[370];    
     int ret = SNMP_ERR_NOERROR; 
     MYSQL mysql;
     MYSQL_RES *res;
@@ -25058,7 +23854,7 @@ handle_relay2TrapOnAuthPassword(netsnmp_mib_handler *handler,
     switch(reqinfo->mode) {
 
         case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT auth_psw FROM trap_alarm_on WHERE id=2");
+            flag = mysql_query(&mysql, "SELECT trapvalue_v3 FROM trap_alarm_on WHERE id=2");
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
@@ -25069,7 +23865,7 @@ handle_relay2TrapOnAuthPassword(netsnmp_mib_handler *handler,
             if (res != NULL) {
                 row = mysql_fetch_row(res);
                 if (row[0] != NULL) {
-                    if (strlen(row[0]) > 249) {
+                    if (strlen(row[0]) > 99) {
                         mysql_free_result(res);
                         netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
                         ret = SNMP_ERR_WRONGLENGTH;
@@ -25099,7 +23895,7 @@ handle_relay2TrapOnAuthPassword(netsnmp_mib_handler *handler,
             break;
 
         case MODE_SET_ACTION:
-            if (requests->requestvb->val_len > 249) {
+            if (requests->requestvb->val_len > 99) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
                 ret = SNMP_ERR_WRONGVALUE;
                 break;
@@ -25108,7 +23904,7 @@ handle_relay2TrapOnAuthPassword(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET auth_psw='%s' where id=2;", name);
+            sprintf(sql_w, "UPDATE trap_alarm_on SET trapvalue_v3='%s' where id=2;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -25125,192 +23921,7 @@ handle_relay2TrapOnAuthPassword(netsnmp_mib_handler *handler,
             
         default:
             // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay2TrapOnAuthPassword\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
-    }
-    mysql_close(&mysql);
-    return ret;
-}
-int
-handle_relay2TrapOnPriv(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
-{
-    int value;
-    int flag;  
-    char sql_w[50];  
-    int ret = SNMP_ERR_NOERROR; 
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         ret = SNMP_ERR_NOACCESS;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    switch(reqinfo->mode) {
-
-        case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT priv FROM trap_alarm_on WHERE id=2;");
-            if (flag) {
-                    netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                    ret = SNMP_ERR_NOACCESS;
-                    break;
-            }
-            res = mysql_store_result(&mysql);
-            if (res != NULL) {
-                 row = mysql_fetch_row(res);
-                 if (row[0] != NULL) {
-                     value = atoi(row[0]);
-                     snmp_set_var_typed_value(requests->requestvb, ASN_INTEGER, &value, sizeof(value));
-                 }
-            }
-            mysql_free_result(res);
-            break;
-
-        case MODE_SET_RESERVE1:
-            ret = netsnmp_check_vb_type(requests->requestvb, ASN_INTEGER);
-            if ( ret != SNMP_ERR_NOERROR ) {
-                netsnmp_set_request_error(reqinfo, requests, ret );
-            }
-            break;
-
-        case MODE_SET_RESERVE2:
-            break;
-
-        case MODE_SET_FREE:
-            break;
-
-        case MODE_SET_ACTION:
-            value = *(requests->requestvb->val.integer);
-            
-            if (value < 0 || value > 1) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
-                ret = SNMP_ERR_WRONGVALUE;
-                break;
-            }
-            
-            sprintf(sql_w, "UPDATE trap_alarm_on SET priv=%d where id=2;", value);
-            flag = mysql_query(&mysql,sql_w);
-                  
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-            }
-            break;
-
-        case MODE_SET_COMMIT:
-            break;
-
-        case MODE_SET_UNDO:
-            break;
-
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay2TrapOnPriv\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
-    }
-    mysql_close(&mysql);
-    return ret;
-}
-int
-handle_relay2TrapOnPrivPassword(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
-{
-    char name[250];
-    int flag;
-    char sql_w[390];    
-    int ret = SNMP_ERR_NOERROR; 
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-    
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         ret = SNMP_ERR_NOACCESS;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    switch(reqinfo->mode) {
-
-        case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT piv_psw FROM trap_alarm_on WHERE id=2");
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-                break;
-            }
-            res = mysql_store_result(&mysql);
-            
-            if (res != NULL) {
-                row = mysql_fetch_row(res);
-                if (row[0] != NULL) {
-                    if (strlen(row[0]) > 249) {
-                        mysql_free_result(res);
-                        netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
-                        ret = SNMP_ERR_WRONGLENGTH;
-                        break;
-                    }
-                    strcpy(name, row[0]);
-                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR, name, strlen(name));
-                }
-                else {
-                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,"",0);
-                }
-                mysql_free_result(res);
-            }
-            break;
-            
-        case MODE_SET_RESERVE1:
-            ret = netsnmp_check_vb_type(requests->requestvb, ASN_OCTET_STR);
-            if ( ret != SNMP_ERR_NOERROR ) {
-                netsnmp_set_request_error(reqinfo, requests, ret );
-            }
-            break;
-
-        case MODE_SET_RESERVE2:
-            break;
-
-        case MODE_SET_FREE:
-            break;
-
-        case MODE_SET_ACTION:
-            if (requests->requestvb->val_len > 249) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
-                ret = SNMP_ERR_WRONGVALUE;
-                break;
-            }
-            
-            memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
-            name[requests->requestvb->val_len] = 0;
-            
-            sprintf(sql_w, "UPDATE trap_alarm_on SET priv_psw='%s' where id=2;", name);
-            flag = mysql_query(&mysql,sql_w);
-                  
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-            }
-            break;
-
-        case MODE_SET_COMMIT:
-            break;
-
-        case MODE_SET_UNDO:
-            break;
-            
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay2TrapOnPrivPassword\n", reqinfo->mode );
+            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay2TrapOnTrapValuev3\n", reqinfo->mode );
             ret = SNMP_ERR_GENERR;
     }
     mysql_close(&mysql);
@@ -25854,202 +24465,6 @@ handle_relay2TrapOffSpecificTrapNum(netsnmp_mib_handler *handler,
     return ret;
 }
 int
-handle_relay2TrapOffSourceIPv1(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
-{
-    char name[20];
-    int flag;
-    char sql_w[370];    
-    int ret = SNMP_ERR_NOERROR; 
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-    
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         ret = SNMP_ERR_NOACCESS;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    switch(reqinfo->mode) {
-
-        case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT source_ip FROM trap_alarm_off WHERE id=2");
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-                break;
-            }
-            res = mysql_store_result(&mysql);
-            
-            if (res != NULL) {
-                row = mysql_fetch_row(res);
-                if (row[0] != NULL) {
-                    if (strlen(row[0]) > 19) {
-                        mysql_free_result(res);
-                        netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
-                        ret = SNMP_ERR_WRONGLENGTH;
-                        break;
-                    }
-                    strcpy(name, row[0]);
-                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR, name, strlen(name));
-                }
-                else {
-                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,"",0);
-                }
-                mysql_free_result(res);
-            }
-            break;
-            
-        case MODE_SET_RESERVE1:
-            ret = netsnmp_check_vb_type(requests->requestvb, ASN_OCTET_STR);
-            if ( ret != SNMP_ERR_NOERROR ) {
-                netsnmp_set_request_error(reqinfo, requests, ret );
-            }
-            break;
-
-        case MODE_SET_RESERVE2:
-            break;
-
-        case MODE_SET_FREE:
-            break;
-
-        case MODE_SET_ACTION:
-            if (requests->requestvb->val_len > 19) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
-                ret = SNMP_ERR_WRONGVALUE;
-                break;
-            }
-            
-            memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
-            name[requests->requestvb->val_len] = 0;
-            
-            sprintf(sql_w, "UPDATE trap_alarm_off SET source_ip='%s' where id=2;", name);
-            flag = mysql_query(&mysql,sql_w);
-                  
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-            }
-            break;
-
-        case MODE_SET_COMMIT:
-            break;
-
-        case MODE_SET_UNDO:
-            break;
-            
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay2TrapOffSourceIPv1\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
-    }
-    mysql_close(&mysql);
-    return ret;
-}
-int
-handle_relay2TrapOffCommunityv1(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
-{
-    char name[20];
-    int flag;
-    char sql_w[370];    
-    int ret = SNMP_ERR_NOERROR; 
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-    
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         ret = SNMP_ERR_NOACCESS;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    switch(reqinfo->mode) {
-
-        case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT community FROM trap_alarm_off WHERE id=2");
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-                break;
-            }
-            res = mysql_store_result(&mysql);
-            
-            if (res != NULL) {
-                row = mysql_fetch_row(res);
-                if (row[0] != NULL) {
-                    if (strlen(row[0]) > 19) {
-                        mysql_free_result(res);
-                        netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
-                        ret = SNMP_ERR_WRONGLENGTH;
-                        break;
-                    }
-                    strcpy(name, row[0]);
-                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR, name, strlen(name));
-                }
-                else {
-                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,"",0);
-                }
-                mysql_free_result(res);
-            }
-            break;
-            
-        case MODE_SET_RESERVE1:
-            ret = netsnmp_check_vb_type(requests->requestvb, ASN_OCTET_STR);
-            if ( ret != SNMP_ERR_NOERROR ) {
-                netsnmp_set_request_error(reqinfo, requests, ret );
-            }
-            break;
-
-        case MODE_SET_RESERVE2:
-            break;
-
-        case MODE_SET_FREE:
-            break;
-
-        case MODE_SET_ACTION:
-            if (requests->requestvb->val_len > 19) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
-                ret = SNMP_ERR_WRONGVALUE;
-                break;
-            }
-            
-            memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
-            name[requests->requestvb->val_len] = 0;
-            
-            sprintf(sql_w, "UPDATE trap_alarm_off SET community='%s' where id=2;", name);
-            flag = mysql_query(&mysql,sql_w);
-                  
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-            }
-            break;
-
-        case MODE_SET_COMMIT:
-            break;
-
-        case MODE_SET_UNDO:
-            break;
-            
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay2TrapOffCommunityv1\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
-    }
-    mysql_close(&mysql);
-    return ret;
-}
-int
 handle_relay2TrapOffTrapOIDv2(netsnmp_mib_handler *handler,
                           netsnmp_handler_registration *reginfo,
                           netsnmp_agent_request_info   *reqinfo,
@@ -26074,7 +24489,7 @@ handle_relay2TrapOffTrapOIDv2(netsnmp_mib_handler *handler,
     switch(reqinfo->mode) {
 
         case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT trap_oid FROM trap_alarm_off WHERE id=2");
+            flag = mysql_query(&mysql, "SELECT trap_oid_v2 FROM trap_alarm_off WHERE id=2");
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
@@ -26124,7 +24539,7 @@ handle_relay2TrapOffTrapOIDv2(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET trap_oid='%s' where id=2;", name);
+            sprintf(sql_w, "UPDATE trap_alarm_off SET trap_oid_v2='%s' where id=2;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -26148,7 +24563,7 @@ handle_relay2TrapOffTrapOIDv2(netsnmp_mib_handler *handler,
     return ret;
 }
 int
-handle_relay2TrapOffTrapValue(netsnmp_mib_handler *handler,
+handle_relay2TrapOffTrapValuev2(netsnmp_mib_handler *handler,
                           netsnmp_handler_registration *reginfo,
                           netsnmp_agent_request_info   *reqinfo,
                           netsnmp_request_info         *requests)
@@ -26172,7 +24587,7 @@ handle_relay2TrapOffTrapValue(netsnmp_mib_handler *handler,
     switch(reqinfo->mode) {
 
         case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT trapvalue FROM trap_alarm_off WHERE id=2");
+            flag = mysql_query(&mysql, "SELECT trapvalue_v2 FROM trap_alarm_off WHERE id=2");
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
@@ -26222,7 +24637,7 @@ handle_relay2TrapOffTrapValue(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET trapvalue='%s' where id=2;", name);
+            sprintf(sql_w, "UPDATE trap_alarm_off SET trapvalue_v2='%s' where id=2;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -26239,14 +24654,14 @@ handle_relay2TrapOffTrapValue(netsnmp_mib_handler *handler,
             
         default:
             // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay2TrapOffTrapValue\n", reqinfo->mode );
+            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay2TrapOffTrapValuev2\n", reqinfo->mode );
             ret = SNMP_ERR_GENERR;
     }
     mysql_close(&mysql);
     return ret;
 }
 int
-handle_relay2TrapOffUsername(netsnmp_mib_handler *handler,
+handle_relay2TrapOffTrapOIDv3(netsnmp_mib_handler *handler,
                           netsnmp_handler_registration *reginfo,
                           netsnmp_agent_request_info   *reqinfo,
                           netsnmp_request_info         *requests)
@@ -26270,7 +24685,7 @@ handle_relay2TrapOffUsername(netsnmp_mib_handler *handler,
     switch(reqinfo->mode) {
 
         case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT username FROM trap_alarm_off WHERE id=2");
+            flag = mysql_query(&mysql, "SELECT trap_oid_v3 FROM trap_alarm_off WHERE id=2");
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
@@ -26320,7 +24735,7 @@ handle_relay2TrapOffUsername(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET username='%s' where id=2;", name);
+            sprintf(sql_w, "UPDATE trap_alarm_off SET trap_oid_v3='%s' where id=2;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -26337,195 +24752,21 @@ handle_relay2TrapOffUsername(netsnmp_mib_handler *handler,
             
         default:
             // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay2TrapOffUsername\n", reqinfo->mode );
+            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay2TrapOffTrapOIDv3\n", reqinfo->mode );
             ret = SNMP_ERR_GENERR;
     }
     mysql_close(&mysql);
     return ret;
 }
 int
-handle_relay2TrapOffSecurityLevel(netsnmp_mib_handler *handler,
+handle_relay2TrapOffTrapValuev3(netsnmp_mib_handler *handler,
                           netsnmp_handler_registration *reginfo,
                           netsnmp_agent_request_info   *reqinfo,
                           netsnmp_request_info         *requests)
 {
-    int value;
-    int flag;  
-    char sql_w[50];  
-    int ret = SNMP_ERR_NOERROR; 
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         ret = SNMP_ERR_NOACCESS;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    switch(reqinfo->mode) {
-
-        case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT security_level FROM trap_alarm_off WHERE id=2;");
-            if (flag) {
-                    netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                    ret = SNMP_ERR_NOACCESS;
-                    break;
-            }
-            res = mysql_store_result(&mysql);
-            if (res != NULL) {
-                 row = mysql_fetch_row(res);
-                 if (row[0] != NULL) {
-                     value = atoi(row[0]);
-                     snmp_set_var_typed_value(requests->requestvb, ASN_INTEGER, &value, sizeof(value));
-                 }
-            }
-            mysql_free_result(res);
-            break;
-
-        case MODE_SET_RESERVE1:
-            ret = netsnmp_check_vb_type(requests->requestvb, ASN_INTEGER);
-            if ( ret != SNMP_ERR_NOERROR ) {
-                netsnmp_set_request_error(reqinfo, requests, ret );
-            }
-            break;
-
-        case MODE_SET_RESERVE2:
-            break;
-
-        case MODE_SET_FREE:
-            break;
-
-        case MODE_SET_ACTION:
-            value = *(requests->requestvb->val.integer);
-            
-            if (value < 0 || value > 2) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
-                ret = SNMP_ERR_WRONGVALUE;
-                break;
-            }
-            
-            sprintf(sql_w, "UPDATE trap_alarm_off SET security_level=%d where id=2;", value);
-            flag = mysql_query(&mysql,sql_w);
-                  
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-            }
-            break;
-
-        case MODE_SET_COMMIT:
-            break;
-
-        case MODE_SET_UNDO:
-            break;
-
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay2TrapOffSecurityLevel\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
-    }
-    mysql_close(&mysql);
-    return ret;
-}
-int
-handle_relay2TrapOffAuth(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
-{
-    int value;
-    int flag;  
-    char sql_w[50];  
-    int ret = SNMP_ERR_NOERROR; 
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         ret = SNMP_ERR_NOACCESS;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    switch(reqinfo->mode) {
-
-        case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT auth FROM trap_alarm_off WHERE id=2;");
-            if (flag) {
-                    netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                    ret = SNMP_ERR_NOACCESS;
-                    break;
-            }
-            res = mysql_store_result(&mysql);
-            if (res != NULL) {
-                 row = mysql_fetch_row(res);
-                 if (row[0] != NULL) {
-                     value = atoi(row[0]);
-                     snmp_set_var_typed_value(requests->requestvb, ASN_INTEGER, &value, sizeof(value));
-                 }
-            }
-            mysql_free_result(res);
-            break;
-
-        case MODE_SET_RESERVE1:
-            ret = netsnmp_check_vb_type(requests->requestvb, ASN_INTEGER);
-            if ( ret != SNMP_ERR_NOERROR ) {
-                netsnmp_set_request_error(reqinfo, requests, ret );
-            }
-            break;
-
-        case MODE_SET_RESERVE2:
-            break;
-
-        case MODE_SET_FREE:
-            break;
-
-        case MODE_SET_ACTION:
-            value = *(requests->requestvb->val.integer);
-            
-            if (value < 0 || value > 1) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
-                ret = SNMP_ERR_WRONGVALUE;
-                break;
-            }
-            
-            sprintf(sql_w, "UPDATE trap_alarm_off SET auth=%d where id=2;", value);
-            flag = mysql_query(&mysql,sql_w);
-                  
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-            }
-            break;
-
-        case MODE_SET_COMMIT:
-            break;
-
-        case MODE_SET_UNDO:
-            break;
-
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay2TrapOffAuth\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
-    }
-    mysql_close(&mysql);
-    return ret;
-}
-int
-handle_relay2TrapOffAuthPassword(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
-{
-    char name[250];
+    char name[100];
     int flag;
-    char sql_w[390];    
+    char sql_w[370];    
     int ret = SNMP_ERR_NOERROR; 
     MYSQL mysql;
     MYSQL_RES *res;
@@ -26542,7 +24783,7 @@ handle_relay2TrapOffAuthPassword(netsnmp_mib_handler *handler,
     switch(reqinfo->mode) {
 
         case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT auth_psw FROM trap_alarm_off WHERE id=2");
+            flag = mysql_query(&mysql, "SELECT trapvalue_v3 FROM trap_alarm_off WHERE id=2");
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
@@ -26553,7 +24794,7 @@ handle_relay2TrapOffAuthPassword(netsnmp_mib_handler *handler,
             if (res != NULL) {
                 row = mysql_fetch_row(res);
                 if (row[0] != NULL) {
-                    if (strlen(row[0]) > 249) {
+                    if (strlen(row[0]) > 99) {
                         mysql_free_result(res);
                         netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
                         ret = SNMP_ERR_WRONGLENGTH;
@@ -26583,7 +24824,7 @@ handle_relay2TrapOffAuthPassword(netsnmp_mib_handler *handler,
             break;
 
         case MODE_SET_ACTION:
-            if (requests->requestvb->val_len > 249) {
+            if (requests->requestvb->val_len > 99) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
                 ret = SNMP_ERR_WRONGVALUE;
                 break;
@@ -26592,7 +24833,7 @@ handle_relay2TrapOffAuthPassword(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET auth_psw='%s' where id=2;", name);
+            sprintf(sql_w, "UPDATE trap_alarm_off SET trapvalue_v3='%s' where id=2;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -26609,198 +24850,12 @@ handle_relay2TrapOffAuthPassword(netsnmp_mib_handler *handler,
             
         default:
             // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay2TrapOffAuthPassword\n", reqinfo->mode );
+            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay2TrapOffTrapValuev3\n", reqinfo->mode );
             ret = SNMP_ERR_GENERR;
     }
     mysql_close(&mysql);
     return ret;
 }
-int
-handle_relay2TrapOffPriv(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
-{
-    int value;
-    int flag;  
-    char sql_w[50];  
-    int ret = SNMP_ERR_NOERROR; 
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         ret = SNMP_ERR_NOACCESS;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    switch(reqinfo->mode) {
-
-        case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT priv FROM trap_alarm_off WHERE id=2;");
-            if (flag) {
-                    netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                    ret = SNMP_ERR_NOACCESS;
-                    break;
-            }
-            res = mysql_store_result(&mysql);
-            if (res != NULL) {
-                 row = mysql_fetch_row(res);
-                 if (row[0] != NULL) {
-                     value = atoi(row[0]);
-                     snmp_set_var_typed_value(requests->requestvb, ASN_INTEGER, &value, sizeof(value));
-                 }
-            }
-            mysql_free_result(res);
-            break;
-
-        case MODE_SET_RESERVE1:
-            ret = netsnmp_check_vb_type(requests->requestvb, ASN_INTEGER);
-            if ( ret != SNMP_ERR_NOERROR ) {
-                netsnmp_set_request_error(reqinfo, requests, ret );
-            }
-            break;
-
-        case MODE_SET_RESERVE2:
-            break;
-
-        case MODE_SET_FREE:
-            break;
-
-        case MODE_SET_ACTION:
-            value = *(requests->requestvb->val.integer);
-            
-            if (value < 0 || value > 1) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
-                ret = SNMP_ERR_WRONGVALUE;
-                break;
-            }
-            
-            sprintf(sql_w, "UPDATE trap_alarm_off SET priv=%d where id=2;", value);
-            flag = mysql_query(&mysql,sql_w);
-                  
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-            }
-            break;
-
-        case MODE_SET_COMMIT:
-            break;
-
-        case MODE_SET_UNDO:
-            break;
-
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay2TrapOffPriv\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
-    }
-    mysql_close(&mysql);
-    return ret;
-}
-int
-handle_relay2TrapOffPrivPassword(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
-{
-    char name[250];
-    int flag;
-    char sql_w[390];    
-    int ret = SNMP_ERR_NOERROR; 
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-    
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         ret = SNMP_ERR_NOACCESS;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    switch(reqinfo->mode) {
-
-        case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT piv_psw FROM trap_alarm_off WHERE id=2");
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-                break;
-            }
-            res = mysql_store_result(&mysql);
-            
-            if (res != NULL) {
-                row = mysql_fetch_row(res);
-                if (row[0] != NULL) {
-                    if (strlen(row[0]) > 249) {
-                        mysql_free_result(res);
-                        netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
-                        ret = SNMP_ERR_WRONGLENGTH;
-                        break;
-                    }
-                    strcpy(name, row[0]);
-                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR, name, strlen(name));
-                }
-                else {
-                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,"",0);
-                }
-                mysql_free_result(res);
-            }
-            break;
-            
-        case MODE_SET_RESERVE1:
-            ret = netsnmp_check_vb_type(requests->requestvb, ASN_OCTET_STR);
-            if ( ret != SNMP_ERR_NOERROR ) {
-                netsnmp_set_request_error(reqinfo, requests, ret );
-            }
-            break;
-
-        case MODE_SET_RESERVE2:
-            break;
-
-        case MODE_SET_FREE:
-            break;
-
-        case MODE_SET_ACTION:
-            if (requests->requestvb->val_len > 249) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
-                ret = SNMP_ERR_WRONGVALUE;
-                break;
-            }
-            
-            memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
-            name[requests->requestvb->val_len] = 0;
-            
-            sprintf(sql_w, "UPDATE trap_alarm_off SET priv_psw='%s' where id=2;", name);
-            flag = mysql_query(&mysql,sql_w);
-                  
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-            }
-            break;
-
-        case MODE_SET_COMMIT:
-            break;
-
-        case MODE_SET_UNDO:
-            break;
-            
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay2TrapOffPrivPassword\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
-    }
-    mysql_close(&mysql);
-    return ret;
-}
-
 int
 handle_relay3EnableTrapon(netsnmp_mib_handler *handler,
                           netsnmp_handler_registration *reginfo,
@@ -27339,202 +25394,6 @@ handle_relay3TrapOnSpecificTrapNum(netsnmp_mib_handler *handler,
     return ret;
 }
 int
-handle_relay3TrapOnSourceIPv1(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
-{
-    char name[20];
-    int flag;
-    char sql_w[370];    
-    int ret = SNMP_ERR_NOERROR; 
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-    
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         ret = SNMP_ERR_NOACCESS;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    switch(reqinfo->mode) {
-
-        case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT source_ip FROM trap_alarm_on WHERE id=3");
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-                break;
-            }
-            res = mysql_store_result(&mysql);
-            
-            if (res != NULL) {
-                row = mysql_fetch_row(res);
-                if (row[0] != NULL) {
-                    if (strlen(row[0]) > 19) {
-                        mysql_free_result(res);
-                        netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
-                        ret = SNMP_ERR_WRONGLENGTH;
-                        break;
-                    }
-                    strcpy(name, row[0]);
-                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR, name, strlen(name));
-                }
-                else {
-                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,"",0);
-                }
-                mysql_free_result(res);
-            }
-            break;
-            
-        case MODE_SET_RESERVE1:
-            ret = netsnmp_check_vb_type(requests->requestvb, ASN_OCTET_STR);
-            if ( ret != SNMP_ERR_NOERROR ) {
-                netsnmp_set_request_error(reqinfo, requests, ret );
-            }
-            break;
-
-        case MODE_SET_RESERVE2:
-            break;
-
-        case MODE_SET_FREE:
-            break;
-
-        case MODE_SET_ACTION:
-            if (requests->requestvb->val_len > 19) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
-                ret = SNMP_ERR_WRONGVALUE;
-                break;
-            }
-            
-            memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
-            name[requests->requestvb->val_len] = 0;
-            
-            sprintf(sql_w, "UPDATE trap_alarm_on SET source_ip='%s' where id=3;", name);
-            flag = mysql_query(&mysql,sql_w);
-                  
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-            }
-            break;
-
-        case MODE_SET_COMMIT:
-            break;
-
-        case MODE_SET_UNDO:
-            break;
-            
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay3TrapOnSourceIPv1\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
-    }
-    mysql_close(&mysql);
-    return ret;
-}
-int
-handle_relay3TrapOnCommunityv1(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
-{
-    char name[20];
-    int flag;
-    char sql_w[370];    
-    int ret = SNMP_ERR_NOERROR; 
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-    
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         ret = SNMP_ERR_NOACCESS;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    switch(reqinfo->mode) {
-
-        case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT community FROM trap_alarm_on WHERE id=3");
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-                break;
-            }
-            res = mysql_store_result(&mysql);
-            
-            if (res != NULL) {
-                row = mysql_fetch_row(res);
-                if (row[0] != NULL) {
-                    if (strlen(row[0]) > 19) {
-                        mysql_free_result(res);
-                        netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
-                        ret = SNMP_ERR_WRONGLENGTH;
-                        break;
-                    }
-                    strcpy(name, row[0]);
-                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR, name, strlen(name));
-                }
-                else {
-                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,"",0);
-                }
-                mysql_free_result(res);
-            }
-            break;
-            
-        case MODE_SET_RESERVE1:
-            ret = netsnmp_check_vb_type(requests->requestvb, ASN_OCTET_STR);
-            if ( ret != SNMP_ERR_NOERROR ) {
-                netsnmp_set_request_error(reqinfo, requests, ret );
-            }
-            break;
-
-        case MODE_SET_RESERVE2:
-            break;
-
-        case MODE_SET_FREE:
-            break;
-
-        case MODE_SET_ACTION:
-            if (requests->requestvb->val_len > 19) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
-                ret = SNMP_ERR_WRONGVALUE;
-                break;
-            }
-            
-            memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
-            name[requests->requestvb->val_len] = 0;
-            
-            sprintf(sql_w, "UPDATE trap_alarm_on SET community='%s' where id=3;", name);
-            flag = mysql_query(&mysql,sql_w);
-                  
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-            }
-            break;
-
-        case MODE_SET_COMMIT:
-            break;
-
-        case MODE_SET_UNDO:
-            break;
-            
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay3TrapOnCommunityv1\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
-    }
-    mysql_close(&mysql);
-    return ret;
-}
-int
 handle_relay3TrapOnTrapOIDv2(netsnmp_mib_handler *handler,
                           netsnmp_handler_registration *reginfo,
                           netsnmp_agent_request_info   *reqinfo,
@@ -27559,7 +25418,7 @@ handle_relay3TrapOnTrapOIDv2(netsnmp_mib_handler *handler,
     switch(reqinfo->mode) {
 
         case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT trap_oid FROM trap_alarm_on WHERE id=3");
+            flag = mysql_query(&mysql, "SELECT trap_oid_v2 FROM trap_alarm_on WHERE id=3");
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
@@ -27609,7 +25468,7 @@ handle_relay3TrapOnTrapOIDv2(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET trap_oid='%s' where id=3;", name);
+            sprintf(sql_w, "UPDATE trap_alarm_on SET trap_oid_v2='%s' where id=3;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -27633,7 +25492,7 @@ handle_relay3TrapOnTrapOIDv2(netsnmp_mib_handler *handler,
     return ret;
 }
 int
-handle_relay3TrapOnTrapValue(netsnmp_mib_handler *handler,
+handle_relay3TrapOnTrapValuev2(netsnmp_mib_handler *handler,
                           netsnmp_handler_registration *reginfo,
                           netsnmp_agent_request_info   *reqinfo,
                           netsnmp_request_info         *requests)
@@ -27657,7 +25516,7 @@ handle_relay3TrapOnTrapValue(netsnmp_mib_handler *handler,
     switch(reqinfo->mode) {
 
         case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT trapvalue FROM trap_alarm_on WHERE id=3");
+            flag = mysql_query(&mysql, "SELECT trapvalue_v2 FROM trap_alarm_on WHERE id=3");
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
@@ -27707,7 +25566,7 @@ handle_relay3TrapOnTrapValue(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET trapvalue='%s' where id=3;", name);
+            sprintf(sql_w, "UPDATE trap_alarm_on SET trapvalue_v2='%s' where id=3;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -27724,14 +25583,14 @@ handle_relay3TrapOnTrapValue(netsnmp_mib_handler *handler,
             
         default:
             // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay3TrapOnTrapValue\n", reqinfo->mode );
+            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay3TrapOnTrapValuev2\n", reqinfo->mode );
             ret = SNMP_ERR_GENERR;
     }
     mysql_close(&mysql);
     return ret;
 }
 int
-handle_relay3TrapOnUsername(netsnmp_mib_handler *handler,
+handle_relay3TrapOnTrapOIDv3(netsnmp_mib_handler *handler,
                           netsnmp_handler_registration *reginfo,
                           netsnmp_agent_request_info   *reqinfo,
                           netsnmp_request_info         *requests)
@@ -27755,7 +25614,7 @@ handle_relay3TrapOnUsername(netsnmp_mib_handler *handler,
     switch(reqinfo->mode) {
 
         case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT username FROM trap_alarm_on WHERE id=3");
+            flag = mysql_query(&mysql, "SELECT trap_oid_v3 FROM trap_alarm_on WHERE id=3");
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
@@ -27805,7 +25664,7 @@ handle_relay3TrapOnUsername(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET username='%s' where id=3;", name);
+            sprintf(sql_w, "UPDATE trap_alarm_on SET trap_oid_v3='%s' where id=3;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -27822,195 +25681,21 @@ handle_relay3TrapOnUsername(netsnmp_mib_handler *handler,
             
         default:
             // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay3TrapOnUsername\n", reqinfo->mode );
+            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay3TrapOnTrapOIDv3\n", reqinfo->mode );
             ret = SNMP_ERR_GENERR;
     }
     mysql_close(&mysql);
     return ret;
 }
 int
-handle_relay3TrapOnSecurityLevel(netsnmp_mib_handler *handler,
+handle_relay3TrapOnTrapValuev3(netsnmp_mib_handler *handler,
                           netsnmp_handler_registration *reginfo,
                           netsnmp_agent_request_info   *reqinfo,
                           netsnmp_request_info         *requests)
 {
-    int value;
-    int flag;  
-    char sql_w[50];  
-    int ret = SNMP_ERR_NOERROR; 
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         ret = SNMP_ERR_NOACCESS;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    switch(reqinfo->mode) {
-
-        case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT security_level FROM trap_alarm_on WHERE id=3;");
-            if (flag) {
-                    netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                    ret = SNMP_ERR_NOACCESS;
-                    break;
-            }
-            res = mysql_store_result(&mysql);
-            if (res != NULL) {
-                 row = mysql_fetch_row(res);
-                 if (row[0] != NULL) {
-                     value = atoi(row[0]);
-                     snmp_set_var_typed_value(requests->requestvb, ASN_INTEGER, &value, sizeof(value));
-                 }
-            }
-            mysql_free_result(res);
-            break;
-
-        case MODE_SET_RESERVE1:
-            ret = netsnmp_check_vb_type(requests->requestvb, ASN_INTEGER);
-            if ( ret != SNMP_ERR_NOERROR ) {
-                netsnmp_set_request_error(reqinfo, requests, ret );
-            }
-            break;
-
-        case MODE_SET_RESERVE2:
-            break;
-
-        case MODE_SET_FREE:
-            break;
-
-        case MODE_SET_ACTION:
-            value = *(requests->requestvb->val.integer);
-            
-            if (value < 0 || value > 2) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
-                ret = SNMP_ERR_WRONGVALUE;
-                break;
-            }
-            
-            sprintf(sql_w, "UPDATE trap_alarm_on SET security_level=%d where id=3;", value);
-            flag = mysql_query(&mysql,sql_w);
-                  
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-            }
-            break;
-
-        case MODE_SET_COMMIT:
-            break;
-
-        case MODE_SET_UNDO:
-            break;
-
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay3TrapOnSecurityLevel\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
-    }
-    mysql_close(&mysql);
-    return ret;
-}
-int
-handle_relay3TrapOnAuth(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
-{
-    int value;
-    int flag;  
-    char sql_w[50];  
-    int ret = SNMP_ERR_NOERROR; 
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         ret = SNMP_ERR_NOACCESS;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    switch(reqinfo->mode) {
-
-        case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT auth FROM trap_alarm_on WHERE id=3;");
-            if (flag) {
-                    netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                    ret = SNMP_ERR_NOACCESS;
-                    break;
-            }
-            res = mysql_store_result(&mysql);
-            if (res != NULL) {
-                 row = mysql_fetch_row(res);
-                 if (row[0] != NULL) {
-                     value = atoi(row[0]);
-                     snmp_set_var_typed_value(requests->requestvb, ASN_INTEGER, &value, sizeof(value));
-                 }
-            }
-            mysql_free_result(res);
-            break;
-
-        case MODE_SET_RESERVE1:
-            ret = netsnmp_check_vb_type(requests->requestvb, ASN_INTEGER);
-            if ( ret != SNMP_ERR_NOERROR ) {
-                netsnmp_set_request_error(reqinfo, requests, ret );
-            }
-            break;
-
-        case MODE_SET_RESERVE2:
-            break;
-
-        case MODE_SET_FREE:
-            break;
-
-        case MODE_SET_ACTION:
-            value = *(requests->requestvb->val.integer);
-            
-            if (value < 0 || value > 1) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
-                ret = SNMP_ERR_WRONGVALUE;
-                break;
-            }
-            
-            sprintf(sql_w, "UPDATE trap_alarm_on SET auth=%d where id=3;", value);
-            flag = mysql_query(&mysql,sql_w);
-                  
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-            }
-            break;
-
-        case MODE_SET_COMMIT:
-            break;
-
-        case MODE_SET_UNDO:
-            break;
-
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay3TrapOnAuth\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
-    }
-    mysql_close(&mysql);
-    return ret;
-}
-int
-handle_relay3TrapOnAuthPassword(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
-{
-    char name[250];
+    char name[100];
     int flag;
-    char sql_w[390];    
+    char sql_w[370];    
     int ret = SNMP_ERR_NOERROR; 
     MYSQL mysql;
     MYSQL_RES *res;
@@ -28027,7 +25712,7 @@ handle_relay3TrapOnAuthPassword(netsnmp_mib_handler *handler,
     switch(reqinfo->mode) {
 
         case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT auth_psw FROM trap_alarm_on WHERE id=3");
+            flag = mysql_query(&mysql, "SELECT trapvalue_v3 FROM trap_alarm_on WHERE id=3");
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
@@ -28038,7 +25723,7 @@ handle_relay3TrapOnAuthPassword(netsnmp_mib_handler *handler,
             if (res != NULL) {
                 row = mysql_fetch_row(res);
                 if (row[0] != NULL) {
-                    if (strlen(row[0]) > 249) {
+                    if (strlen(row[0]) > 99) {
                         mysql_free_result(res);
                         netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
                         ret = SNMP_ERR_WRONGLENGTH;
@@ -28068,7 +25753,7 @@ handle_relay3TrapOnAuthPassword(netsnmp_mib_handler *handler,
             break;
 
         case MODE_SET_ACTION:
-            if (requests->requestvb->val_len > 249) {
+            if (requests->requestvb->val_len > 99) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
                 ret = SNMP_ERR_WRONGVALUE;
                 break;
@@ -28077,7 +25762,7 @@ handle_relay3TrapOnAuthPassword(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET auth_psw='%s' where id=3;", name);
+            sprintf(sql_w, "UPDATE trap_alarm_on SET trapvalue_v3='%s' where id=3;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -28094,192 +25779,7 @@ handle_relay3TrapOnAuthPassword(netsnmp_mib_handler *handler,
             
         default:
             // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay3TrapOnAuthPassword\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
-    }
-    mysql_close(&mysql);
-    return ret;
-}
-int
-handle_relay3TrapOnPriv(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
-{
-    int value;
-    int flag;  
-    char sql_w[50];  
-    int ret = SNMP_ERR_NOERROR; 
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         ret = SNMP_ERR_NOACCESS;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    switch(reqinfo->mode) {
-
-        case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT priv FROM trap_alarm_on WHERE id=3;");
-            if (flag) {
-                    netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                    ret = SNMP_ERR_NOACCESS;
-                    break;
-            }
-            res = mysql_store_result(&mysql);
-            if (res != NULL) {
-                 row = mysql_fetch_row(res);
-                 if (row[0] != NULL) {
-                     value = atoi(row[0]);
-                     snmp_set_var_typed_value(requests->requestvb, ASN_INTEGER, &value, sizeof(value));
-                 }
-            }
-            mysql_free_result(res);
-            break;
-
-        case MODE_SET_RESERVE1:
-            ret = netsnmp_check_vb_type(requests->requestvb, ASN_INTEGER);
-            if ( ret != SNMP_ERR_NOERROR ) {
-                netsnmp_set_request_error(reqinfo, requests, ret );
-            }
-            break;
-
-        case MODE_SET_RESERVE2:
-            break;
-
-        case MODE_SET_FREE:
-            break;
-
-        case MODE_SET_ACTION:
-            value = *(requests->requestvb->val.integer);
-            
-            if (value < 0 || value > 1) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
-                ret = SNMP_ERR_WRONGVALUE;
-                break;
-            }
-            
-            sprintf(sql_w, "UPDATE trap_alarm_on SET priv=%d where id=3;", value);
-            flag = mysql_query(&mysql,sql_w);
-                  
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-            }
-            break;
-
-        case MODE_SET_COMMIT:
-            break;
-
-        case MODE_SET_UNDO:
-            break;
-
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay3TrapOnPriv\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
-    }
-    mysql_close(&mysql);
-    return ret;
-}
-int
-handle_relay3TrapOnPrivPassword(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
-{
-    char name[250];
-    int flag;
-    char sql_w[390];    
-    int ret = SNMP_ERR_NOERROR; 
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-    
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         ret = SNMP_ERR_NOACCESS;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    switch(reqinfo->mode) {
-
-        case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT piv_psw FROM trap_alarm_on WHERE id=3");
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-                break;
-            }
-            res = mysql_store_result(&mysql);
-            
-            if (res != NULL) {
-                row = mysql_fetch_row(res);
-                if (row[0] != NULL) {
-                    if (strlen(row[0]) > 249) {
-                        mysql_free_result(res);
-                        netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
-                        ret = SNMP_ERR_WRONGLENGTH;
-                        break;
-                    }
-                    strcpy(name, row[0]);
-                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR, name, strlen(name));
-                }
-                else {
-                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,"",0);
-                }
-                mysql_free_result(res);
-            }
-            break;
-            
-        case MODE_SET_RESERVE1:
-            ret = netsnmp_check_vb_type(requests->requestvb, ASN_OCTET_STR);
-            if ( ret != SNMP_ERR_NOERROR ) {
-                netsnmp_set_request_error(reqinfo, requests, ret );
-            }
-            break;
-
-        case MODE_SET_RESERVE2:
-            break;
-
-        case MODE_SET_FREE:
-            break;
-
-        case MODE_SET_ACTION:
-            if (requests->requestvb->val_len > 249) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
-                ret = SNMP_ERR_WRONGVALUE;
-                break;
-            }
-            
-            memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
-            name[requests->requestvb->val_len] = 0;
-            
-            sprintf(sql_w, "UPDATE trap_alarm_on SET priv_psw='%s' where id=3;", name);
-            flag = mysql_query(&mysql,sql_w);
-                  
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-            }
-            break;
-
-        case MODE_SET_COMMIT:
-            break;
-
-        case MODE_SET_UNDO:
-            break;
-            
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay3TrapOnPrivPassword\n", reqinfo->mode );
+            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay3TrapOnTrapValuev3\n", reqinfo->mode );
             ret = SNMP_ERR_GENERR;
     }
     mysql_close(&mysql);
@@ -28823,202 +26323,6 @@ handle_relay3TrapOffSpecificTrapNum(netsnmp_mib_handler *handler,
     return ret;
 }
 int
-handle_relay3TrapOffSourceIPv1(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
-{
-    char name[20];
-    int flag;
-    char sql_w[370];    
-    int ret = SNMP_ERR_NOERROR; 
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-    
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         ret = SNMP_ERR_NOACCESS;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    switch(reqinfo->mode) {
-
-        case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT source_ip FROM trap_alarm_off WHERE id=3");
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-                break;
-            }
-            res = mysql_store_result(&mysql);
-            
-            if (res != NULL) {
-                row = mysql_fetch_row(res);
-                if (row[0] != NULL) {
-                    if (strlen(row[0]) > 19) {
-                        mysql_free_result(res);
-                        netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
-                        ret = SNMP_ERR_WRONGLENGTH;
-                        break;
-                    }
-                    strcpy(name, row[0]);
-                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR, name, strlen(name));
-                }
-                else {
-                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,"",0);
-                }
-                mysql_free_result(res);
-            }
-            break;
-            
-        case MODE_SET_RESERVE1:
-            ret = netsnmp_check_vb_type(requests->requestvb, ASN_OCTET_STR);
-            if ( ret != SNMP_ERR_NOERROR ) {
-                netsnmp_set_request_error(reqinfo, requests, ret );
-            }
-            break;
-
-        case MODE_SET_RESERVE2:
-            break;
-
-        case MODE_SET_FREE:
-            break;
-
-        case MODE_SET_ACTION:
-            if (requests->requestvb->val_len > 19) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
-                ret = SNMP_ERR_WRONGVALUE;
-                break;
-            }
-            
-            memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
-            name[requests->requestvb->val_len] = 0;
-            
-            sprintf(sql_w, "UPDATE trap_alarm_off SET source_ip='%s' where id=3;", name);
-            flag = mysql_query(&mysql,sql_w);
-                  
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-            }
-            break;
-
-        case MODE_SET_COMMIT:
-            break;
-
-        case MODE_SET_UNDO:
-            break;
-            
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay3TrapOffSourceIPv1\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
-    }
-    mysql_close(&mysql);
-    return ret;
-}
-int
-handle_relay3TrapOffCommunityv1(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
-{
-    char name[20];
-    int flag;
-    char sql_w[370];    
-    int ret = SNMP_ERR_NOERROR; 
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-    
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         ret = SNMP_ERR_NOACCESS;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    switch(reqinfo->mode) {
-
-        case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT community FROM trap_alarm_off WHERE id=3");
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-                break;
-            }
-            res = mysql_store_result(&mysql);
-            
-            if (res != NULL) {
-                row = mysql_fetch_row(res);
-                if (row[0] != NULL) {
-                    if (strlen(row[0]) > 19) {
-                        mysql_free_result(res);
-                        netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
-                        ret = SNMP_ERR_WRONGLENGTH;
-                        break;
-                    }
-                    strcpy(name, row[0]);
-                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR, name, strlen(name));
-                }
-                else {
-                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,"",0);
-                }
-                mysql_free_result(res);
-            }
-            break;
-            
-        case MODE_SET_RESERVE1:
-            ret = netsnmp_check_vb_type(requests->requestvb, ASN_OCTET_STR);
-            if ( ret != SNMP_ERR_NOERROR ) {
-                netsnmp_set_request_error(reqinfo, requests, ret );
-            }
-            break;
-
-        case MODE_SET_RESERVE2:
-            break;
-
-        case MODE_SET_FREE:
-            break;
-
-        case MODE_SET_ACTION:
-            if (requests->requestvb->val_len > 19) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
-                ret = SNMP_ERR_WRONGVALUE;
-                break;
-            }
-            
-            memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
-            name[requests->requestvb->val_len] = 0;
-            
-            sprintf(sql_w, "UPDATE trap_alarm_off SET community='%s' where id=3;", name);
-            flag = mysql_query(&mysql,sql_w);
-                  
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-            }
-            break;
-
-        case MODE_SET_COMMIT:
-            break;
-
-        case MODE_SET_UNDO:
-            break;
-            
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay3TrapOffCommunityv1\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
-    }
-    mysql_close(&mysql);
-    return ret;
-}
-int
 handle_relay3TrapOffTrapOIDv2(netsnmp_mib_handler *handler,
                           netsnmp_handler_registration *reginfo,
                           netsnmp_agent_request_info   *reqinfo,
@@ -29043,7 +26347,7 @@ handle_relay3TrapOffTrapOIDv2(netsnmp_mib_handler *handler,
     switch(reqinfo->mode) {
 
         case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT trap_oid FROM trap_alarm_off WHERE id=3");
+            flag = mysql_query(&mysql, "SELECT trap_oid_v2 FROM trap_alarm_off WHERE id=3");
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
@@ -29093,7 +26397,7 @@ handle_relay3TrapOffTrapOIDv2(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET trap_oid='%s' where id=3;", name);
+            sprintf(sql_w, "UPDATE trap_alarm_off SET trap_oid_v2='%s' where id=3;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -29117,7 +26421,7 @@ handle_relay3TrapOffTrapOIDv2(netsnmp_mib_handler *handler,
     return ret;
 }
 int
-handle_relay3TrapOffTrapValue(netsnmp_mib_handler *handler,
+handle_relay3TrapOffTrapValuev2(netsnmp_mib_handler *handler,
                           netsnmp_handler_registration *reginfo,
                           netsnmp_agent_request_info   *reqinfo,
                           netsnmp_request_info         *requests)
@@ -29141,7 +26445,7 @@ handle_relay3TrapOffTrapValue(netsnmp_mib_handler *handler,
     switch(reqinfo->mode) {
 
         case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT trapvalue FROM trap_alarm_off WHERE id=3");
+            flag = mysql_query(&mysql, "SELECT trapvalue_v2 FROM trap_alarm_off WHERE id=3");
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
@@ -29191,7 +26495,7 @@ handle_relay3TrapOffTrapValue(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET trapvalue='%s' where id=3;", name);
+            sprintf(sql_w, "UPDATE trap_alarm_off SET trapvalue_v2='%s' where id=3;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -29208,14 +26512,14 @@ handle_relay3TrapOffTrapValue(netsnmp_mib_handler *handler,
             
         default:
             // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay3TrapOffTrapValue\n", reqinfo->mode );
+            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay3TrapOffTrapValuev2\n", reqinfo->mode );
             ret = SNMP_ERR_GENERR;
     }
     mysql_close(&mysql);
     return ret;
 }
 int
-handle_relay3TrapOffUsername(netsnmp_mib_handler *handler,
+handle_relay3TrapOffTrapOIDv3(netsnmp_mib_handler *handler,
                           netsnmp_handler_registration *reginfo,
                           netsnmp_agent_request_info   *reqinfo,
                           netsnmp_request_info         *requests)
@@ -29239,7 +26543,7 @@ handle_relay3TrapOffUsername(netsnmp_mib_handler *handler,
     switch(reqinfo->mode) {
 
         case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT username FROM trap_alarm_off WHERE id=3");
+            flag = mysql_query(&mysql, "SELECT trap_oid_v3 FROM trap_alarm_off WHERE id=3");
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
@@ -29289,7 +26593,7 @@ handle_relay3TrapOffUsername(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET username='%s' where id=3;", name);
+            sprintf(sql_w, "UPDATE trap_alarm_off SET trap_oid_v3='%s' where id=3;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -29306,195 +26610,21 @@ handle_relay3TrapOffUsername(netsnmp_mib_handler *handler,
             
         default:
             // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay3TrapOffUsername\n", reqinfo->mode );
+            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay3TrapOffTrapOIDv3\n", reqinfo->mode );
             ret = SNMP_ERR_GENERR;
     }
     mysql_close(&mysql);
     return ret;
 }
 int
-handle_relay3TrapOffSecurityLevel(netsnmp_mib_handler *handler,
+handle_relay3TrapOffTrapValuev3(netsnmp_mib_handler *handler,
                           netsnmp_handler_registration *reginfo,
                           netsnmp_agent_request_info   *reqinfo,
                           netsnmp_request_info         *requests)
 {
-    int value;
-    int flag;  
-    char sql_w[50];  
-    int ret = SNMP_ERR_NOERROR; 
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         ret = SNMP_ERR_NOACCESS;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    switch(reqinfo->mode) {
-
-        case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT security_level FROM trap_alarm_off WHERE id=3;");
-            if (flag) {
-                    netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                    ret = SNMP_ERR_NOACCESS;
-                    break;
-            }
-            res = mysql_store_result(&mysql);
-            if (res != NULL) {
-                 row = mysql_fetch_row(res);
-                 if (row[0] != NULL) {
-                     value = atoi(row[0]);
-                     snmp_set_var_typed_value(requests->requestvb, ASN_INTEGER, &value, sizeof(value));
-                 }
-            }
-            mysql_free_result(res);
-            break;
-
-        case MODE_SET_RESERVE1:
-            ret = netsnmp_check_vb_type(requests->requestvb, ASN_INTEGER);
-            if ( ret != SNMP_ERR_NOERROR ) {
-                netsnmp_set_request_error(reqinfo, requests, ret );
-            }
-            break;
-
-        case MODE_SET_RESERVE2:
-            break;
-
-        case MODE_SET_FREE:
-            break;
-
-        case MODE_SET_ACTION:
-            value = *(requests->requestvb->val.integer);
-            
-            if (value < 0 || value > 2) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
-                ret = SNMP_ERR_WRONGVALUE;
-                break;
-            }
-            
-            sprintf(sql_w, "UPDATE trap_alarm_off SET security_level=%d where id=3;", value);
-            flag = mysql_query(&mysql,sql_w);
-                  
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-            }
-            break;
-
-        case MODE_SET_COMMIT:
-            break;
-
-        case MODE_SET_UNDO:
-            break;
-
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay3TrapOffSecurityLevel\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
-    }
-    mysql_close(&mysql);
-    return ret;
-}
-int
-handle_relay3TrapOffAuth(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
-{
-    int value;
-    int flag;  
-    char sql_w[50];  
-    int ret = SNMP_ERR_NOERROR; 
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         ret = SNMP_ERR_NOACCESS;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    switch(reqinfo->mode) {
-
-        case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT auth FROM trap_alarm_off WHERE id=3;");
-            if (flag) {
-                    netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                    ret = SNMP_ERR_NOACCESS;
-                    break;
-            }
-            res = mysql_store_result(&mysql);
-            if (res != NULL) {
-                 row = mysql_fetch_row(res);
-                 if (row[0] != NULL) {
-                     value = atoi(row[0]);
-                     snmp_set_var_typed_value(requests->requestvb, ASN_INTEGER, &value, sizeof(value));
-                 }
-            }
-            mysql_free_result(res);
-            break;
-
-        case MODE_SET_RESERVE1:
-            ret = netsnmp_check_vb_type(requests->requestvb, ASN_INTEGER);
-            if ( ret != SNMP_ERR_NOERROR ) {
-                netsnmp_set_request_error(reqinfo, requests, ret );
-            }
-            break;
-
-        case MODE_SET_RESERVE2:
-            break;
-
-        case MODE_SET_FREE:
-            break;
-
-        case MODE_SET_ACTION:
-            value = *(requests->requestvb->val.integer);
-            
-            if (value < 0 || value > 1) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
-                ret = SNMP_ERR_WRONGVALUE;
-                break;
-            }
-            
-            sprintf(sql_w, "UPDATE trap_alarm_off SET auth=%d where id=3;", value);
-            flag = mysql_query(&mysql,sql_w);
-                  
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-            }
-            break;
-
-        case MODE_SET_COMMIT:
-            break;
-
-        case MODE_SET_UNDO:
-            break;
-
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay3TrapOffAuth\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
-    }
-    mysql_close(&mysql);
-    return ret;
-}
-int
-handle_relay3TrapOffAuthPassword(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
-{
-    char name[250];
+    char name[100];
     int flag;
-    char sql_w[390];    
+    char sql_w[370];    
     int ret = SNMP_ERR_NOERROR; 
     MYSQL mysql;
     MYSQL_RES *res;
@@ -29511,7 +26641,7 @@ handle_relay3TrapOffAuthPassword(netsnmp_mib_handler *handler,
     switch(reqinfo->mode) {
 
         case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT auth_psw FROM trap_alarm_off WHERE id=3");
+            flag = mysql_query(&mysql, "SELECT trapvalue_v3 FROM trap_alarm_off WHERE id=3");
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
@@ -29522,7 +26652,7 @@ handle_relay3TrapOffAuthPassword(netsnmp_mib_handler *handler,
             if (res != NULL) {
                 row = mysql_fetch_row(res);
                 if (row[0] != NULL) {
-                    if (strlen(row[0]) > 249) {
+                    if (strlen(row[0]) > 99) {
                         mysql_free_result(res);
                         netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
                         ret = SNMP_ERR_WRONGLENGTH;
@@ -29552,7 +26682,7 @@ handle_relay3TrapOffAuthPassword(netsnmp_mib_handler *handler,
             break;
 
         case MODE_SET_ACTION:
-            if (requests->requestvb->val_len > 249) {
+            if (requests->requestvb->val_len > 99) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
                 ret = SNMP_ERR_WRONGVALUE;
                 break;
@@ -29561,7 +26691,7 @@ handle_relay3TrapOffAuthPassword(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET auth_psw='%s' where id=3;", name);
+            sprintf(sql_w, "UPDATE trap_alarm_off SET trapvalue_v3='%s' where id=3;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -29578,198 +26708,12 @@ handle_relay3TrapOffAuthPassword(netsnmp_mib_handler *handler,
             
         default:
             // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay3TrapOffAuthPassword\n", reqinfo->mode );
+            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay3TrapOffTrapValuev3\n", reqinfo->mode );
             ret = SNMP_ERR_GENERR;
     }
     mysql_close(&mysql);
     return ret;
 }
-int
-handle_relay3TrapOffPriv(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
-{
-    int value;
-    int flag;  
-    char sql_w[50];  
-    int ret = SNMP_ERR_NOERROR; 
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         ret = SNMP_ERR_NOACCESS;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    switch(reqinfo->mode) {
-
-        case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT priv FROM trap_alarm_off WHERE id=3;");
-            if (flag) {
-                    netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                    ret = SNMP_ERR_NOACCESS;
-                    break;
-            }
-            res = mysql_store_result(&mysql);
-            if (res != NULL) {
-                 row = mysql_fetch_row(res);
-                 if (row[0] != NULL) {
-                     value = atoi(row[0]);
-                     snmp_set_var_typed_value(requests->requestvb, ASN_INTEGER, &value, sizeof(value));
-                 }
-            }
-            mysql_free_result(res);
-            break;
-
-        case MODE_SET_RESERVE1:
-            ret = netsnmp_check_vb_type(requests->requestvb, ASN_INTEGER);
-            if ( ret != SNMP_ERR_NOERROR ) {
-                netsnmp_set_request_error(reqinfo, requests, ret );
-            }
-            break;
-
-        case MODE_SET_RESERVE2:
-            break;
-
-        case MODE_SET_FREE:
-            break;
-
-        case MODE_SET_ACTION:
-            value = *(requests->requestvb->val.integer);
-            
-            if (value < 0 || value > 1) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
-                ret = SNMP_ERR_WRONGVALUE;
-                break;
-            }
-            
-            sprintf(sql_w, "UPDATE trap_alarm_off SET priv=%d where id=3;", value);
-            flag = mysql_query(&mysql,sql_w);
-                  
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-            }
-            break;
-
-        case MODE_SET_COMMIT:
-            break;
-
-        case MODE_SET_UNDO:
-            break;
-
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay3TrapOffPriv\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
-    }
-    mysql_close(&mysql);
-    return ret;
-}
-int
-handle_relay3TrapOffPrivPassword(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
-{
-    char name[250];
-    int flag;
-    char sql_w[390];    
-    int ret = SNMP_ERR_NOERROR; 
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-    
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         ret = SNMP_ERR_NOACCESS;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    switch(reqinfo->mode) {
-
-        case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT piv_psw FROM trap_alarm_off WHERE id=3");
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-                break;
-            }
-            res = mysql_store_result(&mysql);
-            
-            if (res != NULL) {
-                row = mysql_fetch_row(res);
-                if (row[0] != NULL) {
-                    if (strlen(row[0]) > 249) {
-                        mysql_free_result(res);
-                        netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
-                        ret = SNMP_ERR_WRONGLENGTH;
-                        break;
-                    }
-                    strcpy(name, row[0]);
-                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR, name, strlen(name));
-                }
-                else {
-                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,"",0);
-                }
-                mysql_free_result(res);
-            }
-            break;
-            
-        case MODE_SET_RESERVE1:
-            ret = netsnmp_check_vb_type(requests->requestvb, ASN_OCTET_STR);
-            if ( ret != SNMP_ERR_NOERROR ) {
-                netsnmp_set_request_error(reqinfo, requests, ret );
-            }
-            break;
-
-        case MODE_SET_RESERVE2:
-            break;
-
-        case MODE_SET_FREE:
-            break;
-
-        case MODE_SET_ACTION:
-            if (requests->requestvb->val_len > 249) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
-                ret = SNMP_ERR_WRONGVALUE;
-                break;
-            }
-            
-            memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
-            name[requests->requestvb->val_len] = 0;
-            
-            sprintf(sql_w, "UPDATE trap_alarm_off SET priv_psw='%s' where id=3;", name);
-            flag = mysql_query(&mysql,sql_w);
-                  
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-            }
-            break;
-
-        case MODE_SET_COMMIT:
-            break;
-
-        case MODE_SET_UNDO:
-            break;
-            
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay3TrapOffPrivPassword\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
-    }
-    mysql_close(&mysql);
-    return ret;
-}
-
 int
 handle_relay4EnableTrapon(netsnmp_mib_handler *handler,
                           netsnmp_handler_registration *reginfo,
@@ -30308,202 +27252,6 @@ handle_relay4TrapOnSpecificTrapNum(netsnmp_mib_handler *handler,
     return ret;
 }
 int
-handle_relay4TrapOnSourceIPv1(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
-{
-    char name[20];
-    int flag;
-    char sql_w[370];    
-    int ret = SNMP_ERR_NOERROR; 
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-    
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         ret = SNMP_ERR_NOACCESS;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    switch(reqinfo->mode) {
-
-        case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT source_ip FROM trap_alarm_on WHERE id=4");
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-                break;
-            }
-            res = mysql_store_result(&mysql);
-            
-            if (res != NULL) {
-                row = mysql_fetch_row(res);
-                if (row[0] != NULL) {
-                    if (strlen(row[0]) > 19) {
-                        mysql_free_result(res);
-                        netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
-                        ret = SNMP_ERR_WRONGLENGTH;
-                        break;
-                    }
-                    strcpy(name, row[0]);
-                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR, name, strlen(name));
-                }
-                else {
-                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,"",0);
-                }
-                mysql_free_result(res);
-            }
-            break;
-            
-        case MODE_SET_RESERVE1:
-            ret = netsnmp_check_vb_type(requests->requestvb, ASN_OCTET_STR);
-            if ( ret != SNMP_ERR_NOERROR ) {
-                netsnmp_set_request_error(reqinfo, requests, ret );
-            }
-            break;
-
-        case MODE_SET_RESERVE2:
-            break;
-
-        case MODE_SET_FREE:
-            break;
-
-        case MODE_SET_ACTION:
-            if (requests->requestvb->val_len > 19) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
-                ret = SNMP_ERR_WRONGVALUE;
-                break;
-            }
-            
-            memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
-            name[requests->requestvb->val_len] = 0;
-            
-            sprintf(sql_w, "UPDATE trap_alarm_on SET source_ip='%s' where id=4;", name);
-            flag = mysql_query(&mysql,sql_w);
-                  
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-            }
-            break;
-
-        case MODE_SET_COMMIT:
-            break;
-
-        case MODE_SET_UNDO:
-            break;
-            
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay4TrapOnSourceIPv1\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
-    }
-    mysql_close(&mysql);
-    return ret;
-}
-int
-handle_relay4TrapOnCommunityv1(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
-{
-    char name[20];
-    int flag;
-    char sql_w[370];    
-    int ret = SNMP_ERR_NOERROR; 
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-    
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         ret = SNMP_ERR_NOACCESS;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    switch(reqinfo->mode) {
-
-        case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT community FROM trap_alarm_on WHERE id=4");
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-                break;
-            }
-            res = mysql_store_result(&mysql);
-            
-            if (res != NULL) {
-                row = mysql_fetch_row(res);
-                if (row[0] != NULL) {
-                    if (strlen(row[0]) > 19) {
-                        mysql_free_result(res);
-                        netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
-                        ret = SNMP_ERR_WRONGLENGTH;
-                        break;
-                    }
-                    strcpy(name, row[0]);
-                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR, name, strlen(name));
-                }
-                else {
-                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,"",0);
-                }
-                mysql_free_result(res);
-            }
-            break;
-            
-        case MODE_SET_RESERVE1:
-            ret = netsnmp_check_vb_type(requests->requestvb, ASN_OCTET_STR);
-            if ( ret != SNMP_ERR_NOERROR ) {
-                netsnmp_set_request_error(reqinfo, requests, ret );
-            }
-            break;
-
-        case MODE_SET_RESERVE2:
-            break;
-
-        case MODE_SET_FREE:
-            break;
-
-        case MODE_SET_ACTION:
-            if (requests->requestvb->val_len > 19) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
-                ret = SNMP_ERR_WRONGVALUE;
-                break;
-            }
-            
-            memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
-            name[requests->requestvb->val_len] = 0;
-            
-            sprintf(sql_w, "UPDATE trap_alarm_on SET community='%s' where id=4;", name);
-            flag = mysql_query(&mysql,sql_w);
-                  
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-            }
-            break;
-
-        case MODE_SET_COMMIT:
-            break;
-
-        case MODE_SET_UNDO:
-            break;
-            
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay4TrapOnCommunityv1\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
-    }
-    mysql_close(&mysql);
-    return ret;
-}
-int
 handle_relay4TrapOnTrapOIDv2(netsnmp_mib_handler *handler,
                           netsnmp_handler_registration *reginfo,
                           netsnmp_agent_request_info   *reqinfo,
@@ -30528,7 +27276,7 @@ handle_relay4TrapOnTrapOIDv2(netsnmp_mib_handler *handler,
     switch(reqinfo->mode) {
 
         case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT trap_oid FROM trap_alarm_on WHERE id=4");
+            flag = mysql_query(&mysql, "SELECT trap_oid_v2 FROM trap_alarm_on WHERE id=4");
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
@@ -30578,7 +27326,7 @@ handle_relay4TrapOnTrapOIDv2(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET trap_oid='%s' where id=4;", name);
+            sprintf(sql_w, "UPDATE trap_alarm_on SET trap_oid_v2='%s' where id=4;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -30602,7 +27350,7 @@ handle_relay4TrapOnTrapOIDv2(netsnmp_mib_handler *handler,
     return ret;
 }
 int
-handle_relay4TrapOnTrapValue(netsnmp_mib_handler *handler,
+handle_relay4TrapOnTrapValuev2(netsnmp_mib_handler *handler,
                           netsnmp_handler_registration *reginfo,
                           netsnmp_agent_request_info   *reqinfo,
                           netsnmp_request_info         *requests)
@@ -30626,7 +27374,7 @@ handle_relay4TrapOnTrapValue(netsnmp_mib_handler *handler,
     switch(reqinfo->mode) {
 
         case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT trapvalue FROM trap_alarm_on WHERE id=4");
+            flag = mysql_query(&mysql, "SELECT trapvalue_v2 FROM trap_alarm_on WHERE id=4");
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
@@ -30676,7 +27424,7 @@ handle_relay4TrapOnTrapValue(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET trapvalue='%s' where id=4;", name);
+            sprintf(sql_w, "UPDATE trap_alarm_on SET trapvalue_v2='%s' where id=4;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -30693,14 +27441,14 @@ handle_relay4TrapOnTrapValue(netsnmp_mib_handler *handler,
             
         default:
             // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay4TrapOnTrapValue\n", reqinfo->mode );
+            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay4TrapOnTrapValuev2\n", reqinfo->mode );
             ret = SNMP_ERR_GENERR;
     }
     mysql_close(&mysql);
     return ret;
 }
 int
-handle_relay4TrapOnUsername(netsnmp_mib_handler *handler,
+handle_relay4TrapOnTrapOIDv3(netsnmp_mib_handler *handler,
                           netsnmp_handler_registration *reginfo,
                           netsnmp_agent_request_info   *reqinfo,
                           netsnmp_request_info         *requests)
@@ -30724,7 +27472,7 @@ handle_relay4TrapOnUsername(netsnmp_mib_handler *handler,
     switch(reqinfo->mode) {
 
         case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT username FROM trap_alarm_on WHERE id=4");
+            flag = mysql_query(&mysql, "SELECT trap_oid_v3 FROM trap_alarm_on WHERE id=4");
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
@@ -30774,7 +27522,7 @@ handle_relay4TrapOnUsername(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET username='%s' where id=4;", name);
+            sprintf(sql_w, "UPDATE trap_alarm_on SET trap_oid_v3='%s' where id=4;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -30791,195 +27539,21 @@ handle_relay4TrapOnUsername(netsnmp_mib_handler *handler,
             
         default:
             // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay4TrapOnUsername\n", reqinfo->mode );
+            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay4TrapOnTrapOIDv3\n", reqinfo->mode );
             ret = SNMP_ERR_GENERR;
     }
     mysql_close(&mysql);
     return ret;
 }
 int
-handle_relay4TrapOnSecurityLevel(netsnmp_mib_handler *handler,
+handle_relay4TrapOnTrapValuev3(netsnmp_mib_handler *handler,
                           netsnmp_handler_registration *reginfo,
                           netsnmp_agent_request_info   *reqinfo,
                           netsnmp_request_info         *requests)
 {
-    int value;
-    int flag;  
-    char sql_w[50];  
-    int ret = SNMP_ERR_NOERROR; 
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         ret = SNMP_ERR_NOACCESS;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    switch(reqinfo->mode) {
-
-        case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT security_level FROM trap_alarm_on WHERE id=4;");
-            if (flag) {
-                    netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                    ret = SNMP_ERR_NOACCESS;
-                    break;
-            }
-            res = mysql_store_result(&mysql);
-            if (res != NULL) {
-                 row = mysql_fetch_row(res);
-                 if (row[0] != NULL) {
-                     value = atoi(row[0]);
-                     snmp_set_var_typed_value(requests->requestvb, ASN_INTEGER, &value, sizeof(value));
-                 }
-            }
-            mysql_free_result(res);
-            break;
-
-        case MODE_SET_RESERVE1:
-            ret = netsnmp_check_vb_type(requests->requestvb, ASN_INTEGER);
-            if ( ret != SNMP_ERR_NOERROR ) {
-                netsnmp_set_request_error(reqinfo, requests, ret );
-            }
-            break;
-
-        case MODE_SET_RESERVE2:
-            break;
-
-        case MODE_SET_FREE:
-            break;
-
-        case MODE_SET_ACTION:
-            value = *(requests->requestvb->val.integer);
-            
-            if (value < 0 || value > 2) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
-                ret = SNMP_ERR_WRONGVALUE;
-                break;
-            }
-            
-            sprintf(sql_w, "UPDATE trap_alarm_on SET security_level=%d where id=4;", value);
-            flag = mysql_query(&mysql,sql_w);
-                  
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-            }
-            break;
-
-        case MODE_SET_COMMIT:
-            break;
-
-        case MODE_SET_UNDO:
-            break;
-
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay4TrapOnSecurityLevel\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
-    }
-    mysql_close(&mysql);
-    return ret;
-}
-int
-handle_relay4TrapOnAuth(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
-{
-    int value;
-    int flag;  
-    char sql_w[50];  
-    int ret = SNMP_ERR_NOERROR; 
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         ret = SNMP_ERR_NOACCESS;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    switch(reqinfo->mode) {
-
-        case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT auth FROM trap_alarm_on WHERE id=4;");
-            if (flag) {
-                    netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                    ret = SNMP_ERR_NOACCESS;
-                    break;
-            }
-            res = mysql_store_result(&mysql);
-            if (res != NULL) {
-                 row = mysql_fetch_row(res);
-                 if (row[0] != NULL) {
-                     value = atoi(row[0]);
-                     snmp_set_var_typed_value(requests->requestvb, ASN_INTEGER, &value, sizeof(value));
-                 }
-            }
-            mysql_free_result(res);
-            break;
-
-        case MODE_SET_RESERVE1:
-            ret = netsnmp_check_vb_type(requests->requestvb, ASN_INTEGER);
-            if ( ret != SNMP_ERR_NOERROR ) {
-                netsnmp_set_request_error(reqinfo, requests, ret );
-            }
-            break;
-
-        case MODE_SET_RESERVE2:
-            break;
-
-        case MODE_SET_FREE:
-            break;
-
-        case MODE_SET_ACTION:
-            value = *(requests->requestvb->val.integer);
-            
-            if (value < 0 || value > 1) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
-                ret = SNMP_ERR_WRONGVALUE;
-                break;
-            }
-            
-            sprintf(sql_w, "UPDATE trap_alarm_on SET auth=%d where id=4;", value);
-            flag = mysql_query(&mysql,sql_w);
-                  
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-            }
-            break;
-
-        case MODE_SET_COMMIT:
-            break;
-
-        case MODE_SET_UNDO:
-            break;
-
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay4TrapOnAuth\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
-    }
-    mysql_close(&mysql);
-    return ret;
-}
-int
-handle_relay4TrapOnAuthPassword(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
-{
-    char name[250];
+    char name[100];
     int flag;
-    char sql_w[390];    
+    char sql_w[370];    
     int ret = SNMP_ERR_NOERROR; 
     MYSQL mysql;
     MYSQL_RES *res;
@@ -30996,7 +27570,7 @@ handle_relay4TrapOnAuthPassword(netsnmp_mib_handler *handler,
     switch(reqinfo->mode) {
 
         case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT auth_psw FROM trap_alarm_on WHERE id=4");
+            flag = mysql_query(&mysql, "SELECT trapvalue_v3 FROM trap_alarm_on WHERE id=4");
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
@@ -31007,7 +27581,7 @@ handle_relay4TrapOnAuthPassword(netsnmp_mib_handler *handler,
             if (res != NULL) {
                 row = mysql_fetch_row(res);
                 if (row[0] != NULL) {
-                    if (strlen(row[0]) > 249) {
+                    if (strlen(row[0]) > 99) {
                         mysql_free_result(res);
                         netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
                         ret = SNMP_ERR_WRONGLENGTH;
@@ -31037,7 +27611,7 @@ handle_relay4TrapOnAuthPassword(netsnmp_mib_handler *handler,
             break;
 
         case MODE_SET_ACTION:
-            if (requests->requestvb->val_len > 249) {
+            if (requests->requestvb->val_len > 99) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
                 ret = SNMP_ERR_WRONGVALUE;
                 break;
@@ -31046,7 +27620,7 @@ handle_relay4TrapOnAuthPassword(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET auth_psw='%s' where id=4;", name);
+            sprintf(sql_w, "UPDATE trap_alarm_on SET trapvalue_v3='%s' where id=4;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -31063,192 +27637,7 @@ handle_relay4TrapOnAuthPassword(netsnmp_mib_handler *handler,
             
         default:
             // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay4TrapOnAuthPassword\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
-    }
-    mysql_close(&mysql);
-    return ret;
-}
-int
-handle_relay4TrapOnPriv(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
-{
-    int value;
-    int flag;  
-    char sql_w[50];  
-    int ret = SNMP_ERR_NOERROR; 
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         ret = SNMP_ERR_NOACCESS;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    switch(reqinfo->mode) {
-
-        case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT priv FROM trap_alarm_on WHERE id=4;");
-            if (flag) {
-                    netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                    ret = SNMP_ERR_NOACCESS;
-                    break;
-            }
-            res = mysql_store_result(&mysql);
-            if (res != NULL) {
-                 row = mysql_fetch_row(res);
-                 if (row[0] != NULL) {
-                     value = atoi(row[0]);
-                     snmp_set_var_typed_value(requests->requestvb, ASN_INTEGER, &value, sizeof(value));
-                 }
-            }
-            mysql_free_result(res);
-            break;
-
-        case MODE_SET_RESERVE1:
-            ret = netsnmp_check_vb_type(requests->requestvb, ASN_INTEGER);
-            if ( ret != SNMP_ERR_NOERROR ) {
-                netsnmp_set_request_error(reqinfo, requests, ret );
-            }
-            break;
-
-        case MODE_SET_RESERVE2:
-            break;
-
-        case MODE_SET_FREE:
-            break;
-
-        case MODE_SET_ACTION:
-            value = *(requests->requestvb->val.integer);
-            
-            if (value < 0 || value > 1) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
-                ret = SNMP_ERR_WRONGVALUE;
-                break;
-            }
-            
-            sprintf(sql_w, "UPDATE trap_alarm_on SET priv=%d where id=4;", value);
-            flag = mysql_query(&mysql,sql_w);
-                  
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-            }
-            break;
-
-        case MODE_SET_COMMIT:
-            break;
-
-        case MODE_SET_UNDO:
-            break;
-
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay4TrapOnPriv\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
-    }
-    mysql_close(&mysql);
-    return ret;
-}
-int
-handle_relay4TrapOnPrivPassword(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
-{
-    char name[250];
-    int flag;
-    char sql_w[390];    
-    int ret = SNMP_ERR_NOERROR; 
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-    
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         ret = SNMP_ERR_NOACCESS;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    switch(reqinfo->mode) {
-
-        case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT piv_psw FROM trap_alarm_on WHERE id=4");
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-                break;
-            }
-            res = mysql_store_result(&mysql);
-            
-            if (res != NULL) {
-                row = mysql_fetch_row(res);
-                if (row[0] != NULL) {
-                    if (strlen(row[0]) > 249) {
-                        mysql_free_result(res);
-                        netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
-                        ret = SNMP_ERR_WRONGLENGTH;
-                        break;
-                    }
-                    strcpy(name, row[0]);
-                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR, name, strlen(name));
-                }
-                else {
-                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,"",0);
-                }
-                mysql_free_result(res);
-            }
-            break;
-            
-        case MODE_SET_RESERVE1:
-            ret = netsnmp_check_vb_type(requests->requestvb, ASN_OCTET_STR);
-            if ( ret != SNMP_ERR_NOERROR ) {
-                netsnmp_set_request_error(reqinfo, requests, ret );
-            }
-            break;
-
-        case MODE_SET_RESERVE2:
-            break;
-
-        case MODE_SET_FREE:
-            break;
-
-        case MODE_SET_ACTION:
-            if (requests->requestvb->val_len > 249) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
-                ret = SNMP_ERR_WRONGVALUE;
-                break;
-            }
-            
-            memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
-            name[requests->requestvb->val_len] = 0;
-            
-            sprintf(sql_w, "UPDATE trap_alarm_on SET priv_psw='%s' where id=4;", name);
-            flag = mysql_query(&mysql,sql_w);
-                  
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-            }
-            break;
-
-        case MODE_SET_COMMIT:
-            break;
-
-        case MODE_SET_UNDO:
-            break;
-            
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay4TrapOnPrivPassword\n", reqinfo->mode );
+            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay4TrapOnTrapValuev3\n", reqinfo->mode );
             ret = SNMP_ERR_GENERR;
     }
     mysql_close(&mysql);
@@ -31792,202 +28181,6 @@ handle_relay4TrapOffSpecificTrapNum(netsnmp_mib_handler *handler,
     return ret;
 }
 int
-handle_relay4TrapOffSourceIPv1(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
-{
-    char name[20];
-    int flag;
-    char sql_w[370];    
-    int ret = SNMP_ERR_NOERROR; 
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-    
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         ret = SNMP_ERR_NOACCESS;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    switch(reqinfo->mode) {
-
-        case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT source_ip FROM trap_alarm_off WHERE id=4");
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-                break;
-            }
-            res = mysql_store_result(&mysql);
-            
-            if (res != NULL) {
-                row = mysql_fetch_row(res);
-                if (row[0] != NULL) {
-                    if (strlen(row[0]) > 19) {
-                        mysql_free_result(res);
-                        netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
-                        ret = SNMP_ERR_WRONGLENGTH;
-                        break;
-                    }
-                    strcpy(name, row[0]);
-                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR, name, strlen(name));
-                }
-                else {
-                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,"",0);
-                }
-                mysql_free_result(res);
-            }
-            break;
-            
-        case MODE_SET_RESERVE1:
-            ret = netsnmp_check_vb_type(requests->requestvb, ASN_OCTET_STR);
-            if ( ret != SNMP_ERR_NOERROR ) {
-                netsnmp_set_request_error(reqinfo, requests, ret );
-            }
-            break;
-
-        case MODE_SET_RESERVE2:
-            break;
-
-        case MODE_SET_FREE:
-            break;
-
-        case MODE_SET_ACTION:
-            if (requests->requestvb->val_len > 19) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
-                ret = SNMP_ERR_WRONGVALUE;
-                break;
-            }
-            
-            memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
-            name[requests->requestvb->val_len] = 0;
-            
-            sprintf(sql_w, "UPDATE trap_alarm_off SET source_ip='%s' where id=4;", name);
-            flag = mysql_query(&mysql,sql_w);
-                  
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-            }
-            break;
-
-        case MODE_SET_COMMIT:
-            break;
-
-        case MODE_SET_UNDO:
-            break;
-            
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay4TrapOffSourceIPv1\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
-    }
-    mysql_close(&mysql);
-    return ret;
-}
-int
-handle_relay4TrapOffCommunityv1(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
-{
-    char name[20];
-    int flag;
-    char sql_w[370];    
-    int ret = SNMP_ERR_NOERROR; 
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-    
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         ret = SNMP_ERR_NOACCESS;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    switch(reqinfo->mode) {
-
-        case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT community FROM trap_alarm_off WHERE id=4");
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-                break;
-            }
-            res = mysql_store_result(&mysql);
-            
-            if (res != NULL) {
-                row = mysql_fetch_row(res);
-                if (row[0] != NULL) {
-                    if (strlen(row[0]) > 19) {
-                        mysql_free_result(res);
-                        netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
-                        ret = SNMP_ERR_WRONGLENGTH;
-                        break;
-                    }
-                    strcpy(name, row[0]);
-                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR, name, strlen(name));
-                }
-                else {
-                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,"",0);
-                }
-                mysql_free_result(res);
-            }
-            break;
-            
-        case MODE_SET_RESERVE1:
-            ret = netsnmp_check_vb_type(requests->requestvb, ASN_OCTET_STR);
-            if ( ret != SNMP_ERR_NOERROR ) {
-                netsnmp_set_request_error(reqinfo, requests, ret );
-            }
-            break;
-
-        case MODE_SET_RESERVE2:
-            break;
-
-        case MODE_SET_FREE:
-            break;
-
-        case MODE_SET_ACTION:
-            if (requests->requestvb->val_len > 19) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
-                ret = SNMP_ERR_WRONGVALUE;
-                break;
-            }
-            
-            memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
-            name[requests->requestvb->val_len] = 0;
-            
-            sprintf(sql_w, "UPDATE trap_alarm_off SET community='%s' where id=4;", name);
-            flag = mysql_query(&mysql,sql_w);
-                  
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-            }
-            break;
-
-        case MODE_SET_COMMIT:
-            break;
-
-        case MODE_SET_UNDO:
-            break;
-            
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay4TrapOffCommunityv1\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
-    }
-    mysql_close(&mysql);
-    return ret;
-}
-int
 handle_relay4TrapOffTrapOIDv2(netsnmp_mib_handler *handler,
                           netsnmp_handler_registration *reginfo,
                           netsnmp_agent_request_info   *reqinfo,
@@ -32012,7 +28205,7 @@ handle_relay4TrapOffTrapOIDv2(netsnmp_mib_handler *handler,
     switch(reqinfo->mode) {
 
         case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT trap_oid FROM trap_alarm_off WHERE id=4");
+            flag = mysql_query(&mysql, "SELECT trap_oid_v2 FROM trap_alarm_off WHERE id=4");
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
@@ -32062,7 +28255,7 @@ handle_relay4TrapOffTrapOIDv2(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET trap_oid='%s' where id=4;", name);
+            sprintf(sql_w, "UPDATE trap_alarm_off SET trap_oid_v2='%s' where id=4;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -32086,7 +28279,7 @@ handle_relay4TrapOffTrapOIDv2(netsnmp_mib_handler *handler,
     return ret;
 }
 int
-handle_relay4TrapOffTrapValue(netsnmp_mib_handler *handler,
+handle_relay4TrapOffTrapValuev2(netsnmp_mib_handler *handler,
                           netsnmp_handler_registration *reginfo,
                           netsnmp_agent_request_info   *reqinfo,
                           netsnmp_request_info         *requests)
@@ -32110,7 +28303,7 @@ handle_relay4TrapOffTrapValue(netsnmp_mib_handler *handler,
     switch(reqinfo->mode) {
 
         case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT trapvalue FROM trap_alarm_off WHERE id=4");
+            flag = mysql_query(&mysql, "SELECT trapvalue_v2 FROM trap_alarm_off WHERE id=4");
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
@@ -32160,7 +28353,7 @@ handle_relay4TrapOffTrapValue(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET trapvalue='%s' where id=4;", name);
+            sprintf(sql_w, "UPDATE trap_alarm_off SET trapvalue_v2='%s' where id=4;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -32177,14 +28370,14 @@ handle_relay4TrapOffTrapValue(netsnmp_mib_handler *handler,
             
         default:
             // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay4TrapOffTrapValue\n", reqinfo->mode );
+            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay4TrapOffTrapValuev2\n", reqinfo->mode );
             ret = SNMP_ERR_GENERR;
     }
     mysql_close(&mysql);
     return ret;
 }
 int
-handle_relay4TrapOffUsername(netsnmp_mib_handler *handler,
+handle_relay4TrapOffTrapOIDv3(netsnmp_mib_handler *handler,
                           netsnmp_handler_registration *reginfo,
                           netsnmp_agent_request_info   *reqinfo,
                           netsnmp_request_info         *requests)
@@ -32208,7 +28401,7 @@ handle_relay4TrapOffUsername(netsnmp_mib_handler *handler,
     switch(reqinfo->mode) {
 
         case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT username FROM trap_alarm_off WHERE id=4");
+            flag = mysql_query(&mysql, "SELECT trap_oid_v3 FROM trap_alarm_off WHERE id=4");
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
@@ -32258,7 +28451,7 @@ handle_relay4TrapOffUsername(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET username='%s' where id=4;", name);
+            sprintf(sql_w, "UPDATE trap_alarm_off SET trap_oid_v3='%s' where id=4;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -32275,195 +28468,21 @@ handle_relay4TrapOffUsername(netsnmp_mib_handler *handler,
             
         default:
             // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay4TrapOffUsername\n", reqinfo->mode );
+            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay4TrapOffTrapOIDv3\n", reqinfo->mode );
             ret = SNMP_ERR_GENERR;
     }
     mysql_close(&mysql);
     return ret;
 }
 int
-handle_relay4TrapOffSecurityLevel(netsnmp_mib_handler *handler,
+handle_relay4TrapOffTrapValuev3(netsnmp_mib_handler *handler,
                           netsnmp_handler_registration *reginfo,
                           netsnmp_agent_request_info   *reqinfo,
                           netsnmp_request_info         *requests)
 {
-    int value;
-    int flag;  
-    char sql_w[50];  
-    int ret = SNMP_ERR_NOERROR; 
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         ret = SNMP_ERR_NOACCESS;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    switch(reqinfo->mode) {
-
-        case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT security_level FROM trap_alarm_off WHERE id=4;");
-            if (flag) {
-                    netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                    ret = SNMP_ERR_NOACCESS;
-                    break;
-            }
-            res = mysql_store_result(&mysql);
-            if (res != NULL) {
-                 row = mysql_fetch_row(res);
-                 if (row[0] != NULL) {
-                     value = atoi(row[0]);
-                     snmp_set_var_typed_value(requests->requestvb, ASN_INTEGER, &value, sizeof(value));
-                 }
-            }
-            mysql_free_result(res);
-            break;
-
-        case MODE_SET_RESERVE1:
-            ret = netsnmp_check_vb_type(requests->requestvb, ASN_INTEGER);
-            if ( ret != SNMP_ERR_NOERROR ) {
-                netsnmp_set_request_error(reqinfo, requests, ret );
-            }
-            break;
-
-        case MODE_SET_RESERVE2:
-            break;
-
-        case MODE_SET_FREE:
-            break;
-
-        case MODE_SET_ACTION:
-            value = *(requests->requestvb->val.integer);
-            
-            if (value < 0 || value > 2) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
-                ret = SNMP_ERR_WRONGVALUE;
-                break;
-            }
-            
-            sprintf(sql_w, "UPDATE trap_alarm_off SET security_level=%d where id=4;", value);
-            flag = mysql_query(&mysql,sql_w);
-                  
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-            }
-            break;
-
-        case MODE_SET_COMMIT:
-            break;
-
-        case MODE_SET_UNDO:
-            break;
-
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay4TrapOffSecurityLevel\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
-    }
-    mysql_close(&mysql);
-    return ret;
-}
-int
-handle_relay4TrapOffAuth(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
-{
-    int value;
-    int flag;  
-    char sql_w[50];  
-    int ret = SNMP_ERR_NOERROR; 
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         ret = SNMP_ERR_NOACCESS;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    switch(reqinfo->mode) {
-
-        case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT auth FROM trap_alarm_off WHERE id=4;");
-            if (flag) {
-                    netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                    ret = SNMP_ERR_NOACCESS;
-                    break;
-            }
-            res = mysql_store_result(&mysql);
-            if (res != NULL) {
-                 row = mysql_fetch_row(res);
-                 if (row[0] != NULL) {
-                     value = atoi(row[0]);
-                     snmp_set_var_typed_value(requests->requestvb, ASN_INTEGER, &value, sizeof(value));
-                 }
-            }
-            mysql_free_result(res);
-            break;
-
-        case MODE_SET_RESERVE1:
-            ret = netsnmp_check_vb_type(requests->requestvb, ASN_INTEGER);
-            if ( ret != SNMP_ERR_NOERROR ) {
-                netsnmp_set_request_error(reqinfo, requests, ret );
-            }
-            break;
-
-        case MODE_SET_RESERVE2:
-            break;
-
-        case MODE_SET_FREE:
-            break;
-
-        case MODE_SET_ACTION:
-            value = *(requests->requestvb->val.integer);
-            
-            if (value < 0 || value > 1) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
-                ret = SNMP_ERR_WRONGVALUE;
-                break;
-            }
-            
-            sprintf(sql_w, "UPDATE trap_alarm_off SET auth=%d where id=4;", value);
-            flag = mysql_query(&mysql,sql_w);
-                  
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-            }
-            break;
-
-        case MODE_SET_COMMIT:
-            break;
-
-        case MODE_SET_UNDO:
-            break;
-
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay4TrapOffAuth\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
-    }
-    mysql_close(&mysql);
-    return ret;
-}
-int
-handle_relay4TrapOffAuthPassword(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
-{
-    char name[250];
+    char name[100];
     int flag;
-    char sql_w[390];    
+    char sql_w[370];    
     int ret = SNMP_ERR_NOERROR; 
     MYSQL mysql;
     MYSQL_RES *res;
@@ -32480,7 +28499,7 @@ handle_relay4TrapOffAuthPassword(netsnmp_mib_handler *handler,
     switch(reqinfo->mode) {
 
         case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT auth_psw FROM trap_alarm_off WHERE id=4");
+            flag = mysql_query(&mysql, "SELECT trapvalue_v3 FROM trap_alarm_off WHERE id=4");
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
@@ -32491,7 +28510,7 @@ handle_relay4TrapOffAuthPassword(netsnmp_mib_handler *handler,
             if (res != NULL) {
                 row = mysql_fetch_row(res);
                 if (row[0] != NULL) {
-                    if (strlen(row[0]) > 249) {
+                    if (strlen(row[0]) > 99) {
                         mysql_free_result(res);
                         netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
                         ret = SNMP_ERR_WRONGLENGTH;
@@ -32521,7 +28540,7 @@ handle_relay4TrapOffAuthPassword(netsnmp_mib_handler *handler,
             break;
 
         case MODE_SET_ACTION:
-            if (requests->requestvb->val_len > 249) {
+            if (requests->requestvb->val_len > 99) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
                 ret = SNMP_ERR_WRONGVALUE;
                 break;
@@ -32530,7 +28549,7 @@ handle_relay4TrapOffAuthPassword(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET auth_psw='%s' where id=4;", name);
+            sprintf(sql_w, "UPDATE trap_alarm_off SET trapvalue_v3='%s' where id=4;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -32547,192 +28566,7 @@ handle_relay4TrapOffAuthPassword(netsnmp_mib_handler *handler,
             
         default:
             // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay4TrapOffAuthPassword\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
-    }
-    mysql_close(&mysql);
-    return ret;
-}
-int
-handle_relay4TrapOffPriv(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
-{
-    int value;
-    int flag;  
-    char sql_w[50];  
-    int ret = SNMP_ERR_NOERROR; 
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         ret = SNMP_ERR_NOACCESS;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    switch(reqinfo->mode) {
-
-        case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT priv FROM trap_alarm_off WHERE id=4;");
-            if (flag) {
-                    netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                    ret = SNMP_ERR_NOACCESS;
-                    break;
-            }
-            res = mysql_store_result(&mysql);
-            if (res != NULL) {
-                 row = mysql_fetch_row(res);
-                 if (row[0] != NULL) {
-                     value = atoi(row[0]);
-                     snmp_set_var_typed_value(requests->requestvb, ASN_INTEGER, &value, sizeof(value));
-                 }
-            }
-            mysql_free_result(res);
-            break;
-
-        case MODE_SET_RESERVE1:
-            ret = netsnmp_check_vb_type(requests->requestvb, ASN_INTEGER);
-            if ( ret != SNMP_ERR_NOERROR ) {
-                netsnmp_set_request_error(reqinfo, requests, ret );
-            }
-            break;
-
-        case MODE_SET_RESERVE2:
-            break;
-
-        case MODE_SET_FREE:
-            break;
-
-        case MODE_SET_ACTION:
-            value = *(requests->requestvb->val.integer);
-            
-            if (value < 0 || value > 1) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
-                ret = SNMP_ERR_WRONGVALUE;
-                break;
-            }
-            
-            sprintf(sql_w, "UPDATE trap_alarm_off SET priv=%d where id=4;", value);
-            flag = mysql_query(&mysql,sql_w);
-                  
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-            }
-            break;
-
-        case MODE_SET_COMMIT:
-            break;
-
-        case MODE_SET_UNDO:
-            break;
-
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay4TrapOffPriv\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
-    }
-    mysql_close(&mysql);
-    return ret;
-}
-int
-handle_relay4TrapOffPrivPassword(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
-{
-    char name[250];
-    int flag;
-    char sql_w[390];    
-    int ret = SNMP_ERR_NOERROR; 
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-    
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         ret = SNMP_ERR_NOACCESS;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    switch(reqinfo->mode) {
-
-        case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT piv_psw FROM trap_alarm_off WHERE id=4");
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-                break;
-            }
-            res = mysql_store_result(&mysql);
-            
-            if (res != NULL) {
-                row = mysql_fetch_row(res);
-                if (row[0] != NULL) {
-                    if (strlen(row[0]) > 249) {
-                        mysql_free_result(res);
-                        netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
-                        ret = SNMP_ERR_WRONGLENGTH;
-                        break;
-                    }
-                    strcpy(name, row[0]);
-                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR, name, strlen(name));
-                }
-                else {
-                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,"",0);
-                }
-                mysql_free_result(res);
-            }
-            break;
-            
-        case MODE_SET_RESERVE1:
-            ret = netsnmp_check_vb_type(requests->requestvb, ASN_OCTET_STR);
-            if ( ret != SNMP_ERR_NOERROR ) {
-                netsnmp_set_request_error(reqinfo, requests, ret );
-            }
-            break;
-
-        case MODE_SET_RESERVE2:
-            break;
-
-        case MODE_SET_FREE:
-            break;
-
-        case MODE_SET_ACTION:
-            if (requests->requestvb->val_len > 249) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
-                ret = SNMP_ERR_WRONGVALUE;
-                break;
-            }
-            
-            memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
-            name[requests->requestvb->val_len] = 0;
-            
-            sprintf(sql_w, "UPDATE trap_alarm_off SET priv_psw='%s' where id=4;", name);
-            flag = mysql_query(&mysql,sql_w);
-                  
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-            }
-            break;
-
-        case MODE_SET_COMMIT:
-            break;
-
-        case MODE_SET_UNDO:
-            break;
-            
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay4TrapOffPrivPassword\n", reqinfo->mode );
+            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay4TrapOffTrapValue32\n", reqinfo->mode );
             ret = SNMP_ERR_GENERR;
     }
     mysql_close(&mysql);
@@ -33276,202 +29110,6 @@ handle_relay5TrapOnSpecificTrapNum(netsnmp_mib_handler *handler,
     return ret;
 }
 int
-handle_relay5TrapOnSourceIPv1(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
-{
-    char name[20];
-    int flag;
-    char sql_w[370];    
-    int ret = SNMP_ERR_NOERROR; 
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-    
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         ret = SNMP_ERR_NOACCESS;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    switch(reqinfo->mode) {
-
-        case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT source_ip FROM trap_alarm_on WHERE id=5");
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-                break;
-            }
-            res = mysql_store_result(&mysql);
-            
-            if (res != NULL) {
-                row = mysql_fetch_row(res);
-                if (row[0] != NULL) {
-                    if (strlen(row[0]) > 19) {
-                        mysql_free_result(res);
-                        netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
-                        ret = SNMP_ERR_WRONGLENGTH;
-                        break;
-                    }
-                    strcpy(name, row[0]);
-                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR, name, strlen(name));
-                }
-                else {
-                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,"",0);
-                }
-                mysql_free_result(res);
-            }
-            break;
-            
-        case MODE_SET_RESERVE1:
-            ret = netsnmp_check_vb_type(requests->requestvb, ASN_OCTET_STR);
-            if ( ret != SNMP_ERR_NOERROR ) {
-                netsnmp_set_request_error(reqinfo, requests, ret );
-            }
-            break;
-
-        case MODE_SET_RESERVE2:
-            break;
-
-        case MODE_SET_FREE:
-            break;
-
-        case MODE_SET_ACTION:
-            if (requests->requestvb->val_len > 19) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
-                ret = SNMP_ERR_WRONGVALUE;
-                break;
-            }
-            
-            memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
-            name[requests->requestvb->val_len] = 0;
-            
-            sprintf(sql_w, "UPDATE trap_alarm_on SET source_ip='%s' where id=5;", name);
-            flag = mysql_query(&mysql,sql_w);
-                  
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-            }
-            break;
-
-        case MODE_SET_COMMIT:
-            break;
-
-        case MODE_SET_UNDO:
-            break;
-            
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay5TrapOnSourceIPv1\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
-    }
-    mysql_close(&mysql);
-    return ret;
-}
-int
-handle_relay5TrapOnCommunityv1(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
-{
-    char name[20];
-    int flag;
-    char sql_w[370];    
-    int ret = SNMP_ERR_NOERROR; 
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-    
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         ret = SNMP_ERR_NOACCESS;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    switch(reqinfo->mode) {
-
-        case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT community FROM trap_alarm_on WHERE id=5");
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-                break;
-            }
-            res = mysql_store_result(&mysql);
-            
-            if (res != NULL) {
-                row = mysql_fetch_row(res);
-                if (row[0] != NULL) {
-                    if (strlen(row[0]) > 19) {
-                        mysql_free_result(res);
-                        netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
-                        ret = SNMP_ERR_WRONGLENGTH;
-                        break;
-                    }
-                    strcpy(name, row[0]);
-                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR, name, strlen(name));
-                }
-                else {
-                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,"",0);
-                }
-                mysql_free_result(res);
-            }
-            break;
-            
-        case MODE_SET_RESERVE1:
-            ret = netsnmp_check_vb_type(requests->requestvb, ASN_OCTET_STR);
-            if ( ret != SNMP_ERR_NOERROR ) {
-                netsnmp_set_request_error(reqinfo, requests, ret );
-            }
-            break;
-
-        case MODE_SET_RESERVE2:
-            break;
-
-        case MODE_SET_FREE:
-            break;
-
-        case MODE_SET_ACTION:
-            if (requests->requestvb->val_len > 19) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
-                ret = SNMP_ERR_WRONGVALUE;
-                break;
-            }
-            
-            memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
-            name[requests->requestvb->val_len] = 0;
-            
-            sprintf(sql_w, "UPDATE trap_alarm_on SET community='%s' where id=5;", name);
-            flag = mysql_query(&mysql,sql_w);
-                  
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-            }
-            break;
-
-        case MODE_SET_COMMIT:
-            break;
-
-        case MODE_SET_UNDO:
-            break;
-            
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay5TrapOnCommunityv1\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
-    }
-    mysql_close(&mysql);
-    return ret;
-}
-int
 handle_relay5TrapOnTrapOIDv2(netsnmp_mib_handler *handler,
                           netsnmp_handler_registration *reginfo,
                           netsnmp_agent_request_info   *reqinfo,
@@ -33496,7 +29134,7 @@ handle_relay5TrapOnTrapOIDv2(netsnmp_mib_handler *handler,
     switch(reqinfo->mode) {
 
         case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT trap_oid FROM trap_alarm_on WHERE id=5");
+            flag = mysql_query(&mysql, "SELECT trap_oid_v2 FROM trap_alarm_on WHERE id=5");
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
@@ -33546,7 +29184,7 @@ handle_relay5TrapOnTrapOIDv2(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET trap_oid='%s' where id=5;", name);
+            sprintf(sql_w, "UPDATE trap_alarm_on SET trap_oid_v2='%s' where id=5;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -33570,7 +29208,7 @@ handle_relay5TrapOnTrapOIDv2(netsnmp_mib_handler *handler,
     return ret;
 }
 int
-handle_relay5TrapOnTrapValue(netsnmp_mib_handler *handler,
+handle_relay5TrapOnTrapValuev2(netsnmp_mib_handler *handler,
                           netsnmp_handler_registration *reginfo,
                           netsnmp_agent_request_info   *reqinfo,
                           netsnmp_request_info         *requests)
@@ -33594,7 +29232,7 @@ handle_relay5TrapOnTrapValue(netsnmp_mib_handler *handler,
     switch(reqinfo->mode) {
 
         case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT trapvalue FROM trap_alarm_on WHERE id=5");
+            flag = mysql_query(&mysql, "SELECT trapvalue_v2 FROM trap_alarm_on WHERE id=5");
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
@@ -33644,7 +29282,7 @@ handle_relay5TrapOnTrapValue(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET trapvalue='%s' where id=5;", name);
+            sprintf(sql_w, "UPDATE trap_alarm_on SET trapvalue_v2='%s' where id=5;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -33661,14 +29299,14 @@ handle_relay5TrapOnTrapValue(netsnmp_mib_handler *handler,
             
         default:
             // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay5TrapOnTrapValue\n", reqinfo->mode );
+            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay5TrapOnTrapValuev2\n", reqinfo->mode );
             ret = SNMP_ERR_GENERR;
     }
     mysql_close(&mysql);
     return ret;
 }
 int
-handle_relay5TrapOnUsername(netsnmp_mib_handler *handler,
+handle_relay5TrapOnTrapOIDv3(netsnmp_mib_handler *handler,
                           netsnmp_handler_registration *reginfo,
                           netsnmp_agent_request_info   *reqinfo,
                           netsnmp_request_info         *requests)
@@ -33692,7 +29330,7 @@ handle_relay5TrapOnUsername(netsnmp_mib_handler *handler,
     switch(reqinfo->mode) {
 
         case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT username FROM trap_alarm_on WHERE id=5");
+            flag = mysql_query(&mysql, "SELECT trap_oid_v3 FROM trap_alarm_on WHERE id=5");
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
@@ -33742,7 +29380,7 @@ handle_relay5TrapOnUsername(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET username='%s' where id=5;", name);
+            sprintf(sql_w, "UPDATE trap_alarm_on SET trap_oid_v3='%s' where id=5;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -33759,195 +29397,21 @@ handle_relay5TrapOnUsername(netsnmp_mib_handler *handler,
             
         default:
             // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay5TrapOnUsername\n", reqinfo->mode );
+            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay5TrapOnTrapOIDv3\n", reqinfo->mode );
             ret = SNMP_ERR_GENERR;
     }
     mysql_close(&mysql);
     return ret;
 }
 int
-handle_relay5TrapOnSecurityLevel(netsnmp_mib_handler *handler,
+handle_relay5TrapOnTrapValuev3(netsnmp_mib_handler *handler,
                           netsnmp_handler_registration *reginfo,
                           netsnmp_agent_request_info   *reqinfo,
                           netsnmp_request_info         *requests)
 {
-    int value;
-    int flag;  
-    char sql_w[50];  
-    int ret = SNMP_ERR_NOERROR; 
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         ret = SNMP_ERR_NOACCESS;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    switch(reqinfo->mode) {
-
-        case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT security_level FROM trap_alarm_on WHERE id=5;");
-            if (flag) {
-                    netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                    ret = SNMP_ERR_NOACCESS;
-                    break;
-            }
-            res = mysql_store_result(&mysql);
-            if (res != NULL) {
-                 row = mysql_fetch_row(res);
-                 if (row[0] != NULL) {
-                     value = atoi(row[0]);
-                     snmp_set_var_typed_value(requests->requestvb, ASN_INTEGER, &value, sizeof(value));
-                 }
-            }
-            mysql_free_result(res);
-            break;
-
-        case MODE_SET_RESERVE1:
-            ret = netsnmp_check_vb_type(requests->requestvb, ASN_INTEGER);
-            if ( ret != SNMP_ERR_NOERROR ) {
-                netsnmp_set_request_error(reqinfo, requests, ret );
-            }
-            break;
-
-        case MODE_SET_RESERVE2:
-            break;
-
-        case MODE_SET_FREE:
-            break;
-
-        case MODE_SET_ACTION:
-            value = *(requests->requestvb->val.integer);
-            
-            if (value < 0 || value > 2) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
-                ret = SNMP_ERR_WRONGVALUE;
-                break;
-            }
-            
-            sprintf(sql_w, "UPDATE trap_alarm_on SET security_level=%d where id=5;", value);
-            flag = mysql_query(&mysql,sql_w);
-                  
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-            }
-            break;
-
-        case MODE_SET_COMMIT:
-            break;
-
-        case MODE_SET_UNDO:
-            break;
-
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay5TrapOnSecurityLevel\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
-    }
-    mysql_close(&mysql);
-    return ret;
-}
-int
-handle_relay5TrapOnAuth(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
-{
-    int value;
-    int flag;  
-    char sql_w[50];  
-    int ret = SNMP_ERR_NOERROR; 
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         ret = SNMP_ERR_NOACCESS;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    switch(reqinfo->mode) {
-
-        case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT auth FROM trap_alarm_on WHERE id=5;");
-            if (flag) {
-                    netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                    ret = SNMP_ERR_NOACCESS;
-                    break;
-            }
-            res = mysql_store_result(&mysql);
-            if (res != NULL) {
-                 row = mysql_fetch_row(res);
-                 if (row[0] != NULL) {
-                     value = atoi(row[0]);
-                     snmp_set_var_typed_value(requests->requestvb, ASN_INTEGER, &value, sizeof(value));
-                 }
-            }
-            mysql_free_result(res);
-            break;
-
-        case MODE_SET_RESERVE1:
-            ret = netsnmp_check_vb_type(requests->requestvb, ASN_INTEGER);
-            if ( ret != SNMP_ERR_NOERROR ) {
-                netsnmp_set_request_error(reqinfo, requests, ret );
-            }
-            break;
-
-        case MODE_SET_RESERVE2:
-            break;
-
-        case MODE_SET_FREE:
-            break;
-
-        case MODE_SET_ACTION:
-            value = *(requests->requestvb->val.integer);
-            
-            if (value < 0 || value > 1) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
-                ret = SNMP_ERR_WRONGVALUE;
-                break;
-            }
-            
-            sprintf(sql_w, "UPDATE trap_alarm_on SET auth=%d where id=5;", value);
-            flag = mysql_query(&mysql,sql_w);
-                  
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-            }
-            break;
-
-        case MODE_SET_COMMIT:
-            break;
-
-        case MODE_SET_UNDO:
-            break;
-
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay5TrapOnAuth\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
-    }
-    mysql_close(&mysql);
-    return ret;
-}
-int
-handle_relay5TrapOnAuthPassword(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
-{
-    char name[250];
+    char name[100];
     int flag;
-    char sql_w[390];    
+    char sql_w[370];    
     int ret = SNMP_ERR_NOERROR; 
     MYSQL mysql;
     MYSQL_RES *res;
@@ -33964,7 +29428,7 @@ handle_relay5TrapOnAuthPassword(netsnmp_mib_handler *handler,
     switch(reqinfo->mode) {
 
         case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT auth_psw FROM trap_alarm_on WHERE id=5");
+            flag = mysql_query(&mysql, "SELECT trapvalue_v3 FROM trap_alarm_on WHERE id=5");
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
@@ -33975,7 +29439,7 @@ handle_relay5TrapOnAuthPassword(netsnmp_mib_handler *handler,
             if (res != NULL) {
                 row = mysql_fetch_row(res);
                 if (row[0] != NULL) {
-                    if (strlen(row[0]) > 249) {
+                    if (strlen(row[0]) > 99) {
                         mysql_free_result(res);
                         netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
                         ret = SNMP_ERR_WRONGLENGTH;
@@ -34005,7 +29469,7 @@ handle_relay5TrapOnAuthPassword(netsnmp_mib_handler *handler,
             break;
 
         case MODE_SET_ACTION:
-            if (requests->requestvb->val_len > 249) {
+            if (requests->requestvb->val_len > 99) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
                 ret = SNMP_ERR_WRONGVALUE;
                 break;
@@ -34014,7 +29478,7 @@ handle_relay5TrapOnAuthPassword(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET auth_psw='%s' where id=5;", name);
+            sprintf(sql_w, "UPDATE trap_alarm_on SET trapvalue_v3='%s' where id=5;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -34031,192 +29495,7 @@ handle_relay5TrapOnAuthPassword(netsnmp_mib_handler *handler,
             
         default:
             // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay5TrapOnAuthPassword\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
-    }
-    mysql_close(&mysql);
-    return ret;
-}
-int
-handle_relay5TrapOnPriv(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
-{
-    int value;
-    int flag;  
-    char sql_w[50];  
-    int ret = SNMP_ERR_NOERROR; 
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         ret = SNMP_ERR_NOACCESS;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    switch(reqinfo->mode) {
-
-        case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT priv FROM trap_alarm_on WHERE id=5;");
-            if (flag) {
-                    netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                    ret = SNMP_ERR_NOACCESS;
-                    break;
-            }
-            res = mysql_store_result(&mysql);
-            if (res != NULL) {
-                 row = mysql_fetch_row(res);
-                 if (row[0] != NULL) {
-                     value = atoi(row[0]);
-                     snmp_set_var_typed_value(requests->requestvb, ASN_INTEGER, &value, sizeof(value));
-                 }
-            }
-            mysql_free_result(res);
-            break;
-
-        case MODE_SET_RESERVE1:
-            ret = netsnmp_check_vb_type(requests->requestvb, ASN_INTEGER);
-            if ( ret != SNMP_ERR_NOERROR ) {
-                netsnmp_set_request_error(reqinfo, requests, ret );
-            }
-            break;
-
-        case MODE_SET_RESERVE2:
-            break;
-
-        case MODE_SET_FREE:
-            break;
-
-        case MODE_SET_ACTION:
-            value = *(requests->requestvb->val.integer);
-            
-            if (value < 0 || value > 1) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
-                ret = SNMP_ERR_WRONGVALUE;
-                break;
-            }
-            
-            sprintf(sql_w, "UPDATE trap_alarm_on SET priv=%d where id=5;", value);
-            flag = mysql_query(&mysql,sql_w);
-                  
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-            }
-            break;
-
-        case MODE_SET_COMMIT:
-            break;
-
-        case MODE_SET_UNDO:
-            break;
-
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay5TrapOnPriv\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
-    }
-    mysql_close(&mysql);
-    return ret;
-}
-int
-handle_relay5TrapOnPrivPassword(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
-{
-    char name[250];
-    int flag;
-    char sql_w[390];    
-    int ret = SNMP_ERR_NOERROR; 
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-    
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         ret = SNMP_ERR_NOACCESS;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    switch(reqinfo->mode) {
-
-        case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT piv_psw FROM trap_alarm_on WHERE id=5");
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-                break;
-            }
-            res = mysql_store_result(&mysql);
-            
-            if (res != NULL) {
-                row = mysql_fetch_row(res);
-                if (row[0] != NULL) {
-                    if (strlen(row[0]) > 249) {
-                        mysql_free_result(res);
-                        netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
-                        ret = SNMP_ERR_WRONGLENGTH;
-                        break;
-                    }
-                    strcpy(name, row[0]);
-                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR, name, strlen(name));
-                }
-                else {
-                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,"",0);
-                }
-                mysql_free_result(res);
-            }
-            break;
-            
-        case MODE_SET_RESERVE1:
-            ret = netsnmp_check_vb_type(requests->requestvb, ASN_OCTET_STR);
-            if ( ret != SNMP_ERR_NOERROR ) {
-                netsnmp_set_request_error(reqinfo, requests, ret );
-            }
-            break;
-
-        case MODE_SET_RESERVE2:
-            break;
-
-        case MODE_SET_FREE:
-            break;
-
-        case MODE_SET_ACTION:
-            if (requests->requestvb->val_len > 249) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
-                ret = SNMP_ERR_WRONGVALUE;
-                break;
-            }
-            
-            memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
-            name[requests->requestvb->val_len] = 0;
-            
-            sprintf(sql_w, "UPDATE trap_alarm_on SET priv_psw='%s' where id=5;", name);
-            flag = mysql_query(&mysql,sql_w);
-                  
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-            }
-            break;
-
-        case MODE_SET_COMMIT:
-            break;
-
-        case MODE_SET_UNDO:
-            break;
-            
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay5TrapOnPrivPassword\n", reqinfo->mode );
+            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay5TrapOnTrapValuev3\n", reqinfo->mode );
             ret = SNMP_ERR_GENERR;
     }
     mysql_close(&mysql);
@@ -34760,202 +30039,6 @@ handle_relay5TrapOffSpecificTrapNum(netsnmp_mib_handler *handler,
     return ret;
 }
 int
-handle_relay5TrapOffSourceIPv1(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
-{
-    char name[20];
-    int flag;
-    char sql_w[370];    
-    int ret = SNMP_ERR_NOERROR; 
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-    
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         ret = SNMP_ERR_NOACCESS;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    switch(reqinfo->mode) {
-
-        case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT source_ip FROM trap_alarm_off WHERE id=5");
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-                break;
-            }
-            res = mysql_store_result(&mysql);
-            
-            if (res != NULL) {
-                row = mysql_fetch_row(res);
-                if (row[0] != NULL) {
-                    if (strlen(row[0]) > 19) {
-                        mysql_free_result(res);
-                        netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
-                        ret = SNMP_ERR_WRONGLENGTH;
-                        break;
-                    }
-                    strcpy(name, row[0]);
-                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR, name, strlen(name));
-                }
-                else {
-                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,"",0);
-                }
-                mysql_free_result(res);
-            }
-            break;
-            
-        case MODE_SET_RESERVE1:
-            ret = netsnmp_check_vb_type(requests->requestvb, ASN_OCTET_STR);
-            if ( ret != SNMP_ERR_NOERROR ) {
-                netsnmp_set_request_error(reqinfo, requests, ret );
-            }
-            break;
-
-        case MODE_SET_RESERVE2:
-            break;
-
-        case MODE_SET_FREE:
-            break;
-
-        case MODE_SET_ACTION:
-            if (requests->requestvb->val_len > 19) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
-                ret = SNMP_ERR_WRONGVALUE;
-                break;
-            }
-            
-            memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
-            name[requests->requestvb->val_len] = 0;
-            
-            sprintf(sql_w, "UPDATE trap_alarm_off SET source_ip='%s' where id=5;", name);
-            flag = mysql_query(&mysql,sql_w);
-                  
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-            }
-            break;
-
-        case MODE_SET_COMMIT:
-            break;
-
-        case MODE_SET_UNDO:
-            break;
-            
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay5TrapOffSourceIPv1\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
-    }
-    mysql_close(&mysql);
-    return ret;
-}
-int
-handle_relay5TrapOffCommunityv1(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
-{
-    char name[20];
-    int flag;
-    char sql_w[370];    
-    int ret = SNMP_ERR_NOERROR; 
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-    
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         ret = SNMP_ERR_NOACCESS;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    switch(reqinfo->mode) {
-
-        case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT community FROM trap_alarm_off WHERE id=5");
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-                break;
-            }
-            res = mysql_store_result(&mysql);
-            
-            if (res != NULL) {
-                row = mysql_fetch_row(res);
-                if (row[0] != NULL) {
-                    if (strlen(row[0]) > 19) {
-                        mysql_free_result(res);
-                        netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
-                        ret = SNMP_ERR_WRONGLENGTH;
-                        break;
-                    }
-                    strcpy(name, row[0]);
-                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR, name, strlen(name));
-                }
-                else {
-                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,"",0);
-                }
-                mysql_free_result(res);
-            }
-            break;
-            
-        case MODE_SET_RESERVE1:
-            ret = netsnmp_check_vb_type(requests->requestvb, ASN_OCTET_STR);
-            if ( ret != SNMP_ERR_NOERROR ) {
-                netsnmp_set_request_error(reqinfo, requests, ret );
-            }
-            break;
-
-        case MODE_SET_RESERVE2:
-            break;
-
-        case MODE_SET_FREE:
-            break;
-
-        case MODE_SET_ACTION:
-            if (requests->requestvb->val_len > 19) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
-                ret = SNMP_ERR_WRONGVALUE;
-                break;
-            }
-            
-            memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
-            name[requests->requestvb->val_len] = 0;
-            
-            sprintf(sql_w, "UPDATE trap_alarm_off SET community='%s' where id=5;", name);
-            flag = mysql_query(&mysql,sql_w);
-                  
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-            }
-            break;
-
-        case MODE_SET_COMMIT:
-            break;
-
-        case MODE_SET_UNDO:
-            break;
-            
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay5TrapOffCommunityv1\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
-    }
-    mysql_close(&mysql);
-    return ret;
-}
-int
 handle_relay5TrapOffTrapOIDv2(netsnmp_mib_handler *handler,
                           netsnmp_handler_registration *reginfo,
                           netsnmp_agent_request_info   *reqinfo,
@@ -34980,7 +30063,7 @@ handle_relay5TrapOffTrapOIDv2(netsnmp_mib_handler *handler,
     switch(reqinfo->mode) {
 
         case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT trap_oid FROM trap_alarm_off WHERE id=5");
+            flag = mysql_query(&mysql, "SELECT trap_oid_v2 FROM trap_alarm_off WHERE id=5");
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
@@ -35030,7 +30113,7 @@ handle_relay5TrapOffTrapOIDv2(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET trap_oid='%s' where id=5;", name);
+            sprintf(sql_w, "UPDATE trap_alarm_off SET trap_oid_v2='%s' where id=5;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -35054,7 +30137,7 @@ handle_relay5TrapOffTrapOIDv2(netsnmp_mib_handler *handler,
     return ret;
 }
 int
-handle_relay5TrapOffTrapValue(netsnmp_mib_handler *handler,
+handle_relay5TrapOffTrapValuev2(netsnmp_mib_handler *handler,
                           netsnmp_handler_registration *reginfo,
                           netsnmp_agent_request_info   *reqinfo,
                           netsnmp_request_info         *requests)
@@ -35078,7 +30161,7 @@ handle_relay5TrapOffTrapValue(netsnmp_mib_handler *handler,
     switch(reqinfo->mode) {
 
         case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT trapvalue FROM trap_alarm_off WHERE id=5");
+            flag = mysql_query(&mysql, "SELECT trapvalue_v2 FROM trap_alarm_off WHERE id=5");
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
@@ -35128,7 +30211,7 @@ handle_relay5TrapOffTrapValue(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET trapvalue='%s' where id=5;", name);
+            sprintf(sql_w, "UPDATE trap_alarm_off SET trapvalue_v2='%s' where id=5;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -35145,14 +30228,14 @@ handle_relay5TrapOffTrapValue(netsnmp_mib_handler *handler,
             
         default:
             // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay5TrapOffTrapValue\n", reqinfo->mode );
+            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay5TrapOffTrapValuev2\n", reqinfo->mode );
             ret = SNMP_ERR_GENERR;
     }
     mysql_close(&mysql);
     return ret;
 }
 int
-handle_relay5TrapOffUsername(netsnmp_mib_handler *handler,
+handle_relay5TrapOffTrapOIDv3(netsnmp_mib_handler *handler,
                           netsnmp_handler_registration *reginfo,
                           netsnmp_agent_request_info   *reqinfo,
                           netsnmp_request_info         *requests)
@@ -35176,7 +30259,7 @@ handle_relay5TrapOffUsername(netsnmp_mib_handler *handler,
     switch(reqinfo->mode) {
 
         case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT username FROM trap_alarm_off WHERE id=5");
+            flag = mysql_query(&mysql, "SELECT trap_oid_v3 FROM trap_alarm_off WHERE id=5");
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
@@ -35226,7 +30309,7 @@ handle_relay5TrapOffUsername(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET username='%s' where id=5;", name);
+            sprintf(sql_w, "UPDATE trap_alarm_off SET trap_oid_v3='%s' where id=5;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -35243,195 +30326,21 @@ handle_relay5TrapOffUsername(netsnmp_mib_handler *handler,
             
         default:
             // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay5TrapOffUsername\n", reqinfo->mode );
+            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay5TrapOffTrapOIDv3\n", reqinfo->mode );
             ret = SNMP_ERR_GENERR;
     }
     mysql_close(&mysql);
     return ret;
 }
 int
-handle_relay5TrapOffSecurityLevel(netsnmp_mib_handler *handler,
+handle_relay5TrapOffTrapValuev3(netsnmp_mib_handler *handler,
                           netsnmp_handler_registration *reginfo,
                           netsnmp_agent_request_info   *reqinfo,
                           netsnmp_request_info         *requests)
 {
-    int value;
-    int flag;  
-    char sql_w[50];  
-    int ret = SNMP_ERR_NOERROR; 
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         ret = SNMP_ERR_NOACCESS;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    switch(reqinfo->mode) {
-
-        case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT security_level FROM trap_alarm_off WHERE id=5;");
-            if (flag) {
-                    netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                    ret = SNMP_ERR_NOACCESS;
-                    break;
-            }
-            res = mysql_store_result(&mysql);
-            if (res != NULL) {
-                 row = mysql_fetch_row(res);
-                 if (row[0] != NULL) {
-                     value = atoi(row[0]);
-                     snmp_set_var_typed_value(requests->requestvb, ASN_INTEGER, &value, sizeof(value));
-                 }
-            }
-            mysql_free_result(res);
-            break;
-
-        case MODE_SET_RESERVE1:
-            ret = netsnmp_check_vb_type(requests->requestvb, ASN_INTEGER);
-            if ( ret != SNMP_ERR_NOERROR ) {
-                netsnmp_set_request_error(reqinfo, requests, ret );
-            }
-            break;
-
-        case MODE_SET_RESERVE2:
-            break;
-
-        case MODE_SET_FREE:
-            break;
-
-        case MODE_SET_ACTION:
-            value = *(requests->requestvb->val.integer);
-            
-            if (value < 0 || value > 2) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
-                ret = SNMP_ERR_WRONGVALUE;
-                break;
-            }
-            
-            sprintf(sql_w, "UPDATE trap_alarm_off SET security_level=%d where id=5;", value);
-            flag = mysql_query(&mysql,sql_w);
-                  
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-            }
-            break;
-
-        case MODE_SET_COMMIT:
-            break;
-
-        case MODE_SET_UNDO:
-            break;
-
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay5TrapOffSecurityLevel\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
-    }
-    mysql_close(&mysql);
-    return ret;
-}
-int
-handle_relay5TrapOffAuth(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
-{
-    int value;
-    int flag;  
-    char sql_w[50];  
-    int ret = SNMP_ERR_NOERROR; 
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         ret = SNMP_ERR_NOACCESS;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    switch(reqinfo->mode) {
-
-        case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT auth FROM trap_alarm_off WHERE id=5;");
-            if (flag) {
-                    netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                    ret = SNMP_ERR_NOACCESS;
-                    break;
-            }
-            res = mysql_store_result(&mysql);
-            if (res != NULL) {
-                 row = mysql_fetch_row(res);
-                 if (row[0] != NULL) {
-                     value = atoi(row[0]);
-                     snmp_set_var_typed_value(requests->requestvb, ASN_INTEGER, &value, sizeof(value));
-                 }
-            }
-            mysql_free_result(res);
-            break;
-
-        case MODE_SET_RESERVE1:
-            ret = netsnmp_check_vb_type(requests->requestvb, ASN_INTEGER);
-            if ( ret != SNMP_ERR_NOERROR ) {
-                netsnmp_set_request_error(reqinfo, requests, ret );
-            }
-            break;
-
-        case MODE_SET_RESERVE2:
-            break;
-
-        case MODE_SET_FREE:
-            break;
-
-        case MODE_SET_ACTION:
-            value = *(requests->requestvb->val.integer);
-            
-            if (value < 0 || value > 1) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
-                ret = SNMP_ERR_WRONGVALUE;
-                break;
-            }
-            
-            sprintf(sql_w, "UPDATE trap_alarm_off SET auth=%d where id=5;", value);
-            flag = mysql_query(&mysql,sql_w);
-                  
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-            }
-            break;
-
-        case MODE_SET_COMMIT:
-            break;
-
-        case MODE_SET_UNDO:
-            break;
-
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay5TrapOffAuth\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
-    }
-    mysql_close(&mysql);
-    return ret;
-}
-int
-handle_relay5TrapOffAuthPassword(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
-{
-    char name[250];
+    char name[100];
     int flag;
-    char sql_w[390];    
+    char sql_w[370];    
     int ret = SNMP_ERR_NOERROR; 
     MYSQL mysql;
     MYSQL_RES *res;
@@ -35448,7 +30357,7 @@ handle_relay5TrapOffAuthPassword(netsnmp_mib_handler *handler,
     switch(reqinfo->mode) {
 
         case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT auth_psw FROM trap_alarm_off WHERE id=5");
+            flag = mysql_query(&mysql, "SELECT trapvalue_v3 FROM trap_alarm_off WHERE id=5");
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
@@ -35459,7 +30368,7 @@ handle_relay5TrapOffAuthPassword(netsnmp_mib_handler *handler,
             if (res != NULL) {
                 row = mysql_fetch_row(res);
                 if (row[0] != NULL) {
-                    if (strlen(row[0]) > 249) {
+                    if (strlen(row[0]) > 99) {
                         mysql_free_result(res);
                         netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
                         ret = SNMP_ERR_WRONGLENGTH;
@@ -35489,7 +30398,7 @@ handle_relay5TrapOffAuthPassword(netsnmp_mib_handler *handler,
             break;
 
         case MODE_SET_ACTION:
-            if (requests->requestvb->val_len > 249) {
+            if (requests->requestvb->val_len > 99) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
                 ret = SNMP_ERR_WRONGVALUE;
                 break;
@@ -35498,7 +30407,7 @@ handle_relay5TrapOffAuthPassword(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET auth_psw='%s' where id=5;", name);
+            sprintf(sql_w, "UPDATE trap_alarm_off SET trapvalue_v3='%s' where id=5;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -35515,198 +30424,12 @@ handle_relay5TrapOffAuthPassword(netsnmp_mib_handler *handler,
             
         default:
             // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay5TrapOffAuthPassword\n", reqinfo->mode );
+            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay5TrapOffTrapValuev3\n", reqinfo->mode );
             ret = SNMP_ERR_GENERR;
     }
     mysql_close(&mysql);
     return ret;
 }
-int
-handle_relay5TrapOffPriv(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
-{
-    int value;
-    int flag;  
-    char sql_w[50];  
-    int ret = SNMP_ERR_NOERROR; 
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         ret = SNMP_ERR_NOACCESS;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    switch(reqinfo->mode) {
-
-        case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT priv FROM trap_alarm_off WHERE id=5;");
-            if (flag) {
-                    netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                    ret = SNMP_ERR_NOACCESS;
-                    break;
-            }
-            res = mysql_store_result(&mysql);
-            if (res != NULL) {
-                 row = mysql_fetch_row(res);
-                 if (row[0] != NULL) {
-                     value = atoi(row[0]);
-                     snmp_set_var_typed_value(requests->requestvb, ASN_INTEGER, &value, sizeof(value));
-                 }
-            }
-            mysql_free_result(res);
-            break;
-
-        case MODE_SET_RESERVE1:
-            ret = netsnmp_check_vb_type(requests->requestvb, ASN_INTEGER);
-            if ( ret != SNMP_ERR_NOERROR ) {
-                netsnmp_set_request_error(reqinfo, requests, ret );
-            }
-            break;
-
-        case MODE_SET_RESERVE2:
-            break;
-
-        case MODE_SET_FREE:
-            break;
-
-        case MODE_SET_ACTION:
-            value = *(requests->requestvb->val.integer);
-            
-            if (value < 0 || value > 1) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
-                ret = SNMP_ERR_WRONGVALUE;
-                break;
-            }
-            
-            sprintf(sql_w, "UPDATE trap_alarm_off SET priv=%d where id=5;", value);
-            flag = mysql_query(&mysql,sql_w);
-                  
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-            }
-            break;
-
-        case MODE_SET_COMMIT:
-            break;
-
-        case MODE_SET_UNDO:
-            break;
-
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay5TrapOffPriv\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
-    }
-    mysql_close(&mysql);
-    return ret;
-}
-int
-handle_relay5TrapOffPrivPassword(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
-{
-    char name[250];
-    int flag;
-    char sql_w[390];    
-    int ret = SNMP_ERR_NOERROR; 
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-    
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         ret = SNMP_ERR_NOACCESS;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    switch(reqinfo->mode) {
-
-        case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT piv_psw FROM trap_alarm_off WHERE id=5");
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-                break;
-            }
-            res = mysql_store_result(&mysql);
-            
-            if (res != NULL) {
-                row = mysql_fetch_row(res);
-                if (row[0] != NULL) {
-                    if (strlen(row[0]) > 249) {
-                        mysql_free_result(res);
-                        netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
-                        ret = SNMP_ERR_WRONGLENGTH;
-                        break;
-                    }
-                    strcpy(name, row[0]);
-                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR, name, strlen(name));
-                }
-                else {
-                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,"",0);
-                }
-                mysql_free_result(res);
-            }
-            break;
-            
-        case MODE_SET_RESERVE1:
-            ret = netsnmp_check_vb_type(requests->requestvb, ASN_OCTET_STR);
-            if ( ret != SNMP_ERR_NOERROR ) {
-                netsnmp_set_request_error(reqinfo, requests, ret );
-            }
-            break;
-
-        case MODE_SET_RESERVE2:
-            break;
-
-        case MODE_SET_FREE:
-            break;
-
-        case MODE_SET_ACTION:
-            if (requests->requestvb->val_len > 249) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
-                ret = SNMP_ERR_WRONGVALUE;
-                break;
-            }
-            
-            memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
-            name[requests->requestvb->val_len] = 0;
-            
-            sprintf(sql_w, "UPDATE trap_alarm_off SET priv_psw='%s' where id=5;", name);
-            flag = mysql_query(&mysql,sql_w);
-                  
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-            }
-            break;
-
-        case MODE_SET_COMMIT:
-            break;
-
-        case MODE_SET_UNDO:
-            break;
-            
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay5TrapOffPrivPassword\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
-    }
-    mysql_close(&mysql);
-    return ret;
-}
-
 int
 handle_relay6EnableTrapon(netsnmp_mib_handler *handler,
                           netsnmp_handler_registration *reginfo,
@@ -36245,202 +30968,6 @@ handle_relay6TrapOnSpecificTrapNum(netsnmp_mib_handler *handler,
     return ret;
 }
 int
-handle_relay6TrapOnSourceIPv1(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
-{
-    char name[20];
-    int flag;
-    char sql_w[370];    
-    int ret = SNMP_ERR_NOERROR; 
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-    
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         ret = SNMP_ERR_NOACCESS;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    switch(reqinfo->mode) {
-
-        case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT source_ip FROM trap_alarm_on WHERE id=6");
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-                break;
-            }
-            res = mysql_store_result(&mysql);
-            
-            if (res != NULL) {
-                row = mysql_fetch_row(res);
-                if (row[0] != NULL) {
-                    if (strlen(row[0]) > 19) {
-                        mysql_free_result(res);
-                        netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
-                        ret = SNMP_ERR_WRONGLENGTH;
-                        break;
-                    }
-                    strcpy(name, row[0]);
-                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR, name, strlen(name));
-                }
-                else {
-                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,"",0);
-                }
-                mysql_free_result(res);
-            }
-            break;
-            
-        case MODE_SET_RESERVE1:
-            ret = netsnmp_check_vb_type(requests->requestvb, ASN_OCTET_STR);
-            if ( ret != SNMP_ERR_NOERROR ) {
-                netsnmp_set_request_error(reqinfo, requests, ret );
-            }
-            break;
-
-        case MODE_SET_RESERVE2:
-            break;
-
-        case MODE_SET_FREE:
-            break;
-
-        case MODE_SET_ACTION:
-            if (requests->requestvb->val_len > 19) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
-                ret = SNMP_ERR_WRONGVALUE;
-                break;
-            }
-            
-            memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
-            name[requests->requestvb->val_len] = 0;
-            
-            sprintf(sql_w, "UPDATE trap_alarm_on SET source_ip='%s' where id=6;", name);
-            flag = mysql_query(&mysql,sql_w);
-                  
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-            }
-            break;
-
-        case MODE_SET_COMMIT:
-            break;
-
-        case MODE_SET_UNDO:
-            break;
-            
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay6TrapOnSourceIPv1\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
-    }
-    mysql_close(&mysql);
-    return ret;
-}
-int
-handle_relay6TrapOnCommunityv1(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
-{
-    char name[20];
-    int flag;
-    char sql_w[370];    
-    int ret = SNMP_ERR_NOERROR; 
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-    
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         ret = SNMP_ERR_NOACCESS;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    switch(reqinfo->mode) {
-
-        case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT community FROM trap_alarm_on WHERE id=6");
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-                break;
-            }
-            res = mysql_store_result(&mysql);
-            
-            if (res != NULL) {
-                row = mysql_fetch_row(res);
-                if (row[0] != NULL) {
-                    if (strlen(row[0]) > 19) {
-                        mysql_free_result(res);
-                        netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
-                        ret = SNMP_ERR_WRONGLENGTH;
-                        break;
-                    }
-                    strcpy(name, row[0]);
-                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR, name, strlen(name));
-                }
-                else {
-                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,"",0);
-                }
-                mysql_free_result(res);
-            }
-            break;
-            
-        case MODE_SET_RESERVE1:
-            ret = netsnmp_check_vb_type(requests->requestvb, ASN_OCTET_STR);
-            if ( ret != SNMP_ERR_NOERROR ) {
-                netsnmp_set_request_error(reqinfo, requests, ret );
-            }
-            break;
-
-        case MODE_SET_RESERVE2:
-            break;
-
-        case MODE_SET_FREE:
-            break;
-
-        case MODE_SET_ACTION:
-            if (requests->requestvb->val_len > 19) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
-                ret = SNMP_ERR_WRONGVALUE;
-                break;
-            }
-            
-            memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
-            name[requests->requestvb->val_len] = 0;
-            
-            sprintf(sql_w, "UPDATE trap_alarm_on SET community='%s' where id=6;", name);
-            flag = mysql_query(&mysql,sql_w);
-                  
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-            }
-            break;
-
-        case MODE_SET_COMMIT:
-            break;
-
-        case MODE_SET_UNDO:
-            break;
-            
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay6TrapOnCommunityv1\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
-    }
-    mysql_close(&mysql);
-    return ret;
-}
-int
 handle_relay6TrapOnTrapOIDv2(netsnmp_mib_handler *handler,
                           netsnmp_handler_registration *reginfo,
                           netsnmp_agent_request_info   *reqinfo,
@@ -36465,7 +30992,7 @@ handle_relay6TrapOnTrapOIDv2(netsnmp_mib_handler *handler,
     switch(reqinfo->mode) {
 
         case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT trap_oid FROM trap_alarm_on WHERE id=6");
+            flag = mysql_query(&mysql, "SELECT trap_oid_v2 FROM trap_alarm_on WHERE id=6");
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
@@ -36515,7 +31042,7 @@ handle_relay6TrapOnTrapOIDv2(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET trap_oid='%s' where id=6;", name);
+            sprintf(sql_w, "UPDATE trap_alarm_on SET trap_oid_v2='%s' where id=6;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -36539,7 +31066,7 @@ handle_relay6TrapOnTrapOIDv2(netsnmp_mib_handler *handler,
     return ret;
 }
 int
-handle_relay6TrapOnTrapValue(netsnmp_mib_handler *handler,
+handle_relay6TrapOnTrapValuev2(netsnmp_mib_handler *handler,
                           netsnmp_handler_registration *reginfo,
                           netsnmp_agent_request_info   *reqinfo,
                           netsnmp_request_info         *requests)
@@ -36563,7 +31090,7 @@ handle_relay6TrapOnTrapValue(netsnmp_mib_handler *handler,
     switch(reqinfo->mode) {
 
         case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT trapvalue FROM trap_alarm_on WHERE id=6");
+            flag = mysql_query(&mysql, "SELECT trapvalue_v2 FROM trap_alarm_on WHERE id=6");
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
@@ -36613,7 +31140,7 @@ handle_relay6TrapOnTrapValue(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET trapvalue='%s' where id=6;", name);
+            sprintf(sql_w, "UPDATE trap_alarm_on SET trapvalue_v2='%s' where id=6;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -36630,14 +31157,14 @@ handle_relay6TrapOnTrapValue(netsnmp_mib_handler *handler,
             
         default:
             // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay6TrapOnTrapValue\n", reqinfo->mode );
+            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay6TrapOnTrapValuev2\n", reqinfo->mode );
             ret = SNMP_ERR_GENERR;
     }
     mysql_close(&mysql);
     return ret;
 }
 int
-handle_relay6TrapOnUsername(netsnmp_mib_handler *handler,
+handle_relay6TrapOnTrapOIDv3(netsnmp_mib_handler *handler,
                           netsnmp_handler_registration *reginfo,
                           netsnmp_agent_request_info   *reqinfo,
                           netsnmp_request_info         *requests)
@@ -36661,7 +31188,7 @@ handle_relay6TrapOnUsername(netsnmp_mib_handler *handler,
     switch(reqinfo->mode) {
 
         case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT username FROM trap_alarm_on WHERE id=6");
+            flag = mysql_query(&mysql, "SELECT trap_oid_v3 FROM trap_alarm_on WHERE id=6");
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
@@ -36711,7 +31238,7 @@ handle_relay6TrapOnUsername(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET username='%s' where id=6;", name);
+            sprintf(sql_w, "UPDATE trap_alarm_on SET trap_oid_v3='%s' where id=6;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -36728,195 +31255,21 @@ handle_relay6TrapOnUsername(netsnmp_mib_handler *handler,
             
         default:
             // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay6TrapOnUsername\n", reqinfo->mode );
+            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay6TrapOnTrapOIDv3\n", reqinfo->mode );
             ret = SNMP_ERR_GENERR;
     }
     mysql_close(&mysql);
     return ret;
 }
 int
-handle_relay6TrapOnSecurityLevel(netsnmp_mib_handler *handler,
+handle_relay6TrapOnTrapValuev3(netsnmp_mib_handler *handler,
                           netsnmp_handler_registration *reginfo,
                           netsnmp_agent_request_info   *reqinfo,
                           netsnmp_request_info         *requests)
 {
-    int value;
-    int flag;  
-    char sql_w[50];  
-    int ret = SNMP_ERR_NOERROR; 
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         ret = SNMP_ERR_NOACCESS;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    switch(reqinfo->mode) {
-
-        case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT security_level FROM trap_alarm_on WHERE id=6;");
-            if (flag) {
-                    netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                    ret = SNMP_ERR_NOACCESS;
-                    break;
-            }
-            res = mysql_store_result(&mysql);
-            if (res != NULL) {
-                 row = mysql_fetch_row(res);
-                 if (row[0] != NULL) {
-                     value = atoi(row[0]);
-                     snmp_set_var_typed_value(requests->requestvb, ASN_INTEGER, &value, sizeof(value));
-                 }
-            }
-            mysql_free_result(res);
-            break;
-
-        case MODE_SET_RESERVE1:
-            ret = netsnmp_check_vb_type(requests->requestvb, ASN_INTEGER);
-            if ( ret != SNMP_ERR_NOERROR ) {
-                netsnmp_set_request_error(reqinfo, requests, ret );
-            }
-            break;
-
-        case MODE_SET_RESERVE2:
-            break;
-
-        case MODE_SET_FREE:
-            break;
-
-        case MODE_SET_ACTION:
-            value = *(requests->requestvb->val.integer);
-            
-            if (value < 0 || value > 2) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
-                ret = SNMP_ERR_WRONGVALUE;
-                break;
-            }
-            
-            sprintf(sql_w, "UPDATE trap_alarm_on SET security_level=%d where id=6;", value);
-            flag = mysql_query(&mysql,sql_w);
-                  
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-            }
-            break;
-
-        case MODE_SET_COMMIT:
-            break;
-
-        case MODE_SET_UNDO:
-            break;
-
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay6TrapOnSecurityLevel\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
-    }
-    mysql_close(&mysql);
-    return ret;
-}
-int
-handle_relay6TrapOnAuth(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
-{
-    int value;
-    int flag;  
-    char sql_w[50];  
-    int ret = SNMP_ERR_NOERROR; 
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         ret = SNMP_ERR_NOACCESS;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    switch(reqinfo->mode) {
-
-        case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT auth FROM trap_alarm_on WHERE id=6;");
-            if (flag) {
-                    netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                    ret = SNMP_ERR_NOACCESS;
-                    break;
-            }
-            res = mysql_store_result(&mysql);
-            if (res != NULL) {
-                 row = mysql_fetch_row(res);
-                 if (row[0] != NULL) {
-                     value = atoi(row[0]);
-                     snmp_set_var_typed_value(requests->requestvb, ASN_INTEGER, &value, sizeof(value));
-                 }
-            }
-            mysql_free_result(res);
-            break;
-
-        case MODE_SET_RESERVE1:
-            ret = netsnmp_check_vb_type(requests->requestvb, ASN_INTEGER);
-            if ( ret != SNMP_ERR_NOERROR ) {
-                netsnmp_set_request_error(reqinfo, requests, ret );
-            }
-            break;
-
-        case MODE_SET_RESERVE2:
-            break;
-
-        case MODE_SET_FREE:
-            break;
-
-        case MODE_SET_ACTION:
-            value = *(requests->requestvb->val.integer);
-            
-            if (value < 0 || value > 1) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
-                ret = SNMP_ERR_WRONGVALUE;
-                break;
-            }
-            
-            sprintf(sql_w, "UPDATE trap_alarm_on SET auth=%d where id=6;", value);
-            flag = mysql_query(&mysql,sql_w);
-                  
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-            }
-            break;
-
-        case MODE_SET_COMMIT:
-            break;
-
-        case MODE_SET_UNDO:
-            break;
-
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay6TrapOnAuth\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
-    }
-    mysql_close(&mysql);
-    return ret;
-}
-int
-handle_relay6TrapOnAuthPassword(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
-{
-    char name[250];
+    char name[100];
     int flag;
-    char sql_w[390];    
+    char sql_w[370];    
     int ret = SNMP_ERR_NOERROR; 
     MYSQL mysql;
     MYSQL_RES *res;
@@ -36933,7 +31286,7 @@ handle_relay6TrapOnAuthPassword(netsnmp_mib_handler *handler,
     switch(reqinfo->mode) {
 
         case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT auth_psw FROM trap_alarm_on WHERE id=6");
+            flag = mysql_query(&mysql, "SELECT trapvalue_v3 FROM trap_alarm_on WHERE id=6");
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
@@ -36944,7 +31297,7 @@ handle_relay6TrapOnAuthPassword(netsnmp_mib_handler *handler,
             if (res != NULL) {
                 row = mysql_fetch_row(res);
                 if (row[0] != NULL) {
-                    if (strlen(row[0]) > 249) {
+                    if (strlen(row[0]) > 99) {
                         mysql_free_result(res);
                         netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
                         ret = SNMP_ERR_WRONGLENGTH;
@@ -36974,7 +31327,7 @@ handle_relay6TrapOnAuthPassword(netsnmp_mib_handler *handler,
             break;
 
         case MODE_SET_ACTION:
-            if (requests->requestvb->val_len > 249) {
+            if (requests->requestvb->val_len > 99) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
                 ret = SNMP_ERR_WRONGVALUE;
                 break;
@@ -36983,7 +31336,7 @@ handle_relay6TrapOnAuthPassword(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET auth_psw='%s' where id=6;", name);
+            sprintf(sql_w, "UPDATE trap_alarm_on SET trapvalue_v3='%s' where id=6;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -37000,192 +31353,7 @@ handle_relay6TrapOnAuthPassword(netsnmp_mib_handler *handler,
             
         default:
             // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay6TrapOnAuthPassword\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
-    }
-    mysql_close(&mysql);
-    return ret;
-}
-int
-handle_relay6TrapOnPriv(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
-{
-    int value;
-    int flag;  
-    char sql_w[50];  
-    int ret = SNMP_ERR_NOERROR; 
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         ret = SNMP_ERR_NOACCESS;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    switch(reqinfo->mode) {
-
-        case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT priv FROM trap_alarm_on WHERE id=6;");
-            if (flag) {
-                    netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                    ret = SNMP_ERR_NOACCESS;
-                    break;
-            }
-            res = mysql_store_result(&mysql);
-            if (res != NULL) {
-                 row = mysql_fetch_row(res);
-                 if (row[0] != NULL) {
-                     value = atoi(row[0]);
-                     snmp_set_var_typed_value(requests->requestvb, ASN_INTEGER, &value, sizeof(value));
-                 }
-            }
-            mysql_free_result(res);
-            break;
-
-        case MODE_SET_RESERVE1:
-            ret = netsnmp_check_vb_type(requests->requestvb, ASN_INTEGER);
-            if ( ret != SNMP_ERR_NOERROR ) {
-                netsnmp_set_request_error(reqinfo, requests, ret );
-            }
-            break;
-
-        case MODE_SET_RESERVE2:
-            break;
-
-        case MODE_SET_FREE:
-            break;
-
-        case MODE_SET_ACTION:
-            value = *(requests->requestvb->val.integer);
-            
-            if (value < 0 || value > 1) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
-                ret = SNMP_ERR_WRONGVALUE;
-                break;
-            }
-            
-            sprintf(sql_w, "UPDATE trap_alarm_on SET priv=%d where id=6;", value);
-            flag = mysql_query(&mysql,sql_w);
-                  
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-            }
-            break;
-
-        case MODE_SET_COMMIT:
-            break;
-
-        case MODE_SET_UNDO:
-            break;
-
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay6TrapOnPriv\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
-    }
-    mysql_close(&mysql);
-    return ret;
-}
-int
-handle_relay6TrapOnPrivPassword(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
-{
-    char name[250];
-    int flag;
-    char sql_w[390];    
-    int ret = SNMP_ERR_NOERROR; 
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-    
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         ret = SNMP_ERR_NOACCESS;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    switch(reqinfo->mode) {
-
-        case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT piv_psw FROM trap_alarm_on WHERE id=6");
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-                break;
-            }
-            res = mysql_store_result(&mysql);
-            
-            if (res != NULL) {
-                row = mysql_fetch_row(res);
-                if (row[0] != NULL) {
-                    if (strlen(row[0]) > 249) {
-                        mysql_free_result(res);
-                        netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
-                        ret = SNMP_ERR_WRONGLENGTH;
-                        break;
-                    }
-                    strcpy(name, row[0]);
-                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR, name, strlen(name));
-                }
-                else {
-                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,"",0);
-                }
-                mysql_free_result(res);
-            }
-            break;
-            
-        case MODE_SET_RESERVE1:
-            ret = netsnmp_check_vb_type(requests->requestvb, ASN_OCTET_STR);
-            if ( ret != SNMP_ERR_NOERROR ) {
-                netsnmp_set_request_error(reqinfo, requests, ret );
-            }
-            break;
-
-        case MODE_SET_RESERVE2:
-            break;
-
-        case MODE_SET_FREE:
-            break;
-
-        case MODE_SET_ACTION:
-            if (requests->requestvb->val_len > 249) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
-                ret = SNMP_ERR_WRONGVALUE;
-                break;
-            }
-            
-            memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
-            name[requests->requestvb->val_len] = 0;
-            
-            sprintf(sql_w, "UPDATE trap_alarm_on SET priv_psw='%s' where id=6;", name);
-            flag = mysql_query(&mysql,sql_w);
-                  
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-            }
-            break;
-
-        case MODE_SET_COMMIT:
-            break;
-
-        case MODE_SET_UNDO:
-            break;
-            
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay6TrapOnPrivPassword\n", reqinfo->mode );
+            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay6TrapOnTrapValuev3\n", reqinfo->mode );
             ret = SNMP_ERR_GENERR;
     }
     mysql_close(&mysql);
@@ -37729,202 +31897,6 @@ handle_relay6TrapOffSpecificTrapNum(netsnmp_mib_handler *handler,
     return ret;
 }
 int
-handle_relay6TrapOffSourceIPv1(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
-{
-    char name[20];
-    int flag;
-    char sql_w[370];    
-    int ret = SNMP_ERR_NOERROR; 
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-    
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         ret = SNMP_ERR_NOACCESS;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    switch(reqinfo->mode) {
-
-        case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT source_ip FROM trap_alarm_off WHERE id=6");
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-                break;
-            }
-            res = mysql_store_result(&mysql);
-            
-            if (res != NULL) {
-                row = mysql_fetch_row(res);
-                if (row[0] != NULL) {
-                    if (strlen(row[0]) > 19) {
-                        mysql_free_result(res);
-                        netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
-                        ret = SNMP_ERR_WRONGLENGTH;
-                        break;
-                    }
-                    strcpy(name, row[0]);
-                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR, name, strlen(name));
-                }
-                else {
-                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,"",0);
-                }
-                mysql_free_result(res);
-            }
-            break;
-            
-        case MODE_SET_RESERVE1:
-            ret = netsnmp_check_vb_type(requests->requestvb, ASN_OCTET_STR);
-            if ( ret != SNMP_ERR_NOERROR ) {
-                netsnmp_set_request_error(reqinfo, requests, ret );
-            }
-            break;
-
-        case MODE_SET_RESERVE2:
-            break;
-
-        case MODE_SET_FREE:
-            break;
-
-        case MODE_SET_ACTION:
-            if (requests->requestvb->val_len > 19) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
-                ret = SNMP_ERR_WRONGVALUE;
-                break;
-            }
-            
-            memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
-            name[requests->requestvb->val_len] = 0;
-            
-            sprintf(sql_w, "UPDATE trap_alarm_off SET source_ip='%s' where id=6;", name);
-            flag = mysql_query(&mysql,sql_w);
-                  
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-            }
-            break;
-
-        case MODE_SET_COMMIT:
-            break;
-
-        case MODE_SET_UNDO:
-            break;
-            
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay6TrapOffSourceIPv1\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
-    }
-    mysql_close(&mysql);
-    return ret;
-}
-int
-handle_relay6TrapOffCommunityv1(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
-{
-    char name[20];
-    int flag;
-    char sql_w[370];    
-    int ret = SNMP_ERR_NOERROR; 
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-    
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         ret = SNMP_ERR_NOACCESS;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    switch(reqinfo->mode) {
-
-        case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT community FROM trap_alarm_off WHERE id=6");
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-                break;
-            }
-            res = mysql_store_result(&mysql);
-            
-            if (res != NULL) {
-                row = mysql_fetch_row(res);
-                if (row[0] != NULL) {
-                    if (strlen(row[0]) > 19) {
-                        mysql_free_result(res);
-                        netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
-                        ret = SNMP_ERR_WRONGLENGTH;
-                        break;
-                    }
-                    strcpy(name, row[0]);
-                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR, name, strlen(name));
-                }
-                else {
-                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,"",0);
-                }
-                mysql_free_result(res);
-            }
-            break;
-            
-        case MODE_SET_RESERVE1:
-            ret = netsnmp_check_vb_type(requests->requestvb, ASN_OCTET_STR);
-            if ( ret != SNMP_ERR_NOERROR ) {
-                netsnmp_set_request_error(reqinfo, requests, ret );
-            }
-            break;
-
-        case MODE_SET_RESERVE2:
-            break;
-
-        case MODE_SET_FREE:
-            break;
-
-        case MODE_SET_ACTION:
-            if (requests->requestvb->val_len > 19) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
-                ret = SNMP_ERR_WRONGVALUE;
-                break;
-            }
-            
-            memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
-            name[requests->requestvb->val_len] = 0;
-            
-            sprintf(sql_w, "UPDATE trap_alarm_off SET community='%s' where id=6;", name);
-            flag = mysql_query(&mysql,sql_w);
-                  
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-            }
-            break;
-
-        case MODE_SET_COMMIT:
-            break;
-
-        case MODE_SET_UNDO:
-            break;
-            
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay6TrapOffCommunityv1\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
-    }
-    mysql_close(&mysql);
-    return ret;
-}
-int
 handle_relay6TrapOffTrapOIDv2(netsnmp_mib_handler *handler,
                           netsnmp_handler_registration *reginfo,
                           netsnmp_agent_request_info   *reqinfo,
@@ -37949,7 +31921,7 @@ handle_relay6TrapOffTrapOIDv2(netsnmp_mib_handler *handler,
     switch(reqinfo->mode) {
 
         case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT trap_oid FROM trap_alarm_off WHERE id=6");
+            flag = mysql_query(&mysql, "SELECT trap_oid_v2 FROM trap_alarm_off WHERE id=6");
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
@@ -37999,7 +31971,7 @@ handle_relay6TrapOffTrapOIDv2(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET trap_oid='%s' where id=6;", name);
+            sprintf(sql_w, "UPDATE trap_alarm_off SET trap_oid_v2='%s' where id=6;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -38023,7 +31995,7 @@ handle_relay6TrapOffTrapOIDv2(netsnmp_mib_handler *handler,
     return ret;
 }
 int
-handle_relay6TrapOffTrapValue(netsnmp_mib_handler *handler,
+handle_relay6TrapOffTrapValuev2(netsnmp_mib_handler *handler,
                           netsnmp_handler_registration *reginfo,
                           netsnmp_agent_request_info   *reqinfo,
                           netsnmp_request_info         *requests)
@@ -38047,7 +32019,7 @@ handle_relay6TrapOffTrapValue(netsnmp_mib_handler *handler,
     switch(reqinfo->mode) {
 
         case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT trapvalue FROM trap_alarm_off WHERE id=6");
+            flag = mysql_query(&mysql, "SELECT trapvalue_v2 FROM trap_alarm_off WHERE id=6");
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
@@ -38097,7 +32069,7 @@ handle_relay6TrapOffTrapValue(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET trapvalue='%s' where id=6;", name);
+            sprintf(sql_w, "UPDATE trap_alarm_off SET trapvalue_v2='%s' where id=6;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -38114,14 +32086,14 @@ handle_relay6TrapOffTrapValue(netsnmp_mib_handler *handler,
             
         default:
             // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay6TrapOffTrapValue\n", reqinfo->mode );
+            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay6TrapOffTrapValuev2\n", reqinfo->mode );
             ret = SNMP_ERR_GENERR;
     }
     mysql_close(&mysql);
     return ret;
 }
 int
-handle_relay6TrapOffUsername(netsnmp_mib_handler *handler,
+handle_relay6TrapOffTrapOIDv3(netsnmp_mib_handler *handler,
                           netsnmp_handler_registration *reginfo,
                           netsnmp_agent_request_info   *reqinfo,
                           netsnmp_request_info         *requests)
@@ -38145,7 +32117,7 @@ handle_relay6TrapOffUsername(netsnmp_mib_handler *handler,
     switch(reqinfo->mode) {
 
         case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT username FROM trap_alarm_off WHERE id=6");
+            flag = mysql_query(&mysql, "SELECT trap_oid_v3 FROM trap_alarm_off WHERE id=6");
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
@@ -38195,7 +32167,7 @@ handle_relay6TrapOffUsername(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET username='%s' where id=6;", name);
+            sprintf(sql_w, "UPDATE trap_alarm_off SET trap_oid_v3='%s' where id=6;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -38212,195 +32184,21 @@ handle_relay6TrapOffUsername(netsnmp_mib_handler *handler,
             
         default:
             // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay6TrapOffUsername\n", reqinfo->mode );
+            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay6TrapOffTrapOIDv3\n", reqinfo->mode );
             ret = SNMP_ERR_GENERR;
     }
     mysql_close(&mysql);
     return ret;
 }
 int
-handle_relay6TrapOffSecurityLevel(netsnmp_mib_handler *handler,
+handle_relay6TrapOffTrapValuev3(netsnmp_mib_handler *handler,
                           netsnmp_handler_registration *reginfo,
                           netsnmp_agent_request_info   *reqinfo,
                           netsnmp_request_info         *requests)
 {
-    int value;
-    int flag;  
-    char sql_w[50];  
-    int ret = SNMP_ERR_NOERROR; 
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         ret = SNMP_ERR_NOACCESS;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    switch(reqinfo->mode) {
-
-        case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT security_level FROM trap_alarm_off WHERE id=6;");
-            if (flag) {
-                    netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                    ret = SNMP_ERR_NOACCESS;
-                    break;
-            }
-            res = mysql_store_result(&mysql);
-            if (res != NULL) {
-                 row = mysql_fetch_row(res);
-                 if (row[0] != NULL) {
-                     value = atoi(row[0]);
-                     snmp_set_var_typed_value(requests->requestvb, ASN_INTEGER, &value, sizeof(value));
-                 }
-            }
-            mysql_free_result(res);
-            break;
-
-        case MODE_SET_RESERVE1:
-            ret = netsnmp_check_vb_type(requests->requestvb, ASN_INTEGER);
-            if ( ret != SNMP_ERR_NOERROR ) {
-                netsnmp_set_request_error(reqinfo, requests, ret );
-            }
-            break;
-
-        case MODE_SET_RESERVE2:
-            break;
-
-        case MODE_SET_FREE:
-            break;
-
-        case MODE_SET_ACTION:
-            value = *(requests->requestvb->val.integer);
-            
-            if (value < 0 || value > 2) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
-                ret = SNMP_ERR_WRONGVALUE;
-                break;
-            }
-            
-            sprintf(sql_w, "UPDATE trap_alarm_off SET security_level=%d where id=6;", value);
-            flag = mysql_query(&mysql,sql_w);
-                  
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-            }
-            break;
-
-        case MODE_SET_COMMIT:
-            break;
-
-        case MODE_SET_UNDO:
-            break;
-
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay6TrapOffSecurityLevel\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
-    }
-    mysql_close(&mysql);
-    return ret;
-}
-int
-handle_relay6TrapOffAuth(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
-{
-    int value;
-    int flag;  
-    char sql_w[50];  
-    int ret = SNMP_ERR_NOERROR; 
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         ret = SNMP_ERR_NOACCESS;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    switch(reqinfo->mode) {
-
-        case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT auth FROM trap_alarm_off WHERE id=6;");
-            if (flag) {
-                    netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                    ret = SNMP_ERR_NOACCESS;
-                    break;
-            }
-            res = mysql_store_result(&mysql);
-            if (res != NULL) {
-                 row = mysql_fetch_row(res);
-                 if (row[0] != NULL) {
-                     value = atoi(row[0]);
-                     snmp_set_var_typed_value(requests->requestvb, ASN_INTEGER, &value, sizeof(value));
-                 }
-            }
-            mysql_free_result(res);
-            break;
-
-        case MODE_SET_RESERVE1:
-            ret = netsnmp_check_vb_type(requests->requestvb, ASN_INTEGER);
-            if ( ret != SNMP_ERR_NOERROR ) {
-                netsnmp_set_request_error(reqinfo, requests, ret );
-            }
-            break;
-
-        case MODE_SET_RESERVE2:
-            break;
-
-        case MODE_SET_FREE:
-            break;
-
-        case MODE_SET_ACTION:
-            value = *(requests->requestvb->val.integer);
-            
-            if (value < 0 || value > 1) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
-                ret = SNMP_ERR_WRONGVALUE;
-                break;
-            }
-            
-            sprintf(sql_w, "UPDATE trap_alarm_off SET auth=%d where id=6;", value);
-            flag = mysql_query(&mysql,sql_w);
-                  
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-            }
-            break;
-
-        case MODE_SET_COMMIT:
-            break;
-
-        case MODE_SET_UNDO:
-            break;
-
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay6TrapOffAuth\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
-    }
-    mysql_close(&mysql);
-    return ret;
-}
-int
-handle_relay6TrapOffAuthPassword(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
-{
-    char name[250];
+    char name[100];
     int flag;
-    char sql_w[390];    
+    char sql_w[370];    
     int ret = SNMP_ERR_NOERROR; 
     MYSQL mysql;
     MYSQL_RES *res;
@@ -38417,7 +32215,7 @@ handle_relay6TrapOffAuthPassword(netsnmp_mib_handler *handler,
     switch(reqinfo->mode) {
 
         case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT auth_psw FROM trap_alarm_off WHERE id=6");
+            flag = mysql_query(&mysql, "SELECT trapvalue_v3 FROM trap_alarm_off WHERE id=6");
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
@@ -38428,7 +32226,7 @@ handle_relay6TrapOffAuthPassword(netsnmp_mib_handler *handler,
             if (res != NULL) {
                 row = mysql_fetch_row(res);
                 if (row[0] != NULL) {
-                    if (strlen(row[0]) > 249) {
+                    if (strlen(row[0]) > 99) {
                         mysql_free_result(res);
                         netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
                         ret = SNMP_ERR_WRONGLENGTH;
@@ -38458,7 +32256,7 @@ handle_relay6TrapOffAuthPassword(netsnmp_mib_handler *handler,
             break;
 
         case MODE_SET_ACTION:
-            if (requests->requestvb->val_len > 249) {
+            if (requests->requestvb->val_len > 99) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
                 ret = SNMP_ERR_WRONGVALUE;
                 break;
@@ -38467,7 +32265,7 @@ handle_relay6TrapOffAuthPassword(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET auth_psw='%s' where id=6;", name);
+            sprintf(sql_w, "UPDATE trap_alarm_off SET trapvalue_v3='%s' where id=6;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -38484,198 +32282,12 @@ handle_relay6TrapOffAuthPassword(netsnmp_mib_handler *handler,
             
         default:
             // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay6TrapOffAuthPassword\n", reqinfo->mode );
+            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay6TrapOffTrapValuev3\n", reqinfo->mode );
             ret = SNMP_ERR_GENERR;
     }
     mysql_close(&mysql);
     return ret;
 }
-int
-handle_relay6TrapOffPriv(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
-{
-    int value;
-    int flag;  
-    char sql_w[50];  
-    int ret = SNMP_ERR_NOERROR; 
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         ret = SNMP_ERR_NOACCESS;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    switch(reqinfo->mode) {
-
-        case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT priv FROM trap_alarm_off WHERE id=6;");
-            if (flag) {
-                    netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                    ret = SNMP_ERR_NOACCESS;
-                    break;
-            }
-            res = mysql_store_result(&mysql);
-            if (res != NULL) {
-                 row = mysql_fetch_row(res);
-                 if (row[0] != NULL) {
-                     value = atoi(row[0]);
-                     snmp_set_var_typed_value(requests->requestvb, ASN_INTEGER, &value, sizeof(value));
-                 }
-            }
-            mysql_free_result(res);
-            break;
-
-        case MODE_SET_RESERVE1:
-            ret = netsnmp_check_vb_type(requests->requestvb, ASN_INTEGER);
-            if ( ret != SNMP_ERR_NOERROR ) {
-                netsnmp_set_request_error(reqinfo, requests, ret );
-            }
-            break;
-
-        case MODE_SET_RESERVE2:
-            break;
-
-        case MODE_SET_FREE:
-            break;
-
-        case MODE_SET_ACTION:
-            value = *(requests->requestvb->val.integer);
-            
-            if (value < 0 || value > 1) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
-                ret = SNMP_ERR_WRONGVALUE;
-                break;
-            }
-            
-            sprintf(sql_w, "UPDATE trap_alarm_off SET priv=%d where id=6;", value);
-            flag = mysql_query(&mysql,sql_w);
-                  
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-            }
-            break;
-
-        case MODE_SET_COMMIT:
-            break;
-
-        case MODE_SET_UNDO:
-            break;
-
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay6TrapOffPriv\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
-    }
-    mysql_close(&mysql);
-    return ret;
-}
-int
-handle_relay6TrapOffPrivPassword(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
-{
-    char name[250];
-    int flag;
-    char sql_w[390];    
-    int ret = SNMP_ERR_NOERROR; 
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-    
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         ret = SNMP_ERR_NOACCESS;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    switch(reqinfo->mode) {
-
-        case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT piv_psw FROM trap_alarm_off WHERE id=6");
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-                break;
-            }
-            res = mysql_store_result(&mysql);
-            
-            if (res != NULL) {
-                row = mysql_fetch_row(res);
-                if (row[0] != NULL) {
-                    if (strlen(row[0]) > 249) {
-                        mysql_free_result(res);
-                        netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
-                        ret = SNMP_ERR_WRONGLENGTH;
-                        break;
-                    }
-                    strcpy(name, row[0]);
-                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR, name, strlen(name));
-                }
-                else {
-                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,"",0);
-                }
-                mysql_free_result(res);
-            }
-            break;
-            
-        case MODE_SET_RESERVE1:
-            ret = netsnmp_check_vb_type(requests->requestvb, ASN_OCTET_STR);
-            if ( ret != SNMP_ERR_NOERROR ) {
-                netsnmp_set_request_error(reqinfo, requests, ret );
-            }
-            break;
-
-        case MODE_SET_RESERVE2:
-            break;
-
-        case MODE_SET_FREE:
-            break;
-
-        case MODE_SET_ACTION:
-            if (requests->requestvb->val_len > 249) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
-                ret = SNMP_ERR_WRONGVALUE;
-                break;
-            }
-            
-            memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
-            name[requests->requestvb->val_len] = 0;
-            
-            sprintf(sql_w, "UPDATE trap_alarm_off SET priv_psw='%s' where id=6;", name);
-            flag = mysql_query(&mysql,sql_w);
-                  
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-            }
-            break;
-
-        case MODE_SET_COMMIT:
-            break;
-
-        case MODE_SET_UNDO:
-            break;
-            
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay6TrapOffPrivPassword\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
-    }
-    mysql_close(&mysql);
-    return ret;
-}
-
 int
 handle_relay7EnableTrapon(netsnmp_mib_handler *handler,
                           netsnmp_handler_registration *reginfo,
@@ -39214,202 +32826,6 @@ handle_relay7TrapOnSpecificTrapNum(netsnmp_mib_handler *handler,
     return ret;
 }
 int
-handle_relay7TrapOnSourceIPv1(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
-{
-    char name[20];
-    int flag;
-    char sql_w[370];    
-    int ret = SNMP_ERR_NOERROR; 
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-    
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         ret = SNMP_ERR_NOACCESS;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    switch(reqinfo->mode) {
-
-        case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT source_ip FROM trap_alarm_on WHERE id=7");
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-                break;
-            }
-            res = mysql_store_result(&mysql);
-            
-            if (res != NULL) {
-                row = mysql_fetch_row(res);
-                if (row[0] != NULL) {
-                    if (strlen(row[0]) > 19) {
-                        mysql_free_result(res);
-                        netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
-                        ret = SNMP_ERR_WRONGLENGTH;
-                        break;
-                    }
-                    strcpy(name, row[0]);
-                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR, name, strlen(name));
-                }
-                else {
-                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,"",0);
-                }
-                mysql_free_result(res);
-            }
-            break;
-            
-        case MODE_SET_RESERVE1:
-            ret = netsnmp_check_vb_type(requests->requestvb, ASN_OCTET_STR);
-            if ( ret != SNMP_ERR_NOERROR ) {
-                netsnmp_set_request_error(reqinfo, requests, ret );
-            }
-            break;
-
-        case MODE_SET_RESERVE2:
-            break;
-
-        case MODE_SET_FREE:
-            break;
-
-        case MODE_SET_ACTION:
-            if (requests->requestvb->val_len > 19) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
-                ret = SNMP_ERR_WRONGVALUE;
-                break;
-            }
-            
-            memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
-            name[requests->requestvb->val_len] = 0;
-            
-            sprintf(sql_w, "UPDATE trap_alarm_on SET source_ip='%s' where id=7;", name);
-            flag = mysql_query(&mysql,sql_w);
-                  
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-            }
-            break;
-
-        case MODE_SET_COMMIT:
-            break;
-
-        case MODE_SET_UNDO:
-            break;
-            
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay7TrapOnSourceIPv1\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
-    }
-    mysql_close(&mysql);
-    return ret;
-}
-int
-handle_relay7TrapOnCommunityv1(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
-{
-    char name[20];
-    int flag;
-    char sql_w[370];    
-    int ret = SNMP_ERR_NOERROR; 
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-    
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         ret = SNMP_ERR_NOACCESS;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    switch(reqinfo->mode) {
-
-        case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT community FROM trap_alarm_on WHERE id=7");
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-                break;
-            }
-            res = mysql_store_result(&mysql);
-            
-            if (res != NULL) {
-                row = mysql_fetch_row(res);
-                if (row[0] != NULL) {
-                    if (strlen(row[0]) > 19) {
-                        mysql_free_result(res);
-                        netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
-                        ret = SNMP_ERR_WRONGLENGTH;
-                        break;
-                    }
-                    strcpy(name, row[0]);
-                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR, name, strlen(name));
-                }
-                else {
-                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,"",0);
-                }
-                mysql_free_result(res);
-            }
-            break;
-            
-        case MODE_SET_RESERVE1:
-            ret = netsnmp_check_vb_type(requests->requestvb, ASN_OCTET_STR);
-            if ( ret != SNMP_ERR_NOERROR ) {
-                netsnmp_set_request_error(reqinfo, requests, ret );
-            }
-            break;
-
-        case MODE_SET_RESERVE2:
-            break;
-
-        case MODE_SET_FREE:
-            break;
-
-        case MODE_SET_ACTION:
-            if (requests->requestvb->val_len > 19) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
-                ret = SNMP_ERR_WRONGVALUE;
-                break;
-            }
-            
-            memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
-            name[requests->requestvb->val_len] = 0;
-            
-            sprintf(sql_w, "UPDATE trap_alarm_on SET community='%s' where id=7;", name);
-            flag = mysql_query(&mysql,sql_w);
-                  
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-            }
-            break;
-
-        case MODE_SET_COMMIT:
-            break;
-
-        case MODE_SET_UNDO:
-            break;
-            
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay7TrapOnCommunityv1\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
-    }
-    mysql_close(&mysql);
-    return ret;
-}
-int
 handle_relay7TrapOnTrapOIDv2(netsnmp_mib_handler *handler,
                           netsnmp_handler_registration *reginfo,
                           netsnmp_agent_request_info   *reqinfo,
@@ -39434,7 +32850,7 @@ handle_relay7TrapOnTrapOIDv2(netsnmp_mib_handler *handler,
     switch(reqinfo->mode) {
 
         case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT trap_oid FROM trap_alarm_on WHERE id=7");
+            flag = mysql_query(&mysql, "SELECT trap_oid_v2 FROM trap_alarm_on WHERE id=7");
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
@@ -39484,7 +32900,7 @@ handle_relay7TrapOnTrapOIDv2(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET trap_oid='%s' where id=7;", name);
+            sprintf(sql_w, "UPDATE trap_alarm_on SET trap_oid_v2='%s' where id=7;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -39508,7 +32924,7 @@ handle_relay7TrapOnTrapOIDv2(netsnmp_mib_handler *handler,
     return ret;
 }
 int
-handle_relay7TrapOnTrapValue(netsnmp_mib_handler *handler,
+handle_relay7TrapOnTrapValuev2(netsnmp_mib_handler *handler,
                           netsnmp_handler_registration *reginfo,
                           netsnmp_agent_request_info   *reqinfo,
                           netsnmp_request_info         *requests)
@@ -39532,7 +32948,7 @@ handle_relay7TrapOnTrapValue(netsnmp_mib_handler *handler,
     switch(reqinfo->mode) {
 
         case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT trapvalue FROM trap_alarm_on WHERE id=7");
+            flag = mysql_query(&mysql, "SELECT trapvalue_v2 FROM trap_alarm_on WHERE id=7");
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
@@ -39582,7 +32998,7 @@ handle_relay7TrapOnTrapValue(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET trapvalue='%s' where id=7;", name);
+            sprintf(sql_w, "UPDATE trap_alarm_on SET trapvalue_v2='%s' where id=7;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -39599,14 +33015,14 @@ handle_relay7TrapOnTrapValue(netsnmp_mib_handler *handler,
             
         default:
             // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay7TrapOnTrapValue\n", reqinfo->mode );
+            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay7TrapOnTrapValuev2\n", reqinfo->mode );
             ret = SNMP_ERR_GENERR;
     }
     mysql_close(&mysql);
     return ret;
 }
 int
-handle_relay7TrapOnUsername(netsnmp_mib_handler *handler,
+handle_relay7TrapOnTrapOIDv3(netsnmp_mib_handler *handler,
                           netsnmp_handler_registration *reginfo,
                           netsnmp_agent_request_info   *reqinfo,
                           netsnmp_request_info         *requests)
@@ -39630,7 +33046,7 @@ handle_relay7TrapOnUsername(netsnmp_mib_handler *handler,
     switch(reqinfo->mode) {
 
         case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT username FROM trap_alarm_on WHERE id=7");
+            flag = mysql_query(&mysql, "SELECT trap_oid_v3 FROM trap_alarm_on WHERE id=7");
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
@@ -39680,7 +33096,7 @@ handle_relay7TrapOnUsername(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET username='%s' where id=7;", name);
+            sprintf(sql_w, "UPDATE trap_alarm_on SET trap_oid_v3='%s' where id=7;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -39697,195 +33113,21 @@ handle_relay7TrapOnUsername(netsnmp_mib_handler *handler,
             
         default:
             // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay7TrapOnUsername\n", reqinfo->mode );
+            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay7TrapOnTrapOIDv3\n", reqinfo->mode );
             ret = SNMP_ERR_GENERR;
     }
     mysql_close(&mysql);
     return ret;
 }
 int
-handle_relay7TrapOnSecurityLevel(netsnmp_mib_handler *handler,
+handle_relay7TrapOnTrapValuev3(netsnmp_mib_handler *handler,
                           netsnmp_handler_registration *reginfo,
                           netsnmp_agent_request_info   *reqinfo,
                           netsnmp_request_info         *requests)
 {
-    int value;
-    int flag;  
-    char sql_w[50];  
-    int ret = SNMP_ERR_NOERROR; 
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         ret = SNMP_ERR_NOACCESS;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    switch(reqinfo->mode) {
-
-        case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT security_level FROM trap_alarm_on WHERE id=7;");
-            if (flag) {
-                    netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                    ret = SNMP_ERR_NOACCESS;
-                    break;
-            }
-            res = mysql_store_result(&mysql);
-            if (res != NULL) {
-                 row = mysql_fetch_row(res);
-                 if (row[0] != NULL) {
-                     value = atoi(row[0]);
-                     snmp_set_var_typed_value(requests->requestvb, ASN_INTEGER, &value, sizeof(value));
-                 }
-            }
-            mysql_free_result(res);
-            break;
-
-        case MODE_SET_RESERVE1:
-            ret = netsnmp_check_vb_type(requests->requestvb, ASN_INTEGER);
-            if ( ret != SNMP_ERR_NOERROR ) {
-                netsnmp_set_request_error(reqinfo, requests, ret );
-            }
-            break;
-
-        case MODE_SET_RESERVE2:
-            break;
-
-        case MODE_SET_FREE:
-            break;
-
-        case MODE_SET_ACTION:
-            value = *(requests->requestvb->val.integer);
-            
-            if (value < 0 || value > 2) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
-                ret = SNMP_ERR_WRONGVALUE;
-                break;
-            }
-            
-            sprintf(sql_w, "UPDATE trap_alarm_on SET security_level=%d where id=7;", value);
-            flag = mysql_query(&mysql,sql_w);
-                  
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-            }
-            break;
-
-        case MODE_SET_COMMIT:
-            break;
-
-        case MODE_SET_UNDO:
-            break;
-
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay7TrapOnSecurityLevel\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
-    }
-    mysql_close(&mysql);
-    return ret;
-}
-int
-handle_relay7TrapOnAuth(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
-{
-    int value;
-    int flag;  
-    char sql_w[50];  
-    int ret = SNMP_ERR_NOERROR; 
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         ret = SNMP_ERR_NOACCESS;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    switch(reqinfo->mode) {
-
-        case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT auth FROM trap_alarm_on WHERE id=7;");
-            if (flag) {
-                    netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                    ret = SNMP_ERR_NOACCESS;
-                    break;
-            }
-            res = mysql_store_result(&mysql);
-            if (res != NULL) {
-                 row = mysql_fetch_row(res);
-                 if (row[0] != NULL) {
-                     value = atoi(row[0]);
-                     snmp_set_var_typed_value(requests->requestvb, ASN_INTEGER, &value, sizeof(value));
-                 }
-            }
-            mysql_free_result(res);
-            break;
-
-        case MODE_SET_RESERVE1:
-            ret = netsnmp_check_vb_type(requests->requestvb, ASN_INTEGER);
-            if ( ret != SNMP_ERR_NOERROR ) {
-                netsnmp_set_request_error(reqinfo, requests, ret );
-            }
-            break;
-
-        case MODE_SET_RESERVE2:
-            break;
-
-        case MODE_SET_FREE:
-            break;
-
-        case MODE_SET_ACTION:
-            value = *(requests->requestvb->val.integer);
-            
-            if (value < 0 || value > 1) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
-                ret = SNMP_ERR_WRONGVALUE;
-                break;
-            }
-            
-            sprintf(sql_w, "UPDATE trap_alarm_on SET auth=%d where id=7;", value);
-            flag = mysql_query(&mysql,sql_w);
-                  
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-            }
-            break;
-
-        case MODE_SET_COMMIT:
-            break;
-
-        case MODE_SET_UNDO:
-            break;
-
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay7TrapOnAuth\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
-    }
-    mysql_close(&mysql);
-    return ret;
-}
-int
-handle_relay7TrapOnAuthPassword(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
-{
-    char name[250];
+    char name[100];
     int flag;
-    char sql_w[390];    
+    char sql_w[370];    
     int ret = SNMP_ERR_NOERROR; 
     MYSQL mysql;
     MYSQL_RES *res;
@@ -39902,7 +33144,7 @@ handle_relay7TrapOnAuthPassword(netsnmp_mib_handler *handler,
     switch(reqinfo->mode) {
 
         case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT auth_psw FROM trap_alarm_on WHERE id=7");
+            flag = mysql_query(&mysql, "SELECT trapvalue_v3 FROM trap_alarm_on WHERE id=7");
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
@@ -39913,7 +33155,7 @@ handle_relay7TrapOnAuthPassword(netsnmp_mib_handler *handler,
             if (res != NULL) {
                 row = mysql_fetch_row(res);
                 if (row[0] != NULL) {
-                    if (strlen(row[0]) > 249) {
+                    if (strlen(row[0]) > 99) {
                         mysql_free_result(res);
                         netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
                         ret = SNMP_ERR_WRONGLENGTH;
@@ -39943,7 +33185,7 @@ handle_relay7TrapOnAuthPassword(netsnmp_mib_handler *handler,
             break;
 
         case MODE_SET_ACTION:
-            if (requests->requestvb->val_len > 249) {
+            if (requests->requestvb->val_len > 99) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
                 ret = SNMP_ERR_WRONGVALUE;
                 break;
@@ -39952,7 +33194,7 @@ handle_relay7TrapOnAuthPassword(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET auth_psw='%s' where id=7;", name);
+            sprintf(sql_w, "UPDATE trap_alarm_on SET trapvalue_v3='%s' where id=7;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -39969,192 +33211,7 @@ handle_relay7TrapOnAuthPassword(netsnmp_mib_handler *handler,
             
         default:
             // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay7TrapOnAuthPassword\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
-    }
-    mysql_close(&mysql);
-    return ret;
-}
-int
-handle_relay7TrapOnPriv(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
-{
-    int value;
-    int flag;  
-    char sql_w[50];  
-    int ret = SNMP_ERR_NOERROR; 
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         ret = SNMP_ERR_NOACCESS;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    switch(reqinfo->mode) {
-
-        case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT priv FROM trap_alarm_on WHERE id=7;");
-            if (flag) {
-                    netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                    ret = SNMP_ERR_NOACCESS;
-                    break;
-            }
-            res = mysql_store_result(&mysql);
-            if (res != NULL) {
-                 row = mysql_fetch_row(res);
-                 if (row[0] != NULL) {
-                     value = atoi(row[0]);
-                     snmp_set_var_typed_value(requests->requestvb, ASN_INTEGER, &value, sizeof(value));
-                 }
-            }
-            mysql_free_result(res);
-            break;
-
-        case MODE_SET_RESERVE1:
-            ret = netsnmp_check_vb_type(requests->requestvb, ASN_INTEGER);
-            if ( ret != SNMP_ERR_NOERROR ) {
-                netsnmp_set_request_error(reqinfo, requests, ret );
-            }
-            break;
-
-        case MODE_SET_RESERVE2:
-            break;
-
-        case MODE_SET_FREE:
-            break;
-
-        case MODE_SET_ACTION:
-            value = *(requests->requestvb->val.integer);
-            
-            if (value < 0 || value > 1) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
-                ret = SNMP_ERR_WRONGVALUE;
-                break;
-            }
-            
-            sprintf(sql_w, "UPDATE trap_alarm_on SET priv=%d where id=7;", value);
-            flag = mysql_query(&mysql,sql_w);
-                  
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-            }
-            break;
-
-        case MODE_SET_COMMIT:
-            break;
-
-        case MODE_SET_UNDO:
-            break;
-
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay7TrapOnPriv\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
-    }
-    mysql_close(&mysql);
-    return ret;
-}
-int
-handle_relay7TrapOnPrivPassword(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
-{
-    char name[250];
-    int flag;
-    char sql_w[390];    
-    int ret = SNMP_ERR_NOERROR; 
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-    
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         ret = SNMP_ERR_NOACCESS;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    switch(reqinfo->mode) {
-
-        case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT piv_psw FROM trap_alarm_on WHERE id=7");
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-                break;
-            }
-            res = mysql_store_result(&mysql);
-            
-            if (res != NULL) {
-                row = mysql_fetch_row(res);
-                if (row[0] != NULL) {
-                    if (strlen(row[0]) > 249) {
-                        mysql_free_result(res);
-                        netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
-                        ret = SNMP_ERR_WRONGLENGTH;
-                        break;
-                    }
-                    strcpy(name, row[0]);
-                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR, name, strlen(name));
-                }
-                else {
-                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,"",0);
-                }
-                mysql_free_result(res);
-            }
-            break;
-            
-        case MODE_SET_RESERVE1:
-            ret = netsnmp_check_vb_type(requests->requestvb, ASN_OCTET_STR);
-            if ( ret != SNMP_ERR_NOERROR ) {
-                netsnmp_set_request_error(reqinfo, requests, ret );
-            }
-            break;
-
-        case MODE_SET_RESERVE2:
-            break;
-
-        case MODE_SET_FREE:
-            break;
-
-        case MODE_SET_ACTION:
-            if (requests->requestvb->val_len > 249) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
-                ret = SNMP_ERR_WRONGVALUE;
-                break;
-            }
-            
-            memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
-            name[requests->requestvb->val_len] = 0;
-            
-            sprintf(sql_w, "UPDATE trap_alarm_on SET priv_psw='%s' where id=7;", name);
-            flag = mysql_query(&mysql,sql_w);
-                  
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-            }
-            break;
-
-        case MODE_SET_COMMIT:
-            break;
-
-        case MODE_SET_UNDO:
-            break;
-            
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay7TrapOnPrivPassword\n", reqinfo->mode );
+            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay7TrapOnTrapValuev3\n", reqinfo->mode );
             ret = SNMP_ERR_GENERR;
     }
     mysql_close(&mysql);
@@ -40698,202 +33755,6 @@ handle_relay7TrapOffSpecificTrapNum(netsnmp_mib_handler *handler,
     return ret;
 }
 int
-handle_relay7TrapOffSourceIPv1(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
-{
-    char name[20];
-    int flag;
-    char sql_w[370];    
-    int ret = SNMP_ERR_NOERROR; 
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-    
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         ret = SNMP_ERR_NOACCESS;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    switch(reqinfo->mode) {
-
-        case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT source_ip FROM trap_alarm_off WHERE id=7");
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-                break;
-            }
-            res = mysql_store_result(&mysql);
-            
-            if (res != NULL) {
-                row = mysql_fetch_row(res);
-                if (row[0] != NULL) {
-                    if (strlen(row[0]) > 19) {
-                        mysql_free_result(res);
-                        netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
-                        ret = SNMP_ERR_WRONGLENGTH;
-                        break;
-                    }
-                    strcpy(name, row[0]);
-                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR, name, strlen(name));
-                }
-                else {
-                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,"",0);
-                }
-                mysql_free_result(res);
-            }
-            break;
-            
-        case MODE_SET_RESERVE1:
-            ret = netsnmp_check_vb_type(requests->requestvb, ASN_OCTET_STR);
-            if ( ret != SNMP_ERR_NOERROR ) {
-                netsnmp_set_request_error(reqinfo, requests, ret );
-            }
-            break;
-
-        case MODE_SET_RESERVE2:
-            break;
-
-        case MODE_SET_FREE:
-            break;
-
-        case MODE_SET_ACTION:
-            if (requests->requestvb->val_len > 19) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
-                ret = SNMP_ERR_WRONGVALUE;
-                break;
-            }
-            
-            memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
-            name[requests->requestvb->val_len] = 0;
-            
-            sprintf(sql_w, "UPDATE trap_alarm_off SET source_ip='%s' where id=7;", name);
-            flag = mysql_query(&mysql,sql_w);
-                  
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-            }
-            break;
-
-        case MODE_SET_COMMIT:
-            break;
-
-        case MODE_SET_UNDO:
-            break;
-            
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay7TrapOffSourceIPv1\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
-    }
-    mysql_close(&mysql);
-    return ret;
-}
-int
-handle_relay7TrapOffCommunityv1(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
-{
-    char name[20];
-    int flag;
-    char sql_w[370];    
-    int ret = SNMP_ERR_NOERROR; 
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-    
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         ret = SNMP_ERR_NOACCESS;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    switch(reqinfo->mode) {
-
-        case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT community FROM trap_alarm_off WHERE id=7");
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-                break;
-            }
-            res = mysql_store_result(&mysql);
-            
-            if (res != NULL) {
-                row = mysql_fetch_row(res);
-                if (row[0] != NULL) {
-                    if (strlen(row[0]) > 19) {
-                        mysql_free_result(res);
-                        netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
-                        ret = SNMP_ERR_WRONGLENGTH;
-                        break;
-                    }
-                    strcpy(name, row[0]);
-                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR, name, strlen(name));
-                }
-                else {
-                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,"",0);
-                }
-                mysql_free_result(res);
-            }
-            break;
-            
-        case MODE_SET_RESERVE1:
-            ret = netsnmp_check_vb_type(requests->requestvb, ASN_OCTET_STR);
-            if ( ret != SNMP_ERR_NOERROR ) {
-                netsnmp_set_request_error(reqinfo, requests, ret );
-            }
-            break;
-
-        case MODE_SET_RESERVE2:
-            break;
-
-        case MODE_SET_FREE:
-            break;
-
-        case MODE_SET_ACTION:
-            if (requests->requestvb->val_len > 19) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
-                ret = SNMP_ERR_WRONGVALUE;
-                break;
-            }
-            
-            memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
-            name[requests->requestvb->val_len] = 0;
-            
-            sprintf(sql_w, "UPDATE trap_alarm_off SET community='%s' where id=7;", name);
-            flag = mysql_query(&mysql,sql_w);
-                  
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-            }
-            break;
-
-        case MODE_SET_COMMIT:
-            break;
-
-        case MODE_SET_UNDO:
-            break;
-            
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay7TrapOffCommunityv1\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
-    }
-    mysql_close(&mysql);
-    return ret;
-}
-int
 handle_relay7TrapOffTrapOIDv2(netsnmp_mib_handler *handler,
                           netsnmp_handler_registration *reginfo,
                           netsnmp_agent_request_info   *reqinfo,
@@ -40918,7 +33779,7 @@ handle_relay7TrapOffTrapOIDv2(netsnmp_mib_handler *handler,
     switch(reqinfo->mode) {
 
         case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT trap_oid FROM trap_alarm_off WHERE id=7");
+            flag = mysql_query(&mysql, "SELECT trap_oid_v2 FROM trap_alarm_off WHERE id=7");
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
@@ -40968,7 +33829,7 @@ handle_relay7TrapOffTrapOIDv2(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET trap_oid='%s' where id=7;", name);
+            sprintf(sql_w, "UPDATE trap_alarm_off SET trap_oid_v2='%s' where id=7;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -40992,7 +33853,7 @@ handle_relay7TrapOffTrapOIDv2(netsnmp_mib_handler *handler,
     return ret;
 }
 int
-handle_relay7TrapOffTrapValue(netsnmp_mib_handler *handler,
+handle_relay7TrapOffTrapValuev2(netsnmp_mib_handler *handler,
                           netsnmp_handler_registration *reginfo,
                           netsnmp_agent_request_info   *reqinfo,
                           netsnmp_request_info         *requests)
@@ -41016,7 +33877,7 @@ handle_relay7TrapOffTrapValue(netsnmp_mib_handler *handler,
     switch(reqinfo->mode) {
 
         case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT trapvalue FROM trap_alarm_off WHERE id=7");
+            flag = mysql_query(&mysql, "SELECT trapvalue_v2 FROM trap_alarm_off WHERE id=7");
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
@@ -41066,7 +33927,7 @@ handle_relay7TrapOffTrapValue(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET trapvalue='%s' where id=7;", name);
+            sprintf(sql_w, "UPDATE trap_alarm_off SET trapvalue_v2='%s' where id=7;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -41083,14 +33944,14 @@ handle_relay7TrapOffTrapValue(netsnmp_mib_handler *handler,
             
         default:
             // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay7TrapOffTrapValue\n", reqinfo->mode );
+            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay7TrapOffTrapValuev2\n", reqinfo->mode );
             ret = SNMP_ERR_GENERR;
     }
     mysql_close(&mysql);
     return ret;
 }
 int
-handle_relay7TrapOffUsername(netsnmp_mib_handler *handler,
+handle_relay7TrapOffTrapOIDv3(netsnmp_mib_handler *handler,
                           netsnmp_handler_registration *reginfo,
                           netsnmp_agent_request_info   *reqinfo,
                           netsnmp_request_info         *requests)
@@ -41114,7 +33975,7 @@ handle_relay7TrapOffUsername(netsnmp_mib_handler *handler,
     switch(reqinfo->mode) {
 
         case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT username FROM trap_alarm_off WHERE id=7");
+            flag = mysql_query(&mysql, "SELECT trap_oid_v3 FROM trap_alarm_off WHERE id=7");
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
@@ -41164,7 +34025,7 @@ handle_relay7TrapOffUsername(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET username='%s' where id=7;", name);
+            sprintf(sql_w, "UPDATE trap_alarm_off SET trap_oid_v3='%s' where id=7;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -41181,195 +34042,21 @@ handle_relay7TrapOffUsername(netsnmp_mib_handler *handler,
             
         default:
             // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay7TrapOffUsername\n", reqinfo->mode );
+            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay7TrapOffTrapOIDv3\n", reqinfo->mode );
             ret = SNMP_ERR_GENERR;
     }
     mysql_close(&mysql);
     return ret;
 }
 int
-handle_relay7TrapOffSecurityLevel(netsnmp_mib_handler *handler,
+handle_relay7TrapOffTrapValuev3(netsnmp_mib_handler *handler,
                           netsnmp_handler_registration *reginfo,
                           netsnmp_agent_request_info   *reqinfo,
                           netsnmp_request_info         *requests)
 {
-    int value;
-    int flag;  
-    char sql_w[50];  
-    int ret = SNMP_ERR_NOERROR; 
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         ret = SNMP_ERR_NOACCESS;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    switch(reqinfo->mode) {
-
-        case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT security_level FROM trap_alarm_off WHERE id=7;");
-            if (flag) {
-                    netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                    ret = SNMP_ERR_NOACCESS;
-                    break;
-            }
-            res = mysql_store_result(&mysql);
-            if (res != NULL) {
-                 row = mysql_fetch_row(res);
-                 if (row[0] != NULL) {
-                     value = atoi(row[0]);
-                     snmp_set_var_typed_value(requests->requestvb, ASN_INTEGER, &value, sizeof(value));
-                 }
-            }
-            mysql_free_result(res);
-            break;
-
-        case MODE_SET_RESERVE1:
-            ret = netsnmp_check_vb_type(requests->requestvb, ASN_INTEGER);
-            if ( ret != SNMP_ERR_NOERROR ) {
-                netsnmp_set_request_error(reqinfo, requests, ret );
-            }
-            break;
-
-        case MODE_SET_RESERVE2:
-            break;
-
-        case MODE_SET_FREE:
-            break;
-
-        case MODE_SET_ACTION:
-            value = *(requests->requestvb->val.integer);
-            
-            if (value < 0 || value > 2) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
-                ret = SNMP_ERR_WRONGVALUE;
-                break;
-            }
-            
-            sprintf(sql_w, "UPDATE trap_alarm_off SET security_level=%d where id=7;", value);
-            flag = mysql_query(&mysql,sql_w);
-                  
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-            }
-            break;
-
-        case MODE_SET_COMMIT:
-            break;
-
-        case MODE_SET_UNDO:
-            break;
-
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay7TrapOffSecurityLevel\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
-    }
-    mysql_close(&mysql);
-    return ret;
-}
-int
-handle_relay7TrapOffAuth(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
-{
-    int value;
-    int flag;  
-    char sql_w[50];  
-    int ret = SNMP_ERR_NOERROR; 
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         ret = SNMP_ERR_NOACCESS;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    switch(reqinfo->mode) {
-
-        case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT auth FROM trap_alarm_off WHERE id=7;");
-            if (flag) {
-                    netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                    ret = SNMP_ERR_NOACCESS;
-                    break;
-            }
-            res = mysql_store_result(&mysql);
-            if (res != NULL) {
-                 row = mysql_fetch_row(res);
-                 if (row[0] != NULL) {
-                     value = atoi(row[0]);
-                     snmp_set_var_typed_value(requests->requestvb, ASN_INTEGER, &value, sizeof(value));
-                 }
-            }
-            mysql_free_result(res);
-            break;
-
-        case MODE_SET_RESERVE1:
-            ret = netsnmp_check_vb_type(requests->requestvb, ASN_INTEGER);
-            if ( ret != SNMP_ERR_NOERROR ) {
-                netsnmp_set_request_error(reqinfo, requests, ret );
-            }
-            break;
-
-        case MODE_SET_RESERVE2:
-            break;
-
-        case MODE_SET_FREE:
-            break;
-
-        case MODE_SET_ACTION:
-            value = *(requests->requestvb->val.integer);
-            
-            if (value < 0 || value > 1) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
-                ret = SNMP_ERR_WRONGVALUE;
-                break;
-            }
-            
-            sprintf(sql_w, "UPDATE trap_alarm_off SET auth=%d where id=7;", value);
-            flag = mysql_query(&mysql,sql_w);
-                  
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-            }
-            break;
-
-        case MODE_SET_COMMIT:
-            break;
-
-        case MODE_SET_UNDO:
-            break;
-
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay7TrapOffAuth\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
-    }
-    mysql_close(&mysql);
-    return ret;
-}
-int
-handle_relay7TrapOffAuthPassword(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
-{
-    char name[250];
+    char name[100];
     int flag;
-    char sql_w[390];    
+    char sql_w[370];    
     int ret = SNMP_ERR_NOERROR; 
     MYSQL mysql;
     MYSQL_RES *res;
@@ -41386,7 +34073,7 @@ handle_relay7TrapOffAuthPassword(netsnmp_mib_handler *handler,
     switch(reqinfo->mode) {
 
         case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT auth_psw FROM trap_alarm_off WHERE id=7");
+            flag = mysql_query(&mysql, "SELECT trapvalue_v3 FROM trap_alarm_off WHERE id=7");
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
@@ -41397,7 +34084,7 @@ handle_relay7TrapOffAuthPassword(netsnmp_mib_handler *handler,
             if (res != NULL) {
                 row = mysql_fetch_row(res);
                 if (row[0] != NULL) {
-                    if (strlen(row[0]) > 249) {
+                    if (strlen(row[0]) > 99) {
                         mysql_free_result(res);
                         netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
                         ret = SNMP_ERR_WRONGLENGTH;
@@ -41427,7 +34114,7 @@ handle_relay7TrapOffAuthPassword(netsnmp_mib_handler *handler,
             break;
 
         case MODE_SET_ACTION:
-            if (requests->requestvb->val_len > 249) {
+            if (requests->requestvb->val_len > 99) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
                 ret = SNMP_ERR_WRONGVALUE;
                 break;
@@ -41436,7 +34123,7 @@ handle_relay7TrapOffAuthPassword(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET auth_psw='%s' where id=7;", name);
+            sprintf(sql_w, "UPDATE trap_alarm_off SET trapvalue_v3='%s' where id=7;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -41453,198 +34140,12 @@ handle_relay7TrapOffAuthPassword(netsnmp_mib_handler *handler,
             
         default:
             // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay7TrapOffAuthPassword\n", reqinfo->mode );
+            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay7TrapOffTrapValuev3\n", reqinfo->mode );
             ret = SNMP_ERR_GENERR;
     }
     mysql_close(&mysql);
     return ret;
 }
-int
-handle_relay7TrapOffPriv(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
-{
-    int value;
-    int flag;  
-    char sql_w[50];  
-    int ret = SNMP_ERR_NOERROR; 
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         ret = SNMP_ERR_NOACCESS;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    switch(reqinfo->mode) {
-
-        case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT priv FROM trap_alarm_off WHERE id=7;");
-            if (flag) {
-                    netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                    ret = SNMP_ERR_NOACCESS;
-                    break;
-            }
-            res = mysql_store_result(&mysql);
-            if (res != NULL) {
-                 row = mysql_fetch_row(res);
-                 if (row[0] != NULL) {
-                     value = atoi(row[0]);
-                     snmp_set_var_typed_value(requests->requestvb, ASN_INTEGER, &value, sizeof(value));
-                 }
-            }
-            mysql_free_result(res);
-            break;
-
-        case MODE_SET_RESERVE1:
-            ret = netsnmp_check_vb_type(requests->requestvb, ASN_INTEGER);
-            if ( ret != SNMP_ERR_NOERROR ) {
-                netsnmp_set_request_error(reqinfo, requests, ret );
-            }
-            break;
-
-        case MODE_SET_RESERVE2:
-            break;
-
-        case MODE_SET_FREE:
-            break;
-
-        case MODE_SET_ACTION:
-            value = *(requests->requestvb->val.integer);
-            
-            if (value < 0 || value > 1) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
-                ret = SNMP_ERR_WRONGVALUE;
-                break;
-            }
-            
-            sprintf(sql_w, "UPDATE trap_alarm_off SET priv=%d where id=7;", value);
-            flag = mysql_query(&mysql,sql_w);
-                  
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-            }
-            break;
-
-        case MODE_SET_COMMIT:
-            break;
-
-        case MODE_SET_UNDO:
-            break;
-
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay7TrapOffPriv\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
-    }
-    mysql_close(&mysql);
-    return ret;
-}
-int
-handle_relay7TrapOffPrivPassword(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
-{
-    char name[250];
-    int flag;
-    char sql_w[390];    
-    int ret = SNMP_ERR_NOERROR; 
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-    
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         ret = SNMP_ERR_NOACCESS;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    switch(reqinfo->mode) {
-
-        case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT piv_psw FROM trap_alarm_off WHERE id=7");
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-                break;
-            }
-            res = mysql_store_result(&mysql);
-            
-            if (res != NULL) {
-                row = mysql_fetch_row(res);
-                if (row[0] != NULL) {
-                    if (strlen(row[0]) > 249) {
-                        mysql_free_result(res);
-                        netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
-                        ret = SNMP_ERR_WRONGLENGTH;
-                        break;
-                    }
-                    strcpy(name, row[0]);
-                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR, name, strlen(name));
-                }
-                else {
-                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,"",0);
-                }
-                mysql_free_result(res);
-            }
-            break;
-            
-        case MODE_SET_RESERVE1:
-            ret = netsnmp_check_vb_type(requests->requestvb, ASN_OCTET_STR);
-            if ( ret != SNMP_ERR_NOERROR ) {
-                netsnmp_set_request_error(reqinfo, requests, ret );
-            }
-            break;
-
-        case MODE_SET_RESERVE2:
-            break;
-
-        case MODE_SET_FREE:
-            break;
-
-        case MODE_SET_ACTION:
-            if (requests->requestvb->val_len > 249) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
-                ret = SNMP_ERR_WRONGVALUE;
-                break;
-            }
-            
-            memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
-            name[requests->requestvb->val_len] = 0;
-            
-            sprintf(sql_w, "UPDATE trap_alarm_off SET priv_psw='%s' where id=7;", name);
-            flag = mysql_query(&mysql,sql_w);
-                  
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-            }
-            break;
-
-        case MODE_SET_COMMIT:
-            break;
-
-        case MODE_SET_UNDO:
-            break;
-            
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay7TrapOffPrivPassword\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
-    }
-    mysql_close(&mysql);
-    return ret;
-}
-
 int
 handle_relay8EnableTrapon(netsnmp_mib_handler *handler,
                           netsnmp_handler_registration *reginfo,
@@ -42183,202 +34684,6 @@ handle_relay8TrapOnSpecificTrapNum(netsnmp_mib_handler *handler,
     return ret;
 }
 int
-handle_relay8TrapOnSourceIPv1(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
-{
-    char name[20];
-    int flag;
-    char sql_w[370];    
-    int ret = SNMP_ERR_NOERROR; 
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-    
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         ret = SNMP_ERR_NOACCESS;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    switch(reqinfo->mode) {
-
-        case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT source_ip FROM trap_alarm_on WHERE id=8");
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-                break;
-            }
-            res = mysql_store_result(&mysql);
-            
-            if (res != NULL) {
-                row = mysql_fetch_row(res);
-                if (row[0] != NULL) {
-                    if (strlen(row[0]) > 19) {
-                        mysql_free_result(res);
-                        netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
-                        ret = SNMP_ERR_WRONGLENGTH;
-                        break;
-                    }
-                    strcpy(name, row[0]);
-                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR, name, strlen(name));
-                }
-                else {
-                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,"",0);
-                }
-                mysql_free_result(res);
-            }
-            break;
-            
-        case MODE_SET_RESERVE1:
-            ret = netsnmp_check_vb_type(requests->requestvb, ASN_OCTET_STR);
-            if ( ret != SNMP_ERR_NOERROR ) {
-                netsnmp_set_request_error(reqinfo, requests, ret );
-            }
-            break;
-
-        case MODE_SET_RESERVE2:
-            break;
-
-        case MODE_SET_FREE:
-            break;
-
-        case MODE_SET_ACTION:
-            if (requests->requestvb->val_len > 19) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
-                ret = SNMP_ERR_WRONGVALUE;
-                break;
-            }
-            
-            memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
-            name[requests->requestvb->val_len] = 0;
-            
-            sprintf(sql_w, "UPDATE trap_alarm_on SET source_ip='%s' where id=8;", name);
-            flag = mysql_query(&mysql,sql_w);
-                  
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-            }
-            break;
-
-        case MODE_SET_COMMIT:
-            break;
-
-        case MODE_SET_UNDO:
-            break;
-            
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay8TrapOnSourceIPv1\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
-    }
-    mysql_close(&mysql);
-    return ret;
-}
-int
-handle_relay8TrapOnCommunityv1(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
-{
-    char name[20];
-    int flag;
-    char sql_w[370];    
-    int ret = SNMP_ERR_NOERROR; 
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-    
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         ret = SNMP_ERR_NOACCESS;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    switch(reqinfo->mode) {
-
-        case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT community FROM trap_alarm_on WHERE id=8");
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-                break;
-            }
-            res = mysql_store_result(&mysql);
-            
-            if (res != NULL) {
-                row = mysql_fetch_row(res);
-                if (row[0] != NULL) {
-                    if (strlen(row[0]) > 19) {
-                        mysql_free_result(res);
-                        netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
-                        ret = SNMP_ERR_WRONGLENGTH;
-                        break;
-                    }
-                    strcpy(name, row[0]);
-                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR, name, strlen(name));
-                }
-                else {
-                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,"",0);
-                }
-                mysql_free_result(res);
-            }
-            break;
-            
-        case MODE_SET_RESERVE1:
-            ret = netsnmp_check_vb_type(requests->requestvb, ASN_OCTET_STR);
-            if ( ret != SNMP_ERR_NOERROR ) {
-                netsnmp_set_request_error(reqinfo, requests, ret );
-            }
-            break;
-
-        case MODE_SET_RESERVE2:
-            break;
-
-        case MODE_SET_FREE:
-            break;
-
-        case MODE_SET_ACTION:
-            if (requests->requestvb->val_len > 19) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
-                ret = SNMP_ERR_WRONGVALUE;
-                break;
-            }
-            
-            memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
-            name[requests->requestvb->val_len] = 0;
-            
-            sprintf(sql_w, "UPDATE trap_alarm_on SET community='%s' where id=8;", name);
-            flag = mysql_query(&mysql,sql_w);
-                  
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-            }
-            break;
-
-        case MODE_SET_COMMIT:
-            break;
-
-        case MODE_SET_UNDO:
-            break;
-            
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay8TrapOnCommunityv1\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
-    }
-    mysql_close(&mysql);
-    return ret;
-}
-int
 handle_relay8TrapOnTrapOIDv2(netsnmp_mib_handler *handler,
                           netsnmp_handler_registration *reginfo,
                           netsnmp_agent_request_info   *reqinfo,
@@ -42403,7 +34708,7 @@ handle_relay8TrapOnTrapOIDv2(netsnmp_mib_handler *handler,
     switch(reqinfo->mode) {
 
         case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT trap_oid FROM trap_alarm_on WHERE id=8");
+            flag = mysql_query(&mysql, "SELECT trap_oid_v2 FROM trap_alarm_on WHERE id=8");
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
@@ -42453,7 +34758,7 @@ handle_relay8TrapOnTrapOIDv2(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET trap_oid='%s' where id=8;", name);
+            sprintf(sql_w, "UPDATE trap_alarm_on SET trap_oid_v2='%s' where id=8;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -42477,7 +34782,7 @@ handle_relay8TrapOnTrapOIDv2(netsnmp_mib_handler *handler,
     return ret;
 }
 int
-handle_relay8TrapOnTrapValue(netsnmp_mib_handler *handler,
+handle_relay8TrapOnTrapValuev2(netsnmp_mib_handler *handler,
                           netsnmp_handler_registration *reginfo,
                           netsnmp_agent_request_info   *reqinfo,
                           netsnmp_request_info         *requests)
@@ -42501,7 +34806,7 @@ handle_relay8TrapOnTrapValue(netsnmp_mib_handler *handler,
     switch(reqinfo->mode) {
 
         case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT trapvalue FROM trap_alarm_on WHERE id=8");
+            flag = mysql_query(&mysql, "SELECT trapvalue_v2 FROM trap_alarm_on WHERE id=8");
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
@@ -42551,7 +34856,7 @@ handle_relay8TrapOnTrapValue(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET trapvalue='%s' where id=8;", name);
+            sprintf(sql_w, "UPDATE trap_alarm_on SET trapvalue_v2='%s' where id=8;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -42568,14 +34873,14 @@ handle_relay8TrapOnTrapValue(netsnmp_mib_handler *handler,
             
         default:
             // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay8TrapOnTrapValue\n", reqinfo->mode );
+            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay8TrapOnTrapValuev2\n", reqinfo->mode );
             ret = SNMP_ERR_GENERR;
     }
     mysql_close(&mysql);
     return ret;
 }
 int
-handle_relay8TrapOnUsername(netsnmp_mib_handler *handler,
+handle_relay8TrapOnTrapOIDv3(netsnmp_mib_handler *handler,
                           netsnmp_handler_registration *reginfo,
                           netsnmp_agent_request_info   *reqinfo,
                           netsnmp_request_info         *requests)
@@ -42599,7 +34904,7 @@ handle_relay8TrapOnUsername(netsnmp_mib_handler *handler,
     switch(reqinfo->mode) {
 
         case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT username FROM trap_alarm_on WHERE id=8");
+            flag = mysql_query(&mysql, "SELECT trap_oid_v3 FROM trap_alarm_on WHERE id=8");
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
@@ -42649,7 +34954,7 @@ handle_relay8TrapOnUsername(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET username='%s' where id=8;", name);
+            sprintf(sql_w, "UPDATE trap_alarm_on SET trap_oid_v3='%s' where id=8;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -42666,195 +34971,21 @@ handle_relay8TrapOnUsername(netsnmp_mib_handler *handler,
             
         default:
             // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay8TrapOnUsername\n", reqinfo->mode );
+            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay8TrapOnTrapOIDv3\n", reqinfo->mode );
             ret = SNMP_ERR_GENERR;
     }
     mysql_close(&mysql);
     return ret;
 }
 int
-handle_relay8TrapOnSecurityLevel(netsnmp_mib_handler *handler,
+handle_relay8TrapOnTrapValuev3(netsnmp_mib_handler *handler,
                           netsnmp_handler_registration *reginfo,
                           netsnmp_agent_request_info   *reqinfo,
                           netsnmp_request_info         *requests)
 {
-    int value;
-    int flag;  
-    char sql_w[50];  
-    int ret = SNMP_ERR_NOERROR; 
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         ret = SNMP_ERR_NOACCESS;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    switch(reqinfo->mode) {
-
-        case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT security_level FROM trap_alarm_on WHERE id=8;");
-            if (flag) {
-                    netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                    ret = SNMP_ERR_NOACCESS;
-                    break;
-            }
-            res = mysql_store_result(&mysql);
-            if (res != NULL) {
-                 row = mysql_fetch_row(res);
-                 if (row[0] != NULL) {
-                     value = atoi(row[0]);
-                     snmp_set_var_typed_value(requests->requestvb, ASN_INTEGER, &value, sizeof(value));
-                 }
-            }
-            mysql_free_result(res);
-            break;
-
-        case MODE_SET_RESERVE1:
-            ret = netsnmp_check_vb_type(requests->requestvb, ASN_INTEGER);
-            if ( ret != SNMP_ERR_NOERROR ) {
-                netsnmp_set_request_error(reqinfo, requests, ret );
-            }
-            break;
-
-        case MODE_SET_RESERVE2:
-            break;
-
-        case MODE_SET_FREE:
-            break;
-
-        case MODE_SET_ACTION:
-            value = *(requests->requestvb->val.integer);
-            
-            if (value < 0 || value > 2) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
-                ret = SNMP_ERR_WRONGVALUE;
-                break;
-            }
-            
-            sprintf(sql_w, "UPDATE trap_alarm_on SET security_level=%d where id=8;", value);
-            flag = mysql_query(&mysql,sql_w);
-                  
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-            }
-            break;
-
-        case MODE_SET_COMMIT:
-            break;
-
-        case MODE_SET_UNDO:
-            break;
-
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay8TrapOnSecurityLevel\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
-    }
-    mysql_close(&mysql);
-    return ret;
-}
-int
-handle_relay8TrapOnAuth(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
-{
-    int value;
-    int flag;  
-    char sql_w[50];  
-    int ret = SNMP_ERR_NOERROR; 
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         ret = SNMP_ERR_NOACCESS;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    switch(reqinfo->mode) {
-
-        case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT auth FROM trap_alarm_on WHERE id=8;");
-            if (flag) {
-                    netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                    ret = SNMP_ERR_NOACCESS;
-                    break;
-            }
-            res = mysql_store_result(&mysql);
-            if (res != NULL) {
-                 row = mysql_fetch_row(res);
-                 if (row[0] != NULL) {
-                     value = atoi(row[0]);
-                     snmp_set_var_typed_value(requests->requestvb, ASN_INTEGER, &value, sizeof(value));
-                 }
-            }
-            mysql_free_result(res);
-            break;
-
-        case MODE_SET_RESERVE1:
-            ret = netsnmp_check_vb_type(requests->requestvb, ASN_INTEGER);
-            if ( ret != SNMP_ERR_NOERROR ) {
-                netsnmp_set_request_error(reqinfo, requests, ret );
-            }
-            break;
-
-        case MODE_SET_RESERVE2:
-            break;
-
-        case MODE_SET_FREE:
-            break;
-
-        case MODE_SET_ACTION:
-            value = *(requests->requestvb->val.integer);
-            
-            if (value < 0 || value > 1) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
-                ret = SNMP_ERR_WRONGVALUE;
-                break;
-            }
-            
-            sprintf(sql_w, "UPDATE trap_alarm_on SET auth=%d where id=8;", value);
-            flag = mysql_query(&mysql,sql_w);
-                  
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-            }
-            break;
-
-        case MODE_SET_COMMIT:
-            break;
-
-        case MODE_SET_UNDO:
-            break;
-
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay8TrapOnAuth\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
-    }
-    mysql_close(&mysql);
-    return ret;
-}
-int
-handle_relay8TrapOnAuthPassword(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
-{
-    char name[250];
+    char name[100];
     int flag;
-    char sql_w[390];    
+    char sql_w[370];    
     int ret = SNMP_ERR_NOERROR; 
     MYSQL mysql;
     MYSQL_RES *res;
@@ -42871,7 +35002,7 @@ handle_relay8TrapOnAuthPassword(netsnmp_mib_handler *handler,
     switch(reqinfo->mode) {
 
         case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT auth_psw FROM trap_alarm_on WHERE id=8");
+            flag = mysql_query(&mysql, "SELECT trapvalue_v3 FROM trap_alarm_on WHERE id=8");
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
@@ -42882,7 +35013,7 @@ handle_relay8TrapOnAuthPassword(netsnmp_mib_handler *handler,
             if (res != NULL) {
                 row = mysql_fetch_row(res);
                 if (row[0] != NULL) {
-                    if (strlen(row[0]) > 249) {
+                    if (strlen(row[0]) > 99) {
                         mysql_free_result(res);
                         netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
                         ret = SNMP_ERR_WRONGLENGTH;
@@ -42912,7 +35043,7 @@ handle_relay8TrapOnAuthPassword(netsnmp_mib_handler *handler,
             break;
 
         case MODE_SET_ACTION:
-            if (requests->requestvb->val_len > 249) {
+            if (requests->requestvb->val_len > 99) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
                 ret = SNMP_ERR_WRONGVALUE;
                 break;
@@ -42921,7 +35052,7 @@ handle_relay8TrapOnAuthPassword(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET auth_psw='%s' where id=8;", name);
+            sprintf(sql_w, "UPDATE trap_alarm_on SET trapvalue_v3='%s' where id=8;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -42938,192 +35069,7 @@ handle_relay8TrapOnAuthPassword(netsnmp_mib_handler *handler,
             
         default:
             // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay8TrapOnAuthPassword\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
-    }
-    mysql_close(&mysql);
-    return ret;
-}
-int
-handle_relay8TrapOnPriv(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
-{
-    int value;
-    int flag;  
-    char sql_w[50];  
-    int ret = SNMP_ERR_NOERROR; 
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         ret = SNMP_ERR_NOACCESS;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    switch(reqinfo->mode) {
-
-        case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT priv FROM trap_alarm_on WHERE id=8;");
-            if (flag) {
-                    netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                    ret = SNMP_ERR_NOACCESS;
-                    break;
-            }
-            res = mysql_store_result(&mysql);
-            if (res != NULL) {
-                 row = mysql_fetch_row(res);
-                 if (row[0] != NULL) {
-                     value = atoi(row[0]);
-                     snmp_set_var_typed_value(requests->requestvb, ASN_INTEGER, &value, sizeof(value));
-                 }
-            }
-            mysql_free_result(res);
-            break;
-
-        case MODE_SET_RESERVE1:
-            ret = netsnmp_check_vb_type(requests->requestvb, ASN_INTEGER);
-            if ( ret != SNMP_ERR_NOERROR ) {
-                netsnmp_set_request_error(reqinfo, requests, ret );
-            }
-            break;
-
-        case MODE_SET_RESERVE2:
-            break;
-
-        case MODE_SET_FREE:
-            break;
-
-        case MODE_SET_ACTION:
-            value = *(requests->requestvb->val.integer);
-            
-            if (value < 0 || value > 1) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
-                ret = SNMP_ERR_WRONGVALUE;
-                break;
-            }
-            
-            sprintf(sql_w, "UPDATE trap_alarm_on SET priv=%d where id=8;", value);
-            flag = mysql_query(&mysql,sql_w);
-                  
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-            }
-            break;
-
-        case MODE_SET_COMMIT:
-            break;
-
-        case MODE_SET_UNDO:
-            break;
-
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay8TrapOnPriv\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
-    }
-    mysql_close(&mysql);
-    return ret;
-}
-int
-handle_relay8TrapOnPrivPassword(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
-{
-    char name[250];
-    int flag;
-    char sql_w[390];    
-    int ret = SNMP_ERR_NOERROR; 
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-    
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         ret = SNMP_ERR_NOACCESS;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    switch(reqinfo->mode) {
-
-        case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT piv_psw FROM trap_alarm_on WHERE id=8");
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-                break;
-            }
-            res = mysql_store_result(&mysql);
-            
-            if (res != NULL) {
-                row = mysql_fetch_row(res);
-                if (row[0] != NULL) {
-                    if (strlen(row[0]) > 249) {
-                        mysql_free_result(res);
-                        netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
-                        ret = SNMP_ERR_WRONGLENGTH;
-                        break;
-                    }
-                    strcpy(name, row[0]);
-                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR, name, strlen(name));
-                }
-                else {
-                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,"",0);
-                }
-                mysql_free_result(res);
-            }
-            break;
-            
-        case MODE_SET_RESERVE1:
-            ret = netsnmp_check_vb_type(requests->requestvb, ASN_OCTET_STR);
-            if ( ret != SNMP_ERR_NOERROR ) {
-                netsnmp_set_request_error(reqinfo, requests, ret );
-            }
-            break;
-
-        case MODE_SET_RESERVE2:
-            break;
-
-        case MODE_SET_FREE:
-            break;
-
-        case MODE_SET_ACTION:
-            if (requests->requestvb->val_len > 249) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
-                ret = SNMP_ERR_WRONGVALUE;
-                break;
-            }
-            
-            memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
-            name[requests->requestvb->val_len] = 0;
-            
-            sprintf(sql_w, "UPDATE trap_alarm_on SET priv_psw='%s' where id=8;", name);
-            flag = mysql_query(&mysql,sql_w);
-                  
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-            }
-            break;
-
-        case MODE_SET_COMMIT:
-            break;
-
-        case MODE_SET_UNDO:
-            break;
-            
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay8TrapOnPrivPassword\n", reqinfo->mode );
+            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay8TrapOnTrapValuev3\n", reqinfo->mode );
             ret = SNMP_ERR_GENERR;
     }
     mysql_close(&mysql);
@@ -43667,202 +35613,6 @@ handle_relay8TrapOffSpecificTrapNum(netsnmp_mib_handler *handler,
     return ret;
 }
 int
-handle_relay8TrapOffSourceIPv1(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
-{
-    char name[20];
-    int flag;
-    char sql_w[370];    
-    int ret = SNMP_ERR_NOERROR; 
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-    
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         ret = SNMP_ERR_NOACCESS;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    switch(reqinfo->mode) {
-
-        case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT source_ip FROM trap_alarm_off WHERE id=8");
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-                break;
-            }
-            res = mysql_store_result(&mysql);
-            
-            if (res != NULL) {
-                row = mysql_fetch_row(res);
-                if (row[0] != NULL) {
-                    if (strlen(row[0]) > 19) {
-                        mysql_free_result(res);
-                        netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
-                        ret = SNMP_ERR_WRONGLENGTH;
-                        break;
-                    }
-                    strcpy(name, row[0]);
-                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR, name, strlen(name));
-                }
-                else {
-                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,"",0);
-                }
-                mysql_free_result(res);
-            }
-            break;
-            
-        case MODE_SET_RESERVE1:
-            ret = netsnmp_check_vb_type(requests->requestvb, ASN_OCTET_STR);
-            if ( ret != SNMP_ERR_NOERROR ) {
-                netsnmp_set_request_error(reqinfo, requests, ret );
-            }
-            break;
-
-        case MODE_SET_RESERVE2:
-            break;
-
-        case MODE_SET_FREE:
-            break;
-
-        case MODE_SET_ACTION:
-            if (requests->requestvb->val_len > 19) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
-                ret = SNMP_ERR_WRONGVALUE;
-                break;
-            }
-            
-            memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
-            name[requests->requestvb->val_len] = 0;
-            
-            sprintf(sql_w, "UPDATE trap_alarm_off SET source_ip='%s' where id=8;", name);
-            flag = mysql_query(&mysql,sql_w);
-                  
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-            }
-            break;
-
-        case MODE_SET_COMMIT:
-            break;
-
-        case MODE_SET_UNDO:
-            break;
-            
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay8TrapOffSourceIPv1\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
-    }
-    mysql_close(&mysql);
-    return ret;
-}
-int
-handle_relay8TrapOffCommunityv1(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
-{
-    char name[20];
-    int flag;
-    char sql_w[370];    
-    int ret = SNMP_ERR_NOERROR; 
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-    
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         ret = SNMP_ERR_NOACCESS;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    switch(reqinfo->mode) {
-
-        case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT community FROM trap_alarm_off WHERE id=8");
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-                break;
-            }
-            res = mysql_store_result(&mysql);
-            
-            if (res != NULL) {
-                row = mysql_fetch_row(res);
-                if (row[0] != NULL) {
-                    if (strlen(row[0]) > 19) {
-                        mysql_free_result(res);
-                        netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
-                        ret = SNMP_ERR_WRONGLENGTH;
-                        break;
-                    }
-                    strcpy(name, row[0]);
-                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR, name, strlen(name));
-                }
-                else {
-                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,"",0);
-                }
-                mysql_free_result(res);
-            }
-            break;
-            
-        case MODE_SET_RESERVE1:
-            ret = netsnmp_check_vb_type(requests->requestvb, ASN_OCTET_STR);
-            if ( ret != SNMP_ERR_NOERROR ) {
-                netsnmp_set_request_error(reqinfo, requests, ret );
-            }
-            break;
-
-        case MODE_SET_RESERVE2:
-            break;
-
-        case MODE_SET_FREE:
-            break;
-
-        case MODE_SET_ACTION:
-            if (requests->requestvb->val_len > 19) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
-                ret = SNMP_ERR_WRONGVALUE;
-                break;
-            }
-            
-            memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
-            name[requests->requestvb->val_len] = 0;
-            
-            sprintf(sql_w, "UPDATE trap_alarm_off SET community='%s' where id=8;", name);
-            flag = mysql_query(&mysql,sql_w);
-                  
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-            }
-            break;
-
-        case MODE_SET_COMMIT:
-            break;
-
-        case MODE_SET_UNDO:
-            break;
-            
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay8TrapOffCommunityv1\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
-    }
-    mysql_close(&mysql);
-    return ret;
-}
-int
 handle_relay8TrapOffTrapOIDv2(netsnmp_mib_handler *handler,
                           netsnmp_handler_registration *reginfo,
                           netsnmp_agent_request_info   *reqinfo,
@@ -43887,7 +35637,7 @@ handle_relay8TrapOffTrapOIDv2(netsnmp_mib_handler *handler,
     switch(reqinfo->mode) {
 
         case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT trap_oid FROM trap_alarm_off WHERE id=8");
+            flag = mysql_query(&mysql, "SELECT trap_oid_v2 FROM trap_alarm_off WHERE id=8");
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
@@ -43937,7 +35687,7 @@ handle_relay8TrapOffTrapOIDv2(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET trap_oid='%s' where id=8;", name);
+            sprintf(sql_w, "UPDATE trap_alarm_off SET trap_oid_v2='%s' where id=8;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -43961,7 +35711,7 @@ handle_relay8TrapOffTrapOIDv2(netsnmp_mib_handler *handler,
     return ret;
 }
 int
-handle_relay8TrapOffTrapValue(netsnmp_mib_handler *handler,
+handle_relay8TrapOffTrapValuev2(netsnmp_mib_handler *handler,
                           netsnmp_handler_registration *reginfo,
                           netsnmp_agent_request_info   *reqinfo,
                           netsnmp_request_info         *requests)
@@ -43985,7 +35735,7 @@ handle_relay8TrapOffTrapValue(netsnmp_mib_handler *handler,
     switch(reqinfo->mode) {
 
         case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT trapvalue FROM trap_alarm_off WHERE id=8");
+            flag = mysql_query(&mysql, "SELECT trapvalue_v2 FROM trap_alarm_off WHERE id=8");
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
@@ -44035,7 +35785,7 @@ handle_relay8TrapOffTrapValue(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET trapvalue='%s' where id=8;", name);
+            sprintf(sql_w, "UPDATE trap_alarm_off SET trapvalue_v2='%s' where id=8;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -44052,14 +35802,14 @@ handle_relay8TrapOffTrapValue(netsnmp_mib_handler *handler,
             
         default:
             // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay8TrapOffTrapValue\n", reqinfo->mode );
+            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay8TrapOffTrapValuev2\n", reqinfo->mode );
             ret = SNMP_ERR_GENERR;
     }
     mysql_close(&mysql);
     return ret;
 }
 int
-handle_relay8TrapOffUsername(netsnmp_mib_handler *handler,
+handle_relay8TrapOffTrapOIDv3(netsnmp_mib_handler *handler,
                           netsnmp_handler_registration *reginfo,
                           netsnmp_agent_request_info   *reqinfo,
                           netsnmp_request_info         *requests)
@@ -44083,7 +35833,7 @@ handle_relay8TrapOffUsername(netsnmp_mib_handler *handler,
     switch(reqinfo->mode) {
 
         case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT username FROM trap_alarm_off WHERE id=8");
+            flag = mysql_query(&mysql, "SELECT trap_oid_v3 FROM trap_alarm_off WHERE id=8");
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
@@ -44133,7 +35883,7 @@ handle_relay8TrapOffUsername(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET username='%s' where id=8;", name);
+            sprintf(sql_w, "UPDATE trap_alarm_off SET trap_oid_v2='%s' where id=8;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -44150,195 +35900,21 @@ handle_relay8TrapOffUsername(netsnmp_mib_handler *handler,
             
         default:
             // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay8TrapOffUsername\n", reqinfo->mode );
+            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay8TrapOffTrapOIDv3\n", reqinfo->mode );
             ret = SNMP_ERR_GENERR;
     }
     mysql_close(&mysql);
     return ret;
 }
 int
-handle_relay8TrapOffSecurityLevel(netsnmp_mib_handler *handler,
+handle_relay8TrapOffTrapValuev3(netsnmp_mib_handler *handler,
                           netsnmp_handler_registration *reginfo,
                           netsnmp_agent_request_info   *reqinfo,
                           netsnmp_request_info         *requests)
 {
-    int value;
-    int flag;  
-    char sql_w[50];  
-    int ret = SNMP_ERR_NOERROR; 
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         ret = SNMP_ERR_NOACCESS;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    switch(reqinfo->mode) {
-
-        case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT security_level FROM trap_alarm_off WHERE id=8;");
-            if (flag) {
-                    netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                    ret = SNMP_ERR_NOACCESS;
-                    break;
-            }
-            res = mysql_store_result(&mysql);
-            if (res != NULL) {
-                 row = mysql_fetch_row(res);
-                 if (row[0] != NULL) {
-                     value = atoi(row[0]);
-                     snmp_set_var_typed_value(requests->requestvb, ASN_INTEGER, &value, sizeof(value));
-                 }
-            }
-            mysql_free_result(res);
-            break;
-
-        case MODE_SET_RESERVE1:
-            ret = netsnmp_check_vb_type(requests->requestvb, ASN_INTEGER);
-            if ( ret != SNMP_ERR_NOERROR ) {
-                netsnmp_set_request_error(reqinfo, requests, ret );
-            }
-            break;
-
-        case MODE_SET_RESERVE2:
-            break;
-
-        case MODE_SET_FREE:
-            break;
-
-        case MODE_SET_ACTION:
-            value = *(requests->requestvb->val.integer);
-            
-            if (value < 0 || value > 2) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
-                ret = SNMP_ERR_WRONGVALUE;
-                break;
-            }
-            
-            sprintf(sql_w, "UPDATE trap_alarm_off SET security_level=%d where id=8;", value);
-            flag = mysql_query(&mysql,sql_w);
-                  
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-            }
-            break;
-
-        case MODE_SET_COMMIT:
-            break;
-
-        case MODE_SET_UNDO:
-            break;
-
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay8TrapOffSecurityLevel\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
-    }
-    mysql_close(&mysql);
-    return ret;
-}
-int
-handle_relay8TrapOffAuth(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
-{
-    int value;
-    int flag;  
-    char sql_w[50];  
-    int ret = SNMP_ERR_NOERROR; 
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         ret = SNMP_ERR_NOACCESS;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    switch(reqinfo->mode) {
-
-        case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT auth FROM trap_alarm_off WHERE id=8;");
-            if (flag) {
-                    netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                    ret = SNMP_ERR_NOACCESS;
-                    break;
-            }
-            res = mysql_store_result(&mysql);
-            if (res != NULL) {
-                 row = mysql_fetch_row(res);
-                 if (row[0] != NULL) {
-                     value = atoi(row[0]);
-                     snmp_set_var_typed_value(requests->requestvb, ASN_INTEGER, &value, sizeof(value));
-                 }
-            }
-            mysql_free_result(res);
-            break;
-
-        case MODE_SET_RESERVE1:
-            ret = netsnmp_check_vb_type(requests->requestvb, ASN_INTEGER);
-            if ( ret != SNMP_ERR_NOERROR ) {
-                netsnmp_set_request_error(reqinfo, requests, ret );
-            }
-            break;
-
-        case MODE_SET_RESERVE2:
-            break;
-
-        case MODE_SET_FREE:
-            break;
-
-        case MODE_SET_ACTION:
-            value = *(requests->requestvb->val.integer);
-            
-            if (value < 0 || value > 1) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
-                ret = SNMP_ERR_WRONGVALUE;
-                break;
-            }
-            
-            sprintf(sql_w, "UPDATE trap_alarm_off SET auth=%d where id=8;", value);
-            flag = mysql_query(&mysql,sql_w);
-                  
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-            }
-            break;
-
-        case MODE_SET_COMMIT:
-            break;
-
-        case MODE_SET_UNDO:
-            break;
-
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay8TrapOffAuth\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
-    }
-    mysql_close(&mysql);
-    return ret;
-}
-int
-handle_relay8TrapOffAuthPassword(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
-{
-    char name[250];
+    char name[100];
     int flag;
-    char sql_w[390];    
+    char sql_w[370];    
     int ret = SNMP_ERR_NOERROR; 
     MYSQL mysql;
     MYSQL_RES *res;
@@ -44355,7 +35931,7 @@ handle_relay8TrapOffAuthPassword(netsnmp_mib_handler *handler,
     switch(reqinfo->mode) {
 
         case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT auth_psw FROM trap_alarm_off WHERE id=8");
+            flag = mysql_query(&mysql, "SELECT trapvalue_v3 FROM trap_alarm_off WHERE id=8");
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
@@ -44366,7 +35942,7 @@ handle_relay8TrapOffAuthPassword(netsnmp_mib_handler *handler,
             if (res != NULL) {
                 row = mysql_fetch_row(res);
                 if (row[0] != NULL) {
-                    if (strlen(row[0]) > 249) {
+                    if (strlen(row[0]) > 99) {
                         mysql_free_result(res);
                         netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
                         ret = SNMP_ERR_WRONGLENGTH;
@@ -44396,7 +35972,7 @@ handle_relay8TrapOffAuthPassword(netsnmp_mib_handler *handler,
             break;
 
         case MODE_SET_ACTION:
-            if (requests->requestvb->val_len > 249) {
+            if (requests->requestvb->val_len > 99) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
                 ret = SNMP_ERR_WRONGVALUE;
                 break;
@@ -44405,7 +35981,7 @@ handle_relay8TrapOffAuthPassword(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET auth_psw='%s' where id=8;", name);
+            sprintf(sql_w, "UPDATE trap_alarm_off SET trapvalue_v3='%s' where id=8;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -44422,192 +35998,7 @@ handle_relay8TrapOffAuthPassword(netsnmp_mib_handler *handler,
             
         default:
             // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay8TrapOffAuthPassword\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
-    }
-    mysql_close(&mysql);
-    return ret;
-}
-int
-handle_relay8TrapOffPriv(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
-{
-    int value;
-    int flag;  
-    char sql_w[50];  
-    int ret = SNMP_ERR_NOERROR; 
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         ret = SNMP_ERR_NOACCESS;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    switch(reqinfo->mode) {
-
-        case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT priv FROM trap_alarm_off WHERE id=8;");
-            if (flag) {
-                    netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                    ret = SNMP_ERR_NOACCESS;
-                    break;
-            }
-            res = mysql_store_result(&mysql);
-            if (res != NULL) {
-                 row = mysql_fetch_row(res);
-                 if (row[0] != NULL) {
-                     value = atoi(row[0]);
-                     snmp_set_var_typed_value(requests->requestvb, ASN_INTEGER, &value, sizeof(value));
-                 }
-            }
-            mysql_free_result(res);
-            break;
-
-        case MODE_SET_RESERVE1:
-            ret = netsnmp_check_vb_type(requests->requestvb, ASN_INTEGER);
-            if ( ret != SNMP_ERR_NOERROR ) {
-                netsnmp_set_request_error(reqinfo, requests, ret );
-            }
-            break;
-
-        case MODE_SET_RESERVE2:
-            break;
-
-        case MODE_SET_FREE:
-            break;
-
-        case MODE_SET_ACTION:
-            value = *(requests->requestvb->val.integer);
-            
-            if (value < 0 || value > 1) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
-                ret = SNMP_ERR_WRONGVALUE;
-                break;
-            }
-            
-            sprintf(sql_w, "UPDATE trap_alarm_off SET priv=%d where id=8;", value);
-            flag = mysql_query(&mysql,sql_w);
-                  
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-            }
-            break;
-
-        case MODE_SET_COMMIT:
-            break;
-
-        case MODE_SET_UNDO:
-            break;
-
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay8TrapOffPriv\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
-    }
-    mysql_close(&mysql);
-    return ret;
-}
-int
-handle_relay8TrapOffPrivPassword(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
-{
-    char name[250];
-    int flag;
-    char sql_w[390];    
-    int ret = SNMP_ERR_NOERROR; 
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-    
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         ret = SNMP_ERR_NOACCESS;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    switch(reqinfo->mode) {
-
-        case MODE_GET:
-            flag = mysql_query(&mysql, "SELECT piv_psw FROM trap_alarm_off WHERE id=8");
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-                break;
-            }
-            res = mysql_store_result(&mysql);
-            
-            if (res != NULL) {
-                row = mysql_fetch_row(res);
-                if (row[0] != NULL) {
-                    if (strlen(row[0]) > 249) {
-                        mysql_free_result(res);
-                        netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
-                        ret = SNMP_ERR_WRONGLENGTH;
-                        break;
-                    }
-                    strcpy(name, row[0]);
-                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR, name, strlen(name));
-                }
-                else {
-                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,"",0);
-                }
-                mysql_free_result(res);
-            }
-            break;
-            
-        case MODE_SET_RESERVE1:
-            ret = netsnmp_check_vb_type(requests->requestvb, ASN_OCTET_STR);
-            if ( ret != SNMP_ERR_NOERROR ) {
-                netsnmp_set_request_error(reqinfo, requests, ret );
-            }
-            break;
-
-        case MODE_SET_RESERVE2:
-            break;
-
-        case MODE_SET_FREE:
-            break;
-
-        case MODE_SET_ACTION:
-            if (requests->requestvb->val_len > 249) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
-                ret = SNMP_ERR_WRONGVALUE;
-                break;
-            }
-            
-            memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
-            name[requests->requestvb->val_len] = 0;
-            
-            sprintf(sql_w, "UPDATE trap_alarm_off SET priv_psw='%s' where id=8;", name);
-            flag = mysql_query(&mysql,sql_w);
-                  
-            if (flag) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                ret = SNMP_ERR_NOACCESS;
-            }
-            break;
-
-        case MODE_SET_COMMIT:
-            break;
-
-        case MODE_SET_UNDO:
-            break;
-            
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay8TrapOffPrivPassword\n", reqinfo->mode );
+            snmp_log(LOG_ERR, "unknown mode (%d) in handle_relay8TrapOffTrapValuev3\n", reqinfo->mode );
             ret = SNMP_ERR_GENERR;
     }
     mysql_close(&mysql);

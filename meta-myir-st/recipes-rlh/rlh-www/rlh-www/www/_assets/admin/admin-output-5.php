@@ -13,7 +13,7 @@ if (mysqli_connect_errno()) {
 }
 
 // get current values for page
-$sql = "SELECT * FROM output WHERE id = 4 ;";
+$sql = "SELECT * FROM output WHERE id = 4;";
 $results = mysqli_query($con, $sql);
 $row = mysqli_fetch_assoc($results);
 
@@ -31,14 +31,14 @@ if ( isset($_POST['submit']) ) { // *** name of input or input group
         $selected_input = $_POST['selected_input']; 
     
     if ($control_radio != 1 ) {
-    	$result = exec('echo 0 > /sys/class/gpio/PE10/value');
-        $result = exec('echo 0 > /sys/class/gpio/PD12/value');
+    	$result = exec('sudo sh -c "echo 0 > /sys/class/gpio/PI2/value"');
+        $result = exec('sudo sh -c "echo 0 > /sys/class/gpio/PI7/value"');
         $status_log = 'off';
         $status = 0;
     }
     else if ($control_radio == 1 ) {
-    	$result = exec('echo 1 > /sys/class/gpio/PE10/value');
-        $result = exec('echo 1 > /sys/class/gpio/PD12/value');
+    	$result = exec('sudo sh -c "echo 1 > /sys/class/gpio/PI2/value"');
+        $result = exec('sudo sh -c "echo 1 > /sys/class/gpio/PI7/value"');
         $status_log = 'on';
         $status = 1;
     }
@@ -88,55 +88,40 @@ if ( isset($_POST['submit']) ) { // *** name of input or input group
                // Handle the case when 'specific_trap_number' is empty, e.g., set a default value
                $specific_trap_num_on = 0; // or some other default value
            }
-           $source_ip_on         = $_POST['source_ip_on'];
-           $community_on         = $_POST['community_on'];
            $sql3 = "UPDATE trap_alarm_on SET
                      enable            = 1,
                      version           = 0,
                      enterprise_oid    = '$enterprise_oid_on',
                      agent_address     = '$agent_address_on',            
                      generic_trap_t    = $generic_trap_t_on, 
-                     specific_trap_num = $specific_trap_num_on, 
-                     source_ip         = '$source_ip_on', 
-                     community         = '$community_on'
+                     specific_trap_num = $specific_trap_num_on 
                      WHERE id = 5"; 
        }
        else if ($snmp_version_select_on == 1) {//snmpv2c
-           $trap_oid_on          = $_POST['trap_oid_v2_on'];
-           $trap_value_on        = $_POST['trap_value_on'];
-           $source_ip_on         = $_POST['source_ip_v2_on'];
-           $community_on         = $_POST['community_v2_on'];
+           $trap_oid_v2_on          = $_POST['trap_oid_v2_on'];
+           $valuetype_v2_on         = $_POST['trap_value_type_on_v2'];
+           $trap_value_v2_on        = $_POST['trap_value_v2_on'];
            
            $sql3 = "UPDATE trap_alarm_on SET
                      enable            = 1,
                      version           = 1,
-                     trap_oid          = '$trap_oid_on',
-                     trapvalue         = '$trap_value_on',            
-                     source_ip         = '$source_ip_on', 
-                     community         = '$community_on'
+                     trap_oid_v2       = '$trap_oid_v2_on',
+                     valuetype_v2      = $valuetype_v2_on,
+                     trapvalue_v2      = '$trap_value_v2_on'            
                      WHERE id = 5"; 
            
        }
        else if ($snmp_version_select_on == 2) {//snmpv3
-           $trap_oid_on          = $_POST['trap_oid_v3_on'];
-           $user_name_on         = $_POST['user_name_on'];
-           $security_level_on    = $_POST['security_level_select_on'];
-           $auth_on              = $_POST['auth_level_select_on'];
-           $auth_psw_on          = $_POST['auth_psw_on'];
-           $priv_on              = $_POST['encryp_level_select_on'];
-           $priv_psw_on          = $_POST['priv_psw_on'];
-           $source_ip_on         = $_POST['source_ip_v3_on'];
+           $trap_oid_v3_on          = $_POST['trap_oid_v3_on'];
+           $valuetype_v3_on         = $_POST['trap_value_type_on_v3'];
+           $trap_value_v3_on        = $_POST['trap_value_v3_on'];
+           //$source_ip_on         = $_POST['source_ip_v3_on'];
            $sql3 = "UPDATE trap_alarm_on SET
                      enable            = 1,
                      version           = 2,
-                     trap_oid          = '$trap_oid_on',
-                     user_name         = '$user_name_on',
-                     security_level    = $security_level_on,
-                     auth              = $auth_on, 
-                     auth_psw          = '$auth_psw_on',
-                     priv              = $priv_on, 
-                     priv_psw          = '$priv_psw_on',
-                     source_ip         = '$source_ip_on' 
+                     trap_oid_v3       = '$trap_oid_v3_on',
+                     valuetype_v3      = $valuetype_v3_on,
+                     trapvalue_v3      = '$trap_value_v3_on' 
                      WHERE id = 5"; 
        }
     }
@@ -156,55 +141,39 @@ if ( isset($_POST['submit']) ) { // *** name of input or input group
                // Handle the case when 'specific_trap_number' is empty, e.g., set a default value
                $specific_trap_num_off = 0; // or some other default value
            }
-           $source_ip_off         = $_POST['source_ip_off'];
-           $community_off         = $_POST['community_off'];
            $sql4 = "UPDATE trap_alarm_off SET
                      enable            = 1,
                      version           = 0,
                      enterprise_oid    = '$enterprise_oid_off',
                      agent_address     = '$agent_address_off',            
                      generic_trap_t    = $generic_trap_t_off, 
-                     specific_trap_num = $specific_trap_num_off, 
-                     source_ip         = '$source_ip_off', 
-                     community         = '$community_off'
+                     specific_trap_num = $specific_trap_num_off 
                      WHERE id = 5"; 
        }
        else if ($snmp_version_select_off == 1) {//snmpv2c
-           $trap_oid_off          = $_POST['trap_oid_v2_off'];
-           $trap_value_off        = $_POST['trap_value_off'];
-           $source_ip_off         = $_POST['source_ip_v2_off'];
-           $community_off         = $_POST['community_v2_off'];
+           $trap_oid_v2_off          = $_POST['trap_oid_v2_off'];
+           $valuetype_v2_off         = $_POST['trap_value_type_off_v2'];
+           $trap_value_v2_off        = $_POST['trap_value_v2_off'];
            
            $sql4 = "UPDATE trap_alarm_off SET
                      enable            = 1,
                      version           = 1,
-                     trap_oid          = '$trap_oid_off',
-                     trapvalue         = '$trap_value_of',            
-                     source_ip         = '$source_ip_of', 
-                     community         = '$community_off'
+                     trap_oid_v2       = '$trap_oid_v2_off',
+                     valuetype_v2      = $valuetype_v2_off,
+                     trapvalue_v2      = '$trap_value_v2_off'            
                      WHERE id = 5"; 
            
        }
        else if ($snmp_version_select_off == 2) {//snmpv3
-           $trap_oid_off          = $_POST['trap_oid_v3_off'];
-           $user_name_off         = $_POST['user_name_off'];
-           $security_level_off    = $_POST['security_level_select_off'];
-           $auth_off              = $_POST['auth_level_select_off'];
-           $auth_psw_off          = $_POST['auth_psw_off'];
-           $priv_off              = $_POST['encryp_level_select_off'];
-           $priv_psw_off          = $_POST['priv_psw_off'];
-           $source_ip_off         = $_POST['source_ip_v3_off'];
+           $trap_oid_v3_off          = $_POST['trap_oid_v3_off'];
+           $valuetype_v3_off          = $_POST['trap_value_type_off_v3'];
+           $trap_value_v3_off        = $_POST['trap_value_v3_off'];
            $sql4 = "UPDATE trap_alarm_off SET
                      enable            = 1,
                      version           = 2,
-                     trap_oid          = '$trap_oid_off',
-                     user_name         = '$user_name_off',
-                     security_level    = $security_level_off,
-                     auth              = $auth_off, 
-                     auth_psw          = '$auth_psw_off',
-                     priv              = $priv_off, 
-                     priv_psw          = '$priv_psw_off',
-                     source_ip         = '$source_ip_off' 
+                     trap_oid_v3       = '$trap_oid_v3_off',
+                     valuetype_v3      = $valuetype_v3_off,
+                     trapvalue_v3      = '$trap_value_v3_off'  
                      WHERE id = 5"; 
        }
     }

@@ -111,7 +111,7 @@ else {
 
 <?php require '_assets/includes/head-include.php'; ?>
 
-    <title>SNMP Traps</title>
+    <title>SNMP Traps Notification</title>
 </head>
 <body class="bg-light">
 
@@ -123,7 +123,7 @@ else {
 
         <div class="content p-4">
         	
-            <h2 class="mb-4">SNMP Traps</h2>
+            <h2 class="mb-4">SNMP Traps Notification</h2>
             
             <div class="error_message">
                 <p>
@@ -148,10 +148,11 @@ else {
             
             <!-- form -->
 			<div class="card mb-4">
-		        <div class="card-header bg-white font-weight-bold">
+		        <!--
+                <div class="card-header bg-white font-weight-bold">
 		            SNMP Traps Configuration
 		        </div>
-		        
+		        -->
 		        <div class="card-body">
                     
 		            <form action="_assets/admin/admin-snmp-traps.php"  method="post">

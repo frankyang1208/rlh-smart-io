@@ -95,9 +95,9 @@ else if ($page == '/access-control.php') {
 else if ($page == '/network-hostname.php') {
     $current_page = 29;
 }
-//else if ($page == '/network-method.php') {
-//    $current_page = 30;
-//}
+else if ($page == '/snmp-traps-receiver.php') {
+    $current_page = 30;
+}
 ?>
 
 <div id="accordion" class="sidebar sidebar-dark bg-dark">
@@ -332,9 +332,17 @@ else if ($page == '/network-hostname.php') {
                     ?>
                     </a>
                 </li>
-                <li><a href="snmp-traps.php">&nbsp;&nbsp;&nbsp;- SNMP Traps
+                <li><a href="snmp-traps.php">&nbsp;&nbsp;&nbsp;- Traps Notification
                     <?php
                         if ($current_page == 22) {
+                            echo ' <i class="fa fa-fw fa-check"></i>';}
+                    ?>
+                    </a>
+                </li>
+                
+                <li><a href="snmp-traps-receiver.php">&nbsp;&nbsp;&nbsp;- Traps Receiver
+                    <?php
+                        if ($current_page == 30) {
                             echo ' <i class="fa fa-fw fa-check"></i>';}
                     ?>
                     </a>
