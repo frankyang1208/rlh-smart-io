@@ -291,7 +291,7 @@ void set_string(char* dest, const char* src, size_t max_len) {
 
 
 // Function to initialize trap_alarm_on
-void initialize_trap_alarm_on() {
+void fetch_relays_trap_alarm_on() {
     MYSQL mysql;
     MYSQL_RES *res;
     MYSQL_ROW row;
@@ -337,7 +337,7 @@ void initialize_trap_alarm_on() {
 }
 
 // Function to initialize trap_alarm_off
-void initialize_trap_alarm_off() {
+void fetch_relays_trap_alarm_off() {
     MYSQL mysql;
     MYSQL_RES *res;
     MYSQL_ROW row;
@@ -362,18 +362,18 @@ void initialize_trap_alarm_off() {
     // Fetch rows and initialize trap_alarm_on array
     int i = 0;
     while ((row = mysql_fetch_row(res)) && i < MAX_OUTPUT_NUM) {
-        trap_alarm_on[i].enable = (row[1] ? atoi(row[1]) : 0);                                 // Column 1: enable
-        trap_alarm_on[i].version = (row[2] ? atoi(row[2]) : 0);                                  // Column 2: version
-        set_string(trap_alarm_on[i].enterprise_oid, row[3], MAX_OID_LENGTH);    // Column 3: enterprise_oid
-        set_string(trap_alarm_on[i].agent_address, row[4], MAX_ADDRESS_LENGTH); // Column 4: agent_address
-        trap_alarm_on[i].generic_trap_t = (row[5] ? atoi(row[5]) : 0);                          // Column 5: generic_trap_t
-        trap_alarm_on[i].specific_trap_num = (row[6] ? atoi(row[6]) : 0);                       // Column 6: specific_trap_num
-        set_string(trap_alarm_on[i].trap_oid_v2, row[7], MAX_OID_LENGTH);       // Column 7: trap_oid_v2
-        set_string(trap_alarm_on[i].trapvalue_v2, row[8], MAX_OID_LENGTH);      // Column 8: trapvalue_v2
-        set_string(trap_alarm_on[i].trap_oid_v3, row[9], MAX_OID_LENGTH);       // Column 9: trap_oid_v3
-        set_string(trap_alarm_on[i].trapvalue_v3, row[10], MAX_OID_LENGTH);     // Column 10: trapvalue_v3
-        trap_alarm_on[i].trapvalue_v2_t = (row[11] ? atoi(row[11]) : 0);
-        trap_alarm_on[i].trapvalue_v3_t = (row[12] ? atoi(row[12]) : 0);
+        trap_alarm_off[i].enable = (row[1] ? atoi(row[1]) : 0);                                 // Column 1: enable
+        trap_alarm_off[i].version = (row[2] ? atoi(row[2]) : 0);                                  // Column 2: version
+        set_string(trap_alarm_off[i].enterprise_oid, row[3], MAX_OID_LENGTH);    // Column 3: enterprise_oid
+        set_string(trap_alarm_off[i].agent_address, row[4], MAX_ADDRESS_LENGTH); // Column 4: agent_address
+        trap_alarm_off[i].generic_trap_t = (row[5] ? atoi(row[5]) : 0);                          // Column 5: generic_trap_t
+        trap_alarm_off[i].specific_trap_num = (row[6] ? atoi(row[6]) : 0);                       // Column 6: specific_trap_num
+        set_string(trap_alarm_off[i].trap_oid_v2, row[7], MAX_OID_LENGTH);       // Column 7: trap_oid_v2
+        set_string(trap_alarm_off[i].trapvalue_v2, row[8], MAX_OID_LENGTH);      // Column 8: trapvalue_v2
+        set_string(trap_alarm_off[i].trap_oid_v3, row[9], MAX_OID_LENGTH);       // Column 9: trap_oid_v3
+        set_string(trap_alarm_off[i].trapvalue_v3, row[10], MAX_OID_LENGTH);     // Column 10: trapvalue_v3
+        trap_alarm_off[i].trapvalue_v2_t = (row[11] ? atoi(row[11]) : 0);
+        trap_alarm_off[i].trapvalue_v3_t = (row[12] ? atoi(row[12]) : 0);
         i++;
     }
     // Free result set
@@ -381,7 +381,88 @@ void initialize_trap_alarm_off() {
     mysql_close(&mysql);
 }
 
-void check_trap_alarm_config() {
+
+// Function to initialize trap_alarm_off
+#if 0
+void fetch_trap_alarm_on_parameters(unsigned char index) {
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+    
+    if (index >8) 
+        return;
+
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
+    {
+        return;
+    }
+    
+    mysql_query(&mysql, "use smart_db;");
+    char sql[50];
+    sprintf(sql, "select * from trap_alarm_on where id=%d", index);
+    mysql_query(&mysql, sql);
+    res = mysql_store_result(&mysql);
+    row = mysql_fetch_row(res);
+    trap_alarm_on[index].enable = (row[1] ? atoi(row[1]) : 0);                                 // Column 1: enable
+    trap_alarm_on[index].version = (row[2] ? atoi(row[2]) : 0);                                  // Column 2: version
+    set_string(trap_alarm_on[index].enterprise_oid, row[3], MAX_OID_LENGTH);    // Column 3: enterprise_oid
+    set_string(trap_alarm_on[index].agent_address, row[4], MAX_ADDRESS_LENGTH); // Column 4: agent_address
+    trap_alarm_on[index].generic_trap_t = (row[5] ? atoi(row[5]) : 0);                          // Column 5: generic_trap_t
+    trap_alarm_on[index].specific_trap_num = (row[6] ? atoi(row[6]) : 0);                       // Column 6: specific_trap_num
+    set_string(trap_alarm_on[index].trap_oid_v2, row[7], MAX_OID_LENGTH);       // Column 7: trap_oid_v2
+    set_string(trap_alarm_on[index].trapvalue_v2, row[8], MAX_OID_LENGTH);      // Column 8: trapvalue_v2
+    set_string(trap_alarm_on[index].trap_oid_v3, row[9], MAX_OID_LENGTH);       // Column 9: trap_oid_v3
+    set_string(trap_alarm_on[index].trapvalue_v3, row[10], MAX_OID_LENGTH);     // Column 10: trapvalue_v3
+    trap_alarm_on[index].trapvalue_v2_t = (row[11] ? atoi(row[11]) : 0);
+    trap_alarm_on[index].trapvalue_v3_t = (row[12] ? atoi(row[12]) : 0);
+    
+    // Free result set
+    mysql_free_result(res);
+    mysql_close(&mysql);
+}
+
+// Function to initialize trap_alarm_off
+void fetch_trap_alarm_off_parameters(unsigned char index) {
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+    
+    if (index >8) 
+        return;
+
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
+    {
+        return;
+    }
+    
+    mysql_query(&mysql, "use smart_db;");
+    char sql[50];
+    sprintf(sql, "select * from trap_alarm_off where id=%d", index);
+    mysql_query(&mysql, sql);
+    res = mysql_store_result(&mysql);
+    row = mysql_fetch_row(res);
+    trap_alarm_off[index].enable = (row[1] ? atoi(row[1]) : 0);                 
+    trap_alarm_off[index].version = (row[2] ? atoi(row[2]) : 0);                
+    set_string(trap_alarm_off[index].enterprise_oid, row[3], MAX_OID_LENGTH);   
+    set_string(trap_alarm_off[index].agent_address, row[4], MAX_ADDRESS_LENGTH);
+    trap_alarm_off[index].generic_trap_t = (row[5] ? atoi(row[5]) : 0);         
+    trap_alarm_off[index].specific_trap_num = (row[6] ? atoi(row[6]) : 0);      
+    set_string(trap_alarm_off[index].trap_oid_v2, row[7], MAX_OID_LENGTH);      
+    set_string(trap_alarm_off[index].trapvalue_v2, row[8], MAX_OID_LENGTH);     
+    set_string(trap_alarm_off[index].trap_oid_v3, row[9], MAX_OID_LENGTH);      
+    set_string(trap_alarm_off[index].trapvalue_v3, row[10], MAX_OID_LENGTH);    
+    trap_alarm_off[index].trapvalue_v2_t = (row[11] ? atoi(row[11]) : 0);
+    trap_alarm_off[index].trapvalue_v3_t = (row[12] ? atoi(row[12]) : 0);
+    
+    // Free result set
+    mysql_free_result(res);
+    mysql_close(&mysql);
+}
+#endif
+
+unsigned char fetch_trap_alarm_config() {
     MYSQL mysql;
     MYSQL_RES *res;
     MYSQL_ROW row;
@@ -389,42 +470,24 @@ void check_trap_alarm_config() {
     static unsigned char firsttime = 1;
     int trap_parameter_changed = 0;
     
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", NULL, 3306, NULL, 0)) {
-        return;
-    }
-
-    if (mysql_query(&mysql, "use smart_db;") || mysql_query(&mysql, "select * from trap_alarm")) {
-        mysql_close(&mysql);
-        return;
-    }
-    
-    if (mysql_query(&mysql, "select trap_receiver from updated")) {
-        mysql_close(&mysql);
-        return;
-    }
-    
-    res = mysql_store_result(&mysql);
-    if (res == NULL) {
-        mysql_close(&mysql);
-        return;
-    }
-    row = mysql_fetch_row(res);
-    if (row == NULL) {
-        mysql_free_result(res);
-        mysql_close(&mysql);
-        return;
-    }
-    trap_parameter_changed = atoi(row[0]);
-    mysql_free_result(res);
-    
-    mysql_query(&mysql, "UPDATED updated SET trap_receiver=0");
-    
-    if (trap_parameter_changed == 1 || firsttime)  {
-        firsttime = 0;
-        if (mysql_query(&mysql, "select * from trap_alarm")) {
+    static time_t checkstart = 0;
+ 
+    if ((time(NULL) - checkstart >2) || firsttime ) 
+    {
+        checkstart = time(NULL);
+        mysql_init(&mysql);
+        if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", NULL, 3306, NULL, 0)) {
+            return 0;
+        }
+        
+        if (mysql_query(&mysql, "use smart_db;")) {
             mysql_close(&mysql);
-            return;
+            return 0;
+        }
+        
+        if (mysql_query(&mysql, "select trap_receiver from updated")) {
+            mysql_close(&mysql);
+            return 0;
         }
         
         res = mysql_store_result(&mysql);
@@ -432,29 +495,49 @@ void check_trap_alarm_config() {
             mysql_close(&mysql);
             return;
         }
-        
         row = mysql_fetch_row(res);
         if (row == NULL) {
             mysql_free_result(res);
             mysql_close(&mysql);
-            return;
+            return 0;
         }
+        trap_parameter_changed = atoi(row[0]);
+        mysql_free_result(res);
         
-        ASSIGN_VALUE(trap_alarm_config.version, row[0], 1);
-        ASSIGN_VALUE(trap_alarm_config.enable, row[1], 0);
-        ASSIGN_VALUE(trap_alarm_config.port, row[2], 162);
-        ASSIGN_STRING(trap_alarm_config.source_ip, row[3], MAX_IP_LENGTH, "0.0.0.0");
-        ASSIGN_STRING(trap_alarm_config.community, row[4], MAX_COMMUNITY_LENGTH, "");
-        ASSIGN_STRING(trap_alarm_config.source_ip_v3, row[5], MAX_IP_LENGTH, "0.0.0.0");
-        ASSIGN_STRING(trap_alarm_config.username, row[6], MAX_USERNAME_LENGTH, "");
-        ASSIGN_VALUE(trap_alarm_config.security_level, row[7], 0);
-        ASSIGN_VALUE(trap_alarm_config.auth, row[8], 0);
-        ASSIGN_STRING(trap_alarm_config.auth_psw, row[9], MAX_PASSWORD_LENGTH, "");
-        ASSIGN_VALUE(trap_alarm_config.priv, row[10], 0);
-        ASSIGN_STRING(trap_alarm_config.priv_psw, row[11], MAX_PASSWORD_LENGTH, "");
+        mysql_query(&mysql, "UPDATED updated SET trap_receiver=0");
+        
+        if (trap_parameter_changed == 1 || firsttime)  {
+            firsttime = 0;
+            mysql_query(&mysql, "select * from trap_alarm");
+            res = mysql_store_result(&mysql);
+            row = mysql_fetch_row(res);
+            if (row == NULL) {
+                mysql_free_result(res);
+                mysql_close(&mysql);
+                return 0;
+            }
+            
+            ASSIGN_VALUE(trap_alarm_config.version, row[0], 1);
+            ASSIGN_VALUE(trap_alarm_config.enable, row[1], 0);
+            //ASSIGN_VALUE(trap_alarm_config.port, row[2], 162);
+            ASSIGN_STRING(trap_alarm_config.source_ip, row[3], MAX_IP_LENGTH, "0.0.0.0");
+            ASSIGN_STRING(trap_alarm_config.community, row[4], MAX_COMMUNITY_LENGTH, "");
+            ASSIGN_STRING(trap_alarm_config.source_ip_v3, row[5], MAX_IP_LENGTH, "0.0.0.0");
+            ASSIGN_STRING(trap_alarm_config.username, row[6], MAX_USERNAME_LENGTH, "");
+            ASSIGN_VALUE(trap_alarm_config.security_level, row[7], 0);
+            ASSIGN_VALUE(trap_alarm_config.auth, row[8], 0);
+            ASSIGN_STRING(trap_alarm_config.auth_psw, row[9], MAX_PASSWORD_LENGTH, "");
+            ASSIGN_VALUE(trap_alarm_config.priv, row[10], 0);
+            ASSIGN_STRING(trap_alarm_config.priv_psw, row[11], MAX_PASSWORD_LENGTH, "");
+            mysql_free_result(res);
+            mysql_close(&mysql);
+            return 1;
+        }
+        mysql_free_result(res);
+        mysql_close(&mysql);
+        return 0;
     }
-    mysql_free_result(res);
-    mysql_close(&mysql);
+    return 0;
 }
 
 unsigned char filter_snmpv1(const netsnmp_pdu* pdu, 
@@ -573,6 +656,9 @@ int handle_trap(int operation, struct snmp_session *session, int reqid, netsnmp_
     }
     relay_bit_set_on = 0;
     relay_bit_set_off = 0;
+    
+    fetch_relays_trap_alarm_off();
+    fetch_relays_trap_alarm_on();
     if (pdu->version == SNMP_VERSION_1) {
         if (pdu->community && strcmp((const char*)pdu->community, trap_alarm_config.community) != 0) 
             return 1;
@@ -682,164 +768,158 @@ void process_trap_trigger(const char cur_value, unsigned char state) {
 }
 
 int main() {
-    
-    
     struct snmp_session session_trap;
     struct snmp_session* ss_trap = NULL; // Initialize to NULL
     unsigned char authKey[USM_AUTH_KU_LEN];
     
     // Initialize the SNMP library
     init_snmp("snmptrapd");
-    
-    check_trap_alarm_config();
-    initialize_trap_alarm_on();
-    initialize_trap_alarm_off();
-    
-    if (trap_alarm_config.enable) {
-        snmp_sess_init(&session_trap); // Initialize SNMP session
-        
-        session_trap.peername = strdup("localhost"); // Replace with appropriate address
-        //session_trap.remote_port = trap_alarm_config.port;
-        session_trap.callback = handle_trap;
-        session_trap.callback_magic = NULL;
-        if (trap_alarm_config.version == 0) 
-            session_trap.version = SNMP_VERSION_1;
-        else if (trap_alarm_config.version == 1) {  // SNMPv2c
-            session_trap.version = SNMP_VERSION_2c;
-            session_trap.community = (u_char*)strdup(trap_alarm_config.community);
-            session_trap.community_len = strlen(trap_alarm_config.community);
-        }
-        else if (trap_alarm_config.version == 3) {  // SNMPv3
-            // Set SNMPv3 specific parameters
-            session_trap.isAuthoritative = 1;  // Indicating if the agent is authoritative
-            session_trap.engineBoots = 100;
-            session_trap.engineTime = 200;
-            session_trap.version = SNMP_VERSION_3;
-            session_trap.securityName = strdup(trap_alarm_config.username);
-            session_trap.securityNameLen = strlen(trap_alarm_config.username);
-       
-            switch (trap_alarm_config.security_level) {
-                case 0:
-                    session_trap.securityLevel = SNMP_SEC_LEVEL_NOAUTH;
-                    break;
-                case 1:
-                    session_trap.securityLevel = SNMP_SEC_LEVEL_AUTHNOPRIV;
-                    break;
-                case 2:
-                    session_trap.securityLevel = SNMP_SEC_LEVEL_AUTHPRIV;
-                    break;
-                default:
-                    session_trap.securityLevel = SNMP_SEC_LEVEL_NOAUTH;
-            }
-            
-            // Set the authentication protocol (e.g., MD5, SHA)
-            session_trap.securityAuthProto = (oid *)malloc(sizeof(oid) * 2);  // Example, using two OID components
-            if (trap_alarm_config.auth == 0) {
-                // MD5 authentication OID
-                session_trap.securityAuthProto[0] = 0x80000002;  // MD5 authentication OID
-                
-                // Set the authentication key (hash the password using MD5)
-                const char *authKeyStr = trap_alarm_config.auth_psw;
-                size_t authKeyLen = strlen(authKeyStr);
-                
-                // Hash the password using MD5 to create the actual authentication key
-                snmp_md5(trap_alarm_config.auth_psw, strlen(trap_alarm_config.auth_psw), authKey);
-                memcpy(session_trap.securityAuthKey, authKey, USM_AUTH_KU_LEN);
-                session_trap.securityAuthKeyLen = USM_AUTH_KU_LEN;
-                session_trap.securityAuthProtoLen = 1;
-            }
-            else {
-                // SHA authentication OID
-                session_trap.securityAuthProto[0] = 0x80000004;  // SHA authentication OID (1.3.6.1.2.1.1.4.0)
-                
-                // Set the authentication key (hash the password using SHA-1)
-                const char *authKeyStr = trap_alarm_config.auth_psw;
-                size_t authKeyLen = strlen(authKeyStr);
-                
-                // Hash the password using SHA-1 to create the actual authentication key
-                snmp_sha1(trap_alarm_config.auth_psw, strlen(trap_alarm_config.auth_psw), authKey);
-                memcpy(session_trap.securityAuthKey, authKey, USM_AUTH_KU_LEN);
-                session_trap.securityAuthKeyLen = USM_AUTH_KU_LEN;
-                session_trap.securityAuthProtoLen = 1;
-            }
-            
-            // Assuming trap_alarm_config has privacy settings and the password for encryption
-            if (trap_alarm_config.priv== 0) {  // DES encryption
-                // Set the privacy protocol to DES (OID for DES is 1.3.6.1.6.3.10.1.2.1)
-                session_trap.securityPrivProto[0] = 0x80000001;  // DES privacy OID (1.3.6.1.6.3.10.1.2.1)
-                
-                unsigned char privKey[DES_KEY_SZ];
-                generate_des_key(trap_alarm_config.priv_psw, privKey);
-                memcpy(session_trap.securityPrivKey, privKey, DES_KEY_SZ);
-                session_trap.securityPrivKeyLen = DES_KEY_SZ;
-                
-                session_trap.securityPrivProtoLen = 1;  // Set the privacy protocol length
-            } else if (trap_alarm_config.priv == 1) {  // AES encryption
-                // Set the privacy protocol to AES (OID for AES is 1.3.6.1.6.3.10.1.2.2)
-                session_trap.securityPrivProto[0] = 0x80000002;  // AES privacy OID (1.3.6.1.6.3.10.1.2.2)
-                
-                unsigned char privKey[AES_BLOCK_SIZE];
-                generate_aes_key(trap_alarm_config.priv_psw, privKey);
-                memcpy(session_trap.securityPrivKey, privKey, AES_BLOCK_SIZE);
-                session_trap.securityPrivKeyLen = AES_BLOCK_SIZE;
-            
-                session_trap.securityPrivProtoLen = 1;  // Set the privacy protocol length
-            }
-        }
-        
-        // Open session
-        ss_trap = snmp_open(&session_trap);
-        if (!ss_trap) {
-            snmp_perror("SNMP trap receiver");
-            if (session_trap.peername) free(session_trap.peername);
-            if (session_trap.community) free(session_trap.community);
-            snmp_shutdown("snmptrapd");
-            exit(EXIT_FAILURE);
-        }  
-    }  
-    else {
-        if (ss_trap) {
-            snmp_close(ss_trap);
-        }
-        snmp_shutdown("snmptrapd");
-    }        
-
-    // Enter the event loop to process incoming traps
-    //std::cout << "SNMP Trap Receiver started. Waiting for traps...\n";
+    fetch_trap_alarm_config();
     while (1) {
-        int fds = 0;
-        fd_set fdset;
-        struct timeval timeout = {1, 0}; // 1-second timeout
-
-        FD_ZERO(&fdset);
-        snmp_select_info(&fds, &fdset, &timeout, NULL);
-        fds = select(fds, &fdset, NULL, NULL, &timeout);
-
-        if (fds < 0) {
-            perror("select failed");
-            break;
-        }
-
-        if (fds > 0) {
-            snmp_read(&fdset);
-            if (relay_bit_set_on !=0) {
-                process_trap_trigger(relay_bit_set_on, 1);  // Turns ON
-                relay_bit_set_on = 0;
+        if (trap_alarm_config.enable) {
+            snmp_sess_init(&session_trap); // Initialize SNMP session
+            session_trap.peername = strdup("localhost"); // Replace with appropriate address
+            //session_trap.remote_port = trap_alarm_config.port;
+            session_trap.callback = handle_trap;
+            session_trap.callback_magic = NULL;
+            if (trap_alarm_config.version == 0) 
+                session_trap.version = SNMP_VERSION_1;
+            else if (trap_alarm_config.version == 1) {  // SNMPv2c
+                session_trap.version = SNMP_VERSION_2c;
+                session_trap.community = (u_char*)strdup(trap_alarm_config.community);
+                session_trap.community_len = strlen(trap_alarm_config.community);
             }
-            if (relay_bit_set_off !=0) {
-                process_trap_trigger(relay_bit_set_off, 0);   // Turns OFF
-                relay_bit_set_off = 0;
+            else if (trap_alarm_config.version == 3) {  // SNMPv3
+                // Set SNMPv3 specific parameters
+                session_trap.isAuthoritative = 1;  // Indicating if the agent is authoritative
+                session_trap.engineBoots = 100;
+                session_trap.engineTime = 200;
+                session_trap.version = SNMP_VERSION_3;
+                session_trap.securityName = strdup(trap_alarm_config.username);
+                session_trap.securityNameLen = strlen(trap_alarm_config.username);
+           
+                switch (trap_alarm_config.security_level) {
+                    case 0:
+                        session_trap.securityLevel = SNMP_SEC_LEVEL_NOAUTH;
+                        break;
+                    case 1:
+                        session_trap.securityLevel = SNMP_SEC_LEVEL_AUTHNOPRIV;
+                        break;
+                    case 2:
+                        session_trap.securityLevel = SNMP_SEC_LEVEL_AUTHPRIV;
+                        break;
+                    default:
+                        session_trap.securityLevel = SNMP_SEC_LEVEL_NOAUTH;
+                }
+                
+                // Set the authentication protocol (e.g., MD5, SHA)
+                session_trap.securityAuthProto = (oid *)malloc(sizeof(oid) * 2);  // Example, using two OID components
+                if (trap_alarm_config.auth == 0) {
+                    // MD5 authentication OID
+                    session_trap.securityAuthProto[0] = 0x80000002;  // MD5 authentication OID
+                    
+                    // Set the authentication key (hash the password using MD5)
+                    const char *authKeyStr = trap_alarm_config.auth_psw;
+                    size_t authKeyLen = strlen(authKeyStr);
+                    
+                    // Hash the password using MD5 to create the actual authentication key
+                    snmp_md5(trap_alarm_config.auth_psw, strlen(trap_alarm_config.auth_psw), authKey);
+                    memcpy(session_trap.securityAuthKey, authKey, USM_AUTH_KU_LEN);
+                    session_trap.securityAuthKeyLen = USM_AUTH_KU_LEN;
+                    session_trap.securityAuthProtoLen = 1;
+                }
+                else {
+                    // SHA authentication OID
+                    session_trap.securityAuthProto[0] = 0x80000004;  // SHA authentication OID (1.3.6.1.2.1.1.4.0)
+                    
+                    // Set the authentication key (hash the password using SHA-1)
+                    const char *authKeyStr = trap_alarm_config.auth_psw;
+                    size_t authKeyLen = strlen(authKeyStr);
+                    
+                    // Hash the password using SHA-1 to create the actual authentication key
+                    snmp_sha1(trap_alarm_config.auth_psw, strlen(trap_alarm_config.auth_psw), authKey);
+                    memcpy(session_trap.securityAuthKey, authKey, USM_AUTH_KU_LEN);
+                    session_trap.securityAuthKeyLen = USM_AUTH_KU_LEN;
+                    session_trap.securityAuthProtoLen = 1;
+                }
+                
+                // Assuming trap_alarm_config has privacy settings and the password for encryption
+                if (trap_alarm_config.priv== 0) {  // DES encryption
+                    // Set the privacy protocol to DES (OID for DES is 1.3.6.1.6.3.10.1.2.1)
+                    session_trap.securityPrivProto[0] = 0x80000001;  // DES privacy OID (1.3.6.1.6.3.10.1.2.1)
+                    
+                    unsigned char privKey[DES_KEY_SZ];
+                    generate_des_key(trap_alarm_config.priv_psw, privKey);
+                    memcpy(session_trap.securityPrivKey, privKey, DES_KEY_SZ);
+                    session_trap.securityPrivKeyLen = DES_KEY_SZ;
+                    
+                    session_trap.securityPrivProtoLen = 1;  // Set the privacy protocol length
+                } else if (trap_alarm_config.priv == 1) {  // AES encryption
+                    // Set the privacy protocol to AES (OID for AES is 1.3.6.1.6.3.10.1.2.2)
+                    session_trap.securityPrivProto[0] = 0x80000002;  // AES privacy OID (1.3.6.1.6.3.10.1.2.2)
+                    
+                    unsigned char privKey[AES_BLOCK_SIZE];
+                    generate_aes_key(trap_alarm_config.priv_psw, privKey);
+                    memcpy(session_trap.securityPrivKey, privKey, AES_BLOCK_SIZE);
+                    session_trap.securityPrivKeyLen = AES_BLOCK_SIZE;
+                
+                    session_trap.securityPrivProtoLen = 1;  // Set the privacy protocol length
+                }
             }
-        } else {
-            snmp_timeout();
-        }
+            
+            // Open session
+            ss_trap = snmp_open(&session_trap);
+            if (!ss_trap) {
+                snmp_perror("SNMP trap receiver");
+                if (session_trap.peername) free(session_trap.peername);
+                if (session_trap.community) free(session_trap.community);
+                snmp_shutdown("snmptrapd");
+                exit(EXIT_FAILURE);
+            } 
+            
+            // Enter the event loop to process incoming traps
+            //std::cout << "SNMP Trap Receiver started. Waiting for traps...\n";
+            while (1) {
+                int flag = fetch_trap_alarm_config();
+                if (flag) {
+                     break;
+                }
+                int fds = 0;
+                fd_set fdset;
+                struct timeval timeout = {1, 0}; // 1-second timeout
+            
+                FD_ZERO(&fdset);
+                snmp_select_info(&fds, &fdset, &timeout, NULL);
+                fds = select(fds, &fdset, NULL, NULL, &timeout);
+            
+                if (fds < 0) {
+                    perror("select failed");
+                    break;
+                }
+            
+                if (fds > 0) {
+                    snmp_read(&fdset);
+                    if (relay_bit_set_on !=0) {
+                        process_trap_trigger(relay_bit_set_on, 1);  // Turns ON
+                        relay_bit_set_on = 0;
+                    }
+                    if (relay_bit_set_off !=0) {
+                        process_trap_trigger(relay_bit_set_off, 0);   // Turns OFF
+                        relay_bit_set_off = 0;
+                    }
+                } else {
+                    snmp_timeout();
+                }
+            }
+        }  
+        else {
+            if (ss_trap) {
+                snmp_close(ss_trap);
+            }
+            snmp_shutdown("snmptrapd");
+        } 
+        sleep(3);
     }
-
-    // Close sessions and cleanup
-    if (ss_trap) {
-        snmp_close(ss_trap);
-    }
-    snmp_shutdown("snmptrapd");
     return 0;
 }
 

@@ -108,7 +108,7 @@ $chosen10 = ($version == 2) ? 'selected="selected"' : '';
                             <div class="form-group row">
 		                        <label class="col-sm-2 col-form-label">Port:</label>
 		                        <div class="col-sm-10">
-		                            <input type="number" class="form-control" id="snmp_trap_port" name="snmp_traps_port" value="<?php echo $port; ?>" min="0" max="65535">
+		                            <input type="number" class="form-control" id="snmp_trap_port" name="snmp_traps_port" value="<?php echo $port; ?>" min="0" max="65535" readonly>
 		                        </div>
 		                    </div>
                             <hr>

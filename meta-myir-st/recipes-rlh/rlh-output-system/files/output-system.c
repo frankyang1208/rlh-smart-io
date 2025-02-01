@@ -389,14 +389,14 @@ void store_client_ip_database(struct in_addr client)
 
 
 //******************************************************************************
-//  Function:       void store_logemail_database(void )
+//  Function:       void store_log_email_database(void )
 //  Description:    Store log and email notifications to database.
 //  Input:          None
 //  Output:         None
 //  Return:         none
 //  Others:        
 //*******************************************************************************
-void store_logemail_database(void)
+void store_log_email_database(void)
 {
      MYSQL mysql;
      MYSQL_RES *res;
@@ -2269,13 +2269,10 @@ void manyrelay2singleinput_by_ssl(void)
 // *************************************************************************
 bool post_process_income_message(bool type,char *buffer)
 {
-    char s[50]; 
+    char                 s[50]; 
     static unsigned char connection_status = 0xff;
-    unsigned char current_relay_status_byte = 0xff;
-    int pair, value;
-    
-    //char *gpio_out_s[] = {OUTPUT_1S,OUTPUT_2S,OUTPUT_3S,OUTPUT_4S,OUTPUT_5S,OUTPUT_6S,OUTPUT_7S,OUTPUT_8S};
-    //char *gpio_led_s[] = {LED_1S,LED_2S,LED_3S,LED_4S,LED_5S,LED_6S,LED_7S,LED_8S,ALARM_PORTS,SYSTEM_LEDS};
+    unsigned char        current_relay_status_byte = 0xff;
+    int                  pair, value;
     
     MYSQL mysql;
     
@@ -2318,8 +2315,9 @@ bool post_process_income_message(bool type,char *buffer)
     for (int i=0; i<GPIO_MAXNUM_OUTPUT; i++) 
     {
         pair = buffer[2*i+1] - 0x30;
-        value = buffer[2*i+2] - 0x30;
-        if (pair == 1 && relaycfg.control[i] == 2)  //paired
+        int index = relaycfg.mapping[i];
+        value = buffer[2*index+2] - 0x30;
+        if (relaycfg.control[i] == 2)  //paired
         {
              gpio_set_level(gpio_led_s[i], value) ;  //setup Channel LED
              gpio_set_level(gpio_led_s[i], value);  //setup Relay
@@ -2459,7 +2457,6 @@ int cable_is_pluged(void)
 //  return:  return a pointer of t_pairi structure 
 //  Remarks:
 //     None.
-     
 //  `link` tinyint(4) DEFAULT '0',
 //  `type` tinyint(4) DEFAULT NULL,
 //  `pairip` varchar(16) NOT NULL,
@@ -2622,6 +2619,9 @@ void get_relay_cfg(void)
                       if (row[6] != NULL) {
                         relaycfg.retain[i] = atoi(row[6]);
                       }
+                      if (row[9] != NULL) {
+                        relaycfg.mapping[i] = atoi(row[9]);
+                      }
                  }
                  mysql_free_result(res);
             }
@@ -2647,7 +2647,7 @@ int main()
         }
         check_recent_updated();
         recv_sensor_status();
-        store_logemail_database();
+        store_log_email_database();
         post_process_income_message(0,NULL);
     } 
     

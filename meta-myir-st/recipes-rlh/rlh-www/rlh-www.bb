@@ -41,11 +41,13 @@ do_install (){
         install -m 0755 ${S}/ca.crt ${D}/etc/apache2/certs/
         install -m 0755 ${S}/ca.key ${D}/etc/apache2/certs/
         
-        install -d ${D}/etc/ssl/input/certs
-        install -m 0755 ${S}/client.crt ${D}/etc/ssl/input/certs/
-        install -m 0755 ${S}/client.key ${D}/etc/ssl/input/certs/ 
-        install -m 0755 ${S}/ca.crt ${D}/etc/ssl/input/certs/
-        install -m 0755 ${S}/ca.key ${D}/etc/ssl/input/certs/ 
+        install -d ${D}/etc/ssl/output/certs
+        install -m 0755 ${S}/server.crt ${D}/etc/ssl/output/certs/
+        install -m 0755 ${S}/server.key ${D}/etc/ssl/output/certs/ 
+        install -m 0755 ${S}/client.crt ${D}/etc/ssl/output/certs/
+        install -m 0755 ${S}/client.key ${D}/etc/ssl/output/certs/ 
+        install -m 0755 ${S}/ca.crt ${D}/etc/ssl/output/certs/
+        install -m 0755 ${S}/ca.key ${D}/etc/ssl/output/certs/ 
         
         install -d ${D}/etc/ssl/dnp/certs
         install -m 0755 ${S}/server.crt ${D}/etc/ssl/dnp/certs/

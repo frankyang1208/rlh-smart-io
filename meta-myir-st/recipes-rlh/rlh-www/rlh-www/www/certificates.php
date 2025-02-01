@@ -179,14 +179,16 @@ mysqli_close($con);
         $https_presence = 'Https server certificates are not present'; 
     }
     
-    if (   file_exists('/etc/ssl/input/certs/ca.key')
-        && file_exists('/etc/ssl/input/certs/ca.crt') 
-        && file_exists('/etc/ssl/input/certs/client.crt')
-        && file_exists('/etc/ssl/input/certs/client.key')) 
+    if (   file_exists('/etc/ssl/output/certs/ca.key')
+        && file_exists('/etc/ssl/output/certs/ca.crt') 
+        && file_exists('/etc/ssl/output/certs/client.crt')
+        && file_exists('/etc/ssl/output/certs/client.key')
+        && file_exists('/etc/ssl/output/certs/server.crt')
+        && file_exists('/etc/ssl/output/certs/server.key')) 
     {
-        $input_presence = 'Input TLS Client certificates are present';
+        $input_presence = 'Output TLS Client/Server certificates are present';
     } else {
-        $input_presence = 'Input TLS Client certificates are not present'; 
+        $input_presence = 'Output TLS Client/Server certificates are not present'; 
     }
     
     if (   file_exists('/etc/ssl/dnp/certs/ca.key')
@@ -293,7 +295,7 @@ mysqli_close($con);
                         <div class="col-sm-10">
                             <input type="checkbox" id="input_tls_client" name="input_tls_client" <?php echo $checked2; ?>>
 		                    <label class="form-check-label" for="input_tls_client">
-		                        INPUT TLS (Client)
+		                        OUTPUT TLS (Client/Server)
 		                    </label>
                         </div>
                         <div class="col-sm-10">
@@ -346,7 +348,7 @@ mysqli_close($con);
                         <div class="col-sm-10">
                             <input type="checkbox" id="input_tls_client1" name="input_tls_client1" <?php echo $checked7; ?>>
 		                    <label class="form-check-label" for="input_tls_client">
-		                        INPUT TLS (Client)
+		                        OUTPUT TLS (Client/Server)
 		                    </label>
                         </div>
                         <div class="col-sm-10">
@@ -394,7 +396,7 @@ mysqli_close($con);
                         <div class="col-sm-10">
                             <input type="checkbox" id="input_tls_client" name="input_tls_client" <?php echo $checked12; ?>>
 		                    <label class="form-check-label" for="input_tls_client">
-		                        INPUT TLS (Client)
+		                        OUTPUT TLS (Client/Server)
 		                    </label>
                         </div>
                         <div class="col-sm-10">

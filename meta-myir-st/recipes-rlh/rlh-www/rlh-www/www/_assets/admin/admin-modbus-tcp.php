@@ -4,10 +4,6 @@
 // start session
 session_start();
 
-
-
-
-
 // Try and connect using the info above.
 $con = mysqli_connect($DATABASE_HOST, $DATABASE_USER, $DATABASE_PASS, $DATABASE_NAME);
 if (mysqli_connect_errno()) {
@@ -15,6 +11,7 @@ if (mysqli_connect_errno()) {
 	die ('Failed to connect to MySQL: ' . mysqli_connect_error());
 }
 
+$x = 0;
 // Now we check if the data was submitted, isset() function will check if the data exists.
 if (isset($_POST['submit'])) { // the form was actually submitted
     
@@ -33,35 +30,42 @@ if (isset($_POST['submit'])) { // the form was actually submitted
 
     //$modbus_f16_addr = $_POST['modbus_f16_addr'];   // Function 16 address
     //$modbus_f16_quantity = $_POST['modbus_f16_quantity']; // Function 16 quantity
+    if ($modbus_f5_addr>500 || $modbus_f6_addr > 500)
+        $x = 1;
     
-    
-    
-    // checkbox is checked and first input field is set
-    if ( isset($_POST['modbus_tcp_enable']) ) { // *** name of the checkbox
-        $sql = "UPDATE modbus_conf SET modbus = 1, modbus_port = '$modbus_tcp_port'"; // *** table, column to update (the check box is checked)
-        $sql2 = "UPDATE updated SET modbus = 0"; // *** table, column to update
-        $sql3 =  "UPDATE modbus_func_conf SET 
-                  f5_addr = $modbus_f5_addr, 
-                  f6_addr = $modbus_f6_addr"; 
-        // a configuration change was logged
-        $sql4 = "INSERT INTO event_log (log_text) VALUES ('System: Configuration change submitted from web interface Modbus TCP page')";          
-        if ( mysqli_query($con, $sql) && mysqli_query($con, $sql2) && mysqli_query($con, $sql3) && mysqli_query($con, $sql4)) {
-            // nothing
-            $_SESSION['success_message_modbus_tcp'] = 'You successfully updated the Modbus configuration.'; // *** success message
-        }
-        else {
-            echo "ERROR: Was not able to execute $sql. " . mysqli_error($con);
-        }
+    if ($x == 1) {
+         $_SESSION['error_message_modbus_tcp'] = 'The function address was great than 500, please check it!'; // *** success message 
+         $_SESSION['success_message_modbus_tcp'] = ''; // *** success message         
     }
-    // checkbox is not checked
     else {
-        $sql = "UPDATE modbus_conf SET modbus = 0"; // // *** table, column to update (the check box is not checked)
-        $sql2 = "UPDATE updated SET modbus = 0"; // *** table, column to update
-        if ( mysqli_query($con, $sql) && mysqli_query($con, $sql2) ) {
-            // nothing
+        // checkbox is checked and first input field is set
+        if (isset($_POST['modbus_tcp_enable']) ) { 
+            $sql = "UPDATE modbus_conf SET modbus = 1, modbus_port = '$modbus_tcp_port'"; 
+            $sql2 = "UPDATE updated SET modbus = 1"; 
+            $sql3 =  "UPDATE modbus_func_conf SET 
+                      f5_addr = $modbus_f5_addr, 
+                      f6_addr = $modbus_f6_addr"; 
+            // a configuration change was logged
+            $sql4 = "INSERT INTO event_log (log_text) VALUES ('System: Configuration change submitted from web interface Modbus TCP page')";          
+            if ( mysqli_query($con, $sql) && mysqli_query($con, $sql2) && mysqli_query($con, $sql3) && mysqli_query($con, $sql4)) {
+                // nothing
+                $_SESSION['success_message_modbus_tcp'] = 'You successfully updated the Modbus configuration.';
+                $_SESSION['error_message_modbus_tcp'] = '';
+            }
+            else {
+                echo "ERROR: Was not able to execute $sql. " . mysqli_error($con);
+            }
         }
+        // checkbox is not checked
         else {
-            echo "ERROR: Was not able to execute $sql. " . mysqli_error($con);
+            $sql = "UPDATE modbus_conf SET modbus = 0"; 
+            $sql2 = "UPDATE updated SET modbus = 1"; 
+            if ( mysqli_query($con, $sql) && mysqli_query($con, $sql2) ) {
+                // nothing
+            }
+            else {
+                echo "ERROR: Was not able to execute $sql. " . mysqli_error($con);
+            }
         }
     }
 }

@@ -163,7 +163,7 @@ else {
 		                <div class="form-group row">
 		                    <label class="col-sm-2 col-form-label">Address:</label>
 		                    <div class="col-sm-10">
-		                        <input type="number" class="form-control" id="modbus_f5_addr" name="modbus_f5_addr" value="<?php echo $f5_address; ?>" min="0" max="65535"> (PLC address: <?php echo $f5_address_plc; ?>)
+		                        <input type="number" class="form-control" id="modbus_f5_addr" name="modbus_f5_addr" value="<?php echo $f5_address; ?>" min="0" max="500"> (PLC address: <?php echo $f5_address_plc; ?>)
 		                    </div>
 		                </div>
                         <!--
@@ -207,7 +207,7 @@ else {
 		                <div class="form-group row">
 		                    <label class="col-sm-2 col-form-label">Address:</label>
 		                    <div class="col-sm-10">
-		                        <input type="number" class="form-control" id="modbus_f6_addr" name="modbus_f6_addr" value="<?php echo $f6_address; ?>" min="0" max="65535"> (PLC address: <?php echo $f6_address_plc; ?>)
+		                        <input type="number" class="form-control" id="modbus_f6_addr" name="modbus_f6_addr" value="<?php echo $f6_address; ?>" min="0" max="500"> (PLC address: <?php echo $f6_address_plc; ?>)
 		                    </div>
 		                </div>
                         

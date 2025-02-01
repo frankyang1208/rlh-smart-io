@@ -18,7 +18,7 @@ $row = mysqli_fetch_assoc($results);
 
 // put sql info in variables
 $version      = $row['version'];
-$port         = $row['port'];
+//$port         = $row['port'];
 $source_ip    = $row['source_ip'];
 $source_ip_v3 = $row['source_ip_v3'];
 $community    = $row['community'];
@@ -33,7 +33,7 @@ $security_level = $row['security_level'];
 // Now we check if the data was submitted, isset() function will check if the data exists.
 if (isset($_POST['submit'])) { // the form was actually submitted
     if (isset($_POST['snmp_traps_enable'])) {
-        $port    = $_POST['snmp_traps_port'];
+        //$port    = $_POST['snmp_traps_port'];
         $version = $_POST['snmp_traps_version'];
         
         if ($version != 2) { 
@@ -58,7 +58,6 @@ if (isset($_POST['submit'])) { // the form was actually submitted
         $sql = "UPDATE trap_alarm SET
             version      = $version,
             enable       = 1,
-            port         = $port,
             source_ip    = '$source_ip',            
             community    = '$community', 
             source_ip_v3 = '$source_ip_v3',
@@ -74,8 +73,9 @@ if (isset($_POST['submit'])) { // the form was actually submitted
           $sql = "UPDATE trap_alarm SET enable = 0";
     }
     
-   $sql2 = "INSERT INTO event_log (log_text) VALUES ('System: Configuration change submitted from web interface SNMP Traps Receiver page')"; 
-   if ( mysqli_query($con, $sql)&& mysqli_query($con, $sql2) ) 
+   $sql2 = "UPDATE updated SET trap_receiver=1";
+   $sql3 = "INSERT INTO event_log (log_text) VALUES ('System: Configuration change submitted from web interface SNMP Traps Receiver page')"; 
+   if ( mysqli_query($con, $sql)&& mysqli_query($con, $sql2) && mysqli_query($con, $sql3) ) 
    {
        // nothing
    }
