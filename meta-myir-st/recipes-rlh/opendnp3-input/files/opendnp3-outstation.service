@@ -1,0 +1,18 @@
+[Unit]
+Description=The Open DNPv3 Outstation Server
+Requires=mysqld.service 
+After=network.target remote-fs.target nss-lookup.target mysqld.service check-system-updated.service
+
+[Service]
+Type=simple
+Environment=LANG=C
+ExecStart=/usr/bin/opendnp3-outstation
+ExecStop=/bin/kill -WINCH ${MAINPID}
+KillSignal=SIGCONT
+PrivateTmp=true
+#Restart=always
+#RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
+

@@ -82,57 +82,14 @@ else { // they chose the first option last time
     $chosen32 = 'selected="selected"';
 }
 
-if ( $copper_port_speed == 0 ) {
-    $copper_port_speed = 'Auto Negotiation';
-	$chosen50 = 'selected="selected"';
-	$chosen51 = '';
-	$chosen52 = '';
-	$chosen53 = '';
-	$chosen54 = '';
-	$chosen55 = '';
-}
-else if ( $copper_port_speed == 1 ) {
-    $copper_port_speed = '10 Half-Duplex';
-	$chosen50 = '';
-	$chosen51 = 'selected="selected"';
-	$chosen52 = '';
-	$chosen53 = '';
-	$chosen54 = '';
-	$chosen55 = '';
-}
-else if ( $copper_port_speed == 2 ) {
-    $copper_port_speed = '10 Full-Duplex';
-	$chosen50 = '';
-	$chosen51 = '';
-	$chosen52 = 'selected="selected"';
-	$chosen53 = '';
-	$chosen54 = '';
-	$chosen55 = '';
-}
-else if ( $copper_port_speed == 3 ) {
-    $copper_port_speed = '100 Half-Duplex';
-	$chosen50 = '';
-	$chosen51 = '';
-	$chosen52 = '';
-	$chosen53 = 'selected="selected"';
-	$chosen54 = '';
-	$chosen55 = '';	
-}
-else if ( $copper_port_speed == 4 ) {
+
+if ( $copper_port_speed == 4 ) {
     $copper_port_speed = '100 Full-Duplex';
-	$chosen50 = '';
-	$chosen51 = '';
-	$chosen52 = '';
-	$chosen53 = '';
 	$chosen54 = 'selected="selected"';
 	$chosen55 = '';	
 }
 else if ( $copper_port_speed == 5 ) {
     $copper_port_speed = '1000 Full';
-	$chosen50 = '';
-	$chosen51 = '';
-	$chosen52 = '';
-	$chosen53 = '';
 	$chosen54 = '';
 	$chosen55 = 'selected="selected"';
 }
@@ -198,10 +155,6 @@ else {
 		                <label class="col-sm-2 col-form-label"> Port Speed:</label>
                         <div class="col-sm-10">
                             <select class="form-control default_select" name="port_speed_select">
-		                        <option value="0" <?php echo $chosen50; ?>>Auto Negotiation</option>
-		                        <option value="1" <?php echo $chosen51; ?>>10 Half-Duplex</option>
-				        	    <option value="2" <?php echo $chosen52; ?>>10 Full-Duplex</option>
-				        	    <option value="3" <?php echo $chosen53; ?>>100 Half-Duplex</option>
 				        	    <option value="4" <?php echo $chosen54; ?>>100 Full-Duplex</option>
 				        	    <option value="5" <?php echo $chosen55; ?>>1000 Full</option>
 		                    </select>

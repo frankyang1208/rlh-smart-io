@@ -55,12 +55,9 @@ $enterprise_oid_on    = $row2['enterprise_oid'];
 $agent_address_on     = $row2['agent_address'];
 $generic_trap_t_on    = $row2['generic_trap_t'];
 $specific_trap_num_on = $row2['specific_trap_num'];
-$trap_oid_v2_on       = $row2['trap_oid_v2'];
-$trap_value_v2_on     = $row2['trapvalue_v2'];
-$valuetype_v2_on      = $row2['valuetype_v2'];
-$trap_oid_v3_on       = $row2['trap_oid_v3'];
-$trap_value_v3_on     = $row2['trapvalue_v3'];
-$valuetype_v3_on      = $row2['valuetype_v3'];
+$trap_oid_on          = $row2['trap_oid'];
+$trap_value_on        = $row2['trapvalue'];
+$source_ip_on         = $row2['source_ip']; 
 
 $checked7 = ($enable_on == 1) ? 'checked="checked"' : '';
 
@@ -75,13 +72,10 @@ $enterprise_oid_off    = $row3['enterprise_oid'];
 $agent_address_off     = $row3['agent_address'];
 $generic_trap_t_off    = $row3['generic_trap_t'];
 $specific_trap_num_off = $row3['specific_trap_num'];
-$trap_oid_v2_off       = $row3['trap_oid_v2'];
-$valuetype_v2_off      = $row3['valuetype_v2'];
+$trap_oid_off          = $row3['trap_oid'];
+$trap_value_off        = $row3['trapvalue'];
+$source_ip_off         = $row3['source_ip'];
 
-$trap_value_v2_off     = $row3['trapvalue_v2'];
-$trap_oid_v3_off       = $row3['trap_oid_v3'];
-$trap_value_v3_off     = $row3['trapvalue_v3'];
-$valuetype_v3_off      = $row3['valuetype_v3'];
 
 $checked8 = ($enable_off == 1) ? 'checked="checked"' : '';
 ?>
@@ -130,7 +124,7 @@ $checked8 = ($enable_off == 1) ? 'checked="checked"' : '';
 		                <div class="form-group row">
 		                    <label class="col-sm-2 col-form-label">Name:</label>
 		                    <div class="col-sm-10">
-		                        <input type="text" class="form-control" id="relay_name" name="relay_name" value="<?php echo $name; ?>">
+		                        <input type="text" class="form-control" id="relay_name" name="relay_name" maxlength="70" value="<?php echo $name; ?>">
 		                    </div>
 		                </div>
                         
@@ -231,10 +225,31 @@ $checked8 = ($enable_off == 1) ? 'checked="checked"' : '';
                                 <div class="col-sm-10">
                                     <select class="form-control default_select" id="snmp_version_select_on" name="snmp_version_select_on">
 		                                <option value="0" <?php echo $version_on == 0 ? 'selected' : ''; ?>>SNMPv1</option>
-		                                <option value="1" <?php echo $version_on == 1 ? 'selected' : ''; ?>>SNMPv2c</option>
-				                	    <option value="2" <?php echo $version_on == 2 ? 'selected' : ''; ?>>SNMPv3</option>
+		                                <option value="1" <?php echo $version_on == 1 ? 'selected' : ''; ?>>SNMPv2c/SNMPv3</option>
 		                            </select>
                                 </div>
+		                    </div>
+                            
+                            <div class="form-group row">
+		                            <label class="col-sm-2 col-form-label">Source IP:</label>
+		                            <div class="col-sm-10">
+		                                <input type="text" class="form-control" name="source_ip_on" placeholder="Enter source ip address" value="<?php echo $source_ip_on; ?>">
+		                            </div>
+		                    </div>
+							
+							<div class="form-group row">
+		                            <label class="col-sm-2 col-form-label">Generic Trap Type:</label>
+                                    <div class="col-sm-10">
+                                        <select class="form-control default_select" name="trap_type_select_on">
+		                                    <option value="0"<?php echo $generic_trap_t_on == 0 ? 'selected' : ''; ?>>Cold Start</option>
+                                            <option value="1"<?php echo $generic_trap_t_on == 1 ? 'selected' : ''; ?>>Warm Start</option>
+                                            <option value="2"<?php echo $generic_trap_t_on == 2 ? 'selected' : ''; ?>>Link Down</option>
+                                            <option value="3"<?php echo $generic_trap_t_on == 3 ? 'selected' : ''; ?>>Link Up</option>
+                                            <option value="4"<?php echo $generic_trap_t_on == 4 ? 'selected' : ''; ?>>Authentication Failure</option>
+                                            <option value="5"<?php echo $generic_trap_t_on == 5 ? 'selected' : ''; ?>>EGP Neighbor Loss</option>
+                                            <option value="6"<?php echo $generic_trap_t_on == 6 ? 'selected' : ''; ?>>Enterprise Specific</option>
+		                                </select>
+                                    </div>
 		                    </div>
                             
                             <div id= "snmpv1_on" style="display: none;">    
@@ -251,93 +266,32 @@ $checked8 = ($enable_off == 1) ? 'checked="checked"' : '';
 		                                <input type="text" class="form-control" name="agent_address_on" placeholder="Enter Agent Address" value="<?php echo $agent_address_on; ?>">
 		                            </div>
 		                        </div>
-                                
-                                <div class="form-group row">
-		                            <label class="col-sm-2 col-form-label">Generic Trap Type:</label>
-                                    <div class="col-sm-10">
-                                        <select class="form-control default_select" name="trap_type_select_on">
-		                                    <option value="0"<?php echo $generic_trap_t_on == 0 ? 'selected' : ''; ?>>Cold Start</option>
-                                            <option value="1"<?php echo $generic_trap_t_on == 1 ? 'selected' : ''; ?>>Warm Start</option>
-                                            <option value="2"<?php echo $generic_trap_t_on == 2 ? 'selected' : ''; ?>>Link Down</option>
-                                            <option value="3"<?php echo $generic_trap_t_on == 3 ? 'selected' : ''; ?>>Link Up</option>
-                                            <option value="4"<?php echo $generic_trap_t_on == 4 ? 'selected' : ''; ?>>Authentication Failure</option>
-                                            <option value="5"<?php echo $generic_trap_t_on == 5 ? 'selected' : ''; ?>>EGP Neighbor Loss</option>
-                                            <option value="6"<?php echo $generic_trap_t_on == 6 ? 'selected' : ''; ?>>Enterprise Specific</option>
-		                                </select>
-                                    </div>
-		                        </div>
-                                    
+                                <!--
                                 <div class="form-group row">
 		                            <label class="col-sm-2 col-form-label">Specific Trap Num:</label>
 		                            <div class="col-sm-10">
 		                                <input type="text" class="form-control" name="specific_trap_number_on" placeholder="Enter Specific Trap Number" value="<?php echo $specific_trap_num_on; ?>">
 		                            </div>
 		                        </div> 
+                                -->
                             </div>  <!-- end of snmpv1_on --> 
                             
-                            <div id= "snmpv2c_on" style="display: none;">    
+                            <!-- <div id= "snmpv2c_on" style="display: none;">  -->   
                                 <div class="form-group row">
 		                            <label class="col-sm-2 col-form-label">Trap OID:</label>
 		                            <div class="col-sm-10">
-		                                <input type="text" class="form-control" name="trap_oid_v2_on" placeholder="Enter Trap OID" value="<?php echo $trap_oid_v2_on; ?>">
+		                                <input type="text" class="form-control" name="trap_oid_on" placeholder="Enter Trap OID" value="<?php echo $trap_oid_on; ?>">
 		                            </div>
-		                        </div>
-                                
-                                <div class="form-group row">
-		                            <label class="col-sm-2 col-form-label">Value Data Type:</label>
-                                    <div class="col-sm-10">
-                                        <select class="form-control default_select" name="trap_value_type_on_v2">
-		                                    <option value="0"<?php echo $valuetype_v2_on == 0 ? 'selected' : ''; ?>>OctetString</option>
-                                            <option value="1"<?php echo $valuetype_v2_on == 1 ? 'selected' : ''; ?>>Integer</option>
-                                            <option value="2"<?php echo $valuetype_v2_on == 2 ? 'selected' : ''; ?>>OID</option>
-                                            <option value="3"<?php echo $valuetype_v2_on == 3 ? 'selected' : ''; ?>>Gauge</option>
-                                            <option value="4"<?php echo $valuetype_v2_on == 4 ? 'selected' : ''; ?>>Counter</option>
-                                            <option value="5"<?php echo $valuetype_v2_on == 5 ? 'selected' : ''; ?>>IpAddress</option>
-                                            <option value="6"<?php echo $valuetype_v2_on == 6 ? 'selected' : ''; ?>>TimeTicks</option>
-                                            <option value="7"<?php echo $valuetype_v2_on == 7 ? 'selected' : ''; ?>>BITS</option>
-		                                </select>
-                                    </div>
 		                        </div>
                                 
                                 <div class="form-group row">
 		                            <label class="col-sm-2 col-form-label">Trap Value:</label>
 		                            <div class="col-sm-10">
-                                        <input type="text" class="form-control" name="trap_value_v2_on" rows="2"  maxlength="100" placeholder="Enter trap values or varbinds" value="<?php echo $trap_value_v2_on; ?>">
+                                        <input type="text" class="form-control" name="trap_value_on" rows="2"  maxlength="100" placeholder="Enter trap values or varbinds" value="<?php echo $trap_value_on; ?>">
 		                            </div>
 		                        </div>
-                            </div>  <!-- end of snmpv2c_on --> 
+                           <!--  </div>  end of snmpv2c_on --> 
                             
-                            <div id= "snmpv3_on" style="display: none;">    
-                                <div class="form-group row">
-		                            <label class="col-sm-2 col-form-label">Trap OID:</label>
-		                            <div class="col-sm-10">
-		                                <input type="text" class="form-control" name="trap_oid_v3_on" placeholder="Enter Trap OID" value="<?php echo $trap_oid_v3_on; ?>">
-		                            </div>
-		                        </div>
-                                
-                                <div class="form-group row">
-		                            <label class="col-sm-2 col-form-label">Value Data Type:</label>
-                                    <div class="col-sm-10">
-                                        <select class="form-control default_select" name="trap_value_type_on_v3">
-		                                    <option value="0"<?php echo $valuetype_v3_on == 0 ? 'selected' : ''; ?>>OctetString</option>
-                                            <option value="1"<?php echo $valuetype_v3_on == 1 ? 'selected' : ''; ?>>Integer</option>
-                                            <option value="2"<?php echo $valuetype_v3_on == 2 ? 'selected' : ''; ?>>OID</option>
-                                            <option value="3"<?php echo $valuetype_v3_on == 3 ? 'selected' : ''; ?>>Gauge</option>
-                                            <option value="4"<?php echo $valuetype_v3_on == 4 ? 'selected' : ''; ?>>Counter</option>
-                                            <option value="5"<?php echo $valuetype_v3_on == 5 ? 'selected' : ''; ?>>IpAddress</option>
-                                            <option value="6"<?php echo $valuetype_v3_on == 6 ? 'selected' : ''; ?>>TimeTicks</option>
-                                            <option value="7"<?php echo $valuetype_v3_on == 7 ? 'selected' : ''; ?>>BITS</option>
-		                                </select>
-                                    </div>
-		                        </div>
-                                
-                                <div class="form-group row">
-		                            <label class="col-sm-2 col-form-label">Trap Value:</label>
-		                            <div class="col-sm-10">
-                                        <input type="text" class="form-control" name="trap_value_v3_on" rows="2"  maxlength="100" placeholder="Enter trap values or varbinds" value="<?php echo $trap_value_v3_on; ?>">
-		                            </div>
-		                        </div>
-                            </div>  <!-- end of snmpv3_on --> 
                         </div>  <!-- end of snmp_trap_alarm_on -->  
 
                         <hr>
@@ -357,11 +311,33 @@ $checked8 = ($enable_off == 1) ? 'checked="checked"' : '';
                                 <div class="col-sm-10">
                                     <select class="form-control default_select" id="snmp_version_select_off" name="snmp_version_select_off">
 		                                <option value="0" <?php echo $version_off == 0 ? 'selected' : ''; ?>>SNMPv1</option>
-		                                <option value="1" <?php echo $version_off == 1 ? 'selected' : ''; ?>>SNMPv2c</option>
-				                	    <option value="2" <?php echo $version_off == 2 ? 'selected' : ''; ?>>SNMPv3</option>
+		                                <option value="1" <?php echo $version_off == 1 ? 'selected' : ''; ?>>SNMPv2c/SNMPv3</option>
 		                            </select>
                                 </div>
 		                    </div>
+                            
+                            <div class="form-group row">
+		                            <label class="col-sm-2 col-form-label">Source IP:</label>
+		                            <div class="col-sm-10">
+		                                <input type="text" class="form-control" name="source_ip_off" placeholder="Enter source ip address" value="<?php echo $source_ip_off; ?>">
+		                            </div>
+		                    </div>
+							
+							<div class="form-group row">
+		                            <label class="col-sm-2 col-form-label">Generic Trap Type:</label>
+                                    <div class="col-sm-10">
+                                        <select class="form-control default_select" name="trap_type_select_off">
+		                                    <option value="0"<?php echo $generic_trap_t_off == 0 ? 'selected' : ''; ?>>Cold Start</option>
+                                            <option value="1"<?php echo $generic_trap_t_off == 1 ? 'selected' : ''; ?>>Warm Start</option>
+                                            <option value="2"<?php echo $generic_trap_t_off == 2 ? 'selected' : ''; ?>>Link Down</option>
+                                            <option value="3"<?php echo $generic_trap_t_off == 3 ? 'selected' : ''; ?>>Link Up</option>
+                                            <option value="4"<?php echo $generic_trap_t_off == 4 ? 'selected' : ''; ?>>Authentication Failure</option>
+                                            <option value="5"<?php echo $generic_trap_t_off == 5 ? 'selected' : ''; ?>>EGP Neighbor Loss</option>
+                                            <option value="6"<?php echo $generic_trap_t_off == 6 ? 'selected' : ''; ?>>Enterprise Specific</option>
+		                                </select>
+                                    </div>
+		                        </div>
+                                    
                             
                             <div id= "snmpv1_off" style="display: none;">    
                                 <div class="form-group row">
@@ -378,92 +354,31 @@ $checked8 = ($enable_off == 1) ? 'checked="checked"' : '';
 		                            </div>
 		                        </div>
                                 
+                                <!--
                                 <div class="form-group row">
-		                            <label class="col-sm-2 col-form-label">Generic Trap Type:</label>
-                                    <div class="col-sm-10">
-                                        <select class="form-control default_select" name="trap_type_select_off">
-		                                    <option value="0"<?php echo $generic_trap_t_off == 0 ? 'selected' : ''; ?>>Cold Start</option>
-                                            <option value="1"<?php echo $generic_trap_t_off == 1 ? 'selected' : ''; ?>>Warm Start</option>
-                                            <option value="2"<?php echo $generic_trap_t_off == 2 ? 'selected' : ''; ?>>Link Down</option>
-                                            <option value="3"<?php echo $generic_trap_t_off == 3 ? 'selected' : ''; ?>>Link Up</option>
-                                            <option value="4"<?php echo $generic_trap_t_off == 4 ? 'selected' : ''; ?>>Authentication Failure</option>
-                                            <option value="5"<?php echo $generic_trap_t_off == 5 ? 'selected' : ''; ?>>EGP Neighbor Loss</option>
-                                            <option value="6"<?php echo $generic_trap_t_off == 6 ? 'selected' : ''; ?>>Enterprise Specific</option>
-		                                </select>
-                                    </div>
-		                        </div>
-                                    
-                                <div class="form-group row">
-		                            <label class="col-sm-2 col-form-label">Specific Trap Num:</label>
+		                            <label class="col-sm-2 col-form-label">Specific Trap Number:</label>
 		                            <div class="col-sm-10">
 		                                <input type="text" class="form-control" name="specific_trap_number_off" placeholder="Enter Specific Trap Number" value="<?php echo $specific_trap_num_off; ?>">
 		                            </div>
 		                        </div> 
+                                -->
                             </div>  <!-- end of snmpv1_off --> 
                             
-                            <div id= "snmpv2c_off" style="display: none;">    
+                            <!-- <div id= "snmpv2c_off" style="display: none;">    -->
                                 <div class="form-group row">
 		                            <label class="col-sm-2 col-form-label">Trap OID:</label>
 		                            <div class="col-sm-10">
-		                                <input type="text" class="form-control" name="trap_oid_v2_off" placeholder="Enter Trap OID" value="<?php echo $trap_oid_v2_off; ?>">
+		                                <input type="text" class="form-control" name="trap_oid_off" placeholder="Enter Trap OID" value="<?php echo $trap_oid_off; ?>">
 		                            </div>
-		                        </div>
-                                
-                                <div class="form-group row">
-		                            <label class="col-sm-2 col-form-label">Value Data Type:</label>
-                                    <div class="col-sm-10">
-                                        <select class="form-control default_select" name="trap_value_type_off_v2">
-		                                    <option value="0"<?php echo $valuetype_v2_off == 0 ? 'selected' : ''; ?>>OctetString</option>
-                                            <option value="1"<?php echo $valuetype_v2_off == 1 ? 'selected' : ''; ?>>Integer</option>
-                                            <option value="2"<?php echo $valuetype_v2_off == 2 ? 'selected' : ''; ?>>OID</option>
-                                            <option value="3"<?php echo $valuetype_v2_off == 3 ? 'selected' : ''; ?>>Gauge</option>
-                                            <option value="4"<?php echo $valuetype_v2_off == 4 ? 'selected' : ''; ?>>Counter</option>
-                                            <option value="5"<?php echo $valuetype_v2_off == 5 ? 'selected' : ''; ?>>IpAddress</option>
-                                            <option value="6"<?php echo $valuetype_v2_off == 6 ? 'selected' : ''; ?>>TimeTicks</option>
-                                            <option value="7"<?php echo $valuetype_v2_off == 7 ? 'selected' : ''; ?>>BITS</option>
-		                                </select>
-                                    </div>
 		                        </div>
                                 
                                 <div class="form-group row">
 		                            <label class="col-sm-2 col-form-label">Trap Value:</label>
 		                            <div class="col-sm-10">
-                                        <input type="text" class="form-control" name="trap_value_v2_off" rows="2"  maxlength="100" placeholder="Enter trap values or varbinds" value="<?php echo $trap_value_v2_off; ?>">
+                                        <input type="text" class="form-control" name="trap_value_off" rows="2"  maxlength="100" placeholder="Enter trap values or varbinds" value="<?php echo $trap_value_off; ?>">
 		                            </div>
 		                        </div>
-                            </div>  <!-- end of snmpv2c_off --> 
-                            
-                            <div id= "snmpv3_off" style="display: none;">    
-                                <div class="form-group row">
-		                            <label class="col-sm-2 col-form-label">Trap OID:</label>
-		                            <div class="col-sm-10">
-		                                <input type="text" class="form-control" name="trap_oid_v3_off" placeholder="Enter Trap OID" value="<?php echo $trap_oid_v3_off; ?>">
-		                            </div>
-		                        </div>
-                                
-                                <div class="form-group row">
-		                            <label class="col-sm-2 col-form-label">Value Data Type:</label>
-                                    <div class="col-sm-10">
-                                        <select class="form-control default_select" name="trap_value_type_off_v3">
-		                                    <option value="0"<?php echo $valuetype_v3_off == 0 ? 'selected' : ''; ?>>OctetString</option>
-                                            <option value="1"<?php echo $valuetype_v3_off == 1 ? 'selected' : ''; ?>>Integer</option>
-                                            <option value="2"<?php echo $valuetype_v3_off == 2 ? 'selected' : ''; ?>>OID</option>
-                                            <option value="3"<?php echo $valuetype_v3_off == 3 ? 'selected' : ''; ?>>Gauge</option>
-                                            <option value="4"<?php echo $valuetype_v3_off == 4 ? 'selected' : ''; ?>>Counter</option>
-                                            <option value="5"<?php echo $valuetype_v3_off == 5 ? 'selected' : ''; ?>>IpAddress</option>
-                                            <option value="6"<?php echo $valuetype_v3_off == 6 ? 'selected' : ''; ?>>TimeTicks</option>
-                                            <option value="7"<?php echo $valuetype_v3_off == 7 ? 'selected' : ''; ?>>BITS</option>
-		                                </select>
-                                    </div>
-		                        </div>
-                                
-                                <div class="form-group row">
-		                            <label class="col-sm-2 col-form-label">Trap Value:</label>
-		                            <div class="col-sm-10">
-                                        <input type="text" class="form-control" name="trap_value_v3_off" rows="2"  maxlength="100" placeholder="Enter trap values or varbinds" value = "<?php echo $trap_value_v3_off; ?>">
-		                            </div>
-		                        </div>
-                            </div>  <!-- end of snmpv3_off --> 
+                            <!--</div>   end of snmpv2c_off --> 
                         </div>  <!-- end of snmp_trap_alarm_off -->                         
                             
 		                
@@ -492,8 +407,7 @@ $checked8 = ($enable_off == 1) ? 'checked="checked"' : '';
     const snmpTrapAlarmOn = document.getElementById('snmp_trap_alarm_on');
     const snmpVersionSelectOn = document.getElementById('snmp_version_select_on');
     const snmpv1On = document.getElementById('snmpv1_on');
-    const snmpv2cOn = document.getElementById('snmpv2c_on');
-    const snmpv3On = document.getElementById('snmpv3_on');
+    //const snmpv2cOn = document.getElementById('snmpv2c_on');
     
      // Event Listener to toggle SNMP Trap Alarm section
      enableRelayTrapTriggerOn.addEventListener('change', () => {
@@ -513,11 +427,10 @@ $checked8 = ($enable_off == 1) ? 'checked="checked"' : '';
          hideAllSNMPVersionsOn();
          if (selectedVersionOn === '0') {
              snmpv1On.style.display = 'block';
-         } else if (selectedVersionOn === '1') {
-             snmpv2cOn.style.display = 'block';
-         } else if (selectedVersionOn === '2') {
-             snmpv3On.style.display = 'block';
          }
+         //} else if (selectedVersionOn === '1' || selectedVersionOn === '2') {
+         //    snmpv2cOn.style.display = 'block';
+         //}
      });
      
      // Show the section corresponding to the selected SNMP version
@@ -526,18 +439,15 @@ $checked8 = ($enable_off == 1) ? 'checked="checked"' : '';
          const selectedVersionOn = snmpVersionSelectOn.value;
          if (selectedVersionOn === '0') {
              snmpv1On.style.display = 'block';
-         } else if (selectedVersionOn === '1') {
-             snmpv2cOn.style.display = 'block';
-         } else if (selectedVersionOn === '2') {
-             snmpv3On.style.display = 'block';
-         }
+         } //else if (selectedVersionOn === '1' || selectedVersionOn === '2') {
+           //  snmpv2cOn.style.display = 'block';
+         //} 
      }
      
      // Helper function to hide all SNMP version sections
      function hideAllSNMPVersionsOn() {
          snmpv1On.style.display = 'none';
-         snmpv2cOn.style.display = 'none';
-         snmpv3On.style.display = 'none';
+         //snmpv2cOn.style.display = 'none';
      }
      
      // References to form elements
@@ -545,8 +455,7 @@ $checked8 = ($enable_off == 1) ? 'checked="checked"' : '';
      const snmpTrapAlarmOff = document.getElementById('snmp_trap_alarm_off');
      const snmpVersionSelectOff = document.getElementById('snmp_version_select_off');
      const snmpv1Off = document.getElementById('snmpv1_off');
-     const snmpv2cOff = document.getElementById('snmpv2c_off');
-     const snmpv3Off = document.getElementById('snmpv3_off');
+     //const snmpv2cOff = document.getElementById('snmpv2c_off');
      
      // Event Listener to toggle SNMP Trap Alarm section
      enableRelayTrapTriggerOff.addEventListener('change', () => {
@@ -566,11 +475,9 @@ $checked8 = ($enable_off == 1) ? 'checked="checked"' : '';
          hideAllSNMPVersionsOff();
          if (selectedVersionOff === '0') {
              snmpv1Off.style.display = 'block';
-         } else if (selectedVersionOff === '1') {
-             snmpv2cOff.style.display = 'block';
-         } else if (selectedVersionOff === '2') {
-             snmpv3Off.style.display = 'block';
-         }
+         } //else if (selectedVersionOff === '1' || selectedVersionOff === '2') {
+            // snmpv2cOff.style.display = 'block';
+         //} 
      });
      
      // Show the section corresponding to the selected SNMP version
@@ -579,18 +486,15 @@ $checked8 = ($enable_off == 1) ? 'checked="checked"' : '';
          const selectedVersionOff = snmpVersionSelectOff.value;
          if (selectedVersionOff === '0') {
              snmpv1Off.style.display = 'block';
-         } else if (selectedVersionOff === '1') {
-             snmpv2cOff.style.display = 'block';
-         } else if (selectedVersionOff === '2') {
-             snmpv3Off.style.display = 'block';
-         }
+         } //else if (selectedVersionOff === '1' || selectedVersionOff === '2') {
+           //  snmpv2cOff.style.display = 'block';
+         //} 
      }
      
      // Helper function to hide all SNMP version sections
      function hideAllSNMPVersionsOff() {
          snmpv1Off.style.display = 'none';
-         snmpv2cOff.style.display = 'none';
-         snmpv3Off.style.display = 'none';
+         //snmpv2cOff.style.display = 'none';
      }
      
     // Function to enable or disable the select element based on the selected radio button

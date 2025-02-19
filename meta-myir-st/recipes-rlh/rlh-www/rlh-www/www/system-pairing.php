@@ -47,18 +47,12 @@ else {
 }
 
 if ($type == 1) { // they chose the second option last time
-    //if ($link == 1) {
-    //    $message_1 = $message_1 . ' (pair with many)';
-    //}
-    $checked2 = '';
-    $checked2a = 'checked="checked"';
-}
-else { // they chose the first option last time
-    //if ($link == 1) {
-    //    $message_1 = $message_1 . ' (pair with one)';
-    //}
     $checked2 = 'checked="checked"';
     $checked2a = '';
+}
+else { // they chose the first option last time
+    $checked2 = '';
+    $checked2a = 'checked="checked"';
 }
 
 if ($crypto == 1) {
@@ -151,10 +145,15 @@ else {
 		                    <div class="col-sm-1"></div>
 		                    <div class="col-sm-11">
 		                        <div class="form-check">
-								    <input id="system_pairing_radio1" class="form-check-input" type="radio" name="system_pairing_radio" value="1" <?php echo $checked2a; ?>>
+								    <input id="system_pairing_radio1" class="form-check-input" type="radio" name="system_pairing_radio" value="0" <?php echo $checked2a; ?>>
 								    <label class="form-check-label">
-			                              One Relay Pair with Many Remote Input Units (Server)
+			                              Pair with One/Many Remote Input Units
 								    </label>
+                                    <h6>
+                                        <div class="alert alert-warning alert-dismissible">
+                    	                   Remote IP: Pair with 1 input: use input IP. Pair with 2+ inputs: use "0.0.0.0".
+                                        </div>
+                                    </h6>
 			            	    </div>
 		                    </div>
 		                </div>
@@ -164,10 +163,15 @@ else {
 		                        <div class="col-sm-1"></div>
 		                        <div class="col-sm-11">
 		                            <div class="form-check">
-									    <input id="system_pairing_radio2" class="form-check-input" type="radio" name="system_pairing_radio" value="0" <?php echo $checked2; ?>>
+									    <input id="system_pairing_radio2" class="form-check-input" type="radio" name="system_pairing_radio" value="1" <?php echo $checked2; ?>>
 									    <label class="form-check-label">
-			                               Many Relays Pair with Single Remote Input Unit (Client)
+			                               Pair with Single Remote Input Unit
 									    </label>
+                                        <h6>
+                                        <div class="alert alert-warning alert-dismissible">
+                    	                   Remote IP: Use input IP.
+                                        </div>
+                                        </h6>
 			            		    </div>
 		                        </div>
 		                </div>
@@ -209,7 +213,7 @@ else {
                         <div class="form-group row mb-0">
 		                        <div class="col-sm-12">
 		                            <div class="form-check">
-		                                <input class="form-check-input" type="checkbox" id="activate_system_alarm" name="activate_system_alarm" <?php echo $checked4; ?> <?php echo $checked5; ?>>
+		                                <input class="form-check-input" type="checkbox" id="activate_system_alarm" name="activate_system_alarm" <?php echo $checked4; ?>>
 		                                <label class="form-check-label" >
 		                                    Activate System Alarm  &amp; Send Notification on Link Failure
 		                                </label>
@@ -246,14 +250,23 @@ else {
         systemPairingRadio1.disabled = !systemPairingEnable.checked;
         systemPairingRadio2.disabled = !systemPairingEnable.checked;
         systemPairingTLS.disabled = !systemPairingEnable.checked;
-        if (systemPairingRadio2.checked && systemPairingEnable.checked) 
-            systemPairingIP.disabled = false;
-        else 
-            systemPairingIP.disabled = true;
-        if (systemPairingRadio2.checked && systemPairingEnable.checked) 
-            systemPairingPort.disabled = false;
-        else 
-            systemPairingPort.disabled = true;
+        systemPairingIP.disabled =  !systemPairingEnable.checked;
+        systemPairingPort.disabled = !systemPairingEnable.checked;
+        
+        //if (systemPairingEnable.checked) {
+        //    if (systemPairingRadio1.checked) {
+        //        systemPairingIP.disabled = true;
+        //        systemPairingIP.value = "0.0.0.0";
+        //    }
+        //    else {
+        //        systemPairingIP.disabled = false;                
+        //    }
+        //    
+        //    if (systemPairingRadio2.checked) {
+        //        systemPairingIP.disabled = false;
+        //        systemPairingIP.value = "<?php echo $pairip; ?>";
+        //    }
+        //}
     }
     
     // Add event listeners to all radio buttons
@@ -265,8 +278,7 @@ else {
     document.addEventListener('DOMContentLoaded', () => {
         toggleSelect();
     });
-</script>    
-    
+</script>  
 
 <?php $con->close(); ?>
     

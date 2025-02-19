@@ -14,7 +14,7 @@ LINUX_TARNAME = "linux-${LINUX_VERSION}.${LINUX_SUBVERSION}"
 SRC_URI[kernel.sha256sum] = "da47d9a80b694548835ccb553b6eb1a1f3f5d5cddd9e2bd6f4886b99ca14f940"
 SRC_URI = "git://github.com/frankyang1208/myir-st-linux.git;protocol=https;branch=${SRCBRANCH}"
 
-SRCREV = "6c8c6761096bc7f4a1f8e8299ba5673f6445eb7b"
+SRCREV = "c23fedeb64633f06165821cbafa71e9e8a2b35b2"
 SRCBRANCH = "rlh-io"
 
 LINUX_TARGET = "rlh"
@@ -37,7 +37,7 @@ S = "${WORKDIR}/git"
 BBCLASSEXTEND = "devupstream:target"
 
 SRC_URI:class-devupstream = "git://github.com/frankyang1208/myir-st-linux.git;protocol=https;branch=${SRCBRANCH}"
-SRCREV:class-devupstream = "6c8c6761096bc7f4a1f8e8299ba5673f6445eb7b"
+SRCREV:class-devupstream = "c23fedeb64633f06165821cbafa71e9e8a2b35b2"
 # ---------------------------------
 # Configure default preference to manage dynamic selection between tarball and github
 # ---------------------------------

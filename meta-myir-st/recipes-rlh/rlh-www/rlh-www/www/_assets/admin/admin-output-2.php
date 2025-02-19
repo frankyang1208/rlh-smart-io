@@ -43,7 +43,6 @@ if ( isset($_POST['submit']) ) { // *** name of input or input group
         $status = 1;
     }
     
-    
     if ( isset($_POST['relay_email']) )
        $relay_email = 1;
     else  
@@ -79,50 +78,32 @@ if ( isset($_POST['submit']) ) { // *** name of input or input group
 
     if ( isset($_POST['enable_trap_trigge_on']) ) {
        $snmp_version_select_on = $_POST['snmp_version_select_on'];
+       $source_ip_on    = addcslashes($_POST['source_ip_on'], "'");
+	   $generic_trap_t_on    = $_POST['trap_type_select_on'];
+       $trap_oid_on          = $_POST['trap_oid_on'];
+       $trap_value_on        = $_POST['trap_value_on'];
        if ($snmp_version_select_on == 0) {//snmpv1
            $enterprise_oid_on    = $_POST['enterprise_oid_on'];
            $agent_address_on     = $_POST['agent_address_on'];
-           $generic_trap_t_on    = $_POST['trap_type_select_on'];
-           if (!empty($_POST['specific_trap_number_on'])) {
-               $specific_trap_num_on = $_POST['specific_trap_number_on'];
-           } else {
-               // Handle the case when 'specific_trap_number' is empty, e.g., set a default value
-               $specific_trap_num_on = 0; // or some other default value
-           }
            $sql3 = "UPDATE trap_alarm_on SET
                      enable            = 1,
                      version           = 0,
+                     source_ip         = '$source_ip_on',
                      enterprise_oid    = '$enterprise_oid_on',
                      agent_address     = '$agent_address_on',            
                      generic_trap_t    = $generic_trap_t_on, 
-                     specific_trap_num = $specific_trap_num_on 
+                     trap_oid          = '$trap_oid_on',
+                     trapvalue         = '$trap_value_on'                      
                      WHERE id = 2"; 
        }
-       else if ($snmp_version_select_on == 1) {//snmpv2c
-           $trap_oid_v2_on          = $_POST['trap_oid_v2_on'];
-           $valuetype_v2_on         = $_POST['trap_value_type_on_v2'];
-           $trap_value_v2_on        = $_POST['trap_value_v2_on'];
-           
+       else  {//snmpv2c/snmpv3
            $sql3 = "UPDATE trap_alarm_on SET
                      enable            = 1,
-                     version           = 1,
-                     trap_oid_v2       = '$trap_oid_v2_on',
-                     valuetype_v2      = $valuetype_v2_on,
-                     trapvalue_v2      = '$trap_value_v2_on'            
-                     WHERE id = 2"; 
-           
-       }
-       else if ($snmp_version_select_on == 2) {//snmpv3
-           $trap_oid_v3_on          = $_POST['trap_oid_v3_on'];
-           $valuetype_v3_on         = $_POST['trap_value_type_on_v3'];
-           $trap_value_v3_on        = $_POST['trap_value_v3_on'];
-           //$source_ip_on         = $_POST['source_ip_v3_on'];
-           $sql3 = "UPDATE trap_alarm_on SET
-                     enable            = 1,
-                     version           = 2,
-                     trap_oid_v3       = '$trap_oid_v3_on',
-                     valuetype_v3      = $valuetype_v3_on,
-                     trapvalue_v3      = '$trap_value_v3_on' 
+                     version           = $snmp_version_select_on,
+                     source_ip         = '$source_ip_on',
+					 generic_trap_t    = $generic_trap_t_on,
+                     trap_oid          = '$trap_oid_on',
+                     trapvalue         = '$trap_value_on'            
                      WHERE id = 2"; 
        }
     }
@@ -132,10 +113,13 @@ if ( isset($_POST['submit']) ) { // *** name of input or input group
 
     if ( isset($_POST['enable_trap_trigge_off']) ) {
        $snmp_version_select_off = $_POST['snmp_version_select_off'];
+	   $generic_trap_t_off    = $_POST['trap_type_select_off'];
+       $source_ip_off    = addcslashes($_POST['source_ip_off'], "'");
+       $trap_oid_off          = $_POST['trap_oid_off'];
+       $trap_value_off        = $_POST['trap_value_off'];
        if ($snmp_version_select_off == 0) {//snmpv1
            $enterprise_oid_off    = $_POST['enterprise_oid_off'];
            $agent_address_off     = $_POST['agent_address_off'];
-           $generic_trap_t_off    = $_POST['trap_type_select_off'];
            if (!empty($_POST['specific_trap_number_off'])) {
                $specific_trap_num_off = $_POST['specific_trap_number_off'];
            } else {
@@ -145,37 +129,24 @@ if ( isset($_POST['submit']) ) { // *** name of input or input group
            $sql4 = "UPDATE trap_alarm_off SET
                      enable            = 1,
                      version           = 0,
+                     source_ip         = '$source_ip_off',
                      enterprise_oid    = '$enterprise_oid_off',
                      agent_address     = '$agent_address_off',            
-                     generic_trap_t    = $generic_trap_t_off, 
-                     specific_trap_num = $specific_trap_num_off 
+                     generic_trap_t    = $generic_trap_t_off,
+                     trap_oid          = '$trap_oid_off',
+                     trapvalue         = '$trap_value_off'                     
                      WHERE id = 2"; 
        }
-       else if ($snmp_version_select_off == 1) {//snmpv2c
-           $trap_oid_v2_off          = $_POST['trap_oid_v2_off'];
-           $valuetype_v2_off         = $_POST['trap_value_type_off_v2'];
-           $trap_value_v2_off        = $_POST['trap_value_v2_off'];
-           
+       else {//snmpv2c snmpv3
            $sql4 = "UPDATE trap_alarm_off SET
                      enable            = 1,
-                     version           = 1,
-                     trap_oid_v2       = '$trap_oid_v2_off',
-                     valuetype_v2      = $valuetype_v2_off,
-                     trapvalue_v2      = '$trap_value_v2_off'            
+                     version           = $snmp_version_select_off,
+                     source_ip         = '$source_ip_off',
+					 generic_trap_t    = $generic_trap_t_off, 
+                     trap_oid          = '$trap_oid_off',
+                     trapvalue         = '$trap_value_off'            
                      WHERE id = 2"; 
            
-       }
-       else if ($snmp_version_select_off == 2) {//snmpv3
-           $trap_oid_v3_off          = $_POST['trap_oid_v3_off'];
-           $valuetype_v3_off         = $_POST['trap_value_type_off_v3'];
-           $trap_value_v3_off        = $_POST['trap_value_v3_off'];
-           $sql4 = "UPDATE trap_alarm_off SET
-                     enable            = 1,
-                     version           = 2,
-                     trap_oid_v3       = '$trap_oid_v3_off',
-                     valuetype_v3      = $valuetype_v3_off,
-                     trapvalue_v3      = '$trap_value_v3_off'  
-                     WHERE id = 2"; 
        }
     }
     else  {

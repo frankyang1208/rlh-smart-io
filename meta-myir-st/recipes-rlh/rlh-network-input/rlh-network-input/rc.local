@@ -1,0 +1,6 @@
+#!/bin/bash
+
+/usr/bin/python3 /usr/bin/check-8021x-status.py &
+
+exit 0
+

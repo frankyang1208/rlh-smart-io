@@ -368,6 +368,13 @@ void modbus_server(void)
                     modbus.func_6_address,  NUM_OUTPUTS,   // Holding registers
                     0, 0                                   // Input registers
                     );
+            /* The first value of each array is accessible from the 0 address. */
+            //mb_mapping = modbus_mapping_new(
+            //    modbus.func_5_address + NUM_OUTPUTS,
+            //    modbus.func_5_address + NUM_OUTPUTS,
+            //    modbus.func_6_address + NUM_OUTPUTS,
+            //    modbus.func_6_address + NUM_OUTPUTS
+            //);        
             if (mb_mapping == NULL) 
                 modbusstate = SM_PREPARE;
             else {

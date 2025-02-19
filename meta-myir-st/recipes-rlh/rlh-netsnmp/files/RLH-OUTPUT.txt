@@ -46,8 +46,8 @@ RLH-OUTPUT DEFINITIONS ::= BEGIN
                             trapSnmpv2          OBJECT IDENTIFIER ::=  { trapConfig 1 }
                             trapSnmpv3          OBJECT IDENTIFIER ::=  { trapConfig 2 }
                     trapReceiverConfig      OBJECT IDENTIFIER ::=  { snmpConfig 7 }
-                            trapReceiverSnmpv1v2c       OBJECT IDENTIFIER ::=  { trapReceiverConfig 2 }
-                            trapReceiverSnmpv3          OBJECT IDENTIFIER ::=  { trapReceiverConfig 3 }         
+                            trapReceiverSnmpv1v2c       OBJECT IDENTIFIER ::=  { trapReceiverConfig 3 }
+                            trapReceiverSnmpv3          OBJECT IDENTIFIER ::=  { trapReceiverConfig 4 }         
                dnpv3Config            OBJECT IDENTIFIER ::=  { smartCommonConfig 6 }
                modbusConfig           OBJECT IDENTIFIER ::=  { smartCommonConfig 7 }
                sysConfig              OBJECT IDENTIFIER ::=  { smartCommonConfig 8 }
@@ -81,76 +81,44 @@ RLH-OUTPUT DEFINITIONS ::= BEGIN
                outputConfig                OBJECT IDENTIFIER ::=  { smartOutput 4 }
                        output1Config                  OBJECT IDENTIFIER ::=  { outputConfig 1 }
                               output1TrapOn                OBJECT IDENTIFIER ::=  { output1Config 8 }
-                                    output1TrapOnSnmpv1             OBJECT IDENTIFIER ::=  { output1TrapOn 3 }
-                                    output1TrapOnSnmpv2c            OBJECT IDENTIFIER ::=  { output1TrapOn 4 }
-                                    output1TrapOnSnmpv3             OBJECT IDENTIFIER ::=  { output1TrapOn 5 }
+                                    output1TrapOnSnmpv1             OBJECT IDENTIFIER ::=  { output1TrapOn 7 }
                               output1TrapOff               OBJECT IDENTIFIER ::=  { output1Config 9 }
-                                    output1TrapOffSnmpv1             OBJECT IDENTIFIER ::=  { output1TrapOff 3 }
-                                    output1TrapOffSnmpv2c            OBJECT IDENTIFIER ::=  { output1TrapOff 4 }
-                                    output1TrapOffSnmpv3             OBJECT IDENTIFIER ::=  { output1TrapOff 5 }      
+                                    output1TrapOffSnmpv1            OBJECT IDENTIFIER ::=  { output1TrapOff 7 }
                        output2Config                  OBJECT IDENTIFIER ::=  { outputConfig 2 }
                               output2TrapOn                OBJECT IDENTIFIER ::=  { output2Config 8 }
-                                    output2TrapOnSnmpv1             OBJECT IDENTIFIER ::=  { output2TrapOn 3 }
-                                    output2TrapOnSnmpv2c            OBJECT IDENTIFIER ::=  { output2TrapOn 4 }
-                                    output2TrapOnSnmpv3             OBJECT IDENTIFIER ::=  { output2TrapOn 5 }
+                                    output2TrapOnSnmpv1             OBJECT IDENTIFIER ::=  { output2TrapOn 7 }
                               output2TrapOff               OBJECT IDENTIFIER ::=  { output2Config 9 }
-                                    output2TrapOffSnmpv1             OBJECT IDENTIFIER ::=  { output2TrapOff 3 }
-                                    output2TrapOffSnmpv2c            OBJECT IDENTIFIER ::=  { output2TrapOff 4 }
-                                    output2TrapOffSnmpv3             OBJECT IDENTIFIER ::=  { output2TrapOff 5 } 
+                                    output2TrapOffSnmpv1             OBJECT IDENTIFIER ::=  { output2TrapOff 7 }
                        output3Config                  OBJECT IDENTIFIER ::=  { outputConfig 3 }
                               output3TrapOn                OBJECT IDENTIFIER ::=  { output3Config 8 }
-                                    output3TrapOnSnmpv1             OBJECT IDENTIFIER ::=  { output3TrapOn 3 }
-                                    output3TrapOnSnmpv2c            OBJECT IDENTIFIER ::=  { output3TrapOn 4 }
-                                    output3TrapOnSnmpv3             OBJECT IDENTIFIER ::=  { output3TrapOn 5 }
+                                    output3TrapOnSnmpv1             OBJECT IDENTIFIER ::=  { output3TrapOn 7 }
                               output3TrapOff               OBJECT IDENTIFIER ::=  { output3Config 9 }
-                                    output3TrapOffSnmpv1             OBJECT IDENTIFIER ::=  { output3TrapOff 3 }
-                                    output3TrapOffSnmpv2c            OBJECT IDENTIFIER ::=  { output3TrapOff 4 }
-                                    output3TrapOffSnmpv3             OBJECT IDENTIFIER ::=  { output3TrapOff 5 } 
+                                    output3TrapOffSnmpv1             OBJECT IDENTIFIER ::=  { output3TrapOff 7 }
                        output4Config                  OBJECT IDENTIFIER ::=  { outputConfig 4 }
                              output4TrapOn                OBJECT IDENTIFIER ::=  { output4Config 8 }
-                                    output4TrapOnSnmpv1             OBJECT IDENTIFIER ::=  { output4TrapOn 3 }
-                                    output4TrapOnSnmpv2c            OBJECT IDENTIFIER ::=  { output4TrapOn 4 }
-                                    output4TrapOnSnmpv3             OBJECT IDENTIFIER ::=  { output4TrapOn 5 }
+                                    output4TrapOnSnmpv1             OBJECT IDENTIFIER ::=  { output4TrapOn 7 }
                               output4TrapOff               OBJECT IDENTIFIER ::=  { output4Config 9 }
-                                    output4TrapOffSnmpv1             OBJECT IDENTIFIER ::=  { output4TrapOff 3 }
-                                    output4TrapOffSnmpv2c            OBJECT IDENTIFIER ::=  { output4TrapOff 4 }
-                                    output4TrapOffSnmpv3             OBJECT IDENTIFIER ::=  { output4TrapOff 5 } 
+                                    output4TrapOffSnmpv1             OBJECT IDENTIFIER ::=  { output4TrapOff 7 }
                        output5Config                  OBJECT IDENTIFIER ::=  { outputConfig 5 }
                               output5TrapOn                OBJECT IDENTIFIER ::=  { output5Config 8 }
-                                    output5TrapOnSnmpv1             OBJECT IDENTIFIER ::=  { output5TrapOn 3 }
-                                    output5TrapOnSnmpv2c            OBJECT IDENTIFIER ::=  { output5TrapOn 4 }
-                                    output5TrapOnSnmpv3             OBJECT IDENTIFIER ::=  { output5TrapOn 5 }
+                                    output5TrapOnSnmpv1             OBJECT IDENTIFIER ::=  { output5TrapOn 7 }
                               output5TrapOff               OBJECT IDENTIFIER ::=  { output5Config 9 }
-                                    output5TrapOffSnmpv1             OBJECT IDENTIFIER ::=  { output5TrapOff 3 }
-                                    output5TrapOffSnmpv2c            OBJECT IDENTIFIER ::=  { output5TrapOff 4 }
-                                    output5TrapOffSnmpv3             OBJECT IDENTIFIER ::=  { output5TrapOff 5 } 
+                                    output5TrapOffSnmpv1             OBJECT IDENTIFIER ::=  { output5TrapOff 7 }
                        output6Config                  OBJECT IDENTIFIER ::=  { outputConfig 6 }
                               output6TrapOn                OBJECT IDENTIFIER ::=  { output6Config 8 }
-                                    output6TrapOnSnmpv1             OBJECT IDENTIFIER ::=  { output6TrapOn 3 }
-                                    output6TrapOnSnmpv2c            OBJECT IDENTIFIER ::=  { output6TrapOn 4 }
-                                    output6TrapOnSnmpv3             OBJECT IDENTIFIER ::=  { output6TrapOn 5 }
+                                    output6TrapOnSnmpv1             OBJECT IDENTIFIER ::=  { output6TrapOn 7 }
                               output6TrapOff               OBJECT IDENTIFIER ::=  { output6Config 9 }
-                                    output6TrapOffSnmpv1             OBJECT IDENTIFIER ::=  { output6TrapOff 3 }
-                                    output6TrapOffSnmpv2c            OBJECT IDENTIFIER ::=  { output6TrapOff 4 }
-                                    output6TrapOffSnmpv3             OBJECT IDENTIFIER ::=  { output6TrapOff 5 } 
+                                    output6TrapOffSnmpv1             OBJECT IDENTIFIER ::=  { output6TrapOff 7 }
                        output7Config                  OBJECT IDENTIFIER ::=  { outputConfig 7 }
                               output7TrapOn                OBJECT IDENTIFIER ::=  { output7Config 8 }
-                                    output7TrapOnSnmpv1             OBJECT IDENTIFIER ::=  { output7TrapOn 3 }
-                                    output7TrapOnSnmpv2c            OBJECT IDENTIFIER ::=  { output7TrapOn 4 }
-                                    output7TrapOnSnmpv3             OBJECT IDENTIFIER ::=  { output7TrapOn 5 }
+                                    output7TrapOnSnmpv1             OBJECT IDENTIFIER ::=  { output7TrapOn 7 }
                               output7TrapOff               OBJECT IDENTIFIER ::=  { output7Config 9 }
-                                    output7TrapOffSnmpv1             OBJECT IDENTIFIER ::=  { output7TrapOff 3 }
-                                    output7TrapOffSnmpv2c            OBJECT IDENTIFIER ::=  { output7TrapOff 4 }
-                                    output7TrapOffSnmpv3             OBJECT IDENTIFIER ::=  { output7TrapOff 5 } 
+                                    output7TrapOffSnmpv1             OBJECT IDENTIFIER ::=  { output7TrapOff 7 }
                        output8Config                  OBJECT IDENTIFIER ::=  { outputConfig 8 } 
                               output8TrapOn                OBJECT IDENTIFIER ::=  { output8Config 8 }
-                                    output8TrapOnSnmpv1             OBJECT IDENTIFIER ::=  { output8TrapOn 3 }
-                                    output8TrapOnSnmpv2c            OBJECT IDENTIFIER ::=  { output8TrapOn 4 }
-                                    output8TrapOnSnmpv3             OBJECT IDENTIFIER ::=  { output8TrapOn 5 }
+                                    output8TrapOnSnmpv1             OBJECT IDENTIFIER ::=  { output8TrapOn 7 }
                               output8TrapOff               OBJECT IDENTIFIER ::=  { output8Config 9 }
-                                    output8TrapOffSnmpv1             OBJECT IDENTIFIER ::=  { output8TrapOff 3 }
-                                    output8TrapOffSnmpv2c            OBJECT IDENTIFIER ::=  { output8TrapOff 4 }
-                                    output8TrapOffSnmpv3             OBJECT IDENTIFIER ::=  { output8TrapOff 5 }                        
+                                    output8TrapOffSnmpv1             OBJECT IDENTIFIER ::=  { output8TrapOff 7 }
                outputLinkConfig            OBJECT IDENTIFIER ::=  { smartOutput 5 }                       
                     
                notification       OBJECT IDENTIFIER ::=  { smartOutput 6 }
@@ -1122,14 +1090,20 @@ RLH-OUTPUT DEFINITIONS ::= BEGIN
                 STATUS current
                 DESCRIPTION "Engine ID"
                 ::= { trapSnmpv3 11 }  
-                
+            
+            trapReceiverTCPUDP OBJECT-TYPE
+                SYNTAX INTEGER { UDP(0), TCP(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "UDP/TCP for Trap Receiver"
+                ::= { trapReceiverConfig 1 }             
                 
             trapReceiverPort OBJECT-TYPE
                 SYNTAX INTEGER
-                MAX-ACCESS read-only
+                MAX-ACCESS read-write
                 STATUS current
                 DESCRIPTION "Trap Receiver port"
-                ::= { trapReceiverConfig 1 }     
+                ::= { trapReceiverConfig 2 }     
                 
             trapReceiverSNMPv1v2cEnable OBJECT-TYPE
                 SYNTAX INTEGER { disable(0), enable(1) }
@@ -1138,19 +1112,12 @@ RLH-OUTPUT DEFINITIONS ::= BEGIN
                 DESCRIPTION "Enable Trap Receiver for SNMPv1 SNMPv2c"
                 ::= { trapReceiverSnmpv1v2c 1 }
                 
-            trapReceiverSNMPv1v2cSrcIP OBJECT-TYPE
-                SYNTAX OCTET STRING (SIZE (0..50))
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION "Trap Receiver for SNMPv1 SNMPv2c Source IP"
-                ::= { trapReceiverSnmpv1v2c 2 } 
-                
             trapReceiverSNMPv1v2cCommunity OBJECT-TYPE
                 SYNTAX OCTET STRING (SIZE (0..50))
                 MAX-ACCESS read-write
                 STATUS current
-                DESCRIPTION "Trap Receiver for SNMPv1 SNMPv2c Community string"
-                ::= { trapReceiverSnmpv1v2c 3 }  
+                DESCRIPTION "SNMPv1 SNMPv2c Community string"
+                ::= { trapReceiverSnmpv1v2c 2 }  
                 
                 
             trapReceiverSNMPv3Enable OBJECT-TYPE
@@ -1160,21 +1127,13 @@ RLH-OUTPUT DEFINITIONS ::= BEGIN
                 DESCRIPTION "Enable Trap Receiver for SNMPv3"
                 ::= { trapReceiverSnmpv3 1 }
                 
-            trapReceiverSNMPv3SrcIP OBJECT-TYPE
-                SYNTAX OCTET STRING (SIZE (0..50))
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION "Trap Receiver for SNMPv3 Source IP"
-                ::= { trapReceiverSnmpv3 2 } 
-                
-                
             trapReceiverSNMPv3Username OBJECT-TYPE
                 SYNTAX  DisplayString (SIZE (0..99))
                 MAX-ACCESS read-write
                 STATUS current
                 DESCRIPTION
                     "User name in SNMPv3"
-                ::= { trapReceiverSnmpv3 3 } 
+                ::= { trapReceiverSnmpv3 2 } 
 
             trapReceiverSNMPv3SecurityLevel OBJECT-TYPE
                 SYNTAX  INTEGER { noAuthnoPriv(0), AuthnoPriv(1), AuthPriv(2)}
@@ -1182,7 +1141,7 @@ RLH-OUTPUT DEFINITIONS ::= BEGIN
                 STATUS current
                 DESCRIPTION
                     "Security Level in SNMPv3"
-                ::= { trapReceiverSnmpv3 4 }                
+                ::= { trapReceiverSnmpv3 3 }                
             
            trapReceiverSNMPv3Auth OBJECT-TYPE
                 SYNTAX  INTEGER { MD5(0), SHA(1)}
@@ -1190,7 +1149,7 @@ RLH-OUTPUT DEFINITIONS ::= BEGIN
                 STATUS current
                 DESCRIPTION
                     "Authentication Protocol in SNMPv3"
-                ::= { trapReceiverSnmpv3 5 } 
+                ::= { trapReceiverSnmpv3 4 } 
 
             trapReceiverSNMPv3AuthPassword OBJECT-TYPE
                 SYNTAX  DisplayString (SIZE (0..249))
@@ -1198,7 +1157,7 @@ RLH-OUTPUT DEFINITIONS ::= BEGIN
                 STATUS current
                 DESCRIPTION
                     "Authentication password in SNMPv3"
-                ::= { trapReceiverSnmpv3 6 } 
+                ::= { trapReceiverSnmpv3 5 } 
 
             trapReceiverSNMPv3Priv OBJECT-TYPE
                 SYNTAX  INTEGER { AES(0), DES(1)}
@@ -1206,7 +1165,7 @@ RLH-OUTPUT DEFINITIONS ::= BEGIN
                 STATUS current
                 DESCRIPTION
                     "Encryption Protocol in SNMPv3"
-                ::= { trapReceiverSnmpv3 7 } 
+                ::= { trapReceiverSnmpv3 6 } 
 
             trapReceiverSNMPv3PrivPassword OBJECT-TYPE
                 SYNTAX  DisplayString (SIZE (0..249))
@@ -1214,16 +1173,23 @@ RLH-OUTPUT DEFINITIONS ::= BEGIN
                 STATUS current
                 DESCRIPTION
                     "Privacy password in SNMPv3"
-                ::= { trapReceiverSnmpv3 8 }  
+                ::= { trapReceiverSnmpv3 7 } 
+
+            trapReceiverSNMPv3EngineID OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..19))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Engine ID in SNMPv3"
+                ::= { trapReceiverSnmpv3 8 }                
                 
             trapReceiverExecConfig OBJECT-TYPE
                 SYNTAX INTEGER { Save(0), Config(1) }
                 MAX-ACCESS read-write
                 STATUS current
                 DESCRIPTION "Execute the configuration for Trap Receiver."
-                ::= { trapReceiverConfig 4 }      
+                ::= { trapReceiverConfig 5 }      
                 
-                     
             dnpv3enable OBJECT-TYPE
                 SYNTAX INTEGER { disable(0), enable(1) }
                 MAX-ACCESS read-write
@@ -1481,7 +1447,7 @@ RLH-OUTPUT DEFINITIONS ::= BEGIN
                 ::= { outputState   8 }  
                 
             relay1name OBJECT-TYPE
-                SYNTAX  DisplayString (SIZE (0..29))
+                SYNTAX  DisplayString (SIZE (0..79))
                 MAX-ACCESS read-write
                 STATUS current
                 DESCRIPTION
@@ -1489,7 +1455,7 @@ RLH-OUTPUT DEFINITIONS ::= BEGIN
                 ::= { output1Config 1 } 
                 
             relay1description  OBJECT-TYPE
-                SYNTAX  DisplayString (SIZE (0..89))
+                SYNTAX  DisplayString (SIZE (0..299))
                 MAX-ACCESS read-write
                 STATUS current
                 DESCRIPTION
@@ -1536,14 +1502,54 @@ RLH-OUTPUT DEFINITIONS ::= BEGIN
                     "Mappying to input"
                 ::= { output1Config 7 }
                 
-            relay1EnableTrapon OBJECT-TYPE
+            relay1EnableTrapOn OBJECT-TYPE
                 SYNTAX  INTEGER { Disable(0), Enable(1) }
                 MAX-ACCESS read-write
                 STATUS current
                 DESCRIPTION
                     "Enable/Disable to turn on the relay 1 via SNMP Trap"
                 ::= { output1TrapOn 1 } 
+                
+            relay1TrapOnVersion  OBJECT-TYPE
+                SYNTAX  INTEGER { SNMPv1(0), SNMPv2cV3(1)}
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "SNMP Version"
+                ::= { output1TrapOn 2 }  
+                
+            relay1TrapOnSourceIP OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..19))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Source IP address."
+                ::= { output1TrapOn 3 }
+                
+            relay1TrapOnGenericTrapType OBJECT-TYPE
+                SYNTAX  INTEGER { ColdStart(0), WarmStart(1), LinkDown(2), LinkUp(3), AuthenticationFailure(4), EGPNeighborLoss(5), EnterpriseSpecific(6)}
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Generic Trap Type"
+                ::= { output1TrapOn 4 }  
 
+            relay1TrapOnTrapOID OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Trap Variable OID"
+                ::= { output1TrapOn 5 } 
+                
+            relay1TrapOnTrapValue OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Trap value, Enter trap values or varbinds"
+                ::= { output1TrapOn 6 }
+                
             relay1TrapOnEnterpriseOID OBJECT-TYPE
                 SYNTAX  DisplayString (SIZE (0..99))
                 MAX-ACCESS read-write
@@ -1553,86 +1559,62 @@ RLH-OUTPUT DEFINITIONS ::= BEGIN
                 ::= { output1TrapOnSnmpv1 1 } 
 
             relay1TrapOnAgentAddress OBJECT-TYPE
-                SYNTAX  DisplayString (SIZE (0..99))
+                SYNTAX  DisplayString (SIZE (0..19))
                 MAX-ACCESS read-write
                 STATUS current
                 DESCRIPTION
                     "Agent address OID in SNMPv1"
                 ::= { output1TrapOnSnmpv1 2 } 
 
-            relay1TrapOnTrapType OBJECT-TYPE
-                SYNTAX  INTEGER { ColdStart(0), WarmStart(1), LinkDown(2), LinkUp(3), AuthenticationFailure(4), EGPNeighborLoss(5), EnterpriseSpecific(6)}
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Generic Trap Type in SNMPv1"
-                ::= { output1TrapOnSnmpv1 3 } 
-
-            relay1TrapOnSpecificTrapNum OBJECT-TYPE
-                SYNTAX  INTEGER
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Specific trap num in SNMPv1"
-                ::= { output1TrapOnSnmpv1 4 } 
-
-            relay1TrapOnTrapOIDv2 OBJECT-TYPE
-                SYNTAX  DisplayString (SIZE (0..99))
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Trap OID in SNMPv2c"
-                ::= { output1TrapOnSnmpv2c 1 } 
-            
-            relay1TrapOnTrapValueTypev2 OBJECT-TYPE
-                SYNTAX  INTEGER { Integer(0), OID(1), Gauge(2), Counter(3), Ipaddress(4), Timeticks(5), BITS(6)}
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Trap value type. "
-                ::= { output1TrapOnSnmpv2c 2 }
-            
-            relay1TrapOnTrapValuev2 OBJECT-TYPE
-                SYNTAX  DisplayString (SIZE (0..99))
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Trap value in SNMPv2c, Enter trap values or varbinds"
-                ::= { output1TrapOnSnmpv2c 3 }
-
-            relay1TrapOnTrapOIDv3 OBJECT-TYPE
-                SYNTAX  DisplayString (SIZE (0..99))
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Trap OID in SNMPv3"
-                ::= { output1TrapOnSnmpv3 1 } 
-                
-            relay1TrapOnTrapValueTypev3 OBJECT-TYPE
-                SYNTAX  INTEGER { Integer(0), OID(1), Gauge(2), Counter(3), Ipaddress(4), Timeticks(5), BITS(6)}
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Trap value type. "
-                ::= { output1TrapOnSnmpv3 2 }    
-                
-            relay1TrapOnTrapValuev3 OBJECT-TYPE
-                SYNTAX  DisplayString (SIZE (0..99))
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Trap value in SNMPv3, Enter trap values or varbinds"
-                ::= { output1TrapOnSnmpv3 3 }    
-
-            relay1EnableTrapoff OBJECT-TYPE
+            relay1EnableTrapOff OBJECT-TYPE
                 SYNTAX  INTEGER { Disable(0), Enable(1) }
                 MAX-ACCESS read-write
                 STATUS current
                 DESCRIPTION
                     "Enable/Disable to turn off the relay 1 via SNMP Trap"
                 ::= { output1TrapOff 1 } 
+                
+            relay1TrapOffVersion  OBJECT-TYPE
+                SYNTAX  INTEGER { SNMPv1(0), SNMPv2cV3(1)}
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "SNMP Version"
+                ::= { output1TrapOff 2 }  
+                
+            relay1TrapOffSourceIP OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..19))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Source IP address."
+                ::= { output1TrapOff 3 }
+                
+            relay1TrapOffGenericTrapType OBJECT-TYPE
+                SYNTAX  INTEGER { ColdStart(0), WarmStart(1), LinkDown(2), LinkUp(3), AuthenticationFailure(4), EGPNeighborLoss(5), EnterpriseSpecific(6)}
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Generic Trap Type"
+                ::= { output1TrapOff 4 }  
 
-            relay1TrapOffEnterpriseOid OBJECT-TYPE
+            relay1TrapOffTrapOID OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Trap Variable OID"
+                ::= { output1TrapOff 5 } 
+                
+            relay1TrapOffTrapValue OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Trap value, Enter trap values or varbinds"
+                ::= { output1TrapOff 6 }
+                
+            relay1TrapOffEnterpriseOID OBJECT-TYPE
                 SYNTAX  DisplayString (SIZE (0..99))
                 MAX-ACCESS read-write
                 STATUS current
@@ -1647,74 +1629,10 @@ RLH-OUTPUT DEFINITIONS ::= BEGIN
                 DESCRIPTION
                     "Agent address OID in SNMPv1"
                 ::= { output1TrapOffSnmpv1 2 } 
-
-            relay1TrapOffTrapType OBJECT-TYPE
-                SYNTAX  INTEGER { ColdStart(0), WarmStart(1), LinkDown(2), LinkUp(3), AuthenticationFailure(4), EGPNeighborLoss(5), EnterpriseSpecific(6)}
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Generic Trap Type in SNMPv1"
-                ::= { output1TrapOffSnmpv1 3 } 
-
-            relay1TrapOffSpecificTrapNum OBJECT-TYPE
-                SYNTAX  INTEGER
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Specific trap num in SNMPv1"
-                ::= { output1TrapOffSnmpv1 4 } 
-
-            relay1TrapOffTrapOIDv2 OBJECT-TYPE
-                SYNTAX  DisplayString (SIZE (0..99))
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Trap OID in SNMPv2c"
-                ::= { output1TrapOffSnmpv2c 1 } 
             
-            relay1TrapOffTrapValueTypev2 OBJECT-TYPE
-                SYNTAX  INTEGER { Integer(0), OID(1), Gauge(2), Counter(3), Ipaddress(4), Timeticks(5), BITS(6)}
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Trap value type. "
-                ::= { output1TrapOffSnmpv2c 2 }             
-            
-            relay1TrapOffTrapValuev2 OBJECT-TYPE
-                SYNTAX  DisplayString (SIZE (0..99))
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Trap value in SNMPv2c, Enter trap values or varbinds"
-                ::= { output1TrapOffSnmpv2c 3 }
-
-            relay1TrapOffTrapOIDv3 OBJECT-TYPE
-                SYNTAX  DisplayString (SIZE (0..99))
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Trap OID in SNMPv3"
-                ::= { output1TrapOffSnmpv3 1 } 
-                
-            relay1TrapOffTrapValueTypev3 OBJECT-TYPE
-                SYNTAX  INTEGER { Integer(0), OID(1), Gauge(2), Counter(3), Ipaddress(4), Timeticks(5), BITS(6)}
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Trap value type. "
-                ::= { output1TrapOffSnmpv3 2 }    
-                
-            relay1TrapOffTrapValuev3 OBJECT-TYPE
-                SYNTAX  DisplayString (SIZE (0..99))
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Trap value in SNMPv3, Enter trap values or varbinds"
-                ::= { output1TrapOffSnmpv3 3 }    
-
 
             relay2name OBJECT-TYPE
-                SYNTAX  DisplayString (SIZE (0..29))
+                SYNTAX  DisplayString (SIZE (0..79))
                 MAX-ACCESS read-write
                 STATUS current
                 DESCRIPTION
@@ -1722,7 +1640,7 @@ RLH-OUTPUT DEFINITIONS ::= BEGIN
                 ::= { output2Config 1 } 
                 
             relay2description  OBJECT-TYPE
-                SYNTAX  DisplayString (SIZE (0..89))
+                SYNTAX  DisplayString (SIZE (0..299))
                 MAX-ACCESS read-write
                 STATUS current
                 DESCRIPTION
@@ -1769,14 +1687,54 @@ RLH-OUTPUT DEFINITIONS ::= BEGIN
                     "Mappying to input"
                 ::= { output2Config 7 } 
 
-            relay2EnableTrapon OBJECT-TYPE
+            relay2EnableTrapOn OBJECT-TYPE
                 SYNTAX  INTEGER { Disable(0), Enable(1) }
                 MAX-ACCESS read-write
                 STATUS current
                 DESCRIPTION
                     "Enable/Disable to turn on the relay 2 via SNMP Trap"
                 ::= { output2TrapOn 1 } 
+                
+            relay2TrapOnVersion  OBJECT-TYPE
+                SYNTAX  INTEGER { SNMPv1(0), SNMPv2cV3(1)}
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "SNMP Version"
+                ::= { output2TrapOn 2 }  
+                
+            relay2TrapOnSourceIP OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..19))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Source IP address."
+                ::= { output2TrapOn 3 }
+                
+            relay2TrapOnGenericTrapType OBJECT-TYPE
+                SYNTAX  INTEGER { ColdStart(0), WarmStart(1), LinkDown(2), LinkUp(3), AuthenticationFailure(4), EGPNeighborLoss(5), EnterpriseSpecific(6)}
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Generic Trap Type"
+                ::= { output2TrapOn 4 }  
 
+            relay2TrapOnTrapOID OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Trap Variable OID"
+                ::= { output2TrapOn 5 } 
+                
+            relay2TrapOnTrapValue OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Trap value, Enter trap values or varbinds"
+                ::= { output2TrapOn 6 }
+                
             relay2TrapOnEnterpriseOID OBJECT-TYPE
                 SYNTAX  DisplayString (SIZE (0..99))
                 MAX-ACCESS read-write
@@ -1786,86 +1744,62 @@ RLH-OUTPUT DEFINITIONS ::= BEGIN
                 ::= { output2TrapOnSnmpv1 1 } 
 
             relay2TrapOnAgentAddress OBJECT-TYPE
-                SYNTAX  DisplayString (SIZE (0..99))
+                SYNTAX  DisplayString (SIZE (0..19))
                 MAX-ACCESS read-write
                 STATUS current
                 DESCRIPTION
                     "Agent address OID in SNMPv1"
                 ::= { output2TrapOnSnmpv1 2 } 
 
-            relay2TrapOnTrapType OBJECT-TYPE
-                SYNTAX  INTEGER { ColdStart(0), WarmStart(1), LinkDown(2), LinkUp(3), AuthenticationFailure(4), EGPNeighborLoss(5), EnterpriseSpecific(6)}
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Generic Trap Type in SNMPv1"
-                ::= { output2TrapOnSnmpv1 3 } 
-
-            relay2TrapOnSpecificTrapNum OBJECT-TYPE
-                SYNTAX  INTEGER
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Specific trap num in SNMPv1"
-                ::= { output2TrapOnSnmpv1 4 } 
-
-            relay2TrapOnTrapOIDv2 OBJECT-TYPE
-                SYNTAX  DisplayString (SIZE (0..99))
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Trap OID in SNMPv2c"
-                ::= { output2TrapOnSnmpv2c 1 } 
-                
-            relay2TrapOnTrapValueTypev2 OBJECT-TYPE
-                SYNTAX  INTEGER { Integer(0), OID(1), Gauge(2), Counter(3), Ipaddress(4), Timeticks(5), BITS(6)}
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Trap value type. "
-                ::= { output2TrapOnSnmpv2c 2 }    
-            
-            relay2TrapOnTrapValuev2 OBJECT-TYPE
-                SYNTAX  DisplayString (SIZE (0..99))
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Trap value in SNMPv2c, Enter trap values or varbinds"
-                ::= { output2TrapOnSnmpv2c 3 }
-
-            relay2TrapOnTrapOIDv3 OBJECT-TYPE
-                SYNTAX  DisplayString (SIZE (0..99))
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Trap OID in SNMPv3"
-                ::= { output2TrapOnSnmpv3 1 } 
-                
-            relay2TrapOnTrapValueTypev3 OBJECT-TYPE
-                SYNTAX  INTEGER { Integer(0), OID(1), Gauge(2), Counter(3), Ipaddress(4), Timeticks(5), BITS(6)}
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Trap value type. "
-                ::= { output2TrapOnSnmpv3 2 }     
-                
-            relay2TrapOnTrapValuev3 OBJECT-TYPE
-                SYNTAX  DisplayString (SIZE (0..99))
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Trap value in SNMPv3, Enter trap values or varbinds"
-                ::= { output2TrapOnSnmpv3 3 }    
-
-            relay2EnableTrapoff OBJECT-TYPE
+            relay2EnableTrapOff OBJECT-TYPE
                 SYNTAX  INTEGER { Disable(0), Enable(1) }
                 MAX-ACCESS read-write
                 STATUS current
                 DESCRIPTION
-                    "Enable/Disable to turn off the relay 1 via SNMP Trap"
+                    "Enable/Disable to turn off the relay 2 via SNMP Trap"
                 ::= { output2TrapOff 1 } 
+                
+            relay2TrapOffVersion  OBJECT-TYPE
+                SYNTAX  INTEGER { SNMPv1(0), SNMPv2cV3(1)}
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "SNMP Version"
+                ::= { output2TrapOff 2 }  
+                
+            relay2TrapOffSourceIP OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..19))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Source IP address."
+                ::= { output2TrapOff 3 }
+                
+            relay2TrapOffGenericTrapType OBJECT-TYPE
+                SYNTAX  INTEGER { ColdStart(0), WarmStart(1), LinkDown(2), LinkUp(3), AuthenticationFailure(4), EGPNeighborLoss(5), EnterpriseSpecific(6)}
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Generic Trap Type"
+                ::= { output2TrapOff 4 }  
 
-            relay2TrapOffEnterpriseOid OBJECT-TYPE
+            relay2TrapOffTrapOID OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Trap Variable OID"
+                ::= { output2TrapOff 5 } 
+                
+            relay2TrapOffTrapValue OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Trap value, Enter trap values or varbinds"
+                ::= { output2TrapOff 6 }
+                
+            relay2TrapOffEnterpriseOID OBJECT-TYPE
                 SYNTAX  DisplayString (SIZE (0..99))
                 MAX-ACCESS read-write
                 STATUS current
@@ -1874,79 +1808,15 @@ RLH-OUTPUT DEFINITIONS ::= BEGIN
                 ::= { output2TrapOffSnmpv1 1 } 
 
             relay2TrapOffAgentAddress OBJECT-TYPE
-                SYNTAX  DisplayString (SIZE (0..99))
+                SYNTAX  DisplayString (SIZE (0..19))
                 MAX-ACCESS read-write
                 STATUS current
                 DESCRIPTION
                     "Agent address OID in SNMPv1"
-                ::= { output2TrapOffSnmpv1 2 } 
-
-            relay2TrapOffTrapType OBJECT-TYPE
-                SYNTAX  INTEGER { ColdStart(0), WarmStart(1), LinkDown(2), LinkUp(3), AuthenticationFailure(4), EGPNeighborLoss(5), EnterpriseSpecific(6)}
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Generic Trap Type in SNMPv1"
-                ::= { output2TrapOffSnmpv1 3 } 
-
-            relay2TrapOffSpecificTrapNum OBJECT-TYPE
-                SYNTAX  INTEGER
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Specific trap num in SNMPv1"
-                ::= { output2TrapOffSnmpv1 4 } 
-
-            relay2TrapOffTrapOIDv2 OBJECT-TYPE
-                SYNTAX  DisplayString (SIZE (0..99))
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Trap OID in SNMPv2c"
-                ::= { output2TrapOffSnmpv2c 1 } 
-                
-            relay2TrapOffTrapValueTypev2 OBJECT-TYPE
-                SYNTAX  INTEGER { Integer(0), OID(1), Gauge(2), Counter(3), Ipaddress(4), Timeticks(5), BITS(6)}
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Trap value type. "
-                ::= { output2TrapOffSnmpv2c 2 }     
-            
-            relay2TrapOffTrapValuev2 OBJECT-TYPE
-                SYNTAX  DisplayString (SIZE (0..99))
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Trap value in SNMPv2c, Enter trap values or varbinds"
-                ::= { output2TrapOffSnmpv2c 3 }
-
-            relay2TrapOffTrapOIDv3 OBJECT-TYPE
-                SYNTAX  DisplayString (SIZE (0..99))
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Trap OID in SNMPv3"
-                ::= { output2TrapOffSnmpv3 1 } 
-                
-            relay2TrapOffTrapValueTypev3 OBJECT-TYPE
-                SYNTAX  INTEGER { Integer(0), OID(1), Gauge(2), Counter(3), Ipaddress(4), Timeticks(5), BITS(6)}
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Trap value type. "
-                ::= { output2TrapOffSnmpv3 2 }     
-                
-            relay2TrapOffTrapValuev3 OBJECT-TYPE
-                SYNTAX  DisplayString (SIZE (0..99))
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Trap value in SNMPv3, Enter trap values or varbinds"
-                ::= { output2TrapOffSnmpv3 3 }  
+                ::= { output2TrapOffSnmpv1 2 }
             
             relay3name OBJECT-TYPE
-                SYNTAX  DisplayString (SIZE (0..29))
+                SYNTAX  DisplayString (SIZE (0..79))
                 MAX-ACCESS read-write
                 STATUS current
                 DESCRIPTION
@@ -1954,7 +1824,7 @@ RLH-OUTPUT DEFINITIONS ::= BEGIN
                 ::= { output3Config 1 } 
                 
             relay3description  OBJECT-TYPE
-                SYNTAX  DisplayString (SIZE (0..89))
+                SYNTAX  DisplayString (SIZE (0..299))
                 MAX-ACCESS read-write
                 STATUS current
                 DESCRIPTION
@@ -2001,14 +1871,54 @@ RLH-OUTPUT DEFINITIONS ::= BEGIN
                     "Mappying to input"
                 ::= { output3Config 7 }
 
-            relay3EnableTrapon OBJECT-TYPE
+            relay3EnableTrapOn OBJECT-TYPE
                 SYNTAX  INTEGER { Disable(0), Enable(1) }
                 MAX-ACCESS read-write
                 STATUS current
                 DESCRIPTION
                     "Enable/Disable to turn on the relay 3 via SNMP Trap"
                 ::= { output3TrapOn 1 } 
+                
+            relay3TrapOnVersion  OBJECT-TYPE
+                SYNTAX  INTEGER { SNMPv1(0), SNMPv2cV3(1)}
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "SNMP Version"
+                ::= { output3TrapOn 2 }  
+                
+            relay3TrapOnSourceIP OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..19))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Source IP address."
+                ::= { output3TrapOn 3 }
+                
+            relay3TrapOnGenericTrapType OBJECT-TYPE
+                SYNTAX  INTEGER { ColdStart(0), WarmStart(1), LinkDown(2), LinkUp(3), AuthenticationFailure(4), EGPNeighborLoss(5), EnterpriseSpecific(6)}
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Generic Trap Type"
+                ::= { output3TrapOn 4 }  
 
+            relay3TrapOnTrapOID OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Trap Variable OID"
+                ::= { output3TrapOn 5 } 
+                
+            relay3TrapOnTrapValue OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Trap value, Enter trap values or varbinds"
+                ::= { output3TrapOn 6 }
+                
             relay3TrapOnEnterpriseOID OBJECT-TYPE
                 SYNTAX  DisplayString (SIZE (0..99))
                 MAX-ACCESS read-write
@@ -2025,79 +1935,55 @@ RLH-OUTPUT DEFINITIONS ::= BEGIN
                     "Agent address OID in SNMPv1"
                 ::= { output3TrapOnSnmpv1 2 } 
 
-            relay3TrapOnTrapType OBJECT-TYPE
-                SYNTAX  INTEGER { ColdStart(0), WarmStart(1), LinkDown(2), LinkUp(3), AuthenticationFailure(4), EGPNeighborLoss(5), EnterpriseSpecific(6)}
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Generic Trap Type in SNMPv1"
-                ::= { output3TrapOnSnmpv1 3 } 
-
-            relay3TrapOnSpecificTrapNum OBJECT-TYPE
-                SYNTAX  INTEGER
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Specific trap num in SNMPv1"
-                ::= { output3TrapOnSnmpv1 4 } 
-
-            relay3TrapOnTrapOIDv2 OBJECT-TYPE
-                SYNTAX  DisplayString (SIZE (0..99))
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Trap OID in SNMPv2c"
-                ::= { output3TrapOnSnmpv2c 1 } 
-            
-            relay3TrapOnTrapValueTypev2 OBJECT-TYPE
-                SYNTAX  INTEGER { Integer(0), OID(1), Gauge(2), Counter(3), Ipaddress(4), Timeticks(5), BITS(6)}
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Trap value type. "
-                ::= { output3TrapOnSnmpv2c 2 }             
-            
-            relay3TrapOnTrapValuev2 OBJECT-TYPE
-                SYNTAX  DisplayString (SIZE (0..99))
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Trap value in SNMPv2c, Enter trap values or varbinds"
-                ::= { output3TrapOnSnmpv2c 3 }
-
-            relay3TrapOnTrapOIDv3 OBJECT-TYPE
-                SYNTAX  DisplayString (SIZE (0..99))
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Trap OID in SNMPv3"
-                ::= { output3TrapOnSnmpv3 1 } 
-                
-            relay3TrapOnTrapValueTypev3 OBJECT-TYPE
-                SYNTAX  INTEGER { Integer(0), OID(1), Gauge(2), Counter(3), Ipaddress(4), Timeticks(5), BITS(6)}
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Trap value type. "
-                ::= { output3TrapOnSnmpv3 2 }      
-                
-            relay3TrapOnTrapValuev3 OBJECT-TYPE
-                SYNTAX  DisplayString (SIZE (0..99))
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Trap value in SNMPv3, Enter trap values or varbinds"
-                ::= { output3TrapOnSnmpv3 3 }    
-
-            relay3EnableTrapoff OBJECT-TYPE
+            relay3EnableTrapOff OBJECT-TYPE
                 SYNTAX  INTEGER { Disable(0), Enable(1) }
                 MAX-ACCESS read-write
                 STATUS current
                 DESCRIPTION
                     "Enable/Disable to turn off the relay 3 via SNMP Trap"
                 ::= { output3TrapOff 1 } 
+                
+            relay3TrapOffVersion  OBJECT-TYPE
+                SYNTAX  INTEGER { SNMPv1(0), SNMPv2cV3(1)}
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "SNMP Version"
+                ::= { output3TrapOff 2 }  
+                
+            relay3TrapOffSourceIP OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..19))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Source IP address."
+                ::= { output3TrapOff 3 }
+                
+            relay3TrapOffGenericTrapType OBJECT-TYPE
+                SYNTAX  INTEGER { ColdStart(0), WarmStart(1), LinkDown(2), LinkUp(3), AuthenticationFailure(4), EGPNeighborLoss(5), EnterpriseSpecific(6)}
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Generic Trap Type"
+                ::= { output3TrapOff 4 }  
 
-            relay3TrapOffEnterpriseOid OBJECT-TYPE
+            relay3TrapOffTrapOID OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Trap Variable OID"
+                ::= { output3TrapOff 5 } 
+                
+            relay3TrapOffTrapValue OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Trap value, Enter trap values or varbinds"
+                ::= { output3TrapOff 6 }
+                
+            relay3TrapOffEnterpriseOID OBJECT-TYPE
                 SYNTAX  DisplayString (SIZE (0..99))
                 MAX-ACCESS read-write
                 STATUS current
@@ -2106,79 +1992,15 @@ RLH-OUTPUT DEFINITIONS ::= BEGIN
                 ::= { output3TrapOffSnmpv1 1 } 
 
             relay3TrapOffAgentAddress OBJECT-TYPE
-                SYNTAX  DisplayString (SIZE (0..99))
+                SYNTAX  DisplayString (SIZE (0..19))
                 MAX-ACCESS read-write
                 STATUS current
                 DESCRIPTION
                     "Agent address OID in SNMPv1"
-                ::= { output3TrapOffSnmpv1 2 } 
-
-            relay3TrapOffTrapType OBJECT-TYPE
-                SYNTAX  INTEGER { ColdStart(0), WarmStart(1), LinkDown(2), LinkUp(3), AuthenticationFailure(4), EGPNeighborLoss(5), EnterpriseSpecific(6)}
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Generic Trap Type in SNMPv1"
-                ::= { output3TrapOffSnmpv1 3 } 
-
-            relay3TrapOffSpecificTrapNum OBJECT-TYPE
-                SYNTAX  INTEGER
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Specific trap num in SNMPv1"
-                ::= { output3TrapOffSnmpv1 4 } 
-
-            relay3TrapOffTrapOIDv2 OBJECT-TYPE
-                SYNTAX  DisplayString (SIZE (0..99))
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Trap OID in SNMPv2c"
-                ::= { output3TrapOffSnmpv2c 1 } 
-            
-            relay3TrapOffTrapValueTypev2 OBJECT-TYPE
-                SYNTAX  INTEGER { Integer(0), OID(1), Gauge(2), Counter(3), Ipaddress(4), Timeticks(5), BITS(6)}
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Trap value type. "
-                ::= { output3TrapOffSnmpv2c 2 }              
-            
-            relay3TrapOffTrapValuev2 OBJECT-TYPE
-                SYNTAX  DisplayString (SIZE (0..99))
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Trap value in SNMPv2c, Enter trap values or varbinds"
-                ::= { output3TrapOffSnmpv2c 3 }
-
-            relay3TrapOffTrapOIDv3 OBJECT-TYPE
-                SYNTAX  DisplayString (SIZE (0..99))
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Trap OID in SNMPv3"
-                ::= { output3TrapOffSnmpv3 1 } 
-                
-            relay3TrapOffTrapValueTypev3 OBJECT-TYPE
-                SYNTAX  INTEGER { Integer(0), OID(1), Gauge(2), Counter(3), Ipaddress(4), Timeticks(5), BITS(6)}
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Trap value type. "
-                ::= { output3TrapOffSnmpv3 2 }      
-                
-            relay3TrapOffTrapValuev3 OBJECT-TYPE
-                SYNTAX  DisplayString (SIZE (0..99))
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Trap value in SNMPv3, Enter trap values or varbinds"
-                ::= { output3TrapOffSnmpv3 3 }    
+                ::= { output3TrapOffSnmpv1 2 }  
                 
             relay4name OBJECT-TYPE
-                SYNTAX  DisplayString (SIZE (0..29))
+                SYNTAX  DisplayString (SIZE (0..79))
                 MAX-ACCESS read-write
                 STATUS current
                 DESCRIPTION
@@ -2186,7 +2008,7 @@ RLH-OUTPUT DEFINITIONS ::= BEGIN
                 ::= { output4Config 1 } 
                 
             relay4description  OBJECT-TYPE
-                SYNTAX  DisplayString (SIZE (0..89))
+                SYNTAX  DisplayString (SIZE (0..299))
                 MAX-ACCESS read-write
                 STATUS current
                 DESCRIPTION
@@ -2233,103 +2055,119 @@ RLH-OUTPUT DEFINITIONS ::= BEGIN
                     "Mappying to input"
                 ::= { output4Config 7 }
 
-            relay4EnableTrapon OBJECT-TYPE
+            relay4EnableTrapOn OBJECT-TYPE
                 SYNTAX  INTEGER { Disable(0), Enable(1) }
                 MAX-ACCESS read-write
                 STATUS current
                 DESCRIPTION
                     "Enable/Disable to turn on the relay 4 via SNMP Trap"
                 ::= { output4TrapOn 1 } 
+                
+            relay4TrapOnVersion  OBJECT-TYPE
+                SYNTAX  INTEGER { SNMPv1(0), SNMPv2cV3(1)}
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "SNMP Version"
+                ::= { output4TrapOn 2 }  
+                
+            relay4TrapOnSourceIP OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..19))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Source IP address."
+                ::= { output4TrapOn 3 }
+                
+            relay4TrapOnGenericTrapType OBJECT-TYPE
+                SYNTAX  INTEGER { ColdStart(0), WarmStart(1), LinkDown(2), LinkUp(3), AuthenticationFailure(4), EGPNeighborLoss(5), EnterpriseSpecific(6)}
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Generic Trap Type"
+                ::= { output4TrapOn 4 }  
 
-            relay4TrapOnEnterpriseOID OBJECT-TYPE
+            relay4TrapOnTrapOID OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Trap Variable OID"
+                ::= { output4TrapOn 5 } 
+                
+            relay4TrapOnTrapValue OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Trap value, Enter trap values or varbinds"
+                ::= { output4TrapOn 6 }
+                
+            relay1TrapOnEnterpriseOID OBJECT-TYPE
                 SYNTAX  DisplayString (SIZE (0..99))
                 MAX-ACCESS read-write
                 STATUS current
                 DESCRIPTION
                     "Enterprise OID in SNMPv1"
-                ::= { output4TrapOnSnmpv1 1 } 
+                ::= { output1TrapOnSnmpv1 1 } 
 
             relay4TrapOnAgentAddress OBJECT-TYPE
-                SYNTAX  DisplayString (SIZE (0..99))
+                SYNTAX  DisplayString (SIZE (0..19))
                 MAX-ACCESS read-write
                 STATUS current
                 DESCRIPTION
                     "Agent address OID in SNMPv1"
                 ::= { output4TrapOnSnmpv1 2 } 
 
-            relay4TrapOnTrapType OBJECT-TYPE
-                SYNTAX  INTEGER { ColdStart(0), WarmStart(1), LinkDown(2), LinkUp(3), AuthenticationFailure(4), EGPNeighborLoss(5), EnterpriseSpecific(6)}
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Generic Trap Type in SNMPv1"
-                ::= { output4TrapOnSnmpv1 3 } 
-
-            relay4TrapOnSpecificTrapNum OBJECT-TYPE
-                SYNTAX  INTEGER
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Specific trap num in SNMPv1"
-                ::= { output4TrapOnSnmpv1 4 } 
-
-            relay4TrapOnTrapOIDv2 OBJECT-TYPE
-                SYNTAX  DisplayString (SIZE (0..99))
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Trap OID in SNMPv2c"
-                ::= { output4TrapOnSnmpv2c 1 } 
-                
-            relay4TrapOnTrapValueTypev2 OBJECT-TYPE
-                SYNTAX  INTEGER { Integer(0), OID(1), Gauge(2), Counter(3), Ipaddress(4), Timeticks(5), BITS(6)}
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Trap value type. "
-                ::= { output4TrapOnSnmpv2c 2 }      
-            
-            relay4TrapOnTrapValuev2 OBJECT-TYPE
-                SYNTAX  DisplayString (SIZE (0..99))
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Trap value in SNMPv2c, Enter trap values or varbinds"
-                ::= { output4TrapOnSnmpv2c 3 }
-
-            relay4TrapOnTrapOIDv3 OBJECT-TYPE
-                SYNTAX  DisplayString (SIZE (0..99))
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Trap OID in SNMPv3"
-                ::= { output4TrapOnSnmpv3 1 } 
-                
-            relay4TrapOnTrapValueTypev3 OBJECT-TYPE
-                SYNTAX  INTEGER { Integer(0), OID(1), Gauge(2), Counter(3), Ipaddress(4), Timeticks(5), BITS(6)}
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Trap value type. "
-                ::= { output4TrapOnSnmpv3 2 }    
-                
-            relay4TrapOnTrapValuev3 OBJECT-TYPE
-                SYNTAX  DisplayString (SIZE (0..99))
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Trap value in SNMPv3, Enter trap values or varbinds"
-                ::= { output4TrapOnSnmpv3 3 }    
-
-            relay4EnableTrapoff OBJECT-TYPE
+            relay4EnableTrapOff OBJECT-TYPE
                 SYNTAX  INTEGER { Disable(0), Enable(1) }
                 MAX-ACCESS read-write
                 STATUS current
                 DESCRIPTION
-                    "Enable/Disable to turn off the relay 1 via SNMP Trap"
+                    "Enable/Disable to turn off the relay 4 via SNMP Trap"
                 ::= { output4TrapOff 1 } 
+                
+            relay4TrapOffVersion  OBJECT-TYPE
+                SYNTAX  INTEGER { SNMPv1(0), SNMPv2cV3(1)}
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "SNMP Version"
+                ::= { output4TrapOff 2 }  
+                
+            relay4TrapOffSourceIP OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..19))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Source IP address."
+                ::= { output4TrapOff 3 }
+                
+            relay4TrapOffGenericTrapType OBJECT-TYPE
+                SYNTAX  INTEGER { ColdStart(0), WarmStart(1), LinkDown(2), LinkUp(3), AuthenticationFailure(4), EGPNeighborLoss(5), EnterpriseSpecific(6)}
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Generic Trap Type"
+                ::= { output4TrapOff 4 }  
 
-            relay4TrapOffEnterpriseOid OBJECT-TYPE
+            relay4TrapOffTrapOID OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Trap Variable OID"
+                ::= { output4TrapOff 5 } 
+                
+            relay4TrapOffTrapValue OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Trap value, Enter trap values or varbinds"
+                ::= { output4TrapOff 6 }
+                
+            relay4TrapOffEnterpriseOID OBJECT-TYPE
                 SYNTAX  DisplayString (SIZE (0..99))
                 MAX-ACCESS read-write
                 STATUS current
@@ -2338,79 +2176,15 @@ RLH-OUTPUT DEFINITIONS ::= BEGIN
                 ::= { output4TrapOffSnmpv1 1 } 
 
             relay4TrapOffAgentAddress OBJECT-TYPE
-                SYNTAX  DisplayString (SIZE (0..99))
+                SYNTAX  DisplayString (SIZE (0..19))
                 MAX-ACCESS read-write
                 STATUS current
                 DESCRIPTION
                     "Agent address OID in SNMPv1"
-                ::= { output4TrapOffSnmpv1 2 } 
-
-            relay4TrapOffTrapType OBJECT-TYPE
-                SYNTAX  INTEGER { ColdStart(0), WarmStart(1), LinkDown(2), LinkUp(3), AuthenticationFailure(4), EGPNeighborLoss(5), EnterpriseSpecific(6)}
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Generic Trap Type in SNMPv1"
-                ::= { output4TrapOffSnmpv1 3 } 
-
-            relay4TrapOffSpecificTrapNum OBJECT-TYPE
-                SYNTAX  INTEGER
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Specific trap num in SNMPv1"
-                ::= { output4TrapOffSnmpv1 4 } 
-
-            relay4TrapOffTrapOIDv2 OBJECT-TYPE
-                SYNTAX  DisplayString (SIZE (0..99))
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Trap OID in SNMPv2c"
-                ::= { output4TrapOffSnmpv2c 1 } 
-                
-            relay4TrapOffTrapValueTypev2 OBJECT-TYPE
-                SYNTAX  INTEGER { Integer(0), OID(1), Gauge(2), Counter(3), Ipaddress(4), Timeticks(5), BITS(6)}
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Trap value type. "
-                ::= { output4TrapOffSnmpv2c 2 }    
-            
-            relay4TrapOffTrapValuev2 OBJECT-TYPE
-                SYNTAX  DisplayString (SIZE (0..99))
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Trap value in SNMPv2c, Enter trap values or varbinds"
-                ::= { output4TrapOffSnmpv2c 3 }
-
-            relay4TrapOffTrapOIDv3 OBJECT-TYPE
-                SYNTAX  DisplayString (SIZE (0..99))
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Trap OID in SNMPv3"
-                ::= { output4TrapOffSnmpv3 1 } 
-                
-            relay4TrapOffTrapValueTypev3 OBJECT-TYPE
-                SYNTAX  INTEGER { Integer(0), OID(1), Gauge(2), Counter(3), Ipaddress(4), Timeticks(5), BITS(6)}
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Trap value type. "
-                ::= { output4TrapOffSnmpv3 2 }    
-                
-            relay4TrapOffTrapValuev3 OBJECT-TYPE
-                SYNTAX  DisplayString (SIZE (0..99))
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Trap value in SNMPv3, Enter trap values or varbinds"
-                ::= { output4TrapOffSnmpv3 3 }                
+                ::= { output4TrapOffSnmpv1 2 }                
                 
             relay5name OBJECT-TYPE
-                SYNTAX  DisplayString (SIZE (0..29))
+                SYNTAX  DisplayString (SIZE (0..79))
                 MAX-ACCESS read-write
                 STATUS current
                 DESCRIPTION
@@ -2418,7 +2192,7 @@ RLH-OUTPUT DEFINITIONS ::= BEGIN
                 ::= { output5Config 1 } 
                 
             relay5description  OBJECT-TYPE
-                SYNTAX  DisplayString (SIZE (0..89))
+                SYNTAX  DisplayString (SIZE (0..299))
                 MAX-ACCESS read-write
                 STATUS current
                 DESCRIPTION
@@ -2465,14 +2239,54 @@ RLH-OUTPUT DEFINITIONS ::= BEGIN
                     "Mappying to input"
                 ::= { output5Config 7 }
                 
-            relay5EnableTrapon OBJECT-TYPE
+            relay5EnableTrapOn OBJECT-TYPE
                 SYNTAX  INTEGER { Disable(0), Enable(1) }
                 MAX-ACCESS read-write
                 STATUS current
                 DESCRIPTION
                     "Enable/Disable to turn on the relay 5 via SNMP Trap"
                 ::= { output5TrapOn 1 } 
+                
+            relay5TrapOnVersion  OBJECT-TYPE
+                SYNTAX  INTEGER { SNMPv1(0), SNMPv2cV3(1)}
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "SNMP Version"
+                ::= { output5TrapOn 2 }  
+                
+            relay5TrapOnSourceIP OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..19))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Source IP address."
+                ::= { output5TrapOn 3 }
+                
+            relay5TrapOnGenericTrapType OBJECT-TYPE
+                SYNTAX  INTEGER { ColdStart(0), WarmStart(1), LinkDown(2), LinkUp(3), AuthenticationFailure(4), EGPNeighborLoss(5), EnterpriseSpecific(6)}
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Generic Trap Type"
+                ::= { output5TrapOn 4 }  
 
+            relay5TrapOnTrapOID OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Trap Variable OID"
+                ::= { output5TrapOn 5 } 
+                
+            relay5TrapOnTrapValue OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Trap value, Enter trap values or varbinds"
+                ::= { output5TrapOn 6 }
+                
             relay5TrapOnEnterpriseOID OBJECT-TYPE
                 SYNTAX  DisplayString (SIZE (0..99))
                 MAX-ACCESS read-write
@@ -2482,86 +2296,62 @@ RLH-OUTPUT DEFINITIONS ::= BEGIN
                 ::= { output5TrapOnSnmpv1 1 } 
 
             relay5TrapOnAgentAddress OBJECT-TYPE
-                SYNTAX  DisplayString (SIZE (0..99))
+                SYNTAX  DisplayString (SIZE (0..19))
                 MAX-ACCESS read-write
                 STATUS current
                 DESCRIPTION
                     "Agent address OID in SNMPv1"
                 ::= { output5TrapOnSnmpv1 2 } 
 
-            relay5TrapOnTrapType OBJECT-TYPE
-                SYNTAX  INTEGER { ColdStart(0), WarmStart(1), LinkDown(2), LinkUp(3), AuthenticationFailure(4), EGPNeighborLoss(5), EnterpriseSpecific(6)}
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Generic Trap Type in SNMPv1"
-                ::= { output5TrapOnSnmpv1 3 } 
-
-            relay5TrapOnSpecificTrapNum OBJECT-TYPE
-                SYNTAX  INTEGER
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Specific trap num in SNMPv1"
-                ::= { output5TrapOnSnmpv1 4 } 
-
-            relay5TrapOnTrapOIDv2 OBJECT-TYPE
-                SYNTAX  DisplayString (SIZE (0..99))
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Trap OID in SNMPv2c"
-                ::= { output5TrapOnSnmpv2c 1 } 
-                
-            relay5TrapOnTrapValueTypev2 OBJECT-TYPE
-                SYNTAX  INTEGER { Integer(0), OID(1), Gauge(2), Counter(3), Ipaddress(4), Timeticks(5), BITS(6)}
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Trap value type. "
-                ::= { output5TrapOnSnmpv2c 2 }    
-            
-            relay5TrapOnTrapValuev2 OBJECT-TYPE
-                SYNTAX  DisplayString (SIZE (0..99))
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Trap value in SNMPv2c, Enter trap values or varbinds"
-                ::= { output5TrapOnSnmpv2c 3 }
-
-            relay5TrapOnTrapOIDv3 OBJECT-TYPE
-                SYNTAX  DisplayString (SIZE (0..99))
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Trap OID in SNMPv3"
-                ::= { output5TrapOnSnmpv3 1 } 
-                
-            relay5TrapOnTrapValueTypev3 OBJECT-TYPE
-                SYNTAX  INTEGER { Integer(0), OID(1), Gauge(2), Counter(3), Ipaddress(4), Timeticks(5), BITS(6)}
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Trap value type. "
-                ::= { output5TrapOnSnmpv3 2 }    
-                
-            relay5TrapOnTrapValuev3 OBJECT-TYPE
-                SYNTAX  DisplayString (SIZE (0..99))
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Trap value in SNMPv3, Enter trap values or varbinds"
-                ::= { output5TrapOnSnmpv3 3 }    
-
-            relay5EnableTrapoff OBJECT-TYPE
+            relay5EnableTrapOff OBJECT-TYPE
                 SYNTAX  INTEGER { Disable(0), Enable(1) }
                 MAX-ACCESS read-write
                 STATUS current
                 DESCRIPTION
                     "Enable/Disable to turn off the relay 5 via SNMP Trap"
                 ::= { output5TrapOff 1 } 
+                
+            relay5TrapOffVersion  OBJECT-TYPE
+                SYNTAX  INTEGER { SNMPv1(0), SNMPv2cV3(1)}
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "SNMP Version"
+                ::= { output5TrapOff 2 }  
+                
+            relay5TrapOffSourceIP OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..19))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Source IP address."
+                ::= { output5TrapOff 3 }
+                
+            relay5TrapOffGenericTrapType OBJECT-TYPE
+                SYNTAX  INTEGER { ColdStart(0), WarmStart(1), LinkDown(2), LinkUp(3), AuthenticationFailure(4), EGPNeighborLoss(5), EnterpriseSpecific(6)}
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Generic Trap Type"
+                ::= { output5TrapOff 4 }  
 
-            relay5TrapOffEnterpriseOid OBJECT-TYPE
+            relay5TrapOffTrapOID OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Trap Variable OID"
+                ::= { output5TrapOff 5 } 
+                
+            relay5TrapOffTrapValue OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Trap value, Enter trap values or varbinds"
+                ::= { output5TrapOff 6 }
+                
+            relay5TrapOffEnterpriseOID OBJECT-TYPE
                 SYNTAX  DisplayString (SIZE (0..99))
                 MAX-ACCESS read-write
                 STATUS current
@@ -2570,79 +2360,15 @@ RLH-OUTPUT DEFINITIONS ::= BEGIN
                 ::= { output5TrapOffSnmpv1 1 } 
 
             relay5TrapOffAgentAddress OBJECT-TYPE
-                SYNTAX  DisplayString (SIZE (0..99))
+                SYNTAX  DisplayString (SIZE (0..19))
                 MAX-ACCESS read-write
                 STATUS current
                 DESCRIPTION
                     "Agent address OID in SNMPv1"
-                ::= { output5TrapOffSnmpv1 2 } 
-
-            relay5TrapOffTrapType OBJECT-TYPE
-                SYNTAX  INTEGER { ColdStart(0), WarmStart(1), LinkDown(2), LinkUp(3), AuthenticationFailure(4), EGPNeighborLoss(5), EnterpriseSpecific(6)}
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Generic Trap Type in SNMPv1"
-                ::= { output5TrapOffSnmpv1 3 } 
-
-            relay5TrapOffSpecificTrapNum OBJECT-TYPE
-                SYNTAX  INTEGER
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Specific trap num in SNMPv1"
-                ::= { output5TrapOffSnmpv1 4 } 
-
-            relay5TrapOffTrapOIDv2 OBJECT-TYPE
-                SYNTAX  DisplayString (SIZE (0..99))
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Trap OID in SNMPv2c"
-                ::= { output5TrapOffSnmpv2c 1 } 
-                
-            relay5TrapOffTrapValueTypev2 OBJECT-TYPE
-                SYNTAX  INTEGER { Integer(0), OID(1), Gauge(2), Counter(3), Ipaddress(4), Timeticks(5), BITS(6)}
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Trap value type. "
-                ::= { output5TrapOffSnmpv2c 2 }    
-            
-            relay5TrapOffTrapValuev2 OBJECT-TYPE
-                SYNTAX  DisplayString (SIZE (0..99))
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Trap value in SNMPv2c, Enter trap values or varbinds"
-                ::= { output5TrapOffSnmpv2c 3 }
-
-            relay5TrapOffTrapOIDv3 OBJECT-TYPE
-                SYNTAX  DisplayString (SIZE (0..99))
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Trap OID in SNMPv3"
-                ::= { output5TrapOffSnmpv3 1 } 
-                
-            relay5TrapOffTrapValueTypev3 OBJECT-TYPE
-                SYNTAX  INTEGER { Integer(0), OID(1), Gauge(2), Counter(3), Ipaddress(4), Timeticks(5), BITS(6)}
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Trap value type. "
-                ::= { output5TrapOffSnmpv3 2 }    
-                
-            relay5TrapOffTrapValuev3 OBJECT-TYPE
-                SYNTAX  DisplayString (SIZE (0..99))
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Trap value in SNMPv3, Enter trap values or varbinds"
-                ::= { output5TrapOffSnmpv3 3 }   
+                ::= { output5TrapOffSnmpv1 2 }
                 
             relay6name OBJECT-TYPE
-                SYNTAX  DisplayString (SIZE (0..29))
+                SYNTAX  DisplayString (SIZE (0..79))
                 MAX-ACCESS read-write
                 STATUS current
                 DESCRIPTION
@@ -2650,7 +2376,7 @@ RLH-OUTPUT DEFINITIONS ::= BEGIN
                 ::= { output6Config 1 } 
                 
             relay6description  OBJECT-TYPE
-                SYNTAX  DisplayString (SIZE (0..89))
+                SYNTAX  DisplayString (SIZE (0..299))
                 MAX-ACCESS read-write
                 STATUS current
                 DESCRIPTION
@@ -2697,14 +2423,54 @@ RLH-OUTPUT DEFINITIONS ::= BEGIN
                     "Mappying to input"
                 ::= { output6Config 7 }   
                 
-            relay6EnableTrapon OBJECT-TYPE
+            relay6EnableTrapOn OBJECT-TYPE
                 SYNTAX  INTEGER { Disable(0), Enable(1) }
                 MAX-ACCESS read-write
                 STATUS current
                 DESCRIPTION
                     "Enable/Disable to turn on the relay 6 via SNMP Trap"
                 ::= { output6TrapOn 1 } 
+                
+            relay6TrapOnVersion  OBJECT-TYPE
+                SYNTAX  INTEGER { SNMPv1(0), SNMPv2cV3(1)}
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "SNMP Version"
+                ::= { output6TrapOn 2 }  
+                
+            relay6TrapOnSourceIP OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..19))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Source IP address."
+                ::= { output6TrapOn 3 }
+                
+            relay6TrapOnGenericTrapType OBJECT-TYPE
+                SYNTAX  INTEGER { ColdStart(0), WarmStart(1), LinkDown(2), LinkUp(3), AuthenticationFailure(4), EGPNeighborLoss(5), EnterpriseSpecific(6)}
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Generic Trap Type"
+                ::= { output6TrapOn 4 }  
 
+            relay6TrapOnTrapOID OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Trap Variable OID"
+                ::= { output6TrapOn 5 } 
+                
+            relay6TrapOnTrapValue OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Trap value, Enter trap values or varbinds"
+                ::= { output6TrapOn 6 }
+                
             relay6TrapOnEnterpriseOID OBJECT-TYPE
                 SYNTAX  DisplayString (SIZE (0..99))
                 MAX-ACCESS read-write
@@ -2714,86 +2480,62 @@ RLH-OUTPUT DEFINITIONS ::= BEGIN
                 ::= { output6TrapOnSnmpv1 1 } 
 
             relay6TrapOnAgentAddress OBJECT-TYPE
-                SYNTAX  DisplayString (SIZE (0..99))
+                SYNTAX  DisplayString (SIZE (0..19))
                 MAX-ACCESS read-write
                 STATUS current
                 DESCRIPTION
                     "Agent address OID in SNMPv1"
                 ::= { output6TrapOnSnmpv1 2 } 
 
-            relay6TrapOnTrapType OBJECT-TYPE
-                SYNTAX  INTEGER { ColdStart(0), WarmStart(1), LinkDown(2), LinkUp(3), AuthenticationFailure(4), EGPNeighborLoss(5), EnterpriseSpecific(6)}
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Generic Trap Type in SNMPv1"
-                ::= { output6TrapOnSnmpv1 3 } 
-
-            relay6TrapOnSpecificTrapNum OBJECT-TYPE
-                SYNTAX  INTEGER
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Specific trap num in SNMPv1"
-                ::= { output6TrapOnSnmpv1 4 } 
-
-            relay6TrapOnTrapOIDv2 OBJECT-TYPE
-                SYNTAX  DisplayString (SIZE (0..99))
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Trap OID in SNMPv2c"
-                ::= { output6TrapOnSnmpv2c 1 } 
-                
-            relay6TrapOnTrapValueTypev2 OBJECT-TYPE
-                SYNTAX  INTEGER { Integer(0), OID(1), Gauge(2), Counter(3), Ipaddress(4), Timeticks(5), BITS(6)}
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Trap value type. "
-                ::= { output6TrapOnSnmpv2c 2 }    
-            
-            relay6TrapOnTrapValuev2 OBJECT-TYPE
-                SYNTAX  DisplayString (SIZE (0..99))
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Trap value in SNMPv2c, Enter trap values or varbinds"
-                ::= { output6TrapOnSnmpv2c 3 }
-
-            relay6TrapOnTrapOIDv3 OBJECT-TYPE
-                SYNTAX  DisplayString (SIZE (0..99))
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Trap OID in SNMPv3"
-                ::= { output6TrapOnSnmpv3 1 } 
-                
-            relay6TrapOnTrapValueTypev3 OBJECT-TYPE
-                SYNTAX  INTEGER { Integer(0), OID(1), Gauge(2), Counter(3), Ipaddress(4), Timeticks(5), BITS(6)}
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Trap value type. "
-                ::= { output6TrapOnSnmpv3 2 }      
-                
-            relay6TrapOnTrapValuev3 OBJECT-TYPE
-                SYNTAX  DisplayString (SIZE (0..99))
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Trap value in SNMPv3, Enter trap values or varbinds"
-                ::= { output6TrapOnSnmpv3 3 }    
-
-            relay6EnableTrapoff OBJECT-TYPE
+            relay6EnableTrapOff OBJECT-TYPE
                 SYNTAX  INTEGER { Disable(0), Enable(1) }
                 MAX-ACCESS read-write
                 STATUS current
                 DESCRIPTION
                     "Enable/Disable to turn off the relay 6 via SNMP Trap"
                 ::= { output6TrapOff 1 } 
+                
+            relay6TrapOffVersion  OBJECT-TYPE
+                SYNTAX  INTEGER { SNMPv1(0), SNMPv2cV3(1)}
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "SNMP Version"
+                ::= { output6TrapOff 2 }  
+                
+            relay6TrapOffSourceIP OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..19))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Source IP address."
+                ::= { output6TrapOff 3 }
+                
+            relay6TrapOffGenericTrapType OBJECT-TYPE
+                SYNTAX  INTEGER { ColdStart(0), WarmStart(1), LinkDown(2), LinkUp(3), AuthenticationFailure(4), EGPNeighborLoss(5), EnterpriseSpecific(6)}
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Generic Trap Type"
+                ::= { output6TrapOff 4 }  
 
-            relay6TrapOffEnterpriseOid OBJECT-TYPE
+            relay6TrapOffTrapOID OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Trap Variable OID"
+                ::= { output6TrapOff 5 } 
+                
+            relay6TrapOffTrapValue OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Trap value, Enter trap values or varbinds"
+                ::= { output6TrapOff 6 }
+                
+            relay6TrapOffEnterpriseOID OBJECT-TYPE
                 SYNTAX  DisplayString (SIZE (0..99))
                 MAX-ACCESS read-write
                 STATUS current
@@ -2802,79 +2544,15 @@ RLH-OUTPUT DEFINITIONS ::= BEGIN
                 ::= { output6TrapOffSnmpv1 1 } 
 
             relay6TrapOffAgentAddress OBJECT-TYPE
-                SYNTAX  DisplayString (SIZE (0..99))
+                SYNTAX  DisplayString (SIZE (0..19))
                 MAX-ACCESS read-write
                 STATUS current
                 DESCRIPTION
                     "Agent address OID in SNMPv1"
-                ::= { output6TrapOffSnmpv1 2 } 
-
-            relay6TrapOffTrapType OBJECT-TYPE
-                SYNTAX  INTEGER { ColdStart(0), WarmStart(1), LinkDown(2), LinkUp(3), AuthenticationFailure(4), EGPNeighborLoss(5), EnterpriseSpecific(6)}
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Generic Trap Type in SNMPv1"
-                ::= { output6TrapOffSnmpv1 3 } 
-
-            relay6TrapOffSpecificTrapNum OBJECT-TYPE
-                SYNTAX  INTEGER
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Specific trap num in SNMPv1"
-                ::= { output6TrapOffSnmpv1 4 } 
-
-            relay6TrapOffTrapOIDv2 OBJECT-TYPE
-                SYNTAX  DisplayString (SIZE (0..99))
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Trap OID in SNMPv2c"
-                ::= { output6TrapOffSnmpv2c 1 }
-
-            relay6TrapOffTrapValueTypev2 OBJECT-TYPE
-                SYNTAX  INTEGER { Integer(0), OID(1), Gauge(2), Counter(3), Ipaddress(4), Timeticks(5), BITS(6)}
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Trap value type. "
-                ::= { output6TrapOffSnmpv2c 2 }                  
-            
-            relay6TrapOffTrapValuev2 OBJECT-TYPE
-                SYNTAX  DisplayString (SIZE (0..99))
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Trap value in SNMPv2c, Enter trap values or varbinds"
-                ::= { output6TrapOffSnmpv2c 3 }
-
-            relay6TrapOffTrapOIDv3 OBJECT-TYPE
-                SYNTAX  DisplayString (SIZE (0..99))
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Trap OID in SNMPv3"
-                ::= { output6TrapOffSnmpv3 1 } 
-                
-            relay6TrapOffTrapValueTypev3 OBJECT-TYPE
-                SYNTAX  INTEGER { Integer(0), OID(1), Gauge(2), Counter(3), Ipaddress(4), Timeticks(5), BITS(6)}
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Trap value type. "
-                ::= { output6TrapOffSnmpv3 2 }      
-                
-            relay6TrapOffTrapValuev3 OBJECT-TYPE
-                SYNTAX  DisplayString (SIZE (0..99))
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Trap value in SNMPv3, Enter trap values or varbinds"
-                ::= { output6TrapOffSnmpv3 3 }                
+                ::= { output6TrapOffSnmpv1 2 }                
                 
             relay7name OBJECT-TYPE
-                SYNTAX  DisplayString (SIZE (0..29))
+                SYNTAX  DisplayString (SIZE (0..79))
                 MAX-ACCESS read-write
                 STATUS current
                 DESCRIPTION
@@ -2882,7 +2560,7 @@ RLH-OUTPUT DEFINITIONS ::= BEGIN
                 ::= { output7Config 1 } 
                 
             relay7description  OBJECT-TYPE
-                SYNTAX  DisplayString (SIZE (0..89))
+                SYNTAX  DisplayString (SIZE (0..299))
                 MAX-ACCESS read-write
                 STATUS current
                 DESCRIPTION
@@ -2918,7 +2596,7 @@ RLH-OUTPUT DEFINITIONS ::= BEGIN
                 MAX-ACCESS read-write
                 STATUS current
                 DESCRIPTION
-                    "Control method of relay"
+                    "Control method of the relay"
                 ::= { output7Config 6 }                           
             
             relay7mapping  OBJECT-TYPE
@@ -2929,14 +2607,54 @@ RLH-OUTPUT DEFINITIONS ::= BEGIN
                     "Mappying to input"
                 ::= { output7Config 7 }  
                 
-            relay7EnableTrapon OBJECT-TYPE
+            relay7EnableTrapOn OBJECT-TYPE
                 SYNTAX  INTEGER { Disable(0), Enable(1) }
                 MAX-ACCESS read-write
                 STATUS current
                 DESCRIPTION
                     "Enable/Disable to turn on the relay 7 via SNMP Trap"
                 ::= { output7TrapOn 1 } 
+                
+            relay7TrapOnVersion  OBJECT-TYPE
+                SYNTAX  INTEGER { SNMPv1(0), SNMPv2cV3(1)}
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "SNMP Version"
+                ::= { output7TrapOn 2 }  
+                
+            relay7TrapOnSourceIP OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..19))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Source IP address."
+                ::= { output7TrapOn 3 }
+                
+            relay7TrapOnGenericTrapType OBJECT-TYPE
+                SYNTAX  INTEGER { ColdStart(0), WarmStart(1), LinkDown(2), LinkUp(3), AuthenticationFailure(4), EGPNeighborLoss(5), EnterpriseSpecific(6)}
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Generic Trap Type"
+                ::= { output7TrapOn 4 }  
 
+            relay7TrapOnTrapOID OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Trap Variable OID"
+                ::= { output7TrapOn 5 } 
+                
+            relay7TrapOnTrapValue OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Trap value, Enter trap values or varbinds"
+                ::= { output7TrapOn 6 }
+                
             relay7TrapOnEnterpriseOID OBJECT-TYPE
                 SYNTAX  DisplayString (SIZE (0..99))
                 MAX-ACCESS read-write
@@ -2946,86 +2664,62 @@ RLH-OUTPUT DEFINITIONS ::= BEGIN
                 ::= { output7TrapOnSnmpv1 1 } 
 
             relay7TrapOnAgentAddress OBJECT-TYPE
-                SYNTAX  DisplayString (SIZE (0..99))
+                SYNTAX  DisplayString (SIZE (0..19))
                 MAX-ACCESS read-write
                 STATUS current
                 DESCRIPTION
                     "Agent address OID in SNMPv1"
                 ::= { output7TrapOnSnmpv1 2 } 
 
-            relay7TrapOnTrapType OBJECT-TYPE
-                SYNTAX  INTEGER { ColdStart(0), WarmStart(1), LinkDown(2), LinkUp(3), AuthenticationFailure(4), EGPNeighborLoss(5), EnterpriseSpecific(6)}
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Generic Trap Type in SNMPv1"
-                ::= { output7TrapOnSnmpv1 3 } 
-
-            relay7TrapOnSpecificTrapNum OBJECT-TYPE
-                SYNTAX  INTEGER
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Specific trap num in SNMPv1"
-                ::= { output7TrapOnSnmpv1 4 } 
-
-            relay7TrapOnTrapOIDv2 OBJECT-TYPE
-                SYNTAX  DisplayString (SIZE (0..99))
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Trap OID in SNMPv2c"
-                ::= { output7TrapOnSnmpv2c 1 } 
-                
-            relay7TrapOnTrapValueTypev2 OBJECT-TYPE
-                SYNTAX  INTEGER { Integer(0), OID(1), Gauge(2), Counter(3), Ipaddress(4), Timeticks(5), BITS(6)}
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Trap value type. "
-                ::= { output7TrapOnSnmpv2c 2 }      
-            
-            relay7TrapOnTrapValuev2 OBJECT-TYPE
-                SYNTAX  DisplayString (SIZE (0..99))
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Trap value in SNMPv2c, Enter trap values or varbinds"
-                ::= { output7TrapOnSnmpv2c 3 }
-
-            relay7TrapOnTrapOIDv3 OBJECT-TYPE
-                SYNTAX  DisplayString (SIZE (0..99))
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Trap OID in SNMPv3"
-                ::= { output7TrapOnSnmpv3 1 }
-
-            relay7TrapOnTrapValueTypev3 OBJECT-TYPE
-                SYNTAX  INTEGER { Integer(0), OID(1), Gauge(2), Counter(3), Ipaddress(4), Timeticks(5), BITS(6)}
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Trap value type. "
-                ::= { output7TrapOnSnmpv3 2 }                 
-                
-            relay7TrapOnTrapValuev3 OBJECT-TYPE
-                SYNTAX  DisplayString (SIZE (0..99))
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Trap value in SNMPv3, Enter trap values or varbinds"
-                ::= { output7TrapOnSnmpv3 3 }    
-
-            relay1EnableTrapoff OBJECT-TYPE
+            relay7EnableTrapOff OBJECT-TYPE
                 SYNTAX  INTEGER { Disable(0), Enable(1) }
                 MAX-ACCESS read-write
                 STATUS current
                 DESCRIPTION
                     "Enable/Disable to turn off the relay 7 via SNMP Trap"
-                ::= { output1TrapOff 1 } 
+                ::= { output7TrapOff 1 } 
+                
+            relay7TrapOffVersion  OBJECT-TYPE
+                SYNTAX  INTEGER { SNMPv1(0), SNMPv2cV3(1)}
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "SNMP Version"
+                ::= { output7TrapOff 2 }  
+                
+            relay7TrapOffSourceIP OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..19))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Source IP address."
+                ::= { output7TrapOff 3 }
+                
+            relay7TrapOffGenericTrapType OBJECT-TYPE
+                SYNTAX  INTEGER { ColdStart(0), WarmStart(1), LinkDown(2), LinkUp(3), AuthenticationFailure(4), EGPNeighborLoss(5), EnterpriseSpecific(6)}
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Generic Trap Type"
+                ::= { output7TrapOff 4 }  
 
-            relay7TrapOffEnterpriseOid OBJECT-TYPE
+            relay7TrapOffTrapOID OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Trap Variable OID"
+                ::= { output7TrapOff 5 } 
+                
+            relay7TrapOffTrapValue OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Trap value, Enter trap values or varbinds"
+                ::= { output7TrapOff 6 }
+                
+            relay7TrapOffEnterpriseOID OBJECT-TYPE
                 SYNTAX  DisplayString (SIZE (0..99))
                 MAX-ACCESS read-write
                 STATUS current
@@ -3039,74 +2733,10 @@ RLH-OUTPUT DEFINITIONS ::= BEGIN
                 STATUS current
                 DESCRIPTION
                     "Agent address OID in SNMPv1"
-                ::= { output7TrapOffSnmpv1 2 } 
-
-            relay7TrapOffTrapType OBJECT-TYPE
-                SYNTAX  INTEGER { ColdStart(0), WarmStart(1), LinkDown(2), LinkUp(3), AuthenticationFailure(4), EGPNeighborLoss(5), EnterpriseSpecific(6)}
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Generic Trap Type in SNMPv1"
-                ::= { output7TrapOffSnmpv1 3 } 
-
-            relay7TrapOffSpecificTrapNum OBJECT-TYPE
-                SYNTAX  INTEGER
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Specific trap num in SNMPv1"
-                ::= { output7TrapOffSnmpv1 4 } 
-
-            relay7TrapOffTrapOIDv2 OBJECT-TYPE
-                SYNTAX  DisplayString (SIZE (0..99))
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Trap OID in SNMPv2c"
-                ::= { output7TrapOffSnmpv2c 1 } 
-                
-            relay7TrapOffTrapValueTypev2 OBJECT-TYPE
-                SYNTAX  INTEGER { Integer(0), OID(1), Gauge(2), Counter(3), Ipaddress(4), Timeticks(5), BITS(6)}
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Trap value type. "
-                ::= { output7TrapOffSnmpv2c 2 }     
-            
-            relay7TrapOffTrapValuev2 OBJECT-TYPE
-                SYNTAX  DisplayString (SIZE (0..99))
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Trap value in SNMPv2c, Enter trap values or varbinds"
-                ::= { output7TrapOffSnmpv2c 3 }
-
-            relay7TrapOffTrapOIDv3 OBJECT-TYPE
-                SYNTAX  DisplayString (SIZE (0..99))
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Trap OID in SNMPv3"
-                ::= { output7TrapOffSnmpv3 1 } 
-                
-            relay7TrapOffTrapValueTypev3 OBJECT-TYPE
-                SYNTAX  INTEGER { Integer(0), OID(1), Gauge(2), Counter(3), Ipaddress(4), Timeticks(5), BITS(6)}
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Trap value type. "
-                ::= { output7TrapOffSnmpv3 2 }     
-                
-            relay7TrapOffTrapValuev3 OBJECT-TYPE
-                SYNTAX  DisplayString (SIZE (0..99))
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Trap value in SNMPv3, Enter trap values or varbinds"
-                ::= { output7TrapOffSnmpv3 3 }                
+                ::= { output7TrapOffSnmpv1 2 }               
                 
             relay8name OBJECT-TYPE
-                SYNTAX  DisplayString (SIZE (0..29))
+                SYNTAX  DisplayString (SIZE (0..79))
                 MAX-ACCESS read-write
                 STATUS current
                 DESCRIPTION
@@ -3114,7 +2744,7 @@ RLH-OUTPUT DEFINITIONS ::= BEGIN
                 ::= { output8Config 1 } 
                 
             relay8description  OBJECT-TYPE
-                SYNTAX  DisplayString (SIZE (0..89))
+                SYNTAX  DisplayString (SIZE (0..299))
                 MAX-ACCESS read-write
                 STATUS current
                 DESCRIPTION
@@ -3161,14 +2791,54 @@ RLH-OUTPUT DEFINITIONS ::= BEGIN
                     "Mappying to input"
                 ::= { output8Config 7 } 
 
-            relay8EnableTrapon OBJECT-TYPE
+            relay8EnableTrapOn OBJECT-TYPE
                 SYNTAX  INTEGER { Disable(0), Enable(1) }
                 MAX-ACCESS read-write
                 STATUS current
                 DESCRIPTION
                     "Enable/Disable to turn on the relay 8 via SNMP Trap"
                 ::= { output8TrapOn 1 } 
+                
+            relay8TrapOnVersion  OBJECT-TYPE
+                SYNTAX  INTEGER { SNMPv1(0), SNMPv2cV3(1)}
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "SNMP Version"
+                ::= { output8TrapOn 2 }  
+                
+            relay8TrapOnSourceIP OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..19))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Source IP address."
+                ::= { output8TrapOn 3 }
+                
+            relay8TrapOnGenericTrapType OBJECT-TYPE
+                SYNTAX  INTEGER { ColdStart(0), WarmStart(1), LinkDown(2), LinkUp(3), AuthenticationFailure(4), EGPNeighborLoss(5), EnterpriseSpecific(6)}
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Generic Trap Type"
+                ::= { output8TrapOn 4 }  
 
+            relay8TrapOnTrapOID OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Trap Variable OID"
+                ::= { output8TrapOn 5 } 
+                
+            relay8TrapOnTrapValue OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Trap value, Enter trap values or varbinds"
+                ::= { output8TrapOn 6 }
+                
             relay8TrapOnEnterpriseOID OBJECT-TYPE
                 SYNTAX  DisplayString (SIZE (0..99))
                 MAX-ACCESS read-write
@@ -3178,86 +2848,62 @@ RLH-OUTPUT DEFINITIONS ::= BEGIN
                 ::= { output8TrapOnSnmpv1 1 } 
 
             relay8TrapOnAgentAddress OBJECT-TYPE
-                SYNTAX  DisplayString (SIZE (0..99))
+                SYNTAX  DisplayString (SIZE (0..19))
                 MAX-ACCESS read-write
                 STATUS current
                 DESCRIPTION
                     "Agent address OID in SNMPv1"
                 ::= { output8TrapOnSnmpv1 2 } 
 
-            relay8TrapOnTrapType OBJECT-TYPE
-                SYNTAX  INTEGER { ColdStart(0), WarmStart(1), LinkDown(2), LinkUp(3), AuthenticationFailure(4), EGPNeighborLoss(5), EnterpriseSpecific(6)}
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Generic Trap Type in SNMPv1"
-                ::= { output8TrapOnSnmpv1 3 } 
-
-            relay8TrapOnSpecificTrapNum OBJECT-TYPE
-                SYNTAX  INTEGER
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Specific trap num in SNMPv1"
-                ::= { output8TrapOnSnmpv1 4 } 
-
-            relay8TrapOnTrapOIDv2 OBJECT-TYPE
-                SYNTAX  DisplayString (SIZE (0..99))
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Trap OID in SNMPv2c"
-                ::= { output8TrapOnSnmpv2c 1 } 
-                
-            relay8TrapOnTrapValueTypev2 OBJECT-TYPE
-                SYNTAX  INTEGER { Integer(0), OID(1), Gauge(2), Counter(3), Ipaddress(4), Timeticks(5), BITS(6)}
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Trap value type. "
-                ::= { output8TrapOnSnmpv2c 2 }     
-            
-            relay8TrapOnTrapValuev2 OBJECT-TYPE
-                SYNTAX  DisplayString (SIZE (0..99))
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Trap value in SNMPv2c, Enter trap values or varbinds"
-                ::= { output8TrapOnSnmpv2c 3 }
-
-            relay8TrapOnTrapOIDv3 OBJECT-TYPE
-                SYNTAX  DisplayString (SIZE (0..99))
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Trap OID in SNMPv3"
-                ::= { output8TrapOnSnmpv3 1 }
-
-            relay8TrapOnTrapValueTypev3 OBJECT-TYPE
-                SYNTAX  INTEGER { Integer(0), OID(1), Gauge(2), Counter(3), Ipaddress(4), Timeticks(5), BITS(6)}
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Trap value type. "
-                ::= { output8TrapOnSnmpv3 2 }                    
-                
-            relay8TrapOnTrapValuev3 OBJECT-TYPE
-                SYNTAX  DisplayString (SIZE (0..99))
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Trap value in SNMPv3, Enter trap values or varbinds"
-                ::= { output8TrapOnSnmpv3 3 }    
-
-            relay8EnableTrapoff OBJECT-TYPE
+            relay8EnableTrapOff OBJECT-TYPE
                 SYNTAX  INTEGER { Disable(0), Enable(1) }
                 MAX-ACCESS read-write
                 STATUS current
                 DESCRIPTION
                     "Enable/Disable to turn off the relay 8 via SNMP Trap"
                 ::= { output8TrapOff 1 } 
+                
+            relay8TrapOffVersion  OBJECT-TYPE
+                SYNTAX  INTEGER { SNMPv1(0), SNMPv2cV3(1)}
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "SNMP Version"
+                ::= { output8TrapOff 2 }  
+                
+            relay8TrapOffSourceIP OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..19))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Source IP address."
+                ::= { output8TrapOff 3 }
+                
+            relay8TrapOffGenericTrapType OBJECT-TYPE
+                SYNTAX  INTEGER { ColdStart(0), WarmStart(1), LinkDown(2), LinkUp(3), AuthenticationFailure(4), EGPNeighborLoss(5), EnterpriseSpecific(6)}
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Generic Trap Type"
+                ::= { output8TrapOff 4 }  
 
-            relay1TrapOffEnterpriseOid OBJECT-TYPE
+            relay8TrapOffTrapOID OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Trap Variable OID"
+                ::= { output8TrapOff 5 } 
+                
+            relay8TrapOffTrapValue OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Trap value, Enter trap values or varbinds"
+                ::= { output8TrapOff 6 }
+                
+            relay8TrapOffEnterpriseOID OBJECT-TYPE
                 SYNTAX  DisplayString (SIZE (0..99))
                 MAX-ACCESS read-write
                 STATUS current
@@ -3266,76 +2912,12 @@ RLH-OUTPUT DEFINITIONS ::= BEGIN
                 ::= { output8TrapOffSnmpv1 1 } 
 
             relay8TrapOffAgentAddress OBJECT-TYPE
-                SYNTAX  DisplayString (SIZE (0..99))
+                SYNTAX  DisplayString (SIZE (0..19))
                 MAX-ACCESS read-write
                 STATUS current
                 DESCRIPTION
                     "Agent address OID in SNMPv1"
                 ::= { output8TrapOffSnmpv1 2 } 
-
-            relay8TrapOffTrapType OBJECT-TYPE
-                SYNTAX  INTEGER { ColdStart(0), WarmStart(1), LinkDown(2), LinkUp(3), AuthenticationFailure(4), EGPNeighborLoss(5), EnterpriseSpecific(6)}
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Generic Trap Type in SNMPv1"
-                ::= { output8TrapOffSnmpv1 3 } 
-
-            relay8TrapOffSpecificTrapNum OBJECT-TYPE
-                SYNTAX  INTEGER
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Specific trap num in SNMPv1"
-                ::= { output8TrapOffSnmpv1 4 } 
-
-            relay8TrapOffTrapOIDv2 OBJECT-TYPE
-                SYNTAX  DisplayString (SIZE (0..99))
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Trap OID in SNMPv2c"
-                ::= { output8TrapOffSnmpv2c 1 } 
-                
-            relay8TrapOffTrapValueTypev2 OBJECT-TYPE
-                SYNTAX  INTEGER { Integer(0), OID(1), Gauge(2), Counter(3), Ipaddress(4), Timeticks(5), BITS(6)}
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Trap value type. "
-                ::= { output8TrapOffSnmpv2c 2 }        
-            
-            relay8TrapOffTrapValuev2 OBJECT-TYPE
-                SYNTAX  DisplayString (SIZE (0..99))
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Trap value in SNMPv2c, Enter trap values or varbinds"
-                ::= { output8TrapOffSnmpv2c 3 }
-
-            relay8TrapOffTrapOIDv3 OBJECT-TYPE
-                SYNTAX  DisplayString (SIZE (0..99))
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Trap OID in SNMPv3"
-                ::= { output8TrapOffSnmpv3 1 } 
-                
-            relay8TrapOffTrapValueTypev3 OBJECT-TYPE
-                SYNTAX  INTEGER { Integer(0), OID(1), Gauge(2), Counter(3), Ipaddress(4), Timeticks(5), BITS(6)}
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Trap value type. "
-                ::= { output8TrapOffSnmpv3 2 }        
-                
-            relay8TrapOffTrapValuev3 OBJECT-TYPE
-                SYNTAX  DisplayString (SIZE (0..99))
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION
-                    "Trap value in SNMPv3, Enter trap values or varbinds"
-                ::= { output8TrapOffSnmpv3 3 }  
                 
             relayExecConfig  OBJECT-TYPE
                 SYNTAX INTEGER { Save(0), Config(1) }

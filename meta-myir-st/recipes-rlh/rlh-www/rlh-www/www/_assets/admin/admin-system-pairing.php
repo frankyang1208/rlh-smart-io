@@ -30,34 +30,34 @@ $alarm = $row['alarm'];
 
 // Now we check if the data was submitted, isset() function will check if the data exists.
 if (isset($_POST['submit'])) { // the form was actually submitted
-    
     // variables
     if (isset($_POST['system_pairing_enable'])) {
-        $enable_pairing = 1; // *** this is the first checkbox
+        $enable_pairing = 1; 
+        $type = $_POST['system_pairing_radio']; 
+        
+        if (isset($_POST['system_pairing_remote_ip'])) {
+            $remote_ip = $_POST['system_pairing_remote_ip']; 
+        }
+        
+        if (isset($_POST['system_pairing_remote_port'])) {
+            $remote_port = $_POST['system_pairing_remote_port']; 
+        }
+        
+        if (isset($_POST['system_pairing_enable_tls'])) { 
+            $crypto = 1;
+        }
+        else 
+            $crypto = 0;
     }
     else {
         $enable_pairing = 0;
     }        
         
-    if (isset($_POST['system_pairing_radio'])) {
-        $type = $_POST['system_pairing_radio']; // *** this is the radio pair
-    }
-    
-    if (isset($_POST['system_pairing_remote_ip'])) {
-        $remote_ip = $_POST['system_pairing_remote_ip']; // *** this is the radio pair
-    }
-    
-    if (isset($_POST['system_pairing_remote_port'])) {
-        $remote_port = $_POST['system_pairing_remote_port']; // *** this is the radio pair
-    }
-    
-    if (isset($_POST['system_pairing_enable_tls'])) { // *** this is the middle checkbox
-        $crypto = 1;
-    }
-    
-    if (isset($_POST['activate_system_alarm'])) { // *** this is the middle checkbox
+    if (isset($_POST['activate_system_alarm'])) { 
         $alarm = 1;
     }
+    else 
+        $alarm = 0;
     
     $sql = "UPDATE pair_o SET 
                 link = $enable_pairing, 

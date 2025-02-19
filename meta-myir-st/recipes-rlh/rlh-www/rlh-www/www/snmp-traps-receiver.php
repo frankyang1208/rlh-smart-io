@@ -27,13 +27,12 @@ $results = mysqli_query($con, $sql);
 $row = mysqli_fetch_assoc($results);
 
 // put sql info in variables
-$enable            = $row['enable'];
+$enable_snmpv2     = $row['enable_v2'];
+$enable_snmpv3     = $row['enable_v3'];
 $port              = $row['port'];
-$version           = $row['version'];
+$tcp_udp           = $row['tcp_udp'];
 
-$source_ip         = $row['source_ip'];
 $community         = $row['community'];
-$source_ip_v3      = $row['source_ip_v3'];
     
 $username          = $row['username'];  
 $security_level    = $row['security_level']; 
@@ -42,7 +41,15 @@ $auth_psw          = $row['auth_psw'];
 $priv              = $row['priv'];
 $priv_psw          = $row['priv_psw'];
 
-$checked1 = ($enable == 1) ? 'checked="checked"' : '';
+// get current values for page
+$sql1 = "SELECT engineid FROM trap;";
+$results1 = mysqli_query($con, $sql1);
+$row1 = mysqli_fetch_assoc($results1);
+$engine_id         = $row1['engineid'];
+
+$checked1 = ($enable_snmpv2 == 1) ? 'checked="checked"' : '';
+$checked2 = ($enable_snmpv3 == 1) ? 'checked="checked"' : '';
+
 $chosen1 = ($auth == 0) ? 'selected="selected"' : '';
 $chosen2 = ($auth == 0) ? '' : 'selected="selected"';
 
@@ -57,6 +64,8 @@ $chosen8  = ($version == 0) ? 'selected="selected"' : '';
 $chosen9  = ($version == 1) ? 'selected="selected"' : '';
 $chosen10 = ($version == 2) ? 'selected="selected"' : '';
 
+$chosen11 = ($tcp_udp == 0) ? 'selected="selected"' : '';
+$chosen12 = ($tcp_udp == 1) ? 'selected="selected"' : '';
 ?>
 
 
@@ -92,109 +101,111 @@ $chosen10 = ($version == 2) ? 'selected="selected"' : '';
 		        <div class="card-body">
                     
 		            <form action="_assets/admin/admin-snmp-traps-receiver.php"  method="post">
-                       <div class="form-group row mb-0">
-		                    <div class="col-sm-2"></div>
+                        <div class="form-group row">
+		                    <label class="col-sm-2 col-form-label">UDP/TCP:</label>
+                            <div class="col-sm-10">
+		                    <select class="form-control default_select" id="snmp_traps_udp_tcp" name="snmp_traps_udp_tcp">
+		                        <option value="0" <?php echo $chosen11; ?>>UDP</option>
+		                        <option value="1" <?php echo $chosen12; ?>>TCP</option>
+		                    </select>
+                            </div>
+		                </div>
+                        <div class="form-group row">
+		                    <label class="col-sm-2 col-form-label">Port:</label>
 		                    <div class="col-sm-10">
-		                        <div class="form-check">
-		                            <input class="form-check-input" type="checkbox" id="snmp_traps_enable" name="snmp_traps_enable" <?php echo $checked1; ?>>
+		                        <input type="number" class="form-control" id="snmp_trap_port" name="snmp_traps_port" value="<?php echo $port; ?>" min="0" max="65535"y>
+		                    </div>
+		                </div>
+                        <hr>
+                        <div class="form-group row">
+                           <div class="col-sm-2"></div>
+		                   <div class="col-sm-10">
+                               <div class="form-check">
+		                            <input class="form-check-input" type="checkbox" id="snmp_enable_v2c" name="snmp_enable_v2c" <?php echo $checked1; ?>>
 		                            <label class="form-check-label" >
-		                                Enable Trap Receiver
+		                                Enable SNMPv1/SNMPv2c
 		                            </label>
-		                        </div>
+                               </div>
+                           </div>                            
+		                </div>
+                        
+                        <div id="enable_snmpv2" style="display: none;">
+                        
+		                <div class="form-group row">
+		                    <label for="snmp_traps_community" class="col-sm-2 col-form-label">Community:</label>
+		                    <div class="col-sm-10">
+		                        <input type="text" class="form-control" id="community" name="community" placeholder="Enter community string (optional)" value="<?php echo $community; ?>">
+		                    </div>
+		                </div>
+                        </div>  <!-- end of "enable_snmpv2" -->
+                        
+                        <hr>
+                        <div class="form-group row">
+                           <div class="col-sm-2"></div>
+		                   <div class="col-sm-10">
+                               <div class="form-check">
+		                            <input class="form-check-input" type="checkbox" id="snmp_enable_v3" name="snmp_enable_v3" <?php echo $checked2; ?>>
+		                            <label class="form-check-label" >
+		                                Enable SNMPv3
+		                            </label>
+                               </div>
+                           </div>                            
+		                </div>
+                        
+                        
+                        <div id="enable_snmpv3" style="display: none;">
+			            <div class="form-group row">
+		                    <label class="col-sm-2 col-form-label">USM User:</label>
+		                    <div class="col-sm-10">
+		                        <input type="text" class="form-control" id="snmp_traps_usm_users" name="snmp_traps_usm_users" maxlength="50" value="<?php echo $username; ?>">
 		                    </div>
 		                </div>
                         
-                        <div id="enable_trap" style="display: none;">
-                            <div class="form-group row">
-		                        <label class="col-sm-2 col-form-label">Port:</label>
-		                        <div class="col-sm-10">
-		                            <input type="number" class="form-control" id="snmp_trap_port" name="snmp_traps_port" value="<?php echo $port; ?>" min="0" max="65535" readonly>
-		                        </div>
+                        <div class="form-group row">
+		                    <label class="col-sm-2 col-form-label">Security Level:</label>
+		                    <select class="form-control default_select" id="snmp_traps_security_level" name="snmp_traps_security_level">
+		                        <option value="0" <?php echo $chosen5; ?>>No Auth, No Priv</option>
+		                        <option value="1" <?php echo $chosen6; ?>>Auth, No Priv</option>
+		                        <option value="2" <?php echo $chosen7; ?>>Auth, Priv</option>
+		                    </select>
+		                </div>
+		                
+		                <div class="form-group row">
+		                    <label class="col-sm-2 col-form-label">Auth Algorithm:</label>
+		                    <select class="form-control default_select" id="snmp_traps_auth_algorithm" name="snmp_traps_auth_algorithm">
+		                        <option value="0" <?php echo $chosen1; ?>>MD5</option>
+		                        <option value="1" <?php echo $chosen2; ?>>SHA</option>
+		                    </select>
+		                </div>
+		                
+		                <div class="form-group row">
+		                    <label class="col-sm-2 col-form-label">Auth Password:</label>
+		                    <div class="col-sm-10">
+		                        <input type="text" class="form-control" id="snmp_traps_auth_password" name="snmp_traps_auth_password" maxlength="249" value="<?php echo $auth_psw; ?>">
 		                    </div>
-                            <hr>
-                            
-                            <div class="form-group row mb-0">
-		                        <label class="col-sm-2 col-form-label">Trap Version:</label>
-                                    <div class="col-sm-10">
-		                            <select class="form-control default_select" id="snmp_traps_version" name="snmp_traps_version">
-		                                <option id="snmp_traps_v1" value="0" <?php echo $chosen8; ?>>SNMPv1</option>
-		                                <option id="snmp_traps_v2" value="1" <?php echo $chosen9; ?>>SNMPv2</option>
-		                                <option id="snmp_traps_v3" value="2" <?php echo $chosen10;?>>SNMPv3</option>
-		                            </select>
-                                    </div>
+		                </div>
+		                <div class="form-group row">
+		                    <label class="col-sm-2 col-form-label">Privacy Algorithm:</label>
+		                    <select class="form-control default_select" id="snmp_traps_privacy_algorithm" name="snmp_traps_privacy_algorithm">
+		                        <option value="0" <?php echo $chosen3; ?>>DES</option>
+		                        <option value="1" <?php echo $chosen4; ?>>AES</option>
+		                    </select>
+		                </div>
+		                
+		                <div class="form-group row">
+		                    <label class="col-sm-2 col-form-label">Privacy Password:</label>
+		                    <div class="col-sm-10">
+		                        <input type="text" class="form-control" id="snmp_traps_privacy_password" name="snmp_traps_privacy_password" maxlength="249" value="<?php echo $priv_psw; ?>">
 		                    </div>
-                            <br>
                         </div>
                         
-                        <div id="snmpv12_trap"  style="display: none;"> 
-                            <div class="form-group row">
-		                        <label class="col-sm-2 col-form-label">Source IP:</label>
-		                        <div class="col-sm-10">
-		                            <input type="text" class="form-control" id="source_ip" name="source_ip" placeholder="Enter trap source IP (optional)" value="<?php echo $source_ip; ?>">
-		                        </div>
-		                    </div>
-                            
-		                    <div class="form-group row">
-		                        <label for="snmp_traps_community" class="col-sm-2 col-form-label">Community:</label>
-		                        <div class="col-sm-10">
-		                            <input type="text" class="form-control" id="community" name="community" placeholder="Enter community string (optional)" value="<?php echo $community; ?>">
-		                        </div>
+                        <div class="form-group row">
+		                    <label class="col-sm-2 col-form-label">Engine ID:</label>
+		                    <div class="col-sm-10">
+		                        <input type="text" class="form-control" id="snmp_traps_engineid" name="snmp_traps_engineid" maxlength="20" value="<?php echo $engine_id; ?>">
 		                    </div>
                         </div>
-                        
-                        <div id="snmpv3_trap"  style="display: none;">
-                            <div class="form-group row">
-		                        <label class="col-sm-2 col-form-label">Source IP:</label>
-		                        <div class="col-sm-10">
-		                            <input type="text" class="form-control" id="source_ip_v3" name="source_ip_v3" placeholder="Enter trap source IP (optional)" value="<?php echo $source_ip_v3; ?>">
-		                        </div>
-		                    </div>
-                            
-			                <div class="form-group row">
-		                        <label class="col-sm-2 col-form-label">USM User:</label>
-		                        <div class="col-sm-10">
-		                            <input type="text" class="form-control" id="snmp_traps_usm_users" name="snmp_traps_usm_users" maxlength="50" value="<?php echo $username; ?>">
-		                        </div>
-		                    </div>
-                            
-                            <div class="form-group row">
-		                        <label class="col-sm-2 col-form-label">Security Level:</label>
-		                        <select class="form-control default_select" id="snmp_traps_security_level" name="snmp_traps_security_level">
-		                            <option id="snmp_traps_security_level1" value="0" <?php echo $chosen5; ?>>No Auth, No Priv</option>
-		                            <option id="snmp_traps_security_level2" value="1" <?php echo $chosen6; ?>>Auth, No Priv</option>
-		                            <option id="snmp_traps_security_level3" value="2" <?php echo $chosen7; ?>>Auth, Priv</option>
-		                        </select>
-		                    </div>
-		                    
-		                    <div class="form-group row">
-		                        <label class="col-sm-2 col-form-label">Auth Algorithm:</label>
-		                        <select class="form-control default_select" id="snmp_traps_auth_algorithm" name="snmp_traps_auth_algorithm">
-		                            <option id="snmp_traps_auth_algorithm1" value="0" <?php echo $chosen1; ?>>MD5</option>
-		                            <option id="snmp_traps_auth_algorithm2" value="1" <?php echo $chosen2; ?>>SHA</option>
-		                        </select>
-		                    </div>
-		                    
-		                    <div class="form-group row">
-		                        <label class="col-sm-2 col-form-label">Auth Password:</label>
-		                        <div class="col-sm-10">
-		                            <input type="text" class="form-control" id="snmp_traps_auth_password" name="snmp_traps_auth_password" maxlength="249" value="<?php echo $auth_psw; ?>">
-		                        </div>
-		                    </div>
-		                    <div class="form-group row">
-		                        <label class="col-sm-2 col-form-label">Privacy Algorithm:</label>
-		                        <select class="form-control default_select" id="snmp_traps_privacy_algorithm" name="snmp_traps_privacy_algorithm">
-		                            <option id="snmp_traps_privacy_algorithm1" value="0" <?php echo $chosen3; ?>>DES</option>
-		                            <option id="snmp_traps_privacy_algorithm1" value="1" <?php echo $chosen4; ?>>AES</option>
-		                        </select>
-		                    </div>
-		                    
-		                    <div class="form-group row">
-		                        <label class="col-sm-2 col-form-label">Privacy Password:</label>
-		                        <div class="col-sm-10">
-		                            <input type="text" class="form-control" id="snmp_traps_privacy_password" name="snmp_traps_privacy_password" maxlength="249" value="<?php echo $priv_psw; ?>">
-		                        </div>
-                            </div>
-                        </div>
+                        </div> <!-- end of "enable_snmpv3" -->
                         
                         <div class="card-footer bg-white">
                             <button type="submit" id="save_button" class="btn btn-primary btn-lg" name="submit">Save</button>
@@ -212,51 +223,29 @@ $chosen10 = ($version == 2) ? 'selected="selected"' : '';
 
 <script>
     function toggleEnableVisibility() {
-        const isChecked = document.getElementById('snmp_traps_enable').checked;
-        var snmpenable = document.getElementById("enable_trap");
-        var snmpv12 = document.getElementById("snmpv12_trap");
-        var snmpv3 = document.getElementById("snmpv3_trap");
-        var snmpversion = document.getElementById("snmp_traps_version").value;
+        var snmpv12 = document.getElementById("enable_snmpv2");
+        var snmpv3 = document.getElementById("enable_snmpv3");
         
-        snmpv12.style.display = "none";
-        snmpv3.style.display = "none";
-        
-        if (isChecked) {
-            snmpenable.style.display = "block"; 
-            if (snmpversion == "0" || snmpversion == "1") {
-                 // Show the div if "Enable" is selected
-                 snmpv12.style.display = "block";
-                 snmpv3.style.display = "none";
-             } else {
-                 // Hide the div if "Disable" is selected
-                 snmpv12.style.display = "none";
-                 snmpv3.style.display = "block";
-                 toggleSnmpv3();
-             }            
+        if (document.getElementById('snmp_enable_v2c').checked) {
+            snmpv12.style.display = "block";
+        } else {
+            snmpv12.style.display = "none";
         }
-        else {
-            snmpenable.style.display = "none";     
+
+        if (document.getElementById('snmp_enable_v3').checked) {
+            snmpv3.style.display = "block";
+        } else {
+            snmpv3.style.display = "none";
         }
     }
-    
-    document.getElementById('snmp_traps_enable').addEventListener('change', toggleEnableVisibility);
-    document.getElementById('snmp_traps_version').addEventListener('change', toggleEnableVisibility);
-    document.getElementById('snmp_traps_security_level').addEventListener('change', toggleSnmpv3);
-    
-    window.onload = function() {
-        toggleEnableVisibility();
-        toggleSnmpv2();
-        toggleSnmpv3();
-    };
-    
+
     function toggleSnmpv3() {
-        const sourceipv3 = document.getElementById('source_ip_v3');
         const securityLevelSelect = document.getElementById('snmp_traps_security_level');
         const authalgorithmInput = document.getElementById('snmp_traps_auth_algorithm');
         const authpasswordInput = document.getElementById('snmp_traps_auth_password');
         const privacyalgorithmInput = document.getElementById('snmp_traps_privacy_algorithm');
         const privacypasswordInput = document.getElementById('snmp_traps_privacy_password');
-        
+
         // Adjust based on security level
         if (securityLevelSelect.value == "0") {
             authalgorithmInput.disabled = true;
@@ -275,6 +264,16 @@ $chosen10 = ($version == 2) ? 'selected="selected"' : '';
             privacypasswordInput.disabled = false;
         }
     }
+
+    document.getElementById('snmp_enable_v2c').addEventListener('change', toggleEnableVisibility);
+    document.getElementById('snmp_enable_v3').addEventListener('change', toggleEnableVisibility);
+    document.getElementById('snmp_traps_security_level').addEventListener('change', toggleSnmpv3);
+    
+    window.onload = function() {
+        toggleEnableVisibility();
+        toggleSnmpv3();
+    };
+
 </script>
     
 <?php $con->close(); ?>    
