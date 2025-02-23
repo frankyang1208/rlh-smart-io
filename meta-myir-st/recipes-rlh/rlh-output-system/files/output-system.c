@@ -579,8 +579,8 @@ void store_log_email_database(void)
                 else 
                     sprintf(name, "Relay_%d", i+1);
                 
-                sprintf(s, "insert into `event_log`(`log_text`) values('%s status changed to %s');", name, relaystatus);
-                mysql_query(&mysql, s); 
+                //sprintf(s, "insert into `event_log`(`log_text`) values('%s status changed to %s');", name, relaystatus);
+                //mysql_query(&mysql, s); 
                 
                 if (isemailon && relaycfg.email[i]) 
                 {
@@ -592,7 +592,7 @@ void store_log_email_database(void)
              }
         }
     }
-    mysql_query(&mysql, "DELETE FROM event_log WHERE id NOT IN (SELECT id FROM ( SELECT id FROM event_log ORDER BY id DESC LIMIT 200)a);");   
+    mysql_query(&mysql, "DELETE FROM event_log WHERE id NOT IN (SELECT id FROM ( SELECT id FROM event_log ORDER BY id DESC LIMIT 150)a);");   
     mysql_close(&mysql);  //close mysql connection
 }
 
@@ -1321,7 +1321,7 @@ void recv_sensor_status_by_ssl(void)
     int k, i, max_sd;
     
     static time_t checktime;
-    static time_t checkreadtimer;
+    //static time_t checkreadtimer;
     static time_t checkwritetimer;
     
     int rc, on;
@@ -1376,26 +1376,25 @@ void recv_sensor_status_by_ssl(void)
            break;
        
        case SM_SSL_INIT:
-           dbg_printf("SM_SSL_INIT\n");
-           SSL_load_error_strings();
-           OpenSSL_add_ssl_algorithms();
-           ctx = SSL_CTX_new( TLS_server_method() );
-           if (NULL == ctx) 
-           {
-                //sslstate = SM_SSL_PREPARE;
-                break;
-           }
-           if (SSL_CTX_use_certificate_file(ctx, "/etc/ssl/output/certs/server.crt", SSL_FILETYPE_PEM) <= 0) {
-               ERR_print_errors_fp(stderr);
-               SSL_CTX_free(ctx);
-               ctx = NULL;
-           }
-           if (SSL_CTX_use_PrivateKey_file(ctx, "/etc/ssl/output/certs/server.key", SSL_FILETYPE_PEM) <= 0) {
-               ERR_print_errors_fp(stderr);
-               SSL_CTX_free(ctx);
-               ctx = NULL;
-           }
-    
+            dbg_printf("SM_SSL_INIT\n");
+            SSL_load_error_strings();
+            OpenSSL_add_ssl_algorithms();
+            ctx = SSL_CTX_new( TLS_server_method() );
+            if (NULL == ctx) 
+            {
+                 //sslstate = SM_SSL_PREPARE;
+                 break;
+            }
+            if (SSL_CTX_use_certificate_file(ctx, "/etc/ssl/output/certs/server.crt", SSL_FILETYPE_PEM) <= 0) {
+                ERR_print_errors_fp(stderr);
+                SSL_CTX_free(ctx);
+                ctx = NULL;
+            }
+            if (SSL_CTX_use_PrivateKey_file(ctx, "/etc/ssl/output/certs/server.key", SSL_FILETYPE_PEM) <= 0) {
+                ERR_print_errors_fp(stderr);
+                SSL_CTX_free(ctx);
+                ctx = NULL;
+            }
             SSL_CTX_set_mode(ctx, SSL_MODE_AUTO_RETRY);
             sslstate = SM_SSL_CREATE_SOCK;
             break;
@@ -1560,7 +1559,7 @@ void recv_sensor_status_by_ssl(void)
                               ShowCerts(newsslfd);
                               #endif
                               pairo.connection = 1;
-                              checkreadtimer = time(NULL);
+                              //checkreadtimer = time(NULL);
                               checkwritetimer = time(NULL);
                               //break; 
                          }  
@@ -1579,7 +1578,7 @@ void recv_sensor_status_by_ssl(void)
                          do 
                          {
                              wlen = SSL_read( (SSL*)sslptr, buffer, 18);
-                             if (time(NULL) - checktime > 6) //This 6 greater than the interval of the input side sending out data automatically.
+                             if (time(NULL) - checktime > 6) //wait to accept all data
                              {
                                  break;
                              }
@@ -1759,6 +1758,7 @@ void manyrelay2singleinput_by_tcp(void)
     static time_t checkwritetimer;
     
     static fd_set active_fd_set, write_fd_set, read_fd_set;
+    char          tbuffer[10] = {0x30,0x30,0x30,0x30,0x30,0x30,0x30,0x30,0x30,0x30};
     
     if (!(pairo.pair && pairo.type && !pairo.crypto && isconnectcable))
     {
@@ -1887,11 +1887,7 @@ void manyrelay2singleinput_by_tcp(void)
                      wlen = recv(fd, buffer, MSGLENGTH, 0);
                      if (wlen > 0) 
                      {
-                          if (process_income_message(buffer))
-                          {
-                                checkreadtimer = time(NULL);
-                                pairo.connection = 1;
-                          }
+                          process_income_message(buffer);
                           #ifdef DEBUG  
                           for (i=0;i<wlen;i++) 
                           {
@@ -1899,6 +1895,7 @@ void manyrelay2singleinput_by_tcp(void)
                               if (buffer[i] == 0x1c) dbg_printf("\n");
                           }
                          #endif 
+                         
                          tcpstate = SM_CHECK_UPDATED;
                          //dbg_printf("checkreadtimer: %d\n", checkreadtimer);
                          break;    
@@ -1915,7 +1912,6 @@ void manyrelay2singleinput_by_tcp(void)
                  {
                     if (FD_ISSET (fd, &write_fd_set))//for testing the other side still is live.
                     {
-                       char tbuffer[10] = {0x30,0x30,0x30,0x30,0x30,0x30,0x30,0x30,0x30,0x30};
                        wlen = send(fd, tbuffer, 10, 0);
                        dbg_printf("Sent out 10 bytes dummy\n");
                        //dbg_printf("checkreadtimer: %d\n", checkreadtimer);
@@ -1933,10 +1929,7 @@ void manyrelay2singleinput_by_tcp(void)
             break;
        
        case SM_CHECK_UPDATED:
-            if (time(NULL) - checkreadtimer > 10)
-            {
-               pairo.connection = 0;
-            }
+            pairo.connection = 1;
            new_server_addr.sin_port = htons(pairo.tcpport);
            new_server_addr.sin_addr.s_addr = inet_addr(pairo.remoteip);
            if (new_server_addr.sin_port != server_addr.sin_port 
@@ -2000,7 +1993,7 @@ void manyrelay2singleinput_by_ssl(void)
     int error = -1;
     bool ret = false;
     int retconnect;
-    int rc;
+    int rc, on = 1, err;
 
     struct timeval timeout;  
     static int fd = -1;
@@ -2008,7 +2001,6 @@ void manyrelay2singleinput_by_ssl(void)
     static SSL_CTX *ctx2 = NULL;
 
     static time_t checktime;
-    static time_t checkreadtimer;
     static time_t checkwritetimer;
 
     static fd_set active_fd_set, write_fd_set, read_fd_set;
@@ -2052,7 +2044,7 @@ void manyrelay2singleinput_by_ssl(void)
                 break;
             
            // Load CA certificate to verify server
-           if (!SSL_CTX_load_verify_locations(ctx2, "/etc/ssl/output/certs/ca.cer", NULL)) {
+           if (!SSL_CTX_load_verify_locations(ctx2, "/etc/ssl/output/certs/ca.crt", NULL)) {
                ERR_print_errors_fp(stderr);
                SSL_CTX_free(ctx2);
                ctx2 = NULL;
@@ -2060,13 +2052,13 @@ void manyrelay2singleinput_by_ssl(void)
            }
            
            // Load client certificate and private key
-           if (SSL_CTX_use_certificate_file(ctx2, "/etc/ssl/output/certs/client.cer", SSL_FILETYPE_PEM) <= 0) {
+           if (SSL_CTX_use_certificate_file(ctx2, "/etc/ssl/output/certs/server.crt", SSL_FILETYPE_PEM) <= 0) {
                ERR_print_errors_fp(stderr);
                SSL_CTX_free(ctx2);
                ctx2 = NULL;
                break;
            }
-           if (SSL_CTX_use_PrivateKey_file(ctx2, "/etc/ssl/output/certs/client.key", SSL_FILETYPE_PEM) <= 0) {
+           if (SSL_CTX_use_PrivateKey_file(ctx2, "/etc/ssl/output/certs/server.key", SSL_FILETYPE_PEM) <= 0) {
                ERR_print_errors_fp(stderr);
                SSL_CTX_free(ctx2);
                ctx2 = NULL;
@@ -2078,6 +2070,31 @@ void manyrelay2singleinput_by_ssl(void)
            {
                sslstate = SM_SSL_PREPARE;
            }
+           
+           rc = setsockopt(fd, SOL_SOCKET,  SO_REUSEADDR, (char *)&on, sizeof(on));
+           if (rc < 0)
+           {
+                dbg_perror("setsockopt() failed");
+                sslstate = SM_SSL_PREPARE;
+                SSL_CTX_free(ctx2);
+                ctx2 = NULL;
+                close(fd);
+                fd = -1;
+                break;
+            } 
+           
+            //Enable TCP Keep-Alive
+            rc = setsockopt(fd, SOL_SOCKET, SO_KEEPALIVE, (char *)&on, sizeof(on)); 
+            if (rc < 0)
+            {  
+                dbg_perror("setsockopt() failed");
+                sslstate = SM_SSL_PREPARE;
+                SSL_CTX_free(ctx2);
+                ctx2 = NULL;
+                close(fd);
+                fd = -1;
+                break;
+            }
     
            bzero(&server_addr, sizeof(struct sockaddr_in));
            server_addr.sin_family = AF_INET;
@@ -2098,6 +2115,7 @@ void manyrelay2singleinput_by_ssl(void)
            }
            sslstate = SM_CONNECT;
            checktime = time(NULL);
+           
 
        case SM_CONNECT:  //normal connect
            fcntl(fd, F_SETFL, fcntl(fd, F_GETFL) | O_NONBLOCK);  //Set the fd to no-block
@@ -2150,7 +2168,7 @@ void manyrelay2singleinput_by_ssl(void)
                wlen = sizeof(int);
                getsockopt(fd, SOL_SOCKET, SO_ERROR, &error, (socklen_t *)&wlen);
                if(error == 0)  ret = true;
-                   else ret = false;
+               else ret = false;
            }
            else ret = false;
            
@@ -2176,13 +2194,14 @@ void manyrelay2singleinput_by_ssl(void)
            FD_ZERO(&write_fd_set);
            FD_SET(fd, &write_fd_set);
            FD_SET(fd, &read_fd_set);
-           timeout.tv_sec = 1;  //every loop, we need assign timeout again
+           timeout.tv_sec = 0;  //every loop, we need assign timeout again
            timeout.tv_usec = 0;
            rc = select(fd+1, &read_fd_set, &write_fd_set,  NULL, &timeout);
            if (rc < 0 && rc != -1)
            {
                dbg_perror ("select");
                sslstate = SM_SSL_CLOSE_SOCK;
+               dbg_printf("It is here, step 7\n");
                break;
            }
            else if (rc == -1 && errno != EINTR ) //|| ret == 0)  // it is not an error
@@ -2201,30 +2220,34 @@ void manyrelay2singleinput_by_ssl(void)
            {
                 if (FD_ISSET (fd, &read_fd_set)) 
                 {
-                    wlen = SSL_read(ssl2 , buffer , sizeof(buffer));
+                    checktime = time(NULL);
+                    do 
+                    {
+                       wlen = SSL_read( ssl2, buffer, 18);
+                       if (time(NULL) - checktime > 3) 
+                           break;
+                    } while(wlen == -1);
+                   
+                    dbg_printf("SSL_read wlen = %d\n",wlen);
                     if (wlen > 0) 
                     {
-                        if (process_income_message(buffer))
+                        process_income_message(buffer);
+                        #ifdef DEBUG      	   
+                        for (i=0;i<wlen;i++)
                         {
-                            checkreadtimer = time(NULL);
-                            pairo.connection = 1;
-                        }
-                          #ifdef DEBUG      	   
-                        for (i=0;i<wlen;i++) {
                            dbg_printf("%x ", buffer[i]);
-                           if (buffer[i] == 0x1c) 
-                               dbg_printf("\n");
+                           if (buffer[i] == 0x1c) dbg_printf("\n");
                         }
-                          #endif	  
+                        #endif	  
                     }
                     else if (wlen <= 0)  
-                    {// ==0 client quit; if (length < 0) ,then something is wrong
+                    {// ==0 the parter quit; if (length < 0) ,something is wrong
                         sslstate = SM_SSL_CLOSE_SOCK;
                         break;
                     }
                 }
                 
-                if (time(NULL) - checkwritetimer > 5)
+                if (time(NULL) - checkwritetimer > 5) //using this to judge if the socket is alive.
                 {
                     if (FD_ISSET (fd, &write_fd_set))
                     {
@@ -2232,20 +2255,17 @@ void manyrelay2singleinput_by_ssl(void)
                         dbg_printf("Sent out 10 bytes dummy\n");
                         if (wlen <= 0) // ==0 client quit; if (length < 0) ,then something is wrong  
                         {
-                            sslstate = SM_SSL_CLOSE_SOCK;
+                            sslstate = SM_SSL_CLOSE_SOCK; 
                             break;
                         }
                     }
                     checkwritetimer = time(NULL);
                 }
            }
+           pairo.connection = 1;
            sslstate = SM_SSL_CHECK_UPDATED; 
            break;
        case SM_SSL_CHECK_UPDATED:
-           if (time(NULL) - checkreadtimer > 10)
-           {
-               pairo.connection = 0;
-           }
            new_server_addr.sin_port = htons(pairo.tcpport);
            new_server_addr.sin_addr.s_addr = inet_addr(pairo.remoteip);
            if (new_server_addr.sin_port != server_addr.sin_port || new_server_addr.sin_addr.s_addr != server_addr.sin_addr.s_addr)
@@ -2332,8 +2352,8 @@ void check_connection_and_keep_or_clear_relay(void)
 // *************************************************************************
 bool process_income_message(char *buffer)
 {
-    char                 s[50]; 
-    unsigned char        current_relay_status_byte = 0xff;
+    char                 s[100]; 
+    unsigned char        current_relay_status_byte = 0xff, bitchanged=0x00;
     int                  pair, value;
     
     MYSQL mysql;
@@ -2360,7 +2380,7 @@ bool process_income_message(char *buffer)
      
      if (current_relay_status_byte != databasestatus.currentvalue)
      {
-         dbg_printf("Update Database...\n");
+         //dbg_printf("Update Database...\n");
          //databasestatus.currentvalue = current_relay_status_byte; //databasestatus.currentvalue was assigned @initapp firsttime.
          mysql_init(&mysql);  
          if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
@@ -2369,6 +2389,7 @@ bool process_income_message(char *buffer)
              return false;
          }
          mysql_query(&mysql, "use smart_db;");
+         bitchanged = current_relay_status_byte ^ databasestatus.currentvalue;
          for (int i=0; i<GPIO_MAXNUM_OUTPUT; i++) 
          {
              if (is_set(current_relay_status_byte, i)) 
@@ -2376,6 +2397,12 @@ bool process_income_message(char *buffer)
              else 
                 sprintf(s,"update `output` set `status`=0 where id=%d;", i); 
              mysql_query(&mysql,s);
+             
+             if (is_set(bitchanged, i))
+             {
+                 sprintf(s, "insert into `event_log`(`log_text`) values('Relay %d status changed by Input mapping.');", i);
+                 mysql_query(&mysql, s); 
+             }                 
          }
          mysql_query(&mysql, "update updated set status=1;");
          mysql_close(&mysql);  //close mysql connection 

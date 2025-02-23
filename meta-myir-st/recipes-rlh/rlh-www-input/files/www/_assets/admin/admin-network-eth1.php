@@ -114,7 +114,7 @@ if ( isset($_POST['save'])) { // *** name of input or input group
         echo "ERROR: Was not able to execute $sql. " . mysqli_error($link);
     } 
     // messaging
-    $_SESSION['success_message_fiber'] = 'You successfully saved the network for Copper port configuration.'; // *** success message
+    $_SESSION['success_message_copper'] = 'You successfully saved the network for copper port configuration.'; // *** success message
 }
 
 
@@ -221,12 +221,12 @@ if ( isset($_POST['config'])) { // *** name of input or input group
         echo "ERROR: Was not able to execute $sql. " . mysqli_error($link);
     } 
     // messaging
-    $_SESSION['success_message_fiber'] = 'You successfully configured the network for Copper port.'; // *** success message
+    $_SESSION['success_message_copper'] = 'You successfully configured the network for copper port.'; // *** success message
 }
 
 
 // a configuration change was logged
-$sql = "INSERT INTO event_log (log_text) VALUES ('System: Configuration change submitted from web interface Network Copper port page')";
+$sql = "INSERT INTO event_log (log_text) VALUES ('System: Configuration change submitted from web interface network copper port page')";
 if (mysqli_query($con, $sql)) {
     // nothing
 }
@@ -235,5 +235,5 @@ else {
 }
 
 mysqli_close($con);
-header('Location: ../../network-eth0.php'); // *** redirect back to page and show success message
+header('Location: ../../network-eth1.php'); // *** redirect back to page and show success message
 ?>

@@ -34,22 +34,22 @@ do_compile() {
 }
 
 
-#do_install (){
-#        install -d ${D}${bindir}
-#        install -m 0755 input-system ${D}${bindir}/input-system
-#        install -d ${D}${systemd_system_unitdir}
-#        install -m 0644 ${S}/input-system.service  ${D}${systemd_system_unitdir}
-#}
+do_install (){
+        install -d ${D}${bindir}
+        install -m 0755 input-system ${D}${bindir}/input-system
+        install -d ${D}${systemd_system_unitdir}
+        install -m 0644 ${S}/input-system.service  ${D}${systemd_system_unitdir}
+}
 
-#SYSTEMD_PACKAGES = "${PN}"
-#INITSCRIPT_PACKAGES = "${PN}"
-#SYSTEMD_SERVICE:${PN} = "input-system.service"
-#SYSTEMD_AUTO_ENABLE:${PN} = "disable"
+SYSTEMD_PACKAGES = "${PN}"
+INITSCRIPT_PACKAGES = "${PN}"
+SYSTEMD_SERVICE:${PN} = "input-system.service"
+SYSTEMD_AUTO_ENABLE:${PN} = "enable"
 
             
-#FILES:${PN} += " \
-#             ${bindir}/input-system \
-#             ${systemd_system_unitdir}/input-system.service \
-#             "             
+FILES:${PN} += " \
+             ${bindir}/input-system \
+             ${systemd_system_unitdir}/input-system.service \
+             "             
 
 RDEPENDS:${PN} = ""

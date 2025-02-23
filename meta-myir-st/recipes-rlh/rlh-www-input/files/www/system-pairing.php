@@ -248,26 +248,26 @@ else {
         systemPairingIP.disabled =  !systemPairingEnable.checked;
         systemPairingPort.disabled = !systemPairingEnable.checked;
         
-        if (systemPairingEnable.checked) {
-            if (systemPairingRadio1.checked) {
-                systemPairingIP.disabled = false;
-                systemPairingIP.value = "<?php echo $pairip; ?>";
-            }
-            else {
-                systemPairingIP.disabled = false;                
-            }
-            
-            if (systemPairingRadio2.checked) {
-                systemPairingIP.disabled = true;
-                systemPairingIP.value = "0.0.0.0";
-            }
-        }
+        //if (systemPairingEnable.checked) {
+        //    if (systemPairingRadio1.checked) {
+        //        systemPairingIP.disabled = false;
+        //        systemPairingIP.value = "<?php echo $pairip; ?>";
+        //    }
+        //    else {
+        //        systemPairingIP.disabled = false;                
+        //    }
+        //    
+        //    if (systemPairingRadio2.checked) {
+        //        systemPairingIP.disabled = true;
+        //        systemPairingIP.value = "0.0.0.0";
+        //    }
+        //}
     }
     
     // Add event listeners to all radio buttons
     systemPairingEnable.addEventListener('change', toggleSelect);
-    systemPairingRadio1.addEventListener('change', toggleSelect);
-    systemPairingRadio2.addEventListener('change', toggleSelect);
+    //systemPairingRadio1.addEventListener('change', toggleSelect);
+    //systemPairingRadio2.addEventListener('change', toggleSelect);
 
     // Initialize the state on page load
     document.addEventListener('DOMContentLoaded', () => {

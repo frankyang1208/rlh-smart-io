@@ -114,7 +114,7 @@ if ( isset($_POST['save'])) { // *** name of input or input group
         echo "ERROR: Was not able to execute $sql. " . mysqli_error($link);
     } 
     // messaging
-    $_SESSION['success_message_fiber'] = 'You successfully saved the network for fiber port configuration.'; // *** success message
+    $_SESSION['success_message_copper'] = 'You successfully saved the network for copper port configuration.'; // *** success message
 }
 
 
@@ -221,7 +221,7 @@ if ( isset($_POST['config'])) { // *** name of input or input group
         echo "ERROR: Was not able to execute $sql. " . mysqli_error($link);
     } 
     // messaging
-    $_SESSION['success_message_fiber'] = 'You successfully configured the network for fiber port.'; // *** success message
+    $_SESSION['success_message_copper'] = 'You successfully configured the network for copper port.'; // *** success message
 }
 
 
@@ -235,5 +235,5 @@ else {
 }
 
 mysqli_close($con);
-header('Location: ../../network-eth0.php'); // *** redirect back to page and show success message
+header('Location: ../../network-eth1.php'); // *** redirect back to page and show success message
 ?>

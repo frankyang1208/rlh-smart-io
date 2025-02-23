@@ -1,84 +1,23 @@
-Certificate:
-    Data:
-        Version: 3 (0x2)
-        Serial Number: 11 (0xb)
-        Signature Algorithm: sha256WithRSAEncryption
-        Issuer: C=US, ST=CA, L=Orange, O=RLH Engineering/emailAddress=8021x@fiberopticlink.com.org, CN=RLH
-        Validity
-            Not Before: Nov 17 03:34:16 2024 GMT
-            Not After : Jan 16 03:34:16 2025 GMT
-        Subject: C=US, ST=CA, O=RLH Engineering, CN=dot1xclient/emailAddress=dot1xclient@fiberopticlink.com
-        Subject Public Key Info:
-            Public Key Algorithm: rsaEncryption
-                Public-Key: (2048 bit)
-                Modulus:
-                    00:a4:26:fb:fb:0c:21:b2:d0:2d:a8:8c:f0:fa:dd:
-                    1d:7e:53:df:b9:b7:46:f6:98:4e:f5:6b:4f:53:91:
-                    a4:2a:f3:fd:5b:d3:a5:92:f6:b3:0b:3a:da:22:03:
-                    13:e7:96:99:db:6a:f0:b3:31:dc:4c:83:b9:cd:44:
-                    69:29:b8:1a:31:87:c1:2c:8b:27:ab:71:4b:f9:da:
-                    46:7e:21:9a:f2:b3:ad:f7:30:22:1f:2a:12:92:e0:
-                    1d:8e:75:6b:06:d3:0d:64:af:e2:04:ce:ed:8e:43:
-                    32:ee:62:55:0c:51:90:3a:d9:f8:07:95:7c:d9:a0:
-                    fd:20:4e:a8:16:61:08:ef:d4:53:5b:09:47:c9:34:
-                    a1:79:77:e4:b8:31:43:60:c2:0b:62:3d:6c:2f:d9:
-                    5d:fd:49:6b:86:52:99:68:38:92:46:44:18:7f:03:
-                    f0:f1:bf:ee:9a:22:9b:b7:b9:89:b7:5a:be:8b:9f:
-                    9c:18:ab:09:32:19:df:89:98:7d:73:0c:9d:c5:01:
-                    37:5d:bd:5e:0f:a7:85:00:62:8a:99:07:9f:65:55:
-                    f4:67:ef:04:e4:82:59:dd:7d:83:d3:b1:ff:38:24:
-                    9a:f7:cb:7a:7a:1d:ae:85:4a:36:34:e3:8e:f3:af:
-                    27:78:db:fc:2c:00:f0:7c:88:0d:b5:c0:5d:1b:56:
-                    68:c1
-                Exponent: 65537 (0x10001)
-        X509v3 extensions:
-            X509v3 Extended Key Usage: 
-                TLS Web Client Authentication
-            X509v3 CRL Distribution Points: 
-                Full Name:
-                  URI:http://www.example.com/example_ca.crl
-            X509v3 Subject Key Identifier: 
-                B0:D5:52:2A:B7:0C:35:ED:4F:9F:6E:06:76:A6:3A:48:E4:2B:2A:76
-            X509v3 Authority Key Identifier: 
-                3A:F7:CC:B7:DC:46:3D:10:10:33:09:D4:4C:CF:35:B3:AA:D8:3E:1A
-    Signature Algorithm: sha256WithRSAEncryption
-    Signature Value:
-        8f:c8:0f:50:be:1d:10:f6:74:45:7a:c9:4f:50:85:b8:8e:10:
-        8b:7a:e9:e0:60:a1:25:80:14:f2:dc:85:22:3c:aa:b5:7a:c6:
-        46:83:60:1c:11:33:fb:ec:70:bc:7c:9a:ff:76:29:9b:ee:6d:
-        7c:82:c4:86:ce:c9:fe:c9:d6:16:e3:f1:54:7d:2e:34:1d:db:
-        b9:b2:1b:5c:3b:ec:db:68:ba:66:13:2f:24:9d:d9:b5:27:7b:
-        68:11:bb:65:3c:35:fd:38:4c:f0:b3:dc:3c:4b:c8:c9:19:85:
-        28:d0:44:20:e0:fe:51:fe:7a:2d:b8:2c:b4:85:94:35:a4:d6:
-        37:36:2a:9e:68:6a:e4:91:72:cb:1b:ed:75:c2:d9:df:a4:99:
-        7d:97:ff:ef:a1:30:c8:64:fb:a9:b6:fb:12:fd:5e:90:f9:67:
-        ff:a6:3b:8c:69:d3:f3:a0:1f:f0:ab:8d:dd:d2:a3:ec:c6:38:
-        d0:14:a5:38:1c:a8:07:44:95:b7:7c:3e:4a:9f:67:b2:49:e1:
-        70:d9:e6:07:9f:36:64:e4:91:d1:20:6c:3b:2b:6e:59:ab:64:
-        4c:62:8a:b9:1b:5a:4f:25:b8:1f:63:aa:fa:c5:a2:2c:36:2b:
-        24:9b:51:a6:8c:7a:fd:b1:19:80:e3:5f:01:21:a5:64:0b:72:
-        fd:5a:ec:42
 -----BEGIN CERTIFICATE-----
-MIIEBjCCAu6gAwIBAgIBCzANBgkqhkiG9w0BAQsFADCBgDELMAkGA1UEBhMCVVMx
-CzAJBgNVBAgMAkNBMQ8wDQYDVQQHDAZPcmFuZ2UxGDAWBgNVBAoMD1JMSCBFbmdp
-bmVlcmluZzErMCkGCSqGSIb3DQEJARYcODAyMXhAZmliZXJvcHRpY2xpbmsuY29t
-Lm9yZzEMMAoGA1UEAwwDUkxIMB4XDTI0MTExNzAzMzQxNloXDTI1MDExNjAzMzQx
-NloweTELMAkGA1UEBhMCVVMxCzAJBgNVBAgMAkNBMRgwFgYDVQQKDA9STEggRW5n
-aW5lZXJpbmcxFDASBgNVBAMMC2RvdDF4Y2xpZW50MS0wKwYJKoZIhvcNAQkBFh5k
-b3QxeGNsaWVudEBmaWJlcm9wdGljbGluay5jb20wggEiMA0GCSqGSIb3DQEBAQUA
-A4IBDwAwggEKAoIBAQCkJvv7DCGy0C2ojPD63R1+U9+5t0b2mE71a09TkaQq8/1b
-06WS9rMLOtoiAxPnlpnbavCzMdxMg7nNRGkpuBoxh8EsiyercUv52kZ+IZrys633
-MCIfKhKS4B2OdWsG0w1kr+IEzu2OQzLuYlUMUZA62fgHlXzZoP0gTqgWYQjv1FNb
-CUfJNKF5d+S4MUNgwgtiPWwv2V39SWuGUploOJJGRBh/A/Dxv+6aIpu3uYm3Wr6L
-n5wYqwkyGd+JmH1zDJ3FATddvV4Pp4UAYoqZB59lVfRn7wTkglndfYPTsf84JJr3
-y3p6Ha6FSjY0447zryd42/wsAPB8iA21wF0bVmjBAgMBAAGjgZAwgY0wEwYDVR0l
-BAwwCgYIKwYBBQUHAwIwNgYDVR0fBC8wLTAroCmgJ4YlaHR0cDovL3d3dy5leGFt
-cGxlLmNvbS9leGFtcGxlX2NhLmNybDAdBgNVHQ4EFgQUsNVSKrcMNe1Pn24GdqY6
-SOQrKnYwHwYDVR0jBBgwFoAUOvfMt9xGPRAQMwnUTM81s6rYPhowDQYJKoZIhvcN
-AQELBQADggEBAI/ID1C+HRD2dEV6yU9QhbiOEIt66eBgoSWAFPLchSI8qrV6xkaD
-YBwRM/vscLx8mv92KZvubXyCxIbOyf7J1hbj8VR9LjQd27myG1w77NtoumYTLySd
-2bUne2gRu2U8Nf04TPCz3DxLyMkZhSjQRCDg/lH+ei24LLSFlDWk1jc2Kp5oauSR
-cssb7XXC2d+kmX2X/++hMMhk+6m2+xL9XpD5Z/+mO4xp0/OgH/Crjd3So+zGONAU
-pTgcqAdElbd8PkqfZ7JJ4XDZ5gefNmTkkdEgbDsrblmrZExiirkbWk8luB9jqvrF
-oiw2KySbUaaMev2xGYDjXwEhpWQLcv1a7EI=
+MIIDwzCCAqugAwIBAgIUVo5nofoj4ZfpR6FYBiRP7uY/jFMwDQYJKoZIhvcNAQEL
+BQAwcTELMAkGA1UEBhMCVVMxCzAJBgNVBAgMAkNBMQ8wDQYDVQQHDAZPcmFuZ2Ux
+DDAKBgNVBAoMA1JMSDEZMBcGA1UECwwQQ2xpZW50RGVwYXJ0bWVudDEbMBkGA1UE
+AwwSY2xpZW50LmV4YW1wbGUuY29tMB4XDTI1MDIxOTIyNDk1NVoXDTM1MDIxNzIy
+NDk1NVowcTELMAkGA1UEBhMCVVMxCzAJBgNVBAgMAkNBMQ8wDQYDVQQHDAZPcmFu
+Z2UxDDAKBgNVBAoMA1JMSDEZMBcGA1UECwwQQ2xpZW50RGVwYXJ0bWVudDEbMBkG
+A1UEAwwSY2xpZW50LmV4YW1wbGUuY29tMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8A
+MIIBCgKCAQEA2qtdiyhH+vDUwt2Mndjg52glOY+4T1YWN7fRzFmBX8vDoO3ofqgQ
+v+ZtOv2KxzLet5aYMu9iEeCLr39dTGPNrexxSA8rD+OBdd5iaf5g0xRJiBjc+uQS
+e0RkcSnm2+rOGLxIBnfspoyA3FSyQm06KGH1HtVGLOSTU5k3oNBFRMb3FrV6s/Fj
+esY36yvB7BpblowblmukErnGACflcEY76AoibCbDNZEw1xDpvx3eP9yjPkZ4TSLB
+zT9iKfIb4vX+dUVdZa8UAkAlmTdzb2ENN0hcdbC3zOs7XxUcjFuWbBXCCV/QQFeL
+vYijmK+JEFe/5EFy5oUk4qROj20KGOuIDQIDAQABo1MwUTAdBgNVHQ4EFgQU9sfg
+KarmteHf4sGRMLEZFVfAQFYwHwYDVR0jBBgwFoAU9sfgKarmteHf4sGRMLEZFVfA
+QFYwDwYDVR0TAQH/BAUwAwEB/zANBgkqhkiG9w0BAQsFAAOCAQEALEz/9OtfgAYE
+ti7sAeZx1tYDF/z3G+a++QRe8DDDiLNknI9ppG9zfLa0a6kCUXXe+ZzdcdXlwVzD
+JuQRo/HxXxBR6elQpZIaGVVQBlv9rLjz6JkWKpJ3QIEFh9ivU5Z+hfkgtGQlgWhq
+SWyYsl6qpudxkztw9wVz2imuYPFAjeThl3Nuo8+LimO+zUd3AA1AhH2tpvqE0iFN
+VGaOrrk7XawzoZzXlcwGMzcXeNAmu7GbihCIofhi1fA7cj4aCFTkm5k+pMth0uHC
+Co5pvAbPrIvwLSt4HgzdCC16nfqIFhAmzpoyDvlPpVro8h5aeXKaU+I3FqIGIOki
+Ld9BCP9cCg==
 -----END CERTIFICATE-----

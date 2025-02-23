@@ -9,12 +9,11 @@ PR = "v1"
 SRC_URI = " \
 	   file://httpd.conf  \
 	   file://httpd-ssl.conf \
-	   file://server.crt \
-       file://server.key \
        file://client.crt \
        file://client.key \
+       file://server.crt \
+       file://server.key \
        file://ca.crt \
-       file://ca.key \
        file://www \
        file://supplicant \
        file://php.ini \
@@ -39,27 +38,24 @@ do_install (){
         install -m 0755 ${S}/server.crt ${D}/etc/apache2/certs/
         install -m 0755 ${S}/server.key ${D}/etc/apache2/certs/ 
         install -m 0755 ${S}/ca.crt ${D}/etc/apache2/certs/
-        install -m 0755 ${S}/ca.key ${D}/etc/apache2/certs/
+        # install -m 0755 ${S}/ca.key ${D}/etc/apache2/certs/
         
         install -d ${D}/etc/ssl/input/certs
-        install -m 0755 ${S}/server.crt ${D}/etc/ssl/input/certs/
-        install -m 0755 ${S}/server.key ${D}/etc/ssl/input/certs/ 
         install -m 0755 ${S}/client.crt ${D}/etc/ssl/input/certs/
         install -m 0755 ${S}/client.key ${D}/etc/ssl/input/certs/ 
         install -m 0755 ${S}/ca.crt ${D}/etc/ssl/input/certs/
-        install -m 0755 ${S}/ca.key ${D}/etc/ssl/input/certs/ 
         
         install -d ${D}/etc/ssl/dnp/certs
         install -m 0755 ${S}/server.crt ${D}/etc/ssl/dnp/certs/
         install -m 0755 ${S}/server.key ${D}/etc/ssl/dnp/certs/ 
         install -m 0755 ${S}/ca.crt ${D}/etc/ssl/dnp/certs/
-        install -m 0755 ${S}/ca.key ${D}/etc/ssl/dnp/certs/
+        # install -m 0755 ${S}/ca.key ${D}/etc/ssl/dnp/certs/
         
         install -d ${D}/etc/ssl/radius/certs
         install -m 0755 ${S}/client.crt ${D}/etc/ssl/radius/certs/
         install -m 0755 ${S}/client.key ${D}/etc/ssl/radius/certs/ 
         install -m 0755 ${S}/ca.crt ${D}/etc/ssl/radius/certs/
-        install -m 0755 ${S}/ca.key ${D}/etc/ssl/radius/certs/
+        # install -m 0755 ${S}/ca.key ${D}/etc/ssl/radius/certs/
         
         install -d ${D}/etc/ssl/supplicant/certs
         cp --preserve=mode,timestamps -R ${S}/supplicant/* ${D}/etc/ssl/supplicant/certs
@@ -88,23 +84,18 @@ FILES:${PN} += " \
              /etc/apache2/certs/server.crt \
              /etc/apache2/certs/server.key \
              /etc/apache2/certs/ca.crt \
-             /etc/apache2/certs/ca.key \
              /etc/ssl/input/certs/client.crt \
              /etc/ssl/input/certs/client.key \
              /etc/ssl/input/certs/ca.crt \
-             /etc/ssl/input/certs/ca.key \
              /etc/ssl/dnp/certs/server.crt \
              /etc/ssl/dnp/certs/server.key \
              /etc/ssl/dnp/certs/ca.crt \
-             /etc/ssl/dnp/certs/ca.key \
              /etc/ssl/radius/certs/client.crt \
              /etc/ssl/radius/certs/client.key \
              /etc/ssl/radius/certs/ca.crt \
-             /etc/ssl/radius/certs/ca.key \
              /etc/ssl/supplicant/certs/client.crt \
              /etc/ssl/supplicant/certs/client.key \
              /etc/ssl/supplicant/certs/ca.crt \
-             /etc/ssl/supplicant/certs/ca.key \
              /var/www/* \
              /etc/php/apache2-php8/php.ini \
              " 

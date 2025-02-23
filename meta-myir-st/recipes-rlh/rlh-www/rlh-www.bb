@@ -14,7 +14,6 @@ SRC_URI = " \
        file://client.crt \
        file://client.key \
        file://ca.crt \
-       file://ca.key \
        file://www \
        file://supplicant \
        file://php.ini \
@@ -39,34 +38,27 @@ do_install (){
         install -m 0755 ${S}/server.crt ${D}/etc/apache2/certs/
         install -m 0755 ${S}/server.key ${D}/etc/apache2/certs/ 
         install -m 0755 ${S}/ca.crt ${D}/etc/apache2/certs/
-        install -m 0755 ${S}/ca.key ${D}/etc/apache2/certs/
         
         install -d ${D}/etc/ssl/output/certs
         install -m 0755 ${S}/server.crt ${D}/etc/ssl/output/certs/
         install -m 0755 ${S}/server.key ${D}/etc/ssl/output/certs/ 
-        install -m 0755 ${S}/client.crt ${D}/etc/ssl/output/certs/
-        install -m 0755 ${S}/client.key ${D}/etc/ssl/output/certs/ 
         install -m 0755 ${S}/ca.crt ${D}/etc/ssl/output/certs/
-        install -m 0755 ${S}/ca.key ${D}/etc/ssl/output/certs/ 
         
         install -d ${D}/etc/ssl/dnp/certs
         install -m 0755 ${S}/server.crt ${D}/etc/ssl/dnp/certs/
         install -m 0755 ${S}/server.key ${D}/etc/ssl/dnp/certs/ 
         install -m 0755 ${S}/ca.crt ${D}/etc/ssl/dnp/certs/
-        install -m 0755 ${S}/ca.key ${D}/etc/ssl/dnp/certs/
         
         install -d ${D}/etc/ssl/radius/certs
         install -m 0755 ${S}/client.crt ${D}/etc/ssl/radius/certs/
         install -m 0755 ${S}/client.key ${D}/etc/ssl/radius/certs/ 
         install -m 0755 ${S}/ca.crt ${D}/etc/ssl/radius/certs/
-        install -m 0755 ${S}/ca.key ${D}/etc/ssl/radius/certs/
         
         install -d ${D}/etc/ssl/supplicant/certs
         cp --preserve=mode,timestamps -R ${S}/supplicant/* ${D}/etc/ssl/supplicant/certs
         #install -m 0755 ${S}/client.crt ${D}/etc/ssl/supplicant/certs/
         #install -m 0755 ${S}/client.key ${D}/etc/ssl/supplicant/certs/ 
         #install -m 0755 ${S}/ca.crt ${D}/etc/ssl/supplicant/certs/
-        #install -m 0755 ${S}/ca.key ${D}/etc/ssl/supplicant/certs/
         
 
         install -d ${D}/etc/apache2/extra

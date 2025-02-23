@@ -169,8 +169,7 @@ mysqli_close($con);
     
     
 <?php
-    if (   file_exists('/etc/apache2/certs/ca.key')
-        && file_exists('/etc/apache2/certs/ca.crt') 
+    if (   file_exists('/etc/apache2/certs/ca.crt')
         && file_exists('/etc/apache2/certs/server.crt')
         && file_exists('/etc/apache2/certs/server.key')) 
     {
@@ -179,8 +178,7 @@ mysqli_close($con);
         $https_presence = 'Https server certificates are not present'; 
     }
     
-    if (   file_exists('/etc/ssl/input/certs/ca.key')
-        && file_exists('/etc/ssl/input/certs/ca.crt') 
+    if (   file_exists('/etc/ssl/input/certs/ca.crt')
         && file_exists('/etc/ssl/input/certs/client.crt')
         && file_exists('/etc/ssl/input/certs/client.key')) 
     {
@@ -189,8 +187,7 @@ mysqli_close($con);
         $input_presence = 'Input TLS Client certificates are not present'; 
     }
     
-    if (   file_exists('/etc/ssl/dnp/certs/ca.key')
-        && file_exists('/etc/ssl/dnp/certs/ca.crt') 
+    if (   file_exists('/etc/ssl/dnp/certs/ca.crt')
         && file_exists('/etc/ssl/dnp/certs/server.crt')
         && file_exists('/etc/ssl/dnp/certs/servert.key')) 
     {
@@ -199,8 +196,7 @@ mysqli_close($con);
         $dnp_presence = 'DNP Outstation(server) certificates are not present'; 
     }
     
-    if (   file_exists('/etc/ssl/radius/certs/ca.key')
-        && file_exists('/etc/ssl/radius/certs/ca.crt') 
+    if (   file_exists('/etc/ssl/radius/certs/ca.crt')
         && file_exists('/etc/ssl/radius/certs/client.crt')
         && file_exists('/etc/ssl/radius/certs/client.key')) 
     {
@@ -209,8 +205,7 @@ mysqli_close($con);
         $radius_presence = 'Radius Client certificates are not present'; 
     }
     
-    if (   file_exists('/etc/ssl/supplicant/certs/ca.key')
-        && file_exists('/etc/ssl/supplicant/certs/ca.crt')) 
+    if (   file_exists('/etc/ssl/supplicant/certs/ca.crt'))
     {
         $wpa_presence_ca = 'CA certificate is present.';
     } else {

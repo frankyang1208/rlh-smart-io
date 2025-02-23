@@ -31,23 +31,23 @@ do_compile() {
 }
 
 
-#do_install (){
-#        install -d ${D}${bindir}
-#        install -m 0755 output-system ${D}${bindir}/output-system
+do_install (){
+        install -d ${D}${bindir}
+        install -m 0755 output-system ${D}${bindir}/output-system
         
-#        install -d ${D}${systemd_system_unitdir}
-#        install -m 0644 ${S}/output-system.service  ${D}${systemd_system_unitdir}
-#}
+        install -d ${D}${systemd_system_unitdir}
+        install -m 0644 ${S}/output-system.service  ${D}${systemd_system_unitdir}
+}
 
-#SYSTEMD_PACKAGES = "${PN}"
-#INITSCRIPT_PACKAGES = "${PN}"
-#SYSTEMD_SERVICE:${PN} = "output-system.service"
-#SYSTEMD_AUTO_ENABLE:${PN} = "disable"
+SYSTEMD_PACKAGES = "${PN}"
+INITSCRIPT_PACKAGES = "${PN}"
+SYSTEMD_SERVICE:${PN} = "output-system.service"
+SYSTEMD_AUTO_ENABLE:${PN} = "enable"
 
              
-#FILES:${PN} += " \
-#             ${bindir}/outnput-system \
-#             ${systemd_system_unitdir}/output-system.service \
-#             "             
+FILES:${PN} += " \
+             ${bindir}/outnput-system \
+             ${systemd_system_unitdir}/output-system.service \
+             "             
 
 RDEPENDS:${PN} = ""

@@ -1358,7 +1358,7 @@ void sendout_input_status_by_ssl(void)
                  break;
             }
             // Load CA certificate to verify server
-            if (!SSL_CTX_load_verify_locations(ctx, "/etc/ssl/input/certs/ca.cer", NULL)) {
+            if (!SSL_CTX_load_verify_locations(ctx, "/etc/ssl/input/certs/ca.crt", NULL)) {
                 ERR_print_errors_fp(stderr);
                 SSL_CTX_free(ctx);
                 ctx = NULL;
@@ -1366,7 +1366,7 @@ void sendout_input_status_by_ssl(void)
             }
             
             // Load client certificate and private key
-            if (SSL_CTX_use_certificate_file(ctx, "/etc/ssl/input/certs/client.cer", SSL_FILETYPE_PEM) <= 0) {
+            if (SSL_CTX_use_certificate_file(ctx, "/etc/ssl/input/certs/client.crt", SSL_FILETYPE_PEM) <= 0) {
                 ERR_print_errors_fp(stderr);
                 SSL_CTX_free(ctx);
                 ctx = NULL;
@@ -1838,8 +1838,6 @@ void single_input_to_multiple_relay_by_tcp(void)
                         {
                             if (valid_incoming_message(rxbuff))
                             {
-                                pairi.connection = 1;
-                                checkreadtimer = time(NULL);
                                 #ifdef DEBUG             
                                 for (int k=0;k<10;k++) 
                                 {
@@ -1848,6 +1846,7 @@ void single_input_to_multiple_relay_by_tcp(void)
                                 }
                                 #endif
                             }
+                            pairi.connection = 1;
                         }
                         else 
                         { 
@@ -1875,7 +1874,7 @@ void single_input_to_multiple_relay_by_tcp(void)
                             else 
                             { 
                                 close (i);
-                                tcpstate = SM_CHECK_UPDATED;
+                                tcpstate = SM_CLOSE_SOCK;
                                 FD_CLR (i, &active_fd_set);
                                 continue;
                             }     
@@ -1887,11 +1886,6 @@ void single_input_to_multiple_relay_by_tcp(void)
                  //break;    
 
         case SM_CHECK_UPDATED:
-            if (time(NULL) - checkreadtimer > 10)
-            {
-                pairi.connection = 0;
-            }
-                
             new_client_addr.sin_port = htons(pairi.tcpport);
             new_client_addr.sin_addr.s_addr = inet_addr(pairi.remoteip);
             if (new_client_addr.sin_port != parter_addr.sin_port || new_client_addr.sin_addr.s_addr != parter_addr.sin_addr.s_addr) 
@@ -2056,7 +2050,7 @@ void single_input_to_multiple_relay_by_ssl(void)
     static SSL_CTX *ctx = NULL;
   
     static time_t  checktime;
-    int            rc, on;
+    int            rc, on=1;
     struct timeval timeout;
     
     char           buffer[50];
@@ -2067,6 +2061,7 @@ void single_input_to_multiple_relay_by_ssl(void)
     
     static time_t  checkreadtimer;
     static fd_set  active_fd_set, write_fd_set, read_fd_set;
+    char           tbuffer[11];
   
     if (!(pairi.pair && pairi.type && pairi.crypto && isconnectcable))
     {                                              
@@ -2106,7 +2101,6 @@ void single_input_to_multiple_relay_by_ssl(void)
        
         case SM_SSL_INIT:
             dbg_printf("SM_SSL_INIT\n");
-            SSL_library_init();    // Initilize the OpenSSL 
             OpenSSL_add_ssl_algorithms (); //Load the algorithms library    // OpenSSL_add_all_algorithms();
             SSL_load_error_strings ();  //load error message 
             ctx = SSL_CTX_new( TLS_server_method() );
@@ -2115,38 +2109,17 @@ void single_input_to_multiple_relay_by_ssl(void)
                sslstate = SM_SSL_PREPARE;
                break;
             }
-        
-            //SSL_CTX_set_verify(sink.ctx, SSL_VERIFY_PEER|SSL_VERIFY_FAIL_IF_NO_PEER_CERT, NULL); 
-            SSL_CTX_set_verify(ctx, SSL_VERIFY_NONE, NULL); 
-            SSL_CTX_load_verify_locations(ctx, CACERT, NULL); 
-            if (0 == SSL_CTX_use_certificate_file(ctx, MYCERTF, SSL_FILETYPE_PEM)) 
-            {
-                ERR_print_errors_fp (stderr);
+            if (SSL_CTX_use_certificate_file(ctx, "/etc/ssl/input/certs/client.crt", SSL_FILETYPE_PEM) <= 0) {
+                ERR_print_errors_fp(stderr);
                 SSL_CTX_free(ctx);
                 ctx = NULL;
-                sslstate = SM_SSL_PREPARE;
-                break;
             }
-           
-            if (0 == SSL_CTX_use_PrivateKey_file(ctx, MYKEYF, SSL_FILETYPE_PEM)) 
-            {
-                ERR_print_errors_fp (stderr);
+            if (SSL_CTX_use_PrivateKey_file(ctx, "/etc/ssl/input/certs/client.key", SSL_FILETYPE_PEM) <= 0) {
+                ERR_print_errors_fp(stderr);
                 SSL_CTX_free(ctx);
                 ctx = NULL;
-                sslstate = SM_SSL_PREPARE;
-                break;
             }
-           
-            if (!SSL_CTX_check_private_key (ctx)) 
-            {
-                dbg_perror("Private key does not match the certificate public key\n");
-                SSL_CTX_free(ctx);
-                ctx = NULL;
-                sslstate = SM_SSL_PREPARE;
-                break;
-            }
-            SSL_CTX_set_cipher_list(ctx, "RC4-MD5"); 
-            SSL_CTX_set_mode(ctx, SSL_MODE_AUTO_RETRY);
+            SSL_CTX_set_mode(ctx, SSL_MODE_AUTO_RETRY);//no blocking, we need set this.
             sslstate = SM_SSL_CREATE_SOCK;
             break;
            
@@ -2174,7 +2147,7 @@ void single_input_to_multiple_relay_by_ssl(void)
             break;
           
         case SM_SSL_BIND:
-             bzero(&server_addr, sizeof(struct sockaddr_in));
+            bzero(&server_addr, sizeof(struct sockaddr_in));
             server_addr.sin_family = AF_INET;
             server_addr.sin_port = htons(pairi.tcpport);
             server_addr.sin_addr.s_addr = inet_addr("0.0.0.0");
@@ -2220,12 +2193,16 @@ void single_input_to_multiple_relay_by_ssl(void)
             FD_ZERO(&read_fd_set);
             FD_ZERO(&write_fd_set);
             FD_SET(fd, &active_fd_set);
+            if (!map_ssl_socket.empty()) 
+            {
+               map_ssl_socket.clear();
+            }
              //break;
              
         //case SM_TCP_ACCEPT:
         case SM_SSL_ACCEPT:
         case SM_SSL_OPERATION:    
-            timeout.tv_sec = 0;  //every loop, we need assign timeout again
+            timeout.tv_sec = 1;  //every loop, we need assign timeout again
             timeout.tv_usec = 0;
             write_fd_set = active_fd_set;  //every loop, we need assign read_fd_set again
             read_fd_set = active_fd_set;
@@ -2268,7 +2245,7 @@ void single_input_to_multiple_relay_by_ssl(void)
                         }
                         
                         if (parter_addr.sin_addr.s_addr != 0 && parter_addr.sin_addr.s_addr != client_addr.sin_addr.s_addr)
-                        {
+                        { //the ip of the parter is not valid ip 
                             close(newsockfd);
                             newsockfd = -1;
                             break;
@@ -2287,33 +2264,36 @@ void single_input_to_multiple_relay_by_ssl(void)
                             fcntl(newsockfd, F_SETFL, fcntl(newsockfd, F_GETFL) | O_NONBLOCK);  //Set the newsockfd to no-block
                             FD_SET (newsockfd, &active_fd_set);
                             map_ssl_socket.insert(pair<int, long>(newsockfd, (long)ssl));
-                            #ifdef DEBUG 
-                            show_certs(ssl);
-                            #endif
-                            //pairi.connection = 1;
-                            //store_client_ip_database(client_addr.sin_addr);
+                            //#ifdef DEBUG 
+                            //show_certs(ssl);
+                            //#endif
                             continue;
                         }  
                     }
                     else 
                     {
-                        char tbuffer[11];
                         sslptr = get_ssl_socket(i);
-                        wlen = SSL_read( (SSL*)sslptr, tbuffer, 10);
+                        if (sslptr == 0) //we can not find the SSL pointer in the map
+                        {
+                             close (i);
+                             FD_CLR (i, &active_fd_set);
+                             erase_ssl_socket(i); //Remove the SSL pointer from map
+                             SSL_shutdown((SSL*)sslptr);  
+                             SSL_free((SSL*)sslptr);
+                             continue; 
+                        }
+                        
+                        wlen = SSL_read((SSL*)sslptr, tbuffer, 10);
                         if (wlen > 0) 
                         {
-                            if (valid_incoming_message(tbuffer))
-                            {
-                                checkreadtimer = time(NULL);
-                                pairi.connection = 1;
-                            }
+                            dbg_printf("SSL_read wlen = %d\n",wlen);
+                            valid_incoming_message(tbuffer);
                             #ifdef DEBUG  
                             for ( int i=0;i<wlen;i++) 
                             {
                                 dbg_printf("%x ", tbuffer[i]);
-                                if (i == 10) dbg_printf("\n");
                             }
-                            dbg_printf("checkreadtimer: %d\n", checkreadtimer);
+                            dbg_printf("\n");
                             #endif 
                             //break;    
                         }
@@ -2322,6 +2302,8 @@ void single_input_to_multiple_relay_by_ssl(void)
                             close (i);
                             erase_ssl_socket(i); //Remove the SSL pointer from map
                             FD_CLR (i, &active_fd_set);
+                            SSL_shutdown((SSL*)sslptr);  
+                            SSL_free((SSL*)sslptr);
                         }
                     }
                 }
@@ -2349,7 +2331,8 @@ void single_input_to_multiple_relay_by_ssl(void)
                                 close (i);
                                 erase_ssl_socket(i); //Remove the SSL pointer from map
                                 FD_CLR (i, &active_fd_set);
-                                // continue;
+                                SSL_shutdown((SSL*)sslptr);  
+                                SSL_free((SSL*)sslptr);
                             }    
                         }
                     }
@@ -2359,10 +2342,11 @@ void single_input_to_multiple_relay_by_ssl(void)
             break;      
 
         case SM_SSL_CHECK_UPDATED:
-            if (time(NULL) - checkreadtimer > 10)
-            {
-                pairi.connection = 0;     
-            }
+            if (map_ssl_socket.empty()) 
+               pairi.connection = 0; 
+            else 
+               pairi.connection = 1;   
+            
             newparter_addr.sin_addr.s_addr = inet_addr(pairi.remoteip);
             newparter_addr.sin_port = htons(pairi.tcpport);
             if (newparter_addr.sin_port != parter_addr.sin_port || newparter_addr.sin_addr.s_addr != parter_addr.sin_addr.s_addr) 

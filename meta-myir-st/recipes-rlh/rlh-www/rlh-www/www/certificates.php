@@ -179,20 +179,16 @@ mysqli_close($con);
         $https_presence = 'Https server certificates are not present'; 
     }
     
-    if (   file_exists('/etc/ssl/output/certs/ca.key')
-        && file_exists('/etc/ssl/output/certs/ca.crt') 
-        && file_exists('/etc/ssl/output/certs/client.crt')
-        && file_exists('/etc/ssl/output/certs/client.key')
+    if (   file_exists('/etc/ssl/output/certs/ca.crt')
         && file_exists('/etc/ssl/output/certs/server.crt')
         && file_exists('/etc/ssl/output/certs/server.key')) 
     {
-        $input_presence = 'Output TLS Client/Server certificates are present';
+        $input_presence = 'Output TLS certificates are present';
     } else {
-        $input_presence = 'Output TLS Client/Server certificates are not present'; 
+        $input_presence = 'Output TLS certificates are not present'; 
     }
     
-    if (   file_exists('/etc/ssl/dnp/certs/ca.key')
-        && file_exists('/etc/ssl/dnp/certs/ca.crt') 
+    if (   file_exists('/etc/ssl/dnp/certs/ca.crt')
         && file_exists('/etc/ssl/dnp/certs/server.crt')
         && file_exists('/etc/ssl/dnp/certs/servert.key')) 
     {
@@ -201,8 +197,7 @@ mysqli_close($con);
         $dnp_presence = 'DNP Outstation(server) certificates are not present'; 
     }
     
-    if (   file_exists('/etc/ssl/radius/certs/ca.key')
-        && file_exists('/etc/ssl/radius/certs/ca.crt') 
+    if (   file_exists('/etc/ssl/radius/certs/ca.crt')
         && file_exists('/etc/ssl/radius/certs/client.crt')
         && file_exists('/etc/ssl/radius/certs/client.key')) 
     {
@@ -211,16 +206,14 @@ mysqli_close($con);
         $radius_presence = 'Radius Client certificates are not present'; 
     }
     
-    if (   file_exists('/etc/ssl/supplicant/certs/ca.key')
-        && file_exists('/etc/ssl/supplicant/certs/ca.crt')) 
+    if (   file_exists('/etc/ssl/supplicant/certs/ca.crt'))
     {
         $wpa_presence_ca = 'CA certificate is present.';
     } else {
         $wpa_presence_ca = 'CA certificate is not present.';
     }
     
-    if (   file_exists('/etc/ssl/supplicant/certs/client.crt')
-        && file_exists('/etc/ssl/supplicant/certs/client.key')) 
+    if (   file_exists('/etc/ssl/supplicant/certs/client.crt'))
     {
         $wpa_presence_client = 'Client certificate is present.';
     } else {
