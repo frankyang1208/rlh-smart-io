@@ -125,6 +125,7 @@ void update_output_states() {
             mysql_query(&mysql, sql);
         }
     }
+    mysql_query(&mysql, "DELETE FROM event_log WHERE id NOT IN (SELECT id FROM ( SELECT id FROM event_log ORDER BY id DESC LIMIT 150)a);"); 
     mysql_close(&mysql);
 }
 
@@ -150,7 +151,8 @@ void update_register_output_states() {
             char sql[100];
             snprintf(sql, sizeof(sql), "INSERT INTO event_log (log_text) VALUES ('Modbus: Relay %d was triggered by Modbus!')", i+1);
             mysql_query(&mysql, sql);
-            mysql_query(&mysql, "UPDATE updated SET status=1");
+            mysql_query(&mysql, "DELETE FROM event_log WHERE id NOT IN (SELECT id FROM ( SELECT id FROM event_log ORDER BY id DESC LIMIT 150)a);"); 
+            //mysql_query(&mysql, "UPDATE updated SET status=1");
             snprintf(sql, sizeof(sql), "UPDATE output SET status=%d where id=%d", ut_holding_registers_tab[i] != 0, i);
             mysql_query(&mysql, sql);
         }

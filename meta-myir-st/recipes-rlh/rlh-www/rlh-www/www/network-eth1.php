@@ -169,7 +169,7 @@ else {
 
 <?php require '_assets/includes/head-include.php'; ?>
 
-<title>Network Fiber Port</title>
+<title>Network Copper Port</title>
 </head>
 <body class="bg-light">
 
@@ -178,7 +178,7 @@ else {
     <div class="d-flex">
         <?php require '_assets/includes/sidenav-include.php'; ?>
         <div class="content p-4">
-        	<h2 class="mb-4">Network Setting for Fiber Port (eth1)</h2>
+        	<h2 class="mb-4">Network Setting for Copper Port (eth1)</h2>
             
             <div id="port_connect_status" class="success_message" style="display: none;">
             </div>

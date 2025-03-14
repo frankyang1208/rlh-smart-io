@@ -5,28 +5,50 @@
 #ifndef INPUT8CH_H
 #define INPUT8CH_H
 
-//INPUT PORT DEFINED
-//0  16  32  48  64  80  96  112  128
-//A   B  C   D   E   F   G   H    I
-#define INPUT_1S     "PD1"
-#define INPUT_2S     "PD5"
-#define INPUT_3S     "PD10"
-#define INPUT_4S     "PG15" 
-#define INPUT_5S     "PE14" 
-#define INPUT_6S     "PH13"
-#define INPUT_7S     "PF2" 
-#define INPUT_8S     "PE12"  
+#define OUTPUT_1     (103)    //PG7 
+#define OUTPUT_2     (75)     //PE11 
+#define OUTPUT_3     (64)     //PE0   
+#define OUTPUT_4     (63)     //PD15 
+#define OUTPUT_5     (130)    //PI2
+#define OUTPUT_6     (45)     //PC13 
+#define OUTPUT_7     (74)     //PE10 
+#define OUTPUT_8     (62)     //PD14
+
 //LED PORT DEFINED
-#define LED_1       "PE11"
-#define LED_2       "PH10" 
-#define LED_3       "PD14" 
-#define LED_4       "PD4"
-#define LED_5       "PE0"
-#define LED_6       "PE7"
-#define LED_7       "PD15"
-#define LED_8       "PE15"
-#define ALARM_PORT  "PF1"
-#define SYSTEM_LED  "PF3"
+#define LED_1        (116)   //PH4
+#define LED_2        (50)    //PD2
+#define LED_3        (60)    //PD12
+#define LED_4        (128)   //PI0
+#define LED_5        (135)   //PI7 
+#define LED_6        (40)    //PC8
+#define LED_7        (72)    //PE8
+#define LED_8        (108)   //PG12
+
+#define ALARM_PORT   (73)    //PE9
+#define SYSTEM_LED   (124)   //PH12
+
+#define OUTPUT_1S     "PG7" 
+#define OUTPUT_2S     "PE11"
+#define OUTPUT_3S     "PE0"
+#define OUTPUT_4S     "PD15" 
+#define OUTPUT_5S     "PI2"
+#define OUTPUT_6S     "PC13"
+#define OUTPUT_7S     "PE10" 
+#define OUTPUT_8S     "PD14" 
+//LED PORT DEFINED
+#define LED_1S        "PH4"
+#define LED_2S        "PD2"  
+#define LED_3S        "PD12"  
+#define LED_4S        "PI0"
+#define LED_5S        "PI7"
+#define LED_6S        "PC8"
+#define LED_7S        "PE8"
+#define LED_8S        "PG12"
+#define ALARM_PORTS   "PE9"
+#define SYSTEM_LEDS   "PH12"
+
+const char *gpio_out_s[] = {OUTPUT_1S,OUTPUT_2S,OUTPUT_3S,OUTPUT_4S,OUTPUT_5S,OUTPUT_6S,OUTPUT_7S,OUTPUT_8S};
+const char *gpio_led_s[] = {LED_1S,LED_2S,LED_3S,LED_4S,LED_5S,LED_6S,LED_7S,LED_8S,ALARM_PORTS,SYSTEM_LEDS};
 
 #define NAME_MAX_LEN      79
 #define NOTE_MAX_LEN      298
@@ -424,11 +446,11 @@ void exe_shell_cmd(const char *cmd);
 int FormatNetBIOSName(char *name);
 void strupr(char *str);
 
-void SetBit(unsigned char *a, int i);
-void ClearBit(unsigned char *a, int i);
-char IsSet(const char a, int i);
+void set_bit(unsigned char *a, int i);
+void clear_bit(unsigned char *a, int i);
+char is_set(const unsigned char a, int i);
 void configdefault(void);
-unsigned char get_input_status(void);
-int gpio_get_level(char *port, char *level);
+unsigned char get_output_status(void);
+int gpio_get_level(const char *port, char *level);
 
 #endif /* RLH_H */

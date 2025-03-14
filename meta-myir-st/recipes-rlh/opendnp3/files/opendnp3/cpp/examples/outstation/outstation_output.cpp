@@ -33,6 +33,8 @@ Usage:
 #include <opendnp3/outstation/OutstationStackConfig.h>
 #include <opendnp3/app/ControlRelayOutputBlock.h>
 #include <opendnp3/outstation/IOutstationApplication.h>
+#include <opendnp3/channel/IChannelListener.h>
+#include <atomic>
 #include <mysql/mysql.h>
 #include <thread>
 #include <chrono>
@@ -43,8 +45,79 @@ Usage:
 #include <mutex>
 #include <utility>
 
+#include <fstream>
+#include <stdint.h>
+#include <stdlib.h>
+#include <stdio.h>
+#include <unistd.h>   
+#include <ctype.h>    
+#include <fcntl.h>
+#include <sys/types.h>
+#include <sys/param.h>
+#include <sys/stat.h>
+#include <sys/socket.h>
+#include <sys/ioctl.h>
+#include <signal.h>
+#include <sys/time.h>
+#include <curses.h>
+
 using namespace std;
 using namespace opendnp3;
+
+
+#define OUTPUT_1     (103)    //PG7 
+#define OUTPUT_2     (75)     //PE11 
+#define OUTPUT_3     (64)     //PE0   
+#define OUTPUT_4     (63)     //PD15 
+#define OUTPUT_5     (130)    //PI2
+#define OUTPUT_6     (45)     //PC13 
+#define OUTPUT_7     (74)     //PE10 
+#define OUTPUT_8     (62)     //PD14
+
+//LED PORT DEFINED
+#define LED_1        (116)   //PH4
+#define LED_2        (50)    //PD2
+#define LED_3        (60)    //PD12
+#define LED_4        (128)   //PI0
+#define LED_5        (135)   //PI7 
+#define LED_6        (40)    //PC8
+#define LED_7        (72)    //PE8
+#define LED_8        (108)   //PG12
+
+#define ALARM_PORT   (73)    //PE9
+#define SYSTEM_LED   (124)   //PH12
+
+#define OUTPUT_1S     "PG7" 
+#define OUTPUT_2S     "PE11"
+#define OUTPUT_3S     "PE0"
+#define OUTPUT_4S     "PD15" 
+#define OUTPUT_5S     "PI2"
+#define OUTPUT_6S     "PC13"
+#define OUTPUT_7S     "PE10" 
+#define OUTPUT_8S     "PD14" 
+//LED PORT DEFINED
+#define LED_1S        "PH4"
+#define LED_2S        "PD2"  
+#define LED_3S        "PD12"  
+#define LED_4S        "PI0"
+#define LED_5S        "PI7"
+#define LED_6S        "PC8"
+#define LED_7S        "PE8"
+#define LED_8S        "PG12"
+#define ALARM_PORTS   "PE9"
+#define SYSTEM_LEDS   "PH12"
+
+const char *gpio_out_s[] = {OUTPUT_1S,OUTPUT_2S,OUTPUT_3S,OUTPUT_4S,OUTPUT_5S,OUTPUT_6S,OUTPUT_7S,OUTPUT_8S};
+const char *gpio_led_s[] = {LED_1S,LED_2S,LED_3S,LED_4S,LED_5S,LED_6S,LED_7S,LED_8S,ALARM_PORTS,SYSTEM_LEDS};
+
+struct State
+{
+    uint32_t count = 0;
+    double value = 0;
+    std::array<bool, 8> binary = {false};  // Array to hold the states of 8 binary channels
+    std::array<DoubleBit, 8> dbit = {DoubleBit::DETERMINED_OFF};  // For double-bit if needed
+    uint8_t octetStringValue = 1;
+};
 
 //using namespace asiopal;
 //using namespace openpal;
@@ -73,20 +146,201 @@ struct DNPParameters
     }
 };
 
-std::pair<DNPParameters,bool> checkdnpupdated(const DNPParameters& pre);
+std::pair<DNPParameters,bool> check_dnp_updated(const DNPParameters& pre);
 
 DatabaseConfig ConfigureDatabase(const DNPParameters& pre);
 
 TLSConfig tlsConfig(
-    "/etc/ssl/certs/ca.crt",
-    "/etc/ssl/certs/server.crt",
-    "/etc/ssl/certs/server.key"
+    "/etc/ssl/dnp/certs/ca.crt",
+    "/etc/ssl/dnp/certs/server.crt",
+    "/etc/ssl/dnp/certs/server.key"
 );
+
+//****************************************************************************
+//  Function:
+//      int    gpio_set_level
+// 
+//  Summary:    set the gpio level         
+//  Input:          number        --  gpio number integer value. eg.gpio3_7 = 3*32+7
+//                  level         --  set gpio level. 1: high; 0: low. 
+//  Output:          
+//  Return:         int           --  return the result
+//  Others:         NONE
+// *************************************************************************
+int gpio_set_level(const char *port, int level)
+{
+    int  ret = 0;
+    int  fd;
+    char value_path[255] = { '\0' };
+    char value;
+    char value_verify;
+    //dbg_printf("gpio_set_level\n");
+    sprintf(value_path, "/sys/class/gpio/%s/value", port);
+    fd = open(value_path, O_RDWR);
+    if (fd < 0) {
+        //dbg_perror("open gpio value");
+        return -1;
+    }
+    if(level == 1){
+        value = '1';
+    }
+    else if(level == 0){
+        value = '0';
+    }
+
+    write(fd, &value, 1);
+    if (ret < 0) {
+        //dbg_perror("write gpio level");
+        return -1;
+    }
+
+    close(fd);
+    fd = open(value_path, O_RDWR);
+    if (fd < 0) {
+        //dbg_perror("open gpio value");
+        return -1;
+    }
+
+    if (read(fd, &value_verify, 1) < 1) {
+        //dbg_perror("read value back");
+        close(fd);
+        return -1;
+    }
+
+    if ((value - value_verify)!=0) {
+        //dbg_printf("set value failed\n");
+        close(fd);
+        return -1;
+    }
+
+    close(fd);
+    return 0;
+}
+
+bool is_bit_set(int number, int bit_position) {
+    return (number & (1 << bit_position)) != 0;
+}
+
+//****************************************************************************
+//  Function:
+//       void set_bit(char *a, int i)
+//    void clear_bit(char *a, int i)
+//    char is_set(const char a, int i)
+//  Summary:    Bitwise operation.
+//  Description:        
+//  PreCondition: None
+//  parameters: None
+//  Remarks:
+//     None.
+// *************************************************************************
+void set_bit(unsigned char *a, int i)
+{
+    *a |= (1<<i);
+}
+
+
+void clear_bit(unsigned char *a, int i)
+{   
+    *a &= (~(1<<i));    
+}
+
+//******************************************************************************
+//  Function:       gpio_get_level
+//  Description:    get the gpio level
+//  Input:          number --  gpio number integer value. eg. gpio3_7 = 3*32+7
+//                  level  --  1: high; 0: low. 
+//  Output:          
+//  Return:         int    --  return the result
+//  Others:         NONE
+//*******************************************************************************
+int gpio_get_level(const char *port, char *level)
+{
+    int  ret = 0;
+    int  fd;
+    char value_path[255] = { '\0' };
+
+    sprintf(value_path, "/sys/class/gpio/%s/value", port);
+    fd = open(value_path, O_RDWR);
+    if (fd < 0) {
+        //dbg_perror("open gpio value");
+        return -1;
+    }
+
+    ret = read(fd, level, 1);
+    if ( ret < 1) {
+        //dbg_perror("read value back");
+        close(fd);
+        return -1;
+    }
+    close(fd);
+    return ret;
+}
+
+//******************************************************************************
+//  Function:       void get_io_status(void)
+//  Description:    Get input sensor status by reading the GPIOs
+//  Input:          None
+//  Output:         None
+//  Return:         none
+//  Others:         NONE
+//******************************************************************************
+unsigned char get_io_status(void)
+{
+    int  i;
+    int  ret;
+    unsigned char currentvalue = 0;
+    
+    // read back level '0': low; '1': high
+    char clevel = 0;
+    currentvalue = 0;
+    for (i=0; i<8; i++) 
+    {
+        clevel = '0';
+        ret = gpio_get_level(gpio_out_s[i], &clevel);
+        if (ret < 0) {
+            continue;
+        }
+        
+        if(clevel == '0')  // physical ON
+        {
+            clear_bit(&currentvalue, i);
+        }
+        else if (clevel == '1') //physical OFF
+        {
+            set_bit(&currentvalue, i);
+        }
+    }
+    return currentvalue;
+}
 
 // Configure the database for 8 binary outputs
 DatabaseConfig ConfigureDatabase(size_t num_outputs)
 {
     DatabaseConfig config;
+    for (size_t i = 0; i < num_outputs; ++i)
+    {
+        config.binary_input[i].svariation = StaticBinaryVariation::Group1Var2;
+        config.binary_input[i].evariation = EventBinaryVariation:: Group2Var2;
+        //switch (dnp_parameters.bi_class) {
+        //    case 0:
+        //       config.binary_input[i].clazz = PointClass::Class0; 
+        //       break;
+        //    case 1:
+        //       config.binary_input[i].clazz = PointClass::Class1; 
+        //       break;
+        //    case 2:
+        //       config.binary_input[i].clazz = PointClass::Class2; 
+        //       break;
+        //    case 3:
+        //       config.binary_input[i].clazz = PointClass::Class3; 
+        //       break;
+        //    default:
+        //       config.binary_input[i].clazz = PointClass::Class1; 
+        //       break;
+        //}
+        config.binary_input[i].clazz = PointClass::Class1;
+    }
+    
 
     for (size_t i = 0; i < num_outputs; ++i)
     {
@@ -101,14 +355,14 @@ DatabaseConfig ConfigureDatabase(size_t num_outputs)
 
 //***************************************************************************
 //  Function:
-// 	  void checkdnpupdated(MYSQL mysql)
+// 	  void check_dnp_updated(MYSQL mysql)
 //  Summary:	check recent dhp parameter changed
 //  Description: None	
 //  PreCondition: None
 //  parameters: None
 //  Remarks:  check and update DNP parameters from MySQL
 // ************************************************************************
-std::pair<DNPParameters,bool> checkdnpupdated(const DNPParameters& pre)
+std::pair<DNPParameters,bool> check_dnp_updated(const DNPParameters& pre)
 {
 	MYSQL     mysql;
 	MYSQL_RES *res;
@@ -206,6 +460,8 @@ public:
                           IUpdateHandler& handler,
                           OperateType opType) override
     {
+        MYSQL     mysql;
+        
         if (index >= binary_outputs.size())
         {
             return CommandStatus::OUT_OF_RANGE; // Index out of range
@@ -213,197 +469,187 @@ public:
 
         // Lock the mutex to ensure thread-safe access to binary_outputs
         std::lock_guard<std::mutex> lock(mutex);
-
+        
+        mysql_init(&mysql); 
+	    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL, 0))
+	    {
+	       mysql_close(&mysql);  //close mysql connection
+           return CommandStatus::NOT_SUPPORTED; // Unsupported command
+	    }
+         
+	    mysql_query(&mysql, "use smart_db;"); 
+        
+        char query[200];
+        
         // Handle commands
-        if (command ==  OperationType::LATCH_ON)
+        if (command.opType ==  OperationType::LATCH_ON)
         {
             binary_outputs[index] = true;
+            gpio_set_level(gpio_led_s[index], 1) ;  //setup Channel LED
+            gpio_set_level(gpio_out_s[index], 1) ;  //setup Relay
+            sprintf(query, "INSERT INTO event_log (log_text) VALUES ('Relay %d was latched ON by DNP3 Master');", index+1);
+            mysql_query(&mysql, query);
+            sprintf(query, "UPDATE output SET status=1 WHERE id=%d",index);
+            mysql_query(&mysql, query);
+            mysql_query(&mysql, "UPDATE updated SET status=1;");
         }
-        else if (command ==  OperationType::LATCH_OFF)
+        else if (command.opType ==  OperationType::LATCH_OFF)
         {
             binary_outputs[index] = false;
+            gpio_set_level(gpio_led_s[index], 0) ;  //setup Channel LED
+            gpio_set_level(gpio_out_s[index], 0) ;  //setup Relay
+            sprintf(query, "INSERT INTO event_log (log_text) VALUES ('Relay %d was latched OFF by DNP3 Master');", index+1);
+            mysql_query(&mysql, query);
+            sprintf(query, "UPDATE output SET status=0 WHERE id=%d",index);
+            mysql_query(&mysql, query);
+            mysql_query(&mysql, "UPDATE updated SET status=1;");
         }
-        else if (command ==  OperationType::PULSE_ON)
+        else if (command.opType ==  OperationType::PULSE_ON)
         {
             HandlePulse(index, true, command.onTimeMS);
+            sprintf(query, "INSERT INTO event_log (log_text) VALUES ('Relay %d was pulsed On by DNP3 Master');", index+1);
+            mysql_query(&mysql, query);
         }
-        else if (command ==  OperationType::PULSE_OFF)
+        else if (command.opType ==  OperationType::PULSE_OFF)
         {
-            HandlePulse(index, false, command.onTimeMS);
+            HandlePulse(index, false, command.offTimeMS);
+            sprintf(query, "INSERT INTO event_log (log_text) VALUES ('Relay %d was pulsed Off by DNP3 Master');", index+1);
+            mysql_query(&mysql, query);
         }
         else
         {
+            mysql_close(&mysql);  //close mysql connection
             return CommandStatus::NOT_SUPPORTED; // Unsupported command
         }
-
+        mysql_query(&mysql, "DELETE FROM event_log WHERE id NOT IN (SELECT id FROM ( SELECT id FROM event_log ORDER BY id DESC LIMIT 150)a);"); 
+        mysql_close(&mysql);
         //cout << "Binary output [" << index << "] set to " << (binary_outputs[index] ? "ON" : "OFF") << endl;
-        
         // Call handler to notify about the change (if necessary)
         //handler.Update(index);
-
         return CommandStatus::SUCCESS;
     }
 
     // Provide access to binary outputs
     const vector<bool>& GetBinaryOutputs() const
     {
+        std::lock_guard<std::mutex> lock(mutex);  // Ensure thread safety
+        if (firsttime)
+        {
+            MYSQL mysql;
+            MYSQL_RES* res;
+            MYSQL_ROW row;
+            mysql_init(&mysql);
+            if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+            {
+                mysql_close(&mysql);
+                return binary_outputs;  // Return current state if DB connection fails
+            } 
+            
+            if (mysql_query(&mysql, "SELECT status FROM output;") == 0)
+            {
+                res = mysql_store_result(&mysql);
+                if (res)
+                {
+                    size_t i = 0;
+                    while ((row = mysql_fetch_row(res)) && i < binary_outputs.size())
+                    {
+                        binary_outputs[i] = (row[0] != NULL) ? (atoi(row[0]) != 0) : false;
+                        i++;
+                    }
+                    mysql_free_result(res);
+                }
+            }
+
+            mysql_close(&mysql);                
+            firsttime = false;  // Mark as initialized  
+        }
+        
         return binary_outputs;
     }
 
 private:
-    vector<bool> binary_outputs;
+    mutable vector<bool> binary_outputs;
     mutable std::mutex mutex; // Mutex to ensure thread-safe access
+    mutable bool firsttime = true;  // **Define `firsttime` properly**
 
     void HandlePulse(uint16_t index, bool state, uint32_t duration_ms)
     {
         // Set the state and schedule a reset after the pulse duration
         binary_outputs[index] = state;
-        std::thread([this, index, state, duration_ms]() {
-            std::this_thread::sleep_for(std::chrono::milliseconds(duration_ms));
+        
+        gpio_set_level(gpio_led_s[index], state) ;  //setup Channel LED
+        gpio_set_level(gpio_out_s[index], state) ;  //setup Relay
+        
+        std::this_thread::sleep_for(std::chrono::milliseconds(duration_ms));
+        
+        binary_outputs[index] = !state;
+        gpio_set_level(gpio_led_s[index], !state) ;  //setup Channel LED
+        gpio_set_level(gpio_out_s[index], !state) ;  //setup Relay
 
-            // Lock the mutex to ensure thread-safe reset
-            std::lock_guard<std::mutex> lock(mutex);
-            binary_outputs[index] = !state;
-
-            //cout << "Binary output [" << index << "] pulse completed, reset to " << (binary_outputs[index] ? "ON" : "OFF") << endl;
-        }).detach();
+        //cout << "Binary output [" << index << "] pulse completed, reset to " << (binary_outputs[index] ? "ON" : "OFF") << endl;
     }
 };
 
-/*****
-class CustomOutstationApplication : public IOutstationApplication {
+class CustomChannelListener : public opendnp3::IChannelListener
+{
 public:
-    CustomOutstationApplication() {
-        for (uint16_t i = 0; i < 8; ++i) {
-            binaryOutputStatus[i] = BinaryOutputStatus(false, Flags(0x01), DNPTime(0));
+    CustomChannelListener() : isMasterConnected(false) {}
+
+    void OnStateChange(opendnp3::ChannelState state) override
+    {
+        if (state == opendnp3::ChannelState::OPEN)
+        {
+            isMasterConnected.store(true);
+            std::cout << "Master Connected!" << std::endl;
+        }
+        else
+        {
+            isMasterConnected.store(false);
+            std::cout << "Master Disconnected!" << std::endl;
         }
     }
 
-    bool SupportsWriteAbsoluteTime() override { return false; }
-    bool SupportsWriteTimeAndInterval() override { return false; }
-    bool SupportsAssignClass() override { return false; }
-
-    CommandStatus Select(const ControlRelayOutputBlock& command, uint16_t index) override {
-        if (index >= 8) {
-            return CommandStatus::OUT_OF_RANGE;
-        }
-
-        if (!IsSupportedCommand(command)) {
-            return CommandStatus::NOT_SUPPORTED;
-        }
-
-        std::cout << "Select received for index: " << index << " with command: " << CommandModeToString(command.functionCode) << "\n";
-        selectedCommands[index] = command;
-        return CommandStatus::SUCCESS;
+    bool IsMasterConnected() const
+    {
+        return isMasterConnected.load();
     }
-
-    CommandStatus Operate(const ControlRelayOutputBlock& command, uint16_t index) override {
-        auto it = selectedCommands.find(index);
-        if (it == selectedCommands.end() || it->second != command) {
-            return CommandStatus::NO_SELECT;
-        }
-
-        if (index >= 8) {
-            return CommandStatus::OUT_OF_RANGE;
-        }
-
-        ExecuteCommand(command, index);
-        selectedCommands.erase(index);
-        return CommandStatus::SUCCESS;
-    }
-
-    void ExecuteCommand(const ControlRelayOutputBlock& command, uint16_t index) {
-        bool status = binaryOutputStatus[index].value;
-        switch (command.functionCode) {
-            case OperationType::LATCH_ON:
-                status = true;
-                break;
-            case OperationType::LATCH_OFF:
-                status = false;
-                break;
-            case OperationType::PULSE_ON:
-                status = true;
-                SchedulePulseOff(index, command.onTimeMS);
-                break;
-            case OperationType::PULSE_OFF:
-                status = false;
-                SchedulePulseOn(index, command.offTimeMS);
-                break;
-            default:
-                break;
-        }
-
-        binaryOutputStatus[index] = BinaryOutputStatus(status, Flags(0x01), DNPTime(0));
-        UpdateBinaryOutputStatus(index);
-        std::cout << "Operate executed for index: " << index << " with status: " << status << "\n";
-    }
-
-    void SchedulePulseOff(uint16_t index, uint32_t delay) {
-        std::thread(this, index, delay {
-            std::this_thread::sleep_for(std::chrono::milliseconds(delay));
-            binaryOutputStatus[index] = BinaryOutputStatus(false, Flags(0x01), DNPTime(0));
-            UpdateBinaryOutputStatus(index);
-            std::cout << "Pulse Off executed for index: " << index << " after delay: " << delay << "ms\n";
-        }).detach();
-    }
-
-    void SchedulePulseOn(uint16_t index, uint32_t delay) {
-        std::thread(this, index, delay {
-            std::this_thread::sleep_for(std::chrono::milliseconds(delay));
-            binaryOutputStatus[index] = BinaryOutputStatus(true, Flags(0x01), DNPTime(0));
-            UpdateBinaryOutputStatus(index);
-            std::cout << "Pulse On executed for index: " << index << " after delay: " << delay << "ms\n";
-        }).detach();
-    }
-
-    void UpdateBinaryOutputStatus(uint16_t index) {
-        UpdateBuilder builder;
-        builder.Update(binaryOutputStatus[index], index);
-        if (outstation) {
-            outstation->Apply(builder.Build());
-        }
-    }
-
-    void SetOutstation(Outstation* out) { outstation = out; }
 
 private:
-    bool IsSupportedCommand(const ControlRelayOutputBlock& command) {
-        switch (command.functionCode) {
-            case OperationType::LATCH_ON:
-            case OperationType::LATCH_OFF:
-            case OperationType::PULSE_ON:
-            case OperationType::PULSE_OFF:
-                return true;
-            default:
-                return false;
-        }
-    }
-
-    std::string CommandModeToString(OperationType mode) {
-        switch (mode) {
-            case OperationType::LATCH_ON:
-                return "LATCH_ON";
-            case OperationType::LATCH_OFF:
-                return "LATCH_OFF";
-            case OperationType::PULSE_ON:
-                return "PULSE_ON";
-            case OperationType::PULSE_OFF:
-                return "PULSE_OFF";
-            default:
-                return "UNKNOWN";
-        }
-    }
-
-    std::map<uint16_t, ControlRelayOutputBlock> selectedCommands;
-    std::map<uint16_t, BinaryOutputStatus> binaryOutputStatus;
-    Outstation* outstation = nullptr;
+    std::atomic<bool> isMasterConnected;
 };
-****/
+
+
+void write_connection_state_to_db(bool state)
+{
+	MYSQL     mysql;
+	MYSQL_RES *res;
+    MYSQL_ROW row;
+    
+    char query[200];
+    
+	mysql_init(&mysql); 
+	if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL, 0))
+	{
+	   mysql_close(&mysql);  //close mysql connection
+       return;  // Return valid struct and true
+	}
+     
+	mysql_query(&mysql, "use smart_db;");
+    sprintf(query,"UPDATE dnp SET connection=%d", state);    
+    mysql_query(&mysql,query);
+    mysql_close(&mysql);  //close mysql connection
+}
+
+
 int main()
 {
+    bool cur_master_connected = false, pre_master_connected = true;
     // Initialize struct with designated initializers
     DNPParameters pre_params{false, 20000, false, 3, 1, 5000, false};
     std::pair<DNPParameters,bool> db_result;
+    
+    auto channelListener = std::make_shared<CustomChannelListener>();
+    State state;
     
     // Number of binary outputs
     const size_t num_binary_outputs = 8;
@@ -414,7 +660,9 @@ int main()
     auto application = DefaultOutstationApplication::Create();
     auto config = ConfigureDatabase(num_binary_outputs);
     
-    db_result =  checkdnpupdated(pre_params);
+    unsigned char pre_io_status=0xff, cur_io_status=0xff;
+    
+    db_result =  check_dnp_updated(pre_params);
     pre_params = db_result.first;
     
     while (true)
@@ -436,7 +684,8 @@ int main()
                                                    logLevels, 
                                                    ServerAcceptMode::CloseExisting, 
                                                    IPEndpoint("0.0.0.0", db_result.first.port),
-                                                   PrintingChannelListener::Create());
+                                                   channelListener
+                                                   );                               
                 }
                 catch(const std::exception& e)
                 {
@@ -452,7 +701,8 @@ int main()
                                                    ServerAcceptMode::CloseExisting, 
                                                    IPEndpoint("0.0.0.0", db_result.first.port),
                                                    tlsConfig,
-                                                   PrintingChannelListener::Create());
+                                                   channelListener
+                                                   );                               
                 }
                 catch(const std::exception& e)
                 {
@@ -466,9 +716,21 @@ int main()
             // Configure the stack with event buffer specific to output types
             stackConfig.outstation.eventBufferConfig.maxBinaryOutputStatusEvents = 10; // For binary output events
             //stackConfig.outstation.eventBufferConfig = EventBufferConfig::AllTypes(10);
-            stackConfig.outstation.params.allowUnsolicited = db_result.first.unsolicited;
+            stackConfig.outstation.eventBufferConfig = EventBufferConfig::AllTypes(100);
+            
             stackConfig.link.LocalAddr = db_result.first.local_addr;; // Local DNP3 address
             stackConfig.link.RemoteAddr = db_result.first.remote_addr; // Remote DNP3 address
+            
+            if (db_result.first.unsolicited) {
+                stackConfig.outstation.params.allowUnsolicited = true;
+                stackConfig.outstation.params.unsolClassMask = ClassField::AllEventClasses();
+                stackConfig.outstation.params.typesAllowedInClass0 = StaticTypeBitField::AllTypes();
+                stackConfig.outstation.params.unsolConfirmTimeout = TimeDuration::Seconds(10);
+                stackConfig.outstation.params.numUnsolRetries = NumRetries::Infinite();
+            }
+            else {
+                stackConfig.outstation.params.allowUnsolicited = false;    
+            }
 
             // You can override the default link layer settings here
             // in this example we've changed the default link layer addressing
@@ -490,23 +752,44 @@ int main()
             
             while (true)
             {
-               this_thread::sleep_for(chrono::seconds(1));
-               
-               // Optionally send updates (e.g., binary output status)
-               UpdateBuilder builder;
-               for (size_t i = 0; i < num_binary_outputs; ++i)
-               {
-                   builder.Update(BinaryOutputStatus(commandHandler->GetBinaryOutputs()[i], Flags(0x01), application->Now()), static_cast<uint16_t>(i));
-               }
-               
-               outstation->Apply(builder.Build());               
+                
+                cur_io_status = get_io_status();
+                if (cur_io_status != pre_io_status) {
+                    pre_io_status= cur_io_status;
+                    UpdateBuilder builder;
+                    for (size_t i = 0; i < 8; ++i)
+                    {
+                        state.binary[i] = (cur_io_status & (1 << i)) != 0;  // Set binary state based on bit position
+                        builder.Update(BinaryOutputStatus(commandHandler->GetBinaryOutputs()[i], Flags(0x80 | state.binary[i]), application->Now()), i, EventMode::Force);
+                    }
+                    outstation->Apply(builder.Build());
+                }
+                else {
+                    std::this_thread::sleep_for(std::chrono::milliseconds(100)); // Adjust the duration as needed
+                } 
 
-               db_result = checkdnpupdated(pre_params);
+               db_result = check_dnp_updated(pre_params);
                if (db_result.second)  //parameters changed, need to reconfigure outstation ans restart
                {
                    pre_params = db_result.first;
                    //cout << "params changed! shutdown outstation!" << endl;
                    break;
+               }
+               
+               if (channelListener->IsMasterConnected())
+               {
+                   //std::cout << "Master is currently connected!" << std::endl;
+                   cur_master_connected = true;
+               }
+               else
+               {
+                   //std::cout << "No master connection." << std::endl;
+                   cur_master_connected = false;
+               }
+               if (cur_master_connected != pre_master_connected) 
+               {
+                   pre_master_connected = cur_master_connected;
+                   write_connection_state_to_db(pre_master_connected);
                }
                std::this_thread::sleep_for(std::chrono::milliseconds(1000)); // Adjust the duration as needed
             }

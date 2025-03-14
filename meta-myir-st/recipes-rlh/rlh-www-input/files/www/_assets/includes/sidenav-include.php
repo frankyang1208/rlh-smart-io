@@ -332,7 +332,7 @@ else if ($page == '/network-hostname.php') {
                     ?>
                     </a>
                 </li>
-                <li><a href="snmp-traps.php">&nbsp;&nbsp;&nbsp;- SNMP Traps
+                <li><a href="snmp-traps.php">&nbsp;&nbsp;&nbsp;- Trap Notifications
                     <?php
                         if ($current_page == 22) {
                             echo ' <i class="fa fa-fw fa-check"></i>';}

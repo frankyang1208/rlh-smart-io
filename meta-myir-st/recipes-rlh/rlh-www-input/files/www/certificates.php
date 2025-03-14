@@ -312,6 +312,7 @@ mysqli_close($con);
                         <br>
                         <div class="alert alert-warning alert-dismissible">
                     	   Generate a new set of self-signed certificates and will replace the previous ones, it will take a few seconds.
+                           <button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">×</span></button>
                         </div>                        
                     </form>
 		        </div>
@@ -365,6 +366,7 @@ mysqli_close($con);
                         <br>
                         <div class="alert alert-warning alert-dismissible">
                     	   Certificates and keys file names must be: ca.key, ca.crt, server.key, server.crt, client.key, client.crt. After uploading the previous files will be replaced.
+                           <button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">×</span></button>
                         </div>
                     </form>
 					<br>

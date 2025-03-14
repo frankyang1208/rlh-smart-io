@@ -17,7 +17,6 @@ SRC_URI = " \
         file://rc.local \
         file://check-8021x-status.py \
         file://smart_db.sql \
-        file://dp83869.conf \
         "          
 S = "${WORKDIR}"
 
@@ -34,8 +33,8 @@ do_install (){
     install -m 0655 ${S}/10-eth0.network ${D}/etc/systemd/network/
     install -m 0655 ${S}/10-eth1.network ${D}/etc/systemd/network/
     
-    install -d ${D}/etc/modules-load.d
-    install -m 0655 ${S}/dp83869.conf ${D}/etc/modules-load.d/
+    #install -d ${D}/etc/modules-load.d
+    #install -m 0655 ${S}/dp83869.conf ${D}/etc/modules-load.d/
      
     
     install -d ${D}${bindir}

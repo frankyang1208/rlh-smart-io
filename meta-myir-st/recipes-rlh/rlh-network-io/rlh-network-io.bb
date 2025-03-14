@@ -1,0 +1,78 @@
+SUMMARY = "Using Systemd-network to set static ip"
+
+DESCRIPTION = "Using Systemd-network to set static ip"
+LICENSE = "MIT"
+LIC_FILES_CHKSUM = "file://${COMMON_LICENSE_DIR}/MIT;md5=0835ade698e0bcf8506ecda2f7b4f302"
+PV = "0.1"
+PR = "v1"
+
+SRC_URI = " \
+        file://licenses/GPL-2 \
+        file://10-eth0.network  \
+	file://10-eth1.network  \
+        file://hostname  \
+        file://hosts  \
+        file://wpa_supplicant-eth0.service \
+        file://wpa_supplicant-eth1.service  \
+        file://rc.local \
+        file://check-8021x-status.py \
+        file://smart_db.sql \
+        "          
+S = "${WORKDIR}"
+
+inherit systemd
+
+do_install (){
+    install -d ${D}/etc
+    install -m 0655 ${S}/hostname ${D}/etc/
+    install -m 0655 ${S}/hosts ${D}/etc/
+    install -m 0755 ${S}/rc.local ${D}/etc/
+    install -m 0755 ${S}/smart_db.sql ${D}/etc/
+    
+    install -d ${D}/etc/systemd/network
+    install -m 0655 ${S}/10-eth0.network ${D}/etc/systemd/network/
+    install -m 0655 ${S}/10-eth1.network ${D}/etc/systemd/network/
+    
+    install -d ${D}${bindir}
+    install -m 0755 ${S}/check-8021x-status.py ${D}${bindir}/check-8021x-status.py
+    
+    install -d ${D}${systemd_system_unitdir}
+    install -m 0644 ${S}/wpa_supplicant-eth0.service ${D}${systemd_system_unitdir}/
+    install -m 0644 ${S}/wpa_supplicant-eth1.service ${D}${systemd_system_unitdir}/
+    
+    install -d ${D}/etc/wpa_supplicant/
+    
+    #install -d ${D}/etc/radiusclient/
+    #install -m 0644 ${S}/radiusclient.conf ${D}/etc/radiusclient/
+    #install -m 0644 ${S}/servers ${D}/etc/radiusclient/
+    
+    # Create tmpfiles.d configuration to handle /var/log/radiusclient
+    install -d ${D}${sysconfdir}/tmpfiles.d
+    #echo "d /var/log/radiusclient 0755 root root -" > ${D}${sysconfdir}/tmpfiles.d/radiusclient.conf
+    #echo "f /var/log/radiusclient/radiusclient.log 0644 root root -" >> ${D}${sysconfdir}/tmpfiles.d/radiusclient.conf
+    
+    # Create tmpfiles.d configuration to handle /var/log/wpa_supplicant
+    echo "d /var/log/wpa_supplicant 0755 root root -" > ${D}${sysconfdir}/tmpfiles.d/wpa_supplicant.conf
+    echo "f /var/log/wpa_supplicant/wpa_supplicant.log 0644 root root -" >> ${D}${sysconfdir}/tmpfiles.d/wpa_supplicant.conf
+}
+
+SYSTEMD_SERVICE:${PN} = "wpa_supplicant-eth0.service wpa_supplicant-eth1.service"
+SYSTEMD_AUTO_ENABLE = "disable"
+
+FILES:${PN} += " \
+             /etc/hostname  \
+             /etc/hosts  \
+             /etc/rc.local  \
+             /etc/smart_db.sql  \
+             /etc/wpa_supplicant/  \
+             /etc/systemd/network/10-eth0.network \
+             /etc/systemd/network/10-eth1.network \
+             ${bindir}/check-8021x-status.py \
+             ${systemd_system_unitdir}/wpa_supplicant-eth0.service \
+             ${systemd_system_unitdir}/wpa_supplicant-eth1.service \
+             ${sysconfdir}/tmpfiles.d/wpa_supplicant.conf \
+             "              
+             
+INSANE_SKIP:${PN} += "file-rdeps"
+RDEPENDS:${PN} = ""
+

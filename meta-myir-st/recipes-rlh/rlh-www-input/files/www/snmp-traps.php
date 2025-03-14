@@ -111,7 +111,7 @@ else {
 
 <?php require '_assets/includes/head-include.php'; ?>
 
-    <title>SNMP Traps</title>
+    <title>SNMP Traps Notification</title>
 </head>
 <body class="bg-light">
 
@@ -123,7 +123,7 @@ else {
 
         <div class="content p-4">
         	
-            <h2 class="mb-4">SNMP Traps Configuration</h2>
+            <h2 class="mb-4">SNMP Traps Notification</h2>
             
             <div class="error_message">
                 <p>
@@ -148,7 +148,13 @@ else {
             
             <!-- form -->
 			<div class="card mb-4">
+		        <!--
+                <div class="card-header bg-white font-weight-bold">
+		            SNMP Traps Configuration
+		        </div>
+		        -->
 		        <div class="card-body">
+                    
 		            <form action="_assets/admin/admin-snmp-traps.php"  method="post">
 		                <div class="form-group row mb-0">
 		                    <div class="col-sm-2"></div>
@@ -163,61 +169,47 @@ else {
 		                </div>
                         
                         <div class="form-group row">
-		                    <label class="col-sm-2 col-form-label">Host Server 1</label>
-		                    <div class="col-sm-10"> </div>
-		                </div>
-                        
-                        <div class="form-group row">
-		                    <label for="snmp_traps_host_server_1_address" class="col-sm-2 col-form-label">Address:</label>
+		                    <label for="snmp_traps_host_server_1_address" class="col-sm-2 col-form-label">Host Server 1 Address:</label>
 		                    <div class="col-sm-10">
 		                        <input type="text" class="form-control" id="snmp_traps_host_server_1_address" name="snmp_traps_host_server_1_address" maxlength="50" value="<?php echo $host_server1_address; ?>">
 		                    </div>
 		                </div>
 		                
 		                <div class="form-group row">
-		                    <label for="snmp_traps_host_server_1_port" class="col-sm-2 col-form-label">Port:</label>
+		                    <label for="snmp_traps_host_server_1_port" class="col-sm-2 col-form-label">Host Server 1 Port:</label>
 		                    <div class="col-sm-10">
 		                        <input type="number" class="form-control" id="snmp_traps_host_server_1_port" name="snmp_traps_host_server_1_port" value="<?php echo $host_server1_port; ?>" min="0" max="65535">
 		                    </div>
 		                </div>
 		                
 		                <div class="form-group row">
-		                    <label for="snmp_traps_community_1" class="col-sm-2 col-form-label">Community:</label>
+		                    <label for="snmp_traps_community_1" class="col-sm-2 col-form-label">Host Server 1 Community:</label>
 		                    <div class="col-sm-10">
 		                        <input type="text" class="form-control" id="snmp_traps_community_1" name="snmp_traps_community_1" maxlength="20" value="<?php echo $snmp_traps_community_1; ?>">
 		                    </div>
 		                </div>
-                        <hr>
                         
                         <div class="form-group row">
-		                    <label class="col-sm-2 col-form-label">Host Server 2</label>
-		                    <div class="col-sm-10"> </div>
-		                </div>
-                        
-                        <div class="form-group row">
-		                    <label for="snmp_traps_host_server_2_address" class="col-sm-2 col-form-label">Address:</label>
+		                    <label for="snmp_traps_host_server_2_address" class="col-sm-2 col-form-label">Host Server 2 Address:</label>
 		                    <div class="col-sm-10">
 		                        <input type="text" class="form-control" id="snmp_traps_host_server_2_address" name="snmp_traps_host_server_2_address" maxlength="50" value="<?php echo $host_server2_address; ?>">
 		                    </div>
 		                </div>
 		                
 		                <div class="form-group row">
-		                    <label for="snmp_traps_host_server_2_port" class="col-sm-2 col-form-label">Port:</label>
+		                    <label for="snmp_traps_host_server_2_port" class="col-sm-2 col-form-label">Host Server 2 Port:</label>
 		                    <div class="col-sm-10">
 		                        <input type="number" class="form-control" id="snmp_traps_host_server_2_port" name="snmp_traps_host_server_2_port" value="<?php echo $host_server2_port; ?>" min="0" max="65535">
 		                    </div>
 		                </div>
 		                
 		                <div class="form-group row">
-		                    <label for="snmp_traps_community_2" class="col-sm-2 col-form-label">Community:</label>
+		                    <label for="snmp_traps_community_2" class="col-sm-2 col-form-label">Host Server 2 Community:</label>
 		                    <div class="col-sm-10">
 		                        <input type="text" class="form-control" id="snmp_traps_community_2" name="snmp_traps_community_2" maxlength="20" value="<?php echo $snmp_traps_community_2; ?>">
 		                    </div>
 		                </div>
-                </div>        
-            </div>
-            <div class="card mb-4"> 
-                <div class="card-body">            
+		                
 		                <div class="form-group row mb-0">
 		                    <div class="col-sm-2"></div>
 		                    <div class="col-sm-10">
@@ -295,17 +287,18 @@ else {
 		                        <input type="text" class="form-control" id="snmp_traps_engineid" name="snmp_traps_engineid" maxlength="20" value="<?php echo $engineid; ?>">
 		                    </div>
                         </div>
-                </div>        
-            </div>            
-            <div class="card mb-4">  
-                <div class="card-body">            
+                        
+                        
                         <div class="card-footer bg-white">
                             <button type="submit" id="save_button" class="btn btn-primary btn-lg" name="submit">Save</button>
                         </div>
-		            </form>    <!-- end form -->
+		                
+		            </form>
 		        </div>
+	        
 	    	</div>
-	    	
+	    	<!-- end form -->
+        
         </div>
         
     </div>
@@ -316,7 +309,6 @@ else {
     //document.getElementById('snmp_traps_security_level').addEventListener('change', toggleSecurityLevel);
     document.getElementById('snmp_enable_v1v2c').addEventListener('change', toggleSnmpv2);
     document.getElementById('snmp_enable_v3').addEventListener('change', toggleSnmpv3);
-    document.getElementById('snmp_traps_security_level').addEventListener('change', toggleSnmpv3);
     
     window.onload = function() {
         toggleSnmpv2();
@@ -348,19 +340,19 @@ else {
             document.getElementById('snmp_trapv3_host_server').disabled = false;
             document.getElementById('snmp_trapv3_port').disabled = false;
             document.getElementById('snmp_traps_engineid').disabled = false;
-            if (securityLevelSelect == 0) {
+            if (securityLevelSelect === "0") {
                 // Disable Auth Algorithm, auth password, Privacy and its password
                 authalgorithmInput.disabled = true;
                 authpasswordInput.disabled = true;
                 privacyalgorithmInput.disabled = true;
                 privacypasswordInput.disabled = true;
-            } else if (securityLevelSelect == 1) {
+            } else if (securityLevelSelect === "1") {
                 // enable Auth Algorithm, auth password; disable Privacy and its password
                 authalgorithmInput.disabled = false;
                 authpasswordInput.disabled = false;
                 privacyalgorithmInput.disabled = true;
                 privacypasswordInput.disabled = true;
-            } else if (securityLevelSelect == 2) {
+            } else if (securityLevelSelect === "2") {
                 //enable all
                 authalgorithmInput.disabled = false;
                 authpasswordInput.disabled = false;

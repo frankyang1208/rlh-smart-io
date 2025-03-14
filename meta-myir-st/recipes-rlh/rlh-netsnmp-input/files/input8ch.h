@@ -8,25 +8,14 @@
 //INPUT PORT DEFINED
 //0  16  32  48  64  80  96  112  128
 //A   B  C   D   E   F   G   H    I
-#define INPUT_1S     "PD1"
-#define INPUT_2S     "PD5"
-#define INPUT_3S     "PD10"
-#define INPUT_4S     "PG15" 
-#define INPUT_5S     "PE14" 
-#define INPUT_6S     "PH13"
-#define INPUT_7S     "PF2" 
-#define INPUT_8S     "PE12"  
-//LED PORT DEFINED
-#define LED_1       "PE11"
-#define LED_2       "PH10" 
-#define LED_3       "PD14" 
-#define LED_4       "PD4"
-#define LED_5       "PE0"
-#define LED_6       "PE7"
-#define LED_7       "PD15"
-#define LED_8       "PE15"
-#define ALARM_PORT  "PF1"
-#define SYSTEM_LED  "PF3"
+#define INPUT_1S     "PE0" 
+#define INPUT_2S     "PD15"
+#define INPUT_3S     "PI2"
+#define INPUT_4S     "PC13" 
+#define INPUT_5S     "PE10"
+#define INPUT_6S     "PD14"
+#define INPUT_7S     "PG7" 
+#define INPUT_8S     "PE11" 
 
 /* function declarations */
 void init_input8ch(void);
@@ -86,25 +75,23 @@ Netsnmp_Node_Handler handle_emailTo;
 Netsnmp_Node_Handler handle_emailCc;
 Netsnmp_Node_Handler handle_emailEnableTest;
 Netsnmp_Node_Handler handle_enableNtp;
-Netsnmp_Node_Handler handle_ntpServer;
-Netsnmp_Node_Handler handle_ntpPort;
+Netsnmp_Node_Handler handle_ntpServer1;
+Netsnmp_Node_Handler handle_ntpServer2;
 Netsnmp_Node_Handler handle_setTimeZone;
-Netsnmp_Node_Handler handle_dstEnable;
 Netsnmp_Node_Handler handle_ntpserverConfig;
-Netsnmp_Node_Handler handle_snmpConfigPort;
+Netsnmp_Node_Handler handle_snmpPortData;
 Netsnmp_Node_Handler handle_snmpv2Enable;
 Netsnmp_Node_Handler handle_snmpv3Enable;
-Netsnmp_Node_Handler handle_snmpConfig;
 Netsnmp_Node_Handler handle_readCommunity;
 Netsnmp_Node_Handler handle_writeCommunity;
 Netsnmp_Node_Handler handle_snmpv2Views;
-//Netsnmp_Node_Handler handle_snmpv2commConfig;
 Netsnmp_Node_Handler handle_trapEnableSNMPv2;
 Netsnmp_Node_Handler handle_trapServer1Address;
 Netsnmp_Node_Handler handle_trapServer1Port;
 Netsnmp_Node_Handler handle_trapsnmpv2Community1;
 Netsnmp_Node_Handler handle_trapServer2Address;
 Netsnmp_Node_Handler handle_trapServer2Port;
+Netsnmp_Node_Handler handle_trapsnmpv2Community2;
 Netsnmp_Node_Handler handle_trapEnableSNMPv3;
 Netsnmp_Node_Handler handle_trapv3ServerAddress;
 Netsnmp_Node_Handler handle_trapv3ServerPort;
@@ -113,14 +100,10 @@ Netsnmp_Node_Handler handle_trapaccessControl;
 Netsnmp_Node_Handler handle_trapsecurityLevel;
 Netsnmp_Node_Handler handle_trapauthAlgorithm;
 Netsnmp_Node_Handler handle_trapauthPassword;
-Netsnmp_Node_Handler handle_trapprivacyPassword;
 Netsnmp_Node_Handler handle_trapprivacyAlgorithm;
+Netsnmp_Node_Handler handle_trapprivacyPassword;
 Netsnmp_Node_Handler handle_trapEngineID;
-//Netsnmp_Node_Handler handle_trapExecConfig;
-Netsnmp_Node_Handler handle_snmpv3EngineId;
-Netsnmp_Node_Handler handle_snmpv3EngineBoot;
-Netsnmp_Node_Handler handle_snmpv3EngineTime;
-Netsnmp_Node_Handler handle_snmpv3EngineMaxMsg;
+Netsnmp_Node_Handler handle_snmpExecConfig;
 Netsnmp_Node_Handler handle_dnpv3enable;
 Netsnmp_Node_Handler handle_dnpv3Port;
 Netsnmp_Node_Handler handle_encryption;
@@ -135,13 +118,9 @@ Netsnmp_Node_Handler handle_dnpv3ExecConfig;
 Netsnmp_Node_Handler handle_enableModbusTCP;
 Netsnmp_Node_Handler handle_modbusPort;
 Netsnmp_Node_Handler handle_coilStatusAddress;
-Netsnmp_Node_Handler handle_coilStatusQuantity;
 Netsnmp_Node_Handler handle_inputStatusAddress;
-Netsnmp_Node_Handler handle_inputStatusQuantity;
 Netsnmp_Node_Handler handle_holdingRegistersAddress;
-Netsnmp_Node_Handler handle_holdingRegistersQuantity;
 Netsnmp_Node_Handler handle_inputRegistersAddress;
-Netsnmp_Node_Handler handle_inputRegistersQuantity;
 Netsnmp_Node_Handler handle_modbusExecConfig;
 Netsnmp_Node_Handler handle_generateCertificate;
 Netsnmp_Node_Handler handle_generateHTTPSServer;
@@ -215,6 +194,7 @@ Netsnmp_Node_Handler handle_input8trap;
 Netsnmp_Node_Handler handle_input8name;
 Netsnmp_Node_Handler handle_input8invert;
 Netsnmp_Node_Handler handle_input8description;
+Netsnmp_Node_Handler handle_execInputconfig;
 Netsnmp_Node_Handler handle_enableLinkPairing;
 Netsnmp_Node_Handler handle_pairingPattern;
 Netsnmp_Node_Handler handle_remoteIP;
@@ -246,6 +226,13 @@ Netsnmp_Next_Data_Point   userConfigTable_get_next_data_point;
 void populate_viewConfigTable();
 void populate_userConfigTable();
 
+int gpio_get_level(const char *port, char *level);
+unsigned char get_input_status(void);
+void set_bit(unsigned char *a, int i);
+void clear_bit(unsigned char *a, int i);
+unsigned char is_set(const unsigned char a, int i);
+
+
 /* column number definitions for table viewConfigTable */
 #define COLUMN_VIEWCONFIGINDEX		        1
 #define COLUMN_VIEWNAME		                2
@@ -275,6 +262,6 @@ void ClearBit(unsigned char *a, int i);
 char IsSet(const char a, int i);
 void configdefault(void);
 unsigned char get_input_status(void);
-int gpio_get_level(char *port, char *level);
+int gpio_get_level(const char *port, char *level);
 
 #endif /* RLH_H */

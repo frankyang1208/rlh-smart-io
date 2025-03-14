@@ -168,6 +168,7 @@ def set_gpio_log(turn_on_bit: int, turn_off_bit: int):
                         cursor.execute(f"UPDATE output SET status=0 WHERE id={i};")
                     
             cursor.execute(f"UPDATE updated SET status=1;")
+            cursor.execute("DELETE FROM event_log WHERE id NOT IN (SELECT id FROM ( SELECT id FROM event_log ORDER BY id DESC LIMIT 150)a);")
             connection.commit()  # Commit changes to the database
             print("Database changes committed.")
 

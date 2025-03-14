@@ -18,11 +18,9 @@ if (isset($_POST['submit'])) { // the form was actually submitted
     
     // variables
     $time_zone = $_POST['time_zone']; 
-    $ntp_server = addcslashes($_POST['ntp_server'], "'"); 
+    $ntp_server_1 = addcslashes($_POST['ntp_server_1'], "'"); 
+    $ntp_server_2 = addcslashes($_POST['ntp_server_2'], "'"); 
     
-    
-    
-    // checkbox is checked
     if ( isset($_POST['sync_ntp_server']) ) 
         $sync = 1;
     else 
@@ -31,7 +29,8 @@ if (isset($_POST['submit'])) { // the form was actually submitted
     $sql = "UPDATE ntp SET 
                 zone = '$time_zone',
                 sync = $sync,
-                primary_ntpserver = '$ntp_server'";
+                primary_ntpserver = '$ntp_server_1',
+                secondary_ntpserver = '$ntp_server_2'";
                 
     $sql2 = "UPDATE updated SET ntp = 1"; 
     // a configuration change was logged

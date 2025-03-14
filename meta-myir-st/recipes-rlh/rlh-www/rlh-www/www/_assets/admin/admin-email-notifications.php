@@ -129,7 +129,7 @@ if ( isset($_POST['submit']) ) { // *** name of input or input group
             }
         }
         else {
-	        $email_subject = 'Test Email - Input device';
+	        $email_subject = 'Test Email - Output device';
 	        $email_body = 'Test Email Successful!';
             $sql = "UPDATE email_cnf SET onsave = 1"; // *** table, column to update
             $sql2 = "UPDATE updated SET email_cnf = 1"; // *** table, column to update

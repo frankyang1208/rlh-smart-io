@@ -280,14 +280,14 @@ $checked8 = ($enable_off == 1) ? 'checked="checked"' : '';
                                 <div class="form-group row">
 		                            <label class="col-sm-2 col-form-label">Trap OID:</label>
 		                            <div class="col-sm-10">
-		                                <input type="text" class="form-control" name="trap_oid_on" placeholder="Enter Trap OID" value="<?php echo $trap_oid_on; ?>">
+		                                <input type="text" class="form-control" name="trap_oid_on" placeholder="Enter Trap OID (optional)" value="<?php echo $trap_oid_on; ?>">
 		                            </div>
 		                        </div>
                                 
                                 <div class="form-group row">
 		                            <label class="col-sm-2 col-form-label">Trap Value:</label>
 		                            <div class="col-sm-10">
-                                        <input type="text" class="form-control" name="trap_value_on" rows="2"  maxlength="100" placeholder="Enter trap values or varbinds" value="<?php echo $trap_value_on; ?>">
+                                        <input type="text" class="form-control" name="trap_value_on" rows="2"  maxlength="100" placeholder="Enter trap values or varbinds (optional)" value="<?php echo $trap_value_on; ?>">
 		                            </div>
 		                        </div>
                            <!--  </div>  end of snmpv2c_on --> 
@@ -368,14 +368,14 @@ $checked8 = ($enable_off == 1) ? 'checked="checked"' : '';
                                 <div class="form-group row">
 		                            <label class="col-sm-2 col-form-label">Trap OID:</label>
 		                            <div class="col-sm-10">
-		                                <input type="text" class="form-control" name="trap_oid_off" placeholder="Enter Trap OID" value="<?php echo $trap_oid_off; ?>">
+		                                <input type="text" class="form-control" name="trap_oid_off" placeholder="Enter Trap OID (optional)" value="<?php echo $trap_oid_off; ?>">
 		                            </div>
 		                        </div>
                                 
                                 <div class="form-group row">
 		                            <label class="col-sm-2 col-form-label">Trap Value:</label>
 		                            <div class="col-sm-10">
-                                        <input type="text" class="form-control" name="trap_value_off" rows="2"  maxlength="100" placeholder="Enter trap values or varbinds" value="<?php echo $trap_value_off; ?>">
+                                        <input type="text" class="form-control" name="trap_value_off" rows="2"  maxlength="100" placeholder="Enter trap values or varbinds (optional)" value="<?php echo $trap_value_off; ?>">
 		                            </div>
 		                        </div>
                             <!--</div>   end of snmpv2c_off --> 

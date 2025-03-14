@@ -158,7 +158,7 @@ CREATE TABLE `device_hosts` (
 LOCK TABLES `device_hosts` WRITE;
 /*!40000 ALTER TABLE `device_hosts` DISABLE KEYS */;
 INSERT INTO `device_hosts` VALUES
-('smart_input');
+('smart_output');
 /*!40000 ALTER TABLE `device_hosts` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -180,7 +180,8 @@ CREATE TABLE `dnp` (
   `synctime` tinyint(4) DEFAULT NULL,
   `static_type` tinyint(4) DEFAULT NULL,
   `event_type` tinyint(4) DEFAULT NULL,
-  `crypto` tinyint(4) DEFAULT NULL
+  `crypto` tinyint(4) DEFAULT NULL,
+  `connection` tinyint(4) DEFAULT NULL
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8mb3;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -191,7 +192,7 @@ CREATE TABLE `dnp` (
 LOCK TABLES `dnp` WRITE;
 /*!40000 ALTER TABLE `dnp` DISABLE KEYS */;
 INSERT INTO `dnp` VALUES
-(1,20000,3,4,5000,3,1,1,1,2,0);
+(0,20000,4,3,5000,3,1,1,1,2,0,0);
 /*!40000 ALTER TABLE `dnp` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -265,7 +266,7 @@ CREATE TABLE `event_log` (
   `date_time` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
   `log_text` text NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=MyISAM AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb3;
+) ENGINE=MyISAM AUTO_INCREMENT=8 DEFAULT CHARSET=utf8mb3;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -275,12 +276,13 @@ CREATE TABLE `event_log` (
 LOCK TABLES `event_log` WRITE;
 /*!40000 ALTER TABLE `event_log` DISABLE KEYS */;
 INSERT INTO `event_log` VALUES
-(1,'2025-01-22 18:19:56','System: The event log was cleared'),
-(2,'2025-01-22 18:28:18','System: Configuration change submitted from web interface DNP page'),
-(3,'2025-01-22 18:28:21','System: User web interface login (IP: 192.168.1.120)'),
-(4,'2025-01-22 18:28:29','System: Configuration change submitted from web interface DNP page'),
-(5,'2025-01-22 18:42:01','System: User web interface login (IP: 192.168.1.120)'),
-(6,'2025-01-22 19:21:31','System: User web interface login (IP: 192.168.1.120)');
+(1,'2025-02-26 22:28:17','System: The event log was cleared'),
+(2,'2025-02-26 22:28:33','System: Configuration change submitted from web interface Hostname page'),
+(3,'2025-02-26 22:28:47','System: Configuration change submitted from web interface DNP page'),
+(4,'2025-02-26 22:29:02','System: Configuration change submitted from web interface SNMP Traps page'),
+(5,'2025-02-26 22:29:04','System: Configuration change submitted from web interface SNMP Traps page'),
+(6,'2025-02-26 22:29:26','System: Configuration change submitted from web interface SNMP Traps Receiver page'),
+(7,'2025-02-26 22:29:31','System: Configuration change submitted from web interface SNMP Traps Receiver page');
 /*!40000 ALTER TABLE `event_log` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -407,7 +409,7 @@ CREATE TABLE `login_failures` (
 LOCK TABLES `login_failures` WRITE;
 /*!40000 ALTER TABLE `login_failures` DISABLE KEYS */;
 INSERT INTO `login_failures` VALUES
-(1,0,'2025-01-22 11:21:31');
+(1,0,'2025-02-27 06:28:05');
 /*!40000 ALTER TABLE `login_failures` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -543,8 +545,8 @@ CREATE TABLE `network` (
 LOCK TABLES `network` WRITE;
 /*!40000 ALTER TABLE `network` DISABLE KEYS */;
 INSERT INTO `network` VALUES
-(1,0,0,'192.168.1.202','255.255.255.0','192.168.1.1','192.168.1.15','AA:75:B7:5F:2C:6A',5,'TLS','CHAP','testing','leapleapleap123','frankpeap','Inactived','clientpassword'),
-(2,0,0,'192.168.1.203','255.255.255.0','192.168.1.1','192.168.1.15','E6:B7:88:1D:1B:A6',5,'TTLS','MSCHAPV2','testuser','1234567890',NULL,'Inactived',NULL);
+(1,0,0,'192.168.1.202','255.255.255.0','192.168.1.1','192.168.1.15','F2:33:7E:85:32:38',5,'TLS','CHAP','testing','leapleapleap123','frankpeap','Inactived','clientpassword'),
+(2,0,0,'192.168.1.203','255.255.255.0','192.168.1.1','192.168.1.15','0A:25:56:BA:33:A1',5,'TTLS','MSCHAPV2','testuser','1234567890',NULL,'Inactived',NULL);
 /*!40000 ALTER TABLE `network` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -605,14 +607,14 @@ CREATE TABLE `output` (
 LOCK TABLES `output` WRITE;
 /*!40000 ALTER TABLE `output` DISABLE KEYS */;
 INSERT INTO `output` VALUES
-(0,0,0,0,'','',0,0,'2025-01-22 18:16:30',0),
-(1,0,0,0,'','',0,0,'2025-01-22 18:16:40',1),
-(2,0,0,0,'','',0,0,'2025-01-22 18:16:51',2),
-(3,0,0,0,'','',0,0,'2025-01-22 18:17:03',3),
-(4,0,0,0,'','',0,0,'2025-01-22 18:17:13',4),
-(5,0,0,0,'','',0,0,'2025-01-22 18:17:20',5),
-(6,0,0,0,'','',0,0,'2025-01-22 18:17:32',6),
-(7,0,0,0,'','',0,0,'2025-01-22 18:17:39',7);
+(0,0,0,2,'','',0,0,'2025-02-26 22:22:24',0),
+(1,0,0,2,'','',0,0,'2025-02-26 22:22:54',1),
+(2,0,0,2,'','',0,0,'2025-02-26 22:23:13',2),
+(3,0,0,2,'','',0,0,'2025-02-26 22:23:32',3),
+(4,0,0,2,'','',0,0,'2025-02-10 19:55:18',4),
+(5,0,0,2,'','',0,0,'2025-02-10 19:55:22',5),
+(6,0,0,2,'','',0,0,'2025-02-10 19:55:25',6),
+(7,0,0,2,'','',0,0,'2025-02-10 19:55:29',7);
 /*!40000 ALTER TABLE `output` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -726,7 +728,7 @@ CREATE TABLE `pair_o` (
 LOCK TABLES `pair_o` WRITE;
 /*!40000 ALTER TABLE `pair_o` DISABLE KEYS */;
 INSERT INTO `pair_o` VALUES
-(0,0,'192.168.1.255',6402,1,0,0);
+(0,1,'192.168.1.201',6402,1,0,0);
 /*!40000 ALTER TABLE `pair_o` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -828,7 +830,7 @@ CREATE TABLE `snmpv3_user` (
   `views` varchar(250) DEFAULT NULL,
   `context` varchar(100) DEFAULT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=MyISAM AUTO_INCREMENT=10 DEFAULT CHARSET=latin1;
+) ENGINE=MyISAM AUTO_INCREMENT=11 DEFAULT CHARSET=latin1;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -837,6 +839,8 @@ CREATE TABLE `snmpv3_user` (
 
 LOCK TABLES `snmpv3_user` WRITE;
 /*!40000 ALTER TABLE `snmpv3_user` DISABLE KEYS */;
+INSERT INTO `snmpv3_user` VALUES
+(10,'rlh',1,1,'authPassword',1,'authPassword',2,'22',NULL);
 /*!40000 ALTER TABLE `snmpv3_user` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -914,12 +918,12 @@ DROP TABLE IF EXISTS `trap_alarm`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8 */;
 CREATE TABLE `trap_alarm` (
-  `enablev12` tinyint(4) NOT NULL,
-  `enablev3` tinyint(4) NOT NULL,
+  `enable_v2` tinyint(4) NOT NULL,
+  `enable_v3` tinyint(4) NOT NULL,
   `port` int(11) DEFAULT NULL,
   `source_ip` varchar(20) DEFAULT NULL,
   `community` varchar(20) DEFAULT NULL,
-  `source_ip_v3` varchar(20) DEFAULT NULL,
+  `tcp_udp` tinyint(4) DEFAULT NULL,
   `username` varchar(100) DEFAULT NULL,
   `security_level` tinyint(4) DEFAULT NULL,
   `auth` tinyint(4) DEFAULT NULL,
@@ -936,7 +940,7 @@ CREATE TABLE `trap_alarm` (
 LOCK TABLES `trap_alarm` WRITE;
 /*!40000 ALTER TABLE `trap_alarm` DISABLE KEYS */;
 INSERT INTO `trap_alarm` VALUES
-(1,1,162,'192.168.1.100','public','192.168.1.100',NULL,0,0,NULL,0,NULL);
+(1,1,162,'192.168.1.100','',0,'',2,1,'',0,'');
 /*!40000 ALTER TABLE `trap_alarm` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -955,10 +959,12 @@ CREATE TABLE `trap_alarm_off` (
   `agent_address` varchar(100) DEFAULT NULL,
   `generic_trap_t` tinyint(4) NOT NULL,
   `specific_trap_num` int(11) DEFAULT NULL,
-  `trap_oid_v2` varchar(100) DEFAULT NULL,
-  `trapvalue_v2` varchar(100) DEFAULT NULL,
-  `trap_oid_v3` varchar(100) DEFAULT NULL,
+  `trap_oid` varchar(100) DEFAULT NULL,
+  `trapvalue` varchar(100) DEFAULT NULL,
+  `source_ip` varchar(100) DEFAULT NULL,
   `trapvalue_v3` varchar(100) DEFAULT NULL,
+  `valuetype_v2` tinyint(4) DEFAULT NULL,
+  `valuetype_v3` tinyint(4) DEFAULT NULL,
   PRIMARY KEY (`id`)
 ) ENGINE=MyISAM AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb3;
 /*!40101 SET character_set_client = @saved_cs_client */;
@@ -970,14 +976,14 @@ CREATE TABLE `trap_alarm_off` (
 LOCK TABLES `trap_alarm_off` WRITE;
 /*!40000 ALTER TABLE `trap_alarm_off` DISABLE KEYS */;
 INSERT INTO `trap_alarm_off` VALUES
-(1,1,1,'1.3.6.1.4.1.12345','192.168.1.1',0,0,NULL,NULL,NULL,NULL),
-(2,1,2,'1.3.6.1.4.1.38714','192.168.1.2',0,0,NULL,NULL,NULL,NULL),
-(3,0,1,'1.3.6.1.4.1.38714','192.168.1.3',0,0,NULL,NULL,NULL,NULL),
-(4,1,0,'1.3.6.1.4.1.38714','192.168.1.4',0,0,NULL,NULL,NULL,NULL),
-(5,1,1,'1.3.6.1.4.1.38714','192.168.1.5',0,0,NULL,NULL,NULL,NULL),
-(6,0,0,'1.3.6.1.4.1.38714','192.168.1.6',0,0,NULL,NULL,NULL,NULL),
-(7,1,1,'1.3.6.1.4.1.38714','192.168.1.7',0,0,NULL,NULL,NULL,NULL),
-(8,0,0,'1.3.6.1.4.1.38714','192.168.1.8',0,0,NULL,NULL,NULL,NULL);
+(1,1,0,'','',2,0,'','','',NULL,7,NULL),
+(2,1,0,'','',2,0,'','','','',6,NULL),
+(3,0,0,'','',2,0,'','','',NULL,NULL,NULL),
+(4,1,0,'','',2,0,'','','',NULL,NULL,NULL),
+(5,0,0,'','',2,0,'','','',NULL,NULL,NULL),
+(6,0,0,'','',2,0,'','','',NULL,NULL,NULL),
+(7,0,0,'','',2,0,'','','',NULL,NULL,NULL),
+(8,0,0,'','',2,0,'','','',NULL,NULL,NULL);
 /*!40000 ALTER TABLE `trap_alarm_off` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -996,10 +1002,12 @@ CREATE TABLE `trap_alarm_on` (
   `agent_address` varchar(100) DEFAULT NULL,
   `generic_trap_t` tinyint(4) NOT NULL,
   `specific_trap_num` int(11) DEFAULT NULL,
-  `trap_oid_v2` varchar(100) DEFAULT NULL,
-  `trapvalue_v2` varchar(100) DEFAULT NULL,
-  `trap_oid_v3` varchar(100) DEFAULT NULL,
+  `trap_oid` varchar(100) DEFAULT NULL,
+  `trapvalue` varchar(100) DEFAULT NULL,
+  `source_ip` varchar(100) DEFAULT NULL,
   `trapvalue_v3` varchar(100) DEFAULT NULL,
+  `valuetype_v2` tinyint(4) DEFAULT NULL,
+  `valuetype_v3` tinyint(4) DEFAULT NULL,
   PRIMARY KEY (`id`)
 ) ENGINE=MyISAM AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb3;
 /*!40101 SET character_set_client = @saved_cs_client */;
@@ -1011,14 +1019,14 @@ CREATE TABLE `trap_alarm_on` (
 LOCK TABLES `trap_alarm_on` WRITE;
 /*!40000 ALTER TABLE `trap_alarm_on` DISABLE KEYS */;
 INSERT INTO `trap_alarm_on` VALUES
-(1,1,1,'1.3.6.1.4.1.12345','192.168.1.1',0,0,NULL,NULL,NULL,NULL),
-(2,1,2,'1.3.6.1.4.1.38714','192.168.1.2',0,0,NULL,NULL,NULL,NULL),
-(3,0,1,'1.3.6.1.4.1.38714','192.168.1.3',0,0,NULL,NULL,NULL,NULL),
-(4,1,0,'1.3.6.1.4.1.38714','192.168.1.4',0,0,NULL,NULL,NULL,NULL),
-(5,1,1,'1.3.6.1.4.1.38714','192.168.1.5',0,0,NULL,NULL,NULL,NULL),
-(6,0,0,'1.3.6.1.4.1.38714','192.168.1.6',0,0,NULL,NULL,NULL,NULL),
-(7,1,1,'1.3.6.1.4.1.38714','192.168.1.7',0,0,NULL,NULL,NULL,NULL),
-(8,0,0,'1.3.6.1.4.1.38714','192.168.1.8',0,0,NULL,NULL,NULL,NULL);
+(1,1,0,'','',2,0,'','','','55',5,1),
+(2,1,0,'','',2,0,'','','','12345',NULL,4),
+(3,0,0,'','',2,0,'','','',NULL,NULL,NULL),
+(4,1,0,'','',2,0,'','','',NULL,NULL,NULL),
+(5,0,0,'','',2,0,'','','',NULL,NULL,NULL),
+(6,0,0,'','',2,0,'','','',NULL,NULL,NULL),
+(7,0,0,'','',2,0,'','','',NULL,NULL,NULL),
+(8,0,0,'','',2,0,'','','',NULL,NULL,NULL);
 /*!40000 ALTER TABLE `trap_alarm_on` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -1065,7 +1073,7 @@ CREATE TABLE `updated` (
 LOCK TABLES `updated` WRITE;
 /*!40000 ALTER TABLE `updated` DISABLE KEYS */;
 INSERT INTO `updated` VALUES
-(0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,1,0,0,0,0,0,NULL,0,NULL);
+(0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,1,0,0,0,0,0,NULL,0,0);
 /*!40000 ALTER TABLE `updated` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -1134,4 +1142,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2025-01-22 14:28:30
+-- Dump completed on 2025-02-26 14:35:39

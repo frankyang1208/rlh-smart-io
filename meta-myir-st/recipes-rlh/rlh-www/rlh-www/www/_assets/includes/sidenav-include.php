@@ -216,7 +216,7 @@ else if ($page == '/snmp-traps-receiver.php') {
                     </a>
                 </li>
 
-                <li><a href="network-eth0.php">&nbsp;&nbsp;&nbsp;- Copper Port (eth0) 
+                <li><a href="network-eth0.php">&nbsp;&nbsp;&nbsp;- Fiber Port (eth0) 
                     <?php
                         if ($current_page == 10) {
                             echo ' <i class="fa fa-fw fa-check"></i>';}
@@ -225,7 +225,7 @@ else if ($page == '/snmp-traps-receiver.php') {
                 </li>
                                 
                 
-                <li><a href="network-eth1.php">&nbsp;&nbsp;&nbsp;- Fiber Port (eth1) 
+                <li><a href="network-eth1.php">&nbsp;&nbsp;&nbsp;- Copper Port (eth1) 
                     <?php
                         if ($current_page == 11) {
                             echo ' <i class="fa fa-fw fa-check"></i>';}

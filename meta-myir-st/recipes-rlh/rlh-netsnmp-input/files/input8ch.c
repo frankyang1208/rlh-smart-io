@@ -28,231 +28,219 @@ init_input8ch(void)
         NULL   
      );
         
-    // here we initialize all the tables we're planning on supporting  
-    initialize_table_viewConfigTable();
-    initialize_table_userConfigTable();
+    const oid macCopper_oid[] =                       { 1,3,6,1,4,1,38714,1,1,1,1 };
+    const oid portSpeedCopper_oid[] =                 { 1,3,6,1,4,1,38714,1,1,1,2 };
+    const oid ieee8021xCopper_oid[] =                 { 1,3,6,1,4,1,38714,1,1,1,3 };
+    const oid authMethodCopper_oid[] =                { 1,3,6,1,4,1,38714,1,1,1,4 };
+    const oid identityCopper_oid[] =                  { 1,3,6,1,4,1,38714,1,1,1,5 };
+    const oid caCertCopper_oid[] =                    { 1,3,6,1,4,1,38714,1,1,1,6 };
+    const oid userCertCopper_oid[] =                  { 1,3,6,1,4,1,38714,1,1,1,7 };
+    const oid privatekeyCopper_oid[] =                { 1,3,6,1,4,1,38714,1,1,1,8 };
+    const oid privateKeyPasswordCopper_oid[] =        { 1,3,6,1,4,1,38714,1,1,1,9 };
+    const oid anonymousIdentityCopper_oid[] =         { 1,3,6,1,4,1,38714,1,1,1,10 };
+    const oid innerAuthenticationMethodCopper_oid[] = { 1,3,6,1,4,1,38714,1,1,1,11 };
+    const oid enableDhcpCopper_oid[] =                { 1,3,6,1,4,1,38714,1,1,1,12 };
+    const oid ipAddressCopper_oid[] =                 { 1,3,6,1,4,1,38714,1,1,1,13 };
+    const oid gatewayCopper_oid[] =                   { 1,3,6,1,4,1,38714,1,1,1,14 };
+    const oid subnetMaskCopper_oid[] =                { 1,3,6,1,4,1,38714,1,1,1,15 };
+    const oid dnsCopper_oid[] =                       { 1,3,6,1,4,1,38714,1,1,1,16 };
+    const oid copperPortConfig_oid[] =                { 1,3,6,1,4,1,38714,1,1,1,17 };
+    
+    const oid macFiber_oid[] =                        { 1,3,6,1,4,1,38714,1,1,2,1 };
+    const oid portSpeedFiber_oid[] =                  { 1,3,6,1,4,1,38714,1,1,2,2 };
+    const oid ieee8021xFiber_oid[] =                  { 1,3,6,1,4,1,38714,1,1,2,3 };
+    const oid authMethodFiber_oid[] =                 { 1,3,6,1,4,1,38714,1,1,2,4 };
+    const oid identityFiber_oid[] =                   { 1,3,6,1,4,1,38714,1,1,2,5 };
+    const oid caCertFiber_oid[] =                     { 1,3,6,1,4,1,38714,1,1,2,6 };
+    const oid userCertFiber_oid[] =                   { 1,3,6,1,4,1,38714,1,1,2,7 };
+    const oid privatekeyFiber_oid[] =                 { 1,3,6,1,4,1,38714,1,1,2,8 };
+    const oid privateKeyPasswordFiber_oid[] =         { 1,3,6,1,4,1,38714,1,1,2,9 };
+    const oid anonymousIdentityFiber_oid[] =          { 1,3,6,1,4,1,38714,1,1,2,10 };
+    const oid innerAuthenticationMethodFiber_oid[] =  { 1,3,6,1,4,1,38714,1,1,2,11 };
+    const oid enableDhcpFiber_oid[] =                 { 1,3,6,1,4,1,38714,1,1,2,12 };
+    const oid ipAddressFiber_oid[] =                  { 1,3,6,1,4,1,38714,1,1,2,13 };
+    const oid gatewayFiber_oid[] =                    { 1,3,6,1,4,1,38714,1,1,2,14 };
+    const oid subnetMaskFiber_oid[] =                 { 1,3,6,1,4,1,38714,1,1,2,15 };
+    const oid dnsFiber_oid[] =                        { 1,3,6,1,4,1,38714,1,1,2,16 };
+    const oid fiberPortConfig_oid[] =                 { 1,3,6,1,4,1,38714,1,1,2,17 };
+    
+    const oid hostName_oid[] =                        { 1,3,6,1,4,1,38714,1,1,3 };
+    
+    const oid httpEnable_oid[] =                      { 1,3,6,1,4,1,38714,1,2,1 };
+    const oid httpPort_oid[] =                        { 1,3,6,1,4,1,38714,1,2,2 };
+    const oid httpsEnable_oid[] =                     { 1,3,6,1,4,1,38714,1,2,3 };
+    const oid httpsPort_oid[] =                       { 1,3,6,1,4,1,38714,1,2,4 };
+    const oid webServerName_oid[] =                   { 1,3,6,1,4,1,38714,1,2,5 };
+    const oid accessMethod_oid[] =                    { 1,3,6,1,4,1,38714,1,2,6 };
+    const oid radiusServer_oid[] =                    { 1,3,6,1,4,1,38714,1,2,7 };
+    const oid sharedSecret_oid[] =                    { 1,3,6,1,4,1,38714,1,2,8 };
+    const oid nasIdentifier_oid[] =                   { 1,3,6,1,4,1,38714,1,2,9 };
+    const oid authTimeout_oid[] =                     { 1,3,6,1,4,1,38714,1,2,10 };
+    const oid reauthInterval_oid[] =                  { 1,3,6,1,4,1,38714,1,2,11 };
+    const oid webServerConfig_oid[] =                 { 1,3,6,1,4,1,38714,1,2,12 };
+    
+    
+    const oid emailServer_oid[] =                     { 1,3,6,1,4,1,38714,1,3,1 };
+    const oid emailSmtpPort_oid[] =                   { 1,3,6,1,4,1,38714,1,3,2 };
+    const oid emailEncrypted_oid[] =                  { 1,3,6,1,4,1,38714,1,3,3 };
+    const oid emailUsername_oid[] =                   { 1,3,6,1,4,1,38714,1,3,4 };
+    const oid emailFrom_oid[] =                       { 1,3,6,1,4,1,38714,1,3,5 };
+    const oid emailTo_oid[] =                         { 1,3,6,1,4,1,38714,1,3,6 };
+    const oid emailCc_oid[] =                         { 1,3,6,1,4,1,38714,1,3,7 };
+    const oid emailEnableTest_oid[] =                 { 1,3,6,1,4,1,38714,1,3,8 };
+    
+    const oid enableNtp_oid[] =                       { 1,3,6,1,4,1,38714,1,4,1 };
+    const oid ntpServer1_oid[] =                      { 1,3,6,1,4,1,38714,1,4,2 };
+    const oid ntpServer2_oid[] =                      { 1,3,6,1,4,1,38714,1,4,3 };
+    const oid setTimeZone_oid[] =                     { 1,3,6,1,4,1,38714,1,4,4 };
+    const oid ntpserverConfig_oid[] =                 { 1,3,6,1,4,1,38714,1,4,6 };
+    
+    const oid snmpPortData_oid[] =                    { 1,3,6,1,4,1,38714,1,5,1,1 };
+    const oid snmpv2Enable_oid[] =                    { 1,3,6,1,4,1,38714,1,5,1,2 };
+    const oid snmpv3Enable_oid[] =                    { 1,3,6,1,4,1,38714,1,5,1,3 };
+    const oid readCommunity_oid[] =                   { 1,3,6,1,4,1,38714,1,5,2,1 };
+    const oid writeCommunity_oid[] =                  { 1,3,6,1,4,1,38714,1,5,2,2 };
+    const oid snmpv2Views_oid[] =                     { 1,3,6,1,4,1,38714,1,5,2,3 };
+    
+    const oid trapEnableSNMPv2_oid[] =                { 1,3,6,1,4,1,38714,1,5,5,1,1 };
+    const oid trapServer1Address_oid[] =              { 1,3,6,1,4,1,38714,1,5,5,1,2 };
+    const oid trapServer1Port_oid[] =                 { 1,3,6,1,4,1,38714,1,5,5,1,3 };
+    const oid trapsnmpv2Community1_oid[] =            { 1,3,6,1,4,1,38714,1,5,5,1,4 };
+    const oid trapServer2Address_oid[] =              { 1,3,6,1,4,1,38714,1,5,5,1,5 };
+    const oid trapServer2Port_oid[] =                 { 1,3,6,1,4,1,38714,1,5,5,1,6 };
+    const oid trapsnmpv2Community2_oid[] =            { 1,3,6,1,4,1,38714,1,5,5,1,7 };
+    const oid trapEnableSNMPv3_oid[] =                { 1,3,6,1,4,1,38714,1,5,5,2,1 };
+    
+    const oid trapv3ServerAddress_oid[] =             { 1,3,6,1,4,1,38714,1,5,5,2,2 };
+    const oid trapv3ServerPort_oid[] =                { 1,3,6,1,4,1,38714,1,5,5,2,3 };
+    const oid trapusmUser_oid[] =                     { 1,3,6,1,4,1,38714,1,5,5,2,4 };
+    //const oid trapaccessControl_oid[] =               { 1,3,6,1,4,1,38714,1,5,5,2,5 };
+    const oid trapsecurityLevel_oid[] =               { 1,3,6,1,4,1,38714,1,5,5,2,6 };
+    const oid trapauthAlgorithm_oid[] =               { 1,3,6,1,4,1,38714,1,5,5,2,7 };
+    const oid trapauthPassword_oid[] =                { 1,3,6,1,4,1,38714,1,5,5,2,8 };
+    const oid trapprivacyAlgorithm_oid[] =            { 1,3,6,1,4,1,38714,1,5,5,2,9 };
+    const oid trapprivacyPassword_oid[] =             { 1,3,6,1,4,1,38714,1,5,5,2,10 };
+    const oid trapEngineID_oid[] =                    { 1,3,6,1,4,1,38714,1,5,5,2,11 };
+    const oid snmpExecConfig_oid[] =                  { 1,3,6,1,4,1,38714,1,5,6 };
+    
+    const oid dnpv3enable_oid[] =                     { 1,3,6,1,4,1,38714,1,6,1 };
+    const oid dnpv3Port_oid[] =                       { 1,3,6,1,4,1,38714,1,6,2 };
+    const oid encryption_oid[] =                      { 1,3,6,1,4,1,38714,1,6,3 };
+    const oid localAddress_oid[] =                    { 1,3,6,1,4,1,38714,1,6,4 };
+    const oid remoteAddress_oid[] =                   { 1,3,6,1,4,1,38714,1,6,5 };
+    const oid biStaticObjectType_oid[] =              { 1,3,6,1,4,1,38714,1,6,6 };
+    const oid biEventObjectType_oid[] =               { 1,3,6,1,4,1,38714,1,6,7 };
+    const oid biInClass_oid[] =                       { 1,3,6,1,4,1,38714,1,6,8 };
+    const oid sendUnsolicitedMessages_oid[] =         { 1,3,6,1,4,1,38714,1,6,9 };
+    const oid responseTimeout_oid[] =                 { 1,3,6,1,4,1,38714,1,6,10 };
+    const oid dnpv3ExecConfig_oid[] =                 { 1,3,6,1,4,1,38714,1,6,11 };
+    
+    const oid enableModbusTCP_oid[] =                 { 1,3,6,1,4,1,38714,1,7,1 };
+    const oid modbusPort_oid[] =                      { 1,3,6,1,4,1,38714,1,7,2 };
+    const oid coilStatusAddress_oid[] =               { 1,3,6,1,4,1,38714,1,7,3 };
+    const oid inputStatusAddress_oid[] =              { 1,3,6,1,4,1,38714,1,7,5 };
+    const oid holdingRegistersAddress_oid[] =         { 1,3,6,1,4,1,38714,1,7,7 };
+    const oid inputRegistersAddress_oid[] =           { 1,3,6,1,4,1,38714,1,7,9 };
+    const oid modbusExecConfig_oid[] =                { 1,3,6,1,4,1,38714,1,7,11 };
+    
+    const oid generateCertificate_oid[] =             { 1,3,6,1,4,1,38714,1,8,1,1 };
+    const oid generateHTTPSServer_oid[] =             { 1,3,6,1,4,1,38714,1,8,1,2 };
+    const oid generateInputTLSClient_oid[] =          { 1,3,6,1,4,1,38714,1,8,1,3 };
+    const oid generateDnpTLSOutstationServer_oid[] =  { 1,3,6,1,4,1,38714,1,8,1,4 };
+    const oid generateWebAccessByRadiusClient_oid[] = { 1,3,6,1,4,1,38714,1,8,1,5 };
+    const oid generate8021xSupplicantClient_oid[] =   { 1,3,6,1,4,1,38714,1,8,1,6 };
+    const oid deleteCertificate_oid[] =               { 1,3,6,1,4,1,38714,1,8,2,1 };
+    const oid deleteHTTPSServer_oid[] =               { 1,3,6,1,4,1,38714,1,8,2,2 };
+    const oid deleteInputTLSClient_oid[] =            { 1,3,6,1,4,1,38714,1,8,2,3 };
+    const oid deleteDnpTLSOutstationServer_oid[] =    { 1,3,6,1,4,1,38714,1,8,2,4 };
+    const oid deleteWebAccessByRadiusClient_oid[] =   { 1,3,6,1,4,1,38714,1,8,2,5 };
+    const oid delete8021xSupplicantClient_oid[] =     { 1,3,6,1,4,1,38714,1,8,2,6 };
+    
+    const oid restoreFactorySettings_oid[] = { 1,3,6,1,4,1,38714,1,8,3,1 };
+    const oid rebootDevice_oid[] =           { 1,3,6,1,4,1,38714,1,8,4,1 };
+    
+    const oid deviceName_oid[] =    { 1,3,6,1,4,1,38714,3,1 };
+    const oid deviceVersion_oid[] = { 1,3,6,1,4,1,38714,3,2 };
+    
+    const oid input1status_oid[] = { 1,3,6,1,4,1,38714,3,3,1 };
+    const oid input2status_oid[] = { 1,3,6,1,4,1,38714,3,3,2 };
+    const oid input3status_oid[] = { 1,3,6,1,4,1,38714,3,3,3 };
+    const oid input4status_oid[] = { 1,3,6,1,4,1,38714,3,3,4 };
+    const oid input5status_oid[] = { 1,3,6,1,4,1,38714,3,3,5 };
+    const oid input6status_oid[] = { 1,3,6,1,4,1,38714,3,3,6 };
+    const oid input7status_oid[] = { 1,3,6,1,4,1,38714,3,3,7 };
+    const oid input8status_oid[] = { 1,3,6,1,4,1,38714,3,3,8 };
+    
+    
+    const oid input1sync_oid[] =        { 1,3,6,1,4,1,38714,3,4,1,1 };
+    const oid input1email_oid[] =       { 1,3,6,1,4,1,38714,3,4,1,2 };
+    const oid input1trap_oid[] =        { 1,3,6,1,4,1,38714,3,4,1,3 };
+    const oid input1name_oid[] =        { 1,3,6,1,4,1,38714,3,4,1,4 };
+    const oid input1invert_oid[] =      { 1,3,6,1,4,1,38714,3,4,1,5 };
+    const oid input1description_oid[] = { 1,3,6,1,4,1,38714,3,4,1,6 };
+    
+    const oid input2sync_oid[] =        { 1,3,6,1,4,1,38714,3,4,2,1 };
+    const oid input2email_oid[] =       { 1,3,6,1,4,1,38714,3,4,2,2 };
+    const oid input2trap_oid[] =        { 1,3,6,1,4,1,38714,3,4,2,3 };
+    const oid input2name_oid[] =        { 1,3,6,1,4,1,38714,3,4,2,4 };
+    const oid input2invert_oid[] =      { 1,3,6,1,4,1,38714,3,4,2,5 };
+    const oid input2description_oid[] = { 1,3,6,1,4,1,38714,3,4,2,6 };
+    
+    const oid input3sync_oid[] =        { 1,3,6,1,4,1,38714,3,4,3,1 };
+    const oid input3email_oid[] =       { 1,3,6,1,4,1,38714,3,4,3,2 };
+    const oid input3trap_oid[] =        { 1,3,6,1,4,1,38714,3,4,3,3 };
+    const oid input3name_oid[] =        { 1,3,6,1,4,1,38714,3,4,3,4 };
+    const oid input3invert_oid[] =      { 1,3,6,1,4,1,38714,3,4,3,5 };
+    const oid input3description_oid[] = { 1,3,6,1,4,1,38714,3,4,3,6 };
+    
+    const oid input4sync_oid[] =        { 1,3,6,1,4,1,38714,3,4,4,1 };
+    const oid input4email_oid[] =       { 1,3,6,1,4,1,38714,3,4,4,2 };
+    const oid input4trap_oid[] =        { 1,3,6,1,4,1,38714,3,4,4,3 };
+    const oid input4name_oid[] =        { 1,3,6,1,4,1,38714,3,4,4,4 };
+    const oid input4invert_oid[] =      { 1,3,6,1,4,1,38714,3,4,4,5 };
+    const oid input4description_oid[] = { 1,3,6,1,4,1,38714,3,4,4,6 };
+    
+    const oid input5sync_oid[] =        { 1,3,6,1,4,1,38714,3,4,5,1 };
+    const oid input5email_oid[] =       { 1,3,6,1,4,1,38714,3,4,5,2 };
+    const oid input5trap_oid[] =        { 1,3,6,1,4,1,38714,3,4,5,3 };
+    const oid input5name_oid[] =        { 1,3,6,1,4,1,38714,3,4,5,4 };
+    const oid input5invert_oid[] =      { 1,3,6,1,4,1,38714,3,4,5,5 };
+    const oid input5description_oid[] = { 1,3,6,1,4,1,38714,3,4,5,6 };
+    
+    const oid input6sync_oid[] =        { 1,3,6,1,4,1,38714,3,4,6,1 };
+    const oid input6email_oid[] =       { 1,3,6,1,4,1,38714,3,4,6,2 };
+    const oid input6trap_oid[] =        { 1,3,6,1,4,1,38714,3,4,6,3 };
+    const oid input6name_oid[] =        { 1,3,6,1,4,1,38714,3,4,6,4 };
+    const oid input6invert_oid[] =      { 1,3,6,1,4,1,38714,3,4,6,5 };
+    const oid input6description_oid[] = { 1,3,6,1,4,1,38714,3,4,6,6 };
+    
+    const oid input7sync_oid[] =        { 1,3,6,1,4,1,38714,3,4,7,1 };
+    const oid input7email_oid[] =       { 1,3,6,1,4,1,38714,3,4,7,2 };
+    const oid input7trap_oid[] =        { 1,3,6,1,4,1,38714,3,4,7,3 };
+    const oid input7name_oid[] =        { 1,3,6,1,4,1,38714,3,4,7,4 };
+    const oid input7invert_oid[] =      { 1,3,6,1,4,1,38714,3,4,7,5 };
+    const oid input7description_oid[] = { 1,3,6,1,4,1,38714,3,4,7,6 };
+    
+    const oid input8sync_oid[] =        { 1,3,6,1,4,1,38714,3,4,8,1 };
+    const oid input8email_oid[] =       { 1,3,6,1,4,1,38714,3,4,8,2 };
+    const oid input8trap_oid[] =        { 1,3,6,1,4,1,38714,3,4,8,3 };
+    const oid input8name_oid[] =        { 1,3,6,1,4,1,38714,3,4,8,4 };
+    const oid input8invert_oid[] =      { 1,3,6,1,4,1,38714,3,4,8,5 };
+    const oid input8description_oid[] = { 1,3,6,1,4,1,38714,3,4,8,6 };
+    
+    const oid execInputConfig_oid[] =   { 1,3,6,1,4,1,38714,3,4,9};
+    
+    
+    const oid enableLinkPairing_oid[] =         { 1,3,6,1,4,1,38714,3,5,1 };
+    const oid pairingPattern_oid[] =            { 1,3,6,1,4,1,38714,3,5,2 };
+    const oid remoteIP_oid[] =                  { 1,3,6,1,4,1,38714,3,5,3 };
+    const oid remotePort_oid[] =                { 1,3,6,1,4,1,38714,3,5,4 };
+    const oid enableTLSEncryption_oid[] =       { 1,3,6,1,4,1,38714,3,5,5 };
+    const oid activateLinkFailureAlarm_oid[] =  { 1,3,6,1,4,1,38714,3,5,6 };
+    const oid InputLinkExecConfig_oid[] =       { 1,3,6,1,4,1,38714,3,5,7 };
+    const oid InputLinkConnectionStatus_oid[] = { 1,3,6,1,4,1,38714,3,5,8 };
 
-    const oid macCopper_oid[] =                        { 1,3,6,1,4,1,38714,1,1,1,1 };
-    const oid portSpeedCopper_oid[] =                  { 1,3,6,1,4,1,38714,1,1,1,2 };
-    const oid ieee8021xCopper_oid[] =                  { 1,3,6,1,4,1,38714,1,1,1,3 };
-    const oid authMethodCopper_oid[] =                 { 1,3,6,1,4,1,38714,1,1,1,4 };
-    const oid identityCopper_oid[] =                   { 1,3,6,1,4,1,38714,1,1,1,5 };
-    const oid caCertCopper_oid[] =                     { 1,3,6,1,4,1,38714,1,1,1,6 };
-    const oid userCertCopper_oid[] =                   { 1,3,6,1,4,1,38714,1,1,1,7 };
-    const oid privatekeyCopper_oid[] =                 { 1,3,6,1,4,1,38714,1,1,1,8 };
-    const oid privateKeyPasswordCopper_oid[] =         { 1,3,6,1,4,1,38714,1,1,1,9 };
-    const oid anonymousIdentityCopper_oid[] =          { 1,3,6,1,4,1,38714,1,1,1,10 };
-    const oid innerAuthenticationMethodCopper_oid[] =  { 1,3,6,1,4,1,38714,1,1,1,11 };
-    const oid enableDhcpCopper_oid[] =                 { 1,3,6,1,4,1,38714,1,1,1,12 };
-    const oid ipAddressCopper_oid[] =                  { 1,3,6,1,4,1,38714,1,1,1,13 };
-    const oid gatewayCopper_oid[] =                    { 1,3,6,1,4,1,38714,1,1,1,14 };
-    const oid subnetMaskCopper_oid[] =                 { 1,3,6,1,4,1,38714,1,1,1,15 };
-    const oid dnsCopper_oid[] =                        { 1,3,6,1,4,1,38714,1,1,1,16 };
-    const oid copperPortConfig_oid[] =                 { 1,3,6,1,4,1,38714,1,1,1,17 };
-    
-    const oid macFiber_oid[] =                         { 1,3,6,1,4,1,38714,1,1,2,1 };
-    const oid portSpeedFiber_oid[] =                   { 1,3,6,1,4,1,38714,1,1,2,2 };
-    const oid ieee8021xFiber_oid[] =                   { 1,3,6,1,4,1,38714,1,1,2,3 };
-    const oid authMethodFiber_oid[] =                  { 1,3,6,1,4,1,38714,1,1,2,4 };
-    const oid identityFiber_oid[] =                    { 1,3,6,1,4,1,38714,1,1,2,5 };
-    const oid caCertFiber_oid[] =                      { 1,3,6,1,4,1,38714,1,1,2,6 };
-    const oid userCertFiber_oid[] =                    { 1,3,6,1,4,1,38714,1,1,2,7 };
-    const oid privatekeyFiber_oid[] =                  { 1,3,6,1,4,1,38714,1,1,2,8 };
-    const oid privateKeyPasswordFiber_oid[] =          { 1,3,6,1,4,1,38714,1,1,2,9 };
-    const oid anonymousIdentityFiber_oid[] =           { 1,3,6,1,4,1,38714,1,1,2,10 };
-    const oid innerAuthenticationMethodFiber_oid[] =   { 1,3,6,1,4,1,38714,1,1,2,11 };
-    const oid enableDhcpFiber_oid[] =                  { 1,3,6,1,4,1,38714,1,1,2,12 };
-    const oid ipAddressFiber_oid[] =                   { 1,3,6,1,4,1,38714,1,1,2,13 };
-    const oid gatewayFiber_oid[] =                     { 1,3,6,1,4,1,38714,1,1,2,14 };
-    const oid subnetMaskFiber_oid[] =                  { 1,3,6,1,4,1,38714,1,1,2,15 };
-    const oid dnsFiber_oid[] =                         { 1,3,6,1,4,1,38714,1,1,2,16 };
-    const oid fiberPortConfig_oid[] =                  { 1,3,6,1,4,1,38714,1,1,2,17 };
-    
-    const oid hostName_oid[] =                         { 1,3,6,1,4,1,38714,1,1,3 };
-    
-    const oid httpEnable_oid[] =                       { 1,3,6,1,4,1,38714,1,2,1 };
-    const oid httpPort_oid[] =                         { 1,3,6,1,4,1,38714,1,2,2 };
-    const oid httpsEnable_oid[] =                      { 1,3,6,1,4,1,38714,1,2,3 };
-    const oid httpsPort_oid[] =                        { 1,3,6,1,4,1,38714,1,2,4 };
-    const oid webServerName_oid[] =                    { 1,3,6,1,4,1,38714,1,2,5 };
-    const oid accessMethod_oid[] =                     { 1,3,6,1,4,1,38714,1,2,6 };
-    const oid radiusServer_oid[] =                     { 1,3,6,1,4,1,38714,1,2,7 };
-    const oid sharedSecret_oid[] =                     { 1,3,6,1,4,1,38714,1,2,8 };
-    const oid nasIdentifier_oid[] =                    { 1,3,6,1,4,1,38714,1,2,9 };
-    const oid authTimeout_oid[] =                      { 1,3,6,1,4,1,38714,1,2,10 };
-    const oid reauthInterval_oid[] =                   { 1,3,6,1,4,1,38714,1,2,11 };
-    const oid webServerConfig_oid[] =                  { 1,3,6,1,4,1,38714,1,2,12 };
-    
-    const oid emailServer_oid[] =                      { 1,3,6,1,4,1,38714,1,3,1 };
-    const oid emailSmtpPort_oid[] =                    { 1,3,6,1,4,1,38714,1,3,2 };
-    const oid emailEncrypted_oid[] =                   { 1,3,6,1,4,1,38714,1,3,3 };
-    const oid emailUsername_oid[] =                    { 1,3,6,1,4,1,38714,1,3,4 };
-    const oid emailFrom_oid[] =                        { 1,3,6,1,4,1,38714,1,3,5 };
-    const oid emailTo_oid[] =                          { 1,3,6,1,4,1,38714,1,3,6 };
-    const oid emailCc_oid[] =                          { 1,3,6,1,4,1,38714,1,3,7 };
-    const oid emailEnableTest_oid[] =                  { 1,3,6,1,4,1,38714,1,3,8 };
-    
-    const oid enableNtp_oid[] =                        { 1,3,6,1,4,1,38714,1,4,1 };
-    const oid ntpServer_oid[] =                        { 1,3,6,1,4,1,38714,1,4,2 };
-    const oid ntpPort_oid[] =                          { 1,3,6,1,4,1,38714,1,4,3 };
-    const oid setTimeZone_oid[] =                      { 1,3,6,1,4,1,38714,1,4,4 };
-    const oid dstEnable_oid[] =                        { 1,3,6,1,4,1,38714,1,4,5 };
-    const oid ntpserverConfig_oid[] =                  { 1,3,6,1,4,1,38714,1,4,6 };
-    
-    const oid snmpPort_oid[] =                         { 1,3,6,1,4,1,38714,1,5,1,1 };
-    const oid snmpv2Enable_oid[] =                     { 1,3,6,1,4,1,38714,1,5,1,2 };
-    const oid snmpv3Enable_oid[] =                     { 1,3,6,1,4,1,38714,1,5,1,3 };
-    
-    const oid readCommunity_oid[] =                    { 1,3,6,1,4,1,38714,1,5,2,1 };
-    const oid writeCommunity_oid[] =                   { 1,3,6,1,4,1,38714,1,5,2,2 };
-    const oid snmpv2View_oid[] =                       { 1,3,6,1,4,1,38714,1,5,2,3 };
-    
-    const oid trapEnableSNMPv2_oid[] =                 { 1,3,6,1,4,1,38714,1,5,5,1,1 };
-    const oid trapServer1Address_oid[] =               { 1,3,6,1,4,1,38714,1,5,5,1,2 };
-    const oid trapServer1Port_oid[] =                  { 1,3,6,1,4,1,38714,1,5,5,1,3 };
-    const oid trapsnmpv2Community1_oid[] =             { 1,3,6,1,4,1,38714,1,5,5,1,4 };
-    const oid trapServer2Address_oid[] =               { 1,3,6,1,4,1,38714,1,5,5,1,5 };
-    const oid trapServer2Port_oid[] =                  { 1,3,6,1,4,1,38714,1,5,5,1,6 };
-    const oid trapEnableSNMPv3_oid[] =                 { 1,3,6,1,4,1,38714,1,5,5,2,1 };
-    const oid trapv3ServerAddress_oid[] =              { 1,3,6,1,4,1,38714,1,5,5,2,2 };
-    const oid trapv3ServerPort_oid[] =                 { 1,3,6,1,4,1,38714,1,5,5,2,3 };
-    const oid trapusmUser_oid[] =                      { 1,3,6,1,4,1,38714,1,5,5,2,4 };
-    const oid trapaccessControl_oid[] =                { 1,3,6,1,4,1,38714,1,5,5,2,5 };
-    const oid trapsecurityLevel_oid[] =                { 1,3,6,1,4,1,38714,1,5,5,2,6 };
-    const oid trapauthAlgorithm_oid[] =                { 1,3,6,1,4,1,38714,1,5,5,2,7 };
-    const oid trapauthPassword_oid[] =                 { 1,3,6,1,4,1,38714,1,5,5,2,8 };
-    const oid trapprivacyAlgorithm_oid[] =             { 1,3,6,1,4,1,38714,1,5,5,2,9 };
-    const oid trapprivacyPassword_oid[] =              { 1,3,6,1,4,1,38714,1,5,5,2,10 };
-    const oid trapEngineID_oid[] =                     { 1,3,6,1,4,1,38714,1,5,5,2,11 };
-    
-    const oid snmpExecConfig_oid[] =                   { 1,3,6,1,4,1,38714,1,5,6 };
-    //const oid snmpv3EngineId_oid[] =                   { 1,3,6,1,4,1,38714,1,5,7 };
-    //const oid snmpv3EngineBoot_oid[] =                 { 1,3,6,1,4,1,38714,1,5,8 };
-    //const oid snmpv3EngineTime_oid[] =                 { 1,3,6,1,4,1,38714,1,5,9 };
-    //const oid snmpv3EngineMaxMsg_oid[] =               { 1,3,6,1,4,1,38714,1,5,10 };
-    
-    const oid dnpv3enable_oid[] =                      { 1,3,6,1,4,1,38714,1,6,1 };
-    const oid dnpv3Port_oid[] =                        { 1,3,6,1,4,1,38714,1,6,2 };
-    const oid encryption_oid[] =                       { 1,3,6,1,4,1,38714,1,6,3 };
-    const oid localAddress_oid[] =                     { 1,3,6,1,4,1,38714,1,6,4 };
-    const oid remoteAddress_oid[] =                    { 1,3,6,1,4,1,38714,1,6,5 };
-    const oid biStaticObjectType_oid[] =               { 1,3,6,1,4,1,38714,1,6,6 };
-    const oid biEventObjectType_oid[] =                { 1,3,6,1,4,1,38714,1,6,7 };
-    const oid biInClass_oid[] =                        { 1,3,6,1,4,1,38714,1,6,8 };
-    const oid sendUnsolicitedMessages_oid[] =          { 1,3,6,1,4,1,38714,1,6,9 };
-    const oid responseTimeout_oid[] =                  { 1,3,6,1,4,1,38714,1,6,10 };
-    const oid dnpv3ExecConfig_oid[] =                  { 1,3,6,1,4,1,38714,1,6,11 };
-    
-    const oid enableModbusTCP_oid[] =                  { 1,3,6,1,4,1,38714,1,7,1 };
-    const oid modbusPort_oid[] =                       { 1,3,6,1,4,1,38714,1,7,2 };
-    const oid coilStatusAddress_oid[] =                { 1,3,6,1,4,1,38714,1,7,3 };
-    const oid coilStatusQuantity_oid[] =               { 1,3,6,1,4,1,38714,1,7,4 };
-    const oid inputStatusAddress_oid[] =               { 1,3,6,1,4,1,38714,1,7,5 };
-    const oid inputStatusQuantity_oid[] =              { 1,3,6,1,4,1,38714,1,7,6 };
-    const oid holdingRegistersAddress_oid[] =          { 1,3,6,1,4,1,38714,1,7,7 };
-    const oid holdingRegistersQuantity_oid[] =         { 1,3,6,1,4,1,38714,1,7,8 };
-    const oid inputRegistersAddress_oid[] =            { 1,3,6,1,4,1,38714,1,7,9 };
-    const oid inputRegistersQuantity_oid[] =           { 1,3,6,1,4,1,38714,1,7,10 };
-    const oid modbusExecConfig_oid[] =                 { 1,3,6,1,4,1,38714,1,7,11 };
-    
-    const oid generateCertificate_oid[] =              { 1,3,6,1,4,1,38714,1,8,1,1 };
-    const oid generateHTTPSServer_oid[] =              { 1,3,6,1,4,1,38714,1,8,1,2 };
-    const oid generateInputTLSClient_oid[] =           { 1,3,6,1,4,1,38714,1,8,1,3 };
-    const oid generateDnpTLSOutstationServer_oid[] =   { 1,3,6,1,4,1,38714,1,8,1,4 };
-    const oid generateWebAccessByRadiusClient_oid[] =  { 1,3,6,1,4,1,38714,1,8,1,5 };
-    const oid generate8021xSupplicantClient_oid[] =    { 1,3,6,1,4,1,38714,1,8,1,6 };
-    
-    const oid deleteCertificate_oid[] =                { 1,3,6,1,4,1,38714,1,8,2,1 };
-    const oid deleteHTTPSServer_oid[] =                { 1,3,6,1,4,1,38714,1,8,2,2 };
-    const oid deleteInputTLSClient_oid[] =             { 1,3,6,1,4,1,38714,1,8,2,3 };
-    const oid deleteDnpTLSOutstationServer_oid[] =     { 1,3,6,1,4,1,38714,1,8,2,4 };
-    const oid deleteWebAccessByRadiusClient_oid[] =    { 1,3,6,1,4,1,38714,1,8,2,5 };
-    const oid delete8021xSupplicantClient_oid[] =      { 1,3,6,1,4,1,38714,1,8,2,6 };
-    
-    const oid restoreFactorySettings_oid[] =           { 1,3,6,1,4,1,38714,1,8,3,1 };
-    
-    const oid rebootDevice_oid[] =                     { 1,3,6,1,4,1,38714,1,8,4,1 };
-    
-    const oid deviceName_oid[] =                       { 1,3,6,1,4,1,38714,3,1 };
-    
-    const oid deviceVersion_oid[] =                    { 1,3,6,1,4,1,38714,3,2 };
-    
-    const oid input1status_oid[] =                     { 1,3,6,1,4,1,38714,3,3,1 };
-    const oid input2status_oid[] =                     { 1,3,6,1,4,1,38714,3,3,2 };
-    const oid input3status_oid[] =                     { 1,3,6,1,4,1,38714,3,3,3 };
-    const oid input4status_oid[] =                     { 1,3,6,1,4,1,38714,3,3,4 };
-    const oid input5status_oid[] =                     { 1,3,6,1,4,1,38714,3,3,5 };
-    const oid input6status_oid[] =                     { 1,3,6,1,4,1,38714,3,3,6 };
-    const oid input7status_oid[] =                     { 1,3,6,1,4,1,38714,3,3,7 };
-    const oid input8status_oid[] =                     { 1,3,6,1,4,1,38714,3,3,8 };
-    
-    const oid input1sync_oid[] =                       { 1,3,6,1,4,1,38714,3,4,1,1 };
-    const oid input1email_oid[] =                      { 1,3,6,1,4,1,38714,3,4,1,2 };
-    const oid input1trap_oid[] =                       { 1,3,6,1,4,1,38714,3,4,1,3 };
-    const oid input1name_oid[] =                       { 1,3,6,1,4,1,38714,3,4,1,4 };
-    const oid input1invert_oid[] =                     { 1,3,6,1,4,1,38714,3,4,1,5 };
-    const oid input1description_oid[] =                { 1,3,6,1,4,1,38714,3,4,1,6 };
-    
-    const oid input2sync_oid[] =                       { 1,3,6,1,4,1,38714,3,4,2,1 };
-    const oid input2email_oid[] =                      { 1,3,6,1,4,1,38714,3,4,2,2 };
-    const oid input2trap_oid[] =                       { 1,3,6,1,4,1,38714,3,4,2,3 };
-    const oid input2name_oid[] =                       { 1,3,6,1,4,1,38714,3,4,2,4 };
-    const oid input2invert_oid[] =                     { 1,3,6,1,4,1,38714,3,4,2,5 };
-    const oid input2description_oid[] =                { 1,3,6,1,4,1,38714,3,4,2,6 };
-    
-    const oid input3sync_oid[] =                       { 1,3,6,1,4,1,38714,3,4,3,1 };
-    const oid input3email_oid[] =                      { 1,3,6,1,4,1,38714,3,4,3,2 };
-    const oid input3trap_oid[] =                       { 1,3,6,1,4,1,38714,3,4,3,3 };
-    const oid input3name_oid[] =                       { 1,3,6,1,4,1,38714,3,4,3,4 };
-    const oid input3invert_oid[] =                     { 1,3,6,1,4,1,38714,3,4,3,5 };
-    const oid input3description_oid[] =                { 1,3,6,1,4,1,38714,3,4,3,6 };
-    
-    const oid input4sync_oid[] =                       { 1,3,6,1,4,1,38714,3,4,4,1 };
-    const oid input4email_oid[] =                      { 1,3,6,1,4,1,38714,3,4,4,2 };
-    const oid input4trap_oid[] =                       { 1,3,6,1,4,1,38714,3,4,4,3 };
-    const oid input4name_oid[] =                       { 1,3,6,1,4,1,38714,3,4,4,4 };
-    const oid input4invert_oid[] =                     { 1,3,6,1,4,1,38714,3,4,4,5 };
-    const oid input4description_oid[] =                { 1,3,6,1,4,1,38714,3,4,4,6 };
-    
-    const oid input5sync_oid[] =                       { 1,3,6,1,4,1,38714,3,4,5,1 };
-    const oid input5email_oid[] =                      { 1,3,6,1,4,1,38714,3,4,5,2 };
-    const oid input5trap_oid[] =                       { 1,3,6,1,4,1,38714,3,4,5,3 };
-    const oid input5name_oid[] =                       { 1,3,6,1,4,1,38714,3,4,5,4 };
-    const oid input5invert_oid[] =                     { 1,3,6,1,4,1,38714,3,4,5,5 };
-    const oid input5description_oid[] =                { 1,3,6,1,4,1,38714,3,4,5,6 };
-    
-    const oid input6sync_oid[] =                       { 1,3,6,1,4,1,38714,3,4,6,1 };
-    const oid input6email_oid[] =                      { 1,3,6,1,4,1,38714,3,4,6,2 };
-    const oid input6trap_oid[] =                       { 1,3,6,1,4,1,38714,3,4,6,3 };
-    const oid input6name_oid[] =                       { 1,3,6,1,4,1,38714,3,4,6,4 };
-    const oid input6invert_oid[] =                     { 1,3,6,1,4,1,38714,3,4,6,5 };
-    const oid input6description_oid[] =                { 1,3,6,1,4,1,38714,3,4,6,6 };
-    
-    const oid input7sync_oid[] =                       { 1,3,6,1,4,1,38714,3,4,7,1 };
-    const oid input7email_oid[] =                      { 1,3,6,1,4,1,38714,3,4,7,2 };
-    const oid input7trap_oid[] =                       { 1,3,6,1,4,1,38714,3,4,7,3 };
-    const oid input7name_oid[] =                       { 1,3,6,1,4,1,38714,3,4,7,4 };
-    const oid input7invert_oid[] =                     { 1,3,6,1,4,1,38714,3,4,7,5 };
-    const oid input7description_oid[] =                { 1,3,6,1,4,1,38714,3,4,7,6 };
-    
-    const oid input8sync_oid[] =                       { 1,3,6,1,4,1,38714,3,4,8,1 };
-    const oid input8email_oid[] =                      { 1,3,6,1,4,1,38714,3,4,8,2 };
-    const oid input8trap_oid[] =                       { 1,3,6,1,4,1,38714,3,4,8,3 };
-    const oid input8name_oid[] =                       { 1,3,6,1,4,1,38714,3,4,8,4 };
-    const oid input8invert_oid[] =                     { 1,3,6,1,4,1,38714,3,4,8,5 };
-    const oid input8description_oid[] =                { 1,3,6,1,4,1,38714,3,4,8,6 };
-    
-    const oid enableLinkPairing_oid[] =                { 1,3,6,1,4,1,38714,3,5,1 };
-    const oid pairingPattern_oid[] =                   { 1,3,6,1,4,1,38714,3,5,2 };
-    const oid remoteIP_oid[] =                         { 1,3,6,1,4,1,38714,3,5,3 };
-    const oid remotePort_oid[] =                       { 1,3,6,1,4,1,38714,3,5,4 };
-    const oid enableTLSEncryption_oid[] =              { 1,3,6,1,4,1,38714,3,5,5 };
-    const oid activateLinkFailureAlarm_oid[] =         { 1,3,6,1,4,1,38714,3,5,6 };
-    const oid InputLinkExecConfig_oid[] =              { 1,3,6,1,4,1,38714,3,5,7 };
-    const oid InputLinkConnectionStatus_oid[] =        { 1,3,6,1,4,1,38714,3,5,8 };
-    
-    
-    
+  
 
    DEBUGMSGTL(("input8ch", "Initializing\n"));
 
@@ -537,13 +525,13 @@ init_input8ch(void)
                                HANDLER_CAN_RWRITE
         ));
     netsnmp_register_scalar(
-        netsnmp_create_handler_registration("ntpServer", handle_ntpServer,
-                               ntpServer_oid, OID_LENGTH(ntpServer_oid),
+        netsnmp_create_handler_registration("ntpServer1", handle_ntpServer1,
+                               ntpServer1_oid, OID_LENGTH(ntpServer1_oid),
                                HANDLER_CAN_RWRITE
         ));
     netsnmp_register_scalar(
-        netsnmp_create_handler_registration("ntpPort", handle_ntpPort,
-                               ntpPort_oid, OID_LENGTH(ntpPort_oid),
+        netsnmp_create_handler_registration("ntpServer2", handle_ntpServer2,
+                               ntpServer2_oid, OID_LENGTH(ntpServer2_oid),
                                HANDLER_CAN_RWRITE
         ));
     netsnmp_register_scalar(
@@ -552,18 +540,13 @@ init_input8ch(void)
                                HANDLER_CAN_RWRITE
         ));
     netsnmp_register_scalar(
-        netsnmp_create_handler_registration("dstEnable", handle_dstEnable,
-                               dstEnable_oid, OID_LENGTH(dstEnable_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
         netsnmp_create_handler_registration("ntpserverConfig", handle_ntpserverConfig,
                                ntpserverConfig_oid, OID_LENGTH(ntpserverConfig_oid),
                                HANDLER_CAN_RWRITE
         ));
     netsnmp_register_scalar(
-        netsnmp_create_handler_registration("snmpConfigPort", handle_snmpConfigPort,
-                               snmpPort_oid, OID_LENGTH(snmpPort_oid),
+        netsnmp_create_handler_registration("snmpPortData", handle_snmpPortData,
+                               snmpPortData_oid, OID_LENGTH(snmpPortData_oid),
                                HANDLER_CAN_RWRITE
         ));
     netsnmp_register_scalar(
@@ -576,7 +559,6 @@ init_input8ch(void)
                                snmpv3Enable_oid, OID_LENGTH(snmpv3Enable_oid),
                                HANDLER_CAN_RWRITE
         ));
-    
     netsnmp_register_scalar(
         netsnmp_create_handler_registration("readCommunity", handle_readCommunity,
                                readCommunity_oid, OID_LENGTH(readCommunity_oid),
@@ -588,11 +570,10 @@ init_input8ch(void)
                                HANDLER_CAN_RWRITE
         ));
     netsnmp_register_scalar(
-        netsnmp_create_handler_registration("snmpv2View", handle_snmpv2Views,
-                               snmpv2View_oid, OID_LENGTH(snmpv2View_oid),
+        netsnmp_create_handler_registration("snmpv2Views", handle_snmpv2Views,
+                               snmpv2Views_oid, OID_LENGTH(snmpv2Views_oid),
                                HANDLER_CAN_RWRITE
-        ));    
-    
+        ));
     netsnmp_register_scalar(
         netsnmp_create_handler_registration("trapEnableSNMPv2", handle_trapEnableSNMPv2,
                                trapEnableSNMPv2_oid, OID_LENGTH(trapEnableSNMPv2_oid),
@@ -624,6 +605,11 @@ init_input8ch(void)
                                HANDLER_CAN_RWRITE
         ));
     netsnmp_register_scalar(
+        netsnmp_create_handler_registration("trapsnmpv2Community2", handle_trapsnmpv2Community2,
+                               trapsnmpv2Community2_oid, OID_LENGTH(trapsnmpv2Community2_oid),
+                               HANDLER_CAN_RWRITE
+        ));
+    netsnmp_register_scalar(
         netsnmp_create_handler_registration("trapEnableSNMPv3", handle_trapEnableSNMPv3,
                                trapEnableSNMPv3_oid, OID_LENGTH(trapEnableSNMPv3_oid),
                                HANDLER_CAN_RWRITE
@@ -643,11 +629,11 @@ init_input8ch(void)
                                trapusmUser_oid, OID_LENGTH(trapusmUser_oid),
                                HANDLER_CAN_RWRITE
         ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("trapaccessControl", handle_trapaccessControl,
-                               trapaccessControl_oid, OID_LENGTH(trapaccessControl_oid),
-                               HANDLER_CAN_RWRITE
-        ));
+    //netsnmp_register_scalar(
+    //    netsnmp_create_handler_registration("trapaccessControl", handle_trapaccessControl,
+    //                           trapaccessControl_oid, OID_LENGTH(trapaccessControl_oid),
+    //                           HANDLER_CAN_RWRITE
+    //    ));
     netsnmp_register_scalar(
         netsnmp_create_handler_registration("trapsecurityLevel", handle_trapsecurityLevel,
                                trapsecurityLevel_oid, OID_LENGTH(trapsecurityLevel_oid),
@@ -664,6 +650,11 @@ init_input8ch(void)
                                HANDLER_CAN_RWRITE
         ));
     netsnmp_register_scalar(
+        netsnmp_create_handler_registration("trapprivacyAlgorithm", handle_trapprivacyAlgorithm,
+                               trapprivacyAlgorithm_oid, OID_LENGTH(trapprivacyAlgorithm_oid),
+                               HANDLER_CAN_RWRITE
+        ));
+    netsnmp_register_scalar(
         netsnmp_create_handler_registration("trapprivacyPassword", handle_trapprivacyPassword,
                                trapprivacyPassword_oid, OID_LENGTH(trapprivacyPassword_oid),
                                HANDLER_CAN_RWRITE
@@ -673,41 +664,11 @@ init_input8ch(void)
                                trapEngineID_oid, OID_LENGTH(trapEngineID_oid),
                                HANDLER_CAN_RWRITE
         ));
-    
     netsnmp_register_scalar(
-        netsnmp_create_handler_registration("trapprivacyAlgorithm", handle_trapprivacyAlgorithm,
-                               trapprivacyAlgorithm_oid, OID_LENGTH(trapprivacyAlgorithm_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-        
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("snmpExecConfig", handle_snmpConfig,
+        netsnmp_create_handler_registration("snmpExecConfig", handle_snmpExecConfig,
                                snmpExecConfig_oid, OID_LENGTH(snmpExecConfig_oid),
                                HANDLER_CAN_RWRITE
-        ));    
-        
-    /***
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("snmpv3EngineId", handle_snmpv3EngineId,
-                               snmpv3EngineId_oid, OID_LENGTH(snmpv3EngineId_oid),
-                               HANDLER_CAN_RONLY
         ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("snmpv3EngineBoot", handle_snmpv3EngineBoot,
-                               snmpv3EngineBoot_oid, OID_LENGTH(snmpv3EngineBoot_oid),
-                               HANDLER_CAN_RONLY
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("snmpv3EngineTime", handle_snmpv3EngineTime,
-                               snmpv3EngineTime_oid, OID_LENGTH(snmpv3EngineTime_oid),
-                               HANDLER_CAN_RONLY
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("snmpv3EngineMaxMsg", handle_snmpv3EngineMaxMsg,
-                               snmpv3EngineMaxMsg_oid, OID_LENGTH(snmpv3EngineMaxMsg_oid),
-                               HANDLER_CAN_RONLY
-        ));
-    ***/
     netsnmp_register_scalar(
         netsnmp_create_handler_registration("dnpv3enable", handle_dnpv3enable,
                                dnpv3enable_oid, OID_LENGTH(dnpv3enable_oid),
@@ -779,18 +740,8 @@ init_input8ch(void)
                                HANDLER_CAN_RWRITE
         ));
     netsnmp_register_scalar(
-        netsnmp_create_handler_registration("coilStatusQuantity", handle_coilStatusQuantity,
-                               coilStatusQuantity_oid, OID_LENGTH(coilStatusQuantity_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
         netsnmp_create_handler_registration("inputStatusAddress", handle_inputStatusAddress,
                                inputStatusAddress_oid, OID_LENGTH(inputStatusAddress_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("inputStatusQuantity", handle_inputStatusQuantity,
-                               inputStatusQuantity_oid, OID_LENGTH(inputStatusQuantity_oid),
                                HANDLER_CAN_RWRITE
         ));
     netsnmp_register_scalar(
@@ -799,18 +750,8 @@ init_input8ch(void)
                                HANDLER_CAN_RWRITE
         ));
     netsnmp_register_scalar(
-        netsnmp_create_handler_registration("holdingRegistersQuantity", handle_holdingRegistersQuantity,
-                               holdingRegistersQuantity_oid, OID_LENGTH(holdingRegistersQuantity_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
         netsnmp_create_handler_registration("inputRegistersAddress", handle_inputRegistersAddress,
                                inputRegistersAddress_oid, OID_LENGTH(inputRegistersAddress_oid),
-                               HANDLER_CAN_RWRITE
-        ));
-    netsnmp_register_scalar(
-        netsnmp_create_handler_registration("inputRegistersQuantity", handle_inputRegistersQuantity,
-                               inputRegistersQuantity_oid, OID_LENGTH(inputRegistersQuantity_oid),
                                HANDLER_CAN_RWRITE
         ));
     netsnmp_register_scalar(
@@ -1179,6 +1120,11 @@ init_input8ch(void)
                                HANDLER_CAN_RWRITE
         ));
     netsnmp_register_scalar(
+        netsnmp_create_handler_registration("execInputconfig", handle_execInputconfig,
+                               execInputConfig_oid, OID_LENGTH(execInputConfig_oid),
+                               HANDLER_CAN_RWRITE
+        ));    
+    netsnmp_register_scalar(
         netsnmp_create_handler_registration("enableLinkPairing", handle_enableLinkPairing,
                                enableLinkPairing_oid, OID_LENGTH(enableLinkPairing_oid),
                                HANDLER_CAN_RWRITE
@@ -1242,7 +1188,7 @@ handle_macCopper(netsnmp_mib_handler *handler,
     mysql_query(&mysql, "use smart_db;"); 
     switch(reqinfo->mode) {
         case MODE_GET:
-            flag = mysql_query(&mysql, "select mac from network where id=1 ");
+            flag = mysql_query(&mysql, "select mac from network where id=2 ");
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
@@ -1298,7 +1244,7 @@ handle_portSpeedCopper(netsnmp_mib_handler *handler,
     
     switch(reqinfo->mode) {
         case MODE_GET:
-            flag = mysql_query(&mysql, "select speed from network where id=1 ;");
+            flag = mysql_query(&mysql, "select speed from network where id=2 ;");
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
@@ -1343,7 +1289,7 @@ handle_portSpeedCopper(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "update network set speed=%d where id=1;", value);
+            sprintf(sql_w, "update network set speed=%d where id=2;", value);
             flag = mysql_query(&mysql,sql_w);
             
             if (flag) {
@@ -1395,7 +1341,7 @@ handle_ieee8021xCopper(netsnmp_mib_handler *handler,
     
     switch(reqinfo->mode) {
         case MODE_GET:
-            flag = mysql_query(&mysql, "select method from network where id=1 ;");
+            flag = mysql_query(&mysql, "select method from network where id=2 ;");
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
@@ -1439,7 +1385,7 @@ handle_ieee8021xCopper(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "update network set method=%d where id=1;", value);
+            sprintf(sql_w, "update network set method=%d where id=2;", value);
             flag = mysql_query(&mysql,sql_w);
             
             if (flag) {
@@ -1498,7 +1444,7 @@ handle_authMethodCopper(netsnmp_mib_handler *handler,
     
     switch(reqinfo->mode) {
         case MODE_GET:
-            flag = mysql_query(&mysql, "select eap from network where id=1 ;");
+            flag = mysql_query(&mysql, "select eap from network where id=2;");
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
@@ -1551,7 +1497,7 @@ handle_authMethodCopper(netsnmp_mib_handler *handler,
                 break;
             }
 
-            sprintf(sql_w, "update network set eap=%s where id=1;", method[value]);
+            sprintf(sql_w, "update network set eap=%s where id=2;", method[value]);
             flag = mysql_query(&mysql,sql_w);
             
             if (flag) {
@@ -1604,7 +1550,7 @@ handle_identityCopper(netsnmp_mib_handler *handler,
     switch(reqinfo->mode) {
 
         case MODE_GET:
-            flag = mysql_query(&mysql, "select userid from network where id=1 ;");
+            flag = mysql_query(&mysql, "select userid from network where id=2;");
             if (flag) {
                     netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                     ret = SNMP_ERR_NOACCESS;
@@ -1653,7 +1599,7 @@ handle_identityCopper(netsnmp_mib_handler *handler,
             memcpy(buf, requests->requestvb->buf, requests->requestvb->val_len);
             buf[requests->requestvb->val_len] = 0;
             
-                  sprintf(sql_w, "update network set userid='%s' where id=1;", buf);
+                  sprintf(sql_w, "update network set userid='%s' where id=2;", buf);
                   flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -1794,7 +1740,7 @@ handle_privateKeyPasswordCopper(netsnmp_mib_handler *handler,
     switch(reqinfo->mode) {
 
         case MODE_GET:
-            flag = mysql_query(&mysql, "select priv_pass from network where id=1 ;");
+            flag = mysql_query(&mysql, "select priv_pass from network where id=2;");
             if (flag) {
                     netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                     ret = SNMP_ERR_NOACCESS;
@@ -1843,7 +1789,7 @@ handle_privateKeyPasswordCopper(netsnmp_mib_handler *handler,
             memcpy(buf, requests->requestvb->buf, requests->requestvb->val_len);
             buf[requests->requestvb->val_len] = 0;
             
-                  sprintf(sql_w, "update network set priv_pass='%s' where id=1;", buf);
+                  sprintf(sql_w, "update network set priv_pass='%s' where id=2;", buf);
                   flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -1892,7 +1838,7 @@ handle_anonymousIdentityCopper(netsnmp_mib_handler *handler,
     switch(reqinfo->mode) {
 
         case MODE_GET:
-            flag = mysql_query(&mysql, "select anonymous from network where id=1 ;");
+            flag = mysql_query(&mysql, "select anonymous from network where id=2;");
             if (flag) {
                     netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                     ret = SNMP_ERR_NOACCESS;
@@ -1940,7 +1886,7 @@ handle_anonymousIdentityCopper(netsnmp_mib_handler *handler,
             
             memcpy(buf, requests->requestvb->buf, requests->requestvb->val_len);
             buf[requests->requestvb->val_len] = 0;
-            sprintf(sql_w, "update network set anonymous='%s' where id=1;", buf);
+            sprintf(sql_w, "update network set anonymous='%s' where id=2;", buf);
             flag = mysql_query(&mysql,sql_w);
             if (flag) {
                     netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
@@ -1994,7 +1940,7 @@ handle_innerAuthenticationMethodCopper(netsnmp_mib_handler *handler,
     
     switch(reqinfo->mode) {
         case MODE_GET:
-            flag = mysql_query(&mysql, "select inner_auth from network where id=1 ;");
+            flag = mysql_query(&mysql, "select inner_auth from network where id=2;");
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
@@ -2047,7 +1993,7 @@ handle_innerAuthenticationMethodCopper(netsnmp_mib_handler *handler,
                 break;
             }
 
-            sprintf(sql_w, "update network set inner_auth=%s where id=1;", inner[value]);
+            sprintf(sql_w, "update network set inner_auth=%s where id=2;", inner[value]);
             flag = mysql_query(&mysql,sql_w);
             
             if (flag) {
@@ -2099,7 +2045,7 @@ handle_enableDhcpCopper(netsnmp_mib_handler *handler,
     
     switch(reqinfo->mode) {
         case MODE_GET:
-            flag = mysql_query(&mysql, "select dhcp from network where id=1 ;");
+            flag = mysql_query(&mysql, "select dhcp from network where id=2;");
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
@@ -2144,7 +2090,7 @@ handle_enableDhcpCopper(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "update network set dhcp=%d where id=1;", value);
+            sprintf(sql_w, "update network set dhcp=%d where id=2;", value);
             flag = mysql_query(&mysql,sql_w);
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
@@ -2196,7 +2142,7 @@ handle_ipAddressCopper(netsnmp_mib_handler *handler,
     
     switch(reqinfo->mode) {
         case MODE_GET:
-            flag = mysql_query(&mysql, "select ip from network where id=1 ;");
+            flag = mysql_query(&mysql, "select ip from network where id=2;");
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
@@ -2232,7 +2178,7 @@ handle_ipAddressCopper(netsnmp_mib_handler *handler,
         case MODE_SET_ACTION:
             stInAddr.s_addr = *(requests->requestvb->val.integer);
             sprintf(ip, "%s",inet_ntoa(stInAddr));
-            sprintf(sql_w, "update network set ip='%s' where id=1;", ip);
+            sprintf(sql_w, "update network set ip='%s' where id=2;", ip);
             flag = mysql_query(&mysql,sql_w);
             if (flag) {
                 //debug cout << "Update hostname from network failed!\n" << endl;
@@ -2290,7 +2236,7 @@ handle_gatewayCopper(netsnmp_mib_handler *handler,
     
     switch(reqinfo->mode) {
         case MODE_GET:
-            flag = mysql_query(&mysql, "select gateway from network where id=1 ;");
+            flag = mysql_query(&mysql, "select gateway from network where id=2 ;");
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
@@ -2326,7 +2272,7 @@ handle_gatewayCopper(netsnmp_mib_handler *handler,
         case MODE_SET_ACTION:
             stInAddr.s_addr = *(requests->requestvb->val.integer);
             sprintf(gw, "%s",inet_ntoa(stInAddr));
-            sprintf(sql_w, "update network set gateway='%s' where id=1;", gw);
+            sprintf(sql_w, "update network set gateway='%s' where id=2;", gw);
             flag = mysql_query(&mysql,sql_w);
             if (flag) {
                 //debug cout << "Update hostname from network failed!\n" << endl;
@@ -2384,7 +2330,7 @@ handle_subnetMaskCopper(netsnmp_mib_handler *handler,
     
     switch(reqinfo->mode) {
         case MODE_GET:
-            flag = mysql_query(&mysql, "select mask from network where id=1 ;");
+            flag = mysql_query(&mysql, "select mask from network where id=2 ;");
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
@@ -2420,7 +2366,7 @@ handle_subnetMaskCopper(netsnmp_mib_handler *handler,
         case MODE_SET_ACTION:
             stInAddr.s_addr = *(requests->requestvb->val.integer);
             sprintf(ip, "%s",inet_ntoa(stInAddr));
-            sprintf(sql_w, "update network set mask='%s' where id=1;", ip);
+            sprintf(sql_w, "update network set mask='%s' where id=2;", ip);
             flag = mysql_query(&mysql,sql_w);
             if (flag) {
                 //debug cout << "Update hostname from network failed!\n" << endl;
@@ -2478,7 +2424,7 @@ handle_dnsCopper(netsnmp_mib_handler *handler,
     
     switch(reqinfo->mode) {
         case MODE_GET:
-            flag = mysql_query(&mysql, "select dns from network where id=1 ;");
+            flag = mysql_query(&mysql, "select dns from network where id=2;");
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
@@ -2514,7 +2460,7 @@ handle_dnsCopper(netsnmp_mib_handler *handler,
         case MODE_SET_ACTION:
             stInAddr.s_addr = *(requests->requestvb->val.integer);
             sprintf(ip, "%s",inet_ntoa(stInAddr));
-            sprintf(sql_w, "update network set dns='%s' where id=1;", ip);
+            sprintf(sql_w, "update network set dns='%s' where id=2;", ip);
             flag = mysql_query(&mysql,sql_w);
             if (flag) {
                 //debug cout << "Update hostname from network failed!\n" << endl;
@@ -2570,7 +2516,7 @@ handle_copperPortConfig(netsnmp_mib_handler *handler,
     
     switch(reqinfo->mode) {
         case MODE_GET:
-            flag = mysql_query(&mysql, "select network_eth0 from updated ;");
+            flag = mysql_query(&mysql, "select network_eth1 from updated ;");
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
@@ -2615,7 +2561,7 @@ handle_copperPortConfig(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "update updated set network_eth0=%d;", value);
+            sprintf(sql_w, "update updated set network_eth1=%d;", value);
             flag = mysql_query(&mysql,sql_w);
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
@@ -2663,7 +2609,7 @@ handle_macFiber(netsnmp_mib_handler *handler,
     mysql_query(&mysql, "use smart_db;"); 
     switch(reqinfo->mode) {
         case MODE_GET:
-            flag = mysql_query(&mysql, "select mac from network where id=2 ");
+            flag = mysql_query(&mysql, "select mac from network where id=1");
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
@@ -2719,7 +2665,7 @@ handle_portSpeedFiber(netsnmp_mib_handler *handler,
     
     switch(reqinfo->mode) {
         case MODE_GET:
-            flag = mysql_query(&mysql, "select speed from network where id=2 ;");
+            flag = mysql_query(&mysql, "select speed from network where id=1;");
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
@@ -2758,13 +2704,13 @@ handle_portSpeedFiber(netsnmp_mib_handler *handler,
         case MODE_SET_ACTION:
             value = *(requests->requestvb->val.integer);
             
-            if (value > 5 || value < 0) {
+            if (value > 5 || value < 4) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
                 ret = SNMP_ERR_WRONGVALUE;
                 break;
             }
             
-            sprintf(sql_w, "update network set speed=%d where id=2;", value);
+            sprintf(sql_w, "update network set speed=%d where id=1;", value);
             flag = mysql_query(&mysql,sql_w);
             
             if (flag) {
@@ -2816,7 +2762,7 @@ handle_ieee8021xFiber(netsnmp_mib_handler *handler,
     
     switch(reqinfo->mode) {
         case MODE_GET:
-            flag = mysql_query(&mysql, "select method from network where id=2 ;");
+            flag = mysql_query(&mysql, "select method from network where id=1;");
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
@@ -2860,7 +2806,7 @@ handle_ieee8021xFiber(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "update network set method=%d where id=2;", value);
+            sprintf(sql_w, "update network set method=%d where id=1;", value);
             flag = mysql_query(&mysql,sql_w);
             
             if (flag) {
@@ -2919,7 +2865,7 @@ handle_authMethodFiber(netsnmp_mib_handler *handler,
     
     switch(reqinfo->mode) {
         case MODE_GET:
-            flag = mysql_query(&mysql, "select eap from network where id=2 ;");
+            flag = mysql_query(&mysql, "select eap from network where id=1;");
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
@@ -2972,7 +2918,7 @@ handle_authMethodFiber(netsnmp_mib_handler *handler,
                 break;
             }
 
-            sprintf(sql_w, "update network set eap=%s where id=2;", method[value]);
+            sprintf(sql_w, "update network set eap=%s where id=1;", method[value]);
             flag = mysql_query(&mysql,sql_w);
             
             if (flag) {
@@ -3025,7 +2971,7 @@ handle_identityFiber(netsnmp_mib_handler *handler,
     switch(reqinfo->mode) {
 
         case MODE_GET:
-            flag = mysql_query(&mysql, "select userid from network where id=2 ;");
+            flag = mysql_query(&mysql, "select userid from network where id=1;");
             if (flag) {
                     netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                     ret = SNMP_ERR_NOACCESS;
@@ -3074,7 +3020,7 @@ handle_identityFiber(netsnmp_mib_handler *handler,
             memcpy(buf, requests->requestvb->buf, requests->requestvb->val_len);
             buf[requests->requestvb->val_len] = 0;
             
-                  sprintf(sql_w, "update network set userid='%s' where id=2;", buf);
+                  sprintf(sql_w, "update network set userid='%s' where id=1", buf);
                   flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -3214,7 +3160,7 @@ handle_privateKeyPasswordFiber(netsnmp_mib_handler *handler,
     switch(reqinfo->mode) {
 
         case MODE_GET:
-            flag = mysql_query(&mysql, "select priv_pass from network where id=2 ;");
+            flag = mysql_query(&mysql, "select priv_pass from network where id=1;");
             if (flag) {
                     netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                     ret = SNMP_ERR_NOACCESS;
@@ -3263,7 +3209,7 @@ handle_privateKeyPasswordFiber(netsnmp_mib_handler *handler,
             memcpy(buf, requests->requestvb->buf, requests->requestvb->val_len);
             buf[requests->requestvb->val_len] = 0;
             
-                  sprintf(sql_w, "update network set priv_pass='%s' where id=2;", buf);
+                  sprintf(sql_w, "update network set priv_pass='%s' where id=1;", buf);
                   flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -3312,7 +3258,7 @@ handle_anonymousIdentityFiber(netsnmp_mib_handler *handler,
     switch(reqinfo->mode) {
 
         case MODE_GET:
-            flag = mysql_query(&mysql, "select anonymous from network where id=2 ;");
+            flag = mysql_query(&mysql, "select anonymous from network where id=1;");
             if (flag) {
                     netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                     ret = SNMP_ERR_NOACCESS;
@@ -3360,7 +3306,7 @@ handle_anonymousIdentityFiber(netsnmp_mib_handler *handler,
             
             memcpy(buf, requests->requestvb->buf, requests->requestvb->val_len);
             buf[requests->requestvb->val_len] = 0;
-            sprintf(sql_w, "update network set anonymous='%s' where id=2;", buf);
+            sprintf(sql_w, "update network set anonymous='%s' where id=1;", buf);
             flag = mysql_query(&mysql,sql_w);
             if (flag) {
                     netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
@@ -3414,7 +3360,7 @@ handle_innerAuthenticationMethodFiber(netsnmp_mib_handler *handler,
     
     switch(reqinfo->mode) {
         case MODE_GET:
-            flag = mysql_query(&mysql, "select inner_auth from network where id=2 ;");
+            flag = mysql_query(&mysql, "select inner_auth from network where id=1;");
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
@@ -3467,7 +3413,7 @@ handle_innerAuthenticationMethodFiber(netsnmp_mib_handler *handler,
                 break;
             }
 
-            sprintf(sql_w, "update network set inner_auth=%s where id=2;", inner[value]);
+            sprintf(sql_w, "update network set inner_auth=%s where id=1;", inner[value]);
             flag = mysql_query(&mysql,sql_w);
             
             if (flag) {
@@ -3519,7 +3465,7 @@ handle_enableDhcpFiber(netsnmp_mib_handler *handler,
     
     switch(reqinfo->mode) {
         case MODE_GET:
-            flag = mysql_query(&mysql, "select dhcp from network where id=12 ;");
+            flag = mysql_query(&mysql, "select dhcp from network where id=1;");
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
@@ -3564,7 +3510,7 @@ handle_enableDhcpFiber(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "update network set dhcp=%d where id=2;", value);
+            sprintf(sql_w, "update network set dhcp=%d where id=1;", value);
             flag = mysql_query(&mysql,sql_w);
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
@@ -3616,7 +3562,7 @@ handle_ipAddressFiber(netsnmp_mib_handler *handler,
     
     switch(reqinfo->mode) {
         case MODE_GET:
-            flag = mysql_query(&mysql, "select ip from network where id=2 ;");
+            flag = mysql_query(&mysql, "select ip from network where id=1;");
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
@@ -3652,7 +3598,7 @@ handle_ipAddressFiber(netsnmp_mib_handler *handler,
         case MODE_SET_ACTION:
             stInAddr.s_addr = *(requests->requestvb->val.integer);
             sprintf(ip, "%s",inet_ntoa(stInAddr));
-            sprintf(sql_w, "update network set ip='%s' where id=2;", ip);
+            sprintf(sql_w, "update network set ip='%s' where id=1;", ip);
             flag = mysql_query(&mysql,sql_w);
             if (flag) {
                 //debug cout << "Update hostname from network failed!\n" << endl;
@@ -3710,7 +3656,7 @@ handle_gatewayFiber(netsnmp_mib_handler *handler,
     
     switch(reqinfo->mode) {
         case MODE_GET:
-            flag = mysql_query(&mysql, "select gateway from network where id=2 ;");
+            flag = mysql_query(&mysql, "select gateway from network where id=1;");
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
@@ -3746,7 +3692,7 @@ handle_gatewayFiber(netsnmp_mib_handler *handler,
         case MODE_SET_ACTION:
             stInAddr.s_addr = *(requests->requestvb->val.integer);
             sprintf(gw, "%s",inet_ntoa(stInAddr));
-            sprintf(sql_w, "update network set gateway='%s' where id=2;", gw);
+            sprintf(sql_w, "update network set gateway='%s' where id=1;", gw);
             flag = mysql_query(&mysql,sql_w);
             if (flag) {
                 //debug cout << "Update hostname from network failed!\n" << endl;
@@ -3804,7 +3750,7 @@ handle_subnetMaskFiber(netsnmp_mib_handler *handler,
     
     switch(reqinfo->mode) {
         case MODE_GET:
-            flag = mysql_query(&mysql, "select mask from network where id=2 ;");
+            flag = mysql_query(&mysql, "select mask from network where id=1;");
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
@@ -3840,7 +3786,7 @@ handle_subnetMaskFiber(netsnmp_mib_handler *handler,
         case MODE_SET_ACTION:
             stInAddr.s_addr = *(requests->requestvb->val.integer);
             sprintf(ip, "%s",inet_ntoa(stInAddr));
-            sprintf(sql_w, "update network set mask='%s' where id=2;", ip);
+            sprintf(sql_w, "update network set mask='%s' where id=1;", ip);
             flag = mysql_query(&mysql,sql_w);
             if (flag) {
                 //debug cout << "Update hostname from network failed!\n" << endl;
@@ -3898,7 +3844,7 @@ handle_dnsFiber(netsnmp_mib_handler *handler,
     
     switch(reqinfo->mode) {
         case MODE_GET:
-            flag = mysql_query(&mysql, "select dns from network where id=2 ;");
+            flag = mysql_query(&mysql, "select dns from network where id=1;");
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
@@ -3934,7 +3880,7 @@ handle_dnsFiber(netsnmp_mib_handler *handler,
         case MODE_SET_ACTION:
             stInAddr.s_addr = *(requests->requestvb->val.integer);
             sprintf(ip, "%s",inet_ntoa(stInAddr));
-            sprintf(sql_w, "update network set dns='%s' where id=2;", ip);
+            sprintf(sql_w, "update network set dns='%s' where id=1;", ip);
             flag = mysql_query(&mysql,sql_w);
             if (flag) {
                 //debug cout << "Update hostname from network failed!\n" << endl;
@@ -3967,7 +3913,7 @@ handle_dnsFiber(netsnmp_mib_handler *handler,
     return ret;
 }
 int
-handle_FiberPortConfig(netsnmp_mib_handler *handler,
+handle_fiberPortConfig(netsnmp_mib_handler *handler,
                           netsnmp_handler_registration *reginfo,
                           netsnmp_agent_request_info   *reqinfo,
                           netsnmp_request_info         *requests)
@@ -3990,7 +3936,7 @@ handle_FiberPortConfig(netsnmp_mib_handler *handler,
     
     switch(reqinfo->mode) {
         case MODE_GET:
-            flag = mysql_query(&mysql, "select network_eth1 from updated ;");
+            flag = mysql_query(&mysql, "select network_eth0 from updated ;");
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
@@ -4035,7 +3981,7 @@ handle_FiberPortConfig(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "update updated set network_eth1=%d;", value);
+            sprintf(sql_w, "update updated set network_eth0=%d;", value);
             flag = mysql_query(&mysql,sql_w);
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
@@ -6190,7 +6136,7 @@ handle_enableNtp(netsnmp_mib_handler *handler,
     return ret;
 }
 int
-handle_ntpServer(netsnmp_mib_handler *handler,
+handle_ntpServer1(netsnmp_mib_handler *handler,
                           netsnmp_handler_registration *reginfo,
                           netsnmp_agent_request_info   *reqinfo,
                           netsnmp_request_info         *requests)
@@ -6285,7 +6231,109 @@ handle_ntpServer(netsnmp_mib_handler *handler,
 
         default:
             // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_ntpServer\n", reqinfo->mode );
+            snmp_log(LOG_ERR, "unknown mode (%d) in handle_ntpServer1\n", reqinfo->mode );
+            ret = SNMP_ERR_GENERR;
+    }
+    mysql_close(&mysql);
+    return ret;
+}
+int
+handle_ntpServer2(netsnmp_mib_handler *handler,
+                          netsnmp_handler_registration *reginfo,
+                          netsnmp_agent_request_info   *reqinfo,
+                          netsnmp_request_info         *requests)
+{
+    char primaryServer[100];
+    
+    int flag;    
+    char buf[100];
+    char sql_w[150];
+    int ret = SNMP_ERR_NOERROR; 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
+    {
+         ret = SNMP_ERR_NOACCESS;
+    }
+    
+    mysql_query(&mysql, "use smart_db;");
+    
+    switch(reqinfo->mode) {
+
+        case MODE_GET:
+            flag = mysql_query(&mysql, "select secondary_ntpserver from ntp ;");
+            if (flag) {
+                    netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                    ret = SNMP_ERR_NOACCESS;
+                    break;
+              }
+              res = mysql_store_result(&mysql);
+              if (res != NULL) {
+                  row = mysql_fetch_row(res);
+                  if (row[0] != NULL) {
+                      if (strlen(row[0]) > 99) {
+                          mysql_free_result(res);
+                          netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
+                          ret = SNMP_ERR_WRONGLENGTH;
+                          break;
+                            }
+                      strcpy(primaryServer, row[0]);
+                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,
+                                       primaryServer,
+                                       strlen(primaryServer));
+                } 
+                //mysql_free_result(res);                    
+            }
+            mysql_free_result(res);
+            break;
+            
+        case MODE_SET_RESERVE1:
+            ret = netsnmp_check_vb_type(requests->requestvb, ASN_OCTET_STR);
+            if ( ret != SNMP_ERR_NOERROR ) {
+                netsnmp_set_request_error(reqinfo, requests, ret );
+            }
+            break;
+
+        case MODE_SET_RESERVE2:
+            break;
+
+        case MODE_SET_FREE:
+            break;
+
+        case MODE_SET_ACTION:
+            if (requests->requestvb->val_len > 40) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
+                ret = SNMP_ERR_WRONGVALUE;
+                break;
+            }
+            memcpy(buf, requests->requestvb->buf, requests->requestvb->val_len);
+            buf[requests->requestvb->val_len] = 0;
+     
+              sprintf(sql_w, "update ntp set secondary_ntpserver='%s';", buf);
+                  flag = mysql_query(&mysql,sql_w);
+                  
+            if (flag) {
+                    netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                    ret = SNMP_ERR_NOACCESS;
+            }
+            else {
+                //strcpy(sql_w, "update updated set ntp=1;");
+                //    mysql_query(&mysql,sql_w);
+            }
+            break;
+
+        case MODE_SET_COMMIT:
+            break;
+
+        case MODE_SET_UNDO:
+            break;
+
+        default:
+            // we should never get here, so this is a really bad error 
+            snmp_log(LOG_ERR, "unknown mode (%d) in handle_ntpServer2\n", reqinfo->mode );
             ret = SNMP_ERR_GENERR;
     }
     mysql_close(&mysql);
@@ -6581,7 +6629,7 @@ handle_ntpserverConfig(netsnmp_mib_handler *handler,
     return ret;
 }
 int
-handle_snmpConfigPort(netsnmp_mib_handler *handler,
+handle_snmpPortData(netsnmp_mib_handler *handler,
                           netsnmp_handler_registration *reginfo,
                           netsnmp_agent_request_info   *reqinfo,
                           netsnmp_request_info         *requests)
@@ -9962,6 +10010,7 @@ handle_trapprivacyAlgorithm(netsnmp_mib_handler *handler,
     mysql_close(&mysql);
     return ret;
 }
+
 int
 handle_trapprivacyPassword(netsnmp_mib_handler *handler,
                           netsnmp_handler_registration *reginfo,
@@ -10146,7 +10195,102 @@ handle_trapEngineID(netsnmp_mib_handler *handler,
     mysql_close(&mysql);
     return ret;
 }
+int
+handle_snmpExecConfig(netsnmp_mib_handler *handler,
+                          netsnmp_handler_registration *reginfo,
+                          netsnmp_agent_request_info   *reqinfo,
+                          netsnmp_request_info         *requests)
+{
+    int value;
+    int flag;  
+    char sql_w[50];  
+    int ret = SNMP_ERR_NOERROR; 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
 
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
+    {
+         ret = SNMP_ERR_NOACCESS;
+    }
+    
+    mysql_query(&mysql, "use smart_db;");
+    
+    switch(reqinfo->mode) {
+
+        case MODE_GET:
+            flag = mysql_query(&mysql, "select snmp from updated;");
+            if (flag) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                ret = SNMP_ERR_NOACCESS;
+                break;
+            }
+            res = mysql_store_result(&mysql);
+            if (res != NULL) {
+                row = mysql_fetch_row(res);
+                if (row[0] != NULL) {
+                    value = atoi(row[0]);
+                    snmp_set_var_typed_value(requests->requestvb, ASN_INTEGER,
+                                     &value,
+                                     sizeof(value));
+                }
+               mysql_free_result(res);
+            }     
+            break;
+
+        case MODE_SET_RESERVE1:
+            ret = netsnmp_check_vb_type(requests->requestvb, ASN_INTEGER);
+            if ( ret != SNMP_ERR_NOERROR ) {
+                netsnmp_set_request_error(reqinfo, requests, ret );
+            }
+            break;
+
+        case MODE_SET_RESERVE2:
+            if (0) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_RESOURCEUNAVAILABLE);
+            }
+            break;
+
+        case MODE_SET_FREE:
+            break;
+
+        case MODE_SET_ACTION:
+            value = *(requests->requestvb->val.integer);
+            
+            if (value < 0 || value > 1) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
+                ret = SNMP_ERR_WRONGVALUE;
+                break;
+            }
+            
+            sprintf(sql_w, "update updated set snmp=%d;", value);
+            flag = mysql_query(&mysql,sql_w);
+                  
+            if (flag) {
+                    //cout << "Update privacy to trap failed!\n" << endl;
+                    netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                    ret = SNMP_ERR_NOACCESS;
+            }
+            else {
+                //    strcpy(sql_w, "update updated set trap=1;");
+                //  mysql_query(&mysql,sql_w);
+            }
+            break;
+
+        case MODE_SET_COMMIT:
+            break;
+
+        case MODE_SET_UNDO:
+            break;
+        default:
+            // we should never get here, so this is a really bad error 
+            snmp_log(LOG_ERR, "unknown mode (%d) in handle_snmpExecConfig\n", reqinfo->mode );
+            ret = SNMP_ERR_GENERR;
+    }
+    mysql_close(&mysql);
+    return ret;
+}
 
 //int
 //handle_snmpv3EngineId(netsnmp_mib_handler *handler,
@@ -10288,7 +10432,7 @@ handle_dnpv3enable(netsnmp_mib_handler *handler,
     switch(reqinfo->mode) {
 
         case MODE_GET:
-            flag = mysql_query(&mysql, "select link from dnp ;");
+            flag = mysql_query(&mysql, "select link from dnp;");
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
@@ -10631,7 +10775,7 @@ handle_localAddress(netsnmp_mib_handler *handler,
               }
               else 
               {
-                   mysql_query(&mysql,"UPDATE updated SET dnp=1;");
+                   //mysql_query(&mysql,"UPDATE updated SET dnp=1;");
               }
             break;
 
@@ -11245,7 +11389,7 @@ handle_dnpv3ExecConfig(netsnmp_mib_handler *handler,
     switch(reqinfo->mode) {
 
         case MODE_GET:
-            flag = mysql_query(&mysql, "select dnp from dupdated ;");
+            flag = mysql_query(&mysql, "select dnp from updated;");
             if (flag) {
                     netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                     ret = SNMP_ERR_NOACCESS;
@@ -12349,7 +12493,6 @@ handle_modbusExecConfig(netsnmp_mib_handler *handler,
             }
             else 
             {
-                 //mysql_query(&mysql,"UPDATE updated SET dnp=1;");
             }
             break;
 
@@ -13726,24 +13869,23 @@ handle_input1status(netsnmp_mib_handler *handler,
                     netsnmp_agent_request_info   *reqinfo,
                     netsnmp_request_info         *requests)
 {
-    int value;
-    int flag;  
+    int value,flag;
     int ret = SNMP_ERR_NOERROR; 
     MYSQL mysql;
     MYSQL_RES *res;
     MYSQL_ROW row;
-    const char *sql_r = "select status from input where id=0 ;";
-    
+
     mysql_init(&mysql);
     if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
     {
          ret = SNMP_ERR_NOACCESS;
     }
-    mysql_query(&mysql,  "use smart_db;"); 
     
+    mysql_query(&mysql, "use smart_db;");
+        
     switch(reqinfo->mode) {
         case MODE_GET:
-            flag = mysql_query(&mysql, sql_r);
+            flag = mysql_query(&mysql, "select status from input where id=0;");
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
@@ -13753,14 +13895,13 @@ handle_input1status(netsnmp_mib_handler *handler,
             if (res != NULL) {
                 row = mysql_fetch_row(res);
                 if (row[0] != NULL) {
-                   value = atoi(row[0]);
-                   //mysql_free_result(res);
-                   snmp_set_var_typed_value(requests->requestvb, ASN_INTEGER,
-                                    &value,
-                                    sizeof(value));
+                    value = atoi(row[0]);
+                    snmp_set_var_typed_value(requests->requestvb, ASN_INTEGER,
+                                     &value,
+                                     sizeof(value));
                 }
+               mysql_free_result(res);
             }
-            mysql_free_result(res);
             break;
 
         default:
@@ -13768,7 +13909,6 @@ handle_input1status(netsnmp_mib_handler *handler,
             snmp_log(LOG_ERR, "unknown mode (%d) in handle_input1status\n", reqinfo->mode );
             ret = SNMP_ERR_GENERR;
     }
-    mysql_close(&mysql);
     return ret;
 }
 
@@ -13778,25 +13918,23 @@ handle_input2status(netsnmp_mib_handler *handler,
                           netsnmp_agent_request_info   *reqinfo,
                           netsnmp_request_info         *requests)
 {
-    int value;
-    int flag;  
+    int value,flag;
     int ret = SNMP_ERR_NOERROR; 
     MYSQL mysql;
     MYSQL_RES *res;
     MYSQL_ROW row;
-    const char *sql_r = "select status from input where id=1 ;";
-    
+
     mysql_init(&mysql);
     if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
     {
          ret = SNMP_ERR_NOACCESS;
     }
     
-    mysql_query(&mysql, "use smart_db;"); 
-    
+    mysql_query(&mysql, "use smart_db;");
+        
     switch(reqinfo->mode) {
         case MODE_GET:
-            flag = mysql_query(&mysql, sql_r);
+            flag = mysql_query(&mysql, "select status from input where id=1;");
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
@@ -13807,21 +13945,19 @@ handle_input2status(netsnmp_mib_handler *handler,
                 row = mysql_fetch_row(res);
                 if (row[0] != NULL) {
                     value = atoi(row[0]);
-                    //mysql_free_result(res);
                     snmp_set_var_typed_value(requests->requestvb, ASN_INTEGER,
                                      &value,
                                      sizeof(value));
                 }
+               mysql_free_result(res);
             }
-            mysql_free_result(res);
             break;
 
         default:
             // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_input2status\n", reqinfo->mode );
+            snmp_log(LOG_ERR, "unknown mode (%d) in handle_input1status\n", reqinfo->mode );
             ret = SNMP_ERR_GENERR;
     }
-    mysql_close(&mysql);
     return ret;
 }
 
@@ -13831,25 +13967,23 @@ handle_input3status(netsnmp_mib_handler *handler,
                     netsnmp_agent_request_info   *reqinfo,
                     netsnmp_request_info         *requests)
 {
-    int value;
-    int flag;  
+    int value,flag;
     int ret = SNMP_ERR_NOERROR; 
     MYSQL mysql;
     MYSQL_RES *res;
     MYSQL_ROW row;
-    const char *sql_r = "select status from input where id=2 ;";
-    
+
     mysql_init(&mysql);
     if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
     {
          ret = SNMP_ERR_NOACCESS;
     }
     
-    mysql_query(&mysql, "use smart_db;"); 
-    
+    mysql_query(&mysql, "use smart_db;");
+        
     switch(reqinfo->mode) {
         case MODE_GET:
-            flag = mysql_query(&mysql, sql_r);
+            flag = mysql_query(&mysql, "select status from input where id=2;");
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
@@ -13860,21 +13994,19 @@ handle_input3status(netsnmp_mib_handler *handler,
                 row = mysql_fetch_row(res);
                 if (row[0] != NULL) {
                     value = atoi(row[0]);
-                    //mysql_free_result(res);
                     snmp_set_var_typed_value(requests->requestvb, ASN_INTEGER,
                                      &value,
                                      sizeof(value));
                 }
+               mysql_free_result(res);
             }
-            mysql_free_result(res);
             break;
 
         default:
             // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_input3status\n", reqinfo->mode );
+            snmp_log(LOG_ERR, "unknown mode (%d) in handle_input1status\n", reqinfo->mode );
             ret = SNMP_ERR_GENERR;
     }
-    mysql_close(&mysql);
     return ret;
 }
 
@@ -13884,25 +14016,23 @@ handle_input4status(netsnmp_mib_handler *handler,
                     netsnmp_agent_request_info   *reqinfo,
                     netsnmp_request_info         *requests)
 {
-    int value;
-    int flag;  
+    int value,flag;
     int ret = SNMP_ERR_NOERROR; 
     MYSQL mysql;
     MYSQL_RES *res;
     MYSQL_ROW row;
-    const char *sql_r = "select status from input where id=3 ;";
-    
+
     mysql_init(&mysql);
     if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
     {
          ret = SNMP_ERR_NOACCESS;
     }
     
-    mysql_query(&mysql, "use smart_db;"); 
-    
+    mysql_query(&mysql, "use smart_db;");
+        
     switch(reqinfo->mode) {
         case MODE_GET:
-            flag = mysql_query(&mysql, sql_r);
+            flag = mysql_query(&mysql, "select status from input where id=3;");
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
@@ -13913,21 +14043,19 @@ handle_input4status(netsnmp_mib_handler *handler,
                 row = mysql_fetch_row(res);
                 if (row[0] != NULL) {
                     value = atoi(row[0]);
-                    //mysql_free_result(res);
                     snmp_set_var_typed_value(requests->requestvb, ASN_INTEGER,
                                      &value,
                                      sizeof(value));
                 }
+               mysql_free_result(res);
             }
-            mysql_free_result(res);
             break;
 
         default:
             // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_input4status\n", reqinfo->mode );
+            snmp_log(LOG_ERR, "unknown mode (%d) in handle_input1status\n", reqinfo->mode );
             ret = SNMP_ERR_GENERR;
     }
-    mysql_close(&mysql);
     return ret;
 }
 
@@ -13937,25 +14065,23 @@ handle_input5status(netsnmp_mib_handler *handler,
                     netsnmp_agent_request_info   *reqinfo,
                     netsnmp_request_info         *requests)
 {
-    int value;
-    int flag;  
+    int value,flag;
     int ret = SNMP_ERR_NOERROR; 
     MYSQL mysql;
     MYSQL_RES *res;
     MYSQL_ROW row;
-    const char *sql_r = "select status from input where id=4 ;";
-    
+
     mysql_init(&mysql);
     if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
     {
          ret = SNMP_ERR_NOACCESS;
     }
-
-    mysql_query(&mysql, "use smart_db;"); 
     
+    mysql_query(&mysql, "use smart_db;");
+        
     switch(reqinfo->mode) {
         case MODE_GET:
-            flag = mysql_query(&mysql, sql_r);
+            flag = mysql_query(&mysql, "select status from input where id=4;");
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
@@ -13966,21 +14092,19 @@ handle_input5status(netsnmp_mib_handler *handler,
                 row = mysql_fetch_row(res);
                 if (row[0] != NULL) {
                     value = atoi(row[0]);
-                    //mysql_free_result(res);
                     snmp_set_var_typed_value(requests->requestvb, ASN_INTEGER,
                                      &value,
                                      sizeof(value));
                 }
+               mysql_free_result(res);
             }
-            mysql_free_result(res);
             break;
 
         default:
             // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_input5status\n", reqinfo->mode );
+            snmp_log(LOG_ERR, "unknown mode (%d) in handle_input1status\n", reqinfo->mode );
             ret = SNMP_ERR_GENERR;
     }
-    mysql_close(&mysql);
     return ret;
 }
 
@@ -13990,25 +14114,23 @@ handle_input6status(netsnmp_mib_handler *handler,
                     netsnmp_agent_request_info   *reqinfo,
                     netsnmp_request_info         *requests)
 {
-    int value;
-    int flag;  
+    int value,flag;
     int ret = SNMP_ERR_NOERROR; 
     MYSQL mysql;
     MYSQL_RES *res;
     MYSQL_ROW row;
-    const char *sql_r = "select status from input where id=5 ;";
-    
+
     mysql_init(&mysql);
     if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
     {
          ret = SNMP_ERR_NOACCESS;
     }
- 
-    mysql_query(&mysql, "use smart_db;"); 
     
+    mysql_query(&mysql, "use smart_db;");
+        
     switch(reqinfo->mode) {
         case MODE_GET:
-            flag = mysql_query(&mysql, sql_r);
+            flag = mysql_query(&mysql, "select status from input where id=5;");
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
@@ -14019,21 +14141,19 @@ handle_input6status(netsnmp_mib_handler *handler,
                 row = mysql_fetch_row(res);
                 if (row[0] != NULL) {
                     value = atoi(row[0]);
-                    //mysql_free_result(res);
                     snmp_set_var_typed_value(requests->requestvb, ASN_INTEGER,
                                      &value,
                                      sizeof(value));
                 }
+               mysql_free_result(res);
             }
-            mysql_free_result(res);
             break;
 
         default:
             // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_input6status\n", reqinfo->mode );
+            snmp_log(LOG_ERR, "unknown mode (%d) in handle_input1status\n", reqinfo->mode );
             ret = SNMP_ERR_GENERR;
     }
-    mysql_close(&mysql);
     return ret;
 }
 
@@ -14043,78 +14163,23 @@ handle_input7status(netsnmp_mib_handler *handler,
                     netsnmp_agent_request_info   *reqinfo,
                     netsnmp_request_info         *requests)
 {
-    int value;
-    int flag;  
+    int value,flag;
     int ret = SNMP_ERR_NOERROR; 
     MYSQL mysql;
     MYSQL_RES *res;
     MYSQL_ROW row;
-    const char *sql_r = "select status from input where id=6 ;";
-    
+
     mysql_init(&mysql);
     if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
     {
          ret = SNMP_ERR_NOACCESS;
     }
-
-    mysql_query(&mysql, "use smart_db;"); 
     
+    mysql_query(&mysql, "use smart_db;");
+        
     switch(reqinfo->mode) {
         case MODE_GET:
-            flag = mysql_query(&mysql, sql_r);
-            if (flag) {
-                  netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                  ret = SNMP_ERR_NOACCESS;
-                  break;
-            }
-            res = mysql_store_result(&mysql);
-            if (res != NULL) {
-                row = mysql_fetch_row(res);
-                if (row[0] != NULL) {
-                    value = atoi(row[0]);
-                    //mysql_free_result(res);
-                    snmp_set_var_typed_value(requests->requestvb, ASN_INTEGER,
-                                     &value,
-                                     sizeof(value));
-                }
-            }
-            mysql_free_result(res);
-            break;
-
-        default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_input7status\n", reqinfo->mode );
-            ret = SNMP_ERR_GENERR;
-    }
-    mysql_close(&mysql);
-    return ret;
-}
-
-int
-handle_input8status(netsnmp_mib_handler *handler,
-                    netsnmp_handler_registration *reginfo,
-                    netsnmp_agent_request_info   *reqinfo,
-                    netsnmp_request_info         *requests)
-{
-    int value;
-    int flag;  
-    int ret = SNMP_ERR_NOERROR; 
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-    const char *sql_r = "select status from input where id=7 ;";
-    
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         ret = SNMP_ERR_NOACCESS;
-    }
-
-    mysql_query(&mysql, "use smart_db;"); 
-    
-    switch(reqinfo->mode) {
-        case MODE_GET:
-            flag = mysql_query(&mysql, sql_r);
+            flag = mysql_query(&mysql, "select status from input where id=6;");
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
@@ -14125,21 +14190,68 @@ handle_input8status(netsnmp_mib_handler *handler,
                 row = mysql_fetch_row(res);
                 if (row[0] != NULL) {
                     value = atoi(row[0]);
-                    //mysql_free_result(res);
                     snmp_set_var_typed_value(requests->requestvb, ASN_INTEGER,
                                      &value,
                                      sizeof(value));
                 }
+               mysql_free_result(res);
             }
-            mysql_free_result(res);
             break;
 
         default:
             // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_input8status\n", reqinfo->mode );
+            snmp_log(LOG_ERR, "unknown mode (%d) in handle_input1status\n", reqinfo->mode );
             ret = SNMP_ERR_GENERR;
     }
-    mysql_close(&mysql);
+    return ret;
+}
+
+int
+handle_input8status(netsnmp_mib_handler *handler,
+                    netsnmp_handler_registration *reginfo,
+                    netsnmp_agent_request_info   *reqinfo,
+                    netsnmp_request_info         *requests)
+{
+    int value,flag;
+    int ret = SNMP_ERR_NOERROR; 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
+    {
+         ret = SNMP_ERR_NOACCESS;
+    }
+    
+    mysql_query(&mysql, "use smart_db;");
+        
+    switch(reqinfo->mode) {
+        case MODE_GET:
+            flag = mysql_query(&mysql, "select status from input where id=7;");
+            if (flag) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                ret = SNMP_ERR_NOACCESS;
+                break;
+            }
+            res = mysql_store_result(&mysql);
+            if (res != NULL) {
+                row = mysql_fetch_row(res);
+                if (row[0] != NULL) {
+                    value = atoi(row[0]);
+                    snmp_set_var_typed_value(requests->requestvb, ASN_INTEGER,
+                                     &value,
+                                     sizeof(value));
+                }
+               mysql_free_result(res);
+            }
+            break;
+
+        default:
+            // we should never get here, so this is a really bad error 
+            snmp_log(LOG_ERR, "unknown mode (%d) in handle_input1status\n", reqinfo->mode );
+            ret = SNMP_ERR_GENERR;
+    }
     return ret;
 }
 
@@ -14225,7 +14337,7 @@ handle_input1sync(netsnmp_mib_handler *handler,
                      ret = SNMP_ERR_NOACCESS;
               }
               else {
-                        mysql_query(&mysql,"update updated set input=1;");
+                       // mysql_query(&mysql,"update updated set input=1;");
                   }
             break;
 
@@ -14326,7 +14438,7 @@ handle_input2sync(netsnmp_mib_handler *handler,
                      ret = SNMP_ERR_NOACCESS;
               }
               else {
-                        mysql_query(&mysql,"update updated set input=1;");
+                      //  mysql_query(&mysql,"update updated set input=1;");
                   }
             break;
 
@@ -14426,7 +14538,7 @@ handle_input3sync(netsnmp_mib_handler *handler,
                      ret = SNMP_ERR_NOACCESS;
               }
               else {
-                        mysql_query(&mysql,"update updated set input=1;");
+                    //    mysql_query(&mysql,"update updated set input=1;");
                   }
             break;
 
@@ -14527,7 +14639,7 @@ handle_input4sync(netsnmp_mib_handler *handler,
                      ret = SNMP_ERR_NOACCESS;
               }
               else {
-                        mysql_query(&mysql,"update updated set input=1;");
+                    //    mysql_query(&mysql,"update updated set input=1;");
                   }
             break;
 
@@ -14628,7 +14740,7 @@ handle_input5sync(netsnmp_mib_handler *handler,
                      ret = SNMP_ERR_NOACCESS;
               }
               else {
-                        mysql_query(&mysql,"update updated set input=1;");
+                   //     mysql_query(&mysql,"update updated set input=1;");
                   }
             break;
 
@@ -14729,7 +14841,7 @@ handle_input6sync(netsnmp_mib_handler *handler,
                      ret = SNMP_ERR_NOACCESS;
               }
               else {
-                        mysql_query(&mysql,"update updated set input=1;");
+                     //   mysql_query(&mysql,"update updated set input=1;");
                   }
             break;
 
@@ -14830,7 +14942,7 @@ handle_input7sync(netsnmp_mib_handler *handler,
                      ret = SNMP_ERR_NOACCESS;
               }
               else {
-                        mysql_query(&mysql,"update updated set input=1;");
+                     //   mysql_query(&mysql,"update updated set input=1;");
                   }
             break;
 
@@ -14931,7 +15043,7 @@ handle_input8sync(netsnmp_mib_handler *handler,
                      ret = SNMP_ERR_NOACCESS;
               }
               else {
-                        mysql_query(&mysql,"update updated set input=1;");
+                   //     mysql_query(&mysql,"update updated set input=1;");
                   }
             break;
 
@@ -15031,7 +15143,7 @@ handle_input1trap(netsnmp_mib_handler *handler,
                      ret = SNMP_ERR_NOACCESS;
               }
               else {
-                        mysql_query(&mysql,"update updated set input=1;");
+                    //    mysql_query(&mysql,"update updated set input=1;");
                   }
             break;
 
@@ -15132,7 +15244,7 @@ handle_input2trap(netsnmp_mib_handler *handler,
                      ret = SNMP_ERR_NOACCESS;
               }
               else {
-                        mysql_query(&mysql,"update updated set input=1;");
+                     //   mysql_query(&mysql,"update updated set input=1;");
                   }
             break;
 
@@ -15233,7 +15345,7 @@ handle_input3trap(netsnmp_mib_handler *handler,
                      ret = SNMP_ERR_NOACCESS;
               }
               else {
-                        mysql_query(&mysql,"update updated set input=1;");
+                      //  mysql_query(&mysql,"update updated set input=1;");
                   }
             break;
 
@@ -15334,7 +15446,7 @@ handle_input4trap(netsnmp_mib_handler *handler,
                      ret = SNMP_ERR_NOACCESS;
               }
               else {
-                        mysql_query(&mysql,"update updated set input=1;");
+                   //     mysql_query(&mysql,"update updated set input=1;");
                   }
             break;
 
@@ -15434,7 +15546,7 @@ handle_input5trap(netsnmp_mib_handler *handler,
                      ret = SNMP_ERR_NOACCESS;
               }
               else {
-                        mysql_query(&mysql,"update updated set input=1;");
+                    //    mysql_query(&mysql,"update updated set input=1;");
                   }
             break;
 
@@ -15535,7 +15647,7 @@ handle_input6trap(netsnmp_mib_handler *handler,
                      ret = SNMP_ERR_NOACCESS;
               }
               else {
-                        mysql_query(&mysql,"update updated set input=1;");
+                   //     mysql_query(&mysql,"update updated set input=1;");
                   }
             break;
 
@@ -15636,7 +15748,7 @@ handle_input7trap(netsnmp_mib_handler *handler,
                      ret = SNMP_ERR_NOACCESS;
               }
               else {
-                        mysql_query(&mysql,"update updated set input=1;");
+                   //     mysql_query(&mysql,"update updated set input=1;");
                   }
             break;
 
@@ -15737,7 +15849,7 @@ handle_input8trap(netsnmp_mib_handler *handler,
                      ret = SNMP_ERR_NOACCESS;
               }
               else {
-                        mysql_query(&mysql,"update updated set input=1;");
+                    //    mysql_query(&mysql,"update updated set input=1;");
                   }
             break;
 
@@ -15838,7 +15950,7 @@ handle_input1email(netsnmp_mib_handler *handler,
                      ret = SNMP_ERR_NOACCESS;
               }
               else {
-                        mysql_query(&mysql,"update updated set input=1;");
+                    //    mysql_query(&mysql,"update updated set input=1;");
                   }
             break;
 
@@ -15938,7 +16050,7 @@ handle_input2email(netsnmp_mib_handler *handler,
                      ret = SNMP_ERR_NOACCESS;
               }
               else {
-                        mysql_query(&mysql,"update updated set input=1;");
+                    //    mysql_query(&mysql,"update updated set input=1;");
                   }
             break;
 
@@ -16038,7 +16150,7 @@ handle_input3email(netsnmp_mib_handler *handler,
                 ret = SNMP_ERR_NOACCESS;
             }
             else {
-                      mysql_query(&mysql,"update updated set input=1;");
+                   //   mysql_query(&mysql,"update updated set input=1;");
                 }
             break;
 
@@ -16139,7 +16251,7 @@ handle_input4email(netsnmp_mib_handler *handler,
                 ret = SNMP_ERR_NOACCESS;
             }
             else {
-                mysql_query(&mysql,"update updated set input=1;");
+               // mysql_query(&mysql,"update updated set input=1;");
             }
             break;
 
@@ -16240,7 +16352,7 @@ handle_input5email(netsnmp_mib_handler *handler,
                 ret = SNMP_ERR_NOACCESS;
             }
             else {
-                mysql_query(&mysql,"update updated set input=1;");
+                //mysql_query(&mysql,"update updated set input=1;");
             }
             break;
 
@@ -16340,7 +16452,7 @@ handle_input6email(netsnmp_mib_handler *handler,
                 ret = SNMP_ERR_NOACCESS;
             }
             else {
-                mysql_query(&mysql,"update updated set input=1;");
+               // mysql_query(&mysql,"update updated set input=1;");
             }
             break;
 
@@ -16440,7 +16552,7 @@ handle_input7email(netsnmp_mib_handler *handler,
                      ret = SNMP_ERR_NOACCESS;
               }
               else {
-                        mysql_query(&mysql,"update updated set input=1;");
+                     //   mysql_query(&mysql,"update updated set input=1;");
                   }
             break;
 
@@ -16541,7 +16653,7 @@ handle_input8email(netsnmp_mib_handler *handler,
                      ret = SNMP_ERR_NOACCESS;
               }
               else {
-                        mysql_query(&mysql,"update updated set input=1;");
+                   //     mysql_query(&mysql,"update updated set input=1;");
                   }
             break;
 
@@ -16650,7 +16762,7 @@ handle_input1name(netsnmp_mib_handler *handler,
                 ret = SNMP_ERR_NOACCESS;
             }
             else {
-                mysql_query(&mysql,"update updated set input=1;");
+               // mysql_query(&mysql,"update updated set input=1;");
             }
             break;
 
@@ -16759,7 +16871,7 @@ handle_input2name(netsnmp_mib_handler *handler,
                 ret = SNMP_ERR_NOACCESS;
             }
             else {
-                mysql_query(&mysql,"update updated set input=1;");
+               // mysql_query(&mysql,"update updated set input=1;");
             }
             break;
 
@@ -16868,7 +16980,7 @@ handle_input3name(netsnmp_mib_handler *handler,
                 ret = SNMP_ERR_NOACCESS;
             }
             else {
-                      mysql_query(&mysql,"update updated set input=1;");
+                    //  mysql_query(&mysql,"update updated set input=1;");
                 }
             break;
 
@@ -16977,7 +17089,7 @@ handle_input4name(netsnmp_mib_handler *handler,
                 ret = SNMP_ERR_NOACCESS;
             }
             else {
-                mysql_query(&mysql,"update updated set input=1;");
+               // mysql_query(&mysql,"update updated set input=1;");
             }
             break;
 
@@ -17086,7 +17198,7 @@ handle_input5name(netsnmp_mib_handler *handler,
                 ret = SNMP_ERR_NOACCESS;
             }
             else {
-                mysql_query(&mysql,"update updated set input=1;");
+               // mysql_query(&mysql,"update updated set input=1;");
             }
             break;
 
@@ -17195,7 +17307,7 @@ handle_input6name(netsnmp_mib_handler *handler,
                 ret = SNMP_ERR_NOACCESS;
             }
             else {
-                mysql_query(&mysql,"update updated set input=1;");
+                //mysql_query(&mysql,"update updated set input=1;");
             }
             break;
 
@@ -17304,7 +17416,7 @@ handle_input7name(netsnmp_mib_handler *handler,
                 ret = SNMP_ERR_NOACCESS;
             }
             else {
-                mysql_query(&mysql,"update updated set input=1;");
+              //  mysql_query(&mysql,"update updated set input=1;");
             }
             break;
 
@@ -17413,7 +17525,7 @@ handle_input8name(netsnmp_mib_handler *handler,
                     ret = SNMP_ERR_NOACCESS;
               }
               else {
-                        mysql_query(&mysql,"update updated set input=1;");
+                     //   mysql_query(&mysql,"update updated set input=1;");
                   }
             break;
 
@@ -17522,7 +17634,7 @@ handle_input1description(netsnmp_mib_handler *handler,
                 ret = SNMP_ERR_NOACCESS;
             }
             else {
-                mysql_query(&mysql,"update updated set input=1;");
+                //mysql_query(&mysql,"update updated set input=1;");
             }
             break;
 
@@ -17631,7 +17743,7 @@ handle_input2description(netsnmp_mib_handler *handler,
                 ret = SNMP_ERR_NOACCESS;
             }
             else {
-                mysql_query(&mysql,"update updated set input=1;");
+               // mysql_query(&mysql,"update updated set input=1;");
             }
             break;
 
@@ -17739,7 +17851,7 @@ handle_input3description(netsnmp_mib_handler *handler,
                 ret = SNMP_ERR_NOACCESS;
             }
             else {
-                mysql_query(&mysql,"update updated set input=1;");
+               // mysql_query(&mysql,"update updated set input=1;");
             }
             break;
 
@@ -17848,7 +17960,7 @@ handle_input4description(netsnmp_mib_handler *handler,
                 ret = SNMP_ERR_NOACCESS;
             }
             else {
-                  mysql_query(&mysql,"update updated set input=1;");
+               //   mysql_query(&mysql,"update updated set input=1;");
             }
             break;
 
@@ -17957,7 +18069,7 @@ handle_input5description(netsnmp_mib_handler *handler,
                 ret = SNMP_ERR_NOACCESS;
             }
             else {
-                mysql_query(&mysql,"update updated set input=1;");
+              //  mysql_query(&mysql,"update updated set input=1;");
             }
             break;
 
@@ -18066,7 +18178,7 @@ handle_input6description(netsnmp_mib_handler *handler,
                 ret = SNMP_ERR_NOACCESS;
             }
             else {
-                mysql_query(&mysql,"update updated set input=1;");
+               // mysql_query(&mysql,"update updated set input=1;");
             }
             break;
 
@@ -18174,7 +18286,7 @@ handle_input7description(netsnmp_mib_handler *handler,
                 ret = SNMP_ERR_NOACCESS;
             }
             else {
-                mysql_query(&mysql,"update updated set input=1;");
+              //  mysql_query(&mysql,"update updated set input=1;");
             }
             break;
 
@@ -18283,7 +18395,7 @@ handle_input8description(netsnmp_mib_handler *handler,
                 ret = SNMP_ERR_NOACCESS;
             }
             else {
-                mysql_query(&mysql,"update updated set input=1;");
+               // mysql_query(&mysql,"update updated set input=1;");
             }
             break;
 
@@ -18383,7 +18495,7 @@ handle_input1invert(netsnmp_mib_handler *handler,
                      ret = SNMP_ERR_NOACCESS;
               }
               else {
-                        mysql_query(&mysql,"update updated set input=1;");
+                     //   mysql_query(&mysql,"update updated set input=1;");
                   }
             break;
 
@@ -18484,7 +18596,7 @@ handle_input2invert(netsnmp_mib_handler *handler,
                      ret = SNMP_ERR_NOACCESS;
               }
               else {
-                        mysql_query(&mysql,"update updated set input=1;");
+                    //    mysql_query(&mysql,"update updated set input=1;");
                   }
             break;
 
@@ -18585,7 +18697,7 @@ handle_input3invert(netsnmp_mib_handler *handler,
                      ret = SNMP_ERR_NOACCESS;
               }
               else {
-                        mysql_query(&mysql,"update updated set input=1;");
+                   //     mysql_query(&mysql,"update updated set input=1;");
                   }
             break;
 
@@ -18684,7 +18796,7 @@ handle_input4invert(netsnmp_mib_handler *handler,
                      ret = SNMP_ERR_NOACCESS;
               }
               else {
-                        mysql_query(&mysql,"update updated set input=1;");
+                     //   mysql_query(&mysql,"update updated set input=1;");
                   }
             break;
 
@@ -18782,7 +18894,7 @@ handle_input5invert(netsnmp_mib_handler *handler,
                 ret = SNMP_ERR_NOACCESS;
             }
             else {
-                mysql_query(&mysql,"update updated set input=1;");
+              //  mysql_query(&mysql,"update updated set input=1;");
             }
             break;
 
@@ -18879,7 +18991,7 @@ handle_input6invert(netsnmp_mib_handler *handler,
                      ret = SNMP_ERR_NOACCESS;
               }
               else {
-                        mysql_query(&mysql,"update updated set input=1;");
+                    //    mysql_query(&mysql,"update updated set input=1;");
                   }
             break;
 
@@ -18977,7 +19089,7 @@ handle_input7invert(netsnmp_mib_handler *handler,
                 ret = SNMP_ERR_NOACCESS;
             }
             else {
-                mysql_query(&mysql,"update updated set input=1;");
+                //mysql_query(&mysql,"update updated set input=1;");
             }
             break;
 
@@ -19072,7 +19184,7 @@ handle_input8invert(netsnmp_mib_handler *handler,
                 ret = SNMP_ERR_NOACCESS;
             }
             else {
-                mysql_query(&mysql,"update updated set input=1;");
+               // mysql_query(&mysql,"update updated set input=1;");
             }
             break;
 
@@ -19090,8 +19202,81 @@ handle_input8invert(netsnmp_mib_handler *handler,
     mysql_close(&mysql);
     return ret;
 }
+int
+handle_execInputconfig(netsnmp_mib_handler *handler,
+                    netsnmp_handler_registration *reginfo,
+                    netsnmp_agent_request_info   *reqinfo,
+                    netsnmp_request_info         *requests)
+{
+    int value;
+    int flag;  
+    char sql_w[50];  
+    int ret = SNMP_ERR_NOERROR; 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+    
+    switch(reqinfo->mode) {
+        case MODE_GET:
+            value = 0;
+            snmp_set_var_typed_value(requests->requestvb, ASN_INTEGER,
+                        &value,
+                        sizeof(value));
+            break;
 
+        case MODE_SET_RESERVE1:
+            ret = netsnmp_check_vb_type(requests->requestvb, ASN_INTEGER);
+            if ( ret != SNMP_ERR_NOERROR ) {
+                netsnmp_set_request_error(reqinfo, requests, ret );
+            }
+            break;
 
+        case MODE_SET_RESERVE2:
+            if (0) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_RESOURCEUNAVAILABLE);
+            }
+            break;
+
+        case MODE_SET_FREE:
+            break;
+
+        case MODE_SET_ACTION:
+            value = *(requests->requestvb->val.integer);
+            if (value < 0 || value > 1) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
+                ret = SNMP_ERR_WRONGVALUE;
+                break;
+            }
+            mysql_init(&mysql);
+            if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
+            {
+                ret = SNMP_ERR_NOACCESS;
+            }
+            mysql_query(&mysql, "use smart_db;"); 
+            sprintf(sql_w, "update updated set input=%d", value);
+            flag = mysql_query(&mysql,sql_w);
+            mysql_close(&mysql);
+            if (flag) {
+                //cout << "Update invert to invert failed!\n" << endl;
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                ret = SNMP_ERR_NOACCESS;
+            }
+            break;
+
+        case MODE_SET_COMMIT:
+            break;
+
+        case MODE_SET_UNDO:
+            break;
+
+        default:
+            // we should never get here, so this is a really bad error 
+            snmp_log(LOG_ERR, "unknown mode (%d) in handle_execInputconfig\n", reqinfo->mode );
+            ret = SNMP_ERR_GENERR;
+    }
+    
+    return ret;
+}
 int
 handle_enableLinkPairing(netsnmp_mib_handler *handler,
                           netsnmp_handler_registration *reginfo,
@@ -19106,7 +19291,7 @@ handle_enableLinkPairing(netsnmp_mib_handler *handler,
     MYSQL_RES *res;
     MYSQL_ROW row;
 
-    const char *sql_r = "select link from pair_i ;";
+    const char *sql_r = "select link from pair_i;";
     
     mysql_init(&mysql);
     if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
@@ -19162,14 +19347,13 @@ handle_enableLinkPairing(netsnmp_mib_handler *handler,
                 ret = SNMP_ERR_WRONGVALUE;
                 break;
             }
-            
-                  sprintf(sql_w, "update pair_i set link=%d;", value);
-                  flag = mysql_query(&mysql,sql_w);
+            sprintf(sql_w, "update pair_i set link=%d;", value);
+            flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
-                    //cout << "Update di to dnp failed!\n" << endl;
-                    netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                    ret = SNMP_ERR_NOACCESS;
+                //cout << "Update di to dnp failed!\n" << endl;
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                ret = SNMP_ERR_NOACCESS;
             }
             else 
             {
@@ -19642,9 +19826,9 @@ handle_activateLinkFailureAlarm(netsnmp_mib_handler *handler,
                 break;
             }
             
-                  sprintf(sql_w, "update pair_i set alarm=%d;", value);
-                  flag = mysql_query(&mysql,sql_w);
-                  
+            sprintf(sql_w, "update pair_i set alarm=%d;", value);
+            flag = mysql_query(&mysql,sql_w);
+            
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
@@ -19692,23 +19876,10 @@ handle_InputLinkExecConfig(netsnmp_mib_handler *handler,
     switch(reqinfo->mode) {
 
         case MODE_GET:
-            flag = mysql_query(&mysql, "select pair_i from updated ;");
-            if (flag) {
-                  netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                  ret = SNMP_ERR_NOACCESS;
-                  break;
-            }
-            res = mysql_store_result(&mysql);
-            if (res != NULL) {
-                 row = mysql_fetch_row(res);
-                 if (row[0] != NULL) {
-                     value = atoi(row[0]);
-                   snmp_set_var_typed_value(requests->requestvb, ASN_INTEGER,
-                                       &value,
-                                       sizeof(value));
-                 }
-                 mysql_free_result(res);
-            }
+            value = 0;
+            snmp_set_var_typed_value(requests->requestvb, ASN_INTEGER,
+                                &value,
+                                sizeof(value));
             break;
 
         case MODE_SET_RESERVE1:
@@ -19807,8 +19978,6 @@ handle_InputLinkConnectionStatus(netsnmp_mib_handler *handler,
     return ret;
 }
 
-
-
 void
 send_trap_notification(unsigned int clientreg, void *clientarg)
 {
@@ -19845,7 +20014,7 @@ send_trap_notification(unsigned int clientreg, void *clientarg)
 
     int flag;
     char name[90];
-    int  istrap, snmpv2_en, snmpv3_en;
+    int  istrap, isinvert, snmpv2_en, snmpv3_en;
     char s[60];
     
     MYSQL mysql;
@@ -19857,36 +20026,48 @@ send_trap_notification(unsigned int clientreg, void *clientarg)
     unsigned char changed;
     u_char value;
     
+    unsigned char has_added_inputtrap_oid = 0;
+    
     int i;
     
-    //tmpstatus = get_input_status();
-    //changed = tmpstatus ^ currentstatus;
-    changed = 01;
+    tmpstatus = get_input_status();
+    changed = tmpstatus ^ currentstatus;
+    //changed = 01;
     if (changed) 
     {
         currentstatus = tmpstatus; 
-        currentstatus = 01;
+        
         mysql_init(&mysql);
         if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0)) 
         {
-        //    mysql_close(&mysql);
-        //    return;
+            mysql_close(&mysql);
+            return;
         }
         mysql_query(&mysql, "use smart_db;"); 
-        // add in the trap definition object 
-        snmp_varlist_add_variable(&notification_vars,
-                               // the snmpTrapOID.0 variable 
-                               objid_snmptrap, objid_snmptrap_len,
-                               //value type is an OID 
-                               ASN_OBJECT_ID,
-                               // value contents is our notification OID 
-                               (u_char *) inputtrap_oid,
-                                // size in bytes = oid length * sizeof(oid) 
-                                inputtrap_oid_len * sizeof(oid)); 
+        
+        flag = mysql_query(&mysql, "select snmpv2, snmpv3 from trap ;");
+        if (flag) {
+            mysql_close(&mysql);
+            //snmp_free_varbind(notification_vars);
+            return;
+        }
+        res = mysql_store_result(&mysql);
+        if (res != NULL) {
+            row = mysql_fetch_row(res);
+            snmpv2_en = atoi(row[0]);
+            snmpv3_en = atoi(row[1]);
+            mysql_free_result(res);
+        }
+        
+        if (snmpv2_en != 1 && snmpv3_en != 1) {
+            mysql_close(&mysql);
+            return;            
+        }
+        
         for (i=0; i<8; i++)
         {
             istrap = 0;
-            if (IsSet(changed, i))
+            if (is_set(changed, i))
             {
                 sprintf(s, "select * from input where id=%d ;", i);
                 flag = mysql_query(&mysql, s);
@@ -19911,14 +20092,33 @@ send_trap_notification(unsigned int clientreg, void *clientarg)
                     else {
                         strcpy(name, " ");
                     }
+                    if (row[5] != NULL) {  //invert
+                        isinvert = atoi(row[5]);
+                    }
                     mysql_free_result(res);
                 } 
                 if (istrap == 0)
                     continue;
-                if (IsSet(currentstatus, i))
+                if (is_set(currentstatus, i)) 
                     value = 1;
                 else 
                     value = 0;
+                if (isinvert) 
+                    value = 1 - value;
+                
+                if (!has_added_inputtrap_oid) {
+                    has_added_inputtrap_oid = 1;
+                    // add in the trap definition object 
+                    snmp_varlist_add_variable(&notification_vars,
+                                   // the snmpTrapOID.0 variable 
+                                   objid_snmptrap, objid_snmptrap_len,
+                                   //value type is an OID 
+                                   ASN_OBJECT_ID,
+                                   // value contents is our notification OID 
+                                   (u_char *) inputtrap_oid,
+                                    // size in bytes = oid length * sizeof(oid) 
+                                    inputtrap_oid_len * sizeof(oid));
+                }
                 snmp_varlist_add_variable(&notification_vars,
                             inputname_oid[i], OID_LENGTH(inputname_oid[i]),
                             ASN_OCTET_STR,
@@ -19933,21 +20133,6 @@ send_trap_notification(unsigned int clientreg, void *clientarg)
             } 
         }
       
-        flag = mysql_query(&mysql, "select snmpv2, snmpv3 from trap ;");
-        if (flag) {
-            mysql_close(&mysql);
-            snmp_free_varbind(notification_vars);
-            return;
-        }
-        res = mysql_store_result(&mysql);
-        if (res != NULL) {
-            row = mysql_fetch_row(res);
-            snmpv2_en = atoi(row[0]);
-            snmpv3_en = atoi(row[1]);
-            mysql_free_result(res);
-        }
-        
-        mysql_close(&mysql);
         if (snmpv2_en == 1) {
             send_v2trap(notification_vars);
         }
@@ -19959,148 +20144,22 @@ send_trap_notification(unsigned int clientreg, void *clientarg)
     }
 }
 
-void SetBit(unsigned char *a, int i)
+void set_bit(unsigned char *a, int i)
 {
     *a |= (1<<i);
 }
 
-void ClearBit(unsigned char *a, int i)
+void clear_bit(unsigned char *a, int i)
 {
     *a &= (~(1<<i));
 }
 
-char IsSet(const char a, int i)
+unsigned char is_set(const unsigned char a, int i)
 {
     if (a & (1<<i)) 
         return 1;
     else 
         return 0;
-}
-
-int FormatNetBIOSName(char *name)
-{
-    int i;
-    if (name == NULL || strlen(name) < 16)
-        return -1;
-        
-    name[15] = '\0';
-    strupr(name);
-    i = 0;
-    while (i < 15)
-    {
-        if (name[i] == '0')
-        {
-            while(i < 15)
-            {
-                name[i++] = ' ';
-            }
-            break;
-        }
-        i++;
-    }
-    return 0;
-}
-
-
-void strupr(char *str)
-{
-    //char *ptr = str;
-    while(*str != '\0') {
-        if (islower(*str))
-            *str = toupper(*str);
-        str++;
-    }
-    //return str;
-}
-
-
-void execute_shell_cmd(const char *cmd) 
-{   
-    //char buf_ps[1024];
-    char ps[1024]={0};
-    FILE *ptr;
-    strcpy(ps, cmd);
-    if((ptr=popen(ps, "r"))!=NULL)
-    {
-        //while(fgets(buf_ps, 1024, ptr)!=NULL)
-        //{   
-        //   strcat(result, buf_ps);
-        //   if(strlen(result)>1024)
-        //       break;
-        //}
-        pclose(ptr);
-        ptr = NULL;
-    }
-    else
-    {
-        printf("popen %s error\n", ps);
-    }
-}
-
-
-/*************************************************************************************/
-//  Function:
-//    void Configdefault(void)   
-//
-//  Description:
-//        
-//  Remarks:
-//    None
-/*************************************************************************************/  
-void configdefault(void) 
-{
-    MYSQL      mysql;
-    if (access("/etc/smart_db.sql", F_OK) == 0) { // F_OK checks for existence  ==0 exist    
-        mysql_init(&mysql);  //Before connect mysql, initialize the handler first
-        if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-            return;
-        mysql_query(&mysql, "USE smart_db;");
-        mysql_query(&mysql, "DELETE FROM email_cnf;"); // Ensure deletion of all entries in email_cnf to prevent the script from hanging during the source operation.
-        mysql_close(&mysql);
-        exe_shell_cmd("mysql -u root -prlh@admin smart_db < /etc/smart_db.sql");
-        exe_shell_cmd("reboot --force");
-    }    
-}
-
-
-void exe_shell_cmd(const char *cmd)
-{
-    char ps[1024] = {0};
-    FILE *ptr;
-
-    // Ensure `cmd` is not null to prevent undefined behavior
-    if (cmd == NULL)
-    {
-        fprintf(stderr, "Command is null.\n");
-        return;
-    }
-
-    // Limit the string copy to avoid buffer overflow
-    if (strlen(cmd) >= sizeof(ps))
-    {
-        fprintf(stderr, "Command is too long.\n");
-        return;
-    }
-    
-    strcpy(ps, cmd);
-
-    // Open a pipe to execute the shell command
-    if ((ptr = popen(ps, "r")) != NULL)
-    {
-        // Optional: Read the output of the command
-        char buffer[128];
-        while (fgets(buffer, sizeof(buffer), ptr) != NULL)
-        {
-            printf("%s", buffer); // Print command output (or process it)
-        }
-
-        pclose(ptr);
-        ptr = NULL;
-    }
-    else
-    {
-        fprintf(stderr, "Failed to execute command.\n");
-    }
 }
 
 //******************************************************************************
@@ -20112,7 +20171,7 @@ void exe_shell_cmd(const char *cmd)
 //  Return:         int    --  return the result
 //  Others:         NONE
 //*******************************************************************************
-int gpio_get_level(char *port, char *level)
+int gpio_get_level(const char *port, char *level)
 {
     int  ret = 0;
     int  fd;
@@ -20164,11 +20223,11 @@ unsigned char get_input_status(void)
         }
         if(clevel == '0')  // physical ON
         {
-            SetBit(&currentvalue, i);
+            set_bit(&currentvalue, i);
         }
         else if (clevel == '1') //physical OFF
         {
-            ClearBit(&currentvalue, i);
+            clear_bit(&currentvalue, i);
         }
     }
     return currentvalue;

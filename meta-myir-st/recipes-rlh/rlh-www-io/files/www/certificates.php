@@ -1,0 +1,430 @@
+<?php require '_assets/includes/db-connection-include.php'; ?>
+<?php
+// We need to use sessions, so you should always start sessions using the below code.
+session_start();
+// If the user is not logged in redirect to the login page...
+if (!isset($_SESSION['loggedin'])) {
+	header('Location: login.php');
+	exit();
+}
+if ($_SESSION['id'] == 2) { // user is the guest and can only view the overview page
+	header('Location: overview.php');
+	exit();
+}
+
+// Try and connect using the info above.
+$con = mysqli_connect($DATABASE_HOST, $DATABASE_USER, $DATABASE_PASS, $DATABASE_NAME);
+if (mysqli_connect_errno()) {
+	// If there is an error with the connection, stop the script and display the error.
+	die ('Failed to connect to MySQL: ' . mysqli_connect_error());
+}
+
+
+// get current values for page
+$sql = "SELECT * FROM certificate FOR UPDATE;";
+$results = mysqli_query($con, $sql);
+$row = mysqli_fetch_assoc($results);
+
+$https = $row['http'];
+$input = $row['input'];
+$dnp = $row['dnp'];
+$radius = $row['radius'];
+$wpa    = $row['wpa'];
+
+$http1 = $row['http1'];
+$input1 = $row['input1'];
+$dnp1 = $row['dnp1'];
+$radius1 = $row['radius1'];
+$wpa1    = $row['wpa1'];
+
+$http2 = $row['http2'];
+$input2 = $row['input2'];
+$dnp2 = $row['dnp2'];
+$radius2 = $row['radius2'];
+$wpa2    = $row['wpa2'];
+
+$checked1 = ($https == 1) ? 'checked="checked"' : '';
+$checked2 = ($input == 1) ? 'checked="checked"' : '';
+$checked3 = ($dnp == 1) ? 'checked="checked"' : '';
+$checked4 = ($radius == 1) ? 'checked="checked"' : '';
+$checked5 = ($wpa == 1) ? 'checked="checked"' : '';
+
+$checked6 = ($http1== 1) ? 'checked="checked"' : '';
+$checked7 = ($input1 == 1) ? 'checked="checked"' : '';
+$checked8 = ($dnp1 == 1) ? 'checked="checked"' : '';
+$checked9 = ($radius1 == 1) ? 'checked="checked"' : '';
+$checked10 = ($wpa1 == 1) ? 'checked="checked"' : '';
+
+$checked11 = ($http2== 1) ? 'checked="checked"' : '';
+$checked12 = ($input2 == 1) ? 'checked="checked"' : '';
+$checked13 = ($dnp2 == 1) ? 'checked="checked"' : '';
+$checked14 = ($radius2 == 1) ? 'checked="checked"' : '';
+$checked15 = ($wpa2 == 1) ? 'checked="checked"' : '';
+mysqli_close($con);
+?>
+
+
+
+<?php require '_assets/includes/head-include.php'; ?>
+    <script>
+        function showPopup(message) {
+            alert(message);
+        }
+    </script>
+	
+	<script>
+        function submitForm(form) {
+            var formData = new FormData(form);
+            var xhr = new XMLHttpRequest();
+            xhr.open("POST", form.action, true);
+	    
+            xhr.onload = function () {
+                if (xhr.status === 200) {
+                    var response = JSON.parse(xhr.responseText);
+                    if (response.message) {
+                        showPopup(response.message); // Show the single message
+                    }  else {
+                        //showPopup(response[0].message);
+                        // Loop through the response array and show each message in a popup
+                        response.forEach(item => {
+                            let fullmessage ="File " + item.filename + ": " + item.message;
+                            showPopup(fullmessage);  // Call showPopup for each message
+                        });
+                    }
+                } else {
+                    showPopup("Upload failed. Server error.");
+                }
+            };
+	    
+            xhr.onerror = function () {
+                showPopup("Upload failed. Network error.");
+            };
+	    
+            xhr.send(formData);
+            return false; // Prevent form from submitting the default way
+        }
+		
+		function submitSelfForm(form) {
+            var formData = new FormData(form);
+            var xhr = new XMLHttpRequest();
+            xhr.open("POST", form.action, true);
+	    
+            xhr.onload = function () {
+                if (xhr.status === 200) {
+                    var response = JSON.parse(xhr.responseText);
+                    showPopup(response.message);
+                } else {
+                    showPopup("Self-signed certificate failed to generate. Server error.");
+                }
+            };
+	    
+            xhr.onerror = function () {
+                showPopup("Self-signed certificate failed to generate. Network error.");
+            };
+	    
+            xhr.send(formData);
+            return false; // Prevent form from submitting the default way
+        }
+        
+        function submitDeleteForm(form) {
+            var formData = new FormData(form);
+            var xhr = new XMLHttpRequest();
+            xhr.open("POST", form.action, true);
+	    
+            xhr.onload = function () {
+                if (xhr.status === 200) {
+                    var response = JSON.parse(xhr.responseText);
+                    showPopup(response.message);
+                } else {
+                    showPopup("Request to delete certificate failed. Server error.");
+                }
+            };
+	    
+            xhr.onerror = function () {
+                showPopup("Request to delete certificate failed. Server error.");
+            };
+	    
+            xhr.send(formData);
+            return false; // Prevent form from submitting the default way
+        }
+    </script>    
+        
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('cert_file').addEventListener('change', function() {
+                const fileList = document.getElementById('fileList');
+                fileList.innerHTML = ''; // Clear the file list
+                
+                // Loop through each selected file and add the name to the list
+                Array.from(this.files).forEach(file => {
+                    const fileItem = document.createElement('div');
+                    fileItem.textContent = file.name;
+                    fileList.appendChild(fileItem);
+                });
+            });
+        });
+    </script>
+        
+    
+    
+    
+<?php
+    if (   file_exists('/etc/apache2/certs/ca.crt')
+        && file_exists('/etc/apache2/certs/server.crt')
+        && file_exists('/etc/apache2/certs/server.key')) 
+    {
+        $https_presence = 'Https server certificates are present';
+    } else {
+        $https_presence = 'Https server certificates are not present'; 
+    }
+    
+    if (   file_exists('/etc/ssl/input/certs/ca.crt')
+        && file_exists('/etc/ssl/input/certs/client.crt')
+        && file_exists('/etc/ssl/input/certs/client.key')) 
+    {
+        $input_presence = 'System Pairing TLS certificates are present';
+    } else {
+        $input_presence = 'System Pairing TLS certificates are not present'; 
+    }
+    
+    if (   file_exists('/etc/ssl/dnp/certs/ca.crt')
+        && file_exists('/etc/ssl/dnp/certs/server.crt')
+        && file_exists('/etc/ssl/dnp/certs/servert.key')) 
+    {
+        $dnp_presence = 'DNP Outstation(server) certificates are present';
+    } else {
+        $dnp_presence = 'DNP Outstation(server) certificates are not present'; 
+    }
+    
+    if (   file_exists('/etc/ssl/radius/certs/ca.crt')
+        && file_exists('/etc/ssl/radius/certs/client.crt')
+        && file_exists('/etc/ssl/radius/certs/client.key')) 
+    {
+        $radius_presence = 'Radius Client certificates are present';
+    } else {
+        $radius_presence = 'Radius Client certificates are not present'; 
+    }
+    
+    if (   file_exists('/etc/ssl/supplicant/certs/ca.crt'))
+    {
+        $wpa_presence_ca = 'CA certificate is present.';
+    } else {
+        $wpa_presence_ca = 'CA certificate is not present.';
+    }
+    
+    if (   file_exists('/etc/ssl/supplicant/certs/client.crt')
+        && file_exists('/etc/ssl/supplicant/certs/client.key')) 
+    {
+        $wpa_presence_client = 'Client certificate is present.';
+    } else {
+        $wpa_presence_client = 'Client certificate is not present.';
+    }
+
+?>
+    
+<title>Configuration</title>
+</head>
+<body class="bg-light">
+
+    <?php require '_assets/includes/topnav-include.php'; ?>
+
+    <div class="d-flex">
+        
+        <?php require '_assets/includes/sidenav-include.php'; ?>
+
+        <div class="content p-4">
+            <h2 class="mb-4">Configuration</h2>
+            <div id="success_message" class="success_message">
+                <p>
+                    <?php 
+                        $success_message_self = $_SESSION['success_message_self'];
+                        echo $success_message_self;
+                        unset($_SESSION['success_message_self']);
+                    ?>
+                </p>
+            </div>
+            <div id="success_message_upload" class="success_message">
+                <p>
+                    <?php 
+                        $success_message_upload = $_SESSION['success_message_upload'];
+                        echo $success_message_upload;
+                        unset($_SESSION['success_message_upload']);
+                    ?>
+                </p>
+            </div>
+            <div class="card mb-4">
+                <strong><h3>Certificate file Presence Status: </h3></strong>
+                &nbsp;&nbsp;&nbsp;<?php echo $https_presence; ?>
+                <br>
+                &nbsp;&nbsp;&nbsp;<?php echo $input_presence; ?>
+                <br>
+                &nbsp;&nbsp;&nbsp;<?php echo $dnp_presence; ?>
+                <br>
+                &nbsp;&nbsp;&nbsp;<?php echo $radius_presence; ?>
+                <br>
+                &nbsp;&nbsp;&nbsp;<?php echo "802.1x supplicant  "; ?>
+                &nbsp;&nbsp;&nbsp;<?php echo $wpa_presence_ca; ?> 
+                &nbsp;&nbsp;&nbsp;<?php echo $wpa_presence_client; ?>
+                
+            </div>
+			<div class="card mb-2">
+			    <div><b><h3>Self-signed Certificate Generate</h3></b></div>
+		        <div class="card-footer bg-white">
+                   
+                    <form action="_assets/admin/admin-self-signed.php" method="post" onsubmit="return submitSelfForm(this);"> 
+                    <!--
+                    <form action="self-signed.php" method="post" onsubmit="return submitSelfForm(this);">
+                    -->
+                        <div class="top_margin">
+			            	<input type="submit" class="btn btn-primary btn-lg" value="Generate" name="selfgenerate" id="upload_key_button">
+			            </div>
+                        <br>
+                        <div class="col-sm-10">
+                            <input type="checkbox" id="https_server" name="https_server" <?php echo $checked1; ?>>
+		                    <label class="form-check-label" for="https_server">
+		                        HTTPS (Server)
+		                    </label>
+                        </div>
+                        <div class="col-sm-10">
+                            <input type="checkbox" id="input_tls_client" name="input_tls_client" <?php echo $checked2; ?>>
+		                    <label class="form-check-label" for="input_tls_client">
+		                        System Pairing TLS
+		                    </label>
+                        </div>
+                        <div class="col-sm-10">
+                            <input type="checkbox" id="dnp_tls_server" name="dnp_tls_server" <?php echo $checked3; ?>>
+		                    <label class="form-check-label" for="dnp_tls_server">
+		                        DNP TLS (Outstation/Server)
+		                    </label>
+                        </div>
+                        <div class="col-sm-10">
+                            <input type="checkbox" id="radius_auth_client" name="radius_auth_client" <?php echo $checked4; ?>>
+		                    <label class="form-check-label" for="radius_auth_client">
+		                        Web Access By Radius Client
+		                    </label>
+                        </div>
+                        <div class="col-sm-10">
+                            <input type="checkbox" id="wpa_supplicant" name="wpa_supplicant" <?php echo $checked5; ?>>
+		                    <label class="form-check-label" for="wpa_supplicant">
+		                        802.1x Supplicant (Client)
+		                    </label>
+                        </div>
+                        <br>
+                        <div class="alert alert-warning alert-dismissible">
+                    	   Generate a new set of self-signed certificates and will replace the previous ones, it will take a few seconds.
+                           <button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">×</span></button>
+                        </div>                        
+                    </form>
+		        </div>
+		    </div>
+			
+		    <div class="card mb-4">
+		        
+		        <div><b><h3>Certificate File Upload</h3></b></div>
+		        
+		        <div class="card-footer bg-white">
+                    <!--
+		            <form action="upload_cert.php" method="post" enctype="multipart/form-data" onsubmit="return submitForm(this);">
+                    -->
+                    <form action="_assets/admin/admin-upload-cert.php" method="post" enctype="multipart/form-data" onsubmit="return submitForm(this);">
+                        <input type="file" name="cert_file[]" id="cert_file" accept=".crt,.key" multiple>
+                        <div id="fileList"></div> <!-- This div will show the file names -->
+                        <div class="top_margin">
+			            	<input type="submit" class="btn btn-primary btn-lg" value="Upload" id="upload_key_button"  name="uploadgenerate" >
+			            </div>
+                        <br>
+                        <div class="col-sm-10">
+                            <input type="checkbox" id="https_server1" name="https_server1" <?php echo $checked6; ?>>
+		                    <label class="form-check-label" for="https_server">
+		                        HTTPS (Server)
+		                    </label>
+                        </div>
+                        <div class="col-sm-10">
+                            <input type="checkbox" id="input_tls_client1" name="input_tls_client1" <?php echo $checked7; ?>>
+		                    <label class="form-check-label" for="input_tls_client">
+		                        System Pairing TLS
+		                    </label>
+                        </div>
+                        <div class="col-sm-10">
+                            <input type="checkbox" id="dnp_tls_server1" name="dnp_tls_server1" <?php echo $checked8; ?>>
+		                    <label class="form-check-label" for="dnp_tls_server">
+		                        DNP TLS (Outstation/Server)
+		                    </label>
+                        </div>
+                        <div class="col-sm-10">
+                            <input type="checkbox" id="radius_auth_client1" name="radius_auth_client1" <?php echo $checked9; ?>>
+		                    <label class="form-check-label" for="radius_auth_client">
+		                        Web Access By Radius Client
+		                    </label>
+                        </div>
+                        <div class="col-sm-10">
+                            <input type="checkbox" id="wpa_supplicant1" name="wpa_supplicant1" <?php echo $checked10; ?>>
+		                    <label class="form-check-label" for="wpa_supplicant1">
+		                        802.1x Supplicant (Client)
+		                    </label>
+                        </div>
+                        <br>
+                        <div class="alert alert-warning alert-dismissible">
+                    	   Certificates and keys file names must be: ca.key, ca.crt, server.key, server.crt, client.key, client.crt. After uploading the previous files will be replaced.
+                           <button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">×</span></button>
+                        </div>
+                    </form>
+					<br>
+		        </div>
+		    </div>
+            
+            <div class="card mb-2">
+			    <div><b><h3>Certificate Files Delete</h3></b></div>
+		        <div class="card-footer bg-white">
+                   
+                    <form action="_assets/admin/admin-delete-certs.php" method="post" onsubmit="return submitDeleteForm(this);"> 
+                        <div class="top_margin">
+			            	<input type="submit" class="btn btn-primary btn-lg" value="Delete" name="deletecerts" id="delete_key_button" >
+			            </div>
+                        <br>
+                        <div class="col-sm-10">
+                            <input type="checkbox" id="https_server" name="https_server" <?php echo $checked11; ?>>
+		                    <label class="form-check-label" for="https_server">
+		                        HTTPS (Server)
+		                    </label>
+                        </div>
+                        <div class="col-sm-10">
+                            <input type="checkbox" id="input_tls_client" name="input_tls_client" <?php echo $checked12; ?>>
+		                    <label class="form-check-label" for="input_tls_client">
+		                        System Pairing TLS
+		                    </label>
+                        </div>
+                        <div class="col-sm-10">
+                            <input type="checkbox" id="dnp_tls_server" name="dnp_tls_server" <?php echo $checked13; ?>>
+		                    <label class="form-check-label" for="dnp_tls_server">
+		                        DNP TLS (Outstation/Server)
+		                    </label>
+                        </div>
+                        <div class="col-sm-10">
+                            <input type="checkbox" id="radius_auth_client" name="radius_auth_client" <?php echo $checked14; ?>>
+		                    <label class="form-check-label" for="radius_auth_client">
+		                        Web Access By Radius Client
+		                    </label>
+                        </div>
+                        <div class="col-sm-10">
+                            <input type="checkbox" id="wpa_supplicant" name="wpa_supplicant" <?php echo $checked15; ?>>
+		                    <label class="form-check-label" for="wpa_supplicant">
+		                        802.1x Supplicant (Client)
+		                    </label>
+                        </div>
+                        <br>
+                    </form>
+		        </div>
+		    </div>
+            
+		    
+		    
+		    <!-- the modals -->
+			<?php require '_assets/includes/success-failure-modal-include.php'; ?>
+			<!-- end the modals -->
+		    
+        </div>
+        
+    </div>
+
+<?php require '_assets/includes/foot-include.php'; ?>

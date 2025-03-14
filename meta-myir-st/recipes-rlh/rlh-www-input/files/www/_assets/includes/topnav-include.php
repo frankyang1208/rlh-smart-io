@@ -1,6 +1,9 @@
 <nav class="navbar navbar-expand navbar-dark bg-primary">
     <a class="sidebar-toggle mr-3" href="#"><i class="fa fa-bars"></i></a>
-    <a href="https://www.fiberopticlink.com"><img src="_assets/images/logo-small-smart-series.png" width="194" height="27" alt="RLH Industries" /></a>
+     <a href="https://www.fiberopticlink.com">
+          <img src="_assets/images/logo-small-smart-series.png" width="194" height="27" alt="RLH Industries" />
+          <img src="_assets/images/SmartInput.gif" width="200" height="10" alt="New Image" style="margin-left: 50px; vertical-align: bottom;"/>
+    </a>
 
     <div class="navbar-collapse collapse">
         <ul class="navbar-nav ml-auto">

@@ -39,6 +39,10 @@ do_install (){
         install -m 0644 ${S}/output-system.service  ${D}${systemd_system_unitdir}
 }
 
+#do_install () {
+#
+#}
+
 SYSTEMD_PACKAGES = "${PN}"
 INITSCRIPT_PACKAGES = "${PN}"
 SYSTEMD_SERVICE:${PN} = "output-system.service"

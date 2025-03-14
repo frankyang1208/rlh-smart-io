@@ -16,40 +16,65 @@ if (isset($_POST['submit'])) { // the form was actually submitted
     $x = 0;
 
     if (isset($_POST['snmp_enable_v1v2c'])) {
-        $snmp_traps_community_1 = addcslashes($_POST['snmp_traps_community_1'], "'"); 
-        $snmp_traps_community_2 = addcslashes($_POST['snmp_traps_community_2'], "'"); 
-        $snmp_traps_host_server_1_address = addcslashes($_POST['snmp_traps_host_server_1_address'], "'"); 
-        $snmp_traps_host_server_1_port = $_POST['snmp_traps_host_server_1_port'];
-        $snmp_traps_host_server_2_address = addcslashes($_POST['snmp_traps_host_server_2_address'], "'");  
-        $snmp_traps_host_server_2_port = $_POST['snmp_traps_host_server_2_port']; 
-        if (  $snmp_traps_community_1 == '' 
-              ||  $snmp_traps_community_2 == '' 
-              || $snmp_traps_host_server_1_address == '' 
-              || $snmp_traps_host_server_2_address == '') 
-        {
-           $x = 1;
-        }  
-        if ($x == 0) {
-            $sql = "UPDATE trap SET 
-                                    snmpv2 = 1, 
-                                    server1 = '$snmp_traps_host_server_1_address',
-                                    port1 = $snmp_traps_host_server_1_port,
-                                    server2 = '$snmp_traps_host_server_2_address',
-                                    port2 = $snmp_traps_host_server_2_port,
-                                    comm1 = '$snmp_traps_community_1', 
-                                    comm2 = '$snmp_traps_community_2';";          
+        if (isset($_POST['snmp_traps_host_server_1_address'])) {
+            $snmp_traps_host_server_1_address = addcslashes($_POST['snmp_traps_host_server_1_address'], "'"); 
         }
+        else {
+            $snmp_traps_host_server_1_address = NULL;
+        }
+        if (isset($_POST['snmp_traps_host_server_1_port'])) {
+            $snmp_traps_host_server_1_port = $_POST['snmp_traps_host_server_1_port'];
+        }
+        else {
+            $snmp_traps_host_server_1_port = NULL;
+        }
+        
+        if (isset($_POST['snmp_traps_community_1'])) {
+            $snmp_traps_community_1 = addcslashes($_POST['snmp_traps_community_1'], "'"); 
+        }
+        else {
+            $snmp_traps_community_1 = NULL;    
+        }
+        
+        if (isset($_POST['snmp_traps_host_server_2_address'])) {
+            $snmp_traps_host_server_2_address = addcslashes($_POST['snmp_traps_host_server_2_address'], "'"); 
+        }
+        else {
+            $snmp_traps_host_server_2_address = NULL;
+        }
+        if (isset($_POST['snmp_traps_host_server_2_port'])) {
+            $snmp_traps_host_server_2_port = $_POST['snmp_traps_host_server_2_port'];
+        }
+        else {
+            $snmp_traps_host_server_2_port = NULL;
+        }
+        
+        if (isset($_POST['snmp_traps_community_2'])) {
+            $snmp_traps_community_2 = addcslashes($_POST['snmp_traps_community_2'], "'"); 
+        }
+        else {
+            $snmp_traps_community_2 = NULL;    
+        }
+ 
+        $sql = "UPDATE trap SET 
+            snmpv2 = 1, 
+            server1 = " . (empty($snmp_traps_host_server_1_address) ? "NULL" : "'$snmp_traps_host_server_1_address'") . ",
+            port1 = " . (empty($snmp_traps_host_server_1_port) ? "NULL" : $snmp_traps_host_server_1_port) . ",
+            comm1 = " . (empty($snmp_traps_community_1) ? "NULL" : "'$snmp_traps_community_1'") . ",
+            server2 = " . (empty($snmp_traps_host_server_2_address) ? "NULL" : "'$snmp_traps_host_server_2_address'") . ",
+            port2 = " . (empty($snmp_traps_host_server_2_port) ? "NULL" : $snmp_traps_host_server_2_port) . ",
+            comm2 = " . (empty($snmp_traps_community_2) ? "NULL" : "'$snmp_traps_community_2'") . ";";
     }
     else {
         //$sql = "UPDATE trap SET snmpv2 = 0;" ;
         $sql = "UPDATE trap SET 
-                                    snmpv2 = 0,  
-                                    server1 = '',
-                                    port1 = NULL,
-                                    server2 = '',
-                                    port2 = NULL,
-                                    comm1 = '', 
-                                    comm2 = '';";
+                                snmpv2 = 0,  
+                                server1 = '',
+                                port1 = NULL,
+                                server2 = '',
+                                port2 = NULL,
+                                comm1 = '', 
+                                comm2 = '';";
     }
     
     if (isset($_POST['snmp_enable_v3'])) {
@@ -127,7 +152,7 @@ if (isset($_POST['submit'])) { // the form was actually submitted
                             sec_lev = 0,
                             engineid = ''";
     }
-    $sql3 = "UPDATE updated SET snmp = 0";
+    $sql3 = "UPDATE updated SET snmp = 1";
     if ($x == 0) {
         if ( mysqli_query($con, $sql)&& mysqli_query($con, $sql2) && mysqli_query($con, $sql3) ) 
         {

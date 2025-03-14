@@ -38,6 +38,8 @@ $timout = $row['timeout'];
 //$static_type = $row['static_type'];
 //$event_type = $row['event_type'];
 $crypto = $row['crypto'];
+$connection = $row['connection'];
+
 
 if ($enable_dnp_v3 == 1) {
     $checked1 = 'checked="checked"';
@@ -83,6 +85,12 @@ else {
 
         <div class="content p-4">
             <h2 class="mb-4">DNPv3 TCP</h2>
+            <div id="connect_status" class="success_message" style="display: none;">
+                <?php 
+                     if ($connection==1) echo "Master is connected.";
+                     else echo "Master is disconnected.";
+                ?>
+            </div>
             <div id="error_message_dnp" class="error_message">
                 <p>
                     <?php 
@@ -211,6 +219,7 @@ else {
     const dnpDestination = document.getElementById('dnp_destination');
     const dnpUnsolicited = document.getElementById('dnp_unsolicited_messages');
     const dnpTimeout     = document.getElementById('dnp_timeout');
+    var   connection     = document.getElementById('connect_status');
    
     // Function to enable or disable the select element based on the selected radio button
     function toggleSelect() {
@@ -219,7 +228,11 @@ else {
         dnpSource.disabled = !dnpEnable.checked;     
         dnpDestination.disabled = !dnpEnable.checked;
         dnpUnsolicited.disabled = !dnpEnable.checked;
-        dnpTimeout.disabled = !dnpEnable.checked;    
+        dnpTimeout.disabled = !dnpEnable.checked; 
+        if (dnpEnable.checked)        
+            connection.style.display = "block";         
+        else 
+            connection.style.display = "none";
     }
 
     // Add event listeners to all radio buttons
@@ -229,8 +242,8 @@ else {
     document.addEventListener('DOMContentLoaded', () => {
         toggleSelect();
     });
-</script>        
-    
+</script>  
+
 <?php $con->close(); ?>
 
 <?php require '_assets/includes/foot-include.php'; ?>

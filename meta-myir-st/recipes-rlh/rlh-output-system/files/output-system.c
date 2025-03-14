@@ -389,6 +389,44 @@ void store_client_ip_database(struct in_addr client)
      mysql_close(&mysql);  //close mysql connection
 }
 
+//******************************************************************************
+//  Function:       void get_output_status(void)
+//  Description:    Get output status by reading the GPIOs
+//  Input:          None
+//  Output:         None
+//  Return:         none
+//  Others:         NONE
+//******************************************************************************
+unsigned char get_output_status(void)
+{
+    int  i;
+    int  ret;
+    unsigned char currentvalue = 0;
+    
+    // read back level '0': low; '1': high
+    char clevel = 0;
+  
+    currentvalue = 0;
+    for (i=0; i<8; i++) 
+    {
+        clevel = '0';
+        ret = gpio_get_level(gpio_out_s[i], &clevel);
+        if (ret < 0) {
+            continue;
+        }
+        if(clevel == '0')  // physical ON
+        {
+            set_bit(&currentvalue, i);
+        }
+        else if (clevel == '1') //physical OFF
+        {
+            clear_bit(&currentvalue, i);
+        }
+    }
+    return currentvalue;
+}
+
+
 
 //******************************************************************************
 //  Function:       void store_log_email_database(void )
@@ -398,259 +436,135 @@ void store_client_ip_database(struct in_addr client)
 //  Return:         none
 //  Others:        
 //*******************************************************************************
-void store_log_email_database(void)
+void write_email_notification(void)
 {
-     MYSQL mysql;
-     MYSQL_RES *res;
-     MYSQL_ROW row;
-     
-     static unsigned char lasttimevalue = 0;
-     static bool firsttime = false;
-     static unsigned char connection_status = 1;
-     static double checktime_start = 0;
-     static double checktime_end = 0;
-     struct timeval struc_start = {0,0};
-     char s[800];
-     char body[600];
-     char subject[100];
-     char name[100];
-     char relaystatus[4];
-     
-     
-     unsigned char currentvalue;
-     unsigned char isemailon = 0;
-     
-     unsigned char statusdiff, linkdiff, i;
-     int statuschanged = 0;
-     int status[GPIO_MAXNUM_OUTPUT];
-     
-     gettimeofday(&struc_start, NULL);
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+    
+    static unsigned char connection_status = 0;
+    char s[800];
+    char body[600];
+    char subject[100];
+    char name[100];
+    char relaystatus[4];
+    
+    static unsigned char pre_output_status =0xff;
+    unsigned char cur_output_status = 0x00;
+    unsigned char email_notification_on = 0;
+    
+    static struct timespec checktime = {0};
+    struct timespec now;
+    clock_gettime(CLOCK_MONOTONIC, &now);  // Get the current time
 
-     checktime_end = ((double)struc_start.tv_sec)*1000 +  (double)struc_start.tv_usec/1000;
-     if (checktime_end - checktime_start < 100)  //less than 100 ms
-        return; 
-     
-     checktime_start = checktime_end;
-     mysql_init(&mysql);  //Before connect mysql, initialize the handler first
-     if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-     {
+    long diff_ms = (now.tv_sec - checktime.tv_sec) * 1000 + 
+                   (now.tv_nsec - checktime.tv_nsec) / 1000000;
+
+    if (diff_ms < 100)  // Check if less than 100 milliseconds
+        return;
+    checktime = now;  // Update the last check time
+    
+    cur_output_status = get_output_status();
+    //dbg_printf("cur_output_status = %d\n", cur_output_status);
+    if (cur_output_status == pre_output_status && connection_status == pairo.connection)
+        return;
+    
+    dbg_printf("Status Changed! cur_output_status = %d\n", cur_output_status);
+    
+    mysql_init(&mysql);  //Before connect mysql, initialize the handler first
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
+    {
+       mysql_close(&mysql);  //close mysql connection
+       return;
+    }
+    mysql_query(&mysql, "use smart_db;");
+      
+    if (mysql_query(&mysql, "select email from email_cnf;") == 0)  
+    {
+        res = mysql_store_result(&mysql);
+        if (res != NULL) 
+        {
+            row = mysql_fetch_row(res);
+            if (row[0] != NULL) 
+                email_notification_on = atoi(row[0]);
+            else 
+                email_notification_on = 0;
+        }
+        mysql_free_result(res);
+    }
+    
+    if (connection_status != pairo.connection)
+    {
+        connection_status = pairo.connection;
+        
+        sprintf(s, "UPDATE pair_o SET connection=%d;", pairo.connection); 
+        mysql_query(&mysql, s);
+        if (pairo.alarm) 
+        {
+            gpio_set_level(gpio_alarm_s[0], pairo.connection) ;
+            if (pairo.connection) 
+               strcpy(s, "On");
+            else 
+               strcpy(s, "Off");
+
+            sprintf(subject, "The connection between Output and Input is %s", s);
+            if (email_notification_on) 
+            {
+                sprintf(body, "The connection between Output and Input was %s \\n\\nRLH Industries Smart Relay Device", s);	
+                sprintf(s, "insert into `email_content`(`email_subject`,`body`) values ('%s','%s');", subject, body);
+                mysql_query(&mysql, s);
+            }
+        
+            sprintf(s, "insert into `event_log`(`log_text`) values('%s');", subject);
+            mysql_query(&mysql, s);
+            mysql_query(&mysql, "DELETE FROM event_log WHERE id NOT IN (SELECT id FROM ( SELECT id FROM event_log ORDER BY id DESC LIMIT 150)a);");  
+        }
+        else 
+        {
+           gpio_set_level(gpio_alarm_s[0], 0) ;
+        }
+    }
+    
+    if (!email_notification_on) {
         mysql_close(&mysql);  //close mysql connection
         return;
-     }
-     mysql_query(&mysql, "use smart_db;");
-       
-     if (firsttime)
-     {
-           if (mysql_query(&mysql, "select status from output;") == 0) 
-           { 
-               i = 0;
-               res = mysql_store_result(&mysql);
-               while (row = mysql_fetch_row(res))
-               {
-                   if (row[0] != NULL) 
-                       status[i] = atoi(row[0]);
-                   else 
-                       status[i] = 0;
-                   mysql_free_result(res);
-                   i++;
-                   if (i >= GPIO_MAXNUM_OUTPUT) 
-                      break;
-               }
-               currentvalue = 0;
-               for (i=0; i<GPIO_MAXNUM_OUTPUT; i++)
-               {
-                 currentvalue |= status[i] << i;
-               }
-           } 
-           mysql_close(&mysql);
-           firsttime = false;
-           lasttimevalue = currentvalue;
-           return;
-     }
-  
-     if (mysql_query(&mysql, "select status from updated;") == 0)
-     {
-         res = mysql_store_result(&mysql);
-         row = mysql_fetch_row(res);
-         if (row[0] != NULL) 
-             statuschanged = atoi(row[0]);
-         else 
-             statuschanged = 0;
-         mysql_free_result(res);
-     }
-    
-     linkdiff = connection_status ^ pairo.connection;
-    
-     if (statuschanged == 0 && linkdiff == 0)
-     {
-         mysql_close(&mysql); 
-         return;
-     }
-    
-    
-     if (mysql_query(&mysql, "select email from email_cnf;") == 0)  
-     {
-         res = mysql_store_result(&mysql);
-         if (res != NULL) 
-         {
-              row = mysql_fetch_row(res);
-              if (row[0] != NULL) 
-                  isemailon = atoi(row[0]);
-              else 
-                  isemailon = 0;
-         }
-         mysql_free_result(res);
-    }
-    
-    if (statuschanged)
-    {
-        mysql_query(&mysql, "update updated set status=0;"); 	
-        for (i=0; i<GPIO_MAXNUM_OUTPUT; i++)
-        {
-              sprintf(s, "select status from output where id = %d;", i);
-              if (mysql_query(&mysql, s) == 0) 
-              { 
-                res = mysql_store_result(&mysql);
-                if (res != NULL)
-                {
-                    row = mysql_fetch_row(res);
-                    if (row[0] != NULL) 
-                       status[i] = atoi(row[0]);
-                    else 
-                         status[i] = 0;
-                   mysql_free_result(res);
-                }
-            }
-        }
-        currentvalue = 0;
-        for (i=0; i<GPIO_MAXNUM_OUTPUT; i++)
-        {
-            currentvalue |= status[i] << i;
-        }
-        statusdiff = lasttimevalue ^ currentvalue;
-    }
-    else 
-       statusdiff = 0; 
-     
-    if (linkdiff != 0)
-    {
-         connection_status = pairo.connection;
-         
-         sprintf(s, "UPDATE pair_o SET connection=%d;", pairo.connection); 
-         mysql_query(&mysql, s);
-         if (pairo.alarm) 
-         {
-             gpio_set_level(gpio_alarm_s[0], pairo.connection) ;
-             if (pairo.connection)
-                strcpy(s, "On");
-             else 
-                strcpy(s, "Off");
-
-             sprintf(subject, "System link is %s", s);
-             if (isemailon) 
-             {
-                  sprintf(body, "System link was %s \\n\\nRLH Industries Smart Relay Device", s);	
-                  sprintf(s, "insert into `email_content`(`email_subject`,`body`) values ('%s','%s');", subject, body);
-                  mysql_query(&mysql, s);
-             }
-         
-             sprintf(s, "insert into `event_log`(`log_text`) values('%s');", subject);
-             mysql_query(&mysql, s);
-         }
-         else 
-         {
-            gpio_set_level(gpio_alarm_s[0], 0) ;
-         }
     }
       
-    if (statusdiff != 0)
+    if (cur_output_status != pre_output_status)
     {
-        lasttimevalue = currentvalue;
-        for (i=0; i<GPIO_MAXNUM_OUTPUT; i++) 
+        unsigned char statusdiff = cur_output_status ^ pre_output_status;
+        pre_output_status = cur_output_status;
+        
+        dbg_printf("Status Changed! Writing email to db, \n");
+        
+        for (int i=0; i<GPIO_MAXNUM_OUTPUT; i++) 
         {
-             if (is_set(statusdiff,i)) 
-             {
-                if (status[i] == 1) 
-                    strcpy(relaystatus, "On");
-                else 
+            if (is_set(statusdiff,i)) 
+            {
+                if (is_set(cur_output_status,i)) 
                     strcpy(relaystatus, "Off");
+                else 
+                    strcpy(relaystatus, "On");
                 if (strlen(relaycfg.name[i]) != 0) 
                     strcpy(name, relaycfg.name[i]);
                 else 
                     sprintf(name, "Relay_%d", i+1);
                 
-                //sprintf(s, "insert into `event_log`(`log_text`) values('%s status changed to %s');", name, relaystatus);
-                //mysql_query(&mysql, s); 
-                
-                if (isemailon && relaycfg.email[i]) 
+                if (relaycfg.email[i]) 
                 {
                     sprintf(body, "%s status was changed to %s. \\n\\nDescription: \\n  %s\\n\\nRLH Industries Smart Relay Device", name, relaystatus, relaycfg.note[i]);	
                     sprintf(subject, "%s status was changed", name);
-                    sprintf(s, "insert into `email_content`(`email_subject`,`body`) values (%s,%s);", subject, body);
+                    sprintf(s, "insert into `email_content`(`email_subject`,`body`) values ('%s','%s');", subject, body);
                     mysql_query(&mysql, s); 
+                    mysql_query(&mysql, "DELETE FROM email_content WHERE id NOT IN (SELECT id FROM ( SELECT id FROM email_content ORDER BY id DESC LIMIT 100)a);");  
                 }
              }
         }
     }
-    mysql_query(&mysql, "DELETE FROM event_log WHERE id NOT IN (SELECT id FROM ( SELECT id FROM event_log ORDER BY id DESC LIMIT 150)a);");   
+     
     mysql_close(&mysql);  //close mysql connection
 }
 
-
-//void formattime(time_t now, char *logtime)
-//{
-//    int hour;
-//    int min;
-//    int sec;
-//    int mon;
-//    int date;
-//    int year;
-//    int i=0;
-//    int temp;
-//    struct tm *timenow;           //时间类型的结构体
-//    //char *logtime;
-//    
-//    timenow = localtime(&now);        //将日历时间转换为本地tm格式时间
-//    hour = timenow->tm_hour;        //取出其中的时
-//    temp = hour;
-//    logtime[i++] = temp/10 +'0';
-//    logtime[i++] = hour%10 +'0';
-//    logtime[i++] = ':';        //将时转换为字符串存入logtime中,下面分的操作相同
-//    min = timenow->tm_min;
-//    temp = min;
-//    logtime[i++] = temp/10 +'0';
-//    logtime[i++] = min%10 +'0';
-//    logtime[i++] = ':';
-//    sec = timenow->tm_sec;
-//    temp = sec;
-//    logtime[i++] = temp/10 +'0';
-//    logtime[i++] = sec%10 +'0';
-//
-//    logtime[i++] = ' ';
-//    
-//    mon = timenow->tm_mon;
-//    temp = mon + 1;
-//    logtime[i++] = temp/10 +'0';
-//    logtime[i++] = temp%10 +'0';
-//    logtime[i++] = '-';
-//
-//    date = timenow->tm_mday;
-//    //temp = date;
-//    logtime[i++] = date/10 +'0';
-//    logtime[i++] = date%10 +'0';
-//    logtime[i++] = '-';
-//    
-//    year = timenow->tm_year;
-//    while(year>=100)
-//    {
-//         year = year - 100;
-//    }
-//    logtime[i++] = year/10 +'0';
-//    logtime[i++] = year%10 +'0';
-//    logtime[i++] = '\0';
-//    
-//    //return logtime;
-//}
 
 //****************************************************************************
 //  Function:
@@ -2400,7 +2314,7 @@ bool process_income_message(char *buffer)
              
              if (is_set(bitchanged, i))
              {
-                 sprintf(s, "insert into `event_log`(`log_text`) values('Relay %d status changed by Input mapping.');", i);
+                 sprintf(s, "insert into `event_log`(`log_text`) values('Relay %d status changed by Input mapping.');", i+1);
                  mysql_query(&mysql, s); 
              }                 
          }
@@ -2687,7 +2601,7 @@ int main()
         }
         check_recent_updated();
         recv_sensor_status();
-        store_log_email_database();
+        write_email_notification();
         check_connection_and_keep_or_clear_relay();
     } 
     

@@ -326,10 +326,13 @@ void gpio_init(void)
     
     const char *gpio_in_s[] = {INPUT_1S,INPUT_2S,INPUT_3S,INPUT_4S,INPUT_5S,INPUT_6S,INPUT_7S,INPUT_8S};
     const char *gpio_out_s[] = {LED_1S,LED_2S,LED_3S,LED_4S,LED_5S,LED_6S,LED_7S,LED_8S,ALARM_PORTS,SYSTEM_LEDS};
-
     
+    const char *led_s[] = {LED_1S,LED_2S,LED_3S,LED_4S,LED_5S,LED_6S,LED_7S,LED_8S};
+
     int ret = 0;
     int i;
+    char clevel = 0;
+    time_t checktime;
 
     for (i=0; i<GPIO_MAXNUM_INPUT; i++)
     {
@@ -353,7 +356,38 @@ void gpio_init(void)
         ret = gpio_set_direction(gpio_out_s[i], GPIO_OUT);
         if (ret < 0) continue;
     }
-
+    
+    unsigned char currentvalue = 0;
+    for (i=0; i<GPIO_MAXNUM_INPUT; i++) 
+    {
+        clevel = '0';
+        ret = gpio_get_level(gpio_in_s[i], &clevel);
+        if (ret < 0) {
+           continue;
+        }
+        if(clevel == '0')  // physical ON
+        {    
+            if (inputcfg.invert[i]) 
+                clear_bit(&currentvalue, i);
+            else 
+                set_bit(&currentvalue, i);
+        }
+        else if (clevel == '1') //physical OFF
+        {
+            if (inputcfg.invert[i]) 
+               set_bit(&currentvalue, i);
+            else 
+               clear_bit(&currentvalue, i);
+        }
+    }
+    
+    checktime = time(NULL);
+    for (i=0; i<GPIO_MAXNUM_INPUT; i++) {
+        recentstatus.status[i] = is_set(currentvalue, i);  
+        gpio_set_level(led_s[i], recentstatus.status[i]) ;  //setup Channel LED
+        recentstatus.t[i] = checktime;
+    }
+    
     gpio_set_level(ALARM_PORTS, 0) ;  //setup ALARM OFF
 }
 
@@ -369,11 +403,11 @@ void get_input_status(void)
 {
     int  i;
     int  ret;
-    static BYTE lasttimevalue = 0;
-    BYTE currentvalue = 0;
-    BYTE diff;
+    static unsigned char lasttimevalue = 0;
+    unsigned char currentvalue = 0;
+    unsigned char diff;
     
-   // read back level '0': low; '1': high
+    // read back level '0': low; '1': high
     char clevel = 0;
     
     const char *gpio_in_s[] = {INPUT_1S,INPUT_2S,INPUT_3S,INPUT_4S,INPUT_5S,INPUT_6S,INPUT_7S,INPUT_8S};
@@ -398,11 +432,11 @@ void get_input_status(void)
                 set_bit(&currentvalue, i);
         }
         else if (clevel == '1') //physical OFF
-          {
-                if (inputcfg.invert[i]) 
+        {
+            if (inputcfg.invert[i]) 
                set_bit(&currentvalue, i);
             else 
-                 clear_bit(&currentvalue, i);
+               clear_bit(&currentvalue, i);
         }
     }
       
@@ -437,15 +471,16 @@ void store_input_status_database(void)
     MYSQL       mysql;
     MYSQL_RES   *res;
     MYSQL_ROW   row;
-    static BYTE lasttimevalue = 0;
-    static BYTE connection_status = 0;
-    BYTE        isemailon = 0;
-    BYTE        diff, linkdiff, i;
+    static unsigned char lasttimevalue = 0xFF;
+    static unsigned char connection_status = 0;
+    unsigned char        isemailon = 0;
+    unsigned char        diff, linkdiff, i;
+    static unsigned char firsttime = 1;
      
     diff     = lasttimevalue ^ recentstatus.currentvalue;
     linkdiff = connection_status ^ pairi.connection;
-     
-    if (diff != 0 || linkdiff != 0) 
+    
+    if (diff != 0 || linkdiff != 0 || firsttime) 
     {
         mysql_init(&mysql);  //Before connect mysql, initialize the handler first
         if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
@@ -454,7 +489,7 @@ void store_input_status_database(void)
             return;
         }
         mysql_query(&mysql, "use smart_db;");
-         
+        
         if (mysql_query(&mysql, "select email from email_cnf for update;") == 0)  //sucess return 0
         {
             res = mysql_store_result(&mysql);
@@ -505,7 +540,7 @@ void store_input_status_database(void)
             delete [] s;
         }
          
-        if (diff != 0)
+        if (diff != 0 || firsttime)
         {    
             lasttimevalue = recentstatus.currentvalue;
             char *s       = new char[800];
@@ -515,10 +550,25 @@ void store_input_status_database(void)
             char *subject = new char[101];
             for (i=0; i<GPIO_MAXNUM_INPUT; i++) 
             {
+                if (firsttime) {
+                    firsttime = 0;
+                    for (i=0; i<GPIO_MAXNUM_INPUT; i++)  {
+                        sprintf(s, "update `input` set `status`=%d where id=%d", recentstatus.status[i], i); 
+                        mysql_query(&mysql, s);
+                    }
+                    mysql_close(&mysql);  //close mysql connection
+                    delete [] body;
+                    delete [] status;
+                    delete [] name;
+                    delete [] subject;
+                    delete [] s;
+                    return;
+                }   
+                    
                 if (is_set(diff, i)) {
                     sprintf(s, "update `input` set `status`=%d where id=%d", recentstatus.status[i], i); 
                     mysql_query(&mysql, s);
-                    mysql_query(&mysql, "UPDATE updated SET dnpstatus=1;"); 
+                    //mysql_query(&mysql, "UPDATE updated SET dnpstatus=1;"); 
                     
                     if (recentstatus.status[i]==1) 
                            strcpy(status, "On");
@@ -537,7 +587,8 @@ void store_input_status_database(void)
                         sprintf(body, "%s status was changed to %s. \\n\\nDescription: \\n  %s\\n\\nRLH Industries Smart Input Device", name, status, inputcfg.note[i]);    
                         sprintf(subject, "%s status was changed", name);
                         sprintf(s, "insert into `email_content`(`email_subject`,`body`) values ('%s','%s');", subject, body);
-                        mysql_query(&mysql, s); 
+                        mysql_query(&mysql, s);
+                        mysql_query(&mysql, "DELETE FROM email_content WHERE id NOT IN (SELECT id FROM ( SELECT id FROM email_content ORDER BY id DESC LIMIT 100)a);");                        
                     }
                 }
             }
@@ -673,21 +724,10 @@ void execute_shell_cmd(const char *cmd)
 // ************************************************************************* 
 int init_app(void)
 {
-    MYSQL mysql;
     int i;
-    
-    mysql_init(&mysql);  //Before connect mysql, initialize the handler first
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL, 0))
-    {
-        mysql_close(&mysql);  //close mysql connection
-        return -1;
-    }
-    
-    mysql_query(&mysql, "use smart_db;"); 
+    get_pair_conf();
+    get_input_conf();
     gpio_init();
-    get_pair_conf(&mysql);
-    get_input_conf(&mysql);
-    mysql_close(&mysql);  //close mysql connection
        
     for (i=0;i<GPIO_MAXNUM_INPUT;i++) 
     {
@@ -711,21 +751,12 @@ int init_app(void)
 // *************************************************************************
 void check_recent_updated(void)
 {
-    MYSQL mysql;
     static time_t checktime = 0;
     
     if (time(NULL) - checktime > CHECK_RECENT_UPDATED_PEROID)
     {
-        mysql_init(&mysql);  //Before connect mysql, initialize the handler first
-        if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-        {
-            mysql_close(&mysql);  //close mysql connection
-            return;
-        }
-        mysql_query(&mysql, "use smart_db;");
-        get_input_conf(&mysql);
-        get_pair_conf(&mysql);
-        mysql_close(&mysql);  //close mysql connection
+        get_input_conf();
+        get_pair_conf();
         checktime = time(NULL);
     }
 }
@@ -772,18 +803,18 @@ void confige_default(void)
 //  Remarks:
 //     None.
 // *************************************************************************
-void set_bit(BYTE *a, int i)
+void set_bit(unsigned char *a, int i)
 {
     *a |= (1<<i);
 }
 
 
-void clear_bit(BYTE *a, int i)
+void clear_bit(unsigned char *a, int i)
 {   
     *a &= (~(1<<i));    
 }
 
-BYTE is_set(const BYTE a, int i)
+unsigned char is_set(const unsigned char a, int i)
 {
     if (a & (1<<i)) 
         return 1;
@@ -804,16 +835,26 @@ BYTE is_set(const BYTE a, int i)
 //  Remarks:
 //     None.
 // *************************************************************************
-void get_pair_conf(MYSQL *mysql)
+void get_pair_conf(void)
 {
+    MYSQL mysql;
     MYSQL_RES   *res;
     MYSQL_ROW   row;
     static bool firsttime = true;
     int         changed;
-     
-    if (mysql_query(mysql, "select pair_i from updated for update;") == 0) 
+    
+    mysql_init(&mysql);  //Before connect mysql, initialize the handler first
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL, 0))
+    {
+        mysql_close(&mysql);  //close mysql connection
+        return;
+    }
+    
+    mysql_query(&mysql, "use smart_db;");
+    
+    if (mysql_query(&mysql, "select pair_i from updated for update;") == 0) 
     { 
-        res = mysql_store_result(mysql);
+        res = mysql_store_result(&mysql);
         row = mysql_fetch_row(res);
         if (row[0] != NULL) {
             changed = atoi(row[0]);
@@ -823,11 +864,11 @@ void get_pair_conf(MYSQL *mysql)
      
     if ( changed == 1 || firsttime)
     {
-        mysql_query(mysql, "UPDATE updated SET pair_i=0;");
+        mysql_query(&mysql, "UPDATE updated SET pair_i=0;");
         firsttime = false; 
-        if (mysql_query(mysql, "select * from pair_i for update;") == 0) 
+        if (mysql_query(&mysql, "select * from pair_i for update;") == 0) 
         { 
-            res = mysql_store_result(mysql);
+            res = mysql_store_result(&mysql);
             row = mysql_fetch_row(res);
             if (row[0] != NULL) {
                 pairi.pair = atoi(row[0]);
@@ -849,7 +890,8 @@ void get_pair_conf(MYSQL *mysql)
             }
             mysql_free_result(res);
         }
-     }
+    }
+    mysql_close(&mysql);  //close mysql connection
 }
 
 //****************************************************************************
@@ -865,19 +907,29 @@ void get_pair_conf(MYSQL *mysql)
 //     None.
 // *************************************************************************
 
-void get_input_conf(MYSQL *mysql)
+void get_input_conf(void)
 {
+    MYSQL mysql;
     MYSQL_RES *res;
     MYSQL_ROW row;
-    BYTE i;
+    unsigned char i;
     char s[60];
      
     static bool firsttime = true;
     int changed;
-     
-    if (mysql_query(mysql, "select input from updated for update;") == 0) 
+
+    mysql_init(&mysql);  //Before connect mysql, initialize the handler first
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL, 0))
+    {
+        mysql_close(&mysql);  //close mysql connection
+        return;
+    }
+    
+    mysql_query(&mysql, "use smart_db;");
+    
+    if (mysql_query(&mysql, "select input from updated for update;") == 0) 
     { 
-        res = mysql_store_result(mysql);
+        res = mysql_store_result(&mysql);
         row = mysql_fetch_row(res);
         if (row[0] != NULL) {
               changed = atoi(row[0]);
@@ -887,14 +939,14 @@ void get_input_conf(MYSQL *mysql)
      
     if ( changed == 1 || firsttime)
     {
-        mysql_query(mysql, "UPDATE updated SET input=0;");
+        mysql_query(&mysql, "UPDATE updated SET input=0;");
         firsttime = false; 
         for (i=0; i<8; i++)
         {
             sprintf(s, "select * from input where id=%d for update;",i);
-            if (mysql_query(mysql, s) == 0) 
+            if (mysql_query(&mysql, s) == 0) 
               { 
-                res = mysql_store_result(mysql);
+                res = mysql_store_result(&mysql);
                 if (res != NULL)
                 {
                     row = mysql_fetch_row(res);
@@ -921,6 +973,7 @@ void get_input_conf(MYSQL *mysql)
             }
         }
     }
+    mysql_close(&mysql);  //close mysql connection
 }
 
 //****************************************************************************
@@ -957,7 +1010,7 @@ int build_message(char *buffer)
 {
     int           i;
     int           diff;
-    static BYTE   lasttimestatus = 0;
+    static unsigned char   lasttimestatus = 0;
     static time_t checktime = 0; //need to check whether the connections are still live.
   
     diff = lasttimestatus ^ recentstatus.currentvalue;
@@ -2384,11 +2437,11 @@ void single_input_to_multiple_relay_by_ssl(void)
 //************************************************************************************************** 
 //int spi_init(void)
 {
-    BYTE  mode  = 0;   
+    unsigned char  mode  = 0;   
     //CPOL = 0 ：时钟空闲状态（IDLE）的电平为低电平（0）。
     //CPHA = 0 ：在时钟第一个边沿采样。
-    BYTE  bits  = 8;
-    BYTE  cs = 1;
+    unsigned char  bits  = 8;
+    unsigned char  cs = 1;
     DWORD  speed = 20000000;
     int ret = 0;
     int spi_fd;
@@ -2475,7 +2528,7 @@ void single_input_to_multiple_relay_by_ssl(void)
 
 //****************************************************************************
 //  Function:
-//      BYTE spi_transfer(BYTE data)
+//      unsigned char spi_transfer(unsigned char data)
 //
 //  Summary:    Get spi data.
 //  Description: The Master device is the Linux, and the FPGA is the slave device, so when write a dump date the to MOSI,
@@ -2486,9 +2539,9 @@ void single_input_to_multiple_relay_by_ssl(void)
 //  Remarks:
 //     None.
 // *************************************************************************
-//BYTE spi_transfer(int fd, BYTE data)
+//unsigned char spi_transfer(int fd, unsigned char data)
 {
-    BYTE sbuf = data;
+    unsigned char sbuf = data;
     if(write(fd, &sbuf, 1) != -1)
     {
         if(read(fd, &sbuf, 1) != -1)
@@ -2510,7 +2563,7 @@ void single_input_to_multiple_relay_by_ssl(void)
 
 //****************************************************************************
 //  Function:
-//      BYTE get_input_status_spi()
+//      unsigned char get_input_status_spi()
 //
 //  Summary:    Get Input sensor status data by spi bus.
 //  Description: 
@@ -2521,11 +2574,11 @@ void single_input_to_multiple_relay_by_ssl(void)
 //     None.
 // *************************************************************************
 
-//BYTE get_input_status_spi()
+//unsigned char get_input_status_spi()
 {
-    BYTE buf;
+    unsigned char buf;
     int fd;
-    BYTE dumpdata = 0x55;
+    unsigned char dumpdata = 0x55;
     if(fd = spi_open() == -1)
     {
         dbg_perror("in get_fpga_vesion, fpga spi open failed\r\n");
@@ -2611,116 +2664,6 @@ int main()
     
     return 0;
 }
-
-/****
-
-#define PORT 22580
-#define SERVER_IP "192.168.1.203"
-
-#include <stdio.h>
-#include <stdlib.h>
-#include <unistd.h>
-#include <string.h>
-#include <sys/socket.h>
-#include <netinet/in.h>
-#include <arpa/inet.h>
-#include <openssl/ssl.h>
-#include <openssl/err.h>
-
-void init_openssl() {
-    SSL_load_error_strings();
-    OpenSSL_add_ssl_algorithms();
-}
-
-void cleanup_openssl() {
-    EVP_cleanup();
-}
-
-SSL_CTX *create_client_context() {
-    SSL_CTX *ctx = SSL_CTX_new(TLS_client_method());
-    if (!ctx) {
-        perror("Unable to create SSL context");
-        ERR_print_errors_fp(stderr);
-        exit(EXIT_FAILURE);
-    }
-    return ctx;
-}
-
-void configure_client_context(SSL_CTX *ctx) {
-    // Load CA certificate to verify server
-    if (!SSL_CTX_load_verify_locations(ctx, "/etc/ssl/input/certs/ca.cer", NULL)) {
-        ERR_print_errors_fp(stderr);
-        exit(EXIT_FAILURE);
-    }
-
-    // Load client certificate and private key
-    if (SSL_CTX_use_certificate_file(ctx, "/etc/ssl/input/certs/client.cer", SSL_FILETYPE_PEM) <= 0) {
-        ERR_print_errors_fp(stderr);
-        exit(EXIT_FAILURE);
-    }
-    if (SSL_CTX_use_PrivateKey_file(ctx, "/etc/ssl/input/certs/client.key", SSL_FILETYPE_PEM) <= 0) {
-        ERR_print_errors_fp(stderr);
-        exit(EXIT_FAILURE);
-    }
-}
-
-int main() {
-    init_openssl();
-    SSL_CTX *ctx = create_client_context();
-    configure_client_context(ctx);
-
-    int sock = socket(AF_INET, SOCK_STREAM, 0);
-    struct sockaddr_in addr = {0};
-
-    addr.sin_family = AF_INET;
-    addr.sin_port = htons(PORT);
-    inet_pton(AF_INET, SERVER_IP, &addr.sin_addr);
-
-    if (connect(sock, (struct sockaddr*)&addr, sizeof(addr)) < 0) {
-        perror("Connection failed");
-        exit(EXIT_FAILURE);
-    }
-
-    SSL *ssl = SSL_new(ctx);
-    SSL_set_fd(ssl, sock);
-
-    if (SSL_connect(ssl) <= 0) {
-        ERR_print_errors_fp(stderr);
-    } else {
-        printf("Connected to SSL server\n");
-
-        // Main loop to send and receive messages
-        while (1) {
-            // Send a message to the server every 5 seconds
-            char msg[] = "Hello, SSL server!";
-            SSL_write(ssl, msg, strlen(msg));
-            printf("Sent: %s\n", msg);
-
-            // Receive a message from the server
-            char buffer[1024] = {0};
-            int bytes = SSL_read(ssl, buffer, sizeof(buffer) - 1);
-            if (bytes > 0) {
-                buffer[bytes] = '\0';  // Null-terminate the received message
-                printf("Received from server: %s\n", buffer);
-            } else {
-                printf("No message received from server.\n");
-            }
-
-            // Wait for 100 milliseconds before sending the next message
-            usleep(100000);
-        }
-    }
-
-    SSL_shutdown(ssl);
-    SSL_free(ssl);
-    close(sock);
-    SSL_CTX_free(ctx);
-    cleanup_openssl();
-    return 0;
-}
-****/
-
-
 
 
 

@@ -24,25 +24,46 @@
 //INPUT PORT DEFINED
 //0  16  32  48  64  80  96  112  128
 //A   B  C   D   E   F   G   H    I
-#define INPUT_1S     "PD1"
-#define INPUT_2S     "PD5"
-#define INPUT_3S     "PD10"
-#define INPUT_4S     "PG15" 
-#define INPUT_5S     "PE14" 
-#define INPUT_6S     "PH13"
-#define INPUT_7S     "PF2" 
-#define INPUT_8S     "PE12"  
-//LED PORT DEFINED
-#define LED_1       "PE11"
-#define LED_2       "PH10" 
-#define LED_3       "PD14" 
-#define LED_4       "PD4"
-#define LED_5       "PE0"
-#define LED_6       "PE7"
-#define LED_7       "PD15"
-#define LED_8       "PE15"
-#define ALARM_PORT  "PF1"
-#define SYSTEM_LED  "PF3"
+#define INPUT_1     (64)     //PE0    
+#define INPUT_2     (63)     //PD15 
+#define INPUT_3     (130)    //PI2
+#define INPUT_4     (45)     //PC13  
+#define INPUT_5     (74)     //PE10 
+#define INPUT_6     (62)     //PD14
+#define INPUT_7     (103)    //PG7 
+#define INPUT_8     (75)     //PE11 
+//LED PORT DEFINED  
+#define LED_1       (116)   //PH4
+#define LED_2       (135)   //PI7 
+#define LED_3       (50)    //PD2 
+#define LED_4       (40)    //PC8
+#define LED_5       (60)    //PD12
+#define LED_6       (72)    //PE8
+#define LED_7       (128)   //PI0
+#define LED_8       (108)   //PG12
+#define ALARM_PORT  (73)    //PE9
+#define SYSTEM_LED  (124)   //PH12
+                    
+#define INPUT_1S     "PE0" 
+#define INPUT_2S     "PD15"
+#define INPUT_3S     "PI2"
+#define INPUT_4S     "PC13" 
+#define INPUT_5S     "PE10"
+#define INPUT_6S     "PD14"
+#define INPUT_7S     "PG7" 
+#define INPUT_8S     "PE11" 
+//LED PORT DEFINED  
+#define LED_1S      "PH4"
+#define LED_2S      "PI7"  
+#define LED_3S      "PD2"  
+#define LED_4S      "PC8"
+#define LED_5S      "PD12"
+#define LED_6S      "PE8"
+#define LED_7S      "PI0"
+#define LED_8S      "PG12"
+#define ALARM_PORTS "PE9"
+#define SYSTEM_LEDS "PH12"
+
 
 #define NUM_INPUT    8
 #define MAX_CONNECTIONS 10
@@ -70,6 +91,7 @@ typedef struct
     int func_3_quantity;
     int func_4_address;
     int func_4_quantity;
+    int invert[8];
 } t_modbus;
 
 t_modbus modbus, pre_modbus;
@@ -151,13 +173,25 @@ unsigned char get_input_status(void)
         if (ret < 0) {
             continue;
         }
-        if(clevel == '0')  // physical ON
-        {
-            set_bit(&currentvalue, i);
-        }
-        else if (clevel == '1') //physical OFF
-        {
-            clear_bit(&currentvalue, i);
+        if (modbus.invert[i] == 0) {
+            if(clevel == '0')  // physical ON
+            {
+                set_bit(&currentvalue, i);
+            }
+            else if (clevel == '1') //physical OFF
+            {
+                clear_bit(&currentvalue, i);
+            }
+        } 
+        else {
+            if(clevel == '0')  // physical ON
+            {
+                clear_bit(&currentvalue, i);
+            }
+            else if (clevel == '1') //physical OFF
+            {
+                set_bit(&currentvalue, i);
+            }    
         }
     }
     return currentvalue;
@@ -185,7 +219,8 @@ void check_modbus_parameters(void)
     MYSQL_RES *res;
     MYSQL_ROW row;
     int i;
-    int changed = 0;
+    int modbus_changed = 0;
+    int input_changed = 0;
   
     static time_t checkstart = 0;
     static bool firsttime = true;
@@ -200,19 +235,22 @@ void check_modbus_parameters(void)
         }
         mysql_query(&mysql, "use smart_db;");
 
-        if (mysql_query(&mysql, "select modbus from updated for update;") == 0) 
+        if (mysql_query(&mysql, "select modbus,input from updated;") == 0) 
         { 
             res = mysql_store_result(&mysql);
             row = mysql_fetch_row(res);
             if (row[0] != NULL) {
-                changed = atoi(row[0]);
+                modbus_changed = atoi(row[0]);
+            }
+            if (row[1] != NULL) {
+                input_changed = atoi(row[1]);
             }
             mysql_free_result(res);
         }
          
-        if (changed == 1 || firsttime == true) 
+        if (modbus_changed == 1 || input_changed == 1 || firsttime == true) 
         {
-            mysql_query(&mysql, "UPDATE updated set modbus=0;");
+            mysql_query(&mysql, "UPDATE updated set modbus=0,input=0;");
 
             if (mysql_query(&mysql, "select * from modbus_conf for update;") == 0)  //sucess return 0
             { 
@@ -285,6 +323,18 @@ void check_modbus_parameters(void)
                 
                 mysql_free_result(res);
             }
+            
+            if (mysql_query(&mysql, "SELECT invert FROM input LIMIT 8;") == 0) { // Success
+                res = mysql_store_result(&mysql);
+                if (res) {
+                    int i=0;
+                    while ((row = mysql_fetch_row(res))) { 
+                        modbus.invert[i] = (row[0] != NULL) ? atoi(row[0]) : 0; 
+                        i++;
+                    }
+                    mysql_free_result(res);
+                }
+            } 
             pre_modbus = modbus;
         }
         if (firsttime == true) 
@@ -453,8 +503,8 @@ void modbusdaemon(void)
             break;        
             
         case SM_GET_APP_VALUE:
-            //tmpstatus = get_input_status();
-            tmpstatus            = 0xff;  //for debug
+            tmpstatus = get_input_status();
+            //tmpstatus            = 0xff;  //for debug
             ut_bits_tab[0]       = tmpstatus; //only one byte (total 8 channels)
             ut_input_bits_tab[0] = tmpstatus; //only one byte (total 8 channels)
             //dbg_printf("Modbus TCP step-1\n");

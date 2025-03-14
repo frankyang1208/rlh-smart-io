@@ -152,6 +152,7 @@ else {
                                     <h6>
                                         <div class="alert alert-warning alert-dismissible">
                     	                   Remote IP: Pair with 1 input: use input IP. Pair with 2+ inputs: use "0.0.0.0".
+                                           <button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">×</span></button>
                                         </div>
                                     </h6>
 			            	    </div>
@@ -170,6 +171,7 @@ else {
                                         <h6>
                                         <div class="alert alert-warning alert-dismissible">
                     	                   Remote IP: Use input IP.
+                                           <button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">×</span></button>
                                         </div>
                                         </h6>
 			            		    </div>
@@ -204,6 +206,7 @@ else {
                                         <h6>
                                         <div class="alert alert-warning alert-dismissible">
                     	                    Using previously saved certificates or upload new ones if needed.
+                                            <button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">×</span></button>
                                         </div>
                                         </h6>
 		                            </div>

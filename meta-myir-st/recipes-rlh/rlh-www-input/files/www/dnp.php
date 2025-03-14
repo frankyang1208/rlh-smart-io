@@ -38,6 +38,7 @@ $timout = $row['timeout'];
 $static_type = $row['static_type'];
 $event_type = $row['event_type'];
 $crypto = $row['crypto'];
+$connection = $row['connection'];
 
 if ($enable_dnp_v3 == 1) {
     $enable_dnp_v3_message = 'DNPv3 is enabled';
@@ -158,6 +159,12 @@ else {
 
         <div class="content p-4">
             <h2 class="mb-4">DNPv3 TCP</h2>
+            <div id="connect_status" class="success_message" style="display: none;">
+                <?php 
+                     if ($connection==1) echo "Master is connected.";
+                     else echo "Master is disconnected.";
+                ?>
+            </div>
             <div id="error_message_dnp" class="error_message">
                 <p>
                     <?php 
@@ -178,22 +185,6 @@ else {
             </div>
             
             <!-- form -->
-			<div class="card mb-4">
-                <strong>Current Status: </strong>
-                &nbsp;&nbsp;&nbsp;<?php echo $enable_dnp_v3_message; ?>
-                <br>
-                &nbsp;&nbsp;&nbsp;<?php echo $crypto_message; ?>
-                <br>
-                &nbsp;&nbsp;&nbsp;<?php echo $static_type_message; ?>
-                <br>
-                &nbsp;&nbsp;&nbsp;<?php echo $event_type_message; ?>
-                <br>
-                &nbsp;&nbsp;&nbsp;<?php echo $di_message; ?>
-                <br>
-                &nbsp;&nbsp;&nbsp;<?php echo $enable_send_message; ?>
-                <br>
-                &nbsp;&nbsp;&nbsp;<?php echo $enable_sync_time_message ?>
-            </div>
             <div class="card mb-4">            
 		        <form action="_assets/admin/admin-dnp.php"  method="post">
 			        
@@ -310,6 +301,47 @@ else {
 		    </div>
         </div>
     </div>
+
+<script>
+    // Get references to all radio buttons and the select element
+    const dnpEnable         = document.getElementById('dnp_enable');
+    const dnpPort           = document.getElementById('dnp_port');
+    const dnpEncryption     = document.getElementById('dnp_encryption');
+    const dnpSource         = document.getElementById('dnp_source');
+    const dnpDestination    = document.getElementById('dnp_destination');
+    const dnpUnsolicited    = document.getElementById('dnp_unsolicited_messages');
+    const dnpTimeout        = document.getElementById('dnp_timeout');
+    const staticobjecttype  = document.getElementById('static_object_type');
+    const eventobjecttype   = document.getElementById('event_object_type');
+    const dnpobjectclass    = document.getElementById('dnp_object_class');
+    var   connection     = document.getElementById('connect_status');
+   
+    // Function to enable or disable the select element based on the selected radio button
+    function toggleSelect() {
+        dnpPort.disabled = !dnpEnable.checked;
+        dnpEncryption.disabled = !dnpEnable.checked; 
+        dnpSource.disabled = !dnpEnable.checked;     
+        dnpDestination.disabled = !dnpEnable.checked;
+        dnpUnsolicited.disabled = !dnpEnable.checked;
+        dnpTimeout.disabled = !dnpEnable.checked; 
+        staticobjecttype.disabled = !dnpEnable.checked;
+        eventobjecttype.disabled = !dnpEnable.checked;
+        dnpobjectclass.disabled = !dnpEnable.checked;
+        
+        if (dnpEnable.checked)        
+            connection.style.display = "block";         
+        else 
+            connection.style.display = "none";
+    }
+
+    // Add event listeners to all radio buttons
+    dnpEnable.addEventListener('change', toggleSelect);
+
+    // Initialize the state on page load
+    document.addEventListener('DOMContentLoaded', () => {
+        toggleSelect();
+    });
+</script>  
     
 <?php $con->close(); ?>
 
