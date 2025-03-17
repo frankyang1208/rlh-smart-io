@@ -85,9 +85,9 @@ if (isset($_POST['submit'])) { // the form was actually submitted
         }
     } 
     else {
-        $sql = "UPDATE modbus_func_conf SET modbus = 0";
+        $sql = "UPDATE modbus_conf SET modbus = 0";
         if (mysqli_query($con, $sql)) {
-            $_SESSION['success_message_modbus'] = 'You successfully updated the DNP configuration.';
+            $_SESSION['success_message_modbus'] = 'You successfully updated the Modbus configuration.';
             $_SESSION['error_message_modbus'] = ''; 
         }
         else {

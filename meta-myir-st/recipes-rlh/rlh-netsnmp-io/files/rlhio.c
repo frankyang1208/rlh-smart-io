@@ -27399,7 +27399,7 @@ send_trap_notification(unsigned int clientreg, void *clientarg)
     oid      objid_snmptrap[] = { 1, 3, 6, 1, 6, 3, 1, 1, 4, 1, 0 };
     size_t   objid_snmptrap_len = OID_LENGTH(objid_snmptrap);
     
-    oid  biditrap_oid[] =  { 1, 3, 6, 1, 4, 1, 38714, 4, 6};
+    oid  biditrap_oid[] =  { 1, 3, 6, 1, 4, 1, 38714, 5, 7};
     size_t  biditrap_oid_len = OID_LENGTH(biditrap_oid);
     
     oid  bidiname_oid[8][12] = {
@@ -27435,7 +27435,7 @@ send_trap_notification(unsigned int clientreg, void *clientarg)
     MYSQL_RES *res;
     MYSQL_ROW row;
 
-    static unsigned char currentstatus = 0;
+    static unsigned char currentstatus = 0x0f;
     unsigned char  tmpstatus;
     unsigned char changed;
     u_char value;
@@ -27458,7 +27458,7 @@ send_trap_notification(unsigned int clientreg, void *clientarg)
         }
         mysql_query(&mysql, "use smart_db;"); 
         
-        flag = mysql_query(&mysql, "select snmpv2, snmpv3 from trap ;");
+        flag = mysql_query(&mysql, "select snmpv2, snmpv3 from trap;");
         if (flag) {
             mysql_close(&mysql);
             //snmp_free_varbind(notification_vars);
@@ -27478,6 +27478,17 @@ send_trap_notification(unsigned int clientreg, void *clientarg)
         }
         
         has_added_biditrap_oid = 0; 
+        
+        // add in the trap definition object 
+        //snmp_varlist_add_variable(&notification_vars,
+        //               // the snmpTrapOID.0 variable 
+        //               objid_snmptrap, objid_snmptrap_len,
+        //               //value type is an OID 
+        //               ASN_OBJECT_ID,
+        //               // value contents is our notification OID 
+        //               (u_char *) biditrap_oid,
+        //                // size in bytes = oid length * sizeof(oid) 
+        //                biditrap_oid_len * sizeof(oid));
         for (i=0; i<4; i++)
         {
             istrap = 0;
@@ -27567,9 +27578,9 @@ send_trap_notification(unsigned int clientreg, void *clientarg)
                     if (row[2] != NULL) {  //trap
                         istrap = atoi(row[2]);
                     }
-                    if (row[3] != NULL) {  //name
-                        if (strlen(row[3]) < 99) {  
-                            strcpy(name, row[3]);
+                    if (row[4] != NULL) {  //name
+                        if (strlen(row[4]) < 99) {  
+                            strcpy(name, row[4]);
                         }
                     }
                     else {
@@ -27700,7 +27711,7 @@ unsigned char get_io_status(void)
         }
         if(clevel == '0')  // physical ON
         {
-            SetBit(&currentvalue, i);
+            set_bit(&currentvalue, i);
         }
         else if (clevel == '1') //physical OFF
         {
@@ -27731,10 +27742,9 @@ int main()
     //initialize the agent library
     init_agent(app_name);
     
-    //initialize ou mib code here
+    //initialize your mib code here
     init_rlhio();
     
-    //charger will be used to read charger.conf
     init_snmp("rlhio");
     
     keep_running = 1;

@@ -154,7 +154,7 @@ int gpio_get_level(const char *port, char *level)
 {
     int  ret = 0;
     int  fd;
-    char value_path[8] = { '\0' };
+    char value_path[255] = { '\0' };
 
     sprintf(value_path, "/sys/class/gpio/%s/value", port);
     fd = open(value_path, O_RDWR);
@@ -214,11 +214,10 @@ void update_output_states() {
             gpio_set_level(led_ports[i], ut_bits_tab[i]);
             
             char sql[100];
-            snprintf(sql, sizeof(sql), "INSERT INTO event_log (log_text) VALUES ('Modbus: Relay %d was triggered by Modbus!')", i+1);
+            snprintf(sql, sizeof(sql), "INSERT INTO event_log (log_text) VALUES ('Modbus: Relay %d was triggered by Modbus!')", i-3);
             mysql_query(&mysql, sql);
             mysql_query(&mysql, "DELETE FROM event_log WHERE id NOT IN (SELECT id FROM ( SELECT id FROM event_log ORDER BY id DESC LIMIT 150)a);"); 
-            mysql_query(&mysql, "UPDATE updated SET status=1");
-            snprintf(sql, sizeof(sql), "UPDATE output SET status=%d where id=%d", ut_bits_tab[i], i);
+            snprintf(sql, sizeof(sql), "UPDATE output SET status=%d where id=%d", ut_bits_tab[i], i-4);
             mysql_query(&mysql, sql);
         }
     }
@@ -245,11 +244,11 @@ void update_register_output_states() {
             gpio_set_level(gpio_ports[i], ut_holding_registers_tab[i] != 0);
             gpio_set_level(led_ports[i], ut_holding_registers_tab[i] != 0);
             char sql[100];
-            snprintf(sql, sizeof(sql), "INSERT INTO event_log (log_text) VALUES ('Modbus: Relay %d was triggered by Modbus!')", i+1);
+            snprintf(sql, sizeof(sql), "INSERT INTO event_log (log_text) VALUES ('Modbus: Relay %d was triggered by Modbus!')", i-3);
             mysql_query(&mysql, sql);
             mysql_query(&mysql, "DELETE FROM event_log WHERE id NOT IN (SELECT id FROM ( SELECT id FROM event_log ORDER BY id DESC LIMIT 150)a);"); 
             //mysql_query(&mysql, "UPDATE updated SET status=1");
-            snprintf(sql, sizeof(sql), "UPDATE output SET status=%d where id=%d", ut_holding_registers_tab[i] != 0, i);
+            snprintf(sql, sizeof(sql), "UPDATE output SET status=%d where id=%d", ut_holding_registers_tab[i] != 0, i-4);
             mysql_query(&mysql, sql);
         }
     }
@@ -292,7 +291,7 @@ void check_modbus_parameters(void)
             mysql_free_result(res);
         }
          
-        if (modbus_changed == 1 || firsttime == true || input_changed == 1) 
+        if (modbus_changed == 1 || input_changed == 1 || firsttime == true ) 
         {
             mysql_query(&mysql, "UPDATE updated SET modbus=0,input=0;");
 
@@ -307,6 +306,7 @@ void check_modbus_parameters(void)
                     modbus.port = atoi(row[1]);
                 }
                 mysql_free_result(res);
+                parameters_changed = 1;
             }
 
             if (mysql_query(&mysql, "SELECT * FROM modbus_func_conf;") == 0) // Success returns 0
@@ -332,6 +332,7 @@ void check_modbus_parameters(void)
                     }
                     mysql_free_result(res);
                 }
+                parameters_changed = 1;
             }
             
             if (mysql_query(&mysql, "SELECT invert FROM input LIMIT 4;") == 0) { // Success
@@ -341,11 +342,11 @@ void check_modbus_parameters(void)
                     while ((row = mysql_fetch_row(res))) { 
                         modbus.invert[i] = (row[0] != NULL) ? atoi(row[0]) : 0; 
                         i++;
+                        if (i>3) break;
                     }
                     mysql_free_result(res);
                 }
             } 
-            parameters_changed = 1;
             firsttime = false;
         }
         mysql_close(&mysql);  //close mysql connection
@@ -463,8 +464,6 @@ void modbus_server(void)
             
         case SM_CHECK_UPDATED:
             if (parameters_changed == 1) {
-                //dbg_printf("parameters_changed\n");
-                //dbg_printf("modbus.enable: %d\n", modbus.enable);
                 parameters_changed = 0;
                 if (server_socket != -1) 
                 {
@@ -555,20 +554,16 @@ void modbus_server(void)
                     modbus.func_3_address,  8,   // Holding registers
                     modbus.func_4_address,  8    // Input registers
                     );
-            /* The first value of each array is accessible from the 0 address. */
-            //mb_mapping = modbus_mapping_new(
-            //    modbus.func_5_address + NUM_OUTPUTS,
-            //    modbus.func_5_address + NUM_OUTPUTS,
-            //    modbus.func_6_address + NUM_OUTPUTS,
-            //    modbus.func_6_address + NUM_OUTPUTS
-            //);        
-            if (mb_mapping == NULL) 
+            
+            if (mb_mapping == NULL) {
                 modbusstate = SM_PREPARE;
+            }
             else {
                 // Initialize coils and registers
-                memset(mb_mapping->tab_bits, 0, NUM_OUTPUTS);
-                memset(mb_mapping->tab_registers, 0, NUM_OUTPUTS * sizeof(uint16_t));
-                //modbusstate = SM_GET_APP_VALUE;
+                memset(mb_mapping->tab_bits, 0, 8);
+                memset(mb_mapping->tab_input_bits, 0, 8);
+                memset(mb_mapping->tab_registers, 0, 8 * sizeof(uint16_t));
+                memset(mb_mapping->tab_input_registers, 0, 8 * sizeof(uint16_t));
                 modbusstate = SM_ACCEPT;
             }
             break;        
@@ -581,7 +576,7 @@ void modbus_server(void)
                     break;
                 read_fd_set = active_fd_set;  //every loop, we need assign read_fd_set 
                 timeout.tv_sec = 0;  //every loop, we need assign timeout again
-                timeout.tv_usec = 1000;
+                timeout.tv_usec = 100;
                 // Wait for activity on any of the sockets (server or client)
                 activity = select (FD_SETSIZE, &read_fd_set, NULL, NULL, &timeout);
                 if ((activity < 0) && (errno != -1))
@@ -625,7 +620,8 @@ void modbus_server(void)
                                     query[7] == MODBUS_FC_READ_HOLDING_REGISTERS ||
                                     query[7] == MODBUS_FC_READ_INPUT_REGISTERS ||
                                     query[7] == MODBUS_FC_WRITE_AND_READ_REGISTERS
-                                ) {
+                                ) 
+                                {
                                     tmpstatus = get_io_status();
                                     //tmpstatus            = 0xff;  //for debug
                                     ut_bits_tab[0]       = tmpstatus; //only one byte (total 8 channels)
@@ -657,28 +653,37 @@ void modbus_server(void)
                                     for (i = 0; i < 8; i++) {
                                         mb_mapping->tab_input_registers[i] = ut_input_registers_tab[i];
                                     }
+                                    
+                                    rc = modbus_reply(ctx, query, MODBUS_TCP_MAX_ADU_LENGTH, mb_mapping);
+                                    if (rc == -1) {
+                                        break;
+                                    }
                                 }
-                                
-                                rc = modbus_reply(ctx, query, rc, mb_mapping);
-                                if (rc == -1) {
-                                    break;
+                                else 
+                                {
+                                    if (query[7] == MODBUS_FC_WRITE_SINGLE_COIL || 
+                                        query[7] == MODBUS_FC_WRITE_MULTIPLE_COILS) {
+                                        memcpy(ut_bits_tab, mb_mapping->tab_bits, 8);
+                                        update_output_states();
+                                        rc = modbus_reply(ctx, query, MODBUS_TCP_MAX_ADU_LENGTH, mb_mapping);  // Ensure response is sent
+                                        if (rc == -1) {
+                                            break;
+                                        }
+                                    }
+                                    
+                                    // Update holding registers if needed
+                                    if (query[7] == MODBUS_FC_WRITE_SINGLE_REGISTER || 
+                                        query[7] == MODBUS_FC_WRITE_MULTIPLE_REGISTERS ||
+                                        query[7] == MODBUS_FC_WRITE_AND_READ_REGISTERS) {
+                                        memcpy(ut_holding_registers_tab, mb_mapping->tab_registers, 8 * sizeof(uint16_t));
+                                        update_register_output_states();
+                                        rc = modbus_reply(ctx, query, MODBUS_TCP_MAX_ADU_LENGTH, mb_mapping);  // Ensure response is sent
+                                        if (rc == -1) {
+                                            dbg_printf("modbus_reply failed for WRITE_SINGLE_COIL\n");
+                                            break;
+                                        }
+                                    }
                                 }
-                                // Update GPIO states based on coil writes
-                                if (query[7] == MODBUS_FC_WRITE_SINGLE_COIL || 
-                                    query[7] == MODBUS_FC_WRITE_MULTIPLE_COILS) {
-                                    memcpy(ut_bits_tab, mb_mapping->tab_bits, 8);
-                                    update_output_states();
-                                }
-                                
-                                // Update holding registers if needed
-                                if (query[7] == MODBUS_FC_WRITE_SINGLE_REGISTER || 
-                                    query[7] == MODBUS_FC_WRITE_MULTIPLE_REGISTERS ||
-                                    query[7] == MODBUS_FC_WRITE_AND_READ_REGISTERS) {
-                                    memcpy(ut_holding_registers_tab, mb_mapping->tab_registers, 8 * sizeof(uint16_t));
-                                    update_register_output_states();
-                                }
-                                
-                                
                             } 
                             else if (valread == -1 && errno != EAGAIN && errno != EWOULDBLOCK) 
                             {
