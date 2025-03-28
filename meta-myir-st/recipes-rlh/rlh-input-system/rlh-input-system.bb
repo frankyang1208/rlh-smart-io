@@ -17,6 +17,7 @@ DEPENDS += " mariadb openssl"
 S = "${WORKDIR}"
 
 inherit autotools pkgconfig systemd
+#inherit autotools pkgconfig
 
 TARGET_CC_ARCH += "${LDFLAGS}"
 
@@ -33,7 +34,6 @@ do_compile() {
 
 }
 
-
 do_install (){
         install -d ${D}${bindir}
         install -m 0755 input-system ${D}${bindir}/input-system
@@ -41,12 +41,15 @@ do_install (){
         install -m 0644 ${S}/input-system.service  ${D}${systemd_system_unitdir}
 }
 
+#do_install (){
+#
+#}
+
 SYSTEMD_PACKAGES = "${PN}"
 INITSCRIPT_PACKAGES = "${PN}"
 SYSTEMD_SERVICE:${PN} = "input-system.service"
 SYSTEMD_AUTO_ENABLE:${PN} = "enable"
 
-            
 FILES:${PN} += " \
              ${bindir}/input-system \
              ${systemd_system_unitdir}/input-system.service \

@@ -51,8 +51,9 @@ if (isset($_POST['submit'])) { // the form was actually submitted
                   f3_addr = $modbus_f3_addr, 
                   f4_addr = $modbus_f4_addr"; 
         $sql2 = "UPDATE modbus_conf SET modbus = 1,modbus_port = $modbus_tcp_port";
+        $sql3 = "UPDATE updated SET modbus = 1";
         
-        if (mysqli_query($con, $sql) && mysqli_query($con, $sql2)) {
+        if (mysqli_query($con, $sql) && mysqli_query($con, $sql2) && mysqli_query($con, $sql3)) {
             if ($default_used == 1) {
                 $default_fields = [];
             
@@ -86,7 +87,8 @@ if (isset($_POST['submit'])) { // the form was actually submitted
     } 
     else {
         $sql = "UPDATE modbus_conf SET modbus = 0";
-        if (mysqli_query($con, $sql)) {
+        $sql2 = "UPDATE updated SET modbus = 1";
+        if (mysqli_query($con, $sql) && mysqli_query($con, $sql2)) {
             $_SESSION['success_message_modbus'] = 'You successfully updated the Modbus configuration.';
             $_SESSION['error_message_modbus'] = ''; 
         }

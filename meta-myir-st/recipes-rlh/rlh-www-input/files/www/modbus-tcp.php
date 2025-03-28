@@ -13,11 +13,6 @@ if ($_SESSION['id'] == 2) { // user is the guest and can only view the overview 
 	exit();
 }
 
-
-
-
-
-
 // Try and connect using the info above.
 $con = mysqli_connect($DATABASE_HOST, $DATABASE_USER, $DATABASE_PASS, $DATABASE_NAME);
 if (mysqli_connect_errno()) {
@@ -27,7 +22,7 @@ if (mysqli_connect_errno()) {
 
 
 // get current values for page (modbus table)
-$sql = "SELECT * FROM modbus_conf FOR UPDATE;";
+$sql = "SELECT * FROM modbus_conf;";
 $results1 = mysqli_query($con, $sql);
 $row1 = mysqli_fetch_assoc($results1);
 
@@ -36,7 +31,7 @@ $enable_modbus_tcp = $row1['modbus'];
 $tcp_port    = $row1['modbus_port'];
 
 // get current values for modbus function conf (modbus table)
-$sql = "SELECT * FROM modbus_func_conf FOR UPDATE;";
+$sql = "SELECT * FROM modbus_func_conf;";
 $results2 = mysqli_query($con, $sql);
 $row2 = mysqli_fetch_assoc($results2);
 
@@ -80,7 +75,6 @@ function formatPLCNumber($type, $number) {
 
     // f1
     $f1_address  = $row2['f1_addr'];
-    $f1_quantity = $row2['f1_quantity'];
     if ($f1_address != '') { // not empty
         $f1_address_plc = formatPLCNumber(1,$f1_address);
     }
@@ -90,7 +84,6 @@ function formatPLCNumber($type, $number) {
 
     // f2
     $f2_address  = $row2['f2_addr'];
-    $f2_quantity = $row2['f2_quantity'];
     if ($f2_address != '') { // not empty
         $f2_address_plc = formatPLCNumber(2,$f2_address);
     }
@@ -100,7 +93,6 @@ function formatPLCNumber($type, $number) {
 
     // f3
     $f3_address  = $row2['f3_addr'];
-    $f3_quantity = $row2['f3_quantity'];
     if ($f3_address != '') { // not empty
         $f3_address_plc = formatPLCNumber(3,$f3_address);
     }
@@ -110,7 +102,6 @@ function formatPLCNumber($type, $number) {
 
     // f4
     $f4_address  = $row2['f4_addr'];
-    $f4_quantity = $row2['f4_quantity'];
     if ($f4_address != '') { // not empty
         $f4_address_plc = formatPLCNumber(4,$f4_address);
     }
@@ -130,11 +121,9 @@ else {
 
 ?>
 
-
-
 <?php require '_assets/includes/head-include.php'; ?>
 
-    <title>Modbus TCP</title>
+<title>Modbus TCP Slave</title>
 </head>
 <body class="bg-light">
 
@@ -146,39 +135,36 @@ else {
 
         <div class="content p-4">
         	
-            <h2 class="mb-4">Modbus TCP</h2>
-            
+            <h2 class="mb-4">Modbus TCP Slave </h2>
             <div id="error_message_modbus_tcp" class="error_message">
                 <p>
                     <?php 
-                        $error_message_modbus_tcp = $_SESSION['error_message_modbus_tcp'];
-                        echo $error_message_modbus_tcp;
-                        unset($_SESSION['error_message_modbus_tcp']);
+                        $error_message_modbus = $_SESSION['error_message_modbus'];
+                        echo $error_message_modbus;
+                        unset($_SESSION['error_message_modbus']);
                     ?>
                 </p>
             </div>
             <div id="success_message_modbus_tcp" class="success_message">
                 <p>
                     <?php 
-                        $success_message_modbus_tcp = $_SESSION['success_message_modbus_tcp'];
-                        echo $success_message_modbus_tcp;
-                        unset($_SESSION['success_message_modbus_tcp']);
+                        $success_message_modbus = $_SESSION['success_message_modbus'];
+                        echo $success_message_modbus;
+                        unset($_SESSION['success_message_modbus']);
                     ?>
                 </p>
             </div>
-            
             <!-- form -->
 			<div class="card mb-4">
 		        <div class="card-body">
 		            <form action="_assets/admin/admin-modbus-tcp.php"  method="post">
-			            
                         <!-- first section -->
 			            <div class="form-group row mb-0">
 		                    <div class="col-sm-2"></div>
 		                    <div class="col-sm-10">
 		                        <div class="form-check">
 		                            <input class="form-check-input" type="checkbox" id="modbus_tcp_enable" name="modbus_tcp_enable" <?php echo $checked1; ?>>
-		                            <label class="form-check-label" for="modbus_tcp_enable">
+		                            <label class="form-check-label">
 		                                Enable Modbus TCP
 		                            </label>
 		                        </div>
@@ -193,90 +179,74 @@ else {
 		                </div>
 		                
 		                <hr>
-		                
-                        <!-- second section -->
+                        
+                        <div class="form-group row"> 
+			                <div class="col-sm-12">
+                                 <div class="alert alert-warning alert-dismissible">
+                    	            All quantities are 8.
+                                    <button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">×</span></button>
+                                 </div>
+                            </div>
+                        </div>                        
+                        
 		                <div class="form-group row"> <!-- title row -->
 			                <div class="col-sm-12">
-				                <h5 class="bold">Function 01 Coil Status (0x)</h5>
+				                <h5 class="bold">Coils Configuration (0x)</h5>
 			                </div>
 		                </div>
 		                
 		                <div class="form-group row">
 		                    <label class="col-sm-2 col-form-label">Address:</label>
 		                    <div class="col-sm-10">
-		                        <input type="number" class="form-control" id="modbus_f1_addr" name="modbus_f1_addr" value="<?php echo $f1_address; ?>" min="0" max="65535"> (PLC address: <?php echo $f1_address_plc; ?>)
-		                    </div>
-		                </div>
-				        <div class="form-group row">
-		                    <label class="col-sm-2 col-form-label">Quantity :</label>
-		                    <div class="col-sm-10">
-		                        <input type="number" class="form-control" id="modbus_f1_quantity" name="modbus_f1_quantity" value="<?php echo $f1_quantity; ?>" min="1" max="8">
+		                        <input type="number" class="form-control" id="modbus_f1_addr" name="modbus_f1_addr" value="<?php echo $f1_address; ?>" min="0" max="500">(PLC address: <?php echo $f1_address_plc; ?>)
 		                    </div>
 		                </div>
 						
-				<hr>
+				        <hr>
 						
 				        <div class="form-group row"> <!-- title row -->
 			                <div class="col-sm-12">
-				                <h5 class="bold">Function 02 Input Status (1x)</h5>
+				                <h5 class="bold">Discrete Input Configuration (1x) </h5>
 			                </div>
 		                </div>
 		                
 		                <div class="form-group row">
 		                    <label class="col-sm-2 col-form-label">Address:</label>
 		                    <div class="col-sm-10">
-		                        <input type="number" class="form-control" id="modbus_f2_addr" name="modbus_f2_addr" value="<?php echo $f2_address; ?>" min="0" max="65535"> (PLC address: <?php echo $f2_address_plc; ?>)
+		                        <input type="number" class="form-control" id="modbus_f2_addr" name="modbus_f2_addr" value="<?php echo $f2_address; ?>" min="0" max="500">(PLC address: <?php echo $f2_address_plc; ?>)
 		                    </div>
 		                </div>
-				        <div class="form-group row">
-		                    <label class="col-sm-2 col-form-label">Quantity :</label>
-		                    <div class="col-sm-10">
-		                        <input type="number" class="form-control" id="modbus_f2_quantity" name="modbus_f2_quantity" value="<?php echo $f2_quantity; ?>" min="1" max="8">
-		                    </div>
-		                </div>
-                        
+				        
                         <hr>
 						
 				        <div class="form-group row"> <!-- title row -->
 			                <div class="col-sm-12">
-				                <h5 class="bold">Function 03 Holding Registers (4x)</h5>
+				                <h5 class="bold">Holding Registers Configuration (4x)</h5>
 			                </div>
 		                </div>
 		                
 		                <div class="form-group row">
 		                    <label class="col-sm-2 col-form-label">Address:</label>
 		                    <div class="col-sm-10">
-		                        <input type="number" class="form-control" id="modbus_f3_addr" name="modbus_f3_addr" value="<?php echo $f3_address; ?>" min="0" max="65535"> (PLC address: <?php echo $f3_address_plc; ?>)
+		                        <input type="number" class="form-control" id="modbus_f3_addr" name="modbus_f3_addr" value="<?php echo $f3_address; ?>" min="0" max="500">(PLC address: <?php echo $f3_address_plc; ?>)
 		                    </div>
 		                </div>
-						<div class="form-group row">
-		                    <label class="col-sm-2 col-form-label">Quantity :</label>
-		                    <div class="col-sm-10">
-		                        <input type="number" class="form-control" id="modbus_f3_quantity" name="modbus_f3_quantity" value="<?php echo $f3_quantity; ?>" min="1" max="8">
-		                    </div>
-		                </div>
-                        
-                                <hr>
+						
+                        <hr>
 						
 				        <div class="form-group row"> <!-- title row -->
 			                <div class="col-sm-12">
-				                <h5 class="bold">Function 04 Input Registers (3x)</h5>
+				                <h5 class="bold">Input Registers Configuration (3x)</h5>
 			                </div>
 		                </div>
 		                
 		                <div class="form-group row">
 		                    <label class="col-sm-2 col-form-label">Address:</label>
 		                    <div class="col-sm-10">
-		                        <input type="number" class="form-control" id="modbus_f4_addr" name="modbus_f4_addr" value="<?php echo $f4_address; ?>" min="0" max="65535"> (PLC address: <?php echo $f4_address_plc; ?>)
+		                        <input type="number" class="form-control" id="modbus_f4_addr" name="modbus_f4_addr" value="<?php echo $f4_address; ?>" min="0" max="500">(PLC address: <?php echo $f4_address_plc; ?>)
 		                    </div>
 		                </div>
-				        <div class="form-group row">
-		                    <label class="col-sm-2 col-form-label">Quantity :</label>
-		                    <div class="col-sm-10">
-		                        <input type="number" class="form-control" id="modbus_f4_quantity" name="modbus_f4_quantity" value="<?php echo $f4_quantity; ?>" min="1" max="8">
-		                    </div>
-		                </div>        
-		                
+				        
 		                <div class="card-footer bg-white">
                             <button type="submit" id="save_button" class="btn btn-primary btn-lg" name="submit">Save</button>
                         </div>
@@ -296,25 +266,17 @@ else {
     const modbusTcpenable = document.getElementById('modbus_tcp_enable');
     const modbusTcpport = document.getElementById('modbus_tcp_port');
     const modbusF1addr = document.getElementById('modbus_f1_addr');
-    const modbusF1quantity = document.getElementById('modbus_f1_quantity');
     const modbusF2addr = document.getElementById('modbus_f2_addr');
-    const modbusF2quantity = document.getElementById('modbus_f2_quantity');
     const modbusF3addr = document.getElementById('modbus_f3_addr');
-    const modbusF3quantity = document.getElementById('modbus_f3_quantity');
     const modbusF4addr = document.getElementById('modbus_f4_addr');
-    const modbusF4quantity = document.getElementById('modbus_f4_quantity');
 
     // Function to enable or disable the select element based on the selected radio button
     function toggleSelect() {
         modbusTcpport.disabled = !modbusTcpenable.checked;
         modbusF1addr.disabled = !modbusTcpenable.checked;
-        modbusF1quantity.disabled = !modbusTcpenable.checked;
         modbusF2addr.disabled = !modbusTcpenable.checked;
-        modbusF2quantity.disabled = !modbusTcpenable.checked;
         modbusF3addr.disabled = !modbusTcpenable.checked;
-        modbusF3quantity.disabled = !modbusTcpenable.checked;
         modbusF4addr.disabled = !modbusTcpenable.checked;
-        modbusF4quantity.disabled = !modbusTcpenable.checked;
     }
 
     // Add event listeners to all radio buttons

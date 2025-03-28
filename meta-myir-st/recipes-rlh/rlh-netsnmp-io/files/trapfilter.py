@@ -55,7 +55,7 @@ def fetch_trap_alarms():
         with connection.cursor() as cursor:
             # Fetch trap alarms from the 'trap_alarm_on' table
             print("Fetching trap alarms from the 'trap_alarm_on' table...")
-            cursor.execute('SELECT * FROM trap_alarm_on;')
+            cursor.execute('SELECT * FROM trap_alarm_on LIMIT 4;')
             rows_on = cursor.fetchall()
             trap_alarms_on = [
                 TrapAlarm(
@@ -73,7 +73,7 @@ def fetch_trap_alarms():
             
             # Fetch trap alarms from the 'trap_alarm_off' table
             print("Fetching trap alarms from the 'trap_alarm_off' table...")
-            cursor.execute('SELECT * FROM trap_alarm_off;')
+            cursor.execute('SELECT * FROM trap_alarm_off LIMIT 4;')
             rows_off = cursor.fetchall()
             trap_alarms_off = [
                 TrapAlarm(

@@ -135,14 +135,14 @@ $reauth_interval          = $radius_row['reauth_interval'];
                         <div class="form-group row">
 		                    <label for="auth_timeout" class="col-sm-2 col-form-label">Auth Timeout (s):</label>
 		                    <div class="col-sm-10">
-		                        <input type="text" class="form-control" id="auth_timeout" name="auth_timeout" value="<?php echo $auth_timeout; ?>" required>
+		                        <input type="number" class="form-control" id="auth_timeout" name="auth_timeout" value="<?php echo $auth_timeout; ?>" required>
 		                    </div>
 		                </div>
                         
                         <div class="form-group row">
 		                    <label for="reauth_interval" class="col-sm-2 col-form-label">Re-auth Interval(s):</label>
 		                    <div class="col-sm-10">
-		                        <input type="text" class="form-control" id="reauth_interval" name="reauth_interval" value="<?php echo $reauth_interval; ?>" required>
+		                        <input type="number" class="form-control" id="reauth_interval" name="reauth_interval" value="<?php echo $reauth_interval; ?>" required>
 		                    </div>
 		                </div>
                 </div>

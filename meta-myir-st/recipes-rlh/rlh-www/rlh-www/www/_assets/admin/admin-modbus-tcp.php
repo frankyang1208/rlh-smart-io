@@ -11,65 +11,102 @@ if (mysqli_connect_errno()) {
 	die ('Failed to connect to MySQL: ' . mysqli_connect_error());
 }
 
-$x = 0;
 // Now we check if the data was submitted, isset() function will check if the data exists.
 if (isset($_POST['submit'])) { // the form was actually submitted
-    
-    // variables
-    $modbus_tcp_enable = $_POST['modbus_tcp_enable']; // *** this is the first checkbox
-    $modbus_tcp_port = $_POST['modbus_tcp_port']; // *** this is the first custom info field
-    
-    $modbus_f5_addr = $_POST['modbus_f5_addr'];   // Function 5 address
-    //$modbus_f5_quantity = $_POST['modbus_f5_quantity']; // Function 5 quantity
-
-    $modbus_f6_addr = $_POST['modbus_f6_addr'];   // Function 6 address
-    //$modbus_f6_quantity = $_POST['modbus_f6_quantity']; // Function 6 quantity
-
-    //$modbus_f15_addr = $_POST['modbus_f15_addr'];   // Function 15 address
-    //$modbus_f15_quantity = $_POST['modbus_f15_quantity']; // Function 15 quantity
-
-    //$modbus_f16_addr = $_POST['modbus_f16_addr'];   // Function 16 address
-    //$modbus_f16_quantity = $_POST['modbus_f16_quantity']; // Function 16 quantity
-    if ($modbus_f5_addr>500 || $modbus_f6_addr > 500)
-        $x = 1;
-    
-    if ($x == 1) {
-         $_SESSION['error_message_modbus_tcp'] = 'The function address was great than 500, please check it!'; // *** success message 
-         $_SESSION['success_message_modbus_tcp'] = ''; // *** success message         
-    }
+    if (isset($_POST['modbus_tcp_enable'])) {
+        $default_used = 0; // Flag to track if defaults were used
+        if (!empty($_POST['modbus_tcp_port'])) {
+            $modbus_tcp_port = intval($_POST['modbus_tcp_port']);
+        } else {
+            $modbus_tcp_port = 502;
+            $default_used = 1;
+        }
+        if (!empty($_POST['modbus_f1_addr'])) {
+            $modbus_f1_addr = intval($_POST['modbus_f1_addr']);
+        } else {
+            $modbus_f1_addr = 100;
+            $default_used = 1;
+        }
+        if (!empty($_POST['modbus_f2_addr'])) {
+            $modbus_f2_addr = intval($_POST['modbus_f2_addr']);
+        } else {
+            $modbus_f2_addr = 200;
+            $default_used = 1;
+        }
+        if (!empty($_POST['modbus_f3_addr'])) {
+            $modbus_f3_addr = intval($_POST['modbus_f3_addr']);
+        } else {
+            $modbus_f3_addr = 300;
+            $default_used = 1;
+        }
+        if (!empty($_POST['modbus_f4_addr'])) {
+            $modbus_f4_addr = intval($_POST['modbus_f4_addr']);
+        } else {
+            $modbus_f4_addr = 400;
+            $default_used = 1;
+        }
+        $sql =  "UPDATE modbus_func_conf SET 
+                  f1_addr = $modbus_f1_addr, 
+                  f2_addr = $modbus_f2_addr,
+                  f3_addr = $modbus_f3_addr, 
+                  f4_addr = $modbus_f4_addr"; 
+        $sql2 = "UPDATE modbus_conf SET modbus = 1,modbus_port = $modbus_tcp_port";
+        $sql3 = "UPDATE updated SET modbus = 1";
+        
+        if (mysqli_query($con, $sql) && mysqli_query($con, $sql2) && mysqli_query($con, $sql3)) {
+            if ($default_used == 1) {
+                $default_fields = [];
+            
+                if (empty($_POST['modbus_tcp_port'])) {
+                    $default_fields[] = "Modbus Port (default: 502)";
+                }
+                if (empty($_POST['modbus_f1_addr'])) {
+                    $default_fields[] = "Coils Address (default: 100)";
+                }
+                if (empty($_POST['modbus_f2_addr'])) {
+                    $default_fields[] = "Discrete Address (default: 200)";
+                }
+                if (empty($_POST['modbus_f3_addr'])) {
+                    $default_fields[] = "Holding Registers Address (default: 300)";
+                }
+                if (empty($_POST['modbus_f4_addr'])) {
+                    $default_fields[] = "Input Registers Address (default: 400)";
+                }
+            
+                $default_message = "You successfully updated the Modbus configuration. The following fields were set to default: " . implode(", ", $default_fields) . ".";
+            
+                $_SESSION['success_message_modbus'] = $default_message; // *** success message with default fields info
+                $_SESSION['error_message_modbus'] = ''; // *** clear the error message because it was successful
+            } else {
+                $_SESSION['success_message_modbus'] = 'You successfully updated the Modbus configuration.';
+                $_SESSION['error_message_modbus'] = '';
+            }
+        } else {
+            echo "ERROR: Was not able to execute $sql. " . mysqli_error($con);
+        }
+    } 
     else {
-        // checkbox is checked and first input field is set
-        if (isset($_POST['modbus_tcp_enable']) ) { 
-            $sql = "UPDATE modbus_conf SET modbus = 1, modbus_port = '$modbus_tcp_port'"; 
-            $sql2 = "UPDATE updated SET modbus = 1"; 
-            $sql3 =  "UPDATE modbus_func_conf SET 
-                      f5_addr = $modbus_f5_addr, 
-                      f6_addr = $modbus_f6_addr"; 
-            // a configuration change was logged
-            $sql4 = "INSERT INTO event_log (log_text) VALUES ('System: Configuration change submitted from web interface Modbus TCP page')";          
-            if ( mysqli_query($con, $sql) && mysqli_query($con, $sql2) && mysqli_query($con, $sql3) && mysqli_query($con, $sql4)) {
-                // nothing
-                $_SESSION['success_message_modbus_tcp'] = 'You successfully updated the Modbus configuration.';
-                $_SESSION['error_message_modbus_tcp'] = '';
-            }
-            else {
-                echo "ERROR: Was not able to execute $sql. " . mysqli_error($con);
-            }
+        $sql = "UPDATE modbus_conf SET modbus = 0";
+        $sql2 = "UPDATE updated SET modbus = 1";
+        if (mysqli_query($con, $sql) && mysqli_query($con, $sql2)) {
+            $_SESSION['success_message_modbus'] = 'You successfully updated the Modbus configuration.';
+            $_SESSION['error_message_modbus'] = ''; 
         }
-        // checkbox is not checked
         else {
-            $sql = "UPDATE modbus_conf SET modbus = 0"; 
-            $sql2 = "UPDATE updated SET modbus = 1"; 
-            if ( mysqli_query($con, $sql) && mysqli_query($con, $sql2) ) {
-                // nothing
-            }
-            else {
-                echo "ERROR: Was not able to execute $sql. " . mysqli_error($con);
-            }
+            echo "ERROR: Was not able to execute $sql. " . mysqli_error($con);    
         }
-    }
+    }        
 }
 
-header('Location: ../../modbus-tcp.php'); // *** redirect back to page and show success message
+// a configuration change was logged
+$sql = "INSERT INTO event_log (log_text) VALUES ('System: Configuration change submitted from web interface Modbus TCP page')";
+if (mysqli_query($con, $sql)) {
+    // nothing
+}
+else {
+    echo "ERROR: Was not able to execute $sql. " . mysqli_error($con);
+}
 mysqli_close($con);
+header('Location: ../../modbus-tcp.php'); // *** redirect back to page and show success message
+
 ?>

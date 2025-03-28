@@ -31,7 +31,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $dnp1    = isset($_POST['dnp_tls_server1']) ? 1 : 0;
     $radius1 = isset($_POST['radius_auth_client1']) ? 1 : 0;
     $wpa1    = isset($_POST['wpa_supplicant1']) ? 1 : 0;
-    if ($http1==0 && $input1==0 && $dnp1 ==0 && $radius1==0 && $wpa1==0) {
+    $mqtt1   = isset($_POST['mqtt1']) ? 1 : 0;
+    if ($http1==0 && $input1==0 && $dnp1 ==0 && $radius1==0 && $wpa1==0 && $mqtt1==0) {
         echo json_encode(["message" => "No selection made; no certificates will be uploaded!"]);
         exit;
     }
@@ -85,7 +86,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     //$dnp1    = isset($_POST['dnp_tls_server1']) ? 1 : 0;
     //$radius1 = isset($_POST['radius_auth_client1']) ? 1 : 0;
     //$wpa1    = isset($_POST['wpa_supplicant1']) ? 1 : 0;
-    $sql = "UPDATE certificate SET http1 = $http1, input1 = $input1, dnp1 = $dnp1, radius1 = $radius1, wpa1 = $wpa1;"; 
+    $sql = "UPDATE certificate SET http1 = $http1, input1 = $input1, dnp1 = $dnp1, radius1 = $radius1, wpa1 = $wpa1, mqtt1 = $mqtt1;"; 
     $sql2 = "UPDATE updated SET cert_upload=1;";
     if ( mysqli_query($con, $sql) && mysqli_query($con, $sql2)) {
         // nothing

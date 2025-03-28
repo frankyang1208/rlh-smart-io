@@ -426,23 +426,108 @@ unsigned char get_output_status(void)
     return currentvalue;
 }
 
-
-
 //******************************************************************************
-//  Function:       void store_log_email_database(void )
-//  Description:    Store log and email notifications to database.
+//  Function:       void record_connection(void )
+//  Description:    Store connection to database.
 //  Input:          None
 //  Output:         None
 //  Return:         none
 //  Others:        
 //*******************************************************************************
-void write_email_notification(void)
+void record_connection(void)
+{
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+    char s[500];
+    char body[300];
+    char subject[100];
+    
+    static unsigned char pre_connection_status = 0;
+    unsigned char email_notification_on = 0;
+    
+    if (pre_connection_status ^ pairo.connection == 0 )
+        return;
+    
+    pre_connection_status = pairo.connection;
+    dbg_printf("Status Changed! cur_output_status = %d\n", pairo.connection);
+    
+    mysql_init(&mysql);  //Before connect mysql, initialize the handler first
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
+    {
+       mysql_close(&mysql);  //close mysql connection
+       return;
+    }
+    mysql_query(&mysql, "use smart_db;");
+    
+    //record connection to the table pair_o
+    if (pairo.connection) 
+        mysql_query(&mysql, "UPDATE pair_o SET connection=1;");
+    else 
+        mysql_query(&mysql, "UPDATE pair_o SET connection=0;");
+    
+    if (pairo.alarm) 
+    {
+        gpio_set_level(gpio_alarm_s[0], pairo.connection == 0 ? 1 : 0);
+        snprintf(subject, sizeof(subject), "The connection is %s", pairo.connection ? "On" : "Off");
+        
+        //log it
+        snprintf(s, sizeof(s), "insert into `event_log`(`log_text`) values('%s');", subject);
+        mysql_query(&mysql, s);
+        mysql_query(&mysql, "DELETE FROM event_log WHERE id NOT IN (SELECT id FROM ( SELECT id FROM event_log ORDER BY id DESC LIMIT 150)a);");  
+
+        if (mysql_query(&mysql, "select email from email_cnf;") == 0)  
+        {
+            res = mysql_store_result(&mysql);
+            if (res != NULL) 
+            {
+                row = mysql_fetch_row(res);
+                email_notification_on = (row[0] != NULL) ? atoi(row[0]) : 0;
+            }
+        }
+        if (email_notification_on) 
+        {
+            // Step 1: Check the number of rows
+            sprintf(s, "SELECT COUNT(*) FROM email_content;");
+            mysql_query(&mysql, s);
+            MYSQL_RES *result = mysql_store_result(&mysql);
+            MYSQL_ROW row = mysql_fetch_row(result);
+            int row_count = atoi(row[0]);
+            
+            // Step 2: If more than 20 rows, delete the oldest ones
+            if (row_count >= 20) {
+                sprintf(s, "DELETE FROM email_content ORDER BY id ASC LIMIT %d;", row_count - 19);
+                mysql_query(&mysql, s);
+            }
+            
+            // Step 3: Insert the new row
+            snprintf(body, sizeof(body), "The connection between Output and Input was %s \\n\\nRLH Industries Smart Relay Device", pairo.connection ? "On" : "Off");
+            snprintf(s, sizeof(s), "INSERT INTO email_content(email_subject, body) VALUES('%s', '%s');", subject, body);
+            mysql_query(&mysql, s);
+        }
+    }
+    else 
+    {
+       gpio_set_level(gpio_alarm_s[0], 0) ;
+    }
+    mysql_close(&mysql);  //close mysql connection
+}
+
+
+//******************************************************************************
+//  Function:       void email_notification(void )
+//  Description:    Store email notifications to the database.
+//  Input:          None
+//  Output:         None
+//  Return:         none
+//  Others:        
+//*******************************************************************************
+void email_notification(void)
 {
     MYSQL mysql;
     MYSQL_RES *res;
     MYSQL_ROW row;
     
-    static unsigned char connection_status = 0;
     char s[800];
     char body[600];
     char subject[100];
@@ -452,6 +537,9 @@ void write_email_notification(void)
     static unsigned char pre_output_status =0xff;
     unsigned char cur_output_status = 0x00;
     unsigned char email_notification_on = 0;
+    unsigned char diff_bit;
+    
+    
     
     static struct timespec checktime = {0};
     struct timespec now;
@@ -460,18 +548,21 @@ void write_email_notification(void)
     long diff_ms = (now.tv_sec - checktime.tv_sec) * 1000 + 
                    (now.tv_nsec - checktime.tv_nsec) / 1000000;
 
-    if (diff_ms < 100)  // Check if less than 100 milliseconds
+    if (diff_ms < 200)  // Check if less than 100 milliseconds
         return;
     checktime = now;  // Update the last check time
     
     cur_output_status = get_output_status();
-    //dbg_printf("cur_output_status = %d\n", cur_output_status);
-    if (cur_output_status == pre_output_status && connection_status == pairo.connection)
+    
+    if ((cur_output_status ^ pre_output_status) == 0)
         return;
+    
+    diff_bit = cur_output_status ^ pre_output_status;
+    pre_output_status = cur_output_status;
     
     dbg_printf("Status Changed! cur_output_status = %d\n", cur_output_status);
     
-    mysql_init(&mysql);  //Before connect mysql, initialize the handler first
+    mysql_init(&mysql);  
     if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
     {
        mysql_close(&mysql);  //close mysql connection
@@ -493,75 +584,49 @@ void write_email_notification(void)
         mysql_free_result(res);
     }
     
-    if (connection_status != pairo.connection)
-    {
-        connection_status = pairo.connection;
-        
-        sprintf(s, "UPDATE pair_o SET connection=%d;", pairo.connection); 
-        mysql_query(&mysql, s);
-        if (pairo.alarm) 
-        {
-            gpio_set_level(gpio_alarm_s[0], pairo.connection) ;
-            if (pairo.connection) 
-               strcpy(s, "On");
-            else 
-               strcpy(s, "Off");
-
-            sprintf(subject, "The connection between Output and Input is %s", s);
-            if (email_notification_on) 
-            {
-                sprintf(body, "The connection between Output and Input was %s \\n\\nRLH Industries Smart Relay Device", s);	
-                sprintf(s, "insert into `email_content`(`email_subject`,`body`) values ('%s','%s');", subject, body);
-                mysql_query(&mysql, s);
-            }
-        
-            sprintf(s, "insert into `event_log`(`log_text`) values('%s');", subject);
-            mysql_query(&mysql, s);
-            mysql_query(&mysql, "DELETE FROM event_log WHERE id NOT IN (SELECT id FROM ( SELECT id FROM event_log ORDER BY id DESC LIMIT 150)a);");  
-        }
-        else 
-        {
-           gpio_set_level(gpio_alarm_s[0], 0) ;
-        }
-    }
-    
     if (!email_notification_on) {
         mysql_close(&mysql);  //close mysql connection
         return;
     }
-      
-    if (cur_output_status != pre_output_status)
+    
+    for (int i=0; i<GPIO_MAXNUM_OUTPUT; i++) 
     {
-        unsigned char statusdiff = cur_output_status ^ pre_output_status;
-        pre_output_status = cur_output_status;
-        
-        dbg_printf("Status Changed! Writing email to db, \n");
-        
-        for (int i=0; i<GPIO_MAXNUM_OUTPUT; i++) 
+        if (is_set(diff_bit,i)) 
         {
-            if (is_set(statusdiff,i)) 
+            if (is_set(cur_output_status,i) ) 
+                strcpy(relaystatus, "Off");
+            else 
+                strcpy(relaystatus, "On");
+            
+            if (strlen(relaycfg.name[i]) != 0) 
+                strcpy(name, relaycfg.name[i]);
+            else 
+                sprintf(name, "Relay_%d", i+1);
+            
+            if (relaycfg.email[i]) 
             {
-                if (is_set(cur_output_status,i)) 
-                    strcpy(relaystatus, "Off");
-                else 
-                    strcpy(relaystatus, "On");
-                if (strlen(relaycfg.name[i]) != 0) 
-                    strcpy(name, relaycfg.name[i]);
-                else 
-                    sprintf(name, "Relay_%d", i+1);
+                // Step 1: Check the number of rows
+                snprintf(s, sizeof(s),"SELECT COUNT(*) FROM email_content;");
+                mysql_query(&mysql, s);
+                MYSQL_RES *result = mysql_store_result(&mysql);
+                MYSQL_ROW row = mysql_fetch_row(result);
+                int row_count = atoi(row[0]);
                 
-                if (relaycfg.email[i]) 
-                {
-                    sprintf(body, "%s status was changed to %s. \\n\\nDescription: \\n  %s\\n\\nRLH Industries Smart Relay Device", name, relaystatus, relaycfg.note[i]);	
-                    sprintf(subject, "%s status was changed", name);
-                    sprintf(s, "insert into `email_content`(`email_subject`,`body`) values ('%s','%s');", subject, body);
-                    mysql_query(&mysql, s); 
-                    mysql_query(&mysql, "DELETE FROM email_content WHERE id NOT IN (SELECT id FROM ( SELECT id FROM email_content ORDER BY id DESC LIMIT 100)a);");  
+                // Step 2: If more than 20 rows, delete the oldest ones
+                if (row_count >= 20) {
+                    sprintf(s, "DELETE FROM email_content ORDER BY id ASC LIMIT %d;", row_count - 19);
+                    mysql_query(&mysql, s);
                 }
-             }
+                
+                // Step 3: Insert the new row
+                snprintf(body, sizeof(body),"%s status was changed to %s. \\n\\nDescription: \\n  %s\\n\\nRLH Industries Smart Relay Device", name, relaystatus, relaycfg.note[i]);	
+                snprintf(subject, sizeof(subject),"%s status was changed", name);
+                snprintf(s, sizeof(s), "insert into `email_content`(`email_subject`,`body`) values ('%s','%s');", subject, body);
+                mysql_query(&mysql, s); 
+            }
         }
     }
-     
+    
     mysql_close(&mysql);  //close mysql connection
 }
 
@@ -659,7 +724,7 @@ int init_app(void)
     MYSQL_RES   *res;
     MYSQL_ROW   row;
     int         i;
-    int         status;
+    int         status,control;
     
     //const char *gpio_out_s[] = {OUTPUT_1S,OUTPUT_2S,OUTPUT_3S,OUTPUT_4S,OUTPUT_5S,OUTPUT_6S,OUTPUT_7S,OUTPUT_8S};
     //const char *gpio_led_s[] = {LED_1S,LED_2S,LED_3S,LED_4S,LED_5S,LED_6S,LED_7S,LED_8S};
@@ -695,6 +760,7 @@ int init_app(void)
             if (row[0] != NULL) 
             {
                 status = atoi(row[0]);
+                //control = atoi(row[1]);
                 if (status == 1) 
                     set_bit(&databasestatus.currentvalue, i);
                 gpio_set_level(gpio_led_s[i], status) ;  //setup Channel LED
@@ -720,21 +786,12 @@ int init_app(void)
 // *************************************************************************
 void check_recent_updated(void)
 {
-    MYSQL mysql;
     static time_t checktime = 0;
     
     if (time(NULL) - checktime > CHECK_RECENT_UPDATED_PEROID)
     {
-        mysql_init(&mysql);  //Before connect mysql, initialize the handler first
-        if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-        {
-            mysql_close(&mysql);  //close mysql connection
-            return;
-        }
-        mysql_query(&mysql, "use smart_db;");
         get_relay_cfg();
         get_pair_para();
-        mysql_close(&mysql);  //close mysql connection
         checktime = time(NULL);
     }
 }
@@ -1046,13 +1103,27 @@ void recv_sensor_status_by_tcp(void)
                             #endif
                             continue;
                         }
+                        else if (wlen == 0) // Connection closed by peer
+                        {
+                            dbg_printf("Connection closed by peer.\n");
+                            close(i);
+                            FD_CLR(i, &active_fd_set);
+                            continue;
+                        }
                         else 
                         {
-                            close (i);
-                            FD_CLR (i, &active_fd_set);
-                            //pairo.connection--;
-                            //dbg_printf("It is here pairo.connection = %d\n", pairo.connection);
-                            continue;
+                            if (errno == EAGAIN || errno == EWOULDBLOCK)
+                            {
+                                // Non-blocking mode: No data available, normal case
+                                dbg_printf("No data available yet, will try again.\n");
+                            }
+                            else
+                            {
+                                dbg_printf("recv() error: %s\n", strerror(errno));
+                                close(i);
+                                FD_CLR(i, &active_fd_set);
+                                continue;
+                            }
                         }
                     }
                }
@@ -1480,47 +1551,46 @@ void recv_sensor_status_by_ssl(void)
                     }
                     else 
                     {
-                         dbg_printf("socket %d is ready\n ", i);
-                         sslptr = get_ssl_socket(i);
-                         if (sslptr == 0) //we can not find the SSL pointer in the map
-                         {
-                             close (i);
+                        dbg_printf("socket %d is ready\n ", i);
+                        sslptr = get_ssl_socket(i);
+                        if (sslptr == 0) //we can not find the SSL pointer in the map
+                        {
+                            close (i);
+                            FD_CLR (i, &active_fd_set);
+                            continue; 
+                        }
+                        checktime = time(NULL);
+                        while (true) 
+                        {
+                            wlen = SSL_read((SSL*)sslptr, buffer, 18);
+                            if (wlen > 0 || (time(NULL) - checktime > 2)) 
+                                break;
+                            usleep(10000); // Sleep briefly to prevent CPU overuse
+                        }
+                        //dbg_printf("read %d data\n ", wlen);
+                        if (wlen > 0)  
+                        { //The read operation was successful
+                               #if defined (DEBUG)
+                               for (int c=0;c<wlen;c++)
+                               {
+                                  dbg_printf("%x ", buffer[c]);
+      	                          if (buffer[c] == 0x1c) dbg_printf("\n");
+                               }
+                               #endif
+                               process_income_message(buffer);
+                               pairo.connection = 1;
+                               continue;      
+                        }
+                        else 
+                        {
+                             dbg_printf("This socket can not be reached!\n");
+                             close(i);
+                             SSL_shutdown((SSL*)sslptr);  
+                             SSL_free((SSL*)sslptr);
+                             mapSSLSocket.erase(i);
                              FD_CLR (i, &active_fd_set);
-                             continue; 
-                         }
-                         checktime = time(NULL);
-                         do 
-                         {
-                             wlen = SSL_read( (SSL*)sslptr, buffer, 18);
-                             if (time(NULL) - checktime > 6) //wait to accept all data
-                             {
-                                 break;
-                             }
-                         } while(wlen == -1);
-                         //dbg_printf("read %d data\n ", wlen);
-                         if (wlen > 0)  
-                         { //The read operation was successful
-                                #if defined (DEBUG)
-                                for (int c=0;c<wlen;c++)
-                                {
-                                   dbg_printf("%x ", buffer[c]);
-      	                           if (buffer[c] == 0x1c) dbg_printf("\n");
-                                }
-                                #endif
-                                process_income_message(buffer);
-                                pairo.connection = 1;
-                                continue;      
-                         }
-                         else 
-                         {
-                              dbg_printf("This socket can not be reached!\n");
-                              close(i);
-                              SSL_shutdown((SSL*)sslptr);  
-                              SSL_free((SSL*)sslptr);
-                              mapSSLSocket.erase(i);
-                              FD_CLR (i, &active_fd_set);
-                              continue;
-                         } 
+                             continue;
+                        } 
                     }
                 }
             }
@@ -1671,6 +1741,8 @@ void manyrelay2singleinput_by_tcp(void)
     static time_t checkreadtimer;
     static time_t checkwritetimer;
     
+    static int  count_fd_not_in_write_fd_set = 0;
+    
     static fd_set active_fd_set, write_fd_set, read_fd_set;
     char          tbuffer[10] = {0x30,0x30,0x30,0x30,0x30,0x30,0x30,0x30,0x30,0x30};
     
@@ -1738,7 +1810,7 @@ void manyrelay2singleinput_by_tcp(void)
                 FD_SET(fd, &write_fd_set);
                 error = -1;
                 ret = false;
-                timeout.tv_sec = 1;  //every loop, we need assign timeout again
+                timeout.tv_sec = 4;  //every loop, we need assign timeout again
                 timeout.tv_usec = 0;
                 if( select(fd+1, NULL, &write_fd_set, NULL, &timeout) > 0) 
                 {
@@ -1766,6 +1838,8 @@ void manyrelay2singleinput_by_tcp(void)
             FD_ZERO(&read_fd_set);
             FD_ZERO(&write_fd_set);
             FD_SET(fd, &active_fd_set);
+            pairo.connection = 1;
+            checkreadtimer = time(NULL);
             tcpstate = SM_RECEIVE_DATA;
            //break;     
        case SM_RECEIVE_DATA:
@@ -1796,57 +1870,92 @@ void manyrelay2singleinput_by_tcp(void)
             }
             else if (rc > 0)
             {
-                 if (FD_ISSET (fd, &read_fd_set))
-                 {
-                     wlen = recv(fd, buffer, MSGLENGTH, 0);
-                     if (wlen > 0) 
-                     {
-                          process_income_message(buffer);
-                          #ifdef DEBUG  
-                          for (i=0;i<wlen;i++) 
-                          {
-                              dbg_printf("%x ", buffer[i]);
-                              if (buffer[i] == 0x1c) dbg_printf("\n");
-                          }
-                         #endif 
-                         
-                         tcpstate = SM_CHECK_UPDATED;
-                         //dbg_printf("checkreadtimer: %d\n", checkreadtimer);
-                         break;    
-                      }
-                      else if (wlen < 0) // ==0 client quit; if (length < 0) ,then something is wrong  
-                      {
-                          tcpstate = SM_CLOSE_SOCK;
-                          dbg_printf("It is here 123?\n");
-                          break;
-                      }
-                 }
-                 
-                 if (time(NULL) - checkwritetimer > 5)
-                 {
+                if (FD_ISSET (fd, &read_fd_set))
+                {
+                    wlen = recv(fd, buffer, MSGLENGTH, 0);
+                    if (wlen > 0) 
+                    {
+                        process_income_message(buffer);
+                        #ifdef DEBUG  
+                        for (i=0;i<wlen;i++) 
+                        {
+                            dbg_printf("%x ", buffer[i]);
+                            if (buffer[i] == 0x1c) dbg_printf("\n");
+                        }
+                        #endif 
+                       
+                        tcpstate = SM_CHECK_UPDATED;
+                        checkwritetimer = time(NULL);
+                        //dbg_printf("checkreadtimer: %d\n", checkreadtimer);
+                        //break;    
+                    }
+                    else if (wlen == 0) // Connection closed by peer
+                    {
+                        dbg_printf("Connection closed by peer.\n");
+                        close(fd);
+                        FD_CLR(fd, &read_fd_set);
+                        FD_CLR(fd, &write_fd_set);
+                        tcpstate = SM_CLOSE_SOCK;
+                        break; 
+                    }
+                    else if (wlen < 0) // if (length < 0), something is wrong  
+                    {
+                        if (errno == EAGAIN || errno == EWOULDBLOCK)
+                        {
+                            // Non-blocking mode: No data available, normal case
+                            dbg_printf("No data available yet, will try again.\n");
+                        }
+                        else
+                        {
+                            dbg_printf("recv() error: %s\n", strerror(errno));
+                            close(fd);
+                            FD_CLR(fd, &read_fd_set);
+                            FD_CLR(fd, &write_fd_set);
+                        }
+                        tcpstate = SM_CLOSE_SOCK;
+                        break; 
+                    }
+                }
+                
+                if (time(NULL) - checkwritetimer > 5)
+                {
                     if (FD_ISSET (fd, &write_fd_set))//for testing the other side still is live.
                     {
-                       wlen = send(fd, tbuffer, 10, 0);
-                       dbg_printf("Sent out 10 bytes dummy\n");
-                       //dbg_printf("checkreadtimer: %d\n", checkreadtimer);
-                       if (wlen < 0) // ==0 client quit; if (length < 0) ,then something is wrong  
-                       {
-                           tcpstate = SM_CLOSE_SOCK;
-                           break;
-                       }
+                        wlen = send(fd, tbuffer, 10, 0);
+                        dbg_printf("Sent out 10 bytes dummy\n");
+                        //dbg_printf("checkreadtimer: %d\n", checkreadtimer);
+                        if (wlen <= 0) // ==0 client quit; if (length < 0) ,then something is wrong  
+                        {
+                            tcpstate = SM_CLOSE_SOCK;
+                            break;
+                        }
+                        else {
+                            checkwritetimer = time(NULL);    
+                        }
+                        count_fd_not_in_write_fd_set = 0;
                     }
-                    checkwritetimer = time(NULL);
-                 }
-                 tcpstate = SM_CHECK_UPDATED;
-                 break;
+                    else {
+                        count_fd_not_in_write_fd_set++;
+                        if (count_fd_not_in_write_fd_set > 2) {
+                            tcpstate = SM_CLOSE_SOCK;
+                            break;
+                        }
+                    }
+                    
+                }
+                tcpstate = SM_CHECK_UPDATED;
+                break;
               }
             break;
        
        case SM_CHECK_UPDATED:
-            pairo.connection = 1;
-           new_server_addr.sin_port = htons(pairo.tcpport);
-           new_server_addr.sin_addr.s_addr = inet_addr(pairo.remoteip);
-           if (new_server_addr.sin_port != server_addr.sin_port 
+            if (time(NULL) - checkreadtimer > 10) {
+                tcpstate = SM_CLOSE_SOCK;
+                break;                
+            }
+            new_server_addr.sin_port = htons(pairo.tcpport);
+            new_server_addr.sin_addr.s_addr = inet_addr(pairo.remoteip);
+            if (new_server_addr.sin_port != server_addr.sin_port 
               || new_server_addr.sin_addr.s_addr != server_addr.sin_addr.s_addr
             )
             {
@@ -2135,13 +2244,14 @@ void manyrelay2singleinput_by_ssl(void)
                 if (FD_ISSET (fd, &read_fd_set)) 
                 {
                     checktime = time(NULL);
-                    do 
+                    while (true) 
                     {
-                       wlen = SSL_read( ssl2, buffer, 18);
-                       if (time(NULL) - checktime > 3) 
-                           break;
-                    } while(wlen == -1);
-                   
+                        wlen = SSL_read(ssl2, buffer, 18);
+                        if (wlen > 0 || (time(NULL) - checktime > 3)) 
+                            break;
+                        usleep(10000); // Prevent CPU overuse
+                    }
+                    
                     dbg_printf("SSL_read wlen = %d\n",wlen);
                     if (wlen > 0) 
                     {
@@ -2488,10 +2598,10 @@ void get_pair_para(void)
                  else 
                      pairo.alarm = 0;
                  
-                 if (row[6] != NULL) 
-                     pairo.retain = atoi(row[5]);
-                 else 
-                     pairo.retain = 0;
+                 //if (row[6] != NULL) 
+                 //    pairo.retain = atoi(row[5]);
+                 //else 
+                 //    pairo.retain = 0;
              }
              mysql_free_result(res);
           }
@@ -2542,11 +2652,11 @@ void get_relay_cfg(void)
      
     if ( changed == 1 || firsttime)
     {
-         mysql_query(&mysql, "UPDATE updated SET output=0;");
-         firsttime = false; 
+        mysql_query(&mysql, "UPDATE updated SET output=0;");
+         
      
-         for (i=0; i<GPIO_MAXNUM_OUTPUT; i++) 
-         {
+        for (i=0; i<GPIO_MAXNUM_OUTPUT; i++) 
+        {
             sprintf(s, "select * from output where id = %d;", i);
             if (mysql_query(&mysql, s) == 0) 
             { 
@@ -2579,6 +2689,7 @@ void get_relay_cfg(void)
                  mysql_free_result(res);
             }
         }
+        firsttime = false; 
     }
     mysql_close(&mysql);  //close mysql connection
 }
@@ -2601,7 +2712,8 @@ int main()
         }
         check_recent_updated();
         recv_sensor_status();
-        write_email_notification();
+        email_notification();
+        record_connection();
         check_connection_and_keep_or_clear_relay();
     } 
     

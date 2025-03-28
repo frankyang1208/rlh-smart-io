@@ -124,14 +124,14 @@ $checked8 = ($enable_off == 1) ? 'checked="checked"' : '';
 		                <div class="form-group row">
 		                    <label class="col-sm-2 col-form-label">Name:</label>
 		                    <div class="col-sm-10">
-		                        <input type="text" class="form-control" id="relay_name" name="relay_name" maxlength="70"  value="<?php echo $name; ?>">
+		                        <input type="text" class="form-control" id="relay_name" name="relay_name" maxlength="50"  value="<?php echo $name; ?>">
 		                    </div>
 		                </div>
                         
                        <div class="form-group row">
 		                    <label class="col-sm-2 col-form-label">Description:</label>
 		                    <div class="col-sm-10">
-		                        <textarea class="form-control" id="relay_description" name="relay_description" rows="3"  maxlength="100"><?php echo $note; ?></textarea>
+		                        <textarea class="form-control" id="relay_description" name="relay_description" rows="3"  maxlength="200"><?php echo $note; ?></textarea>
 		                    </div>
 		                </div>
                         
@@ -160,7 +160,7 @@ $checked8 = ($enable_off == 1) ? 'checked="checked"' : '';
 		                        <div class="col-sm-10">
 		                            <div class="form-check">
 									    <input id="control_radio3" class="form-check-relay" type="radio" name="control_radio" value="2" <?php echo $checked6; ?>>
-									    <label class="form-check-label"> Mapping to the input. </label>
+									    <label class="form-check-label"> Mapping to the Input. </label>
                                         <select id="input_select" name="selected_input">
                                             <option value="0" <?php echo $selected_input == 0 ? 'selected' : ''; ?>>Input 1</option>
                                             <option value="1" <?php echo $selected_input == 1 ? 'selected' : ''; ?>>Input 2</option>

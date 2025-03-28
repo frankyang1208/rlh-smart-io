@@ -160,55 +160,56 @@ else {
 		                    <div class="col-sm-2"></div>
 		                    <div class="col-sm-10">
 		                        <div class="form-check">
-		                            <input class="form-check-input" type="checkbox" id="snmp_enable_v1v2c" name="snmp_enable_v1v2c" <?php echo $checked1; ?>>
+		                            <input class="form-check-input" type="checkbox" id="snmp_enable_v2c" name="snmp_enable_v1v2c" <?php echo $checked1; ?>>
 		                            <label class="form-check-label" for="snmp_enable_v1v2c">
 		                                Enable SNMPv2c Trap
 		                            </label>
 		                        </div>
 		                    </div>
 		                </div>
-                        
-                        <div class="form-group row">
-		                    <label for="snmp_traps_host_server_1_address" class="col-sm-2 col-form-label">Host Server 1 Address:</label>
-		                    <div class="col-sm-10">
-		                        <input type="text" class="form-control" id="snmp_traps_host_server_1_address" name="snmp_traps_host_server_1_address" maxlength="50" value="<?php echo $host_server1_address; ?>">
+                        <div id="enable_snmpv2" style="display: none;">
+                            <div class="form-group row">
+		                        <label for="snmp_traps_host_server_1_address" class="col-sm-2 col-form-label">Host Server 1 Address:</label>
+		                        <div class="col-sm-10">
+		                            <input type="text" class="form-control" id="snmp_traps_host_server_1_address" name="snmp_traps_host_server_1_address" maxlength="50" value="<?php echo $host_server1_address; ?>">
+		                        </div>
 		                    </div>
-		                </div>
-		                
-		                <div class="form-group row">
-		                    <label for="snmp_traps_host_server_1_port" class="col-sm-2 col-form-label">Host Server 1 Port:</label>
-		                    <div class="col-sm-10">
-		                        <input type="number" class="form-control" id="snmp_traps_host_server_1_port" name="snmp_traps_host_server_1_port" value="<?php echo $host_server1_port; ?>" min="0" max="65535">
+		                    
+		                    <div class="form-group row">
+		                        <label for="snmp_traps_host_server_1_port" class="col-sm-2 col-form-label">Host Server 1 Port:</label>
+		                        <div class="col-sm-10">
+		                            <input type="number" class="form-control" id="snmp_traps_host_server_1_port" name="snmp_traps_host_server_1_port" value="<?php echo $host_server1_port; ?>" min="0" max="65535">
+		                        </div>
 		                    </div>
-		                </div>
-		                
-		                <div class="form-group row">
-		                    <label for="snmp_traps_community_1" class="col-sm-2 col-form-label">Host Server 1 Community:</label>
-		                    <div class="col-sm-10">
-		                        <input type="text" class="form-control" id="snmp_traps_community_1" name="snmp_traps_community_1" maxlength="20" value="<?php echo $snmp_traps_community_1; ?>">
+		                    
+		                    <div class="form-group row">
+		                        <label for="snmp_traps_community_1" class="col-sm-2 col-form-label">Host Server 1 Community:</label>
+		                        <div class="col-sm-10">
+		                            <input type="text" class="form-control" id="snmp_traps_community_1" name="snmp_traps_community_1" maxlength="20" value="<?php echo $snmp_traps_community_1; ?>">
+		                        </div>
 		                    </div>
-		                </div>
-                        
-                        <div class="form-group row">
-		                    <label for="snmp_traps_host_server_2_address" class="col-sm-2 col-form-label">Host Server 2 Address:</label>
-		                    <div class="col-sm-10">
-		                        <input type="text" class="form-control" id="snmp_traps_host_server_2_address" name="snmp_traps_host_server_2_address" maxlength="50" value="<?php echo $host_server2_address; ?>">
+                            
+                            <div class="form-group row">
+		                        <label for="snmp_traps_host_server_2_address" class="col-sm-2 col-form-label">Host Server 2 Address:</label>
+		                        <div class="col-sm-10">
+		                            <input type="text" class="form-control" id="snmp_traps_host_server_2_address" name="snmp_traps_host_server_2_address" maxlength="50" value="<?php echo $host_server2_address; ?>">
+		                        </div>
 		                    </div>
-		                </div>
-		                
-		                <div class="form-group row">
-		                    <label for="snmp_traps_host_server_2_port" class="col-sm-2 col-form-label">Host Server 2 Port:</label>
-		                    <div class="col-sm-10">
-		                        <input type="number" class="form-control" id="snmp_traps_host_server_2_port" name="snmp_traps_host_server_2_port" value="<?php echo $host_server2_port; ?>" min="0" max="65535">
+		                    
+		                    <div class="form-group row">
+		                        <label for="snmp_traps_host_server_2_port" class="col-sm-2 col-form-label">Host Server 2 Port:</label>
+		                        <div class="col-sm-10">
+		                            <input type="number" class="form-control" id="snmp_traps_host_server_2_port" name="snmp_traps_host_server_2_port" value="<?php echo $host_server2_port; ?>" min="0" max="65535">
+		                        </div>
 		                    </div>
-		                </div>
-		                
-		                <div class="form-group row">
-		                    <label for="snmp_traps_community_2" class="col-sm-2 col-form-label">Host Server 2 Community:</label>
-		                    <div class="col-sm-10">
-		                        <input type="text" class="form-control" id="snmp_traps_community_2" name="snmp_traps_community_2" maxlength="20" value="<?php echo $snmp_traps_community_2; ?>">
+		                    
+		                    <div class="form-group row">
+		                        <label for="snmp_traps_community_2" class="col-sm-2 col-form-label">Host Server 2 Community:</label>
+		                        <div class="col-sm-10">
+		                            <input type="text" class="form-control" id="snmp_traps_community_2" name="snmp_traps_community_2" maxlength="20" value="<?php echo $snmp_traps_community_2; ?>">
+		                        </div>
 		                    </div>
-		                </div>
+                        </div>
 		                
 		                <div class="form-group row mb-0">
 		                    <div class="col-sm-2"></div>
@@ -222,73 +223,73 @@ else {
 		                    </div>
 		                </div>
                         
-                        <div class="form-group row">
-		                    <label class="col-sm-2 col-form-label">Host Server Address:</label>
-		                    <div class="col-sm-10">
-		                        <input type="text" class="form-control" id="snmp_trapv3_host_server" name="snmp_trapv3_host_server" maxlength="50" value="<?php echo $trapv3server; ?>">
+                        <div id="enable_snmpv3" style="display: none;">
+                            <div class="form-group row">
+		                        <label class="col-sm-2 col-form-label">Host Server Address:</label>
+		                        <div class="col-sm-10">
+		                            <input type="text" class="form-control" id="snmp_trapv3_host_server" name="snmp_trapv3_host_server" maxlength="50" value="<?php echo $trapv3server; ?>">
+		                        </div>
 		                    </div>
-		                </div>
-		                
-		                <div class="form-group row">
-		                    <label class="col-sm-2 col-form-label">Port:</label>
-		                    <div class="col-sm-10">
-		                        <input type="number" class="form-control" id="snmp_trapv3_port" name="snmp_trapv3_port" value="<?php echo $trapv3port; ?>" min="0" max="65535">
+		                    
+		                    <div class="form-group row">
+		                        <label class="col-sm-2 col-form-label">Port:</label>
+		                        <div class="col-sm-10">
+		                            <input type="number" class="form-control" id="snmp_trapv3_port" name="snmp_trapv3_port" value="<?php echo $trapv3port; ?>" min="0" max="65535">
+		                        </div>
 		                    </div>
-		                </div>
-			            
-			            <div class="form-group row">
-		                    <label class="col-sm-2 col-form-label">USM User:</label>
-		                    <div class="col-sm-10">
-		                        <input type="text" class="form-control" id="snmp_traps_usm_users" name="snmp_traps_usm_users" maxlength="50" value="<?php echo $usm_user; ?>">
+			                
+			                <div class="form-group row">
+		                        <label class="col-sm-2 col-form-label">USM User:</label>
+		                        <div class="col-sm-10">
+		                            <input type="text" class="form-control" id="snmp_traps_usm_users" name="snmp_traps_usm_users" maxlength="50" value="<?php echo $usm_user; ?>">
+		                        </div>
 		                    </div>
-		                </div>
-                        
-                        <div class="form-group row">
-		                    <label class="col-sm-2 col-form-label">Security Level:</label>
-		                    <select class="form-control default_select" id="snmp_traps_security_level" name="snmp_traps_security_level" onchange="toggleSecurityLevel()">
-		                        <option id="snmp_traps_security_level1" value="0" <?php echo $chosen5; ?>>No Auth, No Priv</option>
-		                        <option id="snmp_traps_security_level2" value="1" <?php echo $chosen6; ?>>Auth, No Priv</option>
-		                        <option id="snmp_traps_security_level3" value="2" <?php echo $chosen7; ?>>Auth, Priv</option>
-		                    </select>
-		                </div>
-		                
-		                <div class="form-group row">
-		                    <label class="col-sm-2 col-form-label">Auth Algorithm:</label>
-		                    <select class="form-control default_select" id="snmp_traps_auth_algorithm" name="snmp_traps_auth_algorithm">
-		                        <option id="snmp_traps_auth_algorithm1" value="0" <?php echo $chosen1; ?>>MD5</option>
-		                        <option id="snmp_traps_auth_algorithm2" value="1" <?php echo $chosen2; ?>>SHA</option>
-		                    </select>
-		                </div>
-		                
-		                <div class="form-group row">
-		                    <label class="col-sm-2 col-form-label">Auth Password:</label>
-		                    <div class="col-sm-10">
-		                        <input type="text" class="form-control" id="snmp_traps_auth_password" name="snmp_traps_auth_password" maxlength="249" value="<?php echo $auth_password; ?>">
+                            
+                            <div class="form-group row">
+		                        <label class="col-sm-2 col-form-label">Security Level:</label>
+		                        <select class="form-control default_select" id="snmp_traps_security_level" name="snmp_traps_security_level" onchange="toggleSecurityLevel()">
+		                            <option id="snmp_traps_security_level1" value="0" <?php echo $chosen5; ?>>No Auth, No Priv</option>
+		                            <option id="snmp_traps_security_level2" value="1" <?php echo $chosen6; ?>>Auth, No Priv</option>
+		                            <option id="snmp_traps_security_level3" value="2" <?php echo $chosen7; ?>>Auth, Priv</option>
+		                        </select>
 		                    </div>
-		                </div>
-		                <div class="form-group row">
-		                    <label class="col-sm-2 col-form-label">Privacy Algorithm:</label>
-		                    <select class="form-control default_select" id="snmp_traps_privacy_algorithm" name="snmp_traps_privacy_algorithm">
-		                        <option id="snmp_traps_privacy_algorithm1" value="0" <?php echo $chosen3; ?>>DES</option>
-		                        <option id="snmp_traps_privacy_algorithm1" value="1" <?php echo $chosen4; ?>>AES</option>
-		                    </select>
-		                </div>
-		                
-		                <div class="form-group row">
-		                    <label class="col-sm-2 col-form-label">Privacy Password:</label>
-		                    <div class="col-sm-10">
-		                        <input type="text" class="form-control" id="snmp_traps_privacy_password" name="snmp_traps_privacy_password" maxlength="249" value="<?php echo $privacy_password; ?>">
+		                    
+		                    <div class="form-group row">
+		                        <label class="col-sm-2 col-form-label">Auth Algorithm:</label>
+		                        <select class="form-control default_select" id="snmp_traps_auth_algorithm" name="snmp_traps_auth_algorithm">
+		                            <option id="snmp_traps_auth_algorithm1" value="0" <?php echo $chosen1; ?>>MD5</option>
+		                            <option id="snmp_traps_auth_algorithm2" value="1" <?php echo $chosen2; ?>>SHA</option>
+		                        </select>
 		                    </div>
+		                    
+		                    <div class="form-group row">
+		                        <label class="col-sm-2 col-form-label">Auth Password:</label>
+		                        <div class="col-sm-10">
+		                            <input type="text" class="form-control" id="snmp_traps_auth_password" name="snmp_traps_auth_password" maxlength="249" value="<?php echo $auth_password; ?>">
+		                        </div>
+		                    </div>
+		                    <div class="form-group row">
+		                        <label class="col-sm-2 col-form-label">Privacy Algorithm:</label>
+		                        <select class="form-control default_select" id="snmp_traps_privacy_algorithm" name="snmp_traps_privacy_algorithm">
+		                            <option id="snmp_traps_privacy_algorithm1" value="0" <?php echo $chosen3; ?>>DES</option>
+		                            <option id="snmp_traps_privacy_algorithm1" value="1" <?php echo $chosen4; ?>>AES</option>
+		                        </select>
+		                    </div>
+		                    
+		                    <div class="form-group row">
+		                        <label class="col-sm-2 col-form-label">Privacy Password:</label>
+		                        <div class="col-sm-10">
+		                            <input type="text" class="form-control" id="snmp_traps_privacy_password" name="snmp_traps_privacy_password" maxlength="249" value="<?php echo $privacy_password; ?>">
+		                        </div>
+                            </div>
+                            
+                            <div class="form-group row">
+		                        <label class="col-sm-2 col-form-label">Engine ID:</label>
+		                        <div class="col-sm-10">
+		                            <input type="text" class="form-control" id="snmp_traps_engineid" name="snmp_traps_engineid" maxlength="20" value="<?php echo $engineid; ?>">
+		                        </div>
+                            </div>
                         </div>
-                        
-                        <div class="form-group row">
-		                    <label class="col-sm-2 col-form-label">Engine ID:</label>
-		                    <div class="col-sm-10">
-		                        <input type="text" class="form-control" id="snmp_traps_engineid" name="snmp_traps_engineid" maxlength="20" value="<?php echo $engineid; ?>">
-		                    </div>
-                        </div>
-                        
-                        
                         <div class="card-footer bg-white">
                             <button type="submit" id="save_button" class="btn btn-primary btn-lg" name="submit">Save</button>
                         </div>
@@ -306,16 +307,23 @@ else {
 
 
 <script>
-    //document.getElementById('snmp_traps_security_level').addEventListener('change', toggleSecurityLevel);
-    document.getElementById('snmp_enable_v1v2c').addEventListener('change', toggleSnmpv2);
-    document.getElementById('snmp_enable_v3').addEventListener('change', toggleSnmpv3);
-    
-    window.onload = function() {
-        toggleSnmpv2();
-        toggleSnmpv3();
-        //toggleSecurityLevel();
-    };
-    
+    function toggleEnableVisibility() {
+        var snmpv2 = document.getElementById("enable_snmpv2");
+        var snmpv3 = document.getElementById("enable_snmpv3");
+        
+        if (document.getElementById('snmp_enable_v2c').checked) {
+            snmpv2.style.display = "block";
+        } else {
+            snmpv2.style.display = "none";
+        }
+
+        if (document.getElementById('snmp_enable_v3').checked) {
+            snmpv3.style.display = "block";
+        } else {
+            snmpv3.style.display = "none";
+        }
+    }
+
     function toggleSnmpv2() {
         const isChecked = document.getElementById('snmp_enable_v1v2c').checked;    
         document.getElementById('snmp_traps_community_1').disabled = !isChecked;
@@ -327,51 +335,39 @@ else {
     }
     
     function toggleSnmpv3() {
-        const isChecked = document.getElementById('snmp_enable_v3').checked;
-        if (isChecked) {
-            const securityLevelSelect = document.getElementById('snmp_traps_security_level').value;
-            const authalgorithmInput = document.getElementById('snmp_traps_auth_algorithm');
-            const authpasswordInput = document.getElementById('snmp_traps_auth_password');
-            const privacyalgorithmInput = document.getElementById('snmp_traps_privacy_algorithm');
-            const privacypasswordInput = document.getElementById('snmp_traps_privacy_password');
-            
-            document.getElementById('snmp_traps_usm_users').disabled = false;
-            document.getElementById('snmp_traps_security_level').disabled = false;
-            document.getElementById('snmp_trapv3_host_server').disabled = false;
-            document.getElementById('snmp_trapv3_port').disabled = false;
-            document.getElementById('snmp_traps_engineid').disabled = false;
-            if (securityLevelSelect === "0") {
-                // Disable Auth Algorithm, auth password, Privacy and its password
-                authalgorithmInput.disabled = true;
-                authpasswordInput.disabled = true;
-                privacyalgorithmInput.disabled = true;
-                privacypasswordInput.disabled = true;
-            } else if (securityLevelSelect === "1") {
-                // enable Auth Algorithm, auth password; disable Privacy and its password
-                authalgorithmInput.disabled = false;
-                authpasswordInput.disabled = false;
-                privacyalgorithmInput.disabled = true;
-                privacypasswordInput.disabled = true;
-            } else if (securityLevelSelect === "2") {
-                //enable all
-                authalgorithmInput.disabled = false;
-                authpasswordInput.disabled = false;
-                privacyalgorithmInput.disabled = false;
-                privacypasswordInput.disabled = false;
-            }    
-        }
-        else {
-            document.getElementById('snmp_traps_usm_users').disabled = true;
-            document.getElementById('snmp_traps_security_level').disabled = true;
-            document.getElementById('snmp_traps_auth_algorithm').disabled = true;
-            document.getElementById('snmp_traps_auth_password').disabled = true;
-            document.getElementById('snmp_traps_privacy_algorithm').disabled = true;
-            document.getElementById('snmp_traps_privacy_password').disabled = true;
-            document.getElementById('snmp_trapv3_host_server').disabled = true;
-            document.getElementById('snmp_trapv3_port').disabled = true;
-            document.getElementById('snmp_traps_engineid').disabled = true;
+        const securityLevelSelect = document.getElementById('snmp_traps_security_level');
+        const authalgorithmInput = document.getElementById('snmp_traps_auth_algorithm');
+        const authpasswordInput = document.getElementById('snmp_traps_auth_password');
+        const privacyalgorithmInput = document.getElementById('snmp_traps_privacy_algorithm');
+        const privacypasswordInput = document.getElementById('snmp_traps_privacy_password');
+
+        // Adjust based on security level
+        if (securityLevelSelect.value == "0") {
+            authalgorithmInput.disabled = true;
+            authpasswordInput.disabled = true;
+            privacyalgorithmInput.disabled = true;
+            privacypasswordInput.disabled = true;
+        } else if (securityLevelSelect.value == "1") {
+            authalgorithmInput.disabled = false;
+            authpasswordInput.disabled = false;
+            privacyalgorithmInput.disabled = true;
+            privacypasswordInput.disabled = true;
+        } else if (securityLevelSelect.value == "2") {
+            authalgorithmInput.disabled = false;
+            authpasswordInput.disabled = false;
+            privacyalgorithmInput.disabled = false;
+            privacypasswordInput.disabled = false;
         }
     }
+    
+    document.getElementById('snmp_enable_v2c').addEventListener('change', toggleEnableVisibility);
+    document.getElementById('snmp_enable_v3').addEventListener('change', toggleEnableVisibility);
+    document.getElementById('snmp_traps_security_level').addEventListener('change', toggleSnmpv3);
+    
+    window.onload = function() {
+        toggleEnableVisibility();
+        toggleSnmpv3();
+    };
 </script>
     
 <?php $con->close(); ?>    

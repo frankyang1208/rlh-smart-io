@@ -15,26 +15,21 @@ if (mysqli_connect_errno()) {
 
 // Now we check if the data was submitted, isset() function will check if the data exists.
 if (isset($_POST['submit'])) { // the form was actually submitted
-    
-    // variables
-    $time_zone = $_POST['time_zone']; 
-    $ntp_server = addcslashes($_POST['ntp_server'], "'"); 
-    
-    
-    
-    // checkbox is checked
-    if ( isset($_POST['sync_ntp_server']) ) 
+    if ( isset($_POST['sync_ntp_server']) ) {
+        $time_zone = $_POST['time_zone']; 
+        $ntp_server_1 = addcslashes($_POST['date_time_custom_1'], "'"); 
+        $ntp_server_2 = addcslashes($_POST['date_time_custom_2'], "'");
         $sync = 1;
-    else 
-        $sync = 0;
-    
-    $sql = "UPDATE ntp SET 
-                zone = '$time_zone',
-                sync = $sync,
-                primary_ntpserver = '$ntp_server'";
-                
+        $sql = "UPDATE ntp SET 
+                    zone = '$time_zone',
+                    sync = 1,
+                    primary_ntpserver = '$ntp_server_1',
+                    secondary_ntpserver = '$ntp_server_2'";
+    }
+    else {
+        $sql = "UPDATE ntp SET sync = 0";    
+    }
     $sql2 = "UPDATE updated SET ntp = 1"; 
-    // a configuration change was logged
     $sql3 = "INSERT INTO event_log (log_text) VALUES ('System: Configuration change submitted from web interface Date and Time page')";     
     
     if ( mysqli_query($con, $sql) && mysqli_query($con, $sql2) && mysqli_query($con, $sql3)) {

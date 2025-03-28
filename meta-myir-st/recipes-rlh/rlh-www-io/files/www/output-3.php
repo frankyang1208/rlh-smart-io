@@ -124,14 +124,14 @@ $checked8 = ($enable_off == 1) ? 'checked="checked"' : '';
 		                <div class="form-group row">
 		                    <label class="col-sm-2 col-form-label">Name:</label>
 		                    <div class="col-sm-10">
-		                        <input type="text" class="form-control" id="relay_name" name="relay_name" maxlength="70" value="<?php echo $name; ?>">
+		                        <input type="text" class="form-control" id="relay_name" name="relay_name" maxlength="50" value="<?php echo $name; ?>">
 		                    </div>
 		                </div>
                         
                        <div class="form-group row">
 		                    <label class="col-sm-2 col-form-label">Description:</label>
 		                    <div class="col-sm-10">
-		                        <textarea class="form-control" id="relay_description" name="relay_description" rows="3"  maxlength="100"><?php echo $note; ?></textarea>
+		                        <textarea maxlength="280" class="form-control" id="relay_description" name="relay_description" rows="3" ><?php echo $note; ?></textarea>
 		                    </div>
 		                </div>
                         

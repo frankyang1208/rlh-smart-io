@@ -35,44 +35,18 @@ $crypto = $row['crypto'];
 $alarm = $row['alarm'];
 $connection = $row['connection'];
 
-if ($link == 1) {
-    $checked1 = 'checked="checked"';
-    $checked5 = '';
-}
-else {
-    $checked1 = '';
-    $checked5 = 'disabled="disabled"';
-}
+$checked1 = ($link == 1) ? 'checked="checked"' : '';
+$checked5 = ($link == 1) ? '' : 'disabled="disabled"';
 
-if ($type == 1) { // they chose the second option last time
-    $checked2 = '';
-    $checked2a = 'checked="checked"';
-}
-else { // they chose the first option last time
-    $checked2 = 'checked="checked"';
-    $checked2a = '';
-}
+$checked2 = ($type == 1) ? '' : 'checked="checked"';
+$checked2a = ($type == 1) ? 'checked="checked"' : '';
 
-if ($crypto == 1) {
-    $checked3 = 'checked="checked"';
-}
-else {
-    $checked3 = '';
-}
+$checked3 = ($crypto == 1) ? 'checked="checked"' : '';
+$checked4 = ($alarm == 1) ? 'checked="checked"' : '';
 
-if ($alarm == 1) {
-    $checked4 = 'checked="checked"';
-}
-else {
-    $checked4 = '';
-}
-
-if ($connection == 0) {
-	 $message_4 = '<font color=red>Not connected</font>';
-}
-else {
-	 $message_4 = '<font color=green>Connected</font>';
-}
+$message_4 = ($connection == 0) 
+    ? '<font color=red>Not connected</font>' 
+    : '<font color=green>Connected</font>';
 
 ?>
 
@@ -144,7 +118,7 @@ else {
 		                         <div class="form-check">
 							  	      <input id="system_pairing_radio1" class="form-check-input" type="radio" name="system_pairing_radio" value="0" <?php echo $checked2; ?>>
 							  	      <label class="form-check-label">
-			                                 Pair with One Remote Relay Output Unit
+			                                 Pair with One Remote Relay Output Unit (Client) 
 							  	      </label>
                                       <h6>
                                         <div class="alert alert-warning alert-dismissible">
@@ -162,7 +136,7 @@ else {
 		                            <div class="form-check">
 									    <input id="system_pairing_radio2" class="form-check-input" type="radio" name="system_pairing_radio" value="1" <?php echo $checked2a; ?>>
 									    <label class="form-check-label">
-			                                Pair with Many Remote Relay Output Units
+			                                Pair with Many Remote Relay Output Units (Server)
 									    </label>
                                         <h6>
                                         <div class="alert alert-warning alert-dismissible">
@@ -177,16 +151,16 @@ else {
                         <div class="form-group row">
 		                    <div class="col-sm-2"></div>
 		                    <div class="col-sm-10">
-                                <label for="system_pairing_remote_ip" class="col-form-label">Remote IP:</label>
+                                <label class="col-form-label" for='pairing_remote_ip' >Remote IP:</label>
 		                        <input type="text" class="form-control" id="pairing_remote_ip" name="pairing_remote_ip" value="<?php echo $pairip; ?>">
 		                    </div>
 		                </div>
                         
                         <div class="form-group row">
 		                    <div class="col-sm-2"></div>
-		                    <div class="col-sm-10">
-                                <label for="system_pairing_remote_port" class="col-form-label">Remote Port:</label>
-		                        <input type="text" class="form-control" id="pairing_remote_port" name="pairing_remote_port" value="<?php echo $port; ?>">
+		                    <div class="col-sm-10"> 
+                                <label class="col-form-label" for='pairing_remote_port'>Remote Port:</label>
+		                        <input type="number" class="form-control" id="pairing_remote_port" name="pairing_remote_port" value="<?php echo $port; ?>">
 		                    </div>
 		                </div>
                         
@@ -240,6 +214,8 @@ else {
     const systemPairingRadio2 = document.getElementById('system_pairing_radio2');
     const systemPairingIP = document.getElementById('pairing_remote_ip');
     const systemPairingPort = document.getElementById('pairing_remote_port');
+    const labelip = document.querySelector("label[for='pairing_remote_ip']");  // Correct label reference
+    const labelport = document.querySelector("label[for='pairing_remote_port']");  // Correct label reference
     
     const systemPairingTLS = document.getElementById('pairing_enable_tls');
 
@@ -250,27 +226,22 @@ else {
         systemPairingTLS.disabled = !systemPairingEnable.checked;
         systemPairingIP.disabled =  !systemPairingEnable.checked;
         systemPairingPort.disabled = !systemPairingEnable.checked;
-        
-        //if (systemPairingEnable.checked) {
-        //    if (systemPairingRadio1.checked) {
-        //        systemPairingIP.disabled = false;
-        //        systemPairingIP.value = "<?php echo $pairip; ?>";
-        //    }
-        //    else {
-        //        systemPairingIP.disabled = false;                
-        //    }
-        //    
-        //    if (systemPairingRadio2.checked) {
-        //        systemPairingIP.disabled = true;
-        //        systemPairingIP.value = "0.0.0.0";
-        //    }
-        //}
+        // Adjust the label opacity based on whether the input is enabled or not
+        if (systemPairingEnable.checked) {
+            labelip.style.opacity = "1";  // Label looks enabled
+            labelip.style.pointerEvents = "auto";  // Ensure the label is clickable if needed
+            labelport.style.opacity = "1";  // Label looks enabled
+            labelport.style.pointerEvents = "auto";  // Ensure the label is clickable if needed
+        } else {
+            labelip.style.opacity = "0.5";  // Label looks disabled
+            labelip.style.pointerEvents = "none";  // Prevent clicks on the label
+            labelport.style.opacity = "0.5";  // Label looks disabled
+            labelport.style.pointerEvents = "none";  // Prevent clicks on the label
+        }
     }
     
     // Add event listeners to all radio buttons
     systemPairingEnable.addEventListener('change', toggleSelect);
-    //systemPairingRadio1.addEventListener('change', toggleSelect);
-    //systemPairingRadio2.addEventListener('change', toggleSelect);
 
     // Initialize the state on page load
     document.addEventListener('DOMContentLoaded', () => {

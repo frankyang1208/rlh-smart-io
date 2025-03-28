@@ -22,7 +22,7 @@ if (mysqli_connect_errno()) {
 
 
 // get current values for page
-$sql = "SELECT * FROM pair_i FOR UPDATE;";
+$sql = "SELECT * FROM pair_io FOR UPDATE;";
 $results = mysqli_query($con, $sql);
 $row = mysqli_fetch_assoc($results);
 

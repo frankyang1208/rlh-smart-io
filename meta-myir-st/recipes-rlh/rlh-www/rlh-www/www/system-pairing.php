@@ -147,7 +147,7 @@ else {
 		                        <div class="form-check">
 								    <input id="system_pairing_radio1" class="form-check-input" type="radio" name="system_pairing_radio" value="0" <?php echo $checked2a; ?>>
 								    <label class="form-check-label">
-			                              Pair with One/Many Remote Input Units
+			                              Pair with One/Many Remote Input Units (Server)
 								    </label>
                                     <h6>
                                         <div class="alert alert-warning alert-dismissible">
@@ -166,7 +166,7 @@ else {
 		                            <div class="form-check">
 									    <input id="system_pairing_radio2" class="form-check-input" type="radio" name="system_pairing_radio" value="1" <?php echo $checked2; ?>>
 									    <label class="form-check-label">
-			                               Pair with Single Remote Input Unit
+			                               Pair with Single Remote Input Unit (Client)
 									    </label>
                                         <h6>
                                         <div class="alert alert-warning alert-dismissible">
@@ -181,7 +181,7 @@ else {
                         <div class="form-group row">
 		                    <div class="col-sm-2"></div>
 		                    <div class="col-sm-10">
-                                <label class="col-form-label">Remote IP:</label>
+                                <label class="col-form-label" for='pairing_remote_ip'>Remote IP:</label>
 		                        <input type="text" class="form-control" id="system_pairing_remote_ip" name="system_pairing_remote_ip" maxlength=15 value="<?php echo $pairip; ?>">
 		                    </div>
 		                </div>
@@ -189,8 +189,8 @@ else {
                         <div class="form-group row">
 		                    <div class="col-sm-2"></div>
 		                    <div class="col-sm-10">
-                                <label class="col-form-label">Remote Port:</label>
-		                        <input type="text" class="form-control" id="system_pairing_remote_port" name="system_pairing_remote_port" value="<?php echo $port; ?>">
+                                <label class="col-form-label" for='pairing_remote_port'>Remote Port:</label>
+		                        <input type="number" class="form-control" id="system_pairing_remote_port" name="system_pairing_remote_port" value="<?php echo $port; ?>">
 		                    </div>
 		                </div>
                         
@@ -247,6 +247,9 @@ else {
     const systemPairingPort = document.getElementById('system_pairing_remote_port');
     
     const systemPairingTLS = document.getElementById('system_pairing_enable_tls');
+    
+    const labelip = document.querySelector("label[for='pairing_remote_ip']");  // Correct label reference
+    const labelport = document.querySelector("label[for='pairing_remote_port']");  // Correct label reference
 
     // Function to enable or disable the select element based on the selected radio button
     function toggleSelect() {
@@ -255,21 +258,18 @@ else {
         systemPairingTLS.disabled = !systemPairingEnable.checked;
         systemPairingIP.disabled =  !systemPairingEnable.checked;
         systemPairingPort.disabled = !systemPairingEnable.checked;
+        if (systemPairingEnable.checked) {
+            labelip.style.opacity = "1";  // Label looks enabled
+            labelip.style.pointerEvents = "auto";  // Ensure the label is clickable if needed
+            labelport.style.opacity = "1";  // Label looks enabled
+            labelport.style.pointerEvents = "auto";  // Ensure the label is clickable if needed
+        } else {
+            labelip.style.opacity = "0.5";  // Label looks disabled
+            labelip.style.pointerEvents = "none";  // Prevent clicks on the label
+            labelport.style.opacity = "0.5";  // Label looks disabled
+            labelport.style.pointerEvents = "none";  // Prevent clicks on the label
+        }
         
-        //if (systemPairingEnable.checked) {
-        //    if (systemPairingRadio1.checked) {
-        //        systemPairingIP.disabled = true;
-        //        systemPairingIP.value = "0.0.0.0";
-        //    }
-        //    else {
-        //        systemPairingIP.disabled = false;                
-        //    }
-        //    
-        //    if (systemPairingRadio2.checked) {
-        //        systemPairingIP.disabled = false;
-        //        systemPairingIP.value = "<?php echo $pairip; ?>";
-        //    }
-        //}
     }
     
     // Add event listeners to all radio buttons

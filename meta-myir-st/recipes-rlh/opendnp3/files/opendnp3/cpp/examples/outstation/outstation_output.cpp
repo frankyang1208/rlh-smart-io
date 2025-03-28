@@ -65,47 +65,48 @@ using namespace std;
 using namespace opendnp3;
 
 
-#define OUTPUT_1     (103)    //PG7 
-#define OUTPUT_2     (75)     //PE11 
-#define OUTPUT_3     (64)     //PE0   
-#define OUTPUT_4     (63)     //PD15 
-#define OUTPUT_5     (130)    //PI2
-#define OUTPUT_6     (45)     //PC13 
-#define OUTPUT_7     (74)     //PE10 
-#define OUTPUT_8     (62)     //PD14
+#define OUTPUT_1     (64)     //PE0   
+#define OUTPUT_2     (63)     //PD15  
+#define OUTPUT_3     (130)    //PI2 
+#define OUTPUT_4     (45)     //PC13 
+#define OUTPUT_5     (74)     //PE10 
+#define OUTPUT_6     (62)     //PD14
+#define OUTPUT_7     (103)    //PG7 
+#define OUTPUT_8     (75)     //PE11 
 
 //LED PORT DEFINED
-#define LED_1        (116)   //PH4
-#define LED_2        (50)    //PD2
-#define LED_3        (60)    //PD12
-#define LED_4        (128)   //PI0
-#define LED_5        (135)   //PI7 
-#define LED_6        (40)    //PC8
-#define LED_7        (72)    //PE8
-#define LED_8        (108)   //PG12
+#define LED_1       (116)   //PH4
+#define LED_2       (50)    //PD2
+#define LED_3       (60)    //PD12 
+#define LED_4       (128)   //PI0
+#define LED_5       (135)    //PI7
+#define LED_6       (40)    //PC8
+#define LED_7       (72)   //PE8
+#define LED_8       (108)   //PG12
 
 #define ALARM_PORT   (73)    //PE9
 #define SYSTEM_LED   (124)   //PH12
 
-#define OUTPUT_1S     "PG7" 
-#define OUTPUT_2S     "PE11"
-#define OUTPUT_3S     "PE0"
-#define OUTPUT_4S     "PD15" 
-#define OUTPUT_5S     "PI2"
-#define OUTPUT_6S     "PC13"
-#define OUTPUT_7S     "PE10" 
-#define OUTPUT_8S     "PD14" 
-//LED PORT DEFINED
-#define LED_1S        "PH4"
-#define LED_2S        "PD2"  
-#define LED_3S        "PD12"  
-#define LED_4S        "PI0"
-#define LED_5S        "PI7"
-#define LED_6S        "PC8"
-#define LED_7S        "PE8"
-#define LED_8S        "PG12"
-#define ALARM_PORTS   "PE9"
-#define SYSTEM_LEDS   "PH12"
+#define OUTPUT_1S     "PE0" 
+#define OUTPUT_2S     "PD15"  
+#define OUTPUT_3S     "PI2"
+#define OUTPUT_4S     "PC13"
+#define OUTPUT_5S     "PE10" 
+#define OUTPUT_6S     "PD14" 
+#define OUTPUT_7S     "PG7" 
+#define OUTPUT_8S     "PE11"
+
+//LED PORT DEFINED  
+#define LED_1S      "PH4"
+#define LED_2S      "PD2"  
+#define LED_3S      "PD12"  
+#define LED_4S      "PI0"
+#define LED_5S      "PI7"
+#define LED_6S      "PC8"
+#define LED_7S      "PE8"
+#define LED_8S      "PG12"
+#define ALARM_PORTS "PE9"
+#define SYSTEM_LEDS "PH12"
 
 const char *gpio_out_s[] = {OUTPUT_1S,OUTPUT_2S,OUTPUT_3S,OUTPUT_4S,OUTPUT_5S,OUTPUT_6S,OUTPUT_7S,OUTPUT_8S};
 const char *gpio_led_s[] = {LED_1S,LED_2S,LED_3S,LED_4S,LED_5S,LED_6S,LED_7S,LED_8S,ALARM_PORTS,SYSTEM_LEDS};

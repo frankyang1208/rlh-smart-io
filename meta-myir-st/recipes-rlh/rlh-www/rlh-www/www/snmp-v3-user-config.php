@@ -21,50 +21,27 @@ if (mysqli_connect_errno()) {
 }
 
 // get current values for page
-$sql = "SELECT * FROM snmpv3_user FOR UPDATE;";
+$sql = "SELECT * FROM snmpv3_user";
 $results = mysqli_query($con, $sql);
-$row = mysqli_fetch_assoc($results);
+$added_users = [];
+if ($results) {
+    while ($row = mysqli_fetch_assoc($results)) {
+        $added_users[] = $row; //  Each row is a numeric array
+    }
+} else {
+    // Debugging: Check if query executed successfully
+    echo "Error fetching data from snmpv3_view table: " . mysqli_error($con);
+}
 
 $context_name = "<empty>";
 
-// get list of configured users
-$sql2 = "SELECT * FROM snmpv3_user ORDER BY id ASC;";
-$results2 = mysqli_query($con, $sql2);
-
-
-
-// delete users
-if (isset($_POST['delete'])) {
-    $delete_id = $_POST['delete_id'];
-
-    // Delete query
-    $sql3 = "DELETE FROM snmpv3_user WHERE id = ?";
-    $stmt = $con->prepare($sql3);
-    $stmt->bind_param("i", $delete_id);
-    
-    if ($stmt->execute()) {
-        $sql5 = "UPDATE updated SET snmp=1";
-        if ($con->query($sql5)) {
-            $_SESSION['success_message_snmp_v3'] = 'You successfully deleted a user and updated the status.'; // Update success message
-        } else {
-            $_SESSION['error_message_snmp_v3'] = 'User deleted, but failed to update status.'; // Add an error message for the update
-        }
-    } else {
-        $_SESSION['error_message_snmp_v3'] = 'There was an error deleting the user.'; // add an error message to the success message
-    }
-
-    $stmt->close();
-    // Redirect to refresh the page and show the updated table
-    header("Location: " . $_SERVER['PHP_SELF']);
-    exit();
-}
 ?>
 
 
 
 <?php require '_assets/includes/head-include.php'; ?>
 
-<title>SNMP v3 User Configuration</title>
+<title>SNMPv3 User Configuration</title>
 </head>
 <body class="bg-light">
 
@@ -75,253 +52,174 @@ if (isset($_POST['delete'])) {
         <?php require '_assets/includes/sidenav-include.php'; ?>
 
         <div class="content p-4">
-        	
-            <h2 class="mb-4">SNMP v3 User Configuration</h2>
-            
-            <div id="error_message_snmp" class="error_message">
-                <p>
-                    <?php
-                        $error_message_snmp = $_SESSION['error_message_snmp_v3'];
-                        echo $error_message_snmp;
-                    ?>
-                </p>
-            </div>
-            <div id="success_message_snmp" class="success_message">
-                <p>
-                    <?php
-                        $success_message_snmp = $_SESSION['success_message_snmp_v3'];
-                        echo $success_message_snmp;
-                        unset($_SESSION['success_message_snmp_v3']);
-                    ?>
-                </p>
-            </div>
-            
-            <!-- info -->
-			<div class="card mb-4">
-		        <div class="card-header bg-white font-weight-bold">
-		            Configured Users
-		        </div>
-		        
-		        <div class="card-body">
-                    <p>
-                                <?php
-                                // Step 1: Fetch snmpv3_view data into an associative array
-                                $view_query = "SELECT id, name FROM snmpv3_view";
-                                $result_view = $con->query($view_query);
-
-                                $view_names = [];
-                                while ($row_view = $result_view->fetch_assoc()) {
-                                    $view_names[$row_view['id']] = $row_view['name'];
-                                }
-
-                                // Step 2: Fetch snmpv3_user data
-                                $user_query = "SELECT * FROM snmpv3_user";
-                                $result_user = $con->query($user_query);
-
-                                // Step 3: Generate the HTML table with <thead> and <tbody>
-                                echo '<table id="configured_users_table" class="display" style="width:100%">';
-                                echo "<thead>
-                                    <tr>
-                                        <th>&nbsp;</th>
-                                        <th>ID</th>
-                                        <th>User Name</th>
-                                        <th>ACL</th>
-                                        <th>Auth</th>
-                                        <th>Auth Pass</th>
-                                        <th>Priv</th>
-                                        <th>Priv Pass</th>
-                                        <th>Level</th>
-                                        <th>Views</th>
-                                    </tr>
-                                </thead>
-                                <tbody>";
-
-                                while ($row_user = $result_user->fetch_assoc()) {
-                                    // variables
-                                    $id = $row_user['id'];
-                                    $user_name = $row_user['user_name'];
-                                    $acl = $row_user['acl'];
-                                        if ($row_user['acl'] == 0) {
-                                            $acl = 'Read';
-                                        } elseif ($row_user['acl'] == 1) {
-                                            $acl = 'Read & Write';
-                                        } else {
-                                            $acl = 'ERROR!!!';
-                                        }
-                                    $auth = $row_user['auth'];
-                                    if ($auth != NULL ) {
-                                        if ($row_user['auth'] == 0) {
-                                            $auth = 'MD5';
-                                        } elseif ($row_user['auth'] == 1) {
-                                            $auth = 'SHA';
-                                        } 
-                                    } 
-                                    $auth_pass = $row_user['auth_pass'];
-                                    $priv = $row_user['priv'];
-                                    if ($priv != NULL) {
-                                        if ($row_user['priv'] == 0) {
-                                            $priv = 'DES';
-                                        } elseif ($row_user['priv'] == 1) {
-                                            $priv = 'AES';
-                                        } 
-                                    }
-                                    $priv_pass = $row_user['priv_pass'];
-                                    $level = $row_user['level'];
-                                        if ($row_user['level'] == 0) {
-                                            $level = 'no auth, no priv';
-                                        } elseif ($row_user['level'] == 1) {
-                                            $level = 'auth,no priv';
-                                        } elseif ($row_user['level'] == 2) {
-                                            $level = 'auth,priv';
-                                        } else {
-                                            $level = 'ERROR!!!';
-                                        }
-                                    // Replace IDs in views column with names
-                                    $views = explode(',', $row_user['views']);
-                                    $view_names_list = array_map(function($id) use ($view_names) {
-                                        return $view_names[$id] ?? $id;
-                                    }, $views);
-                                    $views_string = implode(', ', $view_names_list);
-
-                                    echo "<tr>
-                                        <td>
-                                            <form method='POST' action=''>
-                                                <input type='hidden' name='delete_id' value='{$id}' />
-                                                <input type='submit' class='btn btn-outline-danger btn-sm' name='delete' value='Delete' />
-                                            </form>
-                                        </td>
-                                        <td>{$id}</td>
-                                        <td>{$user_name}</td>
-                                        <td>{$acl}</td>
-                                        <td>{$auth}</td>
-                                        <td>{$auth_pass}</td>
-                                        <td>{$priv}</td>
-                                        <td>{$priv_pass}</td>
-                                        <td>{$level}</td>
-                                        <td>{$views_string}</td>
-                                    </tr>";
-                                }
-
-                                echo "</tbody>
-                                </table>";
-                                ?>
-                    </p>
-                    
-		        </div>
-	        
-	    	</div>
-	    	<!-- end info -->
+            <h2 class="mb-4">SNMPv3 User Configuration</h2>
        
-       
-           <!-- form -->
 			<div class="card mb-4">
 		        <div class="card-header bg-white font-weight-bold">
 		            Configure New User
 		        </div>
 		        
 		        <div class="card-body">
+                    <div class="form-group row">
+		                <label class="col-sm-2 col-form-label">USM User:</label>
+		                <div class="col-sm-10">
+		                    <input type="text" maxlength="49" class="form-control" id="snmp_user_name" name="snmp_user_name" value="" required>
+		                </div>
+		            </div>
                     
-                    <form action="_assets/admin/admin-snmp-v3-user-config.php"  method="post">
-                        <div class="form-group row">
-		                    <label for="snmp_user_name" class="col-sm-2 col-form-label">USM User:</label>
-		                    <div class="col-sm-10">
-		                        <input type="text" maxlength="50" class="form-control" id="snmp_user_name" name="snmp_user_name" value="" required>
-		                    </div>
-		                </div>
-                        
-                        <div class="form-group row">
-		                    <label for="snmp_user_acl" class="col-sm-2 col-form-label">User ACL:</label>
-		                    <div class="col-sm-10">
-                                <select class="form-control default_select" id="snmp_user_acl" name="snmp_user_acl">
-                                    <option id="snmp_user_acl1" value="0" >Read</option>
-                                    <option id="snmp_user_acl2" value="1" >Read &amp; Write</option>
-                                </select>
-                            </div>
-		                </div>
-                        
-                        <div class="form-group row">
-		                    <label for="snmp_security_level" class="col-sm-2 col-form-label">Security Level:</label>
-		                    <div class="col-sm-10">
-		                    <select class="form-control default_select" id="snmp_security_level" name="snmp_security_level" onchange="toggleSecurityLevel()">
-		                        <option id="snmp_security_level1" value="0" >no auth,no priv</option>
-		                        <option id="snmp_security_level2" value="1" >auth,no priv</option>
-		                        <option id="snmp_security_level3" value="2" >auth,priv</option>
-		                    </select>
-		                    </div>
-		                </div>
+                    <div class="form-group row">
+		                <label class="col-sm-2 col-form-label">User ACL:</label>
+		                <div class="col-sm-10">
+                            <select class="form-control default_select" id="snmp_user_acl" name="snmp_user_acl">
+                                <option id="snmp_user_acl1" value="0" >Read</option>
+                                <option id="snmp_user_acl2" value="1" >Read &amp; Write</option>
+                            </select>
+                        </div>
+		            </div>
                     
-		                <div class="form-group row">
-		                    <label for="snmp_auth_algorithm" class="col-sm-2 col-form-label">Auth Algorithm:</label>
-		                    <select class="form-control default_select" id="snmp_auth_algorithm" name="snmp_auth_algorithm" disabled>
-		                        <option id="snmp_auth_algorithm1" value="0" >MD5</option>
-		                        <option id="snmp_auth_algorithm2" value="1" >SHA</option>
-		                    </select>
+                    <div class="form-group row">
+		                <label class="col-sm-2 col-form-label">Security Level:</label>
+		                <div class="col-sm-10">
+		                <select class="form-control default_select" id="snmp_security_level" name="snmp_security_level" onchange="toggleSecurityLevel()">
+		                    <option id="snmp_security_level1" value="0" >no auth,no priv</option>
+		                    <option id="snmp_security_level2" value="1" >auth,no priv</option>
+		                    <option id="snmp_security_level3" value="2" >auth,priv</option>
+		                </select>
 		                </div>
-		                
-		                <div class="form-group row">
-		                    <label for="snmp_auth_password" class="col-sm-2 col-form-label">Auth Password:</label>
-		                    <div class="col-sm-10">
-		                        <input type="text" minlength="8" maxlength="100" class="form-control" id="snmp_auth_password" name="snmp_auth_password" value="" disabled>
-		                    </div>
+		            </div>
+                    
+		            <div class="form-group row">
+		                <label class="col-sm-2 col-form-label">Auth Algorithm:</label>
+		                <select class="form-control default_select" id="snmp_auth_algorithm" name="snmp_auth_algorithm" disabled>
+		                    <option id="snmp_auth_algorithm1" value="0" >MD5</option>
+		                    <option id="snmp_auth_algorithm2" value="1" >SHA</option>
+		                </select>
+		            </div>
+		            
+		            <div class="form-group row">
+		                <label class="col-sm-2 col-form-label">Auth Password:</label>
+		                <div class="col-sm-10">
+		                    <input type="text" minlength="8" maxlength="240" class="form-control" id="snmp_auth_password" name="snmp_auth_password" value="" disabled>
 		                </div>
-		                <div class="form-group row">
-		                    <label for="snmp_privacy_algorithm" class="col-sm-2 col-form-label">Privacy Algorithm:</label>
-		                    <select class="form-control default_select" id="snmp_privacy_algorithm" name="snmp_privacy_algorithm" disabled>
-		                        <option value="0" >DES</option>
-		                        <option value="1" >AES</option>
-		                    </select>
+		            </div>
+		            <div class="form-group row">
+		                <label class="col-sm-2 col-form-label">Privacy Algorithm:</label>
+		                <select class="form-control default_select" id="snmp_privacy_algorithm" name="snmp_privacy_algorithm" disabled>
+		                    <option value="0" >DES</option>
+		                    <option value="1" >AES</option>
+		                </select>
+		            </div>
+		            
+		            <div class="form-group row">
+		                <label class="col-sm-2 col-form-label">Privacy Password:</label>
+		                <div class="col-sm-10">
+		                    <input type="text" minlength="8" maxlength="240" class="form-control" id="snmp_privacy_password" name="snmp_privacy_password" value="" disabled>
 		                </div>
-		                
-		                <div class="form-group row">
-		                    <label for="snmp_privacy_password" class="col-sm-2 col-form-label">Privacy Password:</label>
-		                    <div class="col-sm-10">
-		                        <input type="text" minlength="8" maxlength="100" class="form-control" id="snmp_privacy_password" name="snmp_privacy_password" value="" disabled>
-		                    </div>
-		                </div>
-                        
-                        <div class="form-group row">
-                            <label for="views" class="col-sm-2 col-form-label">Views:</label>
-                            <div class="col-sm-10">
-                                <?php
-                                // Query to select all rows from the 'items' table
-                                $sql4 = "SELECT id, name FROM snmpv3_view ORDER BY id ASC";
-                                $result4 = $con->query($sql4);
+		            </div>
+                    
+                    <div class="form-group row">
+                        <label class="col-sm-2 col-form-label">Views:</label>
+                        <div class="col-sm-10">
+                            <?php
+                            // Query to select all rows from the 'items' table
+                            $sql4 = "SELECT id, name FROM snmpv3_view ORDER BY id ASC";
+                            $result4 = $con->query($sql4);
 
-                                // Loop through the rows and create checkboxes
-                                while($row4 = $result4->fetch_assoc()) {
-                                    $rowId = $row4["id"];
-                                    echo "<div class='form-check'>";
-                                    echo "<input class='form-check-input' type='checkbox' id='item_$rowId' name='items[]' value='$rowId'> ";
-                                    echo "<label class='form-check-label' for='item_$rowId'>" . $row4["name"] . "</label><br>";
-                                    echo "</div>";
-                                }
-                                ?>
-                            </div>
+                            // Loop through the rows and create checkboxes
+                            while($row4 = $result4->fetch_assoc()) {
+                                $rowId = $row4["id"];
+                                echo "<div class='form-check'>";
+                                echo "<input class='form-check-input' type='checkbox' id='item_$rowId' name='items[]' value='$rowId'> ";
+                                echo "<label class='form-check-label' for='item_$rowId'>" . $row4["name"] . "</label><br>";
+                                echo "</div>";
+                            }
+                            ?>
                         </div>
-                           
-                        <div class="form-group row">
-		                    <label for="snmp_context_name" class="col-sm-2 col-form-label">Context Name:</label>
-		                    <div class="col-sm-10">
-		                        <input type="text" class="form-control" style="pointer-events:none;" id="snmp_context_name" name="snmp_context_name" value="<?php echo $context_name; ?>" disabled>
-		                    </div>
+                    </div>
+                       
+                    <div class="form-group row">
+		                <label class="col-sm-2 col-form-label">Context Name:</label>
+		                <div class="col-sm-10">
+		                    <input type="text" class="form-control" style="pointer-events:none;" id="snmp_context_name" name="snmp_context_name" value="<?php echo $context_name; ?>" disabled>
 		                </div>
-		               
-                        
-                        <div class="card-footer bg-white">
-                            <button type="submit" id="save_button" class="btn btn-primary btn-lg" name="submit">Save</button>
-                        </div>
-		                
-		            </form>
+		            </div>
+		            
+                    <div class="card-footer bg-white">
+                        <button type="button" class="btn btn-primary btn-lg" id="addUserBtn" onclick="addUser()">Add</button>
+                    </div>
 		        </div>
-	        
 	    	</div>
-	    	<!-- end form -->
-       
-        
+            
+            <!-- Configured Users Info -->
+            <div class="card mb-4">
+                 <div class="card-header bg-white font-weight-bold">
+                     Configured Users
+                 </div>
+            </div>
+            
+            <style>
+                .list-group-item {
+                    border: none; /* Remove the border from list items */
+                }
+                #userList {
+                    border: none; /* Remove the border */
+                }
+            </style>
+             
+             <!-- List of Users -->
+            <div>
+                <ul id="userList" class="mt-2 list-group">
+                    <?php if (!empty($added_users)): ?>
+                        <?php foreach ($added_users as $user): ?>
+                            <li id="<?= htmlspecialchars($user['user_name']) ?>" class="list-group-item d-flex justify-content-start align-items-center">
+                                <button type="button" class="btn btn-danger btn-sm me-3" onclick="deleteUser('<?= htmlspecialchars($user['user_name']) ?>')">
+                                    Delete
+                                </button>
+                                <span class="text-truncate" style="max-width: 80%;">
+                                    - Name: <?= htmlspecialchars($user['user_name']) ?> 
+                                    -- Security Level: 
+                                       <?php
+                                           if ($user['level'] == 0) {
+                                               echo "No auth, no priv";
+                                           } elseif ($user['level'] == 1) {
+                                               echo "auth, no priv";
+                                           } elseif ($user['level'] == 2) {
+                                               echo "auth, priv";
+                                           }
+                                       ?>
+                                    -- ACL: <?= $user['acl'] == 0 ? 'Read' : 'Read & Write'; ?>
+                                    -- Views: 
+                                    <?php
+                                       $view_ids = array_filter(explode(',', $user['views'])); // Remove empty values
+                                       if (!empty($view_ids)) {
+                                           $view_ids_string = implode(',', array_map('intval', $view_ids)); 
+                                       
+                                           // Query to select names from the snmpv3_view table where id is in the $view_ids array
+                                           $sql4 = "SELECT name FROM snmpv3_view WHERE id IN ($view_ids_string) ORDER BY id ASC";
+                                           $result4 = $con->query($sql4);
+                                       
+                                           $view_names = [];
+                                           while ($row4 = $result4->fetch_assoc()) {
+                                               $view_names[] = $row4['name'];
+                                           }
+                                       
+                                           // Display the view names
+                                           echo htmlspecialchars(implode(', ', $view_names));
+                                       } else {
+                                           echo "No views available.";
+                                       }
+                                   ?>
+                                </span>
+                            </li>
+                        <?php endforeach; ?>
+                    <?php else: ?>
+                        <li class="list-group-item text-muted">No Users available.</li>
+                    <?php endif; ?>
+                 </ul>
+            </div>
         </div>
         
     </div>
-
 
 
 <script>
@@ -358,6 +256,218 @@ if (isset($_POST['delete'])) {
         }
     }
 </script>
+
+<script>
+function checkLimit() {
+    var userList = document.getElementById("userList");
+    var addButton = document.getElementById("addUserBtn");
+    if (userList.getElementsByTagName("li").length >= 10) {
+        addButton.disabled = true;
+    } else {
+        addButton.disabled = false;
+    }
+}
+checkLimit();
+</script>    
+    
+    
+<script>
+document.getElementById("snmp_user_name").addEventListener("keypress", function(event) {
+        if (event.key === "Enter") {
+            event.preventDefault(); // Prevent form submission if inside a form
+            addUser(); // Call the function that is triggered by the button
+        }
+    });
+    
+function getCheckedViews() {
+    var checkedValues = [];
+    var checkboxes = document.querySelectorAll('input[name="items[]"]:checked');
+    
+    checkboxes.forEach(function(checkbox) {
+        checkedValues.push(checkbox.value);
+    });
+
+    return checkedValues; // Returns an array of checked values
+}   
+
+function getCheckedViewsName() {
+    var checkedViews = [];
+    
+    // Select all checked checkboxes
+    var checkboxes = document.querySelectorAll(".form-check-input:checked");
+    
+    checkboxes.forEach(function(checkbox) {
+        // Get the corresponding label text (view name)
+        var label = document.querySelector("label[for='" + checkbox.id + "']");
+        if (label) {
+            checkedViews.push(label.textContent.trim());
+        }
+    });
+
+    return checkedViews; // Returns an array of selected view names
+} 
+
+function addUser() {
+    var userList = document.getElementById("userList");
+    if (userList.getElementsByTagName("li").length >= 10) {
+        alert("You can only add up to 10 users.");
+        return;
+    }
+    
+    var noUserMessage = userList.querySelector("li");
+    if (noUserMessage && noUserMessage.textContent === "No Users available.") {
+        userList.removeChild(noUserMessage); 
+    }
+    
+    var userNameValue = document.getElementById("snmp_user_name").value.trim();
+    var selectedViews = getCheckedViews().join(","); // Convert array to a comma-separated string 
+
+    if (userNameValue === "" || selectedViews.length === 0) {
+        alert("USM Name and View are required!");
+        return; // Prevent adding empty
+    } 
+    
+    // Check if the user name already exists in the list
+    var existingUsers = userList.getElementsByTagName("li");
+    for (var i = 0; i < existingUsers.length; i++) {
+        var listItem = existingUsers[i];
+        if (listItem.id === userNameValue) {
+            alert("Error: Username '" + userNameValue + "' already exists.");
+            return; // Prevent adding duplicate user
+        }
+    }
+
+    var levelValue = document.getElementById("snmp_security_level").value.trim();
+    var aclvalue = document.getElementById("snmp_user_acl").value.trim();
+    
+    var userSecurityText = "";
+    var auth = "";
+    var auth_pass = "";
+    var priv = "";
+    var priv_pass = "";
+    if (levelValue === "1") {
+        var auth = document.getElementById("snmp_auth_algorithm").value.trim();
+        var auth_pass = document.getElementById("snmp_auth_password").value.trim();
+        userSecurityText = "auth, no priv";
+    }
+    else if (levelValue === "2") {
+        var auth = document.getElementById("snmp_auth_algorithm").value.trim();
+        var auth_pass = document.getElementById("snmp_auth_password").value.trim();
+        var priv = document.getElementById("snmp_privacy_algorithm").value.trim();
+        var priv_pass = document.getElementById("snmp_privacy_password").value.trim();
+        userSecurityText = "auth, priv";
+    }
+    else {
+        userSecurityText = "no auth, no priv";   
+    }
+    
+    var aclValueTest = aclvalue === "0" ? "Read" : "Read & Write";
+    
+    // Create a new list item for the added view
+    var listItem = document.createElement("li");
+    listItem.classList.add("list-group-item", "d-flex", "justify-content-start", "align-items-center", "mt-2");
+    listItem.id = userNameValue; // Set the ID as "userNameValue"
+    
+    var userSpan = document.createElement("span");
+    // Assigning the checked view names to a variable
+    var viewNameTest = getCheckedViewsName();
+    // Convert to a string (comma-separated) if needed
+    var viewNameString = viewNameTest.join(", ");
+    
+    userSpan.textContent = "- Name: " + userNameValue + 
+                           " -- Security Level: " + userSecurityText +
+                           " -- ACL: " + aclValueTest + 
+                           " -- Views: " + viewNameString;
+                           
+    userSpan.style.marginRight = "15px"; 
+    userSpan.style.maxWidth = "80%"; 
+    userSpan.style.overflow = "hidden";
+    userSpan.style.textOverflow = "ellipsis"; 
+    
+    // Create Delete button
+    var deleteButton = document.createElement("button");
+    deleteButton.textContent = "Delete";
+    deleteButton.type = "button";
+    deleteButton.classList.add("btn", "btn-danger", "btn-sm", "ms-2");
+    deleteButton.onclick = function () {
+        deleteUser(userNameValue); // Pass the viewName and list item to delete it
+    };
+    listItem.appendChild(deleteButton);
+    listItem.appendChild(userSpan);
+    
+    userList.appendChild(listItem);
+
+    // Send the data to the database via AJAX
+    var xhr = new XMLHttpRequest();
+    xhr.open("POST", "add_user.php", true);
+    xhr.setRequestHeader("Content-Type", "application/x-www-form-urlencoded");
+    
+    // Base parameters
+    var params = "name=" + encodeURIComponent(userNameValue) + 
+                 "&acl=" + encodeURIComponent(aclvalue) + 
+                 "&level=" + encodeURIComponent(levelValue) +
+                 "&views=" + encodeURIComponent(selectedViews);
+    if (levelValue === "1") {
+        params += "&auth=" + encodeURIComponent(auth) +
+                  "&auth_pass=" + encodeURIComponent(auth_pass);
+    }
+    else if (levelValue === "2") {
+        params += "&auth=" + encodeURIComponent(auth) +
+                  "&auth_pass=" + encodeURIComponent(auth_pass) +
+                  "&priv=" + encodeURIComponent(priv) +
+                  "&priv_pass=" + encodeURIComponent(priv_pass);
+    }
+
+    // Send the request
+    xhr.send(params);
+    
+    alert("Added a user successfully!");
+    // Clear the form fields after successfully adding the user
+    document.getElementById("snmp_user_name").value = "";
+    document.getElementById("snmp_security_level").value = "0"; // Reset security level to default
+    document.getElementById("snmp_user_acl").value = "0"; // Reset ACL to default
+    document.getElementById("snmp_auth_algorithm").value = ""; // Reset auth algorithm
+    document.getElementById("snmp_auth_password").value = ""; // Reset auth password
+    document.getElementById("snmp_privacy_algorithm").value = ""; // Reset privacy algorithm
+    document.getElementById("snmp_privacy_password").value = ""; // Reset privacy password
+
+    // If there are checkboxes for views, you can clear them as well
+    var viewCheckboxes = document.querySelectorAll("input[name='view']:checked");
+    viewCheckboxes.forEach(function (checkbox) {
+        checkbox.checked = false; // Uncheck all selected views
+    });
+}
+
+
+function deleteUser(userName) {
+    if (!confirm("Are you sure you want to delete this user?")) {
+        return;
+    }
+    var listItem = document.getElementById(userName);
+    // Make an AJAX request to delete the user
+    var xhr = new XMLHttpRequest();
+    xhr.open("POST", "delete_user.php", true);
+    xhr.setRequestHeader("Content-Type", "application/x-www-form-urlencoded");
+    xhr.onreadystatechange = function() {
+        if (xhr.readyState == 4 && xhr.status == 200) {
+            // If the user is successfully deleted from the database, remove the list item
+            if (listItem) {
+                listItem.parentNode.removeChild(listItem);
+            }
+
+            // If the list is now empty, add the "No IPs available." message
+            if (userList.children.length === 0) {
+                var noIpMessage = document.createElement("li");
+                noUserMessage.className = "list-group-item text-muted";
+                noUserMessage.textContent = "No Users available.";
+                userList.appendChild(noIpMessage);
+            }
+        }
+    };
+    xhr.send("name=" + encodeURIComponent(userName));
+}
+
+</script>  
 
 <?php $con->close(); ?>
     

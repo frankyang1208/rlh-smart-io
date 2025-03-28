@@ -1,5 +1,7 @@
 <?php require '_assets/includes/db-connection-include.php'; ?>
 
+
+
 <?php
 // We need to use sessions, so you should always start sessions using the below code.
 session_start();
@@ -13,11 +15,6 @@ if ($_SESSION['id'] == 2) { // user is the guest and can only view the overview 
 	exit();
 }
 
-
-
-
-
-
 // Try and connect using the info above.
 $con = mysqli_connect($DATABASE_HOST, $DATABASE_USER, $DATABASE_PASS, $DATABASE_NAME);
 if (mysqli_connect_errno()) {
@@ -26,38 +23,17 @@ if (mysqli_connect_errno()) {
 }
 
 // get current values for page
-$sql = "SELECT * FROM snmpv3_view FOR UPDATE;";
+$sql = "SELECT * FROM snmpv3_view;";
 $results = mysqli_query($con, $sql);
-$row = mysqli_fetch_assoc($results);
 
-
-
-// get list of configured users
-$sql2 = "SELECT * FROM snmpv3_view ORDER BY id ASC;";
-$results2 = mysqli_query($con, $sql2);
-
-
-
-if (isset($_POST['delete'])) {
-    $delete_id = $_POST['delete_id'];
-
-    // Delete query
-    $sql3 = "DELETE FROM snmpv3_view WHERE id = ?";
-    $stmt = $con->prepare($sql3);
-    $stmt->bind_param("i", $delete_id);
-    
-    if ($stmt->execute()) {
-        $_SESSION['success_message_snmp_v3a'] = 'You successfully deleted a view.'; // *** success message
-        $_SESSION['error_message_snmp_v3a'] = ''; // *** clear the error message because it was successful
-    } else {
-        $_SESSION['error_message_snmp_v3a'] = 'There was an error deleting the view.'; // add an error message to the success message
+$added_views = [];
+if ($results) {
+    while ($row = mysqli_fetch_assoc($results)) {
+        $added_views[] = $row; //  Each row is a numeric array
     }
-
-    $stmt->close();
-
-    // Redirect to refresh the page and show the updated table
-    header("Location: " . $_SERVER['PHP_SELF']);
-    exit();
+} else {
+    // Debugging: Check if query executed successfully
+    echo "Error fetching data from snmpv3_view table: " . mysqli_error($con);
 }
 ?>
 
@@ -76,133 +52,210 @@ if (isset($_POST['delete'])) {
         <?php require '_assets/includes/sidenav-include.php'; ?>
 
         <div class="content p-4">
-        	
             <h2 class="mb-4">SNMP View Configuration</h2>
-            
-            <div id="error_message_snmp" class="error_message">
-                <p>
-                    <?php
-                        $error_message_snmp = $_SESSION['error_message_snmp_v3a'];
-                        echo $error_message_snmp;
-                    ?>
-                </p>
-            </div>
-            <div id="success_message_snmp" class="success_message">
-                <p>
-                    <?php
-                        $success_message_snmp = $_SESSION['success_message_snmp_v3a'];
-                        echo $success_message_snmp;
-                        unset($_SESSION['success_message_snmp_v3a']);
-                    ?>
-                </p>
-            </div>
-            
-            <!-- info -->
-			<div class="card mb-4">
-		        <div class="card-header bg-white font-weight-bold">
-		            Configured Views
-		        </div>
-		        
-		        <div class="card-body">
-                    <p>
-                        <table id="configured_users_table" class="display" style="width:60%">
-                            <thead>
-                                <tr>
-                                    <th>&nbsp;</th>
-                                    <th>ID</th>
-                                    <th>Name</th>
-                                    <th>Type</th>
-                                    <th>OID</th>
-                                </tr>
-                            </thead>					
-                            <tbody>
-                                <?php
-                                    while($row2 = mysqli_fetch_array($results2)) {
-                                        echo '<tr>';
-                                            echo '<td style="width: 90px;">';
-                                                echo "<form method='POST' action=''>";
-                                                    echo "<input type='hidden' name='delete_id' value='" . $row2['id'] . "' />";
-                                                    echo "<input type='submit' class='btn btn-outline-danger btn-sm' name='delete' value='Delete' />";
-                                            echo "</form>";
-                                            echo '</td>';
-                                            echo '<td>';
-                                                echo $row2['id'];
-                                            echo '</td>';
-                                            echo '<td>';
-                                                echo $row2['name'];
-                                            echo '</td>';
-                                            echo '<td>';
-                                                if ($row2['type'] == 0) {
-                                                    echo 'Included';
-                                                }
-                                                else {
-                                                    echo 'Excluded';
-                                                }
-                                            echo '</td>';
-                                            echo '<td>';
-                                                echo $row2['oid'];
-                                            echo '</td>';
-                                        echo '</tr>';  
-                                    }
-                                ?>
-                            </tbody>
-                        </table>
-                    </p>
-                    
-		        </div>
-	        
-	    	</div>
-	    	<!-- end info -->
-       
-       
-           <!-- form -->
 			<div class="card mb-4">
 		        <div class="card-header bg-white font-weight-bold">
 		            Configure New View
 		        </div>
 		        
 		        <div class="card-body">
-                    
-                    <form action="_assets/admin/admin-snmp-view-config.php"  method="post">
-                        <div class="form-group row">
-		                    <label for="snmp_view_name" class="col-sm-2 col-form-label">View Name:</label>
-		                    <div class="col-sm-10">
-		                        <input type="text" maxlength="50" class="form-control" id="snmp_view_name" name="snmp_view_name" value="<?php //echo $snmp_view_name; ?>">
-		                    </div>
-		                </div>
-                        
-                        <div class="form-group row">
-		                    <label for="snmp_view_type" class="col-sm-2 col-form-label">View Type:</label>
-		                    <div class="col-sm-10">
-		                    <select class="form-control default_select" id="snmp_view_type" name="snmp_view_type">
-		                        <option id="snmp_view_type1" value="0" <?php //echo $chosen5; ?>>Included</option>
-		                        <option id="snmp_view_type2" value="1" <?php //echo $chosen6; ?>>Excluded</option>
-		                    </select>
-		                    </div>
-		                </div>
-                        
-                        <div class="form-group row">
-		                    <label for="snmp_oid" class="col-sm-2 col-form-label">OID Subtree:</label>
-		                    <div class="col-sm-10">
-		                        <input type="text" maxlength="50" class="form-control" id="snmp_oid" name="snmp_oid" value="<?php //echo $snmp_user_oid; ?>">
-		                    </div>
-		                </div>
-		               
-                        
-                        <div class="card-footer bg-white">
-                            <button type="submit" id="save_button" class="btn btn-primary btn-lg" name="submit">Save</button>
-                        </div>
-		                
-		            </form>
-		        </div>
-	        
-	    	</div>
-	    	<!-- end form -->
-       
-        
+                 <div class="form-group row">
+                     <label for="snmp_view_name" class="col-sm-2 col-form-label">View Name:</label>
+                     <div class="col-sm-10">
+                         <input type="text" maxlength="50" class="form-control" id="snmp_view_name" name="snmp_view_name" value="<?php //echo $snmp_view_name; ?>">
+                     </div>
+                 </div>
+             
+                 <div class="form-group row">
+                     <label for="snmp_view_type" class="col-sm-2 col-form-label">View Type:</label>
+                     <div class="col-sm-10">
+                         <select class="form-control default_select" id="snmp_view_type" name="snmp_view_type">
+                             <option id="snmp_view_type1" value="0" <?php //echo $chosen5; ?>>Included</option>
+                             <option id="snmp_view_type2" value="1" <?php //echo $chosen6; ?>>Excluded</option>
+                         </select>
+                     </div>
+                 </div>
+             
+                 <div class="form-group row">
+                     <label for="snmp_oid" class="col-sm-2 col-form-label">OID Subtree:</label>
+                     <div class="col-sm-10">
+                         <input type="text" maxlength="90" class="form-control" id="snmp_oid" name="snmp_oid" value="<?php //echo $snmp_user_oid; ?>">
+                     </div>
+                 </div>
+             
+                 <div class="card-footer bg-white">
+                     <button type="button" class="btn btn-primary btn-lg" id="addViewBtn" onclick="addView()">Add</button>
+                 </div>
+            </div>
+             
+            <!-- Configured Views Info -->
+            <div class="card mb-4">
+                 <div class="card-header bg-white font-weight-bold">
+                     Configured Views
+                 </div>
+            </div>
+            
+            <style>
+                .list-group-item {
+                    border: none; /* Remove the border from list items */
+                }
+                #viewList {
+                    border: none; /* Remove the border */
+                }
+            </style>
+             
+            <!-- List of Views -->
+            <div>
+                 <ul id="viewList" class="card mb-4">
+                     <?php if (!empty($added_views)): ?>
+                         <?php foreach ($added_views as $view): ?>
+                             <li id="<?= htmlspecialchars($view['name']) ?>" class="list-group-item d-flex justify-content-start align-items-center">
+                                 <button type="button" class="btn btn-danger btn-sm me-3" onclick="deleteView('<?= htmlspecialchars($view['name']) ?>')">
+                                     Delete
+                                 </button>
+                                 <span class="text-truncate" style="max-width: 80%;">
+                                     - Name: <?= htmlspecialchars($view['name']) ?> 
+                                     - Type: <?= $view['type'] == 0 ? 'Included' : 'Excluded'; ?>
+                                     - OID: <?= htmlspecialchars($view['oid']) ?>
+                                 </span>
+                             </li>
+                         <?php endforeach; ?>
+                     <?php else: ?>
+                         <li class="list-group-item text-muted">No Views available.</li>
+                     <?php endif; ?>
+                 </ul>
+            </div>
         </div>
         
     </div>
+    
+<script>
+function checkLimit() {
+    var viewList = document.getElementById("viewList");
+    var addButton = document.getElementById("addViewBtn");
+    if (viewList.getElementsByTagName("li").length >= 5) {
+        addButton.disabled = true;
+    } else {
+        addButton.disabled = false;
+    }
+}
+checkLimit();
+</script>    
+    
+    
+<script>
+document.getElementById("snmp_oid").addEventListener("keypress", function(event) {
+        if (event.key === "Enter") {
+            event.preventDefault(); // Prevent form submission if inside a form
+            addView(); // Call the function that is triggered by the button
+        }
+    });
+
+function addView() {
+    var viewList = document.getElementById("viewList");
+    if (viewList.getElementsByTagName("li").length >= 5) {
+        alert("You can only add up to 5 views.");
+        return;
+    }
+    
+    var noViewMessage = viewList.querySelector("li");
+    if (noViewMessage && noViewMessage.textContent === "No Views available.") {
+        viewList.removeChild(noViewMessage); 
+    }
+    
+    var viewNameValue = document.getElementById("snmp_view_name").value.trim();
+    var viewTypeValue = document.getElementById("snmp_view_type").value.trim();
+    var snmpOidValue = document.getElementById("snmp_oid").value.trim();
+    
+    if (viewNameValue === "" || snmpOidValue === "") {
+        alert("Name and OID are required!");
+        return; // Prevent adding empty
+    }
+    
+    // Check if the user name already exists in the list
+    var existingViews = viewList.getElementsByTagName("li");
+    for (var i = 0; i < existingViews.length; i++) {
+        var listItem = existingViews[i];
+        if (listItem.id === viewNameValue) {
+            alert("Error: View '" + viewNameValue + "' already exists.");
+            return; // Prevent adding duplicate user
+        }
+    }
+    
+    // Create a new list item for the added view
+    var listItem = document.createElement("li");
+    listItem.classList.add("list-group-item", "d-flex", "justify-content-start", "align-items-center", "mt-2");
+    listItem.id = viewNameValue; // Set the ID as "viewNameValue"
+    
+    var viewSpan = document.createElement("span");
+    var viewTypeText = (viewTypeValue == 0) ? "Included" : "Excluded";
+    viewSpan.textContent = "- Name: " + viewNameValue + " - Type: " + viewTypeText + " - OID: " + snmpOidValue;
+    viewSpan.style.marginRight = "15px"; // Adjust spacing between the OID and Delete button
+    viewSpan.style.maxWidth = "80%"; // Adjust max width for text overflow handling
+    viewSpan.style.overflow = "hidden";
+    viewSpan.style.display = "inline-block"; // Use inline-block for the element
+    viewSpan.style.textOverflow = "ellipsis"; // Add ellipsis if content overflows
+    
+    // Create Delete button
+    var deleteButton = document.createElement("button");
+    deleteButton.textContent = "Delete";
+    deleteButton.type = "button";
+    deleteButton.classList.add("btn", "btn-danger", "btn-sm", "ms-2");
+    deleteButton.onclick = function () {
+        deleteView(viewNameValue); // Pass the viewName and list item to delete it
+    };
+    listItem.appendChild(deleteButton);
+    listItem.appendChild(viewSpan);
+    
+    viewList.appendChild(listItem);
+
+    // Send the data to the database via AJAX
+    var xhr = new XMLHttpRequest();
+    xhr.open("POST", "add_view.php", true);
+    xhr.setRequestHeader("Content-Type", "application/x-www-form-urlencoded");
+    
+    // Create request body
+    var params = "name=" + encodeURIComponent(viewNameValue) + "&type=" + encodeURIComponent(viewTypeValue) + "&oid=" + encodeURIComponent(snmpOidValue);
+    // Send the request
+    xhr.send(params);
+
+    // Clear the input fields after submission
+    viewName.value = "";
+    snmpOid.value = "";
+}
+
+
+function deleteView(viewNameValue) {
+    // Find the list item (li) for the IP
+    var listItem = document.getElementById(viewNameValue);
+    
+    // Send the IP to be deleted from the database via AJAX
+    var xhr = new XMLHttpRequest();
+    xhr.open("POST", "delete_view.php", true);
+    xhr.setRequestHeader("Content-Type", "application/x-www-form-urlencoded");
+    xhr.onreadystatechange = function() {
+        if (xhr.readyState == 4 && xhr.status == 200) {
+            // If the IP is successfully deleted from the database, remove the list item
+            if (listItem) {
+                listItem.parentNode.removeChild(listItem);
+            }
+
+            // If the list is now empty, add the "No IPs available." message
+            if (viewList.children.length === 0) {
+                var noIpMessage = document.createElement("li");
+                noViewMessage.className = "list-group-item text-muted";
+                noViewMessage.textContent = "No Views available.";
+                viewList.appendChild(noIpMessage);
+            }
+        }
+    };
+    xhr.send("name=" + encodeURIComponent(viewNameValue));
+}
+
+</script>    
+    
+    
+    
 
 <?php $con->close(); ?>
     

@@ -93,7 +93,7 @@ else {
 
         <div class="content p-4">
         	
-            <h2 class="mb-4">Input Configuration</h2>
+            <h2 class="mb-4">Input 7 Configuration</h2>
             
             <div id="error_message_input_7" class="error_message">
                 <p>
@@ -115,10 +115,6 @@ else {
             
             <!-- form -->
 			<div class="card mb-4">
-		        <div class="card-header bg-white font-weight-bold">
-		            Input 7
-		        </div>
-		        
 		        <div class="card-body">
  		            <form action="_assets/admin/admin-input-7.php"  method="post">
 		                <div class="form-group row">

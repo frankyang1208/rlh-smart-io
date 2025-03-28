@@ -1552,26 +1552,32 @@ handle_identityCopper(netsnmp_mib_handler *handler,
         case MODE_GET:
             flag = mysql_query(&mysql, "select userid from network where id=2;");
             if (flag) {
-                    netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                    ret = SNMP_ERR_NOACCESS;
-                    break;
-              }
-              res = mysql_store_result(&mysql);
+                  netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                  ret = SNMP_ERR_NOACCESS;
+                  break;
+            }
+            res = mysql_store_result(&mysql);
             
-              if (res != NULL) {
-                  row = mysql_fetch_row(res);
-                  if (row[0] != NULL) {
-                      if (strlen(row[0]) > 99) {
-                          mysql_free_result(res);
-                          netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
-                          ret = SNMP_ERR_WRONGLENGTH;
-                            }
-                      strcpy(identity, row[0]);
+            if (res != NULL) {
+                row = mysql_fetch_row(res);
+                if (row[0] != NULL) {
+                    if (strlen(row[0]) > 99) {
+                        mysql_free_result(res);
+                        netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
+                        ret = SNMP_ERR_WRONGLENGTH;
+                    }
+                    strcpy(identity, row[0]);
                     snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,
-                                       identity,
-                                       strlen(identity));
+                                     identity,
+                                     strlen(identity));
                 }
-                //mysql_free_result(res);
+                else {
+                    strcpy(identity, "");
+                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,
+                                     identity,
+                                     strlen(identity));    
+                }
+              //mysql_free_result(res);
             }
             mysql_free_result(res);
             break;
@@ -1590,7 +1596,7 @@ handle_identityCopper(netsnmp_mib_handler *handler,
             break;
 
         case MODE_SET_ACTION:
-            if (requests->requestvb->val_len > 40) {
+            if (requests->requestvb->val_len > 99) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
                 ret = SNMP_ERR_WRONGVALUE;
                 break;
@@ -1742,26 +1748,30 @@ handle_privateKeyPasswordCopper(netsnmp_mib_handler *handler,
         case MODE_GET:
             flag = mysql_query(&mysql, "select priv_pass from network where id=2;");
             if (flag) {
-                    netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                    ret = SNMP_ERR_NOACCESS;
-                    break;
-              }
-              res = mysql_store_result(&mysql);
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                ret = SNMP_ERR_NOACCESS;
+                break;
+            }
+            res = mysql_store_result(&mysql);
             
-              if (res != NULL) {
-                  row = mysql_fetch_row(res);
-                  if (row[0] != NULL) {
-                      if (strlen(row[0]) > 99) {
-                          mysql_free_result(res);
-                          netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
-                          ret = SNMP_ERR_WRONGLENGTH;
-                            }
-                      strcpy(pass, row[0]);
+            if (res != NULL) {
+                row = mysql_fetch_row(res);
+                if (row[0] != NULL) {
+                    if (strlen(row[0]) > 99) {
+                        mysql_free_result(res);
+                        netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
+                        ret = SNMP_ERR_WRONGLENGTH;
+                    }
+                    strcpy(pass, row[0]);
                     snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,
-                                       pass,
-                                       strlen(pass));
+                                     pass,
+                                     strlen(pass));
+                } else {
+                    // Handle NULL case
+                    strcpy(pass, "");  // Set pass to an empty string
+                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR, pass, 0);
                 }
-                //mysql_free_result(res);
+              //mysql_free_result(res);
             }
             mysql_free_result(res);
             break;
@@ -1780,7 +1790,7 @@ handle_privateKeyPasswordCopper(netsnmp_mib_handler *handler,
             break;
 
         case MODE_SET_ACTION:
-            if (requests->requestvb->val_len > 40) {
+            if (requests->requestvb->val_len > 99) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
                 ret = SNMP_ERR_WRONGVALUE;
                 break;
@@ -1840,26 +1850,29 @@ handle_anonymousIdentityCopper(netsnmp_mib_handler *handler,
         case MODE_GET:
             flag = mysql_query(&mysql, "select anonymous from network where id=2;");
             if (flag) {
-                    netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                    ret = SNMP_ERR_NOACCESS;
-                    break;
-              }
-              res = mysql_store_result(&mysql);
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                ret = SNMP_ERR_NOACCESS;
+                break;
+            }
+            res = mysql_store_result(&mysql);
             
-              if (res != NULL) {
-                  row = mysql_fetch_row(res);
-                  if (row[0] != NULL) {
-                      if (strlen(row[0]) > 99) {
-                          mysql_free_result(res);
-                          netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
-                          ret = SNMP_ERR_WRONGLENGTH;
-                            }
-                      strcpy(anonymous, row[0]);
+            if (res != NULL) {
+                row = mysql_fetch_row(res);
+                if (row[0] != NULL) {
+                    if (strlen(row[0]) > 99) {
+                        mysql_free_result(res);
+                        netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
+                        ret = SNMP_ERR_WRONGLENGTH;
+                    }
+                    strcpy(anonymous, row[0]);
                     snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,
-                                       anonymous,
-                                       strlen(anonymous));
+                                     anonymous,
+                                     strlen(anonymous));
+                } else {
+                    // Handle NULL case
+                    strcpy(anonymous, "");  // Set anonymous to an empty string
+                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR, anonymous, 0);
                 }
-                //mysql_free_result(res);
             }
             mysql_free_result(res);
             break;
@@ -2789,9 +2802,6 @@ handle_ieee8021xFiber(netsnmp_mib_handler *handler,
             break;
 
         case MODE_SET_RESERVE2:
-            if (0) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_RESOURCEUNAVAILABLE);
-            }
             break;
 
         case MODE_SET_FREE:
@@ -2973,24 +2983,30 @@ handle_identityFiber(netsnmp_mib_handler *handler,
         case MODE_GET:
             flag = mysql_query(&mysql, "select userid from network where id=1;");
             if (flag) {
-                    netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                    ret = SNMP_ERR_NOACCESS;
-                    break;
-              }
-              res = mysql_store_result(&mysql);
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                ret = SNMP_ERR_NOACCESS;
+                break;
+            }
+            res = mysql_store_result(&mysql);
             
-              if (res != NULL) {
-                  row = mysql_fetch_row(res);
-                  if (row[0] != NULL) {
-                      if (strlen(row[0]) > 99) {
-                          mysql_free_result(res);
-                          netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
-                          ret = SNMP_ERR_WRONGLENGTH;
-                            }
-                      strcpy(identity, row[0]);
+            if (res != NULL) {
+                row = mysql_fetch_row(res);
+                if (row[0] != NULL) {
+                    if (strlen(row[0]) > 99) {
+                        mysql_free_result(res);
+                        netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
+                        ret = SNMP_ERR_WRONGLENGTH;
+                    }
+                    strcpy(identity, row[0]);
                     snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,
-                                       identity,
-                                       strlen(identity));
+                                     identity,
+                                     strlen(identity));
+                }
+                else {
+                    strcpy(identity, "");
+                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,
+                                     identity,
+                                     strlen(identity));    
                 }
                 //mysql_free_result(res);
             }
@@ -3011,7 +3027,7 @@ handle_identityFiber(netsnmp_mib_handler *handler,
             break;
 
         case MODE_SET_ACTION:
-            if (requests->requestvb->val_len > 40) {
+            if (requests->requestvb->val_len > 99) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
                 ret = SNMP_ERR_WRONGVALUE;
                 break;
@@ -3162,26 +3178,32 @@ handle_privateKeyPasswordFiber(netsnmp_mib_handler *handler,
         case MODE_GET:
             flag = mysql_query(&mysql, "select priv_pass from network where id=1;");
             if (flag) {
-                    netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                    ret = SNMP_ERR_NOACCESS;
-                    break;
-              }
-              res = mysql_store_result(&mysql);
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                ret = SNMP_ERR_NOACCESS;
+                break;
+            }
+            res = mysql_store_result(&mysql);
             
-              if (res != NULL) {
-                  row = mysql_fetch_row(res);
-                  if (row[0] != NULL) {
-                      if (strlen(row[0]) > 99) {
-                          mysql_free_result(res);
-                          netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
-                          ret = SNMP_ERR_WRONGLENGTH;
-                            }
-                      strcpy(pass, row[0]);
+            if (res != NULL) {
+                row = mysql_fetch_row(res);
+                if (row[0] != NULL) {
+                    if (strlen(row[0]) > 99) {
+                        mysql_free_result(res);
+                        netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
+                        ret = SNMP_ERR_WRONGLENGTH;
+                    }
+                    strcpy(pass, row[0]);
                     snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,
-                                       pass,
-                                       strlen(pass));
+                                     pass,
+                                     strlen(pass));
                 }
-                //mysql_free_result(res);
+                else {
+                    strcpy(pass, "");
+                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,
+                                     pass,
+                                     strlen(pass));    
+                }
+              //mysql_free_result(res);
             }
             mysql_free_result(res);
             break;
@@ -3200,7 +3222,7 @@ handle_privateKeyPasswordFiber(netsnmp_mib_handler *handler,
             break;
 
         case MODE_SET_ACTION:
-            if (requests->requestvb->val_len > 40) {
+            if (requests->requestvb->val_len > 99) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
                 ret = SNMP_ERR_WRONGVALUE;
                 break;
@@ -3260,26 +3282,32 @@ handle_anonymousIdentityFiber(netsnmp_mib_handler *handler,
         case MODE_GET:
             flag = mysql_query(&mysql, "select anonymous from network where id=1;");
             if (flag) {
-                    netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                    ret = SNMP_ERR_NOACCESS;
-                    break;
-              }
-              res = mysql_store_result(&mysql);
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                ret = SNMP_ERR_NOACCESS;
+                break;
+            }
+            res = mysql_store_result(&mysql);
             
-              if (res != NULL) {
-                  row = mysql_fetch_row(res);
-                  if (row[0] != NULL) {
-                      if (strlen(row[0]) > 99) {
-                          mysql_free_result(res);
-                          netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
-                          ret = SNMP_ERR_WRONGLENGTH;
-                            }
-                      strcpy(anonymous, row[0]);
+            if (res != NULL) {
+                row = mysql_fetch_row(res);
+                if (row[0] != NULL) {
+                    if (strlen(row[0]) > 99) {
+                        mysql_free_result(res);
+                        netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
+                        ret = SNMP_ERR_WRONGLENGTH;
+                    }
+                    strcpy(anonymous, row[0]);
                     snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,
-                                       anonymous,
-                                       strlen(anonymous));
+                                     anonymous,
+                                     strlen(anonymous));
                 }
-                //mysql_free_result(res);
+                else {
+                    strcpy(anonymous, "");
+                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,
+                                     anonymous,
+                                     strlen(anonymous));    
+                }
+              //mysql_free_result(res);
             }
             mysql_free_result(res);
             break;
@@ -3396,9 +3424,6 @@ handle_innerAuthenticationMethodFiber(netsnmp_mib_handler *handler,
             break;
 
         case MODE_SET_RESERVE2:
-            if (0) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_RESOURCEUNAVAILABLE);
-            }
             break;
 
         case MODE_SET_FREE:
@@ -4054,6 +4079,12 @@ handle_hostName(netsnmp_mib_handler *handler,
                                      hostname,
                                      strlen(hostname));
                 }
+                else {
+                    strcpy(hostname, "");
+                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,
+                                     hostname,
+                                     strlen(hostname));    
+                }
               //mysql_free_result(res);
             }
             mysql_free_result(res);
@@ -4159,9 +4190,6 @@ handle_httpEnable(netsnmp_mib_handler *handler,
             break;
 
         case MODE_SET_RESERVE2:
-            if (0) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_RESOURCEUNAVAILABLE);
-            }
             break;
 
         case MODE_SET_FREE:
@@ -4347,9 +4375,6 @@ handle_httpsEnable(netsnmp_mib_handler *handler,
             break;
 
         case MODE_SET_RESERVE2:
-            if (0) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_RESOURCEUNAVAILABLE);
-            }
             break;
 
         case MODE_SET_FREE:
@@ -4443,9 +4468,6 @@ handle_httpsPort(netsnmp_mib_handler *handler,
             break;
 
         case MODE_SET_RESERVE2:
-            if (0) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_RESOURCEUNAVAILABLE);
-            }
             break;
 
         case MODE_SET_FREE:
@@ -4510,26 +4532,32 @@ handle_webServerName(netsnmp_mib_handler *handler,
         case MODE_GET:
             flag = mysql_query(&mysql, "select anonywebserver_name from web ;");
             if (flag) {
-                    netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                    ret = SNMP_ERR_NOACCESS;
-                    break;
-              }
-              res = mysql_store_result(&mysql);
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                ret = SNMP_ERR_NOACCESS;
+                break;
+            }
+            res = mysql_store_result(&mysql);
             
-              if (res != NULL) {
-                  row = mysql_fetch_row(res);
-                  if (row[0] != NULL) {
-                      if (strlen(row[0]) > 99) {
-                          mysql_free_result(res);
-                          netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
-                          ret = SNMP_ERR_WRONGLENGTH;
-                            }
-                      strcpy(webserver, row[0]);
+            if (res != NULL) {
+                row = mysql_fetch_row(res);
+                if (row[0] != NULL) {
+                    if (strlen(row[0]) > 99) {
+                        mysql_free_result(res);
+                        netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
+                        ret = SNMP_ERR_WRONGLENGTH;
+                    }
+                    strcpy(webserver, row[0]);
                     snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,
-                                       webserver,
-                                       strlen(webserver));
+                                     webserver,
+                                     strlen(webserver));
                 }
-                //mysql_free_result(res);
+                else {
+                    strcpy(webserver, "");
+                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,
+                                     webserver,
+                                     strlen(webserver));    
+                }
+              //mysql_free_result(res);
             }
             mysql_free_result(res);
             break;
@@ -4632,9 +4660,6 @@ handle_accessMethod(netsnmp_mib_handler *handler,
             break;
 
         case MODE_SET_RESERVE2:
-            if (0) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_RESOURCEUNAVAILABLE);
-            }
             break;
 
         case MODE_SET_FREE:
@@ -4703,26 +4728,32 @@ handle_radiusServer(netsnmp_mib_handler *handler,
         case MODE_GET:
             flag = mysql_query(&mysql, "select ip from radius_server ;");
             if (flag) {
-                    netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                    ret = SNMP_ERR_NOACCESS;
-                    break;
-              }
-              res = mysql_store_result(&mysql);
+                  netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                  ret = SNMP_ERR_NOACCESS;
+                  break;
+            }
+            res = mysql_store_result(&mysql);
             
-              if (res != NULL) {
-                  row = mysql_fetch_row(res);
-                  if (row[0] != NULL) {
-                      if (strlen(row[0]) > 99) {
-                          mysql_free_result(res);
-                          netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
-                          ret = SNMP_ERR_WRONGLENGTH;
-                            }
-                      strcpy(radiusServer, row[0]);
+            if (res != NULL) {
+                row = mysql_fetch_row(res);
+                if (row[0] != NULL) {
+                    if (strlen(row[0]) > 49) {
+                        mysql_free_result(res);
+                        netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
+                        ret = SNMP_ERR_WRONGLENGTH;
+                    }
+                    strcpy(radiusServer, row[0]);
                     snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,
-                                       radiusServer,
-                                       strlen(radiusServer));
+                                     radiusServer,
+                                     strlen(radiusServer));
                 }
-                //mysql_free_result(res);
+                else {
+                    strcpy(radiusServer, "");
+                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,
+                                     radiusServer,
+                                     strlen(radiusServer));    
+                }
+              //mysql_free_result(res);
             }
             mysql_free_result(res);
             break;
@@ -4741,7 +4772,7 @@ handle_radiusServer(netsnmp_mib_handler *handler,
             break;
 
         case MODE_SET_ACTION:
-            if (requests->requestvb->val_len > 99) {
+            if (requests->requestvb->val_len > 49) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
                 ret = SNMP_ERR_WRONGVALUE;
                 break;
@@ -4799,26 +4830,32 @@ handle_sharedSecret(netsnmp_mib_handler *handler,
         case MODE_GET:
             flag = mysql_query(&mysql, "select shared_key from radius_server ;");
             if (flag) {
-                    netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                    ret = SNMP_ERR_NOACCESS;
-                    break;
-              }
-              res = mysql_store_result(&mysql);
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                ret = SNMP_ERR_NOACCESS;
+                break;
+            }
+            res = mysql_store_result(&mysql);
             
-              if (res != NULL) {
-                  row = mysql_fetch_row(res);
-                  if (row[0] != NULL) {
-                      if (strlen(row[0]) > 249) {
-                          mysql_free_result(res);
-                          netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
-                          ret = SNMP_ERR_WRONGLENGTH;
-                            }
-                      strcpy(shared_key, row[0]);
+            if (res != NULL) {
+                row = mysql_fetch_row(res);
+                if (row[0] != NULL) {
+                    if (strlen(row[0]) > 249) {
+                        mysql_free_result(res);
+                        netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
+                        ret = SNMP_ERR_WRONGLENGTH;
+                    }
+                    strcpy(shared_key, row[0]);
                     snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,
-                                       shared_key,
-                                       strlen(shared_key));
+                                     shared_key,
+                                     strlen(shared_key));
                 }
-                //mysql_free_result(res);
+                else {
+                    strcpy(shared_key, "");
+                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,
+                                     shared_key,
+                                     strlen(shared_key));    
+                }
+              //mysql_free_result(res);
             }
             mysql_free_result(res);
             break;
@@ -4895,24 +4932,30 @@ handle_nasIdentifier(netsnmp_mib_handler *handler,
         case MODE_GET:
             flag = mysql_query(&mysql, "select nas_id from radius_server ;");
             if (flag) {
-                    netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                    ret = SNMP_ERR_NOACCESS;
-                    break;
-              }
-              res = mysql_store_result(&mysql);
+                  netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                  ret = SNMP_ERR_NOACCESS;
+                  break;
+            }
+            res = mysql_store_result(&mysql);
             
-              if (res != NULL) {
-                  row = mysql_fetch_row(res);
-                  if (row[0] != NULL) {
-                      if (strlen(row[0]) > 49) {
-                          mysql_free_result(res);
-                          netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
-                          ret = SNMP_ERR_WRONGLENGTH;
-                            }
-                      strcpy(nasid, row[0]);
+            if (res != NULL) {
+                row = mysql_fetch_row(res);
+                if (row[0] != NULL) {
+                    if (strlen(row[0]) > 49) {
+                        mysql_free_result(res);
+                        netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
+                        ret = SNMP_ERR_WRONGLENGTH;
+                    }
+                    strcpy(nasid, row[0]);
                     snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,
-                                       nasid,
-                                       strlen(nasid));
+                                     nasid,
+                                     strlen(nasid));
+                }
+                else {
+                    strcpy(nasid, "");
+                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,
+                                     nasid,
+                                     strlen(nasid));    
                 }
                 //mysql_free_result(res);
             }
@@ -5210,9 +5253,6 @@ handle_webServerConfig(netsnmp_mib_handler *handler,
             break;
 
         case MODE_SET_RESERVE2:
-            if (0) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_RESOURCEUNAVAILABLE);
-            }
             break;
 
         case MODE_SET_FREE:
@@ -5231,11 +5271,7 @@ handle_webServerConfig(netsnmp_mib_handler *handler,
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
-            } else {
-                 //execute_shell_cmd("reconfig --speed");//, result);
-                 //sprintf(sql_w, "update updated set web=1;", value);
-                 //mysql_query(&mysql,sql_w);
-            }
+            } 
             break;
 
         case MODE_SET_COMMIT:
@@ -5282,26 +5318,32 @@ handle_emailServer(netsnmp_mib_handler *handler,
         case MODE_GET:
             flag = mysql_query(&mysql, "select server from email_cnf ;");
             if (flag) {
-                    netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                    ret = SNMP_ERR_NOACCESS;
-                    break;
-              }
-              res = mysql_store_result(&mysql);
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                ret = SNMP_ERR_NOACCESS;
+                break;
+            }
+            res = mysql_store_result(&mysql);
             
-              if (res != NULL) {
-                  row = mysql_fetch_row(res);
-                  if (row[0] != NULL) {
-                      if (strlen(row[0]) > 99) {
-                          mysql_free_result(res);
-                          netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
-                          ret = SNMP_ERR_WRONGLENGTH;
-                            }
-                      strcpy(server, row[0]);
+            if (res != NULL) {
+                row = mysql_fetch_row(res);
+                if (row[0] != NULL) {
+                    if (strlen(row[0]) > 99) {
+                        mysql_free_result(res);
+                        netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
+                        ret = SNMP_ERR_WRONGLENGTH;
+                    }
+                    strcpy(server, row[0]);
                     snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,
-                                       server,
-                                       strlen(server));
+                                     server,
+                                     strlen(server));
                 }
-                //mysql_free_result(res);
+                else {
+                    strcpy(server, "");
+                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,
+                                     server,
+                                     strlen(server));    
+                }
+              //mysql_free_result(res);
             }
             mysql_free_result(res);
             break;
@@ -5320,7 +5362,7 @@ handle_emailServer(netsnmp_mib_handler *handler,
             break;
 
         case MODE_SET_ACTION:
-            if (requests->requestvb->val_len > 40) {
+            if (requests->requestvb->val_len > 99) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
                 ret = SNMP_ERR_WRONGVALUE;
                 break;
@@ -5593,6 +5635,12 @@ handle_emailUsername(netsnmp_mib_handler *handler,
                                        user,
                                        strlen(user));
                 }
+                else {
+                    strcpy(user, "");
+                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,
+                                       user,
+                                       strlen(user));    
+                }
                // mysql_free_result(res);
             }
             mysql_free_result(res);
@@ -5612,7 +5660,7 @@ handle_emailUsername(netsnmp_mib_handler *handler,
             break;
 
         case MODE_SET_ACTION:
-            if (requests->requestvb->val_len > 40) {
+            if (requests->requestvb->val_len > 99) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
                 ret = SNMP_ERR_WRONGLENGTH;
             }
@@ -5673,25 +5721,31 @@ handle_emailFrom(netsnmp_mib_handler *handler,
         case MODE_GET:
             flag = mysql_query(&mysql, "select sender from email_cnf ;");
             if (flag) {
-                    netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                    ret = SNMP_ERR_NOACCESS;
-                    break;
-              }
-              res = mysql_store_result(&mysql);
+                  netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                  ret = SNMP_ERR_NOACCESS;
+                  break;
+            }
+            res = mysql_store_result(&mysql);
             
-              if (res != NULL) {
-                  row = mysql_fetch_row(res);
-                  if (row[0] != NULL) {
-                      if (strlen(row[0]) > 99) {
-                          netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
-                          ret = SNMP_ERR_WRONGLENGTH;
-                            }
-                      strcpy(from, row[0]);
+            if (res != NULL) {
+                row = mysql_fetch_row(res);
+                if (row[0] != NULL) {
+                    if (strlen(row[0]) > 99) {
+                        netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
+                        ret = SNMP_ERR_WRONGLENGTH;
+                    }
+                    strcpy(from, row[0]);
                     snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,
-                                       from,
-                                       strlen(from));
+                                     from,
+                                     strlen(from));
                 }
-                //mysql_free_result(res);
+                else {
+                    strcpy(from, "");
+                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,
+                                     from,
+                                     strlen(from));
+                }
+              //mysql_free_result(res);
             }
             mysql_free_result(res);
             break;
@@ -5710,7 +5764,7 @@ handle_emailFrom(netsnmp_mib_handler *handler,
             break;
 
         case MODE_SET_ACTION:
-            if (requests->requestvb->val_len > 40) {
+            if (requests->requestvb->val_len > 99) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
                 ret = SNMP_ERR_WRONGLENGTH;
             }
@@ -5782,10 +5836,17 @@ handle_emailTo(netsnmp_mib_handler *handler,
                           ret = SNMP_ERR_WRONGLENGTH;
                           break;
                     }
-                     strcpy(receiver, row[0]);
+                    strcpy(receiver, row[0]);
                     snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,
                                        receiver,
                                        strlen(receiver));
+                }
+                else {
+                    strcpy(receiver, "");
+                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,
+                                       receiver,
+                                       strlen(receiver));    
+                    
                 }
                 //mysql_free_result(res);
             }
@@ -5806,7 +5867,7 @@ handle_emailTo(netsnmp_mib_handler *handler,
             break;
 
         case MODE_SET_ACTION:
-            if (requests->requestvb->val_len > 40) {
+            if (requests->requestvb->val_len > 199) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
                 ret = SNMP_ERR_WRONGVALUE;
                 break;
@@ -5876,11 +5937,17 @@ handle_emailCc(netsnmp_mib_handler *handler,
                         mysql_free_result(res);
                         netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
                         ret = SNMP_ERR_WRONGLENGTH;
-                          }
+                    }
                     strcpy(cc, row[0]);
                     snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,
                                           cc,
                                           strlen(cc));
+                }
+                else {
+                    strcpy(cc, "");
+                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,
+                                          cc,
+                                          strlen(cc));    
                 }
                 //mysql_free_result(res);
             }
@@ -5901,7 +5968,7 @@ handle_emailCc(netsnmp_mib_handler *handler,
             break;
 
         case MODE_SET_ACTION:
-            if (requests->requestvb->val_len > 40) {
+            if (requests->requestvb->val_len > 199) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
                 ret = SNMP_ERR_WRONGVALUE;
                 break;
@@ -6164,26 +6231,32 @@ handle_ntpServer1(netsnmp_mib_handler *handler,
         case MODE_GET:
             flag = mysql_query(&mysql, "select primary_ntpserver from ntp ;");
             if (flag) {
-                    netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                    ret = SNMP_ERR_NOACCESS;
-                    break;
-              }
-              res = mysql_store_result(&mysql);
-              if (res != NULL) {
-                  row = mysql_fetch_row(res);
-                  if (row[0] != NULL) {
-                      if (strlen(row[0]) > 99) {
-                          mysql_free_result(res);
-                          netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
-                          ret = SNMP_ERR_WRONGLENGTH;
-                          break;
-                            }
-                      strcpy(primaryServer, row[0]);
+                  netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                  ret = SNMP_ERR_NOACCESS;
+                  break;
+            }
+            res = mysql_store_result(&mysql);
+            if (res != NULL) {
+                row = mysql_fetch_row(res);
+                if (row[0] != NULL) {
+                    if (strlen(row[0]) > 99) {
+                        mysql_free_result(res);
+                        netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
+                        ret = SNMP_ERR_WRONGLENGTH;
+                        break;
+                    }
+                    strcpy(primaryServer, row[0]);
                     snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,
-                                       primaryServer,
-                                       strlen(primaryServer));
-                } 
-                //mysql_free_result(res);                    
+                                     primaryServer,
+                                     strlen(primaryServer));
+                }
+                else {
+                    strcpy(primaryServer, "");
+                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,
+                                     primaryServer,
+                                     strlen(primaryServer));    
+                }
+              //mysql_free_result(res);                    
             }
             mysql_free_result(res);
             break;
@@ -6202,7 +6275,7 @@ handle_ntpServer1(netsnmp_mib_handler *handler,
             break;
 
         case MODE_SET_ACTION:
-            if (requests->requestvb->val_len > 40) {
+            if (requests->requestvb->val_len > 99) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
                 ret = SNMP_ERR_WRONGVALUE;
                 break;
@@ -6266,26 +6339,32 @@ handle_ntpServer2(netsnmp_mib_handler *handler,
         case MODE_GET:
             flag = mysql_query(&mysql, "select secondary_ntpserver from ntp ;");
             if (flag) {
-                    netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                    ret = SNMP_ERR_NOACCESS;
-                    break;
-              }
-              res = mysql_store_result(&mysql);
-              if (res != NULL) {
-                  row = mysql_fetch_row(res);
-                  if (row[0] != NULL) {
-                      if (strlen(row[0]) > 99) {
-                          mysql_free_result(res);
-                          netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
-                          ret = SNMP_ERR_WRONGLENGTH;
-                          break;
-                            }
-                      strcpy(primaryServer, row[0]);
+                  netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                  ret = SNMP_ERR_NOACCESS;
+                  break;
+            }
+            res = mysql_store_result(&mysql);
+            if (res != NULL) {
+                row = mysql_fetch_row(res);
+                if (row[0] != NULL) {
+                    if (strlen(row[0]) > 99) {
+                        mysql_free_result(res);
+                        netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
+                        ret = SNMP_ERR_WRONGLENGTH;
+                        break;
+                    }
+                    strcpy(primaryServer, row[0]);
                     snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,
-                                       primaryServer,
-                                       strlen(primaryServer));
+                                     primaryServer,
+                                     strlen(primaryServer));
                 } 
-                //mysql_free_result(res);                    
+                else {
+                    strcpy(primaryServer, "");
+                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,
+                                     primaryServer,
+                                     strlen(primaryServer));
+                }
+              //mysql_free_result(res);                    
             }
             mysql_free_result(res);
             break;
@@ -6304,7 +6383,7 @@ handle_ntpServer2(netsnmp_mib_handler *handler,
             break;
 
         case MODE_SET_ACTION:
-            if (requests->requestvb->val_len > 40) {
+            if (requests->requestvb->val_len > 99) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
                 ret = SNMP_ERR_WRONGVALUE;
                 break;
@@ -7042,26 +7121,26 @@ handle_readCommunity(netsnmp_mib_handler *handler,
         case MODE_GET:
             flag = mysql_query(&mysql, "select readcomm from snmpv2 ;");
             if (flag) {
-                    netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                    ret = SNMP_ERR_NOACCESS;
-                    break;
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                ret = SNMP_ERR_NOACCESS;
+                break;
+            }
+            res = mysql_store_result(&mysql);
+            if (res != NULL) {
+                row = mysql_fetch_row(res);
+                if (row[0] != NULL) {
+                     if (strlen(row[0]) > 19) {
+                         mysql_free_result(res);
+                         netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
+                         ret = SNMP_ERR_WRONGLENGTH;
+                         break;
+                     }
+                     strcpy(rocom, row[0]);
+                     snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,
+                                      rocom,
+                                      strlen(rocom));
               }
-              res = mysql_store_result(&mysql);
-              if (res != NULL) {
-                   row = mysql_fetch_row(res);
-                   if (row[0] != NULL) {
-                        if (strlen(row[0]) > 19) {
-                            mysql_free_result(res);
-                            netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
-                            ret = SNMP_ERR_WRONGLENGTH;
-                            break;
-                        }
-                        strcpy(rocom, row[0]);
-                        snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,
-                                         rocom,
-                                         strlen(rocom));
-                }
-                mysql_free_result(res);
+              mysql_free_result(res);
             }
             break;
             
@@ -7240,24 +7319,24 @@ handle_snmpv2Views(netsnmp_mib_handler *handler,
         case MODE_GET:
             flag = mysql_query(&mysql, "select views from snmpv2 ;");
             if (flag) {
-                    netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                    ret = SNMP_ERR_NOACCESS;
-                    break;
-              }
-              res = mysql_store_result(&mysql);
-              if (res != NULL) {
-                   row = mysql_fetch_row(res);
-                   if (row[0] != NULL) {
-                               if (strlen(row[0]) > 99) {
-                                      mysql_free_result(res);
-                                      netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
-                                      ret = SNMP_ERR_WRONGLENGTH;
-                                      break;
-                               }
-                               strcpy(views, row[0]);
-                               snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,
-                                                views,
-                                                strlen(views));
+                  netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                  ret = SNMP_ERR_NOACCESS;
+                  break;
+            }
+            res = mysql_store_result(&mysql);
+            if (res != NULL) {
+                row = mysql_fetch_row(res);
+                if (row[0] != NULL) {
+                    if (strlen(row[0]) > 99) {
+                           mysql_free_result(res);
+                           netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
+                           ret = SNMP_ERR_WRONGLENGTH;
+                           break;
+                    }
+                    strcpy(views, row[0]);
+                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,
+                                     views,
+                                     strlen(views));
                 }
                 mysql_free_result(res);
             }
@@ -9877,7 +9956,7 @@ handle_trapauthPassword(netsnmp_mib_handler *handler,
             break;
 
         case MODE_SET_ACTION:
-            if (requests->requestvb->val_len > 19 || requests->requestvb->val_len < 8) {
+            if (requests->requestvb->val_len > 249 || requests->requestvb->val_len < 8) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
                 ret = SNMP_ERR_WRONGVALUE;
                 break;
@@ -16710,7 +16789,7 @@ handle_input1name(netsnmp_mib_handler *handler,
             if (res != NULL) {
                 row = mysql_fetch_row(res);
                 if (row[0] != NULL) {
-                    if (strlen(row[0]) > 80) {
+                    if (strlen(row[0]) > 79) {
                         mysql_free_result(res);
                         netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
                         ret = SNMP_ERR_WRONGLENGTH;
@@ -16745,7 +16824,7 @@ handle_input1name(netsnmp_mib_handler *handler,
             break;
 
         case MODE_SET_ACTION:
-            if (requests->requestvb->val_len > 80) {
+            if (requests->requestvb->val_len > 79) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
                 ret = SNMP_ERR_WRONGVALUE;
                 break;
@@ -16819,7 +16898,7 @@ handle_input2name(netsnmp_mib_handler *handler,
             if (res != NULL) {
                 row = mysql_fetch_row(res);
                 if (row[0] != NULL) {
-                    if (strlen(row[0]) > 80) {
+                    if (strlen(row[0]) > 79) {
                         mysql_free_result(res);
                         netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
                         ret = SNMP_ERR_WRONGLENGTH;
@@ -16854,7 +16933,7 @@ handle_input2name(netsnmp_mib_handler *handler,
             break;
 
         case MODE_SET_ACTION:
-            if (requests->requestvb->val_len > 80) {
+            if (requests->requestvb->val_len > 79) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
                 ret = SNMP_ERR_WRONGVALUE;
                 break;
@@ -16928,7 +17007,7 @@ handle_input3name(netsnmp_mib_handler *handler,
             if (res != NULL) {
                 row = mysql_fetch_row(res);
                 if (row[0] != NULL) {
-                    if (strlen(row[0]) > 80) {
+                    if (strlen(row[0]) > 79) {
                         mysql_free_result(res);
                         netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
                         ret = SNMP_ERR_WRONGLENGTH;
@@ -16963,7 +17042,7 @@ handle_input3name(netsnmp_mib_handler *handler,
             break;
 
         case MODE_SET_ACTION:
-            if (requests->requestvb->val_len > 80) {
+            if (requests->requestvb->val_len > 79) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
                 ret = SNMP_ERR_WRONGVALUE;
                 break;
@@ -17037,7 +17116,7 @@ handle_input4name(netsnmp_mib_handler *handler,
             if (res != NULL) {
                 row = mysql_fetch_row(res);
                 if (row[0] != NULL) {
-                    if (strlen(row[0]) > 80) {
+                    if (strlen(row[0]) > 79) {
                           mysql_free_result(res);
                           netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
                           ret = SNMP_ERR_WRONGLENGTH;
@@ -17072,7 +17151,7 @@ handle_input4name(netsnmp_mib_handler *handler,
             break;
 
         case MODE_SET_ACTION:
-            if (requests->requestvb->val_len > 80) {
+            if (requests->requestvb->val_len > 79) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
                 ret = SNMP_ERR_WRONGVALUE;
                 break;
@@ -17146,7 +17225,7 @@ handle_input5name(netsnmp_mib_handler *handler,
             if (res != NULL) {
                 row = mysql_fetch_row(res);
                 if (row[0] != NULL) {
-                    if (strlen(row[0]) > 80) {
+                    if (strlen(row[0]) > 79) {
                         mysql_free_result(res);
                         netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
                         ret = SNMP_ERR_WRONGLENGTH;
@@ -17181,7 +17260,7 @@ handle_input5name(netsnmp_mib_handler *handler,
             break;
 
         case MODE_SET_ACTION:
-            if (requests->requestvb->val_len > 80) {
+            if (requests->requestvb->val_len > 79) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
                 ret = SNMP_ERR_WRONGVALUE;
                 break;
@@ -17255,7 +17334,7 @@ handle_input6name(netsnmp_mib_handler *handler,
             if (res != NULL) {
                 row = mysql_fetch_row(res);
                 if (row[0] != NULL) {
-                    if (strlen(row[0]) > 80) {
+                    if (strlen(row[0]) > 79) {
                         mysql_free_result(res);
                         netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
                         ret = SNMP_ERR_WRONGLENGTH;
@@ -17290,7 +17369,7 @@ handle_input6name(netsnmp_mib_handler *handler,
             break;
 
         case MODE_SET_ACTION:
-            if (requests->requestvb->val_len > 80) {
+            if (requests->requestvb->val_len > 79) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
                 ret = SNMP_ERR_WRONGVALUE;
                 break;
@@ -17364,7 +17443,7 @@ handle_input7name(netsnmp_mib_handler *handler,
             if (res != NULL) {
                 row = mysql_fetch_row(res);
                 if (row[0] != NULL) {
-                    if (strlen(row[0]) > 80) {
+                    if (strlen(row[0]) > 79) {
                           mysql_free_result(res);
                           netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
                           ret = SNMP_ERR_WRONGLENGTH;
@@ -17399,7 +17478,7 @@ handle_input7name(netsnmp_mib_handler *handler,
             break;
 
         case MODE_SET_ACTION:
-            if (requests->requestvb->val_len > 80) {
+            if (requests->requestvb->val_len > 79) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
                 ret = SNMP_ERR_WRONGVALUE;
                 break;
@@ -17473,7 +17552,7 @@ handle_input8name(netsnmp_mib_handler *handler,
             if (res != NULL) {
                 row = mysql_fetch_row(res);
                 if (row[0] != NULL) {
-                    if (strlen(row[0]) > 80) {
+                    if (strlen(row[0]) > 79) {
                         mysql_free_result(res);
                         netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
                         ret = SNMP_ERR_WRONGLENGTH;
@@ -17508,7 +17587,7 @@ handle_input8name(netsnmp_mib_handler *handler,
             break;
 
         case MODE_SET_ACTION:
-            if (requests->requestvb->val_len > 80) {
+            if (requests->requestvb->val_len > 79) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
                 ret = SNMP_ERR_WRONGVALUE;
                 break;
@@ -17582,7 +17661,7 @@ handle_input1description(netsnmp_mib_handler *handler,
             if (res != NULL) {
                 row = mysql_fetch_row(res);
                 if (row[0] != NULL) {
-                    if (strlen(row[0]) > 300) {
+                    if (strlen(row[0]) > 299) {
                         mysql_free_result(res);
                         netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
                         ret = SNMP_ERR_WRONGLENGTH;
@@ -17617,7 +17696,7 @@ handle_input1description(netsnmp_mib_handler *handler,
             break;
 
         case MODE_SET_ACTION:
-            if (requests->requestvb->val_len > 300) {
+            if (requests->requestvb->val_len > 299) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
                 ret = SNMP_ERR_WRONGVALUE;
                 break;
@@ -17691,7 +17770,7 @@ handle_input2description(netsnmp_mib_handler *handler,
             if (res != NULL) {
                 row = mysql_fetch_row(res);
                 if (row[0] != NULL) {
-                    if (strlen(row[0]) > 300) {
+                    if (strlen(row[0]) > 299) {
                           mysql_free_result(res);
                           netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
                           ret = SNMP_ERR_WRONGLENGTH;
@@ -17726,7 +17805,7 @@ handle_input2description(netsnmp_mib_handler *handler,
             break;
 
         case MODE_SET_ACTION:
-            if (requests->requestvb->val_len > 300) {
+            if (requests->requestvb->val_len > 299) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
                 ret = SNMP_ERR_WRONGVALUE;
                 break;
@@ -17799,7 +17878,7 @@ handle_input3description(netsnmp_mib_handler *handler,
             if (res != NULL) {
                 row = mysql_fetch_row(res);
                 if (row[0] != NULL) {
-                    if (strlen(row[0]) > 300) {
+                    if (strlen(row[0]) > 299) {
                         mysql_free_result(res);
                         netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
                         ret = SNMP_ERR_WRONGLENGTH;
@@ -17834,7 +17913,7 @@ handle_input3description(netsnmp_mib_handler *handler,
             break;
 
         case MODE_SET_ACTION:
-            if (requests->requestvb->val_len > 300) {
+            if (requests->requestvb->val_len > 299) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
                 ret = SNMP_ERR_WRONGVALUE;
                 break;
@@ -17908,7 +17987,7 @@ handle_input4description(netsnmp_mib_handler *handler,
             if (res != NULL) {
                 row = mysql_fetch_row(res);
                 if (row[0] != NULL) {
-                    if (strlen(row[0]) > 300) {
+                    if (strlen(row[0]) > 299) {
                         mysql_free_result(res);
                         netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
                         ret = SNMP_ERR_WRONGLENGTH;
@@ -17943,7 +18022,7 @@ handle_input4description(netsnmp_mib_handler *handler,
             break;
 
         case MODE_SET_ACTION:
-            if (requests->requestvb->val_len > 300) {
+            if (requests->requestvb->val_len > 299) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
                 ret = SNMP_ERR_WRONGVALUE;
                 break;
@@ -18017,7 +18096,7 @@ handle_input5description(netsnmp_mib_handler *handler,
             if (res != NULL) {
                 row = mysql_fetch_row(res);
                 if (row[0] != NULL) {
-                    if (strlen(row[0]) > 300) {
+                    if (strlen(row[0]) > 299) {
                         mysql_free_result(res);
                         netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
                         ret = SNMP_ERR_WRONGLENGTH;
@@ -18052,7 +18131,7 @@ handle_input5description(netsnmp_mib_handler *handler,
             break;
 
         case MODE_SET_ACTION:
-            if (requests->requestvb->val_len > 300) {
+            if (requests->requestvb->val_len > 299) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
                 ret = SNMP_ERR_WRONGVALUE;
                 break;
@@ -18126,7 +18205,7 @@ handle_input6description(netsnmp_mib_handler *handler,
             if (res != NULL) {
                 row = mysql_fetch_row(res);
                 if (row[0] != NULL) {
-                    if (strlen(row[0]) > 300) {
+                    if (strlen(row[0]) > 299) {
                         mysql_free_result(res);
                         netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
                         ret = SNMP_ERR_WRONGLENGTH;
@@ -18161,7 +18240,7 @@ handle_input6description(netsnmp_mib_handler *handler,
             break;
 
         case MODE_SET_ACTION:
-            if (requests->requestvb->val_len > 300) {
+            if (requests->requestvb->val_len > 299) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
                 ret = SNMP_ERR_WRONGVALUE;
                 break;
@@ -18234,7 +18313,7 @@ handle_input7description(netsnmp_mib_handler *handler,
             if (res != NULL) {
                 row = mysql_fetch_row(res);
                 if (row[0] != NULL) {
-                    if (strlen(row[0]) > 300) {
+                    if (strlen(row[0]) > 299) {
                         mysql_free_result(res);
                         netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
                         ret = SNMP_ERR_WRONGLENGTH;
@@ -18269,7 +18348,7 @@ handle_input7description(netsnmp_mib_handler *handler,
             break;
 
         case MODE_SET_ACTION:
-            if (requests->requestvb->val_len > 300) {
+            if (requests->requestvb->val_len > 299) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
                 ret = SNMP_ERR_WRONGVALUE;
                 break;
@@ -18311,7 +18390,7 @@ handle_input8description(netsnmp_mib_handler *handler,
                           netsnmp_agent_request_info   *reqinfo,
                           netsnmp_request_info         *requests)
 {
-    char name[401];
+    char name[300];
     int flag;
     char sql_w[470];    
     int ret = SNMP_ERR_NOERROR; 
@@ -18343,7 +18422,7 @@ handle_input8description(netsnmp_mib_handler *handler,
             if (res != NULL) {
                  row = mysql_fetch_row(res);
                  if (row[0] != NULL) {
-                    if (strlen(row[0]) > 300) {
+                    if (strlen(row[0]) > 299) {
                         mysql_free_result(res);
                         netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
                         ret = SNMP_ERR_WRONGLENGTH;
@@ -18378,7 +18457,7 @@ handle_input8description(netsnmp_mib_handler *handler,
             break;
 
         case MODE_SET_ACTION:
-            if (requests->requestvb->val_len > 300) {
+            if (requests->requestvb->val_len > 299) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
                 ret = SNMP_ERR_WRONGVALUE;
                 break;

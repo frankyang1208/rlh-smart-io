@@ -30,36 +30,42 @@ $input = $row['input'];
 $dnp = $row['dnp'];
 $radius = $row['radius'];
 $wpa    = $row['wpa'];
+$mqtt   = $row['mqtt'];
 
 $http1 = $row['http1'];
 $input1 = $row['input1'];
 $dnp1 = $row['dnp1'];
 $radius1 = $row['radius1'];
 $wpa1    = $row['wpa1'];
+$mqtt1   = $row['mqtt1'];
 
 $http2 = $row['http2'];
 $input2 = $row['input2'];
 $dnp2 = $row['dnp2'];
 $radius2 = $row['radius2'];
 $wpa2    = $row['wpa2'];
+$mqtt2   = $row['mqtt2'];
 
 $checked1 = ($https == 1) ? 'checked="checked"' : '';
 $checked2 = ($input == 1) ? 'checked="checked"' : '';
 $checked3 = ($dnp == 1) ? 'checked="checked"' : '';
 $checked4 = ($radius == 1) ? 'checked="checked"' : '';
 $checked5 = ($wpa == 1) ? 'checked="checked"' : '';
+$checked6 = ($mqtt == 1) ? 'checked="checked"' : '';
 
-$checked6 = ($http1== 1) ? 'checked="checked"' : '';
-$checked7 = ($input1 == 1) ? 'checked="checked"' : '';
-$checked8 = ($dnp1 == 1) ? 'checked="checked"' : '';
-$checked9 = ($radius1 == 1) ? 'checked="checked"' : '';
-$checked10 = ($wpa1 == 1) ? 'checked="checked"' : '';
+$checked11 = ($http1== 1) ? 'checked="checked"' : '';
+$checked12 = ($input1 == 1) ? 'checked="checked"' : '';
+$checked13 = ($dnp1 == 1) ? 'checked="checked"' : '';
+$checked14 = ($radius1 == 1) ? 'checked="checked"' : '';
+$checked15 = ($wpa1 == 1) ? 'checked="checked"' : '';
+$checked16 = ($mqtt1 == 1) ? 'checked="checked"' : '';
 
-$checked11 = ($http2== 1) ? 'checked="checked"' : '';
-$checked12 = ($input2 == 1) ? 'checked="checked"' : '';
-$checked13 = ($dnp2 == 1) ? 'checked="checked"' : '';
-$checked14 = ($radius2 == 1) ? 'checked="checked"' : '';
-$checked15 = ($wpa2 == 1) ? 'checked="checked"' : '';
+$checked21 = ($http2== 1) ? 'checked="checked"' : '';
+$checked22 = ($input2 == 1) ? 'checked="checked"' : '';
+$checked23 = ($dnp2 == 1) ? 'checked="checked"' : '';
+$checked24 = ($radius2 == 1) ? 'checked="checked"' : '';
+$checked25 = ($wpa2 == 1) ? 'checked="checked"' : '';
+$checked26 = ($mqtt2 == 1) ? 'checked="checked"' : '';
 mysqli_close($con);
 ?>
 
@@ -180,16 +186,18 @@ mysqli_close($con);
     
     if (   file_exists('/etc/ssl/input/certs/ca.crt')
         && file_exists('/etc/ssl/input/certs/client.crt')
-        && file_exists('/etc/ssl/input/certs/client.key')) 
+        && file_exists('/etc/ssl/input/certs/client.key')
+        && file_exists('/etc/ssl/output/certs/server.crt')
+        && file_exists('/etc/ssl/output/certs/server.key')          
     {
-        $input_presence = 'System Pairing TLS certificates are present';
+        $input_presence = 'System Pairing certificates are present';
     } else {
-        $input_presence = 'System Pairing TLS certificates are not present'; 
+        $input_presence = 'System Pairing certificates are not present'; 
     }
     
     if (   file_exists('/etc/ssl/dnp/certs/ca.crt')
         && file_exists('/etc/ssl/dnp/certs/server.crt')
-        && file_exists('/etc/ssl/dnp/certs/servert.key')) 
+        && file_exists('/etc/ssl/dnp/certs/server.key')) 
     {
         $dnp_presence = 'DNP Outstation(server) certificates are present';
     } else {
@@ -207,9 +215,9 @@ mysqli_close($con);
     
     if (   file_exists('/etc/ssl/supplicant/certs/ca.crt'))
     {
-        $wpa_presence_ca = 'CA certificate is present.';
+        $wpa_presence_ca = 'ca certificate is present.';
     } else {
-        $wpa_presence_ca = 'CA certificate is not present.';
+        $wpa_presence_ca = 'ca certificate is not present.';
     }
     
     if (   file_exists('/etc/ssl/supplicant/certs/client.crt')
@@ -309,6 +317,13 @@ mysqli_close($con);
 		                        802.1x Supplicant (Client)
 		                    </label>
                         </div>
+                        
+                        <div class="col-sm-10">
+                            <input type="checkbox" id="mqtt" name="mqtt" <?php echo $checked6; ?>>
+		                    <label class="form-check-label">
+		                        MQTT Publisher/Subcriber
+		                    </label>
+                        </div>
                         <br>
                         <div class="alert alert-warning alert-dismissible">
                     	   Generate a new set of self-signed certificates and will replace the previous ones, it will take a few seconds.
@@ -334,33 +349,39 @@ mysqli_close($con);
 			            </div>
                         <br>
                         <div class="col-sm-10">
-                            <input type="checkbox" id="https_server1" name="https_server1" <?php echo $checked6; ?>>
+                            <input type="checkbox" id="https_server1" name="https_server1" <?php echo $checked11; ?>>
 		                    <label class="form-check-label" for="https_server">
 		                        HTTPS (Server)
 		                    </label>
                         </div>
                         <div class="col-sm-10">
-                            <input type="checkbox" id="input_tls_client1" name="input_tls_client1" <?php echo $checked7; ?>>
+                            <input type="checkbox" id="input_tls_client1" name="input_tls_client1" <?php echo $checked12; ?>>
 		                    <label class="form-check-label" for="input_tls_client">
 		                        System Pairing TLS
 		                    </label>
                         </div>
                         <div class="col-sm-10">
-                            <input type="checkbox" id="dnp_tls_server1" name="dnp_tls_server1" <?php echo $checked8; ?>>
+                            <input type="checkbox" id="dnp_tls_server1" name="dnp_tls_server1" <?php echo $checked13; ?>>
 		                    <label class="form-check-label" for="dnp_tls_server">
 		                        DNP TLS (Outstation/Server)
 		                    </label>
                         </div>
                         <div class="col-sm-10">
-                            <input type="checkbox" id="radius_auth_client1" name="radius_auth_client1" <?php echo $checked9; ?>>
+                            <input type="checkbox" id="radius_auth_client1" name="radius_auth_client1" <?php echo $checked14; ?>>
 		                    <label class="form-check-label" for="radius_auth_client">
 		                        Web Access By Radius Client
 		                    </label>
                         </div>
                         <div class="col-sm-10">
-                            <input type="checkbox" id="wpa_supplicant1" name="wpa_supplicant1" <?php echo $checked10; ?>>
+                            <input type="checkbox" id="wpa_supplicant1" name="wpa_supplicant1" <?php echo $checked15; ?>>
 		                    <label class="form-check-label" for="wpa_supplicant1">
 		                        802.1x Supplicant (Client)
+		                    </label>
+                        </div>
+                        <div class="col-sm-10">
+                            <input type="checkbox" id="mqtt1" name="mqtt1" <?php echo $checked16; ?>>
+		                    <label class="form-check-label">
+		                        MQTT Publisher/Subcriber
 		                    </label>
                         </div>
                         <br>
@@ -383,33 +404,39 @@ mysqli_close($con);
 			            </div>
                         <br>
                         <div class="col-sm-10">
-                            <input type="checkbox" id="https_server" name="https_server" <?php echo $checked11; ?>>
+                            <input type="checkbox" id="https_server" name="https_server" <?php echo $checked21; ?>>
 		                    <label class="form-check-label" for="https_server">
 		                        HTTPS (Server)
 		                    </label>
                         </div>
                         <div class="col-sm-10">
-                            <input type="checkbox" id="input_tls_client" name="input_tls_client" <?php echo $checked12; ?>>
+                            <input type="checkbox" id="input_tls_client" name="input_tls_client" <?php echo $checked22; ?>>
 		                    <label class="form-check-label" for="input_tls_client">
 		                        System Pairing TLS
 		                    </label>
                         </div>
                         <div class="col-sm-10">
-                            <input type="checkbox" id="dnp_tls_server" name="dnp_tls_server" <?php echo $checked13; ?>>
+                            <input type="checkbox" id="dnp_tls_server" name="dnp_tls_server" <?php echo $checked23; ?>>
 		                    <label class="form-check-label" for="dnp_tls_server">
 		                        DNP TLS (Outstation/Server)
 		                    </label>
                         </div>
                         <div class="col-sm-10">
-                            <input type="checkbox" id="radius_auth_client" name="radius_auth_client" <?php echo $checked14; ?>>
+                            <input type="checkbox" id="radius_auth_client" name="radius_auth_client" <?php echo $checked24; ?>>
 		                    <label class="form-check-label" for="radius_auth_client">
 		                        Web Access By Radius Client
 		                    </label>
                         </div>
                         <div class="col-sm-10">
-                            <input type="checkbox" id="wpa_supplicant" name="wpa_supplicant" <?php echo $checked15; ?>>
+                            <input type="checkbox" id="wpa_supplicant" name="wpa_supplicant" <?php echo $checked25; ?>>
 		                    <label class="form-check-label" for="wpa_supplicant">
 		                        802.1x Supplicant (Client)
+		                    </label>
+                        </div>
+                        <div class="col-sm-10">
+                            <input type="checkbox" id="mqtt" name="mqtt" <?php echo $checked26; ?>>
+		                    <label class="form-check-label">
+		                        MQTT Publisher/Subcriber
 		                    </label>
                         </div>
                         <br>

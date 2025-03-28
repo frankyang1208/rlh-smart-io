@@ -98,6 +98,9 @@ else if ($page == '/network-hostname.php') {
 else if ($page == '/snmp-traps-receiver.php') {
     $current_page = 30;
 }
+else if ($page == '/mqtt-sub.php') {
+    $current_page = 31;
+}
 ?>
 
 <div id="accordion" class="sidebar sidebar-dark bg-dark">
@@ -280,6 +283,13 @@ else if ($page == '/snmp-traps-receiver.php') {
                 <li><a href="email-notifications.php">Email Notifications
                     <?php
                         if ($current_page == 15) {
+                            echo ' <i class="fa fa-fw fa-check"></i>';}
+                    ?>
+                    </a>
+                </li>
+                <li><a href="mqtt-sub.php">MQTT Subscriber
+                    <?php
+                        if ($current_page == 31) {
                             echo ' <i class="fa fa-fw fa-check"></i>';}
                     ?>
                     </a>

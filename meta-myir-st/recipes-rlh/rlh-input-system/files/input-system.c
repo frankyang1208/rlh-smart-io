@@ -456,9 +456,97 @@ void get_input_status(void)
     }
 }
 
+//******************************************************************************
+//  Function:       void record_connection(void )
+//  Description:    Store connection to database.
+//  Input:          None
+//  Output:         None
+//  Return:         none
+//  Others:        
+//*******************************************************************************
+void record_connection(void)
+{
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+    char s[500];
+    char body[300];
+    char subject[100];
+    
+    static unsigned char pre_connection_status = 0;
+    unsigned char email_notification_on = 0;
+    
+    if (pre_connection_status ^ pairi.connection == 0 )
+        return;
+    
+    pre_connection_status = pairi.connection;
+    dbg_printf("Status Changed! cur_output_status = %d\n", pairi.connection);
+    
+    mysql_init(&mysql);  //Before connect mysql, initialize the handler first
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
+    {
+       mysql_close(&mysql);  //close mysql connection
+       return;
+    }
+    mysql_query(&mysql, "use smart_db;");
+    
+    //record connection to the table pair_o
+    if (pairi.connection) 
+        mysql_query(&mysql, "UPDATE pair_i SET connection=1;");
+    else 
+        mysql_query(&mysql, "UPDATE pair_i SET connection=0;");
+    
+    if (pairi.alarm) 
+    {
+        gpio_set_level(gpio_alarm_s[0], pairi.connection == 0 ? 1 : 0);
+        snprintf(subject, sizeof(subject),"The connection is %s", pairi.connection ? "On" : "Off");
+        
+        //log it
+        snprintf(s, sizeof(s), "INSERT INTO `event_log`(`log_text`) VALUES('%s');", subject);
+        mysql_query(&mysql, s);
+        mysql_query(&mysql, "DELETE FROM event_log WHERE id NOT IN (SELECT id FROM ( SELECT id FROM event_log ORDER BY id DESC LIMIT 150)a);");  
+
+        if (mysql_query(&mysql, "SELECT email FROM email_cnf;") == 0)  
+        {
+            res = mysql_store_result(&mysql);
+            if (res != NULL) 
+            {
+                row = mysql_fetch_row(res);
+                email_notification_on = (row[0] != NULL) ? atoi(row[0]) : 0;
+            }
+        }
+        if (email_notification_on) 
+        {
+            // Step 1: Check the number of rows
+            sprintf(s, "SELECT COUNT(*) FROM email_content;");
+            mysql_query(&mysql, s);
+            MYSQL_RES *result = mysql_store_result(&mysql);
+            MYSQL_ROW row = mysql_fetch_row(result);
+            int row_count = atoi(row[0]);
+            
+            // Step 2: If more than 20 rows, delete the oldest ones
+            if (row_count >= 20) {
+                sprintf(s, "DELETE FROM email_content ORDER BY id ASC LIMIT %d;", row_count - 19);
+                mysql_query(&mysql, s);
+            }
+            
+            // Step 3: Insert the new row
+            snprintf(body, sizeof(body), "The connection was %s \\n\\nRLH Industries Smart Relay Device", pairi.connection ? "On" : "Off");
+            snprintf(s, sizeof(s), "INSERT INTO email_content(email_subject, body) VALUES('%s', '%s');", subject, body);
+            mysql_query(&mysql, s);
+        }
+    }
+    else 
+    {
+       gpio_set_level(gpio_alarm_s[0], 0) ;
+    }
+    mysql_close(&mysql);  //close mysql connection
+}
+
+
 
 //******************************************************************************
-//  Function:       void store_input_status_database(void)
+//  Function:       void record_input_status_database(void)
 //  Description:    Store input sensor status to mysql database,   
 //                   also create email and log notifications.
 //  Input:          None
@@ -466,21 +554,42 @@ void get_input_status(void)
 //  Return:         none
 //  Others:         
 //*******************************************************************************
-void store_input_status_database(void)
+void record_input_status_database(void)
 {
     MYSQL       mysql;
     MYSQL_RES   *res;
     MYSQL_ROW   row;
     static unsigned char lasttimevalue = 0xFF;
-    static unsigned char connection_status = 0;
     unsigned char        isemailon = 0;
-    unsigned char        diff, linkdiff, i;
+    unsigned char        diff_bit, i;
     static unsigned char firsttime = 1;
-     
-    diff     = lasttimevalue ^ recentstatus.currentvalue;
-    linkdiff = connection_status ^ pairi.connection;
     
-    if (diff != 0 || linkdiff != 0 || firsttime) 
+    char s[800];
+    char body[600];
+    char status[4];
+    char name[100];
+    char subject[101];
+     
+    if (firsttime) {
+        firsttime = 0;
+        mysql_init(&mysql);  //Before connect mysql, initialize the handler first
+        if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
+        {
+            mysql_close(&mysql);  //close mysql connection
+            return;
+        }
+        mysql_query(&mysql, "use smart_db;");
+        for (i=0; i<GPIO_MAXNUM_INPUT; i++)  {
+            sprintf(s, "update `input` set `status`=%d where id=%d", recentstatus.status[i], i); 
+            mysql_query(&mysql, s);
+        }
+        mysql_close(&mysql);  //close mysql connection
+        return;
+    }   
+    
+    
+    diff_bit = lasttimevalue ^ recentstatus.currentvalue;
+    if (diff_bit != 0) 
     {
         mysql_init(&mysql);  //Before connect mysql, initialize the handler first
         if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
@@ -496,144 +605,56 @@ void store_input_status_database(void)
             if (res != NULL) 
             {
                 row = mysql_fetch_row(res);
-                if (row[0] != NULL) 
-                { 
-                    isemailon = atoi(row[0]);
-                }
+                isemailon = (row[0] != NULL)? atoi(row[0]):0;
             }
             mysql_free_result(res);
         }
 
-        if (linkdiff != 0)
+        lasttimevalue = recentstatus.currentvalue;
+        for (i=0; i<GPIO_MAXNUM_INPUT; i++) 
         {
-             connection_status = pairi.connection;
-             char *s      = new char[40];
-             char *body    = new char[150];
-             char *subject = new char[32];
-             sprintf(s, "UPDATE pair_i SET connection=%d;", pairi.connection); 
-             mysql_query(&mysql, s);
-               
-             if (pairi.alarm)
-             {
-                 if (pairi.connection == 0)
-                     gpio_set_level(ALARM_PORTS, 1) ;
-                 else 
-                     gpio_set_level(ALARM_PORTS, 0) ;
-                 //time_t currenttime;
-                 //currenttime = time(NULL);
-                 if (pairi.connection)
-                     strcpy(s, "On");
-                 else 
-                     strcpy(s, "Off");
-                 sprintf(subject, "System link was changed to %s", s);
-                 if (isemailon) 
-                 {
-                     sprintf(body, "System link was changed to %s \\n\\nRLH Industries Smart Input Device", s);    
-                     sprintf(s, "insert into `email_content`(`email_subject`,`body`) values ('%s','%s');", subject, body);
-                     mysql_query(&mysql, s);
-                 }
-                 sprintf(s, "insert into `event_log`(`log_text`) values('%s');", subject);
-                 mysql_query(&mysql, s);
-             }
-             delete [] body;
-            delete [] subject;
-            delete [] s;
-        }
-         
-        if (diff != 0 || firsttime)
-        {    
-            lasttimevalue = recentstatus.currentvalue;
-            char *s       = new char[800];
-            char *body    = new char[600];
-            char *status  = new char[4];
-            char *name    = new char[90];
-            char *subject = new char[101];
-            for (i=0; i<GPIO_MAXNUM_INPUT; i++) 
+            if (is_set(diff_bit, i)) 
             {
-                if (firsttime) {
-                    firsttime = 0;
-                    for (i=0; i<GPIO_MAXNUM_INPUT; i++)  {
-                        sprintf(s, "update `input` set `status`=%d where id=%d", recentstatus.status[i], i); 
-                        mysql_query(&mysql, s);
-                    }
-                    mysql_close(&mysql);  //close mysql connection
-                    delete [] body;
-                    delete [] status;
-                    delete [] name;
-                    delete [] subject;
-                    delete [] s;
-                    return;
-                }   
-                    
-                if (is_set(diff, i)) {
-                    sprintf(s, "update `input` set `status`=%d where id=%d", recentstatus.status[i], i); 
+                snprintf(s, sizeof(s), "update `input` set `status`=%d where id=%d", recentstatus.status[i], i); 
+                mysql_query(&mysql, s);
+                
+                strcpy(status, recentstatus.status[i]==1? "On" : "Off");
+                
+                if (strlen(inputcfg.name[i]) != 0) 
+                    strcpy(name,inputcfg.name[i]);
+                else 
+                    sprintf(name,"Input_%d",i+1);
+                
+                snprintf(s, sizeof(s), "insert into `event_log`(`log_text`) values('%s status changed to %s');", name, status);
+                mysql_query(&mysql, s); 
+                mysql_query(&mysql, "DELETE FROM event_log WHERE id NOT IN (SELECT id FROM ( SELECT id FROM event_log ORDER BY id DESC LIMIT 150)a);");                        
+                
+                if (isemailon && inputcfg.email[i]) 
+                {
+                    // Step 1: Check the number of rows
+                    sprintf(s, "SELECT COUNT(*) FROM email_content;");
                     mysql_query(&mysql, s);
-                    //mysql_query(&mysql, "UPDATE updated SET dnpstatus=1;"); 
+                    MYSQL_RES *result = mysql_store_result(&mysql);
+                    MYSQL_ROW row = mysql_fetch_row(result);
+                    int row_count = atoi(row[0]);
                     
-                    if (recentstatus.status[i]==1) 
-                           strcpy(status, "On");
-                    else
-                        strcpy(status, "Off");
-                    if (strlen(inputcfg.name[i]) != 0) 
-                       {
-                           strcpy(name,inputcfg.name[i]);
-                       }
-                    else 
-                           sprintf(name,"Input_%d",i+1);
-                    sprintf(s, "insert into `event_log`(`log_text`) values('%s status changed to %s');", name, status);
-                    mysql_query(&mysql, s); 
-                    if (isemailon && inputcfg.email[i]) 
-                    {
-                        sprintf(body, "%s status was changed to %s. \\n\\nDescription: \\n  %s\\n\\nRLH Industries Smart Input Device", name, status, inputcfg.note[i]);    
-                        sprintf(subject, "%s status was changed", name);
-                        sprintf(s, "insert into `email_content`(`email_subject`,`body`) values ('%s','%s');", subject, body);
+                    // Step 2: If more than 20 rows, delete the oldest ones
+                    if (row_count >= 20) {
+                        sprintf(s, "DELETE FROM email_content ORDER BY id ASC LIMIT %d;", row_count - 19);
                         mysql_query(&mysql, s);
-                        mysql_query(&mysql, "DELETE FROM email_content WHERE id NOT IN (SELECT id FROM ( SELECT id FROM email_content ORDER BY id DESC LIMIT 100)a);");                        
                     }
+                    
+                    // Step 3: Insert the new row
+                    snprintf(body, sizeof(body),"%s status was changed to %s. \\n\\nDescription: \\n  %s\\n\\nRLH Industries Smart Input Device", name, status, inputcfg.note[i]);    
+                    snprintf(subject, sizeof(subject),"%s status was changed", name);
+                    snprintf(s, sizeof(s), "insert into `email_content`(`email_subject`,`body`) values ('%s','%s');", subject, body);
+                    mysql_query(&mysql, s);
                 }
             }
-            delete [] body;
-            delete [] status;
-            delete [] name;
-            delete [] subject;
-            delete [] s;
         }
-        mysql_query(&mysql, "DELETE FROM event_log WHERE id NOT IN (SELECT id FROM ( SELECT id FROM event_log ORDER BY id DESC LIMIT 200)a);");   
         mysql_close(&mysql);  //close mysql connection
     }
 }
-
-//******************************************************************************
-//  Function:       void store_client_ip_database(struct in_addr client)
-//  Description:    Store the client IP address to database who was connected this device.
-//  Input:          struct in_addr client
-//  Output:         None
-//  Return:         none
-//  Others:        
-//*******************************************************************************
-void store_client_ip_database(struct in_addr client)
-{
-    MYSQL     mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-
-    mysql_init(&mysql);  //Before connect mysql, initialize the handler first
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-        mysql_close(&mysql);  //close mysql connection
-        return;
-    }
-    mysql_query(&mysql, "use smart_db;");
-      
-    char *s = new char[100]; 
-    //client_addr.sin_addr.s_addr = inet_addr(pairi.remoteip);
-    sprintf(s, "insert into `event_log`(`log_text`) values('%s connected !');", inet_ntoa(client));
-    mysql_query(&mysql, s); 
-
-    delete [] s;
-    mysql_close(&mysql);  //close mysql connection
-}
-
 
 //****************************************************************************
 //  Function:
@@ -865,7 +886,10 @@ void get_pair_conf(void)
     if ( changed == 1 || firsttime)
     {
         mysql_query(&mysql, "UPDATE updated SET pair_i=0;");
-        firsttime = false; 
+        if (firsttime) {
+            mysql_query(&mysql, "UPDATE pair_i SET connection=0;");
+            firsttime = false; 
+        }
         if (mysql_query(&mysql, "select * from pair_i for update;") == 0) 
         { 
             res = mysql_store_result(&mysql);
@@ -1076,16 +1100,15 @@ void sendout_input_status_by_tcp(void)
     struct timeval             timeout; 
     static fd_set              write_fd_set, read_fd_set;
     static char  buffer[20] = {0x30};
-    char         tbuffer[11];
+    char         tbuffer[20];
     int          i, wlen;
     int          rc, on = 1;
     int          error = -1;
     bool         ret = false;
     int          newmessage;
+    static time_t             checkreadtimer;
     
     static int   fd = -1;
-    
-    
     
     if (!(pairi.pair && pairi.type==0 && !pairi.crypto && isconnectcable))
     {
@@ -1179,6 +1202,7 @@ void sendout_input_status_by_tcp(void)
             //successfully connected
             dbg_printf("successfully connected\n");
             pairi.connection = 1;
+            checkreadtimer = time(NULL);
             tcpstate = SM_SEND_DATA;
             //break;
                  
@@ -1189,7 +1213,6 @@ void sendout_input_status_by_tcp(void)
             FD_SET(fd, &read_fd_set);
             timeout.tv_sec = 1; 
             timeout.tv_usec = 0;
-            pairi.connection = 0;
             rc = select (fd+1, &read_fd_set, &write_fd_set, NULL, &timeout);
             if (rc < 0 && rc != -1)
             {
@@ -1211,33 +1234,48 @@ void sendout_input_status_by_tcp(void)
             }
             else if (rc > 0)
             {
-                pairi.connection = 1;
                 if (FD_ISSET (fd, &read_fd_set))    
                 {
-                    dbg_printf("Received data!\n");
-                    
                     wlen = recv(fd, tbuffer, 10, 0);
                     if (wlen > 0) 
                     {
                         if (valid_incoming_message(tbuffer))
                         {
                             pairi.connection = 1;
+                            checkreadtimer = time(NULL);
                         }
                         #ifdef DEBUG  
                         for (i=0;i<wlen;i++) 
                         {
                             dbg_printf("%x ", tbuffer[i]);
-                            if (i == 10) dbg_printf("\n");
                         }
+                        dbg_printf("\n");
                         #endif 
                         tcpstate = SM_CHECK_UPDATED;
                        // break;    
                     }
-                    else if (wlen <= 0) // ==0 client quit; if (length < 0) ,then something is wrong  
+                    else if (wlen == 0) // Connection closed by peer
                     {
+                        dbg_printf("Connection closed by peer.\n");
+                        close(fd);
+                        FD_CLR(fd, &read_fd_set);
+                        FD_CLR(fd, &write_fd_set);
                         tcpstate = SM_CLOSE_SOCK;
-                        pairi.connection = 0;
-                        break;
+                    }
+                    else // wlen < 0, error case
+                    {
+                        if (errno == EAGAIN || errno == EWOULDBLOCK)
+                        {
+                            dbg_printf("No data available yet, will try again.\n");
+                        }
+                        else
+                        {
+                            dbg_printf("recv() error: %s\n", strerror(errno));
+                            close(fd);
+                            FD_CLR(fd, &read_fd_set);
+                            FD_CLR(fd, &write_fd_set);
+                            tcpstate = SM_CLOSE_SOCK;
+                        }
                     }
                 }
                 
@@ -1253,18 +1291,21 @@ void sendout_input_status_by_tcp(void)
                     if (wlen == MSGLENGTH) 
                     { //succefully
                         tcpstate = SM_CHECK_UPDATED;
-                        
+                        checkreadtimer = time(NULL);
                     }
                     else 
                     {
                         tcpstate = SM_CLOSE_SOCK;
-                        pairi.connection = 0;
                     }
                 }
             }    
             break;
             
         case SM_CHECK_UPDATED:
+            if (time(NULL) - checkreadtimer > 10) {
+                tcpstate = SM_CLOSE_SOCK;
+                break;                
+            }
             new_server_addr.sin_port = htons(pairi.tcpport);
             new_server_addr.sin_addr.s_addr = inet_addr(pairi.remoteip);
             if (new_server_addr.sin_port != server_addr.sin_port 
@@ -1331,7 +1372,8 @@ void sendout_input_status_by_ssl(void)
     
     struct timeval            timeout;
     
-    int                       rc, on = 1;
+    int                       rc, on = 1, optval;
+    socklen_t                 optlen;
     int                       newmessage;
     time_t                    checktime;
     
@@ -1491,37 +1533,41 @@ void sendout_input_status_by_ssl(void)
             //break;                                
 
         case SM_CONNECT:  //normal connect
-            if(connect(fd, (struct sockaddr*)(&server_addr), sizeof(struct sockaddr)) == -1) 
-            {
-                FD_ZERO(&read_fd_set);
-                FD_SET(fd, &read_fd_set);
-                timeout.tv_sec = 1; 
+            rc = connect(fd, (struct sockaddr*)(&server_addr), sizeof(struct sockaddr));
+            
+            if (rc < 0 && errno != EINPROGRESS) {
+                perror("connect");
+                ssl_tcp_state = SM_SSL_CLOSE_SOCK;
+                break;
+            }
+            
+            if (rc != 0) {
+                // Use select() to wait for connection
+                FD_ZERO(&write_fd_set);
+                FD_SET(fd, &write_fd_set);
+                timeout.tv_sec = 5;
                 timeout.tv_usec = 0;
-                rc = select (fd+1, &read_fd_set, NULL, NULL, &timeout);
-                if (rc < 0 && rc != -1)
-                {
-                    dbg_perror ("select");
+            
+                rc = select(fd + 1, NULL, &write_fd_set, NULL, &timeout);
+                if (rc <= 0) {
+                    fprintf(stderr, "Connection timeout or error\n");
                     ssl_tcp_state = SM_SSL_CLOSE_SOCK;
                     break;
                 }
-                else if (rc == -1 && errno != EINTR ) //|| ret == 0)  // it is not an error
-                {
-                    dbg_printf("errno: %d\n", errno);
-                    break;
-                }
-                else if (rc == 0 ) //timeout
-                {
-                    dbg_printf("Timeout Connect  errno: %d\n", errno);
+            
+                optlen = sizeof(optval);
+                if (getsockopt(fd, SOL_SOCKET, SO_ERROR, &optval, &optlen) < 0 || optval != 0) {
+                    fprintf(stderr, "Socket error after select: %s\n", strerror(optval));
+                    ssl_tcp_state = SM_SSL_CLOSE_SOCK;
                     break;
                 }
             }
-            else 
-            {
-                ssl_tcp_state = SM_SSL_CONNECT;
+            else {
+                ssl_tcp_state = SM_SSL_CONNECT;    
             }
             break;
+            
         case SM_SSL_CONNECT:
-             dbg_printf("It is here SM_SSL_CONNECT\n");
              if (SSL_connect(ssl) != 1) 
              {
                  FD_ZERO(&read_fd_set);
@@ -1542,6 +1588,7 @@ void sendout_input_status_by_ssl(void)
                  }
                  else if (rc == 0 ) //timeout
                  {
+                     ssl_tcp_state = SM_CONNECT;
                      dbg_printf("Timeout SSL connected\n");
                      break;
                  }
@@ -1583,10 +1630,10 @@ void sendout_input_status_by_ssl(void)
            	        {
                         wlen = SSL_write( ssl, buffer, MSGLENGTH);
                         if (wlen < 0) 
-                         {
-                         	 ssl_tcp_state = SM_SSL_CLOSE_SOCK;
-                         	 break;
-                         }
+                        {
+                        	 ssl_tcp_state = SM_SSL_CLOSE_SOCK;
+                        	 break;
+                        }
                     }
                 }
                 
@@ -1594,14 +1641,13 @@ void sendout_input_status_by_ssl(void)
                 {
                	   char tbuffer[11];
                	   checktime = time(NULL);
-                   do 
+                   while (true) 
                    {
                        wlen = SSL_read( ssl, tbuffer, 10);
-                       if (time(NULL) - checktime > 6) //This 6 greater than the interval of the sending out data automatically from output.
-                       {
+                       if (wlen > 0 || (time(NULL) - checktime > 6)) 
                            break;
-                       }
-                   } while(wlen == -1);
+                       usleep(10000); // Sleep briefly to prevent CPU overuse
+                   }
                    
                    if (wlen > 0) 
                    {
@@ -1614,10 +1660,9 @@ void sendout_input_status_by_ssl(void)
       	               for ( int i=0;i<wlen;i++) 
       	               {
       	                   dbg_printf("%x ", tbuffer[i]);
-      	                   if (i == 10) dbg_printf("\n");
 	                   }
+                       dbg_printf("\n");
                        #endif 
-                       dbg_printf("checkreadtimer: %d\n", checkreadtimer);
                        break;    
 	               }
 	               else if (wlen < 0) // ==0 server quit; if (length < 0) ,then something is wrong  
@@ -1720,7 +1765,7 @@ void single_input_to_multiple_relay_by_tcp(void)
     if (!(pairi.pair && pairi.type && !pairi.crypto && isconnectcable))
     {
         if (fd != -1) 
-           {
+        {
             close(fd);
             fd = -1;
             
@@ -1798,7 +1843,7 @@ void single_input_to_multiple_relay_by_tcp(void)
         case SM_LISTEN:
             if (listen(fd, FD_SETSIZE) < -1)
             {
-                if (time(NULL) - checktime > 10) 
+                if (time(NULL) - checktime > 5) 
                 {
                     tcpstate = SM_CLOSE_SOCK;
                 }
@@ -1817,8 +1862,8 @@ void single_input_to_multiple_relay_by_tcp(void)
         case SM_ACCEPT:
         case SM_OPERATION:
             timeout.tv_sec = 0;  //every loop, we need assign timeout again
-            timeout.tv_usec = 0;
-            //FD_SET(fd, &active_fd_set); 
+            timeout.tv_usec = 500;
+            FD_SET(fd, &active_fd_set); 
             write_fd_set = active_fd_set;  //every loop, we need assign read_fd_set again
             read_fd_set = active_fd_set;
             //dbg_printf("errno = %d\n",errno);
@@ -1830,18 +1875,18 @@ void single_input_to_multiple_relay_by_tcp(void)
                 break;
             }
             else if (rc == -1 && errno != EINTR ) //|| ret == 0)  // it is not an error
-               {
-                   dbg_printf("fd = %d, errno = %d\n",fd, errno);
-                   sleep(2);
-                   tcpstate = SM_CHECK_UPDATED;;
-                   break;
-               }
+            {
+                dbg_printf("fd = %d, errno = %d\n",fd, errno);
+                sleep(2);
+                tcpstate = SM_CHECK_UPDATED;;
+                break;
+            }
             else if (rc == 0 ) //timeout
-               {
-                   //dbg_printf("Timeout\n");
-                   tcpstate = SM_CHECK_UPDATED;
-                   break;
-               }
+            {
+                dbg_printf("Timeout\n");
+                tcpstate = SM_CHECK_UPDATED;
+                break;
+            }
            
             // Service all the sockets with input pending.
             for (i = 0; i < FD_SETSIZE; i++)
@@ -1868,8 +1913,8 @@ void single_input_to_multiple_relay_by_tcp(void)
                         }
                         else 
                         {
-                              close(newsockfd);
-                              newsockfd = -1;
+                            close(newsockfd);
+                            newsockfd = -1;
                         }
                     }
                     else 
@@ -1895,11 +1940,10 @@ void single_input_to_multiple_relay_by_tcp(void)
                                 for (int k=0;k<10;k++) 
                                 {
                                   dbg_printf("%x ", rxbuff[k]);
-                                  if (k==9) dbg_printf("\n");
                                 }
+                                dbg_printf("\n");
                                 #endif
                             }
-                            pairi.connection = 1;
                         }
                         else 
                         { 
@@ -1915,23 +1959,20 @@ void single_input_to_multiple_relay_by_tcp(void)
             {
                 for (i = 0; i < FD_SETSIZE; i++)
                 {    
-                    if (FD_ISSET (i, &write_fd_set))
+                    if (FD_ISSET (i, &write_fd_set) && i != fd)
                     {
-                        if (i != fd)
-                        {
-                            wlen = send(i, buffer, MSGLENGTH, 0);
-                            if (wlen == MSGLENGTH)  //successfully 
-                            { 
-                                continue;
-                            }
-                            else 
-                            { 
-                                close (i);
-                                tcpstate = SM_CLOSE_SOCK;
-                                FD_CLR (i, &active_fd_set);
-                                continue;
-                            }     
+                        wlen = send(i, buffer, MSGLENGTH, 0);
+                        if (wlen == MSGLENGTH)  //successfully 
+                        { 
+                            continue;
                         }
+                        else 
+                        { 
+                            close (i);
+                            tcpstate = SM_CLOSE_SOCK;
+                            FD_CLR (i, &active_fd_set);
+                            continue;
+                        }     
                     }
                 }
             }
@@ -1939,6 +1980,12 @@ void single_input_to_multiple_relay_by_tcp(void)
                  //break;    
 
         case SM_CHECK_UPDATED:
+            pairi.connection = 0;
+            for (i = 0; i < FD_SETSIZE; i++) {
+               if (FD_ISSET(i, &active_fd_set) && i != fd) {  // Ignore listening socket
+                   pairi.connection = 1;
+               }
+            }              
             new_client_addr.sin_port = htons(pairi.tcpport);
             new_client_addr.sin_addr.s_addr = inet_addr(pairi.remoteip);
             if (new_client_addr.sin_port != parter_addr.sin_port || new_client_addr.sin_addr.s_addr != parter_addr.sin_addr.s_addr) 
@@ -2336,7 +2383,14 @@ void single_input_to_multiple_relay_by_ssl(void)
                              continue; 
                         }
                         
-                        wlen = SSL_read((SSL*)sslptr, tbuffer, 10);
+                        while (true) 
+                        {
+                            wlen = SSL_read((SSL*)sslptr, tbuffer, 10);
+                            if (wlen > 0 || (time(NULL) - checktime > 6)) 
+                                break;
+                            usleep(10000); // Sleep briefly to prevent CPU overuse
+                        }
+                        
                         if (wlen > 0) 
                         {
                             dbg_printf("SSL_read wlen = %d\n",wlen);
@@ -2431,185 +2485,6 @@ void single_input_to_multiple_relay_by_ssl(void)
     }
 }
 
-#if 0
-//**************************************************************************************************
-//SPI Application
-//************************************************************************************************** 
-//int spi_init(void)
-{
-    unsigned char  mode  = 0;   
-    //CPOL = 0 ：时钟空闲状态（IDLE）的电平为低电平（0）。
-    //CPHA = 0 ：在时钟第一个边沿采样。
-    unsigned char  bits  = 8;
-    unsigned char  cs = 1;
-    DWORD  speed = 20000000;
-    int ret = 0;
-    int spi_fd;
-    
-    if (spi_fd = spi_open() == -1){
-        dbg_perror("Can't open the spi device\n");
-        return -1;
-    }
-    //spi mode
-
-    ret = ioctl(spi_fd, SPI_IOC_WR_MODE, &mode);
-    if (ret == -1) {
-        dbg_perror("in spi_config, can't set spi SPI_IOC_WR_MODE\n");
-        return -1;
-    }
-    else {
-          dbg_printf("in spi_config, set SPI_IOC_WR_MODE success\n");
-    }
-    
-    ret = ioctl(spi_fd, SPI_IOC_RD_MODE, &mode);
-    if (ret == -1) {
-        dbg_perror("in spi_config, can't set SPI_IOC_RD_MODE\n");
-        return -1;
-    }
-    else {
-        dbg_printf("in spi_config, set SPI_IOC_RD_MODE success\n");
-    }
-    //bits per word
-    
-    ret = ioctl(spi_fd, SPI_IOC_WR_BITS_PER_WORD, &bits);
-    if (ret == -1) {
-        dbg_perror("in spi_config, can't set bits per word\n");
-        return -1;
-    }
-    else {
-        dbg_printf("in spi_config, set bits per word success\n");
-    }
-    
-    //max speed hz
-
-    ret = ioctl(spi_fd, SPI_IOC_WR_MAX_SPEED_HZ, &speed);
-    if (ret == -1) {
-        dbg_perror("can't set max speed hz\n");
-        return -1;
-    }
-    
-    ret = ioctl(spi_fd, SPI_IOC_RD_MAX_SPEED_HZ, &speed);
-    if (ret == -1) {
-        dbg_perror("can't get max speed hz\n");
-        return -1;
-    } 
-    
-   //chip select
-
-    //ret = ioctl(spi_fd, SPI_IOC_WR_CHIP_SELECT, &cs);
-    //if(ret == -1)
-    //{
-    //     dbg_perror("in fpga_spi_configure,can't set chip  select\r\n");
-    //     return -1;
-    //}    
-    spi_close(spi_fd);
-    return 1;
-}
-
-//int spi_open(void)
-{
-    int fd;
-    fd = open("/dev/spidev1.0", O_RDWR);
-    if (fd < 0) {
-        dbg_perror("in spi_config, can't open device\n");
-        return -1;
-    }
-    else {
-        dbg_printf("in spi_config, open device success\n");
-    }
-    return fd;
-}
- 
-//int spi_close(int fd)
-{
-    return close(fd);    // close device
-    return 1;
-}
-
-//****************************************************************************
-//  Function:
-//      unsigned char spi_transfer(unsigned char data)
-//
-//  Summary:    Get spi data.
-//  Description: The Master device is the Linux, and the FPGA is the slave device, so when write a dump date the to MOSI,
-//               and the same time we can get the data from MISO.    
-//  PreCondition: Have Opened the spi device already
-//  Parameters:   The first is the device file description, the second parameter is a any dump data.
-//  Return:       The data read from MISO (width is 8 bits )
-//  Remarks:
-//     None.
-// *************************************************************************
-//unsigned char spi_transfer(int fd, unsigned char data)
-{
-    unsigned char sbuf = data;
-    if(write(fd, &sbuf, 1) != -1)
-    {
-        if(read(fd, &sbuf, 1) != -1)
-        {
-            dbg_printf("In transfer, transfer data over\r\n");
-            return sbuf;
-        }
-        else
-        {
-            dbg_perror("In transfer, read data from spi device failed!\r\n");
-        }
-    }
-    else
-    {
-        dbg_printf("In transfer, write data to spi device failed!\r\n");
-    }
-    return 0;
-}
-
-//****************************************************************************
-//  Function:
-//      unsigned char get_input_status_spi()
-//
-//  Summary:    Get Input sensor status data by spi bus.
-//  Description: 
-//  PreCondition: 
-//  Parameters:   
-//  Return:  The 8 input status
-//  Remarks:
-//     None.
-// *************************************************************************
-
-//unsigned char get_input_status_spi()
-{
-    unsigned char buf;
-    int fd;
-    unsigned char dumpdata = 0x55;
-    if(fd = spi_open() == -1)
-    {
-        dbg_perror("in get_fpga_vesion, fpga spi open failed\r\n");
-        return -1;
-    }
-    buf = spi_transfer(fd, dumpdata);
-    spi_close(fd);
-    dbg_printf("Read Input status done.\r\n");
-    return buf;
-}
-
-//void set_timer()
-{
-    static struct itimerval oldtv;
-    struct itimerval itv;
-    itv.it_interval.tv_sec = 0;
-    itv.it_interval.tv_usec = 500000; 
-    itv.it_value.tv_sec = 0;
-    itv.it_value.tv_usec = 50000;  
-    setitimer(ITIMER_REAL, &itv, &oldtv); 
-}
-
-//void signal_handler(int m)
-{
-    static bool WORKING_LED_STATUS = 1;
-    WORKING_LED_STATUS = WORKING_LED_STATUS ^ 1;
-    gpio_set_level(SYSTEM_LEDS, WORKING_LED_STATUS) ;  //setup SYSTEM LED ON
-}
-#endif
-
-
 // Helper function to check the link status of a network interface
 int get_link_status(const char *interface) {
     FILE *fp;
@@ -2640,8 +2515,18 @@ int get_link_status(const char *interface) {
 }
 
 int cable_is_pluged(void) {
-    int link0 = get_link_status("/sys/class/net/eth0/operstate");
-    int link1 = get_link_status("/sys/class/net/eth1/operstate");
+    static time_t checktime;
+    static int link0 = 0,link1 = 0;
+    static unsigned char firsttime = 1;
+    
+    if (time(NULL) - checktime > 3 || firsttime) 
+    {
+        checktime = time(NULL);
+        link0 = get_link_status("/sys/class/net/eth0/operstate");
+        link1 = get_link_status("/sys/class/net/eth1/operstate");
+        if (firsttime)
+            firsttime = 0;
+    }
 
     // Return 1 if either eth0 or eth1 is up
     return link0 || link1;
@@ -2659,7 +2544,8 @@ int main()
         get_input_status();
         check_recent_updated();
         sendout_input_status();
-        store_input_status_database();
+        record_connection();
+        record_input_status_database();
     } 
     
     return 0;

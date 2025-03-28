@@ -31,13 +31,13 @@ if ( isset($_POST['submit']) ) { // *** name of input or input group
         $selected_input = $_POST['selected_input']; 
     
     if ($control_radio != 1 ) {
-    	$result = exec('sudo sh -c "echo 0 > /sys/class/gpio/PG7/value"');
+    	$result = exec('sudo sh -c "echo 0 > /sys/class/gpio/PE0/value"');
         $result = exec('sudo sh -c "echo 0 > /sys/class/gpio/PH4/value"');
         $status_log = 'off';
         $status = 0;
     }
     else if ($control_radio == 1 ) {
-    	$result = exec('sudo sh -c "echo 1 > /sys/class/gpio/PG7/value"');
+    	$result = exec('sudo sh -c "echo 1 > /sys/class/gpio/PE0/value"');
         $result = exec('sudo sh -c "echo 1 > /sys/class/gpio/PH4/value"');
         $status_log = 'on';
         $status = 1;

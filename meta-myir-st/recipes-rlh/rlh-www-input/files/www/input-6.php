@@ -93,7 +93,7 @@ else {
 
         <div class="content p-4">
         	
-            <h2 class="mb-4">Input Configuration</h2>
+            <h2 class="mb-4">Input 6 Configuration</h2>
             
             <div id="error_message_input_6" class="error_message">
                 <p>
@@ -115,23 +115,19 @@ else {
             
             <!-- form -->
 			<div class="card mb-4">
-		        <div class="card-header bg-white font-weight-bold">
-		            Input 6
-		        </div>
-		        
 		        <div class="card-body">
 		            <form action="_assets/admin/admin-input-6.php"  method="post">
 		                <div class="form-group row">
 		                    <label for="input_6_name" class="col-sm-2 col-form-label">Name:</label>
 		                    <div class="col-sm-10">
-		                        <input type="text" class="form-control" id="input_6_name" name="input_6_name" value="<?php echo $name; ?>">
+		                        <input type="text" class="form-control" id="input_6_name" name="input_6_name" maxlength="50" value="<?php echo $name; ?>">
 		                    </div>
 		                </div>
                         
                         <div class="form-group row">
 		                    <label for="input_6_description" class="col-sm-2 col-form-label">Description:</label>
 		                    <div class="col-sm-10">
-		                        <textarea class="form-control" id="input_6_description" name="input_6_description" rows="6"><?php echo $note; ?></textarea>
+		                        <textarea maxlength="280" class="form-control" id="input_6_description" name="input_6_description" rows="6"><?php echo $note; ?></textarea>
 		                    </div>
 		                </div>
 		  

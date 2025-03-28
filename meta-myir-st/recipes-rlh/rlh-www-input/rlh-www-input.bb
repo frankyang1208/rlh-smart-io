@@ -57,6 +57,11 @@ do_install (){
         install -m 0755 ${S}/ca.crt ${D}/etc/ssl/radius/certs/
         # install -m 0755 ${S}/ca.key ${D}/etc/ssl/radius/certs/
         
+        install -d ${D}/etc/ssl/mqtt/certs
+        install -m 0755 ${S}/client.crt ${D}/etc/ssl/mqtt/certs/
+        install -m 0755 ${S}/client.key ${D}/etc/ssl/mqtt/certs/ 
+        install -m 0755 ${S}/ca.crt ${D}/etc/ssl/mqtt/certs/
+        
         install -d ${D}/etc/ssl/supplicant/certs
         cp --preserve=mode,timestamps -R ${S}/supplicant/* ${D}/etc/ssl/supplicant/certs
         #install -m 0755 ${S}/client.crt ${D}/etc/ssl/supplicant/certs/

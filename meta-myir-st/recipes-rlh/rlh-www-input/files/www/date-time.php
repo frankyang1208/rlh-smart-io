@@ -33,7 +33,7 @@ $row = mysqli_fetch_assoc($results);
 $sync = $row['sync'];
 $current_zone = $row['zone'];
 $primary_server = $row['primary_ntpserver'];
-//$secondary_server = $row['secondary_ntpserver'];
+$secondary_server = $row['secondary_ntpserver'];
 
 if ($sync == 1) {
     $sync_message = 'Set to synchronize with NTP server';
@@ -317,11 +317,8 @@ $time = $split_time_stamp[1];
 			                <input class="form-check-input" type="checkbox" name="sync_ntp_server" <?php echo $checked; ?>>
 			                <label class="form-check-label">
 			                    Synchronize with NTP Server
-                                <!--
-			                    <div class="inputs_within_checkbox">Primary NTP Server: <input type="text" id="date_time_custom_1" class="form-control" name="date_time_custom_1" value="<?php echo $primary_server; ?>"></div>
-			                    <div class="inputs_within_checkbox">Secondary NTP Server: <input type="text" id="date_time_custom_2" class="form-control" name="date_time_custom_2" value="<?php echo $secondary_server; ?>"></div>
-                                !-->
-                                <div class="inputs_within_checkbox">NTP Server: <input type="text" class="form-control" name="ntp_server" value="<?php echo $primary_server; ?>"></div>
+			                    <div class="inputs_within_checkbox">Primary NTP Server: <input type="text" id="date_time_custom_1" class="form-control" name="date_time_custom_1" maxlength="70" value="<?php echo $primary_server; ?>"></div>
+			                    <div class="inputs_within_checkbox">Secondary NTP Server: <input type="text" id="date_time_custom_2" class="form-control" name="date_time_custom_2" maxlength="70" value="<?php echo $secondary_server; ?>"></div>
 			                </label>
 			            </div>
                         

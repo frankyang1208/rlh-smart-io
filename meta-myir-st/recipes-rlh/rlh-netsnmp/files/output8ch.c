@@ -93,8 +93,8 @@ init_output8ch(void)
     const oid emailEnableTest_oid[] =                 { 1,3,6,1,4,1,38714,1,3,8 };
     
     const oid enableNtp_oid[] =                       { 1,3,6,1,4,1,38714,1,4,1 };
-    const oid ntpServer_oid[] =                       { 1,3,6,1,4,1,38714,1,4,2 };
-    const oid ntpPort_oid[] =                         { 1,3,6,1,4,1,38714,1,4,3 };
+    const oid ntpServer1_oid[] =                      { 1,3,6,1,4,1,38714,1,4,2 };
+    const oid ntpServer2_oid[] =                      { 1,3,6,1,4,1,38714,1,4,3 };
     const oid setTimeZone_oid[] =                     { 1,3,6,1,4,1,38714,1,4,4 };
     //const oid dstEnable_oid[] =                       { 1,3,6,1,4,1,38714,1,4,5 };
     const oid ntpserverConfig_oid[] =                 { 1,3,6,1,4,1,38714,1,4,6 };
@@ -675,15 +675,20 @@ init_output8ch(void)
                                HANDLER_CAN_RWRITE
         ));
     netsnmp_register_scalar(
-        netsnmp_create_handler_registration("ntpServer", handle_ntpServer,
-                               ntpServer_oid, OID_LENGTH(ntpServer_oid),
+        netsnmp_create_handler_registration("ntpServer1", handle_ntpServer1,
+                               ntpServer1_oid, OID_LENGTH(ntpServer1_oid),
                                HANDLER_CAN_RWRITE
         ));
     netsnmp_register_scalar(
-        netsnmp_create_handler_registration("ntpPort", handle_ntpPort,
-                               ntpPort_oid, OID_LENGTH(ntpPort_oid),
+        netsnmp_create_handler_registration("ntpServer2", handle_ntpServer2,
+                               ntpServer2_oid, OID_LENGTH(ntpServer2_oid),
                                HANDLER_CAN_RWRITE
         ));
+    //netsnmp_register_scalar(
+    //    netsnmp_create_handler_registration("ntpPort", handle_ntpPort,
+    //                           ntpPort_oid, OID_LENGTH(ntpPort_oid),
+    //                           HANDLER_CAN_RWRITE
+    //    ));
     netsnmp_register_scalar(
         netsnmp_create_handler_registration("setTimeZone", handle_setTimeZone,
                                setTimeZone_oid, OID_LENGTH(setTimeZone_oid),
@@ -2464,7 +2469,7 @@ handle_identityCopper(netsnmp_mib_handler *handler,
             break;
 
         case MODE_SET_ACTION:
-            if (requests->requestvb->val_len > 40) {
+            if (requests->requestvb->val_len > 99) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
                 ret = SNMP_ERR_WRONGVALUE;
                 break;
@@ -5586,7 +5591,7 @@ handle_radiusServer(netsnmp_mib_handler *handler,
               if (res != NULL) {
                   row = mysql_fetch_row(res);
                   if (row[0] != NULL) {
-                      if (strlen(row[0]) > 99) {
+                      if (strlen(row[0]) > 49) {
                           mysql_free_result(res);
                           netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
                           ret = SNMP_ERR_WRONGLENGTH;
@@ -5615,7 +5620,7 @@ handle_radiusServer(netsnmp_mib_handler *handler,
             break;
 
         case MODE_SET_ACTION:
-            if (requests->requestvb->val_len > 99) {
+            if (requests->requestvb->val_len > 49) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
                 ret = SNMP_ERR_WRONGVALUE;
                 break;
@@ -7010,7 +7015,7 @@ handle_enableNtp(netsnmp_mib_handler *handler,
     return ret;
 }
 int
-handle_ntpServer(netsnmp_mib_handler *handler,
+handle_ntpServer1(netsnmp_mib_handler *handler,
                           netsnmp_handler_registration *reginfo,
                           netsnmp_agent_request_info   *reqinfo,
                           netsnmp_request_info         *requests)
@@ -7106,6 +7111,108 @@ handle_ntpServer(netsnmp_mib_handler *handler,
         default:
             // we should never get here, so this is a really bad error 
             snmp_log(LOG_ERR, "unknown mode (%d) in handle_ntpServer\n", reqinfo->mode );
+            ret = SNMP_ERR_GENERR;
+    }
+    mysql_close(&mysql);
+    return ret;
+}
+int
+handle_ntpServer2(netsnmp_mib_handler *handler,
+                          netsnmp_handler_registration *reginfo,
+                          netsnmp_agent_request_info   *reqinfo,
+                          netsnmp_request_info         *requests)
+{
+    char primaryServer[100];
+    
+    int flag;    
+    char buf[100];
+    char sql_w[150];
+    int ret = SNMP_ERR_NOERROR; 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
+    {
+         ret = SNMP_ERR_NOACCESS;
+    }
+    
+    mysql_query(&mysql, "use smart_db;");
+    
+    switch(reqinfo->mode) {
+
+        case MODE_GET:
+            flag = mysql_query(&mysql, "select secondary_ntpserver from ntp ;");
+            if (flag) {
+                    netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                    ret = SNMP_ERR_NOACCESS;
+                    break;
+              }
+              res = mysql_store_result(&mysql);
+              if (res != NULL) {
+                  row = mysql_fetch_row(res);
+                  if (row[0] != NULL) {
+                      if (strlen(row[0]) > 99) {
+                          mysql_free_result(res);
+                          netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
+                          ret = SNMP_ERR_WRONGLENGTH;
+                          break;
+                            }
+                      strcpy(primaryServer, row[0]);
+                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,
+                                       primaryServer,
+                                       strlen(primaryServer));
+                } 
+                //mysql_free_result(res);                    
+            }
+            mysql_free_result(res);
+            break;
+            
+        case MODE_SET_RESERVE1:
+            ret = netsnmp_check_vb_type(requests->requestvb, ASN_OCTET_STR);
+            if ( ret != SNMP_ERR_NOERROR ) {
+                netsnmp_set_request_error(reqinfo, requests, ret );
+            }
+            break;
+
+        case MODE_SET_RESERVE2:
+            break;
+
+        case MODE_SET_FREE:
+            break;
+
+        case MODE_SET_ACTION:
+            if (requests->requestvb->val_len > 99) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
+                ret = SNMP_ERR_WRONGVALUE;
+                break;
+            }
+            memcpy(buf, requests->requestvb->buf, requests->requestvb->val_len);
+            buf[requests->requestvb->val_len] = 0;
+     
+              sprintf(sql_w, "update ntp set secondary_ntpserver='%s';", buf);
+                  flag = mysql_query(&mysql,sql_w);
+                  
+            if (flag) {
+                    netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                    ret = SNMP_ERR_NOACCESS;
+            }
+            else {
+                //strcpy(sql_w, "update updated set ntp=1;");
+                //    mysql_query(&mysql,sql_w);
+            }
+            break;
+
+        case MODE_SET_COMMIT:
+            break;
+
+        case MODE_SET_UNDO:
+            break;
+
+        default:
+            // we should never get here, so this is a really bad error 
+            snmp_log(LOG_ERR, "unknown mode (%d) in handle_ntpServer2\n", reqinfo->mode );
             ret = SNMP_ERR_GENERR;
     }
     mysql_close(&mysql);
@@ -10651,7 +10758,7 @@ handle_trapauthPassword(netsnmp_mib_handler *handler,
             break;
 
         case MODE_SET_ACTION:
-            if (requests->requestvb->val_len > 19 || requests->requestvb->val_len < 8) {
+            if (requests->requestvb->val_len > 249 || requests->requestvb->val_len < 8) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
                 ret = SNMP_ERR_WRONGVALUE;
                 break;
@@ -11443,7 +11550,7 @@ handle_trapReceiverSNMPv1v2cCommunity(netsnmp_mib_handler *handler,
                           netsnmp_agent_request_info   *reqinfo,
                           netsnmp_request_info         *requests)
 {
-    char comm[100];
+    char comm[20];
     int flag;  
     char sql_w[70];  
     int ret = SNMP_ERR_NOERROR; 
@@ -11495,7 +11602,7 @@ handle_trapReceiverSNMPv1v2cCommunity(netsnmp_mib_handler *handler,
             break;
 
         case MODE_SET_ACTION:
-            if (requests->requestvb->val_len > 99) {
+            if (requests->requestvb->val_len > 19) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
                 ret = SNMP_ERR_WRONGVALUE;
                 break;

@@ -7,7 +7,6 @@ LIC_FILES_CHKSUM = "file://${COMMON_LICENSE_DIR}/MIT;md5=0835ade698e0bcf8506ecda
 SRC_URI = " \
             file://io-system.c \
             file://io-system.h \
-            file://GenericTypeDefs.h \
             file://io-system.service \
           "
 
@@ -31,26 +30,26 @@ do_compile() {
 }
 
 
-#do_install (){
-#        install -d ${D}${bindir}
-#        install -m 0755 io-system ${D}${bindir}/io-system
-#        
-#        install -d ${D}${systemd_system_unitdir}
-#        install -m 0644 ${S}/io-system.service  ${D}${systemd_system_unitdir}
-#}
-
-do_install () {
-
+do_install (){
+        install -d ${D}${bindir}
+        install -m 0755 io-system ${D}${bindir}/io-system
+        
+        install -d ${D}${systemd_system_unitdir}
+        install -m 0644 ${S}/io-system.service  ${D}${systemd_system_unitdir}
 }
 
-#SYSTEMD_PACKAGES = "${PN}"
-#INITSCRIPT_PACKAGES = "${PN}"
-#SYSTEMD_SERVICE:${PN} = "io-system.service"
-#SYSTEMD_AUTO_ENABLE:${PN} = "enable"
+#do_install () {
+#
+#}
 
-#FILES:${PN} += " \
-#             ${bindir}/io-system \
-#             ${systemd_system_unitdir}/io-system.service \
-#             "             
+SYSTEMD_PACKAGES = "${PN}"
+INITSCRIPT_PACKAGES = "${PN}"
+SYSTEMD_SERVICE:${PN} = "io-system.service"
+SYSTEMD_AUTO_ENABLE:${PN} = "enable"
+
+FILES:${PN} += " \
+             ${bindir}/io-system \
+             ${systemd_system_unitdir}/io-system.service \
+             "             
 
 RDEPENDS:${PN} = ""

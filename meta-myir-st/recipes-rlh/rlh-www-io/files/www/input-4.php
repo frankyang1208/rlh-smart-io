@@ -124,14 +124,14 @@ else {
 		                <div class="form-group row">
 		                    <label for="input_4_name" class="col-sm-2 col-form-label">Name:</label>
 		                    <div class="col-sm-10">
-		                        <input type="text" class="form-control" id="input_4_name" name="input_4_name" value="<?php echo $name; ?>">
+		                        <input type="text" class="form-control" id="input_4_name" name="input_4_name" maxlength="50" value="<?php echo $name; ?>">
 		                    </div>
 		                </div>
                         
                         <div class="form-group row">
 		                    <label for="input_4_description" class="col-sm-2 col-form-label">Description:</label>
 		                    <div class="col-sm-10">
-		                        <textarea class="form-control" id="input_4_description" name="input_4_description" rows="6"><?php echo $note; ?></textarea>
+		                        <textarea maxlength="280" class="form-control" id="input_4_description" name="input_4_description" rows="6"><?php echo $note; ?></textarea>
 		                    </div>
 		                </div>
 		  

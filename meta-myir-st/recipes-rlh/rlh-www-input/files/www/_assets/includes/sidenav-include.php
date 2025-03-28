@@ -95,9 +95,9 @@ else if ($page == '/access-control.php') {
 else if ($page == '/network-hostname.php') {
     $current_page = 29;
 }
-//else if ($page == '/network-method.php') {
-//    $current_page = 30;
-//}
+else if ($page == '/mqtt-pub.php') {
+    $current_page = 31;
+}
 ?>
 
 <div id="accordion" class="sidebar sidebar-dark bg-dark">
@@ -280,6 +280,14 @@ else if ($page == '/network-hostname.php') {
                 <li><a href="email-notifications.php">Email Notifications
                     <?php
                         if ($current_page == 15) {
+                            echo ' <i class="fa fa-fw fa-check"></i>';}
+                    ?>
+                    </a>
+                </li>
+                
+                <li><a href="mqtt-pub.php">MQTT Publisher
+                    <?php
+                        if ($current_page == 31) {
                             echo ' <i class="fa fa-fw fa-check"></i>';}
                     ?>
                     </a>
