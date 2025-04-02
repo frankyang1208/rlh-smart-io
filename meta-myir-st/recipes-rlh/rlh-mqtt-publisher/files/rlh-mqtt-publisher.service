@@ -1,0 +1,15 @@
+[Unit]
+Description=RLH MQTT PUBLISHER
+Requires=mysqld.service 
+After=network.target remote-fs.target nss-lookup.target mysqld.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/rlh-mqtt-publisher.py
+ExecStop=/bin/kill -WINCH ${MAINPID}
+KillSignal=SIGCONT
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
+

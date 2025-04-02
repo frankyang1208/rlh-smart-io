@@ -13,6 +13,7 @@ SRC_URI = " \
        file://client.key \
        file://server.crt \
        file://server.key \
+       file://server.cnf \
        file://ca.crt \
        file://www \
        file://supplicant \
@@ -30,6 +31,13 @@ EXTRA_USERS_PARAMS = " groupadd www-data; \
                      "
 
 do_install (){
+        install -d ${D}/etc/ssl/certs
+        install -m 0644 ${S}/server.cnf ${D}/etc/ssl/certs/
+        install -m 0755 ${S}/server.crt ${D}/etc/ssl/certs/
+        install -m 0755 ${S}/server.key ${D}/etc/ssl/certs/
+        install -m 0755 ${S}/client.crt ${D}/etc/ssl/certs/
+        install -m 0755 ${S}/client.key ${D}/etc/ssl/certs/
+        install -m 0755 ${S}/ca.crt ${D}/etc/ssl/certs/
         
         install -d ${D}/etc/apache2
         install -m 0755 ${S}/httpd.conf ${D}/etc/apache2/
@@ -58,8 +66,8 @@ do_install (){
         # install -m 0755 ${S}/ca.key ${D}/etc/ssl/radius/certs/
         
         install -d ${D}/etc/ssl/mqtt/certs
-        install -m 0755 ${S}/client.crt ${D}/etc/ssl/mqtt/certs/
-        install -m 0755 ${S}/client.key ${D}/etc/ssl/mqtt/certs/ 
+        # install -m 0755 ${S}/client.crt ${D}/etc/ssl/mqtt/certs/
+        # install -m 0755 ${S}/client.key ${D}/etc/ssl/mqtt/certs/ 
         install -m 0755 ${S}/ca.crt ${D}/etc/ssl/mqtt/certs/
         
         install -d ${D}/etc/ssl/supplicant/certs

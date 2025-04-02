@@ -14,29 +14,33 @@ if (mysqli_connect_errno()) {
 if (isset($_POST['submit'])) { 
     // variables
     if ( isset($_POST['mqtt_pub_enable']) ) { 
+        $broker = empty($_POST['broker_address']) ? NULL : $_POST['broker_address']; 
+        $client = empty($_POST['client_id']) ? NULL : $_POST['client_id'];
+        $login = isset($_POST['mqtt_login']) ? 1 : 0;
         $mqtt_pub_port = isset($_POST['mqtt_pub_port']) && $_POST['mqtt_pub_port'] !== "" ? $_POST['mqtt_pub_port'] : 1883; // Default MQTT port
-        
-        $login_username = isset($_POST['login_username']) && $_POST['login_username'] !== "" ? addcslashes($_POST['login_username'], "'") : ""; // Default empty string
-
-        $login_password = isset($_POST['login_password']) && $_POST['login_password'] !== "" ? addcslashes($_POST['login_password'], "'") : ""; // Default empty string
-
+        $login_username = empty($_POST['login_username']) ? NULL : $_POST['login_username']; 
+        $login_password = empty($_POST['login_password']) ? NULL : $_POST['login_password'];
         $mqtt_tls_enable = isset($_POST['mqtt_tls_enable']) ? 1 : 0;
         
         $qos_level = $_POST['qos_level'];
-        $mqtt_topic = isset($_POST['mqtt_topic']) && $_POST['mqtt_topic'] !== "" ? addcslashes($_POST['mqtt_topic'], "'") : ""; // Default empty topic
+        $mqtt_topic = empty($_POST['mqtt_topic']) ? NULL : $_POST['mqtt_topic'];
+
         $message_format = $_POST['message_format'];    
     
         $sql = "UPDATE mqtt_pub_conf SET 
                     enable = 1, 
+                    broker = " . (is_null($broker) ? 'NULL' : "'$broker'") . ",
                     port = $mqtt_pub_port, 
-                    username = '$login_username', 
-                    password = '$login_password',
+                    client_id = " . (is_null($client) ? 'NULL' : "'$client'") . ",
+                    login = $login,
+                    username = " . (is_null($login_username) ? 'NULL' : "'$login_username'") . ", 
+                    password = " . (is_null($login_password) ? 'NULL' : "'$login_password'") . ",
                     tls = $mqtt_tls_enable, 
                     qos = $qos_level, 
-                    topic = '$mqtt_topic',
-                    message_type = $message_format 
+                    topic = " . (is_null($mqtt_topic) ? 'NULL' : "'$mqtt_topic'") . ",
+                    msg = $message_format 
                     "; 
-      $sql2 = "UPDATE updated SET mqtt_pub = 1"; // *** table, column to update
+      $sql2 = "UPDATE updated SET mqtt_sub = 1"; // *** table, column to update
       if ( mysqli_query($con, $sql) && mysqli_query($con, $sql2) ) {
           // nothing
       }
@@ -59,8 +63,6 @@ if (isset($_POST['submit'])) {
     $_SESSION['success_message'] = 'You successfully updated the MQTT Publisher configuration.'; // *** success message
     $_SESSION['error_message'] = ''; // *** clear the error message because it was successful
 }
-echo $mqtt_pub_port;
-
 
 // a configuration change was logged
 $sql = "INSERT INTO event_log (log_text) VALUES ('System: Configuration change submitted from web interface MQTT Publisher page')";

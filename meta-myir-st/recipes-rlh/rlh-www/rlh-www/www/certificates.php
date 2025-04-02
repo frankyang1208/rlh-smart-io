@@ -51,7 +51,7 @@ $checked2 = ($input == 1) ? 'checked="checked"' : '';
 $checked3 = ($dnp == 1) ? 'checked="checked"' : '';
 $checked4 = ($radius == 1) ? 'checked="checked"' : '';
 $checked5 = ($wpa == 1) ? 'checked="checked"' : '';
-$checked6 = ($mqtt == 1) ? 'checked="checked"' : '';
+//$checked6 = ($mqtt == 1) ? 'checked="checked"' : '';
 
 $checked11 = ($http1== 1) ? 'checked="checked"' : '';
 $checked12 = ($input1 == 1) ? 'checked="checked"' : '';
@@ -171,61 +171,44 @@ mysqli_close($con);
         });
     </script>
         
-    
-    
-    
 <?php
-    if (   file_exists('/etc/apache2/certs/ca.key')
-        && file_exists('/etc/apache2/certs/ca.crt') 
-        && file_exists('/etc/apache2/certs/server.crt')
-        && file_exists('/etc/apache2/certs/server.key')) 
-    {
-        $https_presence = 'Https server certificates are present';
-    } else {
-        $https_presence = 'Https server certificates are not present'; 
+function checkCertificates($paths, $message) {
+    foreach ($paths as $path) {
+        if (!file_exists($path)) {
+            return "<span style='color: red;'>* $message are not present</span>";
+        }
     }
-    
-    if (   file_exists('/etc/ssl/output/certs/ca.crt')
-        && file_exists('/etc/ssl/output/certs/server.crt')
-        && file_exists('/etc/ssl/output/certs/server.key')) 
-    {
-        $input_presence = 'System Paring certificates are present';
-    } else {
-        $input_presence = 'System Paring certificates are not present'; 
-    }
-    
-    if (   file_exists('/etc/ssl/dnp/certs/ca.crt')
-        && file_exists('/etc/ssl/dnp/certs/server.crt')
-        && file_exists('/etc/ssl/dnp/certs/server.key')) 
-    {
-        $dnp_presence = 'DNP Outstation(server) certificates are present';
-    } else {
-        $dnp_presence = 'DNP Outstation(server) certificates are not present'; 
-    }
-    
-    if (   file_exists('/etc/ssl/radius/certs/ca.crt')
-        && file_exists('/etc/ssl/radius/certs/client.crt')
-        && file_exists('/etc/ssl/radius/certs/client.key')) 
-    {
-        $radius_presence = 'Radius Client certificates are present';
-    } else {
-        $radius_presence = 'Radius Client certificates are not present'; 
-    }
-    
-    if (   file_exists('/etc/ssl/supplicant/certs/ca.crt'))
-    {
-        $wpa_presence_ca = 'ca certificate is present.';
-    } else {
-        $wpa_presence_ca = 'ca certificate is not present.';
-    }
-    
-    if (   file_exists('/etc/ssl/supplicant/certs/client.crt'))
-    {
-        $wpa_presence_client = 'Client certificate is present.';
-    } else {
-        $wpa_presence_client = 'Client certificate is not present.';
-    }
+    return "<span style='color: green;'>*** $message are present</span>";
+}
+$https_presence = checkCertificates(
+    ['/etc/apache2/certs/ca.crt', '/etc/apache2/certs/server.crt', '/etc/apache2/certs/server.key'], 
+    'HTTPS server certificates'
+);
 
+$output_presence = checkCertificates(
+    ['/etc/ssl/output/certs/ca.crt', '/etc/ssl/output/certs/server.crt', '/etc/ssl/output/certs/server.key'], 
+    'System Pairing certificates'
+);
+
+$dnp_presence = checkCertificates(
+    ['/etc/ssl/dnp/certs/ca.crt', '/etc/ssl/dnp/certs/server.crt', '/etc/ssl/dnp/certs/server.key'], 
+    'DNP Outstation (server) certificates'
+);
+
+$radius_presence = checkCertificates(
+    ['/etc/ssl/radius/certs/ca.crt', '/etc/ssl/radius/certs/client.crt', '/etc/ssl/radius/certs/client.key'], 
+    'Radius Client certificates'
+);
+
+$wpa_presence_client = checkCertificates(
+    ['/etc/ssl/supplicant/certs/client.crt', '/etc/ssl/supplicant/certs/client.key', '/etc/ssl/supplicant/certs/ca.crt'], 
+    '802.1x Supplicant certificates'
+);
+
+$mqtt_publisher_presence = checkCertificates(
+    ['/etc/ssl/mqtt/certs/ca.crt'], 
+    'MQTT Publisher CA certificate'
+);
 ?>
     
 <title>Configuration</title>
@@ -258,30 +241,36 @@ mysqli_close($con);
                     ?>
                 </p>
             </div>
-            <div class="card mb-4">
-                <strong><h3>Certificate file Presence Status: </h3></strong>
-                &nbsp;&nbsp;&nbsp;<?php echo $https_presence; ?>
-                <br>
-                &nbsp;&nbsp;&nbsp;<?php echo $input_presence; ?>
-                <br>
-                &nbsp;&nbsp;&nbsp;<?php echo $dnp_presence; ?>
-                <br>
-                &nbsp;&nbsp;&nbsp;<?php echo $radius_presence; ?>
-                <br>
-                &nbsp;&nbsp;&nbsp;<?php echo "802.1x supplicant  "; ?>
-                &nbsp;&nbsp;&nbsp;<?php echo $wpa_presence_ca; ?> 
-                &nbsp;&nbsp;&nbsp;<?php echo $wpa_presence_client; ?>
-                
+            <div class="card mb-4 p-3">
+                <h3 class="font-weight-bold">Certificate Files Status:</h3>
+                <ul class="list-unstyled ml-3">
+                    <li><?php echo $https_presence; ?></li>
+                    <li><?php echo $output_presence; ?></li>
+                    <li><?php echo $dnp_presence; ?></li>
+                    <li><?php echo $radius_presence; ?></li>
+                    <li><?php echo $wpa_presence_client; ?></li>
+                    <li><?php echo $mqtt_publisher_presence; ?></li>
+                </ul>
             </div>
+            
+            <!-- form -->
+		    <div class="card mb-2">
+		        <div><b><h3>Download Certificates</h3></b></div>
+		        <div class="card-footer bg-white">
+		            <form method="post" action="_assets/admin/admin-download-certs.php"> 
+			            <div>
+				            <button type="submit" id="download_file_button" class="btn btn-primary btn-lg">Download</button>
+			            </div>      
+				    </form>
+		        </div>
+		    </div>
+            
+		    <!-- end form -->
 			<div class="card mb-2">
 			    <div><b><h3>Self-signed Certificate Generate</h3></b></div>
 		        <div class="card-footer bg-white">
-                   
                     <form action="_assets/admin/admin-self-signed.php" method="post" onsubmit="return submitSelfForm(this);"> 
-                    <!--
-                    <form action="self-signed.php" method="post" onsubmit="return submitSelfForm(this);">
-                    -->
-                        <div class="top_margin">
+                        <div>
 			            	<input type="submit" class="btn btn-primary btn-lg" value="Generate" name="selfgenerate" id="upload_key_button">
 			            </div>
                         <br>
@@ -396,7 +385,7 @@ mysqli_close($con);
 		        <div class="card-footer bg-white">
                    
                     <form action="_assets/admin/admin-delete-certs.php" method="post" onsubmit="return submitDeleteForm(this);"> 
-                        <div class="top_margin">
+                        <div>
 			            	<input type="submit" class="btn btn-primary btn-lg" value="Delete" name="deletecerts" id="delete_key_button" >
 			            </div>
                         <br>

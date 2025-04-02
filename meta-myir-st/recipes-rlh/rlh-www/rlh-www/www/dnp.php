@@ -85,10 +85,13 @@ else {
 
         <div class="content p-4">
             <h2 class="mb-4">DNPv3 TCP</h2>
-            <div id="connect_status" class="success_message" style="display: none;">
+            <div id="connect_status" style="display: none;">
                 <?php 
-                     if ($connection==1) echo "Master is connected.";
-                     else echo "Master is disconnected.";
+                    if ($connection == 1) {
+                        echo '<span style="color: green;">Master is connected.</span>';
+                    } else {
+                        echo '<span style="color: red;">Master is disconnected.</span>';
+                    }
                 ?>
             </div>
             <div id="error_message_dnp" class="error_message">

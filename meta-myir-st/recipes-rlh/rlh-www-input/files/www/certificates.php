@@ -173,62 +173,46 @@ mysqli_close($con);
         });
     </script>
         
-    
-    
-    
 <?php
-    if (   file_exists('/etc/apache2/certs/ca.crt')
-        && file_exists('/etc/apache2/certs/server.crt')
-        && file_exists('/etc/apache2/certs/server.key')) 
-    {
-        $https_presence = 'Https server certificates are present';
-    } else {
-        $https_presence = 'Https server certificates are not present'; 
+function checkCertificates($paths, $message) {
+    foreach ($paths as $path) {
+        if (!file_exists($path)) {
+            return "<span style='color: red;'>* $message are not present</span>";
+        }
     }
-    
-    if (   file_exists('/etc/ssl/input/certs/ca.crt')
-        && file_exists('/etc/ssl/input/certs/client.crt')
-        && file_exists('/etc/ssl/input/certs/client.key')) 
-    {
-        $input_presence = 'System Paring certificates are present';
-    } else {
-        $input_presence = 'System Paring certificates are not present'; 
-    }
-    
-    if (   file_exists('/etc/ssl/dnp/certs/ca.crt')
-        && file_exists('/etc/ssl/dnp/certs/server.crt')
-        && file_exists('/etc/ssl/dnp/certs/server.key')) 
-    {
-        $dnp_presence = 'DNP Outstation(server) certificates are present';
-    } else {
-        $dnp_presence = 'DNP Outstation(server) certificates are not present'; 
-    }
-    
-    if (   file_exists('/etc/ssl/radius/certs/ca.crt')
-        && file_exists('/etc/ssl/radius/certs/client.crt')
-        && file_exists('/etc/ssl/radius/certs/client.key')) 
-    {
-        $radius_presence = 'Radius Client certificates are present';
-    } else {
-        $radius_presence = 'Radius Client certificates are not present'; 
-    }
-    
-    if (   file_exists('/etc/ssl/supplicant/certs/ca.crt'))
-    {
-        $wpa_presence_ca = 'CA certificate is present.';
-    } else {
-        $wpa_presence_ca = 'CA certificate is not present.';
-    }
-    
-    if (   file_exists('/etc/ssl/supplicant/certs/client.crt')
-        && file_exists('/etc/ssl/supplicant/certs/client.key')) 
-    {
-        $wpa_presence_client = 'Client certificate is present.';
-    } else {
-        $wpa_presence_client = 'Client certificate is not present.';
-    }
+    return "<span style='color: green;'>*** $message are present</span>";
+}
+$https_presence = checkCertificates(
+    ['/etc/apache2/certs/ca.crt', '/etc/apache2/certs/server.crt', '/etc/apache2/certs/server.key'], 
+    'HTTPS server certificates'
+);
 
+$input_presence = checkCertificates(
+    ['/etc/ssl/input/certs/ca.crt', '/etc/ssl/input/certs/client.crt', '/etc/ssl/input/certs/client.key'], 
+    'System Pairing certificates'
+);
+
+$dnp_presence = checkCertificates(
+    ['/etc/ssl/dnp/certs/ca.crt', '/etc/ssl/dnp/certs/server.crt', '/etc/ssl/dnp/certs/server.key'], 
+    'DNP Outstation (server) certificates'
+);
+
+$radius_presence = checkCertificates(
+    ['/etc/ssl/radius/certs/ca.crt', '/etc/ssl/radius/certs/client.crt', '/etc/ssl/radius/certs/client.key'], 
+    'Radius Client certificates'
+);
+
+$wpa_presence_client = checkCertificates(
+    ['/etc/ssl/supplicant/certs/client.crt', '/etc/ssl/supplicant/certs/client.key', '/etc/ssl/supplicant/certs/ca.crt'], 
+    '802.1x Supplicant certificates'
+);
+
+$mqtt_publisher_presence = checkCertificates(
+    ['/etc/ssl/mqtt/certs/ca.crt'], 
+    'MQTT Publisher CA certificate'
+);
 ?>
+
     
 <title>Configuration</title>
 </head>
@@ -260,30 +244,32 @@ mysqli_close($con);
                     ?>
                 </p>
             </div>
-            <div class="card mb-4">
-                <strong><h3>Certificate file Presence Status: </h3></strong>
-                &nbsp;&nbsp;&nbsp;<?php echo $https_presence; ?>
-                <br>
-                &nbsp;&nbsp;&nbsp;<?php echo $input_presence; ?>
-                <br>
-                &nbsp;&nbsp;&nbsp;<?php echo $dnp_presence; ?>
-                <br>
-                &nbsp;&nbsp;&nbsp;<?php echo $radius_presence; ?>
-                <br>
-                &nbsp;&nbsp;&nbsp;<?php echo "802.1x supplicant  "; ?>
-                &nbsp;&nbsp;&nbsp;<?php echo $wpa_presence_ca; ?> 
-                &nbsp;&nbsp;&nbsp;<?php echo $wpa_presence_client; ?>
-                
+            <div class="card mb-4 p-3">
+                <h3 class="font-weight-bold">Certificate Files Status:</h3>
+                <ul class="list-unstyled ml-3">
+                    <li><?php echo $https_presence; ?></li>
+                    <li><?php echo $input_presence; ?></li>
+                    <li><?php echo $dnp_presence; ?></li>
+                    <li><?php echo $radius_presence; ?></li>
+                    <li><?php echo $wpa_presence_client; ?></li>
+                    <li><?php echo $mqtt_publisher_presence; ?></li>
+                </ul>
             </div>
-			<div class="card mb-2">
+			<div class="card mb-4 top_margin"> 
+		        <div><b><h3>Download Certificates</h3></b></div>
+		        <div class="card-footer bg-white">
+		            <form method="post" action="_assets/admin/admin-download-certs.php"> 
+			            <div>
+			                <button type="submit" id="download_file_button" class="btn btn-primary btn-lg">Download</button>
+			            </div>      
+			        </form>
+		        </div>
+            </div>    
+            <div class="card mb-4 top_margin">    
 			    <div><b><h3>Self-signed Certificate Generate</h3></b></div>
 		        <div class="card-footer bg-white">
-                   
                     <form action="_assets/admin/admin-self-signed.php" method="post" onsubmit="return submitSelfForm(this);"> 
-                    <!--
-                    <form action="self-signed.php" method="post" onsubmit="return submitSelfForm(this);">
-                    -->
-                        <div class="top_margin">
+                        <div>
 			            	<input type="submit" class="btn btn-primary btn-lg" value="Generate" name="selfgenerate" id="upload_key_button">
 			            </div>
                         <br>
@@ -296,7 +282,7 @@ mysqli_close($con);
                         <div class="col-sm-10">
                             <input type="checkbox" id="input_tls_client" name="input_tls_client" <?php echo $checked2; ?>>
 		                    <label class="form-check-label" for="input_tls_client">
-		                        INPUT TLS (Client)
+		                        Pairing TLS (Client)
 		                    </label>
                         </div>
                         <div class="col-sm-10">
@@ -320,11 +306,11 @@ mysqli_close($con);
                         <div class="col-sm-10">
                             <input type="checkbox" id="mqtt" name="mqtt" <?php echo $checked6; ?>>
 		                    <label class="form-check-label">
-		                        MQTT Subscriber
+		                        MQTT Publisher
 		                    </label>
                         </div>
                         <br>
-                        <div class="alert alert-warning alert-dismissible">
+                        <div class="alert alert-warning alert-dismissible " style="max-width: 800px;">
                     	   Generate a new set of self-signed certificates and will replace the previous ones, it will take a few seconds.
                            <button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">×</span></button>
                         </div>                        
@@ -332,7 +318,7 @@ mysqli_close($con);
 		        </div>
 		    </div>
 			
-		    <div class="card mb-4">
+		    <div class="card mb-4 top_margin"> 
 		        
 		        <div><b><h3>Certificate File Upload</h3></b></div>
 		        
@@ -380,11 +366,11 @@ mysqli_close($con);
                         <div class="col-sm-10">
                             <input type="checkbox" id="mqtt1" name="mqtt1" <?php echo $checked16; ?>>
 		                    <label class="form-check-label">
-		                        MQTT Subscriber
+		                        MQTT Publisher
 		                    </label>
                         </div>
                         <br>
-                        <div class="alert alert-warning alert-dismissible">
+                        <div class="alert alert-warning alert-dismissible " style="max-width: 800px;">
                     	   Certificates and keys file names must be: ca.key, ca.crt, server.key, server.crt, client.key, client.crt. After uploading the previous files will be replaced.
                            <button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">×</span></button>
                         </div>
@@ -393,7 +379,7 @@ mysqli_close($con);
 		        </div>
 		    </div>
             
-            <div class="card mb-2">
+            <div class="card mb-4 top_margin"> 
 			    <div><b><h3>Certificate Files Delete</h3></b></div>
 		        <div class="card-footer bg-white">
                    
@@ -435,7 +421,7 @@ mysqli_close($con);
                         <div class="col-sm-10">
                             <input type="checkbox" id="mqtt" name="mqtt" <?php echo $checked26; ?>>
 		                    <label class="form-check-label">
-		                        MQTT Subscriber
+		                        MQTT Publisher
 		                    </label>
                         </div>
                         <br>
@@ -443,8 +429,6 @@ mysqli_close($con);
 		        </div>
 		    </div>
             
-		    
-		    
 		    <!-- the modals -->
 			<?php require '_assets/includes/success-failure-modal-include.php'; ?>
 			<!-- end the modals -->

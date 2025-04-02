@@ -14,6 +14,9 @@ if (mysqli_connect_errno()) {
 if (isset($_POST['submit'])) { 
     // variables
     if ( isset($_POST['mqtt_sub_enable']) ) { 
+        $broker = empty($_POST['broker_address']) ? NULL : $_POST['broker_address']; 
+        $client = empty($_POST['client_id']) ? NULL : $_POST['client_id'];
+        $login = isset($_POST['mqtt_login']) ? 1 : 0;
         $mqtt_sub_port = isset($_POST['mqtt_sub_port']) && $_POST['mqtt_sub_port'] !== "" ? $_POST['mqtt_sub_port'] : 1883; // Default MQTT port
         $login_username = empty($_POST['login_username']) ? NULL : $_POST['login_username']; 
         $login_password = empty($_POST['login_password']) ? NULL : $_POST['login_password'];
@@ -22,17 +25,19 @@ if (isset($_POST['submit'])) {
         $qos_level = $_POST['qos_level'];
         $mqtt_topic = empty($_POST['mqtt_topic']) ? NULL : $_POST['mqtt_topic'];
 
-        $message_format = $_POST['message_format'];    
+        //$message_format = $_POST['message_format'];    
     
         $sql = "UPDATE mqtt_sub_conf SET 
                     enable = 1, 
+                    broker = " . (is_null($broker) ? 'NULL' : "'$broker'") . ",
                     port = $mqtt_sub_port, 
+                    client_id = " . (is_null($client) ? 'NULL' : "'$client'") . ",
+                    login = $login,
                     username = " . (is_null($login_username) ? 'NULL' : "'$login_username'") . ", 
                     password = " . (is_null($login_password) ? 'NULL' : "'$login_password'") . ",
                     tls = $mqtt_tls_enable, 
                     qos = $qos_level, 
-                    topic = " . (is_null($mqtt_topic) ? 'NULL' : "'$mqtt_topic'") . ",
-                    message_type = $message_format 
+                    topic = " . (is_null($mqtt_topic) ? 'NULL' : "'$mqtt_topic'") . "
                     "; 
       $sql2 = "UPDATE updated SET mqtt_sub = 1"; // *** table, column to update
       if ( mysqli_query($con, $sql) && mysqli_query($con, $sql2) ) {

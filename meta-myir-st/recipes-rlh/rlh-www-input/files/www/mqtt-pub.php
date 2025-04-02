@@ -37,30 +37,36 @@ $query1 = "SELECT * FROM mqtt_pub_conf";
 $results1 = mysqli_query($con, $query1);
 $row1 = mysqli_fetch_assoc($results1);
 // put sql info in variables
-$enable = $row1['enable'];
-$port = $row1['port'];
-$username = $row1['username'];
-$password = $row1['password'];
-$tls = $row1['tls'];
-$qos = $row1['qos'];
-$topic = $row1['topic'];
-$message_type = $row1['message_type'];
+$enable    = $row1['enable'];
+$broker    = $row1['broker'];
+$port      = $row1['port']; 
+$client_id = $row1['client_id']; 
+$login     = $row1['login']; 
+$username  = $row1['username'];
+$password  = $row1['password'];
+$tls       = $row1['tls'];
+$qos       = $row1['qos'];
+$topic     = $row1['topic'];
+$msg       = $row1['msg'];
+$connection= $row1['connection'];
 
 $checked1 = ($enable == 1) ? 'checked="checked"' : '';
-$checked2 = ($tls == 1) ? 'checked="checked"' : '';
+$checked2 = ($login == 1) ? 'checked="checked"' : '';
+$checked3 = ($tls == 1) ? 'checked="checked"' : '';
 
-$chosen3 = $chosen4 = $chosen5 = '';
+$chosen4 = $chosen5 = $chosen6 = '';
 switch ($qos) {
-    case 0:  $chosen3 = 'selected="selected"'; break;
-    case 1:  $chosen4 = 'selected="selected"'; break;
-    case 2:  $chosen5 = 'selected="selected"'; break;
+    case 0:  $chosen4 = 'selected="selected"'; break;
+    case 1:  $chosen5 = 'selected="selected"'; break;
+    case 2:  $chosen6 = 'selected="selected"'; break;
 }
 
-$chosen6 = $chosen7 = '';
-switch ($message_type) {
-    case 0:  $chosen6 = 'selected="selected"'; break;
-    case 1:  $chosen7 = 'selected="selected"'; break;
+$chosen7 = $chosen8 = '';
+switch ($msg) {
+    case 0:  $chosen7 = 'selected="selected"'; break;
+    case 1:  $chosen8 = 'selected="selected"'; break;
 }
+
 ?>
 
 <?php
@@ -73,8 +79,8 @@ switch ($message_type) {
     }
     
     $ca_crt_presence = statusMessage('/etc/ssl/mqtt/certs/ca.crt', 'CA certificate');
-    $client_certs_presence = statusMessage('/etc/ssl/mqtt/certs/client.crt', 'Client certificate');
-    $client_key_presence = statusMessage('/etc/ssl/mqtt/certs/client.key', 'Client key');
+    //$client_certs_presence = statusMessage('/etc/ssl/mqtt/certs/client.crt', 'Client certificate');
+    //$client_key_presence = statusMessage('/etc/ssl/mqtt/certs/client.key', 'Client key');
 ?>
 
 <?php require '_assets/includes/head-include.php'; ?>
@@ -82,22 +88,26 @@ switch ($message_type) {
 <title>MQTT Publisher</title>
 </head>
 <body class="bg-light">
-
     <?php require '_assets/includes/topnav-include.php'; ?>
-
     <div class="d-flex">
-        
         <?php require '_assets/includes/sidenav-include.php'; ?>
-
         <div class="content p-4">
-        	
             <h2 class="mb-4">MQTT Publisher </h2>
+            <div id="connect_status" style="display: none;">
+                <?php 
+                    if ($connection == 1) {
+                        echo '<span style="color: green;">Broker is connected.</span>';
+                    } else {
+                        echo '<span style="color: red;">Broker is disconnected.</span>';
+                    }
+                ?>
+            </div>
             <div id="error_message_mqtt_pub" class="error_message">
                 <p>
                     <?php 
                         $error_message_mqtt_pub = $_SESSION['error_message'];
                         echo $error_message_mqtt_pub;
-                        unset($_SESSION['error_message_mqtt_pub']);
+                        unset($_SESSION['error_message']);
                     ?>
                 </p>
             </div>
@@ -106,7 +116,7 @@ switch ($message_type) {
                     <?php 
                         $success_message_mqtt_pub = $_SESSION['success_message'];
                         echo $success_message_mqtt_pub;
-                        unset($_SESSION['success_message_mqtt_pub']);
+                        unset($_SESSION['success_message']);
                     ?>
                 </p>
             </div>
@@ -128,79 +138,96 @@ switch ($message_type) {
 		                </div>
                         
                         <div class="form-group row">
+		                    <label class="col-sm-2 col-form-label">Broker IP:</label>
+		                    <div class="col-sm-10">
+		                        <input type="text" class="form-control" id="broker_address" name="broker_address" value="<?php echo $broker; ?>" maxlength="50">
+                                <small id="ip_error" class="text-danger" style="display:none;">Please enter a valid IP address.</small>
+		                    </div>
+		                </div>
+                        
+                        <div class="form-group row">
 		                    <label class="col-sm-2 col-form-label">Port:</label>
 		                    <div class="col-sm-10">
 		                        <input type="number" class="form-control" id="mqtt_pub_port" name="mqtt_pub_port" value="<?php echo $port; ?>" min="0" max="65535">
 		                    </div>
 		                </div>
-		                
-		                <hr>
-                        
-		                <div class="form-group row"> 
-			                <div class="col-sm-12">
-				                <h5 class="bold">Login MQTT Broker</h5>
-			                </div>
-		                </div>
-		                
-		                <div class="form-group row">
-		                    <label class="col-sm-2 col-form-label">Username:</label>
-		                    <div class="col-sm-10">
-		                        <input type="text" class="form-control" id="login_username" name="login_username" maxlength="50" value="<?php echo $username; ?>" placeholder="Enter username">
-		                    </div>
-		                </div>
                         
                         <div class="form-group row">
-		                    <label class="col-sm-2 col-form-label">Password:</label>
+		                    <label class="col-sm-2 col-form-label">Client Unique ID:</label>
 		                    <div class="col-sm-10">
-		                        <input type="text" class="form-control" id="login_password" name="login_password" maxlength="250" value="<?php echo $password; ?>" placeholder="Enter Password">
+		                        <input type="text" class="form-control" id="client_id" name="client_id" maxlength="50" value="<?php echo $client_id; ?>" placeholder="Enter Client Unique ID">
 		                    </div>
 		                </div>
-						
-				        <hr>
-						
+                        <hr>                        
+                        
 		                <div class="form-group row mb-0">
 		                    <div class="col-sm-2"></div>
 		                    <div class="col-sm-10">
 		                        <div class="form-check">
-		                            <input class="form-check-input" type="checkbox" id="mqtt_tls_enable" name="mqtt_tls_enable" <?php echo $checked2; ?>>
+		                            <input class="form-check-input" type="checkbox" id="mqtt_login" name="mqtt_login" <?php echo $checked2; ?>>
+		                            <label class="form-check-label">
+		                                Login Broker 
+		                            </label>
+		                        </div>
+		                    </div>
+		                </div>
+		                
+                        <div id="login">
+		                    <div class="form-group row">
+		                        <label class="col-sm-2 col-form-label">Username:</label>
+		                        <div class="col-sm-10">
+		                            <input type="text" class="form-control" id="login_username" name="login_username" maxlength="50" value="<?php echo $username; ?>" placeholder="Enter username">
+		                        </div>
+		                    </div>
+                            
+                            <div class="form-group row">
+		                        <label class="col-sm-2 col-form-label">Password:</label>
+		                        <div class="col-sm-10">
+		                            <input type="text" class="form-control" id="login_password" name="login_password" maxlength="240" value="<?php echo $password; ?>" placeholder="Enter Password">
+		                        </div>
+		                    </div>
+						</div>
+				        <hr>
+                        
+		                <div class="form-group row mb-0">
+		                    <div class="col-sm-2"></div>
+		                    <div class="col-sm-10">
+		                        <div class="form-check">
+		                            <input class="form-check-input" type="checkbox" id="mqtt_tls_enable" name="mqtt_tls_enable" <?php echo $checked3; ?>>
 		                            <label class="form-check-label">
 		                                Enable MQTT TLS 
 		                            </label>
 		                        </div>
 		                    </div>
 		                </div>
-                        
                         <div id="certificate">
                             <div class="form-group row mb-0">
-		                        <div class="col-sm-2"> <label>CA Certificate:</label> </div>
-		                        <div class="col-sm-10"> <label> <?php echo $ca_crt_presence; ?> </label> </div>
-		                    </div>
+                                <div class="col-sm-2"> <label>CA Certificate:</label> </div>
+                                <div class="col-sm-10"> <label> <?php echo $ca_crt_presence; ?> </label> </div>
                             
-                            <div class="form-group row mb-0">
-		                        <div class="col-sm-2"> <label>Client Certificate:</label></div>
-		                        <div class="col-sm-10"><label> <?php echo $client_certs_presence; ?> </label>  </div>
-		                    </div>
-                            
-                            <div class="form-group row mb-0">
-		                        <div class="col-sm-2"> <label>Client Key:</label></div>
-		                        <div class="col-sm-10"> <label> <?php echo $client_key_presence; ?> </label></div>
-		                    </div>
-                            
-                            <div class="alert alert-warning alert-dismissible">
-                    	       One or more required certificates or the key are missing. Please upload them via the 
-                               <a href="certificates.php" class="alert-link">Certificates Management Page</a>.
-                               <button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">×</span></button>
-                            </div> 
+                                <div class="col-sm-2"></div>
+                                <div class="col-sm-10 alert alert-warning alert-dismissible" style="max-width: 800px;">
+                                    For self-signed certificates, the MQTT broker's certificate must include the broker's IP in the SAN field.  
+                                    Download <code>ca.crt/ca.key/server.cnf</code> from the  
+                                    <a href="certificates.php" class="alert-link">Certificates Page</a>  
+                                    and generate <code>server.crt</code> using the <a href="#" id="toggleCommands" class="alert-link">following commands</a>:  
+                                    <pre id="commandBlock" style="border: 1px solid #ccc; padding: 10px; background: #f9f9f9; display: none;">openssl genrsa -out server.key 2048 <br>openssl req -new -sha256 -key server.key -out server.csr -config server.cnf <br>openssl x509 -req -days 36500 -sha256 -CA ca.crt -CAkey ca.key -CAserial ca.srl -CAcreateserial -in server.csr -out server.crt -extensions req_ext -extfile server.cnf</pre>
+                                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                        <span aria-hidden="true">×</span>
+                                    </button>
+                                </div> 
+                            </div>    
                         </div>
+                        
                         <hr>
 						
 		                <div class="form-group row">
 		                    <label class="col-sm-2 col-form-label">QoS Level:</label>
 		                    <div class="col-sm-10">
                                 <select class="form-control default_select" id="qos_level" name="qos_level">
-                                    <option id="qos_level_0" value="0" <?php echo $chosen3; ?>>QoS 0 (At most once)</option>
-                                    <option id="qos_level_1" value="1" <?php echo $chosen4; ?>>QoS 1 (At least once) </option>
-                                    <option id="qos_level_2" value="2" <?php echo $chosen5; ?>>QoS 2 (Exactly once)</option>
+                                    <option id="qos_level_0" value="0" <?php echo $chosen4; ?>>QoS 0 (At most once)</option>
+                                    <option id="qos_level_1" value="1" <?php echo $chosen5; ?>>QoS 1 (At least once) </option>
+                                    <option id="qos_level_2" value="2" <?php echo $chosen6; ?>>QoS 2 (Exactly once)</option>
                                 </select>
 		                    </div>
 		                </div>
@@ -208,15 +235,15 @@ switch ($message_type) {
 		                <div class="form-group row">
 		                    <label class="col-sm-2 col-form-label">Topic:</label>
 		                    <div class="col-sm-10">
-		                        <input type="text" class="form-control" id="mqtt_topic" name="mqtt_topic" maxlength="50" value="<?php echo $topic; ?>" placeholder="Enter topic to pubscribe">
+		                        <input type="text" class="form-control" id="mqtt_topic" name="mqtt_topic" maxlength="90" value="<?php echo $topic; ?>" placeholder="Enter topic to subscribe">
 		                    </div>
 		                </div>
                         
                         <div class="form-group row">
-		                    <label class="col-sm-2 col-form-label">Message Source IP Filter</label>
+		                    <label class="col-sm-2 col-form-label">Destination IP Filter:</label>
 		                    <div class="col-sm-10 d-flex">
                                 <div class="d-flex">
-		                           <input type="text" class="form-control me-2" id="ipInput" name="ipInput" placeholder="Enter IP Address">
+		                           <input type="text" class="form-control me-2" id="ipInput" placeholder="Enter IP Address">
                                    <button type="button" class="btn btn-primary" onclick="addIp()">Add</button>
                                 </div>
                                 
@@ -242,30 +269,23 @@ switch ($message_type) {
                                 </ul>
                             </div>
                         </div>
-
-                        
                         
                         <div class="form-group row">
-		                    <label class="col-sm-2 col-form-label">Accepted Message Format</label>
-		                    <div class="col-sm-10">
+		                    <label class="col-sm-2 col-form-label">Publish Message Format:</label>
+                            <div class="col-sm-10">
                                 <select class="form-control default_select" id="message_format" name="message_format">
-                                    <option id="data_format_0" value="0" <?php echo $chosen6; ?>>JSON</option>
-                                    <option id="data_format_1" value="1" <?php echo $chosen7; ?>>Plain Text </option>
-                                </select>
+                                    <option id="data_format_0" value="0" <?php echo $chosen7; ?>>JSON</option>
+                                    <option id="data_format_1" value="1" <?php echo $chosen8; ?>>Plain Text </option>
+                                </select>                               
 		                    </div>
-		                </div>
-                        
-                        <div class="form-group row">
-		                    <label class="col-sm-2 col-form-label">Format Example</label>
+                            
+                            <label class="col-sm-2"></label>
                             <label class="col-sm-10 col-form-label">The field destination may have 1 or more IPs </label>
                             <label class="col-sm-2 col-form-label"></label>
-		                    <div class="col-sm-10">
+		                    <div class="col-sm-10" style="max-width: 800px;">
                                <pre id="formatExample" style="border: 1px solid #ccc; padding: 10px; background: #f9f9f9;"></pre>
 		                    </div>
 		                </div>
-                        
-                        
-				        
 		                <div class="card-footer bg-white">
                             <button type="submit" id="save_button" class="btn btn-primary btn-lg" name="submit">Save</button>
                         </div>
@@ -279,6 +299,23 @@ switch ($message_type) {
         </div>
         
     </div>
+    
+<script>
+    document.getElementById('broker_address').addEventListener('input', function() {
+        const brokerAddress = document.getElementById('broker_address').value;
+        const ipError = document.getElementById('ip_error');
+        
+        // Regular expression for validating an IP address
+        const ipPattern = /^(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$/;
+
+        // Check if the input matches the IP address pattern
+        if (ipPattern.test(brokerAddress)) {
+            ipError.style.display = 'none';  // Hide the error message if valid
+        } else {
+            ipError.style.display = 'block'; // Show the error message if invalid
+        }
+    });
+</script>    
 
 <script>
     // Set the format example based on the initial value of the message format input
@@ -287,9 +324,9 @@ switch ($message_type) {
         let example = "";
         
         if (format == 0) {
-            example = '{\n "destination":["192.168.1.201", "192.168.1.202", "192.168.1.203"],\n  "source": "192.168.2.1",\n  "INPUT1": 1,\n  "INPUT2":0,\n ...\n}';
+            example = '{\n "destination":["192.168.1.201", "192.168.1.202", "192.168.1.203"],\n  "source": "192.168.1.212",\n  "INPUT1": 1,\n  "INPUT2":0,\n ...\n}';
         } else {
-            example = "destination: 192.168.1.201, 192.168.1.202, 192.168.1.203\source: 192.168.2.1\nINPUT1:1\nINPUT2:0\n...\n";
+            example = "destination:192.168.1.201,192.168.1.202,192.168.1.203\nsource:192.168.2.1\nINPUT1:1\nINPUT2:0\n...\n";
         }
         
         // Set the initial example text
@@ -302,12 +339,39 @@ switch ($message_type) {
         let example = "";
         
         if (format == 0) {
-            example = '{\n "destination":["192.168.1.201", "192.168.1.202", "192.168.1.203"],\n  "source": "192.168.2.1",\n  "INPUT1": 1,\n  "INPUT2":0,\n ...\n}';
+            example = '{\n "destination":["192.168.1.201", "192.168.1.202", "192.168.1.203"],\n  "source": "192.168.1.212",\n  "INPUT1": 1,\n  "INPUT2":0,\n ...\n}';
         } else {
             example = "destination: 192.168.1.201, 192.168.1.202, 192.168.1.203\nsource: 192.168.2.1\nINPUT1:1\nINPUT2:0\n...\n";
         }
 
         document.getElementById("formatExample").textContent = example;
+    });
+</script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    var checkbox = document.getElementById("mqtt_login");
+    var loginDiv = document.getElementById("login");
+
+    function toggleLoginDiv() {
+        loginDiv.style.display = checkbox.checked ? "block" : "none";
+    }
+
+    // Initialize the visibility based on the initial state of the checkbox
+    toggleLoginDiv();
+
+    // Add event listener to update visibility when checkbox is toggled
+    checkbox.addEventListener("change", toggleLoginDiv);
+});
+
+document.getElementById("toggleCommands").addEventListener("click", function(event) {
+        event.preventDefault();
+        var commandBlock = document.getElementById("commandBlock");
+        if (commandBlock.style.display === "none") {
+            commandBlock.style.display = "block";
+        } else {
+            commandBlock.style.display = "none";
+        }
     });
 </script>
 
@@ -329,35 +393,49 @@ document.addEventListener("DOMContentLoaded", function () {
 </script>
 
 <script>
-        const mqttpubenable         = document.getElementById('mqtt_pub_enable');
-        const mqttpubport           = document.getElementById('mqtt_pub_port');
+        const mqttSubEnable         = document.getElementById('mqtt_pub_enable');
+        const mqttbrokeraddress     = document.getElementById('broker_address');
+        const mqttsubport           = document.getElementById('mqtt_pub_port');
+        const mqttlogin             = document.getElementById('mqtt_login');
         const loginusername         = document.getElementById('login_username');
         const loginpassword         = document.getElementById('login_password');
+        const clientid              = document.getElementById('client_id'); 
         const mqtttlsenable         = document.getElementById('mqtt_tls_enable');
         const qoslevel              = document.getElementById('qos_level');
         const mqtttopic             = document.getElementById('mqtt_topic');
         const ipInput               = document.getElementById('ipInput');
-        const messageformat         = document.getElementById('message_format');
+        //const messageformat         = document.getElementById('message_format');
+        var   connection            = document.getElementById('connect_status');
         
         function toggleSelect() {
-            mqttpubport.disabled   = !mqttpubenable.checked;
-            loginusername.disabled = !mqttpubenable.checked;
-            loginpassword.disabled = !mqttpubenable.checked;
-            mqtttlsenable.disabled = !mqttpubenable.checked; 
-            qoslevel.disabled      = !mqttpubenable.checked;
-            mqtttopic.disabled     = !mqttpubenable.checked;
-            ipInput.disabled       = !mqttpubenable.checked;
-            messageformat.disabled = !mqttpubenable.checked; 
-            
+            mqttbrokeraddress.disabled   = !mqttSubEnable.checked;
+            mqttsubport.disabled   = !mqttSubEnable.checked;
+            mqttlogin.disabled     = !mqttSubEnable.checked;
+            loginusername.disabled = !mqttSubEnable.checked;
+            loginpassword.disabled = !mqttSubEnable.checked;
+            clientid.disabled      = !mqttSubEnable.checked;
+            mqtttlsenable.disabled = !mqttSubEnable.checked; 
+            qoslevel.disabled      = !mqttSubEnable.checked;
+            mqtttopic.disabled     = !mqttSubEnable.checked;
+            ipInput.disabled       = !mqttSubEnable.checked;
+            //messageformat.disabled = !mqttSubEnable.checked; 
+            if (mqttSubEnable.checked)        
+                connection.style.display = "block";         
+            else 
+                connection.style.display = "none";
         }
+        
         // Add event listeners to all radio buttons
-        mqttpubenable.addEventListener('change', toggleSelect);
+        mqttSubEnable.addEventListener('change', toggleSelect);
        
         // Initialize the state on page load
         document.addEventListener('DOMContentLoaded', () => {
             toggleSelect();
         });
 </script>
+
+
+
 
 <script>
 document.getElementById("ipInput").addEventListener("keypress", function(event) {
@@ -366,12 +444,12 @@ document.getElementById("ipInput").addEventListener("keypress", function(event) 
             addIp(); // Call the function that is triggered by the button
         }
     });
-    
+
 function isValidIp(ip) {
     // Regular expression to check for a valid IPv4 address
     var pattern = /^(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$/;
     return pattern.test(ip);
-}    
+}
 
 function addIp() {
     var ipInput = document.getElementById("ipInput");
@@ -386,11 +464,21 @@ function addIp() {
         alert("Error: Invalid IP address format.");
         return; // Prevent adding invalid IP
     }
-
+    
     var ipList = document.getElementById("ipList");
     var noIpMessage = ipList.querySelector("li");
     if (noIpMessage && noIpMessage.textContent === "No IPs available.") {
         ipList.removeChild(noIpMessage); // Remove the "No IPs available" message
+    }
+    
+    // Check if the ip already exists in the list
+    var existingIps = ipList.getElementsByTagName("li");
+    for (var i = 0; i < existingIps.length; i++) {
+        var listItem = existingIps[i];
+        if (listItem.id === "ip-" + ipValue) {
+            alert("Error: IP '" + ipValue + "' already exists.");
+            return; // Prevent adding duplicate ip
+        }
     }
 
     var listItem = document.createElement("li");

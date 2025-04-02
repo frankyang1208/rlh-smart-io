@@ -13,7 +13,7 @@ if (isset($_POST['ip']) && !empty($_POST['ip'])) {
     $ip = $_POST['ip'];
     
     // Prepare SQL query to delete the IP
-    $query = "DELETE FROM pub_allowed_ip WHERE ip = '$ip'";
+    $query = "DELETE FROM sub_allowed_ip WHERE ip = '$ip'";
     
     if (mysqli_query($con, $query)) {
         echo "IP deleted successfully.";
