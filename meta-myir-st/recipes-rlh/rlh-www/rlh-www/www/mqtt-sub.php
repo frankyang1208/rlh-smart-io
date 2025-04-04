@@ -93,6 +93,7 @@ switch ($qos) {
         <?php require '_assets/includes/sidenav-include.php'; ?>
         <div class="content p-4">
             <h2 class="mb-4">MQTT Subscriber </h2>
+            <!--
             <div id="connect_status" style="display: none;">
                 <?php 
                     if ($connection == 1) {
@@ -101,6 +102,9 @@ switch ($qos) {
                         echo '<span style="color: red;">Broker is disconnected.</span>';
                     }
                 ?>
+            </div>
+            -->
+            <div id="app_log" class="success_message" style="display: none;">
             </div>
             <div id="error_message_mqtt_sub" class="error_message">
                 <p>
@@ -303,6 +307,29 @@ switch ($qos) {
     </div>
     
 <script>
+    async function fetchLogData() {
+        try {
+            const response = await fetch('check-mqtt-log.php');
+            const data = await response.json();
+
+            if (data.error) {
+                document.getElementById("app_log").innerHTML = `<span style="color: red;">${data.error}</span>`;
+            } else {
+                document.getElementById("app_log").innerHTML = `<pre style="max-width:800px; white-space:pre-wrap; word-wrap:break-word;">${data.log}</pre>`; 
+            }
+        } catch (error) {
+            console.error("Error fetching data:", error);
+            document.getElementById("app_log").innerHTML = `<span style="color: red;">Error loading log data</span>`;
+        }
+    }
+    // Fetch data every 1 second
+    setInterval(fetchLogData, 1000);
+
+    // Initial fetch when the page loads
+    fetchLogData();
+</script>    
+    
+<script>
     document.getElementById('broker_address').addEventListener('input', function() {
         const brokerAddress = document.getElementById('broker_address').value;
         const ipError = document.getElementById('ip_error');
@@ -407,7 +434,8 @@ document.addEventListener("DOMContentLoaded", function () {
         const mqtttopic             = document.getElementById('mqtt_topic');
         const ipInput               = document.getElementById('ipInput');
         //const messageformat         = document.getElementById('message_format');
-        var   connection            = document.getElementById('connect_status');
+        //var   connection            = document.getElementById('connect_status');
+        var   applog                = document.getElementById('app_log');
         
         function toggleSelect() {
             mqttbrokeraddress.disabled   = !mqttSubEnable.checked;
@@ -421,10 +449,14 @@ document.addEventListener("DOMContentLoaded", function () {
             mqtttopic.disabled     = !mqttSubEnable.checked;
             ipInput.disabled       = !mqttSubEnable.checked;
             //messageformat.disabled = !mqttSubEnable.checked; 
-            if (mqttSubEnable.checked)        
-                connection.style.display = "block";         
-            else 
-                connection.style.display = "none";
+            if (mqttSubEnable.checked) {       
+                //connection.style.display = "block"; 
+                applog.style.display = "block";                 
+            }
+            else {
+                //connection.style.display = "none";
+                applog.style.display = "none";
+            }
         }
         
         // Add event listeners to all radio buttons

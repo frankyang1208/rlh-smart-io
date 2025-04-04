@@ -1,4 +1,4 @@
-#include "output-system.h"
+#include "rlh-pairing-output.h"
 
 #define MAX_CLIENTS 10
 
@@ -726,21 +726,8 @@ int init_app(void)
     int         i;
     int         status,control;
     
-    //const char *gpio_out_s[] = {OUTPUT_1S,OUTPUT_2S,OUTPUT_3S,OUTPUT_4S,OUTPUT_5S,OUTPUT_6S,OUTPUT_7S,OUTPUT_8S};
-    //const char *gpio_led_s[] = {LED_1S,LED_2S,LED_3S,LED_4S,LED_5S,LED_6S,LED_7S,LED_8S};
-    
-    mysql_init(&mysql);  //Before connect mysql, initialize the handler first
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL, 0))
-    {
-        mysql_close(&mysql);  //close mysql connection
-        return -1;
-    }
-    
-    mysql_query(&mysql, "use smart_db;"); 
-    gpio_init();
     get_pair_para();
     get_relay_cfg();
-    mysql_close(&mysql);  //close mysql connection
        
     for (i=0;i<GPIO_MAXNUM_OUTPUT;i++) 
     {
@@ -751,6 +738,15 @@ int init_app(void)
     pairo.connection = 0;
     gpio_set_level(gpio_alarm_s[0], 0) ;  
     databasestatus.currentvalue = 0;
+    
+    mysql_init(&mysql);  //Before connect mysql, initialize the handler first
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL, 0))
+    {
+        mysql_close(&mysql);  //close mysql connection
+        return -1;
+    }
+    
+    mysql_query(&mysql, "use smart_db;"); 
     if (mysql_query(&mysql, "select status from output;") == 0) 
     { 
         i = 0;
@@ -791,7 +787,7 @@ void check_recent_updated(void)
     if (time(NULL) - checktime > CHECK_RECENT_UPDATED_PEROID)
     {
         get_relay_cfg();
-        get_pair_para();
+        //get_pair_para();
         checktime = time(NULL);
     }
 }
@@ -2545,68 +2541,45 @@ void get_pair_para(void)
     }
     mysql_query(&mysql, "use smart_db;"); 
    
-    if (mysql_query(&mysql, "select pair_o from updated;") == 0) 
+    if (mysql_query(&mysql, "select * from pair_o;") == 0) 
     { 
         res = mysql_store_result(&mysql);
-        row = mysql_fetch_row(res);
-        if (row[0] != NULL) {
-            changed = atoi(row[0]);
+        if (res != NULL) 
+        {
+            row = mysql_fetch_row(res);
+            if (row[0] != NULL) 
+                pairo.pair = atoi(row[0]);
+            else 
+                pairo.pair = 0;
+            
+            if (row[1] != NULL) 
+                pairo.type = atoi(row[1]);
+            else 
+                pairo.type = 0;
+            
+            if (row[2] != NULL)
+                strcpy(pairo.remoteip, row[2]);
+            else 
+                strcpy(pairo.remoteip, "127.0.0.1");
+            
+            if (row[3] != NULL) 
+                pairo.tcpport = atoi(row[3]);
+            else 
+                pairo.tcpport = 12765;
+            
+            if (row[4] != NULL) 
+                pairo.crypto = atoi(row[4]);
+            else 
+                pairo.crypto = 0;
+            
+            if (row[5] != NULL) 
+                pairo.alarm = atoi(row[5]);
+            else 
+                pairo.alarm = 0;
         }
-        else 
-            changed = 0;
         mysql_free_result(res);
     }
-     
-    if ( changed == 1 || firsttime)
-    {
-         mysql_query(&mysql, "UPDATE updated SET pair_o=0;");
-         firsttime = false; 
-     
-         if (mysql_query(&mysql, "select * from pair_o;") == 0) 
-         { 
-             res = mysql_store_result(&mysql);
-             if (res != NULL) 
-             {
-                 row = mysql_fetch_row(res);
-                 if (row[0] != NULL) 
-                     pairo.pair = atoi(row[0]);
-                 else 
-                     pairo.pair = 0;
-                 
-                 if (row[1] != NULL) 
-                     pairo.type = atoi(row[1]);
-                 else 
-                     pairo.type = 0;
-                 
-                 if (row[2] != NULL)
-                     strcpy(pairo.remoteip, row[2]);
-                 else 
-                     strcpy(pairo.remoteip, "127.0.0.1");
-                 
-                 if (row[3] != NULL) 
-                     pairo.tcpport = atoi(row[3]);
-                 else 
-                     pairo.tcpport = 12765;
-                 
-                 if (row[4] != NULL) 
-                     pairo.crypto = atoi(row[4]);
-                 else 
-                     pairo.crypto = 0;
-                 
-                 if (row[5] != NULL) 
-                     pairo.alarm = atoi(row[5]);
-                 else 
-                     pairo.alarm = 0;
-                 
-                 //if (row[6] != NULL) 
-                 //    pairo.retain = atoi(row[5]);
-                 //else 
-                 //    pairo.retain = 0;
-             }
-             mysql_free_result(res);
-          }
-     }
-     mysql_close(&mysql);  //close mysql connection
+    mysql_close(&mysql);  //close mysql connection
 }
 
 //****************************************************************************
@@ -2630,31 +2603,23 @@ void get_relay_cfg(void)
     unsigned char i;
     static bool firsttime = true;
     int changed;
-
-    mysql_init(&mysql);  //Before connect mysql, initialize the handler first
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
+    static time_t checktime = 0;
+    
+    if (time(NULL) - checktime > CHECK_RECENT_UPDATED_PEROID || firsttime)
     {
-        mysql_close(&mysql);  //close mysql connection
-        return;
-    }
-    mysql_query(&mysql, "use smart_db;");      
-    if (mysql_query(&mysql, "select output from updated;") == 0) 
-    { 
-         res = mysql_store_result(&mysql);
-         row = mysql_fetch_row(res);
-         if (row[0] != NULL) {
-            changed = atoi(row[0]);
-         }
-         else 
-             changed = 0;
-         mysql_free_result(res);
-    }
-     
-    if ( changed == 1 || firsttime)
-    {
+        checktime = time(NULL);
+        if (firsttime) 
+            firsttime = false;
+        mysql_init(&mysql);  //Before connect mysql, initialize the handler first
+        if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
+        {
+            mysql_close(&mysql);  //close mysql connection
+            return;
+        }
+        mysql_query(&mysql, "use smart_db;");      
+        
         mysql_query(&mysql, "UPDATE updated SET output=0;");
          
-     
         for (i=0; i<GPIO_MAXNUM_OUTPUT; i++) 
         {
             sprintf(s, "select * from output where id = %d;", i);
@@ -2689,28 +2654,24 @@ void get_relay_cfg(void)
                  mysql_free_result(res);
             }
         }
-        firsttime = false; 
+        mysql_close(&mysql);  //close mysql connection
     }
-    mysql_close(&mysql);  //close mysql connection
 }
 
 
 
 int main() 
 { 
-    //init_daemon();
-    while (init_app()<0);
-    //signal(SIGALRM, signal_handler);  //将SIGALRM信号与signal_handler函数建立关系,当信号触发时便会调用该函数.
-    //set_timer();
+    init_app();
+    get_pair_para();
     while(1) 
     { 
         isconnectcable = cable_is_pluged();
         if (isconnectcable == 0)
         {
-            //dbg_printf("The cable is down!\n");
             pairo.connection = 0;
         }
-        check_recent_updated();
+        get_relay_cfg();
         recv_sensor_status();
         email_notification();
         record_connection();

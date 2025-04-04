@@ -40,7 +40,7 @@ if ( isset($_POST['submit']) ) {
         $sql = "UPDATE email_cnf SET email = 0";    
     }
     
-    $sql2 = "UPDATE updated SET email = 1"; 
+    $sql2 = "UPDATE updated SET email_cnf = 1"; 
     $sql3 = "INSERT INTO event_log (log_text) VALUES ('System: Configuration change submitted from web interface Email Notifications page')";
     $test_email = 0;
     if (isset($_POST['email_test'])) {

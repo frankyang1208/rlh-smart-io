@@ -10,9 +10,31 @@ import sys
 import json
 import socket
 
+class DualStream:
+    """Custom stream to redirect output to both console and log file."""
+    def __init__(self, filename):
+        # self.terminal = sys.stdout  # Standard terminal output (console)
+        self.log = open(filename, "w")  # Log file where output will be written
+    
+    def write(self, message):
+        # self.terminal.write(message)  # Print to console
+        self.log.write(message)  # Write to log file
+    
+    def flush(self):
+        # self.terminal.flush()  # Ensure the console is flushed
+        self.log.flush()  # Ensure the log file is flushed
+
+def redirect_stdout():
+    """Redirect standard output to both console and log file."""
+    sys.stdout = DualStream("/var/log/mqtt_app.log")  # Change the log file path as needed
+
 def debug_log(message):
-    """Helper function to log debug messages."""
+    """Helper function to log debug messages, keeping only the latest log."""
+    log_file = "/var/log/mqtt_app.log"  # Change the path if needed
+    with open(log_file, "w") as f:  # 'w' mode overwrites the file
+        f.write(f"{message}\n")
     print(f"[DEBUG] {message}")
+
 
 # Function to fetch parameters from the database
 def fetch_parameters():
@@ -23,7 +45,7 @@ def fetch_parameters():
 
     try:
         # Connect to the database
-        debug_log("Connecting to the database...")
+        # debug_log("Connecting to the database...")
         connection = pymysql.connect(
             db='smart_db', 
             user='root', 
@@ -31,27 +53,28 @@ def fetch_parameters():
             host='localhost', 
             unix_socket="/var/lib/mysql/mysql.sock"
         )
-        debug_log("Connected to the database.")
+        # debug_log("Connected to the database.")
         
         with connection.cursor(pymysql.cursors.DictCursor) as cursor:
             # Fetch MQTT configuration from the 'mqtt_sub_conf' table
-            debug_log("Fetching parameters from 'mqtt_sub_conf' table...")
+            # debug_log("Fetching parameters from 'mqtt_sub_conf' table...")
             cursor.execute('SELECT * FROM mqtt_sub_conf LIMIT 1;')
             row = cursor.fetchone()
             if row:
                 mqtt_sub_conf = row
             
             # Fetch allowed IP addresses from the 'sub_allowed_ip' table
-            debug_log("Fetching allowed IPs from 'sub_allowed_ip' table...")
+            # debug_log("Fetching allowed IPs from 'sub_allowed_ip' table...")
             cursor.execute('SELECT ip FROM sub_allowed_ip;')
             sub_allowed_ip = [row['ip'] for row in cursor.fetchall()]
         
     except pymysql.MySQLError as e:
-        debug_log(f"Error fetching data from the database: {e}")
+        pass
+        # debug_log(f"Error fetching data from the database: {e}")
     finally:
         if connection:
             connection.close()
-            debug_log("Database connection closed.")
+            # debug_log("Database connection closed.")
     
     return mqtt_sub_conf, sub_allowed_ip
 
@@ -79,11 +102,11 @@ def set_gpio_log(input_data, source):
             with open(f'/sys/class/gpio/{gpio}/value', 'r') as f:
                 cur_bit_state[i] = int(f.read().strip())
         except FileNotFoundError:
-            print(f"GPIO pin {gpio} not found.")
+            # print(f"GPIO pin {gpio} not found.")
             cur_bit_state[i] = 0  # Default to 0 if not found
 
     # Log the current GPIO state before making changes
-    print(f"Current GPIO state: {cur_bit_state}")
+    # print(f"Current GPIO state: {cur_bit_state}")
 
     # Apply changes based on input_data
     for i, new_state in enumerate(input_data):
@@ -93,7 +116,7 @@ def set_gpio_log(input_data, source):
         gpio = gpio_pins[i]
         if cur_bit_state[i] != new_state:  # Only update if different
             os.system(f'echo {new_state} > /sys/class/gpio/{gpio}/value')
-    #        cur_bit_state[i] = new_state  # Update local state
+            # cur_bit_state[i] = new_state  # Update local state
 
     # Apply changes to GPIO LEDs
     for i, new_state in enumerate(input_data):
@@ -105,7 +128,7 @@ def set_gpio_log(input_data, source):
 
     # Log the event to the database
     try:
-        print("Connecting to the database for logging...")
+        # print("Connecting to the database for logging...")
         connection = pymysql.connect(
             db='smart_db', 
             user='root', 
@@ -113,7 +136,7 @@ def set_gpio_log(input_data, source):
             host='localhost', 
             unix_socket="/var/lib/mysql/mysql.sock"
         )
-        print("Connected to the database.")
+        # print("Connected to the database.")
 
         with connection.cursor() as cursor:
             for i, new_state in enumerate(input_data):
@@ -130,15 +153,16 @@ def set_gpio_log(input_data, source):
             cursor.execute("UPDATE updated SET status=1;")
             cursor.execute("DELETE FROM event_log WHERE id NOT IN (SELECT id FROM (SELECT id FROM event_log ORDER BY id DESC LIMIT 150) a);")
             connection.commit()
-            print("Database changes committed.")
+            # print("Database changes committed.")
 
     except pymysql.MySQLError as e:
-        print(f"Error logging to the database: {e}")
+        pass
+        # print(f"Error logging to the database: {e}")
 
     finally:
         if connection:
             connection.close()
-            print("Database connection closed.")
+            #print("Database connection closed.")
 
 # Function to update the MQTT connection status in the database
 def update_connection_status(status):
@@ -146,7 +170,7 @@ def update_connection_status(status):
     connection = None
     try:
         # Connect to the database
-        debug_log(f"Updating connection status to {status}...")
+        # debug_log(f"Updating connection status to {status}...")
         connection = pymysql.connect(
             db='smart_db',
             user='root',
@@ -160,53 +184,62 @@ def update_connection_status(status):
             sql = "UPDATE mqtt_sub_conf SET connection = %s;"
             cursor.execute(sql, (status,))
             connection.commit()  # Commit the transaction
-            debug_log("Database updated successfully.")
+            # debug_log("Database updated successfully.")
     
     except pymysql.MySQLError as e:
-        debug_log(f"Error updating connection status: {e}")
+        pass
+        # debug_log(f"Error updating connection status: {e}")
     
     finally:
         if connection:
             connection.close()            
-            debug_log("Database connection closed.")
+            # debug_log("Database connection closed.")
             
 # MQTT Callback when client connects to the broker
 def on_connect(client, userdata, flags, rc):
-    debug_log(f"MQTT on_connect called with rc={rc}")
+    # debug_log(f"MQTT on_connect called with rc={rc}")
     if rc == 0:
         debug_log("Connected to MQTT Broker!")
         update_connection_status(1)  # Update status to connected
         client.subscribe(MQTT_TOPIC, qos=MQTT_QOS)  # Subscribe to the topic
     else:
         debug_log(f"Connection failed with code {rc}")
-
+        
 # MQTT Callback when client disconnects
 def on_disconnect(client, userdata, rc):
-    debug_log("Disconnected from MQTT Broker")
+    # debug_log("Disconnected from MQTT Broker")
     update_connection_status(0)  # Update status to disconnected
-    if rc != 0:
-        debug_log("Unexpected disconnection. Reconnecting in 5 seconds...")
+    if rc == 5:
+        debug_log("Not authorized.")  
+    elif rc != 0:
+        debug_log("Unexpected disconnection, please check configuration. Reconnecting in 5 seconds...")
         # Retry forever if reconnect fails
         while True:
             try:
                 # Attempt to reconnect
-                client.reconnect()
-                debug_log("Reconnected to the MQTT Broker successfully.")
+                result = client.reconnect()
+                # debug_log("Reconnected to the MQTT Broker successfully.")
+                if result == 0:
+                    # debug_log("Reconnected to the MQTT Broker successfully.")
+                    break  # Exit loop when reconnection is successful
+                else:
+                    debug_log(f"[ERROR] Reconnection attempt returned: {result}")
+                
                 break  # Exit the loop if reconnect is successful
             except Exception as e:
                 debug_log(f"[ERROR] Reconnection failed: {e}")
                 print("Reconnection failed. Retrying in 5 seconds...")
-                time.sleep(5)  # Wait 5 seconds before retrying
+            time.sleep(5)  # Wait 5 seconds before retrying        
 
 # Function to get local IP address
 def get_local_ip(client):
     """Get the local IP address from the MQTT client."""
     try:
         ip = client._sock.getsockname()[0]
-        debug_log(f"Local IP address: {ip}")
+        # debug_log(f"Local IP address: {ip}")
         return ip
     except Exception as e:
-        debug_log(f"Error getting local IP: {e}")
+        # debug_log(f"Error getting local IP: {e}")
         return None
 
 # Parse JSON message format
@@ -227,7 +260,7 @@ def parse_json(msg):
 
         return destination, source, input_data
     except json.JSONDecodeError as e:
-        print(f"Error parsing JSON message: {e}")
+        debug_log(f"Error parsing JSON message: {e}")
         return None, None, [None] * 8
 
 # Parse plain text message format
@@ -262,8 +295,7 @@ def parse_plain_text(msg):
 # MQTT message callback
 def on_message(client, userdata, msg):
     """Handle incoming MQTT messages and trigger GPIO control."""
-    debug_log(f"Received MQTT message: {msg.payload.decode()}")
-    
+    # debug_log(f"Received MQTT message: {msg.payload.decode()}")
     try:
         msg_str = msg.payload.decode()
         if msg_str.startswith('{'):
@@ -274,41 +306,42 @@ def on_message(client, userdata, msg):
         # Get the local IP dynamically from the MQTT client
         local_ip = get_local_ip(client)
         if local_ip is None:
-            debug_log("Unable to retrieve local IP. Ignoring message.")
+            # debug_log("Unable to retrieve local IP. Ignoring message.")
             return
         
         # Get sub_allowed_ip from the client object
         sub_allowed_ip = getattr(client, "sub_allowed_ip", [])
         
-        debug_log(f"Source: {source}\nDestination: {destination}\nInput Data: {input_data}\n")
+        # debug_log(f"Source: {source}\nDestination: {destination}\nInput Data: {input_data}\n")
         
         # Get the local IP dynamically from the MQTT client
         local_ip = get_local_ip(client)
         
         # Check if local IP is in destination and source is in allowed IPs
         if local_ip in destination and source in sub_allowed_ip:
-            debug_log("Valid message received. Processing GPIO control...")
+            # debug_log("Valid message received. Processing GPIO control...")
             # Control the GPIO pins based on the parsed input
             set_gpio_log(input_data, source)
         else:
-            debug_log("Message ignored: Source or destination mismatch.")
+            debug_log("Received and ignored MQTT message: Source or destination mismatch.")
     except Exception as e:
         debug_log(f"Error processing MQTT message: {e}")
         
 # Initialize MQTT client and callbacks
 def mqtt_main():
     """Initialize and run the MQTT client."""
+    redirect_stdout()  # Start redirecting stdout to the log file
     mqtt_sub_conf, sub_allowed_ip = fetch_parameters()
     
-    print(f"MQTT Configuration: {mqtt_sub_conf}")  # Print MQTT configuration
-    print(f"Allowed IPs: {sub_allowed_ip}")  # Print allowed IPs for subscription
+    # print(f"MQTT Configuration: {mqtt_sub_conf}")  # Print MQTT configuration
+    # print(f"Allowed IPs: {sub_allowed_ip}")  # Print allowed IPs for subscription
 
     if not mqtt_sub_conf:
-        print("No MQTT configuration found.")
+        # print("No MQTT configuration found.")
         return
         
     if mqtt_sub_conf.get("enable") != 1:
-        print("MQTT client is disabled in configuration.")    
+        debug_log("MQTT client is disabled in configuration.")    
         return;     # Exit if "enable" is set
     
     global MQTT_HOST, MQTT_PORT, MQTT_TOPIC, MQTT_QOS
@@ -333,19 +366,19 @@ def mqtt_main():
      # Set login credentials if available
     if MQTT_LOGIN == 1:
         if MQTT_USERNAME and MQTT_PASSWORD:
-            print(f"Using authentication: {MQTT_USERNAME}")
+            debug_log(f"Using authentication: {MQTT_USERNAME}")
             client.username_pw_set(MQTT_USERNAME, MQTT_PASSWORD)
         else:
-            print("[WARNING] Login enabled but no username/password provided!")
+            debug_log("[WARNING] Login enabled but no username/password provided!")
             
             
     # Enable TLS if configured
     if MQTT_TLS_ENABLE == 1:
         if os.path.exists(MQTT_TLS_CA):
-            print(f"Enabling TLS using CA: {MQTT_TLS_CA}")
+            debug_log(f"Enabling TLS using CA: {MQTT_TLS_CA}")
             client.tls_set(ca_certs=MQTT_TLS_CA)
         else:
-            print(f"[ERROR] TLS is enabled but CA file '{MQTT_TLS_CA}' not found!")
+            debug_log(f"[ERROR] TLS is enabled but CA file '{MQTT_TLS_CA}' not found!")
             return            
     
     # Store sub_allowed_ip in the client object
@@ -358,23 +391,24 @@ def mqtt_main():
 
     # Set auto-reconnect and other configurations
     client.reconnect_delay_set(min_delay=1, max_delay=120)
-    client.loop_start()
+    
 
     # Run indefinitely and attempt reconnects
     while True:
         try:
             # Attempt to connect to the MQTT broker
-            print(f"Attempting to connect to broker at {MQTT_HOST}:{MQTT_PORT}")
+            debug_log(f"Attempting to connect to broker at {MQTT_HOST}:{MQTT_PORT}")
             client.connect(MQTT_HOST, MQTT_PORT, 60)
-            
             # After successful connection, break out of the loop
-            print("Connected to the broker successfully.")
+            debug_log("Connected to the broker successfully.")
             break
 
         except Exception as e:
-            print(f"[ERROR] Connection failed: {e}")
-            print("Retrying connection in 5 seconds...")
-            time.sleep(5)  # Wait 5 seconds before retrying
+            debug_log(f"[ERROR] Connection failed: {e}")
+            # debug_log("Connection failed. Retrying in 5 seconds...")
+        time.sleep(5)  # Wait 5 seconds before retrying
+        
+    client.loop_start()    
             
     # Now that the client is connected, run indefinitely
     while True:

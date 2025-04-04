@@ -9,110 +9,118 @@ from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from email.utils import formatdate
 
-def send_emails():
-    """Fetch SMTP configuration and send emails from the queue."""
-    print("Starting email sender service...")
+def fetch_email_config():
+    """Fetch SMTP configuration from the database."""
+    try:
+        connection = pymysql.connect(
+            db='smart_db', 
+            user='root', 
+            passwd='rlh@admin', 
+            host='localhost', 
+            unix_socket="/var/lib/mysql/mysql.sock"
+        )
+        with connection.cursor() as cursor:
+            cursor.execute('SELECT * FROM email_cnf LIMIT 1;')
+            config = cursor.fetchone()
+        connection.close()
+        return config
+    except Exception as e:
+        print(f"Error fetching email config: {e}")
+        return None
+        
+def fetch_pending_emails():
+    """Fetch emails from the queue and delete them from the table."""
+    try:
+        connection = pymysql.connect(
+            db='smart_db', 
+            user='root', 
+            passwd='rlh@admin', 
+            host='localhost', 
+            unix_socket="/var/lib/mysql/mysql.sock"
+        )
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT * FROM email_content;")
+            emails = cursor.fetchall()
+            for email in emails:
+                cursor.execute("DELETE FROM email_content WHERE id=%s", (email[0],))
+            connection.commit()
+        connection.close()
+        return emails
+    except Exception as e:
+        print(f"Error fetching pending emails: {e}")
+        return []        
+
+def send_email(email, smtp_config):
+    """Send an individual email."""
+    email_id, _, _, subject, body_text = email
+    enable, encrpt, _, smtphost, port, username, password, fromMail, toMail, ccMail = smtp_config
+    
+    mail = MIMEMultipart()
+    mail["Subject"] = subject
+    mail["From"] = fromMail
+    mail["To"] = toMail
+    mail["Cc"] = ccMail or ""
+    mail["Date"] = formatdate()
+    mail.attach(MIMEText(body_text, 'plain', 'utf-8'))
+    
+    receiver_list = [toMail] + ([ccMail] if ccMail else [])
+    
+    try:
+        if encrpt == 0:  # No encryption
+            smtp = smtplib.SMTP(smtphost, port)
+            smtp.ehlo()
+            if username and password:
+                smtp.login(username, password)
+        else:  # TLS encryption
+            smtp = smtplib.SMTP(smtphost, port)
+            smtp.starttls()
+            smtp.ehlo()
+            smtp.login(username, password)
+        
+        smtp.sendmail(fromMail, receiver_list, mail.as_string())
+        smtp.quit()
+        
+        print(f"Email {email_id} sent successfully.")
+        return True
+    except Exception as e:
+        print(f"Error sending email {email_id}: {e}")
+        return False        
+
+def process_email_queue(smtp_config):
+    """Process the email queue and send emails."""
     time.sleep(15)  # Initial delay before starting
 
+    if not smtp_config or smtp_config[0] != 1:
+        print("Email sending disabled or config missing. Exiting...")
+        return
+
     while True:
-        try:
-            print("Connecting to the database...")
-            connection = pymysql.connect(
-                db='smart_db', 
-                user='root', 
-                passwd='rlh@admin', 
-                host='localhost', 
-                unix_socket="/var/lib/mysql/mysql.sock"
-            )
-            print("Database connection established.")
+        emails = fetch_pending_emails()
+        if not emails:
+            print("No pending emails. Retrying in 3 seconds...")
+            time.sleep(3)
+            continue
 
-            with connection.cursor() as cursor:
-                # Fetch email configuration
-                print("Fetching SMTP configuration from 'email_cnf' table...")
-                cursor.execute('SELECT * FROM email_cnf LIMIT 1;')
-                data = cursor.fetchone()
-
-                if not data:
-                    print("No email configuration found. Retrying in 3 seconds...")
-                    time.sleep(3)
-                    continue
-
-                enable, encrpt, _, smtphost, port, username, password, fromMail, toMail, ccMail = data
-                print(f"Fetched SMTP config: Host={smtphost}, Port={port}, Encryption={'TLS' if encrpt else 'None'}, User={username}")
-
-                if enable != 1:
-                    print("Email sending is disabled. Retrying in 3 seconds...")
-                    time.sleep(3)
-                    continue
-
-                # Fetch emails from queue
-                print("Fetching pending emails from 'email_content' table...")
-                cursor.execute("SELECT * FROM email_content;")
-                emails = cursor.fetchall()
-
-                if not emails:
-                    print("No pending emails. Retrying in 3 seconds...")
-                    time.sleep(3)
-                    continue
-
-                print(f"Found {len(emails)} email(s) to send.")
-
-                for email in emails:
-                    email_id, _, _, subject, body_text = email
-                    print(f"Processing Email ID {email_id}: Subject='{subject}'")
-
-                    mail = MIMEMultipart()
-                    mail["Subject"] = subject
-                    mail["From"] = fromMail
-                    mail["To"] = toMail
-                    mail["Cc"] = ccMail or ""  # Handle empty CC
-                    mail["Date"] = formatdate()
-                    mail.attach(MIMEText(body_text, 'plain', 'utf-8'))
-
-                    # Handle recipients properly
-                    receiver_list = [toMail] + ([ccMail] if ccMail else [])
-                    print(f"Recipients: To={toMail}, CC={ccMail}")
-
-                    try:
-                        print(f"Connecting to SMTP server: {smtphost}:{port}...")
-                        if encrpt == 0:  # No encryption
-                            smtp = smtplib.SMTP(smtphost, port)
-                            smtp.set_debuglevel(1)  # Enable SMTP debug output
-                            smtp.ehlo()
-                            if username and password:
-                                print(f"Logging in to SMTP server as {username}...")
-                                smtp.login(username, password)
-                        else:  # TLS encryption
-                            smtp = smtplib.SMTP(smtphost, port)
-                            # smtp.set_debuglevel(1)  # Enable SMTP debug output
-                            smtp.starttls()
-                            smtp.ehlo()
-                            print(f"Logging in to SMTP server as {username}...")
-                            smtp.login(username, password)
-
-                        print(f"Sending email {email_id}...")
-                        smtp.sendmail(fromMail, receiver_list, mail.as_string())
-                        smtp.quit()
-                        print(f"Email {email_id} sent successfully.")
-
-                        # Delete email from queue after successful send
-                        cursor.execute("DELETE FROM email_content WHERE id=%s", (email_id,))
+        for email in emails:
+            if send_email(email, smtp_config):
+                try:
+                    connection = pymysql.connect(
+                        db='smart_db', 
+                        user='root', 
+                        passwd='rlh@admin', 
+                        host='localhost', 
+                        unix_socket="/var/lib/mysql/mysql.sock"
+                    )
+                    with connection.cursor() as cursor:
+                        cursor.execute("DELETE FROM email_content WHERE id=%s", (email[0],))
                         connection.commit()
-                        print(f"Email {email_id} removed from queue.")
+                    connection.close()
+                except Exception as e:
+                    print(f"Error deleting sent email {email[0]}: {e}")
 
-                    except Exception as e:
-                        print(f"Error sending email {email_id}: {e}")
-
-        except Exception as e:
-            print(f"Database connection error: {e}")
-            time.sleep(3)  # Prevent fast looping on failure
-
-        finally:
-            try:
-                connection.close()
-                print("Database connection closed.")
-            except:
-                pass
+def main():
+    smtp_config = fetch_email_config()
+    process_email_queue(smtp_config)
 
 if __name__ == '__main__':
-    send_emails()
+    main()

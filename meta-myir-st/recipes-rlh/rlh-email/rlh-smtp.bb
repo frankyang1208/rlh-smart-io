@@ -25,7 +25,7 @@ do_install (){
 }
 
 SYSTEMD_SERVICE:${PN} = "rlh-smtp.service"
-SYSTEMD_AUTO_ENABLE:${PN} = "enable"
+SYSTEMD_AUTO_ENABLE:${PN} = "disable"
 
 FILES:${PN} += " \
              ${bindir}/rlh-smtp.py \

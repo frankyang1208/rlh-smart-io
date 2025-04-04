@@ -5,13 +5,14 @@ After=network.target remote-fs.target nss-lookup.target mysqld.service check-sys
 
 [Service]
 Type=simple
-Environment=LANG=C
-ExecStart=/usr/bin/output-system
-ExecStop=/bin/kill -WINCH ${MAINPID}
-KillSignal=SIGCONT
-PrivateTmp=true
+ExecStart=/usr/bin/rlh-pairing-output
+TimeoutStopSec=5
+KillMode=process
+KillSignal=SIGKILL
 Restart=always
 RestartSec=10
+PrivateTmp=true
+
 
 [Install]
 WantedBy=multi-user.target

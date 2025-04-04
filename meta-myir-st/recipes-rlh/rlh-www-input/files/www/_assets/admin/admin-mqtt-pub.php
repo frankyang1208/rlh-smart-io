@@ -40,7 +40,7 @@ if (isset($_POST['submit'])) {
                     topic = " . (is_null($mqtt_topic) ? 'NULL' : "'$mqtt_topic'") . ",
                     msg = $message_format 
                     "; 
-      $sql2 = "UPDATE updated SET mqtt_sub = 1"; // *** table, column to update
+      $sql2 = "UPDATE updated SET mqtt_pub = 1"; // *** table, column to update
       if ( mysqli_query($con, $sql) && mysqli_query($con, $sql2) ) {
           // nothing
       }

@@ -5,13 +5,9 @@ LICENSE = "MIT"
 LIC_FILES_CHKSUM = "file://${COMMON_LICENSE_DIR}/MIT;md5=0835ade698e0bcf8506ecda2f7b4f302"
 
 SRC_URI = " \
-            file://output-system.c \
-            file://output-system.h \
-            file://GenericTypeDefs.h \
-            file://output-system.service \
+            file://smart_io_init.c \
+            file://rlh-output-io-init.service \
           "
-
-DEPENDS += " mariadb openssl"
 
 S = "${WORKDIR}"
 
@@ -20,23 +16,19 @@ inherit autotools pkgconfig systemd
 TARGET_CC_ARCH += "${LDFLAGS}"
 
 do_compile() {
-  
-   MYSQL_CFLAGS=`mysql_config --cflags`
-   MYSQL_LIBS=`mysql_config --libs`
-   
    #Compile the application
-   ${CXX} ${CXXFLAGS} ${MYSQL_CFLAGS} -c -o output-system.o ${S}/output-system.c
-   ${CXX} ${LDFLAGS} -o output-system output-system.o ${MYSQL_LIBS}
+   ${CXX} ${CXXFLAGS} -c -o smart_io_init.o ${S}/smart_io_init.c 
+   ${CXX} ${LDFLAGS} -o smart_io_init smart_io_init.o
 
 }
 
 
 do_install (){
         install -d ${D}${bindir}
-        install -m 0755 output-system ${D}${bindir}/output-system
+        install -m 0755 smart_io_init ${D}${bindir}/smart_io_init
         
         install -d ${D}${systemd_system_unitdir}
-        install -m 0644 ${S}/output-system.service  ${D}${systemd_system_unitdir}
+        install -m 0644 ${S}/rlh-output-io-init.service  ${D}${systemd_system_unitdir}
 }
 
 #do_install () {
@@ -45,13 +37,13 @@ do_install (){
 
 SYSTEMD_PACKAGES = "${PN}"
 INITSCRIPT_PACKAGES = "${PN}"
-SYSTEMD_SERVICE:${PN} = "output-system.service"
+SYSTEMD_SERVICE:${PN} = "rlh-output-io-init.service"
 SYSTEMD_AUTO_ENABLE:${PN} = "enable"
 
              
 FILES:${PN} += " \
-             ${bindir}/outnput-system \
-             ${systemd_system_unitdir}/output-system.service \
+             ${bindir}/smart_io_init \
+             ${systemd_system_unitdir}/rlh-output-io-init.service \
              "             
 
 RDEPENDS:${PN} = ""

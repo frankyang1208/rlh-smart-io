@@ -6,8 +6,8 @@ LIC_FILES_CHKSUM = "file://${COMMON_LICENSE_DIR}/MIT;md5=0835ade698e0bcf8506ecda
 
          
 SRC_URI = " \
-            file://rlh-mqtt-sub.py \
-            file://rlh-mqtt-sub.service \
+            file://rlh-mqtt-subcriber.py \
+            file://rlh-mqtt-subcriber.service \
           "
 
 S = "${WORKDIR}"
@@ -17,19 +17,19 @@ inherit systemd
 
 do_install (){
         install -d ${D}${bindir}
-        install -m 0755 rlh-mqtt-sub.py ${D}${bindir}/rlh-mqtt-sub.py
+        install -m 0755 rlh-mqtt-subcriber.py ${D}${bindir}/rlh-mqtt-subcriber.py
 
         
         install -d ${D}${systemd_system_unitdir}
-        install -m 0644 ${S}/rlh-mqtt-sub.service  ${D}${systemd_system_unitdir}
+        install -m 0644 ${S}/rlh-mqtt-subcriber.service  ${D}${systemd_system_unitdir}
 }
 
-SYSTEMD_SERVICE:${PN} = "rlh-mqtt-sub.service"
+SYSTEMD_SERVICE:${PN} = "rlh-mqtt-subcriber.service"
 SYSTEMD_AUTO_ENABLE:${PN} = "disable"
 
 FILES:${PN} += " \
-             ${bindir}/rlh-mqtt-sub.py \
-             ${systemd_system_unitdir}/rlh-mqtt-sub.service \
+             ${bindir}/rlh-mqtt-subcriber.py \
+             ${systemd_system_unitdir}/rlh-mqtt-subcriber.service \
              "             
 
 RDEPENDS:${PN} = "python3-core"
