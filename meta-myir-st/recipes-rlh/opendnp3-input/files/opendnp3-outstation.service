@@ -7,11 +7,10 @@ After=network.target remote-fs.target nss-lookup.target mysqld.service
 Type=exec
 Environment=LANG=C
 ExecStart=/usr/bin/opendnp3-outstation
-ExecStop=/bin/kill -WINCH ${MAINPID}
-KillSignal=SIGCONT
+ExecStop=/bin/kill -TERM $MAINPID
+KillSignal=SIGTERM
+TimeoutStopSec=5
 PrivateTmp=true
-Restart=always
-RestartSec=10
 
 [Install]
 WantedBy=multi-user.target

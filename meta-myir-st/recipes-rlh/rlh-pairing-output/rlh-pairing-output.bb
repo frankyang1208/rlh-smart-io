@@ -48,7 +48,7 @@ INITSCRIPT_PACKAGES = "${PN}"
 SYSTEMD_SERVICE:${PN} = "rlh-pairing-output.service"
 SYSTEMD_AUTO_ENABLE:${PN} = "disable"
 
-             
+            
 FILES:${PN} += " \
              ${bindir}/rlh-pairing-output \
              ${systemd_system_unitdir}/rlh-pairing-output.service \

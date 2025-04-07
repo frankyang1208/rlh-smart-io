@@ -9,8 +9,8 @@ ExecStart=/usr/bin/rlh-pairing-output
 TimeoutStopSec=5
 KillMode=process
 KillSignal=SIGKILL
-Restart=always
-RestartSec=10
+#Restart=always
+#RestartSec=10
 PrivateTmp=true
 
 

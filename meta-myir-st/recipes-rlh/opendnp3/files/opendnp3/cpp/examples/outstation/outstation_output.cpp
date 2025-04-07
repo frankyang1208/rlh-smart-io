@@ -666,141 +666,127 @@ int main()
     db_result =  check_dnp_updated(pre_params);
     pre_params = db_result.first;
     
-    while (true)
+        // Set log levels
+    //const auto logLevels = levels::NORMAL | levels::ALL_COMMS;
+    const auto logLevels = levels::NORMAL;
+    DNP3Manager manager(1, ConsoleLogger::Create());
+    
+    // Create a TCP server (listener)
+    auto channel = std::shared_ptr<IChannel>(nullptr);
+    if (!db_result.first.tls_tcp)
     {
-        if (db_result.first.enable) //DNP is enabled
+        try
         {
-            // Set log levels
-            const auto logLevels = levels::NORMAL | levels::ALL_COMMS;
-            
-            DNP3Manager manager(1, ConsoleLogger::Create());
-            
-            // Create a TCP server (listener)
-            auto channel = std::shared_ptr<IChannel>(nullptr);
-            if (!db_result.first.tls_tcp)
-            {
-                try
-                {
-                    channel = manager.AddTCPServer("server", 
-                                                   logLevels, 
-                                                   ServerAcceptMode::CloseExisting, 
-                                                   IPEndpoint("0.0.0.0", db_result.first.port),
-                                                   channelListener
-                                                   );                               
-                }
-                catch(const std::exception& e)
-                {
-                    break;
-                }
-            }
-            else 
-            {
-                try
-                {
-                    channel = manager.AddTLSServer("tlsserver", 
-                                                   logLevels, 
-                                                   ServerAcceptMode::CloseExisting, 
-                                                   IPEndpoint("0.0.0.0", db_result.first.port),
-                                                   tlsConfig,
-                                                   channelListener
-                                                   );                               
-                }
-                catch(const std::exception& e)
-                {
-                    break;
-                }    
-            }
-            
-            
-            // Configure the outstation stack
-            OutstationStackConfig stackConfig(config);
-            // Configure the stack with event buffer specific to output types
-            stackConfig.outstation.eventBufferConfig.maxBinaryOutputStatusEvents = 10; // For binary output events
-            //stackConfig.outstation.eventBufferConfig = EventBufferConfig::AllTypes(10);
-            stackConfig.outstation.eventBufferConfig = EventBufferConfig::AllTypes(100);
-            
-            stackConfig.link.LocalAddr = db_result.first.local_addr;; // Local DNP3 address
-            stackConfig.link.RemoteAddr = db_result.first.remote_addr; // Remote DNP3 address
-            
-            if (db_result.first.unsolicited) {
-                stackConfig.outstation.params.allowUnsolicited = true;
-                stackConfig.outstation.params.unsolClassMask = ClassField::AllEventClasses();
-                stackConfig.outstation.params.typesAllowedInClass0 = StaticTypeBitField::AllTypes();
-                stackConfig.outstation.params.unsolConfirmTimeout = TimeDuration::Seconds(10);
-                stackConfig.outstation.params.numUnsolRetries = NumRetries::Infinite();
-            }
-            else {
-                stackConfig.outstation.params.allowUnsolicited = false;    
-            }
-
-            // You can override the default link layer settings here
-            // in this example we've changed the default link layer addressing
-            stackConfig.link.KeepAliveTimeout = TimeDuration::Max();
-            stackConfig.link.Timeout = TimeDuration::Milliseconds(db_result.first.response_timeout);
-            stackConfig.outstation.params.selectTimeout = TimeDuration::Seconds(5);
-            
-            // Create the outstation, Link the custom command handler to the outstation
-            auto outstation = channel->AddOutstation(
-                "outstation",
-                commandHandler,
-                application,
-                stackConfig
-            );
-            
-            outstation->Enable();
-            
-            //cout << "DNP3 outstation running with " << num_binary_outputs << " binary outputs..." << endl;
-            
-            while (true)
-            {
-                
-                cur_io_status = get_io_status();
-                if (cur_io_status != pre_io_status) {
-                    pre_io_status= cur_io_status;
-                    UpdateBuilder builder;
-                    for (size_t i = 0; i < 8; ++i)
-                    {
-                        state.binary[i] = (cur_io_status & (1 << i)) != 0;  // Set binary state based on bit position
-                        builder.Update(BinaryOutputStatus(commandHandler->GetBinaryOutputs()[i], Flags(0x80 | state.binary[i]), application->Now()), i, EventMode::Force);
-                    }
-                    outstation->Apply(builder.Build());
-                }
-                else {
-                    std::this_thread::sleep_for(std::chrono::milliseconds(100)); // Adjust the duration as needed
-                } 
-
-               db_result = check_dnp_updated(pre_params);
-               if (db_result.second)  //parameters changed, need to reconfigure outstation ans restart
-               {
-                   pre_params = db_result.first;
-                   //cout << "params changed! shutdown outstation!" << endl;
-                   break;
-               }
-               
-               if (channelListener->IsMasterConnected())
-               {
-                   //std::cout << "Master is currently connected!" << std::endl;
-                   cur_master_connected = true;
-               }
-               else
-               {
-                   //std::cout << "No master connection." << std::endl;
-                   cur_master_connected = false;
-               }
-               if (cur_master_connected != pre_master_connected) 
-               {
-                   pre_master_connected = cur_master_connected;
-                   write_connection_state_to_db(pre_master_connected);
-               }
-               std::this_thread::sleep_for(std::chrono::milliseconds(1000)); // Adjust the duration as needed
-            }
-            
-            outstation->Shutdown();
-            channel->Shutdown();
-            manager.Shutdown(); // Shutdown DNP3Manager
+            channel = manager.AddTCPServer("server", 
+                                           logLevels, 
+                                           ServerAcceptMode::CloseExisting, 
+                                           IPEndpoint("0.0.0.0", db_result.first.port),
+                                           channelListener
+                                           );                               
+        }
+        catch(const std::exception& e)
+        {
+            return 0;
         }
     }
+    else 
+    {
+        try
+        {
+            channel = manager.AddTLSServer("tlsserver", 
+                                           logLevels, 
+                                           ServerAcceptMode::CloseExisting, 
+                                           IPEndpoint("0.0.0.0", db_result.first.port),
+                                           tlsConfig,
+                                           channelListener
+                                           );                               
+        }
+        catch(const std::exception& e)
+        {
+            return 0;
+        }    
+    }
+    
+    
+    // Configure the outstation stack
+    OutstationStackConfig stackConfig(config);
+    // Configure the stack with event buffer specific to output types
+    stackConfig.outstation.eventBufferConfig.maxBinaryOutputStatusEvents = 10; // For binary output events
+    //stackConfig.outstation.eventBufferConfig = EventBufferConfig::AllTypes(10);
+    stackConfig.outstation.eventBufferConfig = EventBufferConfig::AllTypes(100);
+    
+    stackConfig.link.LocalAddr = db_result.first.local_addr;; // Local DNP3 address
+    stackConfig.link.RemoteAddr = db_result.first.remote_addr; // Remote DNP3 address
+    
+    if (db_result.first.unsolicited) {
+        stackConfig.outstation.params.allowUnsolicited = true;
+        stackConfig.outstation.params.unsolClassMask = ClassField::AllEventClasses();
+        stackConfig.outstation.params.typesAllowedInClass0 = StaticTypeBitField::AllTypes();
+        stackConfig.outstation.params.unsolConfirmTimeout = TimeDuration::Seconds(10);
+        stackConfig.outstation.params.numUnsolRetries = NumRetries::Infinite();
+    }
+    else {
+        stackConfig.outstation.params.allowUnsolicited = false;    
+    }
 
+    // You can override the default link layer settings here
+    // in this example we've changed the default link layer addressing
+    stackConfig.link.KeepAliveTimeout = TimeDuration::Max();
+    stackConfig.link.Timeout = TimeDuration::Milliseconds(db_result.first.response_timeout);
+    stackConfig.outstation.params.selectTimeout = TimeDuration::Seconds(5);
+    
+    // Create the outstation, Link the custom command handler to the outstation
+    auto outstation = channel->AddOutstation(
+        "outstation",
+        commandHandler,
+        application,
+        stackConfig
+    );
+    
+    outstation->Enable();
+    
+    //cout << "DNP3 outstation running with " << num_binary_outputs << " binary outputs..." << endl;
+    using Clock = std::chrono::steady_clock;
+    auto last_param_check = Clock::now();
+    auto last_master_check = Clock::now();
+    while (true)
+    {
+        auto loop_start = Clock::now();
+        
+        cur_io_status = get_io_status();
+        if (cur_io_status != pre_io_status) {
+            pre_io_status= cur_io_status;
+            UpdateBuilder builder;
+            for (size_t i = 0; i < 8; ++i)
+            {
+                state.binary[i] = (cur_io_status & (1 << i)) != 0;  // Set binary state based on bit position
+                builder.Update(BinaryOutputStatus(commandHandler->GetBinaryOutputs()[i], Flags(0x80 | state.binary[i]), application->Now()), i, EventMode::Force);
+            }
+            outstation->Apply(builder.Build());
+        }
+        else {
+            std::this_thread::sleep_for(std::chrono::milliseconds(300)); // Adjust the duration as needed
+        } 
+        
+        auto now = Clock::now();
+        
+        // === Check master connection every 5 seconds ===
+        if (now - last_master_check > std::chrono::seconds(5)) {
+            last_master_check = now;
+            cur_master_connected = channelListener->IsMasterConnected();
+            if (cur_master_connected != pre_master_connected) 
+            {
+                pre_master_connected = cur_master_connected;
+                write_connection_state_to_db(pre_master_connected);
+            }
+        }
+        // Sleep remaining time to keep 100ms loop cycle
+        std::this_thread::sleep_until(loop_start + std::chrono::milliseconds(100));
+    }
+    
+    outstation->Shutdown();
+    channel->Shutdown();
+    manager.Shutdown(); // Shutdown DNP3Manager
     return 0;
 }
 

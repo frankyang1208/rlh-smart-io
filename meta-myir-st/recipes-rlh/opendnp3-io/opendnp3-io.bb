@@ -49,7 +49,7 @@ do_install() {
 SYSTEMD_PACKAGES = "${PN}"
 INITSCRIPT_PACKAGES = "${PN}"
 SYSTEMD_SERVICE:${PN} = "opendnp3-outstation.service"
-SYSTEMD_AUTO_ENABLE:${PN} = "enable"
+SYSTEMD_AUTO_ENABLE:${PN} = "disable"
 
 PACKAGES = "${PN}-dbg ${PN}-dev ${PN}"
 

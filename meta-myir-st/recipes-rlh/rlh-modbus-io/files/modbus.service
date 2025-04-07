@@ -7,11 +7,10 @@ After=network.target remote-fs.target nss-lookup.target mysqld.service check-sys
 Type=simple
 Environment=LANG=C
 ExecStart=/usr/bin/modbus-server
-ExecStop=/bin/kill -WINCH ${MAINPID}
-KillSignal=SIGCONT
+ExecStop=/bin/kill -TERM $MAINPID
+KillSignal=SIGTERM
+TimeoutStopSec=5
 PrivateTmp=true
-Restart=always
-RestartSec=10
 
 [Install]
 WantedBy=multi-user.target
