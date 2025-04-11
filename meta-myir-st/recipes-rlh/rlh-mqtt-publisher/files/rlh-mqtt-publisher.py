@@ -11,15 +11,12 @@ import socket
 class DualStream:
     """Custom stream to redirect output to both console and log file."""
     def __init__(self, filename):
-        # self.terminal = sys.stdout  # Standard terminal output (console)
         self.log = open(filename, "w")  # Log file where output will be written
     
     def write(self, message):
-        # self.terminal.write(message)  # Print to console
         self.log.write(message)  # Write to log file
     
     def flush(self):
-        # self.terminal.flush()  # Ensure the console is flushed
         self.log.flush()  # Ensure the log file is flushed
 
 def redirect_stdout():
@@ -367,15 +364,13 @@ def mqtt_main():
             message = generate_mqtt_message(client, pub_allowed_ip, input_pair, changed_bits, MQTT_MS_TYPE)
             publish_mqtt_message(client, MQTT_TOPIC, message, MQTT_QOS)
             changed_bits = [None] * 8
-            
+        # Sleep for 200ms (0.2 seconds) to ensure the GPIO check is called at the right interval
+        time.sleep(0.5)  # 500ms = 0.5 seconds            
             
         # Call fetch_bit_invert_pair every 5 seconds
         if current_time - last_bit_fetch_time >= 5:
             input_invert, input_pair = fetch_bit_invert_pair()
             last_bit_fetch_time = current_time  # Update the time
-
-        # Sleep for 100ms (0.1 seconds) to ensure the GPIO check is called at the right interval
-        time.sleep(0.1)  # 100ms = 0.1 seconds
 
 if __name__ == "__main__":
     # Run the MQTT client

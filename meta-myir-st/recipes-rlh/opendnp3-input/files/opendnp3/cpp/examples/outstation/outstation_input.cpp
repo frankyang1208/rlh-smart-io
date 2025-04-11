@@ -676,8 +676,13 @@ int main()
 
             outstation->Enable();
             
+            using Clock = std::chrono::steady_clock;
+            auto last_param_check = Clock::now();
+            auto last_master_check = Clock::now();
+            
             while (true)
             {
+                auto loop_start = Clock::now();
                 fetch_input_invert();
                 cur_io_status = get_io_status();
                 if (cur_io_status != pre_io_status) {
@@ -691,32 +696,31 @@ int main()
                     outstation->Apply(builder.Build());
                 }
                 else {
-                    std::this_thread::sleep_for(std::chrono::milliseconds(100)); // Adjust the duration as needed
+                    std::this_thread::sleep_for(std::chrono::milliseconds(300)); // Adjust the duration as needed
                 }
                 
-                db_result = check_dnp_updated(pre_params);
-                if (db_result.second)  //parameters changed, need to reconfigure outstation ans restart
-                {
-                    pre_params = db_result.first;
-                    //cout << "params changed! shutdown outstation!" << endl;
-                    break;
-                }
+                //db_result = check_dnp_updated(pre_params);
+                //if (db_result.second)  //parameters changed, need to reconfigure outstation ans restart
+                //{
+                //    pre_params = db_result.first;
+                //    //cout << "params changed! shutdown outstation!" << endl;
+                //    break;
+                //}
                 
-                if (channelListener->IsMasterConnected())
-                {
-                    //std::cout << "Master is currently connected!" << std::endl;
-                    cur_master_connected = true;
+                auto now = Clock::now();
+        
+                // === Check master connection every 5 seconds ===
+                if (now - last_master_check > std::chrono::seconds(5)) {
+                    last_master_check = now;
+                    cur_master_connected = channelListener->IsMasterConnected();
+                    if (cur_master_connected != pre_master_connected) 
+                    {
+                        pre_master_connected = cur_master_connected;
+                        write_connection_state_to_db(pre_master_connected);
+                    }
                 }
-                else
-                {
-                    //std::cout << "No master connection." << std::endl;
-                    cur_master_connected = false;
-                }
-                if (cur_master_connected != pre_master_connected) 
-                {
-                    pre_master_connected = cur_master_connected;
-                    write_connection_state_to_db(pre_master_connected);
-                }
+                // Sleep remaining time to keep 100ms loop cycle
+                std::this_thread::sleep_until(loop_start + std::chrono::milliseconds(100));
             }
             
             outstation->Shutdown();

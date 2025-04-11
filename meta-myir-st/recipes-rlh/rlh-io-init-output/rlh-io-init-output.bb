@@ -6,7 +6,7 @@ LIC_FILES_CHKSUM = "file://${COMMON_LICENSE_DIR}/MIT;md5=0835ade698e0bcf8506ecda
 
 SRC_URI = " \
             file://smart_io_init.c \
-            file://rlh-output-io-init.service \
+            file://rlh-io-init-output.service \
           "
 
 S = "${WORKDIR}"
@@ -28,7 +28,7 @@ do_install (){
         install -m 0755 smart_io_init ${D}${bindir}/smart_io_init
         
         install -d ${D}${systemd_system_unitdir}
-        install -m 0644 ${S}/rlh-output-io-init.service  ${D}${systemd_system_unitdir}
+        install -m 0644 ${S}/rlh-io-init-output.service  ${D}${systemd_system_unitdir}
 }
 
 #do_install () {
@@ -37,13 +37,13 @@ do_install (){
 
 SYSTEMD_PACKAGES = "${PN}"
 INITSCRIPT_PACKAGES = "${PN}"
-SYSTEMD_SERVICE:${PN} = "rlh-output-io-init.service"
+SYSTEMD_SERVICE:${PN} = "rlh-io-init-output.service"
 SYSTEMD_AUTO_ENABLE:${PN} = "enable"
 
              
 FILES:${PN} += " \
              ${bindir}/smart_io_init \
-             ${systemd_system_unitdir}/rlh-output-io-init.service \
+             ${systemd_system_unitdir}/rlh-io-init-output.service \
              "             
 
 RDEPENDS:${PN} = ""

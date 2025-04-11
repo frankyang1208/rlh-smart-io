@@ -13,6 +13,7 @@ LIC_FILES_CHKSUM = "file://${COMMON_LICENSE_DIR}/MIT;md5=0835ade698e0bcf8506ecda
 SRC_URI = " \
            file://input8ch.c  \
            file://input8ch.h  \
+           file://viewtable.h  \
            file://snmpd.conf  \
            "
 S = "${WORKDIR}"
@@ -33,7 +34,7 @@ do_compile() {
 
    # Use these flags in the compilation process
 
-   ${CC} ${CFLAGS} -I${NET_SNMP_CFLAGS} -I${STAGING_INCDIR}/mysql -I${STAGING_INCDIR}/openssl -fPIC -shared -g -O0 -o input8ch.so ${S}/input8ch.c ${NET_SNMP_LIBS} -L${STAGING_LIBDIR} -lz -lmysqlclient
+   ${CC} ${CFLAGS} -I${NET_SNMP_CFLAGS} -I${STAGING_INCDIR}/mysql -I${STAGING_INCDIR}/openssl -fPIC -shared -g -O0 -o input8ch.so ${S}/input8ch.c ${NET_SNMP_LIBS} -L${STAGING_LIBDIR} -lz -lmysqlclient -lpthread
 }
 
 do_install (){

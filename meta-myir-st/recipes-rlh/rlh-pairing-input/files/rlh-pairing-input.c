@@ -1,4 +1,4 @@
-#include "rlh-paring-input.h"
+#include "rlh-pairing-input.h"
 
 using namespace std;
 
@@ -454,6 +454,10 @@ void get_input_status(void)
         recentstatus.currentvalue = currentvalue;
         lasttimevalue = currentvalue;
     }
+    else {
+        // No change detected, block-like behavior
+        usleep(100000); // 100ms (adjust based on responsiveness vs. CPU)
+    }
 }
 
 //******************************************************************************
@@ -748,16 +752,13 @@ int init_app(void)
     int i;
     get_pair_conf();
     get_input_conf();
-    gpio_init();
-       
+    //gpio_init();
     for (i=0;i<GPIO_MAXNUM_INPUT;i++) 
     {
          inputcfg.name[i][0] = 0;
          inputcfg.note[i][0] = 0;
     }
-    
     pairi.connection = 0;
-    gpio_set_level(ALARM_PORTS, 0) ;   
     return 0;
 }
 
@@ -861,8 +862,6 @@ void get_pair_conf(void)
     MYSQL mysql;
     MYSQL_RES   *res;
     MYSQL_ROW   row;
-    static bool firsttime = true;
-    int         changed;
     
     mysql_init(&mysql);  //Before connect mysql, initialize the handler first
     if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL, 0))
@@ -872,49 +871,31 @@ void get_pair_conf(void)
     }
     
     mysql_query(&mysql, "use smart_db;");
-    
-    if (mysql_query(&mysql, "select pair_i from updated for update;") == 0) 
+    if (mysql_query(&mysql, "select * from pair_i for update;") == 0) 
     { 
         res = mysql_store_result(&mysql);
         row = mysql_fetch_row(res);
         if (row[0] != NULL) {
-            changed = atoi(row[0]);
+            pairi.pair = atoi(row[0]);
+        }
+        if (row[1] != NULL) {
+            pairi.type = atoi(row[1]);
+        }    
+        if (row[2] != NULL) {
+            strcpy(pairi.remoteip, row[2]);
+        }    
+        if (row[3] != NULL) {
+            pairi.tcpport = atoi(row[3]);
+        }    
+        if (row[4] != NULL) {
+            pairi.crypto = atoi(row[4]);
+        }    
+        if (row[5] != NULL) {
+            pairi.alarm = atoi(row[5]);
         }
         mysql_free_result(res);
     }
-     
-    if ( changed == 1 || firsttime)
-    {
-        mysql_query(&mysql, "UPDATE updated SET pair_i=0;");
-        if (firsttime) {
-            mysql_query(&mysql, "UPDATE pair_i SET connection=0;");
-            firsttime = false; 
-        }
-        if (mysql_query(&mysql, "select * from pair_i for update;") == 0) 
-        { 
-            res = mysql_store_result(&mysql);
-            row = mysql_fetch_row(res);
-            if (row[0] != NULL) {
-                pairi.pair = atoi(row[0]);
-            }
-            if (row[1] != NULL) {
-                pairi.type = atoi(row[1]);
-            }    
-            if (row[2] != NULL) {
-                strcpy(pairi.remoteip, row[2]);
-            }    
-            if (row[3] != NULL) {
-                pairi.tcpport = atoi(row[3]);
-            }    
-            if (row[4] != NULL) {
-                pairi.crypto = atoi(row[4]);
-            }    
-            if (row[5] != NULL) {
-                pairi.alarm = atoi(row[5]);
-            }
-            mysql_free_result(res);
-        }
-    }
+    
     mysql_close(&mysql);  //close mysql connection
 }
 
@@ -951,50 +932,36 @@ void get_input_conf(void)
     
     mysql_query(&mysql, "use smart_db;");
     
-    if (mysql_query(&mysql, "select input from updated for update;") == 0) 
-    { 
-        res = mysql_store_result(&mysql);
-        row = mysql_fetch_row(res);
-        if (row[0] != NULL) {
-              changed = atoi(row[0]);
-        }
-        mysql_free_result(res);
-    }
-     
-    if ( changed == 1 || firsttime)
+    mysql_query(&mysql, "UPDATE updated SET input=0;");
+    for (i=0; i<8; i++)
     {
-        mysql_query(&mysql, "UPDATE updated SET input=0;");
-        firsttime = false; 
-        for (i=0; i<8; i++)
-        {
-            sprintf(s, "select * from input where id=%d for update;",i);
-            if (mysql_query(&mysql, s) == 0) 
-              { 
-                res = mysql_store_result(&mysql);
-                if (res != NULL)
-                {
-                    row = mysql_fetch_row(res);
-                    if (row[1] != NULL) {
-                       inputcfg.email[i] = atoi(row[1]);
-                    }
-                    if (row[2] != NULL) {
-                       inputcfg.trap[i] = atoi(row[2]);
-                    }
-                    if (row[3] != NULL) {
-                       strcpy(inputcfg.name[i], row[3]);
-                    }
-                    if (row[4] != NULL) {
-                       strcpy(inputcfg.note[i], row[4]);
-                    }
-                    if (row[5] != NULL) {
-                       inputcfg.invert[i] = atoi(row[5]);
-                    }
-                    if (row[6] != NULL) {
-                       inputcfg.pair[i] = atoi(row[6]);
-                    }
-                  }
-                  mysql_free_result(res);
+        sprintf(s, "select * from input where id=%d;",i);
+        if (mysql_query(&mysql, s) == 0) 
+        { 
+            res = mysql_store_result(&mysql);
+            if (res != NULL)
+            {
+                row = mysql_fetch_row(res);
+                if (row[1] != NULL) {
+                   inputcfg.email[i] = atoi(row[1]);
+                }
+                if (row[2] != NULL) {
+                   inputcfg.trap[i] = atoi(row[2]);
+                }
+                if (row[3] != NULL) {
+                   strcpy(inputcfg.name[i], row[3]);
+                }
+                if (row[4] != NULL) {
+                   strcpy(inputcfg.note[i], row[4]);
+                }
+                if (row[5] != NULL) {
+                   inputcfg.invert[i] = atoi(row[5]);
+                }
+                if (row[6] != NULL) {
+                   inputcfg.pair[i] = atoi(row[6]);
+                }
             }
+            mysql_free_result(res);
         }
     }
     mysql_close(&mysql);  //close mysql connection
@@ -1013,10 +980,18 @@ void get_input_conf(void)
 // *************************************************************************
 void sendout_input_status(void)
 {
-    sendout_input_status_by_tcp();
-    sendout_input_status_by_ssl();
-    single_input_to_multiple_relay_by_tcp();
-    single_input_to_multiple_relay_by_ssl();
+    if (pairi.type == 0) {
+        if (pairi.crypto == 0)
+            sendout_input_status_by_tcp();
+        else 
+            sendout_input_status_by_ssl();
+    } 
+    else {
+        if (pairi.crypto == 0)
+            single_input_to_multiple_relay_by_tcp();
+        else 
+            single_input_to_multiple_relay_by_ssl();
+    }  
 }
 
 //****************************************************************************
@@ -1110,26 +1085,13 @@ void sendout_input_status_by_tcp(void)
     
     static int   fd = -1;
     
-    if (!(pairi.pair && pairi.type==0 && !pairi.crypto && isconnectcable))
-    {
-        if (fd != -1) 
-        {
-            close(fd);
-            fd = -1;
-            pairi.connection = 0; 
-            tcpstate = SM_TCP_PREPARE;
-        }
-        //dbg_printf("pairi.pair=%d, pairi.type=%d, pairi.crypto=%d, isconnectcable=%d\n",pairi.pair, pairi.type, pairi.crypto, isconnectcable); 
-        return;
-    }
-    
     switch (tcpstate)
     {
         case SM_TCP_PREPARE:
             if (fd == -1) 
             {
-                   tcpstate = SM_CREATE_SOCK;
-                   dbg_printf("SM_TCP_PREPARE\n");
+                tcpstate = SM_CREATE_SOCK;
+                dbg_printf("SM_TCP_PREPARE\n");
             }
             else 
             {
@@ -1164,7 +1126,7 @@ void sendout_input_status_by_tcp(void)
             server_addr.sin_port = htons(pairi.tcpport);
             server_addr.sin_addr.s_addr = inet_addr(pairi.remoteip);
             pairi.connection = 0;
-            fcntl(fd, F_SETFL, fcntl(fd, F_GETFL) | O_NONBLOCK);  //Set the sink.sockfd to no-block
+            //fcntl(fd, F_SETFL, fcntl(fd, F_GETFL) | O_NONBLOCK);  //Set the sink.sockfd to no-block
             tcpstate = SM_CONNECT;
             dbg_printf("SM_CREATE_SOCK\n");
             //break;
@@ -1212,7 +1174,7 @@ void sendout_input_status_by_tcp(void)
             FD_ZERO(&read_fd_set);
             FD_SET(fd, &read_fd_set);
             timeout.tv_sec = 1; 
-            timeout.tv_usec = 0;
+            timeout.tv_usec = 5000;
             rc = select (fd+1, &read_fd_set, &write_fd_set, NULL, &timeout);
             if (rc < 0 && rc != -1)
             {
@@ -1306,14 +1268,6 @@ void sendout_input_status_by_tcp(void)
                 tcpstate = SM_CLOSE_SOCK;
                 break;                
             }
-            new_server_addr.sin_port = htons(pairi.tcpport);
-            new_server_addr.sin_addr.s_addr = inet_addr(pairi.remoteip);
-            if (new_server_addr.sin_port != server_addr.sin_port 
-                  || new_server_addr.sin_addr.s_addr != server_addr.sin_addr.s_addr)
-            {
-                tcpstate = SM_CLOSE_SOCK;
-                break;
-            }
             tcpstate = SM_TCP_PREPARE; 
             break;              
           
@@ -1383,57 +1337,11 @@ void sendout_input_status_by_ssl(void)
     
     static fd_set             active_fd_set, write_fd_set, read_fd_set;
   
-    if (!(pairi.pair && !pairi.type && pairi.crypto && isconnectcable))
-    {
-        if (ssl != NULL)
-        {
-            SSL_shutdown(ssl);  
-            SSL_free(ssl);
-            SSL_CTX_free(ctx);
-            ctx = NULL;
-            ssl = NULL;
-            issetup_server_addr = false;
-            pairi.connection = 0; 
-            ssl_tcp_state = SM_SSL_PREPARE;
-        }
-        if (fd != -1) 
-        {
-            close(fd);
-            fd = -1;
-            issetup_server_addr = false;
-            pairi.connection = 0; 
-            ssl_tcp_state = SM_SSL_PREPARE;
-        }
-        return;
-    }
-    
-  
     if (issetup_server_addr)
     {
         if (time(NULL) - checkreadtimer >10)
         {
             pairi.connection = 0; 
-        }
-        new_server_addr.sin_port = htons(pairi.tcpport);
-        new_server_addr.sin_addr.s_addr = inet_addr(pairi.remoteip);
-        if (new_server_addr.sin_port != server_addr.sin_port) 
-        {
-            if (ssl != NULL)
-            {
-               SSL_shutdown(ssl);  
-               SSL_free(ssl);
-               SSL_CTX_free(ctx);
-               ctx = NULL;
-               ssl = NULL;
-            }
-            if (fd != -1) 
-            {
-                close(fd);
-                fd = -1;
-            }
-            issetup_server_addr = false;
-            pairi.connection = 0; 
-            ssl_tcp_state = SM_SSL_PREPARE; 
         }
     }
   
@@ -1529,7 +1437,7 @@ void sendout_input_status_by_ssl(void)
                 break;
             }
             ssl_tcp_state = SM_CONNECT;
-            fcntl(fd, F_SETFL, fcntl(fd, F_GETFL) | O_NONBLOCK);  //Set the sink.sockfd to no-block
+            //fcntl(fd, F_SETFL, fcntl(fd, F_GETFL) | O_NONBLOCK);  //Set the sink.sockfd to no-block
             //break;                                
 
         case SM_CONNECT:  //normal connect
@@ -1573,7 +1481,7 @@ void sendout_input_status_by_ssl(void)
                  FD_ZERO(&read_fd_set);
                  FD_SET(fd, &read_fd_set);
                  timeout.tv_sec = 1; 
-                 timeout.tv_usec = 0;
+                 timeout.tv_usec = 5000;
                  rc = select (fd+1, &read_fd_set, NULL, NULL, &timeout);
                  if (rc < 0 && rc != -1)
                  {
@@ -1762,28 +1670,6 @@ void single_input_to_multiple_relay_by_tcp(void)
     static time_t      checkreadtimer;
     static fd_set      active_fd_set, write_fd_set, read_fd_set;
 
-    if (!(pairi.pair && pairi.type && !pairi.crypto && isconnectcable))
-    {
-        if (fd != -1) 
-        {
-            close(fd);
-            fd = -1;
-            
-            for (i = 0; i < FD_SETSIZE; i++)
-            {
-                if (FD_ISSET (i, &write_fd_set))
-                {
-                    close (i);
-                    dbg_printf("Closed the socket %d\n",i);
-                }
-            }
-            dbg_printf("Closing the related socket!\n");
-            pairi.connection = 0; 
-            tcpstate = SM_SERVER_PREPARE;
-        }
-        return;
-    } 
-    
     switch (tcpstate)
     {
         case SM_SERVER_PREPARE:
@@ -1850,7 +1736,7 @@ void single_input_to_multiple_relay_by_tcp(void)
                 break;
             }
            
-            fcntl(fd, F_SETFL, fcntl(fd, F_GETFL) | O_NONBLOCK);  //Set the fd to no-block
+            //fcntl(fd, F_SETFL, fcntl(fd, F_GETFL) | O_NONBLOCK);  //Set the fd to no-block
             FD_ZERO(&active_fd_set);
             FD_ZERO(&read_fd_set);
             FD_ZERO(&write_fd_set);
@@ -1861,8 +1747,8 @@ void single_input_to_multiple_relay_by_tcp(void)
 
         case SM_ACCEPT:
         case SM_OPERATION:
-            timeout.tv_sec = 0;  //every loop, we need assign timeout again
-            timeout.tv_usec = 500;
+            timeout.tv_sec = 1;  //every loop, we need assign timeout again
+            timeout.tv_usec = 5000;
             FD_SET(fd, &active_fd_set); 
             write_fd_set = active_fd_set;  //every loop, we need assign read_fd_set again
             read_fd_set = active_fd_set;
@@ -1908,7 +1794,7 @@ void single_input_to_multiple_relay_by_tcp(void)
                         if (parter_addr.sin_addr.s_addr == 0 ||
                               (parter_addr.sin_addr.s_addr != 0 && parter_addr.sin_addr.s_addr == client_addr.sin_addr.s_addr))
                         {  
-                            fcntl(newsockfd, F_SETFL, fcntl(newsockfd, F_GETFL) | O_NONBLOCK);  //Set the fd to no-block
+                            //fcntl(newsockfd, F_SETFL, fcntl(newsockfd, F_GETFL) | O_NONBLOCK);  //Set the fd to no-block
                             FD_SET (newsockfd, &active_fd_set);
                         }
                         else 
@@ -1986,18 +1872,9 @@ void single_input_to_multiple_relay_by_tcp(void)
                    pairi.connection = 1;
                }
             }              
-            new_client_addr.sin_port = htons(pairi.tcpport);
-            new_client_addr.sin_addr.s_addr = inet_addr(pairi.remoteip);
-            if (new_client_addr.sin_port != parter_addr.sin_port || new_client_addr.sin_addr.s_addr != parter_addr.sin_addr.s_addr) 
-            {
-                tcpstate = SM_CLOSE_SOCK;
-                break;
-            }
-            else 
-            {
-                tcpstate = SM_SERVER_PREPARE;
-                break;
-            }
+            tcpstate = SM_SERVER_PREPARE;
+            break;
+            
           
         case SM_CLOSE_SOCK:
             close(fd);
@@ -2163,29 +2040,6 @@ void single_input_to_multiple_relay_by_ssl(void)
     static fd_set  active_fd_set, write_fd_set, read_fd_set;
     char           tbuffer[11];
   
-    if (!(pairi.pair && pairi.type && pairi.crypto && isconnectcable))
-    {                                              
-        if (ctx != NULL || fd != -1) 
-        {
-            if (fd != -1)
-            {
-                dbg_printf("Close SSL fd\n");
-                close(fd);
-                fd = -1;
-            }
-            if (ctx != NULL)
-            {
-               dbg_printf("Close SSL ctx\n");
-               close_ssl_socket();
-               SSL_CTX_free(ctx);
-               ctx = NULL;
-            }
-            pairi.connection = 0;
-            sslstate = SM_SSL_PREPARE;
-        }
-        return;
-    } 
-    
     switch (sslstate)
     {
         case SM_SSL_PREPARE:
@@ -2288,7 +2142,7 @@ void single_input_to_multiple_relay_by_ssl(void)
             sslstate = SM_SSL_ACCEPT;
             dbg_printf("Enter into SM_SSL_ACCEPT\n");
              
-            fcntl(fd, F_SETFL, fcntl(fd, F_GETFL) | O_NONBLOCK);  //Set the fd to no-block
+            //fcntl(fd, F_SETFL, fcntl(fd, F_GETFL) | O_NONBLOCK);  //Set the fd to no-block
             FD_ZERO(&active_fd_set);
             FD_ZERO(&read_fd_set);
             FD_ZERO(&write_fd_set);
@@ -2303,7 +2157,7 @@ void single_input_to_multiple_relay_by_ssl(void)
         case SM_SSL_ACCEPT:
         case SM_SSL_OPERATION:    
             timeout.tv_sec = 1;  //every loop, we need assign timeout again
-            timeout.tv_usec = 0;
+            timeout.tv_usec = 5000;
             write_fd_set = active_fd_set;  //every loop, we need assign read_fd_set again
             read_fd_set = active_fd_set;
             rc = select (FD_SETSIZE,  &read_fd_set, &write_fd_set, NULL, &timeout);
@@ -2361,7 +2215,7 @@ void single_input_to_multiple_relay_by_ssl(void)
                         } 
                         else if (1 == k)  //The TLS/SSL handshake was successfully completed, a TLS/SSL connection has been established.
                         {
-                            fcntl(newsockfd, F_SETFL, fcntl(newsockfd, F_GETFL) | O_NONBLOCK);  //Set the newsockfd to no-block
+                            //fcntl(newsockfd, F_SETFL, fcntl(newsockfd, F_GETFL) | O_NONBLOCK);  //Set the newsockfd to no-block
                             FD_SET (newsockfd, &active_fd_set);
                             map_ssl_socket.insert(pair<int, long>(newsockfd, (long)ssl));
                             //#ifdef DEBUG 
@@ -2454,13 +2308,6 @@ void single_input_to_multiple_relay_by_ssl(void)
             else 
                pairi.connection = 1;   
             
-            newparter_addr.sin_addr.s_addr = inet_addr(pairi.remoteip);
-            newparter_addr.sin_port = htons(pairi.tcpport);
-            if (newparter_addr.sin_port != parter_addr.sin_port || newparter_addr.sin_addr.s_addr != parter_addr.sin_addr.s_addr) 
-            {
-                sslstate = SM_SSL_CLOSE_SOCK;
-                break;
-            }
             sslstate = SM_SSL_PREPARE;
             break;
           
@@ -2532,22 +2379,56 @@ int cable_is_pluged(void) {
     return link0 || link1;
 }
 
-int main() 
-{ 
-    //init_daemon();
-    while (init_app()<0);
-    //signal(SIGALRM, signal_handler);  //将SIGALRM信号与signal_handler函数建立关系,当信号触发时便会调用该函数.
-    //set_timer();
-    while(1) 
-    { 
-        isconnectcable = cable_is_pluged();
-        get_input_status();
-        check_recent_updated();
-        sendout_input_status();
+std::atomic<bool> running(true);
+
+// This thread only handles incoming TCP messages (blocking)
+void sensor_thread()
+{
+    while (running)
+    {
+        sendout_input_status();  // blocking call
+        usleep(10000); // sleep 10 ms
+    }
+}
+
+// This thread runs everything else every 1 second
+void update_thread()
+{
+    while (running)
+    {
+        // Run once every second
+        get_input_conf();
         record_connection();
         record_input_status_database();
-    } 
+        std::this_thread::sleep_for(std::chrono::milliseconds(1500));
+    }
+}
+
+void get_input_state_thread()
+{
+    while (running)
+    {
+        get_input_status();
+    }
+}
+
+
+int main() 
+{ 
+    init_app();
     
+    isconnectcable = cable_is_pluged();
+    
+    pairi.connection = 0;
+    
+    std::thread t1(sensor_thread);
+    std::thread t2(update_thread);
+    std::thread t3(get_input_state_thread);
+
+    t1.join();
+    t2.join();
+    t3.join();
+
     return 0;
 }
 

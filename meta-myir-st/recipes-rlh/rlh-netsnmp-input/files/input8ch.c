@@ -6,7 +6,8 @@
 #include <net-snmp/net-snmp-config.h>
 #include <net-snmp/net-snmp-includes.h>
 #include <net-snmp/agent/net-snmp-agent-includes.h>
-#include "input8ch.h"
+#include <net-snmp/agent/table_iterator.h>
+
 #include <mysql.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -14,9 +15,270 @@
 #include <fcntl.h>
 #include <string.h>
 #include <time.h>
-#include <arpa/inet.h>  //提供IP地址转换函数
-#include <netinet/in.h>    //互联网地址族   定义数据结构sockaddr_in
-#include <ctype.h>    //一批C语言字符分类函数 用于测试字符是否属于特定的字符类别  topper()在这里
+#include <arpa/inet.h> 
+#include <netinet/in.h> 
+#include <ctype.h>    
+#include <pthread.h>
+
+#include "input8ch.h"
+#include "viewtable.h"
+
+/////////////// 数据库操作 ///////////////
+static MYSQL* db_get_connection() {
+    MYSQL *conn = mysql_init(NULL);
+    if (!conn) return NULL;
+    
+    if (!mysql_real_connect(conn, "localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0)) {
+        snmp_log(LOG_ERR, "DB connection failed: %s\n", mysql_error(conn));
+        mysql_close(conn);
+        return NULL;
+    }
+    return conn;
+}
+
+static ViewTableEntry* view_db_load_rows(int *count) {
+    pthread_mutex_lock(&db_mutex);
+    MYSQL *conn = db_get_connection();
+    if (!conn) {
+        *count = 0;
+        pthread_mutex_unlock(&db_mutex);
+        return NULL;
+    }
+
+    const char *query = "SELECT id, name, type, oid FROM snmpv3_view";
+    if (mysql_query(conn, query)) {
+        *count = 0;
+        mysql_close(conn);
+        pthread_mutex_unlock(&db_mutex);
+        return NULL;
+    }
+
+    MYSQL_RES *result = mysql_store_result(conn);
+    if (!result) {
+        *count = 0;
+        mysql_close(conn);
+        pthread_mutex_unlock(&db_mutex);
+        return NULL;
+    }
+
+    int num_rows = mysql_num_rows(result);
+    ViewTableEntry *entries = calloc(num_rows, sizeof(ViewTableEntry));
+    if (!entries) {
+        mysql_free_result(result);
+        mysql_close(conn);
+        *count = 0;
+        pthread_mutex_unlock(&db_mutex);
+        return NULL;
+    }
+
+    MYSQL_ROW row;
+    for (int i = 0; (row = mysql_fetch_row(result)) && i < num_rows; i++) {
+        entries[i].index.oids = malloc(sizeof(oid));
+        
+        *entries[i].index.oids = atoi(row[0]); // 使用id作为索引, index.oids 是SNMP内部索引机制,与数据库oid列无关
+        entries[i].index.len = 1;
+        
+        entries[i].row.id = atoi(row[0]);
+        strncpy(entries[i].row.name, row[1] ? row[1] : "", sizeof(entries[i].row.name)-1);
+        entries[i].row.type = atoi(row[2]);
+        strncpy(entries[i].row.oid, row[3] ? row[3] : "", sizeof(entries[i].row.oid)-1);
+    }
+
+    *count = num_rows;
+    mysql_free_result(result);
+    mysql_close(conn);
+    pthread_mutex_unlock(&db_mutex);
+    return entries;
+}
+
+static int db_execute(const char *query) {
+    pthread_mutex_lock(&db_mutex);
+    MYSQL *conn = db_get_connection();
+    if (!conn) {
+        pthread_mutex_unlock(&db_mutex);
+        return 0;
+    }
+
+    int ret = mysql_query(conn, query) == 0;
+    mysql_close(conn);
+    pthread_mutex_unlock(&db_mutex);
+    return ret;
+}
+
+static int view_db_insert_row(const ViewTableRow *row) {
+    char query[512];
+    snprintf(query, sizeof(query), 
+             "INSERT INTO snmpv3_view (name, type, oid) "
+             "VALUES ('%s', %d, '%s')",
+             row->name, row->type, row->oid);
+    return db_execute(query);
+}
+
+static int view_db_delete_row(int id) {
+    char query[128];
+    snprintf(query, sizeof(query), 
+             "DELETE FROM snmpv3_view WHERE id = %d", id);
+    return db_execute(query);
+}
+
+/******************** SNMP表格处理 ********************/
+static int view_table_handler(netsnmp_mib_handler *handler,
+                        netsnmp_handler_registration *reginfo,
+                        netsnmp_agent_request_info *reqinfo,
+                        netsnmp_request_info *requests) 
+{
+    int row_count = 0;
+    ViewTableEntry *entries = view_db_load_rows(&row_count);
+    if (!entries && row_count != 0) {
+        return SNMP_ERR_GENERR;
+    }
+
+    netsnmp_request_info *request;
+    netsnmp_table_request_info *table_info;
+    ViewTableEntry *entry;
+
+    for (request = requests; request; request = request->next) {
+        entry = (ViewTableEntry*)netsnmp_extract_iterator_context(request);
+        table_info = netsnmp_extract_table_info(request);
+
+        /* 获取当前请求的索引（Net-SNMP 5.9.4方式）*/
+        oid *current_index = table_info->index_oid;
+        size_t current_index_len = table_info->index_oid_len;
+
+        switch (reqinfo->mode) {
+            case MODE_GET:
+                if (!entry) {
+                    netsnmp_set_request_error(reqinfo, request, SNMP_NOSUCHINSTANCE);
+                    continue;
+                }
+                
+                switch (table_info->colnum) {
+                    case COLUMN_ID:
+                        snmp_set_var_typed_value(request->requestvb, ASN_INTEGER,
+                                               &entry->row.id, sizeof(entry->row.id));
+                        break;
+                    case COLUMN_NAME:
+                        snmp_set_var_typed_value(request->requestvb, ASN_OCTET_STR,
+                                               entry->row.name, strlen(entry->row.name));
+                        break;
+                    case COLUMN_OID:
+                        snmp_set_var_typed_value(request->requestvb, ASN_OCTET_STR,
+                                               entry->row.oid, strlen(entry->row.oid));
+                        break;
+                    case COLUMN_TYPE:
+                        snmp_set_var_typed_value(request->requestvb, ASN_INTEGER,
+                                               &entry->row.type, sizeof(entry->row.type));
+                        break;
+                    default:
+                        netsnmp_set_request_error(reqinfo, request, SNMP_NOSUCHOBJECT);
+                }
+                break;
+
+            case MODE_GETNEXT: {
+                ViewTableEntry *best = NULL;
+                for (int i = 0; i < row_count; i++) {
+                    if (snmp_oid_compare(current_index, current_index_len,
+                                       entries[i].index.oids, entries[i].index.len) < 0) {
+                        if (!best || snmp_oid_compare(entries[i].index.oids, entries[i].index.len,
+                                                    best->index.oids, best->index.len) < 0) {
+                            best = &entries[i];
+                        }
+                    }
+                }
+                
+                if (best) {
+                    /* 复制OID值 */
+                    memcpy(table_info->index_oid, best->index.oids, 
+                          best->index.len * sizeof(oid));
+                    table_info->index_oid_len = best->index.len;
+                    
+                    /* 使用正确的函数设置上下文 */
+                    netsnmp_iterator_row_set_context(request, best);
+                } else {
+                    netsnmp_set_request_error(reqinfo, request, SNMP_NOSUCHOBJECT);
+                }
+            }
+
+            case MODE_SET_RESERVE1:
+                if (table_info->colnum == COLUMN_ROW_STATUS) {
+                    if (request->requestvb->type != ASN_INTEGER) {
+                        netsnmp_set_request_error(reqinfo, request, SNMP_ERR_WRONGTYPE);
+                        break;
+                    }
+                    int status = *request->requestvb->val.integer;
+                    if (status != RS_CREATEANDGO && status != RS_DESTROY) {
+                        netsnmp_set_request_error(reqinfo, request, SNMP_ERR_WRONGVALUE);
+                    }
+                }
+                break;
+
+            case MODE_SET_ACTION: {
+                int id = current_index[0];
+                
+                if (table_info->colnum == COLUMN_ROW_STATUS) {
+                    int status = *request->requestvb->val.integer;
+                    if (status == RS_CREATEANDGO) {
+                        ViewTableRow new_row = {
+                            .id = 0, // AUTO_INCREMENT
+                            .name = "",
+                            .oid = "",
+                            .type = 0
+                        };
+                        if (!view_db_insert_row(&new_row)) {
+                            netsnmp_set_request_error(reqinfo, request, SNMP_ERR_RESOURCEUNAVAILABLE);
+                        }
+                    } else if (status == RS_DESTROY) {
+                        if (!view_db_delete_row(id)) {
+                            netsnmp_set_request_error(reqinfo, request, SNMP_ERR_NOSUCHNAME);
+                        }
+                    }
+                }
+                break;
+            }
+
+            default:
+                netsnmp_set_request_error(reqinfo, request, SNMP_ERR_GENERR);
+        }
+    }
+
+    if (entries) {
+        for (int i = 0; i < row_count; i++) {
+            free(entries[i].index.oids);
+        }
+        free(entries);
+    }
+    return SNMP_ERR_NOERROR;
+}
+
+/******************** 初始化和清理 ********************/
+void init_view_table() {
+    // 测试数据库连接
+    //MYSQL *test_conn = db_get_connection();
+    //if (!test_conn) {
+    //    snmp_log(LOG_ERR, "Initial database connection test failed\n");
+    //    return;
+    //}
+    //mysql_close(test_conn);
+
+    // 注册SNMP表格
+    netsnmp_handler_registration *reg = netsnmp_create_handler_registration(
+        "viewTable", view_table_handler, 
+        view_table_oid, TABLE_OID_LEN, 
+        HANDLER_CAN_RWRITE);
+
+    netsnmp_table_registration_info *table_info = SNMP_MALLOC_TYPEDEF(netsnmp_table_registration_info);
+    netsnmp_table_helper_add_indexes(table_info, ASN_INTEGER, 0);
+    
+    table_info->min_column = COLUMN_ID;
+    table_info->max_column = COLUMN_ROW_STATUS;
+    
+    netsnmp_register_table(reg, table_info);
+}
+
+void shutdown_view_table() {
+    // 无持久连接需要关闭
+}
+
 
 // Initializes the rlh module
 void
@@ -20327,6 +20589,8 @@ int main()
 {
     const char *app_name = "input8ch";
     
+    init_snmp("input8ch");
+    
     // we are a subagent
     netsnmp_ds_set_boolean(NETSNMP_DS_APPLICATION_ID, NETSNMP_DS_AGENT_ROLE, 1);
     
@@ -20336,15 +20600,13 @@ int main()
     //initialize ou mib code here
     init_input8ch();
     
-    //charger will be used to read charger.conf
-    init_snmp("input8ch");
+    // 初始化view_table
+    init_view_table();
+    //init_user_table();
     
     keep_running = 1;
     
-    // If we're going to be a snmp master agent, initial the ports
-    //if (!agentx_subagent)
-    //  init_master_agent();  // open the port to listen on (defaults to udp:161) 
-    
+        
     // In case we recevie a request to stop (kill -TERM or kill -INT)
     //keep_running = 1;
     //signal(SIGTERM, stop_server);
@@ -20355,18 +20617,15 @@ int main()
     while(keep_running)
     {
         agent_check_and_process(1); //non-blocking; check for snmp requests
-        //send_trap_notification(0, NULL);
-        // Optionally, add a small sleep to prevent 100% CPU usage
-       // usleep(100000); // Sleep for 100ms
     }
     
-    // at shutdown time
-    snmp_shutdown(app_name);
-    
-    //deinitialize you mib code here
     
     //shutdown the agent library
-    shutdown_agent();
+    //  清理流程（正确顺序）*/
+    shutdown_view_table();   // 先清理模块
+    //shutdown_user_table();
+    shutdown_agent();   // 再关闭代理
+    snmp_shutdown(app_name);   // 最后关闭SNMP库
 
    return 0;
 }
