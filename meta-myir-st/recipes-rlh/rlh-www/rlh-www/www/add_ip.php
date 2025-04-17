@@ -8,6 +8,16 @@ if (mysqli_connect_errno()) {
 	die ('Failed to connect to MySQL: ' . mysqli_connect_error());
 }
 
+// Count the number of existing users
+$sql = "SELECT COUNT(*) AS total FROM sub_allowed_ip";
+$result = mysqli_query($con, $sql);
+$row = mysqli_fetch_assoc($result);
+
+if ($row['total'] >= 10) {
+    mysqli_close($con);
+    die("Error: Maximum of 10 ip allowed.");
+}
+
 // Check if the IP is set and not empty
 if (isset($_POST['ip']) && !empty($_POST['ip'])) {
     $ip = $_POST['ip'];

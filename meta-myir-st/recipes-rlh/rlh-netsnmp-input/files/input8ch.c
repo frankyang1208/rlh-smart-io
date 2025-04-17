@@ -7,6 +7,8 @@
 #include <net-snmp/net-snmp-includes.h>
 #include <net-snmp/agent/net-snmp-agent-includes.h>
 #include <net-snmp/agent/table_iterator.h>
+#include <net-snmp/library/snmp_debug.h>
+
 
 #include <mysql.h>
 #include <stdio.h>
@@ -21,263 +23,6 @@
 #include <pthread.h>
 
 #include "input8ch.h"
-#include "viewtable.h"
-
-/////////////// 数据库操作 ///////////////
-static MYSQL* db_get_connection() {
-    MYSQL *conn = mysql_init(NULL);
-    if (!conn) return NULL;
-    
-    if (!mysql_real_connect(conn, "localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0)) {
-        snmp_log(LOG_ERR, "DB connection failed: %s\n", mysql_error(conn));
-        mysql_close(conn);
-        return NULL;
-    }
-    return conn;
-}
-
-static ViewTableEntry* view_db_load_rows(int *count) {
-    pthread_mutex_lock(&db_mutex);
-    MYSQL *conn = db_get_connection();
-    if (!conn) {
-        *count = 0;
-        pthread_mutex_unlock(&db_mutex);
-        return NULL;
-    }
-
-    const char *query = "SELECT id, name, type, oid FROM snmpv3_view";
-    if (mysql_query(conn, query)) {
-        *count = 0;
-        mysql_close(conn);
-        pthread_mutex_unlock(&db_mutex);
-        return NULL;
-    }
-
-    MYSQL_RES *result = mysql_store_result(conn);
-    if (!result) {
-        *count = 0;
-        mysql_close(conn);
-        pthread_mutex_unlock(&db_mutex);
-        return NULL;
-    }
-
-    int num_rows = mysql_num_rows(result);
-    ViewTableEntry *entries = calloc(num_rows, sizeof(ViewTableEntry));
-    if (!entries) {
-        mysql_free_result(result);
-        mysql_close(conn);
-        *count = 0;
-        pthread_mutex_unlock(&db_mutex);
-        return NULL;
-    }
-
-    MYSQL_ROW row;
-    for (int i = 0; (row = mysql_fetch_row(result)) && i < num_rows; i++) {
-        entries[i].index.oids = malloc(sizeof(oid));
-        
-        *entries[i].index.oids = atoi(row[0]); // 使用id作为索引, index.oids 是SNMP内部索引机制,与数据库oid列无关
-        entries[i].index.len = 1;
-        
-        entries[i].row.id = atoi(row[0]);
-        strncpy(entries[i].row.name, row[1] ? row[1] : "", sizeof(entries[i].row.name)-1);
-        entries[i].row.type = atoi(row[2]);
-        strncpy(entries[i].row.oid, row[3] ? row[3] : "", sizeof(entries[i].row.oid)-1);
-    }
-
-    *count = num_rows;
-    mysql_free_result(result);
-    mysql_close(conn);
-    pthread_mutex_unlock(&db_mutex);
-    return entries;
-}
-
-static int db_execute(const char *query) {
-    pthread_mutex_lock(&db_mutex);
-    MYSQL *conn = db_get_connection();
-    if (!conn) {
-        pthread_mutex_unlock(&db_mutex);
-        return 0;
-    }
-
-    int ret = mysql_query(conn, query) == 0;
-    mysql_close(conn);
-    pthread_mutex_unlock(&db_mutex);
-    return ret;
-}
-
-static int view_db_insert_row(const ViewTableRow *row) {
-    char query[512];
-    snprintf(query, sizeof(query), 
-             "INSERT INTO snmpv3_view (name, type, oid) "
-             "VALUES ('%s', %d, '%s')",
-             row->name, row->type, row->oid);
-    return db_execute(query);
-}
-
-static int view_db_delete_row(int id) {
-    char query[128];
-    snprintf(query, sizeof(query), 
-             "DELETE FROM snmpv3_view WHERE id = %d", id);
-    return db_execute(query);
-}
-
-/******************** SNMP表格处理 ********************/
-static int view_table_handler(netsnmp_mib_handler *handler,
-                        netsnmp_handler_registration *reginfo,
-                        netsnmp_agent_request_info *reqinfo,
-                        netsnmp_request_info *requests) 
-{
-    int row_count = 0;
-    ViewTableEntry *entries = view_db_load_rows(&row_count);
-    if (!entries && row_count != 0) {
-        return SNMP_ERR_GENERR;
-    }
-
-    netsnmp_request_info *request;
-    netsnmp_table_request_info *table_info;
-    ViewTableEntry *entry;
-
-    for (request = requests; request; request = request->next) {
-        entry = (ViewTableEntry*)netsnmp_extract_iterator_context(request);
-        table_info = netsnmp_extract_table_info(request);
-
-        /* 获取当前请求的索引（Net-SNMP 5.9.4方式）*/
-        oid *current_index = table_info->index_oid;
-        size_t current_index_len = table_info->index_oid_len;
-
-        switch (reqinfo->mode) {
-            case MODE_GET:
-                if (!entry) {
-                    netsnmp_set_request_error(reqinfo, request, SNMP_NOSUCHINSTANCE);
-                    continue;
-                }
-                
-                switch (table_info->colnum) {
-                    case COLUMN_ID:
-                        snmp_set_var_typed_value(request->requestvb, ASN_INTEGER,
-                                               &entry->row.id, sizeof(entry->row.id));
-                        break;
-                    case COLUMN_NAME:
-                        snmp_set_var_typed_value(request->requestvb, ASN_OCTET_STR,
-                                               entry->row.name, strlen(entry->row.name));
-                        break;
-                    case COLUMN_OID:
-                        snmp_set_var_typed_value(request->requestvb, ASN_OCTET_STR,
-                                               entry->row.oid, strlen(entry->row.oid));
-                        break;
-                    case COLUMN_TYPE:
-                        snmp_set_var_typed_value(request->requestvb, ASN_INTEGER,
-                                               &entry->row.type, sizeof(entry->row.type));
-                        break;
-                    default:
-                        netsnmp_set_request_error(reqinfo, request, SNMP_NOSUCHOBJECT);
-                }
-                break;
-
-            case MODE_GETNEXT: {
-                ViewTableEntry *best = NULL;
-                for (int i = 0; i < row_count; i++) {
-                    if (snmp_oid_compare(current_index, current_index_len,
-                                       entries[i].index.oids, entries[i].index.len) < 0) {
-                        if (!best || snmp_oid_compare(entries[i].index.oids, entries[i].index.len,
-                                                    best->index.oids, best->index.len) < 0) {
-                            best = &entries[i];
-                        }
-                    }
-                }
-                
-                if (best) {
-                    /* 复制OID值 */
-                    memcpy(table_info->index_oid, best->index.oids, 
-                          best->index.len * sizeof(oid));
-                    table_info->index_oid_len = best->index.len;
-                    
-                    /* 使用正确的函数设置上下文 */
-                    netsnmp_iterator_row_set_context(request, best);
-                } else {
-                    netsnmp_set_request_error(reqinfo, request, SNMP_NOSUCHOBJECT);
-                }
-            }
-
-            case MODE_SET_RESERVE1:
-                if (table_info->colnum == COLUMN_ROW_STATUS) {
-                    if (request->requestvb->type != ASN_INTEGER) {
-                        netsnmp_set_request_error(reqinfo, request, SNMP_ERR_WRONGTYPE);
-                        break;
-                    }
-                    int status = *request->requestvb->val.integer;
-                    if (status != RS_CREATEANDGO && status != RS_DESTROY) {
-                        netsnmp_set_request_error(reqinfo, request, SNMP_ERR_WRONGVALUE);
-                    }
-                }
-                break;
-
-            case MODE_SET_ACTION: {
-                int id = current_index[0];
-                
-                if (table_info->colnum == COLUMN_ROW_STATUS) {
-                    int status = *request->requestvb->val.integer;
-                    if (status == RS_CREATEANDGO) {
-                        ViewTableRow new_row = {
-                            .id = 0, // AUTO_INCREMENT
-                            .name = "",
-                            .oid = "",
-                            .type = 0
-                        };
-                        if (!view_db_insert_row(&new_row)) {
-                            netsnmp_set_request_error(reqinfo, request, SNMP_ERR_RESOURCEUNAVAILABLE);
-                        }
-                    } else if (status == RS_DESTROY) {
-                        if (!view_db_delete_row(id)) {
-                            netsnmp_set_request_error(reqinfo, request, SNMP_ERR_NOSUCHNAME);
-                        }
-                    }
-                }
-                break;
-            }
-
-            default:
-                netsnmp_set_request_error(reqinfo, request, SNMP_ERR_GENERR);
-        }
-    }
-
-    if (entries) {
-        for (int i = 0; i < row_count; i++) {
-            free(entries[i].index.oids);
-        }
-        free(entries);
-    }
-    return SNMP_ERR_NOERROR;
-}
-
-/******************** 初始化和清理 ********************/
-void init_view_table() {
-    // 测试数据库连接
-    //MYSQL *test_conn = db_get_connection();
-    //if (!test_conn) {
-    //    snmp_log(LOG_ERR, "Initial database connection test failed\n");
-    //    return;
-    //}
-    //mysql_close(test_conn);
-
-    // 注册SNMP表格
-    netsnmp_handler_registration *reg = netsnmp_create_handler_registration(
-        "viewTable", view_table_handler, 
-        view_table_oid, TABLE_OID_LEN, 
-        HANDLER_CAN_RWRITE);
-
-    netsnmp_table_registration_info *table_info = SNMP_MALLOC_TYPEDEF(netsnmp_table_registration_info);
-    netsnmp_table_helper_add_indexes(table_info, ASN_INTEGER, 0);
-    
-    table_info->min_column = COLUMN_ID;
-    table_info->max_column = COLUMN_ROW_STATUS;
-    
-    netsnmp_register_table(reg, table_info);
-}
-
-void shutdown_view_table() {
-    // 无持久连接需要关闭
-}
 
 
 // Initializes the rlh module
@@ -289,6 +34,8 @@ init_input8ch(void)
         send_trap_notification,      
         NULL   
      );
+     
+    //initialize_table_viewConfigTable();
         
     const oid macCopper_oid[] =                       { 1,3,6,1,4,1,38714,1,1,1,1 };
     const oid portSpeedCopper_oid[] =                 { 1,3,6,1,4,1,38714,1,1,1,2 };
@@ -405,21 +152,34 @@ init_input8ch(void)
     const oid inputRegistersAddress_oid[] =           { 1,3,6,1,4,1,38714,1,7,9 };
     const oid modbusExecConfig_oid[] =                { 1,3,6,1,4,1,38714,1,7,11 };
     
-    const oid generateCertificate_oid[] =             { 1,3,6,1,4,1,38714,1,8,1,1 };
-    const oid generateHTTPSServer_oid[] =             { 1,3,6,1,4,1,38714,1,8,1,2 };
-    const oid generateInputTLSClient_oid[] =          { 1,3,6,1,4,1,38714,1,8,1,3 };
-    const oid generateDnpTLSOutstationServer_oid[] =  { 1,3,6,1,4,1,38714,1,8,1,4 };
-    const oid generateWebAccessByRadiusClient_oid[] = { 1,3,6,1,4,1,38714,1,8,1,5 };
-    const oid generate8021xSupplicantClient_oid[] =   { 1,3,6,1,4,1,38714,1,8,1,6 };
-    const oid deleteCertificate_oid[] =               { 1,3,6,1,4,1,38714,1,8,2,1 };
-    const oid deleteHTTPSServer_oid[] =               { 1,3,6,1,4,1,38714,1,8,2,2 };
-    const oid deleteInputTLSClient_oid[] =            { 1,3,6,1,4,1,38714,1,8,2,3 };
-    const oid deleteDnpTLSOutstationServer_oid[] =    { 1,3,6,1,4,1,38714,1,8,2,4 };
-    const oid deleteWebAccessByRadiusClient_oid[] =   { 1,3,6,1,4,1,38714,1,8,2,5 };
-    const oid delete8021xSupplicantClient_oid[] =     { 1,3,6,1,4,1,38714,1,8,2,6 };
+    const oid enableMqttPublisher_oid[] =             { 1,3,6,1,4,1,38714,1,8,1 };
+    const oid brokerIP_oid[] =                        { 1,3,6,1,4,1,38714,1,8,2 };
+    const oid mqttPort_oid[] =                        { 1,3,6,1,4,1,38714,1,8,3 };
+    const oid clientUniqueID_oid[] =                  { 1,3,6,1,4,1,38714,1,8,4 };
+    const oid enableLoginBroker_oid[] =               { 1,3,6,1,4,1,38714,1,8,5 };
+    const oid usernameBroker_oid[] =                  { 1,3,6,1,4,1,38714,1,8,6 };
+    const oid passwordBroker_oid[] =                  { 1,3,6,1,4,1,38714,1,8,7 };
+    const oid tlsMqtt_oid[] =                         { 1,3,6,1,4,1,38714,1,8,8 };
+    const oid qosMqtt_oid[] =                         { 1,3,6,1,4,1,38714,1,8,9 };
+    const oid topicMqtt_oid[] =                       { 1,3,6,1,4,1,38714,1,8,10 };
+    const oid msgTypeMqtt_oid[] =                     { 1,3,6,1,4,1,38714,1,8,11 };
+    const oid mqttPublisherExecConfig_oid[] =         { 1,3,6,1,4,1,38714,1,8,13 };
     
-    const oid restoreFactorySettings_oid[] = { 1,3,6,1,4,1,38714,1,8,3,1 };
-    const oid rebootDevice_oid[] =           { 1,3,6,1,4,1,38714,1,8,4,1 };
+    const oid generateCertificate_oid[] =             { 1,3,6,1,4,1,38714,1,9,1,1 };
+    const oid generateHTTPSServer_oid[] =             { 1,3,6,1,4,1,38714,1,9,1,2 };
+    const oid generateInputTLSClient_oid[] =          { 1,3,6,1,4,1,38714,1,9,1,3 };
+    const oid generateDnpTLSOutstationServer_oid[] =  { 1,3,6,1,4,1,38714,1,9,1,4 };
+    const oid generateWebAccessByRadiusClient_oid[] = { 1,3,6,1,4,1,38714,1,9,1,5 };
+    const oid generate8021xSupplicantClient_oid[] =   { 1,3,6,1,4,1,38714,1,9,1,6 };
+    const oid deleteCertificate_oid[] =               { 1,3,6,1,4,1,38714,1,9,2,1 };
+    const oid deleteHTTPSServer_oid[] =               { 1,3,6,1,4,1,38714,1,9,2,2 };
+    const oid deleteInputTLSClient_oid[] =            { 1,3,6,1,4,1,38714,1,9,2,3 };
+    const oid deleteDnpTLSOutstationServer_oid[] =    { 1,3,6,1,4,1,38714,1,9,2,4 };
+    const oid deleteWebAccessByRadiusClient_oid[] =   { 1,3,6,1,4,1,38714,1,9,2,5 };
+    const oid delete8021xSupplicantClient_oid[] =     { 1,3,6,1,4,1,38714,1,9,2,6 };
+                                                                           
+    const oid restoreFactorySettings_oid[] =          { 1,3,6,1,4,1,38714,1,9,3,1 };
+    const oid rebootDevice_oid[] =                    { 1,3,6,1,4,1,38714,1,9,4,1 };
     
     const oid deviceName_oid[] =    { 1,3,6,1,4,1,38714,3,1 };
     const oid deviceVersion_oid[] = { 1,3,6,1,4,1,38714,3,2 };
@@ -504,7 +264,18 @@ init_input8ch(void)
 
   
 
-   DEBUGMSGTL(("input8ch", "Initializing\n"));
+   //DEBUGMSGTL(("input8ch", "Initializing\n"));
+   
+   // Enable logging to stderr (stdout if running with -Lo)
+    snmp_enable_stderrlog();
+
+    // Register your debug token
+    debug_register_tokens("input8ch");
+
+    // Turn on debugging globally (for registered tokens only)
+    snmp_set_do_debugging(1);
+
+    DEBUGMSGTL(("input8ch", "Initializing input8ch module\n"));
 
     netsnmp_register_scalar(
         netsnmp_create_handler_registration("macCopper", handle_macCopper,
@@ -1021,6 +792,66 @@ init_input8ch(void)
                                modbusExecConfig_oid, OID_LENGTH(modbusExecConfig_oid),
                                HANDLER_CAN_RWRITE
         ));
+    netsnmp_register_scalar(
+        netsnmp_create_handler_registration("enableMqttPublisher", handle_enableMqttPublisher,
+                               enableMqttPublisher_oid, OID_LENGTH(enableMqttPublisher_oid),
+                               HANDLER_CAN_RWRITE
+        )); 
+    netsnmp_register_scalar(
+        netsnmp_create_handler_registration("brokerIP", handle_brokerIP,
+                               brokerIP_oid, OID_LENGTH(brokerIP_oid),
+                               HANDLER_CAN_RWRITE
+        ));  
+    netsnmp_register_scalar(
+        netsnmp_create_handler_registration("mqttPort", handle_mqttPort,
+                               mqttPort_oid, OID_LENGTH(mqttPort_oid),
+                               HANDLER_CAN_RWRITE
+        )); 
+    netsnmp_register_scalar(
+        netsnmp_create_handler_registration("clientUniqueID", handle_clientUniqueID,
+                               clientUniqueID_oid, OID_LENGTH(clientUniqueID_oid),
+                               HANDLER_CAN_RWRITE
+        ));  
+    netsnmp_register_scalar(
+        netsnmp_create_handler_registration("enableLoginBroker", handle_enableLoginBroker,
+                               enableLoginBroker_oid, OID_LENGTH(enableLoginBroker_oid),
+                               HANDLER_CAN_RWRITE
+        )); 
+    netsnmp_register_scalar(
+        netsnmp_create_handler_registration("usernameBroker", handle_usernameBroker,
+                               usernameBroker_oid, OID_LENGTH(usernameBroker_oid),
+                               HANDLER_CAN_RWRITE
+        )); 
+    netsnmp_register_scalar(
+        netsnmp_create_handler_registration("passwordBroker", handle_passwordBroker,
+                               passwordBroker_oid, OID_LENGTH(passwordBroker_oid),
+                               HANDLER_CAN_RWRITE
+        ));
+    netsnmp_register_scalar(
+        netsnmp_create_handler_registration("tlsMqtt", handle_tlsMqtt,
+                               tlsMqtt_oid, OID_LENGTH(tlsMqtt_oid),
+                               HANDLER_CAN_RWRITE
+        ));
+    netsnmp_register_scalar(
+        netsnmp_create_handler_registration("qosMqtt", handle_qosMqtt,
+                               qosMqtt_oid, OID_LENGTH(qosMqtt_oid),
+                               HANDLER_CAN_RWRITE
+        ));    
+    netsnmp_register_scalar(
+        netsnmp_create_handler_registration("topicMqtt", handle_topicMqtt,
+                               topicMqtt_oid, OID_LENGTH(topicMqtt_oid),
+                               HANDLER_CAN_RWRITE
+        ));
+    netsnmp_register_scalar(
+        netsnmp_create_handler_registration("msgTypeMqtt", handle_msgTypeMqtt,
+                               msgTypeMqtt_oid, OID_LENGTH(msgTypeMqtt_oid),
+                               HANDLER_CAN_RWRITE
+        )); 
+    netsnmp_register_scalar(
+        netsnmp_create_handler_registration("mqttPublisherExecConfig", handle_mqttPublisherExecConfig,
+                               mqttPublisherExecConfig_oid, OID_LENGTH(mqttPublisherExecConfig_oid),
+                               HANDLER_CAN_RWRITE
+        )); 
     netsnmp_register_scalar(
         netsnmp_create_handler_registration("generateCertificate", handle_generateCertificate,
                                generateCertificate_oid, OID_LENGTH(generateCertificate_oid),
@@ -7339,7 +7170,7 @@ handle_snmpConfig(netsnmp_mib_handler *handler,
             }
             else {
                 // 
-            }
+            } 
            break;
 
         case MODE_SET_COMMIT:
@@ -7652,1239 +7483,6 @@ handle_snmpv2Views(netsnmp_mib_handler *handler,
     }
     mysql_close(&mysql);
     return ret;
-}
-
-// Typical data structure for a row entry  
-struct viewConfigTable_entry {
-    // Index values  
-    long viewConfigIndex;
-
-    // Column values  
-    //long old_viewConfigIndex;
-    char viewName[100];
-    size_t viewName_len;
-    //char old_viewName[100];
-    //size_t old_viewName_len;
-    long viewType;
-    //long old_viewType;
-    char viewOID[100];
-    size_t viewOID_len;
-    //char old_viewOID[100];
-    //size_t old_viewOID_len;
-    long viewConfigTableRowStatus;
-
-    // Illustrate using a simple linked list  
-    int   valid;
-    struct viewConfigTable_entry *next;
-};
-
-struct viewConfigTable_entry  *viewConfigTable_head;
-
-//Initialize the viewConfigTable table by defining its contents and how it's structured  
-void
-initialize_table_viewConfigTable(void)
-{
-    const oid viewConfigTable_oid[] = {1,3,6,1,4,1,38714,1,5,3,1};
-    const size_t viewConfigTable_oid_len   = OID_LENGTH(viewConfigTable_oid);
-    netsnmp_handler_registration    *reg;
-    netsnmp_iterator_info           *iinfo;
-    netsnmp_table_registration_info *table_info;
-
-    DEBUGMSGTL(("rlh:init", "initializing table viewConfigTable\n"));
-
-    reg = netsnmp_create_handler_registration(
-              "viewConfigTable",     viewConfigTable_handler,
-              viewConfigTable_oid, viewConfigTable_oid_len,
-              HANDLER_CAN_RWRITE
-              );
-
-    table_info = SNMP_MALLOC_TYPEDEF( netsnmp_table_registration_info );
-    netsnmp_table_helper_add_indexes(table_info,
-                           ASN_INTEGER,  // index: viewConfigIndex  
-                           0);
-    table_info->min_column = COLUMN_VIEWCONFIGINDEX;
-    table_info->max_column = COLUMN_VIEWCONFIGTABLEROWSTATUS;
-    
-    iinfo = SNMP_MALLOC_TYPEDEF( netsnmp_iterator_info );
-    iinfo->get_first_data_point = viewConfigTable_get_first_data_point;
-    iinfo->get_next_data_point  = viewConfigTable_get_next_data_point;
-    iinfo->table_reginfo        = table_info;
-    
-    netsnmp_register_table_iterator( reg, iinfo );
-
-    // Initialise the contents of the table here  
-    // Populate the table with rows  
-    populate_viewConfigTable();
-}
-
-
-void 
-populate_viewConfigTable() {
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-    struct viewConfigTable_entry *entry = NULL;
-
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         return;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    if (mysql_query(&mysql, "SELECT * FROM snmpv3_view;")) {  
-        mysql_close(&mysql);
-        return;
-    }
-    
-    res = mysql_store_result(&mysql);
-    if (res == NULL) {
-        mysql_close(&mysql);
-        return;
-    }
-    
-    // Process rows and populate the table
-    while ((row = mysql_fetch_row(res)) != NULL) {
-        entry = SNMP_MALLOC_TYPEDEF(struct viewConfigTable_entry);
-        if (entry == NULL) {
-            break;
-        }
-        entry->viewConfigIndex = atoi(row[0]); // Convert viewConfigIndex to integer
-        
-        strcpy(entry->viewName, row[1]);
-        entry->viewName_len = strlen(entry->viewName);
-        
-        entry->viewType = atol(row[2]);
-        
-        strcpy(entry->viewOID, row[3]);
-        entry->viewOID_len = strlen(entry->viewOID);
-        
-        entry->viewConfigTableRowStatus = RS_ACTIVE;
-        
-        entry->valid = 1; // Set the entry as valid
-        // Insert the new entry into the linked list
-        entry->next = viewConfigTable_head;
-        viewConfigTable_head = entry;
-        entry = NULL; // Reset entry for next iteration
-    }
-    mysql_free_result(res);
-    mysql_close(&mysql);
-}
-
-// create a new row in the (unsorted) table  
-struct viewConfigTable_entry *
-viewConfigTable_createEntry(
-                 long  viewConfigIndex,
-                 char  *viewName,
-                 long viewType,
-                 char *viewOID
-                ) {
-    struct viewConfigTable_entry *entry = NULL;
-
-    entry = SNMP_MALLOC_TYPEDEF(struct viewConfigTable_entry);
-    if (!entry)
-        return NULL;
-
-    entry->viewConfigIndex = viewConfigIndex;
-    strcpy(entry->viewName,  viewName);
-    entry->viewType = viewType;
-    strcpy(entry->viewOID,  viewOID);
-    entry->next = viewConfigTable_head;
-    viewConfigTable_head = entry;
-    
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-       return NULL;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    // Query to check row count
-    if (mysql_query(&mysql, "SELECT COUNT(*) FROM snmpv3_view")) {
-        mysql_close(&mysql);
-        return NULL;
-    }
-    
-    res = mysql_store_result(&mysql);
-    if (res == NULL) {
-        mysql_close(&mysql);
-        return NULL;
-    }
-
-    // Fetch row count
-    row = mysql_fetch_row(res);
-    int row_count = atoi(row[0]);
-    mysql_free_result(res);
-
-    // Check the condition
-    if (row_count < 10) {
-        char query[512];
-        snprintf(query, sizeof(query),
-             "INSERT INTO snmpv3_view (id, name, type, oid) "
-             "VALUES (%ld, '%s', %ld, '%s') "
-             "ON DUPLICATE KEY UPDATE "
-             "name = VALUES(name), type = VALUES(type), oid = VALUES(oid);",
-              entry->viewConfigIndex, entry->viewName, entry->viewType, entry->viewOID);
-        if (mysql_query(&mysql, query)) {
-            mysql_close(&mysql); 
-            return NULL;
-        } 
-    }
-    return entry;
-}
-
-
-// remove a row from the table  
-void
-viewConfigTable_removeEntry( struct viewConfigTable_entry *entry ) {
-    struct viewConfigTable_entry *ptr, *prev;
-
-    if (!entry)
-        return;    // Nothing to remove  
-
-    for ( ptr  = viewConfigTable_head, prev = NULL;
-          ptr != NULL;
-          prev = ptr, ptr = ptr->next ) 
-    {
-        if ( ptr == entry )
-            break;
-    }
-    if ( !ptr )
-        return;    // Can't find it  
-    
-    MYSQL mysql;
-    
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         return;
-    }
-    mysql_query(&mysql, "use smart_db;");
-    
-    char query[100];
-    sprintf(query, "DELETE FROM snmpv3_view WHERE id=%ld", entry->viewConfigIndex);
-    if (mysql_query(&mysql, query)) {
-       mysql_close(&mysql); 
-       return;
-    } 
-    
-    if ( prev == NULL )
-        viewConfigTable_head = ptr->next;
-    else
-        prev->next = ptr->next;
-    
-    SNMP_FREE( entry );   // XXX - release any other internal resources  
-}
-
-
-// Example iterator hook routines - using 'get_next' to do most of the work  
-netsnmp_variable_list *
-viewConfigTable_get_first_data_point(void **my_loop_context,
-                          void **my_data_context,
-                          netsnmp_variable_list *put_index_data,
-                          netsnmp_iterator_info *mydata)
-{
-    *my_loop_context = viewConfigTable_head;
-    return viewConfigTable_get_next_data_point(my_loop_context, my_data_context,
-                                    put_index_data,  mydata );
-}
-
-netsnmp_variable_list *
-viewConfigTable_get_next_data_point(void **my_loop_context,
-                          void **my_data_context,
-                          netsnmp_variable_list *put_index_data,
-                          netsnmp_iterator_info *mydata)
-{
-    struct viewConfigTable_entry *entry = (struct viewConfigTable_entry *)*my_loop_context;
-    netsnmp_variable_list *idx = put_index_data;
-
-    if ( entry ) {
-        snmp_set_var_typed_integer( idx, ASN_INTEGER, entry->viewConfigIndex );
-        idx = idx->next_variable;
-        *my_data_context = (void *)entry;
-        *my_loop_context = (void *)entry->next;
-        return put_index_data;
-    } else {
-        return NULL;
-    }
-}
-
-
-// handles requests for the viewConfigTable table  
-int
-viewConfigTable_handler(
-    netsnmp_mib_handler               *handler,
-    netsnmp_handler_registration      *reginfo,
-    netsnmp_agent_request_info        *reqinfo,
-    netsnmp_request_info              *requests) {
-
-    netsnmp_request_info       *request;
-    netsnmp_table_request_info *table_info;
-    struct viewConfigTable_entry          *table_entry;
-    int ret;
-
-    DEBUGMSGTL(("rlh:handler", "Processing request (%d)\n", reqinfo->mode));
-
-    switch (reqinfo->mode) {
-         // Read-support (also covers GetNext requests)
-    case MODE_GET:
-        for (request=requests; request; request=request->next) {
-            table_entry = (struct viewConfigTable_entry *)
-                              netsnmp_extract_iterator_context(request);
-            table_info  =     netsnmp_extract_table_info(      request);
-    
-            switch (table_info->colnum) {
-            case COLUMN_VIEWCONFIGINDEX:
-                if ( !table_entry ) {
-                    netsnmp_set_request_error(reqinfo, request,
-                                              SNMP_NOSUCHINSTANCE);
-                    continue;
-                }
-                snmp_set_var_typed_integer( request->requestvb, ASN_INTEGER,
-                                            table_entry->viewConfigIndex);
-                break;
-            case COLUMN_VIEWNAME:
-                if ( !table_entry ) {
-                    netsnmp_set_request_error(reqinfo, request,
-                                              SNMP_NOSUCHINSTANCE);
-                    continue;
-                }
-                snmp_set_var_typed_value( request->requestvb, ASN_OCTET_STR,
-                                          table_entry->viewName,
-                                          table_entry->viewName_len);
-                break;
-            case COLUMN_VIEWTYPE:
-                if ( !table_entry ) {
-                    netsnmp_set_request_error(reqinfo, request,
-                                              SNMP_NOSUCHINSTANCE);
-                    continue;
-                }
-                snmp_set_var_typed_integer( request->requestvb, ASN_INTEGER,
-                                            table_entry->viewType);
-                break;
-            case COLUMN_VIEWOID:
-                if ( !table_entry ) {
-                    netsnmp_set_request_error(reqinfo, request,
-                                              SNMP_NOSUCHINSTANCE);
-                    continue;
-                }
-                snmp_set_var_typed_value( request->requestvb, ASN_OCTET_STR,
-                                          table_entry->viewOID,
-                                          table_entry->viewOID_len);
-                break;
-            case COLUMN_VIEWCONFIGTABLEROWSTATUS:
-                if ( !table_entry ) {
-                    netsnmp_set_request_error(reqinfo, request,
-                                              SNMP_NOSUCHINSTANCE);
-                    continue;
-                }
-                snmp_set_var_typed_integer( request->requestvb, ASN_INTEGER,
-                                            table_entry->viewConfigTableRowStatus);
-                break;
-            default:
-                netsnmp_set_request_error(reqinfo, request,
-                                          SNMP_NOSUCHOBJECT);
-                break;
-            }
-        }
-        break;
-
-         //Write-support
-    case MODE_SET_RESERVE1:
-        for (request=requests; request; request=request->next) {
-            table_entry = (struct viewConfigTable_entry *)
-                              netsnmp_extract_iterator_context(request);
-            table_info  =     netsnmp_extract_table_info(      request);
-    
-            switch (table_info->colnum) {
-            case COLUMN_VIEWCONFIGINDEX:
-                // or possibly 'netsnmp_check_vb_int_range'  
-                ret = netsnmp_check_vb_int( request->requestvb );
-                if ( ret != SNMP_ERR_NOERROR ) {
-                    netsnmp_set_request_error( reqinfo, request, ret );
-                    return SNMP_ERR_NOERROR;
-                }
-                break;
-            case COLUMN_VIEWNAME:
-	        // or possibly 'netsnmp_check_vb_type_and_size'  
-                ret = netsnmp_check_vb_type_and_max_size(
-                          request->requestvb, ASN_OCTET_STR, sizeof(table_entry->viewName));
-                if ( ret != SNMP_ERR_NOERROR ) {
-                    netsnmp_set_request_error( reqinfo, request, ret );
-                    return SNMP_ERR_NOERROR;
-                }
-                break;
-            case COLUMN_VIEWTYPE:
-                // or possibly 'netsnmp_check_vb_int_range'  
-                ret = netsnmp_check_vb_int( request->requestvb );
-                if ( ret != SNMP_ERR_NOERROR ) {
-                    netsnmp_set_request_error( reqinfo, request, ret );
-                    return SNMP_ERR_NOERROR;
-                }
-                break;
-            case COLUMN_VIEWOID:
-	        // or possibly 'netsnmp_check_vb_type_and_size'  
-                ret = netsnmp_check_vb_type_and_max_size(
-                          request->requestvb, ASN_OCTET_STR, sizeof(table_entry->viewOID));
-                if ( ret != SNMP_ERR_NOERROR ) {
-                    netsnmp_set_request_error( reqinfo, request, ret );
-                    return SNMP_ERR_NOERROR;
-                }
-                break;
-            case COLUMN_VIEWCONFIGTABLEROWSTATUS:
-                ret = netsnmp_check_vb_rowstatus(request->requestvb,
-                         (table_entry ? RS_ACTIVE : RS_NONEXISTENT ));
-                if ( ret != SNMP_ERR_NOERROR ) {
-                    netsnmp_set_request_error( reqinfo, request, ret );
-                    return SNMP_ERR_NOERROR;
-                }
-                break;
-            default:
-                netsnmp_set_request_error( reqinfo, request,
-                                           SNMP_ERR_NOTWRITABLE );
-                return SNMP_ERR_NOERROR;
-            }
-        }
-        break;
-        
-    case MODE_SET_RESERVE2:
-        break;
-        
-    case MODE_SET_FREE:
-        for (request=requests; request; request=request->next) {
-            table_entry = (struct viewConfigTable_entry *)
-                              netsnmp_extract_iterator_context(request);
-            table_info  =     netsnmp_extract_table_info(      request);
-    
-            switch (table_info->colnum) {
-            case COLUMN_VIEWCONFIGTABLEROWSTATUS:
-                switch (*request->requestvb->val.integer) {
-                case RS_CREATEANDGO:
-                case RS_CREATEANDWAIT:
-                    if (table_entry && !table_entry->valid) {
-                        viewConfigTable_removeEntry(table_entry);
-                    }
-                }
-            }
-        }
-        break;
-
-    case MODE_SET_ACTION:
-        for (request=requests; request; request=request->next) {
-            table_entry = (struct viewConfigTable_entry *)
-                              netsnmp_extract_iterator_context(request);
-            table_info  =     netsnmp_extract_table_info(      request);
-    
-            switch (table_info->colnum) {
-            case COLUMN_VIEWCONFIGINDEX:
-                //table_entry->old_viewConfigIndex = table_entry->viewConfigIndex;
-                table_entry->viewConfigIndex     = *request->requestvb->val.integer;
-                break;
-            case COLUMN_VIEWNAME:
-                //memcpy( table_entry->old_viewName,
-                //        table_entry->viewName,
-                //        sizeof(table_entry->viewName));
-                //table_entry->old_viewName_len =
-                //        table_entry->viewName_len;
-                memset( table_entry->viewName, 0,
-                        sizeof(table_entry->viewName));
-                memcpy( table_entry->viewName,
-                        request->requestvb->val.string,
-                        request->requestvb->val_len);
-                table_entry->viewName_len =
-                        request->requestvb->val_len;
-                break;
-            case COLUMN_VIEWTYPE:
-                //table_entry->old_viewType = table_entry->viewType;
-                table_entry->viewType     = *request->requestvb->val.integer;
-                break;
-            case COLUMN_VIEWOID:
-                //memcpy( table_entry->old_viewOID,
-                //        table_entry->viewOID,
-                //        sizeof(table_entry->viewOID));
-                //table_entry->old_viewOID_len =
-                //        table_entry->viewOID_len;
-                memset( table_entry->viewOID, 0,
-                        sizeof(table_entry->viewOID));
-                memcpy( table_entry->viewOID,
-                        request->requestvb->val.string,
-                        request->requestvb->val_len);
-                table_entry->viewOID_len =
-                        request->requestvb->val_len;
-                break;
-            }
-        }
-
-        break;
-
-    case MODE_SET_UNDO:
-        break;
-
-    case MODE_SET_COMMIT:
-        for (request=requests; request; request=request->next) {
-            table_entry = (struct viewConfigTable_entry *)
-                              netsnmp_extract_iterator_context(request);
-            table_info  =     netsnmp_extract_table_info(      request);
-    
-            switch (table_info->colnum) {
-            case COLUMN_VIEWCONFIGTABLEROWSTATUS:
-                switch (*request->requestvb->val.integer) {
-                case RS_CREATEANDGO:
-                    table_entry->valid = 1;
-                    // Fall-through  
-                case RS_ACTIVE:
-                    table_entry->viewConfigTableRowStatus = RS_ACTIVE;
-                    struct viewConfigTable_entry *table_row;
-                    table_row = viewConfigTable_createEntry(
-                               *table_info->indexes->val.integer,
-                               table_entry->viewName,
-                               table_entry->viewType,
-                               table_entry->viewOID
-                           );
-                    if (table_row) {
-                        netsnmp_insert_iterator_context( request, table_row );
-                    } else {
-                        netsnmp_set_request_error( reqinfo, request,
-                                                   SNMP_ERR_RESOURCEUNAVAILABLE );
-                        return SNMP_ERR_NOERROR;
-                    }
-                    break;
-
-                case RS_CREATEANDWAIT:
-                    table_entry->valid = 1;
-                    // Fall-through  
-                case RS_NOTINSERVICE:
-                    table_entry->viewConfigTableRowStatus = RS_NOTINSERVICE;
-                    break;
-
-                case RS_DESTROY:
-                    viewConfigTable_removeEntry(table_entry);
-                    break;
-                }
-            }
-        }
-        break;
-    }
-    return SNMP_ERR_NOERROR;
-}
-
-
-// Typical data structure for a row entry
-struct userConfigTable_entry {
-    // Column values  
-    long userConfigIndex;
-    //long old_userConfigIndex;
-    char usmUser[50];
-    size_t usmUser_len;
-    //char old_usmUser[50];
-    //size_t old_usmUser_len;
-    long accessControl;
-    //long old_accessControl;
-    long securityLevel;
-    //long old_securityLevel;
-    long authAlgorithm;
-    //long old_authAlgorithm;
-    char authPassword[250];
-    size_t authPassword_len;
-    //char old_authPassword[250];
-    //size_t old_authPassword_len;
-    long privacyAlgorithm;
-    //long old_privacyAlgorithm;
-    char privacyPassword[250];
-    size_t privacyPassword_len;
-    //char old_privacyPassword[250];
-    //size_t old_privacyPassword_len;
-    char viewArray[100];
-    size_t viewArray_len;
-    //char old_viewArray[100];
-    //size_t old_viewArray_len;
-    long userConfigTableRowStatus;
-
-    // Illustrate using a simple linked list
-    int   valid;
-    struct userConfigTable_entry *next;
-};
-
-struct userConfigTable_entry  *userConfigTable_head;
-
-// Initialize the userConfigTable table by defining its contents and how it's structured 
-void
-initialize_table_userConfigTable(void)
-{
-    const oid userConfigTable_oid[] = {1,3,6,1,4,1,38714,1,5,4,1};
-    const size_t userConfigTable_oid_len   = OID_LENGTH(userConfigTable_oid);
-    netsnmp_handler_registration    *reg;
-    netsnmp_iterator_info           *iinfo;
-    netsnmp_table_registration_info *table_info;
-
-    DEBUGMSGTL(("rlh:init", "initializing table userConfigTable\n"));
-
-    reg = netsnmp_create_handler_registration(
-              "userConfigTable",     userConfigTable_handler,
-              userConfigTable_oid, userConfigTable_oid_len,
-              HANDLER_CAN_RWRITE
-              );
-
-    table_info = SNMP_MALLOC_TYPEDEF( netsnmp_table_registration_info );
-    netsnmp_table_helper_add_indexes(table_info,
-                           ASN_INTEGER,  // index: userConfigIndex 
-                           0);
-    table_info->min_column = COLUMN_USERCONFIGINDEX;
-    table_info->max_column = COLUMN_USERCONFIGTABLEROWSTATUS;
-    
-    iinfo = SNMP_MALLOC_TYPEDEF( netsnmp_iterator_info );
-    iinfo->get_first_data_point = userConfigTable_get_first_data_point;
-    iinfo->get_next_data_point  = userConfigTable_get_next_data_point;
-    iinfo->table_reginfo        = table_info;
-    
-    netsnmp_register_table_iterator( reg, iinfo );
-
-    // Initialise the contents of the table here 
-    populate_userConfigTable();
-}
-
-void 
-populate_userConfigTable() {
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-    
-    struct userConfigTable_entry *entry = NULL;
-
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         return;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    if (mysql_query(&mysql, "SELECT * FROM snmpv3_user;")) {  
-        mysql_close(&mysql);
-        return;
-    }
-    
-    res = mysql_store_result(&mysql);
-    if (res == NULL) {
-        mysql_close(&mysql);
-        return;
-    }
-    
-    // Process rows and populate the table
-    while ((row = mysql_fetch_row(res)) != NULL) {
-        entry = SNMP_MALLOC_TYPEDEF(struct userConfigTable_entry);
-        if (entry == NULL) {
-            break;
-        }
-        entry->userConfigIndex = atoi(row[0]); // Convert viewConfigIndex to integer
-        strcpy(entry->usmUser, row[1]);
-        
-        entry->usmUser_len = strlen(entry->usmUser);
-        
-        entry->accessControl = atol(row[2]);
-        
-        entry->authAlgorithm = atol(row[3]);
-        
-        strcpy(entry->authPassword, row[4]);
-        
-        entry->authPassword_len = strlen(entry->authPassword);
-        
-        entry->privacyAlgorithm = atol(row[5]);
-        
-        strcpy(entry->privacyPassword, row[6]);
-        
-        entry->privacyPassword_len = strlen(entry->privacyPassword);
-        
-        entry->securityLevel = atol(row[7]);
-        
-        strcpy(entry->viewArray, row[8]);
-        
-        entry->viewArray_len = strlen(entry->viewArray);
-        
-        entry->userConfigTableRowStatus = RS_ACTIVE;
-        entry->valid = 1; // Set the entry as valid
-        // Insert the new entry into the linked list
-        entry->next = userConfigTable_head;
-        userConfigTable_head = entry;
-        entry = NULL; // Reset entry for next iteration
-    }
-    mysql_free_result(res);
-    mysql_close(&mysql);
-}
-
-
-
-// create a new row in the (unsorted) table 
-struct userConfigTable_entry *
-userConfigTable_createEntry(
-                 long  userConfigIndex,
-                 char  *usmUser,
-                 long accessControl,
-                 long authAlgorithm,
-                 char *authPassword,
-                 long privacyAlgorithm,
-                 char *privacyPassword,
-                 long securityLevel,
-                 char *viewArray
-                ) {
-    struct userConfigTable_entry *entry = NULL;
-
-    entry = SNMP_MALLOC_TYPEDEF(struct userConfigTable_entry);
-    if (!entry)
-        return NULL; // Memory allocation failed, return NULL
-
-    entry->userConfigIndex = userConfigIndex;
-    strcpy(entry->usmUser,usmUser);
-    entry->usmUser_len = strlen(usmUser);
-    entry->accessControl = accessControl;
-    entry->authAlgorithm = authAlgorithm;
-    strcpy(entry->authPassword, authPassword);
-    entry->authPassword_len = strlen(authPassword);
-    entry->privacyAlgorithm = privacyAlgorithm;
-    strcpy(entry->privacyPassword, privacyPassword);
-    entry->privacyPassword_len = strlen(privacyPassword);
-    entry->securityLevel = securityLevel;
-    strcpy(entry->viewArray, viewArray);
-    entry->viewArray_len = strlen(viewArray);
-    
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-       return NULL;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    // Query to check row count
-    if (mysql_query(&mysql, "SELECT COUNT(*) FROM snmpv3_user")) {
-        mysql_close(&mysql);
-        return NULL;
-    }
-    
-    res = mysql_store_result(&mysql);
-    if (res == NULL) {
-        mysql_close(&mysql);
-        return NULL;
-    }
-
-    // Fetch row count
-    row = mysql_fetch_row(res);
-    int row_count = atoi(row[0]);
-    mysql_free_result(res);
-
-    // Check the condition
-    if (row_count < 10) {
-        char *query = (char *)malloc(2048 * sizeof(char));  // Dynamically allocate memory
-        sprintf(query, 
-              "INSERT INTO snmpv3_user "
-              "(id, user_name, acl, auth, auth_pass, priv, priv_pass, level, views) "
-              "VALUES (%ld, '%s', %ld, %ld, '%s', %ld, '%s', %ld, '%s') "
-              "ON DUPLICATE KEY UPDATE "
-              "user_name = VALUES(user_name), "
-              "acl = VALUES(acl), "
-              "auth = VALUES(auth), "
-              "auth_pass = VALUES(auth_pass), "
-              "priv = VALUES(priv), "
-              "priv_pass = VALUES(priv_pass), "
-              "level = VALUES(level), "
-              "views = VALUES(views);",
-              entry->userConfigIndex, 
-              entry->usmUser, 
-              entry->accessControl, 
-              entry->authAlgorithm,
-              entry->authPassword,
-              entry->privacyAlgorithm,
-              entry->privacyPassword,
-              entry->securityLevel,
-              entry->viewArray);
-        if (mysql_query(&mysql, query)) {
-            mysql_close(&mysql); 
-            free(query);
-            return NULL;
-        } 
-        free(query);
-        mysql_close(&mysql); 
-    }
-    
-    entry->next = userConfigTable_head;
-    userConfigTable_head = entry;
-    return entry;
-}
-
-// remove a row from the table 
-void
-userConfigTable_removeEntry( struct userConfigTable_entry *entry ) {
-    struct userConfigTable_entry *ptr, *prev;
-
-    if (!entry)
-        return;    // Nothing to remove 
-
-    for ( ptr  = userConfigTable_head, prev = NULL;
-          ptr != NULL;
-          prev = ptr, ptr = ptr->next ) {
-        if ( ptr == entry )
-            break;
-    }
-    if ( !ptr )
-        return;    // Can't find it
-    
-    MYSQL mysql;
-    
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         return;
-    }
-    mysql_query(&mysql, "use smart_db;");
-    
-    char sql[100];
-    sprintf(sql, "DELETE FROM snmpv3_user WHERE id=%ld", entry->userConfigIndex);
-    mysql_query(&mysql, sql);
-    mysql_close(&mysql);
-
-    if ( prev == NULL )
-        userConfigTable_head = ptr->next;
-    else
-        prev->next = ptr->next;
-
-    SNMP_FREE( entry );   // XXX - release any other internal resources
-}
-
-
-// Example iterator hook routines - using 'get_next' to do most of the work 
-netsnmp_variable_list *
-userConfigTable_get_first_data_point(void **my_loop_context,
-                          void **my_data_context,
-                          netsnmp_variable_list *put_index_data,
-                          netsnmp_iterator_info *mydata)
-{
-    *my_loop_context = userConfigTable_head;
-    return userConfigTable_get_next_data_point(my_loop_context, my_data_context,
-                                    put_index_data,  mydata );
-}
-
-netsnmp_variable_list *
-userConfigTable_get_next_data_point(void **my_loop_context,
-                          void **my_data_context,
-                          netsnmp_variable_list *put_index_data,
-                          netsnmp_iterator_info *mydata)
-{
-    struct userConfigTable_entry *entry = (struct userConfigTable_entry *)*my_loop_context;
-    netsnmp_variable_list *idx = put_index_data;
-
-    if ( entry ) {
-        snmp_set_var_typed_integer( idx, ASN_INTEGER, entry->userConfigIndex );
-        idx = idx->next_variable;
-        *my_data_context = (void *)entry;
-        *my_loop_context = (void *)entry->next;
-        return put_index_data;
-    } else {
-        return NULL;
-    }
-}
-
-
-// handles requests for the userConfigTable table
-int
-userConfigTable_handler(
-    netsnmp_mib_handler               *handler,
-    netsnmp_handler_registration      *reginfo,
-    netsnmp_agent_request_info        *reqinfo,
-    netsnmp_request_info              *requests) {
-
-    netsnmp_request_info       *request;
-    netsnmp_table_request_info *table_info;
-    struct userConfigTable_entry          *table_entry;
-    struct userConfigTable_entry   *table_row;
-    
-    int ret;
-
-    DEBUGMSGTL(("rlh:handler", "Processing request (%d)\n", reqinfo->mode));
-
-    switch (reqinfo->mode) {
-         // Read-support (also covers GetNext requests)
-    case MODE_GET:
-        for (request=requests; request; request=request->next) {
-            table_entry = (struct userConfigTable_entry *)
-                              netsnmp_extract_iterator_context(request);
-            table_info  =     netsnmp_extract_table_info(      request);
-    
-            switch (table_info->colnum) {
-            case COLUMN_USERCONFIGINDEX:
-                if ( !table_entry ) {
-                    netsnmp_set_request_error(reqinfo, request,
-                                              SNMP_NOSUCHINSTANCE);
-                    continue;
-                }
-                snmp_set_var_typed_integer( request->requestvb, ASN_INTEGER,
-                                            table_entry->userConfigIndex);
-                break;
-            case COLUMN_USMUSER:
-                if ( !table_entry ) {
-                    netsnmp_set_request_error(reqinfo, request,
-                                              SNMP_NOSUCHINSTANCE);
-                    continue;
-                }
-                snmp_set_var_typed_value( request->requestvb, ASN_OCTET_STR,
-                                          table_entry->usmUser,
-                                          table_entry->usmUser_len);
-                break;
-            case COLUMN_ACCESSCONTROL:
-                if ( !table_entry ) {
-                    netsnmp_set_request_error(reqinfo, request,
-                                              SNMP_NOSUCHINSTANCE);
-                    continue;
-                }
-                snmp_set_var_typed_integer( request->requestvb, ASN_INTEGER,
-                                            table_entry->accessControl);
-                break;
-            case COLUMN_SECURITYLEVEL:
-                if ( !table_entry ) {
-                    netsnmp_set_request_error(reqinfo, request,
-                                              SNMP_NOSUCHINSTANCE);
-                    continue;
-                }
-                snmp_set_var_typed_integer( request->requestvb, ASN_INTEGER,
-                                            table_entry->securityLevel);
-                break;
-            case COLUMN_AUTHALGORITHM:
-                if ( !table_entry ) {
-                    netsnmp_set_request_error(reqinfo, request,
-                                              SNMP_NOSUCHINSTANCE);
-                    continue;
-                }
-                snmp_set_var_typed_integer( request->requestvb, ASN_INTEGER,
-                                            table_entry->authAlgorithm);
-                break;
-            case COLUMN_AUTHPASSWORD:
-                if ( !table_entry ) {
-                    netsnmp_set_request_error(reqinfo, request,
-                                              SNMP_NOSUCHINSTANCE);
-                    continue;
-                }
-                snmp_set_var_typed_value( request->requestvb, ASN_OCTET_STR,
-                                          table_entry->authPassword,
-                                          table_entry->authPassword_len);
-                break;
-            case COLUMN_PRIVACYALGORITHM:
-                if ( !table_entry ) {
-                    netsnmp_set_request_error(reqinfo, request,
-                                              SNMP_NOSUCHINSTANCE);
-                    continue;
-                }
-                snmp_set_var_typed_integer( request->requestvb, ASN_INTEGER,
-                                            table_entry->privacyAlgorithm);
-                break;
-            case COLUMN_PRIVACYPASSWORD:
-                if ( !table_entry ) {
-                    netsnmp_set_request_error(reqinfo, request,
-                                              SNMP_NOSUCHINSTANCE);
-                    continue;
-                }
-                snmp_set_var_typed_value( request->requestvb, ASN_OCTET_STR,
-                                          table_entry->privacyPassword,
-                                          table_entry->privacyPassword_len);
-                break;
-            case COLUMN_VIEWARRAY:
-                if ( !table_entry ) {
-                    netsnmp_set_request_error(reqinfo, request,
-                                              SNMP_NOSUCHINSTANCE);
-                    continue;
-                }
-                snmp_set_var_typed_value( request->requestvb, ASN_OCTET_STR,
-                                          table_entry->viewArray,
-                                          table_entry->viewArray_len);
-                break;
-            case COLUMN_USERCONFIGTABLEROWSTATUS:
-                if ( !table_entry ) {
-                    netsnmp_set_request_error(reqinfo, request,
-                                              SNMP_NOSUCHINSTANCE);
-                    continue;
-                }
-                snmp_set_var_typed_integer( request->requestvb, ASN_INTEGER,
-                                            table_entry->userConfigTableRowStatus);
-                break;
-            default:
-                netsnmp_set_request_error(reqinfo, request,
-                                          SNMP_NOSUCHOBJECT);
-                break;
-            }
-        }
-        break;
-
-         // Write-support
-    case MODE_SET_RESERVE1:
-        for (request=requests; request; request=request->next) {
-            table_entry = (struct userConfigTable_entry *)
-                              netsnmp_extract_iterator_context(request);
-            table_info  =     netsnmp_extract_table_info(      request);
-    
-            switch (table_info->colnum) {
-            case COLUMN_USERCONFIGINDEX:
-                // or possibly 'netsnmp_check_vb_int_range' 
-                ret = netsnmp_check_vb_int( request->requestvb );
-                if ( ret != SNMP_ERR_NOERROR ) {
-                    netsnmp_set_request_error( reqinfo, request, ret );
-                    return SNMP_ERR_NOERROR;
-                }
-                break;
-            case COLUMN_USMUSER:
-	        // or possibly 'netsnmp_check_vb_type_and_size'
-                ret = netsnmp_check_vb_type_and_max_size(
-                          request->requestvb, ASN_OCTET_STR, sizeof(table_entry->usmUser));
-                if ( ret != SNMP_ERR_NOERROR ) {
-                    netsnmp_set_request_error( reqinfo, request, ret );
-                    return SNMP_ERR_NOERROR;
-                }
-                break;
-            case COLUMN_ACCESSCONTROL:
-                // or possibly 'netsnmp_check_vb_int_range'
-                ret = netsnmp_check_vb_int( request->requestvb );
-                if ( ret != SNMP_ERR_NOERROR ) {
-                    netsnmp_set_request_error( reqinfo, request, ret );
-                    return SNMP_ERR_NOERROR;
-                }
-                break;
-            case COLUMN_SECURITYLEVEL:
-                // or possibly 'netsnmp_check_vb_int_range'
-                ret = netsnmp_check_vb_int( request->requestvb );
-                if ( ret != SNMP_ERR_NOERROR ) {
-                    netsnmp_set_request_error( reqinfo, request, ret );
-                    return SNMP_ERR_NOERROR;
-                }
-                break;
-            case COLUMN_AUTHALGORITHM:
-                // or possibly 'netsnmp_check_vb_int_range' 
-                ret = netsnmp_check_vb_int( request->requestvb );
-                if ( ret != SNMP_ERR_NOERROR ) {
-                    netsnmp_set_request_error( reqinfo, request, ret );
-                    return SNMP_ERR_NOERROR;
-                }
-                break;
-            case COLUMN_AUTHPASSWORD:
-	        // or possibly 'netsnmp_check_vb_type_and_size' 
-                ret = netsnmp_check_vb_type_and_max_size(
-                          request->requestvb, ASN_OCTET_STR, sizeof(table_entry->authPassword));
-                if ( ret != SNMP_ERR_NOERROR ) {
-                    netsnmp_set_request_error( reqinfo, request, ret );
-                    return SNMP_ERR_NOERROR;
-                }
-                break;
-            case COLUMN_PRIVACYALGORITHM:
-               // or possibly 'netsnmp_check_vb_int_range' 
-                ret = netsnmp_check_vb_int( request->requestvb );
-                if ( ret != SNMP_ERR_NOERROR ) {
-                    netsnmp_set_request_error( reqinfo, request, ret );
-                    return SNMP_ERR_NOERROR;
-                }
-                break;
-            case COLUMN_PRIVACYPASSWORD:
-	        // or possibly 'netsnmp_check_vb_type_and_size' 
-                ret = netsnmp_check_vb_type_and_max_size(
-                          request->requestvb, ASN_OCTET_STR, sizeof(table_entry->privacyPassword));
-                if ( ret != SNMP_ERR_NOERROR ) {
-                    netsnmp_set_request_error( reqinfo, request, ret );
-                    return SNMP_ERR_NOERROR;
-                }
-                break;
-            case COLUMN_VIEWARRAY:
-	        // or possibly 'netsnmp_check_vb_type_and_size' 
-                ret = netsnmp_check_vb_type_and_max_size(
-                          request->requestvb, ASN_OCTET_STR, sizeof(table_entry->viewArray));
-                if ( ret != SNMP_ERR_NOERROR ) {
-                    netsnmp_set_request_error( reqinfo, request, ret );
-                    return SNMP_ERR_NOERROR;
-                }
-                break;
-            case COLUMN_USERCONFIGTABLEROWSTATUS:
-                ret = netsnmp_check_vb_rowstatus(request->requestvb,
-                         (table_entry ? RS_ACTIVE : RS_NONEXISTENT ));
-                if ( ret != SNMP_ERR_NOERROR ) {
-                    netsnmp_set_request_error( reqinfo, request, ret );
-                    return SNMP_ERR_NOERROR;
-                }
-                break;
-            default:
-                netsnmp_set_request_error( reqinfo, request,
-                                           SNMP_ERR_NOTWRITABLE );
-                return SNMP_ERR_NOERROR;
-            }
-        }
-        break;
-
-    case MODE_SET_RESERVE2:
-        break;
-
-    case MODE_SET_FREE:
-        for (request=requests; request; request=request->next) {
-            table_entry = (struct userConfigTable_entry *)
-                              netsnmp_extract_iterator_context(request);
-            table_info  =     netsnmp_extract_table_info(      request);
-    
-            switch (table_info->colnum) {
-            case COLUMN_USERCONFIGTABLEROWSTATUS:
-                switch (*request->requestvb->val.integer) {
-                case RS_CREATEANDGO:
-                case RS_CREATEANDWAIT:
-                    if (table_entry && !table_entry->valid) {
-                        userConfigTable_removeEntry(table_entry);
-                    }
-                }
-            }
-        }
-        break;
-
-    case MODE_SET_ACTION:
-        for (request=requests; request; request=request->next) {
-            table_entry = (struct userConfigTable_entry *)
-                              netsnmp_extract_iterator_context(request);
-            table_info  =     netsnmp_extract_table_info(      request);
-    
-            switch (table_info->colnum) {
-            case COLUMN_USERCONFIGINDEX:
-                //table_entry->old_userConfigIndex = table_entry->userConfigIndex;
-                table_entry->userConfigIndex     = *request->requestvb->val.integer;
-                break;
-            case COLUMN_USMUSER:
-                //memcpy( table_entry->old_usmUser,
-                //        table_entry->usmUser,
-                //        sizeof(table_entry->usmUser));
-                //table_entry->old_usmUser_len =
-                //        table_entry->usmUser_len;
-                memset( table_entry->usmUser, 0,
-                        sizeof(table_entry->usmUser));
-                memcpy( table_entry->usmUser,
-                        request->requestvb->val.string,
-                        request->requestvb->val_len);
-                table_entry->usmUser_len =
-                        request->requestvb->val_len;
-                break;
-            case COLUMN_ACCESSCONTROL:
-                //table_entry->old_accessControl = table_entry->accessControl;
-                table_entry->accessControl     = *request->requestvb->val.integer;
-                break;
-            case COLUMN_SECURITYLEVEL:
-                //table_entry->old_securityLevel = table_entry->securityLevel;
-                table_entry->securityLevel     = *request->requestvb->val.integer;
-                break;
-            case COLUMN_AUTHALGORITHM:
-                //table_entry->old_authAlgorithm = table_entry->authAlgorithm;
-                table_entry->authAlgorithm     = *request->requestvb->val.integer;
-                break;
-            case COLUMN_AUTHPASSWORD:
-                //memcpy( table_entry->old_authPassword,
-                //        table_entry->authPassword,
-                //        sizeof(table_entry->authPassword));
-                //table_entry->old_authPassword_len =
-                //        table_entry->authPassword_len;
-                memset( table_entry->authPassword, 0,
-                        sizeof(table_entry->authPassword));
-                memcpy( table_entry->authPassword,
-                        request->requestvb->val.string,
-                        request->requestvb->val_len);
-                table_entry->authPassword_len =
-                        request->requestvb->val_len;
-                break;
-            case COLUMN_PRIVACYALGORITHM:
-                //table_entry->old_privacyAlgorithm = table_entry->privacyAlgorithm;
-                table_entry->privacyAlgorithm     = *request->requestvb->val.integer;
-                break;
-            case COLUMN_PRIVACYPASSWORD:
-                //memcpy( table_entry->old_privacyPassword,
-                //        table_entry->privacyPassword,
-                //        sizeof(table_entry->privacyPassword));
-                //table_entry->old_privacyPassword_len =
-                //        table_entry->privacyPassword_len;
-                memset( table_entry->privacyPassword, 0,
-                        sizeof(table_entry->privacyPassword));
-                memcpy( table_entry->privacyPassword,
-                        request->requestvb->val.string,
-                        request->requestvb->val_len);
-                table_entry->privacyPassword_len =
-                        request->requestvb->val_len;
-                break;
-            case COLUMN_VIEWARRAY:
-                //memcpy( table_entry->old_viewArray,
-                //        table_entry->viewArray,
-                //        sizeof(table_entry->viewArray));
-                //table_entry->old_viewArray_len =
-                //        table_entry->viewArray_len;
-                memset( table_entry->viewArray, 0,
-                        sizeof(table_entry->viewArray));
-                memcpy( table_entry->viewArray,
-                        request->requestvb->val.string,
-                        request->requestvb->val_len);
-                table_entry->viewArray_len =
-                        request->requestvb->val_len;
-                break;
-            }
-        }
-        break;
-
-    case MODE_SET_UNDO:
-        break;
-
-    case MODE_SET_COMMIT:
-        for (request=requests; request; request=request->next) {
-            table_entry = (struct userConfigTable_entry *)
-                              netsnmp_extract_iterator_context(request);
-            table_info  =     netsnmp_extract_table_info(      request);
-    
-            switch (table_info->colnum) {
-            case COLUMN_USERCONFIGTABLEROWSTATUS:
-                switch (*request->requestvb->val.integer) {
-                case RS_CREATEANDGO:
-                    table_entry->valid = 1;
-                    // Fall-through 
-                case RS_ACTIVE:
-                    table_entry->userConfigTableRowStatus = RS_ACTIVE;
-                    table_row = userConfigTable_createEntry(
-                               *table_info->indexes->val.integer,
-                               table_entry->usmUser,
-                               table_entry->accessControl,
-                               table_entry->authAlgorithm,
-                               table_entry->authPassword,
-                               table_entry->privacyAlgorithm,
-                               table_entry->privacyPassword,
-                               table_entry->securityLevel,
-                               table_entry->viewArray
-                           );
-                    if (table_row) {
-                        netsnmp_insert_iterator_context( request, table_row );
-                    } else {
-                        netsnmp_set_request_error( reqinfo, request,
-                                                   SNMP_ERR_RESOURCEUNAVAILABLE );
-                        return SNMP_ERR_NOERROR;
-                    }
-                    break;
-                    
-                    break;
-
-                case RS_CREATEANDWAIT:
-                    table_entry->valid = 1;
-                    // Fall-through 
-                case RS_NOTINSERVICE:
-                    table_entry->userConfigTableRowStatus = RS_NOTINSERVICE;
-                    break;
-
-                case RS_DESTROY:
-                    userConfigTable_removeEntry(table_entry);
-                }
-            }
-        }
-        break;
-    }
-    return SNMP_ERR_NOERROR;
 }
 
 int
@@ -12780,23 +11378,23 @@ handle_modbusExecConfig(netsnmp_mib_handler *handler,
     switch(reqinfo->mode) {
 
         case MODE_GET:
-            flag = mysql_query(&mysql, "select modbus from dupdated ;");
+            flag = mysql_query(&mysql, "select modbus from updated;");
             if (flag) {
-                    netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                    ret = SNMP_ERR_NOACCESS;
-                    break;
-              }
-              res = mysql_store_result(&mysql);
+                  netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                  ret = SNMP_ERR_NOACCESS;
+                  break;
+            }
+            res = mysql_store_result(&mysql);
             
-              if (res != NULL) {
-                   row = mysql_fetch_row(res);
-                   if (row[0] != NULL) {
-                              value = atoi(row[0]);
-                              snmp_set_var_typed_value(requests->requestvb, ASN_INTEGER,
-                                               &value,
-                                               sizeof(value));
-                 }
-                 mysql_free_result(res);
+            if (res != NULL) {
+                row = mysql_fetch_row(res);
+                if (row[0] != NULL) {
+                    value = atoi(row[0]);
+                    snmp_set_var_typed_value(requests->requestvb, ASN_INTEGER,
+                                     &value,
+                                     sizeof(value));
+                }
+                mysql_free_result(res);
             }
             break;
 
@@ -12808,9 +11406,6 @@ handle_modbusExecConfig(netsnmp_mib_handler *handler,
             break;
 
         case MODE_SET_RESERVE2:
-            if (0) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_RESOURCEUNAVAILABLE);
-            }
             break;
 
         case MODE_SET_FREE:
@@ -12846,6 +11441,1057 @@ handle_modbusExecConfig(netsnmp_mib_handler *handler,
         default:
             // we should never get here, so this is a really bad error 
             snmp_log(LOG_ERR, "unknown mode (%d) in handle_modbusExecConfig\n", reqinfo->mode );
+            ret = SNMP_ERR_GENERR;
+    }
+    mysql_close(&mysql);
+    return ret;
+}
+int
+handle_enableMqttPublisher(netsnmp_mib_handler *handler,
+                          netsnmp_handler_registration *reginfo,
+                          netsnmp_agent_request_info   *reqinfo,
+                          netsnmp_request_info         *requests)
+{
+    int value;
+    int flag; 
+    char sql_w[50];   
+    int ret = SNMP_ERR_NOERROR; 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
+    {
+         ret = SNMP_ERR_NOACCESS;
+    }
+    
+    mysql_query(&mysql, "use smart_db;");
+    
+    switch(reqinfo->mode) {
+        case MODE_GET:
+            flag = mysql_query(&mysql, "SELECT enable FROM mqtt_pub_conf");
+            if (flag) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                ret = SNMP_ERR_NOACCESS;
+                break;
+            }
+            res = mysql_store_result(&mysql);
+            if (res != NULL) {
+                row = mysql_fetch_row(res);
+                if (row[0] != NULL) {
+                    value = atoi(row[0]);
+                    snmp_set_var_typed_value(requests->requestvb, ASN_INTEGER,
+                                      &value,
+                                      sizeof(value));
+                }
+                mysql_free_result(res);
+            }
+            break;
+
+        case MODE_SET_RESERVE1:
+            ret = netsnmp_check_vb_type(requests->requestvb, ASN_INTEGER);
+            if ( ret != SNMP_ERR_NOERROR ) {
+                netsnmp_set_request_error(reqinfo, requests, ret );
+            }
+            break;
+
+        case MODE_SET_RESERVE2:
+            break;
+
+        case MODE_SET_FREE:
+            break;
+
+        case MODE_SET_ACTION:
+            value = *(requests->requestvb->val.integer);
+            
+            if (value < 0 || value > 1) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
+                ret = SNMP_ERR_WRONGVALUE;
+                break;
+            }
+            
+            sprintf(sql_w, "UPDATE mqtt_pub_conf SET enable=%d;", value);
+            flag = mysql_query(&mysql,sql_w);
+                  
+            if (flag) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                ret = SNMP_ERR_NOACCESS;
+            }
+            break;
+
+        case MODE_SET_COMMIT:
+            break;
+
+        case MODE_SET_UNDO:
+            break;
+            
+        default:
+            // we should never get here, so this is a really bad error 
+            snmp_log(LOG_ERR, "unknown mode (%d) in handle_enableMqttPublisher\n", reqinfo->mode );
+            ret = SNMP_ERR_GENERR;
+    }
+    mysql_close(&mysql);
+    return ret;
+}
+int
+handle_brokerIP(netsnmp_mib_handler *handler,
+                          netsnmp_handler_registration *reginfo,
+                          netsnmp_agent_request_info   *reqinfo,
+                          netsnmp_request_info         *requests)
+{
+    char ip[17];
+    unsigned long addr;
+    struct in_addr stInAddr;
+    
+    int flag;
+    char sql_w[100];
+    int ret = SNMP_ERR_NOERROR; 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
+    mysql_query(&mysql, "use smart_db;"); 
+    
+    switch(reqinfo->mode) {
+        case MODE_GET:
+            flag = mysql_query(&mysql, "SELECT broker FROM mqtt_pub_conf;");
+            if (flag) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                ret = SNMP_ERR_NOACCESS;
+                break;
+            }
+            res = mysql_store_result(&mysql);
+            if (res != NULL) {
+                row = mysql_fetch_row(res);
+                if (row[0] != NULL) {
+                     addr = inet_addr(row[0]);
+                     snmp_set_var_typed_value(requests->requestvb, ASN_IPADDRESS,
+                                     &addr,
+                                     4);
+                }
+            }
+            mysql_free_result(res);
+            break;
+            
+        case MODE_SET_RESERVE1:
+            ret = netsnmp_check_vb_type(requests->requestvb, ASN_IPADDRESS);
+            if ( ret != SNMP_ERR_NOERROR ) {
+                netsnmp_set_request_error(reqinfo, requests, ret );
+            }
+            break;
+
+        case MODE_SET_RESERVE2:
+            break;
+
+        case MODE_SET_FREE:
+            break;
+
+        case MODE_SET_ACTION:
+            stInAddr.s_addr = *(requests->requestvb->val.integer);
+            sprintf(ip, "%s",inet_ntoa(stInAddr));
+            sprintf(sql_w, "UPDATE mqtt_pub_conf SET broker='%s'", ip);
+            flag = mysql_query(&mysql,sql_w);
+            if (flag) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                ret = SNMP_ERR_NOACCESS;
+            }
+            break;
+            
+        case MODE_SET_COMMIT:
+            if (0) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_COMMITFAILED);
+            }
+            break;
+
+        case MODE_SET_UNDO:
+            if (0) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_UNDOFAILED);
+            }
+            break;
+
+        default:
+            snmp_log(LOG_ERR, "unknown mode (%d) in handle_brokerIP\n", reqinfo->mode );
+            ret = SNMP_ERR_GENERR;
+    }
+    mysql_close(&mysql);
+    return ret;
+}
+int
+handle_mqttPort(netsnmp_mib_handler *handler,
+                          netsnmp_handler_registration *reginfo,
+                          netsnmp_agent_request_info   *reqinfo,
+                          netsnmp_request_info         *requests)
+{
+    int value;
+    int flag; 
+    char sql_w[50];   
+    int ret = SNMP_ERR_NOERROR; 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
+    {
+         ret = SNMP_ERR_NOACCESS;
+    }
+    
+    mysql_query(&mysql, "use smart_db;");
+    
+    switch(reqinfo->mode) {
+        case MODE_GET:
+            flag = mysql_query(&mysql, "SELECT port FROM mqtt_pub_conf");
+            if (flag) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                ret = SNMP_ERR_NOACCESS;
+                break;
+            }
+            res = mysql_store_result(&mysql);
+            if (res != NULL) {
+                row = mysql_fetch_row(res);
+                if (row[0] != NULL) {
+                    value = atoi(row[0]);
+                    snmp_set_var_typed_value(requests->requestvb, ASN_INTEGER,
+                                      &value,
+                                      sizeof(value));
+                }
+                mysql_free_result(res);
+            }
+            break;
+
+        case MODE_SET_RESERVE1:
+            ret = netsnmp_check_vb_type(requests->requestvb, ASN_INTEGER);
+            if ( ret != SNMP_ERR_NOERROR ) {
+                netsnmp_set_request_error(reqinfo, requests, ret );
+            }
+            break;
+
+        case MODE_SET_RESERVE2:
+            break;
+
+        case MODE_SET_FREE:
+            break;
+
+        case MODE_SET_ACTION:
+            value = *(requests->requestvb->val.integer);
+            sprintf(sql_w, "UPDATE mqtt_pub_conf SET port=%d;", value);
+            flag = mysql_query(&mysql,sql_w);
+                  
+            if (flag) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                ret = SNMP_ERR_NOACCESS;
+            }
+            break;
+
+        case MODE_SET_COMMIT:
+            break;
+
+        case MODE_SET_UNDO:
+            break;
+            
+        default:
+            // we should never get here, so this is a really bad error 
+            snmp_log(LOG_ERR, "unknown mode (%d) in handle_mqttPort\n", reqinfo->mode );
+            ret = SNMP_ERR_GENERR;
+    }
+    mysql_close(&mysql);
+    return ret;
+}
+int
+handle_clientUniqueID(netsnmp_mib_handler *handler,
+                          netsnmp_handler_registration *reginfo,
+                          netsnmp_agent_request_info   *reqinfo,
+                          netsnmp_request_info         *requests)
+{
+    char uniqueid[50];
+    int flag;  
+    char sql_w[100];  
+    int ret = SNMP_ERR_NOERROR; 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
+    {
+         ret = SNMP_ERR_NOACCESS;
+    }
+    
+    mysql_query(&mysql, "use smart_db;");
+    
+    switch(reqinfo->mode) {
+
+        case MODE_GET:
+            flag = mysql_query(&mysql, "SELECT client_id FROM mqtt_pub_conf;");
+            if (flag) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                ret = SNMP_ERR_NOACCESS;
+                break;
+            }
+            res = mysql_store_result(&mysql);
+            if (res != NULL) {
+                row = mysql_fetch_row(res);
+                if (row[0] != NULL) {
+                   snprintf(uniqueid, sizeof(uniqueid), "%s", row[0]);
+                   snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,
+                                    uniqueid,
+                                    strlen(uniqueid));
+                }
+                mysql_free_result(res);
+            }
+            break;
+            
+        case MODE_SET_RESERVE1:
+            ret = netsnmp_check_vb_type(requests->requestvb, ASN_OCTET_STR);
+            if ( ret != SNMP_ERR_NOERROR ) {
+                netsnmp_set_request_error(reqinfo, requests, ret );
+            }
+            break;
+
+        case MODE_SET_RESERVE2:
+            break;
+
+        case MODE_SET_FREE:
+            break;
+
+        case MODE_SET_ACTION:
+            if (requests->requestvb->val_len > 49) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
+                ret = SNMP_ERR_WRONGVALUE;
+                break;
+            }
+            
+            memcpy(uniqueid, requests->requestvb->buf, requests->requestvb->val_len);
+            uniqueid[requests->requestvb->val_len] = 0;
+            snprintf(sql_w, sizeof(sql_w), "UPDATE mqtt_pub_conf SET client_id='%s'", uniqueid);
+            flag = mysql_query(&mysql,sql_w);
+                  
+            if (flag) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                ret = SNMP_ERR_NOACCESS;
+            }
+            break;
+
+        case MODE_SET_COMMIT:
+            break;
+
+        case MODE_SET_UNDO:
+            break;
+        default:
+            // we should never get here, so this is a really bad error 
+            snmp_log(LOG_ERR, "unknown mode (%d) in handle_clientUniqueID\n", reqinfo->mode );
+            ret = SNMP_ERR_GENERR;
+    }
+    mysql_close(&mysql);
+    return ret;
+}
+int
+handle_enableLoginBroker(netsnmp_mib_handler *handler,
+                          netsnmp_handler_registration *reginfo,
+                          netsnmp_agent_request_info   *reqinfo,
+                          netsnmp_request_info         *requests)
+{
+    int value;
+    int flag; 
+    char sql_w[50];   
+    int ret = SNMP_ERR_NOERROR; 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
+    {
+         ret = SNMP_ERR_NOACCESS;
+    }
+    
+    mysql_query(&mysql, "use smart_db;");
+    
+    switch(reqinfo->mode) {
+        case MODE_GET:
+            flag = mysql_query(&mysql, "SELECT login FROM mqtt_pub_conf");
+            if (flag) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                ret = SNMP_ERR_NOACCESS;
+                break;
+            }
+            res = mysql_store_result(&mysql);
+            if (res != NULL) {
+                row = mysql_fetch_row(res);
+                if (row[0] != NULL) {
+                    value = atoi(row[0]);
+                    snmp_set_var_typed_value(requests->requestvb, ASN_INTEGER,
+                                      &value,
+                                      sizeof(value));
+                }
+                mysql_free_result(res);
+            }
+            break;
+
+        case MODE_SET_RESERVE1:
+            ret = netsnmp_check_vb_type(requests->requestvb, ASN_INTEGER);
+            if ( ret != SNMP_ERR_NOERROR ) {
+                netsnmp_set_request_error(reqinfo, requests, ret );
+            }
+            break;
+
+        case MODE_SET_RESERVE2:
+            break;
+
+        case MODE_SET_FREE:
+            break;
+
+        case MODE_SET_ACTION:
+            value = *(requests->requestvb->val.integer);
+            
+            if (value < 0 || value > 1) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
+                ret = SNMP_ERR_WRONGVALUE;
+                break;
+            }
+            
+            sprintf(sql_w, "UPDATE mqtt_pub_conf SET login=%d;", value);
+            flag = mysql_query(&mysql,sql_w);
+                  
+            if (flag) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                ret = SNMP_ERR_NOACCESS;
+            }
+            break;
+
+        case MODE_SET_COMMIT:
+            break;
+
+        case MODE_SET_UNDO:
+            break;
+            
+        default:
+            // we should never get here, so this is a really bad error 
+            snmp_log(LOG_ERR, "unknown mode (%d) in handle_enableLoginBroker\n", reqinfo->mode );
+            ret = SNMP_ERR_GENERR;
+    }
+    mysql_close(&mysql);
+    return ret;
+}
+int
+handle_usernameBroker(netsnmp_mib_handler *handler,
+                          netsnmp_handler_registration *reginfo,
+                          netsnmp_agent_request_info   *reqinfo,
+                          netsnmp_request_info         *requests)
+{
+    char username[50];
+    int flag;  
+    char sql_w[100];  
+    int ret = SNMP_ERR_NOERROR; 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
+    {
+         ret = SNMP_ERR_NOACCESS;
+    }
+    
+    mysql_query(&mysql, "use smart_db;");
+    
+    switch(reqinfo->mode) {
+
+        case MODE_GET:
+            flag = mysql_query(&mysql, "SELECT username FROM mqtt_pub_conf;");
+            if (flag) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                ret = SNMP_ERR_NOACCESS;
+                break;
+            }
+            res = mysql_store_result(&mysql);
+            if (res != NULL) {
+                row = mysql_fetch_row(res);
+                if (row[0] != NULL) {
+                   snprintf(username, sizeof(username), "%s", row[0]);
+                   snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,
+                                    username,
+                                    strlen(username));
+                }
+                mysql_free_result(res);
+            }
+            break;
+            
+        case MODE_SET_RESERVE1:
+            ret = netsnmp_check_vb_type(requests->requestvb, ASN_OCTET_STR);
+            if ( ret != SNMP_ERR_NOERROR ) {
+                netsnmp_set_request_error(reqinfo, requests, ret );
+            }
+            break;
+
+        case MODE_SET_RESERVE2:
+            break;
+
+        case MODE_SET_FREE:
+            break;
+
+        case MODE_SET_ACTION:
+            if (requests->requestvb->val_len > 49) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
+                ret = SNMP_ERR_WRONGVALUE;
+                break;
+            }
+            
+            memcpy(username, requests->requestvb->buf, requests->requestvb->val_len);
+            username[requests->requestvb->val_len] = 0;
+            snprintf(sql_w, sizeof(sql_w), "UPDATE mqtt_pub_conf SET username='%s'", username);
+            flag = mysql_query(&mysql,sql_w);
+                  
+            if (flag) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                ret = SNMP_ERR_NOACCESS;
+            }
+            break;
+
+        case MODE_SET_COMMIT:
+            break;
+
+        case MODE_SET_UNDO:
+            break;
+        default:
+            // we should never get here, so this is a really bad error 
+            snmp_log(LOG_ERR, "unknown mode (%d) in handle_usernameBroker\n", reqinfo->mode );
+            ret = SNMP_ERR_GENERR;
+    }
+    mysql_close(&mysql);
+    return ret;
+}
+int
+handle_passwordBroker(netsnmp_mib_handler *handler,
+                          netsnmp_handler_registration *reginfo,
+                          netsnmp_agent_request_info   *reqinfo,
+                          netsnmp_request_info         *requests)
+{
+    char password[250];
+    int flag;  
+    char sql_w[300];  
+    int ret = SNMP_ERR_NOERROR; 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
+    {
+         ret = SNMP_ERR_NOACCESS;
+    }
+    
+    mysql_query(&mysql, "use smart_db;");
+    
+    switch(reqinfo->mode) {
+
+        case MODE_GET:
+            flag = mysql_query(&mysql, "SELECT password FROM mqtt_pub_conf;");
+            if (flag) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                ret = SNMP_ERR_NOACCESS;
+                break;
+            }
+            res = mysql_store_result(&mysql);
+            if (res != NULL) {
+                row = mysql_fetch_row(res);
+                if (row[0] != NULL) {
+                   snprintf(password, sizeof(password), "%s", row[0]);
+                   snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,
+                                    password,
+                                    strlen(password));
+                }
+                mysql_free_result(res);
+            }
+            break;
+            
+        case MODE_SET_RESERVE1:
+            ret = netsnmp_check_vb_type(requests->requestvb, ASN_OCTET_STR);
+            if ( ret != SNMP_ERR_NOERROR ) {
+                netsnmp_set_request_error(reqinfo, requests, ret );
+            }
+            break;
+
+        case MODE_SET_RESERVE2:
+            break;
+
+        case MODE_SET_FREE:
+            break;
+
+        case MODE_SET_ACTION:
+            if (requests->requestvb->val_len > 249) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
+                ret = SNMP_ERR_WRONGVALUE;
+                break;
+            }
+            
+            memcpy(password, requests->requestvb->buf, requests->requestvb->val_len);
+            password[requests->requestvb->val_len] = 0;
+            snprintf(sql_w, sizeof(sql_w), "UPDATE mqtt_pub_conf SET password='%s'", password);
+            flag = mysql_query(&mysql,sql_w);
+                  
+            if (flag) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                ret = SNMP_ERR_NOACCESS;
+            }
+            break;
+
+        case MODE_SET_COMMIT:
+            break;
+
+        case MODE_SET_UNDO:
+            break;
+        default:
+            // we should never get here, so this is a really bad error 
+            snmp_log(LOG_ERR, "unknown mode (%d) in handle_passwordBroker\n", reqinfo->mode );
+            ret = SNMP_ERR_GENERR;
+    }
+    mysql_close(&mysql);
+    return ret;
+}
+int
+handle_tlsMqtt(netsnmp_mib_handler *handler,
+                          netsnmp_handler_registration *reginfo,
+                          netsnmp_agent_request_info   *reqinfo,
+                          netsnmp_request_info         *requests)
+{
+    int value;
+    int flag; 
+    char sql_w[50];   
+    int ret = SNMP_ERR_NOERROR; 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
+    {
+         ret = SNMP_ERR_NOACCESS;
+    }
+    
+    mysql_query(&mysql, "use smart_db;");
+    
+    switch(reqinfo->mode) {
+        case MODE_GET:
+            flag = mysql_query(&mysql, "SELECT tls FROM mqtt_pub_conf");
+            if (flag) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                ret = SNMP_ERR_NOACCESS;
+                break;
+            }
+            res = mysql_store_result(&mysql);
+            if (res != NULL) {
+                row = mysql_fetch_row(res);
+                if (row[0] != NULL) {
+                    value = atoi(row[0]);
+                    snmp_set_var_typed_value(requests->requestvb, ASN_INTEGER,
+                                      &value,
+                                      sizeof(value));
+                }
+                mysql_free_result(res);
+            }
+            break;
+
+        case MODE_SET_RESERVE1:
+            ret = netsnmp_check_vb_type(requests->requestvb, ASN_INTEGER);
+            if ( ret != SNMP_ERR_NOERROR ) {
+                netsnmp_set_request_error(reqinfo, requests, ret );
+            }
+            break;
+
+        case MODE_SET_RESERVE2:
+            break;
+
+        case MODE_SET_FREE:
+            break;
+
+        case MODE_SET_ACTION:
+            value = *(requests->requestvb->val.integer);
+            
+            if (value < 0 || value > 1) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
+                ret = SNMP_ERR_WRONGVALUE;
+                break;
+            }
+            
+            sprintf(sql_w, "UPDATE mqtt_pub_conf SET tls=%d;", value);
+            flag = mysql_query(&mysql,sql_w);
+                  
+            if (flag) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                ret = SNMP_ERR_NOACCESS;
+            }
+            break;
+
+        case MODE_SET_COMMIT:
+            break;
+
+        case MODE_SET_UNDO:
+            break;
+            
+        default:
+            // we should never get here, so this is a really bad error 
+            snmp_log(LOG_ERR, "unknown mode (%d) in handle_tlsMqtt\n", reqinfo->mode );
+            ret = SNMP_ERR_GENERR;
+    }
+    mysql_close(&mysql);
+    return ret;
+}
+int
+handle_qosMqtt(netsnmp_mib_handler *handler,
+                          netsnmp_handler_registration *reginfo,
+                          netsnmp_agent_request_info   *reqinfo,
+                          netsnmp_request_info         *requests)
+{
+    int value;
+    int flag; 
+    char sql_w[50];   
+    int ret = SNMP_ERR_NOERROR; 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
+    {
+         ret = SNMP_ERR_NOACCESS;
+    }
+    
+    mysql_query(&mysql, "use smart_db;");
+    
+    switch(reqinfo->mode) {
+        case MODE_GET:
+            flag = mysql_query(&mysql, "select qos from mqtt_pub_conf");
+            if (flag) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                ret = SNMP_ERR_NOACCESS;
+                break;
+            }
+            res = mysql_store_result(&mysql);
+            if (res != NULL) {
+                row = mysql_fetch_row(res);
+                if (row[0] != NULL) {
+                    value = atoi(row[0]);
+                    snmp_set_var_typed_value(requests->requestvb, ASN_INTEGER,
+                                      &value,
+                                      sizeof(value));
+                }
+                mysql_free_result(res);
+            }
+            break;
+
+        case MODE_SET_RESERVE1:
+            ret = netsnmp_check_vb_type(requests->requestvb, ASN_INTEGER);
+            if ( ret != SNMP_ERR_NOERROR ) {
+                netsnmp_set_request_error(reqinfo, requests, ret );
+            }
+            break;
+
+        case MODE_SET_RESERVE2:
+            break;
+
+        case MODE_SET_FREE:
+            break;
+
+        case MODE_SET_ACTION:
+            value = *(requests->requestvb->val.integer);
+            
+            if (value < 0 || value > 2) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
+                ret = SNMP_ERR_WRONGVALUE;
+                break;
+            }
+            
+            sprintf(sql_w, "UPDATE mqtt_pub_conf SET qos=%d;", value);
+            flag = mysql_query(&mysql,sql_w);
+                  
+            if (flag) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                ret = SNMP_ERR_NOACCESS;
+            }
+            break;
+
+        case MODE_SET_COMMIT:
+            break;
+
+        case MODE_SET_UNDO:
+            break;
+            
+        default:
+            // we should never get here, so this is a really bad error 
+            snmp_log(LOG_ERR, "unknown mode (%d) in handle_qosMqtt\n", reqinfo->mode );
+            ret = SNMP_ERR_GENERR;
+    }
+    mysql_close(&mysql);
+    return ret;
+}
+int
+handle_topicMqtt(netsnmp_mib_handler *handler,
+                          netsnmp_handler_registration *reginfo,
+                          netsnmp_agent_request_info   *reqinfo,
+                          netsnmp_request_info         *requests)
+{
+    char topic[100];
+    int flag;  
+    char sql_w[150];  
+    int ret = SNMP_ERR_NOERROR; 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
+    {
+         ret = SNMP_ERR_NOACCESS;
+    }
+    
+    mysql_query(&mysql, "use smart_db;");
+    
+    switch(reqinfo->mode) {
+
+        case MODE_GET:
+            flag = mysql_query(&mysql, "select topic from mqtt_pub_conf;");
+            if (flag) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                ret = SNMP_ERR_NOACCESS;
+                break;
+            }
+            res = mysql_store_result(&mysql);
+            if (res != NULL) {
+                row = mysql_fetch_row(res);
+                if (row[0] != NULL) {
+                   snprintf(topic, sizeof(topic), "%s", row[0]); 
+                   snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,
+                                    topic,
+                                    strlen(topic));
+                }
+                mysql_free_result(res);
+            }
+            break;
+            
+        case MODE_SET_RESERVE1:
+            ret = netsnmp_check_vb_type(requests->requestvb, ASN_OCTET_STR);
+            if ( ret != SNMP_ERR_NOERROR ) {
+                netsnmp_set_request_error(reqinfo, requests, ret );
+            }
+            break;
+
+        case MODE_SET_RESERVE2:
+            break;
+
+        case MODE_SET_FREE:
+            break;
+
+        case MODE_SET_ACTION:
+            if (requests->requestvb->val_len > 99) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
+                ret = SNMP_ERR_WRONGVALUE;
+                break;
+            }
+            
+            memcpy(topic, requests->requestvb->buf, requests->requestvb->val_len);
+            topic[requests->requestvb->val_len] = 0;
+            snprintf(sql_w, sizeof(sql_w), "UPDATE mqtt_pub_conf SET topic='%s';", topic);
+            flag = mysql_query(&mysql,sql_w);
+                  
+            if (flag) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                ret = SNMP_ERR_NOACCESS;
+            }
+            break;
+
+        case MODE_SET_COMMIT:
+            break;
+
+        case MODE_SET_UNDO:
+            break;
+        default:
+            // we should never get here, so this is a really bad error 
+            snmp_log(LOG_ERR, "unknown mode (%d) in handle_topicMqtt\n", reqinfo->mode );
+            ret = SNMP_ERR_GENERR;
+    }
+    mysql_close(&mysql);
+    return ret;
+}
+int
+handle_msgTypeMqtt(netsnmp_mib_handler *handler,
+                          netsnmp_handler_registration *reginfo,
+                          netsnmp_agent_request_info   *reqinfo,
+                          netsnmp_request_info         *requests)
+{
+    int value;
+    int flag; 
+    char sql_w[50];   
+    int ret = SNMP_ERR_NOERROR; 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
+    {
+         ret = SNMP_ERR_NOACCESS;
+    }
+    
+    mysql_query(&mysql, "use smart_db;");
+    
+    switch(reqinfo->mode) {
+        case MODE_GET:
+            flag = mysql_query(&mysql, "select msg from mqtt_pub_conf");
+            if (flag) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                ret = SNMP_ERR_NOACCESS;
+                break;
+            }
+            res = mysql_store_result(&mysql);
+            if (res != NULL) {
+                row = mysql_fetch_row(res);
+                if (row[0] != NULL) {
+                    value = atoi(row[0]);
+                    snmp_set_var_typed_value(requests->requestvb, ASN_INTEGER,
+                                      &value,
+                                      sizeof(value));
+                }
+                mysql_free_result(res);
+            }
+            break;
+
+        case MODE_SET_RESERVE1:
+            ret = netsnmp_check_vb_type(requests->requestvb, ASN_INTEGER);
+            if ( ret != SNMP_ERR_NOERROR ) {
+                netsnmp_set_request_error(reqinfo, requests, ret );
+            }
+            break;
+
+        case MODE_SET_RESERVE2:
+            break;
+
+        case MODE_SET_FREE:
+            break;
+
+        case MODE_SET_ACTION:
+            value = *(requests->requestvb->val.integer);
+            
+            if (value < 0 || value > 1) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
+                ret = SNMP_ERR_WRONGVALUE;
+                break;
+            }
+            
+            sprintf(sql_w, "update mqtt_pub_conf set msg=%d;", value);
+            flag = mysql_query(&mysql,sql_w);
+                  
+            if (flag) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                ret = SNMP_ERR_NOACCESS;
+            }
+            break;
+
+        case MODE_SET_COMMIT:
+            break;
+
+        case MODE_SET_UNDO:
+            break;
+            
+        default:
+            // we should never get here, so this is a really bad error 
+            snmp_log(LOG_ERR, "unknown mode (%d) in handle_msgTypeMqtt\n", reqinfo->mode );
+            ret = SNMP_ERR_GENERR;
+    }
+    mysql_close(&mysql);
+    return ret;
+}
+int
+handle_mqttPublisherExecConfig(netsnmp_mib_handler *handler,
+                          netsnmp_handler_registration *reginfo,
+                          netsnmp_agent_request_info   *reqinfo,
+                          netsnmp_request_info         *requests)
+{
+    int value;
+    int flag;  
+    char sql_w[50];  
+    int ret = SNMP_ERR_NOERROR; 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
+    {
+         ret = SNMP_ERR_NOACCESS;
+    }
+    
+    mysql_query(&mysql, "use smart_db;");
+    
+    switch(reqinfo->mode) {
+
+        case MODE_GET:
+            flag = mysql_query(&mysql, "select mqtt_pub from updated ;");
+            if (flag) {
+                  netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                  ret = SNMP_ERR_NOACCESS;
+                  break;
+            }
+            res = mysql_store_result(&mysql);
+            
+            if (res != NULL) {
+                row = mysql_fetch_row(res);
+                if (row[0] != NULL) {
+                    value = atoi(row[0]);
+                    snmp_set_var_typed_value(requests->requestvb, ASN_INTEGER,
+                                     &value,
+                                     sizeof(value));
+                }
+                mysql_free_result(res);
+            }
+            break;
+
+        case MODE_SET_RESERVE1:
+            ret = netsnmp_check_vb_type(requests->requestvb, ASN_INTEGER);
+            if ( ret != SNMP_ERR_NOERROR ) {
+                netsnmp_set_request_error(reqinfo, requests, ret );
+            }
+            break;
+
+        case MODE_SET_RESERVE2:
+            break;
+
+        case MODE_SET_FREE:
+            break;
+
+        case MODE_SET_ACTION:
+            value = *(requests->requestvb->val.integer);
+            
+            if (value < 0 || value > 1) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
+                ret = SNMP_ERR_WRONGVALUE;
+                break;
+            }
+            
+            sprintf(sql_w, "update updated set mqtt_pub=%d;", value);
+            flag = mysql_query(&mysql,sql_w);
+                        
+            if (flag) {
+               netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+               ret = SNMP_ERR_NOACCESS;
+            }
+            break;
+
+        case MODE_SET_COMMIT:
+            break;
+
+        case MODE_SET_UNDO:
+            break;
+
+        default:
+            // we should never get here, so this is a really bad error 
+            snmp_log(LOG_ERR, "unknown mode (%d) in handle_mqttPublisherExecConfig\n", reqinfo->mode );
             ret = SNMP_ERR_GENERR;
     }
     mysql_close(&mysql);
@@ -20575,8 +20221,2112 @@ unsigned char get_input_status(void)
 }
 
 
-// The below code is for dynamically loadable oject 
+// Typical data structure for a row entry  
+struct viewConfigTable_entry {
+    // Index values  
+    long viewConfigIndex;
 
+    // Column values  
+    char viewName[20];
+    size_t viewName_len;
+    long viewType;
+    char viewOID[100];
+    size_t viewOID_len;
+    long viewConfigTableRowStatus;
+    int created_in_commit; // Add this field to track creation status
+    // Illustrate using a simple linked list  
+    int   valid;
+    struct viewConfigTable_entry *next;
+};
+
+//struct viewConfigTable_entry  *viewConfigTable_head;
+struct viewConfigTable_entry  *viewConfigTable_head = NULL;
+
+//Initialize the viewConfigTable table by defining its contents and how it's structured 
+void
+initialize_table_viewConfigTable(void)
+{
+    const oid viewConfigTable_oid[] = {1,3,6,1,4,1,38714,1,5,3,1};
+    const size_t viewConfigTable_oid_len   = OID_LENGTH(viewConfigTable_oid);
+    netsnmp_handler_registration    *reg;
+    netsnmp_iterator_info           *iinfo;
+    netsnmp_table_registration_info *table_info;
+    
+    DEBUGMSGTL(("input8ch", "initializing table viewConfigTable\n"));
+    snmp_log(LOG_INFO, "populate_viewConfigTable: starting\n");
+
+    reg = netsnmp_create_handler_registration(
+              "viewConfigTable",     viewConfigTable_handler,
+              viewConfigTable_oid, viewConfigTable_oid_len,
+              HANDLER_CAN_RWRITE
+              );
+
+    table_info = SNMP_MALLOC_TYPEDEF( netsnmp_table_registration_info );
+    netsnmp_table_helper_add_indexes(table_info,
+                           ASN_INTEGER,  // index: viewConfigIndex  
+                           0);
+    table_info->min_column = COLUMN_VIEWCONFIGINDEX;
+    table_info->max_column = COLUMN_VIEWCONFIGTABLEROWSTATUS;
+    
+    iinfo = SNMP_MALLOC_TYPEDEF( netsnmp_iterator_info );
+    iinfo->get_first_data_point = viewConfigTable_get_first_data_point;
+    iinfo->get_next_data_point  = viewConfigTable_get_next_data_point;
+    iinfo->table_reginfo        = table_info;
+    
+    netsnmp_register_table_iterator( reg, iinfo );
+
+    // Initialise the contents of the table here  
+    // Populate the table with rows 
+    DEBUGMSGTL(("input8ch", "populate_viewConfigTable starting\n"));      
+    populate_viewConfigTable();
+}
+
+void 
+free_viewConfigTable_list() {
+    struct viewConfigTable_entry *entry = viewConfigTable_head;
+    while (entry != NULL) {
+        struct viewConfigTable_entry *temp = entry;
+        entry = entry->next;
+        SNMP_FREE(temp);  // You may also use free(temp) if SNMP_FREE is not defined
+    }
+    viewConfigTable_head = NULL;
+}
+
+void 
+populate_viewConfigTable() {
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+    struct viewConfigTable_entry *entry = NULL;
+
+    DEBUGMSGTL(("input8ch", "populate_viewConfigTable starting\n"));   
+
+    // Step 1: Clear existing entries
+    free_viewConfigTable_list();
+
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0)) {
+        printf("populate_viewConfigTable: MySQL connection failed: %s\n", mysql_error(&mysql));
+        return;
+    }
+
+    mysql_query(&mysql, "use smart_db;");
+
+    if (mysql_query(&mysql, "SELECT * FROM snmpv3_view;")) {  
+        printf("populate_viewConfigTable: Query failed: %s\n", mysql_error(&mysql));
+        mysql_close(&mysql);
+        return;
+    }
+
+    res = mysql_store_result(&mysql);
+    if (res == NULL) {
+        printf("populate_viewConfigTable: store_result failed: %s\n", mysql_error(&mysql));
+        mysql_close(&mysql);
+        return;
+    }
+
+    int rowCount = 0;
+    while ((row = mysql_fetch_row(res)) != NULL) {
+        entry = SNMP_MALLOC_TYPEDEF(struct viewConfigTable_entry);
+        if (entry == NULL) {
+            printf("populate_viewConfigTable: memory allocation failed\n");
+            break;
+        }
+
+        entry->viewConfigIndex =  row[0] ? atoi(row[0]) : 0;        
+        snprintf(entry->viewName, sizeof(entry->viewName), "%s", row[1] ? row[1] : "");
+        entry->viewName_len = strlen(entry->viewName);
+        entry->viewType = atol(row[2]);
+        snprintf(entry->viewOID, sizeof(entry->viewOID), "%s", row[3] ? row[3] : "");
+        entry->viewOID_len = strlen(entry->viewOID);
+        entry->viewConfigTableRowStatus = RS_ACTIVE;
+        entry->valid = 1;
+
+        DEBUGMSGTL(("input8ch", "Loaded entry: Index=%d, Name='%s', Type=%ld, OID='%s'\n",
+            entry->viewConfigIndex, entry->viewName, entry->viewType, entry->viewOID));
+
+        // Insert the new entry at the head
+        entry->next = viewConfigTable_head;
+        viewConfigTable_head = entry;
+        rowCount++;
+    }
+
+    DEBUGMSGTL(("input8ch", "loaded %d rows from snmpv3_view'\n", rowCount));
+    mysql_free_result(res);
+    mysql_close(&mysql);
+}
+
+
+// create a new row in the (unsorted) table  
+struct viewConfigTable_entry *
+viewConfigTable_createEntry(
+                 long  viewConfigIndex,
+                 char  *viewName,
+                 long viewType,
+                 char *viewOID
+                ) {
+    struct viewConfigTable_entry *entry = NULL;
+
+    entry = SNMP_MALLOC_TYPEDEF(struct viewConfigTable_entry);
+    if (!entry)
+        return NULL;
+
+    entry->viewConfigIndex = viewConfigIndex;
+    snprintf(entry->viewName, sizeof(entry->viewName), "%s", viewName? viewName : "");
+    entry->viewName_len = strlen(entry->viewName);
+    
+    entry->viewType = viewType;
+    snprintf(entry->viewOID, sizeof(entry->viewOID), "%s", viewOID? viewOID:"");
+    entry->viewOID_len = strlen(entry->viewOID);
+    
+    entry->next = viewConfigTable_head;
+    viewConfigTable_head = entry;
+    #if 0
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
+    {
+       return NULL;
+    }
+    
+    mysql_query(&mysql, "use smart_db;");
+    
+    // Query to check row count
+    if (mysql_query(&mysql, "SELECT COUNT(*) FROM snmpv3_view")) {
+        mysql_close(&mysql);
+        return NULL;
+    }
+    
+    res = mysql_store_result(&mysql);
+    if (res == NULL) {
+        mysql_close(&mysql);
+        return NULL;
+    }
+
+    // Fetch row count
+    row = mysql_fetch_row(res);
+    int row_count = atoi(row[0]);
+    mysql_free_result(res);
+
+    // Check the condition
+    if (row_count < 10) {
+        char query[512];
+        
+        char safe_viewName[256];
+        char safe_viewOID[256];
+        
+        // Escape strings to avoid SQL injection
+        mysql_real_escape_string(&mysql, safe_viewName, entry->viewName, strlen(entry->viewName));
+        mysql_real_escape_string(&mysql, safe_viewOID, entry->viewOID, strlen(entry->viewOID));
+        snprintf(query, sizeof(query),
+             "INSERT INTO snmpv3_view (id, name, type, oid) "
+             "VALUES (%ld, '%s', %ld, '%s') "
+             "ON DUPLICATE KEY UPDATE "
+             "name = VALUES(name), type = VALUES(type), oid = VALUES(oid);",
+              entry->viewConfigIndex, safe_viewName, entry->viewType, safe_viewOID);
+        if (mysql_query(&mysql, query)) {
+            mysql_close(&mysql); 
+            return NULL;
+        } 
+    }
+    #endif
+    return entry;
+}
+
+
+// remove a row from the table  
+void
+viewConfigTable_removeEntry( struct viewConfigTable_entry *entry ) {
+    struct viewConfigTable_entry *ptr, *prev;
+
+    if (!entry)
+        return;    // Nothing to remove  
+
+    for ( ptr  = viewConfigTable_head, prev = NULL;
+          ptr != NULL;
+          prev = ptr, ptr = ptr->next ) 
+    {
+        if ( ptr == entry )
+            break;
+    }
+    if ( !ptr )
+        return;    // Can't find it  
+    
+    MYSQL mysql;
+    char query[128];
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
+    {
+         return;
+    }
+    mysql_query(&mysql, "use smart_db;");
+    // Escape value just in case (although it's a number, still safe practice)
+    snprintf(query, sizeof(query),
+             "DELETE FROM snmpv3_view WHERE id = %ld",
+             entry->viewConfigIndex);
+    //sprintf(query, "DELETE FROM snmpv3_view WHERE id=%ld", entry->viewConfigIndex);
+    if (mysql_query(&mysql, query)) {
+       mysql_close(&mysql); 
+       return;
+    } 
+    mysql_close(&mysql);
+    
+    if ( prev == NULL )
+        viewConfigTable_head = ptr->next;
+    else
+        prev->next = ptr->next;
+    
+    SNMP_FREE( entry );   // XXX - release any other internal resources  
+}
+
+
+// Example iterator hook routines - using 'get_next' to do most of the work  
+netsnmp_variable_list *
+viewConfigTable_get_first_data_point(void **my_loop_context,
+                          void **my_data_context,
+                          netsnmp_variable_list *put_index_data,
+                          netsnmp_iterator_info *mydata)
+{
+    populate_viewConfigTable(); 
+    *my_loop_context = viewConfigTable_head;
+    return viewConfigTable_get_next_data_point(my_loop_context, my_data_context,
+                                    put_index_data,  mydata );
+}
+
+netsnmp_variable_list *
+viewConfigTable_get_next_data_point(void **my_loop_context,
+                          void **my_data_context,
+                          netsnmp_variable_list *put_index_data,
+                          netsnmp_iterator_info *mydata)
+{
+    struct viewConfigTable_entry *entry = (struct viewConfigTable_entry *)*my_loop_context;
+    netsnmp_variable_list *idx = put_index_data;
+    
+    while (entry && entry->valid == 0) {
+        entry = entry->next;
+    }
+    
+    if ( entry ) {
+        snmp_set_var_typed_integer( idx, ASN_INTEGER, entry->viewConfigIndex );
+        idx = idx->next_variable;
+        *my_data_context = (void *)entry;
+        *my_loop_context = (void *)entry->next;
+        return put_index_data;
+    } 
+    
+    return NULL;
+    
+}
+
+
+// handles requests for the viewConfigTable table  
+int
+viewConfigTable_handler(
+    netsnmp_mib_handler               *handler,
+    netsnmp_handler_registration      *reginfo,
+    netsnmp_agent_request_info        *reqinfo,
+    netsnmp_request_info              *requests) {
+
+    netsnmp_request_info       *request;
+    netsnmp_table_request_info *table_info;
+    struct viewConfigTable_entry          *table_entry;
+    int ret;
+    //static int initialized = 0;
+    //static int run_times = 0;
+
+    //DEBUGMSGTL(("rlh:handler", "Processing request (%d)\n", reqinfo->mode));
+
+    switch (reqinfo->mode) {
+         // Read-support (also covers GetNext requests)
+    case MODE_GET:
+        //if (!initialized) {
+        //    populate_viewConfigTable();  // This will populate from static config or file
+        //    initialized = 1;
+        //}
+        for (request=requests; request; request=request->next) {
+            table_entry = (struct viewConfigTable_entry *)
+                              netsnmp_extract_iterator_context(request);
+            table_info  =     netsnmp_extract_table_info(      request);
+    
+            switch (table_info->colnum) {
+            case COLUMN_VIEWCONFIGINDEX:
+                if ( !table_entry ) {
+                    netsnmp_set_request_error(reqinfo, request,
+                                              SNMP_NOSUCHINSTANCE);
+                    continue;
+                }
+                //snmp_set_var_typed_integer( request->requestvb, ASN_INTEGER,
+                //                            table_entry->viewConfigIndex);
+                snmp_set_var_typed_value(request->requestvb, ASN_INTEGER,
+                                 (u_char*)&table_entry->viewConfigIndex,
+                                 sizeof(table_entry->viewConfigIndex));                            
+                break;
+            case COLUMN_VIEWNAME:
+                if ( !table_entry ) {
+                    netsnmp_set_request_error(reqinfo, request,
+                                              SNMP_NOSUCHINSTANCE);
+                    continue;
+                }
+                if (table_entry->viewName_len == 0 || !table_entry->viewName) {
+                    // Send an empty string to SNMP client
+                    static const char empty_str[] = "";
+                    snmp_set_var_typed_value(request->requestvb, ASN_OCTET_STR,
+                                             (const u_char *)empty_str, 0);
+                } else {
+                    snmp_set_var_typed_value(request->requestvb, ASN_OCTET_STR,
+                                             table_entry->viewName,
+                                             table_entry->viewName_len);
+                }
+                break;
+            case COLUMN_VIEWTYPE:
+                if ( !table_entry ) {
+                    netsnmp_set_request_error(reqinfo, request,
+                                              SNMP_NOSUCHINSTANCE);
+                    continue;
+                }
+                snmp_set_var_typed_value(request->requestvb, ASN_INTEGER,
+                                 (u_char*)&table_entry->viewType,
+                                 sizeof(table_entry->viewType));
+                break;
+            case COLUMN_VIEWOID:
+                if ( !table_entry ) {
+                    netsnmp_set_request_error(reqinfo, request,
+                                              SNMP_NOSUCHINSTANCE);
+                    continue;
+                }
+                if (table_entry->viewOID_len == 0 || !table_entry->viewOID) {
+                    // Send an empty string to SNMP client
+                    static const char empty_str[] = "";
+                    snmp_set_var_typed_value(request->requestvb, ASN_OCTET_STR,
+                                             (const u_char *)empty_str, 0);
+                } else {
+                    snmp_set_var_typed_value(request->requestvb, ASN_OCTET_STR,
+                                             table_entry->viewOID,
+                                             table_entry->viewOID_len);
+                }
+                break;
+            case COLUMN_VIEWCONFIGTABLEROWSTATUS:
+                if ( !table_entry ) {
+                    netsnmp_set_request_error(reqinfo, request,
+                                              SNMP_NOSUCHINSTANCE);
+                    continue;
+                }
+                snmp_set_var_typed_value(request->requestvb, ASN_INTEGER,
+                                 (u_char*)&table_entry->viewConfigTableRowStatus,
+                                 sizeof(table_entry->viewConfigTableRowStatus));
+                break;
+            default:
+                netsnmp_set_request_error(reqinfo, request,
+                                          SNMP_NOSUCHOBJECT);
+                break;
+            }
+        }
+        break;
+
+         //Write-support
+    case MODE_SET_RESERVE1:
+        //if (!initialized) {
+        //    populate_viewConfigTable();  // This will populate from static config or file
+        //    initialized = 1;
+        //}
+        for (request=requests; request; request=request->next) {
+            table_entry = (struct viewConfigTable_entry *)
+                              netsnmp_extract_iterator_context(request);
+            table_info  =     netsnmp_extract_table_info(      request);
+    
+            switch (table_info->colnum) {
+            case COLUMN_VIEWCONFIGINDEX:
+                // or possibly 'netsnmp_check_vb_int_range'  
+                ret = netsnmp_check_vb_int( request->requestvb );
+                if ( ret != SNMP_ERR_NOERROR ) {
+                    netsnmp_set_request_error( reqinfo, request, ret );
+                    return SNMP_ERR_NOERROR;
+                }
+                break;
+            case COLUMN_VIEWNAME:
+	        // or possibly 'netsnmp_check_vb_type_and_size'  
+                ret = netsnmp_check_vb_type_and_max_size(
+                          request->requestvb, ASN_OCTET_STR, sizeof(table_entry->viewName));
+                if ( ret != SNMP_ERR_NOERROR ) {
+                    netsnmp_set_request_error( reqinfo, request, ret );
+                    return SNMP_ERR_NOERROR;
+                }
+                break;
+            case COLUMN_VIEWTYPE:
+                // or possibly 'netsnmp_check_vb_int_range'  
+                ret = netsnmp_check_vb_int( request->requestvb );
+                if ( ret != SNMP_ERR_NOERROR ) {
+                    netsnmp_set_request_error( reqinfo, request, ret );
+                    return SNMP_ERR_NOERROR;
+                }
+                break;
+            case COLUMN_VIEWOID:
+	        // or possibly 'netsnmp_check_vb_type_and_size'  
+                ret = netsnmp_check_vb_type_and_max_size(
+                          request->requestvb, ASN_OCTET_STR, sizeof(table_entry->viewOID));
+                if ( ret != SNMP_ERR_NOERROR ) {
+                    netsnmp_set_request_error( reqinfo, request, ret );
+                    return SNMP_ERR_NOERROR;
+                }
+                break;
+            case COLUMN_VIEWCONFIGTABLEROWSTATUS:
+                ret = netsnmp_check_vb_rowstatus(request->requestvb,
+                         (table_entry ? RS_ACTIVE : RS_NONEXISTENT ));
+                if ( ret != SNMP_ERR_NOERROR ) {
+                    netsnmp_set_request_error( reqinfo, request, ret );
+                    return SNMP_ERR_NOERROR;
+                }
+                break;
+            default:
+                netsnmp_set_request_error( reqinfo, request,
+                                           SNMP_ERR_NOTWRITABLE );
+                return SNMP_ERR_NOERROR;
+            }
+        }
+        break;
+        
+    case MODE_SET_RESERVE2:
+        for (request = requests; request; request = request->next) {
+            table_info = netsnmp_extract_table_info(request);
+            table_entry = (struct viewConfigTable_entry *)
+                              netsnmp_extract_iterator_context(request);
+        
+            if (table_info->colnum == COLUMN_VIEWCONFIGTABLEROWSTATUS &&
+                (!table_entry || !table_entry->valid)) {
+        
+                int rowstatus = *request->requestvb->val.integer;
+                if (rowstatus == RS_CREATEANDGO || rowstatus == RS_CREATEANDWAIT) {
+                    table_entry = viewConfigTable_createEntry(
+                        *table_info->indexes->val.integer,
+                        "", 0, "" // Fill defaults, update in ACTION
+                    );
+                    if (!table_entry) {
+                        netsnmp_set_request_error(reqinfo, request, SNMP_ERR_RESOURCEUNAVAILABLE);
+                        return SNMP_ERR_NOERROR;
+                    }
+        
+                    netsnmp_insert_iterator_context(request, table_entry);
+                }
+            }
+        }
+        break;
+
+    case MODE_SET_FREE:
+        for (request=requests; request; request=request->next) {
+            table_entry = (struct viewConfigTable_entry *)
+                              netsnmp_extract_iterator_context(request);
+            table_info  =     netsnmp_extract_table_info(      request);
+    
+            switch (table_info->colnum) {
+            case COLUMN_VIEWCONFIGTABLEROWSTATUS:
+                switch (*request->requestvb->val.integer) {
+                case RS_CREATEANDGO:
+                case RS_CREATEANDWAIT:
+                    if (table_entry && !table_entry->valid) {
+                        viewConfigTable_removeEntry(table_entry);
+                    }
+                }
+            }
+        }
+        break;
+
+    case MODE_SET_ACTION:
+        for (request=requests; request; request=request->next) {
+            table_entry = (struct viewConfigTable_entry *)
+                              netsnmp_extract_iterator_context(request);
+            table_info  =     netsnmp_extract_table_info(      request);
+    
+            switch (table_info->colnum) {
+            case COLUMN_VIEWCONFIGINDEX:
+                //table_entry->old_viewConfigIndex = table_entry->viewConfigIndex;
+                table_entry->viewConfigIndex     = *request->requestvb->val.integer;
+                break;
+            case COLUMN_VIEWNAME:
+                //memcpy( table_entry->old_viewName,
+                //        table_entry->viewName,
+                //        sizeof(table_entry->viewName));
+                //table_entry->old_viewName_len =
+                //        table_entry->viewName_len;
+                memset( table_entry->viewName, 0,
+                        sizeof(table_entry->viewName));
+                memcpy( table_entry->viewName,
+                        request->requestvb->val.string,
+                        request->requestvb->val_len);
+                table_entry->viewName_len =
+                        request->requestvb->val_len;
+                break;
+            case COLUMN_VIEWTYPE:
+                table_entry->viewType     = *request->requestvb->val.integer;
+                break;
+            case COLUMN_VIEWOID:
+                memset( table_entry->viewOID, 0,
+                        sizeof(table_entry->viewOID));
+                memcpy( table_entry->viewOID,
+                        request->requestvb->val.string,
+                        request->requestvb->val_len);
+                table_entry->viewOID_len =
+                        request->requestvb->val_len;
+                break;
+            }
+        }
+
+        break;
+
+    case MODE_SET_UNDO:
+        for (request=requests; request; request=request->next) {
+            table_entry = (struct viewConfigTable_entry *)
+                              netsnmp_extract_iterator_context(request);
+            table_info  =     netsnmp_extract_table_info(      request);
+        
+            if (table_info->colnum == COLUMN_VIEWCONFIGTABLEROWSTATUS) {
+                if (!table_entry->valid) {
+                    viewConfigTable_removeEntry(table_entry);
+                }
+            }
+        }
+        break;
+
+
+    case MODE_SET_COMMIT:
+        for (request=requests; request; request=request->next) {
+            table_entry = (struct viewConfigTable_entry *)
+                              netsnmp_extract_iterator_context(request);
+            table_info  =     netsnmp_extract_table_info(      request);
+            
+            if (!table_info || !request->requestvb || !request->requestvb->val.integer)
+                continue;
+        
+            switch (table_info->colnum) {
+            case COLUMN_VIEWCONFIGTABLEROWSTATUS:
+                switch (*request->requestvb->val.integer) {
+                case RS_CREATEANDGO:
+                    table_entry->valid = 1;
+                    // Fall-through  
+                case RS_ACTIVE: {
+                    table_entry->viewConfigTableRowStatus = RS_ACTIVE; 
+                     
+                    // Only create a new row if needed
+                    struct viewConfigTable_entry *table_row = NULL;
+                    
+                    // Avoid duplicate creation if it already exists
+                    if (!table_entry->created_in_commit) {
+                        table_row = viewConfigTable_createEntry(
+                            *table_info->indexes->val.integer,
+                            table_entry->viewName,
+                            table_entry->viewType,
+                            table_entry->viewOID
+                        );
+                    
+                        if (!table_row) {
+                            netsnmp_set_request_error(reqinfo, request, SNMP_ERR_RESOURCEUNAVAILABLE);
+                            return SNMP_ERR_NOERROR;
+                        }
+                    
+                        // Save the pointer so it can be freed in UNDO or CLEANUP
+                        request->parent_data = (void *)table_row;
+                        table_entry->created_in_commit = 1;
+                    }
+                    
+                    // Insert context for further processing
+                    if (table_row) {
+                        netsnmp_insert_iterator_context(request, table_row);
+                    }
+                    break;
+                }
+
+                case RS_CREATEANDWAIT:
+                    table_entry->valid = 1;
+                    // Fall-through  
+                case RS_NOTINSERVICE:
+                    table_entry->viewConfigTableRowStatus = RS_NOTINSERVICE;
+                    break;
+
+                case RS_DESTROY:
+                    viewConfigTable_removeEntry(table_entry);
+                    break;
+                }
+            }
+        }
+        // ✅ Write to persistent storage
+        save_viewConfigTable();
+        //run_times++;
+        //snmp_log(LOG_INFO, "SNMP write handler mode: %d\n, runtimes = %d", reqinfo->mode, run_times);
+        break;
+    }
+    return SNMP_ERR_NOERROR;
+}
+
+void save_viewConfigTable(void) {
+    MYSQL mysql;
+    char query[128];
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
+    {
+         return;
+    }
+    mysql_query(&mysql, "use smart_db;");
+    
+    struct viewConfigTable_entry *entry = viewConfigTable_head;
+    while (entry != NULL) {
+        if (entry->valid) {
+            snprintf(query, sizeof(query),
+                 "UPDATE snmpv3_view SET name = '%s', type = %d, oid = '%s' WHERE id=%ld",entry->viewName, entry->viewType, entry->viewOID, entry->viewConfigIndex);                                        
+            if (mysql_query(&mysql, query)) {
+               mysql_close(&mysql); 
+               return;
+            } 
+        }
+        
+        entry = entry->next;
+    }
+    mysql_close(&mysql);
+}
+
+// Typical data structure for a row entry
+struct userConfigTable_entry {
+    // Column values  
+    long userConfigIndex;
+    char usmUser[50];
+    size_t usmUser_len;
+    long accessControl;
+    long securityLevel;
+    long authAlgorithm;
+    char authPassword[250];
+    size_t authPassword_len;
+    long privacyAlgorithm;
+    char privacyPassword[250];
+    size_t privacyPassword_len;
+    char viewArray[250];
+    size_t viewArray_len;
+    long userConfigTableRowStatus;
+    int created_in_commit; // Add this field to track creation status
+    // Illustrate using a simple linked list
+    int   valid;
+    struct userConfigTable_entry *next;
+};
+
+struct userConfigTable_entry  *userConfigTable_head;
+
+//Initialize the viewConfigTable table by defining its contents and how it's structured 
+void
+initialize_table_userConfigTable(void)
+{
+    const oid userConfigTable_oid[] = {1,3,6,1,4,1,38714,1,5,4,1};
+    const size_t userConfigTable_oid_len   = OID_LENGTH(userConfigTable_oid);
+    
+    netsnmp_handler_registration    *reg;
+    netsnmp_iterator_info           *iinfo;
+    netsnmp_table_registration_info *table_info;
+    
+    DEBUGMSGTL(("input8ch", "initializing table userConfigTable\n"));
+    
+    reg = netsnmp_create_handler_registration(
+              "userConfigTable",     userConfigTable_handler,
+              userConfigTable_oid, userConfigTable_oid_len,
+              HANDLER_CAN_RWRITE
+              );
+
+    table_info = SNMP_MALLOC_TYPEDEF( netsnmp_table_registration_info );
+    netsnmp_table_helper_add_indexes(table_info,
+                           ASN_INTEGER,  // index: userConfigIndex  
+                           0);
+    table_info->min_column = COLUMN_USERCONFIGINDEX;
+    table_info->max_column = COLUMN_USERCONFIGTABLEROWSTATUS;
+    
+    iinfo = SNMP_MALLOC_TYPEDEF( netsnmp_iterator_info );
+    iinfo->get_first_data_point = userConfigTable_get_first_data_point;
+    iinfo->get_next_data_point  = userConfigTable_get_next_data_point;
+    iinfo->table_reginfo        = table_info;
+    
+    netsnmp_register_table_iterator( reg, iinfo );
+
+    // Initialise the contents of the table here  
+    // Populate the table with rows 
+    DEBUGMSGTL(("input8ch", "populate_userConfigTable starting\n"));      
+    populate_userConfigTable();
+}
+
+void 
+free_userConfigTable_list() {
+    struct userConfigTable_entry *entry = userConfigTable_head;
+    while (entry != NULL) {
+        struct userConfigTable_entry *temp = entry;
+        entry = entry->next;
+        SNMP_FREE(temp);  // You may also use free(temp) if SNMP_FREE is not defined
+    }
+    userConfigTable_head = NULL;
+}
+
+void 
+populate_userConfigTable() {
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+    struct userConfigTable_entry *entry = NULL;
+    
+    snmp_log(LOG_INFO, "populate_userConfigTable: Starting population process.\n");
+
+    // Step 1: Clear existing entries
+    snmp_log(LOG_INFO, "populate_userConfigTable: Clearing existing entries.\n");
+    free_userConfigTable_list();
+
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", NULL, 3306, NULL, 0)) {
+        snmp_log(LOG_ERR, "populate_userConfigTable: Failed to connect to MySQL: %s\n", mysql_error(&mysql));
+        return;
+    }
+    
+    snmp_log(LOG_INFO, "populate_userConfigTable: Connected to MySQL successfully.\n");
+
+    if (mysql_query(&mysql, "USE smart_db;")) {
+        snmp_log(LOG_ERR, "populate_userConfigTable: Failed to select database: %s\n", mysql_error(&mysql));
+        mysql_close(&mysql);
+        return;
+    }
+
+    if (mysql_query(&mysql, "SELECT * FROM snmpv3_user;")) {
+        snmp_log(LOG_ERR, "populate_userConfigTable: Failed to execute query: %s\n", mysql_error(&mysql));
+        mysql_close(&mysql);
+        return;
+    }
+
+    res = mysql_store_result(&mysql);
+    if (res == NULL) {
+        snmp_log(LOG_ERR, "populate_userConfigTable: Failed to store result: %s\n", mysql_error(&mysql));
+        mysql_close(&mysql);
+        return;
+    }
+
+    snmp_log(LOG_INFO, "populate_userConfigTable: Processing rows from snmpv3_user table.\n");
+
+    // Process rows and populate the table
+    while ((row = mysql_fetch_row(res)) != NULL) {
+        entry = SNMP_MALLOC_TYPEDEF(struct userConfigTable_entry);
+        if (entry == NULL) {
+            snmp_log(LOG_ERR, "populate_userConfigTable: Memory allocation failed for new entry.\n");
+            break;
+        }
+
+        entry->userConfigIndex = row[0] ? atoi(row[0]) : 0;
+        snprintf(entry->usmUser, sizeof(entry->usmUser), "%s", row[1] ? row[1] : "");
+        entry->usmUser_len = strlen(entry->usmUser);
+        entry->accessControl = row[2] ? atoi(row[2]) : 0;
+        entry->authAlgorithm = row[3] ? atoi(row[3]) : 0;
+        snprintf(entry->authPassword, sizeof(entry->authPassword), "%s", row[4] ? row[4] : "");
+        entry->authPassword_len = strlen(entry->authPassword);
+        entry->privacyAlgorithm = row[5] ? atoi(row[5]) : 0;
+        snprintf(entry->privacyPassword, sizeof(entry->privacyPassword), "%s", row[6] ? row[6] : "");
+        entry->privacyPassword_len = strlen(entry->privacyPassword);
+        entry->securityLevel = row[7] ? atoi(row[7]) : 0;
+        snprintf(entry->viewArray, sizeof(entry->viewArray), "%s", row[8] ? row[8] : "");
+        entry->viewArray_len = strlen(entry->viewArray);
+        entry->userConfigTableRowStatus = RS_ACTIVE;
+        entry->valid = 1;
+
+        // Insert the new entry into the linked list
+        entry->next = userConfigTable_head;
+        userConfigTable_head = entry;
+
+        //snmp_log(LOG_INFO, "populate_userConfigTable: Added entry with userConfigIndex=%ld, usmUser=%s\n",
+        //         entry->userConfigIndex, entry->usmUser);
+
+        entry = NULL; // Reset entry for next iteration
+    }
+
+    mysql_free_result(res);
+    mysql_close(&mysql);
+
+    //snmp_log(LOG_INFO, "populate_userConfigTable: Finished populating userConfigTable.\n");
+}
+
+
+
+
+// create a new row in the (unsorted) table 
+struct userConfigTable_entry *
+userConfigTable_createEntry(
+                 long  userConfigIndex,
+                 char  *usmUser,
+                 long accessControl,
+                 long authAlgorithm,
+                 char *authPassword,
+                 long privacyAlgorithm,
+                 char *privacyPassword,
+                 long securityLevel,
+                 char *viewArray
+                ) {
+    struct userConfigTable_entry *entry = NULL;
+
+    entry = SNMP_MALLOC_TYPEDEF(struct userConfigTable_entry);
+    if (!entry)
+        return NULL; // Memory allocation failed, return NULL
+
+    entry->userConfigIndex = userConfigIndex;
+    
+    // Safe string copying
+    snprintf(entry->usmUser, sizeof(entry->usmUser), "%s", usmUser ? usmUser : "");
+    entry->usmUser_len = strlen(entry->usmUser);
+
+    entry->accessControl = accessControl;
+    entry->authAlgorithm = authAlgorithm;
+
+    snprintf(entry->authPassword, sizeof(entry->authPassword), "%s", authPassword? authPassword: "");
+    entry->authPassword_len = strlen(entry->authPassword);
+
+    entry->privacyAlgorithm = privacyAlgorithm;
+
+    snprintf(entry->privacyPassword, sizeof(entry->privacyPassword), "%s", privacyPassword? privacyPassword : "");
+    entry->privacyPassword_len = strlen(entry->privacyPassword);
+
+    entry->securityLevel = securityLevel;
+
+    snprintf(entry->viewArray, sizeof(entry->viewArray), "%s", viewArray? viewArray : "");
+    entry->viewArray_len = strlen(entry->viewArray);
+    
+    #if 0
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
+    {
+       return NULL;
+    }
+    
+    mysql_query(&mysql, "use smart_db;");
+    
+    // Query to check row count
+    if (mysql_query(&mysql, "SELECT COUNT(*) FROM snmpv3_user")) {
+        mysql_close(&mysql);
+        return NULL;
+    }
+    
+    res = mysql_store_result(&mysql);
+    if (res == NULL) {
+        mysql_close(&mysql);
+        return NULL;
+    }
+
+    // Fetch row count
+    row = mysql_fetch_row(res);
+    int row_count = atoi(row[0]);
+    mysql_free_result(res);
+
+    // Check the condition
+    if (row_count < 0 || row_count >= 10) {
+        mysql_close(&mysql);
+        SNMP_FREE(entry);
+        return NULL;      
+    }
+    
+    // Dynamically allocate query buffer
+    char *query = (char *)malloc(1024);
+    if (!query) {
+        mysql_close(&mysql);
+        SNMP_FREE(entry);
+        return NULL;
+    }
+    
+    snprintf(query, 1024,
+        "INSERT INTO snmpv3_user "
+        "(id, user_name, acl, auth, auth_pass, priv, priv_pass, level, views) "
+        "VALUES (%ld, '%s', %ld, %ld, '%s', %ld, '%s', %ld, '%s') "
+        "ON DUPLICATE KEY UPDATE "
+        "user_name = VALUES(user_name), "
+        "acl = VALUES(acl), "
+        "auth = VALUES(auth), "
+        "auth_pass = VALUES(auth_pass), "
+        "priv = VALUES(priv), "
+        "priv_pass = VALUES(priv_pass), "
+        "level = VALUES(level), "
+        "views = VALUES(views);",
+        entry->userConfigIndex,
+        entry->usmUser,
+        entry->accessControl,
+        entry->authAlgorithm,
+        entry->authPassword,
+        entry->privacyAlgorithm,
+        entry->privacyPassword,
+        entry->securityLevel,
+        entry->viewArray
+    );
+    
+    if (mysql_query(&mysql, query)) {
+        free(query);
+        mysql_close(&mysql);
+        SNMP_FREE(entry);
+        return NULL;
+    }
+    free(query);
+    mysql_close(&mysql);
+    #endif
+    // ✅ Only insert into linked list when DB insert succeeded
+    entry->next = userConfigTable_head;
+    userConfigTable_head = entry;
+    return entry;
+}
+
+// remove a row from the table 
+void
+userConfigTable_removeEntry( struct userConfigTable_entry *entry ) {
+    struct userConfigTable_entry *ptr, *prev;
+
+    if (!entry)
+        return;    // Nothing to remove 
+
+    for ( ptr  = userConfigTable_head, prev = NULL;
+          ptr != NULL;
+          prev = ptr, ptr = ptr->next ) {
+        if ( ptr == entry )
+            break;
+    }
+    if ( !ptr )
+        return;    // Can't find it
+    
+    MYSQL mysql;
+    
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
+    {
+         return;
+    }
+    mysql_query(&mysql, "use smart_db;");
+    
+    char sql[100];
+    sprintf(sql, "DELETE FROM snmpv3_user WHERE id=%ld", entry->userConfigIndex);
+    mysql_query(&mysql, sql);
+    mysql_close(&mysql);
+
+    if ( prev == NULL )
+        userConfigTable_head = ptr->next;
+    else
+        prev->next = ptr->next;
+
+    SNMP_FREE( entry );   // XXX - release any other internal resources
+}
+
+
+// Example iterator hook routines - using 'get_next' to do most of the work 
+netsnmp_variable_list *
+userConfigTable_get_first_data_point(void **my_loop_context,
+                          void **my_data_context,
+                          netsnmp_variable_list *put_index_data,
+                          netsnmp_iterator_info *mydata)
+{
+    populate_userConfigTable();
+    *my_loop_context = userConfigTable_head;
+    return userConfigTable_get_next_data_point(my_loop_context, my_data_context,
+                                    put_index_data,  mydata );
+}
+
+netsnmp_variable_list *
+userConfigTable_get_next_data_point(void **my_loop_context,
+                          void **my_data_context,
+                          netsnmp_variable_list *put_index_data,
+                          netsnmp_iterator_info *mydata)
+{
+    struct userConfigTable_entry *entry = (struct userConfigTable_entry *)*my_loop_context;
+    netsnmp_variable_list *idx = put_index_data;
+    
+    while (entry && entry->valid == 0) {
+        entry = entry->next;
+    }
+
+    if ( entry ) {
+        snmp_set_var_typed_integer( idx, ASN_INTEGER, entry->userConfigIndex );
+        idx = idx->next_variable;
+        *my_data_context = (void *)entry;
+        *my_loop_context = (void *)entry->next;
+        return put_index_data;
+    } 
+    return NULL;
+}
+
+// handles requests for the userConfigTable table
+int
+userConfigTable_handler(
+    netsnmp_mib_handler               *handler,
+    netsnmp_handler_registration      *reginfo,
+    netsnmp_agent_request_info        *reqinfo,
+    netsnmp_request_info              *requests) {
+
+    netsnmp_request_info       *request;
+    netsnmp_table_request_info *table_info;
+    struct userConfigTable_entry          *table_entry;
+    struct userConfigTable_entry   *table_row;
+    //static int initialized = 0;
+    int ret;
+
+    //snmp_log(LOG_INFO, "userConfigTable_handler\n");
+
+    switch (reqinfo->mode) {
+         // Read-support (also covers GetNext requests)
+    case MODE_GET:
+        //if (!initialized) {
+        //    populate_userConfigTable();  // This will populate from static config or file
+        //    initialized = 1;
+        //}
+        //snmp_log(LOG_INFO, "userConfigTable_handler:after populate_userConfigTable\n");
+        for (request=requests; request; request=request->next) {
+            table_entry = (struct userConfigTable_entry *)
+                              netsnmp_extract_iterator_context(request);
+            table_info  =     netsnmp_extract_table_info(      request);
+    
+            switch (table_info->colnum) {
+            case COLUMN_USERCONFIGINDEX:
+                if ( !table_entry ) {
+                    netsnmp_set_request_error(reqinfo, request,
+                                              SNMP_NOSUCHINSTANCE);
+                    continue;
+                }
+                snmp_set_var_typed_value(request->requestvb, ASN_INTEGER,
+                                 (u_char*)&table_entry->userConfigIndex,
+                                 sizeof(table_entry->userConfigIndex));                            
+                break;
+            case COLUMN_USMUSER:
+                if ( !table_entry ) {
+                    netsnmp_set_request_error(reqinfo, request,
+                                              SNMP_NOSUCHINSTANCE);
+                    continue;
+                }
+                if (table_entry->usmUser_len == 0 || !table_entry->usmUser) {
+                    // Send an empty string to SNMP client
+                    static const char empty_str[] = "";
+                    snmp_set_var_typed_value(request->requestvb, ASN_OCTET_STR,
+                                             (const u_char *)empty_str, 0);
+                } else {
+                    snmp_set_var_typed_value(request->requestvb, ASN_OCTET_STR,
+                                             table_entry->usmUser,
+                                             table_entry->usmUser_len);
+                }
+                break;
+            case COLUMN_ACCESSCONTROL:
+                if ( !table_entry ) {
+                    netsnmp_set_request_error(reqinfo, request,
+                                              SNMP_NOSUCHINSTANCE);
+                    continue;
+                }
+                snmp_set_var_typed_value(request->requestvb, ASN_INTEGER,
+                                 (u_char*)&table_entry->accessControl,
+                                 sizeof(table_entry->accessControl));                            
+                break;
+            case COLUMN_SECURITYLEVEL:
+                if ( !table_entry ) {
+                    netsnmp_set_request_error(reqinfo, request,
+                                              SNMP_NOSUCHINSTANCE);
+                    continue;
+                }
+                snmp_set_var_typed_value(request->requestvb, ASN_INTEGER,
+                                 (u_char*)&table_entry->securityLevel,
+                                 sizeof(table_entry->securityLevel));                             
+                break;
+            case COLUMN_AUTHALGORITHM:
+                if ( !table_entry ) {
+                    netsnmp_set_request_error(reqinfo, request,
+                                              SNMP_NOSUCHINSTANCE);
+                    continue;
+                }
+                snmp_set_var_typed_value(request->requestvb, ASN_INTEGER,
+                                 (u_char*)&table_entry->authAlgorithm,
+                                 sizeof(table_entry->authAlgorithm));                             
+                break;
+            case COLUMN_AUTHPASSWORD:
+                if ( !table_entry ) {
+                    netsnmp_set_request_error(reqinfo, request,
+                                              SNMP_NOSUCHINSTANCE);
+                    continue;
+                }
+                if (table_entry->authPassword_len == 0 || !table_entry->authPassword) {
+                    // Send an empty string to SNMP client
+                    static const char empty_str[] = "";
+                    snmp_set_var_typed_value(request->requestvb, ASN_OCTET_STR,
+                                             (const u_char *)empty_str, 0);
+                } else {
+                    snmp_set_var_typed_value(request->requestvb, ASN_OCTET_STR,
+                                             table_entry->authPassword,
+                                             table_entry->authPassword_len);
+                }
+                break;
+            case COLUMN_PRIVACYALGORITHM:
+                if ( !table_entry ) {
+                    netsnmp_set_request_error(reqinfo, request,
+                                              SNMP_NOSUCHINSTANCE);
+                    continue;
+                }
+                snmp_set_var_typed_value(request->requestvb, ASN_INTEGER,
+                                 (u_char*)&table_entry->privacyAlgorithm,
+                                 sizeof(table_entry->privacyAlgorithm));                             
+                break;
+            case COLUMN_PRIVACYPASSWORD:
+                if ( !table_entry ) {
+                    netsnmp_set_request_error(reqinfo, request,
+                                              SNMP_NOSUCHINSTANCE);
+                    continue;
+                }
+                if (table_entry->privacyPassword_len == 0 || !table_entry->privacyPassword) {
+                    // Send an empty string to SNMP client
+                    static const char empty_str[] = "";
+                    snmp_set_var_typed_value(request->requestvb, ASN_OCTET_STR,
+                                             (const u_char *)empty_str, 0);
+                } else {
+                    snmp_set_var_typed_value(request->requestvb, ASN_OCTET_STR,
+                                             table_entry->privacyPassword,
+                                             table_entry->privacyPassword_len);
+                }
+                break;
+            case COLUMN_VIEWARRAY:
+                if ( !table_entry ) {
+                    netsnmp_set_request_error(reqinfo, request,
+                                              SNMP_NOSUCHINSTANCE);
+                    continue;
+                }
+                if (table_entry->viewArray_len == 0 || !table_entry->viewArray) {
+                    // Send an empty string to SNMP client
+                    static const char empty_str[] = "";
+                    snmp_set_var_typed_value(request->requestvb, ASN_OCTET_STR,
+                                             (const u_char *)empty_str, 0);
+                } else {
+                    snmp_set_var_typed_value(request->requestvb, ASN_OCTET_STR,
+                                             table_entry->viewArray,
+                                             table_entry->viewArray_len);
+                }
+                break;
+            case COLUMN_USERCONFIGTABLEROWSTATUS:
+                if ( !table_entry ) {
+                    netsnmp_set_request_error(reqinfo, request,
+                                              SNMP_NOSUCHINSTANCE);
+                    continue;
+                }
+                snmp_set_var_typed_value(request->requestvb, ASN_INTEGER,
+                                 (u_char*)&table_entry->userConfigTableRowStatus,
+                                 sizeof(table_entry->userConfigTableRowStatus));                            
+                break;
+            default:
+                netsnmp_set_request_error(reqinfo, request,
+                                          SNMP_NOSUCHOBJECT);
+                break;
+            }
+        }
+        snmp_log(LOG_INFO, "userConfigTable_handler: GET DONE");
+        break;
+
+         // Write-support
+    case MODE_SET_RESERVE1:
+        //if (!initialized) {
+        //    populate_userConfigTable();  // This will populate from static config or file
+        //    initialized = 1;
+        //}
+        for (request=requests; request; request=request->next) {
+            table_entry = (struct userConfigTable_entry *)
+                              netsnmp_extract_iterator_context(request);
+            table_info  =     netsnmp_extract_table_info(      request);
+    
+            switch (table_info->colnum) {
+            case COLUMN_USERCONFIGINDEX:
+                // or possibly 'netsnmp_check_vb_int_range' 
+                ret = netsnmp_check_vb_int( request->requestvb );
+                if ( ret != SNMP_ERR_NOERROR ) {
+                    netsnmp_set_request_error( reqinfo, request, ret );
+                    return SNMP_ERR_NOERROR;
+                }
+                break;
+            case COLUMN_USMUSER:
+	        // or possibly 'netsnmp_check_vb_type_and_size'
+                ret = netsnmp_check_vb_type_and_max_size(
+                          request->requestvb, ASN_OCTET_STR, sizeof(table_entry->usmUser));
+                if ( ret != SNMP_ERR_NOERROR ) {
+                    netsnmp_set_request_error( reqinfo, request, ret );
+                    return SNMP_ERR_NOERROR;
+                }
+                break;
+            case COLUMN_ACCESSCONTROL:
+                // or possibly 'netsnmp_check_vb_int_range'
+                ret = netsnmp_check_vb_int( request->requestvb );
+                if ( ret != SNMP_ERR_NOERROR ) {
+                    netsnmp_set_request_error( reqinfo, request, ret );
+                    return SNMP_ERR_NOERROR;
+                }
+                break;
+            case COLUMN_SECURITYLEVEL:
+                // or possibly 'netsnmp_check_vb_int_range'
+                ret = netsnmp_check_vb_int( request->requestvb );
+                if ( ret != SNMP_ERR_NOERROR ) {
+                    netsnmp_set_request_error( reqinfo, request, ret );
+                    return SNMP_ERR_NOERROR;
+                }
+                break;
+            case COLUMN_AUTHALGORITHM:
+                // or possibly 'netsnmp_check_vb_int_range' 
+                ret = netsnmp_check_vb_int( request->requestvb );
+                if ( ret != SNMP_ERR_NOERROR ) {
+                    netsnmp_set_request_error( reqinfo, request, ret );
+                    return SNMP_ERR_NOERROR;
+                }
+                break;
+            case COLUMN_AUTHPASSWORD:
+	        // or possibly 'netsnmp_check_vb_type_and_size' 
+                ret = netsnmp_check_vb_type_and_max_size(
+                          request->requestvb, ASN_OCTET_STR, sizeof(table_entry->authPassword));
+                if ( ret != SNMP_ERR_NOERROR ) {
+                    netsnmp_set_request_error( reqinfo, request, ret );
+                    return SNMP_ERR_NOERROR;
+                }
+                break;
+            case COLUMN_PRIVACYALGORITHM:
+               // or possibly 'netsnmp_check_vb_int_range' 
+                ret = netsnmp_check_vb_int( request->requestvb );
+                if ( ret != SNMP_ERR_NOERROR ) {
+                    netsnmp_set_request_error( reqinfo, request, ret );
+                    return SNMP_ERR_NOERROR;
+                }
+                break;
+            case COLUMN_PRIVACYPASSWORD:
+	        // or possibly 'netsnmp_check_vb_type_and_size' 
+                ret = netsnmp_check_vb_type_and_max_size(
+                          request->requestvb, ASN_OCTET_STR, sizeof(table_entry->privacyPassword));
+                if ( ret != SNMP_ERR_NOERROR ) {
+                    netsnmp_set_request_error( reqinfo, request, ret );
+                    return SNMP_ERR_NOERROR;
+                }
+                break;
+            case COLUMN_VIEWARRAY:
+	        // or possibly 'netsnmp_check_vb_type_and_size' 
+                ret = netsnmp_check_vb_type_and_max_size(
+                          request->requestvb, ASN_OCTET_STR, sizeof(table_entry->viewArray));
+                if ( ret != SNMP_ERR_NOERROR ) {
+                    netsnmp_set_request_error( reqinfo, request, ret );
+                    return SNMP_ERR_NOERROR;
+                }
+                break;
+            case COLUMN_USERCONFIGTABLEROWSTATUS:
+                ret = netsnmp_check_vb_rowstatus(request->requestvb,
+                         (table_entry ? RS_ACTIVE : RS_NONEXISTENT ));
+                if ( ret != SNMP_ERR_NOERROR ) {
+                    netsnmp_set_request_error( reqinfo, request, ret );
+                    return SNMP_ERR_NOERROR;
+                }
+                break;
+            default:
+                netsnmp_set_request_error( reqinfo, request,
+                                           SNMP_ERR_NOTWRITABLE );
+                return SNMP_ERR_NOERROR;
+            }
+        }
+        break;
+        
+    case MODE_SET_RESERVE2:
+        for (request = requests; request; request = request->next) {
+            table_info = netsnmp_extract_table_info(request);
+            table_entry = (struct userConfigTable_entry *)
+                              netsnmp_extract_iterator_context(request);
+        
+            if (table_info->colnum == COLUMN_USERCONFIGTABLEROWSTATUS &&
+                (!table_entry || !table_entry->valid)) {
+        
+                int rowstatus = *request->requestvb->val.integer;
+                if (rowstatus == RS_CREATEANDGO || rowstatus == RS_CREATEANDWAIT) {
+                    table_entry = userConfigTable_createEntry(
+                        *table_info->indexes->val.integer,
+                        "", 0, 0, "", 0, "", 0, "" // Fill defaults, update in ACTION
+                    );
+                    if (!table_entry) {
+                        netsnmp_set_request_error(reqinfo, request, SNMP_ERR_RESOURCEUNAVAILABLE);
+                        return SNMP_ERR_NOERROR;
+                    }
+        
+                    netsnmp_insert_iterator_context(request, table_entry);
+                }
+            }
+        }
+        break;
+
+    case MODE_SET_FREE:
+        for (request=requests; request; request=request->next) {
+            table_entry = (struct userConfigTable_entry *)
+                              netsnmp_extract_iterator_context(request);
+            table_info  =     netsnmp_extract_table_info(      request);
+    
+            switch (table_info->colnum) {
+            case COLUMN_USERCONFIGTABLEROWSTATUS:
+                switch (*request->requestvb->val.integer) {
+                case RS_CREATEANDGO:
+                case RS_CREATEANDWAIT:
+                    if (table_entry && !table_entry->valid) {
+                        userConfigTable_removeEntry(table_entry);
+                    }
+                }
+            }
+        }
+        break;
+
+    case MODE_SET_ACTION:
+        for (request=requests; request; request=request->next) {
+            table_entry = (struct userConfigTable_entry *)
+                              netsnmp_extract_iterator_context(request);
+            table_info  =     netsnmp_extract_table_info(      request);
+    
+            switch (table_info->colnum) {
+            case COLUMN_USERCONFIGINDEX:
+                //table_entry->old_userConfigIndex = table_entry->userConfigIndex;
+                table_entry->userConfigIndex     = *request->requestvb->val.integer;
+                break;
+            case COLUMN_USMUSER:
+                //memcpy( table_entry->old_usmUser,
+                //        table_entry->usmUser,
+                //        sizeof(table_entry->usmUser));
+                //table_entry->old_usmUser_len =
+                //        table_entry->usmUser_len;
+                memset( table_entry->usmUser, 0,
+                        sizeof(table_entry->usmUser));
+                memcpy( table_entry->usmUser,
+                        request->requestvb->val.string,
+                        request->requestvb->val_len);
+                table_entry->usmUser_len =
+                        request->requestvb->val_len;
+                break;
+            case COLUMN_ACCESSCONTROL:
+                //table_entry->old_accessControl = table_entry->accessControl;
+                table_entry->accessControl     = *request->requestvb->val.integer;
+                break;
+            case COLUMN_SECURITYLEVEL:
+                //table_entry->old_securityLevel = table_entry->securityLevel;
+                table_entry->securityLevel     = *request->requestvb->val.integer;
+                break;
+            case COLUMN_AUTHALGORITHM:
+                //table_entry->old_authAlgorithm = table_entry->authAlgorithm;
+                table_entry->authAlgorithm     = *request->requestvb->val.integer;
+                break;
+            case COLUMN_AUTHPASSWORD:
+                //memcpy( table_entry->old_authPassword,
+                //        table_entry->authPassword,
+                //        sizeof(table_entry->authPassword));
+                //table_entry->old_authPassword_len =
+                //        table_entry->authPassword_len;
+                memset( table_entry->authPassword, 0,
+                        sizeof(table_entry->authPassword));
+                memcpy( table_entry->authPassword,
+                        request->requestvb->val.string,
+                        request->requestvb->val_len);
+                table_entry->authPassword_len =
+                        request->requestvb->val_len;
+                break;
+            case COLUMN_PRIVACYALGORITHM:
+                //table_entry->old_privacyAlgorithm = table_entry->privacyAlgorithm;
+                table_entry->privacyAlgorithm     = *request->requestvb->val.integer;
+                break;
+            case COLUMN_PRIVACYPASSWORD:
+                //memcpy( table_entry->old_privacyPassword,
+                //        table_entry->privacyPassword,
+                //        sizeof(table_entry->privacyPassword));
+                //table_entry->old_privacyPassword_len =
+                //        table_entry->privacyPassword_len;
+                memset( table_entry->privacyPassword, 0,
+                        sizeof(table_entry->privacyPassword));
+                memcpy( table_entry->privacyPassword,
+                        request->requestvb->val.string,
+                        request->requestvb->val_len);
+                table_entry->privacyPassword_len =
+                        request->requestvb->val_len;
+                break;
+            case COLUMN_VIEWARRAY:
+                //memcpy( table_entry->old_viewArray,
+                //        table_entry->viewArray,
+                //        sizeof(table_entry->viewArray));
+                //table_entry->old_viewArray_len =
+                //        table_entry->viewArray_len;
+                memset( table_entry->viewArray, 0,
+                        sizeof(table_entry->viewArray));
+                memcpy( table_entry->viewArray,
+                        request->requestvb->val.string,
+                        request->requestvb->val_len);
+                table_entry->viewArray_len =
+                        request->requestvb->val_len;
+                break;
+            }
+        }
+        break;
+
+    case MODE_SET_UNDO:
+        for (request=requests; request; request=request->next) {
+            table_entry = (struct userConfigTable_entry *)
+                              netsnmp_extract_iterator_context(request);
+            table_info  =     netsnmp_extract_table_info(      request);
+        
+            if (table_info->colnum == COLUMN_USERCONFIGTABLEROWSTATUS) {
+                if (!table_entry->valid) {
+                    userConfigTable_removeEntry(table_entry);
+                }
+            }
+        }
+        break;
+
+    case MODE_SET_COMMIT:
+        for (request=requests; request; request=request->next) {
+            table_entry = (struct userConfigTable_entry *)
+                              netsnmp_extract_iterator_context(request);
+            table_info  =     netsnmp_extract_table_info(      request);
+            
+            if (!table_info || !request->requestvb || !request->requestvb->val.integer)
+                continue;
+    
+            switch (table_info->colnum) {
+            case COLUMN_USERCONFIGTABLEROWSTATUS:
+                switch (*request->requestvb->val.integer) {
+                case RS_CREATEANDGO:
+                    table_entry->valid = 1;
+                    // Fall-through 
+                case RS_ACTIVE:
+                    table_entry->userConfigTableRowStatus = RS_ACTIVE; 
+                     
+                    // Only create a new row if needed
+                    struct userConfigTable_entry *table_row = NULL;
+                    
+                    // Avoid duplicate creation if it already exists
+                    if (!table_entry->created_in_commit) {
+                        table_row = userConfigTable_createEntry(
+                                *table_info->indexes->val.integer,
+                                table_entry->usmUser,
+                                table_entry->accessControl,
+                                table_entry->authAlgorithm,
+                                table_entry->authPassword,
+                                table_entry->privacyAlgorithm,
+                                table_entry->privacyPassword,
+                                table_entry->securityLevel,
+                                table_entry->viewArray
+                            );
+                        if (!table_row) {
+                            netsnmp_set_request_error(reqinfo, request, SNMP_ERR_RESOURCEUNAVAILABLE);
+                            return SNMP_ERR_NOERROR;
+                        }
+                    
+                        // Save the pointer so it can be freed in UNDO or CLEANUP
+                        request->parent_data = (void *)table_row;
+                        table_entry->created_in_commit = 1;
+                    }
+                        
+                    // Insert context for further processing
+                    if (table_row) {
+                        netsnmp_insert_iterator_context(request, table_row);
+                    }
+                    break;
+
+                case RS_CREATEANDWAIT:
+                    table_entry->valid = 1;
+                    // Fall-through 
+                case RS_NOTINSERVICE:
+                    table_entry->userConfigTableRowStatus = RS_NOTINSERVICE;
+                    break;
+
+                case RS_DESTROY:
+                    userConfigTable_removeEntry(table_entry);
+                }
+            }
+        }
+        // ✅ Write to persistent storage
+        save_userConfigTable();
+        break;
+    }
+    return SNMP_ERR_NOERROR;
+}
+
+void save_userConfigTable(void) {
+    MYSQL mysql;
+    
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
+    {
+         return;
+    }
+    mysql_query(&mysql, "use smart_db;");
+    
+    struct userConfigTable_entry *entry = userConfigTable_head;
+    char *query = (char *)malloc(1024);
+    if (!query) {
+        mysql_close(&mysql);
+        return;
+    }
+    
+    while (entry != NULL) {
+        if (entry->valid) {
+            snprintf(query, sizeof(query),
+                 "UPDATE snmpv3_user SET \
+                       user_name = '%s', \
+                       acl = %d, \
+                       auth = %d,\
+                       auth_pass = '%s',\
+                       priv = %d,\
+                       priv_pass = '%s',\
+                       level = %d,\
+                       views = '%s' \
+                       WHERE id=%ld", \
+                       entry->usmUser, \
+                       entry->accessControl, \
+                       entry->authAlgorithm, \
+                       entry->authPassword, \
+                       entry->privacyAlgorithm, \
+                       entry->privacyPassword, \
+                       entry->securityLevel, \
+                       entry->viewArray, \
+                       entry->userConfigIndex \
+                       );                                        
+            if (mysql_query(&mysql, query)) {
+               mysql_close(&mysql); 
+               return;
+            } 
+        }
+        entry = entry->next;
+    }
+    mysql_close(&mysql);
+}
+
+// Typical data structure for a row entry in ipDestTable
+struct ipDestTable_entry {
+    // Column values
+    long ipIndex;
+    // Column values
+    char ipDestination[20]; // Enough to store "255.255.255.255" + '\0'
+    size_t ipDestination_len;
+    
+    long ipDestTableRowStatus;
+
+    // Metadata
+    int created_in_commit; // Track creation status for RowStatus handling
+    int valid;             // Mark if this row is currently valid (active)
+    struct ipDestTable_entry *next; // Linked list for row tracking
+};
+
+struct ipDestTable_entry  *ipDestTable_head = NULL;
+
+//Initialize the ipDestTable table by defining its contents and how it's structured 
+void
+initialize_table_ipDestTable(void)
+{
+    const oid ipDestTable_oid[] = {1,3,6,1,4,1,38714,1,8,12};
+    const size_t ipDestTable_oid_len   = OID_LENGTH(ipDestTable_oid);
+    netsnmp_handler_registration    *reg;
+    netsnmp_iterator_info           *iinfo;
+    netsnmp_table_registration_info *table_info;
+    
+    DEBUGMSGTL(("input8ch", "initializing table ipDestTable\n"));
+    
+    reg = netsnmp_create_handler_registration(
+              "ipDestTable",   
+              ipDestTable_handler,
+              ipDestTable_oid, 
+              ipDestTable_oid_len,
+              HANDLER_CAN_RWRITE
+              );
+
+    table_info = SNMP_MALLOC_TYPEDEF( netsnmp_table_registration_info );
+    netsnmp_table_helper_add_indexes(table_info,
+                           ASN_INTEGER,  // index: ipIndex  
+                           0);
+    
+    table_info->min_column = COLUMN_IPINDEX;
+    table_info->max_column = COLUMN_IPDESTROWSTATUS;
+    
+    iinfo = SNMP_MALLOC_TYPEDEF( netsnmp_iterator_info );
+    iinfo->get_first_data_point = ipDestTable_get_first_data_point;
+    iinfo->get_next_data_point  = ipDestTable_get_next_data_point;
+    iinfo->table_reginfo        = table_info;
+    
+    netsnmp_register_table_iterator( reg, iinfo );
+
+    // Initialise the contents of the table here  
+    // Populate the table with rows 
+    DEBUGMSGTL(("input8ch", "populate_ipDestTable starting\n"));      
+    populate_ipDestTable();
+}
+
+void 
+free_ipDestTable_list() {
+    struct ipDestTable_entry *entry = ipDestTable_head;
+    while (entry != NULL) {
+        struct ipDestTable_entry *temp = entry;
+        entry = entry->next;
+        SNMP_FREE(temp);  // You may also use free(temp) if SNMP_FREE is not defined
+    }
+    ipDestTable_head = NULL;
+}
+
+struct ipDestTable_entry *find_entry_by_ip(const char *ip) {
+    struct ipDestTable_entry *entry = ipDestTable_head;
+    while (entry) {
+        if (strcmp(entry->ipDestination, ip) == 0) return entry;
+        entry = entry->next;
+    }
+    return NULL;
+}
+
+void 
+populate_ipDestTable() {
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+    
+    struct ipDestTable_entry *entry = NULL;
+
+    //DEBUGMSGTL(("input8ch", "populate_ipDestTable starting\n"));   
+
+    // Step 1: Clear existing entries
+    free_ipDestTable_list();
+
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0)) {
+        return;
+    }
+
+    mysql_query(&mysql, "use smart_db;");
+
+    if (mysql_query(&mysql, "SELECT * FROM pub_allowed_ip;")) {  
+        mysql_close(&mysql);
+        return;
+    }
+
+    res = mysql_store_result(&mysql);
+    if (res == NULL) {
+        mysql_close(&mysql);
+        return;
+    }
+
+    int rowCount = 0;
+    while ((row = mysql_fetch_row(res)) != NULL) {
+        
+        entry = SNMP_MALLOC_TYPEDEF(struct ipDestTable_entry);
+        if (entry == NULL) {
+            printf("populate_ipDestTable: memory allocation failed\n");
+            break;
+        }
+        entry->ipIndex = row[0] ? atol(row[0]) : 0;
+        snprintf(entry->ipDestination, sizeof(entry->ipDestination), "%s", row[1] ? row[1] : "");
+        entry->ipDestination[sizeof(entry->ipDestination) - 1] = '\0'; // Force null-termination
+        entry->ipDestination_len = strlen(entry->ipDestination);
+        //entry->ipDestination_len = strlen(entry->ipDestination);
+        
+        entry->ipDestTableRowStatus = RS_ACTIVE;
+        entry->valid = 1;
+
+        DEBUGMSGTL(("input8ch", "Loaded entry: IP=%s id=%d\n", entry->ipDestination, entry->ipIndex));
+
+        // Insert the new entry at the head
+        entry->next = ipDestTable_head;
+        ipDestTable_head = entry;
+        rowCount++;
+    }
+    //DEBUGMSGTL(("input8ch", "loaded %d rows from pub_allowed_ip'\n", rowCount));
+    mysql_free_result(res);
+    mysql_close(&mysql);
+}
+
+
+struct ipDestTable_entry *ipDestTable_createEntry(
+       long  ipIndex,
+       const char *ip) {
+    //if (find_entry_by_ip(ip)) return NULL; // Enforce uniqueness
+
+    struct ipDestTable_entry *entry = SNMP_MALLOC_TYPEDEF(struct ipDestTable_entry);
+    if (!entry) return NULL;
+    
+    entry->ipIndex = ipIndex;
+    snprintf(entry->ipDestination, sizeof(entry->ipDestination), "%s", ip? ip : "");
+    entry->ipDestination_len = strlen(entry->ipDestination);
+    entry->ipDestTableRowStatus = RS_ACTIVE;
+    entry->valid = 1;
+
+    entry->next = ipDestTable_head;
+    ipDestTable_head = entry;
+
+    return entry;
+}
+
+
+// remove a row from the table  
+void
+ipDestTable_removeEntry( struct ipDestTable_entry *entry ) {
+    struct ipDestTable_entry *ptr, *prev;
+
+    if (!entry)
+        return;    // Nothing to remove  
+
+    for ( ptr  = ipDestTable_head, prev = NULL;
+          ptr != NULL;
+          prev = ptr, ptr = ptr->next ) 
+    {
+        if ( ptr == entry )
+            break;
+    }
+    if ( !ptr )
+        return;    // Can't find it  
+    MYSQL mysql;
+    char query[128];
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
+    {
+         return;
+    }
+    mysql_query(&mysql, "use smart_db;");
+    // Escape value just in case (although it's a number, still safe practice)
+    snprintf(query, sizeof(query),
+             "DELETE FROM pub_allowed_ip WHERE id = %ld",
+             entry->ipIndex);
+    //sprintf(query, "DELETE FROM snmpv3_view WHERE id=%ld", entry->viewConfigIndex);
+    if (mysql_query(&mysql, query)) {
+       mysql_close(&mysql); 
+       return;
+    } 
+    mysql_close(&mysql);
+    
+    if ( prev == NULL )
+        ipDestTable_head = ptr->next;
+    else
+        prev->next = ptr->next;
+    
+    SNMP_FREE( entry );   // XXX - release any other internal resources  
+}
+
+
+// Example iterator hook routines - using 'get_next' to do most of the work  
+netsnmp_variable_list *
+ipDestTable_get_first_data_point(void **my_loop_context,
+                          void **my_data_context,
+                          netsnmp_variable_list *put_index_data,
+                          netsnmp_iterator_info *mydata)
+{
+    populate_ipDestTable();
+    
+    *my_loop_context = ipDestTable_head;
+    return ipDestTable_get_next_data_point(my_loop_context, my_data_context,
+                                    put_index_data,  mydata );
+}
+
+netsnmp_variable_list *
+ipDestTable_get_next_data_point(void **my_loop_context,
+                          void **my_data_context,
+                          netsnmp_variable_list *put_index_data,
+                          netsnmp_iterator_info *mydata)
+{
+    struct ipDestTable_entry *entry = (struct ipDestTable_entry *)*my_loop_context;
+    netsnmp_variable_list *idx = put_index_data;
+    
+    while (entry && entry->valid == 0) {
+        entry = entry->next;
+    }
+    
+    if (entry) {
+        snmp_set_var_typed_integer(put_index_data, ASN_INTEGER, entry->ipIndex);
+
+        *my_data_context = (void *)entry;
+        *my_loop_context = (void *)entry->next;  // Move to next for next call
+
+        return put_index_data;
+    }
+    
+    return NULL;
+    
+}
+
+
+// handles requests for the ipDestTable table  
+// handles requests for the userConfigTable table
+int
+ipDestTable_handler(
+    netsnmp_mib_handler               *handler,
+    netsnmp_handler_registration      *reginfo,
+    netsnmp_agent_request_info        *reqinfo,
+    netsnmp_request_info              *requests) {
+
+    netsnmp_request_info       *request;
+    netsnmp_table_request_info *table_info;
+    struct ipDestTable_entry   *table_entry;
+    struct ipDestTable_entry   *table_row;
+    static int initialized = 0;
+    int ret;
+
+    //snmp_log(LOG_INFO, "ipDestTable_handler\n");
+
+    switch (reqinfo->mode) {
+         // Read-support (also covers GetNext requests)
+    case MODE_GET:
+        //if (!initialized) {
+        //    populate_ipDestTable();  // This will populate from static config or file
+        //    initialized = 1;
+        //}
+        //snmp_log(LOG_INFO, "ipDestTable_handler:after populate_ipDestTable\n");
+        for (request=requests; request; request=request->next) {
+            table_entry = (struct ipDestTable_entry *) netsnmp_extract_iterator_context(request);
+            if (!table_entry) {
+                netsnmp_set_request_error(reqinfo, request, SNMP_NOSUCHINSTANCE);
+                continue;
+            }
+            table_info  =     netsnmp_extract_table_info(      request);
+            
+            //snmp_log(LOG_INFO, "Requested colnum: %d\n", table_info->colnum);
+            //snmp_log(LOG_INFO, "Request OID: ");
+            //print_objid(request->requestvb->name, request->requestvb->name_length);
+            //snmp_log(LOG_INFO, "\n");
+            
+            switch (table_info->colnum) {
+            case COLUMN_IPINDEX:
+                snmp_log(LOG_INFO, "ipIndex: %d\n", table_entry->ipIndex);
+                snmp_set_var_typed_value(request->requestvb, ASN_INTEGER,
+                                         (u_char*)&table_entry->ipIndex,
+                                         sizeof(table_entry->ipIndex));                            
+                break;
+            case COLUMN_IPDESTINATION:
+                snmp_log(LOG_INFO, "ipDest: %s, len = %d\n", table_entry->ipDestination, table_entry->ipDestination_len);
+                if (table_entry->ipDestination_len == 0 || !table_entry->ipDestination) {
+                    // Send an empty string to SNMP client
+                    static const char empty_str[] = "";
+                    snmp_set_var_typed_value(request->requestvb, ASN_OCTET_STR,
+                                             (const u_char *)empty_str, 0);
+                } else {
+                    snmp_set_var_typed_value(request->requestvb, ASN_OCTET_STR,
+                                             table_entry->ipDestination,
+                                             table_entry->ipDestination_len);
+                }
+                break;
+            case COLUMN_IPDESTROWSTATUS:
+                //snmp_log(LOG_INFO, "RowStatus: %d\n", table_entry->ipDestTableRowStatus);
+                snmp_set_var_typed_value(request->requestvb, ASN_INTEGER,
+                                 (u_char*)&table_entry->ipDestTableRowStatus,
+                                 sizeof(table_entry->ipDestTableRowStatus));                            
+                break;
+            default:
+                netsnmp_set_request_error(reqinfo, request,
+                                          SNMP_NOSUCHOBJECT);
+                break;
+            }
+        }
+        //initialized = 0;
+        //snmp_log(LOG_INFO, "userConfigTable_handler: GET DONE");
+        break;
+
+         // Write-support
+    case MODE_SET_RESERVE1:
+        //if (!initialized) {
+        //    populate_ipDestTable();  // This will populate from static config or file
+        //    initialized = 1;
+        //}
+        for (request=requests; request; request=request->next) {
+            table_entry = (struct ipDestTable_entry *)
+                              netsnmp_extract_iterator_context(request);
+            table_info  =     netsnmp_extract_table_info(      request);
+    
+            switch (table_info->colnum) {
+            case COLUMN_IPINDEX:
+                // or possibly 'netsnmp_check_vb_int_range' 
+                ret = netsnmp_check_vb_int( request->requestvb );
+                if ( ret != SNMP_ERR_NOERROR ) {
+                    netsnmp_set_request_error( reqinfo, request, ret );
+                    return SNMP_ERR_NOERROR;
+                }
+                break;
+            case COLUMN_IPDESTINATION:
+	        // or possibly 'netsnmp_check_vb_type_and_size'
+                ret = netsnmp_check_vb_type_and_max_size(
+                          request->requestvb, ASN_OCTET_STR, sizeof(table_entry->ipDestination));
+                if ( ret != SNMP_ERR_NOERROR ) {
+                    netsnmp_set_request_error( reqinfo, request, ret );
+                    return SNMP_ERR_NOERROR;
+                }
+                break;
+            case COLUMN_IPDESTROWSTATUS:
+                ret = netsnmp_check_vb_rowstatus(request->requestvb,
+                         (table_entry ? RS_ACTIVE : RS_NONEXISTENT ));
+                if ( ret != SNMP_ERR_NOERROR ) {
+                    netsnmp_set_request_error( reqinfo, request, ret );
+                    return SNMP_ERR_NOERROR;
+                }
+                break;
+            default:
+                netsnmp_set_request_error( reqinfo, request,
+                                           SNMP_ERR_NOTWRITABLE );
+                return SNMP_ERR_NOERROR;
+            }
+        }
+        break;
+        
+    case MODE_SET_RESERVE2:
+        for (request = requests; request; request = request->next) {
+            table_info = netsnmp_extract_table_info(request);
+            table_entry = (struct ipDestTable_entry *)
+                              netsnmp_extract_iterator_context(request);
+        
+            if (table_info->colnum == COLUMN_IPDESTROWSTATUS &&
+                (!table_entry || !table_entry->valid)) {
+        
+                int rowstatus = *request->requestvb->val.integer;
+                if (rowstatus == RS_CREATEANDGO || rowstatus == RS_CREATEANDWAIT) {
+                    table_entry = ipDestTable_createEntry(
+                        *table_info->indexes->val.integer,
+                        ""
+                    );
+                    if (!table_entry) {
+                        netsnmp_set_request_error(reqinfo, request, SNMP_ERR_RESOURCEUNAVAILABLE);
+                        return SNMP_ERR_NOERROR;
+                    }
+        
+                    netsnmp_insert_iterator_context(request, table_entry);
+                }
+            }
+        }
+        break;
+
+    case MODE_SET_FREE:
+        for (request=requests; request; request=request->next) {
+            table_entry = (struct ipDestTable_entry *)
+                              netsnmp_extract_iterator_context(request);
+            table_info  =     netsnmp_extract_table_info(      request);
+    
+            switch (table_info->colnum) {
+            case COLUMN_IPDESTROWSTATUS:
+                switch (*request->requestvb->val.integer) {
+                case RS_CREATEANDGO:
+                case RS_CREATEANDWAIT:
+                    if (table_entry && !table_entry->valid) {
+                        ipDestTable_removeEntry(table_entry);
+                    }
+                }
+            }
+        }
+        break;
+
+    case MODE_SET_ACTION:
+        for (request=requests; request; request=request->next) {
+            table_entry = (struct ipDestTable_entry *)
+                              netsnmp_extract_iterator_context(request);
+            table_info  =     netsnmp_extract_table_info(      request);
+    
+            switch (table_info->colnum) {
+            case COLUMN_IPINDEX:
+                //table_entry->old_userConfigIndex = table_entry->userConfigIndex;
+                table_entry->ipIndex     = *request->requestvb->val.integer;
+                break;
+            case COLUMN_IPDESTINATION:
+                memset( table_entry->ipDestination, 0,
+                        sizeof(table_entry->ipDestination));
+                memcpy( table_entry->ipDestination,
+                        request->requestvb->val.string,
+                        request->requestvb->val_len);
+                table_entry->ipDestination_len =
+                        request->requestvb->val_len;
+                break;
+            }
+        }
+        break;
+
+    case MODE_SET_UNDO:
+        for (request=requests; request; request=request->next) {
+            table_entry = (struct ipDestTable_entry *)
+                              netsnmp_extract_iterator_context(request);
+            table_info  =     netsnmp_extract_table_info(      request);
+        
+            if (table_info->colnum == COLUMN_IPDESTROWSTATUS) {
+                if (!table_entry->valid) {
+                    ipDestTable_removeEntry(table_entry);
+                }
+            }
+        }
+        break;
+
+    case MODE_SET_COMMIT:
+        for (request=requests; request; request=request->next) {
+            table_entry = (struct ipDestTable_entry *)
+                              netsnmp_extract_iterator_context(request);
+            table_info  =     netsnmp_extract_table_info(      request);
+            
+            if (!table_info || !request->requestvb || request->requestvb->type != ASN_INTEGER)
+                continue;
+            snmp_log(LOG_INFO, "Requested colnum: %d\n", table_info->colnum);
+            snmp_log(LOG_INFO, "Request OID: ");
+            print_objid(request->requestvb->name, request->requestvb->name_length);
+            switch (table_info->colnum) {
+            case COLUMN_IPDESTROWSTATUS:
+                switch (*request->requestvb->val.integer) {
+                case RS_CREATEANDGO:
+                    table_entry->valid = 1;
+                    table_entry->ipDestTableRowStatus = RS_ACTIVE;
+                    break;
+                    // Fall-through 
+                case RS_ACTIVE:
+                    table_entry->ipDestTableRowStatus = RS_ACTIVE; 
+                     
+                    // Avoid duplicate creation if it already exists
+                    #if 0
+                    table_row = NULL;
+                    if (!table_entry->created_in_commit) {
+                        table_row = ipDestTable_createEntry(
+                                *table_info->indexes->val.integer,
+                                table_entry->ipDestination
+                            );
+                        if (!table_row) {
+                            netsnmp_set_request_error(reqinfo, request, SNMP_ERR_RESOURCEUNAVAILABLE);
+                            return SNMP_ERR_NOERROR;
+                        }
+                    
+                        // Save the pointer so it can be freed in UNDO or CLEANUP
+                        request->parent_data = (void *)table_row;
+                        table_entry->created_in_commit = 1;
+                    }
+                    // Insert context for further processing
+                    if (table_row) {
+                        netsnmp_insert_iterator_context(request, table_row);
+                    }
+                    #endif
+                    break;
+
+                case RS_CREATEANDWAIT:
+                    table_entry->valid = 1;
+                    // Fall-through 
+                case RS_NOTINSERVICE:
+                    table_entry->ipDestTableRowStatus = RS_NOTINSERVICE;
+                    break;
+
+                case RS_DESTROY:
+                    ipDestTable_removeEntry(table_entry);
+                    break;
+                }
+            }
+        }
+        // ✅ Write to persistent storage
+        save_ipDestTable();
+        break;
+    }
+    return SNMP_ERR_NOERROR;
+}
+
+
+void save_ipDestTable(void) {
+    MYSQL mysql;
+    char query[128];
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
+    {
+         return;
+    }
+    mysql_query(&mysql, "use smart_db;");
+    
+    struct ipDestTable_entry *entry = ipDestTable_head;
+    while (entry != NULL) {
+        if (entry->valid) {
+            snprintf(query, sizeof(query),
+                 "UPDATE pub_allowed_ip SET ip = '%s' WHERE id=%ld",entry->ipDestination, entry->ipIndex);                                        
+            if (mysql_query(&mysql, query)) {
+               mysql_close(&mysql); 
+               return;
+            } 
+        }
+        
+        entry = entry->next;
+    }
+    mysql_close(&mysql);
+}
+
+// The below code is for dynamically loadable oject 
 static int keep_running;
 //
 
@@ -20584,56 +22334,78 @@ RETSIGTYPE stop_server(int __attribute__((unused)) a){
     keep_running = 0;
 }
 
-
-int main()
-{
+int main() {
     const char *app_name = "input8ch";
-    
-    init_snmp("input8ch");
-    
-    // we are a subagent
+
+    snmp_enable_stderrlog();  // log to stderr
+    debug_register_tokens("input8ch");
+    snmp_set_do_debugging(1);
+
     netsnmp_ds_set_boolean(NETSNMP_DS_APPLICATION_ID, NETSNMP_DS_AGENT_ROLE, 1);
     
-    //initialize the agent library
-    init_agent(app_name);
-    
-    //initialize ou mib code here
-    init_input8ch();
-    
-    // 初始化view_table
-    init_view_table();
-    //init_user_table();
-    
-    keep_running = 1;
-    
-        
-    // In case we recevie a request to stop (kill -TERM or kill -INT)
-    //keep_running = 1;
-    //signal(SIGTERM, stop_server);
-    //signal(SIGINT, stop_server);
-    
-    //snmp_log(LOG_INFO,"example-demon is up and running.\n");
-    
-    while(keep_running)
-    {
-        agent_check_and_process(1); //non-blocking; check for snmp requests
-    }
-    
-    
-    //shutdown the agent library
-    //  清理流程（正确顺序）*/
-    shutdown_view_table();   // 先清理模块
-    //shutdown_user_table();
-    shutdown_agent();   // 再关闭代理
-    snmp_shutdown(app_name);   // 最后关闭SNMP库
+    netsnmp_ds_set_string(NETSNMP_DS_APPLICATION_ID,
+                      NETSNMP_DS_AGENT_X_SOCKET,
+                      "/var/agentx/master");
+    init_agent(app_name);                      
+    init_snmp(app_name);
 
-   return 0;
+    init_input8ch();  // your MIB initializer
+    initialize_table_viewConfigTable();
+    initialize_table_userConfigTable();
+    initialize_table_ipDestTable();
+
+    keep_running = 1;
+    while (keep_running) {
+        agent_check_and_process(1); // non-blocking
+    }
+    snmp_shutdown(app_name);
+    shutdown_agent();
+    return 0;
 }
 
-
-/////compile command
-//arm-linux-gnueabihf-gcc -I `net-snmp-config --cflags` -fPIC -shared -g -O0 -o rlh.so rlh.c `net-snmp-config --libs`
-
-//  update /etc/snmp/snmpd.conf, and add one line:
-//  dlmod rlh /usr/local/share/net-snmp/sbin/rlh.so      //  /usr/local/share/net-snmp/sbin/ is the object path.
-
+//int main()
+//{
+//    const char *app_name = "input8ch";
+//    
+//    init_snmp("input8ch");
+//    
+//    // we are a subagent
+//    netsnmp_ds_set_boolean(NETSNMP_DS_APPLICATION_ID, NETSNMP_DS_AGENT_ROLE, 1);
+//    
+//    //initialize the agent library
+//    init_agent(app_name);
+//    
+//    //initialize ou mib code here
+//    init_input8ch();
+//    
+//    initialize_table_viewConfigTable();
+//    
+//    // 初始化view_table
+//    //init_view_config_table();
+//    //init_user_table();
+//    
+//    keep_running = 1;
+//    
+//        
+//    // In case we recevie a request to stop (kill -TERM or kill -INT)
+//    //keep_running = 1;
+//    //signal(SIGTERM, stop_server);
+//    //signal(SIGINT, stop_server);
+//    
+//    //snmp_log(LOG_INFO,"example-demon is up and running.\n");
+//    
+//    while(keep_running)
+//    {
+//        agent_check_and_process(1); //non-blocking; check for snmp requests
+//    }
+//    
+//    
+//    //shutdown the agent library
+//    //  清理流程（正确顺序）
+//    //shutdown_view_config_table();
+//    //shutdown_user_table();
+//    shutdown_agent();   // 再关闭代理
+//    snmp_shutdown(app_name);   // 最后关闭SNMP库
+//
+//   return 0;
+//}

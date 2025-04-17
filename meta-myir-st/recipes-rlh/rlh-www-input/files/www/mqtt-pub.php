@@ -497,6 +497,14 @@ function addIp() {
     }
     
     var ipList = document.getElementById("ipList");
+    var existingIps = ipList.getElementsByTagName("li");
+    
+    // Limit to max 10 IPs
+    if (existingIps.length >= 10) {
+        alert("Error: Maximum of 10 IP addresses allowed.");
+        return;
+    }
+    
     var noIpMessage = ipList.querySelector("li");
     if (noIpMessage && noIpMessage.textContent === "No IPs available.") {
         ipList.removeChild(noIpMessage); // Remove the "No IPs available" message

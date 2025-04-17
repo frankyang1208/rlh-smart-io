@@ -54,6 +54,7 @@ Netsnmp_Node_Handler handle_subnetMaskFiber;
 Netsnmp_Node_Handler handle_dnsFiber;
 Netsnmp_Node_Handler handle_fiberPortConfig;
 Netsnmp_Node_Handler handle_hostName;
+
 Netsnmp_Node_Handler handle_httpEnable;
 Netsnmp_Node_Handler handle_httpPort;
 Netsnmp_Node_Handler handle_httpsEnable;
@@ -66,6 +67,7 @@ Netsnmp_Node_Handler handle_nasIdentifier;
 Netsnmp_Node_Handler handle_authTimeout;
 Netsnmp_Node_Handler handle_reauthInterval;
 Netsnmp_Node_Handler handle_webServerConfig;
+
 Netsnmp_Node_Handler handle_emailServer;
 Netsnmp_Node_Handler handle_emailSmtpPort;
 Netsnmp_Node_Handler handle_emailEncrypted;
@@ -74,11 +76,13 @@ Netsnmp_Node_Handler handle_emailFrom;
 Netsnmp_Node_Handler handle_emailTo;
 Netsnmp_Node_Handler handle_emailCc;
 Netsnmp_Node_Handler handle_emailEnableTest;
+
 Netsnmp_Node_Handler handle_enableNtp;
 Netsnmp_Node_Handler handle_ntpServer1;
 Netsnmp_Node_Handler handle_ntpServer2;
 Netsnmp_Node_Handler handle_setTimeZone;
 Netsnmp_Node_Handler handle_ntpserverConfig;
+
 Netsnmp_Node_Handler handle_snmpPortData;
 Netsnmp_Node_Handler handle_snmpv2Enable;
 Netsnmp_Node_Handler handle_snmpv3Enable;
@@ -104,6 +108,7 @@ Netsnmp_Node_Handler handle_trapprivacyAlgorithm;
 Netsnmp_Node_Handler handle_trapprivacyPassword;
 Netsnmp_Node_Handler handle_trapEngineID;
 Netsnmp_Node_Handler handle_snmpExecConfig;
+
 Netsnmp_Node_Handler handle_dnpv3enable;
 Netsnmp_Node_Handler handle_dnpv3Port;
 Netsnmp_Node_Handler handle_encryption;
@@ -115,6 +120,7 @@ Netsnmp_Node_Handler handle_biInClass;
 Netsnmp_Node_Handler handle_sendUnsolicitedMessages;
 Netsnmp_Node_Handler handle_responseTimeout;
 Netsnmp_Node_Handler handle_dnpv3ExecConfig;
+
 Netsnmp_Node_Handler handle_enableModbusTCP;
 Netsnmp_Node_Handler handle_modbusPort;
 Netsnmp_Node_Handler handle_coilStatusAddress;
@@ -122,6 +128,20 @@ Netsnmp_Node_Handler handle_inputStatusAddress;
 Netsnmp_Node_Handler handle_holdingRegistersAddress;
 Netsnmp_Node_Handler handle_inputRegistersAddress;
 Netsnmp_Node_Handler handle_modbusExecConfig;
+
+Netsnmp_Node_Handler handle_enableMqttPublisher;
+Netsnmp_Node_Handler handle_brokerIP;
+Netsnmp_Node_Handler handle_mqttPort;
+Netsnmp_Node_Handler handle_clientUniqueID;
+Netsnmp_Node_Handler handle_enableLoginBroker;
+Netsnmp_Node_Handler handle_usernameBroker;
+Netsnmp_Node_Handler handle_passwordBroker;
+Netsnmp_Node_Handler handle_tlsMqtt;
+Netsnmp_Node_Handler handle_qosMqtt;
+Netsnmp_Node_Handler handle_topicMqtt;
+Netsnmp_Node_Handler handle_msgTypeMqtt;
+Netsnmp_Node_Handler handle_mqttPublisherExecConfig;
+
 Netsnmp_Node_Handler handle_generateCertificate;
 Netsnmp_Node_Handler handle_generateHTTPSServer;
 Netsnmp_Node_Handler handle_generateInputTLSClient;
@@ -219,12 +239,24 @@ void initialize_table_viewConfigTable(void);
 Netsnmp_Node_Handler viewConfigTable_handler;
 Netsnmp_First_Data_Point  viewConfigTable_get_first_data_point;
 Netsnmp_Next_Data_Point   viewConfigTable_get_next_data_point;
+void populate_viewConfigTable();
+void save_viewConfigTable(void);
+
+
 void initialize_table_userConfigTable(void);
 Netsnmp_Node_Handler userConfigTable_handler;
 Netsnmp_First_Data_Point  userConfigTable_get_first_data_point;
 Netsnmp_Next_Data_Point   userConfigTable_get_next_data_point;
-void populate_viewConfigTable();
 void populate_userConfigTable();
+void save_userConfigTable(void);
+
+
+void initialize_table_ipDestTable(void);
+Netsnmp_Node_Handler ipDestTable_handler;
+Netsnmp_First_Data_Point  ipDestTable_get_first_data_point;
+Netsnmp_Next_Data_Point   ipDestTable_get_next_data_point;
+void populate_ipDestTable();
+void save_ipDestTable(void);
 
 int gpio_get_level(const char *port, char *level);
 unsigned char get_input_status(void);
@@ -233,24 +265,29 @@ void clear_bit(unsigned char *a, int i);
 unsigned char is_set(const unsigned char a, int i);
 
 
-/* column number definitions for table viewConfigTable */
+// column number definitions for table viewConfigTable 
 #define COLUMN_VIEWCONFIGINDEX		        1
 #define COLUMN_VIEWNAME		                2
 #define COLUMN_VIEWTYPE		                3
 #define COLUMN_VIEWOID		                4
 #define COLUMN_VIEWCONFIGTABLEROWSTATUS		5
 
-/* column number definitions for table userConfigTable */
+// column number definitions for table userConfigTable
 #define COLUMN_USERCONFIGINDEX		        1
 #define COLUMN_USMUSER		                2
 #define COLUMN_ACCESSCONTROL		        3
-#define COLUMN_SECURITYLEVEL		        4
-#define COLUMN_AUTHALGORITHM		        5
-#define COLUMN_AUTHPASSWORD		            6
-#define COLUMN_PRIVACYALGORITHM		        7
-#define COLUMN_PRIVACYPASSWORD		        8
+#define COLUMN_AUTHALGORITHM		        4
+#define COLUMN_AUTHPASSWORD		            5
+#define COLUMN_PRIVACYALGORITHM		        6
+#define COLUMN_PRIVACYPASSWORD		        7
+#define COLUMN_SECURITYLEVEL		        8
 #define COLUMN_VIEWARRAY		            9
 #define COLUMN_USERCONFIGTABLEROWSTATUS		10
+
+// column number definitions for table ipdestinationTable 
+#define COLUMN_IPINDEX          1
+#define COLUMN_IPDESTINATION    2
+#define COLUMN_IPDESTROWSTATUS	3
 
 int IsIPAddress(const char * str);
 void exe_shell_cmd(const char *cmd);
@@ -263,5 +300,6 @@ char IsSet(const char a, int i);
 void configdefault(void);
 unsigned char get_input_status(void);
 int gpio_get_level(const char *port, char *level);
+
 
 #endif /* RLH_H */

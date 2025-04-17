@@ -1,64 +1,57 @@
-# Recipe created by recipetool
-# This is the basis of a recipe and may need further editing in order to be fully functional.
-# (Feel free to remove these comments when editing.)
-
-# WARNING: the following LICENSE and LIC_FILES_CHKSUM values are best guesses - it is
-# your responsibility to verify that the values are complete and correct.
-
+SUMMARY = "Standalone SNMP AgentX Subagent for input8ch"
 LICENSE = "MIT"
 LIC_FILES_CHKSUM = "file://${COMMON_LICENSE_DIR}/MIT;md5=0835ade698e0bcf8506ecda2f7b4f302"
-
-# No information for SRC_URI yet (only an external source tree was specified)
 
 SRC_URI = " \
            file://input8ch.c  \
            file://input8ch.h  \
            file://viewtable.h  \
            file://snmpd.conf  \
+           file://subagent.service \
            "
+
 S = "${WORKDIR}"
 
-# Ensure Net-SNMP is in the DEPENDS    
+DEPENDS += "net-snmp mariadb openssl"
 
-DEPENDS += " net-snmp mariadb openssl"
-
-inherit autotools pkgconfig 
+inherit pkgconfig
 
 do_configure[depends] += "net-snmp:do_populate_sysroot"
 
 do_compile() {
-   # Obtain the necessary cflags and libs using net-snmp-config
-
-   NET_SNMP_CFLAGS=$(net-snmp-config --cflags)
-   NET_SNMP_LIBS=$(net-snmp-config --libs)
-
-   # Use these flags in the compilation process
-
-   ${CC} ${CFLAGS} -I${NET_SNMP_CFLAGS} -I${STAGING_INCDIR}/mysql -I${STAGING_INCDIR}/openssl -fPIC -shared -g -O0 -o input8ch.so ${S}/input8ch.c ${NET_SNMP_LIBS} -L${STAGING_LIBDIR} -lz -lmysqlclient -lpthread
+    NET_SNMP_CFLAGS=$(net-snmp-config --cflags)
+    NET_SNMP_LIBS=$(net-snmp-config --libs)
+    
+    ${CC} ${CFLAGS} \
+          -I${NET_SNMP_CFLAGS} \
+          -I${STAGING_INCDIR}/mysql \
+          -I${STAGING_INCDIR}/openssl \
+          -o snmp_subagent  ${S}/input8ch.c ${NET_SNMP_LIBS} -L${STAGING_LIBDIR} -lz -lmysqlclient -lpthread \
+          -lnetsnmpagent -lnetsnmphelpers
 }
 
-do_install (){
-        install -d ${D}${libdir}
-        install -m 0755 ${B}/input8ch.so ${D}${libdir}/input8ch.so
-        
-        install -d ${D}${sysconfdir}/snmp
-        install -m 0655 ${S}/snmpd.conf ${D}${sysconfdir}/snmp/snmpd.conf
+do_install() {
+
 }
 
-#do_install () {
-# :
+#do_install() {
+#    install -d ${D}${sbindir}
+#    install -m 0755 ${B}/snmp_subagent ${D}${sbindir}/snmp_subagent
+#
+#    install -d ${D}${sysconfdir}/snmp
+#    install -m 0644 ${S}/snmpd.conf ${D}${sysconfdir}/snmp/snmpd.conf
+#    
+#    install -d ${D}${systemd_system_unitdir}
+#    install -m 0644 ${S}/subagent.service  ${D}${systemd_system_unitdir}
 #}
 
-#FILES:${PN} += { }
+#SYSTEMD_PACKAGES = "${PN}"
+#INITSCRIPT_PACKAGES = "${PN}"
+#SYSTEMD_SERVICE:${PN} = "subagent.service"
+#SYSTEMD_AUTO_ENABLE:${PN} = "disable"
 
-#INSANE_SKIP:${PN} += "ldflags file-rdeps"
-#INSANE_SKIP:${PN} += "file-rdeps"
-
-FILES:${PN} += " \
-             ${libdir}/input8ch.so \
-             {sysconfdir}/snmp/snmpd.conf \
-             " 
-             
-       
-
-RDEPENDS:${PN} = " "
+#FILES:${PN} += " \
+#    ${sbindir}/snmp_subagent \
+#    ${sysconfdir}/snmp/snmpd.conf \
+#    ${systemd_system_unitdir}/subagent.service \
+#"
