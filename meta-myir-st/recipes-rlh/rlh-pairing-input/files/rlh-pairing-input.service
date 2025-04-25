@@ -7,10 +7,11 @@ After=network.target remote-fs.target nss-lookup.target mysqld.service check-sys
 Type=simple
 Environment=LANG=C
 ExecStart=/usr/bin/rlh-pairing-input
-TimeoutStopSec=5
-KillMode=process
-KillSignal=SIGKILL
+ExecStop=/bin/kill -TERM $MAINPID
+KillSignal=SIGTERM
 PrivateTmp=true
+Restart=on-failure
+RestartSec=10
 
 
 [Install]

@@ -106,6 +106,9 @@ FILES:${PN} += " \
              /etc/ssl/supplicant/certs/client.crt \
              /etc/ssl/supplicant/certs/client.key \
              /etc/ssl/supplicant/certs/ca.crt \
+             /etc/ssl/mqtt/certs/client.crt \
+             /etc/ssl/mqtt/certs/client.key \
+             /etc/ssl/mqtt/certs/ca.crt \
              /var/www/* \
              /etc/php/apache2-php8/php.ini \
              " 

@@ -764,57 +764,6 @@ int init_app(void)
 
 //****************************************************************************
 //  Function:
-//       void check_recent_updated(void)
-//  Summary:    check recent system parameter changed
-//  Description:        
-//  PreCondition: None
-//  parameters: None
-//  Remarks:
-// *************************************************************************
-void check_recent_updated(void)
-{
-    static time_t checktime = 0;
-    
-    if (time(NULL) - checktime > CHECK_RECENT_UPDATED_PEROID)
-    {
-        get_input_conf();
-        get_pair_conf();
-        checktime = time(NULL);
-    }
-}
-
-
-//*************************************************************************************
-//  Function:
-//    void confige_default(void)   
-//
-//  Description:
-//        
-//  Remarks:
-//    None
-//*************************************************************************************  
-void confige_default(void) 
-{
-    MYSQL mysql;
-         
-    mysql_init(&mysql);  //Before connect mysql, initialize the handler first
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-        mysql_close(&mysql);  //close mysql connection
-        return;
-    }
-    mysql_query(&mysql, "use smart_db;"); 
-     
-    mysql_query(&mysql, "drop database smart_db;");
-    mysql_query(&mysql, "create database smart_db;");
-    mysql_close(&mysql);  //close mysql connection
-      
-    execute_shell_cmd("mysql -uroot -prlh@admin smart_db</usr/smart_db.sql");
-}
-
-
-//****************************************************************************
-//  Function:
 //       void set_bit(char *a, int i)
 //    void clear_bit(char *a, int i)
 //    char is_set(const char a, int i)
@@ -871,7 +820,7 @@ void get_pair_conf(void)
     }
     
     mysql_query(&mysql, "use smart_db;");
-    if (mysql_query(&mysql, "select * from pair_i for update;") == 0) 
+    if (mysql_query(&mysql, "select * from pair_i") == 0) 
     { 
         res = mysql_store_result(&mysql);
         row = mysql_fetch_row(res);
@@ -1084,6 +1033,18 @@ void sendout_input_status_by_tcp(void)
     static time_t             checkreadtimer;
     
     static int   fd = -1;
+    
+    if (!(pairi.pair==1 && pairi.type==0 && pairi.crypto==0))
+    {
+        if (fd != -1) 
+        {
+            close(fd);
+            fd = -1;
+            pairi.connection = 0; 
+            tcpstate = SM_TCP_PREPARE;
+        }
+        return;
+    }
     
     switch (tcpstate)
     {
@@ -1336,6 +1297,31 @@ void sendout_input_status_by_ssl(void)
     static bool               issetup_server_addr = false;
     
     static fd_set             active_fd_set, write_fd_set, read_fd_set;
+    
+    
+    if (!(pairi.pair==1 && pairi.type==0 && pairi.crypto==1))
+    {
+        if (ssl != NULL)
+        {
+            SSL_shutdown(ssl);  
+            SSL_free(ssl);
+            SSL_CTX_free(ctx);
+            ctx = NULL;
+            ssl = NULL;
+            issetup_server_addr = false;
+            pairi.connection = 0; 
+            ssl_tcp_state = SM_SSL_PREPARE;
+        }
+        if (fd != -1) 
+        {
+            close(fd);
+            fd = -1;
+            issetup_server_addr = false;
+            pairi.connection = 0; 
+            ssl_tcp_state = SM_SSL_PREPARE;
+        }
+        return;
+    }
   
     if (issetup_server_addr)
     {
@@ -1669,6 +1655,27 @@ void single_input_to_multiple_relay_by_tcp(void)
     
     static time_t      checkreadtimer;
     static fd_set      active_fd_set, write_fd_set, read_fd_set;
+    
+    if (!(pairi.pair==1 && pairi.type==1 && pairi.crypto==0))
+    {
+        if (fd != -1) 
+           {
+            close(fd);
+            fd = -1;
+            
+            for (i = 0; i < FD_SETSIZE; i++)
+            {
+                if (FD_ISSET (i, &write_fd_set))
+                {
+                    close (i);
+                    dbg_printf("Closed the socket %d\n",i);
+                }
+            }
+            pairi.connection = 0; 
+            tcpstate = SM_SERVER_PREPARE;
+        }
+        return;
+    } 
 
     switch (tcpstate)
     {
@@ -2039,6 +2046,29 @@ void single_input_to_multiple_relay_by_ssl(void)
     static time_t  checkreadtimer;
     static fd_set  active_fd_set, write_fd_set, read_fd_set;
     char           tbuffer[11];
+    
+    if (!(pairi.pair && pairi.type && pairi.crypto))
+    {                                              
+        if (ctx != NULL || fd != -1) 
+        {
+            if (fd != -1)
+            {
+                dbg_printf("Close SSL fd\n");
+                close(fd);
+                fd = -1;
+            }
+            if (ctx != NULL)
+            {
+               dbg_printf("Close SSL ctx\n");
+               close_ssl_socket();
+               SSL_CTX_free(ctx);
+               ctx = NULL;
+            }
+            pairi.connection = 0;
+            sslstate = SM_SSL_PREPARE;
+        }
+        return;
+    } 
   
     switch (sslstate)
     {
@@ -2382,12 +2412,15 @@ int cable_is_pluged(void) {
 std::atomic<bool> running(true);
 
 // This thread only handles incoming TCP messages (blocking)
-void sensor_thread()
+void sendout_input_status_thread()
 {
     while (running)
     {
         sendout_input_status();  // blocking call
-        usleep(10000); // sleep 10 ms
+        if (pairi.pair == 1)
+            usleep(10000); // sleep 10 ms
+        else 
+            sleep(3);
     }
 }
 
@@ -2397,6 +2430,7 @@ void update_thread()
     while (running)
     {
         // Run once every second
+        get_pair_conf();
         get_input_conf();
         record_connection();
         record_input_status_database();
@@ -2404,7 +2438,7 @@ void update_thread()
     }
 }
 
-void get_input_state_thread()
+void get_input_status_thread()
 {
     while (running)
     {
@@ -2417,13 +2451,13 @@ int main()
 { 
     init_app();
     
-    isconnectcable = cable_is_pluged();
+    //isconnectcable = cable_is_pluged();
     
     pairi.connection = 0;
     
-    std::thread t1(sensor_thread);
+    std::thread t1(sendout_input_status_thread);
     std::thread t2(update_thread);
-    std::thread t3(get_input_state_thread);
+    std::thread t3(get_input_status_thread);
 
     t1.join();
     t2.join();

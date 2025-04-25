@@ -57,7 +57,7 @@ const char *gpio_led_s[] = {LED_1S,LED_2S,LED_3S,LED_4S,LED_5S,LED_6S,LED_7S,LED
 #define PASSWORD_MAX_LEN  249
 
 /* function declarations */
-void init_rlhio(void);
+void init_bidi(void);
 Netsnmp_Node_Handler handle_macCopper;
 Netsnmp_Node_Handler handle_portSpeedCopper;
 Netsnmp_Node_Handler handle_ieee8021xCopper;
@@ -174,6 +174,20 @@ Netsnmp_Node_Handler handle_discreteInputAddress;
 Netsnmp_Node_Handler handle_holdingRegistersAddress;
 Netsnmp_Node_Handler handle_inputRegistersAddress;
 Netsnmp_Node_Handler handle_modbusExecConfig;
+
+Netsnmp_Node_Handler handle_enableMqttPublisher;
+Netsnmp_Node_Handler handle_brokerIP;
+Netsnmp_Node_Handler handle_mqttPort;
+Netsnmp_Node_Handler handle_clientUniqueID;
+Netsnmp_Node_Handler handle_enableLoginBroker;
+Netsnmp_Node_Handler handle_usernameBroker;
+Netsnmp_Node_Handler handle_passwordBroker;
+Netsnmp_Node_Handler handle_tlsMqtt;
+Netsnmp_Node_Handler handle_qosMqtt;
+Netsnmp_Node_Handler handle_topicMqtt;
+Netsnmp_Node_Handler handle_msgTypeMqtt;
+Netsnmp_Node_Handler handle_mqttPublisherExecConfig;
+
 Netsnmp_Node_Handler handle_generateCertificate;
 Netsnmp_Node_Handler handle_generateHTTPSServer;
 Netsnmp_Node_Handler handle_generateBidiTLSClient;
@@ -340,12 +354,47 @@ void initialize_table_viewConfigTable(void);
 Netsnmp_Node_Handler viewConfigTable_handler;
 Netsnmp_First_Data_Point  viewConfigTable_get_first_data_point;
 Netsnmp_Next_Data_Point   viewConfigTable_get_next_data_point;
+void populate_viewConfigTable();
+void save_viewConfigTable(void);
+
+
 void initialize_table_userConfigTable(void);
 Netsnmp_Node_Handler userConfigTable_handler;
 Netsnmp_First_Data_Point  userConfigTable_get_first_data_point;
 Netsnmp_Next_Data_Point   userConfigTable_get_next_data_point;
-void populate_viewConfigTable();
 void populate_userConfigTable();
+void save_userConfigTable(void);
+
+
+void initialize_table_ipDestTable(void);
+Netsnmp_Node_Handler ipDestTable_handler;
+Netsnmp_First_Data_Point  ipDestTable_get_first_data_point;
+Netsnmp_Next_Data_Point   ipDestTable_get_next_data_point;
+//void ipDestTable_removeEntry( struct ipDestTable_entry *entry );
+//struct ipDestTable_entry *ipDestTable_createEntryByIndex(int ipIndex);
+//struct ipDestTable_entry *ipDestTable_createEntry();
+//struct ipDestTable_entry *find_entry_by_dest_index(int ipIndex);
+//struct ipDestTable_entry *find_entry_by_dest_ip(const char *ip);
+//int get_next_available_dest_id(void);
+//void free_ipDestTable_list();
+void populate_ipDestTable();
+void save_ipDestTable(void);
+
+void initialize_table_ipSrcTable(void);
+Netsnmp_Node_Handler ipSrcTable_handler;
+Netsnmp_First_Data_Point  ipSrcTable_get_first_data_point;
+Netsnmp_Next_Data_Point   ipSrcTable_get_next_data_point;
+//void ipSrcTable_removeEntry( struct ipSrcTable_entry *entry );
+//struct ipSrcTable_entry *ipSrcTable_createEntryByIndex(int ipIndex);
+//struct ipSrcTable_entry *ipSrcTable_createEntry();
+//int get_next_available_src_id(void);
+//struct ipSrcTable_entry *find_entry_by_src_index(int ipIndex);
+//struct ipSrcTable_entry *find_entry_by_src_ip(const char *ip);
+//void free_ipSrcTable_list();
+void populate_ipSrcTable();
+void save_ipSrcTable(void);
+
+
 
 /* column number definitions for table viewConfigTable */
 #define COLUMN_VIEWCONFIGINDEX		        1
@@ -366,7 +415,18 @@ void populate_userConfigTable();
 #define COLUMN_VIEWARRAY		            9
 #define COLUMN_USERCONFIGTABLEROWSTATUS		10
 
-int IsIPAddress(const char * str);
+
+// column number definitions for table ipSourceTable 
+#define COLUMN_IPINDEX              1
+#define COLUMN_IPSOURCE             2
+#define COLUMN_IPSOURCEROWSTATUS	3
+
+// column number definitions for table ipdestinationTable 
+//#define COLUMN_IPINDEX          1
+#define COLUMN_IPDESTINATION    2
+#define COLUMN_IPDESTROWSTATUS	3
+
+int valid_ip_address(const char * str);
 void exe_shell_cmd(const char *cmd);
 int FormatNetBIOSName(char *name);
 void strupr(char *str);

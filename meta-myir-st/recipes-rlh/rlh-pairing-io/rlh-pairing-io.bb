@@ -38,14 +38,10 @@ do_install (){
         install -m 0644 ${S}/rlh-pairing-io.service  ${D}${systemd_system_unitdir}
 }
 
-#do_install () {
-#
-#}
-
 SYSTEMD_PACKAGES = "${PN}"
 INITSCRIPT_PACKAGES = "${PN}"
 SYSTEMD_SERVICE:${PN} = "rlh-pairing-io.service"
-SYSTEMD_AUTO_ENABLE:${PN} = "disable"
+SYSTEMD_AUTO_ENABLE:${PN} = "enable"
 
 FILES:${PN} += " \
              ${bindir}/rlh-pairing-io \
@@ -53,3 +49,9 @@ FILES:${PN} += " \
              "             
 
 RDEPENDS:${PN} = ""
+
+#do_install () {
+#
+#}
+
+

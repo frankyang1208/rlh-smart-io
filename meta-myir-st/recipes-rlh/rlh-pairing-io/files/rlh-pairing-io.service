@@ -1,18 +1,19 @@
 [Unit]
-Description=The Input System Server
+Description=The BIDI Pairing App
 Requires=mysqld.service 
 After=network.target remote-fs.target nss-lookup.target mysqld.service check-system-updated.service
 
 [Service]
 Type=simple
 Environment=LANG=C
-ExecStart=/usr/bin/io-system
-ExecStop=/bin/kill -WINCH ${MAINPID}
-KillSignal=SIGCONT
+ExecStart=/usr/bin/rlh-pairing-io
+ExecStop=/bin/kill -TERM $MAINPID
+KillSignal=SIGTERM
 PrivateTmp=true
-Restart=always
-RestartSec=10
+Restart=on-failure
+RestartSec=20
+
+
 
 [Install]
 WantedBy=multi-user.target
-

@@ -23,7 +23,7 @@ TARGET_CC_ARCH += "${LDFLAGS}"
 do_compile() {
     # Use these flags in the compilation process
 
-    ${CC} ${CFLAGS} -I${STAGING_INCDIR}/modbus -I${STAGING_INCDIR}/mysql -o modbus-server ${S}/modbus-server.c -lmodbus -L${STAGING_LIBDIR} -lz -lmysqlclient
+    ${CXX} ${CXXFLAGS} -I${STAGING_INCDIR}/modbus -I${STAGING_INCDIR}/mysql -o modbus-server ${S}/modbus-server.c -lmodbus -L${STAGING_LIBDIR} -lz -lmysqlclient
 
 }
 

@@ -5,13 +5,10 @@ LICENSE = "MIT"
 LIC_FILES_CHKSUM = "file://${COMMON_LICENSE_DIR}/MIT;md5=0835ade698e0bcf8506ecda2f7b4f302"
 
 SRC_URI = " \
-            file://io-system.c \
-            file://io-system.h \
-            file://io-system.service \
+            file://smart_io_init.c \
+            file://smart_io_init.service \
           "
-
-DEPENDS += " mariadb openssl"
-
+          
 S = "${WORKDIR}"
 
 inherit autotools pkgconfig systemd
@@ -19,23 +16,19 @@ inherit autotools pkgconfig systemd
 TARGET_CC_ARCH += "${LDFLAGS}"
 
 do_compile() {
-  
-   MYSQL_CFLAGS=`mysql_config --cflags`
-   MYSQL_LIBS=`mysql_config --libs`
-   
    #Compile the application
-   ${CXX} ${CXXFLAGS} ${MYSQL_CFLAGS} -c -o io-system.o ${S}/io-system.c
-   ${CXX} ${LDFLAGS} -o io-system io-system.o ${MYSQL_LIBS}
 
+   ${CXX} ${CXXFLAGS} -c -o smart_io_init.o ${S}/smart_io_init.c 
+   ${CXX} ${LDFLAGS} -o smart_io_init smart_io_init.o
 }
 
 
 do_install (){
         install -d ${D}${bindir}
-        install -m 0755 io-system ${D}${bindir}/io-system
+        install -m 0755 smart_io_init ${D}${bindir}/smart_io_init
         
         install -d ${D}${systemd_system_unitdir}
-        install -m 0644 ${S}/io-system.service  ${D}${systemd_system_unitdir}
+        install -m 0644 ${S}/smart_io_init.service  ${D}${systemd_system_unitdir}
 }
 
 #do_install () {
@@ -44,12 +37,13 @@ do_install (){
 
 SYSTEMD_PACKAGES = "${PN}"
 INITSCRIPT_PACKAGES = "${PN}"
-SYSTEMD_SERVICE:${PN} = "io-system.service"
+SYSTEMD_SERVICE:${PN} = "smart_io_init.service"
 SYSTEMD_AUTO_ENABLE:${PN} = "enable"
 
+             
 FILES:${PN} += " \
-             ${bindir}/io-system \
-             ${systemd_system_unitdir}/io-system.service \
+             ${bindir}/smart_io_init \
+             ${systemd_system_unitdir}/smart_io_init.service \
              "             
 
 RDEPENDS:${PN} = ""

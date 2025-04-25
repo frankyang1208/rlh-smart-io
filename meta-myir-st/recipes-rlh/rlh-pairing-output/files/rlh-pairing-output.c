@@ -427,14 +427,14 @@ unsigned char get_output_status(void)
 }
 
 //******************************************************************************
-//  Function:       void record_connection(void )
+//  Function:       void alarm_log_email_connection(void )
 //  Description:    Store connection to database.
 //  Input:          None
 //  Output:         None
 //  Return:         none
 //  Others:        
 //*******************************************************************************
-void record_connection(void)
+void alarm_log_email_connection(void)
 {
     MYSQL mysql;
     MYSQL_RES *res;
@@ -658,54 +658,6 @@ void execute_shell_cmd(const char *cmd)
     }   
 }
 
-//****************************************************************************
-//  Function:
-//       int init_daemon(void) 
-// 
-//  Summary:    To create a linux daemon
-//  Description:        
-//  PreCondition: None
-//  parameters: None
-//  Remarks:
-//     None.
-// *************************************************************************
-//int init_daemon(void) 
-//{ 
-//    int pid; 
-//    int i; 
-// 
-//    signal(SIGTTOU,SIG_IGN);
-//    signal(SIGTTIN,SIG_IGN);
-//    signal(SIGTSTP,SIG_IGN);
-//    signal(SIGHUP,SIG_IGN);
-//    
-//    pid = fork();
-//    if(pid > 0) {
-//     exit(0); 
-//  }
-//    else if(pid < 0) { 
-//         return -1;
-//    }
-// 
-//    setsid();
-// 
-//    pid=fork();
-//    if( pid > 0) {
-//        exit(0);
-//    }
-//    else if( pid< 0) {
-//        return -1;
-//    }
-//    for(i=0;i< NOFILE;close(i++));
-//
-//    chdir("/");
-// 
-//    umask(0);
-// 
-//    signal(SIGCHLD,SIG_IGN); 
-//    
-//    return 0;
-//}
 
 //****************************************************************************
 //  Function:
@@ -856,7 +808,7 @@ unsigned char is_set(const unsigned char a, int i)
 
 //****************************************************************************
 //  Function:
-//     void recv_sensor_status(void)
+//     void pairing_input_status(void)
 //
 //  Summary:Pair to the input sensor and build connection between the input and the relay.
 //  Description:
@@ -865,7 +817,7 @@ unsigned char is_set(const unsigned char a, int i)
 //  return:  None 
 //  Remarks: None.
 // *************************************************************************
-void recv_sensor_status(void)
+void pairing_input_status(void)
 {
     if (pairo.type == 0) {
         if (pairo.crypto == 0)
@@ -929,24 +881,24 @@ void recv_sensor_status_by_tcp(void)
     
     char tbuffer[10] = {0x30,0x30,0x30,0x30,0x30,0x30,0x30,0x30,0x30,0x30};
     
-    //if (!(pairo.pair && !pairo.type && !pairo.crypto && isconnectcable))
-    //{
-    //    if (fd != -1) 
-    //    {
-    //         close(fd);   //sucess return 0, error return -1
-    //         fd = -1;
-    //         dbg_printf("Close fd in TCP\n");
-    //         
-    //         for (i = 0; i < FD_SETSIZE; i++)
-    //         {
-    //            if (FD_ISSET (i, &read_fd_set))
-    //               close (i);
-    //         }
-    //         pairo.connection = 0;
-    //         tcpstate = SM_SERVER_PREPARE;
-    //     }
-    //     return;
-    // } 
+    if (!(pairo.pair && !pairo.type && !pairo.crypto))
+    {
+        if (fd != -1) 
+        {
+             close(fd);   //sucess return 0, error return -1
+             fd = -1;
+             dbg_printf("Close fd in TCP\n");
+             
+             for (i = 0; i < FD_SETSIZE; i++)
+             {
+                if (FD_ISSET (i, &read_fd_set))
+                   close (i);
+             }
+             pairo.connection = 0;
+             tcpstate = SM_SERVER_PREPARE;
+         }
+         return;
+    } 
     
     switch (tcpstate)
     {
@@ -1336,27 +1288,27 @@ void recv_sensor_status_by_ssl(void)
     char tbuffer[10] = {0x30,0x30,0x30,0x30,0x30,0x30,0x30,0x30,0x30,0x30};
 
   
-    //if (!(pairo.pair && !pairo.type && pairo.crypto && isconnectcable))
-    //{                                              
-    //     if (ctx != NULL) 
-    //     {
-    //         close_ssl_socket();
-    //         SSL_CTX_free(ctx);
-    //         ctx = NULL;
-    //         dbg_printf("Free ctx\n");
-    //         pairo.connection = 0;
-    //         sslstate = SM_SSL_PREPARE;
-    //     }
-    //     if (fd != -1)  
-    //     {
-    //          close(fd);
-    //          fd = -1;
-    //          dbg_printf("Close SSL fd\n");
-    //          pairo.connection = 0;
-    //          sslstate = SM_SSL_PREPARE;
-    //     }
-    //     return;
-    //}      
+    if (!(pairo.pair && !pairo.type && pairo.crypto))
+    {                                              
+         if (ctx != NULL) 
+         {
+             close_ssl_socket();
+             SSL_CTX_free(ctx);
+             ctx = NULL;
+             dbg_printf("Free ctx\n");
+             pairo.connection = 0;
+             sslstate = SM_SSL_PREPARE;
+         }
+         if (fd != -1)  
+         {
+              close(fd);
+              fd = -1;
+              dbg_printf("Close SSL fd\n");
+              pairo.connection = 0;
+              sslstate = SM_SSL_PREPARE;
+         }
+         return;
+    }      
   
   // dbg_printf("pairo.crypto = %d!\n", pairo.crypto);
     switch (sslstate)
@@ -1756,18 +1708,18 @@ void manyrelay2singleinput_by_tcp(void)
     static fd_set active_fd_set, write_fd_set, read_fd_set;
     char          tbuffer[10] = {0x30,0x30,0x30,0x30,0x30,0x30,0x30,0x30,0x30,0x30};
     
-    //if (!(pairo.pair && pairo.type && !pairo.crypto && isconnectcable))
-   // {
-    //    if (fd != -1) 
-    //    {
-    //        close(fd);
-    //        fd = -1; 
-    //        pairo.connection = 0;
-    //        buildconnection = false;
-    //        tcpstate = SM_TCP_PREPARE;
-    //    }
-    //    return;
-    //} 
+    if (!(pairo.pair && pairo.type && !pairo.crypto))
+    {
+        if (fd != -1) 
+        {
+            close(fd);
+            fd = -1; 
+            pairo.connection = 0;
+            buildconnection = false;
+            tcpstate = SM_TCP_PREPARE;
+        }
+        return;
+    } 
     
     switch (tcpstate)
     {
@@ -2041,26 +1993,26 @@ void manyrelay2singleinput_by_ssl(void)
     static fd_set active_fd_set, write_fd_set, read_fd_set;
     char   tbuffer[10] = {0x30,0x30,0x30,0x30,0x30,0x30,0x30,0x30,0x30,0x30};
 
-    //if (!(pairo.pair && pairo.type && pairo.crypto && isconnectcable))
-    //{
-    //    if (ssl2 != NULL)
-    //    {
-    //        SSL_shutdown(ssl2);  
-    //        SSL_free(ssl2);
-    //        ssl2 = NULL;
-    //        SSL_CTX_free(ctx2);
-    //        ctx2 = NULL;
-    //        pairo.connection = 0;
-    //    }   
-    //    if (fd != -1) 
-    //    {
-    //       close(fd);
-    //       fd = -1;
-    //       pairo.connection = 0;
-    //    }
-    //    sslstate = SM_SSL_PREPARE;
-    //    return;
-    //}
+    if (!(pairo.pair && pairo.type && pairo.crypto))
+    {
+        if (ssl2 != NULL)
+        {
+            SSL_shutdown(ssl2);  
+            SSL_free(ssl2);
+            ssl2 = NULL;
+            SSL_CTX_free(ctx2);
+            ctx2 = NULL;
+            pairo.connection = 0;
+        }   
+        if (fd != -1) 
+        {
+           close(fd);
+           fd = -1;
+           pairo.connection = 0;
+        }
+        sslstate = SM_SSL_PREPARE;
+        return;
+    }
     
     switch (sslstate)
     {
@@ -2617,86 +2569,77 @@ void get_relay_cfg(void)
     MYSQL_ROW row;
     char s[60];
     unsigned char i;
-    //static bool firsttime = true;
-    int changed;
-    //static time_t checktime = 0;
     
-    //if (time(NULL) - checktime > CHECK_RECENT_UPDATED_PEROID || firsttime)
-    //{
-    //    checktime = time(NULL);
-    //    if (firsttime) 
-    //        firsttime = false;
-        mysql_init(&mysql);  //Before connect mysql, initialize the handler first
-        if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-        {
-            mysql_close(&mysql);  //close mysql connection
-            return;
-        }
-        mysql_query(&mysql, "use smart_db;");      
-        
-        mysql_query(&mysql, "UPDATE updated SET output=0;");
-         
-        for (i=0; i<GPIO_MAXNUM_OUTPUT; i++) 
-        {
-            sprintf(s, "select * from output where id = %d;", i);
-            if (mysql_query(&mysql, s) == 0) 
-            { 
-                 res = mysql_store_result(&mysql);
-                 if (res != NULL) 
-                 {
-                      row = mysql_fetch_row(res);
-                      if (row[1] != NULL) {
-                        relaycfg.email[i] = atoi(row[1]);
-                      }
-                      if (row[2] != NULL) {
-                        relaycfg.trap[i] = atoi(row[2]);
-                      }
-                      if (row[3] != NULL) {
-                        relaycfg.control[i] = atoi(row[3]);
-                      }
-                      if (row[4] != NULL) {
-                        strcpy(relaycfg.name[i], row[4]);
-                      }
-                      if (row[5] != NULL) {
-                        strcpy(relaycfg.note[i], row[5]);
-                      }
-                      if (row[6] != NULL) {
-                        relaycfg.retain[i] = atoi(row[6]);
-                      }
-                      if (row[9] != NULL) {
-                        relaycfg.mapping[i] = atoi(row[9]);
-                      }
-                 }
-                 mysql_free_result(res);
-            }
-        }
+     mysql_init(&mysql);  //Before connect mysql, initialize the handler first
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
+    {
         mysql_close(&mysql);  //close mysql connection
-    //}
+        return;
+    }
+    mysql_query(&mysql, "use smart_db;");      
+    for (i=0; i<GPIO_MAXNUM_OUTPUT; i++) 
+    {
+        sprintf(s, "select * from output where id = %d;", i);
+        if (mysql_query(&mysql, s) == 0) 
+        { 
+            res = mysql_store_result(&mysql);
+            if (res != NULL) 
+            {
+                row = mysql_fetch_row(res);
+                if (row[1] != NULL) {
+                  relaycfg.email[i] = atoi(row[1]);
+                }
+                if (row[2] != NULL) {
+                  relaycfg.trap[i] = atoi(row[2]);
+                }
+                if (row[3] != NULL) {
+                  relaycfg.control[i] = atoi(row[3]);
+                }
+                if (row[4] != NULL) {
+                  strcpy(relaycfg.name[i], row[4]);
+                }
+                if (row[5] != NULL) {
+                  strcpy(relaycfg.note[i], row[5]);
+                }
+                if (row[6] != NULL) {
+                  relaycfg.retain[i] = atoi(row[6]);
+                }
+                if (row[9] != NULL) {
+                  relaycfg.mapping[i] = atoi(row[9]);
+                }
+            }
+            mysql_free_result(res);
+        }
+    }
+    mysql_close(&mysql);  //close mysql connection
 }
 
 std::atomic<bool> running(true);
 
 // This thread only handles incoming TCP messages (blocking)
-void sensor_thread()
+void pairing_input_status_thread()
 {
     while (running)
     {
-        recv_sensor_status();  // blocking call
-        usleep(10000); // sleep 10 ms
+        pairing_input_status();  // blocking call
+        if (pairo.pair == 1)
+            usleep(10000); // sleep 10 ms
+        else 
+            sleep(3);
     }
 }
 
 // This thread runs everything else every 1 second
-void control_thread()
+void update_thread()
 {
     while (running)
     {
         // Run once every second
+        get_pair_para();
         get_relay_cfg();
         email_notification();
-        record_connection();
+        alarm_log_email_connection();
         check_connection_and_keep_or_clear_relay();
-        //std::this_thread::sleep_for(std::chrono::seconds(1));
         std::this_thread::sleep_for(std::chrono::milliseconds(1500));
     }
 }
@@ -2706,44 +2649,17 @@ int main()
 {
     init_app();
     get_pair_para();
-    isconnectcable = cable_is_pluged();
+    //isconnectcable = cable_is_pluged();
     pairo.connection = 0;
     
-    std::thread t1(sensor_thread);
-    std::thread t2(control_thread);
+    std::thread t1(pairing_input_status_thread);
+    std::thread t2(update_thread);
 
     t1.join();
     t2.join();
 
     return 0;
 }
-
-/***
-int main() 
-{ 
-    init_app();
-    get_pair_para();
-    isconnectcable = cable_is_pluged();
-    pairo.connection = 0;
-    while(1) 
-    { 
-        //isconnectcable = cable_is_pluged();
-        //if (isconnectcable == 0)
-        //{
-        //    pairo.connection = 0;
-        //}
-        get_relay_cfg();
-        recv_sensor_status();
-        email_notification();
-        record_connection();
-        check_connection_and_keep_or_clear_relay();
-    } 
-    
-    return 0;
-}
-****/
-
-
 
 
   

@@ -21,6 +21,10 @@
 #include <unistd.h>
 #include <string.h>
 
+#include <chrono>
+#include <thread>
+#include <atomic>
+
 #define NUM_OUTPUTS    4
 #define NUM_INPUTS     4
 #define MAX_CONNECTIONS 10
@@ -324,6 +328,37 @@ void check_modbus_parameters(void)
     mysql_close(&mysql);  //close mysql connection
 }
 
+
+void check_input_parameters(void)
+{
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+    int i;
+  
+    mysql_init(&mysql);  //Before connect mysql, initialize the handler first
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
+    {
+        mysql_close(&mysql);  //close mysql connection
+        return;
+    }
+    mysql_query(&mysql, "use smart_db;");
+    
+    if (mysql_query(&mysql, "SELECT invert FROM input;") == 0) { // Success
+        res = mysql_store_result(&mysql);
+        if (res) {
+            int i=0;
+            while ((row = mysql_fetch_row(res))) { 
+                modbus.invert[i] = (row[0] != NULL) ? atoi(row[0]) : 0; 
+                i++;
+                if (i>8) break;
+            }
+            mysql_free_result(res);
+        }
+    } 
+    
+    mysql_close(&mysql);  //close mysql connection
+}
 //******************************************************************************
 //  Function:       void get_io_status(void)
 //  Description:    Get input sensor status by reading the GPIOs
@@ -407,7 +442,7 @@ void modbus_server(void)
     unsigned char  tmpstatus;
     unsigned char  value;
     
-    check_modbus_parameters();
+    //check_modbus_parameters();
     
     switch (modbusstate)
     {
@@ -617,14 +652,37 @@ void modbus_server(void)
 }
 
 
+std::atomic<bool> running(true);
+
+// This thread only handles incoming TCP messages (blocking)
+void check_input_parameter_thread()
+{
+    while (running)
+    {
+        check_input_parameters();
+        sleep(3);
+    }
+}
+
+void modbus_server_thread()
+{
+    while (running)
+    {
+        modbus_server();
+        usleep(10000);
+    }
+}
+
+
 
 int main(void)
 {
     check_modbus_parameters();
-    while(1) 
-    { 
-        modbus_server();
-    } 
+    std::thread t1(check_input_parameter_thread);
+    std::thread t2(modbus_server_thread);
+    t1.join();
+    t2.join();
+
     return 0;   
 }
 

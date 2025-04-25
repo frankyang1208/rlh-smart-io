@@ -1,11 +1,13 @@
 RLH-IO DEFINITIONS ::= BEGIN
               IMPORTS
-                    enterprises, OBJECT-TYPE, NetworkAddress, IpAddress,
-                    Counter, Gauge, TimeTicks
-                    FROM RFC1155-SMI
-                    DisplayString, ifIndex, ipAdEntAddr, ipRouteDest, tcpConnLocalAddress,
-                    tcpConnLocalPort, tcpConnRemAddress, tcpConnRemPort
-                    FROM RFC1213-MIB;
+                  MODULE-IDENTITY, OBJECT-TYPE, Integer32, Counter32, Gauge32, TimeTicks, IpAddress,
+                  RowStatus
+                      FROM SNMPv2-SMI
+                  DisplayString
+                      FROM SNMPv2-TC
+                  ifIndex, ipAdEntAddr, ipRouteDest, tcpConnLocalAddress,
+                  tcpConnLocalPort, tcpConnRemAddress, tcpConnRemPort
+                      FROM RFC1213-MIB;
                     
 
               rlh MODULE-IDENTITY
@@ -40,7 +42,9 @@ RLH-IO DEFINITIONS ::= BEGIN
                snmpConfig           OBJECT IDENTIFIER ::=  { smartCommonConfig 5 }
                     snmpPort                OBJECT IDENTIFIER ::=  { snmpConfig 1 }
                     snmpv2Config            OBJECT IDENTIFIER ::=  { snmpConfig 2 }
-                    trapConfig              OBJECT IDENTIFIER ::=  { snmpConfig 5 }
+                    viewConfig              OBJECT IDENTIFIER ::=  { snmpConfig 3 }
+                    userConfig              OBJECT IDENTIFIER ::=  { snmpConfig 4 }
+                    trapConfig              OBJECT IDENTIFIER ::=  { snmpConfig 6 }
                             trapSnmpv2          OBJECT IDENTIFIER ::=  { trapConfig 1 }
                             trapSnmpv3          OBJECT IDENTIFIER ::=  { trapConfig 2 }
                     trapReceiverConfig      OBJECT IDENTIFIER ::=  { snmpConfig 7 }
@@ -48,7 +52,8 @@ RLH-IO DEFINITIONS ::= BEGIN
                             trapReceiverSnmpv3          OBJECT IDENTIFIER ::=  { trapReceiverConfig 4 }         
                dnpv3Config            OBJECT IDENTIFIER ::=  { smartCommonConfig 6 }
                modbusConfig           OBJECT IDENTIFIER ::=  { smartCommonConfig 7 }
-               sysConfig              OBJECT IDENTIFIER ::=  { smartCommonConfig 8 }
+               mqttConfig             OBJECT IDENTIFIER ::=  { smartCommonConfig 8 }
+               sysConfig              OBJECT IDENTIFIER ::=  { smartCommonConfig 9 }
                     generateCerts           OBJECT IDENTIFIER ::=  { sysConfig 1 }
                     deleteCerts             OBJECT IDENTIFIER ::=  { sysConfig 2 }
                     restoreFactory          OBJECT IDENTIFIER ::=  { sysConfig 3 }
@@ -769,12 +774,182 @@ RLH-IO DEFINITIONS ::= BEGIN
                 DESCRIPTION "The write community name"
                 ::= { snmpv2Config 2 }
                 
+            snmpv2Views OBJECT-TYPE
+                SYNTAX OCTET STRING (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "The View list for snmpv2"
+                ::= { snmpv2Config 3 } 
+
+            ViewConfigEntry ::= SEQUENCE {
+                    viewIndex      Integer32,
+                    viewName OCTET STRING (SIZE (0..20)),
+                    viewType INTEGER { included(0), excluded(1) },
+                    viewOID  OCTET STRING (SIZE (0..50)),
+                    viewConfigTableRowStatus RowStatus
+                }                   
+                
+            snmpv3ViewTable OBJECT-TYPE
+                SYNTAX      SEQUENCE OF ViewConfigEntry
+                MAX-ACCESS  not-accessible
+                STATUS      current
+                DESCRIPTION "Table of SNMPv3 views."
+                ::= { viewConfig 1 } 
+
+            viewConfigEntry OBJECT-TYPE
+                SYNTAX  ViewConfigEntry
+                MAX-ACCESS not-accessible
+                STATUS current
+                DESCRIPTION "An entry in the view configuration table."
+                INDEX { viewIndex }
+                ::= { snmpv3ViewTable 1 }
+            
+            viewIndex OBJECT-TYPE
+                SYNTAX      INTEGER 
+                MAX-ACCESS  read-only
+                STATUS      current
+                DESCRIPTION "Unique row ID (matches MySQL primary key 'id')"
+                ::= { viewConfigEntry 1 }
+            
+            viewName OBJECT-TYPE
+                SYNTAX      OCTET STRING (SIZE (0..20))
+                MAX-ACCESS  read-create
+                STATUS      current
+                DESCRIPTION "The name of the view (ASCII encoded)."
+                ::= { viewConfigEntry 2 }
+            
+            viewType OBJECT-TYPE
+                SYNTAX      INTEGER { included(0), excluded(1) }
+                MAX-ACCESS  read-create
+                STATUS      current
+                DESCRIPTION "View type: included(0) or excluded(1)."
+                ::= { viewConfigEntry 3 }
+            
+            viewOID OBJECT-TYPE
+                SYNTAX      OCTET STRING (SIZE (0..50))
+                MAX-ACCESS  read-create
+                STATUS      current
+                DESCRIPTION "The OID subtree (ASCII encoded)."
+                ::= { viewConfigEntry 4 }
+            
+            viewConfigTableRowStatus OBJECT-TYPE
+                SYNTAX      RowStatus
+                MAX-ACCESS  read-create
+                STATUS      current
+                DESCRIPTION
+                    "The status of this conceptual row.
+                     To create a new row, set this to createAndGo or createAndWait.
+                     To delete a row, set this to destroy."
+                ::= { viewConfigEntry 5 } 
+
+            UserConfigEntry ::= SEQUENCE {
+                    userIndex      Integer32,
+                    userUsmName    OCTET STRING (SIZE (0..49)),
+                    userACL        INTEGER { read(0), write(1) },
+                    userSecurity   INTEGER { None(0), auth(1), authPriv(2) },
+                    userAuth       INTEGER { MD5(0), SHA(1) },
+                    userAuthPass   OCTET STRING (SIZE (0..249)),
+                    userPriv       INTEGER { MD5(0), SHA(1) },
+                    userPrivPass   OCTET STRING (SIZE (0..249)),
+                    userViews      OCTET STRING (SIZE (0..249)),
+                    userConfigTableRowStatus RowStatus
+                }  
+             
+            snmpv3UserTable OBJECT-TYPE
+                SYNTAX      SEQUENCE OF UserConfigEntry
+                MAX-ACCESS  not-accessible
+                STATUS      current
+                DESCRIPTION "Table of SNMPv3 user."
+                ::= { userConfig 1 } 
+            
+            userConfigEntry OBJECT-TYPE
+                SYNTAX  UserConfigEntry
+                MAX-ACCESS not-accessible
+                STATUS current
+                DESCRIPTION "An entry in the view configuration table."
+                INDEX { userIndex }
+                ::= { snmpv3UserTable 1 }
+            
+            
+            userIndex OBJECT-TYPE
+                SYNTAX      INTEGER 
+                MAX-ACCESS  read-only
+                STATUS      current
+                DESCRIPTION "Unique row ID (matches MySQL primary key 'id')"
+                ::= { userConfigEntry 1 }
+            
+            userUsmName OBJECT-TYPE
+                SYNTAX      OCTET STRING (SIZE (0..49))
+                MAX-ACCESS  read-create
+                STATUS      current
+                DESCRIPTION "The name of the USM (ASCII encoded)."
+                ::= { userConfigEntry 2 }
+            
+            userACL OBJECT-TYPE
+                SYNTAX      INTEGER { read(0), write(1) }
+                MAX-ACCESS  read-create
+                STATUS      current
+                DESCRIPTION "read(0), write(1)"
+                ::= { userConfigEntry 3 }
+                
+            userSecurity OBJECT-TYPE
+                SYNTAX      INTEGER { None(0), auth(1), authPriv(2) }
+                MAX-ACCESS  read-create
+                STATUS      current
+                DESCRIPTION "Security Level "
+                ::= { userConfigEntry 4 }     
+            
+            userAuth OBJECT-TYPE
+                SYNTAX      INTEGER { MD5(0), SHA(1) }
+                MAX-ACCESS  read-create
+                STATUS      current
+                DESCRIPTION "Auth "
+                ::= { userConfigEntry 5 }
+                
+            userAuthPass OBJECT-TYPE
+                SYNTAX      OCTET STRING (SIZE (0..249))
+                MAX-ACCESS  read-create
+                STATUS      current
+                DESCRIPTION "The password of Auth(ASCII encoded)."
+                ::= { userConfigEntry 6 } 
+
+            userPriv OBJECT-TYPE
+                SYNTAX      INTEGER { DES(0), AES(1) }
+                MAX-ACCESS  read-create
+                STATUS      current
+                DESCRIPTION "Privacy Algorithm "
+                ::= { userConfigEntry 7 }
+                
+            userPrivPass OBJECT-TYPE
+                SYNTAX      OCTET STRING (SIZE (0..249))
+                MAX-ACCESS  read-create
+                STATUS      current
+                DESCRIPTION "The password of Priv(ASCII encoded)."
+                ::= { userConfigEntry 8 }  
+
+            userViews OBJECT-TYPE
+                SYNTAX      OCTET STRING (SIZE (0..249))
+                MAX-ACCESS  read-create
+                STATUS      current
+                DESCRIPTION "The user View ID, Seperated by a ,"
+                ::= { userConfigEntry 9 }                 
+            
+            userConfigTableRowStatus OBJECT-TYPE
+                SYNTAX      RowStatus
+                MAX-ACCESS  read-create
+                STATUS      current
+                DESCRIPTION
+                    "The status of this conceptual row.
+                     To create a new row, set this to createAndGo or createAndWait.
+                     To delete a row, set this to destroy."
+                ::= { userConfigEntry 10 }     
+                
             snmpExecConfig  OBJECT-TYPE
                 SYNTAX INTEGER { Config(1), Save(0) }
                 MAX-ACCESS read-write
                 STATUS current
                 DESCRIPTION "Execute the configuration for SNMP."
-                ::= { snmpConfig 3 }      
+                ::= { snmpConfig 5 }      
                 
             trapEnableSNMPv2 OBJECT-TYPE
                 SYNTAX INTEGER { enabled(1), disabled(0) }
@@ -1137,6 +1312,178 @@ RLH-IO DEFINITIONS ::= BEGIN
                 STATUS current
                 DESCRIPTION "Execute the configuration for Modbus TCP."
                 ::= { modbusConfig 7 }
+                
+            enableMqttPublisherSubscriber OBJECT-TYPE
+                SYNTAX INTEGER { disable(0), enable(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Enable MQTT Publisher"
+                ::= { mqttConfig 1 }
+
+            brokerIP OBJECT-TYPE
+                SYNTAX IpAddress
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "MQTT Broker IP address"
+                ::= { mqttConfig 2 }
+
+            mqttPort OBJECT-TYPE
+                SYNTAX INTEGER
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "MQTT Port"
+                ::= { mqttConfig 3 }
+
+            clientUniqueID OBJECT-TYPE
+                SYNTAX OCTET STRING (SIZE (0..49))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "The Publisher unique ID"
+                ::= { mqttConfig 4 }  
+
+            enableLoginBroker OBJECT-TYPE
+                SYNTAX INTEGER { disable(0), enable(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Enable login to broker"
+                ::= { mqttConfig 5 } 
+
+            usernameBroker OBJECT-TYPE
+                SYNTAX OCTET STRING (SIZE (0..49))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "the username to login broker"
+                ::= { mqttConfig 6 }
+
+            passwordBroker OBJECT-TYPE
+                SYNTAX OCTET STRING (SIZE (0..249))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "the password to login broker"
+                ::= { mqttConfig 7 }  
+
+            tlsMqtt OBJECT-TYPE
+                SYNTAX INTEGER { disable(0), enable(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "TLS communication with broker"
+                ::= { mqttConfig 8 }
+
+            qosMqtt OBJECT-TYPE
+                SYNTAX INTEGER { QoS0(0), QoS1(1), QoS2(2) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "TLS communication with broker"
+                ::= { mqttConfig 9 }  
+
+            topicMqtt OBJECT-TYPE
+                SYNTAX OCTET STRING (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "The topic of MQTT"
+                ::= { mqttConfig 10 }
+                
+            msgTypeMqttPublisher OBJECT-TYPE
+                SYNTAX INTEGER { JSON(0), Plain(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "The type of MQTT message to publish"
+                ::= { mqttConfig 11 }  
+                
+            IPDestinationEntry ::= SEQUENCE {
+                ipDestIndex          Integer32,
+                ipDestination        OCTET STRING (SIZE (0..39)),
+                ipDestinationTableRowStatus RowStatus
+            }    
+
+            ipDestinationTable OBJECT-TYPE
+                SYNTAX      SEQUENCE OF IPDestinationEntry
+                MAX-ACCESS  not-accessible
+                STATUS      current
+                DESCRIPTION "Table of destination IPs for Publisher."
+                ::= { mqttConfig 12 }
+            
+            ipDestinationEntry OBJECT-TYPE
+                SYNTAX      IPDestinationEntry
+                MAX-ACCESS  not-accessible
+                STATUS      current
+                DESCRIPTION "An entry in the destination IP table."
+                INDEX       { ipDestIndex }
+                ::= { ipDestinationTable 1 }
+            
+            ipDestIndex OBJECT-TYPE
+                SYNTAX     Integer32
+                MAX-ACCESS read-create
+                STATUS     current
+                DESCRIPTION "Unique row ID (matches MySQL primary key 'id')"
+                ::= { ipDestinationEntry 1 }
+            
+            ipDestination OBJECT-TYPE
+                SYNTAX      OCTET STRING (SIZE (0..39))
+                MAX-ACCESS  read-create
+                STATUS      current
+                DESCRIPTION "The destination IP address."
+                ::= { ipDestinationEntry 2 }
+            
+            ipDestinationTableRowStatus OBJECT-TYPE
+                SYNTAX      RowStatus
+                MAX-ACCESS  read-create
+                STATUS      current
+                DESCRIPTION
+                    "The status of this row. Used to create, modify, or delete entries.
+                     createAndGo(4), createAndWait(5), and destroy(6) are supported."
+                ::= { ipDestinationEntry 3 }
+                
+            IPSourceEntry ::= SEQUENCE {
+                ipSourceIndex          Integer32,
+                ipSource               OCTET STRING (SIZE (0..39)),
+                ipSourceTableRowStatus RowStatus
+            }    
+                
+            ipSourceTable OBJECT-TYPE
+                SYNTAX      SEQUENCE OF IPSourceEntry
+                MAX-ACCESS  not-accessible
+                STATUS      current
+                DESCRIPTION "Table of Source IPs for Subscriber."
+                ::= { mqttConfig 13 }
+            
+            ipSourceEntry OBJECT-TYPE
+                SYNTAX      IPSourceEntry
+                MAX-ACCESS  not-accessible
+                STATUS      current
+                DESCRIPTION "An entry in the Source IP table."
+                INDEX       { ipSourceIndex }
+                ::= { ipSourceTable 1 }
+            
+            ipSourceIndex OBJECT-TYPE
+                SYNTAX     Integer32
+                MAX-ACCESS read-only
+                STATUS     current
+                DESCRIPTION "Unique row ID (matches MySQL primary key 'id')"
+                ::= { ipSourceEntry 1 }
+            
+            ipSource OBJECT-TYPE
+                SYNTAX      OCTET STRING (SIZE (0..39))
+                MAX-ACCESS  read-create
+                STATUS      current
+                DESCRIPTION "The destination IP address."
+                ::= { ipSourceEntry 2 }
+            
+            ipSourceTableRowStatus OBJECT-TYPE
+                SYNTAX      RowStatus
+                MAX-ACCESS  read-create
+                STATUS      current
+                DESCRIPTION
+                    "The status of this row. Used to create, modify, or delete entries.
+                     createAndGo(4), createAndWait(5), and destroy(6) are supported."
+                ::= { ipSourceEntry 3 }    
+                
+            mqttPublisherExecConfig  OBJECT-TYPE
+                SYNTAX INTEGER {Config(1), Save(0) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Execute the configuration for MQTT Publisher."
+                ::= { mqttConfig 14 }    
 
             generateCertificate OBJECT-TYPE
                 SYNTAX INTEGER { disable(0), enable(1) }

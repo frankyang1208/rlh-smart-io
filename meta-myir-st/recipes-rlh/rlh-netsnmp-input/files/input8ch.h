@@ -89,6 +89,7 @@ Netsnmp_Node_Handler handle_snmpv3Enable;
 Netsnmp_Node_Handler handle_readCommunity;
 Netsnmp_Node_Handler handle_writeCommunity;
 Netsnmp_Node_Handler handle_snmpv2Views;
+
 Netsnmp_Node_Handler handle_trapEnableSNMPv2;
 Netsnmp_Node_Handler handle_trapServer1Address;
 Netsnmp_Node_Handler handle_trapServer1Port;
@@ -276,11 +277,11 @@ unsigned char is_set(const unsigned char a, int i);
 #define COLUMN_USERCONFIGINDEX		        1
 #define COLUMN_USMUSER		                2
 #define COLUMN_ACCESSCONTROL		        3
-#define COLUMN_AUTHALGORITHM		        4
-#define COLUMN_AUTHPASSWORD		            5
-#define COLUMN_PRIVACYALGORITHM		        6
-#define COLUMN_PRIVACYPASSWORD		        7
-#define COLUMN_SECURITYLEVEL		        8
+#define COLUMN_SECURITYLEVEL		        4
+#define COLUMN_AUTHALGORITHM		        5
+#define COLUMN_AUTHPASSWORD		            6
+#define COLUMN_PRIVACYALGORITHM		        7
+#define COLUMN_PRIVACYPASSWORD		        8
 #define COLUMN_VIEWARRAY		            9
 #define COLUMN_USERCONFIGTABLEROWSTATUS		10
 
@@ -289,7 +290,7 @@ unsigned char is_set(const unsigned char a, int i);
 #define COLUMN_IPDESTINATION    2
 #define COLUMN_IPDESTROWSTATUS	3
 
-int IsIPAddress(const char * str);
+int valid_ip_address(const char *str);
 void exe_shell_cmd(const char *cmd);
 int FormatNetBIOSName(char *name);
 void strupr(char *str);

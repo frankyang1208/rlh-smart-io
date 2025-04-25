@@ -160,6 +160,7 @@ Netsnmp_Node_Handler handle_trapReceiverSNMPv3EngineID;
 Netsnmp_Node_Handler handle_trapReceiverExecConfig;
 
 Netsnmp_Node_Handler handle_snmpExecConfig;
+
 Netsnmp_Node_Handler handle_dnpv3enable;
 Netsnmp_Node_Handler handle_dnpv3Port;
 Netsnmp_Node_Handler handle_encryption;
@@ -168,11 +169,26 @@ Netsnmp_Node_Handler handle_remoteAddress;
 Netsnmp_Node_Handler handle_sendUnsolicitedMessages;
 Netsnmp_Node_Handler handle_responseTimeout;
 Netsnmp_Node_Handler handle_dnpv3ExecConfig;
+
 Netsnmp_Node_Handler handle_enableModbusTCP;
 Netsnmp_Node_Handler handle_modbusPort;
 Netsnmp_Node_Handler handle_coilAddress;
 Netsnmp_Node_Handler handle_holdingRegistersAddress;
 Netsnmp_Node_Handler handle_modbusExecConfig;
+
+Netsnmp_Node_Handler handle_enableMqttSubscriber;
+Netsnmp_Node_Handler handle_brokerIP;
+Netsnmp_Node_Handler handle_mqttPort;
+Netsnmp_Node_Handler handle_clientUniqueID;
+Netsnmp_Node_Handler handle_enableLoginBroker;
+Netsnmp_Node_Handler handle_usernameBroker;
+Netsnmp_Node_Handler handle_passwordBroker;
+Netsnmp_Node_Handler handle_tlsMqtt;
+Netsnmp_Node_Handler handle_qosMqtt;
+Netsnmp_Node_Handler handle_topicMqtt;
+Netsnmp_Node_Handler handle_msgTypeMqtt;
+Netsnmp_Node_Handler handle_mqttSubscriberExecConfig;
+
 Netsnmp_Node_Handler handle_generateCertificate;
 Netsnmp_Node_Handler handle_generateHTTPSServer;
 Netsnmp_Node_Handler handle_generateInputTLSClient;
@@ -417,12 +433,24 @@ void initialize_table_viewConfigTable(void);
 Netsnmp_Node_Handler viewConfigTable_handler;
 Netsnmp_First_Data_Point  viewConfigTable_get_first_data_point;
 Netsnmp_Next_Data_Point   viewConfigTable_get_next_data_point;
+void populate_viewConfigTable();
+void save_viewConfigTable(void);
+
+
 void initialize_table_userConfigTable(void);
 Netsnmp_Node_Handler userConfigTable_handler;
 Netsnmp_First_Data_Point  userConfigTable_get_first_data_point;
 Netsnmp_Next_Data_Point   userConfigTable_get_next_data_point;
-void populate_viewConfigTable();
 void populate_userConfigTable();
+void save_userConfigTable(void);
+
+
+void initialize_table_ipSrcTable(void);
+Netsnmp_Node_Handler ipSrcTable_handler;
+Netsnmp_First_Data_Point  ipSrcTable_get_first_data_point;
+Netsnmp_Next_Data_Point   ipSrcTable_get_next_data_point;
+void populate_ipSrcTable();
+void save_ipSrcTable(void);
 
 /* column number definitions for table viewConfigTable */
 #define COLUMN_VIEWCONFIGINDEX		        1
@@ -443,7 +471,13 @@ void populate_userConfigTable();
 #define COLUMN_VIEWARRAY		            9
 #define COLUMN_USERCONFIGTABLEROWSTATUS		10
 
-int IsIPAddress(const char * str);
+
+// column number definitions for table ipdestinationTable 
+#define COLUMN_IPINDEX              1
+#define COLUMN_IPSOURCE             2
+#define COLUMN_IPSOURCEROWSTATUS	3
+
+int valid_ip_address(const char *str);
 void exe_shell_cmd(const char *cmd);
 int FormatNetBIOSName(char *name);
 void strupr(char *str);

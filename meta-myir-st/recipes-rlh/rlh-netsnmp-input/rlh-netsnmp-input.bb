@@ -30,28 +30,28 @@ do_compile() {
           -lnetsnmpagent -lnetsnmphelpers
 }
 
-do_install() {
-
-}
-
 #do_install() {
-#    install -d ${D}${sbindir}
-#    install -m 0755 ${B}/snmp_subagent ${D}${sbindir}/snmp_subagent
 #
-#    install -d ${D}${sysconfdir}/snmp
-#    install -m 0644 ${S}/snmpd.conf ${D}${sysconfdir}/snmp/snmpd.conf
-#    
-#    install -d ${D}${systemd_system_unitdir}
-#    install -m 0644 ${S}/subagent.service  ${D}${systemd_system_unitdir}
 #}
 
-#SYSTEMD_PACKAGES = "${PN}"
-#INITSCRIPT_PACKAGES = "${PN}"
-#SYSTEMD_SERVICE:${PN} = "subagent.service"
-#SYSTEMD_AUTO_ENABLE:${PN} = "disable"
+do_install() {
+    install -d ${D}${sbindir}
+    install -m 0755 ${B}/snmp_subagent ${D}${sbindir}/snmp_subagent
 
-#FILES:${PN} += " \
-#    ${sbindir}/snmp_subagent \
-#    ${sysconfdir}/snmp/snmpd.conf \
-#    ${systemd_system_unitdir}/subagent.service \
-#"
+    install -d ${D}${sysconfdir}/snmp
+    install -m 0644 ${S}/snmpd.conf ${D}${sysconfdir}/snmp/snmpd.conf
+    
+    install -d ${D}${systemd_system_unitdir}
+    install -m 0644 ${S}/subagent.service  ${D}${systemd_system_unitdir}
+}
+
+SYSTEMD_PACKAGES = "${PN}"
+INITSCRIPT_PACKAGES = "${PN}"
+SYSTEMD_SERVICE:${PN} = "subagent.service"
+SYSTEMD_AUTO_ENABLE:${PN} = "disable"
+
+FILES:${PN} += " \
+    ${sbindir}/snmp_subagent \
+    ${sysconfdir}/snmp/snmpd.conf \
+    ${systemd_system_unitdir}/subagent.service \
+"

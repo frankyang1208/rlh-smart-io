@@ -41,9 +41,6 @@ else if ($page == '/network-eth0.php') {
 else if ($page == '/network-eth1.php') {
     $current_page = 11;
 }
-else if ($page == '/network-details.php') {
-    $current_page = 30;
-}
 else if ($page == '/web.php') {
     $current_page = 12;
 }
@@ -97,6 +94,12 @@ else if ($page == '/network-hostname.php') {
 }
 else if ($page == '/snmp-traps-receiver.php') {
     $current_page = 30;
+}
+else if ($page == '/network-details.php') {
+    $current_page = 31;
+}
+else if ($page == '/mqtt-pub-sub.php') {
+    $current_page = 32;
 }
 ?>
 
@@ -202,7 +205,7 @@ else if ($page == '/snmp-traps-receiver.php') {
                 </li>
                 <li><a href="network-details.php">&nbsp;&nbsp;&nbsp;- Details 
                     <?php
-                        if ($current_page == 30) {
+                        if ($current_page == 31) {
                             echo ' <i class="fa fa-fw fa-check"></i>';}
                     ?>
                     </a>
@@ -290,6 +293,13 @@ else if ($page == '/snmp-traps-receiver.php') {
                             echo ' <i class="fa fa-fw fa-check"></i>';}
                     ?>
                     </a>
+                </li>
+                <li><a href="mqtt-pub-sub.php">MQTT
+                    <?php
+                        if ($current_page == 32) {
+                            echo ' <i class="fa fa-fw fa-check"></i>';}
+                    ?>
+                    </a>  
                 </li>
                 <li><a href="dnp.php">DNP TCP
                     <?php

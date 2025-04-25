@@ -21,6 +21,10 @@
 #include <unistd.h>
 #include <string.h>
 
+#include <chrono>
+#include <thread>
+#include <atomic>
+
 #define NUM_OUTPUTS    4
 #define NUM_INPUTS     4
 #define MAX_CONNECTIONS 10
@@ -107,7 +111,7 @@ uint16_t ut_input_registers_tab[8];
 int gpio_set_level(const char *port, bool level);
 int gpio_get_level(const char *port, char *level);
 unsigned char get_io_status(void);
-void check_modbus_parameters(void);
+void get_modbus_parameters(void);
 void modbus_server(void);
 void set_bit(unsigned char *a, int i);
 void clear_bit(unsigned char *a, int i);
@@ -256,103 +260,92 @@ void update_register_output_states() {
 }
 
 
-void check_modbus_parameters(void)
+void get_modbus_parameters(void)
 {
     MYSQL mysql;
     MYSQL_RES *res;
     MYSQL_ROW row;
     int i;
-    int modbus_changed = 0;
-    int input_changed = 0;
   
-    static time_t checkstart = 0;
-    static bool firsttime = true;
- 
-    if (time(NULL) - checkstart > 2 || firsttime == true)
+    mysql_init(&mysql);  //Before connect mysql, initialize the handler first
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
     {
-        mysql_init(&mysql);  //Before connect mysql, initialize the handler first
-        if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-        {
-            mysql_close(&mysql);  //close mysql connection
-            return;
-        }
-        mysql_query(&mysql, "use smart_db;");
+        mysql_close(&mysql);  //close mysql connection
+        return;
+    }
+    mysql_query(&mysql, "use smart_db;");
 
-        if (mysql_query(&mysql, "select modbus, input from updated;") == 0) 
-        { 
-            res = mysql_store_result(&mysql);
+    if (mysql_query(&mysql, "select * from modbus_conf;") == 0)  //sucess return 0
+    { 
+        res = mysql_store_result(&mysql);
+        row = mysql_fetch_row(res);
+        if (row[0] != NULL) {
+            modbus.enable = atoi(row[0]);
+        }
+        if (row[1] != NULL) {
+            modbus.port = atoi(row[1]);
+        }
+        mysql_free_result(res);
+    }
+
+    if (mysql_query(&mysql, "SELECT * FROM modbus_func_conf;") == 0) // Success returns 0
+    { 
+        res = mysql_store_result(&mysql);
+        if (res)
+        {
             row = mysql_fetch_row(res);
-            if (row[0] != NULL) {
-                modbus_changed = atoi(row[0]);
-            }
-            if (row[1] != NULL) {
-                input_changed = atoi(row[1]);
+            if (row)
+            {
+                int *addresses[] = {
+                    &modbus.func_1_address, &modbus.func_2_address, 
+                    &modbus.func_3_address, &modbus.func_4_address 
+                };
+    
+                for (int i = 0; i < 4; i++)
+                {
+                    if (row[i * 2] != NULL) 
+                    {
+                        *addresses[i] = atoi(row[i * 2]);
+                    }
+                }
             }
             mysql_free_result(res);
         }
-         
-        if (modbus_changed == 1 || input_changed == 1 || firsttime == true ) 
-        {
-            mysql_query(&mysql, "UPDATE updated SET modbus=0,input=0;");
-
-            if (mysql_query(&mysql, "select * from modbus_conf;") == 0)  //sucess return 0
-            { 
-                res = mysql_store_result(&mysql);
-                row = mysql_fetch_row(res);
-                if (row[0] != NULL) {
-                    modbus.enable = atoi(row[0]);
-                }
-                if (row[1] != NULL) {
-                    modbus.port = atoi(row[1]);
-                }
-                mysql_free_result(res);
-                parameters_changed = 1;
-            }
-
-            if (mysql_query(&mysql, "SELECT * FROM modbus_func_conf;") == 0) // Success returns 0
-            { 
-                res = mysql_store_result(&mysql);
-                if (res)
-                {
-                    row = mysql_fetch_row(res);
-                    if (row)
-                    {
-                        int *addresses[] = {
-                            &modbus.func_1_address, &modbus.func_2_address, 
-                            &modbus.func_3_address, &modbus.func_4_address 
-                        };
-            
-                        for (int i = 0; i < 4; i++)
-                        {
-                            if (row[i * 2] != NULL) 
-                            {
-                                *addresses[i] = atoi(row[i * 2]);
-                            }
-                        }
-                    }
-                    mysql_free_result(res);
-                }
-                parameters_changed = 1;
-            }
-            
-            if (mysql_query(&mysql, "SELECT invert FROM input LIMIT 4;") == 0) { // Success
-                res = mysql_store_result(&mysql);
-                if (res) {
-                    int i=0;
-                    while ((row = mysql_fetch_row(res))) { 
-                        modbus.invert[i] = (row[0] != NULL) ? atoi(row[0]) : 0; 
-                        i++;
-                        if (i>3) break;
-                    }
-                    mysql_free_result(res);
-                }
-            } 
-            firsttime = false;
-        }
-        mysql_close(&mysql);  //close mysql connection
-        checkstart = time(NULL);
     }
+    mysql_close(&mysql);  //close mysql connection
 }
+
+
+void get_input_config(void)
+{
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+    int i;
+  
+    mysql_init(&mysql);  //Before connect mysql, initialize the handler first
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
+    {
+        mysql_close(&mysql);  //close mysql connection
+        return;
+    }
+    mysql_query(&mysql, "use smart_db;");
+
+    if (mysql_query(&mysql, "SELECT invert FROM input LIMIT 4;") == 0) { // Success
+        res = mysql_store_result(&mysql);
+        if (res) {
+            int i=0;
+            while ((row = mysql_fetch_row(res))) { 
+                modbus.invert[i] = (row[0] != NULL) ? atoi(row[0]) : 0; 
+                i++;
+                if (i>3) break;
+            }
+            mysql_free_result(res);
+        }
+    } 
+    mysql_close(&mysql);  //close mysql connection
+}
+
 
 //******************************************************************************
 //  Function:       void get_io_status(void)
@@ -439,72 +432,22 @@ void modbus_server(void)
     static enum _ModbusState
     {
         //SM_INIT_MYSQL ,
-        SM_PREPARE = 0,
-        SM_CHECK_UPDATED,
-        SM_CREATE_SOCK,
+        SM_CREATE_SOCK = 0,
         SM_LISTEN,
         SM_SET_MB_MAPPING,
         SM_GET_APP_VALUE,
         SM_ACCEPT,
         SM_CLOSE_SOCK
         //SM_CLOSE_MODBUS
-    } modbusstate = SM_PREPARE;
+    } modbusstate = SM_CREATE_SOCK;
     
     unsigned char  tmpstatus;
     unsigned char  value;
     
-    check_modbus_parameters();
-    
     switch (modbusstate)
     {
-        case SM_PREPARE:
-            sleep(2);  ////have to wait the main app (systemd) to initilize the IO port first.
-            modbusstate = SM_CHECK_UPDATED;
-            //break;
-            
-        case SM_CHECK_UPDATED:
-            if (parameters_changed == 1) {
-                parameters_changed = 0;
-                if (server_socket != -1) 
-                {
-                    close(server_socket);
-                    server_socket = -1;
-                }
-                
-                if (mb_mapping != NULL) 
-                {
-                    modbus_mapping_free(mb_mapping);
-                    mb_mapping = NULL;
-                }
-                
-                if (ctx != NULL) 
-                {
-                    modbus_close(ctx);
-                    modbus_free(ctx);
-                    ctx = NULL;
-                }   
-            }
-        
-            if (modbus.enable) 
-            {
-                if (server_socket == -1) 
-                {
-                    modbusstate = SM_CREATE_SOCK;
-                    dbg_printf("go to SM_CREATE_SOCK\n");
-                }
-                else 
-                { 
-                    if (mb_mapping != NULL)
-                        modbusstate = SM_ACCEPT;
-                    else 
-                        modbusstate = SM_SET_MB_MAPPING;
-                }
-            }
-            else 
-                modbusstate = SM_CHECK_UPDATED;
-            break;
-  
         case SM_CREATE_SOCK:
+            dbg_printf("go to SM_CREATE_SOCK\n");
             //  Initialize modbus TCP context
             if (ctx != NULL) { 
                 modbus_close(ctx);
@@ -512,9 +455,11 @@ void modbus_server(void)
             }
             ctx = modbus_new_tcp(NULL, modbus.port); //return modbus_t *ctx
             if (ctx == NULL) 
-                modbusstate = SM_PREPARE;    
-            else
-                modbusstate = SM_LISTEN;    
+                modbusstate = SM_CREATE_SOCK;  
+            else {
+                modbusstate = SM_LISTEN;  
+                checkstart = time(NULL);                
+            }
             break;
             
         case SM_LISTEN:    
@@ -525,7 +470,7 @@ void modbus_server(void)
                 if (time(NULL) - checkstart > 10) 
                 {
 	      		    dbg_printf("Unable to listen on port: %s\n", modbus_strerror(errno));
-                    modbusstate = SM_PREPARE;
+                    modbusstate = SM_CREATE_SOCK;
                     checkstart = time(NULL);
 	      		}
             }
@@ -556,7 +501,7 @@ void modbus_server(void)
                     );
             
             if (mb_mapping == NULL) {
-                modbusstate = SM_PREPARE;
+                modbusstate = SM_CREATE_SOCK;
             }
             else {
                 // Initialize coils and registers
@@ -571,9 +516,6 @@ void modbus_server(void)
         case SM_ACCEPT:  
             while(1) 
             {
-                check_modbus_parameters();
-                if (parameters_changed == 1) 
-                    break;
                 read_fd_set = active_fd_set;  //every loop, we need assign read_fd_set 
                 timeout.tv_sec = 0;  //every loop, we need assign timeout again
                 timeout.tv_usec = 100;
@@ -695,7 +637,7 @@ void modbus_server(void)
                     }    
                 }
             }
-            modbusstate = SM_CHECK_UPDATED;
+            modbusstate = SM_ACCEPT;
             break;
         
         case SM_CLOSE_SOCK:
@@ -715,14 +657,35 @@ void modbus_server(void)
                 modbus_free(ctx);
                 ctx = NULL;
             }
-            modbusstate = SM_PREPARE;
+            modbusstate = SM_CREATE_SOCK;
             break;
         
         default:
-            modbusstate = SM_PREPARE;
+            modbusstate = SM_CREATE_SOCK;
             mb_mapping = NULL;
             server_socket = -1;
             break;
+    }
+}
+
+std::atomic<bool> running(true);
+
+// This thread only handles incoming TCP messages (blocking)
+void modbus_server_thread()
+{
+    while (running)
+    {
+        modbus_server(); 
+        usleep(10000);        
+    }
+}
+
+void get_input_config_thread()
+{
+    while (running)
+    {
+        get_input_config();
+        sleep(3);
     }
 }
 
@@ -730,14 +693,12 @@ void modbus_server(void)
 
 int main(void)
 {
-    
-    //dbg_printf("start Modbus server ...\n");
-    //dbg_printf("Modbus enable: %d   Port = %d\n", modbus.enable, modbus.port);
-    //dbg_printf("modbus.func_5_address: %d   modbus.func_6_address = %d\n", modbus.func_5_address, modbus.func_6_address);
-    while(1) 
-    { 
-        modbus_server();
-    } 
+    get_modbus_parameters();
+    std::thread t1(modbus_server_thread);
+    std::thread t2(get_input_config_thread);
+
+    t1.join();
+    t2.join();
     return 0;   
 }
 

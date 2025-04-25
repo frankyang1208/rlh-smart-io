@@ -117,6 +117,18 @@ $views_string = implode(', ', $view_names_list);
                             </div>
                         </div>
                         
+                        <div class="card-footer bg-white">
+                            <button type="submit" id="save_button" class="btn btn-primary btn-lg" name="submit">Save</button>
+                        </div>
+                        
+                        <hr>
+                        
+                        <div class="form-group row">
+                            <label class="col-sm-2 col-form-label">Views Available:</label>
+                            <div class="col-sm-10">
+                            </div>
+                        </div>
+                        
                         <div class="form-group row">
                             <label for="views" class="col-sm-2 col-form-label">Views:</label>
                             <div class="col-sm-10">
@@ -136,14 +148,6 @@ $views_string = implode(', ', $view_names_list);
                                 ?>
                             </div>
                         </div>
-		                
-		                
-		                <hr>
-                        
-                        <div class="card-footer bg-white">
-                            <button type="submit" id="save_button" class="btn btn-primary btn-lg" name="submit">Save</button>
-                        </div>
-		                
 		            </form>
 		        </div>
 	        

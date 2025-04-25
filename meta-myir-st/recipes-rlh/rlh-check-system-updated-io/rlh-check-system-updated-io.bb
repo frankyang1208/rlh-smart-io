@@ -44,12 +44,10 @@ SYSTEMD_AUTO_ENABLE:${PN} = "enable"
 FILES:${PN} += " \
              ${bindir}/check-system-updated \
              ${systemd_system_unitdir}/check-system-updated.service \
-             "              
+             "
 
 #do_install () {
 #
 #} 
-
-#FILES:{PN} = ""
 
 RDEPENDS:${PN} = ""

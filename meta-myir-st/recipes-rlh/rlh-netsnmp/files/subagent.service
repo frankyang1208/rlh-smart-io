@@ -1,0 +1,15 @@
+[Unit]
+Description=Smart SNMP Subagent
+Requires=snmpd.service
+After=snmpd.service
+PartOf=snmpd.service
+
+[Service]
+ExecStart=/usr/sbin/snmp_subagent
+ExecStop=/bin/kill -TERM $MAINPID
+KillSignal=SIGTERM
+TimeoutStopSec=5
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

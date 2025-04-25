@@ -17,6 +17,7 @@ SRC_URI = " \
            file://snmptrapd.conf \
            file://script.sh \
            file://trapfilter.py \
+           file://subagent.service \
            "
 S = "${WORKDIR}"
 
@@ -29,28 +30,35 @@ inherit autotools pkgconfig
 do_configure[depends] += "net-snmp:do_populate_sysroot"
 
 do_compile() {
-   # Obtain the necessary cflags and libs using net-snmp-config
-
-   NET_SNMP_CFLAGS=$(net-snmp-config --cflags)
-   NET_SNMP_LIBS=$(net-snmp-config --libs)
-
-   # Use these flags in the compilation process
-
-   ${CC} ${CFLAGS} -I${NET_SNMP_CFLAGS} -I${STAGING_INCDIR}/mysql -I${STAGING_INCDIR}/openssl -fPIC -shared -g -O0 -o output8ch.so ${S}/output8ch.c ${NET_SNMP_LIBS} -L${STAGING_LIBDIR} -lz -lmysqlclient
+    NET_SNMP_CFLAGS=$(net-snmp-config --cflags)
+    NET_SNMP_LIBS=$(net-snmp-config --libs)
+    
+    ${CC} ${CFLAGS} \
+          -I${NET_SNMP_CFLAGS} \
+          -I${STAGING_INCDIR}/mysql \
+          -I${STAGING_INCDIR}/openssl \
+          -o snmp_subagent  ${S}/output8ch.c ${NET_SNMP_LIBS} -L${STAGING_LIBDIR} -lz -lmysqlclient -lpthread \
+          -lnetsnmpagent -lnetsnmphelpers
 }
 
+#do_install() {
+#
+#}
+
 do_install (){
-        install -d ${D}${libdir}
-        install -m 0755 ${B}/output8ch.so ${D}${libdir}/output8ch.so
+        install -d ${D}${sbindir}
+        install -m 0755 ${B}/snmp_subagent ${D}${sbindir}/snmp_subagent
         
         install -d ${D}${bindir}
         install -m 0755 ${S}/script.sh ${D}${bindir}/script.sh
         install -m 0755 ${S}/trapfilter.py ${D}${bindir}/trapfilter.py
         
-        
         install -d ${D}${sysconfdir}/snmp
         install -m 0655 ${S}/snmpd.conf ${D}${sysconfdir}/snmp/snmpd.conf
         install -m 0655 ${S}/snmptrapd.conf ${D}${sysconfdir}/snmp/snmptrapd.conf
+        
+        install -d ${D}${systemd_system_unitdir}
+        install -m 0644 ${S}/subagent.service  ${D}${systemd_system_unitdir}
         
          # Create tmpfiles.d configuration to handle /var/log/snmptrapd
          install -d ${D}${sysconfdir}/tmpfiles.d
@@ -58,17 +66,14 @@ do_install (){
          echo "f /var/log/snmptrapd/snmptrapd.log 0644 root root -" >> ${D}${sysconfdir}/tmpfiles.d/snmptrapd.conf
 }
 
-#do_install () {
-# :
-#}
-
-#FILES:${PN} += { }
-
-#INSANE_SKIP:${PN} += "ldflags file-rdeps"
-#INSANE_SKIP:${PN} += "file-rdeps"
+SYSTEMD_PACKAGES = "${PN}"
+INITSCRIPT_PACKAGES = "${PN}"
+SYSTEMD_SERVICE:${PN} = "subagent.service"
+SYSTEMD_AUTO_ENABLE:${PN} = "disable"
 
 FILES:${PN} += " \
-             ${libdir}/output8ch.so \
+             ${sbindir}/snmp_subagent \
+             ${systemd_system_unitdir}/subagent.service \
              ${bindir}/script.sh \
              ${bindir}/trapfilter.sh \
              {sysconfdir}/snmp/snmpd.conf \
@@ -76,6 +81,4 @@ FILES:${PN} += " \
              ${sysconfdir}/tmpfiles.d/snmptrapd.conf \
              " 
              
-       
-
 RDEPENDS:${PN} = "bash python3-core"

@@ -24,7 +24,6 @@
 
 #include "input8ch.h"
 
-
 // Initializes the rlh module
 void
 init_input8ch(void)
@@ -10315,7 +10314,7 @@ handle_dnpv3ExecConfig(netsnmp_mib_handler *handler,
     MYSQL_RES *res;
     MYSQL_ROW row;
 
-    const char *sql_r = "select dnp from dupdated ;";
+    const char *sql_r = "select dnp from updated ;";
     
     mysql_init(&mysql);
     if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
@@ -20356,32 +20355,71 @@ populate_viewConfigTable() {
     mysql_close(&mysql);
 }
 
+// Check for existing viewname
+struct viewConfigTable_entry *find_entry_by_viewname(const char *viewname) {
+    struct viewConfigTable_entry *entry = viewConfigTable_head;
+    while (entry) {
+        if (strcmp(entry->viewName, viewname) == 0) return entry;
+        entry = entry->next;
+    }
+    return NULL;
+}
+
+// Check for existing viewConfigIndex
+struct viewConfigTable_entry *find_entry_by_view_index(int viewIndex) {
+    struct viewConfigTable_entry *entry = viewConfigTable_head;
+    while (entry) {
+        if (entry->viewConfigIndex == viewIndex) return entry;
+        entry = entry->next;
+    }
+    return NULL;
+}
+
+// Create a new entry, ensuring uniqueness for both IP and index
+int get_next_available_view_id(void) {
+    int max_id = 0;
+    struct viewConfigTable_entry *entry = viewConfigTable_head;
+
+    for (entry = viewConfigTable_head; entry != NULL; entry = entry->next) {
+        if (entry->viewConfigIndex > max_id) {
+            max_id = entry->viewConfigIndex;
+        }
+    }
+    return max_id + 1;
+}
+
 
 // create a new row in the (unsorted) table  
 struct viewConfigTable_entry *
-viewConfigTable_createEntry(
-                 long  viewConfigIndex,
-                 char  *viewName,
-                 long viewType,
-                 char *viewOID
-                ) {
+viewConfigTable_createEntry() {
     struct viewConfigTable_entry *entry = NULL;
 
     entry = SNMP_MALLOC_TYPEDEF(struct viewConfigTable_entry);
     if (!entry)
         return NULL;
 
-    entry->viewConfigIndex = viewConfigIndex;
-    snprintf(entry->viewName, sizeof(entry->viewName), "%s", viewName? viewName : "");
-    entry->viewName_len = strlen(entry->viewName);
+    entry->viewConfigIndex = get_next_available_view_id();
+    entry->viewName[0] = '\0';
+    entry->viewName_len = 0;
     
-    entry->viewType = viewType;
-    snprintf(entry->viewOID, sizeof(entry->viewOID), "%s", viewOID? viewOID:"");
-    entry->viewOID_len = strlen(entry->viewOID);
+    entry->viewType = 0;
+    entry->viewOID[0] = '\0';
+    entry->viewOID_len = 0;
     
+    entry->viewConfigTableRowStatus = RS_NOTINSERVICE;
+    entry->valid = 0;
+    
+    //snprintf(entry->viewName, sizeof(entry->viewName), "%s", viewName? viewName : "");
+    //entry->viewName_len = strlen(entry->viewName);
+    
+    //entry->viewType = viewType;
+    //snprintf(entry->viewOID, sizeof(entry->viewOID), "%s", viewOID? viewOID:"");
+    //entry->viewOID_len = strlen(entry->viewOID);
+    
+    // Insert at head of list
     entry->next = viewConfigTable_head;
     viewConfigTable_head = entry;
-    #if 0
+
     MYSQL mysql;
     MYSQL_RES *res;
     MYSQL_ROW row;
@@ -20413,28 +20451,86 @@ viewConfigTable_createEntry(
 
     // Check the condition
     if (row_count < 10) {
-        char query[512];
-        
-        char safe_viewName[256];
-        char safe_viewOID[256];
-        
+        char query[100];
         // Escape strings to avoid SQL injection
-        mysql_real_escape_string(&mysql, safe_viewName, entry->viewName, strlen(entry->viewName));
-        mysql_real_escape_string(&mysql, safe_viewOID, entry->viewOID, strlen(entry->viewOID));
         snprintf(query, sizeof(query),
-             "INSERT INTO snmpv3_view (id, name, type, oid) "
-             "VALUES (%ld, '%s', %ld, '%s') "
-             "ON DUPLICATE KEY UPDATE "
-             "name = VALUES(name), type = VALUES(type), oid = VALUES(oid);",
-              entry->viewConfigIndex, safe_viewName, entry->viewType, safe_viewOID);
+             "INSERT INTO snmpv3_view (id,name, type, oid) VALUES (%ld, '%s', %ld, '%s')",
+              entry->viewConfigIndex, entry->viewName, entry->viewType, entry->viewOID);
         if (mysql_query(&mysql, query)) {
             mysql_close(&mysql); 
             return NULL;
         } 
     }
-    #endif
+
     return entry;
 }
+
+
+// Create a new entry, ensuring uniqueness for both IP and index
+struct viewConfigTable_entry *
+viewConfigTable_createEntryByIndex(int Index) {
+    if (find_entry_by_view_index(Index)) return NULL;  // Enforce unique index
+    struct viewConfigTable_entry *entry = calloc(1, sizeof(struct viewConfigTable_entry));
+    if (!entry) return NULL;
+    
+    entry->viewConfigIndex = get_next_available_view_id();
+    entry->viewName[0] = '\0';
+    entry->viewName_len = 0;
+    
+    entry->viewType = 0;
+    entry->viewOID[0] = '\0';
+    entry->viewOID_len = 0;
+    
+    entry->viewConfigTableRowStatus = RS_NOTINSERVICE;
+    entry->valid = 0;
+
+    // Insert at head of list
+    entry->next = viewConfigTable_head;
+    viewConfigTable_head = entry;
+    
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+    
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0)) {
+        return NULL;
+    }
+
+    mysql_query(&mysql, "use smart_db;");
+        // Query to check row count
+    if (mysql_query(&mysql, "SELECT COUNT(*) FROM snmpv3_view")) {
+        mysql_close(&mysql);
+        return NULL;
+    }
+    
+    res = mysql_store_result(&mysql);
+    if (res == NULL) {
+        mysql_close(&mysql);
+        return NULL;
+    }
+
+    // Fetch row count
+    row = mysql_fetch_row(res);
+    int row_count = atoi(row[0]);
+    mysql_free_result(res);
+
+    // Check the condition
+    if (row_count < 10) {
+        char query[100];
+        // Escape strings to avoid SQL injection
+        snprintf(query, sizeof(query),
+             "INSERT INTO snmpv3_view (id, name, type, oid) VALUES (%ld, '%s', %ld, '%s')",
+              entry->viewConfigIndex, entry->viewName, entry->viewType, entry->viewOID);
+        if (mysql_query(&mysql, query)) {
+            mysql_close(&mysql); 
+            return NULL;
+        } 
+    }
+
+    return entry;
+}
+
 
 
 // remove a row from the table  
@@ -20534,18 +20630,13 @@ viewConfigTable_handler(
     netsnmp_table_request_info *table_info;
     struct viewConfigTable_entry          *table_entry;
     int ret;
-    //static int initialized = 0;
-    //static int run_times = 0;
-
-    //DEBUGMSGTL(("rlh:handler", "Processing request (%d)\n", reqinfo->mode));
+    
+    static char temp_viewname[20];
+    static int temp_index = -1;
 
     switch (reqinfo->mode) {
          // Read-support (also covers GetNext requests)
     case MODE_GET:
-        //if (!initialized) {
-        //    populate_viewConfigTable();  // This will populate from static config or file
-        //    initialized = 1;
-        //}
         for (request=requests; request; request=request->next) {
             table_entry = (struct viewConfigTable_entry *)
                               netsnmp_extract_iterator_context(request);
@@ -20628,10 +20719,6 @@ viewConfigTable_handler(
 
          //Write-support
     case MODE_SET_RESERVE1:
-        //if (!initialized) {
-        //    populate_viewConfigTable();  // This will populate from static config or file
-        //    initialized = 1;
-        //}
         for (request=requests; request; request=request->next) {
             table_entry = (struct viewConfigTable_entry *)
                               netsnmp_extract_iterator_context(request);
@@ -20691,25 +20778,51 @@ viewConfigTable_handler(
     case MODE_SET_RESERVE2:
         for (request = requests; request; request = request->next) {
             table_info = netsnmp_extract_table_info(request);
-            table_entry = (struct viewConfigTable_entry *)
-                              netsnmp_extract_iterator_context(request);
-        
-            if (table_info->colnum == COLUMN_VIEWCONFIGTABLEROWSTATUS &&
-                (!table_entry || !table_entry->valid)) {
-        
+            table_entry = (struct viewConfigTable_entry *)netsnmp_extract_iterator_context(request);
+                              
+            switch (table_info->colnum) {
+            case COLUMN_VIEWCONFIGINDEX:
+                table_entry = viewConfigTable_createEntryByIndex(*request->requestvb->val.integer);
+                if (!table_entry) {
+                    netsnmp_set_request_error(reqinfo, request, SNMP_ERR_NOCREATION);
+                    return SNMP_ERR_NOERROR;
+                }
+                table_entry->created_in_commit = 1;
+                table_entry->valid = 0; // Will become valid in COMMIT
+                break;
+            case COLUMN_VIEWNAME:
+	            memset( temp_viewname, 0, sizeof(temp_viewname));
+	            memcpy( temp_viewname, request->requestvb->val.string, request->requestvb->val_len); 
+                if (find_entry_by_viewname(temp_viewname)) {
+                    netsnmp_set_request_error(reqinfo, request, SNMP_ERR_BADVALUE);
+                    return SNMP_ERR_NOERROR;    
+                }
+                
+                break;
+            case COLUMN_VIEWTYPE:
+                break;
+            case COLUMN_VIEWOID:
+                break;
+            case COLUMN_VIEWCONFIGTABLEROWSTATUS:
                 int rowstatus = *request->requestvb->val.integer;
+                
                 if (rowstatus == RS_CREATEANDGO || rowstatus == RS_CREATEANDWAIT) {
-                    table_entry = viewConfigTable_createEntry(
-                        *table_info->indexes->val.integer,
-                        "", 0, "" // Fill defaults, update in ACTION
-                    );
+                    // Create a new entry
+                    //snmp_log(LOG_INFO, "ipDestTable_createEntry 1\n");
+                    table_entry = viewConfigTable_createEntry();
                     if (!table_entry) {
-                        netsnmp_set_request_error(reqinfo, request, SNMP_ERR_RESOURCEUNAVAILABLE);
+                        netsnmp_set_request_error(reqinfo, request, SNMP_ERR_NOCREATION);
                         return SNMP_ERR_NOERROR;
                     }
-        
+				
+                    table_entry->valid = 0; // Will become valid in COMMIT
                     netsnmp_insert_iterator_context(request, table_entry);
                 }
+                break;
+            default:
+                netsnmp_set_request_error( reqinfo, request,
+                                           SNMP_ERR_NOTWRITABLE );
+                return SNMP_ERR_NOERROR;
             }
         }
         break;
@@ -20741,34 +20854,40 @@ viewConfigTable_handler(
     
             switch (table_info->colnum) {
             case COLUMN_VIEWCONFIGINDEX:
-                //table_entry->old_viewConfigIndex = table_entry->viewConfigIndex;
                 table_entry->viewConfigIndex     = *request->requestvb->val.integer;
                 break;
             case COLUMN_VIEWNAME:
-                //memcpy( table_entry->old_viewName,
-                //        table_entry->viewName,
-                //        sizeof(table_entry->viewName));
-                //table_entry->old_viewName_len =
-                //        table_entry->viewName_len;
-                memset( table_entry->viewName, 0,
-                        sizeof(table_entry->viewName));
-                memcpy( table_entry->viewName,
-                        request->requestvb->val.string,
-                        request->requestvb->val_len);
-                table_entry->viewName_len =
-                        request->requestvb->val_len;
+                if (request->requestvb->val_len < 20) {
+                    memset( table_entry->viewName, 0,
+                            sizeof(table_entry->viewName));
+                    memcpy( table_entry->viewName,
+                            request->requestvb->val.string,
+                            request->requestvb->val_len);
+                    table_entry->viewName_len =
+                            request->requestvb->val_len;
+                }
+                else {
+                    table_entry->viewName[0] = '\0';
+                    table_entry->viewName_len = 0;                    
+                }
                 break;
             case COLUMN_VIEWTYPE:
                 table_entry->viewType     = *request->requestvb->val.integer;
                 break;
             case COLUMN_VIEWOID:
-                memset( table_entry->viewOID, 0,
-                        sizeof(table_entry->viewOID));
-                memcpy( table_entry->viewOID,
-                        request->requestvb->val.string,
-                        request->requestvb->val_len);
-                table_entry->viewOID_len =
-                        request->requestvb->val_len;
+                if (request->requestvb->val_len < 100) {
+                    memset( table_entry->viewOID, 0,
+                            sizeof(table_entry->viewOID));
+                    memcpy( table_entry->viewOID,
+                            request->requestvb->val.string,
+                            request->requestvb->val_len);
+                    table_entry->viewOID_len =
+                            request->requestvb->val_len;
+                }
+                else {
+                    table_entry->viewOID[0] = '\0';    
+                    table_entry->viewOID_len = 0;
+                }
                 break;
             }
         }
@@ -20804,46 +20923,21 @@ viewConfigTable_handler(
                 switch (*request->requestvb->val.integer) {
                 case RS_CREATEANDGO:
                     table_entry->valid = 1;
-                    // Fall-through  
-                case RS_ACTIVE: {
-                    table_entry->viewConfigTableRowStatus = RS_ACTIVE; 
-                     
-                    // Only create a new row if needed
-                    struct viewConfigTable_entry *table_row = NULL;
-                    
-                    // Avoid duplicate creation if it already exists
-                    if (!table_entry->created_in_commit) {
-                        table_row = viewConfigTable_createEntry(
-                            *table_info->indexes->val.integer,
-                            table_entry->viewName,
-                            table_entry->viewType,
-                            table_entry->viewOID
-                        );
-                    
-                        if (!table_row) {
-                            netsnmp_set_request_error(reqinfo, request, SNMP_ERR_RESOURCEUNAVAILABLE);
-                            return SNMP_ERR_NOERROR;
-                        }
-                    
-                        // Save the pointer so it can be freed in UNDO or CLEANUP
-                        request->parent_data = (void *)table_row;
-                        table_entry->created_in_commit = 1;
-                    }
-                    
-                    // Insert context for further processing
-                    if (table_row) {
-                        netsnmp_insert_iterator_context(request, table_row);
-                    }
+                    table_entry->viewConfigTableRowStatus = RS_ACTIVE;
                     break;
-                }
-
                 case RS_CREATEANDWAIT:
                     table_entry->valid = 1;
-                    // Fall-through  
+                    table_entry->viewConfigTableRowStatus = RS_NOTINSERVICE;
+                    break;
+	    
+                case RS_ACTIVE:
+                    table_entry->viewConfigTableRowStatus = RS_ACTIVE;
+                    break;
+	    
                 case RS_NOTINSERVICE:
                     table_entry->viewConfigTableRowStatus = RS_NOTINSERVICE;
                     break;
-
+	    
                 case RS_DESTROY:
                     viewConfigTable_removeEntry(table_entry);
                     break;
@@ -20852,8 +20946,6 @@ viewConfigTable_handler(
         }
         // ✅ Write to persistent storage
         save_viewConfigTable();
-        //run_times++;
-        //snmp_log(LOG_INFO, "SNMP write handler mode: %d\n, runtimes = %d", reqinfo->mode, run_times);
         break;
     }
     return SNMP_ERR_NOERROR;
@@ -20861,7 +20953,7 @@ viewConfigTable_handler(
 
 void save_viewConfigTable(void) {
     MYSQL mysql;
-    char query[128];
+    char query[256];
     mysql_init(&mysql);
     if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
     {
@@ -20873,7 +20965,8 @@ void save_viewConfigTable(void) {
     while (entry != NULL) {
         if (entry->valid) {
             snprintf(query, sizeof(query),
-                 "UPDATE snmpv3_view SET name = '%s', type = %d, oid = '%s' WHERE id=%ld",entry->viewName, entry->viewType, entry->viewOID, entry->viewConfigIndex);                                        
+                 "UPDATE snmpv3_view SET name = '%s', type = %d, oid = '%s' WHERE id=%ld",
+                 entry->viewName, entry->viewType, entry->viewOID, entry->viewConfigIndex);                                        
             if (mysql_query(&mysql, query)) {
                mysql_close(&mysql); 
                return;
@@ -20967,10 +21060,10 @@ populate_userConfigTable() {
     MYSQL_ROW row;
     struct userConfigTable_entry *entry = NULL;
     
-    snmp_log(LOG_INFO, "populate_userConfigTable: Starting population process.\n");
+    //snmp_log(LOG_INFO, "populate_userConfigTable: Starting population process.\n");
 
     // Step 1: Clear existing entries
-    snmp_log(LOG_INFO, "populate_userConfigTable: Clearing existing entries.\n");
+    //snmp_log(LOG_INFO, "populate_userConfigTable: Clearing existing entries.\n");
     free_userConfigTable_list();
 
     mysql_init(&mysql);
@@ -21006,7 +21099,7 @@ populate_userConfigTable() {
     while ((row = mysql_fetch_row(res)) != NULL) {
         entry = SNMP_MALLOC_TYPEDEF(struct userConfigTable_entry);
         if (entry == NULL) {
-            snmp_log(LOG_ERR, "populate_userConfigTable: Memory allocation failed for new entry.\n");
+            //snmp_log(LOG_ERR, "populate_userConfigTable: Memory allocation failed for new entry.\n");
             break;
         }
 
@@ -21033,7 +21126,7 @@ populate_userConfigTable() {
         //snmp_log(LOG_INFO, "populate_userConfigTable: Added entry with userConfigIndex=%ld, usmUser=%s\n",
         //         entry->userConfigIndex, entry->usmUser);
 
-        entry = NULL; // Reset entry for next iteration
+        //entry = NULL; // Reset entry for next iteration
     }
 
     mysql_free_result(res);
@@ -21042,132 +21135,206 @@ populate_userConfigTable() {
     //snmp_log(LOG_INFO, "populate_userConfigTable: Finished populating userConfigTable.\n");
 }
 
+// Check for existing usmUser
+struct userConfigTable_entry *find_entry_by_username(const char *usmUser) {
+    struct userConfigTable_entry *entry = userConfigTable_head;
+    while (entry) {
+        if (strcmp(entry->usmUser, usmUser) == 0) return entry;
+        entry = entry->next;
+    }
+    return NULL;
+}
+
+// Check for existing ipIndex
+struct userConfigTable_entry *find_entry_by_usm_index(int userConfigIndex) {
+    struct userConfigTable_entry *entry = userConfigTable_head;
+    while (entry) {
+        if (entry->userConfigIndex == userConfigIndex) return entry;
+        entry = entry->next;
+    }
+    return NULL;
+}
 
 
+int get_next_available_user_id(void) {
+    int max_id = 0;
+    struct userConfigTable_entry *entry = userConfigTable_head;
 
-// create a new row in the (unsorted) table 
+    for (entry = userConfigTable_head; entry != NULL; entry = entry->next) {
+        if (entry->userConfigIndex > max_id) {
+            max_id = entry->userConfigIndex;
+        }
+    }
+    return max_id + 1;
+}
+
 struct userConfigTable_entry *
-userConfigTable_createEntry(
-                 long  userConfigIndex,
-                 char  *usmUser,
-                 long accessControl,
-                 long authAlgorithm,
-                 char *authPassword,
-                 long privacyAlgorithm,
-                 char *privacyPassword,
-                 long securityLevel,
-                 char *viewArray
-                ) {
-    struct userConfigTable_entry *entry = NULL;
-
-    entry = SNMP_MALLOC_TYPEDEF(struct userConfigTable_entry);
-    if (!entry)
-        return NULL; // Memory allocation failed, return NULL
-
-    entry->userConfigIndex = userConfigIndex;
+userConfigTable_createEntry() {
     
-    // Safe string copying
-    snprintf(entry->usmUser, sizeof(entry->usmUser), "%s", usmUser ? usmUser : "");
-    entry->usmUser_len = strlen(entry->usmUser);
-
-    entry->accessControl = accessControl;
-    entry->authAlgorithm = authAlgorithm;
-
-    snprintf(entry->authPassword, sizeof(entry->authPassword), "%s", authPassword? authPassword: "");
-    entry->authPassword_len = strlen(entry->authPassword);
-
-    entry->privacyAlgorithm = privacyAlgorithm;
-
-    snprintf(entry->privacyPassword, sizeof(entry->privacyPassword), "%s", privacyPassword? privacyPassword : "");
-    entry->privacyPassword_len = strlen(entry->privacyPassword);
-
-    entry->securityLevel = securityLevel;
-
-    snprintf(entry->viewArray, sizeof(entry->viewArray), "%s", viewArray? viewArray : "");
-    entry->viewArray_len = strlen(entry->viewArray);
+    struct userConfigTable_entry *entry = calloc(1, sizeof(struct userConfigTable_entry));
+    if (!entry) return NULL;
     
-    #if 0
+    entry->userConfigIndex = get_next_available_user_id();
+    //entry->userConfigIndex = userConfigIndex;
+    entry->usmUser[0] = '\0';
+    entry->usmUser_len = 0;
+    
+    entry->accessControl = 0;
+    entry->authAlgorithm = 0;
+    
+    entry->authPassword[0] = '\0';
+    entry->authPassword_len = 0;
+    
+
+    entry->privacyAlgorithm = 0;
+    
+    entry->privacyPassword[0] = '\0';
+    entry->privacyPassword_len = 0;
+    
+
+    entry->securityLevel = 0;
+    
+    entry->viewArray[0] = '\0';
+    entry->viewArray_len = 0;
+    
+
+    entry->userConfigTableRowStatus = RS_NOTINSERVICE;
+    entry->valid = 0;
+
+    // Insert at head of list
+    entry->next = userConfigTable_head;
+    userConfigTable_head = entry;
+    
     MYSQL mysql;
     MYSQL_RES *res;
     MYSQL_ROW row;
-
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-       return NULL;
-    }
     
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0)) {
+        return NULL;
+    }
+
     mysql_query(&mysql, "use smart_db;");
     
-    // Query to check row count
     if (mysql_query(&mysql, "SELECT COUNT(*) FROM snmpv3_user")) {
+        return NULL;
+    }
+    res = mysql_store_result(&mysql);
+    int count = 0;
+    
+    if ((row = mysql_fetch_row(res))) {
+        count = atoi(row[0]);
+    }
+    mysql_free_result(res);
+    
+    if (count < 10) {
+        char query[300];
+        snprintf(query, sizeof(query),
+                        "INSERT INTO snmpv3_user (id, user_name, acl, auth, auth_pass, priv, priv_pass, level, views) \
+                        VALUES (%ld, '%s', %ld, %ld, '%s', %ld, '%s', %ld, '%s')",
+                        entry->userConfigIndex,
+                        entry->usmUser,
+                        entry->accessControl,
+                        entry->authAlgorithm,
+                        entry->authPassword,
+                        entry->privacyAlgorithm,
+                        entry->privacyPassword,
+                        entry->securityLevel,
+                        entry->viewArray);
+        if (mysql_query(&mysql, query)) {
+           mysql_close(&mysql); 
+           return NULL;
+        } 
         mysql_close(&mysql);
+        return entry;
+    }
+    return NULL;
+}
+
+struct userConfigTable_entry *
+userConfigTable_createEntryByIndex(int Index) {
+    if (find_entry_by_usm_index(Index)) return NULL;  // Enforce unique index
+    
+    snmp_log(LOG_INFO, "userConfigTable_createEntryByIndex\n");
+    
+    struct userConfigTable_entry *entry = calloc(1, sizeof(struct userConfigTable_entry));
+    if (!entry) return NULL;
+    
+    entry->userConfigIndex = Index;
+    entry->usmUser[0] = '\0';
+    entry->usmUser_len = 0;
+    
+    entry->accessControl = 0;
+    entry->authAlgorithm = 0;
+    
+    entry->authPassword[0] = '\0';
+    entry->authPassword_len = 0;
+    
+    entry->privacyAlgorithm = 0;
+    
+    entry->privacyPassword[0] = '\0';
+    entry->privacyPassword_len = 0;
+    
+
+    entry->securityLevel = 0;
+    
+    entry->viewArray[0] = '\0';
+    entry->viewArray_len = 0;
+    
+
+    entry->userConfigTableRowStatus = RS_NOTINSERVICE;
+    entry->valid = 0;
+
+    // Insert at head of list
+    entry->next = userConfigTable_head;
+    userConfigTable_head = entry;
+    
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+    
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0)) {
+        return NULL;
+    }
+
+    mysql_query(&mysql, "use smart_db;");
+    
+    if (mysql_query(&mysql, "SELECT COUNT(*) FROM snmpv3_user")) {
         return NULL;
     }
     
     res = mysql_store_result(&mysql);
-    if (res == NULL) {
-        mysql_close(&mysql);
-        return NULL;
+    int count = 0;
+    
+    if ((row = mysql_fetch_row(res))) {
+        count = atoi(row[0]);
     }
-
-    // Fetch row count
-    row = mysql_fetch_row(res);
-    int row_count = atoi(row[0]);
     mysql_free_result(res);
-
-    // Check the condition
-    if (row_count < 0 || row_count >= 10) {
-        mysql_close(&mysql);
-        SNMP_FREE(entry);
-        return NULL;      
-    }
+    snmp_log(LOG_INFO, "userConfigTable_createEntryByIndex\n");
     
-    // Dynamically allocate query buffer
-    char *query = (char *)malloc(1024);
-    if (!query) {
+    if (count < 10) {
+        char query[300];
+        snprintf(query, sizeof(query),
+                        "INSERT INTO snmpv3_user (id, user_name, acl, auth, auth_pass, priv, priv_pass, level, views) \
+                        VALUES (%ld, '%s', %ld, %ld, '%s', %ld, '%s', %ld, '%s')",
+                        entry->userConfigIndex,
+                        entry->usmUser,
+                        entry->accessControl,
+                        entry->authAlgorithm,
+                        entry->authPassword,
+                        entry->privacyAlgorithm,
+                        entry->privacyPassword,
+                        entry->securityLevel,
+                        entry->viewArray);
+        if (mysql_query(&mysql, query)) {
+           mysql_close(&mysql); 
+           return NULL;
+        } 
         mysql_close(&mysql);
-        SNMP_FREE(entry);
-        return NULL;
+        return entry;
     }
-    
-    snprintf(query, 1024,
-        "INSERT INTO snmpv3_user "
-        "(id, user_name, acl, auth, auth_pass, priv, priv_pass, level, views) "
-        "VALUES (%ld, '%s', %ld, %ld, '%s', %ld, '%s', %ld, '%s') "
-        "ON DUPLICATE KEY UPDATE "
-        "user_name = VALUES(user_name), "
-        "acl = VALUES(acl), "
-        "auth = VALUES(auth), "
-        "auth_pass = VALUES(auth_pass), "
-        "priv = VALUES(priv), "
-        "priv_pass = VALUES(priv_pass), "
-        "level = VALUES(level), "
-        "views = VALUES(views);",
-        entry->userConfigIndex,
-        entry->usmUser,
-        entry->accessControl,
-        entry->authAlgorithm,
-        entry->authPassword,
-        entry->privacyAlgorithm,
-        entry->privacyPassword,
-        entry->securityLevel,
-        entry->viewArray
-    );
-    
-    if (mysql_query(&mysql, query)) {
-        free(query);
-        mysql_close(&mysql);
-        SNMP_FREE(entry);
-        return NULL;
-    }
-    free(query);
-    mysql_close(&mysql);
-    #endif
-    // ✅ Only insert into linked list when DB insert succeeded
-    entry->next = userConfigTable_head;
-    userConfigTable_head = entry;
-    return entry;
+    return NULL;
 }
 
 // remove a row from the table 
@@ -21258,19 +21425,14 @@ userConfigTable_handler(
     netsnmp_table_request_info *table_info;
     struct userConfigTable_entry          *table_entry;
     struct userConfigTable_entry   *table_row;
-    //static int initialized = 0;
     int ret;
-
-    //snmp_log(LOG_INFO, "userConfigTable_handler\n");
+    
+    static char temp_user[50];
+    static int temp_index = -1;
 
     switch (reqinfo->mode) {
          // Read-support (also covers GetNext requests)
     case MODE_GET:
-        //if (!initialized) {
-        //    populate_userConfigTable();  // This will populate from static config or file
-        //    initialized = 1;
-        //}
-        //snmp_log(LOG_INFO, "userConfigTable_handler:after populate_userConfigTable\n");
         for (request=requests; request; request=request->next) {
             table_entry = (struct userConfigTable_entry *)
                               netsnmp_extract_iterator_context(request);
@@ -21416,10 +21578,6 @@ userConfigTable_handler(
 
          // Write-support
     case MODE_SET_RESERVE1:
-        //if (!initialized) {
-        //    populate_userConfigTable();  // This will populate from static config or file
-        //    initialized = 1;
-        //}
         for (request=requests; request; request=request->next) {
             table_entry = (struct userConfigTable_entry *)
                               netsnmp_extract_iterator_context(request);
@@ -21427,7 +21585,6 @@ userConfigTable_handler(
     
             switch (table_info->colnum) {
             case COLUMN_USERCONFIGINDEX:
-                // or possibly 'netsnmp_check_vb_int_range' 
                 ret = netsnmp_check_vb_int( request->requestvb );
                 if ( ret != SNMP_ERR_NOERROR ) {
                     netsnmp_set_request_error( reqinfo, request, ret );
@@ -21435,7 +21592,6 @@ userConfigTable_handler(
                 }
                 break;
             case COLUMN_USMUSER:
-	        // or possibly 'netsnmp_check_vb_type_and_size'
                 ret = netsnmp_check_vb_type_and_max_size(
                           request->requestvb, ASN_OCTET_STR, sizeof(table_entry->usmUser));
                 if ( ret != SNMP_ERR_NOERROR ) {
@@ -21444,7 +21600,6 @@ userConfigTable_handler(
                 }
                 break;
             case COLUMN_ACCESSCONTROL:
-                // or possibly 'netsnmp_check_vb_int_range'
                 ret = netsnmp_check_vb_int( request->requestvb );
                 if ( ret != SNMP_ERR_NOERROR ) {
                     netsnmp_set_request_error( reqinfo, request, ret );
@@ -21452,7 +21607,6 @@ userConfigTable_handler(
                 }
                 break;
             case COLUMN_SECURITYLEVEL:
-                // or possibly 'netsnmp_check_vb_int_range'
                 ret = netsnmp_check_vb_int( request->requestvb );
                 if ( ret != SNMP_ERR_NOERROR ) {
                     netsnmp_set_request_error( reqinfo, request, ret );
@@ -21460,7 +21614,6 @@ userConfigTable_handler(
                 }
                 break;
             case COLUMN_AUTHALGORITHM:
-                // or possibly 'netsnmp_check_vb_int_range' 
                 ret = netsnmp_check_vb_int( request->requestvb );
                 if ( ret != SNMP_ERR_NOERROR ) {
                     netsnmp_set_request_error( reqinfo, request, ret );
@@ -21468,7 +21621,6 @@ userConfigTable_handler(
                 }
                 break;
             case COLUMN_AUTHPASSWORD:
-	        // or possibly 'netsnmp_check_vb_type_and_size' 
                 ret = netsnmp_check_vb_type_and_max_size(
                           request->requestvb, ASN_OCTET_STR, sizeof(table_entry->authPassword));
                 if ( ret != SNMP_ERR_NOERROR ) {
@@ -21477,7 +21629,6 @@ userConfigTable_handler(
                 }
                 break;
             case COLUMN_PRIVACYALGORITHM:
-               // or possibly 'netsnmp_check_vb_int_range' 
                 ret = netsnmp_check_vb_int( request->requestvb );
                 if ( ret != SNMP_ERR_NOERROR ) {
                     netsnmp_set_request_error( reqinfo, request, ret );
@@ -21485,7 +21636,6 @@ userConfigTable_handler(
                 }
                 break;
             case COLUMN_PRIVACYPASSWORD:
-	        // or possibly 'netsnmp_check_vb_type_and_size' 
                 ret = netsnmp_check_vb_type_and_max_size(
                           request->requestvb, ASN_OCTET_STR, sizeof(table_entry->privacyPassword));
                 if ( ret != SNMP_ERR_NOERROR ) {
@@ -21494,7 +21644,6 @@ userConfigTable_handler(
                 }
                 break;
             case COLUMN_VIEWARRAY:
-	        // or possibly 'netsnmp_check_vb_type_and_size' 
                 ret = netsnmp_check_vb_type_and_max_size(
                           request->requestvb, ASN_OCTET_STR, sizeof(table_entry->viewArray));
                 if ( ret != SNMP_ERR_NOERROR ) {
@@ -21523,24 +21672,87 @@ userConfigTable_handler(
             table_info = netsnmp_extract_table_info(request);
             table_entry = (struct userConfigTable_entry *)
                               netsnmp_extract_iterator_context(request);
-        
-            if (table_info->colnum == COLUMN_USERCONFIGTABLEROWSTATUS &&
-                (!table_entry || !table_entry->valid)) {
-        
+            switch (table_info->colnum) {
+            case COLUMN_USERCONFIGINDEX:
+                snmp_log(LOG_INFO, "COLUMN_USERCONFIGINDEX\n");
+                table_entry = userConfigTable_createEntryByIndex(*request->requestvb->val.integer);
+                if (!table_entry) {
+                    netsnmp_set_request_error(reqinfo, request, SNMP_ERR_NOCREATION);
+                    return SNMP_ERR_NOERROR;
+                }
+                table_entry->created_in_commit = 1;
+                table_entry->valid = 0; // Will become valid in COMMIT
+                
+                break;
+            case COLUMN_USMUSER:
+                memset( temp_user, 0, sizeof(temp_user));
+	            memcpy( temp_user, request->requestvb->val.string, request->requestvb->val_len);
+                if (find_entry_by_username(temp_user)) {
+                    netsnmp_set_request_error(reqinfo, request, SNMP_ERR_BADVALUE);
+                    return SNMP_ERR_NOERROR;    
+                }
+                break;
+            case COLUMN_ACCESSCONTROL:
+                if (*request->requestvb->val.integer > 1 || *request->requestvb->val.integer < 0) {
+                    netsnmp_set_request_error(reqinfo, request, SNMP_ERR_BADVALUE);
+                    return SNMP_ERR_NOERROR;    
+                }
+                break;
+            case COLUMN_SECURITYLEVEL:
+                if (*request->requestvb->val.integer > 2 || *request->requestvb->val.integer < 0) {
+                    netsnmp_set_request_error(reqinfo, request, SNMP_ERR_BADVALUE);
+                    return SNMP_ERR_NOERROR;    
+                }
+                break;
+            case COLUMN_AUTHALGORITHM:
+                if (*request->requestvb->val.integer > 1 || *request->requestvb->val.integer < 0) {
+                    netsnmp_set_request_error(reqinfo, request, SNMP_ERR_BADVALUE);
+                    return SNMP_ERR_NOERROR;    
+                }
+                break;
+            case COLUMN_AUTHPASSWORD:
+                if (request->requestvb->val_len > 249) {
+                    netsnmp_set_request_error(reqinfo, request, SNMP_ERR_BADVALUE);
+                    return SNMP_ERR_NOERROR;    
+                }
+                break;
+            case COLUMN_PRIVACYALGORITHM:
+                if (*request->requestvb->val.integer > 1 || *request->requestvb->val.integer < 0) {
+                    netsnmp_set_request_error(reqinfo, request, SNMP_ERR_BADVALUE);
+                    return SNMP_ERR_NOERROR;    
+                }
+                break;
+            case COLUMN_PRIVACYPASSWORD:
+                if (request->requestvb->val_len > 249) {
+                    netsnmp_set_request_error(reqinfo, request, SNMP_ERR_BADVALUE);
+                    return SNMP_ERR_NOERROR;    
+                }
+                break;
+            case COLUMN_VIEWARRAY:
+                if (request->requestvb->val_len > 99) {
+                    netsnmp_set_request_error(reqinfo, request, SNMP_ERR_BADVALUE);
+                    return SNMP_ERR_NOERROR;    
+                }
+                break;
+            case COLUMN_USERCONFIGTABLEROWSTATUS:
                 int rowstatus = *request->requestvb->val.integer;
                 if (rowstatus == RS_CREATEANDGO || rowstatus == RS_CREATEANDWAIT) {
-                    table_entry = userConfigTable_createEntry(
-                        *table_info->indexes->val.integer,
-                        "", 0, 0, "", 0, "", 0, "" // Fill defaults, update in ACTION
-                    );
+                    table_entry = userConfigTable_createEntry();
                     if (!table_entry) {
-                        netsnmp_set_request_error(reqinfo, request, SNMP_ERR_RESOURCEUNAVAILABLE);
+                        netsnmp_set_request_error(reqinfo, request, SNMP_ERR_NOCREATION);
                         return SNMP_ERR_NOERROR;
                     }
-        
+				
+                    table_entry->valid = 0; // Will become valid in COMMIT
                     netsnmp_insert_iterator_context(request, table_entry);
                 }
+                break;
+            default:
+                netsnmp_set_request_error( reqinfo, request,
+                                           SNMP_ERR_NOTWRITABLE );
+                return SNMP_ERR_NOERROR;
             }
+            
         }
         break;
 
@@ -21571,15 +21783,9 @@ userConfigTable_handler(
     
             switch (table_info->colnum) {
             case COLUMN_USERCONFIGINDEX:
-                //table_entry->old_userConfigIndex = table_entry->userConfigIndex;
                 table_entry->userConfigIndex     = *request->requestvb->val.integer;
                 break;
             case COLUMN_USMUSER:
-                //memcpy( table_entry->old_usmUser,
-                //        table_entry->usmUser,
-                //        sizeof(table_entry->usmUser));
-                //table_entry->old_usmUser_len =
-                //        table_entry->usmUser_len;
                 memset( table_entry->usmUser, 0,
                         sizeof(table_entry->usmUser));
                 memcpy( table_entry->usmUser,
@@ -21601,11 +21807,6 @@ userConfigTable_handler(
                 table_entry->authAlgorithm     = *request->requestvb->val.integer;
                 break;
             case COLUMN_AUTHPASSWORD:
-                //memcpy( table_entry->old_authPassword,
-                //        table_entry->authPassword,
-                //        sizeof(table_entry->authPassword));
-                //table_entry->old_authPassword_len =
-                //        table_entry->authPassword_len;
                 memset( table_entry->authPassword, 0,
                         sizeof(table_entry->authPassword));
                 memcpy( table_entry->authPassword,
@@ -21615,15 +21816,9 @@ userConfigTable_handler(
                         request->requestvb->val_len;
                 break;
             case COLUMN_PRIVACYALGORITHM:
-                //table_entry->old_privacyAlgorithm = table_entry->privacyAlgorithm;
                 table_entry->privacyAlgorithm     = *request->requestvb->val.integer;
                 break;
             case COLUMN_PRIVACYPASSWORD:
-                //memcpy( table_entry->old_privacyPassword,
-                //        table_entry->privacyPassword,
-                //        sizeof(table_entry->privacyPassword));
-                //table_entry->old_privacyPassword_len =
-                //        table_entry->privacyPassword_len;
                 memset( table_entry->privacyPassword, 0,
                         sizeof(table_entry->privacyPassword));
                 memcpy( table_entry->privacyPassword,
@@ -21633,11 +21828,6 @@ userConfigTable_handler(
                         request->requestvb->val_len;
                 break;
             case COLUMN_VIEWARRAY:
-                //memcpy( table_entry->old_viewArray,
-                //        table_entry->viewArray,
-                //        sizeof(table_entry->viewArray));
-                //table_entry->old_viewArray_len =
-                //        table_entry->viewArray_len;
                 memset( table_entry->viewArray, 0,
                         sizeof(table_entry->viewArray));
                 memcpy( table_entry->viewArray,
@@ -21678,52 +21868,27 @@ userConfigTable_handler(
                 switch (*request->requestvb->val.integer) {
                 case RS_CREATEANDGO:
                     table_entry->valid = 1;
-                    // Fall-through 
-                case RS_ACTIVE:
-                    table_entry->userConfigTableRowStatus = RS_ACTIVE; 
-                     
-                    // Only create a new row if needed
-                    struct userConfigTable_entry *table_row = NULL;
-                    
-                    // Avoid duplicate creation if it already exists
-                    if (!table_entry->created_in_commit) {
-                        table_row = userConfigTable_createEntry(
-                                *table_info->indexes->val.integer,
-                                table_entry->usmUser,
-                                table_entry->accessControl,
-                                table_entry->authAlgorithm,
-                                table_entry->authPassword,
-                                table_entry->privacyAlgorithm,
-                                table_entry->privacyPassword,
-                                table_entry->securityLevel,
-                                table_entry->viewArray
-                            );
-                        if (!table_row) {
-                            netsnmp_set_request_error(reqinfo, request, SNMP_ERR_RESOURCEUNAVAILABLE);
-                            return SNMP_ERR_NOERROR;
-                        }
-                    
-                        // Save the pointer so it can be freed in UNDO or CLEANUP
-                        request->parent_data = (void *)table_row;
-                        table_entry->created_in_commit = 1;
-                    }
-                        
-                    // Insert context for further processing
-                    if (table_row) {
-                        netsnmp_insert_iterator_context(request, table_row);
-                    }
+                    table_entry->userConfigTableRowStatus = RS_ACTIVE;
                     break;
-
+	    
                 case RS_CREATEANDWAIT:
                     table_entry->valid = 1;
-                    // Fall-through 
+                    table_entry->userConfigTableRowStatus = RS_NOTINSERVICE;
+                    break;
+	    
+                case RS_ACTIVE:
+                    table_entry->userConfigTableRowStatus = RS_ACTIVE;
+                    break;
+	    
                 case RS_NOTINSERVICE:
                     table_entry->userConfigTableRowStatus = RS_NOTINSERVICE;
                     break;
-
+	    
                 case RS_DESTROY:
                     userConfigTable_removeEntry(table_entry);
+                    break;
                 }
+                break;
             }
         }
         // ✅ Write to persistent storage
@@ -21744,11 +21909,7 @@ void save_userConfigTable(void) {
     mysql_query(&mysql, "use smart_db;");
     
     struct userConfigTable_entry *entry = userConfigTable_head;
-    char *query = (char *)malloc(1024);
-    if (!query) {
-        mysql_close(&mysql);
-        return;
-    }
+    char query[1024];
     
     while (entry != NULL) {
         if (entry->valid) {
@@ -21853,15 +22014,6 @@ free_ipDestTable_list() {
     ipDestTable_head = NULL;
 }
 
-struct ipDestTable_entry *find_entry_by_ip(const char *ip) {
-    struct ipDestTable_entry *entry = ipDestTable_head;
-    while (entry) {
-        if (strcmp(entry->ipDestination, ip) == 0) return entry;
-        entry = entry->next;
-    }
-    return NULL;
-}
-
 void 
 populate_ipDestTable() {
     MYSQL mysql;
@@ -21909,8 +22061,9 @@ populate_ipDestTable() {
         
         entry->ipDestTableRowStatus = RS_ACTIVE;
         entry->valid = 1;
+        entry->created_in_commit = 1;
 
-        DEBUGMSGTL(("input8ch", "Loaded entry: IP=%s id=%d\n", entry->ipDestination, entry->ipIndex));
+        //DEBUGMSGTL(("input8ch", "Loaded entry: IP=%s id=%d\n", entry->ipDestination, entry->ipIndex));
 
         // Insert the new entry at the head
         entry->next = ipDestTable_head;
@@ -21922,25 +22075,147 @@ populate_ipDestTable() {
     mysql_close(&mysql);
 }
 
+// Check for existing ipDestination
+struct ipDestTable_entry *find_entry_by_ip(const char *ip) {
+    struct ipDestTable_entry *entry = ipDestTable_head;
+    while (entry) {
+        if (strcmp(entry->ipDestination, ip) == 0) return entry;
+        entry = entry->next;
+    }
+    return NULL;
+}
 
-struct ipDestTable_entry *ipDestTable_createEntry(
-       long  ipIndex,
-       const char *ip) {
-    //if (find_entry_by_ip(ip)) return NULL; // Enforce uniqueness
+// Check for existing ipIndex
+struct ipDestTable_entry *find_entry_by_index(int ipIndex) {
+    struct ipDestTable_entry *entry = ipDestTable_head;
+    while (entry) {
+        if (entry->ipIndex == ipIndex) return entry;
+        entry = entry->next;
+    }
+    return NULL;
+}
 
-    struct ipDestTable_entry *entry = SNMP_MALLOC_TYPEDEF(struct ipDestTable_entry);
+
+// Create a new entry, ensuring uniqueness for both IP and index
+int get_next_available_id(void) {
+    int max_id = 0;
+    struct ipDestTable_entry *entry = ipDestTable_head;
+
+    for (entry = ipDestTable_head; entry != NULL; entry = entry->next) {
+        if (entry->ipIndex > max_id) {
+            max_id = entry->ipIndex;
+        }
+    }
+    return max_id + 1;
+}
+
+// Create a new entry, ensuring uniqueness for both IP and index
+struct ipDestTable_entry *
+ipDestTable_createEntry() {
+    
+    struct ipDestTable_entry *entry = calloc(1, sizeof(struct ipDestTable_entry));
+    if (!entry) return NULL;
+    
+    entry->ipIndex = get_next_available_id();
+   
+    entry->ipDestination[0] = '\0';
+    entry->ipDestination_len = 0;
+
+    entry->ipDestTableRowStatus = RS_NOTINSERVICE;
+    entry->valid = 0;
+
+    // Insert at head of list
+    entry->next = ipDestTable_head;
+    ipDestTable_head = entry;
+    
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+    
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0)) {
+        return NULL;
+    }
+
+    mysql_query(&mysql, "use smart_db;");
+    
+    if (mysql_query(&mysql, "SELECT COUNT(*) FROM pub_allowed_ip")) {
+        return NULL;
+    }
+    
+    int count = 0;
+    res = mysql_store_result(&mysql);
+    if ((row = mysql_fetch_row(res))) {
+        count = atoi(row[0]);
+    }
+    mysql_free_result(res);
+
+    if (count < 10) {
+        char query[128];
+        snprintf(query, sizeof(query),
+                        "INSERT INTO pub_allowed_ip (id, ip) VALUES (%ld, '%s')",
+                        entry->ipIndex, entry->ipDestination);
+        if (mysql_query(&mysql, query)) {
+           mysql_close(&mysql); 
+           return NULL;
+        } 
+        mysql_close(&mysql);
+        return entry;
+    }
+    return NULL;
+}
+
+// Create a new entry, ensuring uniqueness for both IP and index
+struct ipDestTable_entry *
+ipDestTable_createEntryByIndex(int ipIndex) {
+    if (find_entry_by_index(ipIndex)) return NULL;  // Enforce unique index
+    struct ipDestTable_entry *entry = calloc(1, sizeof(struct ipDestTable_entry));
     if (!entry) return NULL;
     
     entry->ipIndex = ipIndex;
-    snprintf(entry->ipDestination, sizeof(entry->ipDestination), "%s", ip? ip : "");
-    entry->ipDestination_len = strlen(entry->ipDestination);
-    entry->ipDestTableRowStatus = RS_ACTIVE;
-    entry->valid = 1;
+    entry->ipDestination[0] = '\0';
+    entry->ipDestination_len = 0;
+    entry->ipDestTableRowStatus = RS_NOTINSERVICE;
+    entry->valid = 0;
 
+    // Insert at head of list
     entry->next = ipDestTable_head;
     ipDestTable_head = entry;
+    
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+    
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0)) {
+        return NULL;
+    }
 
-    return entry;
+    mysql_query(&mysql, "use smart_db;");
+    int count = 0;
+    
+    if (mysql_query(&mysql, "SELECT COUNT(*) FROM pub_allowed_ip")) {
+        return NULL;
+    }
+    res = mysql_store_result(&mysql);
+    if ((row = mysql_fetch_row(res))) {
+        count = atoi(row[0]);
+    }
+    mysql_free_result(res);
+
+    if (count < 10) {
+        char query[128];
+        snprintf(query, sizeof(query),
+                        "INSERT INTO pub_allowed_ip (id, ip) VALUES (%ld, '%s')",
+                        entry->ipIndex,entry->ipDestination);
+        if (mysql_query(&mysql, query)) {
+           mysql_close(&mysql); 
+           return NULL;
+        } 
+        mysql_close(&mysql);
+        return entry;
+    }
+    return NULL;
 }
 
 
@@ -22043,19 +22318,14 @@ ipDestTable_handler(
     netsnmp_table_request_info *table_info;
     struct ipDestTable_entry   *table_entry;
     struct ipDestTable_entry   *table_row;
-    static int initialized = 0;
     int ret;
-
-    //snmp_log(LOG_INFO, "ipDestTable_handler\n");
+    
+    static char temp_ip[64];
+    static int temp_index = -1;
 
     switch (reqinfo->mode) {
          // Read-support (also covers GetNext requests)
     case MODE_GET:
-        //if (!initialized) {
-        //    populate_ipDestTable();  // This will populate from static config or file
-        //    initialized = 1;
-        //}
-        //snmp_log(LOG_INFO, "ipDestTable_handler:after populate_ipDestTable\n");
         for (request=requests; request; request=request->next) {
             table_entry = (struct ipDestTable_entry *) netsnmp_extract_iterator_context(request);
             if (!table_entry) {
@@ -22064,20 +22334,15 @@ ipDestTable_handler(
             }
             table_info  =     netsnmp_extract_table_info(      request);
             
-            //snmp_log(LOG_INFO, "Requested colnum: %d\n", table_info->colnum);
-            //snmp_log(LOG_INFO, "Request OID: ");
-            //print_objid(request->requestvb->name, request->requestvb->name_length);
-            //snmp_log(LOG_INFO, "\n");
-            
             switch (table_info->colnum) {
             case COLUMN_IPINDEX:
-                snmp_log(LOG_INFO, "ipIndex: %d\n", table_entry->ipIndex);
+                //snmp_log(LOG_INFO, "ipIndex: %d\n", table_entry->ipIndex);
                 snmp_set_var_typed_value(request->requestvb, ASN_INTEGER,
                                          (u_char*)&table_entry->ipIndex,
                                          sizeof(table_entry->ipIndex));                            
                 break;
             case COLUMN_IPDESTINATION:
-                snmp_log(LOG_INFO, "ipDest: %s, len = %d\n", table_entry->ipDestination, table_entry->ipDestination_len);
+                //snmp_log(LOG_INFO, "ipDest: %s, len = %d\n", table_entry->ipDestination, table_entry->ipDestination_len);
                 if (table_entry->ipDestination_len == 0 || !table_entry->ipDestination) {
                     // Send an empty string to SNMP client
                     static const char empty_str[] = "";
@@ -22101,16 +22366,10 @@ ipDestTable_handler(
                 break;
             }
         }
-        //initialized = 0;
-        //snmp_log(LOG_INFO, "userConfigTable_handler: GET DONE");
         break;
 
          // Write-support
     case MODE_SET_RESERVE1:
-        //if (!initialized) {
-        //    populate_ipDestTable();  // This will populate from static config or file
-        //    initialized = 1;
-        //}
         for (request=requests; request; request=request->next) {
             table_entry = (struct ipDestTable_entry *)
                               netsnmp_extract_iterator_context(request);
@@ -22131,6 +22390,10 @@ ipDestTable_handler(
                           request->requestvb, ASN_OCTET_STR, sizeof(table_entry->ipDestination));
                 if ( ret != SNMP_ERR_NOERROR ) {
                     netsnmp_set_request_error( reqinfo, request, ret );
+                    return SNMP_ERR_NOERROR;
+                }
+                if (!valid_ip_address(request->requestvb->val.string)) {
+                    netsnmp_set_request_error(reqinfo, request, SNMP_ERR_BADVALUE);
                     return SNMP_ERR_NOERROR;
                 }
                 break;
@@ -22155,24 +22418,47 @@ ipDestTable_handler(
             table_info = netsnmp_extract_table_info(request);
             table_entry = (struct ipDestTable_entry *)
                               netsnmp_extract_iterator_context(request);
-        
-            if (table_info->colnum == COLUMN_IPDESTROWSTATUS &&
-                (!table_entry || !table_entry->valid)) {
-        
+			
+            switch (table_info->colnum) {
+            case COLUMN_IPINDEX:
+                //temp_index  = *request->requestvb->val.integer;
+                //table_entry = ipDestTable_createEntryByIndex(temp_index);
+                //if (!table_entry) {
+                //    netsnmp_set_request_error(reqinfo, request, SNMP_ERR_NOCREATION);
+                //    return SNMP_ERR_NOERROR;
+                //}
+                //table_entry->created_in_commit = 1;
+                //table_entry->valid = 0; // Will become valid in COMMIT
+                break;
+            case COLUMN_IPDESTINATION:
+                memset( temp_ip, 0, sizeof(temp_ip));
+	            memcpy( temp_ip, request->requestvb->val.string, request->requestvb->val_len);
+                if (find_entry_by_ip(temp_ip)) {
+                    netsnmp_set_request_error(reqinfo, request, SNMP_ERR_BADVALUE);
+                    return SNMP_ERR_NOERROR;    
+                }
+                break;
+            case COLUMN_IPDESTROWSTATUS:
                 int rowstatus = *request->requestvb->val.integer;
+                
                 if (rowstatus == RS_CREATEANDGO || rowstatus == RS_CREATEANDWAIT) {
-                    table_entry = ipDestTable_createEntry(
-                        *table_info->indexes->val.integer,
-                        ""
-                    );
+                    // Create a new entry
+                    //snmp_log(LOG_INFO, "ipDestTable_createEntry 1\n");
+                    table_entry = ipDestTable_createEntry();
                     if (!table_entry) {
-                        netsnmp_set_request_error(reqinfo, request, SNMP_ERR_RESOURCEUNAVAILABLE);
+                        netsnmp_set_request_error(reqinfo, request, SNMP_ERR_NOCREATION);
                         return SNMP_ERR_NOERROR;
                     }
-        
+				
+                    table_entry->valid = 0; // Will become valid in COMMIT
                     netsnmp_insert_iterator_context(request, table_entry);
                 }
-            }
+                break;
+            default:
+                netsnmp_set_request_error( reqinfo, request,
+                                           SNMP_ERR_NOTWRITABLE );
+                return SNMP_ERR_NOERROR;
+            }			
         }
         break;
 
@@ -22203,17 +22489,18 @@ ipDestTable_handler(
     
             switch (table_info->colnum) {
             case COLUMN_IPINDEX:
-                //table_entry->old_userConfigIndex = table_entry->userConfigIndex;
                 table_entry->ipIndex     = *request->requestvb->val.integer;
                 break;
             case COLUMN_IPDESTINATION:
-                memset( table_entry->ipDestination, 0,
-                        sizeof(table_entry->ipDestination));
-                memcpy( table_entry->ipDestination,
-                        request->requestvb->val.string,
-                        request->requestvb->val_len);
-                table_entry->ipDestination_len =
-                        request->requestvb->val_len;
+                if (request->requestvb->val_len < 20) {
+                    memset( table_entry->ipDestination, 0,
+                            sizeof(table_entry->ipDestination));
+                    memcpy( table_entry->ipDestination,
+                            request->requestvb->val.string,
+                            request->requestvb->val_len);
+                    table_entry->ipDestination_len =
+                            request->requestvb->val_len;
+                }
                 break;
             }
         }
@@ -22237,13 +22524,11 @@ ipDestTable_handler(
         for (request=requests; request; request=request->next) {
             table_entry = (struct ipDestTable_entry *)
                               netsnmp_extract_iterator_context(request);
-            table_info  =     netsnmp_extract_table_info(      request);
-            
+            table_info  =     netsnmp_extract_table_info(request);
+	        //snmp_log(LOG_INFO, "Here 1\n");
             if (!table_info || !request->requestvb || request->requestvb->type != ASN_INTEGER)
                 continue;
-            snmp_log(LOG_INFO, "Requested colnum: %d\n", table_info->colnum);
-            snmp_log(LOG_INFO, "Request OID: ");
-            print_objid(request->requestvb->name, request->requestvb->name_length);
+            
             switch (table_info->colnum) {
             case COLUMN_IPDESTROWSTATUS:
                 switch (*request->requestvb->val.integer) {
@@ -22251,45 +22536,25 @@ ipDestTable_handler(
                     table_entry->valid = 1;
                     table_entry->ipDestTableRowStatus = RS_ACTIVE;
                     break;
-                    // Fall-through 
-                case RS_ACTIVE:
-                    table_entry->ipDestTableRowStatus = RS_ACTIVE; 
-                     
-                    // Avoid duplicate creation if it already exists
-                    #if 0
-                    table_row = NULL;
-                    if (!table_entry->created_in_commit) {
-                        table_row = ipDestTable_createEntry(
-                                *table_info->indexes->val.integer,
-                                table_entry->ipDestination
-                            );
-                        if (!table_row) {
-                            netsnmp_set_request_error(reqinfo, request, SNMP_ERR_RESOURCEUNAVAILABLE);
-                            return SNMP_ERR_NOERROR;
-                        }
-                    
-                        // Save the pointer so it can be freed in UNDO or CLEANUP
-                        request->parent_data = (void *)table_row;
-                        table_entry->created_in_commit = 1;
-                    }
-                    // Insert context for further processing
-                    if (table_row) {
-                        netsnmp_insert_iterator_context(request, table_row);
-                    }
-                    #endif
-                    break;
-
+	    
                 case RS_CREATEANDWAIT:
                     table_entry->valid = 1;
-                    // Fall-through 
+                    table_entry->ipDestTableRowStatus = RS_NOTINSERVICE;
+                    break;
+	    
+                case RS_ACTIVE:
+                    table_entry->ipDestTableRowStatus = RS_ACTIVE;
+                    break;
+	    
                 case RS_NOTINSERVICE:
                     table_entry->ipDestTableRowStatus = RS_NOTINSERVICE;
                     break;
-
+	    
                 case RS_DESTROY:
                     ipDestTable_removeEntry(table_entry);
                     break;
                 }
+                break;
             }
         }
         // ✅ Write to persistent storage
@@ -22302,29 +22567,57 @@ ipDestTable_handler(
 
 void save_ipDestTable(void) {
     MYSQL mysql;
-    char query[128];
+    char query[256];
     mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         return;
+    if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", NULL, 3306, NULL, 0)) {
+        return;
     }
-    mysql_query(&mysql, "use smart_db;");
-    
+    mysql_query(&mysql, "USE smart_db;");
+
     struct ipDestTable_entry *entry = ipDestTable_head;
     while (entry != NULL) {
         if (entry->valid) {
             snprintf(query, sizeof(query),
-                 "UPDATE pub_allowed_ip SET ip = '%s' WHERE id=%ld",entry->ipDestination, entry->ipIndex);                                        
+                "UPDATE pub_allowed_ip SET ip = '%s' WHERE id = %ld",
+                entry->ipDestination, entry->ipIndex);
             if (mysql_query(&mysql, query)) {
-               mysql_close(&mysql); 
-               return;
-            } 
+                mysql_close(&mysql);
+                return;
+            }
         }
-        
         entry = entry->next;
     }
     mysql_close(&mysql);
 }
+
+int valid_ip_address(const char *str) {
+    if (str == NULL) return 0;
+
+    char ip[16];
+    strncpy(ip, str, sizeof(ip));
+    ip[15] = '\0';  // Ensure null-termination
+
+    int num, dots = 0;
+    char *ptr = strtok(ip, ".");
+
+    while (ptr) {
+        // Check if each part is a number
+        for (int i = 0; ptr[i]; ++i) {
+            if (!isdigit((unsigned char)ptr[i])) return 0;
+        }
+
+        num = atoi(ptr);
+        if (num < 0 || num > 255) return 0;
+
+        ptr = strtok(NULL, ".");
+        if (ptr) dots++;
+    }
+
+    return dots == 3;
+}
+
+
+
 
 // The below code is for dynamically loadable oject 
 static int keep_running;

@@ -263,80 +263,54 @@ void check_modbus_parameters(void)
     MYSQL_RES *res;
     MYSQL_ROW row;
     int i;
-    int modbus_changed = 0;
-    int input_changed = 0;
-  
-    //static time_t checkstart = 0;
-    //static bool firsttime = true;
- 
-    //if (time(NULL) - checkstart > 2 || firsttime == true)
-    //{
-        mysql_init(&mysql);  //Before connect mysql, initialize the handler first
-        if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-        {
-            mysql_close(&mysql);  //close mysql connection
-            return;
-        }
-        mysql_query(&mysql, "use smart_db;");
-
-        //if (mysql_query(&mysql, "select modbus from updated;") == 0) 
-        //{ 
-        //    res = mysql_store_result(&mysql);
-        //    row = mysql_fetch_row(res);
-        //    if (row[0] != NULL) {
-        //        modbus_changed = atoi(row[0]);
-        //    }
-        //    mysql_free_result(res);
-        //}
-         
-        //if (modbus_changed == 1) 
-        //{
-        //    mysql_query(&mysql, "UPDATE updated SET modbus=0,input=0;");
-
-            if (mysql_query(&mysql, "select * from modbus_conf;") == 0)  //sucess return 0
-            { 
-                res = mysql_store_result(&mysql);
-                row = mysql_fetch_row(res);
-                if (row[0] != NULL) {
-                    modbus.enable = atoi(row[0]);
-                }
-                if (row[1] != NULL) {
-                    modbus.port = atoi(row[1]);
-                }
-                mysql_free_result(res);
-                //parameters_changed = 1;
-            }
-
-            if (mysql_query(&mysql, "SELECT * FROM modbus_func_conf;") == 0) // Success returns 0
-            { 
-                res = mysql_store_result(&mysql);
-                if (res)
-                {
-                    row = mysql_fetch_row(res);
-                    if (row)
-                    {
-                        int *addresses[] = {
-                            &modbus.func_1_address, &modbus.func_2_address, 
-                            &modbus.func_3_address, &modbus.func_4_address 
-                        };
-            
-                        for (int i = 0; i < 4; i++)
-                        {
-                            if (row[i * 2] != NULL) 
-                            {
-                                *addresses[i] = atoi(row[i * 2]);
-                            }
-                        }
-                    }
-                    mysql_free_result(res);
-                }
-                //parameters_changed = 1;
-            }
-            //firsttime = false;
-        //}
+    
+    mysql_init(&mysql);  //Before connect mysql, initialize the handler first
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
+    {
         mysql_close(&mysql);  //close mysql connection
-        //checkstart = time(NULL);
-    //}
+        return;
+    }
+    mysql_query(&mysql, "use smart_db;");
+
+    if (mysql_query(&mysql, "select * from modbus_conf;") == 0)  //sucess return 0
+    { 
+        res = mysql_store_result(&mysql);
+        row = mysql_fetch_row(res);
+        if (row[0] != NULL) {
+            modbus.enable = atoi(row[0]);
+        }
+        if (row[1] != NULL) {
+            modbus.port = atoi(row[1]);
+        }
+        mysql_free_result(res);
+        //parameters_changed = 1;
+    }
+
+    if (mysql_query(&mysql, "SELECT * FROM modbus_func_conf;") == 0) // Success returns 0
+    { 
+        res = mysql_store_result(&mysql);
+        if (res)
+        {
+            row = mysql_fetch_row(res);
+            if (row)
+            {
+                int *addresses[] = {
+                    &modbus.func_1_address, &modbus.func_2_address, 
+                    &modbus.func_3_address, &modbus.func_4_address 
+                };
+    
+                for (int i = 0; i < 4; i++)
+                {
+                    if (row[i * 2] != NULL) 
+                    {
+                        *addresses[i] = atoi(row[i * 2]);
+                    }
+                }
+            }
+            mysql_free_result(res);
+        }
+    }
+    mysql_close(&mysql);  //close mysql connection
 }
 
 //******************************************************************************
@@ -414,52 +388,7 @@ void modbus_server(void)
     switch (modbusstate)
     {
         case SM_PREPARE:
-            sleep(2);  ////have to wait the main app (systemd) to initilize the IO port first.
-            //modbusstate = SM_CHECK_UPDATED;
             modbusstate = SM_CREATE_SOCK;
-            //break;
-            
-        //case SM_CHECK_UPDATED:
-        //    if (parameters_changed == 1) {
-        //        parameters_changed = 0;
-        //        if (server_socket != -1) 
-        //        {
-        //            close(server_socket);
-        //            server_socket = -1;
-        //        }
-        //        
-        //        if (mb_mapping != NULL) 
-        //        {
-        //            modbus_mapping_free(mb_mapping);
-        //            mb_mapping = NULL;
-        //        }
-        //        
-        //        if (ctx != NULL) 
-        //        {
-        //            modbus_close(ctx);
-        //            modbus_free(ctx);
-        //            ctx = NULL;
-        //        }   
-        //    }
-        //
-        //    if (modbus.enable) 
-        //    {
-        //        if (server_socket == -1) 
-        //        {
-        //            modbusstate = SM_CREATE_SOCK;
-        //            dbg_printf("go to SM_CREATE_SOCK\n");
-        //        }
-        //        else 
-        //        { 
-        //            if (mb_mapping != NULL)
-        //                modbusstate = SM_ACCEPT;
-        //            else 
-        //                modbusstate = SM_SET_MB_MAPPING;
-        //        }
-        //    }
-        //    else 
-        //        modbusstate = SM_CHECK_UPDATED;
-        //    break;
 
         case SM_CREATE_SOCK:
             //  Initialize modbus TCP context
@@ -488,13 +417,8 @@ void modbus_server(void)
             }
             else 
             {
-                //fcntl(server_socket, F_SETFL, fcntl(server_socket, F_GETFL) | O_NONBLOCK); 
                 FD_ZERO(&active_fd_set);
                 FD_SET(server_socket, &active_fd_set);
-                //if (parameters_changed == 0 && mb_mapping != NULL)    
-                //    modbusstate = SM_ACCEPT;
-                //else 
-                //    modbusstate = SM_SET_MB_MAPPING;
                 modbusstate = SM_SET_MB_MAPPING;
             }
             break;
@@ -650,7 +574,6 @@ void modbus_server(void)
                     }    
                 }
             }
-            //modbusstate = SM_CHECK_UPDATED;
             modbusstate = SM_ACCEPT;
             break;
         
@@ -687,13 +610,11 @@ void modbus_server(void)
 int main(void)
 {
     
-    //dbg_printf("start Modbus server ...\n");
-    //dbg_printf("Modbus enable: %d   Port = %d\n", modbus.enable, modbus.port);
-    //dbg_printf("modbus.func_5_address: %d   modbus.func_6_address = %d\n", modbus.func_5_address, modbus.func_6_address);
     check_modbus_parameters();
     while(1) 
     { 
         modbus_server();
+        usleep(10000);
     } 
     return 0;   
 }
