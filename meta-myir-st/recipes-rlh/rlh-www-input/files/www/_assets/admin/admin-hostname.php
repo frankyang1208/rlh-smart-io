@@ -32,7 +32,8 @@ if ( isset($_POST['submit'])) { // *** name of input or input group
         $sql = "UPDATE device_hosts SET name = '$hostname';";
         $sql2 = "UPDATE updated SET hostname = 1;";
         $sql3= "INSERT INTO event_log (log_text) VALUES ('System: Configuration change submitted from web interface Hostname page')";
-                   
+        mysqli_query($con, "DELETE FROM event_log WHERE id IN (SELECT id FROM (SELECT id FROM event_log ORDER BY id ASC LIMIT 1 OFFSET 149) AS t)");
+          
         if ( mysqli_query($con, $sql) && mysqli_query($con, $sql2) && mysqli_query($con, $sql3) ) {
            // nothing
         }

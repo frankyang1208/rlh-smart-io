@@ -51,7 +51,8 @@ if (isset($_POST['submit'])) { // the form was actually submitted
     else {
         $activate_alarm = 0;
     }
-    
+    mysqli_query($con, "DELETE FROM event_log WHERE id IN (SELECT id FROM (SELECT id FROM event_log ORDER BY id ASC LIMIT 1 OFFSET 149) AS t)");
+
     $sql = "UPDATE pair_io SET 
              link = $enable_pairing, 
              pairip = '$remote_ip', 

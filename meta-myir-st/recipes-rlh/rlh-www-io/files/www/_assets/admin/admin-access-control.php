@@ -21,6 +21,7 @@ if (isset($_POST['submit'])) { // the form was actually submitted
     $sql = "UPDATE web SET radius = $enable_local_8021x;"; 
     // a configuration change was logged
     $sql2 = "INSERT INTO event_log (log_text) VALUES ('System: Configuration change submitted from web interface access-control page')";
+    mysqli_query($con, "DELETE FROM event_log WHERE id IN (SELECT id FROM (SELECT id FROM event_log ORDER BY id ASC LIMIT 1 OFFSET 149) AS t)");
 
     if ( mysqli_query($con, $sql) && mysqli_query($con, $sql2)) {
         // nothing

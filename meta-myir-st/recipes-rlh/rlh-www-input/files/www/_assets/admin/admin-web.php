@@ -71,7 +71,8 @@ if (isset($_POST['submit']) ) { // the form was actually submitted
         
             $sql  = "UPDATE updated SET web = 1;";  
             $sql2 = "INSERT INTO event_log (log_text) VALUES ('System: Configuration change submitted from web interface Web page');";
-             
+            mysqli_query($con, "DELETE FROM event_log WHERE id IN (SELECT id FROM (SELECT id FROM event_log ORDER BY id ASC LIMIT 1 OFFSET 149) AS t)");
+ 
             if ( mysqli_query($con, $sql) && mysqli_query($con, $sql2) ) {
                 $_SESSION['success_message_web'] = 'You successfully updated the web configuration.'; // *** success message
                 $_SESSION['error_message_web'] = '';  

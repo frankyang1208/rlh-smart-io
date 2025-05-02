@@ -117,8 +117,8 @@ init_input8ch(void)
     const oid trapServer2Address_oid[] =              { 1,3,6,1,4,1,38714,1,5,5,1,5 };
     const oid trapServer2Port_oid[] =                 { 1,3,6,1,4,1,38714,1,5,5,1,6 };
     const oid trapsnmpv2Community2_oid[] =            { 1,3,6,1,4,1,38714,1,5,5,1,7 };
-    const oid trapEnableSNMPv3_oid[] =                { 1,3,6,1,4,1,38714,1,5,5,2,1 };
     
+    const oid trapEnableSNMPv3_oid[] =                { 1,3,6,1,4,1,38714,1,5,5,2,1 };
     const oid trapv3ServerAddress_oid[] =             { 1,3,6,1,4,1,38714,1,5,5,2,2 };
     const oid trapv3ServerPort_oid[] =                { 1,3,6,1,4,1,38714,1,5,5,2,3 };
     const oid trapusmUser_oid[] =                     { 1,3,6,1,4,1,38714,1,5,5,2,4 };
@@ -151,18 +151,27 @@ init_input8ch(void)
     const oid inputRegistersAddress_oid[] =           { 1,3,6,1,4,1,38714,1,7,9 };
     const oid modbusExecConfig_oid[] =                { 1,3,6,1,4,1,38714,1,7,11 };
     
-    const oid enableMqttPublisher_oid[] =             { 1,3,6,1,4,1,38714,1,8,1 };
-    const oid brokerIP_oid[] =                        { 1,3,6,1,4,1,38714,1,8,2 };
-    const oid mqttPort_oid[] =                        { 1,3,6,1,4,1,38714,1,8,3 };
-    const oid clientUniqueID_oid[] =                  { 1,3,6,1,4,1,38714,1,8,4 };
-    const oid enableLoginBroker_oid[] =               { 1,3,6,1,4,1,38714,1,8,5 };
-    const oid usernameBroker_oid[] =                  { 1,3,6,1,4,1,38714,1,8,6 };
-    const oid passwordBroker_oid[] =                  { 1,3,6,1,4,1,38714,1,8,7 };
-    const oid tlsMqtt_oid[] =                         { 1,3,6,1,4,1,38714,1,8,8 };
-    const oid qosMqtt_oid[] =                         { 1,3,6,1,4,1,38714,1,8,9 };
-    const oid topicMqtt_oid[] =                       { 1,3,6,1,4,1,38714,1,8,10 };
-    const oid msgTypeMqtt_oid[] =                     { 1,3,6,1,4,1,38714,1,8,11 };
-    const oid mqttPublisherExecConfig_oid[] =         { 1,3,6,1,4,1,38714,1,8,13 };
+    const oid enableMqttBroker_oid[] =                { 1,3,6,1,4,1,38714,1,8,1,1 };
+    const oid brokerPort_oid[] =                      { 1,3,6,1,4,1,38714,1,8,1,2 };
+    const oid brokerMaxConnections_oid[] =            { 1,3,6,1,4,1,38714,1,8,1,3 };
+    const oid enableAllowAnonymous_oid[] =            { 1,3,6,1,4,1,38714,1,8,1,4 };
+    const oid usernameForLogin_oid[] =                { 1,3,6,1,4,1,38714,1,8,1,5 };
+    const oid passwordForLogin_oid[] =                { 1,3,6,1,4,1,38714,1,8,1,6 };
+    const oid enableBrokerTls_oid[] =                 { 1,3,6,1,4,1,38714,1,8,1,7 };
+    const oid mqttBrokerExecConfig_oid[] =            { 1,3,6,1,4,1,38714,1,8,1,8 };
+    
+    const oid enableMqttPublisher_oid[] =             { 1,3,6,1,4,1,38714,1,8,2,1 };
+    const oid brokerIP_oid[] =                        { 1,3,6,1,4,1,38714,1,8,2,2 };
+    const oid mqttPort_oid[] =                        { 1,3,6,1,4,1,38714,1,8,2,3 };
+    const oid clientUniqueID_oid[] =                  { 1,3,6,1,4,1,38714,1,8,2,4 };
+    const oid enableLoginBroker_oid[] =               { 1,3,6,1,4,1,38714,1,8,2,5 };
+    const oid usernameBroker_oid[] =                  { 1,3,6,1,4,1,38714,1,8,2,6 };
+    const oid passwordBroker_oid[] =                  { 1,3,6,1,4,1,38714,1,8,2,7 };
+    const oid tlsMqtt_oid[] =                         { 1,3,6,1,4,1,38714,1,8,2,8 };
+    const oid qosMqtt_oid[] =                         { 1,3,6,1,4,1,38714,1,8,2,9 };
+    const oid topicMqtt_oid[] =                       { 1,3,6,1,4,1,38714,1,8,2,10 };
+    const oid msgTypeMqtt_oid[] =                     { 1,3,6,1,4,1,38714,1,8,2,11 };
+    const oid mqttPublisherExecConfig_oid[] =         { 1,3,6,1,4,1,38714,1,8,2,13 };
     
     const oid generateCertificate_oid[] =             { 1,3,6,1,4,1,38714,1,9,1,1 };
     const oid generateHTTPSServer_oid[] =             { 1,3,6,1,4,1,38714,1,9,1,2 };
@@ -791,6 +800,47 @@ init_input8ch(void)
                                modbusExecConfig_oid, OID_LENGTH(modbusExecConfig_oid),
                                HANDLER_CAN_RWRITE
         ));
+    netsnmp_register_scalar(
+        netsnmp_create_handler_registration("enableMqttBroker", handle_enableMqttBroker,
+                               enableMqttBroker_oid, OID_LENGTH(enableMqttBroker_oid),
+                               HANDLER_CAN_RWRITE
+        ));  
+    netsnmp_register_scalar(
+        netsnmp_create_handler_registration("mqttBrokerPort", handle_mqttBrokerPort,
+                               brokerPort_oid, OID_LENGTH(brokerPort_oid),
+                               HANDLER_CAN_RWRITE
+        )); 
+    netsnmp_register_scalar(
+        netsnmp_create_handler_registration("brokerMaxConnections", handle_brokerMaxConnections,
+                               brokerMaxConnections_oid, OID_LENGTH(brokerMaxConnections_oid),
+                               HANDLER_CAN_RWRITE
+        ));
+    netsnmp_register_scalar(
+        netsnmp_create_handler_registration("enableAllowAnonymous", handle_enableAllowAnonymous,
+                               enableAllowAnonymous_oid, OID_LENGTH(enableAllowAnonymous_oid),
+                               HANDLER_CAN_RWRITE
+        ));
+    netsnmp_register_scalar(
+        netsnmp_create_handler_registration("usernameForLoginBroker", handle_usernameForLoginBroker,
+                               usernameForLogin_oid, OID_LENGTH(usernameForLogin_oid),
+                               HANDLER_CAN_RWRITE
+        ));  
+    netsnmp_register_scalar(
+        netsnmp_create_handler_registration("passwordForLoginBroker", handle_passwordForLoginBroker,
+                               passwordForLogin_oid, OID_LENGTH(passwordForLogin_oid),
+                               HANDLER_CAN_RWRITE
+        ));
+    netsnmp_register_scalar(
+        netsnmp_create_handler_registration("enableBrokerTls", handle_enableBrokerTls,
+                               enableBrokerTls_oid, OID_LENGTH(enableBrokerTls_oid),
+                               HANDLER_CAN_RWRITE
+        )); 
+    netsnmp_register_scalar(
+        netsnmp_create_handler_registration("mqttBrokerExecConfig", handle_mqttBrokerExecConfig,
+                               mqttBrokerExecConfig_oid, OID_LENGTH(mqttBrokerExecConfig_oid),
+                               HANDLER_CAN_RWRITE
+        ));         
+        
     netsnmp_register_scalar(
         netsnmp_create_handler_registration("enableMqttPublisher", handle_enableMqttPublisher,
                                enableMqttPublisher_oid, OID_LENGTH(enableMqttPublisher_oid),
@@ -4622,7 +4672,7 @@ handle_webServerName(netsnmp_mib_handler *handler,
     switch(reqinfo->mode) {
 
         case MODE_GET:
-            flag = mysql_query(&mysql, "select anonywebserver_name from web ;");
+            flag = mysql_query(&mysql, "select webserver_name from web ;");
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
@@ -6730,7 +6780,7 @@ handle_ntpserverConfig(netsnmp_mib_handler *handler,
     switch(reqinfo->mode) {
 
         case MODE_GET:
-            flag = mysql_query(&mysql, "select ntp from updated ;");
+            flag = mysql_query(&mysql, "select ntp from updated;");
             if (flag) {
                     netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                     ret = SNMP_ERR_NOACCESS;
@@ -6770,7 +6820,7 @@ handle_ntpserverConfig(netsnmp_mib_handler *handler,
         case MODE_SET_ACTION:
             value = *(requests->requestvb->val.integer);
             
-            if (value < 0 || value > 0) {
+            if (value < 0 || value > 1) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
                 ret = SNMP_ERR_WRONGVALUE;
                 break;
@@ -7900,7 +7950,7 @@ handle_trapEnableSNMPv2(netsnmp_mib_handler *handler,
     switch(reqinfo->mode) {
 
         case MODE_GET:
-            flag = mysql_query(&mysql, "select snmpv2 from trap ;");
+            flag = mysql_query(&mysql, "select snmpv2 from trap;");
             if (flag) {
                     netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                     ret = SNMP_ERR_NOACCESS;
@@ -7917,7 +7967,7 @@ handle_trapEnableSNMPv2(netsnmp_mib_handler *handler,
                                      sizeof(value));
                 }
             }
-                  mysql_free_result(res);
+            mysql_free_result(res);
             break;
 
         case MODE_SET_RESERVE1:
@@ -7928,9 +7978,6 @@ handle_trapEnableSNMPv2(netsnmp_mib_handler *handler,
             break;
 
         case MODE_SET_RESERVE2:
-            if (0) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_RESOURCEUNAVAILABLE);
-            }
             break;
 
         case MODE_SET_FREE:
@@ -7945,18 +7992,14 @@ handle_trapEnableSNMPv2(netsnmp_mib_handler *handler,
                 break;
             }
             
-              sprintf(sql_w, "update trap set snmpv2=%d;", value);
-                  flag = mysql_query(&mysql,sql_w);
+            sprintf(sql_w, "update trap set snmpv2=%d;", value);
+            flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
-                     //cout << "Update trap to trap failed!\n" << endl;
-                     netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                     ret = SNMP_ERR_NOACCESS;
-              }
-              else {
-                      //strcpy(sql_w, "update updated set trap=1;");
-                      //mysql_query(&mysql,sql_w);
-                  }
+                //cout << "Update trap to trap failed!\n" << endl;
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                ret = SNMP_ERR_NOACCESS;
+            }
             break;
 
         case MODE_SET_COMMIT:
@@ -8026,9 +8069,6 @@ handle_trapEnableSNMPv3(netsnmp_mib_handler *handler,
             break;
 
         case MODE_SET_RESERVE2:
-            if (0) {
-                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_RESOURCEUNAVAILABLE);
-            }
             break;
 
         case MODE_SET_FREE:
@@ -8050,10 +8090,6 @@ handle_trapEnableSNMPv3(netsnmp_mib_handler *handler,
                 //cout << "Update trap to trap failed!\n" << endl;
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
-            }
-            else {
-                  //    strcpy(sql_w, "update updated set trap=1;");
-                  //  mysql_query(&mysql,sql_w);
             }
             break;
 
@@ -8099,24 +8135,24 @@ handle_trapsnmpv2Community1(netsnmp_mib_handler *handler,
         case MODE_GET:
             flag = mysql_query(&mysql, "select comm1 from trap ;");
             if (flag) {
-                    netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
-                    ret = SNMP_ERR_NOACCESS;
-                    break;
-              }
-              res = mysql_store_result(&mysql);
-              if (res != NULL) {
-                   row = mysql_fetch_row(res);
-                   if (row[0] != NULL) {
-                               if (strlen(row[0]) > 19) {
-                                      mysql_free_result(res);
-                                      netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
-                                      ret = SNMP_ERR_WRONGLENGTH;
-                                      break;
-                               }
-                               strcpy(comm, row[0]);
-                               snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,
-                                                comm,
-                                                strlen(comm));
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                ret = SNMP_ERR_NOACCESS;
+                break;
+            }
+            res = mysql_store_result(&mysql);
+            if (res != NULL) {
+                row = mysql_fetch_row(res);
+                if (row[0] != NULL) {
+                    if (strlen(row[0]) > 19) {
+                           mysql_free_result(res);
+                           netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGLENGTH);
+                           ret = SNMP_ERR_WRONGLENGTH;
+                           break;
+                    }
+                    strcpy(comm, row[0]);
+                    snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,
+                                     comm,
+                                     strlen(comm));
                 }
                 mysql_free_result(res);
             }
@@ -11440,6 +11476,696 @@ handle_modbusExecConfig(netsnmp_mib_handler *handler,
         default:
             // we should never get here, so this is a really bad error 
             snmp_log(LOG_ERR, "unknown mode (%d) in handle_modbusExecConfig\n", reqinfo->mode );
+            ret = SNMP_ERR_GENERR;
+    }
+    mysql_close(&mysql);
+    return ret;
+}
+int
+handle_enableMqttBroker(netsnmp_mib_handler *handler,
+                          netsnmp_handler_registration *reginfo,
+                          netsnmp_agent_request_info   *reqinfo,
+                          netsnmp_request_info         *requests)
+{
+    int value;
+    int flag; 
+    char sql_w[50];   
+    int ret = SNMP_ERR_NOERROR; 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
+    {
+         ret = SNMP_ERR_NOACCESS;
+    }
+    
+    mysql_query(&mysql, "use smart_db;");
+    
+    switch(reqinfo->mode) {
+        case MODE_GET:
+            flag = mysql_query(&mysql, "SELECT  enable_broker FROM mqtt_broker");
+            if (flag) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                ret = SNMP_ERR_NOACCESS;
+                break;
+            }
+            res = mysql_store_result(&mysql);
+            if (res != NULL) {
+                row = mysql_fetch_row(res);
+                if (row[0] != NULL) {
+                    value = atoi(row[0]);
+                    snmp_set_var_typed_value(requests->requestvb, ASN_INTEGER,
+                                      &value,
+                                      sizeof(value));
+                }
+                mysql_free_result(res);
+            }
+            break;
+
+        case MODE_SET_RESERVE1:
+            ret = netsnmp_check_vb_type(requests->requestvb, ASN_INTEGER);
+            if ( ret != SNMP_ERR_NOERROR ) {
+                netsnmp_set_request_error(reqinfo, requests, ret );
+            }
+            break;
+
+        case MODE_SET_RESERVE2:
+            break;
+
+        case MODE_SET_FREE:
+            break;
+
+        case MODE_SET_ACTION:
+            value = *(requests->requestvb->val.integer);
+            
+            if (value < 0 || value > 1) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
+                ret = SNMP_ERR_WRONGVALUE;
+                break;
+            }
+            
+            sprintf(sql_w, "UPDATE mqtt_broker SET  enable_broker=%d;", value);
+            flag = mysql_query(&mysql,sql_w);
+                  
+            if (flag) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                ret = SNMP_ERR_NOACCESS;
+            }
+            break;
+
+        case MODE_SET_COMMIT:
+            break;
+
+        case MODE_SET_UNDO:
+            break;
+            
+        default:
+            // we should never get here, so this is a really bad error 
+            snmp_log(LOG_ERR, "unknown mode (%d) in handle_enableMqttBroker\n", reqinfo->mode );
+            ret = SNMP_ERR_GENERR;
+    }
+    mysql_close(&mysql);
+    return ret;
+}
+int
+handle_mqttBrokerPort(netsnmp_mib_handler *handler,
+                          netsnmp_handler_registration *reginfo,
+                          netsnmp_agent_request_info   *reqinfo,
+                          netsnmp_request_info         *requests)
+{
+    int value;
+    int flag; 
+    char sql_w[50];   
+    int ret = SNMP_ERR_NOERROR; 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
+    {
+         ret = SNMP_ERR_NOACCESS;
+    }
+    
+    mysql_query(&mysql, "use smart_db;");
+    
+    switch(reqinfo->mode) {
+        case MODE_GET:
+            flag = mysql_query(&mysql, "SELECT port FROM mqtt_broker");
+            if (flag) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                ret = SNMP_ERR_NOACCESS;
+                break;
+            }
+            res = mysql_store_result(&mysql);
+            if (res != NULL) {
+                row = mysql_fetch_row(res);
+                if (row[0] != NULL) {
+                    value = atoi(row[0]);
+                    snmp_set_var_typed_value(requests->requestvb, ASN_INTEGER,
+                                      &value,
+                                      sizeof(value));
+                }
+                mysql_free_result(res);
+            }
+            break;
+
+        case MODE_SET_RESERVE1:
+            ret = netsnmp_check_vb_type(requests->requestvb, ASN_INTEGER);
+            if ( ret != SNMP_ERR_NOERROR ) {
+                netsnmp_set_request_error(reqinfo, requests, ret );
+            }
+            break;
+
+        case MODE_SET_RESERVE2:
+            break;
+
+        case MODE_SET_FREE:
+            break;
+
+        case MODE_SET_ACTION:
+            value = *(requests->requestvb->val.integer);
+            sprintf(sql_w, "UPDATE mqtt_broker SET port=%d;", value);
+            flag = mysql_query(&mysql,sql_w);
+                  
+            if (flag) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                ret = SNMP_ERR_NOACCESS;
+            }
+            break;
+
+        case MODE_SET_COMMIT:
+            break;
+
+        case MODE_SET_UNDO:
+            break;
+            
+        default:
+            // we should never get here, so this is a really bad error 
+            snmp_log(LOG_ERR, "unknown mode (%d) in handle_mqttBrokerPort\n", reqinfo->mode );
+            ret = SNMP_ERR_GENERR;
+    }
+    mysql_close(&mysql);
+    return ret;
+}
+int
+handle_brokerMaxConnections(netsnmp_mib_handler *handler,
+                          netsnmp_handler_registration *reginfo,
+                          netsnmp_agent_request_info   *reqinfo,
+                          netsnmp_request_info         *requests)
+{
+    int value;
+    int flag; 
+    char sql_w[50];   
+    int ret = SNMP_ERR_NOERROR; 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
+    {
+         ret = SNMP_ERR_NOACCESS;
+    }
+    
+    mysql_query(&mysql, "use smart_db;");
+    
+    switch(reqinfo->mode) {
+        case MODE_GET:
+            flag = mysql_query(&mysql, "SELECT max_connections FROM mqtt_broker");
+            if (flag) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                ret = SNMP_ERR_NOACCESS;
+                break;
+            }
+            res = mysql_store_result(&mysql);
+            if (res != NULL) {
+                row = mysql_fetch_row(res);
+                if (row[0] != NULL) {
+                    value = atoi(row[0]);
+                    snmp_set_var_typed_value(requests->requestvb, ASN_INTEGER,
+                                      &value,
+                                      sizeof(value));
+                }
+                mysql_free_result(res);
+            }
+            break;
+
+        case MODE_SET_RESERVE1:
+            ret = netsnmp_check_vb_type(requests->requestvb, ASN_INTEGER);
+            if ( ret != SNMP_ERR_NOERROR ) {
+                netsnmp_set_request_error(reqinfo, requests, ret );
+            }
+            break;
+
+        case MODE_SET_RESERVE2:
+            break;
+
+        case MODE_SET_FREE:
+            break;
+
+        case MODE_SET_ACTION:
+            value = *(requests->requestvb->val.integer);
+            sprintf(sql_w, "UPDATE mqtt_broker SET max_connections=%d;", value);
+            flag = mysql_query(&mysql,sql_w);
+                  
+            if (flag) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                ret = SNMP_ERR_NOACCESS;
+            }
+            break;
+
+        case MODE_SET_COMMIT:
+            break;
+
+        case MODE_SET_UNDO:
+            break;
+            
+        default:
+            // we should never get here, so this is a really bad error 
+            snmp_log(LOG_ERR, "unknown mode (%d) in handle_brokerMaxConnections\n", reqinfo->mode );
+            ret = SNMP_ERR_GENERR;
+    }
+    mysql_close(&mysql);
+    return ret;
+}
+int
+handle_enableAllowAnonymous(netsnmp_mib_handler *handler,
+                          netsnmp_handler_registration *reginfo,
+                          netsnmp_agent_request_info   *reqinfo,
+                          netsnmp_request_info         *requests)
+{
+    int value;
+    int flag; 
+    char sql_w[50];   
+    int ret = SNMP_ERR_NOERROR; 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
+    {
+         ret = SNMP_ERR_NOACCESS;
+    }
+    
+    mysql_query(&mysql, "use smart_db;");
+    
+    switch(reqinfo->mode) {
+        case MODE_GET:
+            flag = mysql_query(&mysql, "SELECT allow_anonymous FROM mqtt_broker");
+            if (flag) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                ret = SNMP_ERR_NOACCESS;
+                break;
+            }
+            res = mysql_store_result(&mysql);
+            if (res != NULL) {
+                row = mysql_fetch_row(res);
+                if (row[0] != NULL) {
+                    value = atoi(row[0]);
+                    snmp_set_var_typed_value(requests->requestvb, ASN_INTEGER,
+                                      &value,
+                                      sizeof(value));
+                }
+                mysql_free_result(res);
+            }
+            break;
+
+        case MODE_SET_RESERVE1:
+            ret = netsnmp_check_vb_type(requests->requestvb, ASN_INTEGER);
+            if ( ret != SNMP_ERR_NOERROR ) {
+                netsnmp_set_request_error(reqinfo, requests, ret );
+            }
+            break;
+
+        case MODE_SET_RESERVE2:
+            break;
+
+        case MODE_SET_FREE:
+            break;
+
+        case MODE_SET_ACTION:
+            value = *(requests->requestvb->val.integer);
+            
+            if (value < 0 || value > 1) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
+                ret = SNMP_ERR_WRONGVALUE;
+                break;
+            }
+            
+            sprintf(sql_w, "UPDATE mqtt_broker SET allow_anonymous=%d;", value);
+            flag = mysql_query(&mysql,sql_w);
+                  
+            if (flag) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                ret = SNMP_ERR_NOACCESS;
+            }
+            break;
+
+        case MODE_SET_COMMIT:
+            break;
+
+        case MODE_SET_UNDO:
+            break;
+            
+        default:
+            // we should never get here, so this is a really bad error 
+            snmp_log(LOG_ERR, "unknown mode (%d) in handle_enableAllowAnonymous\n", reqinfo->mode );
+            ret = SNMP_ERR_GENERR;
+    }
+    mysql_close(&mysql);
+    return ret;
+}
+int
+handle_usernameForLoginBroker(netsnmp_mib_handler *handler,
+                          netsnmp_handler_registration *reginfo,
+                          netsnmp_agent_request_info   *reqinfo,
+                          netsnmp_request_info         *requests)
+{
+    char username[50];
+    int flag;  
+    char sql_w[100];  
+    int ret = SNMP_ERR_NOERROR; 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
+    {
+         ret = SNMP_ERR_NOACCESS;
+    }
+    
+    mysql_query(&mysql, "use smart_db;");
+    
+    switch(reqinfo->mode) {
+
+        case MODE_GET:
+            flag = mysql_query(&mysql, "SELECT username FROM mqtt_broker;");
+            if (flag) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                ret = SNMP_ERR_NOACCESS;
+                break;
+            }
+            res = mysql_store_result(&mysql);
+            if (res != NULL) {
+                row = mysql_fetch_row(res);
+                if (row[0] != NULL) {
+                   snprintf(username, sizeof(username), "%s", row[0]);
+                   snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,
+                                    username,
+                                    strlen(username));
+                }
+                mysql_free_result(res);
+            }
+            break;
+            
+        case MODE_SET_RESERVE1:
+            ret = netsnmp_check_vb_type(requests->requestvb, ASN_OCTET_STR);
+            if ( ret != SNMP_ERR_NOERROR ) {
+                netsnmp_set_request_error(reqinfo, requests, ret );
+            }
+            break;
+
+        case MODE_SET_RESERVE2:
+            break;
+
+        case MODE_SET_FREE:
+            break;
+
+        case MODE_SET_ACTION:
+            if (requests->requestvb->val_len > 49) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
+                ret = SNMP_ERR_WRONGVALUE;
+                break;
+            }
+            
+            memcpy(username, requests->requestvb->buf, requests->requestvb->val_len);
+            username[requests->requestvb->val_len] = 0;
+            snprintf(sql_w, sizeof(sql_w), "UPDATE mqtt_broker SET username='%s'", username);
+            flag = mysql_query(&mysql,sql_w);
+                  
+            if (flag) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                ret = SNMP_ERR_NOACCESS;
+            }
+            break;
+
+        case MODE_SET_COMMIT:
+            break;
+
+        case MODE_SET_UNDO:
+            break;
+        default:
+            // we should never get here, so this is a really bad error 
+            snmp_log(LOG_ERR, "unknown mode (%d) in handle_usernameForLoginBroker\n", reqinfo->mode );
+            ret = SNMP_ERR_GENERR;
+    }
+    mysql_close(&mysql);
+    return ret;
+}
+int
+handle_passwordForLoginBroker(netsnmp_mib_handler *handler,
+                          netsnmp_handler_registration *reginfo,
+                          netsnmp_agent_request_info   *reqinfo,
+                          netsnmp_request_info         *requests)
+{
+    char password[250];
+    int flag;  
+    char sql_w[300];  
+    int ret = SNMP_ERR_NOERROR; 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
+    {
+         ret = SNMP_ERR_NOACCESS;
+    }
+    
+    mysql_query(&mysql, "use smart_db;");
+    
+    switch(reqinfo->mode) {
+
+        case MODE_GET:
+            flag = mysql_query(&mysql, "SELECT password FROM mqtt_broker;");
+            if (flag) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                ret = SNMP_ERR_NOACCESS;
+                break;
+            }
+            res = mysql_store_result(&mysql);
+            if (res != NULL) {
+                row = mysql_fetch_row(res);
+                if (row[0] != NULL) {
+                   snprintf(password, sizeof(password), "%s", row[0]);
+                   snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,
+                                    password,
+                                    strlen(password));
+                }
+                mysql_free_result(res);
+            }
+            break;
+            
+        case MODE_SET_RESERVE1:
+            ret = netsnmp_check_vb_type(requests->requestvb, ASN_OCTET_STR);
+            if ( ret != SNMP_ERR_NOERROR ) {
+                netsnmp_set_request_error(reqinfo, requests, ret );
+            }
+            break;
+
+        case MODE_SET_RESERVE2:
+            break;
+
+        case MODE_SET_FREE:
+            break;
+
+        case MODE_SET_ACTION:
+            if (requests->requestvb->val_len > 249) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
+                ret = SNMP_ERR_WRONGVALUE;
+                break;
+            }
+            
+            memcpy(password, requests->requestvb->buf, requests->requestvb->val_len);
+            password[requests->requestvb->val_len] = 0;
+            snprintf(sql_w, sizeof(sql_w), "UPDATE mqtt_broker SET password='%s'", password);
+            flag = mysql_query(&mysql,sql_w);
+                  
+            if (flag) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                ret = SNMP_ERR_NOACCESS;
+            }
+            break;
+
+        case MODE_SET_COMMIT:
+            break;
+
+        case MODE_SET_UNDO:
+            break;
+        default:
+            // we should never get here, so this is a really bad error 
+            snmp_log(LOG_ERR, "unknown mode (%d) in handle_passwordForLoginBroker\n", reqinfo->mode );
+            ret = SNMP_ERR_GENERR;
+    }
+    mysql_close(&mysql);
+    return ret;
+}
+int
+handle_enableBrokerTls(netsnmp_mib_handler *handler,
+                          netsnmp_handler_registration *reginfo,
+                          netsnmp_agent_request_info   *reqinfo,
+                          netsnmp_request_info         *requests)
+{
+    int value;
+    int flag; 
+    char sql_w[50];   
+    int ret = SNMP_ERR_NOERROR; 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
+    {
+         ret = SNMP_ERR_NOACCESS;
+    }
+    
+    mysql_query(&mysql, "use smart_db;");
+    
+    switch(reqinfo->mode) {
+        case MODE_GET:
+            flag = mysql_query(&mysql, "SELECT enable_mqtt_tls FROM mqtt_broker");
+            if (flag) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                ret = SNMP_ERR_NOACCESS;
+                break;
+            }
+            res = mysql_store_result(&mysql);
+            if (res != NULL) {
+                row = mysql_fetch_row(res);
+                if (row[0] != NULL) {
+                    value = atoi(row[0]);
+                    snmp_set_var_typed_value(requests->requestvb, ASN_INTEGER,
+                                      &value,
+                                      sizeof(value));
+                }
+                mysql_free_result(res);
+            }
+            break;
+
+        case MODE_SET_RESERVE1:
+            ret = netsnmp_check_vb_type(requests->requestvb, ASN_INTEGER);
+            if ( ret != SNMP_ERR_NOERROR ) {
+                netsnmp_set_request_error(reqinfo, requests, ret );
+            }
+            break;
+
+        case MODE_SET_RESERVE2:
+            break;
+
+        case MODE_SET_FREE:
+            break;
+
+        case MODE_SET_ACTION:
+            value = *(requests->requestvb->val.integer);
+            
+            if (value < 0 || value > 1) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
+                ret = SNMP_ERR_WRONGVALUE;
+                break;
+            }
+            
+            sprintf(sql_w, "UPDATE mqtt_broker SET enable_mqtt_tls=%d;", value);
+            flag = mysql_query(&mysql,sql_w);
+                  
+            if (flag) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                ret = SNMP_ERR_NOACCESS;
+            }
+            break;
+
+        case MODE_SET_COMMIT:
+            break;
+
+        case MODE_SET_UNDO:
+            break;
+            
+        default:
+            // we should never get here, so this is a really bad error 
+            snmp_log(LOG_ERR, "unknown mode (%d) in handle_enableBrokerTls\n", reqinfo->mode );
+            ret = SNMP_ERR_GENERR;
+    }
+    mysql_close(&mysql);
+    return ret;
+}
+int
+handle_mqttBrokerExecConfig(netsnmp_mib_handler *handler,
+                          netsnmp_handler_registration *reginfo,
+                          netsnmp_agent_request_info   *reqinfo,
+                          netsnmp_request_info         *requests)
+{
+    int value;
+    int flag; 
+    char sql_w[50];   
+    int ret = SNMP_ERR_NOERROR; 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
+    {
+         ret = SNMP_ERR_NOACCESS;
+    }
+    
+    mysql_query(&mysql, "use smart_db;");
+    
+    switch(reqinfo->mode) {
+        case MODE_GET:
+            flag = mysql_query(&mysql, "SELECT mqtt_broker FROM updated");
+            if (flag) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                ret = SNMP_ERR_NOACCESS;
+                break;
+            }
+            res = mysql_store_result(&mysql);
+            if (res != NULL) {
+                row = mysql_fetch_row(res);
+                if (row[0] != NULL) {
+                    value = atoi(row[0]);
+                    snmp_set_var_typed_value(requests->requestvb, ASN_INTEGER,
+                                      &value,
+                                      sizeof(value));
+                }
+                mysql_free_result(res);
+            }
+            break;
+
+        case MODE_SET_RESERVE1:
+            ret = netsnmp_check_vb_type(requests->requestvb, ASN_INTEGER);
+            if ( ret != SNMP_ERR_NOERROR ) {
+                netsnmp_set_request_error(reqinfo, requests, ret );
+            }
+            break;
+
+        case MODE_SET_RESERVE2:
+            break;
+
+        case MODE_SET_FREE:
+            break;
+
+        case MODE_SET_ACTION:
+            value = *(requests->requestvb->val.integer);
+            
+            if (value < 0 || value > 1) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
+                ret = SNMP_ERR_WRONGVALUE;
+                break;
+            }
+            
+            sprintf(sql_w, "UPDATE updated SET mqtt_broker=%d;", value);
+            flag = mysql_query(&mysql,sql_w);
+                  
+            if (flag) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                ret = SNMP_ERR_NOACCESS;
+            }
+            break;
+
+        case MODE_SET_COMMIT:
+            break;
+
+        case MODE_SET_UNDO:
+            break;
+            
+        default:
+            // we should never get here, so this is a really bad error 
+            snmp_log(LOG_ERR, "unknown mode (%d) in handle_mqttBrokerExecConfig\n", reqinfo->mode );
             ret = SNMP_ERR_GENERR;
     }
     mysql_close(&mysql);

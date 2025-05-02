@@ -381,8 +381,8 @@ else if ($page == '/mqtt-pub.php') {
         
         <li class="text_in_sidenav copyright">&copy; <?php echo date('Y'); ?> RLH Industries, Inc.</li>
         
-        <li class="text_in_sidenav grouped extra_indent">Firmware #xxx-xxx</li>
-        <li class="text_in_sidenav extra_indent">Hardware #xxx-xxx</li>
+        <li class="text_in_sidenav grouped extra_indent">Firmware 2.0.0</li>
+        <li class="text_in_sidenav extra_indent">Hardware 2.0.0</li>
         
     </ul>
 </div>

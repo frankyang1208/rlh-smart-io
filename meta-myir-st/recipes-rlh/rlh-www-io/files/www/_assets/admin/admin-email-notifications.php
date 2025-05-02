@@ -46,12 +46,13 @@ if ( isset($_POST['submit']) ) {
     if (isset($_POST['email_test'])) {
         $email_subject = 'Test Email - Output device';
         $email_body = 'Test Email Successful!';
+        mysqli_query($con, "DELETE FROM email_content WHERE id IN (SELECT id FROM (SELECT id FROM email_content ORDER BY id ASC LIMIT 1 OFFSET 19) AS t)");
         $sql4 = "INSERT INTO email_content (email_subject, body) VALUES ('$email_subject', '$email_body')";
         if (mysqli_query($con, $sql4)) {
             $test_email = 1;
         }
     }
-    
+    mysqli_query($con, "DELETE FROM event_log WHERE id IN (SELECT id FROM (SELECT id FROM event_log ORDER BY id ASC LIMIT 1 OFFSET 149) AS t)");
     // Execute queries and check for success
     if (mysqli_query($con, $sql) && mysqli_query($con, $sql2) && mysqli_query($con, $sql3)) {
         $_SESSION['success_message_email_notifications'] = $test_email ? 

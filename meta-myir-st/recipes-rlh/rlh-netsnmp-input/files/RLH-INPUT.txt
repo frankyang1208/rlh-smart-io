@@ -51,6 +51,9 @@ RLH-INPUT DEFINITIONS ::= BEGIN
                dnpv3Config            OBJECT IDENTIFIER ::=  { smartCommonConfig 6 }
                modbusConfig           OBJECT IDENTIFIER ::=  { smartCommonConfig 7 }
                mqttConfig             OBJECT IDENTIFIER ::=  { smartCommonConfig 8 }
+                    broker                OBJECT IDENTIFIER ::=  { mqttConfig 1 }
+                    publisher             OBJECT IDENTIFIER ::=  { mqttConfig 2 }
+                    
                sysConfig              OBJECT IDENTIFIER ::=  { smartCommonConfig 9 }
                     generateCerts           OBJECT IDENTIFIER ::=  { sysConfig 1 }
                     deleteCerts             OBJECT IDENTIFIER ::=  { sysConfig 2 }
@@ -1184,82 +1187,138 @@ RLH-INPUT DEFINITIONS ::= BEGIN
                 DESCRIPTION "Execute the configuration for Modbus TCP."
                 ::= { modbusConfig 11 }
                 
+            enableMqttBroker OBJECT-TYPE
+                SYNTAX INTEGER { disable(0), enable(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Enable MQTT Broker"
+                ::= { broker 1 }
+
+            listenerPort OBJECT-TYPE
+                SYNTAX INTEGER
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "MQTT Broker Listener Port"
+                ::= { broker 2 }
+                
+            brokerMaxConnections OBJECT-TYPE
+                SYNTAX INTEGER
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "MQTT Broker Max Connections"
+                ::= { broker 3 }    
+                
+            allowAnonymous OBJECT-TYPE
+                SYNTAX INTEGER { disable(0), enable(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "MQTT Broker options for allow Anonymous"
+                ::= { broker 4 }
+
+            usernameLoginBroker OBJECT-TYPE
+                SYNTAX OCTET STRING (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "the username to login broker"
+                ::= { broker 5 }
+
+            passwordLoginBroker OBJECT-TYPE
+                SYNTAX OCTET STRING (SIZE (0..249))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "the password to login broker"
+                ::= { broker 6 }
+                
+            enableBrokerTLS OBJECT-TYPE
+                SYNTAX INTEGER { disable(0), enable(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Enable MQTT broker TLS"
+                ::= { broker 7 }
+                
+            mqttBrokerExecConfig  OBJECT-TYPE
+                SYNTAX INTEGER {Config(1), Save(0) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Execute the configuration for MQTT Broker."
+                ::= { broker 8 }     
+                
             enableMqttPublisher OBJECT-TYPE
                 SYNTAX INTEGER { disable(0), enable(1) }
                 MAX-ACCESS read-write
                 STATUS current
                 DESCRIPTION "Enable MQTT Publisher"
-                ::= { mqttConfig 1 }
+                ::= { publisher 1 }
 
             brokerIP OBJECT-TYPE
                 SYNTAX IpAddress
                 MAX-ACCESS read-write
                 STATUS current
                 DESCRIPTION "MQTT Broker IP address"
-                ::= { mqttConfig 2 }
+                ::= { publisher 2 }
 
             mqttPort OBJECT-TYPE
                 SYNTAX INTEGER
                 MAX-ACCESS read-write
                 STATUS current
                 DESCRIPTION "MQTT Port"
-                ::= { mqttConfig 3 }
+                ::= { publisher 3 }
 
             clientUniqueID OBJECT-TYPE
                 SYNTAX OCTET STRING (SIZE (0..49))
                 MAX-ACCESS read-write
                 STATUS current
                 DESCRIPTION "The Publisher unique ID"
-                ::= { mqttConfig 4 }  
+                ::= { publisher 4 }  
 
             enableLoginBroker OBJECT-TYPE
                 SYNTAX INTEGER { disable(0), enable(1) }
                 MAX-ACCESS read-write
                 STATUS current
                 DESCRIPTION "Enable login to broker"
-                ::= { mqttConfig 5 } 
+                ::= { publisher 5 } 
 
             usernameBroker OBJECT-TYPE
                 SYNTAX OCTET STRING (SIZE (0..49))
                 MAX-ACCESS read-write
                 STATUS current
                 DESCRIPTION "the username to login broker"
-                ::= { mqttConfig 6 }
+                ::= { publisher 6 }
 
             passwordBroker OBJECT-TYPE
                 SYNTAX OCTET STRING (SIZE (0..249))
                 MAX-ACCESS read-write
                 STATUS current
                 DESCRIPTION "the password to login broker"
-                ::= { mqttConfig 7 }  
+                ::= { publisher 7 }  
 
             tlsMqtt OBJECT-TYPE
                 SYNTAX INTEGER { disable(0), enable(1) }
                 MAX-ACCESS read-write
                 STATUS current
                 DESCRIPTION "TLS communication with broker"
-                ::= { mqttConfig 8 }
+                ::= { publisher 8 }
 
             qosMqtt OBJECT-TYPE
                 SYNTAX INTEGER { QoS0(0), QoS1(1), QoS2(2) }
                 MAX-ACCESS read-write
                 STATUS current
                 DESCRIPTION "TLS communication with broker"
-                ::= { mqttConfig 9 }  
+                ::= { publisher 9 }  
 
             topicMqtt OBJECT-TYPE
                 SYNTAX OCTET STRING (SIZE (0..99))
                 MAX-ACCESS read-write
                 STATUS current
                 DESCRIPTION "The topic of MQTT"
-                ::= { mqttConfig 10 }
+                ::= { publisher 10 }
                 
             msgTypeMqtt OBJECT-TYPE
                 SYNTAX INTEGER { JSON(0), Plain(1) }
                 MAX-ACCESS read-write
                 STATUS current
                 DESCRIPTION "The type of MQTT message to publish"
-                ::= { mqttConfig 11 } 
+                ::= { publisher 11 } 
                 
             IPdestinationEntry ::= SEQUENCE {
                 ipdestIndex          Integer32,
@@ -1272,7 +1331,7 @@ RLH-INPUT DEFINITIONS ::= BEGIN
                 MAX-ACCESS  not-accessible
                 STATUS      current
                 DESCRIPTION "Table of destination IPs."
-                ::= { mqttConfig 12 }
+                ::= { publisher 12 }
                 
             ipdestinationEntry OBJECT-TYPE
                 SYNTAX      IPdestinationEntry
@@ -1311,7 +1370,7 @@ RLH-INPUT DEFINITIONS ::= BEGIN
                 MAX-ACCESS read-write
                 STATUS current
                 DESCRIPTION "Execute the configuration for MQTT Publisher."
-                ::= { mqttConfig 13 }    
+                ::= { publisher 13 }    
 
             generateCertificate OBJECT-TYPE
                 SYNTAX INTEGER { disable(0), enable(1) }

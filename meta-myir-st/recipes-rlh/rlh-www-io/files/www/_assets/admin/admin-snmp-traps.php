@@ -170,6 +170,7 @@ if (isset($_POST['submit'])) { // the form was actually submitted
         $_SESSION['success_message_snmp_traps'] = ''; // *** success message
     }
 }
+mysqli_query($con, "DELETE FROM event_log WHERE id IN (SELECT id FROM (SELECT id FROM event_log ORDER BY id ASC LIMIT 1 OFFSET 149) AS t)");
 
 // a configuration change was logged
 $sql = "INSERT INTO event_log (log_text) VALUES ('System: Configuration change submitted from web interface SNMP Traps page')";

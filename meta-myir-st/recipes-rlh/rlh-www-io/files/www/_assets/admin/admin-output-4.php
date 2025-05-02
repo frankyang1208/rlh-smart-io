@@ -152,7 +152,8 @@ if ( isset($_POST['submit']) ) { // *** name of input or input group
     else  {
        $sql4 = "UPDATE trap_alarm_off SET enable = 0 WHERE id = 4"; // *** table, column to update
     }    
-      
+    mysqli_query($con, "DELETE FROM event_log WHERE id IN (SELECT id FROM (SELECT id FROM event_log ORDER BY id ASC LIMIT 1 OFFSET 149) AS t)");
+  
     $sql5 = "INSERT INTO event_log (log_text) VALUES ('System: Configuration change submitted from web interface Relay 4 configuration page')";
     if ( mysqli_query($con, $sql) && mysqli_query($con, $sql2) && mysqli_query($con, $sql3) && mysqli_query($con, $sql4) && mysqli_query($con, $sql5)) {
            $_SESSION['success_message_relay'] = 'You successfully updated Relay 4.'; // *** success message

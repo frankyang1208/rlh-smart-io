@@ -224,6 +224,7 @@ if ( isset($_POST['config'])) { // *** name of input or input group
     $_SESSION['success_message_copper'] = 'You successfully configured the network for fiber port.'; // *** success message
 }
 
+mysqli_query($con, "DELETE FROM event_log WHERE id IN (SELECT id FROM (SELECT id FROM event_log ORDER BY id ASC LIMIT 1 OFFSET 149) AS t)");
 
 // a configuration change was logged
 $sql = "INSERT INTO event_log (log_text) VALUES ('System: Configuration change submitted from web interface Network fiber port page')";

@@ -63,6 +63,7 @@ if (isset($_POST['submit'])) {
     $_SESSION['success_message'] = 'You successfully updated the MQTT configuration.'; // *** success message
     $_SESSION['error_message'] = ''; // *** clear the error message because it was successful
 }
+mysqli_query($con, "DELETE FROM event_log WHERE id IN (SELECT id FROM (SELECT id FROM event_log ORDER BY id ASC LIMIT 1 OFFSET 149) AS t)");
 
 // a configuration change was logged
 $sql = "INSERT INTO event_log (log_text) VALUES ('System: Configuration change submitted from web interface MQTT page')";

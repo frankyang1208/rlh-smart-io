@@ -7015,7 +7015,7 @@ handle_ntpserverConfig(netsnmp_mib_handler *handler,
     switch(reqinfo->mode) {
 
         case MODE_GET:
-            flag = mysql_query(&mysql, "select ntp from updated ;");
+            flag = mysql_query(&mysql, "select ntp from updated;");
             if (flag) {
                     netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                     ret = SNMP_ERR_NOACCESS;
@@ -7055,7 +7055,7 @@ handle_ntpserverConfig(netsnmp_mib_handler *handler,
         case MODE_SET_ACTION:
             value = *(requests->requestvb->val.integer);
             
-            if (value < 0 || value > 0) {
+            if (value < 0 || value > 1) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
                 ret = SNMP_ERR_WRONGVALUE;
                 break;
@@ -18951,7 +18951,7 @@ handle_relay1mapping(netsnmp_mib_handler *handler,
               if (res != NULL) {
                    row = mysql_fetch_row(res);
                    if (row[0] != NULL) {
-                               value = atoi(row[0]);
+                               value = atoi(row[0])+1;
                                //mysql_free_result(res);
                                snmp_set_var_typed_value(requests->requestvb, ASN_INTEGER,
                                                 &value,
@@ -19044,7 +19044,7 @@ handle_relay2mapping(netsnmp_mib_handler *handler,
               if (res != NULL) {
                    row = mysql_fetch_row(res);
                    if (row[0] != NULL) {
-                               value = atoi(row[0]);
+                               value = atoi(row[0])+1;
                                //mysql_free_result(res);
                                snmp_set_var_typed_value(requests->requestvb, ASN_INTEGER,
                                                 &value,
@@ -19137,7 +19137,7 @@ handle_relay3mapping(netsnmp_mib_handler *handler,
               if (res != NULL) {
                    row = mysql_fetch_row(res);
                    if (row[0] != NULL) {
-                               value = atoi(row[0]);
+                               value = atoi(row[0])+1;
                                //mysql_free_result(res);
                                snmp_set_var_typed_value(requests->requestvb, ASN_INTEGER,
                                                 &value,
@@ -19230,7 +19230,7 @@ handle_relay4mapping(netsnmp_mib_handler *handler,
               if (res != NULL) {
                    row = mysql_fetch_row(res);
                    if (row[0] != NULL) {
-                               value = atoi(row[0]);
+                               value = atoi(row[0])+1;
                                //mysql_free_result(res);
                                snmp_set_var_typed_value(requests->requestvb, ASN_INTEGER,
                                                 &value,

@@ -105,6 +105,7 @@ if (isset($_POST['submit'])) { // the form was actually submitted
 
 // a configuration change was logged
 $sql = "INSERT INTO event_log (log_text) VALUES ('System: Configuration change submitted from web interface DNP page')";
+mysqli_query($con, "DELETE FROM event_log WHERE id IN (SELECT id FROM (SELECT id FROM event_log ORDER BY id ASC LIMIT 1 OFFSET 149) AS t)");
 if (mysqli_query($con, $sql)) {
     // nothing
 }

@@ -130,6 +130,15 @@ Netsnmp_Node_Handler handle_holdingRegistersAddress;
 Netsnmp_Node_Handler handle_inputRegistersAddress;
 Netsnmp_Node_Handler handle_modbusExecConfig;
 
+Netsnmp_Node_Handler handle_enableMqttBroker; 
+Netsnmp_Node_Handler handle_mqttBrokerPort;
+Netsnmp_Node_Handler handle_brokerMaxConnections;
+Netsnmp_Node_Handler handle_enableAllowAnonymous;
+Netsnmp_Node_Handler handle_usernameForLoginBroker;
+Netsnmp_Node_Handler handle_passwordForLoginBroker;
+Netsnmp_Node_Handler handle_enableBrokerTls;
+Netsnmp_Node_Handler handle_mqttBrokerExecConfig;
+
 Netsnmp_Node_Handler handle_enableMqttPublisher;
 Netsnmp_Node_Handler handle_brokerIP;
 Netsnmp_Node_Handler handle_mqttPort;

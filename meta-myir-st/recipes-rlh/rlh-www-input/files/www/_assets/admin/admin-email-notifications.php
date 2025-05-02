@@ -39,13 +39,15 @@ if ( isset($_POST['submit']) ) {
     else {
         $sql = "UPDATE email_cnf SET email = 0";    
     }
-    
+    mysqli_query($con, "DELETE FROM event_log WHERE id IN (SELECT id FROM (SELECT id FROM event_log ORDER BY id ASC LIMIT 1 OFFSET 149) AS t)");
+
     $sql2 = "UPDATE updated SET email_cnf = 1"; 
     $sql3 = "INSERT INTO event_log (log_text) VALUES ('System: Configuration change submitted from web interface Email Notifications page')";
     $test_email = 0;
     if (isset($_POST['email_test'])) {
         $email_subject = 'Test Email - Output device';
         $email_body = 'Test Email Successful!';
+        mysqli_query($con, "DELETE FROM email_content WHERE id IN (SELECT id FROM (SELECT id FROM email_content ORDER BY id ASC LIMIT 1 OFFSET 19) AS t)");
         $sql4 = "INSERT INTO email_content (email_subject, body) VALUES ('$email_subject', '$email_body')";
         if (mysqli_query($con, $sql4)) {
             $test_email = 1;

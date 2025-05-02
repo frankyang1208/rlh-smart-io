@@ -112,7 +112,7 @@ CREATE TABLE `certificate` (
 LOCK TABLES `certificate` WRITE;
 /*!40000 ALTER TABLE `certificate` DISABLE KEYS */;
 INSERT INTO `certificate` VALUES
-(0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0);
+(0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0);
 /*!40000 ALTER TABLE `certificate` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -227,7 +227,7 @@ CREATE TABLE `email_cnf` (
 LOCK TABLES `email_cnf` WRITE;
 /*!40000 ALTER TABLE `email_cnf` DISABLE KEYS */;
 INSERT INTO `email_cnf` VALUES
-(1,0,1,NULL,25,NULL,NULL,NULL,NULL,NULL);
+(0,0,1,NULL,25,NULL,NULL,NULL,NULL,NULL);
 /*!40000 ALTER TABLE `email_cnf` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -269,7 +269,7 @@ CREATE TABLE `event_log` (
   `date_time` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
   `log_text` text NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=MyISAM AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb3;
+) ENGINE=MyISAM AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb3;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -279,7 +279,8 @@ CREATE TABLE `event_log` (
 LOCK TABLES `event_log` WRITE;
 /*!40000 ALTER TABLE `event_log` DISABLE KEYS */;
 INSERT INTO `event_log` VALUES
-(1,'2025-03-27 15:04:36','System: The event log was cleared');
+(1,'2025-04-28 22:27:24','System: The event log was cleared'),
+(2,'2025-04-29 15:34:28','System: User web interface login (IP: 192.168.1.120)');
 /*!40000 ALTER TABLE `event_log` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -406,7 +407,7 @@ CREATE TABLE `login_failures` (
 LOCK TABLES `login_failures` WRITE;
 /*!40000 ALTER TABLE `login_failures` DISABLE KEYS */;
 INSERT INTO `login_failures` VALUES
-(1,0,'2025-03-27 23:02:51');
+(1,0,'2025-04-29 08:34:28');
 /*!40000 ALTER TABLE `login_failures` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -470,8 +471,41 @@ CREATE TABLE `modbus_func_conf` (
 LOCK TABLES `modbus_func_conf` WRITE;
 /*!40000 ALTER TABLE `modbus_func_conf` DISABLE KEYS */;
 INSERT INTO `modbus_func_conf` VALUES
-(100,1,200,1,300,1,400,1,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL);
+(100,1,300,1,300,1,400,1,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL);
 /*!40000 ALTER TABLE `modbus_func_conf` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `modbus_output`
+--
+
+DROP TABLE IF EXISTS `modbus_output`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `modbus_output` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `status` int(11) DEFAULT 0,
+  `control` int(11) DEFAULT 0,
+  PRIMARY KEY (`id`)
+) ENGINE=MyISAM AUTO_INCREMENT=8 DEFAULT CHARSET=utf8mb3;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `modbus_output`
+--
+
+LOCK TABLES `modbus_output` WRITE;
+/*!40000 ALTER TABLE `modbus_output` DISABLE KEYS */;
+INSERT INTO `modbus_output` VALUES
+(0,10,100),
+(1,100,200),
+(2,30,300),
+(3,40,400),
+(4,50,500),
+(5,60,600),
+(6,70,700),
+(7,80,800);
+/*!40000 ALTER TABLE `modbus_output` ENABLE KEYS */;
 UNLOCK TABLES;
 
 --
@@ -483,13 +517,17 @@ DROP TABLE IF EXISTS `mqtt_sub_conf`;
 /*!40101 SET character_set_client = utf8 */;
 CREATE TABLE `mqtt_sub_conf` (
   `enable` tinyint(4) DEFAULT NULL,
+  `broker` varchar(50) DEFAULT NULL,
   `port` int(11) DEFAULT NULL,
-  `username` varchar(20) DEFAULT NULL,
+  `client_id` varchar(50) DEFAULT NULL,
+  `login` tinyint(4) DEFAULT NULL,
+  `username` varchar(50) DEFAULT NULL,
   `password` varchar(250) DEFAULT NULL,
   `tls` tinyint(4) DEFAULT NULL,
   `qos` tinyint(4) DEFAULT NULL,
   `topic` varchar(100) DEFAULT NULL,
-  `message_type` tinyint(4) DEFAULT NULL
+  `msg` tinyint(4) DEFAULT NULL,
+  `connection` tinyint(4) DEFAULT NULL
 ) ENGINE=MyISAM DEFAULT CHARSET=latin1;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -500,7 +538,7 @@ CREATE TABLE `mqtt_sub_conf` (
 LOCK TABLES `mqtt_sub_conf` WRITE;
 /*!40000 ALTER TABLE `mqtt_sub_conf` DISABLE KEYS */;
 INSERT INTO `mqtt_sub_conf` VALUES
-(1,1813,NULL,NULL,0,0,NULL,1);
+(0,NULL,1883,NULL,0,NULL,NULL,0,0,'input/status',0,1);
 /*!40000 ALTER TABLE `mqtt_sub_conf` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -539,8 +577,8 @@ CREATE TABLE `network` (
 LOCK TABLES `network` WRITE;
 /*!40000 ALTER TABLE `network` DISABLE KEYS */;
 INSERT INTO `network` VALUES
-(1,0,0,'192.168.1.202','255.255.255.0','192.168.1.1','192.168.1.15','7E:77:B3:E8:85:DF',5,'TLS','CHAP','testing','leapleapleap123','frankpeap','Inactived','clientpassword'),
-(2,0,0,'192.168.1.203','255.255.255.0','192.168.1.1','192.168.1.15','8A:F8:AA:96:F7:BC',5,'TTLS','MSCHAPV2','testuser','1234567890',NULL,'Inactived',NULL);
+(1,0,0,'192.168.1.202','255.255.255.0','192.168.1.1','192.168.1.15','CE:83:00:5B:24:67',5,'TLS','CHAP','testing','leapleapleap123','frankpeap','Inactived','clientpassword'),
+(2,0,0,'192.168.1.203','255.255.255.0','192.168.1.1','192.168.1.15','B2:F8:4A:A7:D0:42',5,'TTLS','MSCHAPV2','testuser','1234567890',NULL,'Inactived',NULL);
 /*!40000 ALTER TABLE `network` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -601,14 +639,14 @@ CREATE TABLE `output` (
 LOCK TABLES `output` WRITE;
 /*!40000 ALTER TABLE `output` DISABLE KEYS */;
 INSERT INTO `output` VALUES
-(0,0,0,2,'','',0,0,'2025-03-26 21:17:48',0),
-(1,0,0,2,'','',0,0,'2025-03-20 19:21:56',1),
-(2,0,0,2,'','',0,0,'2025-02-26 22:23:13',2),
-(3,0,0,2,'','',0,0,'2025-02-26 22:23:32',3),
-(4,0,0,2,'','',0,0,'2025-03-24 15:10:16',4),
-(5,0,0,2,'','',0,0,'2025-03-21 21:18:14',5),
-(6,0,0,2,'','',0,0,'2025-03-24 15:10:28',6),
-(7,0,0,2,'','',0,0,'2025-03-21 21:18:11',7);
+(0,0,0,2,'','',0,0,'2025-04-28 19:28:30',0),
+(1,0,0,2,'','',0,0,'2025-04-28 19:40:02',1),
+(2,0,0,2,'','',0,0,'2025-04-28 19:40:02',2),
+(3,0,0,2,'','',0,0,'2025-04-28 19:40:02',3),
+(4,0,0,2,'','',0,0,'2025-04-28 19:40:02',4),
+(5,0,0,2,'','',0,0,'2025-04-28 19:40:02',5),
+(6,0,0,2,'','',0,0,'2025-04-28 19:40:02',6),
+(7,0,0,2,'','',0,0,'2025-04-28 19:40:02',7);
 /*!40000 ALTER TABLE `output` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -722,7 +760,7 @@ CREATE TABLE `pair_o` (
 LOCK TABLES `pair_o` WRITE;
 /*!40000 ALTER TABLE `pair_o` DISABLE KEYS */;
 INSERT INTO `pair_o` VALUES
-(0,0,'192.168.1.201',6402,1,0,0);
+(0,0,'192.168.1.201',6402,0,0,1);
 /*!40000 ALTER TABLE `pair_o` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -892,7 +930,9 @@ DROP TABLE IF EXISTS `sub_allowed_ip`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8 */;
 CREATE TABLE `sub_allowed_ip` (
-  `ip` varchar(20) DEFAULT NULL
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `ip` varchar(20) DEFAULT NULL,
+  PRIMARY KEY (`id`)
 ) ENGINE=MyISAM DEFAULT CHARSET=latin1;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -924,9 +964,9 @@ CREATE TABLE `trap` (
   `usm` varchar(20) DEFAULT NULL,
   `sec_lev` tinyint(4) NOT NULL DEFAULT 0,
   `auth` tinyint(4) NOT NULL DEFAULT 0,
-  `auth_pass` varchar(20) DEFAULT NULL,
+  `auth_pass` varchar(250) DEFAULT NULL,
   `privacy` tinyint(4) NOT NULL DEFAULT 0,
-  `pri_pass` varchar(20) DEFAULT NULL,
+  `pri_pass` varchar(250) DEFAULT NULL,
   `trapv3server` varchar(50) DEFAULT NULL,
   `trapv3port` int(11) DEFAULT NULL,
   `engineid` varchar(20) DEFAULT NULL
@@ -1109,7 +1149,7 @@ CREATE TABLE `updated` (
 LOCK TABLES `updated` WRITE;
 /*!40000 ALTER TABLE `updated` DISABLE KEYS */;
 INSERT INTO `updated` VALUES
-(0,0,0,0,0,1,1,0,0,0,1,1,1,0,1,0,1,0,0,0,0,0,NULL,0,0,1,NULL);
+(0,0,0,0,0,0,1,0,0,0,1,1,1,0,1,0,1,0,0,0,0,0,NULL,0,0,0,NULL);
 /*!40000 ALTER TABLE `updated` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -1178,4 +1218,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2025-03-27  8:14:29
+-- Dump completed on 2025-04-29  8:35:25
