@@ -38,15 +38,27 @@
 ?>
 
 <?php 
+
 error_reporting(E_ALL);
 ini_set('display_errors', 1);
 require '_assets/includes/db-connection-include.php'; 
-
-// start session
 session_start();
 
-header('Content-Type: application/json');
+// For API, return JSON error instead of redirect
+if (!isset($_SESSION['loggedin'])) {
+    http_response_code(401); // Unauthorized
+    echo json_encode(["error" => "Authentication required. Please log in."]);
+    exit();
+}
 
+// Optional: Block guest user (id == 2) from API access
+if ($_SESSION['id'] == 2) {
+    http_response_code(403); // Forbidden
+    echo json_encode(["error" => "Guest access is not allowed for API endpoints."]);
+    exit();
+}
+
+header('Content-Type: application/json');
 
 // Try and connect using the info above.
 $con = mysqli_connect($DATABASE_HOST, $DATABASE_USER, $DATABASE_PASS, $DATABASE_NAME);

@@ -17,7 +17,8 @@ SRC_URI = " \
            file://snmptrapd.conf \
            file://script.sh \
            file://trapfilter.py \
-           file://subagent.service \           
+           file://subagent.service \  
+           file://RLH-IO.txt \            
            "
 S = "${WORKDIR}"
 
@@ -58,6 +59,7 @@ do_install (){
         install -d ${D}${sysconfdir}/snmp
         install -m 0655 ${S}/snmpd.conf ${D}${sysconfdir}/snmp/snmpd.conf
         install -m 0655 ${S}/snmptrapd.conf ${D}${sysconfdir}/snmp/snmptrapd.conf
+        install -m 0655 ${S}/RLH-IO.txt ${D}${sysconfdir}/snmp/RLH-IO.txt
         
         install -d ${D}${systemd_system_unitdir}
         install -m 0644 ${S}/subagent.service  ${D}${systemd_system_unitdir}
@@ -80,6 +82,7 @@ FILES:${PN} += " \
              ${bindir}/trapfilter.sh \
              {sysconfdir}/snmp/snmpd.conf \
              {sysconfdir}/snmp/snmptrapd.conf \
+             {sysconfdir}/snmp/RLH-IO.txt \
              ${sysconfdir}/tmpfiles.d/snmptrapd.conf \
              " 
              

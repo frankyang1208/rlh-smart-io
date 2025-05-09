@@ -8,6 +8,7 @@ SRC_URI = " \
            file://viewtable.h  \
            file://snmpd.conf  \
            file://subagent.service \
+           file://RLH-INPUT.txt \
            "
 
 S = "${WORKDIR}"
@@ -40,6 +41,7 @@ do_install() {
 
     install -d ${D}${sysconfdir}/snmp
     install -m 0644 ${S}/snmpd.conf ${D}${sysconfdir}/snmp/snmpd.conf
+    install -m 0644 ${S}/RLH-INPUT.txt ${D}${sysconfdir}/snmp/RLH-INPUT.txt
     
     install -d ${D}${systemd_system_unitdir}
     install -m 0644 ${S}/subagent.service  ${D}${systemd_system_unitdir}
@@ -53,5 +55,6 @@ SYSTEMD_AUTO_ENABLE:${PN} = "disable"
 FILES:${PN} += " \
     ${sbindir}/snmp_subagent \
     ${sysconfdir}/snmp/snmpd.conf \
+    ${sysconfdir}/snmp/RLH-INPUT.txt \
     ${systemd_system_unitdir}/subagent.service \
 "

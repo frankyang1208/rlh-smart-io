@@ -51,18 +51,16 @@ while( $row3 = mysqli_fetch_array($results3)) {
     $result_array_out[] = $row3;
 }
 
-// replace status value with ON or OFF
 foreach($result_array_out as &$value1) {
     if($value1['status'] == 0) {
-        $value1['status'] = '<span class="text-danger"><i class="fa fa-fw fa-times"></i> OFF</span>';
-    }
-    else {
-        $value1['status'] = '<span class="text-success"><i class="fa fa-fw fa-check"></i> ON</span>';
+        // OFF – gray/dimmed lightbulb
+        $value1['status'] = '<span class="text-muted"><i class="fa fa-lightbulb-o"></i> OFF</span>';
+    } else {
+        // ON – bright green lightbulb
+        $value1['status'] = '<span class="text-success"><i class="fa fa-lightbulb-o"></i> ON</span>';
     }
 }
 ?>
-
-
 
 <?php require '_assets/includes/head-include.php'; ?>
 <!DOCTYPE html>
