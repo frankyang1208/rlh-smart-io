@@ -10,10 +10,6 @@ if (!isset($_SESSION['loggedin'])) {
 }
 
 
-
-
-
-
 // Try and connect using the info above.
 $con = mysqli_connect($DATABASE_HOST, $DATABASE_USER, $DATABASE_PASS, $DATABASE_NAME);
 if (mysqli_connect_errno()) {
@@ -21,18 +17,12 @@ if (mysqli_connect_errno()) {
 	die ('Failed to connect to MySQL: ' . mysqli_connect_error());
 }
 
+$device_sql = "SELECT device_type FROM device;";
+$device_result = mysqli_query($con, $device_sql);
+$device_row = mysqli_fetch_assoc($device_result);
+$device_type = $device_row['device_type'];
 
-// get device name for page (from network page)
-//$sql3 = "SELECT hostname FROM network FOR UPDATE;";
-//$results3 = mysqli_query($con, $sql3);
-//$row3 = mysqli_fetch_assoc($results3);
-
-// place device name in variable
-//$host_name = $row3['hostname'];
-
-
-// get current values for page
-$sql2 = "SELECT * FROM input";
+$sql2 = "SELECT * FROM analog_input";
 $results2 = mysqli_query($con, $sql2);
 
 // place column data in an array
@@ -41,17 +31,7 @@ while( $row2 = mysqli_fetch_array($results2)) {
     $result_array[] = $row2;
 }
 
-// replace status value with ON or OFF
-foreach($result_array as &$value) {
-    if($value['status'] == 0) {
-        $value['status'] = '<span class="text-danger"><i class="fa fa-fw fa-times"></i> OFF</span>';
-    }
-    else {
-        $value['status'] = '<span class="text-success"><i class="fa fa-fw fa-check"></i> ON</span>';
-    }
-}
 ?>
-
 
 
 <?php require '_assets/includes/head-include.php'; ?>
@@ -79,8 +59,9 @@ foreach($result_array as &$value) {
                 <table class="table table-striped">
                     <thead class="bg-dark text-light">
                         <tr>
-                            <th scope="col">Input</th>
-                            <th scope="col">Status</th>
+                            <th scope="col">AnaLog Input</th>
+                            <th scope="col">Analog Value</th>
+                            <th scope="col">HexDecimal</th>
                             <th scope="col">Name</th>
                             <th scope="col">Description</th>
                         </tr>
@@ -88,60 +69,39 @@ foreach($result_array as &$value) {
                     <tbody>
                         <tr>
                             <th scope="row">1</th>
-                            <td><?php echo $result_array[0]['status']; ?></td>
+                            <td id="dec_1"></td>
+                            <td id="hex_1"></td>
                             <td><?php echo $result_array[0]['name']; ?></td>
                             <td><?php echo $result_array[0]['note']; ?></td>
                         </tr>
                         <tr>
                             <th scope="row">2</th>
-                            <td><?php echo $result_array[1]['status']; ?></td>
+                            <td id="dec_2"></td>
+                            <td id="hex_2"></td>
                             <td><?php echo $result_array[1]['name']; ?></td>
                             <td><?php echo $result_array[1]['note']; ?></td>
                         </tr>
                         <tr>
                             <th scope="row">3</th>
-                            <td><?php echo $result_array[2]['status']; ?></td>
+                            <td id="dec_3"></td>
+                            <td id="hex_3"></td>
                             <td><?php echo $result_array[2]['name']; ?></td>
                             <td><?php echo $result_array[2]['note']; ?></td>
                         </tr>
                         <tr>
                             <th scope="row">4</th>
-                            <td><?php echo $result_array[3]['status']; ?></td>
+                            <td id="dec_4"></td>
+                            <td id="hex_4"></td>
                             <td><?php echo $result_array[3]['name']; ?></td>
                             <td><?php echo $result_array[3]['note']; ?></td>
                         </tr>
-                        <tr>
-                            <th scope="row">5</th>
-                            <td><?php echo $result_array[4]['status']; ?></td>
-                            <td><?php echo $result_array[4]['name']; ?></td>
-                            <td><?php echo $result_array[4]['note']; ?></td>
-                        </tr>
-                        <tr>
-                            <th scope="row">6</th>
-                            <td><?php echo $result_array[5]['status']; ?></td>
-                            <td><?php echo $result_array[5]['name']; ?></td>
-                            <td><?php echo $result_array[5]['note']; ?></td>
-                        </tr>
-                        <tr>
-                            <th scope="row">7</th>
-                            <td><?php echo $result_array[6]['status']; ?></td>
-                            <td><?php echo $result_array[6]['name']; ?></td>
-                            <td><?php echo $result_array[6]['note']; ?></td>
-                        </tr>
-                        <tr>
-                            <th scope="row">8</th>
-                            <td><?php echo $result_array[7]['status']; ?></td>
-                            <td><?php echo $result_array[7]['name']; ?></td>
-                            <td><?php echo $result_array[7]['note']; ?></td>
-                        </tr>
+
                     </tbody>
                 </table>
                 
 			</div>
 
-
 			<div class="row mb-4">
-
 				<div class="col-md-12">
 					<div class="card">
 						<div class="card-header bg-white font-weight-bold">
@@ -192,5 +152,64 @@ foreach($result_array as &$value) {
     <?php $con->close(); ?> 
     
 	<?php require '_assets/includes/foot-include.php'; ?>
+
+<script>
+    const deviceType = <?php echo json_encode((int)$device_type); ?>;
+    const analogConfig = <?php echo json_encode($result_array); ?>;
+    
+    async function fetchAnalogData() {
+        try {
+            const response = await fetch(`retrieve-analog-data.php`);
+            const data = await response.json();
+
+            if (Array.isArray(data)) {
+                data.forEach(item => {
+                    const hexCell = document.getElementById(`hex_${item.id}`);
+                    const decCell = document.getElementById(`dec_${item.id}`);
+                    if (hexCell) {
+                        hexCell.textContent = item.hex_value;
+                    }
+                    
+                    const analog = analogConfig.find(cfg => cfg.id == item.id);
+                    if (!analog) {
+                        decCell.textContent = "N/A";
+                        return;
+                    }
+                    
+                    const hexVal = parseInt(item.hex_value, 16); // Convert string hex to decimal
+                    const caliMin = parseInt(analog.cali_min, 16); // Convert hex to decimal
+                    const caliMax = parseInt(analog.cali_max, 16);
+                    
+                    let value = 0;
+                    if (deviceType === 0) { // 4–20mA
+                        if (analog.calibration === 1) {
+                            value = 16 * (hexVal - caliMin) / (caliMax - caliMin);
+                        } else {
+                            value = 20 * hexVal / 0x7FFF;
+                        }
+                    } else if (deviceType === 1) { // 0–10V
+                        if (analog.calibration === 1) {
+                            value = 10 * (hexVal - caliMin) / (caliMax - caliMin);
+                        } else {
+                            value = 10 * hexVal / 0x7FFF;
+                        }
+                    }
+                    decCell.textContent = value.toFixed(3) + (deviceType === 0 ? " mA" : " V");
+                });
+            } else if (data.error) {
+                console.error("Server error:", data.error);
+            }
+        } catch (error) {
+            console.error("Fetch error:", error);
+        }
+    }
+
+    // Fetch data every second
+    setInterval(fetchAnalogData, 1000);
+    fetchAnalogData(); // Initial load
+</script>
+
+    
+    
 </body>
 </html>

@@ -23,8 +23,21 @@ if (mysqli_connect_errno()) {
 
 
 // get current values for page
-$sql = "SELECT * FROM web FOR UPDATE;";
+$sql = "SELECT * FROM web;";
 $results = mysqli_query($con, $sql);
+if (!$results) {
+    // Query failed, restore database
+    $restoreCommand = "mysql -uroot -prlh@admin smart_db < /etc/smart_db.sql";
+    exec($restoreCommand);
+    // Retry the query
+    $results = mysqli_query($con, $sql);
+
+    // Optional: check if it still fails
+    if (!$results) {
+        die("Database restoration failed or query failed again.");
+    }
+}
+
 $row = mysqli_fetch_assoc($results);
 
 // put sql info in variables

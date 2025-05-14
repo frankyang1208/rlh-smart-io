@@ -348,13 +348,26 @@ switch ($msg) {
     document.addEventListener("DOMContentLoaded", function() {
         const format = document.getElementById("message_format").value;
         let example = "";
-        
+
         if (format == 0) {
-            example = '{\n "destination":["192.168.1.201", "192.168.1.202", "192.168.1.203"],\n  "source": "192.168.1.212",\n  "INPUT1": 1,\n  "INPUT2":0,\n ...\n}';
+            example = `{
+ "destination": ["192.168.1.201", "192.168.1.202", "192.168.1.203"],
+ "source": "192.168.1.212",
+ "AI1": [24575,1,255,32636],
+ "AI2": [20479,1,245,32636], 
+ "AI3": [479,0,205,32536],
+ "AI4": [1479,0,215,32436]
+}`;
         } else {
-            example = "destination:192.168.1.201,192.168.1.202,192.168.1.203\nsource:192.168.2.1\nINPUT1:1\nINPUT2:0\n...\n";
+            example = `destination: 192.168.1.201, 192.168.1.202, 192.168.1.203
+source: 192.168.2.1
+AI1: 24575,1,255,32636
+AI2: 20479,1,245,32636
+AI3: 479,0,205,32536
+AI4: 1479,0,215,32436
+`;
         }
-        
+
         // Set the initial example text
         document.getElementById("formatExample").textContent = example;
     });
@@ -363,16 +376,30 @@ switch ($msg) {
     document.getElementById("message_format").addEventListener("change", function() {
         const format = this.value;
         let example = "";
-        
+
         if (format == 0) {
-            example = '{\n "destination":["192.168.1.201", "192.168.1.202", "192.168.1.203"],\n  "source": "192.168.1.212",\n  "INPUT1": 1,\n  "INPUT2":0,\n ...\n}';
+            example = `{
+ "destination": ["192.168.1.201", "192.168.1.202", "192.168.1.203"],
+ "source": "192.168.1.212",
+ "AI1": [24575,1,255,32636],
+ "AI2": [20479,1,245,32636], 
+ "AI3": [479,0,205,32536],
+ "AI4": [1479,0,215,32436]
+}`;
         } else {
-            example = "destination: 192.168.1.201, 192.168.1.202, 192.168.1.203\nsource: 192.168.2.1\nINPUT1:1\nINPUT2:0\n...\n";
+            example = `destination: 192.168.1.201, 192.168.1.202, 192.168.1.203
+source: 192.168.2.1
+AI1: 24575,1,255,32636
+AI2: 20479,1,245,32636
+AI3: 479,0,205,32536
+AI4: 1479,0,215,32436
+`;
         }
 
         document.getElementById("formatExample").textContent = example;
     });
 </script>
+
 
 <script>
 document.addEventListener("DOMContentLoaded", function () {

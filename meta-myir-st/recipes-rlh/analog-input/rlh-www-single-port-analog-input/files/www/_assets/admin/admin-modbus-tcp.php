@@ -21,18 +21,6 @@ if (isset($_POST['submit'])) { // the form was actually submitted
             $modbus_tcp_port = 502;
             $default_used = 1;
         }
-        if (!empty($_POST['modbus_f1_addr'])) {
-            $modbus_f1_addr = intval($_POST['modbus_f1_addr']);
-        } else {
-            $modbus_f1_addr = 100;
-            $default_used = 1;
-        }
-        if (!empty($_POST['modbus_f2_addr'])) {
-            $modbus_f2_addr = intval($_POST['modbus_f2_addr']);
-        } else {
-            $modbus_f2_addr = 200;
-            $default_used = 1;
-        }
         if (!empty($_POST['modbus_f3_addr'])) {
             $modbus_f3_addr = intval($_POST['modbus_f3_addr']);
         } else {
@@ -46,8 +34,6 @@ if (isset($_POST['submit'])) { // the form was actually submitted
             $default_used = 1;
         }
         $sql =  "UPDATE modbus_func_conf SET 
-                  f1_addr = $modbus_f1_addr, 
-                  f2_addr = $modbus_f2_addr,
                   f3_addr = $modbus_f3_addr, 
                   f4_addr = $modbus_f4_addr"; 
         $sql2 = "UPDATE modbus_conf SET modbus = 1,modbus_port = $modbus_tcp_port";
@@ -59,12 +45,6 @@ if (isset($_POST['submit'])) { // the form was actually submitted
             
                 if (empty($_POST['modbus_tcp_port'])) {
                     $default_fields[] = "Modbus Port (default: 502)";
-                }
-                if (empty($_POST['modbus_f1_addr'])) {
-                    $default_fields[] = "Coils Address (default: 100)";
-                }
-                if (empty($_POST['modbus_f2_addr'])) {
-                    $default_fields[] = "Discrete Address (default: 200)";
                 }
                 if (empty($_POST['modbus_f3_addr'])) {
                     $default_fields[] = "Holding Registers Address (default: 300)";

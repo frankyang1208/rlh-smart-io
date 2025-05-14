@@ -183,40 +183,12 @@ else {
                         <div class="form-group row"> 
 			                <div class="col-sm-12">
                                  <div class="alert alert-warning alert-dismissible">
-                    	            All quantities are 8.
+                    	            Each channel analog value uses the ABCD format.
                                     <button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">×</span></button>
                                  </div>
                             </div>
                         </div>                        
                         
-		                <div class="form-group row"> <!-- title row -->
-			                <div class="col-sm-12">
-				                <h5 class="bold">Coils Configuration (0x)</h5>
-			                </div>
-		                </div>
-		                
-		                <div class="form-group row">
-		                    <label class="col-sm-2 col-form-label">Address:</label>
-		                    <div class="col-sm-10">
-		                        <input type="number" class="form-control" id="modbus_f1_addr" name="modbus_f1_addr" value="<?php echo $f1_address; ?>" min="0" max="500">(PLC address: <?php echo $f1_address_plc; ?>)
-		                    </div>
-		                </div>
-						
-				        <hr>
-						
-				        <div class="form-group row"> <!-- title row -->
-			                <div class="col-sm-12">
-				                <h5 class="bold">Discrete Input Configuration (1x) </h5>
-			                </div>
-		                </div>
-		                
-		                <div class="form-group row">
-		                    <label class="col-sm-2 col-form-label">Address:</label>
-		                    <div class="col-sm-10">
-		                        <input type="number" class="form-control" id="modbus_f2_addr" name="modbus_f2_addr" value="<?php echo $f2_address; ?>" min="0" max="500">(PLC address: <?php echo $f2_address_plc; ?>)
-		                    </div>
-		                </div>
-				        
                         <hr>
 						
 				        <div class="form-group row"> <!-- title row -->
@@ -265,16 +237,12 @@ else {
     // Get references to all radio buttons and the select element
     const modbusTcpenable = document.getElementById('modbus_tcp_enable');
     const modbusTcpport = document.getElementById('modbus_tcp_port');
-    const modbusF1addr = document.getElementById('modbus_f1_addr');
-    const modbusF2addr = document.getElementById('modbus_f2_addr');
     const modbusF3addr = document.getElementById('modbus_f3_addr');
     const modbusF4addr = document.getElementById('modbus_f4_addr');
 
     // Function to enable or disable the select element based on the selected radio button
     function toggleSelect() {
         modbusTcpport.disabled = !modbusTcpenable.checked;
-        modbusF1addr.disabled = !modbusTcpenable.checked;
-        modbusF2addr.disabled = !modbusTcpenable.checked;
         modbusF3addr.disabled = !modbusTcpenable.checked;
         modbusF4addr.disabled = !modbusTcpenable.checked;
     }

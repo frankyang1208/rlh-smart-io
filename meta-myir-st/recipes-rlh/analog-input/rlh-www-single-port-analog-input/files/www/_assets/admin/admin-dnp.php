@@ -35,10 +35,6 @@ if (isset($_POST['submit'])) { // the form was actually submitted
             $dnp_destination = 2;
             $default_used = 1;
         }
-        $static_object_type = $_POST['static_object_type'];
-        $event_object_type = $_POST['event_object_type'];
-        $dnp_object_class = $_POST['dnp_object_class'];
-        $dnp_unsolicited_messages = $_POST['dnp_unsolicited_messages'];
         if (!empty($_POST['dnp_timeout'])) {
             $dnp_timeout = intval($_POST['dnp_timeout']);
         } else {
@@ -52,10 +48,6 @@ if (isset($_POST['submit'])) { // the form was actually submitted
                     crypto = '$dnp_crypto', 
                     src_addr = $dnp_source, 
                     dst_addr = $dnp_destination, 
-                    static_type = '$static_object_type', 
-                    event_type = '$event_object_type', 
-                    di = '$dnp_object_class', 
-                    unsolicited = '$dnp_unsolicited_messages', 
                     timeout = $dnp_timeout"; 
     
         $sql2 = "UPDATE updated SET dnp = 1"; 

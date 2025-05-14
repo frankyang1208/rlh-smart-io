@@ -72,14 +72,24 @@ def fetch_parameters():
     
     return mqtt_pub_conf, pub_allowed_ip
     
-# Function to fetch invert and pair from table input in the database
-def fetch_bit_invert_pair():
-    """Fetch invert and pair from the input table every 5 seconds and return them as lists."""
-    invert_list = []
+import pymysql
+
+def fetch_analog_input_values():
+    """
+    Fetch all rows from the analog_input table and return two separate lists:
+    - pair_list: [pair1, pair2, pair3, pair4]
+    - value_list: [
+        [calibration1, cali_min1, cali_max1, real_value1],
+        [calibration2, cali_min2, cali_max2, real_value2],
+        [calibration3, cali_min3, cali_max3, real_value3],
+        [calibration4, cali_min4, cali_max4, real_value4]
+      ]
+    """
     pair_list = []
+    value_list = []
+    connection = None
 
     try:
-        # Connect to the database
         connection = pymysql.connect(
             db='smart_db',
             user='root',
@@ -89,17 +99,13 @@ def fetch_bit_invert_pair():
         )
 
         with connection.cursor() as cursor:
-            # Fetch invert and pair columns
-            sql = "SELECT invert, pair FROM input"
+            sql = "SELECT pair, calibration, cali_min, cali_max, real_value FROM analog_input"
             cursor.execute(sql)
             results = cursor.fetchall()
 
-            # Extract values into lists
-            invert_list = [row[0] for row in results]
-            pair_list = [row[1] for row in results]
-
-            # debug_log(f"Fetched invert: {invert_list}")
-            # debug_log(f"Fetched pair: {pair_list}")
+            for row in results:
+                pair_list.append(row[0])  # pair
+                value_list.append(list(row[1:]))  # [calibration, cali_min, cali_max, real_value]
 
     except pymysql.MySQLError as e:
         debug_log(f"Database error: {e}")
@@ -107,10 +113,9 @@ def fetch_bit_invert_pair():
     finally:
         if connection:
             connection.close()
-            # debug_log("Database connection closed.")
 
-    # Return the lists
-    return invert_list, pair_list    
+    return pair_list, value_list
+
     
 # Function to update the MQTT connection status in the database
 def update_connection_status(status):
@@ -188,72 +193,47 @@ def get_local_ip(client):
         # debug_log(f"Error getting local IP: {e}")
         return None
 
-def generate_mqtt_message(client, pub_allowed_ip, input_pair, changed_bits, MQTT_MS_TYPE):
+def generate_mqtt_message(client, pub_allowed_ip, pair_list, value_list, MQTT_MS_TYPE):
     """
     Generate an MQTT message in either JSON or plain text format.
-    
+
     Parameters:
+    - client: MQTT client used to get the local IP.
     - pub_allowed_ip (list): List of allowed IPs to receive the message.
-    - input_pair (list): List indicating whether to include each input (1 = include, 0 = exclude).
-    - changed_bits (list): List containing changed GPIO values (None if unchanged).
-    - MQTT_MS_TYPE (int): 0 for plain text, 1 for JSON.
-    - local_ip (str): Local IP address of the source.
-    
+    - pair_list (list): List indicating whether to include each pair (1 = include, 0 = exclude).
+    - value_list (list): List of values associated with each pair. Each entry is a list:
+                          [calibration, cali_min, cali_max, real_value]
+    - MQTT_MS_TYPE (int): 1 for plain text, 0 for JSON.
+
     Returns:
     - str: The generated message in the specified format.
     """
-    # Get the local IP address using the client
     local_ip = get_local_ip(client) or "Unknown"
-    
-    # Construct the message dictionary
+
+    # Construct message with destination and source
     message = {
         "destination": pub_allowed_ip,
         "source": local_ip
     }
-    
-    # Add changed bits if input_pair is 1
-    for i, (pair, bit) in enumerate(zip(input_pair, changed_bits), start=1):
-        if pair == 1 and bit is not None:
-            message[f"INPUT{i}"] = bit
-    
-    # Generate message in requested format
+
+    # Add AI values only if pair[i] == 1
+    for i, pair in enumerate(pair_list):
+        if pair == 1:
+            message[f"AI{i+1}"] = value_list[i]
+
+    # Plain text format
     if MQTT_MS_TYPE == 1:
-        # Plain text format
         msg_str = f"destination:{', '.join(pub_allowed_ip)}\n"
         msg_str += f"source:{local_ip}\n"
-        for key, value in message.items():
-            if key.startswith("INPUT"):
-                msg_str += f"{key}:{value}\n"
+        for key in sorted(message.keys()):
+            if key.startswith("AI"):
+                msg_str += f"{key}:{message[key]}\n"
         return msg_str.strip()
-    else:
-        # JSON format
-        return json.dumps(message, indent=2)
-        
-def check_gpio_changed(input_invert, last_bit_state):
-    gpio_pins = ["PE0", "PD15", "PI2", "PC13", "PE10", "PD14", "PG7", "PE11"]
-    cur_bit_state = [0] * 8
-    changed_bits = [None] * 8  # Store changed bits, keep None for unchanged ones
 
-    # Read the current state of GPIO pins
-    for i, gpio in enumerate(gpio_pins):
-        try:
-            with open(f'/sys/class/gpio/{gpio}/value', 'r') as f:
-                cur_bit_state[i] = 1 - int(f.read().strip())
-        except FileNotFoundError:
-            print(f"GPIO pin {gpio} not found.")
-            cur_bit_state[i] = 0  # Default to 0 if not found
-        
-        # Apply invert logic
-        if input_invert[i] == 1:
-            cur_bit_state[i] = 1 - cur_bit_state[i]
-    
-    # Check for changes and store only the differences
-    for i in range(8):
-        if last_bit_state[i] is None or cur_bit_state[i] != last_bit_state[i]:
-            changed_bits[i] = cur_bit_state[i]
-    
-    # Return new GPIO state and changed bits
-    return cur_bit_state, changed_bits        
+    # JSON format
+    else:
+        return json.dumps(message, indent=2)
+
         
 def publish_mqtt_message(client, topic, message, MQTT_QOS):
     try:
@@ -269,7 +249,6 @@ def mqtt_main():
     redirect_stdout()  # Start redirecting stdout to the log file
     
     mqtt_pub_conf, pub_allowed_ip = fetch_parameters()
-    input_invert, input_pair = fetch_bit_invert_pair()
     
     print(f"MQTT Configuration: {mqtt_pub_conf}")  # Print MQTT configuration
     print(f"Allowed IPs: {pub_allowed_ip}")  # Print allowed IPs for subscription
@@ -296,8 +275,6 @@ def mqtt_main():
     # TLS parameters
     MQTT_TLS_ENABLE = mqtt_pub_conf.get("tls", 0)  # 1 to enable TLS
     MQTT_TLS_CA = "/etc/ssl/mqtt/certs/ca.crt"
-    # MQTT_TLS_CERT = "/etc/ssl/mqtt/certs/client.crt"
-    # MQTT_TLS_KEY = "/etc/ssl/mqtt/certs/client.key"
     
     # Create MQTT client
     client = mqtt.Client(MQTT_CLIENT_ID)
@@ -347,30 +324,15 @@ def mqtt_main():
     # (e.g., acknowledgments for QoS 1 and 2).    
     client.loop_start()  
     
-    # Store the state of GPIOs
-    cur_bit_state = [1] * 8 
-    changed_bits = [None] * 8   
-    
-    cur_bit_state, changed_bits = check_gpio_changed(input_invert, cur_bit_state)    
     last_bit_fetch_time = time.time()
     # Now that the client is connected, run indefinitely
     while True:
-        current_time = time.time()  # Track the time when fetch_bit_invert_pair was last called
-        
-        # Call check_gpio_changed every 100ms
-        cur_bit_state, changed_bits = check_gpio_changed(input_invert, cur_bit_state)
-        if changed_bits != [None]*8:
-            print(f"changed_bits: {changed_bits}")  # Print input_pair
-            message = generate_mqtt_message(client, pub_allowed_ip, input_pair, changed_bits, MQTT_MS_TYPE)
-            publish_mqtt_message(client, MQTT_TOPIC, message, MQTT_QOS)
-            changed_bits = [None] * 8
+        # Call every 100ms
+        analog_input_pair, input_value = fetch_analog_input_values()
+        message = generate_mqtt_message(client, pub_allowed_ip, analog_input_pair, input_value, MQTT_MS_TYPE)
+        publish_mqtt_message(client, MQTT_TOPIC, message, MQTT_QOS)
         # Sleep for 200ms (0.2 seconds) to ensure the GPIO check is called at the right interval
         time.sleep(0.5)  # 500ms = 0.5 seconds            
-            
-        # Call fetch_bit_invert_pair every 5 seconds
-        if current_time - last_bit_fetch_time >= 5:
-            input_invert, input_pair = fetch_bit_invert_pair()
-            last_bit_fetch_time = current_time  # Update the time
 
 if __name__ == "__main__":
     # Run the MQTT client

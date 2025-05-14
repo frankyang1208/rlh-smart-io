@@ -8,16 +8,16 @@ $current_user = $_SESSION['id']; // we need to know who the user is to see if th
 // get the page we're on
 $page = $_SERVER['REQUEST_URI'];
 $current_page = 0;
-if ($page == '/input-1.php') {
+if ($page == '/analog-input-1.php') {
     $current_page = 1;
 }
-else if ($page == '/input-2.php') {
+else if ($page == '/analog-input-2.php') {
     $current_page = 2;
 }
-else if ($page == '/input-3.php') {
+else if ($page == '/analog-input-3.php') {
     $current_page = 3;
 }
-else if ($page == '/input-4.php') {
+else if ($page == '/analog-input-4.php') {
     $current_page = 4;
 }
 else if ($page == '/system-pairing.php') {
@@ -110,28 +110,28 @@ else if ($page == '/mqtt-broker.php') {
                                             }
                                        ?>
                                        " data-parent="#accordion">
-                <li><a href="input-1.php">Analog Input 1
+                <li><a href="analog-input-1.php">Analog Input 1
                     <?php
                         if ($current_page == 1) {
                             echo ' <i class="fa fa-fw fa-check"></i>';}
                     ?>
                     </a>
                 </li>
-                <li><a href="input-2.php">Analog Input 2
+                <li><a href="analog-input-2.php">Analog Input 2
                     <?php
                         if ($current_page == 2) {
                             echo ' <i class="fa fa-fw fa-check"></i>';}
                     ?>
                     </a>
                 </li>
-                <li><a href="input-3.php">Analog Input 3
+                <li><a href="analog-input-3.php">Analog Input 3
                     <?php
                         if ($current_page == 3) {
                             echo ' <i class="fa fa-fw fa-check"></i>';}
                     ?>
                     </a>
                 </li>
-                <li><a href="input-4.php">Analog Input 4
+                <li><a href="analog-input-4.php">Analog Input 4
                     <?php
                         if ($current_page == 4) {
                             echo ' <i class="fa fa-fw fa-check"></i>';}

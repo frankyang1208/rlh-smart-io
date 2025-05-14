@@ -22,7 +22,7 @@ if (mysqli_connect_errno()) {
 
 
 // get current values for page
-$sql = "SELECT * FROM analog_input WHERE id = 1 FOR UPDATE;";
+$sql = "SELECT * FROM analog_input WHERE id = 4 FOR UPDATE;";
 $results = mysqli_query($con, $sql);
 $row = mysqli_fetch_assoc($results);
 
@@ -37,8 +37,8 @@ $threshold_high = $row['threshold_high'];
 $threshold_start = $row['threshold_start'];
 $threshold_end = $row['threshold_end'];
 
-$cali_min = $row['cali_min'];
-$cali_max = $row['cali_max'];
+$cali_min = '0x' . dechex((int)$row['cali_min']);
+$cali_max = '0x' . dechex((int)$row['cali_max']);
 $real_value = $row['real_value'];
 $calibration = $row['calibration'];
 
@@ -84,7 +84,7 @@ if ($device_type == 0) {
     $button_record_low = "Record 4mA Value";
     $button_record_high = "Record 20mA Value";
 } elseif ($device_type == 1) {
-    $alert_message = "when voltage exceeds warning threshold (e.g., > 10V or < 0V)";
+    $alert_message = "when voltage exceeds warning threshold (e.g., > 10V or < 5V)";
     $min_value_text = "Measured hexadecimal value for 0VDC input signal";
     $max_value_text = "Measured hexadecimal value for 10VDC input signal";
     $real_value_text = "Real time measured hexadecimal value for input signal";
@@ -103,7 +103,7 @@ $unit = ($device_type == 0) ? 'mA' : 'Voltage';
 
 <?php require '_assets/includes/head-include.php'; ?>
 
-    <title>Analog Input 1</title>
+    <title>Analog Input 4</title>
 </head>
 <body class="bg-light">
 
@@ -115,22 +115,22 @@ $unit = ($device_type == 0) ? 'mA' : 'Voltage';
 
         <div class="content p-4">
         	
-            <h2 class="mb-4">Analog Input 1 Configuration</h2>
+            <h2 class="mb-4">Analog Input 4 Configuration</h2>
             
-            <div id="error_message_input_1" class="error_message">
+            <div id="error_message_input_4" class="error_message">
                 <p>
                     <?php 
-                        $error_message_input_1 = $_SESSION['error_message_input_1'];
-                        echo $error_message_input_1;
+                        $error_message_input_4 = $_SESSION['error_message_input_4'];
+                        echo $error_message_input_4;
                     ?>
                 </p>
             </div>
-            <div id="success_message_input_1" class="success_message">
+            <div id="success_message_input_4" class="success_message">
                 <p>
                     <?php 
-                        $success_message_input_1 = $_SESSION['success_message_input_1'];
-                        echo $success_message_input_1;
-                        unset($_SESSION['success_message_input_1']);
+                        $success_message_input_4 = $_SESSION['success_message_input_4'];
+                        echo $success_message_input_4;
+                        unset($_SESSION['success_message_input_4']);
                     ?>
                 </p>
             </div>
@@ -139,18 +139,18 @@ $unit = ($device_type == 0) ? 'mA' : 'Voltage';
 			<div class="card mb-4">
 		        
 		        <div class="card-body">
-		            <form action="_assets/admin/admin-input-1.php"  method="post">
+		            <form action="_assets/admin/admin-analog-input-4.php"  method="post">
 		                <div class="form-group row">
-		                    <label for="input_1_name" class="col-sm-2 col-form-label">Name:</label>
+		                    <label class="col-sm-2 col-form-label">Name:</label>
 		                    <div class="col-sm-10">
-		                        <input type="text" class="form-control" id="input_1_name" name="input_1_name" maxlength="50" value="<?php echo $name; ?>">
+		                        <input type="text" class="form-control" id="name" name="name" maxlength="78" value="<?php echo $name; ?>">
 		                    </div>
 		                </div>
                         
                         <div class="form-group row">
-		                    <label for="input_1_description" class="col-sm-2 col-form-label">Description:</label>
+		                    <label class="col-sm-2 col-form-label">Description:</label>
 		                    <div class="col-sm-10">
-		                        <textarea maxlength="280" class="form-control"  id="input_1_description" name="input_1_description" rows="3"><?php echo $note; ?></textarea>
+		                        <textarea maxlength="280" class="form-control"  id="description" name="description" rows="3"><?php echo $note; ?></textarea>
 		                    </div>
 		                </div>
 		  
@@ -160,7 +160,7 @@ $unit = ($device_type == 0) ? 'mA' : 'Voltage';
 		                    <div class="col-sm-10">
 		                        <div class="form-check">
 		                            <input class="form-check-input" type="checkbox" id="pair" name="pair" <?php echo $checked1; ?>>
-		                            <label class="form-check-label" for="input_1_1">
+		                            <label class="form-check-label">
 		                                Enable System Link Syncing
 		                            </label>
 		                        </div>
@@ -172,7 +172,7 @@ $unit = ($device_type == 0) ? 'mA' : 'Voltage';
 		                    <div class="col-sm-10">
 		                        <div class="form-check">
 		                            <input class="form-check-input" type="checkbox" id="email" name="email" <?php echo $checked2; ?>>
-		                            <label class="form-check-label" for="input_1_2">
+		                            <label class="form-check-label">
 		                                Send Email Alerts <?php echo $alert_message; ?>
 		                            </label>
 		                        </div>
@@ -184,7 +184,7 @@ $unit = ($device_type == 0) ? 'mA' : 'Voltage';
 		                    <div class="col-sm-10">
 		                        <div class="form-check">
 		                            <input class="form-check-input" type="checkbox" id="trap" name="trap" <?php echo $checked3; ?>>
-		                            <label class="form-check-label" for="input_1_3">
+		                            <label class="form-check-label">
 		                                Send Traps <?php echo $alert_message; ?>
 		                            </label>
 		                        </div>
@@ -205,7 +205,7 @@ $unit = ($device_type == 0) ? 'mA' : 'Voltage';
                             
                             <div class="form-group row">
                                 <div class="offset-sm-2 col-sm-10 d-flex align-items-center gap-2">
-                                    <label for="threshold_low" class="mb-0 mr-2" style="font-size: 12px !important;">Low Threshold:</label>
+                                    <label class="mb-0 mr-2" style="font-size: 12px !important;">Low Threshold:</label>
                                     <div class="input-group" style="width: 200px;">
                                         <input type="number" step="0.01" class="form-control" id="threshold_low" name="threshold_low" value="<?php echo htmlspecialchars($threshold_low); ?>">
                                         <div class="input-group-append">
@@ -217,7 +217,7 @@ $unit = ($device_type == 0) ? 'mA' : 'Voltage';
                             
                             <div class="form-group row">
                                 <div class="offset-sm-2 col-sm-10 d-flex align-items-center gap-2">
-                                    <label for="threshold_high" class="mb-0 mr-2" style="font-size: 12px !important;">High Threshold:</label>
+                                    <label class="mb-0 mr-2" style="font-size: 12px !important;">High Threshold:</label>
                                     <div class="input-group" style="width: 200px;">
                                         <input type="number" step="0.01" class="form-control" id="threshold_high" name="threshold_high" value="<?php echo htmlspecialchars($threshold_high); ?>">
                                         <div class="input-group-append">
@@ -235,14 +235,14 @@ $unit = ($device_type == 0) ? 'mA' : 'Voltage';
                             
                             <div class="form-group row">
                                 <div class="offset-sm-2 col-sm-10 d-flex align-items-center gap-2">
-                                    <label for="threshold_start" class="mb-0 mr-2" style="font-size:12px !important;">Start Time:</label>
+                                    <label class="mb-0 mr-2" style="font-size:12px !important;">Start Time:</label>
                                     <input type="time" class="form-control" style="width: 150px;" id="threshold_start" name="threshold_start" value="<?php echo htmlspecialchars($row['threshold_start']); ?>">
                                 </div>
                             </div>
                             
                             <div class="form-group row">
                                 <div class="offset-sm-2 col-sm-10 d-flex align-items-center gap-2">
-                                    <label for="threshold_end" class="mb-0 mr-2" style="font-size:12px !important;">End Time:</label>
+                                    <label class="mb-0 mr-2" style="font-size:12px !important;">End Time:</label>
                                     <input type="time" class="form-control" style="width: 150px;" id="threshold_end" name="threshold_end" value="<?php echo htmlspecialchars($row['threshold_end']); ?>">
                                 </div>
                             </div>
@@ -286,7 +286,7 @@ $unit = ($device_type == 0) ? 'mA' : 'Voltage';
                             
                             <div class="form-group row">
                                 <div class="offset-sm-2 col-sm-10 d-flex align-items-center gap-2">
-                                    <label for="threshold_low" class="mb-0 mr-2" style="font-size: 12px !important;">
+                                    <label class="mb-0 mr-2" style="font-size: 12px !important;">
                                         <?php echo $real_value_text;?>
                                     </label>
                                 </div>
@@ -296,16 +296,21 @@ $unit = ($device_type == 0) ? 'mA' : 'Voltage';
                                 <div class="offset-sm-2 col-sm-10 d-flex align-items-center gap-2">
                                     <div class="d-flex align-items-center" style="gap: 8px;">
                                         <label style="font-size: 14px;">Real-Time Value:</label>
-                                        <input type="text" class="form-control" id="real_time_value" value="<?php echo htmlspecialchars($real_value_hex); ?>" readonly style="width: 150px;">
-                                        <button type="button" class="btn btn-sm btn-outline-primary" onclick="recordToThreshold('threshold_low')"><?php echo $button_record_low; ?></button>
-                                        <button type="button" class="btn btn-sm btn-outline-primary" onclick="recordToThreshold('threshold_high')"><?php echo $button_record_high; ?></button>
+                                        <input type="text" class="form-control" id="real_time_value" value="" readonly style="width: 150px;">
+                                        <button id="recordLowBtn" type="button" class="btn btn-sm btn-outline-primary" data-threshold="threshold_low">
+                                          <?php echo $button_record_low; ?>
+                                        </button>
+                                        
+                                        <button id="recordHighBtn" type="button" class="btn btn-sm btn-outline-primary" data-threshold="threshold_high">
+                                          <?php echo $button_record_high; ?>
+                                        </button>
                                     </div>
                                 </div>
                             </div>
                             
                             <div class="form-group row">
                                 <div class="offset-sm-2 col-sm-10 d-flex align-items-center gap-2">
-                                    <label for="threshold_low" class="mb-0 mr-2" style="font-size: 12px !important;">
+                                    <label class="mb-0 mr-2" style="font-size: 12px !important;">
                                         <?php echo $min_value_text;?>
                                     </label>
                                 </div>
@@ -314,14 +319,14 @@ $unit = ($device_type == 0) ? 'mA' : 'Voltage';
                             <div class="form-group row">
                                 <div class="offset-sm-2 col-sm-10 d-flex align-items-center gap-2">
                                     <div class="d-flex align-items-center" style="gap: 8px;">
-                                        <input type="number" step="1" class="form-control" id="minvalue" value="<?php echo $min_value; ?>" style="width: 100px;">
+                                        <input type="text" class="form-control" id="minvalue" value="<?php echo $cali_min; ?>" style="width: 100px;">
                                     </div>
                                 </div>
                             </div>
                             
                             <div class="form-group row">
                                 <div class="offset-sm-2 col-sm-10 d-flex align-items-center gap-2">
-                                    <label for="threshold_high" class="mb-0 mr-2" style="font-size: 12px !important;">
+                                    <label class="mb-0 mr-2" style="font-size: 12px !important;">
                                         <?php echo $max_value_text;?>
                                     </label>
                                 </div>
@@ -330,7 +335,7 @@ $unit = ($device_type == 0) ? 'mA' : 'Voltage';
                             <div class="form-group row">
                                 <div class="offset-sm-2 col-sm-10 d-flex align-items-center gap-2">
                                     <div class="d-flex align-items-center" style="gap: 8px;">
-                                        <input type="number" step="1" class="form-control" id="maxvalue" value="<?php echo $max_value; ?>" style="width: 100px;">
+                                        <input type="text" class="form-control" id="maxvalue" value="<?php echo $cali_max; ?>" style="width: 100px;">
                                     </div>
                                 </div>
                             </div>
@@ -358,27 +363,88 @@ $unit = ($device_type == 0) ? 'mA' : 'Voltage';
 <?php require '_assets/includes/foot-include.php'; ?>
 
 <script>
-    async function fetchRealData() {
+    async function fetchAnalogData() {
+        const id = 4; // The ID you want to extract
+
         try {
-            const response = await fetch('fetchrealdata.php');
+            const response = await fetch(`retrieve-analog-data.php`);
             const data = await response.json();
 
-            if (data.error) {
-                console.error("Error from server:", data.error);
+            if (Array.isArray(data)) {
+                const entry = data.find(item => item.id === id);
+
+                if (entry) {
+                    document.getElementById("real_time_value").value = entry.hex_value;
+                } else {
+                    console.error(`No entry found for ID ${id}`);
+                    document.getElementById("real_time_value").value = "Not found";
+                }
+            } else if (data.error) {
+                console.error("Server error:", data.error);
                 document.getElementById("real_time_value").value = "Error";
-            } else {
-                document.getElementById("real_time_value").value = data.value;
             }
         } catch (error) {
-            console.error("Error fetching data:", error);
+            console.error("Fetch error:", error);
             document.getElementById("real_time_value").value = "Fetch error";
         }
     }
 
     // Fetch data every second
-    setInterval(fetchRealData, 1000);
-    fetchRealData(); // Initial load
+    setInterval(fetchAnalogData, 1000);
+    fetchAnalogData(); // Initial load
 </script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    document.getElementById("recordLowBtn").addEventListener("click", function () {
+        handleThresholdRecording(this);
+    });
+
+    document.getElementById("recordHighBtn").addEventListener("click", function () {
+        handleThresholdRecording(this);
+    });
+});
+
+function handleThresholdRecording(button) {
+    var thresholdType = button.getAttribute("data-threshold");
+    var id = 4;
+    var rawValue = document.getElementById("real_time_value").value.trim();
+
+    // Ensure valid hex format (allow with or without 0x)
+    if (!/^0x[0-9a-fA-F]+$/.test(rawValue)) {
+        if (/^[0-9a-fA-F]+$/.test(rawValue)) {
+            rawValue = '0x' + rawValue;
+        } else {
+            alert("Invalid hexadecimal value");
+            return;
+        }
+    }
+
+    // Optional: Convert hex to uppercase
+    var normalizedHex = rawValue.toLowerCase();
+
+    var formData = new FormData();
+    formData.append('real_time_value', normalizedHex);
+    formData.append('threshold_type', thresholdType);
+    formData.append('id', id);
+
+    var xhr = new XMLHttpRequest();
+    xhr.open("POST", "record_calibration.php", true);
+    xhr.onreadystatechange = function () {
+        if (xhr.readyState === 4 && xhr.status === 200) {
+            console.log(xhr.responseText);
+
+            if (thresholdType === 'threshold_low') {
+                document.getElementById("minvalue").value = normalizedHex;
+            } else if (thresholdType === 'threshold_high') {
+                document.getElementById("maxvalue").value = normalizedHex;
+            }
+        }
+    };
+    xhr.send(formData);
+}
+</script>
+
 
 <script>
     function toggleThresholdSection() {
