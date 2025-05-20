@@ -9,11 +9,6 @@ if (!isset($_SESSION['loggedin'])) {
 	exit();
 }
 
-
-
-
-
-
 // Try and connect using the info above.
 $con = mysqli_connect($DATABASE_HOST, $DATABASE_USER, $DATABASE_PASS, $DATABASE_NAME);
 if (mysqli_connect_errno()) {
@@ -158,23 +153,44 @@ foreach($result_array as &$value) {
 								</thead>					
 								<tbody>
 						            <?php
-							            
-							            // get current values for log
-										$sql = "SELECT * FROM event_log ORDER BY id DESC LIMIT 10 FOR UPDATE;";
-										$results = mysqli_query($con, $sql);
-							            
-							            // create table contents
-							            while($row = mysqli_fetch_array($results)) {
-											echo '<tr>';
-												echo '<td>';
-													echo $row['date_time'];
-												echo '</td>';
-												echo '<td>';
-													echo $row['log_text'];
-												echo '</td>';
-											echo '</tr>';  
-										}
-							        ?>
+                                    if ($con) {
+                                        try {
+                                            $sql = "SELECT * FROM event_log ORDER BY id DESC LIMIT 10";
+                                            $results = mysqli_query($con, $sql);
+                                    
+                                            if ($results && mysqli_num_rows($results) > 0) {
+                                                while ($row = mysqli_fetch_array($results)) {
+                                                    echo '<tr><td>' . htmlspecialchars($row['date_time']) . '</td><td>' . htmlspecialchars($row['log_text']) . '</td></tr>';
+                                                }
+                                            } else {
+                                                echo '<tr><td colspan="2">No event log data available.</td></tr>';
+                                            }
+                                    
+                                        } catch (Throwable $e) {
+                                            // Attempt to repair the table if it's crashed
+                                            try {
+                                                mysqli_query($con, "REPAIR TABLE event_log");
+                                                // Retry the original query
+                                                $results = mysqli_query($con, $sql);
+                                                if ($results && mysqli_num_rows($results) > 0) {
+                                                    while ($row = mysqli_fetch_array($results)) {
+                                                        echo '<tr><td>' . htmlspecialchars($row['date_time']) . '</td><td>' . htmlspecialchars($row['log_text']) . '</td></tr>';
+                                                    }
+                                                } else {
+                                                    echo '<tr><td colspan="2">No event log data available after repair.</td></tr>';
+                                                }
+                                            } catch (Throwable $repairException) {
+                                                // If repair also fails, reload from backup
+                                                echo "<script>console.error('Repair failed: " . addslashes($repairException->getMessage()) . "');</script>";
+                                                $cmd = "mysql -uroot -prlh@admin smart_db < /etc/smart_db.sql";
+                                                exec($cmd);
+                                                echo "<script>console.warn('Database restored from backup.');</script>";
+                                            }
+                                        }
+                                    } else {
+                                        die('Failed to connect to MySQL: ' . mysqli_connect_error());
+                                    }
+                                    ?>
 								</tbody>
 							</table>
 							

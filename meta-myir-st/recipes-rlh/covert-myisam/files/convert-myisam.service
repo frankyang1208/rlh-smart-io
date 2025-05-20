@@ -1,0 +1,12 @@
+# /etc/systemd/system/convert-myisam.service
+[Unit]
+Description=Convert MyISAM tables to InnoDB
+After=mysql.service
+Requires=mysql.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/convert-myisam.sh
+
+[Install]
+WantedBy=multi-user.target

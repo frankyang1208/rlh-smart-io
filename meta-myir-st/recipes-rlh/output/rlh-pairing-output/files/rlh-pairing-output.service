@@ -10,7 +10,7 @@ ExecStop=/bin/kill -TERM $MAINPID
 KillSignal=SIGTERM
 PrivateTmp=true
 Restart=on-failure
-RestartSec=10
+RestartSec=5
 
 
 [Install]

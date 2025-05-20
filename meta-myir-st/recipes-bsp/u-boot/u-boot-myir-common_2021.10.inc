@@ -14,7 +14,7 @@ COMPATIBLE_MACHINE = "(stm32mpcommon)"
 
 #SRC_URI = "git://github.com/MYiR-Dev/myir-st-u-boot.git;protocol=https;branch=${SRCBRANCH}"
 SRC_URI = "git://github.com/frankyang1208/rlh-u-boot.git;protocol=https;branch=${SRCBRANCH}"
-SRCREV  = "8949ea813dde7a516b7604431a10e3c13d39551a"
+SRCREV  = "9d6ca90f3d187e34fba7c82f52878915cd660757"
 #SRCBRANCH = "develop-yf13x-v2021.10"
 SRCBRANCH = "rlh-smart-io"
 
@@ -41,7 +41,7 @@ BBCLASSEXTEND = "devupstream:target"
 
 #SRC_URI:class-devupstream = "git://github.com/MYiR-Dev/myir-st-u-boot.git;protocol=https;branch=${SRCBRANCH}"
 SRC_URI:class-devupstream = "git://github.com/frankyang1208/rlh-u-boot.git;protocol=https;branch=${SRCBRANCH}"
-SRCREV:class-devupstream = "8949ea813dde7a516b7604431a10e3c13d39551a"
+SRCREV:class-devupstream = "9d6ca90f3d187e34fba7c82f52878915cd660757"
 
 # ---------------------------------
 # Configure default preference to manage dynamic selection between tarball and github

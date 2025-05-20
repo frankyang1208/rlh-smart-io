@@ -29,7 +29,7 @@ CREATE TABLE `accounts` (
   `password` varchar(255) NOT NULL,
   `role` varchar(100) NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=MyISAM AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb3;
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb3;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -62,7 +62,7 @@ CREATE TABLE `auth_8021x` (
   `port1_status` varchar(50) DEFAULT NULL,
   `port2` tinyint(4) DEFAULT NULL,
   `port2_status` varchar(50) DEFAULT NULL
-) ENGINE=MyISAM DEFAULT CHARSET=latin1;
+) ENGINE=InnoDB DEFAULT CHARSET=latin1;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -105,7 +105,7 @@ CREATE TABLE `certificate` (
   `broker` tinyint(4) DEFAULT NULL,
   `broker1` tinyint(4) DEFAULT NULL,
   `broker2` tinyint(4) DEFAULT NULL
-) ENGINE=MyISAM DEFAULT CHARSET=latin1;
+) ENGINE=InnoDB DEFAULT CHARSET=latin1;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -131,7 +131,7 @@ CREATE TABLE `date_time` (
   `date_time` datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
   `random_value` int(11) NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=MyISAM AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb3;
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb3;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -154,7 +154,7 @@ DROP TABLE IF EXISTS `device_hosts`;
 /*!40101 SET character_set_client = utf8 */;
 CREATE TABLE `device_hosts` (
   `name` varchar(100) NOT NULL
-) ENGINE=MyISAM DEFAULT CHARSET=latin1;
+) ENGINE=InnoDB DEFAULT CHARSET=latin1;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -188,7 +188,7 @@ CREATE TABLE `dnp` (
   `event_type` tinyint(4) DEFAULT NULL,
   `crypto` tinyint(4) DEFAULT NULL,
   `connection` tinyint(4) DEFAULT NULL
-) ENGINE=MyISAM DEFAULT CHARSET=utf8mb3;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -220,7 +220,7 @@ CREATE TABLE `email_cnf` (
   `sender` varchar(100) DEFAULT NULL,
   `receiver` varchar(200) DEFAULT NULL,
   `cc` varchar(200) DEFAULT NULL
-) ENGINE=MyISAM DEFAULT CHARSET=utf8mb3;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -248,7 +248,7 @@ CREATE TABLE `email_content` (
   `email_subject` varchar(160) DEFAULT NULL,
   `body` varchar(900) DEFAULT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=MyISAM AUTO_INCREMENT=16 DEFAULT CHARSET=utf8mb3;
+) ENGINE=InnoDB AUTO_INCREMENT=16 DEFAULT CHARSET=utf8mb3;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -259,43 +259,6 @@ LOCK TABLES `email_content` WRITE;
 /*!40000 ALTER TABLE `email_content` DISABLE KEYS */;
 /*!40000 ALTER TABLE `email_content` ENABLE KEYS */;
 UNLOCK TABLES;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = latin1 */ ;
-/*!50003 SET character_set_results = latin1 */ ;
-/*!50003 SET collation_connection  = latin1_swedish_ci */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION' */ ;
-DELIMITER ;;
-/*!50003 CREATE*/ /*!50017 DEFINER=`root`@`localhost`*/ /*!50003 TRIGGER delete_old_email_content
-AFTER INSERT ON email_content
-FOR EACH ROW
-BEGIN
-    DECLARE total_email_content_rows INT;
-    DECLARE rows_to_delete_email_content INT;
-
-    
-    SELECT COUNT(*) INTO total_email_content_rows FROM email_content;
-
-    
-    SET rows_to_delete_email_content = total_email_content_rows - 20;
-
-    
-    IF total_email_content_rows > 20 THEN
-        DELETE FROM email_content
-        WHERE id IN (
-            SELECT id FROM (
-                SELECT id FROM email_content ORDER BY id ASC LIMIT rows_to_delete_email_content
-            ) AS subquery
-        );
-    END IF;
-END */;;
-DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
 
 --
 -- Table structure for table `event_log`
@@ -309,7 +272,7 @@ CREATE TABLE `event_log` (
   `date_time` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
   `log_text` text NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=MyISAM AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb3;
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb3;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -322,43 +285,6 @@ INSERT INTO `event_log` VALUES
 (1,'2025-05-06 21:24:43','System: The event log was cleared');
 /*!40000 ALTER TABLE `event_log` ENABLE KEYS */;
 UNLOCK TABLES;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = latin1 */ ;
-/*!50003 SET character_set_results = latin1 */ ;
-/*!50003 SET collation_connection  = latin1_swedish_ci */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION' */ ;
-DELIMITER ;;
-/*!50003 CREATE*/ /*!50017 DEFINER=`root`@`localhost`*/ /*!50003 TRIGGER delete_old_event_log
-AFTER INSERT ON event_log
-FOR EACH ROW
-BEGIN
-    DECLARE total_event_log_rows INT;
-    DECLARE rows_to_delete_event_log INT;
-
-    
-    SELECT COUNT(*) INTO total_event_log_rows FROM event_log;
-
-    
-    SET rows_to_delete_event_log = total_event_log_rows - 150;
-
-    
-    IF total_event_log_rows > 150 THEN
-        DELETE FROM event_log
-        WHERE id IN (
-            SELECT id FROM (
-                SELECT id FROM event_log ORDER BY id ASC LIMIT rows_to_delete_event_log
-            ) AS subquery
-        );
-    END IF;
-END */;;
-DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
 
 --
 -- Table structure for table `input`
@@ -378,7 +304,7 @@ CREATE TABLE `input` (
   `status` tinyint(4) DEFAULT NULL,
   `t` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
   PRIMARY KEY (`id`)
-) ENGINE=MyISAM AUTO_INCREMENT=16 DEFAULT CHARSET=utf8mb3;
+) ENGINE=InnoDB AUTO_INCREMENT=16 DEFAULT CHARSET=utf8mb3;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -390,12 +316,12 @@ LOCK TABLES `input` WRITE;
 INSERT INTO `input` VALUES
 (0,0,0,'','',0,1,0,'2025-05-02 19:53:12'),
 (1,0,0,'','',0,1,0,'2025-05-06 20:28:35'),
-(2,0,0,'','',0,0,0,'2025-05-06 20:28:35'),
-(3,0,0,'','',0,0,0,'2025-05-06 20:28:35'),
+(2,0,0,'','',0,0,1,'2025-05-15 22:51:52'),
+(3,0,0,'','',0,0,1,'2025-05-15 22:51:52'),
 (4,0,0,'','',0,0,0,'2025-04-29 22:13:31'),
-(5,0,0,'','',0,0,0,'2025-04-29 22:13:31'),
-(6,0,0,'','',0,0,0,'2025-04-28 20:45:11'),
-(7,0,0,'','',0,0,0,'2025-04-29 22:13:31');
+(5,0,0,'','',0,0,1,'2025-05-15 22:51:52'),
+(6,0,0,'','',0,0,1,'2025-05-15 22:51:52'),
+(7,0,0,'','',0,0,1,'2025-05-15 22:51:52');
 /*!40000 ALTER TABLE `input` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -412,7 +338,7 @@ CREATE TABLE `log` (
   `t_log` tinyint(4) DEFAULT NULL,
   `content` varchar(300) DEFAULT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8mb3;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -436,7 +362,7 @@ CREATE TABLE `login_failures` (
   `failure_number` int(11) NOT NULL,
   `failure_time` datetime NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=MyISAM AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb3;
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb3;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -460,7 +386,7 @@ DROP TABLE IF EXISTS `modbus_conf`;
 CREATE TABLE `modbus_conf` (
   `modbus` tinyint(4) NOT NULL DEFAULT 0,
   `modbus_port` int(11) DEFAULT 502
-) ENGINE=MyISAM DEFAULT CHARSET=utf8mb3;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -500,7 +426,7 @@ CREATE TABLE `modbus_func_conf` (
   `f16_quantity` int(11) DEFAULT NULL,
   `f11_addr` int(11) DEFAULT NULL,
   `f08_addr` int(11) DEFAULT NULL
-) ENGINE=MyISAM DEFAULT CHARSET=utf8mb3;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -531,7 +457,7 @@ CREATE TABLE `mqtt_broker` (
   `password` varchar(250) DEFAULT NULL,
   `enable_mqtt_tls` tinyint(4) NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=MyISAM AUTO_INCREMENT=2 DEFAULT CHARSET=latin1;
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=latin1;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -565,7 +491,7 @@ CREATE TABLE `mqtt_pub_conf` (
   `topic` varchar(100) DEFAULT NULL,
   `msg` tinyint(4) DEFAULT NULL,
   `connection` tinyint(4) DEFAULT NULL
-) ENGINE=MyISAM DEFAULT CHARSET=latin1;
+) ENGINE=InnoDB DEFAULT CHARSET=latin1;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -604,7 +530,7 @@ CREATE TABLE `network` (
   `status_8021x` varchar(50) DEFAULT NULL,
   `priv_pass` varchar(100) DEFAULT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=MyISAM AUTO_INCREMENT=3 DEFAULT CHARSET=latin1;
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=latin1;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -614,8 +540,8 @@ CREATE TABLE `network` (
 LOCK TABLES `network` WRITE;
 /*!40000 ALTER TABLE `network` DISABLE KEYS */;
 INSERT INTO `network` VALUES
-(1,0,0,'192.168.1.200','255.255.255.0','192.168.1.1','192.168.1.15','62:9E:98:70:00:FC',5,'TLS','CHAP','testing','leapleapleap123','frankpeap','Inactived','clientpassword'),
-(2,0,0,'192.168.1.201','255.255.255.0','192.168.1.1','192.168.1.15','76:72:74:AD:9D:2C',5,'TTLS','MSCHAPV2','testuser','1234567890',NULL,'Inactived',NULL);
+(1,0,0,'192.168.1.200','255.255.255.0','192.168.1.1','192.168.1.15','72:70:9B:50:C7:47',5,'TLS','CHAP','testing','leapleapleap123','frankpeap','Inactived','clientpassword'),
+(2,0,0,'192.168.1.201','255.255.255.0','192.168.1.1','192.168.1.15','4A:FD:72:FB:85:6A',5,'TTLS','MSCHAPV2','testuser','1234567890',NULL,'Inactived',NULL);
 /*!40000 ALTER TABLE `network` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -633,7 +559,7 @@ CREATE TABLE `ntp` (
   `pri_port` int(11) DEFAULT NULL,
   `secondary_ntpserver` varchar(100) DEFAULT NULL,
   `sec_port` int(11) DEFAULT NULL
-) ENGINE=MyISAM DEFAULT CHARSET=utf8mb3;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -666,7 +592,7 @@ CREATE TABLE `output` (
   `t` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
   `selected_input` tinyint(4) DEFAULT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=MyISAM AUTO_INCREMENT=16 DEFAULT CHARSET=utf8mb3;
+) ENGINE=InnoDB AUTO_INCREMENT=16 DEFAULT CHARSET=utf8mb3;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -701,7 +627,7 @@ CREATE TABLE `overview` (
   `dc1` varchar(30) DEFAULT NULL,
   `dc2` varchar(30) DEFAULT NULL,
   `load_current` float DEFAULT NULL
-) ENGINE=MyISAM DEFAULT CHARSET=utf8mb3;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -730,7 +656,7 @@ CREATE TABLE `pair_i` (
   `crypto` tinyint(4) DEFAULT NULL,
   `alarm` tinyint(4) DEFAULT NULL,
   `connection` tinyint(4) DEFAULT NULL
-) ENGINE=MyISAM DEFAULT CHARSET=utf8mb3;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -758,7 +684,7 @@ CREATE TABLE `pair_io` (
   `crypto` tinyint(4) DEFAULT NULL,
   `alarm` tinyint(4) DEFAULT NULL,
   `connection` tinyint(4) DEFAULT NULL
-) ENGINE=MyISAM DEFAULT CHARSET=utf8mb3;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -787,7 +713,7 @@ CREATE TABLE `pair_o` (
   `crypto` tinyint(4) DEFAULT NULL,
   `alarm` tinyint(4) DEFAULT NULL,
   `connection` tinyint(4) DEFAULT NULL
-) ENGINE=MyISAM DEFAULT CHARSET=utf8mb3;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -812,7 +738,7 @@ CREATE TABLE `pub_allowed_ip` (
   `ip` varchar(20) DEFAULT NULL,
   `id` int(11) NOT NULL AUTO_INCREMENT,
   PRIMARY KEY (`id`)
-) ENGINE=MyISAM AUTO_INCREMENT=6 DEFAULT CHARSET=latin1;
+) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=latin1;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -839,7 +765,7 @@ CREATE TABLE `radius_server` (
   `auth_timeout` int(11) DEFAULT NULL,
   `reauth_interval` int(11) DEFAULT NULL,
   `acct_port` int(11) DEFAULT NULL
-) ENGINE=MyISAM DEFAULT CHARSET=latin1;
+) ENGINE=InnoDB DEFAULT CHARSET=latin1;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -864,7 +790,7 @@ CREATE TABLE `snmp` (
   `snmpv2` tinyint(4) NOT NULL DEFAULT 1,
   `snmpv3` tinyint(4) NOT NULL DEFAULT 0,
   `snmp_port` int(11) DEFAULT NULL
-) ENGINE=MyISAM DEFAULT CHARSET=utf8mb3;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -889,7 +815,7 @@ CREATE TABLE `snmpv2` (
   `readcomm` varchar(20) DEFAULT NULL,
   `writecomm` varchar(20) DEFAULT NULL,
   `views` varchar(100) DEFAULT NULL
-) ENGINE=MyISAM DEFAULT CHARSET=latin1;
+) ENGINE=InnoDB DEFAULT CHARSET=latin1;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -922,7 +848,7 @@ CREATE TABLE `snmpv3_user` (
   `views` varchar(250) DEFAULT NULL,
   `context` varchar(100) DEFAULT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=MyISAM AUTO_INCREMENT=26 DEFAULT CHARSET=latin1;
+) ENGINE=InnoDB AUTO_INCREMENT=26 DEFAULT CHARSET=latin1;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -949,7 +875,7 @@ CREATE TABLE `snmpv3_view` (
   `type` tinyint(4) DEFAULT NULL,
   `oid` varchar(100) DEFAULT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=MyISAM AUTO_INCREMENT=50 DEFAULT CHARSET=latin1;
+) ENGINE=InnoDB AUTO_INCREMENT=50 DEFAULT CHARSET=latin1;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -988,7 +914,7 @@ CREATE TABLE `trap` (
   `trapv3server` varchar(50) DEFAULT NULL,
   `trapv3port` int(11) DEFAULT NULL,
   `engineid` varchar(20) DEFAULT NULL
-) ENGINE=MyISAM DEFAULT CHARSET=utf8mb3;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1022,7 +948,7 @@ CREATE TABLE `trap_alarm` (
   `auth_psw` varchar(250) DEFAULT NULL,
   `priv` tinyint(4) DEFAULT NULL,
   `priv_psw` varchar(250) DEFAULT NULL
-) ENGINE=MyISAM DEFAULT CHARSET=utf8mb3;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1058,7 +984,7 @@ CREATE TABLE `trap_alarm_off` (
   `valuetype_v2` tinyint(4) DEFAULT NULL,
   `valuetype_v3` tinyint(4) DEFAULT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=MyISAM AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb3;
+) ENGINE=InnoDB AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb3;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1101,7 +1027,7 @@ CREATE TABLE `trap_alarm_on` (
   `valuetype_v2` tinyint(4) DEFAULT NULL,
   `valuetype_v3` tinyint(4) DEFAULT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=MyISAM AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb3;
+) ENGINE=InnoDB AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb3;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1158,7 +1084,7 @@ CREATE TABLE `updated` (
   `mqtt_broker` tinyint(4) DEFAULT NULL,
   `mqtt_sub` tinyint(4) DEFAULT NULL,
   `mqtt_pub` tinyint(4) DEFAULT NULL
-) ENGINE=MyISAM DEFAULT CHARSET=utf8mb3;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1187,7 +1113,7 @@ CREATE TABLE `version` (
   `apache` varchar(20) DEFAULT NULL,
   `mysql` varchar(20) DEFAULT NULL,
   `net-snmp` varchar(20) DEFAULT NULL
-) ENGINE=MyISAM DEFAULT CHARSET=utf8mb3;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1214,7 +1140,7 @@ CREATE TABLE `web` (
   `http_port` int(11) NOT NULL,
   `radius` tinyint(4) DEFAULT NULL,
   `webserver_name` varchar(100) DEFAULT NULL
-) ENGINE=MyISAM DEFAULT CHARSET=utf8mb3;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1237,4 +1163,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2025-05-06 14:25:18
+-- Dump completed on 2025-05-15 15:52:35

@@ -158,23 +158,52 @@ foreach($result_array as &$value) {
 								</thead>					
 								<tbody>
 						            <?php
-							            
-							            // get current values for log
-										$sql = "SELECT * FROM event_log ORDER BY id DESC LIMIT 10 FOR UPDATE;";
-										$results = mysqli_query($con, $sql);
-							            
-							            // create table contents
-							            while($row = mysqli_fetch_array($results)) {
-											echo '<tr>';
-												echo '<td>';
-													echo $row['date_time'];
-												echo '</td>';
-												echo '<td>';
-													echo $row['log_text'];
-												echo '</td>';
-											echo '</tr>';  
-										}
-							        ?>
+                                        if ($con) {
+                                            $sql = "SELECT * FROM event_log ORDER BY id DESC LIMIT 10";
+                                            $results = mysqli_query($con, $sql);
+                                    
+                                            if (!$results) {
+                                                $error = mysqli_error($con);
+                                                echo '<tr><td colspan="2">Query Error: ' . $error . '</td></tr>';
+                                    
+                                                if (strpos($error, 'crashed') !== false) {
+                                                    echo '<tr><td colspan="2">Attempting to repair table...</td></tr>';
+                                    
+                                                    $repair = mysqli_query($con, "REPAIR TABLE event_log;");
+                                                    if ($repair) {
+                                                        echo '<tr><td colspan="2">Table repaired. Retrying query...</td></tr>';
+                                                        $results = mysqli_query($con, $sql);
+                                                    }
+                                    
+                                                    if (!$repair || !$results) {
+                                                        echo '<tr><td colspan="2">Repair failed. Attempting to restore database...</td></tr>';
+                                    
+                                                        // Run shell command to restore DB from SQL dump
+                                                        $cmd = "mysql -uroot -prlh@admin smart_db < /etc/smart_db.sql";
+                                                        shell_exec($cmd);
+                                    
+                                                        // Try the query again after restoring
+                                                        $results = mysqli_query($con, $sql);
+                                    
+                                                        if (!$results) {
+                                                            echo '<tr><td colspan="2">Restore failed: ' . mysqli_error($con) . '</td></tr>';
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                    
+                                            if ($results && mysqli_num_rows($results) > 0) {
+                                                while($row = mysqli_fetch_array($results)) {
+                                                    echo '<tr><td>' . $row['date_time'] . '</td><td>' . $row['log_text'] . '</td></tr>';
+                                                }
+                                            } elseif ($results) {
+                                                echo '<tr><td colspan="2">No event log data available.</td></tr>';
+                                            }
+                                        } else {
+                                            echo '<tr><td colspan="2">Database not connected</td></tr>';
+                                        }
+                                    ?>
+
 								</tbody>
 							</table>
 							

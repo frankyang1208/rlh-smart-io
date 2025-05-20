@@ -6,10 +6,10 @@ LIC_FILES_CHKSUM = "file://${COMMON_LICENSE_DIR}/MIT;md5=0835ade698e0bcf8506ecda
 
 
 SRC_URI = " \
-            file://rlh-pairing-input.c \
-            file://rlh-pairing-input.h \
+            file://rlh-pairing-analog-input.c \
+            file://rlh-pairing-analog-input.h \
             file://GenericTypeDefs.h \
-            file://rlh-pairing-input.service \
+            file://rlh-pairing-analog-input.service \
           "
 
 DEPENDS += " mariadb openssl"
@@ -26,16 +26,16 @@ do_compile() {
    MYSQL_LIBS=`mysql_config --libs`
    
    #Compile the application
-   ${CXX} ${CXXFLAGS} -O3 ${MYSQL_CFLAGS} -c -o rlh-pairing-input.o ${S}/rlh-pairing-input.c
-   ${CXX} ${LDFLAGS} -o rlh-pairing-input rlh-pairing-input.o ${MYSQL_LIBS}
+   ${CXX} ${CXXFLAGS} -O3 ${MYSQL_CFLAGS} -c -o rlh-pairing-analog-input.o ${S}/rlh-pairing-analog-input.c
+   ${CXX} ${LDFLAGS} -o rlh-pairing-analog-input rlh-pairing-analog-input.o ${MYSQL_LIBS}
 
 }
 
 do_install (){
         install -d ${D}${bindir}
-        install -m 0755 rlh-pairing-input ${D}${bindir}/rlh-pairing-input
+        install -m 0755 rlh-pairing-analog-input ${D}${bindir}/rlh-pairing-analog-input
         install -d ${D}${systemd_system_unitdir}
-        install -m 0644 ${S}/rlh-pairing-input.service  ${D}${systemd_system_unitdir}
+        install -m 0644 ${S}/rlh-pairing-analog-input.service  ${D}${systemd_system_unitdir}
 }
 
 #do_install (){
@@ -44,12 +44,12 @@ do_install (){
 
 SYSTEMD_PACKAGES = "${PN}"
 INITSCRIPT_PACKAGES = "${PN}"
-SYSTEMD_SERVICE:${PN} = "rlh-pairing-input.service"
+SYSTEMD_SERVICE:${PN} = "rlh-pairing-analog-input.service"
 SYSTEMD_AUTO_ENABLE:${PN} = "enable"
 
 FILES:${PN} += " \
-             ${bindir}/rlh-pairing-input \
-             ${systemd_system_unitdir}/rlh-pairing-input.service \
+             ${bindir}/rlh-pairing-analog-input \
+             ${systemd_system_unitdir}/rlh-pairing-analog-input.service \
              "             
 
 RDEPENDS:${PN} = ""
