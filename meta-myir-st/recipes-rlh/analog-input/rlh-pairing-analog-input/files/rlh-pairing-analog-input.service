@@ -1,17 +1,17 @@
 [Unit]
 Description=The Analog Input Pairing
 Requires=mysqld.service 
-After=network.target remote-fs.target nss-lookup.target mysqld.service check-system-updated.service
+After=network.target
 
 [Service]
 Type=simple
 Environment=LANG=C
-ExecStart=/usr/bin/rlh-pairing-analog-input
+ExecStart=/usr/bin/rlh-pairing-analog-input -f
 ExecStop=/bin/kill -TERM $MAINPID
 KillSignal=SIGTERM
 PrivateTmp=true
 Restart=on-failure
-RestartSec=10
+RestartSec=2
 
 
 [Install]

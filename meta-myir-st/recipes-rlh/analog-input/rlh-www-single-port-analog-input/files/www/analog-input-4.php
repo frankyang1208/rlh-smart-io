@@ -421,7 +421,7 @@ function handleThresholdRecording(button) {
     }
 
     // Optional: Convert hex to uppercase
-    var normalizedHex = rawValue.toLowerCase();
+    var normalizedHex = rawValue.slice(0, 2) + rawValue.slice(2).toUpperCase();
 
     var formData = new FormData();
     formData.append('real_time_value', normalizedHex);

@@ -1,4 +1,12 @@
-<?php 
+<?php
+/*
+Step 1: Log in with the correct username and password
+curl -c cookies.txt -X POST http://<device_ip>/_assets/login/authenticate.php -d "username=admin&password=admin"
+
+Step 2: Access the API using the saved cookie
+curl -b cookies.txt http://<device_ip>/api.php
+curl -b cookies.txt -X GET "http://<device_ip>/api.php?key=analog-input-1"
+*/
 
 error_reporting(E_ALL);
 ini_set('display_errors', 1);
@@ -29,27 +37,43 @@ if (mysqli_connect_errno()) {
 	die ('Failed to connect to MySQL: ' . mysqli_connect_error());
 }
 
-// get current values for page
-$sql2 = "SELECT * FROM input";
+$device_sql = "SELECT device_type FROM device;";
+$device_result = mysqli_query($con, $device_sql);
+$device_row = mysqli_fetch_assoc($device_result);
+$device_type = $device_row['device_type'];
+
+$sql2 = "SELECT * FROM analog_input LIMIT 4";
 $results2 = mysqli_query($con, $sql2);
 
+$dec = [];
 // place column data in an array
-$result_array = array();
 while( $row2 = mysqli_fetch_array($results2)) {
-    $result_array[] = $row2;
+    $entry = $row2;
+    $val = 0;
+    if ($device_type == 0) { // 4–20mA
+        if ($entry['calibration'] == 1) {
+            $val = 16 * ($entry['real_value'] - $entry['cali_min']) / ($entry['cali_max'] - $entry['cali_min']);
+        } else {
+            $val = 20 * $entry['real_value'] / 0x7FFF;
+        }
+        $dec[] = round($val, 3) . " mA";
+    } else if ($device_type == 1) { // 0–10V
+        if ($entry['calibration'] == 1) {
+            $val = 10 * 16 * ($entry['real_value'] - $entry['cali_min']) / ($entry['cali_max'] - $entry['cali_min']);
+        } else {
+            $val = 10 * $entry['real_value'] / 0x7FFF;
+        }
+        $dec[] = round($val, 3) . " V";
+    }
 }
 
 // Ensure that the result array has the required number of inputs
 $data = [
-    "device" => "RLH Input Sensor",
-    "input-1" => isset($result_array[0]['status']) ? $result_array[0]['status'] : null,
-    "input-2" => isset($result_array[1]['status']) ? $result_array[1]['status'] : null,
-    "input-3" => isset($result_array[2]['status']) ? $result_array[2]['status'] : null,
-    "input-4" => isset($result_array[3]['status']) ? $result_array[3]['status'] : null,
-    "input-5" => isset($result_array[4]['status']) ? $result_array[4]['status'] : null,
-    "input-6" => isset($result_array[5]['status']) ? $result_array[5]['status'] : null,
-    "input-7" => isset($result_array[6]['status']) ? $result_array[6]['status'] : null,
-    "input-8" => isset($result_array[7]['status']) ? $result_array[7]['status'] : null
+    "device" => "RLH Analog Input",
+    "analog-input-1" => $dec[0],
+    "analog-input-2" => $dec[1],
+    "analog-input-3" => $dec[2],
+    "analog-input-4" => $dec[3]
 ];
 
 // Handle the HTTP method

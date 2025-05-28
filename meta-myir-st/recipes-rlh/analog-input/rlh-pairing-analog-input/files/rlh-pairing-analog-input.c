@@ -4,6 +4,44 @@ using namespace std;
 
 map<int,long> map_ssl_socket;
 
+void configure_serial_port_3mbps(int fd) {
+    struct termios2 tty;
+
+    if (ioctl(fd, TCGETS2, &tty) != 0) {
+        std::cerr << "ioctl TCGETS2 failed: " << strerror(errno) << std::endl;
+        return;
+    }
+
+    tty.c_cflag &= ~CBAUD;
+    tty.c_cflag |= BOTHER;
+    tty.c_ispeed = 2000000;
+    tty.c_ospeed = 2000000;
+
+    tty.c_cflag &= ~PARENB;
+    tty.c_cflag &= ~CSTOPB;
+    tty.c_cflag &= ~CSIZE;
+    tty.c_cflag |= CS8;
+    tty.c_cflag |= (CLOCAL | CREAD);
+
+    tty.c_iflag = 0;
+    tty.c_oflag = 0;
+    tty.c_lflag = 0;
+
+    tty.c_cc[VMIN] = 1;
+    tty.c_cc[VTIME] = 0;
+
+    if (ioctl(fd, TCSETS2, &tty) != 0) {
+        #ifdef DEBUG
+        std::cerr << "ioctl TCSETS2 failed: " << strerror(errno) << std::endl;
+        #endif
+    } else {
+        #ifdef DEBUG
+        std::cout << "Successfully configured serial port to 3 Mbps" << std::endl;
+        #endif
+    }
+}
+
+
 
 //****************************************************************************
 //  Function:
@@ -761,14 +799,26 @@ void sendout_input_status(void)
 //  Remarks: 
 // *************************************************************************
 #define TOTAL_GROUPS 4
-#define GROUP_DATA_SIZE 13
-#define TOTAL_SIZE (1 + (TOTAL_GROUPS * GROUP_DATA_SIZE) + 1)  // 54 bytes
+#define GROUP_DATA_SIZE 7
+#define TOTAL_SIZE (1 + (TOTAL_GROUPS * GROUP_DATA_SIZE) + 1)  // 30 bytes
 
 bool build_analog_buffer_strip(char* buffer)
 {
-    if (!rx_new_data.load())
+    auto vec = safe_queue.try_pop();
+    if (!vec) {
+        std::cerr << "safe_queue is empty" << std::endl;
         return false;
-    rx_new_data.store(false); // Reset the flag  
+    }
+
+    if (vec->empty()) {
+        std::cerr << "vector 为空（无元素）" << std::endl;
+        return false;
+    }
+    
+    if (vec->size() < 10) {
+        std::cerr << "数据长度不足，需要至少10字节" << std::endl;
+        return false;
+    }
     
     buffer[0] = 0x1A;  // Start byte
 
@@ -778,23 +828,17 @@ bool build_analog_buffer_strip(char* buffer)
 
         ptr[0] = ainputcfg[i].calibration;
 
-        // cali_min (4 bytes)
-        ptr[1] = (ainputcfg[i].cali_min >> 24) & 0xFF;
-        ptr[2] = (ainputcfg[i].cali_min >> 16) & 0xFF;
-        ptr[3] = (ainputcfg[i].cali_min >> 8)  & 0xFF;
-        ptr[4] = (ainputcfg[i].cali_min)       & 0xFF;
+        // cali_min (2 bytes)
+        ptr[1] = (ainputcfg[i].cali_min >> 8) & 0xFF;
+        ptr[2] = (ainputcfg[i].cali_min)      & 0xFF;
 
-        // cali_max (4 bytes)
-        ptr[5] = (ainputcfg[i].cali_max >> 24) & 0xFF;
-        ptr[6] = (ainputcfg[i].cali_max >> 16) & 0xFF;
-        ptr[7] = (ainputcfg[i].cali_max >> 8)  & 0xFF;
-        ptr[8] = (ainputcfg[i].cali_max)       & 0xFF;
+        // cali_max (2 bytes)
+        ptr[3] = (ainputcfg[i].cali_max >> 8) & 0xFF;
+        ptr[4] = (ainputcfg[i].cali_max)      & 0xFF;
 
-        // real_value (4 bytes)
-        ptr[9]  = (ainputcfg[i].real_value >> 24) & 0xFF;
-        ptr[10] = (ainputcfg[i].real_value >> 16) & 0xFF;
-        ptr[11] = (ainputcfg[i].real_value >> 8)  & 0xFF;
-        ptr[12] = (ainputcfg[i].real_value)       & 0xFF;
+        // real_value (2 bytes)
+        ptr[5]  = (*vec)[1 + 2*i];     // 高字节
+        ptr[6]  = (*vec)[2 + 2*i];     // 低字节
     }
 
     buffer[TOTAL_SIZE - 1] = 0x1C;  // End byte
@@ -2234,7 +2278,9 @@ void sendout_input_status_thread()
     while (running)
     {
         if (rx_new_data.load()) {
+            #ifdef DEBUG
             std::cout << "[Monitor] New data has been received and processed.\n";
+            #endif
             rx_new_data.store(false); // Reset the flag
             sendout_input_status();  // blocking call
             if (pairai.pair == 1)
@@ -2263,154 +2309,193 @@ void update_thread()
     }
 }
 
-// Convert ASCII hex characters into uint32_t
-uint32_t parse_data(const uint8_t* ptr) {
-    uint32_t value = 0;
-
-    for (int i = 0; i < 4; ++i) {
-        uint8_t byte = ptr[i];
-        if (byte >= '0' && byte <= '9') {
-            value = (value << 4) | (byte - '0');
-        } else if (byte >= 'A' && byte <= 'F') {
-            value = (value << 4) | (byte - 'A' + 10);
-        } else if (byte >= 'a' && byte <= 'f') {
-            value = (value << 4) | (byte - 'a' + 10);
-        } else {
-            return 0; // Invalid hex format
-        }
-    }
-
-    return value;
-} 
-
-bool parse_message(const std::vector<uint8_t>& buffer, uint32_t& d1, uint32_t& d2, uint32_t& d3, uint32_t& d4) {
-    if (buffer.size() != 18 || buffer[0] != 0x1A || buffer[17] != 0x1C) {
-        return false; // Invalid message structure
+bool parse_message(const std::vector<uint8_t>& buffer, uint16_t& d1, uint16_t& d2, uint16_t& d3, uint16_t& d4) {
+    // 检查消息结构有效性
+    if (buffer.size() != 10 || buffer[0] != 0x1A || buffer[9] != 0x1C) {
+        return false; // 无效的消息结构
     }
     
-    // Extract the 4 data values from the buffer
-    d1 = parse_data(&buffer[1]);
-    d2 = parse_data(&buffer[5]);
-    d3 = parse_data(&buffer[9]);
-    d4 = parse_data(&buffer[13]);
+    // 解析4个16位数据值（高8位 + 低8位）
+    d1 = (static_cast<uint16_t>(buffer[2]) << 8) | buffer[1];
+    d2 = (static_cast<uint16_t>(buffer[4]) << 8) | buffer[3];
+    d3 = (static_cast<uint16_t>(buffer[6]) << 8) | buffer[5];
+    d4 = (static_cast<uint16_t>(buffer[8]) << 8) | buffer[7];
 
-    // No need to check for non-zero values here
     return true;
 }
 
 void receive_data(int fd) {
     std::vector<uint8_t> buf;
-    uint8_t byte;
-    bool receiving = false;
     
-    MYSQL      mysql;
-    MYSQL_RES  *res;
-    MYSQL_ROW  row;
+    constexpr uint8_t START_BYTE = 0x1A;
+    constexpr uint8_t END_BYTE = 0x1C;
+    constexpr size_t FRAME_SIZE = 10;
+    const int CHANGE_THRESHOLD = 320;
 
-    uint32_t d1a = 0, d2a = 0, d3a = 0, d4a = 0;  // Previous values
+    uint16_t prev[4] = {0}; // d1a, d2a, d3a, d4a
+    uint8_t read_buffer[10];
 
+    bool receiving = false;
+
+    buf.reserve(FRAME_SIZE);  // Optimize memory allocation
+    
     while (true) {
-        ssize_t len = read(fd, &byte, 1);
-        if (len > 0) {
+        fd_set readfds;
+        FD_ZERO(&readfds);
+        FD_SET(fd, &readfds);
+
+        struct timeval timeout = {2, 0};
+
+        int ret = select(fd + 1, &readfds, NULL, NULL, &timeout);
+        if (ret < 0) continue;
+
+        ssize_t len = read(fd, read_buffer, sizeof(read_buffer));
+        if (len <= 0) continue;
+
+        for (ssize_t i = 0; i < len; ++i) {
+            uint8_t byte = read_buffer[i];
+
             if (!receiving) {
-                if (byte == 0x1A) {
+                if (byte == START_BYTE) {
                     buf.clear();
                     buf.push_back(byte);
                     receiving = true;
                 }
             } else {
                 buf.push_back(byte);
-                if (byte == 0x1C && buf.size() == 18) {
-                    uint32_t d1, d2, d3, d4;
-                    std::string sql_query[4]; // Array of variables to hold SQL queries
 
-                    if (parse_message(buf, d1, d2, d3, d4)) {
-                        // Check if the difference between new and old data is greater than 10
-                        if (std::abs(int(d1) - int(d1a)) > 10) {
-                            sql_query[0] = "UPDATE analog_input SET real_value=" + std::to_string(d1) + " WHERE id=1;";
-                            std::cout << sql_query[0] << std::endl;  // Display the query (you can save or execute it later)
-                            rx_new_data.store(true); // Set flag to true
-                        }
-                        if (std::abs(int(d2) - int(d2a)) > 10) {
-                            sql_query[1] = "UPDATE analog_input SET real_value=" + std::to_string(d2) + " WHERE id=2;";
-                            std::cout << sql_query[1] << std::endl;  // Display the query (you can save or execute it later)
-                            rx_new_data.store(true); // Set flag to true
-                        }
-                        if (std::abs(int(d3) - int(d3a)) > 10) {
-                            sql_query[2] = "UPDATE analog_input SET real_value=" + std::to_string(d3) + " WHERE id=3;";
-                            std::cout << sql_query[2] << std::endl;  // Display the query (you can save or execute it later)
-                            rx_new_data.store(true); // Set flag to true
-                        }
-                        if (std::abs(int(d4) - int(d4a)) > 10) {
-                            sql_query[3] = "UPDATE analog_input SET real_value=" + std::to_string(d4) + " WHERE id=4;";
-                            std::cout << sql_query[3] << std::endl;  // Display the query (you can save or execute it later)
-                            rx_new_data.store(true); // Set flag to true
-                        }
-                        
-                        // Only open MySQL if there are queries to execute
-                        bool need_db = false;
+                // Frame complete and valid
+                if (buf.size() == FRAME_SIZE && byte == END_BYTE) {
+                    safe_queue.push(buf);
+
+                    uint16_t data[4];
+                    std::string sql_query[4];
+                    bool need_db = false;
+
+                    if (parse_message(buf, data[0], data[1], data[2], data[3])) {
                         for (int i = 0; i < 4; ++i) {
-                            if (!sql_query[i].empty()) {
+                            if (std::abs(int(data[i]) - int(prev[i])) > CHANGE_THRESHOLD) {
+                                sql_query[i] = "UPDATE analog_input SET real_value=" +
+                                               std::to_string(data[i]) +
+                                               " WHERE id=" + std::to_string(i + 1) + ";";
+                                prev[i] = data[i];
                                 need_db = true;
-                                break;
+
+#ifdef DEBUG
+                                std::cout << "Received frame: ";
+                                for (auto b : buf) {
+                                    std::cout << std::hex << std::setw(2) << std::setfill('0') << int(b) << " ";
+                                }
+                                std::cout << std::dec << std::endl;
+#endif
                             }
                         }
-                        
-                        if (need_db) {
-                            mysql_init(&mysql);
 
-                            if (mysql_real_connect(&mysql, "localhost", "user", "password", "database", 0, NULL, 0)) {
-                                for (int i = 0; i < 4; ++i) {
-                                    if (!sql_query[i].empty()) {
-                                        if (mysql_query(&mysql, sql_query[i].c_str()) != 0) {
-                                            std::cerr << "MySQL Error: " << mysql_error(&mysql) << std::endl;
-                                        } else {
-                                            std::cout << "Executed: " << sql_query[i] << std::endl;
+                        if (need_db) {
+                            MYSQL* conn = mysql_init(NULL);
+                            if (conn && mysql_real_connect(conn, "localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0)) {
+                                for (const auto& query : sql_query) {
+                                    if (!query.empty()) {
+                                        if (mysql_query(conn, query.c_str()) != 0) {
+                                            std::cerr << "MySQL Error: " << mysql_error(conn) << std::endl;
                                         }
                                     }
                                 }
-                                mysql_close(&mysql);
+                                mysql_close(conn);
                             } else {
-                                std::cerr << "Failed to connect to database: " << mysql_error(&mysql) << std::endl;
+                                std::cerr << "Failed to connect to database: " << mysql_error(conn) << std::endl;
+                                if (conn) mysql_close(conn);
                             }
                         }
-
-                        // Update the previous values to the current ones
-                        d1a = d1;
-                        d2a = d2;
-                        d3a = d3;
-                        d4a = d4;
                     } else {
                         std::cerr << "Invalid message format" << std::endl;
                     }
+
+                    buf.clear();
                     receiving = false;
-                } else if (buf.size() > 18) {
-                    std::cerr << "Oversized message, discarding" << std::endl;
+                }
+
+                // Invalid frame size or unexpected END_BYTE before frame complete
+                if (buf.size() > FRAME_SIZE) {
+                    buf.clear();
                     receiving = false;
                 }
             }
-        } else if (len < 0) {
-            std::cerr << "Read error: " << strerror(errno) << std::endl;
-            break;
         }
     }
 }
 
+
 void thread_uart_listener(void) {
     const char* device = "/dev/ttySTM2";
-    int fd = open(device, O_RDONLY | O_NOCTTY);
+    int fd = open(device, O_RDWR | O_NOCTTY | O_SYNC);
     if (fd < 0) {
         std::cerr << "Error opening UART: " << strerror(errno) << std::endl;
         return;
     }
     
-    execute_shell_cmd("stty -F /dev/ttySTM2 2000000");
-
-    std::cout << "Listening for messages at 2 Mbps on " << device << std::endl;
+    //configure_serial_port(fd);
+    configure_serial_port_3mbps(fd);
+    //std::cout << "Listening for messages at 3M bps 8N1 on " << device << std::endl;
     receive_data(fd);
     close(fd);
     return;
 }
+
+void send_data(int fd, const std::string& data) {
+    ssize_t bytes_written = write(fd, data.c_str(), data.length());
+    if (bytes_written < 0) {
+        std::cerr << "UART write error: " << strerror(errno) << std::endl;
+    } else {
+        std::cout << "Sent " << bytes_written << " bytes: " << data << std::endl;
+    }
+}
+
+volatile bool keep_running = true;
+
+void handle_sigint(int) {
+    keep_running = false;
+}
+
+void send_frame(int fd) {
+    uint8_t frame[10] = {
+        0x1A, 0x55, 0x55, 0x00, 0x01,
+        0x00, 0x01, 0x00, 0x01, 0x1C
+    };
+
+    ssize_t bytes_written = write(fd, frame, sizeof(frame));
+    if (bytes_written < 0) {
+        std::cerr << "UART write error: " << strerror(errno) << std::endl;
+    }
+}
+
+void thread_uart_transmitter() {
+    signal(SIGINT, handle_sigint);  // Graceful exit on Ctrl+C
+
+    const char* device = "/dev/ttySTM2";
+    int fd = open(device, O_RDWR | O_NOCTTY | O_SYNC);
+    if (fd < 0) {
+        std::cerr << "Error opening UART: " << strerror(errno) << std::endl;
+        return;
+    }
+
+    // Set baud rate to 115200 8N1 — change to 2000000 if supported
+    //execute_shell_cmd("stty -F /dev/ttySTM2 115200");
+    //execute_shell_cmd("stty -F /dev/ttySTM2 3000000");
+    configure_serial_port_3mbps(fd);
+
+    std::cout << "Transmitting frame every 10ms on " << device << std::endl;
+
+    while (keep_running) {
+        send_frame(fd);
+        usleep(5000);  // 10ms delay
+    }
+
+    std::cout << "Stopping transmission" << std::endl;
+    close(fd);
+}
+
+
 
 
 int main() 
@@ -2422,10 +2507,12 @@ int main()
     std::thread t1(sendout_input_status_thread);
     std::thread t2(update_thread);
     std::thread t3(thread_uart_listener);
+    //std::thread t4(thread_uart_transmitter);
 
     t1.join();
     t2.join();
     t3.join();
+    //t4.join();
 
     return 0;
 }

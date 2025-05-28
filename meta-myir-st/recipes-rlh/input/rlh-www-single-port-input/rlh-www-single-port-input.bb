@@ -150,4 +150,7 @@ pkg_postinst_ontarget:${PN}() {
     chown -R www-data:www-data /var/www/
     chmod -R 0777 /var/www/upload/
     chmod 0755 /var/www/reboot.php
+    mkdir -p /var/lib/php/sessions
+    chown www-data:www-data /var/lib/php/sessions
+    chmod 700 /var/lib/php/sessions
 }

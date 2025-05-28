@@ -100,34 +100,7 @@ do_install (){
         install -m 0755 ${S}/php.ini ${D}/etc/php/apache2-php8/
 }
 
-#FILES:${PN} += " \
-#             /etc/apache2/httpd.conf \
-#	         /etc/apache2/extra/httpd-ssl.conf \
-#             /etc/apache2/certs/server.crt \
-#             /etc/apache2/certs/server.key \
-#             /etc/apache2/certs/ca.crt \
-#             /etc/ssl/input/certs/client.crt \
-#             /etc/ssl/input/certs/client.key \
-#             /etc/ssl/input/certs/ca.crt \
-#             /etc/ssl/dnp/certs/server.crt \
-#             /etc/ssl/dnp/certs/server.key \
-#             /etc/ssl/dnp/certs/ca.crt \
-#             /etc/ssl/radius/certs/client.crt \
-#             /etc/ssl/radius/certs/client.key \
-#             /etc/ssl/radius/certs/ca.crt \
-#             /etc/ssl/supplicant/certs/client.crt \
-#             /etc/ssl/supplicant/certs/client.key \
-#             /etc/ssl/supplicant/certs/ca.crt \
-#             /var/www/* \
-#             /etc/php/apache2-php8/php.ini \
-#             /etc/ssl/mqtt/certs/broker-server.crt \
-#             /etc/ssl/mqtt/certs/server.key \
-#             /etc/ssl/mqtt/certs/ca.crt \
-#             /etc/mosquitto/mosquitto.conf \
-#             /etc/mosquitto/passwd \
-#             /etc/mosquitto/broker-server.cnf \
-#             " 
-             
+            
 FILES:${PN} += " \
              /etc/apache2/httpd.conf \
 	         /etc/apache2/extra/httpd-ssl.conf \
@@ -150,4 +123,8 @@ pkg_postinst_ontarget:${PN}() {
     chown -R www-data:www-data /var/www/
     chmod -R 0777 /var/www/upload/
     chmod 0755 /var/www/reboot.php
+    
+    mkdir -p /var/lib/php/sessions
+    chown www-data:www-data /var/lib/php/sessions
+    chmod 700 /var/lib/php/sessions
 }
