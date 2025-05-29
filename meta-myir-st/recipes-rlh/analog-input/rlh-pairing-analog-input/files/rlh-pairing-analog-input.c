@@ -14,8 +14,8 @@ void configure_serial_port_3mbps(int fd) {
 
     tty.c_cflag &= ~CBAUD;
     tty.c_cflag |= BOTHER;
-    tty.c_ispeed = 2000000;
-    tty.c_ospeed = 2000000;
+    tty.c_ispeed = 8000000;
+    tty.c_ospeed = 8000000;
 
     tty.c_cflag &= ~PARENB;
     tty.c_cflag &= ~CSTOPB;
