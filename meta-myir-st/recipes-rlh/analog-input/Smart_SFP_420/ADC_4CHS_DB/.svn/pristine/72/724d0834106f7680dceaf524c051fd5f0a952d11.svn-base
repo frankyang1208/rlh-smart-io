@@ -1,0 +1,69 @@
+/*
+WARNING: Do NOT edit the input and output ports in this file in a text
+editor if you plan to continue editing the block that represents it in
+the Block Editor! File corruption is VERY likely to occur.
+*/
+/*
+Copyright (C) 1991-2011 Altera Corporation
+Your use of Altera Corporation's design tools, logic functions 
+and other software and tools, and its AMPP partner logic 
+functions, and any output files from any of the foregoing 
+(including device programming or simulation files), and any 
+associated documentation or information are expressly subject 
+to the terms and conditions of the Altera Program License 
+Subscription Agreement, Altera MegaCore Function License 
+Agreement, or other applicable license agreement, including, 
+without limitation, that your use is for the sole purpose of 
+programming logic devices manufactured by Altera and sold by 
+Altera or its authorized distributors.  Please refer to the 
+applicable agreement for further details.
+*/
+(header "symbol" (version "1.2"))
+(symbol
+	(rect 0 0 272 176)
+	(text "PLL3" (rect 117 0 161 19)(font "Arial" (font_size 10)))
+	(text "inst" (rect 8 157 31 172)(font "Arial" ))
+	(port
+		(pt 0 72)
+		(input)
+		(text "inclk0" (rect 0 0 40 16)(font "Arial" (font_size 8)))
+		(text "inclk0" (rect 4 56 36 71)(font "Arial" (font_size 8)))
+		(line (pt 0 72)(pt 48 72))
+	)
+	(port
+		(pt 272 72)
+		(output)
+		(text "c0" (rect 0 0 16 16)(font "Arial" (font_size 8)))
+		(text "c0" (rect 254 56 266 71)(font "Arial" (font_size 8)))
+	)
+	(drawing
+		(text "Cyclone IV E" (rect 178 156 422 326)(font "Arial" ))
+		(text "inclk0 frequency: 5.000 MHz" (rect 58 66 266 146)(font "Arial" ))
+		(text "Operation Mode: Normal" (rect 58 82 248 178)(font "Arial" ))
+		(text "Clk " (rect 59 107 136 228)(font "Arial" ))
+		(text "Ratio" (rect 85 107 197 228)(font "Arial" ))
+		(text "Ph (dg)" (rect 119 107 276 228)(font "Arial" ))
+		(text "DC (%)" (rect 163 107 364 228)(font "Arial" ))
+		(text "c0" (rect 63 124 137 262)(font "Arial" ))
+		(text "1/625" (rect 84 124 197 262)(font "Arial" ))
+		(text "0.00" (rect 127 124 276 262)(font "Arial" ))
+		(text "3.00" (rect 171 124 364 262)(font "Arial" ))
+		(line (pt 0 0)(pt 273 0))
+		(line (pt 273 0)(pt 273 177))
+		(line (pt 0 177)(pt 273 177))
+		(line (pt 0 0)(pt 0 177))
+		(line (pt 56 105)(pt 204 105))
+		(line (pt 56 121)(pt 204 121))
+		(line (pt 56 138)(pt 204 138))
+		(line (pt 56 105)(pt 56 138))
+		(line (pt 81 105)(pt 81 138)(line_width 3))
+		(line (pt 116 105)(pt 116 138)(line_width 3))
+		(line (pt 160 105)(pt 160 138)(line_width 3))
+		(line (pt 203 105)(pt 203 138))
+		(line (pt 48 56)(pt 239 56))
+		(line (pt 239 56)(pt 239 159))
+		(line (pt 48 159)(pt 239 159))
+		(line (pt 48 56)(pt 48 159))
+		(line (pt 271 72)(pt 239 72))
+	)
+)

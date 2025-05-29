@@ -1,0 +1,164 @@
+module ADCControl(output reg[1:0] cnvst,
+                  output reg[1:0] rd,     //when /cs and /rd are both LOW, the interface parallel or serial output is enabled.
+                  output reg[1:0] ab,
+                  output reg[3:0] led,
+                  output reg[3:0] blink,
+                  output reg[63:0] data,
+                  output reg valid,
+                  
+                  input[15:0] datai1,
+                  input[15:0] datai2,
+                  input[1:0] busy,
+                  input[1:0] eoc,
+                  input clk,
+                  input wrfull
+                  ); 
+           
+
+parameter FS_START      = 4'b0000,
+          FS_CV_START   = 4'b0001,  //cnvst
+          FS_CV_WAIT    = 4'b0010,  //cnvst
+          FS_CV_END     = 4'b0011,  //
+          FS_BUSY       = 4'b0100,  //wait for the busy signal to low
+          FS_RD_START   = 4'b0101,  //issue the rd and cs signal to begin read
+          FS_READ_A     = 4'b0110,
+          FS_RD_START1  = 4'b0111, 
+          FS_READ_B     = 4'b1000,
+          FS_WAIT       = 4'b1001,  
+          FS_AVG        = 4'b1010,
+          FS_END        = 4'b1011; 
+
+reg[7:0] cnt;
+reg[1:0] total;
+reg[3:0] state;
+reg[17:0] data_tmp1;
+reg[17:0] data_tmp2;
+reg[17:0] data_tmp3;
+reg[17:0] data_tmp4;
+
+reg[15:0] data1;
+reg[15:0] data2;
+reg[15:0] data3;
+reg[15:0] data4;
+
+initial
+begin
+   cnt = 0;
+   state = FS_START;
+   rd[1:0] = 2'b11;
+   led[3:0] = 4'b0000;
+   blink[3:0] = 4'b0000;
+   cnvst[1:0] = 2'b11;
+   valid = 0; 
+end
+
+//always @(posedge clk) 
+//begin
+    
+//end
+			  
+always @(posedge clk) 
+begin
+         case(state)
+            FS_START:
+                begin
+                    state <= FS_CV_START;
+                    valid <= 0;
+                    cnt = 0;
+                end
+            FS_CV_START:
+                begin
+                    cnvst[1:0] <= 2'b00;
+                    rd[1:0] <= 2'b11;   //when /cs and /rd are both LOW, the interface parallel or serial output is enabled.
+                    state <= FS_WAIT;
+                end
+            FS_WAIT:
+                begin
+                   state <= FS_CV_END;
+                end
+            FS_CV_END:
+                begin
+                    cnvst[1:0] <= 2'b11;
+                    state <= FS_BUSY;
+                end
+            FS_BUSY:
+                begin
+                    if (busy[1:0]==2'b00) 
+                    begin
+                       state <= FS_RD_START;
+                    end
+                    else if (busy[1:0]==2'b11) 
+                    begin
+                       if (cnt > 128)
+                           state <= FS_END;
+                       else 
+                           state <= FS_BUSY;
+                    end
+                end
+            FS_RD_START:
+                begin
+                    rd[1:0] <= 2'b00;  //read the A channel data
+                    ab[1:0] <= 2'b11;
+                    state <= FS_READ_A;
+                end
+            FS_READ_A:
+                begin
+                    data1 <= datai1;
+                    data3 <= datai2;
+                    ab[1:0] <= 2'b00;   //read the B channel data
+                    state <= FS_READ_B;
+                end
+            FS_READ_B:
+                begin
+                    data2 <= datai1;
+                    data4 <= datai2; 
+                    rd[1:0] <= 2'b11;
+                    state <= FS_AVG;
+                end
+            FS_AVG:
+                begin
+                   data <= {data4,data3,data2,data1};
+                   if (wrfull)
+                        valid <= 0;
+                   else 
+                   begin
+                        if (data[15:0] < 16'ha0) led[0] <= 0;
+                        else led[0] <= 1;
+                        if (data[15:0] > 16'h8aa0) blink[0] <= 1;
+                        else  blink[0] <= 0; 
+                        
+                        if (data[31:16] < 16'ha0) led[1] <= 0;
+                        else led[1] <= 1;
+                        if (data[31:16] > 16'h8aa0) blink[1] <= 1;
+                        else  blink[1] <= 0;
+                        
+                        if (data[47:32] < 16'ha0) led[2] <= 0;
+                        else led[2] <= 1;
+                        if (data[47:32] > 16'h8aa0) blink[2] <= 1;
+                        else  blink[2] <= 0;
+                        
+                        if (data[63:48] < 16'ha0) led[3] <= 0;
+                        else led[3] <= 1;
+                        if (data[63:48] > 16'h8aa0) blink[3] <= 1;
+                        else  blink[3] <= 0;
+                        
+                        valid <= 1;
+                   end
+                   state <= FS_END;
+                end
+            FS_END:
+                begin
+                    valid <= 0;
+                    state <= FS_START;
+                end
+     
+            default:
+                begin
+                   state <= FS_START;
+                end
+         endcase
+         
+         cnt <= cnt +  8'd1;
+end         
+endmodule                     
+
