@@ -1,0 +1,1166 @@
+-- MariaDB dump 10.19  Distrib 10.7.4-MariaDB, for Linux (arm)
+--
+-- Host: localhost    Database: smart_db
+-- ------------------------------------------------------
+-- Server version	10.7.4-MariaDB
+
+/*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
+/*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
+/*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
+/*!40101 SET NAMES utf8mb4 */;
+/*!40103 SET @OLD_TIME_ZONE=@@TIME_ZONE */;
+/*!40103 SET TIME_ZONE='+00:00' */;
+/*!40014 SET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0 */;
+/*!40014 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0 */;
+/*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
+/*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
+
+--
+-- Table structure for table `accounts`
+--
+
+DROP TABLE IF EXISTS `accounts`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `accounts` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `enable` int(11) NOT NULL,
+  `username` varchar(50) NOT NULL,
+  `password` varchar(255) NOT NULL,
+  `role` varchar(100) NOT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb3;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `accounts`
+--
+
+LOCK TABLES `accounts` WRITE;
+/*!40000 ALTER TABLE `accounts` DISABLE KEYS */;
+INSERT INTO `accounts` VALUES
+(1,1,'admin','$2y$10$OqP1ial8BeNT6qvV3XlAU.xvz1hhgaGWSoEo6B1LSLmXovMlw7aJq','Admin'),
+(2,0,'guest','$2y$10$IZT.Z/UxW7YiJfCU4QW52ejDefWk1V4XXbXr.g/qST16vpI/WLLqq','Guest');
+/*!40000 ALTER TABLE `accounts` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `auth_8021x`
+--
+
+DROP TABLE IF EXISTS `auth_8021x`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `auth_8021x` (
+  `enable` tinyint(4) DEFAULT NULL,
+  `eap` varchar(10) DEFAULT NULL,
+  `inner_auth` varchar(10) DEFAULT NULL,
+  `user_id` varchar(100) DEFAULT NULL,
+  `user_password` varchar(250) DEFAULT NULL,
+  `port1` tinyint(4) DEFAULT NULL,
+  `anonymous_id` varchar(50) DEFAULT NULL,
+  `port1_status` varchar(50) DEFAULT NULL,
+  `port2` tinyint(4) DEFAULT NULL,
+  `port2_status` varchar(50) DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `auth_8021x`
+--
+
+LOCK TABLES `auth_8021x` WRITE;
+/*!40000 ALTER TABLE `auth_8021x` DISABLE KEYS */;
+INSERT INTO `auth_8021x` VALUES
+(1,'TTLS','MSCHAPV2','testuser','1234567890',0,'rlh','DISCONNECTED',0,NULL);
+/*!40000 ALTER TABLE `auth_8021x` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `certificate`
+--
+
+DROP TABLE IF EXISTS `certificate`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `certificate` (
+  `http` tinyint(4) DEFAULT NULL,
+  `http1` tinyint(4) DEFAULT NULL,
+  `http2` tinyint(4) DEFAULT NULL,
+  `input` tinyint(4) DEFAULT NULL,
+  `input1` tinyint(4) DEFAULT NULL,
+  `input2` tinyint(4) DEFAULT NULL,
+  `dnp` tinyint(4) DEFAULT NULL,
+  `dnp1` tinyint(4) DEFAULT NULL,
+  `dnp2` tinyint(4) DEFAULT NULL,
+  `radius` tinyint(4) DEFAULT NULL,
+  `radius1` tinyint(4) DEFAULT NULL,
+  `radius2` tinyint(4) DEFAULT NULL,
+  `wpa` tinyint(4) DEFAULT NULL,
+  `wpa1` tinyint(4) DEFAULT NULL,
+  `wpa2` tinyint(4) DEFAULT NULL,
+  `mqtt` tinyint(4) DEFAULT NULL,
+  `mqtt1` tinyint(4) DEFAULT NULL,
+  `mqtt2` tinyint(4) DEFAULT NULL,
+  `broker` tinyint(4) DEFAULT NULL,
+  `broker1` tinyint(4) DEFAULT NULL,
+  `broker2` tinyint(4) DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `certificate`
+--
+
+LOCK TABLES `certificate` WRITE;
+/*!40000 ALTER TABLE `certificate` DISABLE KEYS */;
+INSERT INTO `certificate` VALUES
+(0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,NULL,NULL);
+/*!40000 ALTER TABLE `certificate` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `date_time`
+--
+
+DROP TABLE IF EXISTS `date_time`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `date_time` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `date_time` datetime NOT NULL DEFAULT '0000-00-00 00:00:00',
+  `random_value` int(11) NOT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb3;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `date_time`
+--
+
+LOCK TABLES `date_time` WRITE;
+/*!40000 ALTER TABLE `date_time` DISABLE KEYS */;
+INSERT INTO `date_time` VALUES
+(1,'2019-08-27 18:02:39',1567108292);
+/*!40000 ALTER TABLE `date_time` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `device_hosts`
+--
+
+DROP TABLE IF EXISTS `device_hosts`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `device_hosts` (
+  `name` varchar(100) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `device_hosts`
+--
+
+LOCK TABLES `device_hosts` WRITE;
+/*!40000 ALTER TABLE `device_hosts` DISABLE KEYS */;
+INSERT INTO `device_hosts` VALUES
+('smart_input');
+/*!40000 ALTER TABLE `device_hosts` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `dnp`
+--
+
+DROP TABLE IF EXISTS `dnp`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `dnp` (
+  `link` tinyint(4) NOT NULL DEFAULT 0,
+  `dnp_port` int(11) DEFAULT NULL,
+  `src_addr` int(11) DEFAULT NULL,
+  `dst_addr` int(11) DEFAULT NULL,
+  `timeout` int(11) DEFAULT NULL,
+  `di` tinyint(4) DEFAULT NULL,
+  `unsolicited` tinyint(4) DEFAULT NULL,
+  `synctime` tinyint(4) DEFAULT NULL,
+  `static_type` tinyint(4) DEFAULT NULL,
+  `event_type` tinyint(4) DEFAULT NULL,
+  `crypto` tinyint(4) DEFAULT NULL,
+  `connection` tinyint(4) DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `dnp`
+--
+
+LOCK TABLES `dnp` WRITE;
+/*!40000 ALTER TABLE `dnp` DISABLE KEYS */;
+INSERT INTO `dnp` VALUES
+(0,20000,4,3,5000,3,1,1,1,2,0,0);
+/*!40000 ALTER TABLE `dnp` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `email_cnf`
+--
+
+DROP TABLE IF EXISTS `email_cnf`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `email_cnf` (
+  `email` tinyint(4) NOT NULL DEFAULT 0,
+  `encrpt` tinyint(4) NOT NULL DEFAULT 1,
+  `onsave` tinyint(4) NOT NULL DEFAULT 0,
+  `server` varchar(100) DEFAULT NULL,
+  `email_port` int(11) DEFAULT NULL,
+  `username` varchar(100) DEFAULT NULL,
+  `password` varchar(30) DEFAULT NULL,
+  `sender` varchar(100) DEFAULT NULL,
+  `receiver` varchar(200) DEFAULT NULL,
+  `cc` varchar(200) DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `email_cnf`
+--
+
+LOCK TABLES `email_cnf` WRITE;
+/*!40000 ALTER TABLE `email_cnf` DISABLE KEYS */;
+INSERT INTO `email_cnf` VALUES
+(0,0,0,'',487,'','','','','');
+/*!40000 ALTER TABLE `email_cnf` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `email_content`
+--
+
+DROP TABLE IF EXISTS `email_content`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `email_content` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `t_email` tinyint(4) DEFAULT NULL,
+  `when` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  `email_subject` varchar(160) DEFAULT NULL,
+  `body` varchar(900) DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=16 DEFAULT CHARSET=utf8mb3;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `email_content`
+--
+
+LOCK TABLES `email_content` WRITE;
+/*!40000 ALTER TABLE `email_content` DISABLE KEYS */;
+/*!40000 ALTER TABLE `email_content` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `event_log`
+--
+
+DROP TABLE IF EXISTS `event_log`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `event_log` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `date_time` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  `log_text` text NOT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb3;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `event_log`
+--
+
+LOCK TABLES `event_log` WRITE;
+/*!40000 ALTER TABLE `event_log` DISABLE KEYS */;
+INSERT INTO `event_log` VALUES
+(1,'2025-05-06 21:24:43','System: The event log was cleared');
+/*!40000 ALTER TABLE `event_log` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `input`
+--
+
+DROP TABLE IF EXISTS `input`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `input` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `email` tinyint(4) DEFAULT NULL,
+  `trap` tinyint(4) DEFAULT NULL,
+  `name` varchar(80) DEFAULT NULL,
+  `note` varchar(300) DEFAULT NULL,
+  `invert` tinyint(4) DEFAULT NULL,
+  `pair` tinyint(4) DEFAULT NULL,
+  `status` tinyint(4) DEFAULT NULL,
+  `t` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=16 DEFAULT CHARSET=utf8mb3;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `input`
+--
+
+LOCK TABLES `input` WRITE;
+/*!40000 ALTER TABLE `input` DISABLE KEYS */;
+INSERT INTO `input` VALUES
+(0,0,0,'','',0,1,0,'2025-05-02 19:53:12'),
+(1,0,0,'','',0,1,0,'2025-05-06 20:28:35'),
+(2,0,0,'','',0,0,1,'2025-05-15 22:51:52'),
+(3,0,0,'','',0,0,1,'2025-05-15 22:51:52'),
+(4,0,0,'','',0,0,0,'2025-04-29 22:13:31'),
+(5,0,0,'','',0,0,1,'2025-05-15 22:51:52'),
+(6,0,0,'','',0,0,1,'2025-05-15 22:51:52'),
+(7,0,0,'','',0,0,1,'2025-05-15 22:51:52');
+/*!40000 ALTER TABLE `input` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `log`
+--
+
+DROP TABLE IF EXISTS `log`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `log` (
+  `id` smallint(6) NOT NULL AUTO_INCREMENT,
+  `log_time` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  `t_log` tinyint(4) DEFAULT NULL,
+  `content` varchar(300) DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `log`
+--
+
+LOCK TABLES `log` WRITE;
+/*!40000 ALTER TABLE `log` DISABLE KEYS */;
+/*!40000 ALTER TABLE `log` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `login_failures`
+--
+
+DROP TABLE IF EXISTS `login_failures`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `login_failures` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `failure_number` int(11) NOT NULL,
+  `failure_time` datetime NOT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb3;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `login_failures`
+--
+
+LOCK TABLES `login_failures` WRITE;
+/*!40000 ALTER TABLE `login_failures` DISABLE KEYS */;
+INSERT INTO `login_failures` VALUES
+(1,0,'2025-05-07 05:23:34');
+/*!40000 ALTER TABLE `login_failures` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `modbus_conf`
+--
+
+DROP TABLE IF EXISTS `modbus_conf`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `modbus_conf` (
+  `modbus` tinyint(4) NOT NULL DEFAULT 0,
+  `modbus_port` int(11) DEFAULT 502
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `modbus_conf`
+--
+
+LOCK TABLES `modbus_conf` WRITE;
+/*!40000 ALTER TABLE `modbus_conf` DISABLE KEYS */;
+INSERT INTO `modbus_conf` VALUES
+(0,502);
+/*!40000 ALTER TABLE `modbus_conf` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `modbus_func_conf`
+--
+
+DROP TABLE IF EXISTS `modbus_func_conf`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `modbus_func_conf` (
+  `f1_addr` int(11) DEFAULT NULL,
+  `f1_quantity` int(11) DEFAULT NULL,
+  `f2_addr` int(11) DEFAULT NULL,
+  `f2_quantity` int(11) DEFAULT NULL,
+  `f3_addr` int(11) DEFAULT NULL,
+  `f3_quantity` int(11) DEFAULT NULL,
+  `f4_addr` int(11) DEFAULT NULL,
+  `f4_quantity` int(11) DEFAULT NULL,
+  `f5_addr` int(11) DEFAULT NULL,
+  `f5_quantity` int(11) DEFAULT NULL,
+  `f6_addr` int(11) DEFAULT NULL,
+  `f6_quantity` int(11) DEFAULT NULL,
+  `f15_addr` int(11) DEFAULT NULL,
+  `f15_quantity` int(11) DEFAULT NULL,
+  `f16_addr` int(11) DEFAULT NULL,
+  `f16_quantity` int(11) DEFAULT NULL,
+  `f11_addr` int(11) DEFAULT NULL,
+  `f08_addr` int(11) DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `modbus_func_conf`
+--
+
+LOCK TABLES `modbus_func_conf` WRITE;
+/*!40000 ALTER TABLE `modbus_func_conf` DISABLE KEYS */;
+INSERT INTO `modbus_func_conf` VALUES
+(100,1,200,1,300,1,400,1,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL);
+/*!40000 ALTER TABLE `modbus_func_conf` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `mqtt_broker`
+--
+
+DROP TABLE IF EXISTS `mqtt_broker`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `mqtt_broker` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `enable_broker` tinyint(4) NOT NULL,
+  `port` int(11) NOT NULL,
+  `max_connections` int(11) NOT NULL,
+  `allow_anonymous` tinyint(4) NOT NULL,
+  `username` varchar(100) DEFAULT NULL,
+  `password` varchar(250) DEFAULT NULL,
+  `enable_mqtt_tls` tinyint(4) NOT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=latin1;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `mqtt_broker`
+--
+
+LOCK TABLES `mqtt_broker` WRITE;
+/*!40000 ALTER TABLE `mqtt_broker` DISABLE KEYS */;
+INSERT INTO `mqtt_broker` VALUES
+(1,0,8883,100,0,'admin','adminpass',1);
+/*!40000 ALTER TABLE `mqtt_broker` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `mqtt_pub_conf`
+--
+
+DROP TABLE IF EXISTS `mqtt_pub_conf`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `mqtt_pub_conf` (
+  `enable` tinyint(4) DEFAULT NULL,
+  `broker` varchar(50) DEFAULT NULL,
+  `port` int(11) DEFAULT NULL,
+  `client_id` varchar(50) DEFAULT NULL,
+  `login` tinyint(4) DEFAULT NULL,
+  `username` varchar(50) DEFAULT NULL,
+  `password` varchar(250) DEFAULT NULL,
+  `tls` tinyint(4) DEFAULT NULL,
+  `qos` tinyint(4) DEFAULT NULL,
+  `topic` varchar(100) DEFAULT NULL,
+  `msg` tinyint(4) DEFAULT NULL,
+  `connection` tinyint(4) DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `mqtt_pub_conf`
+--
+
+LOCK TABLES `mqtt_pub_conf` WRITE;
+/*!40000 ALTER TABLE `mqtt_pub_conf` DISABLE KEYS */;
+INSERT INTO `mqtt_pub_conf` VALUES
+(0,NULL,8883,NULL,0,NULL,NULL,0,0,'input/status',0,0);
+/*!40000 ALTER TABLE `mqtt_pub_conf` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `network`
+--
+
+DROP TABLE IF EXISTS `network`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `network` (
+  `id` smallint(6) NOT NULL AUTO_INCREMENT,
+  `method` tinyint(4) NOT NULL DEFAULT 0,
+  `dhcp` tinyint(4) NOT NULL DEFAULT 0,
+  `ip` varchar(16) NOT NULL,
+  `mask` varchar(16) NOT NULL,
+  `gateway` varchar(16) DEFAULT NULL,
+  `dns` varchar(16) DEFAULT NULL,
+  `mac` char(18) DEFAULT NULL,
+  `speed` tinyint(4) NOT NULL DEFAULT 0,
+  `eap` varchar(10) DEFAULT NULL,
+  `inner_auth` varchar(10) DEFAULT NULL,
+  `userid` varchar(100) DEFAULT NULL,
+  `password` varchar(250) DEFAULT NULL,
+  `anonymous` varchar(100) DEFAULT NULL,
+  `status_8021x` varchar(50) DEFAULT NULL,
+  `priv_pass` varchar(100) DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=latin1;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `network`
+--
+
+LOCK TABLES `network` WRITE;
+/*!40000 ALTER TABLE `network` DISABLE KEYS */;
+INSERT INTO `network` VALUES
+(1,0,0,'192.168.1.200','255.255.255.0','192.168.1.1','192.168.1.15','72:70:9B:50:C7:47',5,'TLS','CHAP','testing','leapleapleap123','frankpeap','Inactived','clientpassword'),
+(2,0,0,'192.168.1.201','255.255.255.0','192.168.1.1','192.168.1.15','4A:FD:72:FB:85:6A',5,'TTLS','MSCHAPV2','testuser','1234567890',NULL,'Inactived',NULL);
+/*!40000 ALTER TABLE `network` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `ntp`
+--
+
+DROP TABLE IF EXISTS `ntp`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `ntp` (
+  `sync` tinyint(4) NOT NULL DEFAULT 1,
+  `zone` tinyint(4) DEFAULT NULL,
+  `primary_ntpserver` varchar(100) DEFAULT NULL,
+  `pri_port` int(11) DEFAULT NULL,
+  `secondary_ntpserver` varchar(100) DEFAULT NULL,
+  `sec_port` int(11) DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `ntp`
+--
+
+LOCK TABLES `ntp` WRITE;
+/*!40000 ALTER TABLE `ntp` DISABLE KEYS */;
+INSERT INTO `ntp` VALUES
+(1,-8,'0.pool.ntp.org',123,'1.pool.ntp.org',NULL);
+/*!40000 ALTER TABLE `ntp` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `output`
+--
+
+DROP TABLE IF EXISTS `output`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `output` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `email` tinyint(4) DEFAULT NULL,
+  `trap` tinyint(4) DEFAULT NULL,
+  `control` tinyint(4) DEFAULT NULL,
+  `name` varchar(80) DEFAULT NULL,
+  `note` varchar(300) DEFAULT NULL,
+  `retain` tinyint(4) DEFAULT NULL,
+  `status` tinyint(4) DEFAULT NULL,
+  `t` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  `selected_input` tinyint(4) DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=16 DEFAULT CHARSET=utf8mb3;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `output`
+--
+
+LOCK TABLES `output` WRITE;
+/*!40000 ALTER TABLE `output` DISABLE KEYS */;
+INSERT INTO `output` VALUES
+(0,0,0,2,'','',0,0,'2025-02-26 22:22:24',0),
+(1,0,0,2,'','',0,0,'2025-02-26 22:22:54',1),
+(2,0,0,2,'','',0,0,'2025-02-26 22:23:13',2),
+(3,0,0,2,'','',0,0,'2025-02-26 22:23:32',3),
+(4,0,0,2,'','',0,0,'2025-02-10 19:55:18',4),
+(5,0,0,2,'','',0,0,'2025-02-10 19:55:22',5),
+(6,0,0,2,'','',0,0,'2025-02-10 19:55:25',6),
+(7,0,0,2,'','',0,0,'2025-02-10 19:55:29',7);
+/*!40000 ALTER TABLE `output` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `overview`
+--
+
+DROP TABLE IF EXISTS `overview`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `overview` (
+  `loadv` smallint(6) DEFAULT NULL,
+  `charge_state` smallint(6) DEFAULT NULL,
+  `running_time` bigint(20) DEFAULT NULL,
+  `dc1` varchar(30) DEFAULT NULL,
+  `dc2` varchar(30) DEFAULT NULL,
+  `load_current` float DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `overview`
+--
+
+LOCK TABLES `overview` WRITE;
+/*!40000 ALTER TABLE `overview` DISABLE KEYS */;
+INSERT INTO `overview` VALUES
+(0,0,0,'Input power Fault Exists.','Battery Fault Exists.',0);
+/*!40000 ALTER TABLE `overview` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `pair_i`
+--
+
+DROP TABLE IF EXISTS `pair_i`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `pair_i` (
+  `link` tinyint(4) DEFAULT 0,
+  `type` tinyint(4) DEFAULT NULL,
+  `pairip` varchar(16) NOT NULL,
+  `port` int(11) DEFAULT NULL,
+  `crypto` tinyint(4) DEFAULT NULL,
+  `alarm` tinyint(4) DEFAULT NULL,
+  `connection` tinyint(4) DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `pair_i`
+--
+
+LOCK TABLES `pair_i` WRITE;
+/*!40000 ALTER TABLE `pair_i` DISABLE KEYS */;
+INSERT INTO `pair_i` VALUES
+(0,0,'192.168.1.203',6402,1,0,0);
+/*!40000 ALTER TABLE `pair_i` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `pair_io`
+--
+
+DROP TABLE IF EXISTS `pair_io`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `pair_io` (
+  `link` tinyint(4) DEFAULT 0,
+  `pairip` varchar(16) NOT NULL,
+  `port` int(11) DEFAULT NULL,
+  `crypto` tinyint(4) DEFAULT NULL,
+  `alarm` tinyint(4) DEFAULT NULL,
+  `connection` tinyint(4) DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `pair_io`
+--
+
+LOCK TABLES `pair_io` WRITE;
+/*!40000 ALTER TABLE `pair_io` DISABLE KEYS */;
+INSERT INTO `pair_io` VALUES
+(0,'192.168.1.251',6402,0,0,0);
+/*!40000 ALTER TABLE `pair_io` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `pair_o`
+--
+
+DROP TABLE IF EXISTS `pair_o`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `pair_o` (
+  `link` tinyint(4) DEFAULT 0,
+  `type` tinyint(4) DEFAULT NULL,
+  `pairip` varchar(16) NOT NULL,
+  `port` int(11) DEFAULT NULL,
+  `crypto` tinyint(4) DEFAULT NULL,
+  `alarm` tinyint(4) DEFAULT NULL,
+  `connection` tinyint(4) DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `pair_o`
+--
+
+LOCK TABLES `pair_o` WRITE;
+/*!40000 ALTER TABLE `pair_o` DISABLE KEYS */;
+INSERT INTO `pair_o` VALUES
+(0,1,'192.168.1.201',6402,1,0,0);
+/*!40000 ALTER TABLE `pair_o` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `pub_allowed_ip`
+--
+
+DROP TABLE IF EXISTS `pub_allowed_ip`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `pub_allowed_ip` (
+  `ip` varchar(20) DEFAULT NULL,
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=latin1;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `pub_allowed_ip`
+--
+
+LOCK TABLES `pub_allowed_ip` WRITE;
+/*!40000 ALTER TABLE `pub_allowed_ip` DISABLE KEYS */;
+/*!40000 ALTER TABLE `pub_allowed_ip` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `radius_server`
+--
+
+DROP TABLE IF EXISTS `radius_server`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `radius_server` (
+  `ip` varchar(50) DEFAULT NULL,
+  `auth_port` int(11) DEFAULT NULL,
+  `shared_key` varchar(250) DEFAULT NULL,
+  `nas_id` varchar(50) DEFAULT NULL,
+  `auth_timeout` int(11) DEFAULT NULL,
+  `reauth_interval` int(11) DEFAULT NULL,
+  `acct_port` int(11) DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `radius_server`
+--
+
+LOCK TABLES `radius_server` WRITE;
+/*!40000 ALTER TABLE `radius_server` DISABLE KEYS */;
+INSERT INTO `radius_server` VALUES
+('',1812,'','',5,3,1813);
+/*!40000 ALTER TABLE `radius_server` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `snmp`
+--
+
+DROP TABLE IF EXISTS `snmp`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `snmp` (
+  `snmpv2` tinyint(4) NOT NULL DEFAULT 1,
+  `snmpv3` tinyint(4) NOT NULL DEFAULT 0,
+  `snmp_port` int(11) DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `snmp`
+--
+
+LOCK TABLES `snmp` WRITE;
+/*!40000 ALTER TABLE `snmp` DISABLE KEYS */;
+INSERT INTO `snmp` VALUES
+(0,0,161);
+/*!40000 ALTER TABLE `snmp` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `snmpv2`
+--
+
+DROP TABLE IF EXISTS `snmpv2`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `snmpv2` (
+  `readcomm` varchar(20) DEFAULT NULL,
+  `writecomm` varchar(20) DEFAULT NULL,
+  `views` varchar(100) DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `snmpv2`
+--
+
+LOCK TABLES `snmpv2` WRITE;
+/*!40000 ALTER TABLE `snmpv2` DISABLE KEYS */;
+INSERT INTO `snmpv2` VALUES
+('public','private','49');
+/*!40000 ALTER TABLE `snmpv2` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `snmpv3_user`
+--
+
+DROP TABLE IF EXISTS `snmpv3_user`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `snmpv3_user` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `user_name` varchar(50) NOT NULL,
+  `acl` tinyint(4) DEFAULT NULL,
+  `auth` tinyint(4) DEFAULT NULL,
+  `auth_pass` varchar(250) DEFAULT NULL,
+  `priv` tinyint(4) DEFAULT NULL,
+  `priv_pass` varchar(250) DEFAULT NULL,
+  `level` tinyint(4) DEFAULT NULL,
+  `views` varchar(250) DEFAULT NULL,
+  `context` varchar(100) DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=26 DEFAULT CHARSET=latin1;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `snmpv3_user`
+--
+
+LOCK TABLES `snmpv3_user` WRITE;
+/*!40000 ALTER TABLE `snmpv3_user` DISABLE KEYS */;
+INSERT INTO `snmpv3_user` VALUES
+(25,'rlh',0,0,'',0,'',0,'49',NULL);
+/*!40000 ALTER TABLE `snmpv3_user` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `snmpv3_view`
+--
+
+DROP TABLE IF EXISTS `snmpv3_view`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `snmpv3_view` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `name` varchar(100) DEFAULT NULL,
+  `type` tinyint(4) DEFAULT NULL,
+  `oid` varchar(100) DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=50 DEFAULT CHARSET=latin1;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `snmpv3_view`
+--
+
+LOCK TABLES `snmpv3_view` WRITE;
+/*!40000 ALTER TABLE `snmpv3_view` DISABLE KEYS */;
+INSERT INTO `snmpv3_view` VALUES
+(49,'rlh-input',0,'.1.3.6.1.4.1.38714');
+/*!40000 ALTER TABLE `snmpv3_view` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `trap`
+--
+
+DROP TABLE IF EXISTS `trap`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `trap` (
+  `snmpv2` tinyint(4) DEFAULT NULL,
+  `snmpv3` tinyint(4) DEFAULT NULL,
+  `server1` varchar(50) DEFAULT NULL,
+  `port1` int(11) DEFAULT 162,
+  `server2` varchar(50) DEFAULT NULL,
+  `port2` int(11) DEFAULT 162,
+  `comm1` varchar(20) DEFAULT 'publuc',
+  `comm2` varchar(20) DEFAULT 'publuc',
+  `usm` varchar(20) DEFAULT NULL,
+  `sec_lev` tinyint(4) NOT NULL DEFAULT 0,
+  `auth` tinyint(4) NOT NULL DEFAULT 0,
+  `auth_pass` varchar(250) DEFAULT NULL,
+  `privacy` tinyint(4) NOT NULL DEFAULT 0,
+  `pri_pass` varchar(250) DEFAULT NULL,
+  `trapv3server` varchar(50) DEFAULT NULL,
+  `trapv3port` int(11) DEFAULT NULL,
+  `engineid` varchar(20) DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `trap`
+--
+
+LOCK TABLES `trap` WRITE;
+/*!40000 ALTER TABLE `trap` DISABLE KEYS */;
+INSERT INTO `trap` VALUES
+(0,0,'',NULL,'',NULL,'','','',0,0,'',0,'','',162,'');
+/*!40000 ALTER TABLE `trap` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `trap_alarm`
+--
+
+DROP TABLE IF EXISTS `trap_alarm`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `trap_alarm` (
+  `enable_v2` tinyint(4) NOT NULL,
+  `enable_v3` tinyint(4) NOT NULL,
+  `port` int(11) DEFAULT NULL,
+  `source_ip` varchar(20) DEFAULT NULL,
+  `community` varchar(20) DEFAULT NULL,
+  `tcp_udp` tinyint(4) DEFAULT NULL,
+  `username` varchar(100) DEFAULT NULL,
+  `security_level` tinyint(4) DEFAULT NULL,
+  `auth` tinyint(4) DEFAULT NULL,
+  `auth_psw` varchar(250) DEFAULT NULL,
+  `priv` tinyint(4) DEFAULT NULL,
+  `priv_psw` varchar(250) DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `trap_alarm`
+--
+
+LOCK TABLES `trap_alarm` WRITE;
+/*!40000 ALTER TABLE `trap_alarm` DISABLE KEYS */;
+INSERT INTO `trap_alarm` VALUES
+(1,1,162,'192.168.1.100','',0,'',2,1,'',0,'');
+/*!40000 ALTER TABLE `trap_alarm` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `trap_alarm_off`
+--
+
+DROP TABLE IF EXISTS `trap_alarm_off`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `trap_alarm_off` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `enable` tinyint(4) NOT NULL,
+  `version` tinyint(4) NOT NULL,
+  `enterprise_oid` varchar(100) DEFAULT NULL,
+  `agent_address` varchar(100) DEFAULT NULL,
+  `generic_trap_t` tinyint(4) NOT NULL,
+  `specific_trap_num` int(11) DEFAULT NULL,
+  `trap_oid` varchar(100) DEFAULT NULL,
+  `trapvalue` varchar(100) DEFAULT NULL,
+  `source_ip` varchar(100) DEFAULT NULL,
+  `trapvalue_v3` varchar(100) DEFAULT NULL,
+  `valuetype_v2` tinyint(4) DEFAULT NULL,
+  `valuetype_v3` tinyint(4) DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb3;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `trap_alarm_off`
+--
+
+LOCK TABLES `trap_alarm_off` WRITE;
+/*!40000 ALTER TABLE `trap_alarm_off` DISABLE KEYS */;
+INSERT INTO `trap_alarm_off` VALUES
+(1,1,0,'','',2,0,'','','',NULL,7,NULL),
+(2,1,0,'','',2,0,'','','','',6,NULL),
+(3,0,0,'','',2,0,'','','',NULL,NULL,NULL),
+(4,1,0,'','',2,0,'','','',NULL,NULL,NULL),
+(5,0,0,'','',2,0,'','','',NULL,NULL,NULL),
+(6,0,0,'','',2,0,'','','',NULL,NULL,NULL),
+(7,0,0,'','',2,0,'','','',NULL,NULL,NULL),
+(8,0,0,'','',2,0,'','','',NULL,NULL,NULL);
+/*!40000 ALTER TABLE `trap_alarm_off` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `trap_alarm_on`
+--
+
+DROP TABLE IF EXISTS `trap_alarm_on`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `trap_alarm_on` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `enable` tinyint(4) NOT NULL,
+  `version` tinyint(4) NOT NULL,
+  `enterprise_oid` varchar(100) DEFAULT NULL,
+  `agent_address` varchar(100) DEFAULT NULL,
+  `generic_trap_t` tinyint(4) NOT NULL,
+  `specific_trap_num` int(11) DEFAULT NULL,
+  `trap_oid` varchar(100) DEFAULT NULL,
+  `trapvalue` varchar(100) DEFAULT NULL,
+  `source_ip` varchar(100) DEFAULT NULL,
+  `trapvalue_v3` varchar(100) DEFAULT NULL,
+  `valuetype_v2` tinyint(4) DEFAULT NULL,
+  `valuetype_v3` tinyint(4) DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb3;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `trap_alarm_on`
+--
+
+LOCK TABLES `trap_alarm_on` WRITE;
+/*!40000 ALTER TABLE `trap_alarm_on` DISABLE KEYS */;
+INSERT INTO `trap_alarm_on` VALUES
+(1,1,0,'','',2,0,'','','','55',5,1),
+(2,1,0,'','',2,0,'','','','12345',NULL,4),
+(3,0,0,'','',2,0,'','','',NULL,NULL,NULL),
+(4,1,0,'','',2,0,'','','',NULL,NULL,NULL),
+(5,0,0,'','',2,0,'','','',NULL,NULL,NULL),
+(6,0,0,'','',2,0,'','','',NULL,NULL,NULL),
+(7,0,0,'','',2,0,'','','',NULL,NULL,NULL),
+(8,0,0,'','',2,0,'','','',NULL,NULL,NULL);
+/*!40000 ALTER TABLE `trap_alarm_on` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `updated`
+--
+
+DROP TABLE IF EXISTS `updated`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `updated` (
+  `network_eth0` tinyint(4) DEFAULT NULL,
+  `web` tinyint(4) NOT NULL,
+  `snmp` tinyint(4) NOT NULL,
+  `trap` tinyint(4) NOT NULL,
+  `ntp` tinyint(4) NOT NULL,
+  `email_cnf` tinyint(4) NOT NULL,
+  `email` tinyint(4) NOT NULL,
+  `modbus` tinyint(4) NOT NULL,
+  `dnp` tinyint(4) NOT NULL,
+  `input` tinyint(4) NOT NULL,
+  `output` tinyint(4) NOT NULL,
+  `pair_i` tinyint(4) NOT NULL,
+  `pair_o` tinyint(4) NOT NULL,
+  `pair_io` tinyint(4) NOT NULL,
+  `status` tinyint(4) NOT NULL,
+  `database_backup` tinyint(4) NOT NULL,
+  `dnpstatus` tinyint(4) NOT NULL,
+  `cert_self` tinyint(4) DEFAULT NULL,
+  `cert_upload` tinyint(4) DEFAULT NULL,
+  `cert_delete` tinyint(4) DEFAULT NULL,
+  `network_eth1` tinyint(4) DEFAULT NULL,
+  `hostname` tinyint(4) DEFAULT NULL,
+  `restore_factory` tinyint(4) DEFAULT NULL,
+  `set_file` tinyint(4) DEFAULT NULL,
+  `trap_receiver` tinyint(4) DEFAULT NULL,
+  `mqtt_broker` tinyint(4) DEFAULT NULL,
+  `mqtt_sub` tinyint(4) DEFAULT NULL,
+  `mqtt_pub` tinyint(4) DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `updated`
+--
+
+LOCK TABLES `updated` WRITE;
+/*!40000 ALTER TABLE `updated` DISABLE KEYS */;
+INSERT INTO `updated` VALUES
+(0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0);
+/*!40000 ALTER TABLE `updated` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `version`
+--
+
+DROP TABLE IF EXISTS `version`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `version` (
+  `hardware` varchar(20) DEFAULT NULL,
+  `firmware` varchar(20) DEFAULT NULL,
+  `Linux_core` varchar(20) DEFAULT NULL,
+  `php` varchar(20) DEFAULT NULL,
+  `apache` varchar(20) DEFAULT NULL,
+  `mysql` varchar(20) DEFAULT NULL,
+  `net-snmp` varchar(20) DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `version`
+--
+
+LOCK TABLES `version` WRITE;
+/*!40000 ALTER TABLE `version` DISABLE KEYS */;
+/*!40000 ALTER TABLE `version` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `web`
+--
+
+DROP TABLE IF EXISTS `web`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `web` (
+  `https` tinyint(4) NOT NULL DEFAULT 1,
+  `http` tinyint(4) NOT NULL DEFAULT 0,
+  `rest_api` tinyint(4) DEFAULT NULL,
+  `https_port` int(11) NOT NULL,
+  `http_port` int(11) NOT NULL,
+  `radius` tinyint(4) DEFAULT NULL,
+  `webserver_name` varchar(100) DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `web`
+--
+
+LOCK TABLES `web` WRITE;
+/*!40000 ALTER TABLE `web` DISABLE KEYS */;
+INSERT INTO `web` VALUES
+(0,1,1,443,80,0,'rlh-input.com');
+/*!40000 ALTER TABLE `web` ENABLE KEYS */;
+UNLOCK TABLES;
+/*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
+
+/*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
+/*!40014 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS */;
+/*!40014 SET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS */;
+/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
+/*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
+/*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
+/*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
+
+-- Dump completed on 2025-05-15 15:52:35

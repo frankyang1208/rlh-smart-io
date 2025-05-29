@@ -2,6 +2,7 @@ SUMMARY = "OpenSTLinux core image."
 LICENSE = "Proprietary"
 
 include recipes-st/images/myir-image.inc
+# include ${THISDIR}/myir-image.inc
 
 inherit core-image
 
@@ -46,5 +47,9 @@ install_demo() {
  
  sed -i 's/myd-yf13x.*/myd-yf13x/g' ${IMAGE_ROOTFS}/etc/hosts
  sed -i 's/myd-yf13x.*/myd-yf13x/g' ${IMAGE_ROOTFS}/etc/hostname
+ 
+ # Disable serial login on /dev/ttySTM0
+#    rm -f ${IMAGE_ROOTFS}/etc/systemd/system/getty.target.wants/serial-getty@ttySTM0.service
+#    ln -sf /dev/null ${IMAGE_ROOTFS}${systemd_system_unitdir}/serial-getty@ttySTM0.service
     
 }

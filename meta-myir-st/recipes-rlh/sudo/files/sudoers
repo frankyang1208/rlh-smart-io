@@ -78,6 +78,7 @@
 ##
 root ALL=(ALL:ALL) ALL
 www-data ALL=(ALL) NOPASSWD:/sbin/reboot
+www-data ALL=(ALL) NOPASSWD:/sbin/shutdown
 www-data ALL=(ALL) NOPASSWD:/usr/bin/openssl
 www-data ALL=(ALL) NOPASSWD:/bin/echo,/bin/sh
 ## Uncomment to allow members of group wheel to execute any command

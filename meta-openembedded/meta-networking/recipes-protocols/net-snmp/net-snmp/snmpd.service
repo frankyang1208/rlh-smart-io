@@ -5,9 +5,16 @@ After=syslog.target network.target
 
 [Service]
 Type=simple
-Environment=OPTIONS="-Ls0-6d"
+#Environment=OPTIONS="-Ls0-6d"
+#EnvironmentFile=-/etc/default/snmpd
+#ExecStart=/usr/sbin/snmpd $OPTIONS -a -Lf /var/log/snmpd.log
+#ExecReload=/bin/kill -HUP $MAINPID
+#Restart=on-failure
+#RestartSec=10s
+
+Environment=OPTIONS="-Ls0-6d -a -x /var/agentx/master"  # enable AgentX master
 EnvironmentFile=-/etc/default/snmpd
-ExecStart=/usr/sbin/snmpd $OPTIONS -a -f
+ExecStart=/usr/sbin/snmpd $OPTIONS -f
 ExecReload=/bin/kill -HUP $MAINPID
 Restart=on-failure
 RestartSec=10s
