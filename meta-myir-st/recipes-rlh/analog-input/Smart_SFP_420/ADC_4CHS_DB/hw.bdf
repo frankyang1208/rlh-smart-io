@@ -737,6 +737,23 @@ https://fpgasoftware.intel.com/eula.
 		(rectangle (rect 16 16 120 96))
 	)
 )
+(symbol
+	(rect 288 824 320 856)
+	(text "GND" (rect 8 16 29 26)(font "Arial" (font_size 6)))
+	(text "inst7" (rect 3 21 25 38)(font "Intel Clear" )(invisible))
+	(port
+		(pt 16 0)
+		(output)
+		(text "1" (rect 18 0 23 12)(font "Courier New" (bold))(invisible))
+		(text "1" (rect 18 0 23 12)(font "Courier New" (bold))(invisible))
+		(line (pt 16 8)(pt 16 0))
+	)
+	(drawing
+		(line (pt 8 8)(pt 16 16))
+		(line (pt 16 16)(pt 24 8))
+		(line (pt 8 8)(pt 24 8))
+	)
+)
 (connector
 	(pt -40 1168)
 	(pt -80 1168)
@@ -946,15 +963,6 @@ https://fpgasoftware.intel.com/eula.
 	(pt 368 1256)
 )
 (connector
-	(pt 288 680)
-	(pt 312 680)
-)
-(connector
-	(text "smart_tx" (rect 186 776 227 793)(font "Intel Clear" ))
-	(pt 176 792)
-	(pt 312 792)
-)
-(connector
 	(text "clockin" (rect 90 16 124 28)(font "Arial" ))
 	(pt 32 32)
 	(pt 192 32)
@@ -1018,19 +1026,9 @@ https://fpgasoftware.intel.com/eula.
 	(pt 1256 1288)
 )
 (connector
-	(text "valid" (rect 186 736 209 753)(font "Intel Clear" ))
-	(pt 312 752)
-	(pt 176 752)
-)
-(connector
 	(text "readreq" (rect 410 1456 446 1473)(font "Intel Clear" ))
 	(pt 1112 1472)
 	(pt 400 1472)
-)
-(connector
-	(text "readreq" (rect 186 696 222 713)(font "Intel Clear" ))
-	(pt 176 712)
-	(pt 312 712)
 )
 (connector
 	(text "connected" (rect 370 528 418 545)(font "Intel Clear" ))
@@ -1074,7 +1072,42 @@ https://fpgasoftware.intel.com/eula.
 	(pt 312 1256)
 	(pt 368 1256)
 )
+(connector
+	(pt 304 680)
+	(pt 312 680)
+)
+(connector
+	(pt 304 792)
+	(pt 312 792)
+)
+(connector
+	(pt 304 752)
+	(pt 312 752)
+)
+(connector
+	(pt 304 712)
+	(pt 312 712)
+)
+(connector
+	(pt 304 680)
+	(pt 304 712)
+)
+(connector
+	(pt 304 712)
+	(pt 304 752)
+)
+(connector
+	(pt 304 752)
+	(pt 304 792)
+)
+(connector
+	(pt 304 792)
+	(pt 304 824)
+)
 (junction (pt -80 1352))
 (junction (pt 1000 1080))
 (junction (pt 368 1256))
 (junction (pt 144 344))
+(junction (pt 304 712))
+(junction (pt 304 752))
+(junction (pt 304 792))

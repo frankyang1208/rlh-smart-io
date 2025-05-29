@@ -1,5 +1,9 @@
 |hw
-TP1 <= smart_tx.DB_MAX_OUTPUT_PORT_TYPE
+TP1 <= <GND>
+TP2 <= <GND>
+TP6 <= <GND>
+TP7 <= <GND>
+UART_TX <= smart_tx.DB_MAX_OUTPUT_PORT_TYPE
 CLOCK => PLL:inst1.inclk0
 BUSY[0] => ADCControl:inst.busy[0]
 BUSY[1] => ADCControl:inst.busy[1]
@@ -37,10 +41,6 @@ D2[14] => ADCControl:inst.datai2[14]
 D2[15] => ADCControl:inst.datai2[15]
 EOC[0] => ADCControl:inst.eoc[0]
 EOC[1] => ADCControl:inst.eoc[1]
-TP2 <= readreq.DB_MAX_OUTPUT_PORT_TYPE
-TP6 <= <GND>
-TP7 <= inst16.DB_MAX_OUTPUT_PORT_TYPE
-UART_TX <= smart_tx.DB_MAX_OUTPUT_PORT_TYPE
 A0[0] <= ADCControl:inst.a0[0]
 A0[1] <= ADCControl:inst.a0[1]
 AB[0] <= ADCControl:inst.ab[0]

@@ -115,13 +115,13 @@ always @(posedge clk) begin
 				cnt1 <= cnt1 + 1'd1;
 
                 led[0] <= (data[15:0]   >= 16'ha0);
-                blink[0] <= (data[15:0] > 16'h80a0);
+                blink[0] <= (data[15:0] > 16'h8ca0);
                 led[1] <= (data[31:16]  >= 16'ha0);
-                blink[1] <= (data[31:16] > 16'h80a0);
+                blink[1] <= (data[31:16] > 16'h8ca0);
                 led[2] <= (data[47:32]  >= 16'ha0);
-                blink[2] <= (data[47:32] > 16'h80a0);
+                blink[2] <= (data[47:32] > 16'h8ca0);
                 led[3] <= (data[63:48]  >= 16'ha0);
-                blink[3] <= (data[63:48] > 16'h80a0);
+                blink[3] <= (data[63:48] > 16'h8ca0);
             end
             state <= FS_END;
         end

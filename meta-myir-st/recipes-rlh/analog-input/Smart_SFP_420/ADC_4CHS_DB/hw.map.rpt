@@ -1,5 +1,5 @@
 Analysis & Synthesis report for hw
-Thu May 29 09:56:07 2025
+Thu May 29 10:49:51 2025
 Quartus Prime Version 20.1.0 Build 711 06/05/2020 SJ Standard Edition
 
 
@@ -72,13 +72,13 @@ https://fpgasoftware.intel.com/eula.
 +--------------------------------------------------------------------------------------+
 ; Analysis & Synthesis Summary                                                         ;
 +------------------------------------+-------------------------------------------------+
-; Analysis & Synthesis Status        ; Successful - Thu May 29 09:56:07 2025           ;
+; Analysis & Synthesis Status        ; Successful - Thu May 29 10:49:51 2025           ;
 ; Quartus Prime Version              ; 20.1.0 Build 711 06/05/2020 SJ Standard Edition ;
 ; Revision Name                      ; hw                                              ;
 ; Top-level Entity Name              ; hw                                              ;
 ; Family                             ; Cyclone 10 LP                                   ;
-; Total logic elements               ; 939                                             ;
-;     Total combinational functions  ; 688                                             ;
+; Total logic elements               ; 947                                             ;
+;     Total combinational functions  ; 696                                             ;
 ;     Dedicated logic registers      ; 497                                             ;
 ; Total registers                    ; 497                                             ;
 ; Total pins                         ; 59                                              ;
@@ -188,9 +188,9 @@ https://fpgasoftware.intel.com/eula.
 ;                            ;             ;
 ; Usage by Processor         ; % Time Used ;
 ;     Processor 1            ; 100.0%      ;
-;     Processor 2            ;   0.2%      ;
-;     Processor 3            ;   0.2%      ;
-;     Processor 4            ;   0.2%      ;
+;     Processor 2            ;   0.3%      ;
+;     Processor 3            ;   0.3%      ;
+;     Processor 4            ;   0.3%      ;
 +----------------------------+-------------+
 
 
@@ -253,16 +253,16 @@ https://fpgasoftware.intel.com/eula.
 +---------------------------------------------+-------------------------------------------------------------------------------+
 ; Resource                                    ; Usage                                                                         ;
 +---------------------------------------------+-------------------------------------------------------------------------------+
-; Estimated Total logic elements              ; 939                                                                           ;
+; Estimated Total logic elements              ; 947                                                                           ;
 ;                                             ;                                                                               ;
-; Total combinational functions               ; 688                                                                           ;
+; Total combinational functions               ; 696                                                                           ;
 ; Logic element usage by number of LUT inputs ;                                                                               ;
-;     -- 4 input functions                    ; 190                                                                           ;
-;     -- 3 input functions                    ; 272                                                                           ;
-;     -- <=2 input functions                  ; 226                                                                           ;
+;     -- 4 input functions                    ; 191                                                                           ;
+;     -- 3 input functions                    ; 280                                                                           ;
+;     -- <=2 input functions                  ; 225                                                                           ;
 ;                                             ;                                                                               ;
 ; Logic elements by mode                      ;                                                                               ;
-;     -- normal mode                          ; 380                                                                           ;
+;     -- normal mode                          ; 388                                                                           ;
 ;     -- arithmetic mode                      ; 308                                                                           ;
 ;                                             ;                                                                               ;
 ; Total registers                             ; 497                                                                           ;
@@ -279,8 +279,8 @@ https://fpgasoftware.intel.com/eula.
 ;                                             ;                                                                               ;
 ; Maximum fan-out node                        ; PLL:inst1|altpll:altpll_component|PLL_altpll1:auto_generated|wire_pll1_clk[0] ;
 ; Maximum fan-out                             ; 547                                                                           ;
-; Total fan-out                               ; 4617                                                                          ;
-; Average fan-out                             ; 3.38                                                                          ;
+; Total fan-out                               ; 4640                                                                          ;
+; Average fan-out                             ; 3.37                                                                          ;
 +---------------------------------------------+-------------------------------------------------------------------------------+
 
 
@@ -289,8 +289,8 @@ https://fpgasoftware.intel.com/eula.
 +----------------------------------------------+---------------------+---------------------------+-------------+--------------+---------+-----------+------+--------------+---------------------------------------------------------------------------------------------------------------------------------------------------+----------------------------+--------------+
 ; Compilation Hierarchy Node                   ; Combinational ALUTs ; Dedicated Logic Registers ; Memory Bits ; DSP Elements ; DSP 9x9 ; DSP 18x18 ; Pins ; Virtual Pins ; Full Hierarchy Name                                                                                                                               ; Entity Name                ; Library Name ;
 +----------------------------------------------+---------------------+---------------------------+-------------+--------------+---------+-----------+------+--------------+---------------------------------------------------------------------------------------------------------------------------------------------------+----------------------------+--------------+
-; |hw                                          ; 688 (0)             ; 497 (0)                   ; 4096        ; 0            ; 0       ; 0         ; 59   ; 0            ; |hw                                                                                                                                               ; hw                         ; work         ;
-;    |ADCControl:inst|                         ; 301 (301)           ; 238 (238)                 ; 0           ; 0            ; 0       ; 0         ; 0    ; 0            ; |hw|ADCControl:inst                                                                                                                               ; ADCControl                 ; work         ;
+; |hw                                          ; 696 (0)             ; 497 (0)                   ; 4096        ; 0            ; 0       ; 0         ; 59   ; 0            ; |hw                                                                                                                                               ; hw                         ; work         ;
+;    |ADCControl:inst|                         ; 308 (308)           ; 238 (238)                 ; 0           ; 0            ; 0       ; 0         ; 0    ; 0            ; |hw|ADCControl:inst                                                                                                                               ; ADCControl                 ; work         ;
 ;    |PLL:inst1|                               ; 0 (0)               ; 0 (0)                     ; 0           ; 0            ; 0       ; 0         ; 0    ; 0            ; |hw|PLL:inst1                                                                                                                                     ; PLL                        ; work         ;
 ;       |altpll:altpll_component|              ; 0 (0)               ; 0 (0)                     ; 0           ; 0            ; 0       ; 0         ; 0    ; 0            ; |hw|PLL:inst1|altpll:altpll_component                                                                                                             ; altpll                     ; work         ;
 ;          |PLL_altpll1:auto_generated|        ; 0 (0)               ; 0 (0)                     ; 0           ; 0            ; 0       ; 0         ; 0    ; 0            ; |hw|PLL:inst1|altpll:altpll_component|PLL_altpll1:auto_generated                                                                                  ; PLL_altpll1                ; work         ;
@@ -298,9 +298,9 @@ https://fpgasoftware.intel.com/eula.
 ;    |div256:inst6|                            ; 8 (8)               ; 9 (9)                     ; 0           ; 0            ; 0       ; 0         ; 0    ; 0            ; |hw|div256:inst6                                                                                                                                  ; div256                     ; work         ;
 ;    |fifo:inst5|                              ; 43 (0)              ; 69 (0)                    ; 4096        ; 0            ; 0       ; 0         ; 0    ; 0            ; |hw|fifo:inst5                                                                                                                                    ; fifo                       ; work         ;
 ;       |dcfifo:dcfifo_component|              ; 43 (0)              ; 69 (0)                    ; 4096        ; 0            ; 0       ; 0         ; 0    ; 0            ; |hw|fifo:inst5|dcfifo:dcfifo_component                                                                                                            ; dcfifo                     ; work         ;
-;          |dcfifo_ijf1:auto_generated|        ; 43 (6)              ; 69 (21)                   ; 4096        ; 0            ; 0       ; 0         ; 0    ; 0            ; |hw|fifo:inst5|dcfifo:dcfifo_component|dcfifo_ijf1:auto_generated                                                                                 ; dcfifo_ijf1                ; work         ;
+;          |dcfifo_ijf1:auto_generated|        ; 43 (5)              ; 69 (21)                   ; 4096        ; 0            ; 0       ; 0         ; 0    ; 0            ; |hw|fifo:inst5|dcfifo:dcfifo_component|dcfifo_ijf1:auto_generated                                                                                 ; dcfifo_ijf1                ; work         ;
 ;             |a_graycounter_e5c:wrptr_g1p|    ; 13 (13)             ; 10 (10)                   ; 0           ; 0            ; 0       ; 0         ; 0    ; 0            ; |hw|fifo:inst5|dcfifo:dcfifo_component|dcfifo_ijf1:auto_generated|a_graycounter_e5c:wrptr_g1p                                                     ; a_graycounter_e5c          ; work         ;
-;             |a_graycounter_in6:rdptr_g1p|    ; 14 (14)             ; 10 (10)                   ; 0           ; 0            ; 0       ; 0         ; 0    ; 0            ; |hw|fifo:inst5|dcfifo:dcfifo_component|dcfifo_ijf1:auto_generated|a_graycounter_in6:rdptr_g1p                                                     ; a_graycounter_in6          ; work         ;
+;             |a_graycounter_in6:rdptr_g1p|    ; 15 (15)             ; 10 (10)                   ; 0           ; 0            ; 0       ; 0         ; 0    ; 0            ; |hw|fifo:inst5|dcfifo:dcfifo_component|dcfifo_ijf1:auto_generated|a_graycounter_in6:rdptr_g1p                                                     ; a_graycounter_in6          ; work         ;
 ;             |alt_synch_pipe_t9l:rs_dgwp|     ; 0 (0)               ; 14 (0)                    ; 0           ; 0            ; 0       ; 0         ; 0    ; 0            ; |hw|fifo:inst5|dcfifo:dcfifo_component|dcfifo_ijf1:auto_generated|alt_synch_pipe_t9l:rs_dgwp                                                      ; alt_synch_pipe_t9l         ; work         ;
 ;                |dffpipe_fv8:dffpipe12|       ; 0 (0)               ; 14 (14)                   ; 0           ; 0            ; 0       ; 0         ; 0    ; 0            ; |hw|fifo:inst5|dcfifo:dcfifo_component|dcfifo_ijf1:auto_generated|alt_synch_pipe_t9l:rs_dgwp|dffpipe_fv8:dffpipe12                                ; dffpipe_fv8                ; work         ;
 ;             |alt_synch_pipe_u9l:ws_dgrp|     ; 0 (0)               ; 14 (0)                    ; 0           ; 0            ; 0       ; 0         ; 0    ; 0            ; |hw|fifo:inst5|dcfifo:dcfifo_component|dcfifo_ijf1:auto_generated|alt_synch_pipe_u9l:ws_dgrp                                                      ; alt_synch_pipe_u9l         ; work         ;
@@ -309,11 +309,11 @@ https://fpgasoftware.intel.com/eula.
 ;             |cmpr_666:rdempty_eq_comp|       ; 5 (5)               ; 0 (0)                     ; 0           ; 0            ; 0       ; 0         ; 0    ; 0            ; |hw|fifo:inst5|dcfifo:dcfifo_component|dcfifo_ijf1:auto_generated|cmpr_666:rdempty_eq_comp                                                        ; cmpr_666                   ; work         ;
 ;             |cmpr_666:wrfull_eq_comp|        ; 5 (5)               ; 0 (0)                     ; 0           ; 0            ; 0       ; 0         ; 0    ; 0            ; |hw|fifo:inst5|dcfifo:dcfifo_component|dcfifo_ijf1:auto_generated|cmpr_666:wrfull_eq_comp                                                         ; cmpr_666                   ; work         ;
 ;    |led:inst4|                               ; 26 (4)              ; 15 (0)                    ; 0           ; 0            ; 0       ; 0         ; 0    ; 0            ; |hw|led:inst4                                                                                                                                     ; led                        ; work         ;
-;       |ledctr:inst3|                         ; 12 (12)             ; 12 (12)                   ; 0           ; 0            ; 0       ; 0         ; 0    ; 0            ; |hw|led:inst4|ledctr:inst3                                                                                                                        ; ledctr                     ; work         ;
+;       |ledctr:inst3|                         ; 13 (13)             ; 12 (12)                   ; 0           ; 0            ; 0       ; 0         ; 0    ; 0            ; |hw|led:inst4|ledctr:inst3                                                                                                                        ; ledctr                     ; work         ;
 ;       |ledctr:inst4|                         ; 1 (1)               ; 1 (1)                     ; 0           ; 0            ; 0       ; 0         ; 0    ; 0            ; |hw|led:inst4|ledctr:inst4                                                                                                                        ; ledctr                     ; work         ;
 ;       |ledctr:inst6|                         ; 7 (7)               ; 1 (1)                     ; 0           ; 0            ; 0       ; 0         ; 0    ; 0            ; |hw|led:inst4|ledctr:inst6                                                                                                                        ; ledctr                     ; work         ;
-;       |ledctr:inst|                          ; 2 (2)               ; 1 (1)                     ; 0           ; 0            ; 0       ; 0         ; 0    ; 0            ; |hw|led:inst4|ledctr:inst                                                                                                                         ; ledctr                     ; work         ;
-;    |uarttx_frame_sender_repeat:inst12|       ; 308 (109)           ; 162 (116)                 ; 0           ; 0            ; 0       ; 0         ; 0    ; 0            ; |hw|uarttx_frame_sender_repeat:inst12                                                                                                             ; uarttx_frame_sender_repeat ; work         ;
+;       |ledctr:inst|                          ; 1 (1)               ; 1 (1)                     ; 0           ; 0            ; 0       ; 0         ; 0    ; 0            ; |hw|led:inst4|ledctr:inst                                                                                                                         ; ledctr                     ; work         ;
+;    |uarttx_frame_sender_repeat:inst12|       ; 309 (110)           ; 162 (116)                 ; 0           ; 0            ; 0       ; 0         ; 0    ; 0            ; |hw|uarttx_frame_sender_repeat:inst12                                                                                                             ; uarttx_frame_sender_repeat ; work         ;
 ;       |uarttx:uart|                          ; 199 (45)            ; 46 (36)                   ; 0           ; 0            ; 0       ; 0         ; 0    ; 0            ; |hw|uarttx_frame_sender_repeat:inst12|uarttx:uart                                                                                                 ; uarttx                     ; work         ;
 ;          |lpm_divide:Mod0|                   ; 154 (0)             ; 10 (0)                    ; 0           ; 0            ; 0       ; 0         ; 0    ; 0            ; |hw|uarttx_frame_sender_repeat:inst12|uarttx:uart|lpm_divide:Mod0                                                                                 ; lpm_divide                 ; work         ;
 ;             |lpm_divide_vam:auto_generated|  ; 154 (0)             ; 10 (0)                    ; 0           ; 0            ; 0       ; 0         ; 0    ; 0            ; |hw|uarttx_frame_sender_repeat:inst12|uarttx:uart|lpm_divide:Mod0|lpm_divide_vam:auto_generated                                                   ; lpm_divide_vam             ; work         ;
@@ -407,20 +407,6 @@ Encoding Type:  One-Hot
 +---------------------------------------------------------------------------------------------------------------------------+------------------------------------------------------------------+--------------------------------------------+
 ; Register Name                                                                                                             ; Protected by Synthesis Attribute or Preserve Register Assignment ; Not to be Touched by Netlist Optimizations ;
 +---------------------------------------------------------------------------------------------------------------------------+------------------------------------------------------------------+--------------------------------------------+
-; fifo:inst5|dcfifo:dcfifo_component|dcfifo_ijf1:auto_generated|alt_synch_pipe_t9l:rs_dgwp|dffpipe_fv8:dffpipe12|dffe14a[6] ; yes                                                              ; yes                                        ;
-; fifo:inst5|dcfifo:dcfifo_component|dcfifo_ijf1:auto_generated|alt_synch_pipe_t9l:rs_dgwp|dffpipe_fv8:dffpipe12|dffe14a[4] ; yes                                                              ; yes                                        ;
-; fifo:inst5|dcfifo:dcfifo_component|dcfifo_ijf1:auto_generated|alt_synch_pipe_t9l:rs_dgwp|dffpipe_fv8:dffpipe12|dffe14a[5] ; yes                                                              ; yes                                        ;
-; fifo:inst5|dcfifo:dcfifo_component|dcfifo_ijf1:auto_generated|alt_synch_pipe_t9l:rs_dgwp|dffpipe_fv8:dffpipe12|dffe14a[2] ; yes                                                              ; yes                                        ;
-; fifo:inst5|dcfifo:dcfifo_component|dcfifo_ijf1:auto_generated|alt_synch_pipe_t9l:rs_dgwp|dffpipe_fv8:dffpipe12|dffe14a[3] ; yes                                                              ; yes                                        ;
-; fifo:inst5|dcfifo:dcfifo_component|dcfifo_ijf1:auto_generated|alt_synch_pipe_t9l:rs_dgwp|dffpipe_fv8:dffpipe12|dffe14a[0] ; yes                                                              ; yes                                        ;
-; fifo:inst5|dcfifo:dcfifo_component|dcfifo_ijf1:auto_generated|alt_synch_pipe_t9l:rs_dgwp|dffpipe_fv8:dffpipe12|dffe14a[1] ; yes                                                              ; yes                                        ;
-; fifo:inst5|dcfifo:dcfifo_component|dcfifo_ijf1:auto_generated|alt_synch_pipe_t9l:rs_dgwp|dffpipe_fv8:dffpipe12|dffe13a[6] ; yes                                                              ; yes                                        ;
-; fifo:inst5|dcfifo:dcfifo_component|dcfifo_ijf1:auto_generated|alt_synch_pipe_t9l:rs_dgwp|dffpipe_fv8:dffpipe12|dffe13a[4] ; yes                                                              ; yes                                        ;
-; fifo:inst5|dcfifo:dcfifo_component|dcfifo_ijf1:auto_generated|alt_synch_pipe_t9l:rs_dgwp|dffpipe_fv8:dffpipe12|dffe13a[5] ; yes                                                              ; yes                                        ;
-; fifo:inst5|dcfifo:dcfifo_component|dcfifo_ijf1:auto_generated|alt_synch_pipe_t9l:rs_dgwp|dffpipe_fv8:dffpipe12|dffe13a[2] ; yes                                                              ; yes                                        ;
-; fifo:inst5|dcfifo:dcfifo_component|dcfifo_ijf1:auto_generated|alt_synch_pipe_t9l:rs_dgwp|dffpipe_fv8:dffpipe12|dffe13a[3] ; yes                                                              ; yes                                        ;
-; fifo:inst5|dcfifo:dcfifo_component|dcfifo_ijf1:auto_generated|alt_synch_pipe_t9l:rs_dgwp|dffpipe_fv8:dffpipe12|dffe13a[0] ; yes                                                              ; yes                                        ;
-; fifo:inst5|dcfifo:dcfifo_component|dcfifo_ijf1:auto_generated|alt_synch_pipe_t9l:rs_dgwp|dffpipe_fv8:dffpipe12|dffe13a[1] ; yes                                                              ; yes                                        ;
 ; fifo:inst5|dcfifo:dcfifo_component|dcfifo_ijf1:auto_generated|alt_synch_pipe_u9l:ws_dgrp|dffpipe_gv8:dffpipe15|dffe17a[6] ; yes                                                              ; yes                                        ;
 ; fifo:inst5|dcfifo:dcfifo_component|dcfifo_ijf1:auto_generated|alt_synch_pipe_u9l:ws_dgrp|dffpipe_gv8:dffpipe15|dffe17a[4] ; yes                                                              ; yes                                        ;
 ; fifo:inst5|dcfifo:dcfifo_component|dcfifo_ijf1:auto_generated|alt_synch_pipe_u9l:ws_dgrp|dffpipe_gv8:dffpipe15|dffe17a[5] ; yes                                                              ; yes                                        ;
@@ -435,6 +421,20 @@ Encoding Type:  One-Hot
 ; fifo:inst5|dcfifo:dcfifo_component|dcfifo_ijf1:auto_generated|alt_synch_pipe_u9l:ws_dgrp|dffpipe_gv8:dffpipe15|dffe16a[3] ; yes                                                              ; yes                                        ;
 ; fifo:inst5|dcfifo:dcfifo_component|dcfifo_ijf1:auto_generated|alt_synch_pipe_u9l:ws_dgrp|dffpipe_gv8:dffpipe15|dffe16a[0] ; yes                                                              ; yes                                        ;
 ; fifo:inst5|dcfifo:dcfifo_component|dcfifo_ijf1:auto_generated|alt_synch_pipe_u9l:ws_dgrp|dffpipe_gv8:dffpipe15|dffe16a[1] ; yes                                                              ; yes                                        ;
+; fifo:inst5|dcfifo:dcfifo_component|dcfifo_ijf1:auto_generated|alt_synch_pipe_t9l:rs_dgwp|dffpipe_fv8:dffpipe12|dffe14a[6] ; yes                                                              ; yes                                        ;
+; fifo:inst5|dcfifo:dcfifo_component|dcfifo_ijf1:auto_generated|alt_synch_pipe_t9l:rs_dgwp|dffpipe_fv8:dffpipe12|dffe14a[4] ; yes                                                              ; yes                                        ;
+; fifo:inst5|dcfifo:dcfifo_component|dcfifo_ijf1:auto_generated|alt_synch_pipe_t9l:rs_dgwp|dffpipe_fv8:dffpipe12|dffe14a[5] ; yes                                                              ; yes                                        ;
+; fifo:inst5|dcfifo:dcfifo_component|dcfifo_ijf1:auto_generated|alt_synch_pipe_t9l:rs_dgwp|dffpipe_fv8:dffpipe12|dffe14a[2] ; yes                                                              ; yes                                        ;
+; fifo:inst5|dcfifo:dcfifo_component|dcfifo_ijf1:auto_generated|alt_synch_pipe_t9l:rs_dgwp|dffpipe_fv8:dffpipe12|dffe14a[3] ; yes                                                              ; yes                                        ;
+; fifo:inst5|dcfifo:dcfifo_component|dcfifo_ijf1:auto_generated|alt_synch_pipe_t9l:rs_dgwp|dffpipe_fv8:dffpipe12|dffe14a[0] ; yes                                                              ; yes                                        ;
+; fifo:inst5|dcfifo:dcfifo_component|dcfifo_ijf1:auto_generated|alt_synch_pipe_t9l:rs_dgwp|dffpipe_fv8:dffpipe12|dffe14a[1] ; yes                                                              ; yes                                        ;
+; fifo:inst5|dcfifo:dcfifo_component|dcfifo_ijf1:auto_generated|alt_synch_pipe_t9l:rs_dgwp|dffpipe_fv8:dffpipe12|dffe13a[6] ; yes                                                              ; yes                                        ;
+; fifo:inst5|dcfifo:dcfifo_component|dcfifo_ijf1:auto_generated|alt_synch_pipe_t9l:rs_dgwp|dffpipe_fv8:dffpipe12|dffe13a[4] ; yes                                                              ; yes                                        ;
+; fifo:inst5|dcfifo:dcfifo_component|dcfifo_ijf1:auto_generated|alt_synch_pipe_t9l:rs_dgwp|dffpipe_fv8:dffpipe12|dffe13a[5] ; yes                                                              ; yes                                        ;
+; fifo:inst5|dcfifo:dcfifo_component|dcfifo_ijf1:auto_generated|alt_synch_pipe_t9l:rs_dgwp|dffpipe_fv8:dffpipe12|dffe13a[2] ; yes                                                              ; yes                                        ;
+; fifo:inst5|dcfifo:dcfifo_component|dcfifo_ijf1:auto_generated|alt_synch_pipe_t9l:rs_dgwp|dffpipe_fv8:dffpipe12|dffe13a[3] ; yes                                                              ; yes                                        ;
+; fifo:inst5|dcfifo:dcfifo_component|dcfifo_ijf1:auto_generated|alt_synch_pipe_t9l:rs_dgwp|dffpipe_fv8:dffpipe12|dffe13a[0] ; yes                                                              ; yes                                        ;
+; fifo:inst5|dcfifo:dcfifo_component|dcfifo_ijf1:auto_generated|alt_synch_pipe_t9l:rs_dgwp|dffpipe_fv8:dffpipe12|dffe13a[1] ; yes                                                              ; yes                                        ;
 ; Total number of protected registers is 28                                                                                 ;                                                                  ;                                            ;
 +---------------------------------------------------------------------------------------------------------------------------+------------------------------------------------------------------+--------------------------------------------+
 
@@ -548,10 +548,10 @@ Encoding Type:  One-Hot
 +------------------------------------------------------------------------------------------------------+---------+
 ; ADCControl:inst|cnvst[0]                                                                             ; 3       ;
 ; ADCControl:inst|rd[0]                                                                                ; 5       ;
-; fifo:inst5|dcfifo:dcfifo_component|dcfifo_ijf1:auto_generated|a_graycounter_in6:rdptr_g1p|counter5a0 ; 7       ;
-; fifo:inst5|dcfifo:dcfifo_component|dcfifo_ijf1:auto_generated|a_graycounter_in6:rdptr_g1p|parity6    ; 4       ;
 ; fifo:inst5|dcfifo:dcfifo_component|dcfifo_ijf1:auto_generated|a_graycounter_e5c:wrptr_g1p|counter8a0 ; 6       ;
 ; fifo:inst5|dcfifo:dcfifo_component|dcfifo_ijf1:auto_generated|a_graycounter_e5c:wrptr_g1p|parity9    ; 4       ;
+; fifo:inst5|dcfifo:dcfifo_component|dcfifo_ijf1:auto_generated|a_graycounter_in6:rdptr_g1p|counter5a0 ; 7       ;
+; fifo:inst5|dcfifo:dcfifo_component|dcfifo_ijf1:auto_generated|a_graycounter_in6:rdptr_g1p|parity6    ; 4       ;
 ; Total number of inverted registers = 6                                                               ;         ;
 +------------------------------------------------------------------------------------------------------+---------+
 
@@ -718,7 +718,7 @@ Encoding Type:  One-Hot
 ; Multiplexer Inputs ; Bus Width ; Baseline Area ; Area if Restructured ; Saving if Restructured ; Registered ; Example Multiplexer Output                                   ;
 +--------------------+-----------+---------------+----------------------+------------------------+------------+--------------------------------------------------------------+
 ; 3:1                ; 4 bits    ; 8 LEs         ; 4 LEs                ; 4 LEs                  ; Yes        ; |hw|uarttx_frame_sender_repeat:inst12|uarttx:uart|bit_idx[0] ;
-; 3:1                ; 4 bits    ; 8 LEs         ; 4 LEs                ; 4 LEs                  ; Yes        ; |hw|led:inst4|ledctr:inst|led                                ;
+; 3:1                ; 4 bits    ; 8 LEs         ; 4 LEs                ; 4 LEs                  ; Yes        ; |hw|led:inst4|ledctr:inst3|led                               ;
 ; 10:1               ; 8 bits    ; 48 LEs        ; 48 LEs               ; 0 LEs                  ; Yes        ; |hw|uarttx_frame_sender_repeat:inst12|current_byte[0]        ;
 ; 5:1                ; 32 bits   ; 96 LEs        ; 32 LEs               ; 64 LEs                 ; Yes        ; |hw|uarttx_frame_sender_repeat:inst12|gap_counter[28]        ;
 ; 3:1                ; 4 bits    ; 8 LEs         ; 8 LEs                ; 0 LEs                  ; No         ; |hw|uarttx_frame_sender_repeat:inst12|index                  ;
@@ -1320,16 +1320,16 @@ Note: In order to hide this table in the UI and the text report file, please set
 ;     SCLR              ; 44                          ;
 ;     SLD               ; 4                           ;
 ;     plain             ; 121                         ;
-; cycloneiii_lcell_comb ; 694                         ;
+; cycloneiii_lcell_comb ; 702                         ;
 ;     arith             ; 308                         ;
 ;         2 data inputs ; 75                          ;
 ;         3 data inputs ; 233                         ;
-;     normal            ; 386                         ;
+;     normal            ; 394                         ;
 ;         0 data inputs ; 13                          ;
 ;         1 data inputs ; 27                          ;
-;         2 data inputs ; 117                         ;
-;         3 data inputs ; 39                          ;
-;         4 data inputs ; 190                         ;
+;         2 data inputs ; 116                         ;
+;         3 data inputs ; 47                          ;
+;         4 data inputs ; 191                         ;
 ; cycloneiii_pll        ; 1                           ;
 ; cycloneiii_ram_block  ; 64                          ;
 ;                       ;                             ;
@@ -1353,7 +1353,7 @@ Note: In order to hide this table in the UI and the text report file, please set
 Info: *******************************************************************
 Info: Running Quartus Prime Analysis & Synthesis
     Info: Version 20.1.0 Build 711 06/05/2020 SJ Standard Edition
-    Info: Processing started: Thu May 29 09:55:53 2025
+    Info: Processing started: Thu May 29 10:49:37 2025
 Info: Command: quartus_map --read_settings_files=on --write_settings_files=off hw -c hw
 Warning (18236): Number of processors has not been specified which may cause overloading on shared machines.  Set the global assignment NUM_PARALLEL_PROCESSORS in your QSF to an appropriate value for best performance.
 Info (20030): Parallel compilation is enabled and will use 4 of the 4 processors detected
@@ -1380,7 +1380,6 @@ Info (12021): Found 1 design units, including 1 entities, in source file transmi
 Info (12021): Found 1 design units, including 1 entities, in source file fifo.v
     Info (12023): Found entity 1: fifo File: F:/Development/Smart_SFP_420/ADC_4CHS_DB/fifo.v Line: 40
 Info (12127): Elaborating entity "hw" for the top level hierarchy
-Warning (275043): Pin "TP6" is missing source
 Warning (275009): Pin "CONNECTION" not connected
 Warning (12125): Using design file uarttx_frame_sender_repeat.v, which is not specified as a design file for the current project, but contains definitions for 1 design units and 1 entities in project
     Info (12023): Found entity 1: uarttx_frame_sender_repeat File: F:/Development/Smart_SFP_420/ADC_4CHS_DB/uarttx_frame_sender_repeat.v Line: 1
@@ -1569,15 +1568,15 @@ Warning (21074): Design contains 3 input pin(s) that do not drive logic
     Warning (15610): No output dependent on input pin "EOC[1]"
     Warning (15610): No output dependent on input pin "EOC[0]"
     Warning (15610): No output dependent on input pin "CONNECTION"
-Info (21057): Implemented 1080 device resources after synthesis - the final resource count might be different
+Info (21057): Implemented 1088 device resources after synthesis - the final resource count might be different
     Info (21058): Implemented 38 input pins
     Info (21059): Implemented 21 output pins
-    Info (21061): Implemented 956 logic cells
+    Info (21061): Implemented 964 logic cells
     Info (21064): Implemented 64 RAM segments
     Info (21065): Implemented 1 PLLs
-Info: Quartus Prime Analysis & Synthesis was successful. 0 errors, 14 warnings
-    Info: Peak virtual memory: 4809 megabytes
-    Info: Processing ended: Thu May 29 09:56:07 2025
+Info: Quartus Prime Analysis & Synthesis was successful. 0 errors, 13 warnings
+    Info: Peak virtual memory: 4807 megabytes
+    Info: Processing ended: Thu May 29 10:49:51 2025
     Info: Elapsed time: 00:00:14
     Info: Total CPU time (on all processors): 00:00:29
 

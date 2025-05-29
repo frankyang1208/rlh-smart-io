@@ -4,18 +4,6 @@
 			"name" : "Top",
 			"pins" : [
 				{
-					"name" : "TP1",
-					"strict" : false
-				},
-				{
-					"name" : "TP2",
-					"strict" : false
-				},
-				{
-					"name" : "TP7",
-					"strict" : false
-				},
-				{
 					"name" : "UART_TX",
 					"strict" : false
 				},
@@ -84,19 +72,19 @@
 					"strict" : false
 				},
 				{
-					"name" : "D2[8]",
+					"name" : "D2[5]",
 					"strict" : false
 				},
 				{
-					"name" : "D2[9]",
+					"name" : "D2[6]",
+					"strict" : false
+				},
+				{
+					"name" : "D2[7]",
 					"strict" : false
 				},
 				{
 					"name" : "D2[10]",
-					"strict" : false
-				},
-				{
-					"name" : "D2[11]",
 					"strict" : false
 				},
 				{
@@ -112,47 +100,19 @@
 					"strict" : false
 				},
 				{
-					"name" : "D2[5]",
-					"strict" : false
-				},
-				{
-					"name" : "D2[6]",
-					"strict" : false
-				},
-				{
-					"name" : "D2[7]",
-					"strict" : false
-				},
-				{
 					"name" : "D2[15]",
 					"strict" : false
 				},
 				{
-					"name" : "D1[8]",
+					"name" : "D2[8]",
 					"strict" : false
 				},
 				{
-					"name" : "D1[9]",
+					"name" : "D2[9]",
 					"strict" : false
 				},
 				{
-					"name" : "D1[10]",
-					"strict" : false
-				},
-				{
-					"name" : "D1[11]",
-					"strict" : false
-				},
-				{
-					"name" : "D1[12]",
-					"strict" : false
-				},
-				{
-					"name" : "D1[13]",
-					"strict" : false
-				},
-				{
-					"name" : "D1[14]",
+					"name" : "D2[11]",
 					"strict" : false
 				},
 				{
@@ -168,7 +128,35 @@
 					"strict" : false
 				},
 				{
+					"name" : "D1[10]",
+					"strict" : false
+				},
+				{
+					"name" : "D1[12]",
+					"strict" : false
+				},
+				{
+					"name" : "D1[13]",
+					"strict" : false
+				},
+				{
+					"name" : "D1[14]",
+					"strict" : false
+				},
+				{
 					"name" : "D1[15]",
+					"strict" : false
+				},
+				{
+					"name" : "D1[8]",
+					"strict" : false
+				},
+				{
+					"name" : "D1[9]",
+					"strict" : false
+				},
+				{
+					"name" : "D1[11]",
 					"strict" : false
 				},
 				{
