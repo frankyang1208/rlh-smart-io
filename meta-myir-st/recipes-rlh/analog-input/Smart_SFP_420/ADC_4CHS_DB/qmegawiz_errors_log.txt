@@ -1,0 +1,10 @@
+
+
+E:/RLH_SFP/project/POTS_4CHS/PLL.v
+
+Jul 19 02PM:53:52>: Error in CNX file format.
+
+Error messages are listed in file
+E:/RLH_SFP/project/POTS_4CHS/PLL.cnxerr.
+
+Can't create the custom megafunction variation file(s)

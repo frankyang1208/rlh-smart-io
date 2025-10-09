@@ -1,0 +1,1906 @@
+
+RLH-ANALOG-INPUT DEFINITIONS ::= BEGIN
+              IMPORTS
+                  MODULE-IDENTITY, OBJECT-TYPE, Integer32, Counter32, Gauge32, TimeTicks, IpAddress,
+                  RowStatus
+                      FROM SNMPv2-SMI
+                  DisplayString
+                      FROM SNMPv2-TC
+                  ifIndex, ipAdEntAddr, ipRouteDest, tcpConnLocalAddress,
+                  tcpConnLocalPort, tcpConnRemAddress, tcpConnRemPort
+                      FROM RFC1213-MIB;
+                    
+
+              rlh MODULE-IDENTITY
+                  LAST-UPDATED "201405010000Z"
+                  ORGANIZATION "RLH Industries, Inc"
+                  CONTACT-INFO
+                                "www.fiberopticlink.com; 
+                                Address: 936 N. Main St, CA 92867
+                                Phone:  Local (714)532-1672
+                                        Toll Free (800)877-1672
+                                Fax:    (714)532-1885"
+                                
+                  DESCRIPTION
+                      "RLH Industries, Inc, Designs, engineers, and manufactures fiber optic links and fiber optic products, 
+                       equipment, enclosures, cable and supplies for the telecommunications, networking, 
+                       power, automation and control, and general commercial industries."
+              
+              	REVISION 	"202506010000Z"
+              	DESCRIPTION
+                      "The MIB module for SMIv2."
+                ::= {  enterprises 38714 } 
+                
+
+               smartCommonConfig    OBJECT IDENTIFIER ::= { rlh 1 }   
+               smartAnalogInput     OBJECT IDENTIFIER ::= { rlh 6 }
+               networkConfig          OBJECT IDENTIFIER ::=  { smartCommonConfig 1 }
+                    copperConfig       OBJECT IDENTIFIER ::=  { networkConfig 1 }
+                    fiberConfig        OBJECT IDENTIFIER ::=  { networkConfig 2 }
+               webConfig              OBJECT IDENTIFIER ::=  { smartCommonConfig 2 }
+               smtpConfig             OBJECT IDENTIFIER ::=  { smartCommonConfig 3 }
+               ntpConfig              OBJECT IDENTIFIER ::=  { smartCommonConfig 4 }
+               snmpConfig             OBJECT IDENTIFIER ::=  { smartCommonConfig 5 }
+                    snmpPort                OBJECT IDENTIFIER ::=  { snmpConfig 1 }
+                    snmpv2Config            OBJECT IDENTIFIER ::=  { snmpConfig 2 }
+                    viewConfig              OBJECT IDENTIFIER ::=  { snmpConfig 3 }
+                    userConfig              OBJECT IDENTIFIER ::=  { snmpConfig 4 }
+                    trapConfig              OBJECT IDENTIFIER ::=  { snmpConfig 5 }
+                            trapSnmpv2          OBJECT IDENTIFIER ::=  { trapConfig 1 }
+                            trapSnmpv3          OBJECT IDENTIFIER ::=  { trapConfig 2 }
+               dnpv3Config            OBJECT IDENTIFIER ::=  { smartCommonConfig 6 }
+               modbusConfig           OBJECT IDENTIFIER ::=  { smartCommonConfig 7 }
+               mqttConfig             OBJECT IDENTIFIER ::=  { smartCommonConfig 8 }
+                    broker                OBJECT IDENTIFIER ::=  { mqttConfig 1 }
+                    publisher             OBJECT IDENTIFIER ::=  { mqttConfig 2 }
+                    
+               sysConfig              OBJECT IDENTIFIER ::=  { smartCommonConfig 9 }
+                    generateCerts           OBJECT IDENTIFIER ::=  { sysConfig 1 }
+                    deleteCerts             OBJECT IDENTIFIER ::=  { sysConfig 2 }
+                    restoreFactory          OBJECT IDENTIFIER ::=  { sysConfig 3 }
+                    restartDevice           OBJECT IDENTIFIER ::=  { sysConfig 4 }
+
+       -------------------------------------------------------------------------------------------------------
+
+       --------------- The below is for Smart-INPUT device.  ---------------------------------------------
+
+       -------------------------------------------------------------------------------------------------------
+               deviceName          OBJECT-TYPE
+                                   SYNTAX  DisplayString (SIZE (0..45))
+                                   MAX-ACCESS read-only
+                                   STATUS current
+                                   DESCRIPTION
+                                       "Device Name"
+                                   ::= { smartAnalogInput 1 }
+               deviceVersion      OBJECT-TYPE
+                                   SYNTAX  DisplayString (SIZE (0..6))
+                                   MAX-ACCESS read-only
+                                   STATUS current
+                                   DESCRIPTION
+                                       "Device Version"
+                                   ::= { smartAnalogInput 2 }
+
+                                   
+               analogInputValue           OBJECT IDENTIFIER ::=  { smartAnalogInput 3 }    
+               analogInputConfig          OBJECT IDENTIFIER ::=  { smartAnalogInput 4 }
+                    analogInput1Config         OBJECT IDENTIFIER ::=  { analogInputConfig 1 }
+                    analogInput2Config         OBJECT IDENTIFIER ::=  { analogInputConfig 2 }
+                    analogInput3Config         OBJECT IDENTIFIER ::=  { analogInputConfig 3 }
+                    analogInput4Config         OBJECT IDENTIFIER ::=  { analogInputConfig 4 }
+                       
+                                           
+               analogInputLinkConfig      OBJECT IDENTIFIER ::=  { smartAnalogInput 5 }                       
+                
+               notification               OBJECT IDENTIFIER ::= { smartAnalogInput 6 }
+               analogInputTrapEntry       OBJECT IDENTIFIER ::= { smartAnalogInput 11 }
+               
+            analogInputAlarm OBJECT-TYPE
+                SYNTAX      OCTET STRING
+                MAX-ACCESS  accessible-for-notify
+                STATUS      current
+                DESCRIPTION
+                    "Analog Input Alarm or Alarm Clear."
+                ::= { analogInputTrapEntry 1 }
+            
+            inputValue OBJECT-TYPE
+                SYNTAX      OCTET STRING
+                MAX-ACCESS  accessible-for-notify
+                STATUS      current
+                DESCRIPTION
+                    "Alarm or clear message with value for the analog input channel."
+                ::= { analogInputTrapEntry 2 }   
+
+            inputTrapNotification NOTIFICATION-TYPE
+                OBJECTS { inputName, inputValue }
+                STATUS  current
+                DESCRIPTION
+                    "Notification for analog input alarm or clear event."
+                ::= { notification 1 }  
+                      
+            macCopper OBJECT-TYPE
+                SYNTAX      OCTET STRING
+                MAX-ACCESS  read-only
+                STATUS      current
+                DESCRIPTION
+                    "Physical Address for the port, Format: XX-XX-XX-XX-XX-XX."
+                ::= { copperConfig 1 }
+
+            portSpeedCopper OBJECT-TYPE
+                SYNTAX      INTEGER {
+                    autoNegotiation(0), 
+                    tenHalfDuplex(1), 
+                    tenFullDuplex(2), 
+                    hundredHalfDuplex(3), 
+                    hundredFullDuplex(4), 
+                    gigabitFullDuplex(5)
+                }
+                MAX-ACCESS  read-only
+                STATUS      current
+                DESCRIPTION
+                    "Configure the speed and duplex settings for the specified port. Options include:
+                     auto-negotiation, 10 Mbps half-duplex, 10 Mbps full-duplex, 
+                     100 Mbps half-duplex, 100 Mbps full-duplex, and 1000 Mbps full-duplex."
+                ::= { copperConfig 2 }  
+
+            ieee8021xCopper OBJECT-TYPE
+                SYNTAX      INTEGER { 
+                    disable(0), 
+                    enable(1) 
+                }
+                MAX-ACCESS  read-write
+                STATUS      current
+                DESCRIPTION
+                    "Enable or disable IEEE 802.1x security on the port. 
+                     When enabled, the port requires authentication before allowing network access."
+                ::= { copperConfig 3 }  
+
+            authMethodCopper OBJECT-TYPE
+                SYNTAX      INTEGER { 
+                    tls(0), 
+                    ttls(1), 
+                    peap(2), 
+                    md5(3), 
+                    leap(4) 
+                }
+                MAX-ACCESS  read-write
+                STATUS      current
+                DESCRIPTION
+                    "Specifies the authentication method to use: TLS, TTLS, PEAP, MD5, or LEAP."
+                ::= { copperConfig 4 } 
+
+            identityCopper OBJECT-TYPE
+                SYNTAX      OCTET STRING (SIZE (0..64))
+                MAX-ACCESS  read-write
+                STATUS      current
+                DESCRIPTION
+                    "Specifies the identity of the user for authentication."
+                ::= { copperConfig 5 } 
+
+            caCertCopper OBJECT-TYPE
+                SYNTAX      OCTET STRING (SIZE (0..64))
+                MAX-ACCESS  read-only
+                STATUS      current
+                DESCRIPTION
+                    "Indicates whether the file ca.crt exists:
+                     - ca.crt is present if the file exists.
+                     - ca.crt is not present if the file does not exist."
+                ::= { copperConfig 6 } 
+
+            userCertCopper OBJECT-TYPE
+                SYNTAX      OCTET STRING (SIZE (0..64))
+                MAX-ACCESS  read-only
+                STATUS      current
+                DESCRIPTION
+                    "Indicates whether the file client.crt exists:
+                     - client.crt is present if the file exists.
+                     - client.crt is not present if the file does not exist."
+                ::= { copperConfig 7 }                 
+
+            privatekeyCopper OBJECT-TYPE
+                SYNTAX      OCTET STRING (SIZE (0..64))
+                MAX-ACCESS  read-only
+                STATUS      current
+                DESCRIPTION
+                    "Indicates whether the file client.crt exists:
+                     - client.key is present if the file exists.
+                     - client.key is not present if the file does not exist."
+                ::= { copperConfig 8 }
+
+            privateKeyPasswordCopper OBJECT-TYPE
+                SYNTAX      OCTET STRING (SIZE (0..64))
+                MAX-ACCESS  read-write
+                STATUS      current
+                DESCRIPTION
+                    "Specifies the password for the private key used in TLS authentication."
+                ::= { copperConfig 9 }
+
+            anonymousIdentityCopper OBJECT-TYPE
+                SYNTAX      OCTET STRING (SIZE (0..64))
+                MAX-ACCESS  read-write
+                STATUS      current
+                DESCRIPTION
+                    "Specifies the anonymous identity used during the initial authentication phase."
+                ::= { copperConfig 10 }  
+
+            innerAuthenticationMethodCopper OBJECT-TYPE
+                SYNTAX      INTEGER { 
+                    mschapv2(0), 
+                    pap(1), 
+                    chap(2), 
+                    md5(3),
+                    gtc(4)                    
+                }
+                MAX-ACCESS  read-write
+                STATUS      current
+                DESCRIPTION
+                    "Specifies the inner authentication method: MSCHAPv2, PAP, CHAP, GTC or MD5."
+                ::= { copperConfig 11 }               
+
+            enableDhcpCopper OBJECT-TYPE
+                SYNTAX      INTEGER { disable(0), enable(1) }
+                MAX-ACCESS  read-write
+                STATUS      current
+                DESCRIPTION
+                    "Enable or disable DHCP for the port."
+                ::= { copperConfig 12 }
+
+            ipAddressCopper OBJECT-TYPE
+                SYNTAX      IpAddress
+                MAX-ACCESS  read-write
+                STATUS      current
+                DESCRIPTION
+                    "The IP address for the port."
+                ::= { copperConfig 13 }
+
+            gatewayCopper OBJECT-TYPE
+                SYNTAX      IpAddress
+                MAX-ACCESS  read-write
+                STATUS      current
+                DESCRIPTION
+                    "The gateway for the port."
+                ::= { copperConfig 14 }
+
+            subnetMaskCopper OBJECT-TYPE
+                SYNTAX      IpAddress
+                MAX-ACCESS  read-write
+                STATUS      current
+                DESCRIPTION
+                    "The subnet mask for the port."
+                ::= { copperConfig 15 }
+
+            dnsCopper OBJECT-TYPE
+                SYNTAX      IpAddress
+                MAX-ACCESS  read-write
+                STATUS      current
+                DESCRIPTION
+                    "The primary DNS IP address for the port."
+                ::= { copperConfig 16 }
+
+            copperPortConfig OBJECT-TYPE
+                SYNTAX      INTEGER { Config(1), Save(0) }
+                MAX-ACCESS  read-write
+                STATUS      current
+                DESCRIPTION
+                    "Execute the configuration for the port"
+                ::= { copperConfig 17 }
+                    
+            macFiber OBJECT-TYPE
+                SYNTAX      OCTET STRING
+                MAX-ACCESS  read-only
+                STATUS      current
+                DESCRIPTION
+                    "Physical Address for the port, Format: XX-XX-XX-XX-XX-XX."
+                ::= { fiberConfig 1 }
+
+            portSpeedFiber OBJECT-TYPE
+                SYNTAX      INTEGER {
+                    hundredHalfDuplex(3), 
+                    hundredFullDuplex(4), 
+                    gigabitFullDuplex(5)
+                }
+                MAX-ACCESS  read-only
+                STATUS      current
+                DESCRIPTION
+                    "Configure the speed and duplex settings for the specified port. Options include:
+                     100 Mbps half-duplex, 100 Mbps full-duplex, and 1000 Mbps full-duplex."
+                ::= { fiberConfig 2 }  
+
+            ieee8021xFiber OBJECT-TYPE
+                SYNTAX      INTEGER { 
+                    disable(0), 
+                    enable(1) 
+                }
+                MAX-ACCESS  read-write
+                STATUS      current
+                DESCRIPTION
+                    "Enable or disable IEEE 802.1x security on the port. 
+                     When enabled, the port requires authentication before allowing network access."
+                ::= { fiberConfig 3 }  
+
+            authMethodFiber OBJECT-TYPE
+                SYNTAX      INTEGER { 
+                    tls(0), 
+                    ttls(1), 
+                    peap(2), 
+                    md5(3), 
+                    leap(4) 
+                }
+                MAX-ACCESS  read-write
+                STATUS      current
+                DESCRIPTION
+                    "Specifies the authentication method to use: TLS, TTLS, PEAP, MD5, or LEAP."
+                ::= { fiberConfig 4 } 
+
+            identityFiber OBJECT-TYPE
+                SYNTAX      OCTET STRING (SIZE (0..64))
+                MAX-ACCESS  read-write
+                STATUS      current
+                DESCRIPTION
+                    "Specifies the identity of the user for authentication."
+                ::= { fiberConfig 5 } 
+
+            caCertFiber OBJECT-TYPE
+                SYNTAX      OCTET STRING (SIZE (0..64))
+                MAX-ACCESS  read-only
+                STATUS      current
+                DESCRIPTION
+                    "Indicates whether the file ca.crt exists:
+                     - ca.crt is present if the file exists.
+                     - ca.crt is not present if the file does not exist."
+                ::= { fiberConfig 6 } 
+
+            userCertFiber OBJECT-TYPE
+                SYNTAX      OCTET STRING (SIZE (0..64))
+                MAX-ACCESS  read-only
+                STATUS      current
+                DESCRIPTION
+                    "Indicates whether the file client.crt exists:
+                     - client.crt is present if the file exists.
+                     - client.crt is not present if the file does not exist."
+                ::= { fiberConfig 7 }                 
+
+            privatekeyFiber OBJECT-TYPE
+                SYNTAX      OCTET STRING (SIZE (0..64))
+                MAX-ACCESS  read-only
+                STATUS      current
+                DESCRIPTION
+                    "Indicates whether the file client.crt exists:
+                     - client.key is present if the file exists.
+                     - client.key is not present if the file does not exist."
+                ::= { fiberConfig 8 }
+
+            privateKeyPasswordFiber OBJECT-TYPE
+                SYNTAX      OCTET STRING (SIZE (0..64))
+                MAX-ACCESS  read-write
+                STATUS      current
+                DESCRIPTION
+                    "Specifies the password for the private key used in TLS authentication."
+                ::= { fiberConfig 9 }
+
+            anonymousIdentityFiber OBJECT-TYPE
+                SYNTAX      OCTET STRING (SIZE (0..64))
+                MAX-ACCESS  read-write
+                STATUS      current
+                DESCRIPTION
+                    "Specifies the anonymous identity used during the initial authentication phase."
+                ::= { fiberConfig 10 }  
+
+            innerAuthenticationMethodFiber OBJECT-TYPE
+                SYNTAX      INTEGER { 
+                    mschapv2(0), 
+                    pap(1), 
+                    chap(2), 
+                    md5(3),
+                    gtc(4)                    
+                }
+                MAX-ACCESS  read-write
+                STATUS      current
+                DESCRIPTION
+                    "Specifies the inner authentication method: MSCHAPv2, PAP, CHAP, GTC or MD5."
+                ::= { fiberConfig 11 }               
+
+            enableDhcpFiber OBJECT-TYPE
+                SYNTAX      INTEGER { disable(0), enable(1) }
+                MAX-ACCESS  read-write
+                STATUS      current
+                DESCRIPTION
+                    "Enable or disable DHCP for the port."
+                ::= { fiberConfig 12 }
+
+            ipAddressFiber OBJECT-TYPE
+                SYNTAX      IpAddress
+                MAX-ACCESS  read-write
+                STATUS      current
+                DESCRIPTION
+                    "The IP address for the port."
+                ::= { fiberConfig 13 }
+
+            gatewayFiber OBJECT-TYPE
+                SYNTAX      IpAddress
+                MAX-ACCESS  read-write
+                STATUS      current
+                DESCRIPTION
+                    "The gateway for the port."
+                ::= { fiberConfig 14 }
+
+            subnetMaskFiber OBJECT-TYPE
+                SYNTAX      IpAddress
+                MAX-ACCESS  read-write
+                STATUS      current
+                DESCRIPTION
+                    "The subnet mask for the port."
+                ::= { fiberConfig 15 }
+
+            dnsFiber OBJECT-TYPE
+                SYNTAX      IpAddress
+                MAX-ACCESS  read-write
+                STATUS      current
+                DESCRIPTION
+                    "The primary DNS IP address for the port."
+                ::= { fiberConfig 16 }
+
+            fiberPortConfig OBJECT-TYPE
+                SYNTAX      INTEGER { Config(1), Save(0) }
+                MAX-ACCESS  read-write
+                STATUS      current
+                DESCRIPTION
+                    "Execute the configuration for the port"
+                ::= { fiberConfig 17 }
+
+            hostName OBJECT-TYPE
+                SYNTAX       OCTET STRING (SIZE (0..15))
+                MAX-ACCESS   read-write
+                STATUS       current
+                DESCRIPTION
+                    "Specifies the device hostname, which will be used to access the
+                     device on the network via hostname.local (e.g., mydevice.local).
+                     The hostname must be a valid DNS hostname:
+                       - May contain letters (a–z, A–Z), digits (0–9), and hyphens (-)
+                       - Must start and end with a letter or digit
+                     The hostname should be unique within the local network."
+                ::= { networkConfig 3 }
+
+            httpEnable OBJECT-TYPE
+                SYNTAX INTEGER { disable(0), enable(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Enable or disable HTTP"
+                ::= { webConfig 1 }
+
+            httpPort OBJECT-TYPE
+                SYNTAX INTEGER
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Port number for HTTP"
+                ::= { webConfig 2 }
+
+            httpsEnable OBJECT-TYPE
+                SYNTAX INTEGER { disable(0), enable(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Enable or disable HTTPS"
+                ::= { webConfig 3 }
+
+            httpsPort OBJECT-TYPE
+                SYNTAX INTEGER
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Port number for HTTPS"
+                ::= { webConfig 4 }
+
+            webServerName OBJECT-TYPE
+                SYNTAX OCTET STRING (SIZE (0..100))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "The web server's name"
+                ::= { webConfig 5 }
+
+            accessMethod OBJECT-TYPE
+                SYNTAX INTEGER { local(0), remote-radius(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Access method for authentication: 0 - Local Database, 1 - Remote RADIUS Server"
+                ::= { webConfig 6 }
+                
+            radiusServer OBJECT-TYPE
+                SYNTAX OCTET STRING (SIZE (0..100))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "RADIUS server address"
+                ::= { webConfig 7 }
+
+            sharedSecret OBJECT-TYPE
+                SYNTAX OCTET STRING (SIZE (0..100))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Shared secret for RADIUS authentication"
+                ::= { webConfig 8 }
+
+            nasIdentifier OBJECT-TYPE
+                SYNTAX OCTET STRING (SIZE (0..100))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "NAS Identifier (IP address)"
+                ::= { webConfig 9 }
+
+            authTimeout OBJECT-TYPE
+                SYNTAX INTEGER
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Authentication timeout in seconds"
+                ::= { webConfig 10 }
+
+            reauthInterval OBJECT-TYPE
+                SYNTAX INTEGER
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Re-authentication interval in seconds"
+                ::= { webConfig 11 }
+
+            webServerConfig OBJECT-TYPE
+                SYNTAX      INTEGER { Config(1), Save(0) }
+                MAX-ACCESS  read-write
+                STATUS      current
+                DESCRIPTION
+                    "Execute the configuration for web server."
+                ::= { webConfig 12 }  
+
+            emailServer OBJECT-TYPE
+                SYNTAX      OCTET STRING (SIZE (0..49))
+                MAX-ACCESS  read-write
+                STATUS      current
+                DESCRIPTION
+                    "SMTP server."
+                ::= { smtpConfig 1 }
+
+            emailSmtpPort OBJECT-TYPE
+                SYNTAX      INTEGER
+                MAX-ACCESS  read-write
+                STATUS      current
+                DESCRIPTION
+                    "SMTP port."
+                ::= { smtpConfig 2 }
+
+            emailEncrypted OBJECT-TYPE
+                SYNTAX      INTEGER { none(0), tls(1) }
+                MAX-ACCESS  read-write
+                STATUS      current
+                DESCRIPTION
+                    "Type of encrypted connection for SMTP: 0:none, 2:TLS."
+                ::= { smtpConfig 3 }
+
+            emailUsername OBJECT-TYPE
+                SYNTAX      OCTET STRING (SIZE (0..49))
+                MAX-ACCESS  read-write
+                STATUS      current
+                DESCRIPTION
+                    "Username for the SMTP server."
+                ::= { smtpConfig 4 }
+
+            emailFrom OBJECT-TYPE
+                SYNTAX      OCTET STRING (SIZE (0..100))
+                MAX-ACCESS  read-write
+                STATUS      current
+                DESCRIPTION
+                    "Email address for the 'From' field."
+                ::= { smtpConfig 5 }
+
+            emailTo OBJECT-TYPE
+                SYNTAX      OCTET STRING (SIZE (0..100))
+                MAX-ACCESS  read-write
+                STATUS      current
+                DESCRIPTION
+                    "Email address for the 'To' field."
+                ::= { smtpConfig 6 }
+
+            emailCc OBJECT-TYPE
+                SYNTAX      OCTET STRING (SIZE (0..100))
+                MAX-ACCESS  read-write
+                STATUS      current
+                DESCRIPTION
+                    "Email address for the 'Cc' field."
+                ::= { smtpConfig 7 }
+
+            emailEnableTest OBJECT-TYPE
+                SYNTAX      INTEGER { no(0), yes(1) }
+                MAX-ACCESS  read-write
+                STATUS      current
+                DESCRIPTION
+                    "Flag to send a test email: 0:No, 1:Yes."
+                ::= { smtpConfig 8 }
+
+            selectSetupDateTime OBJECT-TYPE
+                SYNTAX       INTEGER { manual(0), ntp(1) }
+                MAX-ACCESS   read-write
+                STATUS       current
+                DESCRIPTION
+                    "Specifies the time synchronization mode:
+                     manual(0) - Use manually configured date and time
+                     ntp(1)    - Synchronize with an NTP server."
+                ::= { ntpConfig 1 }
+
+            manualSetDateTime OBJECT-TYPE
+                SYNTAX       DisplayString (SIZE (20))
+                MAX-ACCESS   read-write
+                STATUS       current
+                DESCRIPTION
+                    "Manually configured date and time in the format:
+                     YYYY-MM-DD HH:MM:SS."
+                ::= { ntpConfig 2 }
+            
+            ntpServer1 OBJECT-TYPE
+                SYNTAX       OCTET STRING (SIZE (0..99))
+                MAX-ACCESS   read-write
+                STATUS       current
+                DESCRIPTION
+                    "Primary NTP server address (e.g., 0.pool.ntp.org)."
+                ::= { ntpConfig 3 }
+            
+            ntpServer2 OBJECT-TYPE
+                SYNTAX       OCTET STRING (SIZE (0..99))
+                MAX-ACCESS   read-write
+                STATUS       current
+                DESCRIPTION
+                    "Secondary NTP server address (e.g., 1.pool.ntp.org)."
+                ::= { ntpConfig 4 }
+            
+            setTimeZone OBJECT-TYPE
+                SYNTAX       INTEGER {
+                    hawaii(0), alaska(1), pacificTime(2), tijuana(3), arizona(4), mountainTime(5),
+                    centralAmerica(6), centralTime(7), mexicoCity(8), limaQuito(9), easternTime(10),
+                    atlanticTime(11), midAtlantic(12), casablanca(13), dublinLisbonLondon(14), 
+                    amsterdamBerlinRome(15), brusselsMadridParis(16), cairo(17), jerusalem(18),
+                    moscow(19), nairobi(20), bangkokHanoiJakarta(21), beijingHongKongUrumqi(22),
+                    singapore(23), taipei(24), tokyo(25), seoul(26), melbourneSydney(27),
+                    guamPortMoresby(28), aucklandWellington(29)
+                }
+                MAX-ACCESS   read-write
+                STATUS       current
+                DESCRIPTION
+                    "Specifies the time zone by index according to the zone table."
+                ::= { ntpConfig 5 }
+            
+            dateTimeConfig OBJECT-TYPE
+                SYNTAX       INTEGER { config(1), save(0) }
+                MAX-ACCESS   read-write
+                STATUS       current
+                DESCRIPTION
+                    "Executes date and time configuration action:
+                     config(1) - Apply the configuration
+                     save(0)   - Save the configuration."
+                ::= { ntpConfig 6 }
+
+            snmpPortData OBJECT-TYPE
+                SYNTAX INTEGER (0..65535)  -- Valid port range (0 to 65535)
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "The SNMP port used for communication. Typically 161 for SNMP."
+                ::= { snmpPort 1 }
+
+            snmpv2Enable OBJECT-TYPE
+                SYNTAX INTEGER { disable(0), enable(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Enable or disable SNMP v2c support."
+                ::= { snmpPort 2 }
+
+            snmpv3Enable OBJECT-TYPE
+                SYNTAX INTEGER { disable(0), enable(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Enable or disable SNMP v3 support."
+                ::= { snmpPort 3 }
+
+            readCommunity OBJECT-TYPE
+                SYNTAX OCTET STRING (SIZE (0..7))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "The read community name"
+                ::= { snmpv2Config 1 }
+
+            writeCommunity OBJECT-TYPE
+                SYNTAX OCTET STRING (SIZE (0..7))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "The write community name"
+                ::= { snmpv2Config 2 }
+                
+            snmpv2Views OBJECT-TYPE
+                SYNTAX OCTET STRING (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "The View list for snmpv2"
+                ::= { snmpv2Config 3 } 
+                
+            ViewConfigEntry ::= SEQUENCE {
+                    viewIndex      Integer32,
+                    viewName OCTET STRING (SIZE (0..20)),
+                    viewType INTEGER { included(0), excluded(1) },
+                    viewOID  OCTET STRING (SIZE (0..50)),
+                    viewConfigTableRowStatus RowStatus
+                }    
+                
+            snmpv3ViewTable OBJECT-TYPE
+                SYNTAX      SEQUENCE OF ViewConfigEntry
+                MAX-ACCESS  not-accessible
+                STATUS      current
+                DESCRIPTION "Table of SNMPv3 views."
+                ::= { viewConfig 1 }    
+
+            viewConfigEntry OBJECT-TYPE
+                SYNTAX  ViewConfigEntry
+                MAX-ACCESS not-accessible
+                STATUS current
+                DESCRIPTION "An entry in the view configuration table."
+                INDEX { viewIndex }
+                ::= { snmpv3ViewTable 1 }
+            
+            viewIndex OBJECT-TYPE
+                SYNTAX      INTEGER 
+                MAX-ACCESS  read-only
+                STATUS      current
+                DESCRIPTION "Unique row ID (matches MySQL primary key 'id')"
+                ::= { viewConfigEntry 1 }
+            
+            viewName OBJECT-TYPE
+                SYNTAX      OCTET STRING (SIZE (0..20))
+                MAX-ACCESS  read-create
+                STATUS      current
+                DESCRIPTION "The name of the view (ASCII encoded)."
+                ::= { viewConfigEntry 2 }
+            
+            viewType OBJECT-TYPE
+                SYNTAX      INTEGER { included(0), excluded(1) }
+                MAX-ACCESS  read-create
+                STATUS      current
+                DESCRIPTION "View type: included(0) or excluded(1)."
+                ::= { viewConfigEntry 3 }
+            
+            viewOID OBJECT-TYPE
+                SYNTAX      OCTET STRING (SIZE (0..50))
+                MAX-ACCESS  read-create
+                STATUS      current
+                DESCRIPTION "The OID subtree (ASCII encoded)."
+                ::= { viewConfigEntry 4 }
+            
+            viewConfigTableRowStatus OBJECT-TYPE
+                SYNTAX      RowStatus
+                MAX-ACCESS  read-create
+                STATUS      current
+                DESCRIPTION
+                    "The status of this conceptual row.
+                     To create a new row, set this to createAndGo or createAndWait.
+                     To delete a row, set this to destroy."
+                ::= { viewConfigEntry 5 } 
+            
+            UserConfigEntry ::= SEQUENCE {
+                    userIndex      Integer32,
+                    userUsmName    OCTET STRING (SIZE (0..49)),
+                    userACL        INTEGER { read(0), write(1) },
+                    userSecurity   INTEGER { None(0), auth(1), authPriv(2) },
+                    userAuth       INTEGER { MD5(0), SHA(1) },
+                    userAuthPass   OCTET STRING (SIZE (0..249)),
+                    userPriv       INTEGER { MD5(0), SHA(1) },
+                    userPrivPass   OCTET STRING (SIZE (0..249)),
+                    userViews      OCTET STRING (SIZE (0..249)),
+                    userConfigTableRowStatus RowStatus
+                }
+
+            snmpv3UserTable OBJECT-TYPE
+                SYNTAX      SEQUENCE OF UserConfigEntry
+                MAX-ACCESS  not-accessible
+                STATUS      current
+                DESCRIPTION "Table of SNMPv3 user."
+                ::= { userConfig 1 }    
+
+            userConfigEntry OBJECT-TYPE
+                SYNTAX  UserConfigEntry
+                MAX-ACCESS not-accessible
+                STATUS current
+                DESCRIPTION "An entry in the view configuration table."
+                INDEX { userIndex }
+                ::= { snmpv3UserTable 1 }
+            
+            userIndex OBJECT-TYPE
+                SYNTAX      INTEGER 
+                MAX-ACCESS  read-only
+                STATUS      current
+                DESCRIPTION "Unique row ID (matches MySQL primary key 'id')"
+                ::= { userConfigEntry 1 }
+            
+            userUsmName OBJECT-TYPE
+                SYNTAX      OCTET STRING (SIZE (0..49))
+                MAX-ACCESS  read-create
+                STATUS      current
+                DESCRIPTION "The name of the USM (ASCII encoded)."
+                ::= { userConfigEntry 2 }
+            
+            userACL OBJECT-TYPE
+                SYNTAX      INTEGER { read(0), write(1) }
+                MAX-ACCESS  read-create
+                STATUS      current
+                DESCRIPTION "read(0), write(1)"
+                ::= { userConfigEntry 3 }
+                
+            userSecurity OBJECT-TYPE
+                SYNTAX      INTEGER { None(0), auth(1), authPriv(2) }
+                MAX-ACCESS  read-create
+                STATUS      current
+                DESCRIPTION "Security Level "
+                ::= { userConfigEntry 4 }    
+            
+            userAuth OBJECT-TYPE
+                SYNTAX      INTEGER { MD5(0), SHA(1) }
+                MAX-ACCESS  read-create
+                STATUS      current
+                DESCRIPTION "Auth "
+                ::= { userConfigEntry 5 }
+                
+            userAuthPass OBJECT-TYPE
+                SYNTAX      OCTET STRING (SIZE (0..249))
+                MAX-ACCESS  read-create
+                STATUS      current
+                DESCRIPTION "The password of Auth(ASCII encoded)."
+                ::= { userConfigEntry 6 } 
+
+            userPriv OBJECT-TYPE
+                SYNTAX      INTEGER { DES(0), AES(1) }
+                MAX-ACCESS  read-create
+                STATUS      current
+                DESCRIPTION "Privacy Algorithm "
+                ::= { userConfigEntry 7 }
+                
+            userPrivPass OBJECT-TYPE
+                SYNTAX      OCTET STRING (SIZE (0..249))
+                MAX-ACCESS  read-create
+                STATUS      current
+                DESCRIPTION "The password of Priv(ASCII encoded)."
+                ::= { userConfigEntry 8 }  
+
+            userViews OBJECT-TYPE
+                SYNTAX      OCTET STRING (SIZE (0..249))
+                MAX-ACCESS  read-create
+                STATUS      current
+                DESCRIPTION "The user View ID, Seperated by a ,"
+                ::= { userConfigEntry 9 }                 
+            
+            userConfigTableRowStatus OBJECT-TYPE
+                SYNTAX      RowStatus
+                MAX-ACCESS  read-create
+                STATUS      current
+                DESCRIPTION
+                    "The status of this conceptual row.
+                     To create a new row, set this to createAndGo or createAndWait.
+                     To delete a row, set this to destroy."
+                ::= { userConfigEntry 10 }                
+
+            snmpExecConfig  OBJECT-TYPE
+                SYNTAX INTEGER { Config(1), Save(0) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Execute the configuration for SNMP."
+                ::= { snmpConfig 6 }      
+
+            trapEnableSNMPv2 OBJECT-TYPE
+                SYNTAX INTEGER { enabled(1), disabled(0) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Enable SNMPv2 Trap configuration."
+                ::= { trapSnmpv2 1 }     
+
+            trapServer1Address OBJECT-TYPE
+                SYNTAX OCTET STRING (SIZE (0..50))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Host Server 1 Address for SNMP Trap."
+                ::= { trapSnmpv2 2 }
+
+            trapServer1Port OBJECT-TYPE
+                SYNTAX INTEGER
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Host Server 1 Port for SNMP Trap."
+                ::= { trapSnmpv2 3 }
+
+            trapsnmpv2Community1 OBJECT-TYPE
+                SYNTAX OCTET STRING (SIZE (0..50))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "SNMPv2 Community for Host Server 1."
+                ::= { trapSnmpv2 4 }
+
+            trapServer2Address OBJECT-TYPE
+                SYNTAX OCTET STRING (SIZE (0..50))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Host Server 2 Address for SNMP Trap."
+                ::= { trapSnmpv2 5 }
+
+            trapServer2Port OBJECT-TYPE
+                SYNTAX INTEGER
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Host Server 2 Port for SNMP Trap."
+                ::= { trapSnmpv2 6 }
+
+            trapsnmpv2Community2 OBJECT-TYPE
+                SYNTAX OCTET STRING (SIZE (0..50))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "SNMPv2 Community for Host Server 2."
+                ::= { trapSnmpv2 7 }    
+
+            trapEnableSNMPv3 OBJECT-TYPE
+                SYNTAX INTEGER { enabled(1), disabled(0) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Enable SNMPv3 Trap configuration."
+                ::= { trapSnmpv3 1 }
+
+            trapv3ServerAddress OBJECT-TYPE
+                SYNTAX OCTET STRING (SIZE (0..50))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Host Server Address for Trap SNMPv3 ."
+                ::= { trapSnmpv3 2 }
+
+            trapv3ServerPort OBJECT-TYPE
+                SYNTAX INTEGER
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Host Server Port for Trap SNMPv3."
+                ::= { trapSnmpv3 3 }
+
+            trapusmUser OBJECT-TYPE
+                SYNTAX OCTET STRING (SIZE (0..20))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "The SNMPv3 USM user for trap."
+                ::= { trapSnmpv3 4 }
+
+            trapaccessControl OBJECT-TYPE
+                SYNTAX INTEGER { read(0), write(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Access Control for SNMPv3 user."
+                ::= { trapSnmpv3 5 }
+
+            trapsecurityLevel OBJECT-TYPE
+                SYNTAX INTEGER { noAuthNoPriv(0), authNoPriv(1), authPriv(2) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Security level for SNMPv3."
+                ::= { trapSnmpv3 6 }
+
+            trapauthAlgorithm OBJECT-TYPE
+                SYNTAX INTEGER { MD5(0), SHA(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Authentication algorithm for SNMPv3."
+                ::= { trapSnmpv3 7 }
+
+            trapauthPassword OBJECT-TYPE
+                SYNTAX OCTET STRING (SIZE (0..50))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Authentication password for SNMPv3."
+                ::= { trapSnmpv3 8 }
+
+            trapprivacyAlgorithm OBJECT-TYPE
+                SYNTAX INTEGER { DES(0), AES(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Privacy algorithm for SNMPv3."
+                ::= { trapSnmpv3 9 }
+
+            trapprivacyPassword OBJECT-TYPE
+                SYNTAX OCTET STRING (SIZE (0..50))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Privacy password for SNMPv3."
+                ::= { trapSnmpv3 10 }
+
+            trapEngineID OBJECT-TYPE
+                SYNTAX OCTET STRING (SIZE (0..19))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Engine ID"
+                ::= { trapSnmpv3 11 }  
+               
+            dnpv3enable OBJECT-TYPE
+                SYNTAX INTEGER { disable(0), enable(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "DNPv3 enable flag"
+                ::= { dnpv3Config 1 }
+
+            dnpv3Port OBJECT-TYPE
+                SYNTAX INTEGER
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "DNPv3 port"
+                ::= { dnpv3Config 2 }
+
+            encryption OBJECT-TYPE
+                SYNTAX INTEGER { None(0), TLS(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Encryption type for DNPv3"
+                ::= { dnpv3Config 3 }
+
+            localAddress OBJECT-TYPE
+                SYNTAX INTEGER
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Local address for DNPv3 communication"
+                ::= { dnpv3Config 4 }
+
+            remoteAddress OBJECT-TYPE
+                SYNTAX INTEGER
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Remote address for DNPv3 communication"
+                ::= { dnpv3Config 5 }
+
+            responseTimeout OBJECT-TYPE
+                SYNTAX INTEGER
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Response Timeout for DNPv3 communication"
+                ::= { dnpv3Config 10 }     
+
+            dnpv3ExecConfig OBJECT-TYPE
+                SYNTAX INTEGER { Save(0), Config(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Execute the configuration for DNPv3 TCP."
+                ::= { dnpv3Config 11 }
+
+            enableModbusTCP OBJECT-TYPE
+                SYNTAX INTEGER { disable(0), enable(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Enable Modbus TCP flag"
+                ::= { modbusConfig 1 }
+
+            modbusPort OBJECT-TYPE
+                SYNTAX INTEGER
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Modbus TCP port"
+                ::= { modbusConfig 2 }
+
+            holdingRegistersAddress OBJECT-TYPE
+                SYNTAX INTEGER
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Function 03 Holding Registers address"
+                ::= { modbusConfig 7 }
+
+            inputRegistersAddress OBJECT-TYPE
+                SYNTAX INTEGER
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Function 04 Input Registers address"
+                ::= { modbusConfig 9 }
+
+            modbusExecConfig OBJECT-TYPE
+                SYNTAX        INTEGER { config(1), save(0) }
+                MAX-ACCESS    read-write
+                STATUS        current
+                DESCRIPTION   "Triggers execution of the Modbus TCP configuration. 
+                               Use 'config(1)' to apply settings, and 'save(0)' to persist them."
+                ::= { modbusConfig 11 }
+
+                
+            enableMqttBroker OBJECT-TYPE
+                SYNTAX INTEGER { disable(0), enable(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Enable MQTT Broker"
+                ::= { broker 1 }
+
+            listenerPort OBJECT-TYPE
+                SYNTAX INTEGER
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "MQTT Broker Listener Port"
+                ::= { broker 2 }
+                
+            brokerMaxConnections OBJECT-TYPE
+                SYNTAX INTEGER
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "MQTT Broker Max Connections"
+                ::= { broker 3 }    
+                
+            allowAnonymous OBJECT-TYPE
+                SYNTAX INTEGER { disable(0), enable(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "MQTT Broker options for allow Anonymous"
+                ::= { broker 4 }
+
+            usernameLoginBroker OBJECT-TYPE
+                SYNTAX OCTET STRING (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "the username to login broker"
+                ::= { broker 5 }
+
+            passwordLoginBroker OBJECT-TYPE
+                SYNTAX OCTET STRING (SIZE (0..249))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "the password to login broker"
+                ::= { broker 6 }
+                
+            enableBrokerTLS OBJECT-TYPE
+                SYNTAX INTEGER { disable(0), enable(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Enable MQTT broker TLS"
+                ::= { broker 7 }
+                
+            mqttBrokerExecConfig  OBJECT-TYPE
+                SYNTAX INTEGER {Config(1), Save(0) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Execute the configuration for MQTT Broker."
+                ::= { broker 8 }     
+                
+            enableMqttPublisher OBJECT-TYPE
+                SYNTAX INTEGER { disable(0), enable(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Enable MQTT Publisher"
+                ::= { publisher 1 }
+
+            brokerIP OBJECT-TYPE
+                SYNTAX IpAddress
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "MQTT Broker IP address"
+                ::= { publisher 2 }
+
+            mqttPort OBJECT-TYPE
+                SYNTAX INTEGER
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "MQTT Port"
+                ::= { publisher 3 }
+
+            clientUniqueID OBJECT-TYPE
+                SYNTAX OCTET STRING (SIZE (0..49))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "The Publisher unique ID"
+                ::= { publisher 4 }  
+
+            enableLoginBroker OBJECT-TYPE
+                SYNTAX INTEGER { disable(0), enable(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Enable login to broker"
+                ::= { publisher 5 } 
+
+            usernameBroker OBJECT-TYPE
+                SYNTAX OCTET STRING (SIZE (0..49))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "the username to login broker"
+                ::= { publisher 6 }
+
+            passwordBroker OBJECT-TYPE
+                SYNTAX OCTET STRING (SIZE (0..249))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "the password to login broker"
+                ::= { publisher 7 }  
+
+            tlsMqtt OBJECT-TYPE
+                SYNTAX INTEGER { disable(0), enable(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "TLS communication with broker"
+                ::= { publisher 8 }
+
+            qosMqtt OBJECT-TYPE
+                SYNTAX INTEGER { QoS0(0), QoS1(1), QoS2(2) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "TLS communication with broker"
+                ::= { publisher 9 }  
+
+            topicMqtt OBJECT-TYPE
+                SYNTAX OCTET STRING (SIZE (0..99))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "The topic of MQTT"
+                ::= { publisher 10 }
+                
+            msgTypeMqtt OBJECT-TYPE
+                SYNTAX INTEGER { JSON(0), Plain(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "The type of MQTT message to publish"
+                ::= { publisher 11 } 
+                
+            IPdestinationEntry ::= SEQUENCE {
+                ipdestIndex          Integer32,
+                ipdestination        OCTET STRING (SIZE (0..39)),
+                ipdestinationTableRowStatus RowStatus
+            }                    
+
+            ipdestinationTable OBJECT-TYPE
+                SYNTAX      SEQUENCE OF IPdestinationEntry
+                MAX-ACCESS  not-accessible
+                STATUS      current
+                DESCRIPTION "Table of destination IPs."
+                ::= { publisher 12 }
+                
+            ipdestinationEntry OBJECT-TYPE
+                SYNTAX      IPdestinationEntry
+                MAX-ACCESS  not-accessible
+                STATUS      current
+                DESCRIPTION "An entry in the destination IP table."
+                INDEX       { ipdestIndex }
+                ::= { ipdestinationTable 1 }
+            
+            
+            ipdestIndex OBJECT-TYPE
+                SYNTAX     Integer32
+                MAX-ACCESS read-only
+                STATUS     current
+                DESCRIPTION "Unique row ID (matches MySQL primary key 'id')"
+                ::= { ipdestinationEntry 1 }
+            
+            ipdestination OBJECT-TYPE
+                SYNTAX      OCTET STRING (SIZE (0..39))
+                MAX-ACCESS  read-create
+                STATUS      current
+                DESCRIPTION "The destination IP address."
+                ::= { ipdestinationEntry 2 }
+            
+            ipdestinationTableRowStatus OBJECT-TYPE
+                SYNTAX      RowStatus
+                MAX-ACCESS  read-create
+                STATUS      current
+                DESCRIPTION
+                    "The status of this row. Used to create, modify, or delete entries.
+                     createAndGo(4), createAndWait(5), and destroy(6) are supported."
+                ::= { ipdestinationEntry 3 }
+                
+            mqttPublisherExecConfig  OBJECT-TYPE
+                SYNTAX INTEGER {Config(1), Save(0) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Execute the configuration for MQTT Publisher."
+                ::= { publisher 13 }    
+
+            generateCertificate OBJECT-TYPE
+                SYNTAX INTEGER { disable(0), enable(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Enable or disable certificate generation"
+                ::= { generateCerts 1 }
+            
+            generateHTTPSServer OBJECT-TYPE
+                SYNTAX INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Enable or disable HTTPS for the server"
+                ::= { generateCerts 2 }
+
+            generateInputTLSClient OBJECT-TYPE
+                SYNTAX INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Enable or disable TLS for Input (Client)"
+                ::= { generateCerts 3 }
+
+            generateDnpTLSOutstationServer OBJECT-TYPE
+                SYNTAX INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Enable or disable TLS for DNP3 Outstation (Server)"
+                ::= { generateCerts 4 }
+
+            generateWebAccessByRadiusClient OBJECT-TYPE
+                SYNTAX INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Enable or disable Web Access by RADIUS Client"
+                ::= { generateCerts 5 }
+
+            generate8021xSupplicantClient OBJECT-TYPE
+                SYNTAX INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Enable or disable 802.1x Supplicant (Client)"
+                ::= { generateCerts 6 }
+
+                
+            deleteCertificate OBJECT-TYPE
+                SYNTAX INTEGER { disable(0), enable(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Enable or disable certificate generation"
+                ::= { deleteCerts 1 }
+
+            deleteHTTPSServer OBJECT-TYPE
+                SYNTAX INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Enable or disable HTTPS for the server"
+                ::= { deleteCerts 2 }
+
+            deleteInputTLSClient OBJECT-TYPE
+                SYNTAX INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Enable or disable TLS for Input (Client)"
+                ::= { deleteCerts 3 }
+
+            deleteDnpTLSOutstationServer OBJECT-TYPE
+                SYNTAX INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Enable or disable TLS for DNP3 Outstation (Server)"
+                ::= { deleteCerts 4 }
+
+            deleteWebAccessByRadiusClient OBJECT-TYPE
+                SYNTAX INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Enable or disable Web Access by RADIUS Client"
+                ::= { deleteCerts 5 }
+
+            delete8021xSupplicantClient OBJECT-TYPE
+                SYNTAX INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Enable or disable 802.1x Supplicant (Client)"
+                ::= { deleteCerts 6 }    
+
+            restoreFactorySettings OBJECT-TYPE
+                SYNTAX  INTEGER
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Restart the device !  "
+                ::= { restoreFactory 1 } 
+
+            rebootDevice OBJECT-TYPE
+                SYNTAX  INTEGER
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Restart the device !  "
+                ::= { restartDevice 1 }     
+
+
+                ----------   The below is for Smart-Input Device ------------------
+
+            analogInput1Value OBJECT-TYPE  
+                SYNTAX DisplayString (SIZE (0..9))
+                MAX-ACCESS read-only
+                STATUS current
+                DESCRIPTION 
+                    "No.1 Analog Input value"
+                ::= { analogInputValue   1 }
+               
+            analogInput2Value OBJECT-TYPE
+                SYNTAX DisplayString (SIZE (0..9))
+                MAX-ACCESS read-only
+                STATUS current
+                DESCRIPTION 
+                    "No.2 Analog Input value"
+                ::= { analogInputValue   2 }   
+               
+            analogInput3Value OBJECT-TYPE
+                SYNTAX DisplayString (SIZE (0..9))
+                MAX-ACCESS read-only
+                STATUS current
+                DESCRIPTION 
+                    "No.3 Analog Input value"
+                ::= { analogInputValue   3 }
+            
+            analogInput4Value OBJECT-TYPE
+                SYNTAX DisplayString (SIZE (0..9))
+                MAX-ACCESS read-only
+                STATUS current
+                DESCRIPTION 
+                    "No.4 Analog Input value"
+                ::= { analogInputValue   4 }
+                
+            analogInput1Sync  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Syncing the system link with analog input"
+                ::= { analogInput1Config 1 }
+            
+            analogInput1EmailAlarm  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Report the Analog Input Alarm via email"
+                ::= { analogInput1Config 2 }
+            
+            analogInput1TrapAlarm  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Report the Analog Input Alarm via email"
+                ::= { analogInput1Config 3 } 
+                
+            analogInput1Name OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..79))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "No.1 Input Name attached to Email, up to 30 characters. "
+                ::= { analogInput1Config 4 } 
+
+            analogInput1Description  OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..289))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "No.1 Input Description attached to Email, up to 90 characters. "
+                ::= { analogInput1Config 5 }
+
+            analogInput1LowThreshold  OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..8))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Warning Threshold Settings: Low Threshold for No.1 Analog Input. It is format is: 00.000"
+                ::= { analogInput1Config 6 }                
+
+            analogInput1HighThreshold  OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..8))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Warning Threshold Settings: High Threshold for No.1 Analog Input. It is format is: 00.000"
+                ::= { analogInput1Config 7 }
+                
+            analogInput1TimeFrameStart  OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (8))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Time Frame Start for Analog Input 1. Format: hh:mm:ss (e.g., 08:30:00)"
+                ::= { analogInput1Config 8 }                
+
+            analogInput1TimeFrameEnd  OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (8))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Time Frame End for Analog Input 1. Format: hh:mm:ss (e.g., 08:30:00)"
+                ::= { analogInput1Config 9 }  
+
+            analogInput1Calibration  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Specifies whether calibration is enabled for Analog Input 1.
+                     A value of 'yes(1)' enables calibration, while 'no(0)' disables it."
+                ::= { analogInput1Config 10 } 
+            
+            analogInput1Calibration4mA0V  OBJECT-TYPE
+                SYNTAX      DisplayString (SIZE(1..10))
+                MAX-ACCESS  read-write
+                STATUS      current
+                DESCRIPTION
+                    "Specifies the calibration value corresponding to 4mA (for current input) or 0V (for voltage input) 
+                     on Analog Input 1. If the value is hexadecimal, prefix it with '0x'."
+                ::= { analogInput1Config 11 } 
+
+            analogInput1Calibration20mA10V  OBJECT-TYPE
+                SYNTAX      DisplayString (SIZE(1..10))
+                MAX-ACCESS  read-write
+                STATUS      current
+                DESCRIPTION
+                    "Specifies the calibration value corresponding to 20mA (for current input) or 10V (for voltage input) 
+                    on Analog Input 1. If the value is hexadecimal, prefix it with '0x'."
+                ::= { analogInput1Config 12 }                
+                
+            analogInput2Sync  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Syncing the system link with analog input 2"
+                ::= { analogInput2Config 1 }
+            
+            analogInput2EmailAlarm  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Report the Analog Input Alarm via email"
+                ::= { analogInput2Config 2 }
+            
+            analogInput2TrapAlarm  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Report the Analog Input Alarm via email"
+                ::= { analogInput2Config 3 } 
+                
+            analogInput2Name OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..79))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "No.2 Input Name attached to Email, up to 79 characters. "
+                ::= { analogInput2Config 4 } 
+
+            analogInput2Description  OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..289))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "No.2 Input Description attached to Email, up to 290 characters. "
+                ::= { analogInput2Config 5 }
+
+            analogInput2LowThreshold  OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..8))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Warning Threshold Settings: Low Threshold for No.2 Analog Input. It is format is: 00.000"
+                ::= { analogInput2Config 6 }                
+
+            analogInput2HighThreshold  OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..8))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Warning Threshold Settings: High Threshold for No.2 Analog Input. It is format is: 00.000"
+                ::= { analogInput2Config 7 }
+                
+            analogInput2TimeFrameStart  OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (8))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Time Frame Start for Analog Input 2. Format: hh:mm:ss (e.g., 08:30:00)"
+                ::= { analogInput2Config 8 }                
+
+            analogInput2TimeFrameEnd  OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (8))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Time Frame End for Analog Input 2. Format: hh:mm:ss (e.g., 08:30:00)"
+                ::= { analogInput2Config 9 }  
+
+            analogInput2Calibration  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Specifies whether calibration is enabled for Analog Input 2.
+                     A value of 'yes(1)' enables calibration, while 'no(0)' disables it."
+                ::= { analogInput2Config 10 } 
+            
+            analogInput2Calibration4mA0V  OBJECT-TYPE
+                SYNTAX      DisplayString (SIZE(1..10))
+                MAX-ACCESS  read-write
+                STATUS      current
+                DESCRIPTION
+                    "Specifies the calibration value corresponding to 4mA (for current input) or 0V (for voltage input) 
+                     on Analog Input 2. If the value is hexadecimal, prefix it with '0x'."
+                ::= { analogInput2Config 11 } 
+
+            analogInput2Calibration20mA10V  OBJECT-TYPE
+                SYNTAX      DisplayString (SIZE(1..10))
+                MAX-ACCESS  read-write
+                STATUS      current
+                DESCRIPTION
+                    "Specifies the calibration value corresponding to 20mA (for current input) or 10V (for voltage input) 
+                    on Analog Input 2. If the value is hexadecimal, prefix it with '0x'."
+                ::= { analogInput2Config 12 }                
+            
+            analogInput3Sync  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Syncing the system link with analog input 3"
+                ::= { analogInput3Config 1 }
+            
+            analogInput3EmailAlarm  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Report the Analog Input 3 Alarm via email"
+                ::= { analogInput3Config 2 }
+            
+            analogInput3TrapAlarm  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Report the Analog Input 3 Alarm via email"
+                ::= { analogInput3Config 3 } 
+                
+            analogInput3Name OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..79))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "No.3 Input Name attached to Email, up to 79 characters. "
+                ::= { analogInput3Config 4 } 
+
+            analogInput3Description  OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..289))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "No.3 Input Description attached to Email, up to 290 characters. "
+                ::= { analogInput3Config 5 }
+
+            analogInput3LowThreshold  OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..8))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Warning Threshold Settings: Low Threshold for No.3 Analog Input. It is format is: 00.000"
+                ::= { analogInput3Config 6 }                
+
+            analogInput3HighThreshold  OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..8))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Warning Threshold Settings: High Threshold for No.3 Analog Input. It is format is: 00.000"
+                ::= { analogInput3Config 7 }
+                
+            analogInput3TimeFrameStart  OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (8))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Time Frame Start for Analog Input 3. Format: hh:mm:ss (e.g., 08:30:00)"
+                ::= { analogInput3Config 8 }                
+
+            analogInput3TimeFrameEnd  OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (8))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Time Frame End for Analog Input 3. Format: hh:mm:ss (e.g., 08:30:00)"
+                ::= { analogInput3Config 9 }  
+
+            analogInput3Calibration  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Specifies whether calibration is enabled for Analog Input 3.
+                     A value of 'yes(1)' enables calibration, while 'no(0)' disables it."
+                ::= { analogInput3Config 10 } 
+            
+            analogInput3Calibration4mA0V  OBJECT-TYPE
+                SYNTAX      DisplayString (SIZE(1..10))
+                MAX-ACCESS  read-write
+                STATUS      current
+                DESCRIPTION
+                    "Specifies the calibration value corresponding to 4mA (for current input) or 0V (for voltage input) 
+                     on Analog Input 3. If the value is hexadecimal, prefix it with '0x'."
+                ::= { analogInput3Config 11 } 
+
+            analogInput3Calibration20mA10V  OBJECT-TYPE
+                SYNTAX      DisplayString (SIZE(1..10))
+                MAX-ACCESS  read-write
+                STATUS      current
+                DESCRIPTION
+                    "Specifies the calibration value corresponding to 20mA (for current input) or 10V (for voltage input) 
+                    on Analog Input 3. If the value is hexadecimal, prefix it with '0x'."
+                ::= { analogInput3Config 12 }
+                
+            analogInput4Sync  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Syncing the system link with analog input 43"
+                ::= { analogInput4Config 1 }
+            
+            analogInput4EmailAlarm  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Report the Analog Input 4 Alarm via email"
+                ::= { analogInput4Config 2 }
+            
+            analogInput4TrapAlarm  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Report the Analog Input 4 Alarm via email"
+                ::= { analogInput4Config 3 } 
+                
+            analogInput4Name OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..79))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "No.4 Input Name attached to Email, up to 79 characters. "
+                ::= { analogInput4Config 4 } 
+
+            analogInput4Description  OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..289))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "No.4 Input Description attached to Email, up to 290 characters. "
+                ::= { analogInput4Config 5 }
+
+            analogInput4LowThreshold  OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..8))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Warning Threshold Settings: Low Threshold for No.4 Analog Input. It is format is: 00.000"
+                ::= { analogInput4Config 6 }                
+
+            analogInput4HighThreshold  OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..8))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Warning Threshold Settings: High Threshold for No.4 Analog Input. It is format is: 00.000"
+                ::= { analogInput4Config 7 }
+                
+            analogInput4TimeFrameStart  OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (8))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Time Frame Start for Analog Input 4. Format: hh:mm:ss (e.g., 08:30:00)"
+                ::= { analogInput4Config 8 }                
+
+            analogInput4TimeFrameEnd  OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (8))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Time Frame End for Analog Input 4. Format: hh:mm:ss (e.g., 08:30:00)"
+                ::= { analogInput4Config 9 }  
+
+            analogInput4Calibration  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Specifies whether calibration is enabled for Analog Input 4.
+                     A value of 'yes(1)' enables calibration, while 'no(0)' disables it."
+                ::= { analogInput4Config 10 } 
+            
+            analogInput4Calibration4mA0V  OBJECT-TYPE
+                SYNTAX      DisplayString (SIZE(1..10))
+                MAX-ACCESS  read-write
+                STATUS      current
+                DESCRIPTION
+                    "Specifies the calibration value corresponding to 4mA (for current input) or 0V (for voltage input) 
+                     on Analog Input 4. If the value is hexadecimal, prefix it with '0x'."
+                ::= { analogInput4Config 11 } 
+
+            analogInput4Calibration20mA10V  OBJECT-TYPE
+                SYNTAX      DisplayString (SIZE(1..10))
+                MAX-ACCESS  read-write
+                STATUS      current
+                DESCRIPTION
+                    "Specifies the calibration value corresponding to 20mA (for current input) or 10V (for voltage input) 
+                    on Analog Input 4. If the value is hexadecimal, prefix it with '0x'."
+                ::= { analogInput4Config 12 }                
+                
+            execAnalogInputConfig  OBJECT-TYPE
+                SYNTAX INTEGER {
+                    disable(0),
+                    enable(1)
+                }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Set to 'enable(1)' to trigger execution of the analog input configuration. 
+                     Set to 'disable(0)' to cancel or ignore execution."
+                ::= { analogInputConfig 9 }  
+                
+            enableLinkPairing OBJECT-TYPE
+                SYNTAX INTEGER {
+                    disable(0),
+                    enable(1)
+                }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Enable Input Link Pairing: 0 for disable, 1 for enable."
+                ::= { analogInputLinkConfig 1 }
+          
+            pairingPattern OBJECT-TYPE
+                SYNTAX INTEGER {
+                    oneRemoteRelay(1),
+                    manyRemoteRelays(2)
+                }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Pairing Pattern: 1 for Pair with One Remote Relay Output Unit-Client, 2 for Pair with Many Remote Relay Output Units-Server."
+                ::= { analogInputLinkConfig 2 }
+            
+            remoteIP OBJECT-TYPE
+                SYNTAX IpAddress
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Remote IP address to connect to."
+                ::= { analogInputLinkConfig 3 }
+            
+            remotePort OBJECT-TYPE
+                SYNTAX INTEGER (1..65535)
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Remote Port number to connect to."
+                ::= { analogInputLinkConfig 4 }
+            
+            enableTLSEncryption OBJECT-TYPE
+                SYNTAX INTEGER {
+                    disable(0),
+                    enable(1)
+                }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Enable TLS Encryption: 0 for disable, 1 for enable."
+                ::= { analogInputLinkConfig 5 }
+           
+            activateLinkFailureAlarm OBJECT-TYPE
+                SYNTAX INTEGER {
+                    disable(0),
+                    enable(1)
+                }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Activate Input Link Failure Alarm & Send Notification on Link Failure: 0 for disable, 1 for enable."
+                ::= { analogInputLinkConfig 6 }
+                
+            analogInputLinkExecConfig  OBJECT-TYPE
+                SYNTAX  INTEGER {
+                            save(0),
+                            config(1)
+                        }
+                MAX-ACCESS  read-write
+                STATUS      current
+                DESCRIPTION
+                    "Triggers execution of the input link configuration.
+                     Use 'config(1)' to apply the configuration,
+                     or 'save(0)' to store current settings."
+                ::= { analogInputLinkConfig 7 }    
+
+            analogInputLinkConnectionStatus OBJECT-TYPE
+                SYNTAX      INTEGER { no(0), yes(1) }
+                MAX-ACCESS  read-only
+                STATUS      current  
+                DESCRIPTION
+                    "Indicates whether the analog input is connected to the RLH relay.
+                     'yes(1)' means connected, and 'no(0)' means not connected."
+                ::= { analogInputLinkConfig 8 }    
+
+END   
+
+                                                
+
+                        
+

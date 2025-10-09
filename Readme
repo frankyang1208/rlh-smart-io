@@ -1,0 +1,90 @@
+github Token
+
+
+TOKEN of remote:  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
+
+
+1. git remote add origin https://github.com/frankyang1208/myir-st-linux.git
+
+(origin is for local branch)
+
+2. git fetch origin
+(pull remote repo to local)
+
+3. git checkout -b rlh-industries origin/develop-yf13x-L5.15
+(checkout remote branch develop-yf13x-L5.15 to local branch rlh-industries) 
+
+AFTER Modified one file, then we need to push to the remote repo in github
+
+4. git add path/to/changed/file
+
+(you also can use " git add ." to stage all changes in the current directory and its subdirectories.)
+
+5. git commit -m "Describe your changes"
+
+6. git push -u origin rlh-industries
+(after this command, we will see a new branch `rlh-industries` in your remote repo.)
+
+Frank.Yang is the local branch, get from :git branch
+
+smart_io is the remote branch, get from :git branch -r
+git push -u origin Frank.Yang
+or 
+git push -u origin Frank.Yang:smart_io
+
+
+#
+DISTRO=openstlinux-weston MACHINE=myd-yf13x-emmc source layers/meta-myir-st/scripts/envsetup.sh
+
+
+
+# === How to Modify and Apply Kernel Patches ===
+#
+# (1) In the kernel source directory:
+#
+#     (a) Reset the current branch to a previous commit (if needed):
+#         git reset --hard <commit-hash>
+#
+#     (b) Make your modifications to the kernel source.
+#
+#     (c) Stage, commit, and generate the patch:
+#         git add .
+#         git commit -m "Describe your changes here"
+#         git format-patch -1 --no-stat -o /home/arm/smart/layers/meta-myir-st/recipes-kernel/linux/linux-myir/5.15/5.15.67/
+#
+# (2) Add the patch in Yocto:
+#
+#     Create a bbappend file named: linux-myir_%.bbappend
+#     Place it under: meta-myir-st/recipes-kernel/linux/
+#
+#     Example content of linux-myir_%.bbappend:
+#
+#     # Path to patch files
+#     FILESEXTRAPATHS:prepend := "${THISDIR}/linux-myir/5.15/5.15.67/:"
+#
+#     # Include the patch (e.g., for motorcomm/YT8521 changes)
+#     SRC_URI += " \
+#         file://0023-v5.15-stm32mp-r2-Device-Tree-and-YT8521-driver-changed.patch \
+#     "
+#
+#     # Use git as the patch tool to preserve patch order (optional but recommended)
+#     PATCHTOOL = "git"
+
+
+#SET UP NFS
+#At Host computer
+#   cd /etc/
+#   sudo gedit exports
+#   Add: /home/arm/smart/build-openstlinuxweston-myd-yf13x-emmc/tmp-glibc/work/cortexa7t2hf-neon-vfpv4-ostl-linux-gnueabi/rlh-pairing-io/1.0-r0/build  192.168.1.205(rw,sync,no_subtree_check,no_root_squash)
+#        the "/home/arm/smart/build-openstlinuxweston-myd-yf13x-emmc/tmp-glibc/work/cortexa7t2hf-neon-vfpv4-ostl-linux-gnueabi/rlh-pairing-io/1.0-r0/build" is the directory of the binary file which will run at target platfor
+#        the target ip is 192.168.1.205
+#   Refresh exports:
+#        sudo exportfs -ra
+#
+#At Target side
+#   mount -t nfs -o nolock 192.168.1.238:/ /mnt
+#      the ip 192.168.1.238 is the host computer ip
+#   goto the binary directory and run the binary "./binary-name"
+
+
+

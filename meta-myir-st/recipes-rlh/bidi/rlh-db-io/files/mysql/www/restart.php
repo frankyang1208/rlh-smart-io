@@ -1,0 +1,47 @@
+<?php
+// We need to use sessions, so you should always start sessions using the below code.
+session_start();
+// If the user is not logged in redirect to the login page...
+if (!isset($_SESSION['loggedin'])) {
+	header('Location: login.php');
+	exit();
+}
+if ($_SESSION['id'] == 2) { // user is the guest and can only view the overview page
+	header('Location: overview.php');
+	exit();
+}
+?>
+
+<?php require '_assets/includes/head-include.php'; ?>
+<title>Restart</title>
+</head>
+<body class="bg-light">
+
+    <?php require '_assets/includes/topnav-include.php'; ?>
+
+    <div class="d-flex">
+        
+        <?php require '_assets/includes/sidenav-include.php'; ?>
+
+        <div class="content p-4">
+            <h2 class="mb-4">Restart</h2>
+
+		    <!-- form -->
+		    <div class="card mb-4">
+		        <div class="card-body">
+		            <div>Reboot Management Interface</div>
+		        </div>
+		        <div class="card-footer bg-white">
+				    <form action="reboot.php" method="post">
+                         <input type="submit" class="btn btn-primary btn-lg" value="Reboot Device">
+						 <div id="submit_message" class="submit_message"></div>
+                    </form>
+		        </div>
+				
+		    </div>
+		    <!-- end form -->
+        </div>
+        
+    </div>
+
+<?php require '_assets/includes/foot-include.php'; ?>

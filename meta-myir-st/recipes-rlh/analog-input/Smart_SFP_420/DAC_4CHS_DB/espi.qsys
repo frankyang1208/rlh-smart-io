@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<system name="$${FILENAME}">
+ <component
+   name="$${FILENAME}"
+   displayName="$${FILENAME}"
+   version="1.0"
+   description=""
+   tags="INTERNAL_COMPONENT=true"
+   categories="" />
+ <parameter name="bonusData"><![CDATA[bonusData 
+{
+   element intel_espi_slave_0
+   {
+      datum _sortIndex
+      {
+         value = "0";
+         type = "int";
+      }
+   }
+}
+]]></parameter>
+ <parameter name="clockCrossingAdapter" value="HANDSHAKE" />
+ <parameter name="device" value="EP4CE6E22I7" />
+ <parameter name="deviceFamily" value="Cyclone IV E" />
+ <parameter name="deviceSpeedGrade" value="7" />
+ <parameter name="fabricMode" value="QSYS" />
+ <parameter name="generateLegacySim" value="false" />
+ <parameter name="generationId" value="0" />
+ <parameter name="globalResetBus" value="false" />
+ <parameter name="hdlLanguage" value="VERILOG" />
+ <parameter name="hideFromIPCatalog" value="true" />
+ <parameter name="lockedInterfaceDefinition" value="" />
+ <parameter name="maxAdditionalLatency" value="1" />
+ <parameter name="projectName" value="" />
+ <parameter name="sopcBorderPoints" value="false" />
+ <parameter name="systemHash" value="0" />
+ <parameter name="testBenchDutName" value="" />
+ <parameter name="timeStamp" value="0" />
+ <parameter name="useTestBenchNamingPattern" value="false" />
+ <instanceScript></instanceScript>
+ <interface
+   name="avmm"
+   internal="intel_espi_slave_0.avmm"
+   type="avalon"
+   dir="end">
+  <port name="avmm_write" internal="avmm_write" />
+  <port name="avmm_read" internal="avmm_read" />
+  <port name="avmm_writedata" internal="avmm_writedata" />
+  <port name="avmm_address" internal="avmm_address" />
+  <port name="avmm_readdata" internal="avmm_readdata" />
+ </interface>
+ <interface
+   name="clock"
+   internal="intel_espi_slave_0.clock"
+   type="clock"
+   dir="end">
+  <port name="clk" internal="clk" />
+ </interface>
+ <interface
+   name="espi_conduit"
+   internal="intel_espi_slave_0.espi_conduit"
+   type="conduit"
+   dir="end">
+  <port name="espi_alert_n" internal="espi_alert_n" />
+  <port name="espi_clk" internal="espi_clk" />
+  <port name="espi_cs_n" internal="espi_cs_n" />
+  <port name="espi_data" internal="espi_data" />
+  <port name="espi_reset_n" internal="espi_reset_n" />
+ </interface>
+ <interface
+   name="interrupt_sender"
+   internal="intel_espi_slave_0.interrupt_sender"
+   type="interrupt"
+   dir="end">
+  <port name="irq" internal="irq" />
+ </interface>
+ <interface
+   name="pc_conduit"
+   internal="intel_espi_slave_0.pc_conduit"
+   type="conduit"
+   dir="end">
+  <port name="pc_port80_in" internal="pc_port80_in" />
+ </interface>
+ <interface
+   name="reset_n"
+   internal="intel_espi_slave_0.reset_n"
+   type="reset"
+   dir="end">
+  <port name="reset_n" internal="reset_n" />
+ </interface>
+ <module
+   name="intel_espi_slave_0"
+   kind="intel_espi_slave"
+   version="18.0"
+   enabled="1"
+   autoexport="1">
+  <parameter name="CHANNEL_SUPPORT" value="1" />
+  <parameter name="DEVICE_FAMILY" value="Cyclone IV E" />
+  <parameter name="IO_MODE_RANGE" value="0" />
+  <parameter name="MAX_FREQ_RANGE" value="3" />
+  <parameter name="MAX_PC_PAYLOAD_SIZE_RANGE" value="1" />
+  <parameter name="MAX_PC_READREQ_SIZE_RANGE" value="1" />
+  <parameter name="MAX_VW_COUNT_SUPPORTED" value="7" />
+  <parameter name="OPEN_DRAIN_ALERT_EN" value="0" />
+  <parameter name="pc_port_dwidth_list">8,8,8,8,8,8,8,8,8,8,8</parameter>
+  <parameter name="pc_port_enable_list">No,No,No,No,No,No,No,No,Yes,No,No</parameter>
+  <parameter name="pc_port_output_list">output,output,output,output,output,output,output,output,input,output,output</parameter>
+ </module>
+ <interconnectRequirement for="$system" name="qsys_mm.clockCrossingAdapter" value="HANDSHAKE" />
+ <interconnectRequirement for="$system" name="qsys_mm.enableEccProtection" value="FALSE" />
+ <interconnectRequirement for="$system" name="qsys_mm.insertDefaultSlave" value="FALSE" />
+ <interconnectRequirement for="$system" name="qsys_mm.maxAdditionalLatency" value="1" />
+</system>

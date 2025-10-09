@@ -1,0 +1,205 @@
+{
+	"partitions" : [
+		{
+			"name" : "Top",
+			"pins" : [
+				{
+					"name" : "UART_TX",
+					"strict" : false
+				},
+				{
+					"name" : "AB[1]",
+					"strict" : false
+				},
+				{
+					"name" : "AB[0]",
+					"strict" : false
+				},
+				{
+					"name" : "CNVST[1]",
+					"strict" : false
+				},
+				{
+					"name" : "CNVST[0]",
+					"strict" : false
+				},
+				{
+					"name" : "CS[1]",
+					"strict" : false
+				},
+				{
+					"name" : "CS[0]",
+					"strict" : false
+				},
+				{
+					"name" : "LED[3]",
+					"strict" : false
+				},
+				{
+					"name" : "LED[2]",
+					"strict" : false
+				},
+				{
+					"name" : "LED[1]",
+					"strict" : false
+				},
+				{
+					"name" : "LED[0]",
+					"strict" : false
+				},
+				{
+					"name" : "READ[1]",
+					"strict" : false
+				},
+				{
+					"name" : "READ[0]",
+					"strict" : false
+				},
+				{
+					"name" : "RESET[1]",
+					"strict" : false
+				},
+				{
+					"name" : "RESET[0]",
+					"strict" : false
+				},
+				{
+					"name" : "BUSY[1]",
+					"strict" : false
+				},
+				{
+					"name" : "BUSY[0]",
+					"strict" : false
+				},
+				{
+					"name" : "D2[5]",
+					"strict" : false
+				},
+				{
+					"name" : "D2[6]",
+					"strict" : false
+				},
+				{
+					"name" : "D2[7]",
+					"strict" : false
+				},
+				{
+					"name" : "D2[10]",
+					"strict" : false
+				},
+				{
+					"name" : "D2[12]",
+					"strict" : false
+				},
+				{
+					"name" : "D2[13]",
+					"strict" : false
+				},
+				{
+					"name" : "D2[14]",
+					"strict" : false
+				},
+				{
+					"name" : "D2[15]",
+					"strict" : false
+				},
+				{
+					"name" : "D2[8]",
+					"strict" : false
+				},
+				{
+					"name" : "D2[9]",
+					"strict" : false
+				},
+				{
+					"name" : "D2[11]",
+					"strict" : false
+				},
+				{
+					"name" : "D1[5]",
+					"strict" : false
+				},
+				{
+					"name" : "D1[6]",
+					"strict" : false
+				},
+				{
+					"name" : "D1[7]",
+					"strict" : false
+				},
+				{
+					"name" : "D1[10]",
+					"strict" : false
+				},
+				{
+					"name" : "D1[12]",
+					"strict" : false
+				},
+				{
+					"name" : "D1[13]",
+					"strict" : false
+				},
+				{
+					"name" : "D1[14]",
+					"strict" : false
+				},
+				{
+					"name" : "D1[15]",
+					"strict" : false
+				},
+				{
+					"name" : "D1[8]",
+					"strict" : false
+				},
+				{
+					"name" : "D1[9]",
+					"strict" : false
+				},
+				{
+					"name" : "D1[11]",
+					"strict" : false
+				},
+				{
+					"name" : "D2[4]",
+					"strict" : false
+				},
+				{
+					"name" : "D2[0]",
+					"strict" : false
+				},
+				{
+					"name" : "D2[1]",
+					"strict" : false
+				},
+				{
+					"name" : "D2[2]",
+					"strict" : false
+				},
+				{
+					"name" : "D2[3]",
+					"strict" : false
+				},
+				{
+					"name" : "D1[4]",
+					"strict" : false
+				},
+				{
+					"name" : "D1[0]",
+					"strict" : false
+				},
+				{
+					"name" : "D1[1]",
+					"strict" : false
+				},
+				{
+					"name" : "D1[2]",
+					"strict" : false
+				},
+				{
+					"name" : "D1[3]",
+					"strict" : false
+				}
+			]
+		}
+	]
+}

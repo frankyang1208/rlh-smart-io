@@ -1,0 +1,5 @@
+Warning (10268): Verilog HDL information at DACControl.v(49): always construct contains both blocking and non-blocking assignments File: F:/Development/Smart_SFP_420/DAC_4CHS_DB/DACControl.v Line: 49
+Warning (10268): Verilog HDL information at receiver.v(52): always construct contains both blocking and non-blocking assignments File: F:/Development/Smart_SFP_420/DAC_4CHS_DB/receiver.v Line: 52
+Warning (10268): Verilog HDL information at dac_control.v(49): always construct contains both blocking and non-blocking assignments File: F:/Development/Smart_SFP_420/DAC_4CHS_DB/dac_control.v Line: 49
+Info (10281): Verilog HDL Declaration information at uartrx.v(13): object "idle" differs only in case from object "IDLE" in the same scope File: F:/Development/Smart_SFP_420/DAC_4CHS_DB/uartrx.v Line: 13
+Warning (13024): Output pins are stuck at VCC or GND

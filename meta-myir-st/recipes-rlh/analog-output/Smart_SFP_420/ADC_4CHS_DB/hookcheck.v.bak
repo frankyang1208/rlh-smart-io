@@ -1,0 +1,66 @@
+module hookcheck(output reg hstat,
+                 input      shk1,
+                 input      shk2,
+				 input      clk
+             ); 
+           
+//output hstat;
+
+//input shk1, shk2;
+
+reg[2:0] fsm;
+reg[15:0] cnt;
+
+initial
+   begin
+   fsm = SMCHECKING;
+   //negative = 1'b0;
+  // positive = 1'b0;
+   cnt = 16'd0;
+   end
+
+parameter SMCHECK_FIRST =  3'b001, 
+          SM1SDELAY     =  3'b010, 
+          SMOUTPUT      =  3'b011;
+
+
+//===============================================	                                                        
+// ¼Ä´æÆ÷    
+reg hstat;
+
+always @(posedge clk8k)
+begin
+    case(fsm)
+	    SMCHECKING: begin
+            if (shk1 == 1'b0 && shk2 == 1'b0) begin
+               fsm <= SM1SDELAY;
+			   cnt >= 16'h0;
+			end
+			else 
+               fsm <= SMCHECKING;
+			hstat <= 1'b0;   // on hook   
+		end
+		
+        SM1SDELAY:begin
+		    if (shk1 == 1'b0 && shk2 == 1'b0) begin
+                if (cnt>= 16'h3000) begin
+                   fsm <= SMOUTPUT;
+				end   
+				else begin
+            	   cnt >= cnt + 1'h1;
+				end
+            end
+            else begin
+                fsm <= SMCHECKING;
+				cnt >= 16'h0;
+            end			
+		end
+		
+        SMOUTPUT:begin
+			hstat <= 1'b1;    //off hook
+			if (!(shk1 == 1'b0 && shk2 == 1'b0)) begin
+			    fsm <= SMCHECKING;    
+			end
+		end
+end
+endmodule

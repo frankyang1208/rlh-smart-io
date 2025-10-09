@@ -1,0 +1,106 @@
+module trans_4heads(output reg tx,
+             output reg[3:0] fsx,
+	     input din0,
+             input din1,
+             input din2,
+             input din3,
+             input[1:0] shk_ch1,
+             input[1:0] shk_ch2,
+             input[1:0] shk_ch3,
+             input[1:0] shk_ch4,
+             input fxs,
+             input clk2m
+             ); 
+           
+reg[7:0] head0 = 8'h7c; 
+reg[7:0] head1 = 8'hd2; 
+reg[7:0] head2 = 8'h15; 
+reg[7:0] head3 = 8'hd8;
+
+parameter BIT_EVEN = 1'b0, BIT_ODD = 1'b1;
+
+reg[7:0] cnt;
+reg  even_bit = BIT_EVEN;
+
+
+always @(posedge clk2m) 
+begin
+     cnt = cnt +  8'd1; 
+     if (cnt == 8'd32)
+          fsx <= 4'b0001;
+    else if (cnt== 8'd40)
+          fsx <= 4'b0010;
+    else if (cnt== 8'd48)
+          fsx <= 4'b0100;
+    else if (cnt== 8'd56)
+          fsx <= 4'b1000;
+    else 
+          fsx <= 4'b0000;
+end
+
+
+always @(posedge clk2m)  
+begin
+    if (cnt < 8)   
+           begin
+           tx <=  head0[7];
+           head0[7:1] <= head0[6:0];
+           end
+    else if (cnt >= 8 && cnt <16)   
+           begin
+           tx <=  head1[7];
+           head1[7:1] <= head1[6:0];
+           end  
+    else if (cnt >= 16 && cnt <24)   
+           begin
+           tx <=  head2[7];
+           head2[7:1] <= head2[6:0];
+           end 
+    else if (cnt >= 24 && cnt <32)   
+           begin
+           tx <=  head3[7];
+           head3[7:1] <= head3[6:0];
+           end 
+    else if (cnt == 32)
+          tx <= fxs;                               
+    else if (cnt >=33 && cnt<41)
+          tx <= din0;
+    else if (cnt>=41 && cnt <49)
+          tx <= din1;
+    else if (cnt>=49 && cnt <57)
+          tx <= din2;
+    else if (cnt>=57 && cnt <65)
+          tx <= din3;
+    else if (cnt == 65)
+          tx <= shk_ch1[1]; //shk2_ch1
+    else if (cnt == 66)
+          tx <= shk_ch1[0]; //shk1_ch1
+    else if (cnt == 67)
+          tx <= shk_ch2[1]; //shk2_ch2
+    else if (cnt == 68)
+          tx <= shk_ch2[0]; //shk1_ch2
+    else if (cnt == 69)
+          tx <= shk_ch3[1]; //shk2_ch3
+    else if (cnt == 70)
+          tx <= shk_ch3[0]; //shk1_ch3
+    else if (cnt == 71)
+          tx <= shk_ch4[1]; //shk2_ch4
+    else if (cnt == 72)
+          tx <= shk_ch4[0]; //shk1_ch4 
+    else  
+         case (even_bit)
+         BIT_EVEN:
+            begin
+            tx <= 0;
+            even_bit <= BIT_ODD;
+            end
+         BIT_ODD:
+            begin
+            tx <= 1;
+            even_bit <= BIT_EVEN; 
+            end
+         endcase
+end
+
+
+endmodule                     

@@ -1,0 +1,21 @@
+[Unit]
+Description=Check 802.1x Status and Update Database
+After=mysqld.service network.target
+
+[Service]
+Type=simple
+User=root
+Group=root
+# Set environment variables directly in the service file
+Environment="PATH=/usr/local/bin:/usr/bin:/bin:/usr/local/sbin:/usr/sbin:/sbin"
+Environment="DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/0/bus"
+ExecStart=/usr/bin/python3 /usr/bin/check-8021x-status.py
+ExecStop=/bin/kill -WINCH ${MAINPID}
+KillSignal=SIGCONT
+PrivateTmp=true
+Restart=always
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

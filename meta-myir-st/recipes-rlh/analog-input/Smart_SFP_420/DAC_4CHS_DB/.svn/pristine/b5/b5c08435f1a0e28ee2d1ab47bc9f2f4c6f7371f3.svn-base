@@ -1,0 +1,146 @@
+module recv_4heads(output reg[3:0] dr,
+            output reg[3:0] fsr,
+	    output reg[1:0] state1,
+	    output reg[1:0] state2,
+	    output reg[1:0] state3,
+	    output reg[1:0] state4,
+            
+            input rx,
+	    input clk); 
+           
+parameter    HEAD0 = 8'h7c,
+             HEAD1 = 8'hd2,
+             HEAD2 = 8'h15,
+             HEAD3 = 8'hd8,    
+             
+             FIRST_HEAD  = 5'b00001,
+             SECOND_HEAD = 5'b00010,
+             THIRD_HEAD  = 5'b00100,  
+             FOUTH_HEAD  = 5'b01000,
+             HEAD_DONE   = 5'b10000;
+             
+reg[7:0] cnt;
+reg[7:0] state = FIRST_HEAD;
+reg[7:0] q;
+
+always @(posedge clk)  //recv 1 byte
+begin
+   q[7:0] <= {q[6:0],rx};
+end
+
+
+always @(posedge clk) 
+begin
+   cnt <= cnt + 8'd1;
+   
+   case (state)
+   FIRST_HEAD:
+         begin
+         if (q == HEAD0)
+			    begin
+             cnt <= 8'd8; //已接收到8位串行输入数据
+             state <= SECOND_HEAD;
+				 end
+         else 
+            state <= FIRST_HEAD;
+         fsr <= 4'b0000;
+         end
+   SECOND_HEAD:
+         begin
+           if (cnt == 8'd16)
+            begin
+               if (q == HEAD1)
+                  state <= THIRD_HEAD; 
+               else 
+                  state <= FIRST_HEAD; 
+            end
+            else 
+                fsr <= 4'b0000;
+         end
+   THIRD_HEAD:
+         begin
+          if (cnt == 8'd24)
+            begin
+               if (q == HEAD2)
+                 state <= FOUTH_HEAD; 
+              else 
+                 state <= FIRST_HEAD; 
+         
+            end
+           else 
+               fsr <= 4'b0000;
+         end
+   FOUTH_HEAD:
+         begin
+          if (cnt == 8'd32)
+            begin
+               if (q == HEAD3)
+               begin
+                 state <= HEAD_DONE;
+                 fsr <= 4'b0001;  // 
+               end
+               else 
+                 state <= FIRST_HEAD; 
+            end
+           else 
+               fsr <= 4'b0000;
+         end
+   HEAD_DONE:
+         begin
+             if (cnt >= 8'd33 && cnt< 8'd41)
+                begin
+                if (cnt == 8'd40)
+                      fsr <= 4'b0010;
+                else 
+                      fsr <= 4'b0000; 
+                dr[0] <= rx;
+                end
+                
+             else if (cnt >= 8'd41 && cnt< 8'd49)
+                begin
+                if (cnt == 8'd48)
+                      fsr <= 4'b0100;
+                else 
+                      fsr <= 4'b0000; 
+                dr[1] <= rx;
+                end
+                
+             else if (cnt >= 8'd49 && cnt< 8'd57)
+                begin
+                if (cnt == 8'd56)
+                      fsr <= 4'b0100;
+                else 
+                      fsr <= 4'b0000; 
+                dr[2] <= rx;
+                end
+                
+             else if (cnt >= 8'd57 && cnt< 8'd65)
+                begin
+                fsr <= 4'b0000; 
+                dr[3] <= rx;
+                end
+                
+             else if (cnt == 8'd65)
+                state1[0] = rx;
+             else if (cnt == 8'd66)
+                state1[1] = rx;
+             else if (cnt == 8'd67)
+                state2[0] = rx;
+             else if (cnt == 8'd68)
+                state2[1] = rx;
+             else if (cnt == 8'd69)
+                state3[0] = rx;
+             else if (cnt == 8'd70)
+                state3[1] = rx;
+             else if (cnt == 8'd71)
+                state4[0] = rx;
+             else if (cnt == 8'd72)
+                state4[1] = rx;                                
+             else 
+                  state <= FIRST_HEAD;
+         end
+   endcase
+end    
+
+
+endmodule                     

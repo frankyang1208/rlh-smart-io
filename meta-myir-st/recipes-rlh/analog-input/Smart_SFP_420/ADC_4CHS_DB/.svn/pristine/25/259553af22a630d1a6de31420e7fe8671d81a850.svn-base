@@ -1,0 +1,12 @@
+Warning: Node: bitsync:inst6|inst5 was determined to be a clock but was found without an associated clock assignment.
+Warning: Node: div256:inst9|out was determined to be a clock but was found without an associated clock assignment.
+Warning: Node: phonectr:inst2|clk1s:inst2|clk was determined to be a clock but was found without an associated clock assignment.
+Warning: Node: phonectr:inst7|clk1s:inst2|clk was determined to be a clock but was found without an associated clock assignment.
+Warning: Node: phonectr:inst3|clk1s:inst2|clk was determined to be a clock but was found without an associated clock assignment.
+Warning: Node: phonectr:inst4|clk1s:inst2|clk was determined to be a clock but was found without an associated clock assignment.
+Extra Info: Performing register packing on registers with non-logic cell location assignments
+Extra Info: Completed register packing on registers with non-logic cell location assignments
+Extra Info: Started Fast Input/Output/OE register processing
+Extra Info: Finished Fast Input/Output/OE register processing
+Extra Info: Moving registers into I/O cells, Multiplier Blocks, and RAM blocks to improve timing and density
+Extra Info: Finished moving registers into I/O cells, Multiplier Blocks, and RAM blocks

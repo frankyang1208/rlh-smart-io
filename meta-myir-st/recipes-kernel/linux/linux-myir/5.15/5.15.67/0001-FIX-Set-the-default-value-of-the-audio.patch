@@ -1,0 +1,28 @@
+From 9030618a5710463c8b96b3a8523ace9075fde00d Mon Sep 17 00:00:00 2001
+From: "Alex.hu" <fan.hu@myirtech.com>
+Date: Sat, 20 May 2023 16:00:27 +0800
+Subject: [PATCH] FIX: Set the default value of the audio
+
+Signed-off-by: Alex.hu <fan.hu@myirtech.com>
+Change-Id: Iacf240c925d0e20cfb2b0bf0afc33df13a7210ba
+
+diff --git a/sound/soc/codecs/sgtl5000.c b/sound/soc/codecs/sgtl5000.c
+old mode 100644
+new mode 100755
+index dc56e6c6b668..5440c8366dd4
+--- a/sound/soc/codecs/sgtl5000.c
++++ b/sound/soc/codecs/sgtl5000.c
+@@ -1505,6 +1505,10 @@ static int sgtl5000_probe(struct snd_soc_component *component)
+ 	 */
+ 	snd_soc_component_write(component, SGTL5000_DAP_AUDIO_EQ, SGTL5000_DAP_SEL_GEQ);
+ 
++	snd_soc_component_write(component, SGTL5000_CHIP_DAC_VOL, 0x3C3C);    // Sset PCM Playback Volume
++	snd_soc_component_write(component, SGTL5000_CHIP_MIC_CTRL, 0x0203);   // Sset Mic Volume
++	snd_soc_component_write(component, SGTL5000_CHIP_MIC_CTRL, 0x00ff);   // Sset Capture  Volume
++
+ 	/* Unmute DAC after start */
+ 	snd_soc_component_update_bits(component, SGTL5000_CHIP_ADCDAC_CTRL,
+ 		SGTL5000_DAC_MUTE_LEFT | SGTL5000_DAC_MUTE_RIGHT, 0);
+-- 
+2.34.1
+

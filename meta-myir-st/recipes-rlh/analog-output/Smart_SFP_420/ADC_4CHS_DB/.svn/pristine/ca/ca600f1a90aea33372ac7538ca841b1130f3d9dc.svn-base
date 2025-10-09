@@ -1,0 +1,646 @@
+/*
+WARNING: Do NOT edit the input and output ports in this file in a text
+editor if you plan to continue editing the block that represents it in
+the Block Editor! File corruption is VERY likely to occur.
+*/
+/*
+Copyright (C) 1991-2011 Altera Corporation
+Your use of Altera Corporation's design tools, logic functions 
+and other software and tools, and its AMPP partner logic 
+functions, and any output files from any of the foregoing 
+(including device programming or simulation files), and any 
+associated documentation or information are expressly subject 
+to the terms and conditions of the Altera Program License 
+Subscription Agreement, Altera MegaCore Function License 
+Agreement, or other applicable license agreement, including, 
+without limitation, that your use is for the sole purpose of 
+programming logic devices manufactured by Altera and sold by 
+Altera or its authorized distributors.  Please refer to the 
+applicable agreement for further details.
+*/
+(header "graphic" (version "1.4"))
+(pin
+	(input)
+	(rect 24 176 224 192)
+	(text "INPUT" (rect 157 0 193 13)(font "Arial" (font_size 6)))
+	(text "rx_ch1_shk[1..0]" (rect 5 0 110 15)(font "Arial" ))
+	(pt 200 8)
+	(drawing
+		(line (pt 116 12)(pt 141 12))
+		(line (pt 116 4)(pt 141 4))
+		(line (pt 145 8)(pt 200 8))
+		(line (pt 116 12)(pt 116 4))
+		(line (pt 141 4)(pt 145 8))
+		(line (pt 141 12)(pt 145 8))
+	)
+	(text "VCC" (rect 160 7 184 20)(font "Arial" (font_size 6)))
+)
+(pin
+	(input)
+	(rect 40 192 224 208)
+	(text "INPUT" (rect 141 0 177 13)(font "Arial" (font_size 6)))
+	(text "shk_ch1[1..0]" (rect 5 0 91 15)(font "Arial" ))
+	(pt 184 8)
+	(drawing
+		(line (pt 100 12)(pt 125 12))
+		(line (pt 100 4)(pt 125 4))
+		(line (pt 129 8)(pt 184 8))
+		(line (pt 100 12)(pt 100 4))
+		(line (pt 125 4)(pt 129 8))
+		(line (pt 125 12)(pt 129 8))
+	)
+	(text "VCC" (rect 144 7 168 20)(font "Arial" (font_size 6)))
+)
+(pin
+	(input)
+	(rect 24 360 224 376)
+	(text "INPUT" (rect 157 0 193 13)(font "Arial" (font_size 6)))
+	(text "rx_ch2_shk[1..0]" (rect 5 0 110 15)(font "Arial" ))
+	(pt 200 8)
+	(drawing
+		(line (pt 116 12)(pt 141 12))
+		(line (pt 116 4)(pt 141 4))
+		(line (pt 145 8)(pt 200 8))
+		(line (pt 116 12)(pt 116 4))
+		(line (pt 141 4)(pt 145 8))
+		(line (pt 141 12)(pt 145 8))
+	)
+	(text "VCC" (rect 160 7 184 20)(font "Arial" (font_size 6)))
+)
+(pin
+	(input)
+	(rect 40 376 224 392)
+	(text "INPUT" (rect 141 0 177 13)(font "Arial" (font_size 6)))
+	(text "shk_ch2[1..0]" (rect 5 0 91 15)(font "Arial" ))
+	(pt 184 8)
+	(drawing
+		(line (pt 100 12)(pt 125 12))
+		(line (pt 100 4)(pt 125 4))
+		(line (pt 129 8)(pt 184 8))
+		(line (pt 100 12)(pt 100 4))
+		(line (pt 125 4)(pt 129 8))
+		(line (pt 125 12)(pt 129 8))
+	)
+	(text "VCC" (rect 144 7 168 20)(font "Arial" (font_size 6)))
+)
+(pin
+	(input)
+	(rect 16 608 216 624)
+	(text "INPUT" (rect 157 0 193 13)(font "Arial" (font_size 6)))
+	(text "rx_ch3_shk[1..0]" (rect 5 0 110 15)(font "Arial" ))
+	(pt 200 8)
+	(drawing
+		(line (pt 116 12)(pt 141 12))
+		(line (pt 116 4)(pt 141 4))
+		(line (pt 145 8)(pt 200 8))
+		(line (pt 116 12)(pt 116 4))
+		(line (pt 141 4)(pt 145 8))
+		(line (pt 141 12)(pt 145 8))
+	)
+	(text "VCC" (rect 160 7 184 20)(font "Arial" (font_size 6)))
+)
+(pin
+	(input)
+	(rect 32 624 216 640)
+	(text "INPUT" (rect 141 0 177 13)(font "Arial" (font_size 6)))
+	(text "shk_ch3[1..0]" (rect 5 0 91 15)(font "Arial" ))
+	(pt 184 8)
+	(drawing
+		(line (pt 100 12)(pt 125 12))
+		(line (pt 100 4)(pt 125 4))
+		(line (pt 129 8)(pt 184 8))
+		(line (pt 100 12)(pt 100 4))
+		(line (pt 125 4)(pt 129 8))
+		(line (pt 125 12)(pt 129 8))
+	)
+	(text "VCC" (rect 144 7 168 20)(font "Arial" (font_size 6)))
+)
+(pin
+	(input)
+	(rect 40 816 240 832)
+	(text "INPUT" (rect 157 0 193 13)(font "Arial" (font_size 6)))
+	(text "rx_ch4_shk[1..0]" (rect 5 0 110 15)(font "Arial" ))
+	(pt 200 8)
+	(drawing
+		(line (pt 116 12)(pt 141 12))
+		(line (pt 116 4)(pt 141 4))
+		(line (pt 145 8)(pt 200 8))
+		(line (pt 116 12)(pt 116 4))
+		(line (pt 141 4)(pt 145 8))
+		(line (pt 141 12)(pt 145 8))
+	)
+	(text "VCC" (rect 160 7 184 20)(font "Arial" (font_size 6)))
+)
+(pin
+	(input)
+	(rect 56 832 240 848)
+	(text "INPUT" (rect 141 0 177 13)(font "Arial" (font_size 6)))
+	(text "shk_ch4[1..0]" (rect 5 0 91 15)(font "Arial" ))
+	(pt 184 8)
+	(drawing
+		(line (pt 100 12)(pt 125 12))
+		(line (pt 100 4)(pt 125 4))
+		(line (pt 129 8)(pt 184 8))
+		(line (pt 100 12)(pt 100 4))
+		(line (pt 125 4)(pt 129 8))
+		(line (pt 125 12)(pt 129 8))
+	)
+	(text "VCC" (rect 144 7 168 20)(font "Arial" (font_size 6)))
+)
+(pin
+	(input)
+	(rect 56 144 224 160)
+	(text "INPUT" (rect 125 0 161 13)(font "Arial" (font_size 6)))
+	(text "clk8k" (rect 5 0 38 15)(font "Arial" ))
+	(pt 168 8)
+	(drawing
+		(line (pt 84 12)(pt 109 12))
+		(line (pt 84 4)(pt 109 4))
+		(line (pt 113 8)(pt 168 8))
+		(line (pt 84 12)(pt 84 4))
+		(line (pt 109 4)(pt 113 8))
+		(line (pt 109 12)(pt 113 8))
+	)
+	(text "VCC" (rect 128 7 152 20)(font "Arial" (font_size 6)))
+)
+(pin
+	(input)
+	(rect 56 160 224 176)
+	(text "INPUT" (rect 125 0 161 13)(font "Arial" (font_size 6)))
+	(text "b_type" (rect 5 0 47 15)(font "Arial" ))
+	(pt 168 8)
+	(drawing
+		(line (pt 84 12)(pt 109 12))
+		(line (pt 84 4)(pt 109 4))
+		(line (pt 113 8)(pt 168 8))
+		(line (pt 84 12)(pt 84 4))
+		(line (pt 109 4)(pt 113 8))
+		(line (pt 109 12)(pt 113 8))
+	)
+	(text "VCC" (rect 128 7 152 20)(font "Arial" (font_size 6)))
+)
+(pin
+	(output)
+	(rect 848 144 1024 160)
+	(text "OUTPUT" (rect 1 0 51 13)(font "Arial" (font_size 6)))
+	(text "CH1" (rect 90 0 119 15)(font "Arial" ))
+	(pt 0 8)
+	(drawing
+		(line (pt 0 8)(pt 52 8))
+		(line (pt 52 4)(pt 78 4))
+		(line (pt 52 12)(pt 78 12))
+		(line (pt 52 12)(pt 52 4))
+		(line (pt 78 4)(pt 82 8))
+		(line (pt 82 8)(pt 78 12))
+		(line (pt 78 12)(pt 82 8))
+	)
+	(annotation_block (location)(rect 976 160 1040 184))
+)
+(pin
+	(output)
+	(rect 848 328 1024 344)
+	(text "OUTPUT" (rect 1 0 51 13)(font "Arial" (font_size 6)))
+	(text "CH2" (rect 90 0 119 15)(font "Arial" ))
+	(pt 0 8)
+	(drawing
+		(line (pt 0 8)(pt 52 8))
+		(line (pt 52 4)(pt 78 4))
+		(line (pt 52 12)(pt 78 12))
+		(line (pt 52 12)(pt 52 4))
+		(line (pt 78 4)(pt 82 8))
+		(line (pt 82 8)(pt 78 12))
+		(line (pt 78 12)(pt 82 8))
+	)
+	(annotation_block (location)(rect 1752 160 1816 184))
+)
+(pin
+	(output)
+	(rect 840 576 1016 592)
+	(text "OUTPUT" (rect 1 0 51 13)(font "Arial" (font_size 6)))
+	(text "CH3" (rect 90 0 119 15)(font "Arial" ))
+	(pt 0 8)
+	(drawing
+		(line (pt 0 8)(pt 52 8))
+		(line (pt 52 4)(pt 78 4))
+		(line (pt 52 12)(pt 78 12))
+		(line (pt 52 12)(pt 52 4))
+		(line (pt 78 4)(pt 82 8))
+		(line (pt 82 8)(pt 78 12))
+		(line (pt 78 12)(pt 82 8))
+	)
+	(annotation_block (location)(rect 976 408 1040 432))
+)
+(pin
+	(output)
+	(rect 832 784 1008 800)
+	(text "OUTPUT" (rect 1 0 51 13)(font "Arial" (font_size 6)))
+	(text "CH4" (rect 90 0 119 15)(font "Arial" ))
+	(pt 0 8)
+	(drawing
+		(line (pt 0 8)(pt 52 8))
+		(line (pt 52 4)(pt 78 4))
+		(line (pt 52 12)(pt 78 12))
+		(line (pt 52 12)(pt 52 4))
+		(line (pt 78 4)(pt 82 8))
+		(line (pt 82 8)(pt 78 12))
+		(line (pt 78 12)(pt 82 8))
+	)
+	(annotation_block (location)(rect 1744 408 1808 432))
+)
+(symbol
+	(rect 352 120 552 248)
+	(text "checklinecutoff" (rect 5 0 101 15)(font "Arial" ))
+	(text "inst19" (rect 8 112 48 127)(font "Arial" ))
+	(port
+		(pt 0 80)
+		(input)
+		(text "shk_ch[1..0]" (rect 0 0 77 15)(font "Arial" ))
+		(text "shk_ch[1..0]" (rect 21 75 98 90)(font "Arial" ))
+		(line (pt 0 80)(pt 16 80)(line_width 3))
+	)
+	(port
+		(pt 0 64)
+		(input)
+		(text "rx_shk_ch[1..0]" (rect 0 0 96 15)(font "Arial" ))
+		(text "rx_shk_ch[1..0]" (rect 21 59 117 74)(font "Arial" ))
+		(line (pt 0 64)(pt 16 64)(line_width 3))
+	)
+	(port
+		(pt 0 48)
+		(input)
+		(text "btype" (rect 0 0 34 15)(font "Arial" ))
+		(text "btype" (rect 21 43 55 58)(font "Arial" ))
+		(line (pt 0 48)(pt 16 48))
+	)
+	(port
+		(pt 0 32)
+		(input)
+		(text "clk8k" (rect 0 0 33 15)(font "Arial" ))
+		(text "clk8k" (rect 21 27 54 42)(font "Arial" ))
+		(line (pt 0 32)(pt 16 32))
+	)
+	(port
+		(pt 200 32)
+		(output)
+		(text "enable" (rect 0 0 44 15)(font "Arial" ))
+		(text "enable" (rect 137 27 181 42)(font "Arial" ))
+		(line (pt 200 32)(pt 184 32))
+	)
+	(parameter
+		"SMCHECKING"
+		"0001"
+		""
+		(type "PARAMETER_UNSIGNED_BIN")	)
+	(parameter
+		"SM1SDELAY"
+		"0010"
+		""
+		(type "PARAMETER_UNSIGNED_BIN")	)
+	(parameter
+		"SMONHOOK"
+		"0100"
+		""
+		(type "PARAMETER_UNSIGNED_BIN")	)
+	(parameter
+		"SM2SWAIT"
+		"1000"
+		""
+		(type "PARAMETER_UNSIGNED_BIN")	)
+	(drawing
+		(rectangle (rect 16 16 184 112))
+	)
+	(annotation_block (parameter)(rect 552 32 792 120))
+)
+(symbol
+	(rect 352 552 552 680)
+	(text "checklinecutoff" (rect 5 0 101 15)(font "Arial" ))
+	(text "inst23" (rect 8 112 48 127)(font "Arial" ))
+	(port
+		(pt 0 80)
+		(input)
+		(text "shk_ch[1..0]" (rect 0 0 77 15)(font "Arial" ))
+		(text "shk_ch[1..0]" (rect 21 75 98 90)(font "Arial" ))
+		(line (pt 0 80)(pt 16 80)(line_width 3))
+	)
+	(port
+		(pt 0 64)
+		(input)
+		(text "rx_shk_ch[1..0]" (rect 0 0 96 15)(font "Arial" ))
+		(text "rx_shk_ch[1..0]" (rect 21 59 117 74)(font "Arial" ))
+		(line (pt 0 64)(pt 16 64)(line_width 3))
+	)
+	(port
+		(pt 0 48)
+		(input)
+		(text "btype" (rect 0 0 34 15)(font "Arial" ))
+		(text "btype" (rect 21 43 55 58)(font "Arial" ))
+		(line (pt 0 48)(pt 16 48))
+	)
+	(port
+		(pt 0 32)
+		(input)
+		(text "clk8k" (rect 0 0 33 15)(font "Arial" ))
+		(text "clk8k" (rect 21 27 54 42)(font "Arial" ))
+		(line (pt 0 32)(pt 16 32))
+	)
+	(port
+		(pt 200 32)
+		(output)
+		(text "enable" (rect 0 0 44 15)(font "Arial" ))
+		(text "enable" (rect 137 27 181 42)(font "Arial" ))
+		(line (pt 200 32)(pt 184 32))
+	)
+	(parameter
+		"SMCHECKING"
+		"0001"
+		""
+		(type "PARAMETER_UNSIGNED_BIN")	)
+	(parameter
+		"SM1SDELAY"
+		"0010"
+		""
+		(type "PARAMETER_UNSIGNED_BIN")	)
+	(parameter
+		"SMONHOOK"
+		"0100"
+		""
+		(type "PARAMETER_UNSIGNED_BIN")	)
+	(parameter
+		"SM2SWAIT"
+		"1000"
+		""
+		(type "PARAMETER_UNSIGNED_BIN")	)
+	(drawing
+		(rectangle (rect 16 16 184 112))
+	)
+	(annotation_block (parameter)(rect 552 456 792 552))
+)
+(symbol
+	(rect 352 304 552 432)
+	(text "checklinecutoff" (rect 5 0 101 15)(font "Arial" ))
+	(text "inst27" (rect 8 112 48 127)(font "Arial" ))
+	(port
+		(pt 0 80)
+		(input)
+		(text "shk_ch[1..0]" (rect 0 0 77 15)(font "Arial" ))
+		(text "shk_ch[1..0]" (rect 21 75 98 90)(font "Arial" ))
+		(line (pt 0 80)(pt 16 80)(line_width 3))
+	)
+	(port
+		(pt 0 64)
+		(input)
+		(text "rx_shk_ch[1..0]" (rect 0 0 96 15)(font "Arial" ))
+		(text "rx_shk_ch[1..0]" (rect 21 59 117 74)(font "Arial" ))
+		(line (pt 0 64)(pt 16 64)(line_width 3))
+	)
+	(port
+		(pt 0 48)
+		(input)
+		(text "btype" (rect 0 0 34 15)(font "Arial" ))
+		(text "btype" (rect 21 43 55 58)(font "Arial" ))
+		(line (pt 0 48)(pt 16 48))
+	)
+	(port
+		(pt 0 32)
+		(input)
+		(text "clk8k" (rect 0 0 33 15)(font "Arial" ))
+		(text "clk8k" (rect 21 27 54 42)(font "Arial" ))
+		(line (pt 0 32)(pt 16 32))
+	)
+	(port
+		(pt 200 32)
+		(output)
+		(text "enable" (rect 0 0 44 15)(font "Arial" ))
+		(text "enable" (rect 137 27 181 42)(font "Arial" ))
+		(line (pt 200 32)(pt 184 32))
+	)
+	(parameter
+		"SMCHECKING"
+		"0001"
+		""
+		(type "PARAMETER_UNSIGNED_BIN")	)
+	(parameter
+		"SM1SDELAY"
+		"0010"
+		""
+		(type "PARAMETER_UNSIGNED_BIN")	)
+	(parameter
+		"SMONHOOK"
+		"0100"
+		""
+		(type "PARAMETER_UNSIGNED_BIN")	)
+	(parameter
+		"SM2SWAIT"
+		"1000"
+		""
+		(type "PARAMETER_UNSIGNED_BIN")	)
+	(drawing
+		(rectangle (rect 16 16 184 112))
+	)
+	(annotation_block (parameter)(rect 552 224 792 304))
+)
+(symbol
+	(rect 360 760 560 888)
+	(text "checklinecutoff" (rect 5 0 101 15)(font "Arial" ))
+	(text "inst28" (rect 8 112 48 127)(font "Arial" ))
+	(port
+		(pt 0 80)
+		(input)
+		(text "shk_ch[1..0]" (rect 0 0 77 15)(font "Arial" ))
+		(text "shk_ch[1..0]" (rect 21 75 98 90)(font "Arial" ))
+		(line (pt 0 80)(pt 16 80)(line_width 3))
+	)
+	(port
+		(pt 0 64)
+		(input)
+		(text "rx_shk_ch[1..0]" (rect 0 0 96 15)(font "Arial" ))
+		(text "rx_shk_ch[1..0]" (rect 21 59 117 74)(font "Arial" ))
+		(line (pt 0 64)(pt 16 64)(line_width 3))
+	)
+	(port
+		(pt 0 48)
+		(input)
+		(text "btype" (rect 0 0 34 15)(font "Arial" ))
+		(text "btype" (rect 21 43 55 58)(font "Arial" ))
+		(line (pt 0 48)(pt 16 48))
+	)
+	(port
+		(pt 0 32)
+		(input)
+		(text "clk8k" (rect 0 0 33 15)(font "Arial" ))
+		(text "clk8k" (rect 21 27 54 42)(font "Arial" ))
+		(line (pt 0 32)(pt 16 32))
+	)
+	(port
+		(pt 200 32)
+		(output)
+		(text "enable" (rect 0 0 44 15)(font "Arial" ))
+		(text "enable" (rect 137 27 181 42)(font "Arial" ))
+		(line (pt 200 32)(pt 184 32))
+	)
+	(parameter
+		"SMCHECKING"
+		"0001"
+		""
+		(type "PARAMETER_UNSIGNED_BIN")	)
+	(parameter
+		"SM1SDELAY"
+		"0010"
+		""
+		(type "PARAMETER_UNSIGNED_BIN")	)
+	(parameter
+		"SMONHOOK"
+		"0100"
+		""
+		(type "PARAMETER_UNSIGNED_BIN")	)
+	(parameter
+		"SM2SWAIT"
+		"1000"
+		""
+		(type "PARAMETER_UNSIGNED_BIN")	)
+	(drawing
+		(rectangle (rect 16 16 184 112))
+	)
+	(annotation_block (parameter)(rect 560 672 800 768))
+)
+(connector
+	(pt 224 368)
+	(pt 352 368)
+	(bus)
+)
+(connector
+	(pt 224 384)
+	(pt 352 384)
+	(bus)
+)
+(connector
+	(text "<<__$DEF_ALIAS3178>>" (rect 234 168 399 183)(font "Arial" )(invisible))
+	(pt 352 184)
+	(pt 224 184)
+	(bus)
+)
+(connector
+	(text "<<__$DEF_ALIAS3180>>" (rect 234 184 399 199)(font "Arial" )(invisible))
+	(pt 224 200)
+	(pt 352 200)
+	(bus)
+)
+(connector
+	(text "<<__$DEF_ALIAS3197>>" (rect 226 600 391 615)(font "Arial" )(invisible))
+	(pt 216 616)
+	(pt 352 616)
+	(bus)
+)
+(connector
+	(text "<<__$DEF_ALIAS3199>>" (rect 226 616 391 631)(font "Arial" )(invisible))
+	(pt 216 632)
+	(pt 352 632)
+	(bus)
+)
+(connector
+	(text "<<__$DEF_ALIAS3201>>" (rect 274 808 439 823)(font "Arial" )(invisible))
+	(pt 240 824)
+	(pt 360 824)
+	(bus)
+)
+(connector
+	(text "<<__$DEF_ALIAS3203>>" (rect 274 824 439 839)(font "Arial" )(invisible))
+	(pt 240 840)
+	(pt 360 840)
+	(bus)
+)
+(connector
+	(text "<<__$DEF_ALIAS3209>>" (rect 314 320 479 335)(font "Arial" )(invisible))
+	(pt 352 336)
+	(pt 296 336)
+)
+(connector
+	(text "<<__$DEF_ALIAS3216>>" (rect 322 560 487 575)(font "Arial" )(invisible))
+	(pt 352 584)
+	(pt 296 584)
+)
+(connector
+	(text "<<__$DEF_ALIAS3335>>" (rect 266 776 431 791)(font "Arial" )(invisible))
+	(pt 360 792)
+	(pt 296 792)
+)
+(connector
+	(pt 224 152)
+	(pt 296 152)
+)
+(connector
+	(text "<<__$DEF_ALIAS3205>>" (rect 258 136 423 151)(font "Arial" )(invisible))
+	(pt 296 152)
+	(pt 352 152)
+)
+(connector
+	(pt 296 152)
+	(pt 296 336)
+)
+(connector
+	(pt 296 336)
+	(pt 296 584)
+)
+(connector
+	(pt 296 584)
+	(pt 296 792)
+)
+(connector
+	(text "<<__$DEF_ALIAS3211>>" (rect 282 336 447 351)(font "Arial" )(invisible))
+	(pt 352 352)
+	(pt 272 352)
+)
+(connector
+	(text "<<__$DEF_ALIAS3345>>" (rect 282 584 447 599)(font "Arial" )(invisible))
+	(pt 352 600)
+	(pt 272 600)
+)
+(connector
+	(text "<<__$DEF_ALIAS3343>>" (rect 258 792 423 807)(font "Arial" )(invisible))
+	(pt 360 808)
+	(pt 272 808)
+)
+(connector
+	(pt 224 168)
+	(pt 272 168)
+)
+(connector
+	(text "<<__$DEF_ALIAS3207>>" (rect 258 152 423 167)(font "Arial" )(invisible))
+	(pt 272 168)
+	(pt 352 168)
+)
+(connector
+	(pt 272 168)
+	(pt 272 352)
+)
+(connector
+	(pt 272 352)
+	(pt 272 600)
+)
+(connector
+	(pt 272 600)
+	(pt 272 808)
+)
+(connector
+	(pt 552 152)
+	(pt 848 152)
+)
+(connector
+	(pt 552 336)
+	(pt 848 336)
+)
+(connector
+	(pt 552 584)
+	(pt 840 584)
+)
+(connector
+	(text "cutoff4" (rect 786 776 828 791)(font "Arial" ))
+	(pt 560 792)
+	(pt 832 792)
+)
+(junction (pt 296 336))
+(junction (pt 296 152))
+(junction (pt 296 584))
+(junction (pt 272 352))
+(junction (pt 272 168))
+(junction (pt 272 600))

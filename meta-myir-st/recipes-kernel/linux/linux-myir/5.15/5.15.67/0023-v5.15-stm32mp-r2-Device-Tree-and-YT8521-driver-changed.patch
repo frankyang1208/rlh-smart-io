@@ -1,0 +1,2652 @@
+From 85df2356ac28470fd3c0089788ac49e0cda1d370 Mon Sep 17 00:00:00 2001
+From: Frank Yang <yangkehai@hotmail.com>
+Date: Tue, 2 Sep 2025 15:39:07 -0700
+Subject: [PATCH] Changed kernel compressed method
+
+
+diff --git a/arch/arm/boot/dts/myb-stm32mp13-pinctrl.dtsi b/arch/arm/boot/dts/myb-stm32mp13-pinctrl.dtsi
+index bf80fd40fc6e..576d44a616e7 100755
+--- a/arch/arm/boot/dts/myb-stm32mp13-pinctrl.dtsi
++++ b/arch/arm/boot/dts/myb-stm32mp13-pinctrl.dtsi
+@@ -14,37 +14,37 @@ pins {
+ 		};
+ 	};
+ 
+-	dcmiapp_pins_mx:dcmi_pins_mx{
+-		pins {
+-			pinmux = <STM32_PINMUX('A', 9, AF13)>, /* DCMPIPP_D0 */
+-				<STM32_PINMUX('D', 0, AF13)>, 	 /* DCMPIPP_D1 */
+-				<STM32_PINMUX('H', 14, AF13)>, 	 /* DCMPIPP_D2*/
+-				<STM32_PINMUX('E', 4, AF13)>, 	 /* DCMPIPP_D3 */
+-				<STM32_PINMUX('E', 13, AF13)>, 	 /* DCMPIPP_D4 */
+-				<STM32_PINMUX('D', 3, AF13)>, 	 /* DCMPIPP_D5 */
+-				<STM32_PINMUX('B', 8, AF13)>, 	 /* DCMPIPP_D6 */
+-				<STM32_PINMUX('E', 9, AF13)>, 	 /* DCMPIPP_D7 */
+-				<STM32_PINMUX('B', 7, AF14)>, 	 /* DCMPIPP_PIXCLK */
+-				<STM32_PINMUX('G', 9, AF13)>, 	 /* DCMPIPP_VSYNC */
+-				<STM32_PINMUX('H', 8, AF13)>; 	 /* DCMPIPP_HSYNC */
+-		};
+-	};
+-
+-	dcmiapp_sleep_pins_mx:dcmi_sleep_pins_mx{
+-		pins {
+-			pinmux = <STM32_PINMUX('A', 9, ANALOG)>, /* DCMPIPP_D0 */
+-				<STM32_PINMUX('D', 0, ANALOG)>, 	 /* DCMPIPP_D1 */
+-				<STM32_PINMUX('H', 14, ANALOG)>, 	 /* DCMPIPP_D2*/
+-				<STM32_PINMUX('E', 4, ANALOG)>, 	 /* DCMPIPP_D3 */
+-				<STM32_PINMUX('E', 13, ANALOG)>, 	 /* DCMPIPP_D4 */
+-				<STM32_PINMUX('D', 3, ANALOG)>, 	 /* DCMPIPP_D5 */
+-				<STM32_PINMUX('B', 8, ANALOG)>, 	 /* DCMPIPP_D6 */
+-				<STM32_PINMUX('E', 9, ANALOG)>, 	 /* DCMPIPP_D7 */
+-				<STM32_PINMUX('B', 7, ANALOG)>, 	 /* DCMPIPP_PIXCLK */
+-				<STM32_PINMUX('G', 9, ANALOG)>, 	 /* DCMPIPP_VS */
+-				<STM32_PINMUX('H', 8, ANALOG)>; 	 /* DCMPIPP_HS */
+-		};
+-	};
++	//dcmiapp_pins_mx:dcmi_pins_mx{
++	//	pins {
++	//		pinmux = <STM32_PINMUX('A', 9, AF13)>, /* DCMPIPP_D0 */
++	//			<STM32_PINMUX('D', 0, AF13)>, 	 /* DCMPIPP_D1 */
++	//			<STM32_PINMUX('H', 14, AF13)>, 	 /* DCMPIPP_D2*/
++	//			<STM32_PINMUX('E', 4, AF13)>, 	 /* DCMPIPP_D3 */
++	//			<STM32_PINMUX('E', 13, AF13)>, 	 /* DCMPIPP_D4 */
++	//			<STM32_PINMUX('D', 3, AF13)>, 	 /* DCMPIPP_D5 */
++	//			<STM32_PINMUX('B', 8, AF13)>, 	 /* DCMPIPP_D6 */
++	//			<STM32_PINMUX('E', 9, AF13)>, 	 /* DCMPIPP_D7 */
++	//			<STM32_PINMUX('B', 7, AF14)>, 	 /* DCMPIPP_PIXCLK */
++	//			<STM32_PINMUX('G', 9, AF13)>, 	 /* DCMPIPP_VSYNC */
++	//			<STM32_PINMUX('H', 8, AF13)>; 	 /* DCMPIPP_HSYNC */
++	//	};
++	//};
++
++	//dcmiapp_sleep_pins_mx:dcmi_sleep_pins_mx{
++	//	pins {
++	//		pinmux = <STM32_PINMUX('A', 9, ANALOG)>, /* DCMPIPP_D0 */
++	//			<STM32_PINMUX('D', 0, ANALOG)>, 	 /* DCMPIPP_D1 */
++	//			<STM32_PINMUX('H', 14, ANALOG)>, 	 /* DCMPIPP_D2*/
++	//			<STM32_PINMUX('E', 4, ANALOG)>, 	 /* DCMPIPP_D3 */
++	//			<STM32_PINMUX('E', 13, ANALOG)>, 	 /* DCMPIPP_D4 */
++	//			<STM32_PINMUX('D', 3, ANALOG)>, 	 /* DCMPIPP_D5 */
++	//			<STM32_PINMUX('B', 8, ANALOG)>, 	 /* DCMPIPP_D6 */
++	//			<STM32_PINMUX('E', 9, ANALOG)>, 	 /* DCMPIPP_D7 */
++	//			<STM32_PINMUX('B', 7, ANALOG)>, 	 /* DCMPIPP_PIXCLK */
++	//			<STM32_PINMUX('G', 9, ANALOG)>, 	 /* DCMPIPP_VS */
++	//			<STM32_PINMUX('H', 8, ANALOG)>; 	 /* DCMPIPP_HS */
++	//	};
++	//};
+ 
+ 	eth1_rgmii_pins_a: eth1_mx-0 {
+ 		pins1 {
+@@ -166,78 +166,81 @@ pins {
+ 			};
+ 	};
+ 
+-	ltdc_pins_a: ltdc-0 {
+-		pins {
+-			pinmux = <STM32_PINMUX('D',  9, AF13)>, /* LCD_CLK */
+-					<STM32_PINMUX('E',  1, AF9)>, /* LCD_HSYNC */
+-					<STM32_PINMUX('G',  4, AF11)>, /* LCD_VSYNC */
+-					<STM32_PINMUX('H',  9, AF11)>, /* LCD_DE */
+-					<STM32_PINMUX('D',  5, AF13)>,  /* LCD_B0 */
+-					<STM32_PINMUX('E',  0, AF11)>,  /* LCD_B1 */
+-					<STM32_PINMUX('D',  10, AF14)>, /* LCD_B2 */
+-					<STM32_PINMUX('E',  7, AF13)>,  /* LCD_B3 */
+-					<STM32_PINMUX('G',  15, AF11)>, /* LCD_B4 */
+-					<STM32_PINMUX('D',  15, AF14)>, /* LCD_B5 */
+-					<STM32_PINMUX('D',  1, AF11)>,  /* LCD_B6 */
+-					<STM32_PINMUX('E',  15, AF14)>, /* LCD_B7 */
+-					<STM32_PINMUX('E',  11, AF9)>,   /* LCD_R0 */
+-					<STM32_PINMUX('G',  7, AF11)>,   /* LCD_R1 */
+-					<STM32_PINMUX('H',  10, AF14)>,  /* LCD_R2 */
+-					<STM32_PINMUX('B',  12, AF13)>,  /* LCD_R3 */
+-					<STM32_PINMUX('D',  14, AF14)>,  /* LCD_R4 */
+-					<STM32_PINMUX('F',  5, AF14)>,   /* LCD_R5 */
+-					<STM32_PINMUX('D',  4, AF14)>,   /* LCD_R6 */
+-					<STM32_PINMUX('D',  11, AF11)>,  /* LCD_R7 */
+-					<STM32_PINMUX('E', 14, AF14)>,   /* LCD_G0 */
+-					<STM32_PINMUX('F', 1, AF14)>,   /* LCD_G1 */
+-					<STM32_PINMUX('H', 13, AF14)>,   /* LCD_G2 */
+-					<STM32_PINMUX('F', 3, AF14)>,   /* LCD_G3 */
+-					<STM32_PINMUX('F', 2, AF13)>,   /* LCD_G4 */
+-					<STM32_PINMUX('G', 0, AF14)>,   /* LCD_G5 */
+-					<STM32_PINMUX('E', 12, AF14)>,   /* LCD_G6 */
+-					<STM32_PINMUX('A', 15, AF11)>;   /* LCD_G7 */
+-			bias-disable;
+-			drive-push-pull;
+-			slew-rate = <1>;
+-		};
+-	};
+ 
+-	ltdc_sleep_pins_a: ltdc-sleep-0 {
+-		pins {
+-			pinmux =    <STM32_PINMUX('D',  9, ANALOG)>, /* LCD_CLK */
+-						<STM32_PINMUX('E',  1, ANALOG)>, /* LCD_HSYNC */
+-						<STM32_PINMUX('G',  4, ANALOG)>, /* LCD_VSYNC */
+-						<STM32_PINMUX('H',  9, ANALOG)>, /* LCD_DE */
+-						<STM32_PINMUX('D',  5, ANALOG)>,  /* LCD_B0 */
+-						<STM32_PINMUX('E',  0, ANALOG)>,  /* LCD_B1 */
+-						<STM32_PINMUX('D',  10, ANALOG)>, /* LCD_B2 */
+-						<STM32_PINMUX('E',  7, ANALOG)>,  /* LCD_B3 */
+-						<STM32_PINMUX('G',  15, ANALOG)>, /* LCD_B4 */
+-						<STM32_PINMUX('D',  15, ANALOG)>, /* LCD_B5 */
+-						<STM32_PINMUX('D',  1, ANALOG)>,  /* LCD_B6 */
+-						<STM32_PINMUX('E',  15, ANALOG)>, /* LCD_B7 */
+-						<STM32_PINMUX('G',  7, ANALOG)>,   /* LCD_R1 */
+-						<STM32_PINMUX('H',  10, ANALOG)>,  /* LCD_R2 */
+-						<STM32_PINMUX('B',  12, ANALOG)>,  /* LCD_R3 */
+-						<STM32_PINMUX('D',  14, ANALOG)>,  /* LCD_R4 */
+-						<STM32_PINMUX('F',  5, ANALOG)>,   /* LCD_R5 */
+-						<STM32_PINMUX('D',  4, ANALOG)>,   /* LCD_R6 */
+-						<STM32_PINMUX('D',  11, ANALOG)>,  /* LCD_R7 */
+-						<STM32_PINMUX('E', 14, ANALOG)>,   /* LCD_G0 */
+-						<STM32_PINMUX('F', 1, ANALOG)>,    /* LCD_G1 */
+-						<STM32_PINMUX('H', 13, ANALOG)>,   /* LCD_G2 */
+-						<STM32_PINMUX('F', 3, ANALOG)>,    /* LCD_G3 */
+-						<STM32_PINMUX('F', 2, ANALOG)>,    /* LCD_G4 */
+-						<STM32_PINMUX('G', 0, ANALOG)>,    /* LCD_G5 */
+-						<STM32_PINMUX('E', 12, ANALOG)>,   /* LCD_G6 */
+-						<STM32_PINMUX('A', 15, ANALOG)>;   /* LCD_G7 */
+-					         bias-disable;
+-                                                drive-push-pull;
+-                                                slew-rate = <1>;
+-		};
+-	};
++	//ltdc_pins_a: ltdc-0 {
++	//	pins {
++	//		pinmux = <STM32_PINMUX('D',  9, AF13)>, /* LCD_CLK */
++	//				<STM32_PINMUX('E',  1, AF9)>, /* LCD_HSYNC */
++	//				<STM32_PINMUX('G',  4, AF11)>, /* LCD_VSYNC */
++	//				<STM32_PINMUX('H',  9, AF11)>, /* LCD_DE */
++	//				<STM32_PINMUX('D',  5, AF13)>,  /* LCD_B0 */
++	//				<STM32_PINMUX('E',  0, AF11)>,  /* LCD_B1 */
++	//				<STM32_PINMUX('D',  10, AF14)>, /* LCD_B2 */
++	//				<STM32_PINMUX('E',  7, AF13)>,  /* LCD_B3 */
++	//				<STM32_PINMUX('G',  15, AF11)>, /* LCD_B4 */
++	//				<STM32_PINMUX('D',  15, AF14)>, /* LCD_B5 */
++	//				<STM32_PINMUX('D',  1, AF11)>,  /* LCD_B6 */
++	//				<STM32_PINMUX('E',  15, AF14)>, /* LCD_B7 */
++	//				<STM32_PINMUX('E',  11, AF9)>,   /* LCD_R0 */
++	//				<STM32_PINMUX('G',  7, AF11)>,   /* LCD_R1 */
++	//				<STM32_PINMUX('H',  10, AF14)>,  /* LCD_R2 */
++	//				<STM32_PINMUX('B',  12, AF13)>,  /* LCD_R3 */
++	//				<STM32_PINMUX('D',  14, AF14)>,  /* LCD_R4 */
++	//				<STM32_PINMUX('F',  5, AF14)>,   /* LCD_R5 */
++	//				<STM32_PINMUX('D',  4, AF14)>,   /* LCD_R6 */
++	//				<STM32_PINMUX('D',  11, AF11)>,  /* LCD_R7 */
++	//				<STM32_PINMUX('E', 14, AF14)>,   /* LCD_G0 */
++	//				<STM32_PINMUX('F', 1, AF14)>,   /* LCD_G1 */
++	//				<STM32_PINMUX('H', 13, AF14)>,   /* LCD_G2 */
++	//				<STM32_PINMUX('F', 3, AF14)>,   /* LCD_G3 */
++	//				<STM32_PINMUX('F', 2, AF13)>,   /* LCD_G4 */
++	//				<STM32_PINMUX('G', 0, AF14)>,   /* LCD_G5 */
++	//				<STM32_PINMUX('E', 12, AF14)>,   /* LCD_G6 */
++	//				<STM32_PINMUX('A', 15, AF11)>;   /* LCD_G7 */
++	//		bias-disable;
++	//		drive-push-pull;
++	//		slew-rate = <1>;
++	//	};
++	//};
++	
++	
+ 
+-	m_can2_pins_a: m-can2-0 {
++	//ltdc_sleep_pins_a: ltdc-sleep-0 {
++	//	pins {
++	//		pinmux =    <STM32_PINMUX('D',  9, ANALOG)>, /* LCD_CLK */
++	//					<STM32_PINMUX('E',  1, ANALOG)>, /* LCD_HSYNC */
++	//					<STM32_PINMUX('G',  4, ANALOG)>, /* LCD_VSYNC */
++	//					<STM32_PINMUX('H',  9, ANALOG)>, /* LCD_DE */
++	//					<STM32_PINMUX('D',  5, ANALOG)>,  /* LCD_B0 */
++	//					<STM32_PINMUX('E',  0, ANALOG)>,  /* LCD_B1 */
++	//					<STM32_PINMUX('D',  10, ANALOG)>, /* LCD_B2 */
++	//					<STM32_PINMUX('E',  7, ANALOG)>,  /* LCD_B3 */
++	//					<STM32_PINMUX('G',  15, ANALOG)>, /* LCD_B4 */
++	//					<STM32_PINMUX('D',  15, ANALOG)>, /* LCD_B5 */
++	//					<STM32_PINMUX('D',  1, ANALOG)>,  /* LCD_B6 */
++	//					<STM32_PINMUX('E',  15, ANALOG)>, /* LCD_B7 */
++	//					<STM32_PINMUX('G',  7, ANALOG)>,   /* LCD_R1 */
++	//					<STM32_PINMUX('H',  10, ANALOG)>,  /* LCD_R2 */
++	//					<STM32_PINMUX('B',  12, ANALOG)>,  /* LCD_R3 */
++	//					<STM32_PINMUX('D',  14, ANALOG)>,  /* LCD_R4 */
++	//					<STM32_PINMUX('F',  5, ANALOG)>,   /* LCD_R5 */
++	//					<STM32_PINMUX('D',  4, ANALOG)>,   /* LCD_R6 */
++	//					<STM32_PINMUX('D',  11, ANALOG)>,  /* LCD_R7 */
++	//					<STM32_PINMUX('E', 14, ANALOG)>,   /* LCD_G0 */
++	//					<STM32_PINMUX('F', 1, ANALOG)>,    /* LCD_G1 */
++	//					<STM32_PINMUX('H', 13, ANALOG)>,   /* LCD_G2 */
++	//					<STM32_PINMUX('F', 3, ANALOG)>,    /* LCD_G3 */
++	//					<STM32_PINMUX('F', 2, ANALOG)>,    /* LCD_G4 */
++	//					<STM32_PINMUX('G', 0, ANALOG)>,    /* LCD_G5 */
++	//					<STM32_PINMUX('E', 12, ANALOG)>,   /* LCD_G6 */
++	//					<STM32_PINMUX('A', 15, ANALOG)>;   /* LCD_G7 */
++	//				         bias-disable;
++        //                                      drive-push-pull;
++        //                                        slew-rate = <1>;
++	//	};
++	//};
++	
++ 	m_can2_pins_a: m-can2-0 {
+ 		pins1 {
+ 			pinmux = <STM32_PINMUX('B', 13, AF9)>; /* CAN2_TX */
+ 			slew-rate = <1>;
+@@ -285,56 +288,56 @@ pins {
+ 		};
+ 	};
+ 
+-	sdmmc1_b4_pins_a: sdmmc1-b4-0 {
+-		pins {
+-			pinmux = <STM32_PINMUX('C', 8, AF12)>, /* SDMMC1_D0 */
+-				 <STM32_PINMUX('C', 9, AF12)>, /* SDMMC1_D1 */
+-				 <STM32_PINMUX('C', 10, AF12)>, /* SDMMC1_D2 */
+-				 <STM32_PINMUX('C', 11, AF12)>, /* SDMMC1_D3 */
+-				 <STM32_PINMUX('D', 2, AF12)>; /* SDMMC1_CMD */
+-			slew-rate = <1>;
+-			drive-push-pull;
+-			bias-disable;
+-		};
+-	};
+-
+-	sdmmc1_b4_od_pins_a: sdmmc1-b4-od-0 {
+-		pins1 {
+-			pinmux = <STM32_PINMUX('C', 8, AF12)>, /* SDMMC1_D0 */
+-				 <STM32_PINMUX('C', 9, AF12)>, /* SDMMC1_D1 */
+-				 <STM32_PINMUX('C', 10, AF12)>, /* SDMMC1_D2 */
+-				 <STM32_PINMUX('C', 11, AF12)>; /* SDMMC1_D3 */
+-			slew-rate = <1>;
+-			drive-push-pull;
+-			bias-disable;
+-		};
+-		pins2 {
+-			pinmux = <STM32_PINMUX('D', 2, AF12)>; /* SDMMC1_CMD */
+-			slew-rate = <1>;
+-			drive-open-drain;
+-			bias-disable;
+-		};
+-	};
+-
+-	sdmmc1_b4_sleep_pins_a: sdmmc1-b4-sleep-0 {
+-		pins {
+-			pinmux = <STM32_PINMUX('C', 8, ANALOG)>, /* SDMMC1_D0 */
+-				 <STM32_PINMUX('C', 9, ANALOG)>, /* SDMMC1_D1 */
+-				 <STM32_PINMUX('C', 10, ANALOG)>, /* SDMMC1_D2 */
+-				 <STM32_PINMUX('C', 11, ANALOG)>, /* SDMMC1_D3 */
+-				 <STM32_PINMUX('C', 12, ANALOG)>, /* SDMMC1_CK */
+-				 <STM32_PINMUX('D', 2, ANALOG)>; /* SDMMC1_CMD */
+-		};
+-	};
+-
+-	sdmmc1_clk_pins_a: sdmmc1-clk-0 {
+-		pins {
+-			pinmux = <STM32_PINMUX('C', 12, AF12)>; /* SDMMC1_CK */
+-			slew-rate = <1>;
+-			drive-push-pull;
+-			bias-disable;
+-		};
+-	};
++	//sdmmc1_b4_pins_a: sdmmc1-b4-0 {
++	//	pins {
++	//		pinmux = <STM32_PINMUX('C', 8, AF12)>, /* SDMMC1_D0 */
++	//			 <STM32_PINMUX('C', 9, AF12)>, /* SDMMC1_D1 */
++	//			 <STM32_PINMUX('C', 10, AF12)>, /* SDMMC1_D2 */
++	//			 <STM32_PINMUX('C', 11, AF12)>, /* SDMMC1_D3 */
++	//			 <STM32_PINMUX('D', 2, AF12)>; /* SDMMC1_CMD */
++	//		slew-rate = <1>;
++	//		drive-push-pull;
++	//		bias-disable;
++	//	};
++	//};
++
++	//sdmmc1_b4_od_pins_a: sdmmc1-b4-od-0 {
++	//	pins1 {
++	//		pinmux = <STM32_PINMUX('C', 8, AF12)>, /* SDMMC1_D0 */
++	//			 <STM32_PINMUX('C', 9, AF12)>, /* SDMMC1_D1 */
++	//			 <STM32_PINMUX('C', 10, AF12)>, /* SDMMC1_D2 */
++	//			 <STM32_PINMUX('C', 11, AF12)>; /* SDMMC1_D3 */
++	//		slew-rate = <1>;
++	//		drive-push-pull;
++	//		bias-disable;
++	//	};
++	//	pins2 {
++	//		pinmux = <STM32_PINMUX('D', 2, AF12)>; /* SDMMC1_CMD */
++	//		slew-rate = <1>;
++	//		drive-open-drain;
++	//		bias-disable;
++	//	};
++	//};
++
++	//sdmmc1_b4_sleep_pins_a: sdmmc1-b4-sleep-0 {
++	//	pins {
++	//		pinmux = <STM32_PINMUX('C', 8, ANALOG)>, /* SDMMC1_D0 */
++	//			 <STM32_PINMUX('C', 9, ANALOG)>, /* SDMMC1_D1 */
++	//			 <STM32_PINMUX('C', 10, ANALOG)>, /* SDMMC1_D2 */
++	//			 <STM32_PINMUX('C', 11, ANALOG)>, /* SDMMC1_D3 */
++	//			 <STM32_PINMUX('C', 12, ANALOG)>, /* SDMMC1_CK */
++	//			 <STM32_PINMUX('D', 2, ANALOG)>; /* SDMMC1_CMD */
++	//	};
++	//};
++
++	//sdmmc1_clk_pins_a: sdmmc1-clk-0 {
++	//	pins {
++	//		pinmux = <STM32_PINMUX('C', 12, AF12)>; /* SDMMC1_CK */
++	//		slew-rate = <1>;
++	//		drive-push-pull;
++	//		bias-disable;
++	//	};
++	//};
+ 
+ 	sdmmc2_b4_pins_a: sdmmc2-b4-0 {
+ 		pins {
+@@ -406,35 +409,35 @@ pins {
+ 		};
+ 	};
+ 
+-	uart7_pins_a: uart7-0 {
+-		pins1 {
+-			pinmux = <STM32_PINMUX('E', 8, AF7)>; /* UART7_TX */
+-			bias-disable;
+-			drive-push-pull;
+-			slew-rate = <0>;
+-		};
+-		pins2 {
+-			pinmux = <STM32_PINMUX('E', 10, AF7)>; /* UART7_RX */
+-			bias-disable;
+-		};
+-	};
+-
+-	uart7_idle_pins_a: uart7-idle-0 {
+-		pins1 {
+-			pinmux = <STM32_PINMUX('E', 8, ANALOG)>; /* UART7_TX */
+-		};
+-		pins2 {
+-			pinmux = <STM32_PINMUX('E', 10, AF7)>; /* UART7_RX */
+-			bias-disable;
+-		};
+-	};
+-
+-	uart7_sleep_pins_a: uart7-sleep-0 {
+-		pins {
+-			pinmux = <STM32_PINMUX('E', 8, ANALOG)>, /* UART7_TX */
+-				 <STM32_PINMUX('E', 10, ANALOG)>; /* UART7_RX */
+-		};
+-	};
++	//uart7_pins_a: uart7-0 {
++	//	pins1 {
++	//		pinmux = <STM32_PINMUX('E', 8, AF7)>; /* UART7_TX */
++	//		bias-disable;
++	//		drive-push-pull;
++	//		slew-rate = <0>;
++	//	};
++	//	pins2 {
++	//		pinmux = <STM32_PINMUX('E', 10, AF7)>; /* UART7_RX */
++	//		bias-disable;
++	//	};
++	//};
++
++	//uart7_idle_pins_a: uart7-idle-0 {
++	//	pins1 {
++	//		pinmux = <STM32_PINMUX('E', 8, ANALOG)>; /* UART7_TX */
++	//	};
++	//	pins2 {
++	//		pinmux = <STM32_PINMUX('E', 10, AF7)>; /* UART7_RX */
++	//		bias-disable;
++	//	};
++	//};
++
++	//uart7_sleep_pins_a: uart7-sleep-0 {
++	//	pins {
++	//		pinmux = <STM32_PINMUX('E', 8, ANALOG)>, /* UART7_TX */
++	//			 <STM32_PINMUX('E', 10, ANALOG)>; /* UART7_RX */
++	//	};
++	//};
+ 
+ 	uart4_pins_a: uart4-0 {
+ 		pins1 {
+@@ -496,58 +499,58 @@ pins2 {
+ 			};
+ 	};
+ 
+-	uart8_pins_a: uart8-0 {
+-		pins1 {
+-			pinmux = <STM32_PINMUX('E', 1, AF8)>; /* UART8_TX */
+-			bias-disable;
+-			drive-push-pull;
+-			slew-rate = <0>;
+-		};
+-		pins2 {
+-			pinmux = <STM32_PINMUX('F', 9, AF8)>; /* UART8_RX */
+-			bias-pull-up;
+-		};
+-	};
+-
+-	uart8_idle_pins_a: uart8-idle-0 {
+-		pins1 {
+-			pinmux = <STM32_PINMUX('E', 1, ANALOG)>; /* UART8_TX */
+-		};
+-		pins2 {
+-			pinmux = <STM32_PINMUX('F', 9, AF8)>; /* UART8_RX */
+-			bias-pull-up;
+-		};
+-	};
+-
+-	uart8_sleep_pins_a: uart8-sleep-0 {
+-		pins {
+-			pinmux = <STM32_PINMUX('E', 1, ANALOG)>, /* UART8_TX */
+-				 <STM32_PINMUX('F', 9, ANALOG)>; /* UART8_RX */
+-		};
+-	};
+-
+-	i2s1_pins_a: i2s1_mx-0 {
+-		pins {
+-			pinmux = <STM32_PINMUX('A', 3, AF5)>, /* I2S1_SDO */
+-					<STM32_PINMUX('A', 4, AF5)>, /* I2S1_WS */
+-					<STM32_PINMUX('A', 6, AF5)>, /* I2S1_SDI */
+-					<STM32_PINMUX('C', 0, AF5)>, /* I2S1_MCK */
+-					<STM32_PINMUX('C', 3, AF6)>; /* I2S1_CK */
+-			bias-disable;
+-			drive-push-pull;
+-			slew-rate = <1>;
+-		};
+-	};
+-
+-	i2s1_pins_sleep_a: i2s1_sleep_mx-0 {
+-		pins {
+-			pinmux = <STM32_PINMUX('A', 3, ANALOG)>, /* I2S1_SDO */
+-					<STM32_PINMUX('A', 4, ANALOG)>, /* I2S1_WS */
+-					<STM32_PINMUX('A', 6, ANALOG)>, /* I2S1_SDI */
+-					<STM32_PINMUX('C', 0, ANALOG)>, /* I2S1_MCK */
+-					<STM32_PINMUX('C', 3, ANALOG)>; /* I2S1_CK */
+-		};
+-	};
++	//uart8_pins_a: uart8-0 {
++	//	pins1 {
++	//		pinmux = <STM32_PINMUX('E', 1, AF8)>; /* UART8_TX */
++	//		bias-disable;
++	//		drive-push-pull;
++	//		slew-rate = <0>;
++	//	};
++	//	pins2 {
++	//		pinmux = <STM32_PINMUX('F', 9, AF8)>; /* UART8_RX */
++	//		bias-pull-up;
++	//	};
++	//};
++
++	//uart8_idle_pins_a: uart8-idle-0 {
++	//	pins1 {
++	//		pinmux = <STM32_PINMUX('E', 1, ANALOG)>; /* UART8_TX */
++	//	};
++	//	pins2 {
++	//		pinmux = <STM32_PINMUX('F', 9, AF8)>; /* UART8_RX */
++	//		bias-pull-up;
++	//	};
++	//};
++
++	//uart8_sleep_pins_a: uart8-sleep-0 {
++	//	pins {
++	//		pinmux = <STM32_PINMUX('E', 1, ANALOG)>, /* UART8_TX */
++	//			 <STM32_PINMUX('F', 9, ANALOG)>; /* UART8_RX */
++	//	};
++	//};
++
++	//i2s1_pins_a: i2s1_mx-0 {
++	//	pins {
++	//		pinmux = <STM32_PINMUX('A', 3, AF5)>, /* I2S1_SDO */
++	//				<STM32_PINMUX('A', 4, AF5)>, /* I2S1_WS */
++	//				<STM32_PINMUX('A', 6, AF5)>, /* I2S1_SDI */
++	//				<STM32_PINMUX('C', 0, AF5)>, /* I2S1_MCK */
++	//				<STM32_PINMUX('C', 3, AF6)>; /* I2S1_CK */
++	//		bias-disable;
++	//		drive-push-pull;
++	//		slew-rate = <1>;
++	//	};
++	//};
++
++	//i2s1_pins_sleep_a: i2s1_sleep_mx-0 {
++	//	pins {
++	//		pinmux = <STM32_PINMUX('A', 3, ANALOG)>, /* I2S1_SDO */
++	//				<STM32_PINMUX('A', 4, ANALOG)>, /* I2S1_WS */
++	//				<STM32_PINMUX('A', 6, ANALOG)>, /* I2S1_SDI */
++	//				<STM32_PINMUX('C', 0, ANALOG)>, /* I2S1_MCK */
++	//				<STM32_PINMUX('C', 3, ANALOG)>; /* I2S1_CK */
++	//	};
++	//};
+ 
+ 	quadspi_pins_mx: quadspi_mx-0 {
+ 		pins1 {
+diff --git a/arch/arm/boot/dts/myb-stm32mp135f.dts b/arch/arm/boot/dts/myb-stm32mp135f.dts
+index 43ed7e92fcfe..3e93f6c65664 100755
+--- a/arch/arm/boot/dts/myb-stm32mp135f.dts
++++ b/arch/arm/boot/dts/myb-stm32mp135f.dts
+@@ -304,7 +304,7 @@ mdio1 {
+ 		#size-cells = <0>;
+ 		compatible = "snps,dwmac-mdio";
+ 		phy0_eth1: ethernet-phy@0 {
+-				compatible = "ethernet-phy-ieee802.3-c22";
++				compatible = "ti,dp83869";
+ 				reg = <0>;
+ 		};
+ 	};
+diff --git a/arch/arm/boot/dts/myb-stm32mp135x-512m-hdmi.dts b/arch/arm/boot/dts/myb-stm32mp135x-512m-hdmi.dts
+index ec705704a9b0..559dea807bd7 100755
+--- a/arch/arm/boot/dts/myb-stm32mp135x-512m-hdmi.dts
++++ b/arch/arm/boot/dts/myb-stm32mp135x-512m-hdmi.dts
+@@ -8,55 +8,56 @@
+ 
+ #include "myb-stm32mp135x-512m.dts"
+ 
+-&panel_ltdc_rgb{
+-	status = "disabled";
+-};
++//&panel_ltdc_rgb{
++//	status = "disabled";
++//};
++
++//&ltdc {
++//	pinctrl-names = "default", "sleep";
++//	pinctrl-0 = <&ltdc_pins_a>;
++//	pinctrl-1 = <&ltdc_sleep_pins_a>;
++//
++//	status = "okay";
++//	port {
++//		#address-cells = <1>;
++//		#size-cells = <0>;
++//
++//		ltdc_out_hdmi: endpoint@1 {
++//				reg = <1>;
++//				remote-endpoint = <&sii9022_in>;
++//		};
++//	};
++//};
++
++//&i2c3{
++//		sii902x: sii902x@39 {
++//		compatible = "sil,sii9022";
++//		reg = <0x39>;
++//
++//		/*  hdmi mode
++//			0: 720p@60HZ
++//			1: 720p@50HZ
++//			2: 1024x768@50HZ
++//		*/
++//		hdmi_mode = <0>;
++//		iovcc-supply = <&v3v3_hdmi>;
++//		cvcc12-supply = <&v1v2_hdmi>;
++//		interrupts = <0 IRQ_TYPE_EDGE_FALLING>;
++//		interrupt-parent = <&gpioi>;
++//		reset-gpios = <&gpioa 11 GPIO_ACTIVE_LOW>;
++//		status = "okay";
++//
++//		ports {
++//			#address-cells = <1>;
++//			#size-cells = <0>;
++//
++//			port@1 {
++//				reg = <1>;
++//				sii9022_in: endpoint {
++//					remote-endpoint = <&ltdc_out_hdmi>;
++//				};
++//			};
++//		};
++//	};
++//};
+ 
+-&ltdc {
+-	pinctrl-names = "default", "sleep";
+-	pinctrl-0 = <&ltdc_pins_a>;
+-	pinctrl-1 = <&ltdc_sleep_pins_a>;
+-
+-	status = "okay";
+-	port {
+-		#address-cells = <1>;
+-		#size-cells = <0>;
+-
+-		ltdc_out_hdmi: endpoint@1 {
+-				reg = <1>;
+-				remote-endpoint = <&sii9022_in>;
+-		};
+-	};
+-};
+-
+-&i2c3{
+-		sii902x: sii902x@39 {
+-		compatible = "sil,sii9022";
+-		reg = <0x39>;
+-
+-		/*  hdmi mode
+-			0: 720p@60HZ
+-			1: 720p@50HZ
+-			2: 1024x768@50HZ
+-		*/
+-		hdmi_mode = <0>;
+-		iovcc-supply = <&v3v3_hdmi>;
+-		cvcc12-supply = <&v1v2_hdmi>;
+-		interrupts = <0 IRQ_TYPE_EDGE_FALLING>;
+-		interrupt-parent = <&gpioi>;
+-		reset-gpios = <&gpioa 11 GPIO_ACTIVE_LOW>;
+-		status = "okay";
+-
+-		ports {
+-			#address-cells = <1>;
+-			#size-cells = <0>;
+-
+-			port@1 {
+-				reg = <1>;
+-				sii9022_in: endpoint {
+-					remote-endpoint = <&ltdc_out_hdmi>;
+-				};
+-			};
+-		};
+-	};
+-};
+\ No newline at end of file
+diff --git a/arch/arm/boot/dts/myb-stm32mp135x-512m.dts b/arch/arm/boot/dts/myb-stm32mp135x-512m.dts
+index 7e71e0341e56..a399aaf545f4 100755
+--- a/arch/arm/boot/dts/myb-stm32mp135x-512m.dts
++++ b/arch/arm/boot/dts/myb-stm32mp135x-512m.dts
+@@ -16,10 +16,10 @@ aliases {
+ 		ethernet0 = &eth1;
+ 		ethernet1 = &eth2;
+ 		serial0 = &uart4;
+-		serial1 = &uart7;
++		//serial1 = &uart7;
+ 		serial2 = &uart5;
+ 	};
+-
++    
+ 	chosen {
+ 		#address-cells = <1>;
+ 		#size-cells = <1>;
+diff --git a/arch/arm/boot/dts/myb-stm32mp135x-base.dtsi b/arch/arm/boot/dts/myb-stm32mp135x-base.dtsi
+index 7d7ac69dc5a5..f610886ccf95 100755
+--- a/arch/arm/boot/dts/myb-stm32mp135x-base.dtsi
++++ b/arch/arm/boot/dts/myb-stm32mp135x-base.dtsi
+@@ -10,6 +10,7 @@
+ #include <dt-bindings/input/input.h>
+ #include <dt-bindings/leds/common.h>
+ #include <dt-bindings/rtc/rtc-stm32.h>
++#include <dt-bindings/net/ti-dp83869.h>
+ #include "stm32mp135.dtsi"
+ #include "stm32mp13xf.dtsi"
+ #include "myb-stm32mp13-pinctrl.dtsi"
+@@ -22,7 +23,7 @@ aliases {
+ 		ethernet0 = &eth1;
+ 		ethernet1 = &eth2;
+ 		serial0 = &uart4;
+-		serial1 = &uart7;
++		//serial1 = &uart7;
+ 		serial2 = &uart5;
+ 	};
+ 
+@@ -51,8 +52,8 @@ clk_mco1: clk-mco1 {
+ 			compatible = "fixed-clock";
+ 			clock-frequency = <24000000>;
+ 		};
+-	};
+-
++    };    
++        
+ 	sys_mclk: clock-mclk {
+ 		compatible = "fixed-clock";
+ 		#clock-cells = <0>;
+@@ -80,23 +81,89 @@ led-blue {
+ 			default-state = "off";
+ 		};
+ 	};
+-
+-	/*LCD Panel*/
+-	panel_ltdc_rgb: panel_ltdc_rgb{
+-			compatible = "myir,070tft-7";
+-			power-supply = <&v3v3_panle>;
+-			enable-gpios = <&gpioa 11 GPIO_ACTIVE_HIGH>;
+-			reset-gpios = <&gpioi 0 GPIO_ACTIVE_HIGH>;
+-			//interrupts = <3 IRQ_TYPE_EDG
+-			//backlight = <&panel_backlight>;
+-			status = "okay";
+-			port {
+-					panel_in_rgb: endpoint {
+-							remote-endpoint = <&ltdc_out_rgb>;
+-					};
+-			};
++    
++
++	rlh-gpios {
++		compatible = "st, stm32mp135-gpio";
++		gpio-controller;
++		gpios =     <&gpioa 9  GPIO_ACTIVE_LOW>,
++		            <&gpioa 15 GPIO_ACTIVE_LOW>,
++		                
++			        <&gpiob 7  GPIO_ACTIVE_LOW>,
++			        <&gpiob 8  GPIO_ACTIVE_LOW>,
++			        <&gpiob 12 GPIO_ACTIVE_LOW>,
++			        
++			        <&gpioc 8  GPIO_ACTIVE_LOW>,
++			        <&gpioc 13 GPIO_ACTIVE_LOW>,
++			        
++			        <&gpiod 0  GPIO_ACTIVE_LOW>,
++			        <&gpiod 1  GPIO_ACTIVE_LOW>,
++			        <&gpiod 2  GPIO_ACTIVE_LOW>,
++			        <&gpiod 3  GPIO_ACTIVE_LOW>,
++			        <&gpiod 4  GPIO_ACTIVE_LOW>, 
++			        <&gpiod 5  GPIO_ACTIVE_LOW>,
++			        <&gpiod 9  GPIO_ACTIVE_LOW>,
++			        <&gpiod 10 GPIO_ACTIVE_LOW>,
++			        <&gpiod 11 GPIO_ACTIVE_LOW>,
++			        <&gpiod 12 GPIO_ACTIVE_LOW>,
++			        <&gpiod 14 GPIO_ACTIVE_LOW>,
++			        <&gpiod 15 GPIO_ACTIVE_LOW>,
++			        
++			        <&gpioe 0  GPIO_ACTIVE_LOW>,
++			        <&gpioe 1  GPIO_ACTIVE_LOW>,
++			        <&gpioe 4  GPIO_ACTIVE_LOW>,
++			        <&gpioe 7  GPIO_ACTIVE_LOW>,
++			        <&gpioe 8  GPIO_ACTIVE_LOW>,
++			        <&gpioe 9  GPIO_ACTIVE_LOW>,
++			        <&gpioe 10  GPIO_ACTIVE_LOW>,
++			        <&gpioe 11  GPIO_ACTIVE_LOW>,
++			        <&gpioe 12 GPIO_ACTIVE_LOW>,
++			        <&gpioe 13 GPIO_ACTIVE_LOW>,
++			        <&gpioe 14 GPIO_ACTIVE_LOW>,
++			        <&gpioe 15 GPIO_ACTIVE_LOW>,
++			        
++			        <&gpiof 1  GPIO_ACTIVE_LOW>,
++			        <&gpiof 2  GPIO_ACTIVE_LOW>,
++			        <&gpiof 3  GPIO_ACTIVE_LOW>,
++			        <&gpiof 5  GPIO_ACTIVE_LOW>,
++			        
++			        <&gpiog 0  GPIO_ACTIVE_LOW>,
++			        <&gpiog 4  GPIO_ACTIVE_LOW>,
++			        <&gpiog 7  GPIO_ACTIVE_LOW>,
++			        <&gpiog 9  GPIO_ACTIVE_LOW>,
++			        <&gpiog 12 GPIO_ACTIVE_LOW>,
++			        <&gpiog 15 GPIO_ACTIVE_LOW>,
++			        
++			        <&gpioh 4  GPIO_ACTIVE_LOW>,
++			        <&gpioh 5  GPIO_ACTIVE_LOW>,
++			        <&gpioh 8  GPIO_ACTIVE_LOW>,
++			        <&gpioh 9  GPIO_ACTIVE_LOW>,
++			        <&gpioh 10 GPIO_ACTIVE_LOW>,
++			        <&gpioh 13 GPIO_ACTIVE_LOW>,
++			        <&gpioh 14 GPIO_ACTIVE_LOW>,
++			        
++			        <&gpioi 0  GPIO_ACTIVE_LOW>,
++			        <&gpioi 2  GPIO_ACTIVE_LOW>,
++			        <&gpioi 7  GPIO_ACTIVE_LOW>;
+ 	};
+-
++	
++	/*LCD Panel*/
++	//panel_ltdc_rgb: panel_ltdc_rgb{
++	//		compatible = "myir,070tft-7";
++	//		power-supply = <&v3v3_panle>;
++	//		enable-gpios = <&gpioa 11 GPIO_ACTIVE_HIGH>;
++	//		reset-gpios = <&gpioi 0 GPIO_ACTIVE_HIGH>;
++	//		//interrupts = <3 IRQ_TYPE_EDG
++	//		//backlight = <&panel_backlight>;
++	//		status = "okay";
++	//		port {
++	//				panel_in_rgb: endpoint {
++	//						remote-endpoint = <&ltdc_out_rgb>;
++	//				};
++	//		};
++	//};
++	//
++	
+     v3v3_hdmi: regulator-v3v3-hdmi {
+         compatible = "regulator-fixed";
+         regulator-name = "v3v3_hdmi";
+@@ -184,34 +251,34 @@ v2v8: v2v8 {
+ 			regulator-max-microvolt = <2800000>;
+ 	};
+ 
+-	sound: audio {
+-		compatible = "simple-audio-card";
+-		simple-audio-card,format = "i2s";
+-		simple-audio-card,bitclock-master = <&codec_dai>;
+-		simple-audio-card,frame-master = <&codec_dai>;
+-		simple-audio-card,mclk-fs = <256>;
+-
+-	        simple-audio-card,widgets =
+-                        "Microphone", "Microphone Jack",
+-                        "Headphone", "Headphone Jack",
+-                        "Speaker", "Speaker Ext",
+-                        "Line", "Line In Jack";
+-		simple-audio-card,routing =
+-				"MIC_IN", "Microphone Jack",
+-				"Microphone Jack", "Mic Bias",
+-				"Headphone Jack", "HP_OUT";
+-
+-		cpu_dai: simple-audio-card,cpu {
+-				sound-dai = <&i2s1>;
+-		};
+-
+-		codec_dai: simple-audio-card,codec {
+-				sound-dai = <&sgtl5000>;
+-				bitclock-master;
+-				frame-master;
+-				system-clock-frequency = <12000000>;
+-		};
+-    };
++	//sound: audio {
++	//	compatible = "simple-audio-card";
++	//	simple-audio-card,format = "i2s";
++	//	simple-audio-card,bitclock-master = <&codec_dai>;
++	//	simple-audio-card,frame-master = <&codec_dai>;
++	//	simple-audio-card,mclk-fs = <256>;
++        //
++	//        simple-audio-card,widgets =
++        //                "Microphone", "Microphone Jack",
++        //                "Headphone", "Headphone Jack",
++        //                "Speaker", "Speaker Ext",
++        //                "Line", "Line In Jack";
++	//	simple-audio-card,routing =
++	//			"MIC_IN", "Microphone Jack",
++	//			"Microphone Jack", "Mic Bias",
++	//			"Headphone Jack", "HP_OUT";
++        //
++        //	cpu_dai: simple-audio-card,cpu {
++	//			sound-dai = <&i2s1>;
++	//	};
++
++	//	codec_dai: simple-audio-card,codec {
++	//			sound-dai = <&sgtl5000>;
++	//			bitclock-master;
++	//			frame-master;
++	//			system-clock-frequency = <12000000>;
++	//	};
++        //};
+ 
+ };
+ 
+@@ -243,23 +310,23 @@ &cryp {
+ 	status = "okay";
+ };
+ 
+-&dcmipp {
+-	status = "okay";
+-	pinctrl-names = "default", "sleep";
+-	pinctrl-0 = <&dcmiapp_pins_mx>;
+-	pinctrl-1 = <&dcmiapp_sleep_pins_mx>;
+-
+-	port {
+-			dcmipp_0: endpoint {
+-					remote-endpoint = <&ov2659_0>;
+-					bus-width = <8>;
+-					hsync-active = <0>;
+-					vsync-active = <1>;
+-					pclk-sample = <1>;
+-//					pclk-max-frequency = <120000000>;
+-			};
+-	};
+-};
++//&dcmipp {
++//	status = "okay";
++//	pinctrl-names = "default", "sleep";
++//	pinctrl-0 = <&dcmiapp_pins_mx>;
++//	pinctrl-1 = <&dcmiapp_sleep_pins_mx>;
++//
++//	port {
++//			dcmipp_0: endpoint {
++//					remote-endpoint = <&ov2659_0>;
++//					bus-width = <8>;
++//					hsync-active = <0>;
++//					vsync-active = <1>;
++//					pclk-sample = <1>;
++////					pclk-max-frequency = <120000000>;
++//			};
++//	};
++//};
+ 
+ &dma1 {
+ 	sram = <&dma_pool>;
+@@ -273,6 +340,7 @@ &dts {
+ 	status = "okay";
+ };
+ 
++
+ &eth1 {
+ 	status = "okay";
+ 	pinctrl-0 = <&eth1_rgmii_pins_a>;
+@@ -283,6 +351,12 @@ &eth1 {
+ 	phy-handle = <&phy0_eth1>;
+ 	// st,ext-phyclk;
+ 	// st,eth-clk-sel;
++    
++    // Force MAC to always consider link as UP
++	//fixed-link {
++	//	speed = <1000>;
++	//	full-duplex;
++	//};
+ 	st,phy-reset-gpios = <&gpiob 10 GPIO_ACTIVE_HIGH>;
+ 
+ 	mdio1 {
+@@ -292,6 +366,8 @@ mdio1 {
+ 		phy0_eth1: ethernet-phy@0 {
+ 				compatible = "ethernet-phy-ieee802.3-c22";
+ 				reg = <0>;
++                motorcomm,mode = "fiber";
++                motorcomm,clk-out-frequency-hz = <125000000>;
+ 		};
+ 	};
+ };
+@@ -305,12 +381,8 @@ &eth2 {
+ 	phy-mode = "rgmii-id";
+ 	max-speed = <1000>;
+ 	phy-handle = <&phy0_eth2>;
+-	// st,ext-phyclk;
+-	// st,eth-clk-sel;
+ 	phy-supply = <&v3v3_ao>;
+ 	st,phy-reset-gpios =  <&gpioh 5 GPIO_ACTIVE_HIGH>;
+-	// reset-deassert-us = <1000>;
+-	// reset-assert-us = <1000>;
+ 	mdio1 {
+ 		#address-cells = <1>;
+ 		#size-cells = <0>;
+@@ -318,10 +390,14 @@ mdio1 {
+ 		phy0_eth2: ethernet-phy@2 {
+ 				compatible = "ethernet-phy-ieee802.3-c22";
+ 				reg = <2>;
++                motorcomm,mode = "utp";
++                motorcomm,clk-out-frequency-hz = <125000000>;
+ 		};
+ 	};
+ };
+ 
++
++
+ &i2c1 {
+ 	pinctrl-names = "default", "sleep";
+ 	i2c-scl-rising-time-ns = <96>;
+@@ -351,20 +427,22 @@ &iwdg2 {
+ 	status = "okay";
+ };
+ 
+-&ltdc {
+-	pinctrl-names = "default", "sleep";
+-	pinctrl-0 = <&ltdc_pins_a>;
+-	pinctrl-1 = <&ltdc_sleep_pins_a>;
+-	status = "okay";
+-	port {
+-		#address-cells = <1>;
+-		#size-cells = <0>;
+ 
+-		ltdc_out_rgb: endpoint {
+-				remote-endpoint = <&panel_in_rgb>;
+-		};
+-	};
+-};
++//&ltdc {
++//	pinctrl-names = "default", "sleep";
++//	pinctrl-0 = <&ltdc_pins_a>;
++//	pinctrl-1 = <&ltdc_sleep_pins_a>;
++//	status = "okay";
++//	port {
++//		#address-cells = <1>;
++//		#size-cells = <0>;
++//
++//		ltdc_out_rgb: endpoint {
++//				remote-endpoint = <&panel_in_rgb>;
++//		};
++//	};
++//};
++
+ 
+ &rtc {
+ 	// st,lsco = <RTC_OUT2_RMP>;
+@@ -373,18 +451,18 @@ &rtc {
+ 	status = "okay";
+ };
+ 
+-&sdmmc1 {
+-	pinctrl-names = "default", "opendrain", "sleep";
+-	pinctrl-0 = <&sdmmc1_b4_pins_a &sdmmc1_clk_pins_a>;
+-	pinctrl-1 = <&sdmmc1_b4_od_pins_a &sdmmc1_clk_pins_a>;
+-	pinctrl-2 = <&sdmmc1_b4_sleep_pins_a>;
+-	cd-gpios = <&gpioh 4 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
+-	disable-wp;
+-	st,neg-edge;
+-	bus-width = <4>;
+-	vmmc-supply = <&vddmmc>;
+-	status = "okay";
+-};
++//&sdmmc1 {
++//	pinctrl-names = "default", "opendrain", "sleep";
++//	pinctrl-0 = <&sdmmc1_b4_pins_a &sdmmc1_clk_pins_a>;
++//	pinctrl-1 = <&sdmmc1_b4_od_pins_a &sdmmc1_clk_pins_a>;
++//	pinctrl-2 = <&sdmmc1_b4_sleep_pins_a>;
++//	cd-gpios = <&gpioh 4 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
++//	disable-wp;
++//	st,neg-edge;
++//	bus-width = <4>;
++//	vmmc-supply = <&vddmmc>;
++//	status = "okay";
++//};
+ 
+ /* eMMC */
+ &sdmmc2 {
+@@ -434,15 +512,15 @@ &timers14 {
+ 	status = "disabled";
+ };
+ 
+-&uart8 {
+-	pinctrl-names = "default", "sleep", "idle";
+-	pinctrl-0 = <&uart8_pins_a>;
+-	pinctrl-1 = <&uart8_sleep_pins_a>;
+-	pinctrl-2 = <&uart8_idle_pins_a>;
+-	/delete-property/dmas;
+-	/delete-property/dma-names;
+-	status = "disabled";
+-};
++//&uart8 {
++//	pinctrl-names = "default", "sleep", "idle";
++//	pinctrl-0 = <&uart8_pins_a>;
++//	pinctrl-1 = <&uart8_sleep_pins_a>;
++//	pinctrl-2 = <&uart8_idle_pins_a>;
++//	/delete-property/dmas;
++//	/delete-property/dma-names;
++//	status = "disabled";
++//};
+ 
+ &usart1 {
+ 	pinctrl-names = "default", "sleep", "idle";
+@@ -559,50 +637,50 @@ con_usb_c_ep: endpoint {
+ 		};
+ 	};
+ 
+-	ov2659: camera@30 {
+-		compatible = "ovti,ov2659";
+-		reg = <0x30>;
+-		clocks = <&clk_ext_camera>;
+-		clock-names = "xvclk";
+-		DOVDD-supply = <&v2v8>;
+-		powerdown-gpios = <&gpioc 13 (GPIO_ACTIVE_HIGH | GPIO_PUSH_PULL)>;
+-		reset-gpios = <&gpiog 8 (GPIO_ACTIVE_LOW | GPIO_PUSH_PULL)>;
+-		// rotation = <180>;
+-		status = "okay";
+-			port {
+-			ov2659_0: endpoint {
+-				remote-endpoint = <&dcmipp_0>;
+-				// bus-width = <8>;
+-				// data-shift = <2>; /* lines 9:2 are used */
+-				// hsync-active = <0>;
+-				// vsync-active = <0>;
+-				// pclk-sample = <1>;
+-				link-frequencies = /bits/ 64 <70000000>;
+-				// pclk-max-frequency = <24000000>;
+-			};
+-		};
+-	};
+-
+-	sgtl5000: audio-codec@a {
+-		status = "okay";
+-		#sound-dai-cells = <0>;
+-		compatible = "fsl,sgtl5000";
+-		reg = <0xa>;
+-		VDDIO-supply = <&v3v3_ao>;
+-		VDDA-supply = <&v3v3_ao>;
+-		VDDD-supply = <&reg_1p8v>;
+-		clocks = <&clk_ext_audio>;
+-		port {
+-			#address-cells = <0x1>;
+-			#size-cells = <0x0>;
+-            port@0 {
+-                reg = <0>;
+-                sgtl5000_endpoint: endpoint {
+-					remote-endpoint = <&i2s1_endpoint>;
+-                };
+-			};
+-		};
+-	};
++	//ov2659: camera@30 {
++	//	compatible = "ovti,ov2659";
++	//	reg = <0x30>;
++	//	clocks = <&clk_ext_camera>;
++	//	clock-names = "xvclk";
++	//	DOVDD-supply = <&v2v8>;
++	//	powerdown-gpios = <&gpioc 13 (GPIO_ACTIVE_HIGH | GPIO_PUSH_PULL)>;
++	//	reset-gpios = <&gpiog 8 (GPIO_ACTIVE_LOW | GPIO_PUSH_PULL)>;
++	//	// rotation = <180>;
++	//	status = "okay";
++	//		port {
++	//		ov2659_0: endpoint {
++	//			remote-endpoint = <&dcmipp_0>;
++	//			// bus-width = <8>;
++	//			// data-shift = <2>; /* lines 9:2 are used */
++	//			// hsync-active = <0>;
++	//			// vsync-active = <0>;
++	//			// pclk-sample = <1>;
++	//			link-frequencies = /bits/ 64 <70000000>;
++	//			// pclk-max-frequency = <24000000>;
++	//		};
++	//	};
++	//};
++
++	//sgtl5000: audio-codec@a {
++	//	status = "okay";
++	//	#sound-dai-cells = <0>;
++	//	compatible = "fsl,sgtl5000";
++	//	reg = <0xa>;
++	//	VDDIO-supply = <&v3v3_ao>;
++	//	VDDA-supply = <&v3v3_ao>;
++	//	VDDD-supply = <&reg_1p8v>;
++	//	clocks = <&clk_ext_audio>;
++	//	port {
++	//		#address-cells = <0x1>;
++	//		#size-cells = <0x0>;
++        //    port@0 {
++        //        reg = <0>;
++        //        sgtl5000_endpoint: endpoint {
++	//				remote-endpoint = <&i2s1_endpoint>;
++        //        };
++	//		};
++	//	};
++	//};
+ 
+ };
+ 
+@@ -625,15 +703,15 @@ &uart4 {
+ };
+ 
+ /*RS485*/
+-&uart7 {
+-	pinctrl-names = "default", "sleep", "idle";
+-	pinctrl-0 = <&uart7_pins_a>;
+-	pinctrl-1 = <&uart7_sleep_pins_a>;
+-	pinctrl-2 = <&uart7_idle_pins_a>;
+-	/delete-property/dmas;
+-	/delete-property/dma-names;
+-	status = "okay";
+-};
++//&uart7 {
++//	pinctrl-names = "default", "sleep", "idle";
++//	pinctrl-0 = <&uart7_pins_a>;
++//	pinctrl-1 = <&uart7_sleep_pins_a>;
++//	pinctrl-2 = <&uart7_idle_pins_a>;
++//	/delete-property/dmas;
++//	/delete-property/dma-names;
++//	status = "okay";
++//};
+ 
+ /*RS232*/
+ &uart5 {
+@@ -646,43 +724,43 @@ &uart5 {
+ 	status = "okay";
+ };
+ 
+-&i2s1 {
+-	#clock-cells = <0>;
+-	clocks = <&rcc SPI1>, <&rcc SPI1_K>, <&scmi_clk CK_SCMI_PLL3_Q>, <&scmi_clk CK_SCMI_PLL3_R>;
+-	clock-names = "pclk", "i2sclk", "x8k", "x11k";
+-	pinctrl-names = "default", "sleep";
+-	pinctrl-0 = <&i2s1_pins_a>;
+-	pinctrl-1 = <&i2s1_pins_sleep_a>;
+-	i2s-ioswp;
+-	status = "okay";
+-
+-    i2s1_port: port {
+-        i2s1_endpoint: endpoint {
+-            remote-endpoint = <&sgtl5000_endpoint>;
+-        };
+-    };
+-};
+-
+-&i2c3 {
+-        pinctrl-names = "default", "sleep";
+-        i2c-scl-rising-time-ns = <100>;
+-        i2c-scl-falling-time-ns = <7>;
+-        status = "okay";
+-        /delete-property/dmas;
+-        /delete-property/dma-names;
+-
+-        touchscreen@38 {
+-              compatible ="edt,edt-ft5x06";
+-              reg = <0x38>;
+-
+-              interrupt-parent = <&gpioi>;
+-              interrupts = <7  IRQ_TYPE_EDGE_FALLING>;
+-              interrupt-controller;
+-              touchscreen-size-x = <1024>;
+-              touchscreen-size-y = <600>;
+-
+-              reset-gpios = <&gpioi 2 GPIO_ACTIVE_LOW>;
+-              status = "okay";
+-      };
+-
+-};
++//&i2s1 {
++//	#clock-cells = <0>;
++//	clocks = <&rcc SPI1>, <&rcc SPI1_K>, <&scmi_clk CK_SCMI_PLL3_Q>, <&scmi_clk CK_SCMI_PLL3_R>;
++//	clock-names = "pclk", "i2sclk", "x8k", "x11k";
++//	pinctrl-names = "default", "sleep";
++//	pinctrl-0 = <&i2s1_pins_a>;
++//	pinctrl-1 = <&i2s1_pins_sleep_a>;
++//	i2s-ioswp;
++//	status = "okay";
++//
++//    i2s1_port: port {
++//        i2s1_endpoint: endpoint {
++//            remote-endpoint = <&sgtl5000_endpoint>;
++//        };
++//    };
++//};
++
++//&i2c3 {
++//       pinctrl-names = "default", "sleep";
++//        i2c-scl-rising-time-ns = <100>;
++//        i2c-scl-falling-time-ns = <7>;
++//        status = "okay";
++//        /delete-property/dmas;
++//        /delete-property/dma-names;
++//
++//        touchscreen@38 {
++//              compatible ="edt,edt-ft5x06";
++//              reg = <0x38>;
++//
++//              interrupt-parent = <&gpioi>;
++//              interrupts = <7  IRQ_TYPE_EDGE_FALLING>;
++//              interrupt-controller;
++//              touchscreen-size-x = <1024>;
++//              touchscreen-size-y = <600>;
++//
++//              reset-gpios = <&gpioi 2 GPIO_ACTIVE_LOW>;
++//              status = "okay";
++//      };
++//
++//};
+diff --git a/arch/arm/configs/myir_stm32mp135x_defconfig b/arch/arm/configs/myir_stm32mp135x_defconfig
+index 9de414fa44e8..2458dcc61064 100755
+--- a/arch/arm/configs/myir_stm32mp135x_defconfig
++++ b/arch/arm/configs/myir_stm32mp135x_defconfig
+@@ -33,11 +33,11 @@ CONFIG_HAVE_KERNEL_LZMA=y
+ CONFIG_HAVE_KERNEL_XZ=y
+ CONFIG_HAVE_KERNEL_LZO=y
+ CONFIG_HAVE_KERNEL_LZ4=y
+-CONFIG_KERNEL_GZIP=y
++# CONFIG_KERNEL_GZIP=y
+ # CONFIG_KERNEL_LZMA is not set
+ # CONFIG_KERNEL_XZ is not set
+ # CONFIG_KERNEL_LZO is not set
+-# CONFIG_KERNEL_LZ4 is not set
++CONFIG_KERNEL_LZ4=y
+ CONFIG_DEFAULT_INIT=""
+ CONFIG_DEFAULT_HOSTNAME="(none)"
+ CONFIG_SWAP=y
+diff --git a/drivers/net/phy/motorcomm.c b/drivers/net/phy/motorcomm.c
+index 9c4cfae79827..36a5388479ec 100644
+--- a/drivers/net/phy/motorcomm.c
++++ b/drivers/net/phy/motorcomm.c
+@@ -25,6 +25,7 @@
+ #include <linux/motorcomm_phy.h>
+ #include <linux/of.h>
+ #include <linux/clk.h>
++#include <linux/bitfield.h>
+ #ifndef LINUX_VERSION_CODE
+ #include <linux/version.h>
+ #else
+@@ -54,10 +55,51 @@
+ #define GMAC_CLOCK_INPUT_NEEDED  1
+ 
+ 
++/* Phy gmii clock gating Register */
++#define YT8521_CLOCK_GATING_REG			0xC
++#define YT8521_CGR_RX_CLK_EN			BIT(12)
++
++#define YT8521_EXTREG_SLEEP_CONTROL1_REG	0x27
++#define YT8521_ESC1R_SLEEP_SW			BIT(15)
++#define YT8521_ESC1R_PLLON_SLP			BIT(14)
++
++/* Phy fiber Link timer cfg2 Register */
++#define YT8521_LINK_TIMER_CFG2_REG		0xA5
++#define YT8521_LTCR_EN_AUTOSEN			BIT(15)
++
++/* 0xA000, 0xA001, 0xA003, 0xA006 ~ 0xA00A and 0xA012 are common ext registers
++ * of yt8521 phy. There is no need to switch reg space when operating these
++ * registers.
++ */
++
++#define YT8521_REG_SPACE_SELECT_REG		0xA000
++#define YT8521_RSSR_SPACE_MASK			BIT(1)
++#define YT8521_RSSR_FIBER_SPACE			(0x1 << 1)
++#define YT8521_RSSR_UTP_SPACE			(0x0 << 1)
++#define YT8521_RSSR_TO_BE_ARBITRATED		(0xFF)
++
++#define YT8521_CHIP_CONFIG_REG			0xA001
++#define YT8521_CCR_SW_RST			    BIT(15)
++#define YT8531_RGMII_LDO_VOL_MASK		GENMASK(5, 4)
++#define YT8531_LDO_VOL_3V3			0x0
++#define YT8531_LDO_VOL_1V8			0x2
++
++/* 1b0 disable 1.9ns rxc clock delay  *default*
++ * 1b1 enable 1.9ns rxc clock delay
++ */
++#define YT8521_CCR_RXC_DLY_EN			BIT(8)
++#define YT8521_CCR_RXC_DLY_1_900_NS		1900
++
++
+ #define YT8521_PHY_MODE_FIBER	1 //fiber mode only
+ #define YT8521_PHY_MODE_UTP		2 //utp mode only
+ #define YT8521_PHY_MODE_POLL	3 //fiber and utp, poll mode
+ 
++/* 3 phy polling modes,poll mode combines utp and fiber mode*/
++#define YT8521_MODE_FIBER			0x1
++#define YT8521_MODE_UTP				0x2
++#define YT8521_MODE_POLL			0x3
++
+ /* please make choice according to system design
+  * for Fiber only system, please define YT8521_PHY_MODE_CURR 1
+  * for UTP only system, please define YT8521_PHY_MODE_CURR 2
+@@ -67,6 +109,42 @@
+ 
+ /**** configuration section end ***********/
+ 
++/* Extended Register's Address Offset Register */
++#define YTPHY_PAGE_SELECT			0x1E
++
++/* Extended Register's Data Register */
++#define YTPHY_PAGE_DATA				0x1F
++
++#define YT8521_CCR_MODE_SEL_MASK		(BIT(2) | BIT(1) | BIT(0))
++#define YT8521_CCR_MODE_UTP_TO_RGMII		0
++#define YT8521_CCR_MODE_FIBER_TO_RGMII		1
++#define YT8521_CCR_MODE_UTP_FIBER_TO_RGMII	2
++#define YT8521_CCR_MODE_UTP_TO_SGMII		3
++#define YT8521_CCR_MODE_SGPHY_TO_RGMAC		4
++#define YT8521_CCR_MODE_SGMAC_TO_RGPHY		5
++#define YT8521_CCR_MODE_UTP_TO_FIBER_AUTO	6
++#define YT8521_CCR_MODE_UTP_TO_FIBER_FORCE	7
++
++#define YTPHY_SYNCE_CFG_REG			    0xA012
++#define YT8521_SCR_SYNCE_ENABLE			BIT(5)
++#define YT8521_SCR_BIT4					BIT(4)  
++
++/* 1b0 output 25m clock
++ * 1b1 output 125m clock  *default*
++ */
++#define YT8521_SCR_CLK_FRE_SEL_125M		BIT(3)
++#define YT8521_SCR_CLK_SRC_MASK			GENMASK(2, 1)   //Generate a mask where bits 2 and 1 are set (i.e., 0b00000110), which equals 0x06.
++#define YT8521_SCR_CLK_SRC_PLL_125M		0
++#define YT8521_SCR_CLK_SRC_UTP_RX		1
++#define YT8521_SCR_CLK_SRC_SDS_RX		2
++#define YT8521_SCR_CLK_SRC_REF_25M		3
++#define YT8531_SCR_SYNCE_ENABLE			BIT(6)
++
++#define YTPHY_DTS_OUTPUT_CLK_DIS		0
++#define YTPHY_DTS_OUTPUT_CLK_25M		25000000
++#define YTPHY_DTS_OUTPUT_CLK_125M		125000000
++
++
+ 
+ /* no need to change below */
+ 
+@@ -75,13 +153,28 @@
+ #define SYS_WAKEUP_BASED_ON_ETH_PKT 	1
+ #endif
+ 
++struct yt8521_priv {
++	/* combo_advertising is used for case of YT8521 in combo mode,
++	 * this means that yt8521 may work in utp or fiber mode which depends
++	 * on which media is connected (YT8521_RSSR_TO_BE_ARBITRATED).
++	 */
++	__ETHTOOL_DECLARE_LINK_MODE_MASK(combo_advertising);
++
++	/* YT8521_MODE_FIBER / YT8521_MODE_UTP / YT8521_MODE_POLL*/
++	u8 polling_mode;
++	u8 strap_mode; /* 8 working modes  */
++	/* current reg page of yt8521 phy:
++	 * YT8521_RSSR_UTP_SPACE
++	 * YT8521_RSSR_FIBER_SPACE
++	 * YT8521_RSSR_TO_BE_ARBITRATED
++	 */
++	u8 reg_page;
++};
++
++
+ /* workaround for 8521 fiber 100m mode */
+ static int link_mode_8521 = 0; //0: no link; 1: utp; 32: fiber. traced that 1000m fiber uses 32.
+-static int link_mode_8614[4] = {0}; //0: no link; 1: utp; 32: fiber. traced that 1000m fiber uses 32.
+ 
+-/* for multiple port phy, base phy address */
+-static unsigned int yt_mport_base_phy_addr = 0xff; //0xff: invalid; for 8618
+-static unsigned int yt_mport_base_phy_addr_8614 = 0xff; //0xff: invalid;
+ 
+ #if ( LINUX_VERSION_CODE > KERNEL_VERSION(5,0,0) )
+ int genphy_config_init(struct phy_device *phydev)
+@@ -102,11 +195,11 @@ static int ytphy_read_ext(struct phy_device *phydev, u32 regnum)
+ 	int ret;
+ 	int val;
+ 
+-	ret = phy_write(phydev, REG_DEBUG_ADDR_OFFSET, regnum);
++	ret = phy_write(phydev, YTPHY_PAGE_SELECT, regnum);
+ 	if (ret < 0)
+ 		return ret;
+ 
+-	val = phy_read(phydev, REG_DEBUG_DATA);
++	val = phy_read(phydev, YTPHY_PAGE_DATA);
+ 
+ 	return val;
+ }
+@@ -115,103 +208,76 @@ static int ytphy_write_ext(struct phy_device *phydev, u32 regnum, u16 val)
+ {
+ 	int ret;
+ 
+-	ret = phy_write(phydev, REG_DEBUG_ADDR_OFFSET, regnum);
++	ret = phy_write(phydev, YTPHY_PAGE_SELECT, regnum);
+ 	if (ret < 0)
+ 		return ret;
+ 
+-	ret = phy_write(phydev, REG_DEBUG_DATA, val);
++	ret = phy_write(phydev, YTPHY_PAGE_DATA, val);
+ 
+ 	return ret;
+ }
+ 
+-static int yt8010_config_aneg(struct phy_device *phydev)
+-{
+-	phydev->speed = SPEED_100;
+-	return 0;
+-}
+-
+-static int yt8521_delaysel_init(struct phy_device *phydev) {
+-  int ret;
+-  int val, tmp;
+-
+-  val = ytphy_read_ext(phydev, YT8521_EXTREG_RGMII_CONFIG1);
+-  if (val < 0)
+-    return val;
+-
+-  // modify tx delay sel , 1000m
+-  tmp = (val & 0xF0) | 0x08;
+-  ret = ytphy_write_ext(phydev, YT8521_EXTREG_RGMII_CONFIG1, tmp);
+-  return ret;
+-}
+-
+-static int yt8512_clk_init(struct phy_device *phydev)
++/**
++ * ytphy_modify_ext() - bits modify a PHY's extended register
++ * @phydev: a pointer to a &struct phy_device
++ * @regnum: register number to write
++ * @mask: bit mask of bits to clear
++ * @set: bit mask of bits to set
++ *
++ * NOTE: Convenience function which allows a PHY's extended register to be
++ * modified as new register value = (old register value & ~mask) | set.
++ * The caller must have taken the MDIO bus lock.
++ *
++ * returns 0 or negative error code
++ */
++static int ytphy_modify_ext(struct phy_device *phydev, u16 regnum, u16 mask,
++			    u16 set)
+ {
+ 	int ret;
+-	int val;
+-
+-	val = ytphy_read_ext(phydev, YT8512_EXTREG_AFE_PLL);
+-	if (val < 0)
+-		return val;
+-
+-	val |= YT8512_CONFIG_PLL_REFCLK_SEL_EN;
+ 
+-	ret = ytphy_write_ext(phydev, YT8512_EXTREG_AFE_PLL, val);
++	ret = phy_write(phydev, YTPHY_PAGE_SELECT, regnum);
+ 	if (ret < 0)
+ 		return ret;
+ 
+-	val = ytphy_read_ext(phydev, YT8512_EXTREG_EXTEND_COMBO);
+-	if (val < 0)
+-		return val;
+-
+-	val |= YT8512_CONTROL1_RMII_EN;
+-
+-	ret = ytphy_write_ext(phydev, YT8512_EXTREG_EXTEND_COMBO, val);
+-	if (ret < 0)
+-		return ret;
+-
+-	val = phy_read(phydev, MII_BMCR);
+-	if (val < 0)
+-		return val;
+-
+-	val |= YT_SOFTWARE_RESET;
+-	ret = phy_write(phydev, MII_BMCR, val);
+-
+-	return ret;
++	return phy_modify(phydev, YTPHY_PAGE_DATA, mask, set);
+ }
+ 
+-static int yt8512_led_init(struct phy_device *phydev)
++/**
++ * ytphy_modify_ext_with_lock() - bits modify a PHY's extended register
++ * @phydev: a pointer to a &struct phy_device
++ * @regnum: register number to write
++ * @mask: bit mask of bits to clear
++ * @set: bit mask of bits to set
++ *
++ * NOTE: Convenience function which allows a PHY's extended register to be
++ * modified as new register value = (old register value & ~mask) | set.
++ *
++ * returns 0 or negative error code
++ */
++static int ytphy_modify_ext_with_lock(struct phy_device *phydev, u16 regnum,
++				      u16 mask, u16 set)
+ {
+ 	int ret;
+-	int val;
+-	int mask;
+ 
+-	val = ytphy_read_ext(phydev, YT8512_EXTREG_LED0);
+-	if (val < 0)
+-		return val;
+-
+-	val |= YT8512_LED0_ACT_BLK_IND;
+-
+-	mask = YT8512_LED0_DIS_LED_AN_TRY | YT8512_LED0_BT_BLK_EN |
+-		YT8512_LED0_HT_BLK_EN | YT8512_LED0_COL_BLK_EN |
+-		YT8512_LED0_BT_ON_EN;
+-	val &= ~mask;
+-
+-	ret = ytphy_write_ext(phydev, YT8512_EXTREG_LED0, val);
+-	if (ret < 0)
+-		return ret;
+-
+-	val = ytphy_read_ext(phydev, YT8512_EXTREG_LED1);
+-	if (val < 0)
+-		return val;
++	phy_lock_mdio_bus(phydev);
++	ret = ytphy_modify_ext(phydev, regnum, mask, set);
++	phy_unlock_mdio_bus(phydev);
+ 
+-	val |= YT8512_LED1_BT_ON_EN;
++	return ret;
++}
+ 
+-	mask = YT8512_LED1_TXACT_BLK_EN | YT8512_LED1_RXACT_BLK_EN;
+-	val &= ~mask;
++static int yt8521_delaysel_init(struct phy_device *phydev) {
++  int ret;
++  int val, tmp;
+ 
+-	ret = ytphy_write_ext(phydev, YT8512_EXTREG_LED1, val);
++  val = ytphy_read_ext(phydev, YT8521_EXTREG_RGMII_CONFIG1);
++  if (val < 0)
++    return val;
+ 
+-	return ret;
++  // modify tx delay sel , 1000m
++  tmp = (val & 0xF0) | 0x08;
++  ret = ytphy_write_ext(phydev, YT8521_EXTREG_RGMII_CONFIG1, tmp);
++  return ret;
+ }
+ 
+ static int yt8521_led_init(struct phy_device *phydev)
+@@ -240,77 +306,6 @@ static int yt8521_led_init(struct phy_device *phydev)
+     return ret;
+ }
+ 
+-static int yt8512_config_init(struct phy_device *phydev)
+-{
+-	int ret;
+-	int val;
+-#if ( LINUX_VERSION_CODE < KERNEL_VERSION(4,0,0) )
+-	ret = ytphy_config_init(phydev);
+-#else
+-	ret = genphy_config_init(phydev);
+-#endif
+-	if (ret < 0)
+-		return ret;
+-
+-	ret = yt8512_clk_init(phydev);
+-	if (ret < 0)
+-		return ret;
+-
+-	ret = yt8512_led_init(phydev);
+-
+-	/* disable auto sleep */
+-	val = ytphy_read_ext(phydev, YT8512_EXTREG_SLEEP_CONTROL1);
+-	if (val < 0)
+-		return val;
+-
+-	val &= (~BIT(YT8512_EN_SLEEP_SW_BIT));
+-
+-	ret = ytphy_write_ext(phydev, YT8512_EXTREG_SLEEP_CONTROL1, val);
+-	if (ret < 0)
+-		return ret;
+-
+-	return ret;
+-}
+-
+-static int yt8512_read_status(struct phy_device *phydev)
+-{
+-	int ret;
+-	int val;
+-	int speed, speed_mode, duplex;
+-
+-	ret = genphy_update_link(phydev);
+-	if (ret)
+-		return ret;
+-
+-	val = phy_read(phydev, REG_PHY_SPEC_STATUS);
+-	if (val < 0)
+-		return val;
+-
+-	duplex = (val & YT8512_DUPLEX) >> YT8512_DUPLEX_BIT;
+-	speed_mode = (val & YT8512_SPEED_MODE) >> YT8512_SPEED_MODE_BIT;
+-	switch (speed_mode) {
+-	case 0:
+-		speed = SPEED_10;
+-		break;
+-	case 1:
+-		speed = SPEED_100;
+-		break;
+-	case 2:
+-	case 3:
+-	default:
+-#if ( LINUX_VERSION_CODE < KERNEL_VERSION(4,0,0) )
+-		speed = -1;
+-#else
+-		speed = SPEED_UNKNOWN;
+-#endif
+-		break;
+-	}
+-
+-	phydev->speed = speed;
+-	phydev->duplex = duplex;
+-
+-	return 0;
+-}
+ #if ( LINUX_VERSION_CODE < KERNEL_VERSION(4,0,0) )
+ #else
+ #if 0
+@@ -359,11 +354,11 @@ static int ytphy_mii_rd_ext(struct mii_bus *bus, int phy_id, u32 regnum)
+ 	int ret;
+ 	int val;
+ 
+-	ret = bus->write(bus, phy_id, REG_DEBUG_ADDR_OFFSET, regnum);
++	ret = bus->write(bus, phy_id, YTPHY_PAGE_SELECT, regnum);
+ 	if (ret < 0)
+ 		return ret;
+ 
+-	val = bus->read(bus, phy_id, REG_DEBUG_DATA);
++	val = bus->read(bus, phy_id, YTPHY_PAGE_DATA);
+ 
+ 	return val;
+ }
+@@ -372,47 +367,15 @@ static int ytphy_mii_wr_ext(struct mii_bus *bus, int phy_id, u32 regnum, u16 val
+ {
+ 	int ret;
+ 
+-	ret = bus->write(bus, phy_id, REG_DEBUG_ADDR_OFFSET, regnum);
++	ret = bus->write(bus, phy_id, YTPHY_PAGE_SELECT, regnum);
+ 	if (ret < 0)
+ 		return ret;
+ 
+-	ret = bus->write(bus, phy_id, REG_DEBUG_DATA, val);
++	ret = bus->write(bus, phy_id, YTPHY_PAGE_DATA, val);
+ 
+ 	return ret;
+ }
+ 
+-int yt8511_config_dis_txdelay(struct mii_bus *bus, int phy_id)
+-{
+-    int ret;
+-    int val;
+-
+-    /* disable auto sleep */
+-    val = ytphy_mii_rd_ext(bus, phy_id, 0x27);
+-    if (val < 0)
+-            return val;
+-
+-    val &= (~BIT(15));
+-
+-    ret = ytphy_mii_wr_ext(bus, phy_id, 0x27, val);
+-    if (ret < 0)
+-            return ret;
+-
+-    /* enable RXC clock when no wire plug */
+-    val = ytphy_mii_rd_ext(bus, phy_id, 0xc);
+-    if (val < 0)
+-            return val;
+-
+-    /* ext reg 0xc b[7:4]
+-	Tx Delay time = 150ps * N - 250ps
+-    */
+-    val &= ~(0xf << 4);
+-    ret = ytphy_mii_wr_ext(bus, phy_id, 0xc, val);
+-    printk("yt8511_config_dis_txdelay..phy txdelay, val=%#08x\n",val);
+-
+-    return ret;
+-}
+-
+-
+ int yt8521_config_dis_txdelay(struct mii_bus *bus, int phy_id)
+ {
+     int ret;
+@@ -444,67 +407,6 @@ int yt8521_config_dis_txdelay(struct mii_bus *bus, int phy_id)
+     return ret;
+ }
+ 
+-#if 0
+-int yt8511_config_out_125m(struct mii_bus *bus, int phy_id)
+-{
+-	int ret;
+-	int val;
+-
+-	/* disable auto sleep */
+-	val = ytphy_mii_rd_ext(bus, phy_id, 0x27);
+-	if (val < 0)
+-	        return val;
+-
+-	val &= (~BIT(15));
+-
+-	ret = ytphy_mii_wr_ext(bus, phy_id, 0x27, val);
+-	if (ret < 0)
+-	        return ret;
+-
+-	/* enable RXC clock when no wire plug */
+-	val = ytphy_mii_rd_ext(bus, phy_id, 0xc);
+-	if (val < 0)
+-	        return val;
+-
+-	/* ext reg 0xc.b[2:1]
+-	00-----25M from pll;
+-	01---- 25M from xtl;(default)
+-	10-----62.5M from pll;
+-	11----125M from pll(here set to this value)
+-	*/
+-	val |= (3 << 1);
+-	ret = ytphy_mii_wr_ext(bus, phy_id, 0xc, val);
+-	printk("yt8511_config_out_125m, phy clk out, val=%#08x\n",val);
+-
+-#if 0
+-	/* for customer, please enable it based on demand.
+-	 * configure to master
+-	 */	
+-	val = bus->read(bus, phy_id, 0x9/*master/slave config reg*/);
+-	val |= (0x3<<11); //to be manual config and force to be master
+-	ret = bus->write(bus, phy_id, 0x9, val); //take effect until phy soft reset
+-	if (ret < 0)
+-		return ret;
+-
+-	printk("yt8511_config_out_125m, phy to be master, val=%#08x\n",val);
+-#endif
+-
+-    return ret;
+-}
+-#endif
+-
+-static int yt8511_config_init(struct phy_device *phydev)
+-{
+-	int ret;
+-
+-#if ( LINUX_VERSION_CODE < KERNEL_VERSION(4,0,0) )
+-	ret = ytphy_config_init(phydev);
+-#else
+-	ret = genphy_config_init(phydev);
+-#endif
+-
+-	return ret;
+-}
+ #endif /*GMAC_CLOCK_INPUT_NEEDED*/
+ 
+ #if (YTPHY_ENABLE_WOL)
+@@ -651,37 +553,237 @@ static int ytphy_set_wol(struct phy_device *phydev, struct ethtool_wolinfo *wol)
+ 
+ #endif /*(YTPHY_ENABLE_WOL)*/
+ 
++/**
++ * yt8521_probe() - read chip config then set suitable polling_mode
++ * @phydev: a pointer to a &struct phy_device
++ *
++ * returns 0 or negative errno code
++ */
++static int yt8521_probe(struct phy_device *phydev)
++{
++	struct device_node *node = phydev->mdio.dev.of_node;
++	struct device *dev = &phydev->mdio.dev;
++	struct yt8521_priv *priv;
++	int chip_config;
++    const char *mode = NULL;
++	u16 mask = 0, val = 0;
++	u32 freq;
++	int ret;
++
++	//dev_info(dev, "YT8521: Probing PHY driver\n");
++
++	priv = devm_kzalloc(dev, sizeof(*priv), GFP_KERNEL);
++	if (!priv)
++		return -ENOMEM;
++
++	phydev->priv = priv;
++
++    #if 0
++	chip_config = ytphy_read_ext(phydev, YT8521_CHIP_CONFIG_REG);
++	if (chip_config < 0) {
++		//dev_err(dev, "YT8521: Failed to read CHIP_CONFIG_REG\n");
++		return chip_config;
++	}
++
++	priv->strap_mode = chip_config & YT8521_CCR_MODE_SEL_MASK;
++	//dev_info(dev, "YT8521: Detected strap mode: 0x%x\n", priv->strap_mode);
++
++	switch (priv->strap_mode) {
++	case YT8521_CCR_MODE_FIBER_TO_RGMII:
++	case YT8521_CCR_MODE_SGPHY_TO_RGMAC:
++	case YT8521_CCR_MODE_SGMAC_TO_RGPHY:
++		priv->polling_mode = YT8521_MODE_FIBER;
++		priv->reg_page = YT8521_RSSR_FIBER_SPACE;
++		phydev->port = PORT_FIBRE;
++		//dev_info(dev, "YT8521: Mode set to FIBER\n");
++		break;
++	case YT8521_CCR_MODE_UTP_FIBER_TO_RGMII:
++	case YT8521_CCR_MODE_UTP_TO_FIBER_AUTO:
++	case YT8521_CCR_MODE_UTP_TO_FIBER_FORCE:
++		priv->polling_mode = YT8521_MODE_POLL;
++		priv->reg_page = YT8521_RSSR_TO_BE_ARBITRATED;
++		phydev->port = PORT_NONE;
++		//dev_info(dev, "YT8521: Mode set to AUTO negotiation between UTP/FIBER\n");
++		break;
++	case YT8521_CCR_MODE_UTP_TO_SGMII:
++	case YT8521_CCR_MODE_UTP_TO_RGMII:
++		priv->polling_mode = YT8521_MODE_UTP;
++		priv->reg_page = YT8521_RSSR_UTP_SPACE;
++		phydev->port = PORT_TP;
++		//dev_info(dev, "YT8521: Mode set to UTP\n");
++		break;
++	default:
++		dev_warn(dev, "YT8521: Unknown strap mode: 0x%x\n", priv->strap_mode);
++		break;
++	}
++    #endif
++    
++    // Read the DT mode property (fiber / utp / auto)
++	if (node) {
++        mask = YT8521_CCR_MODE_SEL_MASK;
++		ret = of_property_read_string(node, "motorcomm,mode", &mode);
++		if (ret == 0) {
++			if (strcmp(mode, "fiber") == 0) {
++				//printk(KERN_INFO "YT8521: DT mode set to FIBER\n");
++                val = YT8521_CCR_MODE_FIBER_TO_RGMII;
++                priv->polling_mode = YT8521_MODE_FIBER;
++		        priv->reg_page = YT8521_RSSR_FIBER_SPACE;
++		        phydev->port = PORT_FIBRE;
++			} else if (strcmp(mode, "utp") == 0) {
++				//printk(KERN_INFO "YT8521: DT mode set to UTP\n");
++                val = YT8521_CCR_MODE_UTP_TO_RGMII;
++                priv->polling_mode = YT8521_MODE_UTP;
++		        priv->reg_page = YT8521_RSSR_UTP_SPACE;
++		        phydev->port = PORT_TP;
++			} else if (strcmp(mode, "auto") == 0) {
++				//printk(KERN_INFO "YT8521: DT mode set to AUTO\n");
++                val = YT8521_CCR_MODE_UTP_FIBER_TO_RGMII;
++                priv->polling_mode = YT8521_MODE_POLL;
++		        priv->reg_page = YT8521_RSSR_TO_BE_ARBITRATED;
++		        phydev->port = PORT_NONE;
++			} else {
++				//printk(KERN_WARNING "YT8521: Unknown motorcomm,mode = %s\n", mode);
++                val = YT8521_CCR_MODE_UTP_TO_RGMII;
++			}
++		} else {
++			//printk(KERN_INFO "YT8521: No 'motorcomm,mode' property in DT, skipping mode override\n");
++            val = YT8521_CCR_MODE_UTP_TO_RGMII;
++		}
++        
++        ret = ytphy_modify_ext(phydev, YT8521_CHIP_CONFIG_REG, mask, val);
++	    if (ret < 0)
++	   	    dev_err(dev, "YT8521: Failed to apply Chip Configuration\n");
++	    //else
++	   	//    dev_info(dev, "YT8521:Chip Configuration applied successfully\n");
++	}
++
++	/* set default reg space */
++	if (priv->reg_page != YT8521_RSSR_TO_BE_ARBITRATED) {
++		ret = ytphy_write_ext(phydev, YT8521_REG_SPACE_SELECT_REG, priv->reg_page);
++		if (ret < 0) {
++			//dev_err(dev, "YT8521: Failed to set default reg page (0x%x)\n", priv->reg_page);
++			return ret;
++		}
++		//dev_info(dev, "YT8521: Default register page set to: 0x%x\n", priv->reg_page);
++	}
++
++	if (of_property_read_u32(node, "motorcomm,clk-out-frequency-hz", &freq)) {
++		freq = YTPHY_DTS_OUTPUT_CLK_DIS;
++		//dev_info(dev, "YT8521: No DT clk-out-frequency-hz, using default: DISABLED\n");
++	} else {
++		//dev_info(dev, "YT8521: clk-out-frequency-hz from DT: %u Hz\n", freq);
++	}
++
++	if (phydev->drv->phy_id == PHY_ID_YT8521) {
++		switch (freq) {
++		case YTPHY_DTS_OUTPUT_CLK_DIS:
++			mask = YT8521_SCR_SYNCE_ENABLE;
++			val = 0;
++			dev_info(dev, "YT8521: Clock output disabled\n");
++			break;
++		case YTPHY_DTS_OUTPUT_CLK_25M:
++			mask = YT8521_SCR_SYNCE_ENABLE |
++			       YT8521_SCR_CLK_SRC_MASK |
++			       YT8521_SCR_CLK_FRE_SEL_125M;
++			val = YT8521_SCR_SYNCE_ENABLE |
++			      FIELD_PREP(YT8521_SCR_CLK_SRC_MASK, YT8521_SCR_CLK_SRC_REF_25M);
++			//dev_info(dev, "YT8521: Clock output set to 25MHz\n");
++			break;
++        case YTPHY_DTS_OUTPUT_CLK_125M:
++		    mask = YT8521_SCR_SYNCE_ENABLE |
++		           YT8521_SCR_CLK_FRE_SEL_125M |
++		           YT8521_SCR_CLK_SRC_MASK |
++		           YT8521_SCR_BIT4;
++            
++		    if (priv->polling_mode == YT8521_MODE_FIBER) {
++		    	val = YT8521_SCR_SYNCE_ENABLE |
++		    	      YT8521_SCR_CLK_FRE_SEL_125M |
++		    	      YT8521_SCR_BIT4 |
++		    	      FIELD_PREP(YT8521_SCR_CLK_SRC_MASK, YT8521_SCR_CLK_SRC_SDS_RX);
++		    	//dev_info(dev, "YT8521: FIBER mode — Clock output set to 125MHz with SDS_RX source\n");
++		    } else {
++		    	val = YT8521_SCR_SYNCE_ENABLE |
++		    	      YT8521_SCR_CLK_FRE_SEL_125M |
++		    	      FIELD_PREP(YT8521_SCR_CLK_SRC_MASK, YT8521_SCR_CLK_SRC_PLL_125M);
++		    	//dev_info(dev, "YT8521: UTP mode — Clock output set to 125MHz with PLL_125M source\n");
++		    }
++		    break;    
++		default:
++			//dev_warn(dev, "YT8521: Invalid clk-out-frequency-hz: %u\n", freq);
++			return -EINVAL;
++		}
++	}
++
++	ret = ytphy_modify_ext(phydev, YTPHY_SYNCE_CFG_REG, mask, val);
++	//if (ret < 0)
++	//	dev_err(dev, "YT8521: Failed to apply clock config\n");
++	//else
++	//	dev_info(dev, "YT8521: Clock config applied successfully\n");
++
++	return ret;
++}
++
++
++
+ static int yt8521_config_init(struct phy_device *phydev)
+ {
++	struct device_node *node = phydev->mdio.dev.of_node;
++	struct device *dev = &phydev->mdio.dev;
++	const char *mode = NULL;
+ 	int ret;
+ 	int val;
+ 
++	//printk(KERN_INFO "YT8521: Entering yt8521_config_init()\n");
++
+ 	phydev->irq = PHY_POLL;
+ 
++	// Read the DT mode property (fiber / utp / auto)
++	//if (node) {
++	//	ret = of_property_read_string(node, "motorcomm,mode", &mode);
++	//	if (ret == 0) {
++	//		if (strcmp(mode, "fiber") == 0) {
++	//			printk(KERN_INFO "YT8521: DT mode set to FIBER\n");
++	//		} else if (strcmp(mode, "utp") == 0) {
++	//			printk(KERN_INFO "YT8521: DT mode set to UTP\n");
++	//		} else if (strcmp(mode, "auto") == 0) {
++	//			printk(KERN_INFO "YT8521: DT mode set to AUTO\n");
++	//		} else {
++	//			printk(KERN_WARNING "YT8521: Unknown motorcomm,mode = %s\n", mode);
++	//		}
++	//	} else {
++	//		printk(KERN_INFO "YT8521: No 'motorcomm,mode' property in DT, skipping mode override\n");
++	//	}
++	//}
++
++	// Setup standard configuration
+ 	ytphy_write_ext(phydev, 0xa000, 0);
+-#if ( LINUX_VERSION_CODE < KERNEL_VERSION(4,0,0) )
++
++#if (LINUX_VERSION_CODE < KERNEL_VERSION(4,0,0))
+ 	ret = ytphy_config_init(phydev);
+ #else
+ 	ret = genphy_config_init(phydev);
+ #endif
+ 	if (ret < 0)
+ 		return ret;
+-    ret = yt8521_led_init(phydev);
+-	if(phydev->phy_id == PHY_ID_YT8531S){
+-		//ret = yt8531_led_init(phydev);
+-	}
+-	else{
+-		ret = yt8521_led_init(phydev);
+-	    ret = yt8521_delaysel_init(phydev);
+-	}
+ 
+-	/* disable auto sleep */
+-	val = ytphy_read_ext(phydev, YT8521_EXTREG_SLEEP_CONTROL1);
++	if (phydev->phy_id == PHY_ID_YT8531S) {
++		// ret = yt8531_led_init(phydev);
++	} else {
++		ret = yt8521_led_init(phydev);
++		if (ret < 0)
++			return ret;
++
++		ret = yt8521_delaysel_init(phydev);
++		if (ret < 0)
++			return ret;
++	}
++
++	/* disable auto sleep */
++	val = ytphy_read_ext(phydev, YT8521_EXTREG_SLEEP_CONTROL1);
+ 	if (val < 0)
+ 		return val;
+ 
+-	val &= (~BIT(YT8521_EN_SLEEP_SW_BIT));
+-
++	val &= ~BIT(YT8521_EN_SLEEP_SW_BIT);
+ 	ret = ytphy_write_ext(phydev, YT8521_EXTREG_SLEEP_CONTROL1, val);
+ 	if (ret < 0)
+ 		return ret;
+@@ -694,14 +796,16 @@ static int yt8521_config_init(struct phy_device *phydev)
+ 	val = ytphy_read_ext(phydev, 0xc);
+ 	if (val < 0)
+ 		return val;
++
+ 	val &= ~(1 << 12);
+ 	ret = ytphy_write_ext(phydev, 0xc, val);
+ 	if (ret < 0)
+ 		return ret;
+ 
+-	return ret;
++	return 0;
+ }
+ 
++
+ /*
+  * for fiber mode, there is no 10M speed mode and 
+  * this function is for this purpose.
+@@ -927,504 +1031,16 @@ int yt8521_resume(struct phy_device *phydev)
+ 	return 0;
+ }
+ 
+-
+-#if ( LINUX_VERSION_CODE < KERNEL_VERSION(4,0,0) )
+-#else
+-int yt8618_soft_reset(struct phy_device *phydev)
+-{
+-	int ret;
+-
+-	ytphy_write_ext(phydev, 0xa000, 0);
+-	ret = genphy_soft_reset(phydev);
+-	if (ret < 0)
+-		return ret;
+-
+-	return 0;
+-}
+-
+-int yt8614_soft_reset(struct phy_device *phydev)
+-{
+-	int ret;
+-
+-	/* utp */
+-	ytphy_write_ext(phydev, 0xa000, 0);
+-	ret = genphy_soft_reset(phydev);
+-	if (ret < 0)
+-		return ret;
+-
+-	/* qsgmii */
+-	ytphy_write_ext(phydev, 0xa000, 2);
+-	ret = genphy_soft_reset(phydev);
+-	if (ret < 0) {
+-		ytphy_write_ext(phydev, 0xa000, 0); //back to utp mode
+-		return ret;
+-	}
+-
+-	/* sgmii */
+-	ytphy_write_ext(phydev, 0xa000, 3);
+-	ret = genphy_soft_reset(phydev);
+-	if (ret < 0) {
+-		ytphy_write_ext(phydev, 0xa000, 0); //back to utp mode
+-		return ret;
+-	}
+-
+-	return 0;
+-}
+-
+-#endif
+-
+-static int yt8618_config_init(struct phy_device *phydev)
+-{
+-	int ret;
+-	int val;
+-
+-	phydev->irq = PHY_POLL;
+-
+-	if(0xff == yt_mport_base_phy_addr)
+-		/* by default, we think the first phy should be the base phy addr. for mul */
+-#if ( LINUX_VERSION_CODE < KERNEL_VERSION(4,0,0) )
+-	{
+-		yt_mport_base_phy_addr = phydev->addr;
+-	}else if (yt_mport_base_phy_addr > phydev->addr) { 
+-		printk (KERN_INFO "yzhang..8618 init, phy address mismatch, base=%d, cur=%d\n", yt_mport_base_phy_addr, phydev->addr);
+-	}
+-#else
+-	{
+-		yt_mport_base_phy_addr = phydev->mdio.addr;
+-	}else if (yt_mport_base_phy_addr > phydev->mdio.addr) { 
+-		printk (KERN_INFO "yzhang..8618 init, phy address mismatch, base=%d, cur=%d\n", yt_mport_base_phy_addr, phydev->mdio.addr);
+-	}
+-#endif	
+-
+-	ytphy_write_ext(phydev, 0xa000, 0);
+-#if ( LINUX_VERSION_CODE < KERNEL_VERSION(4,0,0) )
+-	ret = ytphy_config_init(phydev);
+-#else
+-	ret = genphy_config_init(phydev);
+-#endif
+-	if (ret < 0)
+-		return ret;
+-
+-	/* for utp to optimize signal */
+-	ret = ytphy_write_ext(phydev, 0x41, 0x33);
+-	if (ret < 0)
+-		return ret;
+-	ret = ytphy_write_ext(phydev, 0x42, 0x66);
+-	if (ret < 0)
+-		return ret;
+-	ret = ytphy_write_ext(phydev, 0x43, 0xaa);
+-	if (ret < 0)
+-		return ret;
+-	ret = ytphy_write_ext(phydev, 0x44, 0xd0d);
+-	if (ret < 0)
+-		return ret;
+-#if ( LINUX_VERSION_CODE < KERNEL_VERSION(4,0,0) )
+-	if((phydev->addr > yt_mport_base_phy_addr) && ((2 == phydev->addr - yt_mport_base_phy_addr) || (5 == phydev->addr - yt_mport_base_phy_addr)))
+-#else
+-	if((phydev->mdio.addr > yt_mport_base_phy_addr) && ((2 == phydev->mdio.addr - yt_mport_base_phy_addr) || (5 == phydev->mdio.addr - yt_mport_base_phy_addr)))
+-#endif
+-	{
+-		ret = ytphy_write_ext(phydev, 0x44, 0x2929);
+-		if (ret < 0)
+-			return ret;
+-	}
+-
+-	val = phy_read(phydev, MII_BMCR);
+-	phy_write(phydev, MII_BMCR, val | BMCR_RESET);
+-
+-	printk (KERN_INFO "yt8618_config_init call out.\n");
+-	return ret;
+-}
+-
+-static int yt8614_config_init(struct phy_device *phydev)
+-{
+-	int ret = 0;
+-
+-	phydev->irq = PHY_POLL;
+-
+-	if(0xff == yt_mport_base_phy_addr_8614)
+-		/* by default, we think the first phy should be the base phy addr. for mul */
+-#if ( LINUX_VERSION_CODE < KERNEL_VERSION(4,0,0) )
+-	{
+-		yt_mport_base_phy_addr_8614 = (unsigned int)phydev->addr;
+-	}else if (yt_mport_base_phy_addr_8614 > (unsigned int)phydev->addr) { 
+-		printk (KERN_INFO "yzhang..8618 init, phy address mismatch, base=%u, cur=%d\n", yt_mport_base_phy_addr_8614, phydev->addr);
+-	}
+-#else
+-	{
+-		yt_mport_base_phy_addr_8614 = (unsigned int)phydev->mdio.addr;
+-	}else if (yt_mport_base_phy_addr_8614 > (unsigned int)phydev->mdio.addr) { 
+-		printk (KERN_INFO "yzhang..8618 init, phy address mismatch, base=%u, cur=%d\n", yt_mport_base_phy_addr_8614, phydev->mdio.addr);
+-	}
+-#endif	
+-	return ret;
+-}
+-
+-#if ( LINUX_VERSION_CODE < KERNEL_VERSION(4,0,0) )
+-#define yt8614_get_port_from_phydev(phydev) ((0xff == yt_mport_base_phy_addr_8614) && (yt_mport_base_phy_addr_8614 <= (phydev)->addr) ? 0 : (unsigned int)((phydev)->addr) - yt_mport_base_phy_addr_8614)
+-#else
+-#define yt8614_get_port_from_phydev(phydev) ((0xff == yt_mport_base_phy_addr_8614) && (yt_mport_base_phy_addr_8614 <= (phydev)->mdio.addr) ? 0 : (unsigned int)((phydev)->mdio.addr) - yt_mport_base_phy_addr_8614)
+-#endif
+-
+-int yt8618_aneg_done (struct phy_device *phydev)
+-{
+-
+-	return genphy_aneg_done(phydev);
+-}
+-
+-int yt8614_aneg_done (struct phy_device *phydev)
+-{
+-	int port = yt8614_get_port_from_phydev(phydev);
+-	
+-	/*it should be used for 8614 fiber*/
+-	if((32 == link_mode_8614[port]) && (SPEED_100 == phydev->speed))
+-	{
+-		return 1;
+-	}
+-
+-	return genphy_aneg_done(phydev);
+-}
+-
+-static int yt8614_read_status(struct phy_device *phydev)
+-{
+-        //int i;
+-	int ret;
+-	volatile int val, yt8614_fiber_latch_val, yt8614_fiber_curr_val;
+-	volatile int link;
+-	int link_utp = 0, link_fiber = 0;
+-	int port = yt8614_get_port_from_phydev(phydev);
+-
+-#if (YT8614_PHY_MODE_CURR != YT8521_PHY_MODE_FIBER)
+-	/* switch to utp and reading regs  */
+-	ret = ytphy_write_ext(phydev, 0xa000, 0);
+-	if (ret < 0)
+-		return ret;
+-
+-	val = phy_read(phydev, REG_PHY_SPEC_STATUS);
+-	if (val < 0)
+-		return val;
+-
+-	link = val & (BIT(YT8521_LINK_STATUS_BIT));
+-	if (link) {
+-		link_utp = 1;
+-		// here is same as 8521 and re-use the function;
+-		yt8521_adjust_status(phydev, val, 1);  
+-	} else {
+-		link_utp = 0;
+-	}
+-#endif //(YT8614_PHY_MODE_CURR != YT8521_PHY_MODE_FIBER)
+-
+-#if (YT8614_PHY_MODE_CURR != YT8521_PHY_MODE_UTP)
+-	/* reading Fiber/sgmii */
+-	ret = ytphy_write_ext(phydev, 0xa000, 3);
+-	if (ret < 0)
+-		return ret;
+-
+-	val = phy_read(phydev, REG_PHY_SPEC_STATUS);
+-	if (val < 0)
+-		return val;
+-	
+-	//printk (KERN_INFO "yzhang..8614 read fiber status=%04x,macbase=0x%08lx\n", val,(unsigned long)phydev->attached_dev);
+-
+-	/* for fiber, from 1000m to 100m, there is not link down from 0x11, and check reg 1 to identify such case */	
+-	yt8614_fiber_latch_val = phy_read(phydev, MII_BMSR);
+-	yt8614_fiber_curr_val = phy_read(phydev, MII_BMSR);
+-	link = val & (BIT(YT8521_LINK_STATUS_BIT));
+-	if((link) && (yt8614_fiber_latch_val != yt8614_fiber_curr_val))
+-	{
+-		link = 0;
+-		printk (KERN_INFO "yt8614_read_status, fiber link down detect,latch=%04x,curr=%04x\n", yt8614_fiber_latch_val,yt8614_fiber_curr_val);
+-	}
+-	
+-	if (link) {
+-		link_fiber = 1;
+-		yt8521_adjust_status(phydev, val, 0);
+-		link_mode_8614[port] = 32; //fiber mode
+-
+-
+-	} else {
+-		link_fiber = 0;
+-	}
+-#endif //(YT8521_PHY_MODE_CURR != YT8521_PHY_MODE_UTP)
+-
+-	if (link_utp || link_fiber) {
+-		phydev->link = 1;
+-	} else {
+-		phydev->link = 0;
+-		link_mode_8614[port] = 0;
+-	}
+-
+-#if (YT8614_PHY_MODE_CURR != YT8521_PHY_MODE_FIBER)
+-	if (link_utp) {
+-		ytphy_write_ext(phydev, 0xa000, 0);
+-	}
+-#endif
+-	//printk (KERN_INFO "yt8614_read_status call out,link=%d,linkmode=%d\n", phydev->link, link_mode_8614[port] );
+-
+-	return 0;
+-}
+-
+-static int yt8618_read_status(struct phy_device *phydev)
+-{
+-	int ret;
+-	volatile int val; //maybe for 8614 yt8521_fiber_latch_val, yt8521_fiber_curr_val;
+-	volatile int link;
+-	int link_utp = 0, link_fiber = 0;
+-
+-	/* switch to utp and reading regs  */
+-	ret = ytphy_write_ext(phydev, 0xa000, 0);
+-	if (ret < 0)
+-		return ret;
+-
+-	val = phy_read(phydev, REG_PHY_SPEC_STATUS);
+-	if (val < 0)
+-		return val;
+-
+-	link = val & (BIT(YT8521_LINK_STATUS_BIT));
+-	if (link) {
+-		link_utp = 1;
+-		yt8521_adjust_status(phydev, val, 1);
+-	} else {
+-		link_utp = 0;
+-	}
+-
+-	if (link_utp || link_fiber) {
+-		phydev->link = 1;
+-	} else {
+-		phydev->link = 0;
+-	}
+-
+-	return 0;
+-}
+-
+-int yt8618_suspend(struct phy_device *phydev)
+-{
+-#if !(SYS_WAKEUP_BASED_ON_ETH_PKT)				
+-	int value;
+-
+-#if ( LINUX_VERSION_CODE < KERNEL_VERSION(4,0,0) )
+-	mutex_lock(&phydev->lock);
+-#else
+-	/* no need lock in 4.19 */
+-#endif
+-
+-	ytphy_write_ext(phydev, 0xa000, 0);
+-	value = phy_read(phydev, MII_BMCR);
+-	phy_write(phydev, MII_BMCR, value | BMCR_PDOWN);
+-
+-#if ( LINUX_VERSION_CODE < KERNEL_VERSION(4,0,0) )
+-	mutex_unlock(&phydev->lock);
+-#else
+-	/* no need lock/unlock in 4.19 */
+-#endif
+-#endif /*!(SYS_WAKEUP_BASED_ON_ETH_PKT)*/				
+-
+-	return 0;
+-}
+-
+-int yt8618_resume(struct phy_device *phydev)
+-{
+-#if !(SYS_WAKEUP_BASED_ON_ETH_PKT)				
+-	int value;
+-
+-#if ( LINUX_VERSION_CODE < KERNEL_VERSION(4,0,0) )
+-	mutex_lock(&phydev->lock);
+-#else
+-	/* no need lock/unlock in 4.19 */
+-#endif
+-
+-	ytphy_write_ext(phydev, 0xa000, 0);
+-	value = phy_read(phydev, MII_BMCR);
+-	phy_write(phydev, MII_BMCR, value & ~BMCR_PDOWN);
+-
+-#if ( LINUX_VERSION_CODE < KERNEL_VERSION(4,0,0) )
+-	mutex_unlock(&phydev->lock);
+-#else
+-	/* no need lock/unlock in 4.19 */
+-#endif
+-#endif /*!(SYS_WAKEUP_BASED_ON_ETH_PKT)*/				
+-
+-	return 0;
+-}
+-
+-int yt8614_suspend(struct phy_device *phydev)
+-{
+-#if !(SYS_WAKEUP_BASED_ON_ETH_PKT)				
+-	int value;
+-
+-#if ( LINUX_VERSION_CODE < KERNEL_VERSION(4,0,0) )
+-	mutex_lock(&phydev->lock);
+-#else
+-	/* no need lock in 4.19 */
+-#endif
+-
+-	ytphy_write_ext(phydev, 0xa000, 0);
+-	value = phy_read(phydev, MII_BMCR);
+-	phy_write(phydev, MII_BMCR, value | BMCR_PDOWN);
+-
+-	ytphy_write_ext(phydev, 0xa000, 3);
+-	value = phy_read(phydev, MII_BMCR);
+-	phy_write(phydev, MII_BMCR, value | BMCR_PDOWN);
+-
+-	ytphy_write_ext(phydev, 0xa000, 0);
+-
+-#if ( LINUX_VERSION_CODE < KERNEL_VERSION(4,0,0) )
+-	mutex_unlock(&phydev->lock);
+-#else
+-	/* no need lock/unlock in 4.19 */
+-#endif
+-#endif /*!(SYS_WAKEUP_BASED_ON_ETH_PKT)*/				
+-
+-	return 0;
+-}
+-
+-int yt8614_resume(struct phy_device *phydev)
+-{
+-#if !(SYS_WAKEUP_BASED_ON_ETH_PKT)				
+-	int value;
+-
+-#if ( LINUX_VERSION_CODE < KERNEL_VERSION(4,0,0) )
+-	mutex_lock(&phydev->lock);
+-#else
+-	/* no need lock/unlock in 4.19 */
+-#endif
+-
+-	ytphy_write_ext(phydev, 0xa000, 0);
+-	value = phy_read(phydev, MII_BMCR);
+-	phy_write(phydev, MII_BMCR, value & ~BMCR_PDOWN);
+-
+-	ytphy_write_ext(phydev, 0xa000, 3);
+-	value = phy_read(phydev, MII_BMCR);
+-	phy_write(phydev, MII_BMCR, value & ~BMCR_PDOWN);
+-
+-	ytphy_write_ext(phydev, 0xa000, 0);
+-
+-#if ( LINUX_VERSION_CODE < KERNEL_VERSION(4,0,0) )
+-	mutex_unlock(&phydev->lock);
+-#else
+-	/* no need lock/unlock in 4.19 */
+-#endif
+-#endif /*!(SYS_WAKEUP_BASED_ON_ETH_PKT)*/				
+-
+-	return 0;
+-}
+-
+-
+ static struct phy_driver ytphy_drvs[] = {
+-	{
+-		.phy_id         = PHY_ID_YT8010,
+-		.name           = "YT8010 Automotive Ethernet",
+-		.phy_id_mask    = MOTORCOMM_PHY_ID_MASK,
+-#if ( LINUX_VERSION_CODE < KERNEL_VERSION(5,4,0) )
+-		.features       = PHY_BASIC_FEATURES,
+-		.flags          = PHY_HAS_INTERRUPT,
+-#endif		
+-		.config_aneg    = yt8010_config_aneg,
+-#if ( LINUX_VERSION_CODE < KERNEL_VERSION(4,0,0) )
+-		.config_init	= ytphy_config_init,
+-#else
+-		.config_init	= genphy_config_init,
+-#endif
+-		.read_status    = genphy_read_status,
+-	}, {
+-		.phy_id		= PHY_ID_YT8510,
+-		.name		= "YT8510 100/10Mb Ethernet",
+-		.phy_id_mask	= MOTORCOMM_PHY_ID_MASK,
+-#if ( LINUX_VERSION_CODE < KERNEL_VERSION(5,4,0) )
+-		.features	= PHY_BASIC_FEATURES,
+-		.flags			= PHY_HAS_INTERRUPT,
+-#endif		
+-		.config_aneg	= genphy_config_aneg,
+-#if ( LINUX_VERSION_CODE < KERNEL_VERSION(4,0,0) )
+-		.config_init	= ytphy_config_init,
+-#else
+-		.config_init	= genphy_config_init,
+-#endif
+-		.read_status	= genphy_read_status,
+-	}, {
+-		.phy_id		= PHY_ID_YT8511,
+-		.name		= "YT8511 Gigabit Ethernet",
+-		.phy_id_mask	= MOTORCOMM_PHY_ID_MASK,
+-#if ( LINUX_VERSION_CODE < KERNEL_VERSION(5,4,0) )
+-		.features	= PHY_GBIT_FEATURES,
+-		.flags			= PHY_HAS_INTERRUPT,
+-#endif		
+-		.config_aneg	= genphy_config_aneg,
+-#if GMAC_CLOCK_INPUT_NEEDED
+-		.config_init	= yt8511_config_init,
+-#else
+-#if ( LINUX_VERSION_CODE < KERNEL_VERSION(4,0,0) )
+-		.config_init	= ytphy_config_init,
+-#else
+-		.config_init	= genphy_config_init,
+-#endif
+-#endif
+-		.read_status	= genphy_read_status,
+-		.suspend	= genphy_suspend,
+-		.resume		= genphy_resume,
+-	}, {
+-		.phy_id		= PHY_ID_YT8512,
+-		.name		= "YT8512 Ethernet",
+-		.phy_id_mask	= MOTORCOMM_PHY_ID_MASK,
+-#if ( LINUX_VERSION_CODE < KERNEL_VERSION(5,4,0) )
+-		.features	= PHY_BASIC_FEATURES,
+-		.flags			= PHY_HAS_INTERRUPT,
+-#endif		
+-		.config_aneg	= genphy_config_aneg,
+-		.config_init	= yt8512_config_init,
+-		.read_status	= yt8512_read_status,
+-		.suspend	= genphy_suspend,
+-		.resume		= genphy_resume,
+-	}, {
+-		.phy_id		= PHY_ID_YT8512B,
+-		.name		= "YT8512B Ethernet",
+-		.phy_id_mask	= MOTORCOMM_PHY_ID_MASK,
+-#if ( LINUX_VERSION_CODE < KERNEL_VERSION(5,4,0) )
+-		.features	= PHY_BASIC_FEATURES,
+-		.flags			= PHY_HAS_INTERRUPT,
+-#endif		
+-		.config_aneg	= genphy_config_aneg,
+-		.config_init	= yt8512_config_init,
+-		.read_status	= yt8512_read_status,
+-		.suspend	= genphy_suspend,
+-		.resume		= genphy_resume,
+-	}, {
++   {
+         .phy_id         = PHY_ID_YT8521,
+         .name           = "YT8521 Ethernet",
+         .phy_id_mask    = MOTORCOMM_PHY_ID_MASK,
+-#if ( LINUX_VERSION_CODE < KERNEL_VERSION(5,4,0) )
+-        .features       = PHY_BASIC_FEATURES | PHY_GBIT_FEATURES,
+-#endif
+-        .flags          = PHY_POLL,
+-#if ( LINUX_VERSION_CODE < KERNEL_VERSION(4,0,0) )
+-#else
+-		.soft_reset	= yt8521_soft_reset,
+-#endif
+-        .config_aneg    = genphy_config_aneg,
+-        .aneg_done	= yt8521_aneg_done,
+-        .config_init    = yt8521_config_init,
+-        .read_status    = yt8521_read_status,
+-        .suspend        = yt8521_suspend,
+-        .resume         = yt8521_resume,
+-#if (YTPHY_ENABLE_WOL)
+-		.get_wol		= &ytphy_get_wol,
+-		.set_wol		= &ytphy_set_wol,
+-#endif                
+-        },{
+-		/* same as 8521 */
+-        .phy_id         = PHY_ID_YT8531S,
+-        .name           = "YT8531S Ethernet",
+-        .phy_id_mask    = MOTORCOMM_PHY_ID_MASK,
+-#if ( LINUX_VERSION_CODE < KERNEL_VERSION(5,4,0) )
+-        .features       = PHY_BASIC_FEATURES | PHY_GBIT_FEATURES,
+-#endif
+         .flags          = PHY_POLL,
+-#if ( LINUX_VERSION_CODE < KERNEL_VERSION(4,0,0) )
+-#else
+-		.soft_reset	= yt8521_soft_reset,
+-#endif
++        .probe		    = yt8521_probe,
++		.soft_reset	    = yt8521_soft_reset,
+         .config_aneg    = genphy_config_aneg,
+-        .aneg_done	= yt8521_aneg_done,
++        .aneg_done	    = yt8521_aneg_done,
+         .config_init    = yt8521_config_init,
+         .read_status    = yt8521_read_status,
+         .suspend        = yt8521_suspend,
+@@ -1433,65 +1049,7 @@ static struct phy_driver ytphy_drvs[] = {
+ 		.get_wol		= &ytphy_get_wol,
+ 		.set_wol		= &ytphy_set_wol,
+ #endif                
+-        }, {
+-        /* same as 8511 */
+-		.phy_id		= PHY_ID_YT8531,
+-		.name		= "YT8531 Gigabit Ethernet",
+-		.phy_id_mask	= MOTORCOMM_PHY_ID_MASK,
+-#if ( LINUX_VERSION_CODE < KERNEL_VERSION(5,4,0) )
+-		.features	= PHY_BASIC_FEATURES | PHY_GBIT_FEATURES,
+-		.flags			= PHY_HAS_INTERRUPT,
+-#endif		
+-		.config_aneg	= genphy_config_aneg,
+-#if ( LINUX_VERSION_CODE < KERNEL_VERSION(4,0,0) )
+-		.config_init	= ytphy_config_init,
+-#else
+-		.config_init	= genphy_config_init,
+-#endif
+-		.read_status	= genphy_read_status,
+-		.suspend	= genphy_suspend,
+-		.resume		= genphy_resume,
+-#if (YTPHY_ENABLE_WOL)
+-		.get_wol		= &ytphy_get_wol,
+-		.set_wol		= &ytphy_set_wol,
+-#endif                
+-	}, {
+-        .phy_id         = PHY_ID_YT8618,
+-        .name           = "YT8618 Ethernet",
+-        .phy_id_mask    = MOTORCOMM_MPHY_ID_MASK,
+-#if ( LINUX_VERSION_CODE < KERNEL_VERSION(5,4,0) )
+-        .features       = PHY_BASIC_FEATURES | PHY_GBIT_FEATURES,
+-#endif
+-        .flags          = PHY_POLL,
+-#if ( LINUX_VERSION_CODE < KERNEL_VERSION(4,0,0) )
+-#else
+-		.soft_reset	= yt8618_soft_reset,
+-#endif
+-        .config_aneg    = genphy_config_aneg,
+-        .aneg_done		= yt8618_aneg_done,
+-        .config_init    = yt8618_config_init,
+-        .read_status    = yt8618_read_status,
+-        .suspend        = yt8618_suspend,
+-        .resume         = yt8618_resume,
+-    }, {
+-		.phy_id 		= PHY_ID_YT8614,
+-		.name			= "YT8614 Ethernet",
+-		.phy_id_mask	= MOTORCOMM_MPHY_ID_MASK_8614,
+-#if ( LINUX_VERSION_CODE < KERNEL_VERSION(5,4,0) )
+-		.features		= PHY_BASIC_FEATURES | PHY_GBIT_FEATURES,
+-#endif
+-		.flags			= PHY_POLL,
+-#if ( LINUX_VERSION_CODE < KERNEL_VERSION(4,0,0) )
+-#else
+-		.soft_reset = yt8614_soft_reset,
+-#endif
+-		.config_aneg	= genphy_config_aneg,
+-		.aneg_done		= yt8614_aneg_done,
+-		.config_init	= yt8614_config_init,
+-		.read_status	= yt8614_read_status,
+-		.suspend		= yt8614_suspend,
+-		.resume 		= yt8614_resume,
+-		}, 
++        }, 
+ };
+ 
+ #if ( LINUX_VERSION_CODE < KERNEL_VERSION(4,0,0) )
+@@ -1548,16 +1106,7 @@ MODULE_AUTHOR("Leilei Zhao");
+ MODULE_LICENSE("GPL");
+ 
+ static struct mdio_device_id __maybe_unused motorcomm_tbl[] = {
+-	{ PHY_ID_YT8010, MOTORCOMM_PHY_ID_MASK },
+-	{ PHY_ID_YT8510, MOTORCOMM_PHY_ID_MASK },
+-	{ PHY_ID_YT8511, MOTORCOMM_PHY_ID_MASK },
+-	{ PHY_ID_YT8512, MOTORCOMM_PHY_ID_MASK },
+-	{ PHY_ID_YT8512B, MOTORCOMM_PHY_ID_MASK },
+ 	{ PHY_ID_YT8521, MOTORCOMM_PHY_ID_MASK },
+-	{ PHY_ID_YT8531S, MOTORCOMM_PHY_ID_MASK },
+-	{ PHY_ID_YT8531, MOTORCOMM_PHY_ID_MASK },
+-	{ PHY_ID_YT8618, MOTORCOMM_MPHY_ID_MASK },
+-	{ PHY_ID_YT8614, MOTORCOMM_MPHY_ID_MASK_8614 },
+ 	{ }
+ };
+ 
+-- 
+2.34.1
+

@@ -1,0 +1,16 @@
+[Unit]
+Description=RLH MQTT Subscriber
+Requires=mysqld.service 
+After=network.target mysqld.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 /usr/bin/rlh-mqtt-subscriber.py
+ExecStop=/bin/kill -TERM $MAINPID
+Restart=always
+TimeoutStopSec=5
+KillMode=control-group
+
+[Install]
+WantedBy=multi-user.target
+

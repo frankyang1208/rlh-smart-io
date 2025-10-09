@@ -1,0 +1,22 @@
+-- begin_signature
+-- uarttx_frame_sender_repeat(GAP_CYCLES
+-- 5000)
+-- end_signature
+WIDTH=8;
+DEPTH=10;
+
+ADDRESS_RADIX=UNS;
+DATA_RADIX=BIN;
+
+CONTENT BEGIN
+	9 :	00011100;
+	8 :	00000001;
+	7 :	00000000;
+	6 :	00000001;
+	5 :	00000000;
+	4 :	00000001;
+	3 :	00000000;
+	2 :	01010101;
+	1 :	01010101;
+	0 :	00011010;
+END;

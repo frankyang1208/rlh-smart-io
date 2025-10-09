@@ -1,0 +1,18 @@
+[Unit]
+Description=Disable systemd-networkd-wait-online service
+# Run after the systemd is fully booted but before network.target is up.
+After=systemd-networkd.service
+Before=network.target
+# This ensures it only runs once in the lifetime of the system
+ConditionFirstBoot=yes
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+# The actual commands to execute
+ExecStart=/usr/bin/systemctl disable systemd-networkd-wait-online.service
+ExecStart=/usr/bin/systemctl mask systemd-networkd-wait-online.service
+
+[Install]
+# This makes the service start on boot
+WantedBy=multi-user.target

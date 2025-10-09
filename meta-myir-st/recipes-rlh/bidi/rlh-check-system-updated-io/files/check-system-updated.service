@@ -1,0 +1,18 @@
+[Unit]
+Description=The Check-system-updated daemon
+Requires=mysqld.service 
+After=network.target mysqld.service
+
+[Service]
+Type=simple
+Environment=LANG=C
+ExecStart=/usr/bin/check-system-updated
+# ExecStop=/bin/kill -WINCH ${MAINPID}
+KillSignal=SIGTERM
+PrivateTmp=true
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
+
