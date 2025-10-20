@@ -88,3 +88,16 @@ DISTRO=openstlinux-weston MACHINE=myd-yf13x-emmc source layers/meta-myir-st/scri
 
 
 
+Build a new local repo and push it to the remote new branch in a repo
+(1) rm -rf .git   and  also delete the submodule .git
+(2) git init
+(3) git checkout -b smart-io-2025-10-9    #smart-io-2025-10-9 will be the remote branch
+(4) git add .
+(5) git commit -m "description the new repo"
+(6) git remote add origin https://github.com/frankyang1208/rlh-smart-io.git   #
+(7) git push -u origin smart-io-2025-10-9   #smart-io-2025-10-9 is the local branch name
+
+
+
+
+
