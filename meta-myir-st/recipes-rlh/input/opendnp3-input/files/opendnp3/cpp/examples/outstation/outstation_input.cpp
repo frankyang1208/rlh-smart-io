@@ -1,39 +1,30 @@
-/********************************************************************************************************
-This implementation allows the outstation to operate binary outputs based on commands from a DNP3 master
-Key Changes:
-1. Custom Command Handler:
-  (1) Implemented in CustomCommandHandler.
-  (2) Handles operations for ControlRelayOutputBlock (Binary Outputs).
-  (3) Supports LATCH_ON, LATCH_OFF, PULSE_ON, and PULSE_OFF.
-
-2. Binary Output Updates:
-   (1) Added functionality to toggle binary output states in Operate method.
-   (2) Prints the state of the binary outputs after each operation.
-
-3. Integrated with Outstation:
-   (1) Replaced the default command handler with CustomCommandHandler.
-   (2) Integrated the custom outstation application (CustomOutstationApplication) for future extensibility.
-
-4. State Management:
-   (1) Uses the State structure to keep track of binary output states.
-
-Usage:
-  (1) When a DNP3 master sends a Select, the outstation will respond with success.
-  (2) On "Operate" or "DirectOperate", the binary output state will change as per the command.
-  (3) The state changes are printed to the console for debugging.
-************************************************************************************************************/
+/*
+ * Copyright 2013-2022 Step Function I/O, LLC
+ *
+ * Licensed to Green Energy Corp (www.greenenergycorp.com) and Step Function I/O
+ * LLC (https://stepfunc.io) under one or more contributor license agreements.
+ * See the NOTICE file distributed with this work for additional information
+ * regarding copyright ownership. Green Energy Corp and Step Function I/O LLC license
+ * this file to you under the Apache License, Version 2.0 (the "License"); you
+ * may not use this file except in compliance with the License. You may obtain
+ * a copy of the License at:
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 #include <opendnp3/ConsoleLogger.h>
 #include <opendnp3/DNP3Manager.h>
 #include <opendnp3/channel/PrintingChannelListener.h>
 #include <opendnp3/logging/LogLevels.h>
 #include <opendnp3/outstation/DefaultOutstationApplication.h>
-#include <opendnp3/outstation/ICommandHandler.h>
+#include <opendnp3/outstation/IUpdateHandler.h>
 #include <opendnp3/outstation/SimpleCommandHandler.h>
 #include <opendnp3/outstation/UpdateBuilder.h>
-#include <opendnp3/outstation/OutstationStackConfig.h>
-#include <opendnp3/app/ControlRelayOutputBlock.h>
-#include <opendnp3/outstation/IOutstationApplication.h>
-#include <opendnp3/channel/IChannelListener.h>
 #include <atomic>
 #include <mysql/mysql.h>
 #include <thread>
@@ -61,55 +52,69 @@ Usage:
 #include <sys/time.h>
 #include <curses.h>
 
+
 using namespace std;
 using namespace opendnp3;
 
+#define INPUT_1     (64)     //PE0    
+#define INPUT_2     (63)     //PD15 
+#define INPUT_3     (130)    //PI2
+#define INPUT_4     (45)     //PC13  
+#define INPUT_5     (74)     //PE10 
+#define INPUT_6     (62)     //PD14
+#define INPUT_7     (103)    //PG7 
+#define INPUT_8     (75)     //PE11 
+                    
+#define INPUT_1S     "PE0" 
+#define INPUT_2S     "PD15"
+#define INPUT_3S     "PI2"
+#define INPUT_4S     "PC13" 
+#define INPUT_5S     "PE10"
+#define INPUT_6S     "PD14"
+#define INPUT_7S     "PG7" 
+#define INPUT_8S     "PE11" 
 
-#define OUTPUT_1     (64)     //PE0   
-#define OUTPUT_2     (63)     //PD15  
-#define OUTPUT_3     (130)    //PI2 
-#define OUTPUT_4     (45)     //PC13 
-#define OUTPUT_5     (74)     //PE10 
-#define OUTPUT_6     (62)     //PD14
-#define OUTPUT_7     (103)    //PG7 
-#define OUTPUT_8     (75)     //PE11 
+const char *gpio_io_s[] = {INPUT_1S,INPUT_2S,INPUT_3S,INPUT_4S,INPUT_5S,INPUT_6S,INPUT_7S,INPUT_8S};
 
-//LED PORT DEFINED
-#define LED_1       (116)   //PH4
-#define LED_2       (50)    //PD2
-#define LED_3       (60)    //PD12 
-#define LED_4       (128)   //PI0
-#define LED_5       (135)    //PI7
-#define LED_6       (40)    //PC8
-#define LED_7       (72)   //PE8
-#define LED_8       (108)   //PG12
+void set_bit(unsigned char *a, int i);
+void clear_bit(unsigned char *a, int i);
+bool is_bit_set(int number, int bit_position);
+unsigned char get_io_status(void);
+int gpio_get_level(const char *port, char *level);
+void write_connection_state_to_db(bool state);
+void fetch_input_invert(void) ;
 
-#define ALARM_PORT   (73)    //PE9
-#define SYSTEM_LED   (124)   //PH12
+//using namespace asiopal;
+//using namespace openpal;
 
-#define OUTPUT_1S     "PE0" 
-#define OUTPUT_2S     "PD15"  
-#define OUTPUT_3S     "PI2"
-#define OUTPUT_4S     "PC13"
-#define OUTPUT_5S     "PE10" 
-#define OUTPUT_6S     "PD14" 
-#define OUTPUT_7S     "PG7" 
-#define OUTPUT_8S     "PE11"
+int input_invert[8] = {0};
 
-//LED PORT DEFINED  
-#define LED_1S      "PH4"
-#define LED_2S      "PD2"  
-#define LED_3S      "PD12"  
-#define LED_4S      "PI0"
-#define LED_5S      "PI7"
-#define LED_6S      "PC8"
-#define LED_7S      "PE8"
-#define LED_8S      "PG12"
-#define ALARM_PORTS "PE9"
-#define SYSTEM_LEDS "PH12"
+struct DNPParameters
+{
+    bool     enable           = false;
+    uint16_t port             = 0;
+    bool     tls_tcp          = false;
+    uint16_t local_addr       = 0;
+    uint16_t remote_addr      = 0;
+    uint16_t bi_static_type   = 0;
+    uint16_t bi_event_type    = 0;
+    uint16_t bi_class         = 0;
+    uint16_t response_timeout = 5000;
+    bool     unsolicited      = false;
+    
+    // Overload the == operator
+    bool operator==(const DNPParameters& other) const 
+    {
+        return enable == other.enable && port == other.port && local_addr == other.local_addr && remote_addr == other.remote_addr && bi_static_type == other.bi_static_type 
+               && bi_event_type == other.bi_event_type && bi_class == other.bi_class && response_timeout == other.response_timeout && unsolicited == other.unsolicited;
+    }
 
-const char *gpio_out_s[] = {OUTPUT_1S,OUTPUT_2S,OUTPUT_3S,OUTPUT_4S,OUTPUT_5S,OUTPUT_6S,OUTPUT_7S,OUTPUT_8S};
-const char *gpio_led_s[] = {LED_1S,LED_2S,LED_3S,LED_4S,LED_5S,LED_6S,LED_7S,LED_8S,ALARM_PORTS,SYSTEM_LEDS};
+    // Overload the != operator
+    bool operator !=(const DNPParameters& other) const 
+    {
+        return !(*this == other);
+    }
+};
 
 struct State
 {
@@ -120,36 +125,11 @@ struct State
     uint8_t octetStringValue = 1;
 };
 
-//using namespace asiopal;
-//using namespace openpal;
-
-struct DNPParameters
-{
-    bool     enable           = false;
-    uint16_t port             = 0;
-    bool     tls_tcp          = false;
-    uint16_t local_addr       = 0;
-    uint16_t remote_addr      = 0;
-    uint16_t response_timeout = 5000;
-    bool     unsolicited      = false;
-   
-    // Overload the == operator
-    bool operator==(const DNPParameters& other) const 
-    {
-        return enable == other.enable && port == other.port && local_addr == other.local_addr && remote_addr == other.remote_addr  
-               && response_timeout == other.response_timeout && unsolicited == other.unsolicited;
-    }
-
-    // Overload the != operator
-    bool operator !=(const DNPParameters& other) const 
-    {
-        return !(*this == other);
-    }
-};
-
 std::pair<DNPParameters,bool> check_dnp_updated(const DNPParameters& pre);
-
+//void AddUpdates(UpdateBuilder& builder, State& state);
 DatabaseConfig ConfigureDatabase(const DNPParameters& pre);
+
+auto app = DefaultOutstationApplication::Create();
 
 TLSConfig tlsConfig(
     "/etc/ssl/dnp/certs/ca.crt",
@@ -157,66 +137,6 @@ TLSConfig tlsConfig(
     "/etc/ssl/dnp/certs/server.key"
 );
 
-//****************************************************************************
-//  Function:
-//      int    gpio_set_level
-// 
-//  Summary:    set the gpio level         
-//  Input:          number        --  gpio number integer value. eg.gpio3_7 = 3*32+7
-//                  level         --  set gpio level. 1: high; 0: low. 
-//  Output:          
-//  Return:         int           --  return the result
-//  Others:         NONE
-// *************************************************************************
-int gpio_set_level(const char *port, int level)
-{
-    int  ret = 0;
-    int  fd;
-    char value_path[255] = { '\0' };
-    char value;
-    char value_verify;
-    //dbg_printf("gpio_set_level\n");
-    sprintf(value_path, "/sys/class/gpio/%s/value", port);
-    fd = open(value_path, O_RDWR);
-    if (fd < 0) {
-        //dbg_perror("open gpio value");
-        return -1;
-    }
-    if(level == 1){
-        value = '1';
-    }
-    else if(level == 0){
-        value = '0';
-    }
-
-    write(fd, &value, 1);
-    if (ret < 0) {
-        //dbg_perror("write gpio level");
-        return -1;
-    }
-
-    close(fd);
-    fd = open(value_path, O_RDWR);
-    if (fd < 0) {
-        //dbg_perror("open gpio value");
-        return -1;
-    }
-
-    if (read(fd, &value_verify, 1) < 1) {
-        //dbg_perror("read value back");
-        close(fd);
-        return -1;
-    }
-
-    if ((value - value_verify)!=0) {
-        //dbg_printf("set value failed\n");
-        close(fd);
-        return -1;
-    }
-
-    close(fd);
-    return 0;
-}
 
 bool is_bit_set(int number, int bit_position) {
     return (number & (1 << bit_position)) != 0;
@@ -297,299 +217,68 @@ unsigned char get_io_status(void)
     for (i=0; i<8; i++) 
     {
         clevel = '0';
-        ret = gpio_get_level(gpio_out_s[i], &clevel);
+        ret = gpio_get_level(gpio_io_s[i], &clevel);
         if (ret < 0) {
             continue;
         }
-        
-        if(clevel == '0')  // physical ON
-        {
-            clear_bit(&currentvalue, i);
+        if (input_invert[i] == 0) {
+            if(clevel == '0')  // physical ON
+            {
+                set_bit(&currentvalue, i);
+            }
+            else if (clevel == '1') //physical OFF
+            {
+                clear_bit(&currentvalue, i);
+            }
         }
-        else if (clevel == '1') //physical OFF
-        {
-            set_bit(&currentvalue, i);
+        else {
+            if(clevel == '0')  // physical ON
+            {
+                clear_bit(&currentvalue, i);
+            }
+            else if (clevel == '1') //physical OFF
+            {
+                set_bit(&currentvalue, i);
+            }
         }
     }
     return currentvalue;
 }
 
-// Configure the database for 8 binary outputs
-DatabaseConfig ConfigureDatabase(size_t num_outputs)
+DatabaseConfig ConfigureDatabase(const DNPParameters& dnp_parameters)
 {
-    DatabaseConfig config;
-    for (size_t i = 0; i < num_outputs; ++i)
-    {
-        config.binary_input[i].svariation = StaticBinaryVariation::Group1Var2;
-        config.binary_input[i].evariation = EventBinaryVariation:: Group2Var2;
-        //switch (dnp_parameters.bi_class) {
-        //    case 0:
-        //       config.binary_input[i].clazz = PointClass::Class0; 
-        //       break;
-        //    case 1:
-        //       config.binary_input[i].clazz = PointClass::Class1; 
-        //       break;
-        //    case 2:
-        //       config.binary_input[i].clazz = PointClass::Class2; 
-        //       break;
-        //    case 3:
-        //       config.binary_input[i].clazz = PointClass::Class3; 
-        //       break;
-        //    default:
-        //       config.binary_input[i].clazz = PointClass::Class1; 
-        //       break;
-        //}
-        config.binary_input[i].clazz = PointClass::Class1;
-    }
+    // Manually initialize a DatabaseConfig object that only configures 8 binary inputs
+    DatabaseConfig config;  // Default constructor
     
-
-    for (size_t i = 0; i < num_outputs; ++i)
+    // Initialize 8 binary inputs by inserting them into the map
+    // Initialize 8 binary inputs by inserting them into the map, the last 4 bits is for output
+    for (size_t i = 0; i < 8; ++i)
     {
-        config.binary_output_status[i].clazz = PointClass::Class1;
-        config.binary_output_status[i].svariation = StaticBinaryOutputStatusVariation::Group10Var2;
-        config.binary_output_status[i].evariation = EventBinaryOutputStatusVariation::Group11Var2;
+        config.binary_input[i].svariation = (dnp_parameters.bi_static_type == 0) ? StaticBinaryVariation::Group1Var1 : StaticBinaryVariation::Group1Var2;
+        config.binary_input[i].evariation = static_cast<EventBinaryVariation>(dnp_parameters.bi_event_type);
+        switch (dnp_parameters.bi_class) {
+            case 0:
+               config.binary_input[i].clazz = PointClass::Class0; 
+               break;
+            case 1:
+               config.binary_input[i].clazz = PointClass::Class1; 
+               break;
+            case 2:
+               config.binary_input[i].clazz = PointClass::Class2; 
+               break;
+            case 3:
+               config.binary_input[i].clazz = PointClass::Class3; 
+               break;
+            default:
+               config.binary_input[i].clazz = PointClass::Class1; 
+               break;
+        }
+        //config.binary_input[i].clazz = PointClass::Class1;
     }
-
+    // No need to configure other types (double_binary, analog_input, etc.)
     return config;
 }
 
-
-//***************************************************************************
-//  Function:
-// 	  void check_dnp_updated(MYSQL mysql)
-//  Summary:	check recent dhp parameter changed
-//  Description: None	
-//  PreCondition: None
-//  parameters: None
-//  Remarks:  check and update DNP parameters from MySQL
-// ************************************************************************
-std::pair<DNPParameters,bool> check_dnp_updated(const DNPParameters& pre)
-{
-	MYSQL     mysql;
-	MYSQL_RES *res;
-    MYSQL_ROW row;
-    
-    int            db_changed   = 0;
-    bool           para_changed = false;
-    static time_t  checkstart   = 0;
-    static bool    firsttime    = true;
-    static DNPParameters db_parameters{false, 20000, false, 3, 1, 5000, false};
-                        
-	
-    if (time(NULL) - checkstart > 2  || firsttime == true)
-    {        
-	    mysql_init(&mysql); 
-	    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL, 0))
-	    {
-	       mysql_close(&mysql);  //close mysql connection
-           return std::make_pair(db_parameters, false);  // Return valid struct and true
-	    }
-         
-	    mysql_query(&mysql, "use smart_db;"); 
-        
-        if (mysql_query(&mysql, "select dnp from updated;") == 0) 
-        { 
-            res = mysql_store_result(&mysql);
-            row = mysql_fetch_row(res);
-            if (row[0] != NULL) 
-            {
-                db_changed = atoi(row[0]);
-            }
-            mysql_free_result(res);
-        }
-         
-        if (db_changed == 1) 
-        {
-		    mysql_query(&mysql, "UPDATE updated set dnp=0;");
-        }
-            
-        if (mysql_query(&mysql, "select * from dnp;") == 0) 
-	  	{ //sucess return 0
-			res = mysql_store_result(&mysql);
-			if (res != NULL)
-			{
-			    row = mysql_fetch_row(res);
-			    if (row[0] != NULL)    { db_parameters.enable           = atoi(row[0]);}
-			    if (row[1] != NULL)    { db_parameters.port             = atoi(row[1]); }
-			    if (row[2] != NULL)    { db_parameters.local_addr       = atoi(row[2]); }
-			    if (row[3] != NULL)    { db_parameters.remote_addr      = atoi(row[3]); }
-			    if (row[4] != NULL)    { db_parameters.response_timeout = atoi(row[4]); }
-		        if (row[6] != NULL)    { db_parameters.unsolicited      = atoi(row[6]); }
-                if (row[10] != NULL)   { db_parameters.tls_tcp          = atoi(row[10]); }
-		        mysql_free_result(res);
-		    }
-		}
-        
-        mysql_close(&mysql);  //close mysql connection
-        
-        checkstart = time(NULL);
-        firsttime  = false;
-        if (db_parameters != pre) 
-            para_changed = true;        
-        else 
-            para_changed = false;
-    }
-    else 
-    {
-        para_changed = false;    
-    }
-    return std::make_pair(db_parameters, para_changed);  // Return valid struct and true
-}
-
-// Define a custom command handler for binary outputs
-class CustomCommandHandler : public SimpleCommandHandler
-{
-public:
-    explicit CustomCommandHandler(size_t num_outputs)
-        : SimpleCommandHandler(CommandStatus::SUCCESS),  // Pass the CommandStatus to the base class constructor
-          binary_outputs(num_outputs, false)              // Initialize binary outputs as OFF
-    {
-    }
-
-    // Override for ControlRelayOutputBlock
-    CommandStatus Select(const ControlRelayOutputBlock& command, uint16_t index) override
-    {
-        if (index >= binary_outputs.size())
-        {
-            return CommandStatus::OUT_OF_RANGE; // Index out of range
-        }
-        return CommandStatus::SUCCESS;
-    }
-
-    CommandStatus Operate(const ControlRelayOutputBlock& command, 
-                          uint16_t index, 
-                          IUpdateHandler& handler,
-                          OperateType opType) override
-    {
-        MYSQL     mysql;
-        
-        if (index >= binary_outputs.size())
-        {
-            return CommandStatus::OUT_OF_RANGE; // Index out of range
-        }
-
-        // Lock the mutex to ensure thread-safe access to binary_outputs
-        std::lock_guard<std::mutex> lock(mutex);
-        
-        mysql_init(&mysql); 
-	    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL, 0))
-	    {
-	       mysql_close(&mysql);  //close mysql connection
-           return CommandStatus::HARDWARE_ERROR; // Unsupported command
-	    }
-         
-	    mysql_query(&mysql, "use smart_db;"); 
-        
-        char query[200];
-        
-        // Handle commands
-        if (command.opType ==  OperationType::LATCH_ON)
-        {
-            binary_outputs[index] = true;
-            gpio_set_level(gpio_led_s[index], 1) ;  //setup Channel LED
-            gpio_set_level(gpio_out_s[index], 1) ;  //setup Relay
-            sprintf(query, "INSERT INTO event_log (log_text) VALUES ('Relay %d was latched ON by DNP3 Master');", index+1);
-            mysql_query(&mysql, query);
-            sprintf(query, "UPDATE output SET status=1 WHERE id=%d",index);
-            mysql_query(&mysql, query);
-            mysql_query(&mysql, "UPDATE updated SET status=1;");
-        }
-        else if (command.opType ==  OperationType::LATCH_OFF)
-        {
-            binary_outputs[index] = false;
-            gpio_set_level(gpio_led_s[index], 0) ;  //setup Channel LED
-            gpio_set_level(gpio_out_s[index], 0) ;  //setup Relay
-            sprintf(query, "INSERT INTO event_log (log_text) VALUES ('Relay %d was latched OFF by DNP3 Master');", index+1);
-            mysql_query(&mysql, query);
-            sprintf(query, "UPDATE output SET status=0 WHERE id=%d",index);
-            mysql_query(&mysql, query);
-            mysql_query(&mysql, "UPDATE updated SET status=1;");
-        }
-        else if (command.opType ==  OperationType::PULSE_ON)
-        {
-            HandlePulse(index, true, command.onTimeMS);
-            sprintf(query, "INSERT INTO event_log (log_text) VALUES ('Relay %d was pulsed On by DNP3 Master');", index+1);
-            mysql_query(&mysql, query);
-        }
-        else if (command.opType ==  OperationType::PULSE_OFF)
-        {
-            HandlePulse(index, false, command.offTimeMS);
-            sprintf(query, "INSERT INTO event_log (log_text) VALUES ('Relay %d was pulsed Off by DNP3 Master');", index+1);
-            mysql_query(&mysql, query);
-        }
-        else
-        {
-            mysql_close(&mysql);  //close mysql connection
-            return CommandStatus::NOT_SUPPORTED; // Unsupported command
-        }
-        mysql_query(&mysql, "DELETE FROM event_log WHERE id NOT IN (SELECT id FROM ( SELECT id FROM event_log ORDER BY id DESC LIMIT 150)a);"); 
-        mysql_close(&mysql);
-        //cout << "Binary output [" << index << "] set to " << (binary_outputs[index] ? "ON" : "OFF") << endl;
-        // Call handler to notify about the change (if necessary)
-        //handler.Update(index);
-        return CommandStatus::SUCCESS;
-    }
-
-    // Provide access to binary outputs
-    const vector<bool>& GetBinaryOutputs() const
-    {
-        std::lock_guard<std::mutex> lock(mutex);  // Ensure thread safety
-        if (firsttime)
-        {
-            MYSQL mysql;
-            MYSQL_RES* res;
-            MYSQL_ROW row;
-            mysql_init(&mysql);
-            if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
-            {
-                mysql_close(&mysql);
-                return binary_outputs;  // Return current state if DB connection fails
-            } 
-            
-            if (mysql_query(&mysql, "SELECT status FROM output;") == 0)
-            {
-                res = mysql_store_result(&mysql);
-                if (res)
-                {
-                    size_t i = 0;
-                    while ((row = mysql_fetch_row(res)) && i < binary_outputs.size())
-                    {
-                        binary_outputs[i] = (row[0] != NULL) ? (atoi(row[0]) != 0) : false;
-                        i++;
-                    }
-                    mysql_free_result(res);
-                }
-            }
-
-            mysql_close(&mysql);                
-            firsttime = false;  // Mark as initialized  
-        }
-        
-        return binary_outputs;
-    }
-
-private:
-    mutable vector<bool> binary_outputs;
-    mutable std::mutex mutex; // Mutex to ensure thread-safe access
-    mutable bool firsttime = true;  // **Define `firsttime` properly**
-
-    void HandlePulse(uint16_t index, bool state, uint32_t duration_ms)
-    {
-        // Set the state and schedule a reset after the pulse duration
-        binary_outputs[index] = state;
-        
-        gpio_set_level(gpio_led_s[index], state) ;  //setup Channel LED
-        gpio_set_level(gpio_out_s[index], state) ;  //setup Relay
-        
-        std::this_thread::sleep_for(std::chrono::milliseconds(duration_ms));
-        
-        binary_outputs[index] = !state;
-        gpio_set_level(gpio_led_s[index], !state) ;  //setup Channel LED
-        gpio_set_level(gpio_out_s[index], !state) ;  //setup Relay
-
-        //cout << "Binary output [" << index << "] pulse completed, reset to " << (binary_outputs[index] ? "ON" : "OFF") << endl;
-    }
-};
 
 class CustomChannelListener : public opendnp3::IChannelListener
 {
@@ -619,7 +308,6 @@ private:
     std::atomic<bool> isMasterConnected;
 };
 
-
 void write_connection_state_to_db(bool state)
 {
 	MYSQL     mysql;
@@ -642,151 +330,396 @@ void write_connection_state_to_db(bool state)
 }
 
 
+//***************************************************************************
+//  Function:
+// 	  void check_dnp_updated(MYSQL mysql)
+//  Summary:	check recent dhp parameter changed
+//  Description: None	
+//  PreCondition: None
+//  parameters: None
+//  Remarks:  check and update DNP parameters from MySQL
+// ************************************************************************
+std::pair<DNPParameters,bool> check_dnp_updated(const DNPParameters& pre)
+{
+	MYSQL     mysql;
+	MYSQL_RES *res;
+    MYSQL_ROW row;
+    
+    int            dnp_changed   = 0;
+    bool           para_changed = false;
+    static time_t  checkstart   = 0;
+    static bool    firsttime    = true;
+    static DNPParameters db_parameters{false, 20000, false, 2, 3, 0, 0, 0, 5000, false};
+    
+    if (firsttime) 
+    {
+	    mysql_init(&mysql);  //Before connect mysql, initialize the handler first
+	    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL, 0))
+	    {
+	       mysql_close(&mysql);  //close mysql connection
+           return std::make_pair(db_parameters, false);  // Return valid struct and true
+	    }
+         
+	    mysql_query(&mysql, "use smart_db;"); 
+        
+        if (mysql_query(&mysql, "select * from dnp;") == 0) 
+	    { //sucess return 0
+	    	res = mysql_store_result(&mysql);
+	    	if (res != NULL)
+	    	{
+	    	    row = mysql_fetch_row(res);
+	    	    if (row[0] != NULL) {
+	    	    	db_parameters.enable = atoi(row[0]);
+	    	    }
+	    	    if (row[1] != NULL) {
+	    	    	db_parameters.port = atoi(row[1]);
+	    	    }
+	    	    if (row[2] != NULL) {
+	    	    	db_parameters.local_addr = atoi(row[2]);
+	    	    }
+	    	    if (row[3] != NULL) {
+	    	    	db_parameters.remote_addr = atoi(row[3]);
+	    	    }
+	    	    if (row[4] != NULL) {
+	    	    	db_parameters.response_timeout = atoi(row[4]);
+	    	    }
+	            if (row[5] != NULL) {
+	            	db_parameters.bi_class = atoi(row[5]);
+	            }
+	            if (row[6] != NULL) {
+	            	db_parameters.unsolicited = atoi(row[6]);
+	            }
+	            //if (row[7] != NULL) {
+	            //	db_parameters.time_sync = atoi(row[7]);
+	            //}
+                if (row[8] != NULL) {
+	            	db_parameters.bi_static_type = atoi(row[8]);
+	            }
+                if (row[9] != NULL) {
+	            	db_parameters.bi_event_type = atoi(row[9]);
+	            }
+                if (row[10] != NULL) {
+	            	db_parameters.tls_tcp = atoi(row[10]);
+	            }
+	            mysql_free_result(res);
+	        }
+	    }
+        mysql_close(&mysql);  //close mysql connection
+        firsttime  = false;
+        return std::make_pair(db_parameters, true);  // Return valid struct and true
+    }
+    
+    if (time(NULL) - checkstart > 3)
+    {        
+	    mysql_init(&mysql);  //Before connect mysql, initialize the handler first
+	    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL, 0))
+	    {
+	       mysql_close(&mysql);  //close mysql connection
+           return std::make_pair(db_parameters, false);  // Return valid struct and true
+	    }
+         
+	    mysql_query(&mysql, "use smart_db;"); 
+        
+        if (mysql_query(&mysql, "select dnp from updated;") == 0) 
+        { 
+            res = mysql_store_result(&mysql);
+            row = mysql_fetch_row(res);
+            if (row[0] != NULL) 
+            {
+                dnp_changed = atoi(row[0]);
+            }
+            mysql_free_result(res);
+        }
+         
+        if (dnp_changed == 1) 
+        {
+		    mysql_query(&mysql, "UPDATE updated set dnp=0;");
+            if (mysql_query(&mysql, "select * from dnp;") == 0) 
+	  	    { //sucess return 0
+		    	res = mysql_store_result(&mysql);
+		    	if (res != NULL)
+		    	{
+		    	    row = mysql_fetch_row(res);
+		    	    if (row[0] != NULL) {
+		    	    	db_parameters.enable = atoi(row[0]);
+		    	    }
+		    	    if (row[1] != NULL) {
+		    	    	db_parameters.port = atoi(row[1]);
+		    	    }
+		    	    if (row[2] != NULL) {
+		    	    	db_parameters.local_addr = atoi(row[2]);
+		    	    }
+		    	    if (row[3] != NULL) {
+		    	    	db_parameters.remote_addr = atoi(row[3]);
+		    	    }
+		    	    if (row[4] != NULL) {
+		    	    	db_parameters.response_timeout = atoi(row[4]);
+		    	    }
+		            if (row[5] != NULL) {
+		            	db_parameters.bi_class = atoi(row[5]);
+		            }
+		            if (row[6] != NULL) {
+		            	db_parameters.unsolicited = atoi(row[6]);
+		            }
+		            //if (row[7] != NULL) {
+		            //	db_parameters.time_sync = atoi(row[7]);
+		            //}
+                    if (row[8] != NULL) {
+		            	db_parameters.bi_static_type = atoi(row[8]);
+		            }
+                    if (row[9] != NULL) {
+		            	db_parameters.bi_event_type = atoi(row[9]);
+		            }
+                    if (row[10] != NULL) {
+		            	db_parameters.tls_tcp = atoi(row[10]);
+		            }
+		            mysql_free_result(res);
+		        }
+		    }
+        }
+        
+        mysql_close(&mysql);  //close mysql connection
+        checkstart = time(NULL);
+        if (db_parameters != pre) 
+            para_changed = true;        
+        else 
+            para_changed = false;
+    }
+    else 
+    {
+        para_changed = false;    
+    }
+    return std::make_pair(db_parameters, para_changed);  // Return valid struct and true
+}
+
+void fetch_input_invert(void) 
+{
+    MYSQL     mysql;
+	MYSQL_RES *res;
+    MYSQL_ROW row;
+    static time_t  checkstart   = 0;
+    
+    if (time(NULL) - checkstart > 3)
+    {        
+	    mysql_init(&mysql);  //Before connect mysql, initialize the handler first
+	    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL, 0))
+	    {
+	       mysql_close(&mysql);  //close mysql connection
+	    }
+         
+	    mysql_query(&mysql, "use smart_db;"); 
+        if (mysql_query(&mysql, "SELECT invert FROM input LIMIT 8;") == 0) { // Success
+            res = mysql_store_result(&mysql);
+            if (res) {
+                int i=0;
+                while ((row = mysql_fetch_row(res))) { 
+                    input_invert[i] = (row[0] != NULL) ? atoi(row[0]) : 0; 
+                    i++;
+                }
+                mysql_free_result(res);
+            }
+        } 
+        
+        mysql_close(&mysql);  //close mysql connection
+        checkstart = time(NULL); 
+    }        
+}
+
+
+// Custom outstation application to handle time sync and other operations
+//class CustomOutstationApp : public DefaultOutstationApplication
+//{
+//public:
+//    bool WriteAbsoluteTime(const UTCTimestamp &timestamp) override
+//    {
+//        std::cout << "Time sync received: " << timestamp.msSinceEpoch << " ms since epoch." << std::endl;
+//
+//        struct timeval tv;
+//        tv.tv_sec = timestamp.msSinceEpoch / 1000;
+//        tv.tv_usec = (timestamp.msSinceEpoch % 1000) * 1000;
+//
+//        if (settimeofday(&tv, nullptr) == 0)
+//        {
+//            std::cout << "System time successfully updated." << std::endl;
+//            return true;
+//        }
+//        else
+//        {
+//            perror("Error setting system time");
+//            return false;
+//        }
+//    }
+//};
+
+//void AddUpdates(UpdateBuilder& builder, State& state)
+//{
+//    unsigned char io_status = get_io_status();
+//
+//    for (size_t i = 0; i < 8; ++i)
+//    {
+//        state.binary[i] = (io_status & (1 << i)) != 0;  // Set binary state based on bit position
+//        builder.Update(Binary(state.binary[i], Flags(0x01), app->Now()), i);  // 'i' is the index of the binary input
+//    }
+//}
+
+
 int main()
 {
     bool cur_master_connected = false, pre_master_connected = true;
     // Initialize struct with designated initializers
-    DNPParameters pre_params{false, 20000, false, 3, 1, 5000, false};
+    DNPParameters pre_params{false, 20000, false, 2, 3, 0, 0, 0, 5000, false};
     std::pair<DNPParameters,bool> db_result;
     
     auto channelListener = std::make_shared<CustomChannelListener>();
-    State state;
     
-    // Number of binary outputs
-    const size_t num_binary_outputs = 8;
-    // Create a custom command handler
-    auto commandHandler = std::make_shared<CustomCommandHandler>(num_binary_outputs);
-
-    // Application and database configurations
-    auto application = DefaultOutstationApplication::Create();
-    auto config = ConfigureDatabase(num_binary_outputs);
+    State state;
     
     unsigned char pre_io_status=0xff, cur_io_status=0xff;
     
     db_result =  check_dnp_updated(pre_params);
     pre_params = db_result.first;
     
-        // Set log levels
-    //const auto logLevels = levels::NORMAL | levels::ALL_COMMS;
-    const auto logLevels = levels::NORMAL;
-    DNP3Manager manager(1, ConsoleLogger::Create());
-    
-    // Create a TCP server (listener)
-    auto channel = std::shared_ptr<IChannel>(nullptr);
-    if (!db_result.first.tls_tcp)
-    {
-        try
-        {
-            channel = manager.AddTCPServer("server", 
-                                           logLevels, 
-                                           ServerAcceptMode::CloseExisting, 
-                                           IPEndpoint("0.0.0.0", db_result.first.port),
-                                           channelListener
-                                           );                               
-        }
-        catch(const std::exception& e)
-        {
-            return 0;
-        }
-    }
-    else 
-    {
-        try
-        {
-            channel = manager.AddTLSServer("tlsserver", 
-                                           logLevels, 
-                                           ServerAcceptMode::CloseExisting, 
-                                           IPEndpoint("0.0.0.0", db_result.first.port),
-                                           tlsConfig,
-                                           channelListener
-                                           );                               
-        }
-        catch(const std::exception& e)
-        {
-            return 0;
-        }    
-    }
-    
-    
-    // Configure the outstation stack
-    OutstationStackConfig stackConfig(config);
-    // Configure the stack with event buffer specific to output types
-    stackConfig.outstation.eventBufferConfig.maxBinaryOutputStatusEvents = 10; // For binary output events
-    //stackConfig.outstation.eventBufferConfig = EventBufferConfig::AllTypes(10);
-    stackConfig.outstation.eventBufferConfig = EventBufferConfig::AllTypes(100);
-    
-    stackConfig.link.LocalAddr = db_result.first.local_addr;; // Local DNP3 address
-    stackConfig.link.RemoteAddr = db_result.first.remote_addr; // Remote DNP3 address
-    
-    if (db_result.first.unsolicited) {
-        stackConfig.outstation.params.allowUnsolicited = true;
-        stackConfig.outstation.params.unsolClassMask = ClassField::AllEventClasses();
-        stackConfig.outstation.params.typesAllowedInClass0 = StaticTypeBitField::AllTypes();
-        stackConfig.outstation.params.unsolConfirmTimeout = TimeDuration::Seconds(10);
-        stackConfig.outstation.params.numUnsolRetries = NumRetries::Infinite();
-    }
-    else {
-        stackConfig.outstation.params.allowUnsolicited = false;    
-    }
-
-    // You can override the default link layer settings here
-    // in this example we've changed the default link layer addressing
-    stackConfig.link.KeepAliveTimeout = TimeDuration::Max();
-    stackConfig.link.Timeout = TimeDuration::Milliseconds(db_result.first.response_timeout);
-    stackConfig.outstation.params.selectTimeout = TimeDuration::Seconds(5);
-    
-    // Create the outstation, Link the custom command handler to the outstation
-    auto outstation = channel->AddOutstation(
-        "outstation",
-        commandHandler,
-        application,
-        stackConfig
-    );
-    
-    outstation->Enable();
-    
-    //cout << "DNP3 outstation running with " << num_binary_outputs << " binary outputs..." << endl;
-    using Clock = std::chrono::steady_clock;
-    auto last_param_check = Clock::now();
-    auto last_master_check = Clock::now();
     while (true)
     {
-        auto loop_start = Clock::now();
-        
-        cur_io_status = get_io_status();
-        if (cur_io_status != pre_io_status) {
-            pre_io_status= cur_io_status;
-            UpdateBuilder builder;
-            for (size_t i = 0; i < 8; ++i)
+        if (db_result.first.enable)
+        {
+            // Specify what log levels to use. NORMAL is warning and above
+            // You can add all the comms logging by uncommenting below.
+            const auto logLevels = levels::NORMAL | levels::ALL_COMMS;
+            
+            // This is the main point of interaction with the stack
+            // Allocate a single thread to the pool since this is a single outstation
+            // Log messages to the console
+            DNP3Manager manager(1, ConsoleLogger::Create());
+            
+            // Create a TCP server (listener)
+            auto channel = std::shared_ptr<IChannel>(nullptr);
+            if (!db_result.first.tls_tcp)
             {
-                state.binary[i] = (cur_io_status & (1 << i)) != 0;  // Set binary state based on bit position
-                builder.Update(BinaryOutputStatus(commandHandler->GetBinaryOutputs()[i], Flags(0x01), application->Now()), i, EventMode::Force);
+                try
+                {
+                    channel = manager.AddTCPServer("server", 
+                                                   logLevels, 
+                                                   ServerAcceptMode::CloseExisting, 
+                                                   IPEndpoint("0.0.0.0", db_result.first.port),
+                                                   channelListener
+                                                   );
+                }
+                catch(const std::exception& e)
+                {
+                    //std::cerr << e.what() << '\n';
+                    //return -1;
+                    break;
+                }
             }
-            outstation->Apply(builder.Build());
-        }
-        else {
-            std::this_thread::sleep_for(std::chrono::milliseconds(300)); // Adjust the duration as needed
-        } 
-        
-        auto now = Clock::now();
-        
-        // === Check master connection every 5 seconds ===
-        if (now - last_master_check >= std::chrono::seconds(5)) {
-            last_master_check = now;
-            cur_master_connected = channelListener->IsMasterConnected();
-            if (cur_master_connected != pre_master_connected) 
+            else 
             {
-                pre_master_connected = cur_master_connected;
-                write_connection_state_to_db(pre_master_connected);
+                try
+                {
+                    channel = manager.AddTLSServer("tlsserver", 
+                                                   logLevels, 
+                                                   ServerAcceptMode::CloseExisting, 
+                                                   IPEndpoint("0.0.0.0", db_result.first.port),
+                                                   tlsConfig,
+                                                   channelListener
+                                                   );
+                }
+                catch(const std::exception& e)
+                {
+                    //std::cerr << e.what() << '\n';
+                    break;
+                    //return -1;
+                }    
             }
+            
+            // The main object for a outstation. The defaults are useable,
+            // but understanding the options are important.
+            OutstationStackConfig config(ConfigureDatabase(db_result.first));
+            
+            // Configure the event buffer size for binary input events
+            // If you want a dedicated event buffer for binary inputs, use BinaryOnly with desired size
+            //You can also use EventBufferConfig::AllTypes() if you have multiple event types (e.g., analog, counters, etc.), but since you are using binary inputs, BinaryOnly() might be sufficient.
+
+            //config.outstation.eventBufferConfig = EventBufferConfig(100,0,0,0,0,0,0,0);
+            //config.outstation.eventBufferConfig = EventBufferConfig::AllTypes(100);
+            config.outstation.eventBufferConfig = EventBufferConfig::AllTypes(100);
+            
+            if (db_result.first.unsolicited) {
+                config.outstation.params.allowUnsolicited = true;
+                config.outstation.params.unsolClassMask = ClassField::AllEventClasses();
+                config.outstation.params.typesAllowedInClass0 = StaticTypeBitField::AllTypes();
+                config.outstation.params.unsolConfirmTimeout = TimeDuration::Seconds(10);
+                config.outstation.params.numUnsolRetries = NumRetries::Infinite();
+            }
+            else {
+                config.outstation.params.allowUnsolicited = false;    
+            }
+            
+            // You can override the default link layer settings here
+            // in this example we've changed the default link layer addressing
+            config.link.LocalAddr = db_result.first.local_addr;
+            config.link.RemoteAddr = db_result.first.remote_addr;
+            config.link.KeepAliveTimeout = TimeDuration::Max();
+            config.link.Timeout = TimeDuration::Milliseconds(db_result.first.response_timeout);
+            
+            config.outstation.params.selectTimeout = TimeDuration::Seconds(5);
+            
+
+            //auto outstation = channel->AddOutstation("outstation", SuccessCommandHandler::Create(),
+            //                                         DefaultOutstationApplication::Create(), config);
+                                                     
+            auto outstation = channel->AddOutstation("outstation", 
+                                                     SuccessCommandHandler::Create(),
+                                                     app,
+                                                     config
+                                                    ); 
+
+            outstation->Enable();
+            
+            using Clock = std::chrono::steady_clock;
+            auto last_param_check = Clock::now();
+            auto last_master_check = Clock::now();
+            
+            while (true)
+            {
+                auto loop_start = Clock::now();
+                fetch_input_invert();
+                cur_io_status = get_io_status();
+                if (cur_io_status != pre_io_status) {
+                    pre_io_status= cur_io_status;
+                    UpdateBuilder builder;
+                    for (size_t i = 0; i < 8; ++i)
+                    {
+                        state.binary[i] = (cur_io_status & (1 << i)) != 0;  // Set binary state based on bit position
+                        builder.Update(Binary(state.binary[i], Flags(0x01), app->Now()), i, EventMode::Detect);
+                    }
+                    outstation->Apply(builder.Build());
+                }
+                else {
+                    std::this_thread::sleep_for(std::chrono::milliseconds(300)); // Adjust the duration as needed
+                }
+                
+                auto now = Clock::now();
+        
+                // === Check master connection every 5 seconds ===
+                if (now - last_master_check > std::chrono::seconds(5)) {
+                    last_master_check = now;
+                    cur_master_connected = channelListener->IsMasterConnected();
+                    if (cur_master_connected != pre_master_connected) 
+                    {
+                        pre_master_connected = cur_master_connected;
+                        write_connection_state_to_db(pre_master_connected);
+                    }
+                }
+                // Sleep remaining time to keep 100ms loop cycle
+                std::this_thread::sleep_until(loop_start + std::chrono::milliseconds(100));
+            }
+            
+            outstation->Shutdown();
+            channel->Shutdown();
+            manager.Shutdown(); // Shutdown DNP3Manager
         }
-        // Sleep remaining time to keep 100ms loop cycle
-        std::this_thread::sleep_until(loop_start + std::chrono::milliseconds(100));
     }
-    
-    outstation->Shutdown();
-    channel->Shutdown();
-    manager.Shutdown(); // Shutdown DNP3Manager
+
     return 0;
 }
-

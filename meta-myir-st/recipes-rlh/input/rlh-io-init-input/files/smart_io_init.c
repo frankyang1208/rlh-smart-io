@@ -71,6 +71,9 @@
 #define INPUT_6     (62)     //PD14
 #define INPUT_7     (103)    //PG7 
 #define INPUT_8     (75)     //PE11 
+
+#define RESET_DEFAULT     (77)     //PE13 
+
 //LED PORT DEFINED  
 #define LED_1       (116)   //PH4
 #define LED_2       (135)   //PI7 
@@ -82,6 +85,7 @@
 #define LED_8       (108)   //PG12
 #define ALARM_PORT  (73)    //PE9
 #define SYSTEM_LED  (126)   //PH14
+#define APP_LED      (24)    //PB8
                     
 #define INPUT_1S     "PE0" 
 #define INPUT_2S     "PD15"
@@ -102,6 +106,10 @@
 #define LED_8S      "PG12"
 #define ALARM_PORTS "PE9"
 #define SYSTEM_LEDS "PH14"
+#define APP_LEDS    "PB8"
+
+
+#define RESET_DEFAULT_S   "PE13"
 
 void gpio_interrupt_monitor(void);
 int gpio_fd_open(const char *gpio_str);
@@ -116,10 +124,8 @@ void gpio_interrupt_monitor(void);
 void send_to_fifos(int currentvalue);
 void get_input_status(void);
 
-
-const char *gpio_alarm_s[] = {ALARM_PORTS};  
-const char *gpio_in_s[] = {INPUT_1S,INPUT_2S,INPUT_3S,INPUT_4S,INPUT_5S,INPUT_6S,INPUT_7S,INPUT_8S};
-const char *gpio_led_s[] = {LED_1S,LED_2S,LED_3S,LED_4S,LED_5S,LED_6S,LED_7S,LED_8S,ALARM_PORTS,SYSTEM_LEDS};
+const char *gpio_in_s[] = {INPUT_1S,INPUT_2S,INPUT_3S,INPUT_4S,INPUT_5S,INPUT_6S,INPUT_7S,INPUT_8S,RESET_DEFAULT_S};
+const char *gpio_led_s[] = {LED_1S,LED_2S,LED_3S,LED_4S,LED_5S,LED_6S,LED_7S,LED_8S, ALARM_PORTS, SYSTEM_LEDS, APP_LEDS};
 
 //****************************************************************************
 //  Function:
@@ -470,21 +476,22 @@ void gpio_interrupt_monitor(void)
     int    fd;
     int ret = 0;
     
-    int gpio_in[GPIO_MAXNUM_INPUT] = {INPUT_1,INPUT_2,INPUT_3,INPUT_4,INPUT_5,INPUT_6,INPUT_7,INPUT_8};
-    int gpio_led[10] = {LED_1,LED_2,LED_3,LED_4,LED_5,LED_6,LED_7,LED_8,ALARM_PORT,SYSTEM_LED};                                          
+    int gpio_in[] = {INPUT_1,INPUT_2,INPUT_3,INPUT_4,INPUT_5,INPUT_6,INPUT_7,INPUT_8,RESET_DEFAULT};
+    int gpio_led[] = {LED_1,LED_2,LED_3,LED_4,LED_5,LED_6,LED_7,LED_8,ALARM_PORT,SYSTEM_LED,APP_LED};                                          
      
     // Setup LED outputs
-    for (i = 0; i < GPIO_MAXNUM_INPUT + 2; i++) {
+    for (i = 0; i < 11; i++) {
         ret = gpio_export(gpio_led[i]);
         if (ret < 0 && errno != EBUSY) continue;
         ret = gpio_set_direction(gpio_led_s[i], GPIO_OUT);
         if (ret < 0) continue;
     }
     
-    gpio_set_level(gpio_alarm_s[0], 0);  // ALARM OFF
-    gpio_set_level(gpio_led_s[9], 0); //Link LED OFF
+    gpio_set_level(gpio_led_s[8], 0);    // ALARM OFF
+    gpio_set_level(gpio_led_s[9], 0);    //Link LED OFF
+    gpio_set_level(gpio_led_s[10], 0) ;  //setup APP LED OFF
 
-    for (i=0; i<GPIO_MAXNUM_INPUT; i++)
+    for (i=0; i<9; i++)
     {
         ret = gpio_export(gpio_in[i]);
         if (ret < 0)

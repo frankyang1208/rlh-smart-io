@@ -282,7 +282,7 @@ CREATE TABLE `event_log` (
 LOCK TABLES `event_log` WRITE;
 /*!40000 ALTER TABLE `event_log` DISABLE KEYS */;
 INSERT INTO `event_log` VALUES
-(1,'2025-08-21 21:31:06','System: The event log was cleared');
+(1,'2025-11-05 18:21:30','System: The event log was cleared');
 /*!40000 ALTER TABLE `event_log` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -409,7 +409,7 @@ CREATE TABLE `login_failures` (
 LOCK TABLES `login_failures` WRITE;
 /*!40000 ALTER TABLE `login_failures` DISABLE KEYS */;
 INSERT INTO `login_failures` VALUES
-(1,0,'2025-08-21 14:30:59');
+(1,0,'2025-11-05 10:21:00');
 /*!40000 ALTER TABLE `login_failures` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -610,8 +610,8 @@ CREATE TABLE `network` (
 LOCK TABLES `network` WRITE;
 /*!40000 ALTER TABLE `network` DISABLE KEYS */;
 INSERT INTO `network` VALUES
-(1,0,0,'192.168.1.204','255.255.255.0','192.168.1.1','192.168.1.15','F0:DA:7C:C8:23:16',6,'TLS','CHAP','testing','leapleapleap123','frankpeap','Inactived','clientpassword'),
-(2,0,0,'192.168.1.205','255.255.255.0','192.168.1.1','192.168.1.15','F0:DA:7C:64:EF:20',5,'TTLS','MSCHAPV2','testuser','1234567890',NULL,'Inactived','34567890');
+(1,0,0,'192.168.2.203','255.255.255.0','192.168.2.1','192.168.2.15','F0:DA:7C:C8:23:16',4,'TLS','CHAP','testing','leapleapleap123','frankpeap','Inactived','clientpassword'),
+(2,0,0,'192.168.1.203','255.255.255.0','192.168.1.1','192.168.1.15','F0:DA:7C:64:EF:20',5,'TTLS','MSCHAPV2','testuser','1234567890',NULL,'Inactived','34567890');
 /*!40000 ALTER TABLE `network` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -773,7 +773,7 @@ CREATE TABLE `pair_io` (
 LOCK TABLES `pair_io` WRITE;
 /*!40000 ALTER TABLE `pair_io` DISABLE KEYS */;
 INSERT INTO `pair_io` VALUES
-(0,0,'',6402,0,0,0);
+(1,0,'192.168.2.203',6402,0,0,0);
 /*!40000 ALTER TABLE `pair_io` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -1265,4 +1265,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2025-08-21 14:31:35
+-- Dump completed on 2025-11-05 10:29:01

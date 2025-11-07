@@ -1595,7 +1595,7 @@ void sendout_analog_input_by_tcp(void)
         }
     }
     
-    if ((time(NULL) - last_rx_activity_time > 10) && pairai.connection) {
+    if ((time(NULL) - last_rx_activity_time > 7) && pairai.connection) {
         tcpstate = SM_CLOSE_SOCK;
         dbg_printf("no last_rx_activity_time, go to SM_CLOSE_SOCK\n");
     } 

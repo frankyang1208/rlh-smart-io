@@ -84,10 +84,8 @@ foreach($result_array as &$value) {
 		<?php require '_assets/includes/sidenav-include.php'; ?>
 
 		<div class="content p-4">
-
-            <!--
-			<h2 class="mb-4">Overview: <?php echo $host_name; ?></h2>
-            -->
+           
+			<h2 class="mb-4">Overview: </h2>
 
 			<div class="mb-4">
 				<!-- top row info -->

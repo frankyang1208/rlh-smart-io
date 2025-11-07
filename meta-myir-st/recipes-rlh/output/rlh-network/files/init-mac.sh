@@ -1,9 +1,5 @@
 #!/bin/bash
-PREFIX="F0:DA:7C"  # Fixed prefix (first byte is locally administered)
 MAC_DIR="/etc/machine-mac"
-
-# Ensure storage directory exists
-mkdir -p "$MAC_DIR"
 
 # Function to set persistent MAC for an interface
 set_mac() {
@@ -11,18 +7,23 @@ set_mac() {
     local MAC_FILE="${MAC_DIR}/${IFACE}"
 
     if [ -f "$MAC_FILE" ]; then
+        # Read MAC from existing file
         MAC=$(cat "$MAC_FILE")
+        echo "Using MAC address from file for $IFACE: $MAC"
+        
+        # Apply MAC only if different from current
+        CURRENT_MAC=$(ip link show "$IFACE" 2>/dev/null | grep -oE 'link/ether [0-9a-f:]+' | cut -d' ' -f2)
+        if [ "$CURRENT_MAC" != "$MAC" ]; then
+            echo "Applying MAC address $MAC to $IFACE"
+            ip link set dev "$IFACE" down
+            ip link set dev "$IFACE" address "$MAC"
+            ip link set dev "$IFACE" up
+        else
+            echo "MAC address for $IFACE is already set to $MAC"
+        fi
     else
-        # Generate last 3 bytes randomly
-        RAND=$(hexdump -n3 -e '/1 ":%02X"' /dev/urandom)
-        MAC="${PREFIX}${RAND}"
-        echo "$MAC" > "$MAC_FILE"
+        echo "No MAC file found for $IFACE. Using system default MAC address."
     fi
-
-    # Apply MAC
-    ip link set dev "$IFACE" down
-    ip link set dev "$IFACE" address "$MAC"
-    ip link set dev "$IFACE" up
 }
 
 # Set MAC for both eth0 and eth1

@@ -149,6 +149,12 @@ switch ($copper_port_speed) {
  } else {
      $client_key_presence = 'client.key is not present'; 
  }
+ 
+ // MAC handling
+ //if (!file_exists('/etc/machine-mac/eth1')) {
+ //    $prefix = "F0:DA:7C";
+ //    $mac = sprintf("%s:%02X:%02X:%02X", $prefix, rand(0, 255), rand(0, 255), rand(0, 255));
+ //}
 
 ?>
 
@@ -172,9 +178,15 @@ switch ($copper_port_speed) {
             <div id="success_message_network" class="success_message">
                 <p>
                     <?php 
-                        $success_message_copper = $_SESSION['success_message_copper'];
-                        echo $success_message_copper;
-                        unset($_SESSION['success_message_copper']);
+                        if (isset($_SESSION['success_message'])) {
+                            echo $_SESSION['success_message'];
+                            unset($_SESSION['success_message']);
+                        }
+                       
+                        if (isset($_SESSION['error_message'])) {
+                            echo $_SESSION['error_message'];
+                            unset($_SESSION['error_message']);
+                        }
                     ?>
                 </p>
             </div>
@@ -361,13 +373,23 @@ switch ($copper_port_speed) {
                         
 		    <div class="card mb-4" id="copper_ipv4">
 		        <div class="card-body">
-                   <div class="form-group row">
+                    <div class="form-group row">
+                        <label class="col-sm-2 col-form-label">Mac Address:</label>
+                        <div class="col-sm-10">
+                            <input type="text" class="form-control" id="mac" name="mac" 
+                                   value="<?php echo htmlspecialchars($mac); ?>"
+                                   <?php echo file_exists('/etc/machine-mac/eth1') ? 'readonly' : ''; ?>>
+                        </div>
+                    </div>
+                   
+                    <!--
+                    <div class="form-group row">
 		                <label class="col-sm-2 col-form-label">Mac Address:</label>
                         <div class="col-sm-10">
 		                    <input type="text" class="form-control" id="mac" name = "mac" value="<?php echo $mac; ?>" readonly>
 		                </div>
 		            </div>
-                
+                    -->
                     <div class="form-group row">
 		                <label class="col-sm-2 col-form-label">Boot Method</label>
                         <div class="col-sm-10">

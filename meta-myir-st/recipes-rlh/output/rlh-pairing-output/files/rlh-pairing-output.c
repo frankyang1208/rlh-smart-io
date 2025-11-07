@@ -2305,7 +2305,7 @@ void check_connection_and_keep_or_clear_relay(void)
     if (connection_status == pairo.connection)
         return;
     connection_status = pairo.connection;
-    if (pairo.connection == 0) 
+    if (pairo.connection == 0 && pairo.pair == 1) 
     {
         mysql_init(&mysql);  
         if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
@@ -2316,7 +2316,7 @@ void check_connection_and_keep_or_clear_relay(void)
         mysql_query(&mysql, "use smart_db;");
         for (int i=0; i<GPIO_MAXNUM_OUTPUT; i++) 
         {
-            if (relaycfg.retain[i] != 1)
+            if (relaycfg.retain[i] != 1 && relaycfg.control[i] == 2)
             {
                 gpio_set_level(gpio_led_s[i], 0) ;
                 gpio_set_level(gpio_out_s[i], 0) ;

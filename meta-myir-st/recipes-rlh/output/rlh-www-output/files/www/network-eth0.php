@@ -135,6 +135,12 @@ if ($copper_port_speed == 4) {
      $client_key_presence = 'client.key is not present'; 
  }
 
+// MAC handling
+//if (!file_exists('/etc/machine-mac/eth0')) {
+//    $prefix = "F0:DA:7C";
+//    $mac = sprintf("%s:%02X:%02X:%02X", $prefix, rand(0, 255), rand(0, 255), rand(0, 255));
+//}
+
 ?>
 
 
@@ -157,9 +163,15 @@ if ($copper_port_speed == 4) {
             <div id="success_message_network" class="success_message">
                 <p>
                     <?php 
-                        $success_message_copper = $_SESSION['success_message_copper'];
-                        echo $success_message_copper;
-                        unset($_SESSION['success_message_copper']);
+                        if (isset($_SESSION['success_message'])) {
+                            echo $_SESSION['success_message'];
+                            unset($_SESSION['success_message']);
+                        }
+                       
+                        if (isset($_SESSION['error_message'])) {
+                            echo $_SESSION['error_message'];
+                            unset($_SESSION['error_message']);
+                        }
                     ?>
                 </p>
             </div>
@@ -347,12 +359,23 @@ if ($copper_port_speed == 4) {
                         
 		   <!-- <div class="card mb-4" id="copper_ipv4"> -->
 		        <div class="card-body" id="copper_ipv4">
-                   <div class="form-group row">
+                    <div class="form-group row">
+                        <label class="col-sm-2 col-form-label">Mac Address:</label>
+                        <div class="col-sm-10">
+                            <input type="text" class="form-control" id="mac" name="mac" 
+                                   value="<?php echo htmlspecialchars($mac); ?>"
+                                   <?php echo file_exists('/etc/machine-mac/eth0') ? 'readonly' : ''; ?>>
+                        </div>
+                    </div>
+                    
+                    <!--
+                    <div class="form-group row">
 		                <label class="col-sm-2 col-form-label">Mac Address:</label>
                         <div class="col-sm-10">
 		                    <input type="text" class="form-control" id="mac" name = "mac" value="<?php echo $mac; ?>" readonly>
 		                </div>
 		            </div>
+                    -->
                 
                     <div class="form-group row">
 		                <label class="col-sm-2 col-form-label">Boot Method</label>
@@ -505,8 +528,67 @@ if ($copper_port_speed == 4) {
         
         // Attach the validation to the form submission
         document.getElementById("networkForm").onsubmit = validateForm;
+        
+        // Add MAC address validation and formatting
+        const macInput = document.getElementById("mac");
+        if (!macInput.readOnly) {
+            macInput.addEventListener('blur', validateMACAddress);
+            macInput.addEventListener('input', function() {
+                formatMACAddress(this);
+            });
+        }
     });
+    
+    // MAC Address Validation Functions
+    function validateMAC(mac) {
+        // Regular expression for MAC address validation
+        // Supports formats: XX:XX:XX:XX:XX:XX or XX-XX-XX-XX-XX-XX
+        const macPattern = /^([0-9A-Fa-f]{2}[:-]){5}([0-9A-Fa-f]{2})$/;
+        return macPattern.test(mac);
+    }
 
+    // Function to validate MAC address and show error message
+    function validateMACAddress() {
+        const macInput = document.getElementById("mac");
+        const macValue = macInput.value.trim();
+        
+        // If the field is readonly (file exists), skip validation
+        if (macInput.readOnly) {
+            return true;
+        }
+        
+        // If field is empty, show error
+        if (macValue === '') {
+            alert('MAC Address cannot be empty.');
+            macInput.focus();
+            return false;
+        }
+        
+        // Validate MAC address format
+        if (!validateMAC(macValue)) {
+            alert('Please enter a valid MAC address format.\n\nValid formats:\n- XX:XX:XX:XX:XX:XX\n- XX-XX-XX-XX-XX-XX\n\nWhere X is a hexadecimal digit (0-9, A-F).');
+            macInput.focus();
+            return false;
+        }
+        
+        return true;
+    }
+
+    // Function to format MAC address as user types (optional enhancement)
+    function formatMACAddress(input) {
+        let value = input.value.replace(/[^0-9A-Fa-f]/g, ''); // Remove non-hex characters
+        let formattedValue = '';
+        
+        // Format as XX:XX:XX:XX:XX:XX
+        for (let i = 0; i < value.length && i < 12; i++) {
+            if (i > 0 && i % 2 === 0) {
+                formattedValue += ':';
+            }
+            formattedValue += value[i];
+        }
+        
+        input.value = formattedValue.toUpperCase();
+    }
 
     function validateIPv4(fieldId, fieldLabel) {
         const input = document.getElementById(fieldId).value;

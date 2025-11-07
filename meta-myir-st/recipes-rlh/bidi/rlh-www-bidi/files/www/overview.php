@@ -94,9 +94,7 @@ foreach($result_array_out as &$value1) {
 
 		<div class="content p-4">
 
-            <!--
-			<h2 class="mb-4">Overview: <?php echo $host_name; ?></h2>
-            -->
+			<h2 class="mb-4">Overview: </h2>
 
 			<div class="mb-4">
 				<!-- top row info -->

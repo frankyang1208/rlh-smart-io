@@ -56,6 +56,15 @@ using namespace std;
 #define dbg_perror(msg)
 #endif
 
+#define RESET_DEFAULT     (77)     //PE13 
+#define RESET_DEFAULT_S   "PE13"
+
+#define APP_LED           (24)     //PB8 
+#define APP_LED_S         "PB8"
+
+int         gpio_get_level(const char *port, char *level);
+int         gpio_set_level(const char *port, int level);
+
 void        exe_shell_cmd(const char *cmd); //, char *result);  
 bool        is_valid_ipv4(const std::string& ip);
 bool        is_valid_ipv6(const std::string& ip);
@@ -90,6 +99,9 @@ void        settings_by_upload(void);
 void        config_mqtt_broker(void);
 void        thread_check_database_table_crash(void);
 void        thread_mysql_monitor(void);
+void        thread_check_rreset_button(void);
+void        thread_app_led_blink(void);
+
 
 
 /****************************************************************************
@@ -157,6 +169,99 @@ void exe_shell_cmd(const char *cmd)
     {
         fprintf(stderr, "Failed to execute command.\n");
     }
+}
+
+//******************************************************************************
+//  Function:       gpio_get_level
+//  Description:    get the gpio level
+//  Input:          number --  gpio number integer value. eg. gpio3_7 = 3*32+7
+//                  level  --  1: high; 0: low. 
+//  Output:          
+//  Return:         int    --  return the result
+//  Others:         NONE
+//*******************************************************************************
+int gpio_get_level(const char *port, char *level)
+{
+    int  ret = 0;
+    int  fd;
+    char value_path[255] = { '\0' };
+    //dbg_printf("gpio_get_level\n");
+    sprintf(value_path, "/sys/class/gpio/%s/value", port);
+    fd = open(value_path, O_RDWR);
+    if (fd < 0) {
+        dbg_perror("open gpio value");
+        return -1;
+    }
+
+    ret = read(fd, level, 1);
+    if ( ret < 1) {
+        dbg_perror("read value back");
+        close(fd);
+        return -1;
+    }
+    close(fd);
+    return ret;
+}
+
+//****************************************************************************
+//  Function:
+//      int    gpio_set_level
+// 
+//  Summary:    set the gpio level         
+//  Input:          number        --  gpio number integer value. eg.gpio3_7 = 3*32+7
+//                  level         --  set gpio level. 1: high; 0: low. 
+//  Output:          
+//  Return:         int           --  return the result
+//  Others:         NONE
+// *************************************************************************
+int  gpio_set_level(const char *port, int level)
+{
+    int  ret = 0;
+    int  fd;
+    char value_path[220] = { '\0' };
+    char value;
+    char value_verify;
+    //dbg_printf("gpio_set_level\n");
+    sprintf(value_path, "/sys/class/gpio/%s/value", port);
+    fd = open(value_path, O_RDWR);
+    if (fd < 0) {
+        dbg_perror("open gpio value");
+        return -1;
+    }
+    if(level == 1){
+        value = '1';
+    }
+    else if(level == 0){
+        value = '0';
+    }
+
+    write(fd, &value, 1);
+    if (ret < 0) {
+        dbg_perror("write gpio level");
+        return -1;
+    }
+
+    close(fd);
+    fd = open(value_path, O_RDWR);
+    if (fd < 0) {
+        dbg_perror("open gpio value");
+        return -1;
+    }
+
+    if (read(fd, &value_verify, 1) < 1) {
+        dbg_perror("read value back");
+        close(fd);
+        return -1;
+    }
+
+    if ((value - value_verify)!=0) {
+        dbg_printf("set value failed\n");
+        close(fd);
+        return -1;
+    }
+
+    close(fd);
+    return 0;
 }
 
 
@@ -2278,6 +2383,7 @@ bool config_network_eth0(void)
     char      passphrase[250];
     char      priv_pass[100];
     char      wpa_status[20];
+    char      mac[18]; // Added MAC address storage
     
     int       maskLength;
     int       port_speed;
@@ -2286,6 +2392,8 @@ bool config_network_eth0(void)
     char      buffer[128];
     char      wpa_result[50] = "DISCONNECTED";
     time_t    checktime;
+    
+    static int created_mac_need = 0;
     
     FILE *file;
     
@@ -2337,6 +2445,11 @@ bool config_network_eth0(void)
     else 
         strcpy(dns, "192.168.1.15");
     
+    if (row[7] != NULL)  // MAC address from database
+        strcpy(mac, row[7]);   
+    else 
+        strcpy(mac, "");
+    
     if (row[8] != NULL)
         port_speed = atoi(row[8]);   
     else 
@@ -2381,6 +2494,52 @@ bool config_network_eth0(void)
     
     mysql_free_result(res);
     mysql_close(&mysql);  //close mysql connection
+    
+    // Create /etc/machine-mac/eth0 file if it doesn't exist and we have a MAC address
+    if (strlen(mac) > 0 && created_mac_need == 1) {
+        const char *mac_dir = "/etc/machine-mac";
+        const char *mac_file = "/etc/machine-mac/eth0";
+        
+        // Check if directory exists, create if not
+        if (access(mac_dir, F_OK) != 0) {
+            char cmd[100];
+            snprintf(cmd, sizeof(cmd), "mkdir -p %s", mac_dir);
+            exe_shell_cmd(cmd);
+        }
+        
+        // Check if MAC file exists, create if not
+        if (access(mac_file, F_OK) != 0) {
+            file = fopen(mac_file, "w");
+            if (file != NULL) {
+                fprintf(file, "%s\n", mac);
+                fclose(file);
+                printf("Created MAC address file: %s with MAC: %s\n", mac_file, mac);
+                
+                // Set appropriate permissions
+                char cmd[100];
+                snprintf(cmd, sizeof(cmd), "chmod 644 %s", mac_file);
+                exe_shell_cmd(cmd);
+                
+                // Apply the MAC address to the interface (ONLY when creating the file)
+                printf("Applying MAC address to eth0 interface...\n");
+                char apply_cmd[256];
+                snprintf(apply_cmd, sizeof(apply_cmd), 
+                         "ip link set dev eth0 down && "
+                         "ip link set dev eth0 address %s && "
+                         "ip link set dev eth0 up", mac);
+                exe_shell_cmd(apply_cmd);
+                
+            } else {
+                fprintf(stderr, "Failed to create MAC address file: %s\n", mac_file);
+            }
+        } else {
+            printf("MAC address file already exists: %s - skipping MAC application\n", mac_file);
+            // File exists, do NOT apply the MAC address
+        }
+    }
+    
+    if (created_mac_need == 0)
+            created_mac_need = 1;
     
     if (config_method == 1) {   //802.1x Security Configure Network, let wpa_supplicant get authentication
         switch (wpa_currentState) 
@@ -2598,6 +2757,7 @@ bool config_network_eth1(void)
     char      passphrase[250];
     char      priv_pass[100];
     char      wpa_status[20];
+    char       mac[18]; // Added MAC address storage
     
     int       maskLength;
     int       port_speed;
@@ -2606,6 +2766,8 @@ bool config_network_eth1(void)
     char      buffer[128];
     char      wpa_result[50] = "DISCONNECTED";
     time_t    checktime;
+    
+    static int created_mac_need = 0;
     
     static WPAAuthState wpa_currentState = STATE_GENERATE_CONFIG_FILE;
     
@@ -2655,6 +2817,11 @@ bool config_network_eth1(void)
     else 
         strcpy(dns, "192.168.1.15");
     
+    if (row[7] != NULL)  // MAC address from database
+        strcpy(mac, row[7]);   
+    else 
+        strcpy(mac, "");
+    
     if (row[8] != NULL)
         port_speed = atoi(row[8]);   
     else 
@@ -2699,6 +2866,52 @@ bool config_network_eth1(void)
     
     mysql_free_result(res);
     mysql_close(&mysql);  //close mysql connection
+    
+    // Create /etc/machine-mac/eth1 file if it doesn't exist and we have a MAC address
+    if (strlen(mac) > 0 && created_mac_need == 1) {
+        const char *mac_dir = "/etc/machine-mac";
+        const char *mac_file = "/etc/machine-mac/eth1";
+        
+        // Check if directory exists, create if not
+        if (access(mac_dir, F_OK) != 0) {
+            char cmd[100];
+            snprintf(cmd, sizeof(cmd), "mkdir -p %s", mac_dir);
+            exe_shell_cmd(cmd);
+        }
+        
+        // Check if MAC file exists, create if not
+        if (access(mac_file, F_OK) != 0) {
+            file = fopen(mac_file, "w");
+            if (file != NULL) {
+                fprintf(file, "%s\n", mac);
+                fclose(file);
+                printf("Created MAC address file: %s with MAC: %s\n", mac_file, mac);
+                
+                // Set appropriate permissions
+                char cmd[100];
+                snprintf(cmd, sizeof(cmd), "chmod 644 %s", mac_file);
+                exe_shell_cmd(cmd);
+                
+                // Apply the MAC address to the interface (ONLY when creating the file)
+                printf("Applying MAC address to eth0 interface...\n");
+                char apply_cmd[256];
+                snprintf(apply_cmd, sizeof(apply_cmd), 
+                         "ip link set dev eth1 down && "
+                         "ip link set dev eth1 address %s && "
+                         "ip link set dev eth1 up", mac);
+                exe_shell_cmd(apply_cmd);
+                
+            } else {
+                fprintf(stderr, "Failed to create MAC address file: %s\n", mac_file);
+            }
+        } else {
+            printf("MAC address file already exists: %s - skipping MAC application\n", mac_file);
+            // File exists, do NOT apply the MAC address
+        }
+    }
+    
+    if (created_mac_need == 0)
+        created_mac_need = 1;
     
     if (config_method == 1) {   //802.1x Security Configure Network, let wpa_supplicant get authentication
         switch (wpa_currentState) 
@@ -3544,7 +3757,7 @@ void thread_mysql_monitor(void) {
     int        port1_cur_state = 1;
     
     //exe_shell_cmd("systemctl restart mysqld.service");
-    config_mac_address();
+    //config_mac_address();
     config_network_eth0();
     config_network_eth1();
     config_ntp();
@@ -3771,12 +3984,78 @@ void thread_mysql_monitor(void) {
     }
 }
 
+// Thread 3: thread_check_rreset_button
+void thread_check_rreset_button(void)
+{
+    static time_t press_start_time = 0;
+    static bool is_pressed = false;
+
+    while (1)
+    {
+        char clevel = '1';
+        time_t now = time(NULL);
+        int ret;
+        const char *gpio_in_s[] = { RESET_DEFAULT_S };
+
+        // Read current GPIO input level
+        ret = gpio_get_level(gpio_in_s[0], &clevel);
+        if (ret < 0)
+        {
+            sleep(1);
+            continue;
+        }
+
+        if (clevel == '0')  // Button pressed (active LOW)
+        {
+            if (!is_pressed)
+            {
+                // Record time when button first pressed
+                press_start_time = now;
+                is_pressed = true;
+            }
+            else if (difftime(now, press_start_time) >= 3.0)
+            {
+                // Held LOW for at least 3 seconds → factory reset
+                restore_factory_settings();
+                is_pressed = false;  // Prevent repeated triggers
+            }
+        }
+        else  // Button released (HIGH)
+        {
+            // Reset if released before 3 seconds
+            is_pressed = false;
+        }
+
+        // Check every 100 ms
+        usleep(100 * 1000);
+    }
+}
+
+// Thread 4: thread_app_led_blink
+void thread_app_led_blink(void)
+{
+    const char *gpio_out_s[] = { APP_LED_S };
+    bool state = false;
+    
+    sleep (3);
+    while (1)
+    {
+        gpio_set_level(gpio_out_s[0], state);
+        state = !state;
+        usleep(500000); // 500 ms
+    }
+}
+
 // Main Thread
 int main() {
     std::thread t1(thread_mysql_monitor);
     std::thread t2(thread_check_database_table_crash);
+    std::thread t3(thread_check_rreset_button);
+    std::thread t4(thread_app_led_blink);
     t1.join();  
-    t2.join();     
+    t2.join();
+    t3.join(); 
+    t4.join();     
     return 0;
 }
 

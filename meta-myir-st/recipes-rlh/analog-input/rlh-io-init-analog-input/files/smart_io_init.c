@@ -71,6 +71,9 @@
 #define INPUT_6     (62)     //PD14
 #define INPUT_7     (103)    //PG7 
 #define INPUT_8     (75)     //PE11 
+
+#define RESET_DEFAULT     (77)     //PE13 
+
 //LED PORT DEFINED  
 #define LED_1       (116)   //PH4
 #define LED_2       (135)   //PI7 
@@ -82,6 +85,7 @@
 #define LED_8       (108)   //PG12
 #define ALARM_PORT  (73)    //PE9
 #define SYSTEM_LED  (126)   //PH14
+#define APP_LED      (24)    //PB8
                     
 #define INPUT_1S     "PE0" 
 #define INPUT_2S     "PD15"
@@ -102,6 +106,9 @@
 #define LED_8S      "PG12"
 #define ALARM_PORTS "PE9"
 #define SYSTEM_LEDS "PH14"
+
+#define APP_LEDS    "PB8"
+#define RESET_DEFAULT_S   "PE13"
 
 void gpio_interrupt_monitor(void);
 int  gpio_export(int number);
@@ -279,20 +286,34 @@ void gpio_interrupt_monitor(void)
     int    fd;
     int    ret = 0;
     
-    int gpio_led[2] = {ALARM_PORT,SYSTEM_LED};  
-    const char *gpio_led_s[] = {ALARM_PORTS,SYSTEM_LEDS};    
-     
+    int gpio_led[] = {ALARM_PORT,SYSTEM_LED, APP_LED};  
+    const char *gpio_led_s[] = {ALARM_PORTS,SYSTEM_LEDS,APP_LEDS};
+    
+    int gpio_in[] = {RESET_DEFAULT};  
+    const char *gpio_in_s[] = {RESET_DEFAULT_S};    
+       
     // Setup LED outputs
-    for (i = 0; i < 2; i++) {
+    for (i = 0; i < 3; i++) {
         ret = gpio_export(gpio_led[i]);
         if (ret < 0 && errno != EBUSY) continue;
         ret = gpio_set_direction(gpio_led_s[i], GPIO_OUT);
         if (ret < 0) continue;
     }
     
+    ret = gpio_export(gpio_in[0]);
+    //if (ret < 0)
+    //{
+    //    if(errno != EBUSY) return;
+    //}
+    
+    ret = gpio_set_direction(gpio_in_s[0], GPIO_IN);
+    //if (ret < 0) continue;
+    
     gpio_set_level(gpio_led_s[0], 0);  // ALARM OFF
     gpio_set_level(gpio_led_s[1], 0);  // LINK OFF
+    gpio_set_level(gpio_led_s[2], 0);  // APP OFF
 }
+
 
 
 int main() 

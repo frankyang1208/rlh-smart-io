@@ -58,6 +58,8 @@
 #define OUTPUT_7     (103)    //PG7 
 #define OUTPUT_8     (75)     //PE11 
 
+#define RESET_DEFAULT     (77)     //PE13 
+
 //LED PORT DEFINED
 #define LED_1       (116)   //PH4
 #define LED_2       (50)    //PD2
@@ -70,6 +72,7 @@
 
 #define ALARM_PORT   (73)    //PE9
 #define SYSTEM_LED   (126)   //PH14
+#define APP_LED      (24)    //PB8
 
 #define OUTPUT_1S     "PE0" 
 #define OUTPUT_2S     "PD15"  
@@ -80,6 +83,8 @@
 #define OUTPUT_7S     "PG7" 
 #define OUTPUT_8S     "PE11"
 
+#define RESET_DEFAULT_S   "PE13"
+
 //LED PORT DEFINED  
 #define LED_1S      "PH4"
 #define LED_2S      "PD2"  
@@ -89,15 +94,19 @@
 #define LED_6S      "PC8"
 #define LED_7S      "PE8"
 #define LED_8S      "PG12"
+
 #define ALARM_PORTS "PE9"
 #define SYSTEM_LEDS "PH14"
+#define APP_LEDS    "PB8"
 
 
 
 const char *gpio_out_s[] = {OUTPUT_1S,OUTPUT_2S,OUTPUT_3S,OUTPUT_4S,OUTPUT_5S,OUTPUT_6S,OUTPUT_7S,OUTPUT_8S};
-const char *gpio_led_s[] = {LED_1S,LED_2S,LED_3S,LED_4S,LED_5S,LED_6S,LED_7S,LED_8S,ALARM_PORTS,SYSTEM_LEDS};
+const char *gpio_led_s[] = {LED_1S,LED_2S,LED_3S,LED_4S,LED_5S,LED_6S,LED_7S,LED_8S,ALARM_PORTS,SYSTEM_LEDS,APP_LEDS};
 const char *gpio_alarm_s[] = {ALARM_PORTS};
 const char *gpio_sysled_s[] = {SYSTEM_LEDS};
+const char *gpio_appled_s[] = {APP_LEDS};
+const char *gpio_in_s[] = {RESET_DEFAULT_S};
 
 //****************************************************************************
 //  Function:
@@ -416,7 +425,9 @@ int gpio_set_edge(const char *port)
 void gpio_init(void)
 {
     int gpio_out[GPIO_MAXNUM_OUTPUT] = {OUTPUT_1,OUTPUT_2,OUTPUT_3,OUTPUT_4,OUTPUT_5,OUTPUT_6,OUTPUT_7,OUTPUT_8};
-    int gpio_led[10] = {LED_1,LED_2,LED_3,LED_4,LED_5,LED_6,LED_7,LED_8,ALARM_PORT,SYSTEM_LED};                                          
+    int gpio_led[11] = {LED_1,LED_2,LED_3,LED_4,LED_5,LED_6,LED_7,LED_8,ALARM_PORT,SYSTEM_LED, APP_LED};      
+
+    int gpio_in[1] = {RESET_DEFAULT};    
     
     //const char *gpio_out_s[] = {OUTPUT_1S,OUTPUT_2S,OUTPUT_3S,OUTPUT_4S,OUTPUT_5S,OUTPUT_6S,OUTPUT_7S,OUTPUT_8S};
     //const char *gpio_led_s[] = {LED_1S,LED_2S,LED_3S,LED_4S,LED_5S,LED_6S,LED_7S,LED_8S,ALARM_PORTS,SYSTEM_LEDS};
@@ -437,7 +448,7 @@ void gpio_init(void)
         if (ret < 0) continue;
     }
        
-    for (i=0; i<GPIO_MAXNUM_OUTPUT+2; i++)
+    for (i=0; i<11; i++)
     {
         ret = gpio_export(gpio_led[i]);
         if (ret < 0) 
@@ -450,6 +461,18 @@ void gpio_init(void)
 
     gpio_set_level(gpio_alarm_s[0], 0) ;  //setup ALARM OFF
     gpio_set_level(gpio_sysled_s[0], 0) ;  //setup LINK LED OFF
+    gpio_set_level(gpio_appled_s[0], 0) ;  //setup APP LED OFF
+    
+    
+    ret = gpio_export(gpio_in[0]);
+    if (ret < 0)
+    {
+        if(errno != EBUSY) return;
+    }
+    
+    ret = gpio_set_direction(gpio_in_s[0], GPIO_IN);
+    if (ret < 0) return;
+    
 }
 
 int main() 

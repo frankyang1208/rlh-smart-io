@@ -282,7 +282,7 @@ CREATE TABLE `event_log` (
 LOCK TABLES `event_log` WRITE;
 /*!40000 ALTER TABLE `event_log` DISABLE KEYS */;
 INSERT INTO `event_log` VALUES
-(1,'2025-08-22 20:18:12','System: The event log was cleared');
+(1,'2025-11-05 16:26:16','System: The event log was cleared');
 /*!40000 ALTER TABLE `event_log` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -316,12 +316,12 @@ LOCK TABLES `input` WRITE;
 INSERT INTO `input` VALUES
 (0,0,0,'','',0,1,0,'2025-06-17 15:02:12'),
 (1,0,0,'','',0,1,0,'2025-08-22 20:14:49'),
-(2,0,0,'','',0,1,0,'2025-08-22 20:14:49'),
-(3,0,0,'','',0,1,0,'2025-08-22 20:14:49'),
-(4,0,0,'','',0,1,0,'2025-08-22 20:14:49'),
-(5,0,0,'','',0,1,0,'2025-08-22 20:14:49'),
-(6,0,0,'','',0,1,0,'2025-08-22 20:14:49'),
-(7,0,0,'','',0,1,0,'2025-08-22 20:14:49');
+(2,0,0,'','',0,1,0,'2025-11-03 17:10:34'),
+(3,0,0,'','',0,1,0,'2025-11-03 17:10:34'),
+(4,0,0,'','',0,1,0,'2025-11-03 17:39:57'),
+(5,0,0,'','',0,1,0,'2022-04-28 17:43:04'),
+(6,0,0,'','',0,1,0,'2025-11-03 17:40:17'),
+(7,0,0,'','',0,1,0,'2025-11-03 17:40:05');
 /*!40000 ALTER TABLE `input` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -372,7 +372,7 @@ CREATE TABLE `login_failures` (
 LOCK TABLES `login_failures` WRITE;
 /*!40000 ALTER TABLE `login_failures` DISABLE KEYS */;
 INSERT INTO `login_failures` VALUES
-(1,0,'2025-08-22 13:17:36');
+(1,0,'2025-11-05 08:26:06');
 /*!40000 ALTER TABLE `login_failures` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -540,8 +540,8 @@ CREATE TABLE `network` (
 LOCK TABLES `network` WRITE;
 /*!40000 ALTER TABLE `network` DISABLE KEYS */;
 INSERT INTO `network` VALUES
-(1,0,0,'192.168.1.200','255.255.255.0','192.168.1.1','192.168.1.15','F0:DA:7C:BD:6B:95',6,'TLS','CHAP','testing','leapleapleap123','frankpeap','Inactived','clientpassword'),
-(2,0,0,'192.168.1.201','255.255.255.0','192.168.1.1','192.168.1.15','F0:DA:7C:26:A1:F8',5,'TTLS','MSCHAPV2','testuser','1234567890',NULL,'Inactived',NULL);
+(1,0,0,'192.168.2.201','255.255.255.0','192.168.2.1','192.168.2.15','F0:DA:7C:BD:6B:88',4,'TLS','CHAP','testing','leapleapleap123','frankpeap','Inactived','clientpassword'),
+(2,0,0,'192.168.1.201','255.255.255.0','192.168.1.1','192.168.1.15','F0:DA:7C:26:A1:77',5,'TTLS','MSCHAPV2','testuser','1234567890',NULL,'Inactived',NULL);
 /*!40000 ALTER TABLE `network` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -674,7 +674,7 @@ CREATE TABLE `pair_i` (
 LOCK TABLES `pair_i` WRITE;
 /*!40000 ALTER TABLE `pair_i` DISABLE KEYS */;
 INSERT INTO `pair_i` VALUES
-(0,0,'192.168.1.203',6402,1,0,0);
+(1,0,'192.168.2.202',6402,0,0,0);
 /*!40000 ALTER TABLE `pair_i` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -1172,4 +1172,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2025-08-22 13:18:34
+-- Dump completed on 2025-11-05  8:30:17
