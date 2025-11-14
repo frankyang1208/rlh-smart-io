@@ -215,7 +215,7 @@ $wpa_presence_client = checkCertificates(
 
 $mqtt_publisher_presence = checkCertificates(
     ['/etc/ssl/mqtt/certs/ca.crt'], 
-    'MQTT Publisher CA certificate'
+    'MQTT Subscriber CA certificate'
 );
 
 $mqtt_broker_presence = checkCertificates(
@@ -260,7 +260,7 @@ $mqtt_broker_presence = checkCertificates(
                 <h3 class="font-weight-bold">Certificate Files Status:</h3>
                 <ul class="list-unstyled ml-3">
                     <li><?php echo $https_presence; ?></li>
-                    <li><?php echo $input_presence; ?></li>
+                     <li><?php echo$input_presence ?></li>
                     <li><?php echo $dnp_presence; ?></li>
                     <li><?php echo $radius_presence; ?></li>
                     <li><?php echo $wpa_presence_client; ?></li>
@@ -319,7 +319,7 @@ $mqtt_broker_presence = checkCertificates(
                         <div class="col-sm-10">
                             <input type="checkbox" id="mqtt" name="mqtt" <?php echo $checked6; ?>>
 		                    <label class="form-check-label">
-		                        MQTT Publisher (ca.crt)
+		                        MQTT Subscriber (ca.crt)
 		                    </label>
                         </div>
                         <div class="col-sm-10">
@@ -385,7 +385,7 @@ $mqtt_broker_presence = checkCertificates(
                         <div class="col-sm-10">
                             <input type="checkbox" id="mqtt1" name="mqtt1" <?php echo $checked16; ?>>
 		                    <label class="form-check-label">
-		                        MQTT Publisher (ca.crt)
+		                        MQTT Subscriber (ca.crt)
 		                    </label>
                         </div>
                         <div class="col-sm-10">
@@ -446,7 +446,7 @@ $mqtt_broker_presence = checkCertificates(
                         <div class="col-sm-10">
                             <input type="checkbox" id="mqtt" name="mqtt" <?php echo $checked26; ?>>
 		                    <label class="form-check-label">
-		                        MQTT Publisher
+		                        MQTT Subscriber
 		                    </label>
                         </div>
                         <div class="col-sm-10">

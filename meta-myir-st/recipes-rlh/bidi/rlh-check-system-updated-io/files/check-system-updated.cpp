@@ -3360,7 +3360,7 @@ void config_self_certs(void)
     }
     
     if (dnp == 1) {
-        exe_shell_cmd("cp /etc/ssl/certs/server.* /etc/ssl/certs/ca.* /etc/ssl/dnpt/certs/");    
+        exe_shell_cmd("cp /etc/ssl/certs/server.* /etc/ssl/certs/ca.* /etc/ssl/dnp/certs/");    
     }
     
     if (radius == 1) {
