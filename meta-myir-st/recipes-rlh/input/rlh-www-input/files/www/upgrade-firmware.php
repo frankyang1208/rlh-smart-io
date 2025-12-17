@@ -36,7 +36,7 @@ if ($_SESSION['id'] == 2) { // user is the guest and can only view the overview 
 ?>
 <?php require '_assets/includes/head-include.php'; ?>
 
-<title>Configuration</title>
+<title>Upgrade Firmware</title>
 <style>
 /* Progress bar animations */
 .progress {
@@ -213,6 +213,8 @@ if ($_SESSION['id'] == 2) { // user is the guest and can only view the overview 
                             <li>Do not refresh or close this webpage.</li>
                             <li>Ensure you have selected the correct firmware file.</li>
                             <li>The device will automatically reboot after the upgrade is complete.</li>
+                            <li>If the upload speed is very slow, consider rebooting the device first before starting the upgrade.</li>
+                            <li>After upgrading to the new firmware, the device's IP address will be reset to the default factory IP.</li>
                             <li>The upgrade process may take 20 ~ 30 minutes.</li>
                         </ul>
                         <button type="button" class="close" data-dismiss="alert" aria-label="Close">
@@ -1178,7 +1180,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     <h5><i class="fas fa-times-circle"></i> Validation Failed</h5>
                     <p><strong>Error:</strong> ${result.error || 'Unknown error'}</p>
                     <hr>
-                    <p class="mb-0"><strong>Possible issues:</strong> Invalid ext4 format, missing files, or corrupted firmware.</p>
+                    <p class="mb-0"><strong>Possible issues:</strong> Invalid ext4 format, corrupted firmware, or old version.</p>
                     <button type="button" class="close" onclick="this.parentNode.parentNode.remove()">
                         <span aria-hidden="true">×</span>
                     </button>

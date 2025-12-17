@@ -2,6 +2,22 @@
 // start session
 session_start();
 $current_user = $_SESSION['id']; // we need to know who the user is to see if they are blocked from specific menu items below
+// Read firmware version from /var/version
+$firmware_version = 'Unknown'; // default fallback
+if (file_exists('/var/version')) {
+    $version_content = file_get_contents('/var/version');
+    if ($version_content !== false) {
+        $full_version = trim($version_content);
+        
+        // Extract YYYYMMDDHHMM timestamp from the version string
+        if (preg_match('/(\d{12})/', $full_version, $matches)) {
+            $firmware_version = $matches[1]; // Get just the timestamp
+        } else {
+            // If no timestamp found, use the full version as fallback
+            $firmware_version = $full_version;
+        }
+    }
+}
 ?>
 
 <?php
@@ -463,8 +479,8 @@ else if ($page == '/upgrade-firmware.php') {
         
         <li class="text_in_sidenav copyright">&copy; <?php echo date('Y'); ?> RLH Industries, Inc.</li>
         
-        <li class="text_in_sidenav grouped extra_indent">Firmware 2.0.0</li>
-        <li class="text_in_sidenav extra_indent">Hardware 2.0.0</li>
+        <li class="text_in_sidenav grouped extra_indent">Firmware: <?php echo htmlspecialchars($firmware_version); ?></li>
+        <li class="text_in_sidenav extra_indent">Hardware: 2.0.0</li>
         
     </ul>
 </div>
