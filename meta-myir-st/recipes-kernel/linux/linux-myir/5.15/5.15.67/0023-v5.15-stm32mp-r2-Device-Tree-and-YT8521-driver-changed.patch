@@ -1,7 +1,7 @@
-From 85df2356ac28470fd3c0089788ac49e0cda1d370 Mon Sep 17 00:00:00 2001
+From 7b7841caf5d4f2c9ce6fa89bfc8daed90f71f2f4 Mon Sep 17 00:00:00 2001
 From: Frank Yang <yangkehai@hotmail.com>
-Date: Tue, 2 Sep 2025 15:39:07 -0700
-Subject: [PATCH] Changed kernel compressed method
+Date: Thu, 4 Dec 2025 15:27:40 -0800
+Subject: [PATCH] Describe your changes here
 
 
 diff --git a/arch/arm/boot/dts/myb-stm32mp13-pinctrl.dtsi b/arch/arm/boot/dts/myb-stm32mp13-pinctrl.dtsi
@@ -1251,26 +1251,447 @@ index 7d7ac69dc5a5..f610886ccf95 100755
 +//      };
 +//
 +//};
+diff --git a/arch/arm/boot/dts/stm32mp131.dtsi b/arch/arm/boot/dts/stm32mp131.dtsi
+index 8121ddc97f10..d5683b011cff 100644
+--- a/arch/arm/boot/dts/stm32mp131.dtsi
++++ b/arch/arm/boot/dts/stm32mp131.dtsi
+@@ -27,7 +27,7 @@ cpu0: cpu@0 {
+ 			#cooling-cells = <2>;
+ 		};
+ 	};
+-
++    
+ 	arm-pmu {
+ 		compatible = "arm,cortex-a7-pmu";
+ 		interrupts = <GIC_SPI 133 IRQ_TYPE_LEVEL_HIGH>;
+@@ -146,8 +146,8 @@ pd_core: core-power-domain@2 {
+ 
+ 	thermal-zones {
+ 		cpu_thermal: cpu-thermal {
+-			polling-delay-passive = <0>;
+-			polling-delay = <0>;
++			polling-delay-passive = <1000>;
++			polling-delay = <2000>;
+ 			thermal-sensors = <&dts>;
+ 
+ 			trips {
+@@ -166,7 +166,7 @@ cpu_crit: cpu-crit0 {
+ 			cooling-maps {
+ 				map0 {
+ 					trip = <&cpu_alert>;
+-					cooling-device = <&cpu0 1 1>;
++					cooling-device = <&cpu0 0 0>;   
+ 				};
+ 			};
+ 		};
 diff --git a/arch/arm/configs/myir_stm32mp135x_defconfig b/arch/arm/configs/myir_stm32mp135x_defconfig
-index 9de414fa44e8..2458dcc61064 100755
+index 9de414fa44e8..6e18b8b110b4 100755
 --- a/arch/arm/configs/myir_stm32mp135x_defconfig
 +++ b/arch/arm/configs/myir_stm32mp135x_defconfig
-@@ -33,11 +33,11 @@ CONFIG_HAVE_KERNEL_LZMA=y
- CONFIG_HAVE_KERNEL_XZ=y
- CONFIG_HAVE_KERNEL_LZO=y
- CONFIG_HAVE_KERNEL_LZ4=y
--CONFIG_KERNEL_GZIP=y
-+# CONFIG_KERNEL_GZIP=y
- # CONFIG_KERNEL_LZMA is not set
- # CONFIG_KERNEL_XZ is not set
- # CONFIG_KERNEL_LZO is not set
--# CONFIG_KERNEL_LZ4 is not set
-+CONFIG_KERNEL_LZ4=y
- CONFIG_DEFAULT_INIT=""
- CONFIG_DEFAULT_HOSTNAME="(none)"
- CONFIG_SWAP=y
+@@ -1513,19 +1513,19 @@ CONFIG_BT_DEBUGFS=y
+ #
+ # Bluetooth device drivers
+ #
+-CONFIG_BT_BCM=m
++# CONFIG_BT_BCM=m
+ # CONFIG_BT_HCIBTUSB is not set
+ # CONFIG_BT_HCIBTSDIO is not set
+-CONFIG_BT_HCIUART=m
+-CONFIG_BT_HCIUART_SERDEV=y
+-CONFIG_BT_HCIUART_H4=y
++# CONFIG_BT_HCIUART=m
++# CONFIG_BT_HCIUART_SERDEV=y
++# CONFIG_BT_HCIUART_H4=y
+ # CONFIG_BT_HCIUART_NOKIA is not set
+ # CONFIG_BT_HCIUART_BCSP is not set
+ # CONFIG_BT_HCIUART_ATH3K is not set
+ # CONFIG_BT_HCIUART_LL is not set
+ # CONFIG_BT_HCIUART_3WIRE is not set
+ # CONFIG_BT_HCIUART_INTEL is not set
+-CONFIG_BT_HCIUART_BCM=y
++# CONFIG_BT_HCIUART_BCM=y
+ # CONFIG_BT_HCIUART_RTL is not set
+ # CONFIG_BT_HCIUART_QCA is not set
+ # CONFIG_BT_HCIUART_AG6XX is not set
+@@ -1534,8 +1534,8 @@ CONFIG_BT_HCIUART_BCM=y
+ # CONFIG_BT_HCIBPA10X is not set
+ # CONFIG_BT_HCIBFUSB is not set
+ # CONFIG_BT_HCIVHCI is not set
+-CONFIG_BT_MRVL=m
+-CONFIG_BT_MRVL_SDIO=m
++# CONFIG_BT_MRVL=m
++# CONFIG_BT_MRVL_SDIO=m
+ # CONFIG_BT_MTKSDIO is not set
+ # CONFIG_BT_MTKUART is not set
+ # CONFIG_BT_VIRTIO is not set
+@@ -2109,81 +2109,81 @@ CONFIG_NET_DSA_BCM_SF2=m
+ CONFIG_ETHERNET=y
+ CONFIG_NET_VENDOR_ALACRITECH=y
+ # CONFIG_ALTERA_TSE is not set
+-CONFIG_NET_VENDOR_AMAZON=y
+-CONFIG_NET_VENDOR_AQUANTIA=y
+-CONFIG_NET_VENDOR_ARC=y
+-CONFIG_NET_VENDOR_BROADCOM=y
++# CONFIG_NET_VENDOR_AMAZON=y
++# CONFIG_NET_VENDOR_AQUANTIA=y
++# CONFIG_NET_VENDOR_ARC=y
++# CONFIG_NET_VENDOR_BROADCOM=y
+ # CONFIG_B44 is not set
+-CONFIG_BCMGENET=m
++# CONFIG_BCMGENET=m
+ CONFIG_SYSTEMPORT=m
+ CONFIG_NET_VENDOR_CADENCE=y
+ CONFIG_MACB=y
+-CONFIG_MACB_USE_HWSTAMP=y
+-CONFIG_NET_VENDOR_CAVIUM=y
+-CONFIG_NET_VENDOR_CIRRUS=y
++# CONFIG_MACB_USE_HWSTAMP=y
++# CONFIG_NET_VENDOR_CAVIUM=y
++# CONFIG_NET_VENDOR_CIRRUS=y
+ # CONFIG_CS89x0_PLATFORM is not set
+-CONFIG_NET_VENDOR_CORTINA=y
++# CONFIG_NET_VENDOR_CORTINA=y
+ # CONFIG_GEMINI_ETHERNET is not set
+ # CONFIG_DM9000 is not set
+ # CONFIG_DNET is not set
+-CONFIG_NET_VENDOR_EZCHIP=y
++# CONFIG_NET_VENDOR_EZCHIP=y
+ # CONFIG_EZCHIP_NPS_MANAGEMENT_ENET is not set
+-CONFIG_NET_VENDOR_FARADAY=y
++# CONFIG_NET_VENDOR_FARADAY=y
+ # CONFIG_FTMAC100 is not set
+-CONFIG_FTGMAC100=m
+-CONFIG_NET_VENDOR_GOOGLE=y
+-CONFIG_NET_VENDOR_HISILICON=y
+-CONFIG_HIX5HD2_GMAC=y
++# CONFIG_FTGMAC100=m
++# CONFIG_NET_VENDOR_GOOGLE=y
++# CONFIG_NET_VENDOR_HISILICON=y
++# CONFIG_HIX5HD2_GMAC=y
+ # CONFIG_HISI_FEMAC is not set
+ # CONFIG_HIP04_ETH is not set
+ # CONFIG_HNS_DSAF is not set
+ # CONFIG_HNS_ENET is not set
+-CONFIG_NET_VENDOR_HUAWEI=y
+-CONFIG_NET_VENDOR_I825XX=y
+-CONFIG_NET_VENDOR_INTEL=y
+-CONFIG_NET_VENDOR_MICROSOFT=y
+-CONFIG_NET_VENDOR_LITEX=y
++# CONFIG_NET_VENDOR_HUAWEI=y
++# CONFIG_NET_VENDOR_I825XX=y
++# CONFIG_NET_VENDOR_INTEL=y
++# CONFIG_NET_VENDOR_MICROSOFT=y
++# CONFIG_NET_VENDOR_LITEX=y
+ # CONFIG_LITEX_LITEETH is not set
+-CONFIG_NET_VENDOR_MARVELL=y
+-CONFIG_MVMDIO=y
++# CONFIG_NET_VENDOR_MARVELL=y
++# CONFIG_MVMDIO=y
+ # CONFIG_PRESTERA is not set
+-CONFIG_NET_VENDOR_MELLANOX=y
++# CONFIG_NET_VENDOR_MELLANOX=y
+ # CONFIG_MLXSW_CORE is not set
+ # CONFIG_MLXFW is not set
+-CONFIG_NET_VENDOR_MICREL=y
++# CONFIG_NET_VENDOR_MICREL=y
+ # CONFIG_KS8842 is not set
+-CONFIG_KS8851=y
++# CONFIG_KS8851=y
+ # CONFIG_KS8851_MLL is not set
+-CONFIG_NET_VENDOR_MICROCHIP=y
++# CONFIG_NET_VENDOR_MICROCHIP=y
+ # CONFIG_ENC28J60 is not set
+ # CONFIG_ENCX24J600 is not set
+-CONFIG_NET_VENDOR_MICROSEMI=y
++# CONFIG_NET_VENDOR_MICROSEMI=y
+ # CONFIG_MSCC_OCELOT_SWITCH is not set
+-CONFIG_NET_VENDOR_NATSEMI=y
+-CONFIG_NET_VENDOR_NETRONOME=y
+-CONFIG_NET_VENDOR_NI=y
++# CONFIG_NET_VENDOR_NATSEMI=y
++# CONFIG_NET_VENDOR_NETRONOME=y
++# CONFIG_NET_VENDOR_NI=y
+ # CONFIG_NI_XGE_MANAGEMENT_ENET is not set
+-CONFIG_NET_VENDOR_8390=y
++# CONFIG_NET_VENDOR_8390=y
+ # CONFIG_AX88796 is not set
+ # CONFIG_ETHOC is not set
+-CONFIG_NET_VENDOR_PENSANDO=y
+-CONFIG_NET_VENDOR_QUALCOMM=y
++# CONFIG_NET_VENDOR_PENSANDO=y
++# CONFIG_NET_VENDOR_QUALCOMM=y
+ # CONFIG_QCA7000_SPI is not set
+ # CONFIG_QCA7000_UART is not set
+ # CONFIG_QCOM_EMAC is not set
+ # CONFIG_RMNET is not set
+-CONFIG_NET_VENDOR_RENESAS=y
+-CONFIG_NET_VENDOR_ROCKER=y
+-CONFIG_NET_VENDOR_SAMSUNG=y
++# CONFIG_NET_VENDOR_RENESAS=y
++# CONFIG_NET_VENDOR_ROCKER=y
++# CONFIG_NET_VENDOR_SAMSUNG=y
+ # CONFIG_SXGBE_ETH is not set
+-CONFIG_NET_VENDOR_SEEQ=y
+-CONFIG_NET_VENDOR_SOLARFLARE=y
+-CONFIG_NET_VENDOR_SMSC=y
++# CONFIG_NET_VENDOR_SEEQ=y
++# CONFIG_NET_VENDOR_SOLARFLARE=y
++# CONFIG_NET_VENDOR_SMSC=y
+ # CONFIG_SMC91X is not set
+ # CONFIG_SMC911X is not set
+-CONFIG_SMSC911X=y
+-CONFIG_NET_VENDOR_SOCIONEXT=y
+-CONFIG_NET_VENDOR_STMICRO=y
++# CONFIG_SMSC911X=y
++# CONFIG_NET_VENDOR_SOCIONEXT=y
++# CONFIG_NET_VENDOR_STMICRO=y
+ CONFIG_STMMAC_ETH=y
+ # CONFIG_STMMAC_SELFTESTS is not set
+ CONFIG_STMMAC_PLATFORM=y
+@@ -2191,15 +2191,15 @@ CONFIG_DWMAC_DWC_QOS_ETH=y
+ CONFIG_DWMAC_GENERIC=y
+ CONFIG_DWMAC_STM32=y
+ # CONFIG_DWMAC_INTEL_PLAT is not set
+-CONFIG_NET_VENDOR_SYNOPSYS=y
++# CONFIG_NET_VENDOR_SYNOPSYS=y
+ # CONFIG_DWC_XLGMAC is not set
+-CONFIG_NET_VENDOR_VIA=y
++# CONFIG_NET_VENDOR_VIA=y
+ # CONFIG_VIA_VELOCITY is not set
+-CONFIG_NET_VENDOR_WIZNET=y
++# CONFIG_NET_VENDOR_WIZNET=y
+ # CONFIG_WIZNET_W5100 is not set
+ # CONFIG_WIZNET_W5300 is not set
+-CONFIG_NET_VENDOR_XILINX=y
+-CONFIG_XILINX_EMACLITE=y
++# CONFIG_NET_VENDOR_XILINX=y
++# CONFIG_XILINX_EMACLITE=y
+ # CONFIG_XILINX_AXI_EMAC is not set
+ # CONFIG_XILINX_LL_TEMAC is not set
+ CONFIG_PHYLINK=y
+@@ -2207,7 +2207,7 @@ CONFIG_PHYLIB=y
+ CONFIG_SWPHY=y
+ # CONFIG_LED_TRIGGER_PHY is not set
+ CONFIG_FIXED_PHY=y
+-# CONFIG_SFP is not set
++CONFIG_SFP=y
+ 
+ #
+ # MII PHY device drivers
+@@ -2215,26 +2215,26 @@ CONFIG_FIXED_PHY=y
+ # CONFIG_AMD_PHY is not set
+ # CONFIG_ADIN_PHY is not set
+ # CONFIG_AQUANTIA_PHY is not set
+-CONFIG_AX88796B_PHY=y
+-CONFIG_BROADCOM_PHY=y
++# CONFIG_AX88796B_PHY=y
++# CONFIG_BROADCOM_PHY=y
+ # CONFIG_BCM54140_PHY is not set
+-CONFIG_BCM7XXX_PHY=m
++# CONFIG_BCM7XXX_PHY=m
+ # CONFIG_BCM84881_PHY is not set
+ # CONFIG_BCM87XX_PHY is not set
+-CONFIG_BCM_NET_PHYLIB=y
++# CONFIG_BCM_NET_PHYLIB=y
+ # CONFIG_CICADA_PHY is not set
+ # CONFIG_CORTINA_PHY is not set
+ # CONFIG_DAVICOM_PHY is not set
+-CONFIG_ICPLUS_PHY=y
++# CONFIG_ICPLUS_PHY=y
+ # CONFIG_LXT_PHY is not set
+ # CONFIG_INTEL_XWAY_PHY is not set
+ # CONFIG_LSI_ET1011C_PHY is not set
+-CONFIG_MARVELL_PHY=y
++# CONFIG_MARVELL_PHY=y
+ # CONFIG_MARVELL_10G_PHY is not set
+ # CONFIG_MARVELL_88X2222_PHY is not set
+ # CONFIG_MAXLINEAR_GPHY is not set
+ # CONFIG_MEDIATEK_GE_PHY is not set
+-CONFIG_MICREL_PHY=y
++# CONFIG_MICREL_PHY=y
+ # CONFIG_MICROCHIP_PHY is not set
+ CONFIG_MOTORCOMM_PHY=y
+ # CONFIG_MICROCHIP_T1_PHY is not set
+@@ -2242,18 +2242,18 @@ CONFIG_MOTORCOMM_PHY=y
+ # CONFIG_NATIONAL_PHY is not set
+ # CONFIG_NXP_C45_TJA11XX_PHY is not set
+ # CONFIG_NXP_TJA11XX_PHY is not set
+-CONFIG_AT803X_PHY=y
++# CONFIG_AT803X_PHY=y
+ # CONFIG_QSEMI_PHY is not set
+-CONFIG_REALTEK_PHY=y
++# CONFIG_REALTEK_PHY=y
+ # CONFIG_RENESAS_PHY is not set
+-CONFIG_ROCKCHIP_PHY=y
+-CONFIG_SMSC_PHY=y
++# CONFIG_ROCKCHIP_PHY=y
++# CONFIG_SMSC_PHY=y
+ # CONFIG_STE10XP is not set
+ # CONFIG_TERANETICS_PHY is not set
+ # CONFIG_DP83822_PHY is not set
+ # CONFIG_DP83TC811_PHY is not set
+ # CONFIG_DP83848_PHY is not set
+-CONFIG_DP83867_PHY=y
++# CONFIG_DP83867_PHY=y
+ # CONFIG_DP83869_PHY is not set
+ # CONFIG_VITESSE_PHY is not set
+ # CONFIG_XILINX_GMII2RGMII is not set
+@@ -2264,7 +2264,7 @@ CONFIG_FWNODE_MDIO=y
+ CONFIG_OF_MDIO=y
+ CONFIG_MDIO_DEVRES=y
+ CONFIG_MDIO_BITBANG=y
+-CONFIG_MDIO_BCM_UNIMAC=m
++# CONFIG_MDIO_BCM_UNIMAC=m
+ # CONFIG_MDIO_GPIO is not set
+ # CONFIG_MDIO_HISI_FEMAC is not set
+ # CONFIG_MDIO_MVUSB is not set
+@@ -2342,8 +2342,8 @@ CONFIG_USB_NET_QMI_WWAN=y
+ # CONFIG_USB_NET_AQC111 is not set
+ # CONFIG_USB_RTL8153_ECM is not set
+ CONFIG_WLAN=y
+-CONFIG_WLAN_VENDOR_ADMTEK=y
+-CONFIG_WLAN_VENDOR_ATH=y
++# CONFIG_WLAN_VENDOR_ADMTEK=y
++# CONFIG_WLAN_VENDOR_ATH=y
+ # CONFIG_ATH_DEBUG is not set
+ # CONFIG_ATH9K is not set
+ # CONFIG_ATH9K_HTC is not set
+@@ -2352,25 +2352,25 @@ CONFIG_WLAN_VENDOR_ATH=y
+ # CONFIG_AR5523 is not set
+ # CONFIG_ATH10K is not set
+ # CONFIG_WCN36XX is not set
+-CONFIG_WLAN_VENDOR_ATMEL=y
++# CONFIG_WLAN_VENDOR_ATMEL=y
+ # CONFIG_AT76C50X_USB is not set
+-CONFIG_WLAN_VENDOR_BROADCOM=y
++# CONFIG_WLAN_VENDOR_BROADCOM=y
+ # CONFIG_B43 is not set
+ # CONFIG_B43LEGACY is not set
+-CONFIG_BRCMUTIL=m
++# CONFIG_BRCMUTIL=m
+ # CONFIG_BRCMSMAC is not set
+-CONFIG_BRCMFMAC=m
+-CONFIG_BRCMFMAC_PROTO_BCDC=y
+-CONFIG_BRCMFMAC_SDIO=y
++# CONFIG_BRCMFMAC=m
++# CONFIG_BRCMFMAC_PROTO_BCDC=y
++# CONFIG_BRCMFMAC_SDIO=y
+ # CONFIG_BRCMFMAC_USB is not set
+ # CONFIG_BRCM_TRACING is not set
+ # CONFIG_BRCMDBG is not set
+-CONFIG_WLAN_VENDOR_CISCO=y
+-CONFIG_WLAN_VENDOR_INTEL=y
+-CONFIG_WLAN_VENDOR_INTERSIL=y
++# CONFIG_WLAN_VENDOR_CISCO=y
++# CONFIG_WLAN_VENDOR_INTEL=y
++# CONFIG_WLAN_VENDOR_INTERSIL=y
+ # CONFIG_HOSTAP is not set
+ # CONFIG_P54_COMMON is not set
+-CONFIG_WLAN_VENDOR_MARVELL=y
++# CONFIG_WLAN_VENDOR_MARVELL=y
+ # CONFIG_LIBERTAS is not set
+ # CONFIG_LIBERTAS_THINFIRM is not set
+ CONFIG_MWIFIEX=m
+@@ -2382,46 +2382,46 @@ CONFIG_WLAN_VENDOR_MEDIATEK=y
+ # CONFIG_MT76x2U is not set
+ # CONFIG_MT7663U is not set
+ # CONFIG_MT7663S is not set
+-CONFIG_WLAN_VENDOR_MICROCHIP=y
++# CONFIG_WLAN_VENDOR_MICROCHIP=y
+ # CONFIG_WILC1000_SDIO is not set
+ # CONFIG_WILC1000_SPI is not set
+-CONFIG_WLAN_VENDOR_RALINK=y
+-CONFIG_RT2X00=m
++# CONFIG_WLAN_VENDOR_RALINK=y
++# CONFIG_RT2X00=m
+ # CONFIG_RT2500USB is not set
+ # CONFIG_RT73USB is not set
+-CONFIG_RT2800USB=m
+-CONFIG_RT2800USB_RT33XX=y
+-CONFIG_RT2800USB_RT35XX=y
++# CONFIG_RT2800USB=m
++# CONFIG_RT2800USB_RT33XX=y
++# CONFIG_RT2800USB_RT35XX=y
+ # CONFIG_RT2800USB_RT3573 is not set
+ # CONFIG_RT2800USB_RT53XX is not set
+ # CONFIG_RT2800USB_RT55XX is not set
+ # CONFIG_RT2800USB_UNKNOWN is not set
+-CONFIG_RT2800_LIB=m
+-CONFIG_RT2X00_LIB_USB=m
+-CONFIG_RT2X00_LIB=m
+-CONFIG_RT2X00_LIB_FIRMWARE=y
+-CONFIG_RT2X00_LIB_CRYPTO=y
+-CONFIG_RT2X00_LIB_LEDS=y
++# CONFIG_RT2800_LIB=m
++# CONFIG_RT2X00_LIB_USB=m
++# CONFIG_RT2X00_LIB=m
++# CONFIG_RT2X00_LIB_FIRMWARE=y
++# CONFIG_RT2X00_LIB_CRYPTO=y
++# CONFIG_RT2X00_LIB_LEDS=y
+ # CONFIG_RT2X00_DEBUG is not set
+-CONFIG_WLAN_VENDOR_REALTEK=y
++# CONFIG_WLAN_VENDOR_REALTEK=y
+ # CONFIG_RTL8187 is not set
+-CONFIG_RTL_CARDS=m
++# CONFIG_RTL_CARDS=m
+ # CONFIG_RTL8192CU is not set
+ # CONFIG_RTL8XXXU is not set
+ # CONFIG_RTW88 is not set
+-CONFIG_WLAN_VENDOR_RSI=y
++# CONFIG_WLAN_VENDOR_RSI=y
+ # CONFIG_RSI_91X is not set
+-CONFIG_WLAN_VENDOR_ST=y
++# CONFIG_WLAN_VENDOR_ST=y
+ # CONFIG_CW1200 is not set
+-CONFIG_WLAN_VENDOR_TI=y
++# CONFIG_WLAN_VENDOR_TI=y
+ # CONFIG_WL1251 is not set
+ # CONFIG_WL12XX is not set
+ # CONFIG_WL18XX is not set
+ # CONFIG_WLCORE is not set
+-CONFIG_WLAN_VENDOR_ZYDAS=y
++# CONFIG_WLAN_VENDOR_ZYDAS=y
+ # CONFIG_USB_ZD1201 is not set
+ # CONFIG_ZD1211RW is not set
+-CONFIG_WLAN_VENDOR_QUANTENNA=y
++# CONFIG_WLAN_VENDOR_QUANTENNA=y
+ # CONFIG_MAC80211_HWSIM is not set
+ # CONFIG_USB_NET_RNDIS_WLAN is not set
+ # CONFIG_VIRT_WIFI is not set
+@@ -2451,7 +2451,7 @@ CONFIG_INPUT_MATRIXKMAP=y
+ # Userland interfaces
+ #
+ # CONFIG_INPUT_MOUSEDEV is not set
+-CONFIG_INPUT_JOYDEV=y
++# CONFIG_INPUT_JOYDEV=y
+ CONFIG_INPUT_EVDEV=y
+ # CONFIG_INPUT_EVBUG is not set
+ 
+@@ -3237,7 +3237,7 @@ CONFIG_SENSORS_INA2XX=m
+ CONFIG_THERMAL=y
+ # CONFIG_THERMAL_NETLINK is not set
+ # CONFIG_THERMAL_STATISTICS is not set
+-CONFIG_THERMAL_EMERGENCY_POWEROFF_DELAY_MS=0
++CONFIG_THERMAL_EMERGENCY_POWEROFF_DELAY_MS=10000
+ CONFIG_THERMAL_HWMON=y
+ CONFIG_THERMAL_OF=y
+ # CONFIG_THERMAL_WRITABLE_TRIPS is not set
+@@ -5355,6 +5355,8 @@ CONFIG_FSL_EDMA=y
+ # CONFIG_NBPFAXI_DMA is not set
+ CONFIG_PL330_DMA=y
+ CONFIG_STM32_DMA=y
++CONFIG_STMMAC_DMA=y
++CONFIG_STM32_DMAC=y
+ CONFIG_STM32_DMAMUX=y
+ CONFIG_STM32_MDMA=y
+ # CONFIG_XILINX_ZYNQMP_DPDMA is not set
+@@ -7111,3 +7113,4 @@ CONFIG_ARCH_USE_MEMTEST=y
+ # end of Kernel Testing and Coverage
+ # end of Kernel hacking
+ CONFIG_GPIO_AT9555=y
++
 diff --git a/drivers/net/phy/motorcomm.c b/drivers/net/phy/motorcomm.c
-index 9c4cfae79827..36a5388479ec 100644
+index 9c4cfae79827..af5d0716e9e0 100644
 --- a/drivers/net/phy/motorcomm.c
 +++ b/drivers/net/phy/motorcomm.c
 @@ -25,6 +25,7 @@
@@ -1281,7 +1702,7 @@ index 9c4cfae79827..36a5388479ec 100644
  #ifndef LINUX_VERSION_CODE
  #include <linux/version.h>
  #else
-@@ -54,10 +55,51 @@
+@@ -54,10 +55,76 @@
  #define GMAC_CLOCK_INPUT_NEEDED  1
  
  
@@ -1330,10 +1751,35 @@ index 9c4cfae79827..36a5388479ec 100644
 +#define YT8521_MODE_UTP				0x2
 +#define YT8521_MODE_POLL			0x3
 +
++#define YT8521_RGMII_CONFIG1_REG		0xA003
++/* 1b0 use original tx_clk_rgmii  *default*
++ * 1b1 use inverted tx_clk_rgmii.
++ */
++#define YT8521_RC1R_TX_CLK_SEL_INVERTED		BIT(14)
++#define YT8521_RC1R_RX_DELAY_MASK		GENMASK(13, 10)
++#define YT8521_RC1R_FE_TX_DELAY_MASK		GENMASK(7, 4)
++#define YT8521_RC1R_GE_TX_DELAY_MASK		GENMASK(3, 0)
++#define YT8521_RC1R_RGMII_0_000_NS		0
++#define YT8521_RC1R_RGMII_0_150_NS		1
++#define YT8521_RC1R_RGMII_0_300_NS		2
++#define YT8521_RC1R_RGMII_0_450_NS		3
++#define YT8521_RC1R_RGMII_0_600_NS		4
++#define YT8521_RC1R_RGMII_0_750_NS		5
++#define YT8521_RC1R_RGMII_0_900_NS		6
++#define YT8521_RC1R_RGMII_1_050_NS		7
++#define YT8521_RC1R_RGMII_1_200_NS		8
++#define YT8521_RC1R_RGMII_1_350_NS		9
++#define YT8521_RC1R_RGMII_1_500_NS		10
++#define YT8521_RC1R_RGMII_1_650_NS		11
++#define YT8521_RC1R_RGMII_1_800_NS		12
++#define YT8521_RC1R_RGMII_1_950_NS		13
++#define YT8521_RC1R_RGMII_2_100_NS		14
++#define YT8521_RC1R_RGMII_2_250_NS		15
++
  /* please make choice according to system design
   * for Fiber only system, please define YT8521_PHY_MODE_CURR 1
   * for UTP only system, please define YT8521_PHY_MODE_CURR 2
-@@ -67,6 +109,42 @@
+@@ -67,6 +134,42 @@
  
  /**** configuration section end ***********/
  
@@ -1376,7 +1822,7 @@ index 9c4cfae79827..36a5388479ec 100644
  
  /* no need to change below */
  
-@@ -75,13 +153,28 @@
+@@ -75,13 +178,28 @@
  #define SYS_WAKEUP_BASED_ON_ETH_PKT 	1
  #endif
  
@@ -1409,7 +1855,7 @@ index 9c4cfae79827..36a5388479ec 100644
  
  #if ( LINUX_VERSION_CODE > KERNEL_VERSION(5,0,0) )
  int genphy_config_init(struct phy_device *phydev)
-@@ -102,11 +195,11 @@ static int ytphy_read_ext(struct phy_device *phydev, u32 regnum)
+@@ -102,11 +220,11 @@ static int ytphy_read_ext(struct phy_device *phydev, u32 regnum)
  	int ret;
  	int val;
  
@@ -1423,7 +1869,7 @@ index 9c4cfae79827..36a5388479ec 100644
  
  	return val;
  }
-@@ -115,103 +208,76 @@ static int ytphy_write_ext(struct phy_device *phydev, u32 regnum, u16 val)
+@@ -115,103 +233,76 @@ static int ytphy_write_ext(struct phy_device *phydev, u32 regnum, u16 val)
  {
  	int ret;
  
@@ -1483,22 +1929,22 @@ index 9c4cfae79827..36a5388479ec 100644
 -		return val;
 -
 -	val |= YT8512_CONFIG_PLL_REFCLK_SEL_EN;
- 
+-
 -	ret = ytphy_write_ext(phydev, YT8512_EXTREG_AFE_PLL, val);
+-	if (ret < 0)
+-		return ret;
+-
+-	val = ytphy_read_ext(phydev, YT8512_EXTREG_EXTEND_COMBO);
+-	if (val < 0)
+-		return val;
+ 
+-	val |= YT8512_CONTROL1_RMII_EN;
+-
+-	ret = ytphy_write_ext(phydev, YT8512_EXTREG_EXTEND_COMBO, val);
 +	ret = phy_write(phydev, YTPHY_PAGE_SELECT, regnum);
  	if (ret < 0)
  		return ret;
  
--	val = ytphy_read_ext(phydev, YT8512_EXTREG_EXTEND_COMBO);
--	if (val < 0)
--		return val;
--
--	val |= YT8512_CONTROL1_RMII_EN;
--
--	ret = ytphy_write_ext(phydev, YT8512_EXTREG_EXTEND_COMBO, val);
--	if (ret < 0)
--		return ret;
--
 -	val = phy_read(phydev, MII_BMCR);
 -	if (val < 0)
 -		return val;
@@ -1529,7 +1975,7 @@ index 9c4cfae79827..36a5388479ec 100644
  	int ret;
 -	int val;
 -	int mask;
- 
+-
 -	val = ytphy_read_ext(phydev, YT8512_EXTREG_LED0);
 -	if (val < 0)
 -		return val;
@@ -1544,7 +1990,7 @@ index 9c4cfae79827..36a5388479ec 100644
 -	ret = ytphy_write_ext(phydev, YT8512_EXTREG_LED0, val);
 -	if (ret < 0)
 -		return ret;
--
+ 
 -	val = ytphy_read_ext(phydev, YT8512_EXTREG_LED1);
 -	if (val < 0)
 -		return val;
@@ -1575,7 +2021,7 @@ index 9c4cfae79827..36a5388479ec 100644
  }
  
  static int yt8521_led_init(struct phy_device *phydev)
-@@ -240,77 +306,6 @@ static int yt8521_led_init(struct phy_device *phydev)
+@@ -240,77 +331,6 @@ static int yt8521_led_init(struct phy_device *phydev)
      return ret;
  }
  
@@ -1653,7 +2099,7 @@ index 9c4cfae79827..36a5388479ec 100644
  #if ( LINUX_VERSION_CODE < KERNEL_VERSION(4,0,0) )
  #else
  #if 0
-@@ -359,11 +354,11 @@ static int ytphy_mii_rd_ext(struct mii_bus *bus, int phy_id, u32 regnum)
+@@ -359,11 +379,11 @@ static int ytphy_mii_rd_ext(struct mii_bus *bus, int phy_id, u32 regnum)
  	int ret;
  	int val;
  
@@ -1667,7 +2113,7 @@ index 9c4cfae79827..36a5388479ec 100644
  
  	return val;
  }
-@@ -372,47 +367,15 @@ static int ytphy_mii_wr_ext(struct mii_bus *bus, int phy_id, u32 regnum, u16 val
+@@ -372,47 +392,15 @@ static int ytphy_mii_wr_ext(struct mii_bus *bus, int phy_id, u32 regnum, u16 val
  {
  	int ret;
  
@@ -1717,7 +2163,7 @@ index 9c4cfae79827..36a5388479ec 100644
  int yt8521_config_dis_txdelay(struct mii_bus *bus, int phy_id)
  {
      int ret;
-@@ -444,67 +407,6 @@ int yt8521_config_dis_txdelay(struct mii_bus *bus, int phy_id)
+@@ -444,67 +432,6 @@ int yt8521_config_dis_txdelay(struct mii_bus *bus, int phy_id)
      return ret;
  }
  
@@ -1785,7 +2231,7 @@ index 9c4cfae79827..36a5388479ec 100644
  #endif /*GMAC_CLOCK_INPUT_NEEDED*/
  
  #if (YTPHY_ENABLE_WOL)
-@@ -651,37 +553,237 @@ static int ytphy_set_wol(struct phy_device *phydev, struct ethtool_wolinfo *wol)
+@@ -651,28 +578,242 @@ static int ytphy_set_wol(struct phy_device *phydev, struct ethtool_wolinfo *wol)
  
  #endif /*(YTPHY_ENABLE_WOL)*/
  
@@ -2005,14 +2451,23 @@ index 9c4cfae79827..36a5388479ec 100644
 -    ret = yt8521_led_init(phydev);
 -	if(phydev->phy_id == PHY_ID_YT8531S){
 -		//ret = yt8531_led_init(phydev);
--	}
++    
++    /**** ADD THE RGMII CONFIG1 REGISTER SETTING HERE ****/
++	/* Set YT8521_RGMII_CONFIG1_REG = 0xA003, bits[3:0] = 3 */
++	ret = ytphy_modify_ext(phydev, 
++	                       YT8521_RGMII_CONFIG1_REG,  // 0xA003
++	                       GENMASK(3, 0),             // Mask bits 3-0
++	                       0x3);                      // Set value 3 to bits 3-0
++	if (ret < 0) {
++		dev_err(dev, "YT8521: Failed to set RGMII_CONFIG1_REG\n");
++		return ret;
+ 	}
 -	else{
 -		ret = yt8521_led_init(phydev);
 -	    ret = yt8521_delaysel_init(phydev);
--	}
- 
--	/* disable auto sleep */
--	val = ytphy_read_ext(phydev, YT8521_EXTREG_SLEEP_CONTROL1);
++	//dev_info(dev, "YT8521: RGMII_CONFIG1_REG set successfully (bits[3:0]=3)\n");
++	/**** END OF ADDED CODE ****/
++
 +	if (phydev->phy_id == PHY_ID_YT8531S) {
 +		// ret = yt8531_led_init(phydev);
 +	} else {
@@ -2023,10 +2478,10 @@ index 9c4cfae79827..36a5388479ec 100644
 +		ret = yt8521_delaysel_init(phydev);
 +		if (ret < 0)
 +			return ret;
-+	}
-+
-+	/* disable auto sleep */
-+	val = ytphy_read_ext(phydev, YT8521_EXTREG_SLEEP_CONTROL1);
+ 	}
+ 
+ 	/* disable auto sleep */
+@@ -680,8 +821,7 @@ static int yt8521_config_init(struct phy_device *phydev)
  	if (val < 0)
  		return val;
  
@@ -2036,7 +2491,7 @@ index 9c4cfae79827..36a5388479ec 100644
  	ret = ytphy_write_ext(phydev, YT8521_EXTREG_SLEEP_CONTROL1, val);
  	if (ret < 0)
  		return ret;
-@@ -694,14 +796,16 @@ static int yt8521_config_init(struct phy_device *phydev)
+@@ -694,14 +834,16 @@ static int yt8521_config_init(struct phy_device *phydev)
  	val = ytphy_read_ext(phydev, 0xc);
  	if (val < 0)
  		return val;
@@ -2054,7 +2509,7 @@ index 9c4cfae79827..36a5388479ec 100644
  /*
   * for fiber mode, there is no 10M speed mode and 
   * this function is for this purpose.
-@@ -927,504 +1031,16 @@ int yt8521_resume(struct phy_device *phydev)
+@@ -927,481 +1069,16 @@ int yt8521_resume(struct phy_device *phydev)
  	return 0;
  }
  
@@ -2527,6 +2982,31 @@ index 9c4cfae79827..36a5388479ec 100644
 -#if ( LINUX_VERSION_CODE < KERNEL_VERSION(5,4,0) )
 -        .features       = PHY_BASIC_FEATURES | PHY_GBIT_FEATURES,
 -#endif
+         .flags          = PHY_POLL,
+-#if ( LINUX_VERSION_CODE < KERNEL_VERSION(4,0,0) )
+-#else
+-		.soft_reset	= yt8521_soft_reset,
+-#endif
++        .probe		    = yt8521_probe,
++		.soft_reset	    = yt8521_soft_reset,
+         .config_aneg    = genphy_config_aneg,
+-        .aneg_done	= yt8521_aneg_done,
++        .aneg_done	    = yt8521_aneg_done,
+         .config_init    = yt8521_config_init,
+         .read_status    = yt8521_read_status,
+         .suspend        = yt8521_suspend,
+@@ -1410,88 +1087,7 @@ static struct phy_driver ytphy_drvs[] = {
+ 		.get_wol		= &ytphy_get_wol,
+ 		.set_wol		= &ytphy_set_wol,
+ #endif                
+-        },{
+-		/* same as 8521 */
+-        .phy_id         = PHY_ID_YT8531S,
+-        .name           = "YT8531S Ethernet",
+-        .phy_id_mask    = MOTORCOMM_PHY_ID_MASK,
+-#if ( LINUX_VERSION_CODE < KERNEL_VERSION(5,4,0) )
+-        .features       = PHY_BASIC_FEATURES | PHY_GBIT_FEATURES,
+-#endif
 -        .flags          = PHY_POLL,
 -#if ( LINUX_VERSION_CODE < KERNEL_VERSION(4,0,0) )
 -#else
@@ -2542,31 +3022,6 @@ index 9c4cfae79827..36a5388479ec 100644
 -		.get_wol		= &ytphy_get_wol,
 -		.set_wol		= &ytphy_set_wol,
 -#endif                
--        },{
--		/* same as 8521 */
--        .phy_id         = PHY_ID_YT8531S,
--        .name           = "YT8531S Ethernet",
--        .phy_id_mask    = MOTORCOMM_PHY_ID_MASK,
--#if ( LINUX_VERSION_CODE < KERNEL_VERSION(5,4,0) )
--        .features       = PHY_BASIC_FEATURES | PHY_GBIT_FEATURES,
--#endif
-         .flags          = PHY_POLL,
--#if ( LINUX_VERSION_CODE < KERNEL_VERSION(4,0,0) )
--#else
--		.soft_reset	= yt8521_soft_reset,
--#endif
-+        .probe		    = yt8521_probe,
-+		.soft_reset	    = yt8521_soft_reset,
-         .config_aneg    = genphy_config_aneg,
--        .aneg_done	= yt8521_aneg_done,
-+        .aneg_done	    = yt8521_aneg_done,
-         .config_init    = yt8521_config_init,
-         .read_status    = yt8521_read_status,
-         .suspend        = yt8521_suspend,
-@@ -1433,65 +1049,7 @@ static struct phy_driver ytphy_drvs[] = {
- 		.get_wol		= &ytphy_get_wol,
- 		.set_wol		= &ytphy_set_wol,
- #endif                
 -        }, {
 -        /* same as 8511 */
 -		.phy_id		= PHY_ID_YT8531,
@@ -2630,7 +3085,7 @@ index 9c4cfae79827..36a5388479ec 100644
  };
  
  #if ( LINUX_VERSION_CODE < KERNEL_VERSION(4,0,0) )
-@@ -1548,16 +1106,7 @@ MODULE_AUTHOR("Leilei Zhao");
+@@ -1548,16 +1144,7 @@ MODULE_AUTHOR("Leilei Zhao");
  MODULE_LICENSE("GPL");
  
  static struct mdio_device_id __maybe_unused motorcomm_tbl[] = {

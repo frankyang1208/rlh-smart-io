@@ -1,14 +1,55 @@
-# short-description: Create SD card image with a boot partition (1GB)
-# long-description: Creates a partitioned SD card image (1GB)
+# # short-description: Create SD card image with a boot partition (1GB)
+# # long-description: Creates a partitioned SD card image (1GB)
+# #
+# #  - -------- ------------- ------ ------ ------------ -------- --------- --------
+# # | | TFA(2) | Metadata(2) | FIPA | FIPB | U-BOOT ENV | bootfs | rootfs  | userfs |
+# #  - -------- ------------- ------ ------ ------------ -------- --------- --------
+# # ^ ^        ^             ^      ^      ^            ^        ^         ^        ^
+# # | |        |             |      |      |            |        |         |        |
+# # 0 17kB   542kB        1.06MB  5.26MB 9.45MB      9.97MB    77.1MB   898MB     1032MB
+# #
+# # Warning: the first stage of boot (here fsbl1, fsbl2, metadata1, metadata2, fipa, fipb) MUST be on GPT partition to be detected.
+# #
+# 
+# # FSBL partitions aka TF-A BL2
+# part fsbl1 --source rawcopy --fstype=ext4 --fsoptions "noauto" --part-name=fsbl1 --sourceparams="file=${DEPLOY_DIR_IMAGE}/arm-trusted-firmware/tf-a-stm32mp135f-dk-sdcard.stm32" --ondisk mmcblk --part-type 0x8301 --fixed-size 256K --align 17
+# part fsbl2 --source rawcopy --fstype=ext4 --fsoptions "noauto" --part-name=fsbl2 --sourceparams="file=${DEPLOY_DIR_IMAGE}/arm-trusted-firmware/tf-a-stm32mp135f-dk-sdcard.stm32" --ondisk mmcblk --part-type 0x8301 --fixed-size 256K
+# 
+# # Metadata partitions
+# part metadata1 --source rawcopy --fstype=ext4 --fsoptions "noauto" --part-name=metadata1 --sourceparams="file=${DEPLOY_DIR_IMAGE}/arm-trusted-firmware/metadata.bin" --ondisk mmcblk --part-type 0x8301 --fixed-size 256K
+# part metadata2 --source rawcopy --fstype=ext4 --fsoptions "noauto" --part-name=metadata2 --sourceparams="file=${DEPLOY_DIR_IMAGE}/arm-trusted-firmware/metadata.bin" --ondisk mmcblk --part-type 0x8301 --fixed-size 256K
+# 
+# # Fip partitions
+# part fip-a   --source rawcopy --fstype=ext4 --fsoptions "noauto" --part-name=fip-a --sourceparams="file=${DEPLOY_DIR_IMAGE}/fip/fip-stm32mp135f-dk-optee.bin" --ondisk mmcblk --part-type 19d5df83-11b0-457b-be2c-7559c13142a5 --fixed-size 4096K --uuid 4fd84c93-54ef-463f-a7ef-ae25ff887087
+# part fip-b   --source rawcopy --fstype=ext4 --fsoptions "noauto" --part-name=fip-b --sourceparams="file=${DEPLOY_DIR_IMAGE}/fip/fip-stm32mp135f-dk-optee.bin" --ondisk mmcblk --part-type 19d5df83-11b0-457b-be2c-7559c13142a5 --fixed-size 4096K --uuid 09c54952-d5bf-45af-acee-335303766fb3
+# 
+# # U-BOOT env
+# part u-boot-env --source empty --part-name=uboot-env --ondisk mmcblk --part-type 0x8301 --fixed-size 512K
+# 
+# # Bootfs
+# part bootfs --source rawcopy --sourceparams="file=st-image-bootfs-${DISTRO}-${MACHINE}.ext4" --ondisk mmcblk --fstype=ext4 --label bootfs --active --fixed-size 64M
+# # Rootfs
+# part / --source rootfs --ondisk mmcblk --fstype=ext4 --label rootfs --fixed-size 783M --uuid e91c4e10-16e6-4c0e-bd0e-77becf4a3582
+# # Userfs
+# part usrfs --source rawcopy --sourceparams="file=st-image-userfs-${DISTRO}-${MACHINE}.ext4" --ondisk mmcblk --fstype=ext4 --label userfs --fixed-size 128M
+# 
+# bootloader --ptable gpt
+
+# short-description: Create eMMC image with A/B update system
+# long-description: Creates a partitioned eMMC image (4GB) with dual rootfs
 #
-#  - -------- ------------- ------ ------ ------------ -------- --------- --------
-# | | TFA(2) | Metadata(2) | FIPA | FIPB | U-BOOT ENV | bootfs | rootfs  | userfs |
-#  - -------- ------------- ------ ------ ------------ -------- --------- --------
-# ^ ^        ^             ^      ^      ^            ^        ^         ^        ^
-# | |        |             |      |      |            |        |         |        |
-# 0 17kB   542kB        1.06MB  5.26MB 9.45MB      9.97MB    77.1MB   898MB     1032MB
+# Partition layout for 4GB eMMC:
+#  - -------- ------------- ------ ------ ------------ -------- ---------- ---------- ---------- ----------
+# | | TFA(2) | Metadata(2) | FIPA | FIPB | U-BOOT ENV | bootfs | rootfs-a  | rootfs-b  | userfs  | persist |
+#  - -------- ------------- ------ ------ ------------ -------- ---------- ---------- ---------- ----------
+# ^ ^        ^             ^      ^      ^            ^        ^          ^          ^          ^
+# | |        |             |      |      |            |        |          |          |          |
+# 0 17kB   542kB        1.06MB  5.26MB 9.45MB      9.97MB    77.1MB     877MB      1686MB     1792MB     2048MB
 #
-# Warning: the first stage of boot (here fsbl1, fsbl2, metadata1, metadata2, fipa, fipb) MUST be on GPT partition to be detected.
+# A/B system requires:
+# 1. Two identical rootfs partitions (rootfs-a, rootfs-b)
+# 2. Persistent partition for data that survives updates
+# 3. Bootloader support for selecting active partition
 #
 
 # FSBL partitions aka TF-A BL2
@@ -23,14 +64,21 @@ part metadata2 --source rawcopy --fstype=ext4 --fsoptions "noauto" --part-name=m
 part fip-a   --source rawcopy --fstype=ext4 --fsoptions "noauto" --part-name=fip-a --sourceparams="file=${DEPLOY_DIR_IMAGE}/fip/fip-stm32mp135f-dk-optee.bin" --ondisk mmcblk --part-type 19d5df83-11b0-457b-be2c-7559c13142a5 --fixed-size 4096K --uuid 4fd84c93-54ef-463f-a7ef-ae25ff887087
 part fip-b   --source rawcopy --fstype=ext4 --fsoptions "noauto" --part-name=fip-b --sourceparams="file=${DEPLOY_DIR_IMAGE}/fip/fip-stm32mp135f-dk-optee.bin" --ondisk mmcblk --part-type 19d5df83-11b0-457b-be2c-7559c13142a5 --fixed-size 4096K --uuid 09c54952-d5bf-45af-acee-335303766fb3
 
-# U-BOOT env
+# U-BOOT env (with A/B support)
 part u-boot-env --source empty --part-name=uboot-env --ondisk mmcblk --part-type 0x8301 --fixed-size 512K
 
-# Bootfs
-part bootfs --source rawcopy --sourceparams="file=st-image-bootfs-${DISTRO}-${MACHINE}.ext4" --ondisk mmcblk --fstype=ext4 --label bootfs --active --fixed-size 64M
-# Rootfs
-part / --source rootfs --ondisk mmcblk --fstype=ext4 --label rootfs --fixed-size 783M --uuid e91c4e10-16e6-4c0e-bd0e-77becf4a3582
-# Userfs
-part usrfs --source rawcopy --sourceparams="file=st-image-userfs-${DISTRO}-${MACHINE}.ext4" --ondisk mmcblk --fstype=ext4 --label userfs --fixed-size 128M
+# Bootfs (shared by both A and B)
+part bootfs --source rawcopy --sourceparams="file=st-image-bootfs-${DISTRO}-${MACHINE}.ext4" --ondisk mmcblk --fstype=ext4 --label bootfs --fixed-size 64M
+
+# Rootfs A (active)
+part / --source rootfs --ondisk mmcblk --fstype=ext4 --label rootfs-a --fixed-size 768M --uuid 44479540-f297-41b4-9af7-2b564822d1a1
+# Rootfs B (inactive/update)
+part rootfs-b --source rootfs --ondisk mmcblk --fstype=ext4 --label rootfs-b --fixed-size 768M --uuid 4c4e4544-0042-4910-8039-c7c04f53324a
+
+# Userfs (data shared by both A and B)
+part userfs --source rawcopy --sourceparams="file=st-image-userfs-${DISTRO}-${MACHINE}.ext4" --ondisk mmcblk --fstype=ext4 --label userfs --fixed-size 64M
+
+# Persistent partition (for data that survives updates)
+part persist --source empty --ondisk mmcblk --fstype=ext4 --label persist --fixed-size 128M --uuid 6e6b6f21-6d6f-6465-6e6f-756768746572
 
 bootloader --ptable gpt

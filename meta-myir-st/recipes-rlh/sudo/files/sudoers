@@ -82,6 +82,10 @@ www-data ALL=(ALL) NOPASSWD:/sbin/shutdown
 www-data ALL=(ALL) NOPASSWD:/usr/bin/openssl
 www-data ALL=(ALL) NOPASSWD:/bin/echo,/bin/sh
 www-data ALL=(ALL) NOPASSWD:/usr/bin/gpio_write.sh
+www-data ALL=(ALL) NOPASSWD: /usr/bin/validate-rootfs.sh
+www-data ALL=(ALL) NOPASSWD: /usr/bin/dd-upgrade.sh
+www-data ALL=(ALL) NOPASSWD: /usr/bin/switch-boot-partition.sh
+
 ## Uncomment to allow members of group wheel to execute any command
 # %wheel ALL=(ALL:ALL) ALL
 

@@ -216,8 +216,8 @@ else {
 		                <div class="col-sm-10">
                            <p>
                            <strong>- Binary Output Variations:</strong> <br>
-                           <span style="padding-left: 20px;">- CROB (Object 12, Variations 1 and 2)</span><br>
-                           <span style="padding-left: 20px;">- Binary Output Status (Object 10, Variations 1 and 2).</span><br>
+                           <span style="padding-left: 20px;">- CROB (Object 12, Variations 2)</span><br>
+                           <span style="padding-left: 20px;">- Binary Output Status (Object 10, Variations 2).</span><br>
                            <strong>- Command Modes:</strong><br> 
                            <span style="padding-left: 20px;">- LATCH_ON, LATCH_OFF, PULSE_ON, PULSE_OFF.</span><br>
                            <strong>- Select-Operate Model:</strong><br>

@@ -702,15 +702,15 @@ int main()
                 auto now = Clock::now();
         
                 // === Check master connection every 5 seconds ===
-                if (now - last_master_check > std::chrono::seconds(5)) {
-                    last_master_check = now;
-                    cur_master_connected = channelListener->IsMasterConnected();
-                    if (cur_master_connected != pre_master_connected) 
-                    {
-                        pre_master_connected = cur_master_connected;
-                        write_connection_state_to_db(pre_master_connected);
-                    }
-                }
+                //if (now - last_master_check > std::chrono::seconds(5)) {
+                //    last_master_check = now;
+                //    cur_master_connected = channelListener->IsMasterConnected();
+                //    if (cur_master_connected != pre_master_connected) 
+                //    {
+                //        pre_master_connected = cur_master_connected;
+                //        write_connection_state_to_db(pre_master_connected);
+                //    }
+                //}
                 // Sleep remaining time to keep 100ms loop cycle
                 std::this_thread::sleep_until(loop_start + std::chrono::milliseconds(100));
             }

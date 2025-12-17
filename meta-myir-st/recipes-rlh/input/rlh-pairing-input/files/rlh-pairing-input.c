@@ -14,6 +14,11 @@ char message_buffer[MESSAGE_BUFFER_SIZE];  // Global message buffer
 // Atomic flag to indicate a new message is ready
 std::atomic<bool> is_new_message_ready{false};
 
+constexpr uint64_t LOST_CONNECTION_MILLISECONDS = 2500;
+
+
+static uint64_t get_milliseconds();
+
 
 //****************************************************************************
 //  Function:
@@ -414,7 +419,7 @@ void update_input_status_and_build_message(void)
 {
     static unsigned char last_input_value = 0;
     static int last_connection_status = -1;
-    static time_t last_message_time = 0;
+    static uint64_t last_message_time = 0;
     static bool is_first_time = true;
 
     unsigned char current_input_value = 0;
@@ -422,9 +427,10 @@ void update_input_status_and_build_message(void)
     char clevel = '0';
     time_t now = time(NULL);
     int ret;
-
+    
+    uint64_t now_ms = get_milliseconds();
     bool connection_changed = (pairi.connection != last_connection_status);
-    bool time_triggered = (now - last_message_time >= 7);  // 7-second periodic trigger
+    bool time_triggered = (now_ms - last_message_time >= 200);  // 200-millisecond periodic trigger
 
     const char *gpio_in_s[] = {
         INPUT_1S, INPUT_2S, INPUT_3S, INPUT_4S,
@@ -466,8 +472,6 @@ void update_input_status_and_build_message(void)
     {
         if (is_first_time) is_first_time = false;
 
-        now = time(NULL);
-
         // Update status and LEDs for changed inputs
         for (int i = 0; i < GPIO_MAXNUM_INPUT; i++)
         {
@@ -475,14 +479,13 @@ void update_input_status_and_build_message(void)
             {
                 recentstatus.status[i] = is_set(current_input_value, i);
                 gpio_set_level(led_s[i], recentstatus.status[i]);  // Update LED
-                recentstatus.t[i] = now;
             }
         }
 
         recentstatus.currentvalue = current_input_value;
         last_input_value = current_input_value;
         last_connection_status = pairi.connection;
-        last_message_time = now;
+        last_message_time = now_ms;
 
         // Build the message buffer
         message_buffer[0] = 0x1A;  // Start marker
@@ -501,11 +504,11 @@ void update_input_status_and_build_message(void)
         // Signal that a new message is ready
         is_new_message_ready = true;
     }
-    else
-    {
-        // No change, sleep briefly
-        usleep(100000);  // 100 ms
-    }
+    //else
+    //{
+    //    // No change, sleep briefly
+    //    usleep(50000);  // 50 ms
+    //}
 }
 
 
@@ -1077,6 +1080,12 @@ bool valid_incoming_message(const char *buffer)
     return true;
 }
 
+static uint64_t get_milliseconds()
+{
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return (uint64_t)ts.tv_sec * 1000 + ts.tv_nsec / 1000000;
+}
 
 
 //****************************************************************************
@@ -1113,7 +1122,9 @@ void sendout_input_status_by_tcp(void)
     int          error = -1;
     bool         ret = false;
     int          newmessage;
-    static time_t checktime, last_tx_activity_time = 0, last_rx_activity_time = 0;
+    
+    static time_t checktime;
+    static uint64_t last_rx_activity_time = 0;
     
     static int   fd = -1;
     
@@ -1140,10 +1151,18 @@ void sendout_input_status_by_tcp(void)
         }
     }
     
-    if ((time(NULL) - last_rx_activity_time > 10) && pairi.connection) {
+    // If no RX activity in last 10s, assume connection lost
+    uint64_t now_ms = get_milliseconds();
+    
+    if (pairi.connection && (now_ms  - last_rx_activity_time > LOST_CONNECTION_MILLISECONDS)) {
         tcpstate = SM_CLOSE_SOCK;
         dbg_printf("no last_rx_activity_time, go to SM_CLOSE_SOCK\n");
-    } 
+    }
+    
+    //if ((time(NULL) - last_rx_activity_time > 10) && pairi.connection) {
+    //    tcpstate = SM_CLOSE_SOCK;
+    //    dbg_printf("no last_rx_activity_time, go to SM_CLOSE_SOCK\n");
+    //} 
     
     switch (tcpstate)
     {
@@ -1267,7 +1286,7 @@ void sendout_input_status_by_tcp(void)
                         if (valid_incoming_message(tbuffer))
                         {
                             pairi.connection = 1;
-                            last_rx_activity_time = time(NULL);
+                            last_rx_activity_time = now_ms;
                         }
                         #ifdef DEBUG  
                         for (i=0;i<wlen;i++) 
@@ -1392,7 +1411,9 @@ void sendout_input_status_by_ssl(void)
     int                       rc, on = 1, optval;
     socklen_t                 optlen;
     int                       newmessage;
-    static time_t checktime, last_tx_activity_time = 0, last_rx_activity_time = 0;
+    
+    static time_t             checktime;
+    static uint64_t           last_rx_activity_time = 0;
     
     static bool               issetup_server_addr = false;
     
@@ -1444,8 +1465,11 @@ void sendout_input_status_by_ssl(void)
         pairi.connection = 0; 
         ssl_tcp_state = SM_SSL_PREPARE;
     }
-  
-    if ((time(NULL) - last_rx_activity_time >10) && pairi.connection)
+    
+    // If no RX activity in last 10s, assume connection lost
+    uint64_t now_ms = get_milliseconds();
+    
+    if ((now_ms - last_rx_activity_time > LOST_CONNECTION_MILLISECONDS) && pairi.connection)
     {
         ssl_tcp_state = SM_SSL_CLOSE_SOCK;
     }
@@ -1622,7 +1646,7 @@ void sendout_input_status_by_ssl(void)
                  }
             }
             pairi.connection = 1;
-            last_rx_activity_time = time(NULL);
+            last_rx_activity_time = now_ms;
             ssl_tcp_state = SM_SSL_SEND_DATA;
                //break;     
              
@@ -1682,7 +1706,7 @@ void sendout_input_status_by_ssl(void)
                    {
       	               if (valid_incoming_message(tbuffer))
                        {
-                        	last_rx_activity_time = time(NULL);
+                        	last_rx_activity_time = now_ms;
                             pairi.connection = 1;
                        }
       	               #ifdef DEBUG  
@@ -1775,7 +1799,7 @@ void single_input_to_multiple_relay_by_tcp(void)
     
     struct sockaddr_in new_client_addr;
     static int         client_len;
-    time_t             checktime;
+    static time_t      checktime;
     int                i,rc, on=1;
     
     //static fd_set  active_fd_set, write_fd_set;
@@ -1788,7 +1812,8 @@ void single_input_to_multiple_relay_by_tcp(void)
     static int         fd = -1;
     int                newsockfd;
     
-    static time_t      last_rx_activity_time = 0;
+    static uint64_t last_rx_activity_time = 0;
+    
     static fd_set      active_fd_set, write_fd_set, read_fd_set;
     static std::vector<int> open_sockets;  // 🔹 Track active client sockets
     
@@ -1825,7 +1850,10 @@ void single_input_to_multiple_relay_by_tcp(void)
         tcpstate = SM_SERVER_PREPARE;
     }
     
-    if ((time(NULL) - last_rx_activity_time > 10) && pairi.connection) {
+    // If no RX activity in last 10s, assume connection lost
+    uint64_t now_ms = get_milliseconds();
+    
+    if ((now_ms - last_rx_activity_time > LOST_CONNECTION_MILLISECONDS) && pairi.connection) {
         tcpstate = SM_CLOSE_SOCK;
     }     
 
@@ -1944,7 +1972,7 @@ void single_input_to_multiple_relay_by_tcp(void)
                     if (parter_addr.sin_addr.s_addr == 0 || parter_addr.sin_addr.s_addr == client_addr.sin_addr.s_addr) {
                         FD_SET(newsockfd, &active_fd_set);
                         open_sockets.push_back(newsockfd);  // 🔹 Track it
-                        last_rx_activity_time = time(NULL);
+                        last_rx_activity_time = now_ms;
                         pairi.connection = 1;
                     } else {
                         close(newsockfd);
@@ -1972,7 +2000,7 @@ void single_input_to_multiple_relay_by_tcp(void)
                             dbg_printf("\n");
                             #endif
                             pairi.connection = 1;
-                            last_rx_activity_time = time(NULL);
+                            last_rx_activity_time = now_ms;
                             break; //Only get one, it is ok to break the loop
                         }
                     }
@@ -2192,7 +2220,8 @@ void single_input_to_multiple_relay_by_ssl(void)
     bool           done = false;
     long           sslptr;
     
-    static time_t  last_rx_activity_time = 0;
+    static uint64_t last_rx_activity_time = 0;
+    
     static fd_set  active_fd_set, write_fd_set, read_fd_set;
     static std::vector<int> open_sockets;
     
@@ -2258,7 +2287,10 @@ void single_input_to_multiple_relay_by_ssl(void)
         sslstate = SM_SSL_PREPARE;
     }
     
-    if ((time(NULL) - last_rx_activity_time > 10) && pairi.connection) {
+    // If no RX activity in last 10s, assume connection lost
+    uint64_t now_ms = get_milliseconds();
+    
+    if ((now_ms - last_rx_activity_time > LOST_CONNECTION_MILLISECONDS) && pairi.connection) {
         sslstate = SM_SSL_CLOSE_SOCK;
     }
     
@@ -2435,7 +2467,7 @@ void single_input_to_multiple_relay_by_ssl(void)
                     FD_SET (newsockfd, &active_fd_set);
                     map_ssl_socket.insert(pair<int, long>(newsockfd, (long)ssl));
                     pairi.connection = 1;
-                    last_rx_activity_time = time(NULL);
+                    last_rx_activity_time = now_ms;
                 }  
             }
             
@@ -2481,7 +2513,7 @@ void single_input_to_multiple_relay_by_ssl(void)
                         dbg_printf("\n");
                         #endif 
                         pairi.connection = 1;
-                        last_rx_activity_time = time(NULL);
+                        last_rx_activity_time = now_ms;
                         break;    //Only get one, it is ok to break the loop
                     }
                     else if (wlen < 0) // ==0 client quit; if (length < 0) ,then something is wrong  
@@ -2672,7 +2704,7 @@ void scan_and_update_speeds(void)
         const char *ifname = interfaces[i];
         int id = ids[i];
 
-        dbg_printf("[DEBUG] Scanning interface: %s (DB id=%d)\n", ifname, id);
+        //dbg_printf("[DEBUG] Scanning interface: %s (DB id=%d)\n", ifname, id);
 
         int sock = socket(AF_INET, SOCK_DGRAM, 0);
         if (sock < 0) {
@@ -2698,8 +2730,8 @@ void scan_and_update_speeds(void)
         int speed = ethtool_cmd_speed(&edata);
         int duplex = edata.duplex;
 
-        dbg_printf("[DEBUG] Raw speed = %d Mbps, duplex = %s\n",
-               speed, (duplex == DUPLEX_FULL ? "FULL" : "HALF"));
+        //dbg_printf("[DEBUG] Raw speed = %d Mbps, duplex = %s\n",
+        //       speed, (duplex == DUPLEX_FULL ? "FULL" : "HALF"));
 
         //if (speed == SPEED_UNKNOWN) {
         //    printf("[DEBUG] %s speed unknown, skipping update\n", ifname);
@@ -2714,8 +2746,8 @@ void scan_and_update_speeds(void)
         else if (speed == 10 && duplex == DUPLEX_HALF) value = 1;
         else if (speed == SPEED_UNKNOWN) value = 6;
 
-        dbg_printf("[DEBUG] Mapped speed value = %d, previous value = %d\n",
-               value, prev_values[i]);
+        //dbg_printf("[DEBUG] Mapped speed value = %d, previous value = %d\n",
+        //       value, prev_values[i]);
 
         if (prev_values[i] != value) {
             char query[256];
@@ -2725,12 +2757,12 @@ void scan_and_update_speeds(void)
             if (mysql_query(&mysql, query)) {
                 //dbg_printf(stderr, "[ERROR] MySQL query failed: %s\n", mysql_error(&mysql));
             } else {
-                dbg_printf("[INFO] Updated DB for %s (id=%d) to %d\n", ifname, id, value);
+                //dbg_printf("[INFO] Updated DB for %s (id=%d) to %d\n", ifname, id, value);
             }
 
             prev_values[i] = value;
         } else {
-            dbg_printf("[DEBUG] No change in speed for %s, DB not updated\n", ifname);
+            //dbg_printf("[DEBUG] No change in speed for %s, DB not updated\n", ifname);
         }
 
         //dbg_printf("--------------------------------------------------\n");
@@ -2756,7 +2788,7 @@ void update_thread()
         record_connection();
         record_input_status_database();
         scan_and_update_speeds();
-        std::this_thread::sleep_for(std::chrono::milliseconds(1500));
+        std::this_thread::sleep_for(std::chrono::milliseconds(500));
     }
 }
 

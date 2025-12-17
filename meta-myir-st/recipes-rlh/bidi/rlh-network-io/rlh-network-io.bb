@@ -19,6 +19,9 @@ SRC_URI = " \
         file://smart_db.sql \
         file://init-mac.service \
         file://init-mac.sh \
+        file://validate-rootfs.sh \
+        file://dd-upgrade.sh \
+        file://switch-boot-partition.sh \
         file://disable-network-wait.service \
         "          
 S = "${WORKDIR}"
@@ -39,6 +42,9 @@ do_install (){
     install -d ${D}${bindir}
     install -m 0755 ${S}/check-8021x-status.py ${D}${bindir}/check-8021x-status.py
     install -m 0755 ${S}/init-mac.sh ${D}${bindir}/init-mac.sh
+    install -m 0755 ${S}/validate-rootfs.sh ${D}${bindir}/validate-rootfs.sh
+    install -m 0755 ${S}/dd-upgrade.sh ${D}${bindir}/dd-upgrade.sh
+    install -m 0755 ${S}/switch-boot-partition.sh ${D}${bindir}/switch-boot-partition.sh
     
     install -d ${D}${systemd_system_unitdir}
     install -m 0644 ${S}/wpa_supplicant-eth0.service ${D}${systemd_system_unitdir}/
@@ -75,6 +81,9 @@ FILES:${PN} += " \
              /etc/systemd/network/10-eth1.network \
              ${bindir}/check-8021x-status.py \
              ${bindir}/init-mac.sh \
+             ${bindir}/validate-rootfs.sh \
+             ${bindir}/dd-upgrade.sh \
+             ${bindir}/switch-boot-partition.sh \
              ${systemd_system_unitdir}/wpa_supplicant-eth0.service \
              ${systemd_system_unitdir}/wpa_supplicant-eth1.service \
              ${systemd_system_unitdir}/disable-network-wait.service \

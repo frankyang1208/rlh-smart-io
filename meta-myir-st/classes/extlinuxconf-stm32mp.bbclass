@@ -79,7 +79,9 @@ UBOOT_EXTLINUX_LABELS ??= "linux"
 UBOOT_EXTLINUX_FDT ??= ""
 UBOOT_EXTLINUX_FDTDIR ??= "../"
 UBOOT_EXTLINUX_KERNEL_IMAGE ?= "/${KERNEL_IMAGETYPE}"
-UBOOT_EXTLINUX_KERNEL_ARGS ?= "rootwait rw"
+# UBOOT_EXTLINUX_KERNEL_ARGS ?= "rootwait rw"
+# 完全覆盖 UBOOT_EXTLINUX_KERNEL_ARGS 变量
+UBOOT_EXTLINUX_KERNEL_ARGS = "rootwait rw quiet loglevel=3 systemd.networkd-wait-online.timeout=10 fastboot"
 UBOOT_EXTLINUX_TIMEOUT ?= "20"
 
 def create_extlinux_file(cfile, labels, data):

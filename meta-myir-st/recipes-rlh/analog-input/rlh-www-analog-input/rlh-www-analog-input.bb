@@ -58,6 +58,9 @@ do_install (){
         install -m 0644 ${S}/https.enable ${D}/etc/
         install -m 0644 ${S}/http_https.enable ${D}/etc/
         
+        install -d ${D}/etc/nginx
+        install -m 0644 ${S}/nginx.conf ${D}/etc/nginx/
+        
         install -d ${D}/etc/php-fpm.d
         install -m 0644 ${S}/www.conf ${D}/etc/php-fpm.d/
         
@@ -111,12 +114,18 @@ do_install (){
 
         install -d ${D}/etc/php/apache2-php8
         install -m 0644 ${S}/php.ini ${D}/etc/php/apache2-php8/
+        
+        install -d ${D}/usr/local/update
+        install -d ${D}/usr/local/update/tmp_chunks
+          
+        chmod 0755 ${D}/usr/local/update
+        chmod 0755 ${D}/usr/local/update/tmp_chunks
 }
 
             
 FILES:${PN} += " \
              /etc/php-fpm.conf \
-             /etc/nginx.conf \
+             /etc/nginx/nginx.conf \
              /etc/php-fpm.d/www.conf \
              /etc/http.enable \
              /etc/https.enable \
@@ -135,11 +144,17 @@ FILES:${PN} += " \
              /etc/mosquitto/mosquitto.conf \
              /etc/mosquitto/passwd \
              /etc/mosquitto/broker-server.cnf \
+             /usr/local/update \
+             /usr/local/update/tmp_chunks \
              "              
 
 RDEPENDS:${PN} = " "
 
 pkg_postinst_ontarget:${PN}() {
+    mkdir -p /usr/local/update/tmp_chunks
+    chown -R www-data:www-data /usr/local/update
+    chmod 0777 /usr/local/update
+    chmod 0777 /usr/local/update/tmp_chunks 
     chown -R www-data:www-data /var/www/
     chmod -R 0777 /var/www/upload/
     chmod 0755 /var/www/reboot.php

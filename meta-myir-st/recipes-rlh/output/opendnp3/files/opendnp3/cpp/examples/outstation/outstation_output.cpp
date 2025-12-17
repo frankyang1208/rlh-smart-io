@@ -760,7 +760,8 @@ int main()
             for (size_t i = 0; i < 8; ++i)
             {
                 state.binary[i] = (cur_io_status & (1 << i)) != 0;  // Set binary state based on bit position
-                builder.Update(BinaryOutputStatus(commandHandler->GetBinaryOutputs()[i], Flags(0x01), application->Now()), i, EventMode::Force);
+                //builder.Update(BinaryOutputStatus(commandHandler->GetBinaryOutputs()[i], Flags(0x01), application->Now()), i, EventMode::Detect);
+                builder.Update(Binary(state.binary[i], Flags(0x01),application->Now()), i, EventMode::Detect);
             }
             outstation->Apply(builder.Build());
         }
@@ -768,18 +769,18 @@ int main()
             std::this_thread::sleep_for(std::chrono::milliseconds(300)); // Adjust the duration as needed
         } 
         
-        auto now = Clock::now();
+        //auto now = Clock::now();
         
         // === Check master connection every 5 seconds ===
-        if (now - last_master_check > std::chrono::seconds(5)) {
-            last_master_check = now;
-            cur_master_connected = channelListener->IsMasterConnected();
-            if (cur_master_connected != pre_master_connected) 
-            {
-                pre_master_connected = cur_master_connected;
-                write_connection_state_to_db(pre_master_connected);
-            }
-        }
+        //if (now - last_master_check > std::chrono::seconds(5)) {
+        //    last_master_check = now;
+        //    cur_master_connected = channelListener->IsMasterConnected();
+        //    if (cur_master_connected != pre_master_connected) 
+        //    {
+        //        pre_master_connected = cur_master_connected;
+        //        write_connection_state_to_db(pre_master_connected);
+        //    }
+        //}
         // Sleep remaining time to keep 100ms loop cycle
         std::this_thread::sleep_until(loop_start + std::chrono::milliseconds(100));
     }

@@ -2383,7 +2383,7 @@ bool config_network_eth0(void)
     char      passphrase[250];
     char      priv_pass[100];
     char      wpa_status[20];
-    char      mac[18]; // Added MAC address storage
+    char       mac[18]; // Added MAC address storage
     
     int       maskLength;
     int       port_speed;
@@ -2392,8 +2392,6 @@ bool config_network_eth0(void)
     char      buffer[128];
     char      wpa_result[50] = "DISCONNECTED";
     time_t    checktime;
-    
-    static int created_mac_need = 0;
     
     FILE *file;
     
@@ -2494,52 +2492,6 @@ bool config_network_eth0(void)
     
     mysql_free_result(res);
     mysql_close(&mysql);  //close mysql connection
-    
-    // Create /etc/machine-mac/eth0 file if it doesn't exist and we have a MAC address
-    if (strlen(mac) > 0 && created_mac_need == 1) {
-        const char *mac_dir = "/etc/machine-mac";
-        const char *mac_file = "/etc/machine-mac/eth0";
-        
-        // Check if directory exists, create if not
-        if (access(mac_dir, F_OK) != 0) {
-            char cmd[100];
-            snprintf(cmd, sizeof(cmd), "mkdir -p %s", mac_dir);
-            exe_shell_cmd(cmd);
-        }
-        
-        // Check if MAC file exists, create if not
-        if (access(mac_file, F_OK) != 0) {
-            file = fopen(mac_file, "w");
-            if (file != NULL) {
-                fprintf(file, "%s\n", mac);
-                fclose(file);
-                printf("Created MAC address file: %s with MAC: %s\n", mac_file, mac);
-                
-                // Set appropriate permissions
-                char cmd[100];
-                snprintf(cmd, sizeof(cmd), "chmod 644 %s", mac_file);
-                exe_shell_cmd(cmd);
-                
-                // Apply the MAC address to the interface (ONLY when creating the file)
-                printf("Applying MAC address to eth0 interface...\n");
-                char apply_cmd[256];
-                snprintf(apply_cmd, sizeof(apply_cmd), 
-                         "ip link set dev eth0 down && "
-                         "ip link set dev eth0 address %s && "
-                         "ip link set dev eth0 up", mac);
-                exe_shell_cmd(apply_cmd);
-                
-            } else {
-                fprintf(stderr, "Failed to create MAC address file: %s\n", mac_file);
-            }
-        } else {
-            printf("MAC address file already exists: %s - skipping MAC application\n", mac_file);
-            // File exists, do NOT apply the MAC address
-        }
-    }
-    
-    if (created_mac_need == 0)
-            created_mac_need = 1;
     
     if (config_method == 1) {   //802.1x Security Configure Network, let wpa_supplicant get authentication
         switch (wpa_currentState) 
@@ -2700,40 +2652,12 @@ bool config_network_eth0(void)
     fclose(file);
     //End Automate to generate conf file
     
-    exe_shell_cmd("systemctl restart systemd-networkd"); //only impact the eth0 port
+    exe_shell_cmd("systemctl restart systemd-networkd"); 
     exe_shell_cmd("systemctl restart systemd-resolved.service");  
     if (dhcp == 1) {
         sleep(3);
         fetch_dhcp_result("eth0"); //get ip address and save it to database
     }
-    //config the port speed
-    #if 0
-    switch(port_speed)
-    {
-        //case 0:  //auto
-        //    sprintf(s, "ethtool -s eth0 autoneg on");
-        //    break;
-        //case 1:  //10 Half
-        //    sprintf(s, "ethtool -s eth0 speed 10 duplex half autoneg off");
-        //    break;
-        //case 2:  //10 Full
-        //    sprintf(s, "ethtool -s eth0 speed 10 duplex full autoneg off");
-        //    break;
-        case 3:  //100 Half
-            sprintf(s, "ethtool -s eth0 speed 100 duplex half autoneg off");
-            break;
-        case 4:  //100 Full
-            sprintf(s, "ethtool -s eth0 speed 100 duplex full autoneg off");
-            break;
-        case 5:  //1000 Full
-            sprintf(s, "ethtool -s eth0 speed 1000 duplex full autoneg off");
-            break;
-        default:
-            sprintf(s, "ethtool -s eth0 speed 1000 duplex full autoneg off");
-            break;
-    }
-    exe_shell_cmd(s); 
-    #endif
     return true;
 }
 
@@ -2766,8 +2690,6 @@ bool config_network_eth1(void)
     char      buffer[128];
     char      wpa_result[50] = "DISCONNECTED";
     time_t    checktime;
-    
-    static int created_mac_need = 0;
     
     static WPAAuthState wpa_currentState = STATE_GENERATE_CONFIG_FILE;
     
@@ -2866,52 +2788,6 @@ bool config_network_eth1(void)
     
     mysql_free_result(res);
     mysql_close(&mysql);  //close mysql connection
-    
-    // Create /etc/machine-mac/eth1 file if it doesn't exist and we have a MAC address
-    if (strlen(mac) > 0 && created_mac_need == 1) {
-        const char *mac_dir = "/etc/machine-mac";
-        const char *mac_file = "/etc/machine-mac/eth1";
-        
-        // Check if directory exists, create if not
-        if (access(mac_dir, F_OK) != 0) {
-            char cmd[100];
-            snprintf(cmd, sizeof(cmd), "mkdir -p %s", mac_dir);
-            exe_shell_cmd(cmd);
-        }
-        
-        // Check if MAC file exists, create if not
-        if (access(mac_file, F_OK) != 0) {
-            file = fopen(mac_file, "w");
-            if (file != NULL) {
-                fprintf(file, "%s\n", mac);
-                fclose(file);
-                printf("Created MAC address file: %s with MAC: %s\n", mac_file, mac);
-                
-                // Set appropriate permissions
-                char cmd[100];
-                snprintf(cmd, sizeof(cmd), "chmod 644 %s", mac_file);
-                exe_shell_cmd(cmd);
-                
-                // Apply the MAC address to the interface (ONLY when creating the file)
-                printf("Applying MAC address to eth0 interface...\n");
-                char apply_cmd[256];
-                snprintf(apply_cmd, sizeof(apply_cmd), 
-                         "ip link set dev eth1 down && "
-                         "ip link set dev eth1 address %s && "
-                         "ip link set dev eth1 up", mac);
-                exe_shell_cmd(apply_cmd);
-                
-            } else {
-                fprintf(stderr, "Failed to create MAC address file: %s\n", mac_file);
-            }
-        } else {
-            printf("MAC address file already exists: %s - skipping MAC application\n", mac_file);
-            // File exists, do NOT apply the MAC address
-        }
-    }
-    
-    if (created_mac_need == 0)
-        created_mac_need = 1;
     
     if (config_method == 1) {   //802.1x Security Configure Network, let wpa_supplicant get authentication
         switch (wpa_currentState) 
@@ -3071,36 +2947,9 @@ bool config_network_eth1(void)
         sleep(3);
         fetch_dhcp_result("eth1"); //get ip address and save it to database
     }
-    //config the port speed
-    #if 0
-    switch(port_speed)
-    {
-        case 0:  //auto
-            sprintf(s, "ethtool -s eth1 autoneg on");
-            break;
-        case 1:  //10 Half
-            sprintf(s, "ethtool -s eth1 speed 10 duplex half autoneg off");
-            break;
-        case 2:  //10 Full
-            sprintf(s, "ethtool -s eth1 speed 10 duplex full autoneg off");
-            break;
-        case 3:  //100 Half
-            sprintf(s, "ethtool -s eth1 speed 100 duplex half autoneg off");
-            break;
-        case 4:  //100 Full
-            sprintf(s, "ethtool -s eth1 speed 100 duplex full autoneg off");
-            break;
-        case 5:  //1000 Full
-            sprintf(s, "ethtool -s eth1 speed 1000 duplex full autoneg on");
-            break;
-        default:
-            sprintf(s, "ethtool -s eth1 autoneg on");
-            break;
-    }
-    exe_shell_cmd(s); 
-    #endif
     return true;
 }
+
 
 void config_hostname(void)
 {
@@ -3623,7 +3472,7 @@ void restore_factory_settings(void)
     MYSQL      mysql;
     MYSQL_RES  *res;
     MYSQL_ROW  row; 
-    if (access("/etc/smart_db.sql", F_OK) == 0) { // F_OK checks for existence  ==0 exist    
+    //if (access("/etc/smart_db.sql", F_OK) == 0) { // F_OK checks for existence  ==0 exist    
         mysql_init(&mysql);  //Before connect mysql, initialize the handler first
         if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
             return;
@@ -3632,7 +3481,7 @@ void restore_factory_settings(void)
         mysql_close(&mysql);
         exe_shell_cmd("mysql -uroot -prlh@admin smart_db < /etc/smart_db.sql");
         exe_shell_cmd("reboot --force");
-    }    
+    //}    
 }
 
 void settings_by_upload(void)
@@ -4016,7 +3865,15 @@ void thread_check_rreset_button(void)
             else if (difftime(now, press_start_time) >= 3.0)
             {
                 // Held LOW for at least 3 seconds → factory reset
-                restore_factory_settings();
+                MYSQL mysql;
+                mysql_init(&mysql);  //Before connect mysql, initialize the handler first
+                if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0)) {
+                    return;
+                }
+                mysql_query(&mysql, "USE smart_db;");
+                mysql_query(&mysql,"UPDATE updated SET restore_factory=1");
+                mysql_close(&mysql);
+                
                 is_pressed = false;  // Prevent repeated triggers
             }
         }

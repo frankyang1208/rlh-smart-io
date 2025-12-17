@@ -104,6 +104,9 @@ else if ($page == '/mqtt-pub-sub.php') {
 else if ($page == '/mqtt-broker.php') {
     $current_page = 33;
 }
+else if ($page == '/upgrade-firmware.php') {
+    $current_page = 34;
+}
 ?>
 
 <div id="accordion" class="sidebar sidebar-dark bg-dark">
@@ -430,7 +433,7 @@ else if ($page == '/mqtt-broker.php') {
                     </a>
                     <ul id="maintenance_menu" class="list-unstyled collapse
                         <?php
-                            if (in_array($current_page, [26, 27])) {
+                            if (in_array($current_page, [26, 27, 34])) {
                                 echo 'show'; // Keep Maintenance sub-menu open
                             }
                         ?>
@@ -447,6 +450,14 @@ else if ($page == '/mqtt-broker.php') {
                         <li><a href="restart.php">&nbsp;&nbsp;&nbsp;- Restart Device
                             <?php
                                 if ($current_page == 27) {
+                                    echo ' <i class="fa fa-fw fa-check"></i>';
+                                }
+                            ?>
+                        </a></li>
+                        
+                        <li><a href="upgrade-firmware.php">&nbsp;&nbsp;&nbsp;- Upgrade Firmware
+                            <?php
+                                if ($current_page == 34) {
                                     echo ' <i class="fa fa-fw fa-check"></i>';
                                 }
                             ?>

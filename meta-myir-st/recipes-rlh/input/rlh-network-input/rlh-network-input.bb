@@ -9,7 +9,8 @@ PR = "v1"
 SRC_URI = " \
         file://licenses/GPL-2 \
         file://10-eth0.network  \
-	file://10-eth1.network  \
+	    file://10-eth1.network  \
+        file://10-optimize.network \
         file://hostname  \
         file://hosts  \
         file://wpa_supplicant-eth0.service \
@@ -19,7 +20,11 @@ SRC_URI = " \
         file://smart_db.sql \
         file://init-mac.service \
         file://init-mac.sh \
-         file://disable-network-wait.service \
+        file://validate-rootfs.sh \
+        file://dd-upgrade.sh \
+        file://switch-boot-partition.sh \
+        file://disable-network-wait.service \
+        file://disable-boot-services.service \
         "          
 S = "${WORKDIR}"
 
@@ -29,21 +34,26 @@ do_install (){
     install -d ${D}/etc
     install -m 0655 ${S}/hostname ${D}/etc/
     install -m 0655 ${S}/hosts ${D}/etc/
-    install -m 0755 ${S}/rc.local ${D}/etc/
-    install -m 0755 ${S}/smart_db.sql ${D}/etc/
+    install -m 0655 ${S}/rc.local ${D}/etc/
+    install -m 0655 ${S}/smart_db.sql ${D}/etc/
     
     install -d ${D}/etc/systemd/network
     install -m 0655 ${S}/10-eth0.network ${D}/etc/systemd/network/
     install -m 0655 ${S}/10-eth1.network ${D}/etc/systemd/network/
+    install -m 0655 ${S}/10-optimize.network ${D}/etc/systemd/network/
     
     install -d ${D}${bindir}
     install -m 0755 ${S}/check-8021x-status.py ${D}${bindir}/check-8021x-status.py
     install -m 0755 ${S}/init-mac.sh ${D}${bindir}/init-mac.sh
+    install -m 0755 ${S}/validate-rootfs.sh ${D}${bindir}/validate-rootfs.sh
+    install -m 0755 ${S}/dd-upgrade.sh ${D}${bindir}/dd-upgrade.sh
+    install -m 0755 ${S}/switch-boot-partition.sh ${D}${bindir}/switch-boot-partition.sh
     
     install -d ${D}${systemd_system_unitdir}
     install -m 0644 ${S}/wpa_supplicant-eth0.service ${D}${systemd_system_unitdir}/
     install -m 0644 ${S}/wpa_supplicant-eth1.service ${D}${systemd_system_unitdir}/
     install -m 0644 ${S}/disable-network-wait.service ${D}${systemd_system_unitdir}/
+    install -m 0644 ${S}/disable-boot-services.service ${D}${systemd_system_unitdir}/
     install -m 0644 ${S}/init-mac.service ${D}${systemd_system_unitdir}/
     
     install -d ${D}/etc/wpa_supplicant/
@@ -73,11 +83,16 @@ FILES:${PN} += " \
              /etc/wpa_supplicant/  \
              /etc/systemd/network/10-eth0.network \
              /etc/systemd/network/10-eth1.network \
+             /etc/systemd/network/10-optimize.network \
              ${bindir}/check-8021x-status.py \
              ${bindir}/init-mac.sh \
+             ${bindir}/validate-rootfs.sh \
+             ${bindir}/dd-upgrade.sh \
+             ${bindir}/switch-boot-partition.sh \
              ${systemd_system_unitdir}/wpa_supplicant-eth0.service \
              ${systemd_system_unitdir}/wpa_supplicant-eth1.service \
              ${systemd_system_unitdir}/disable-network-wait.service \
+             ${systemd_system_unitdir}/disable-boot-services.service \
              ${systemd_system_unitdir}/init-mac.service \
              ${sysconfdir}/tmpfiles.d/wpa_supplicant.conf \
              "              

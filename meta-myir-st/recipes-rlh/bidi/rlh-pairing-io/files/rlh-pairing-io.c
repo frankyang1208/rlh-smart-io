@@ -13,6 +13,10 @@ char message_buffer[MESSAGE_BUFFER_SIZE];  // Global message buffer
 // Atomic flag to indicate a new message is ready
 std::atomic<bool> is_new_message_ready{false};
 
+constexpr uint64_t LOST_CONNECTION_MILLISECONDS = 2500;
+
+static uint64_t get_milliseconds();
+
 //****************************************************************************
 //  Function:
 //      int gpio_export(int number)
@@ -605,6 +609,14 @@ void gpio_init(void)
     gpio_set_level(gpio_alarm_s[0], 0) ;  //setup ALARM OFF
 }
 
+static uint64_t get_milliseconds()
+{
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return (uint64_t)ts.tv_sec * 1000 + ts.tv_nsec / 1000000;
+}
+
+
 
 //****************************************************************************
 //  Function:
@@ -640,22 +652,62 @@ void init_app(void)
         return;
     }
     
-    for (i=0;i<GPIO_MAXNUM_OUTPUT;i++) 
+    /* Query current output states */
+    if (mysql_query(&mysql, "SELECT control FROM output LIMIT 4;") == 0)
     {
-        if (relaycfg.control[i] == 1) {
-            set_bit(&relay_currentvalue, i);
-            status = 1;
+        res = mysql_store_result(&mysql);
+        i = 0;
+
+        while ((row = mysql_fetch_row(res)) && i < 4)
+        {
+            int control = (row[0] ? atoi(row[0]) : 0);
+
+            char sql_update[128];
+
+            switch (control)
+            {
+                case 0:     /* OFF */
+                case 2:     /* Also OFF according to new rule */
+                    /* Update DB: status = 0 */
+                    snprintf(sql_update, sizeof(sql_update),
+                             "UPDATE output SET status = 0 WHERE id = %d;", i);
+                    mysql_query(&mysql, sql_update);
+
+                    /* Hardware OFF */
+                    //clear_bit(&relay_currentvalue, i);
+                    gpio_set_level(gpio_led_s[i+4], 0);
+                    gpio_set_level(gpio_io_s[i+4], 0);
+                    break;
+
+                case 1:     /* ON */
+                    /* Update DB: status = 1 */
+                    snprintf(sql_update, sizeof(sql_update),
+                             "UPDATE output SET status = 1 WHERE id = %d;", i);
+                    mysql_query(&mysql, sql_update);
+
+                    /* Hardware ON */
+                    set_bit(&relay_currentvalue, i);
+                    gpio_set_level(gpio_led_s[i+4], 1);
+                    gpio_set_level(gpio_io_s[i+4], 1);
+                    break;
+
+                default:    /* Any unexpected value → treat as OFF */
+                    snprintf(sql_update, sizeof(sql_update),
+                             "UPDATE output SET status = 0 WHERE id = %d;", i);
+                    mysql_query(&mysql, sql_update);
+
+                    //clear_bit(&relay_currentvalue, i);
+                    gpio_set_level(gpio_led_s[i+4], 0);
+                    gpio_set_level(gpio_io_s[i+4], 0);
+                    break;
+            }
+
+            i++;
         }
-        else {
-            mysql_query(&mysql, "UPDATE output SET status =0 WHERE id=i;");
-            status = 0;
-        }
-        
-        snprintf(s, sizeof(s),"UPDATE output SET status =%d WHERE id=%d;", status, i); 
-        mysql_query(&mysql, s);
-        gpio_set_level(gpio_led_s[i+4], status) ;  //setup Channel LED
-        gpio_set_level(gpio_io_s[i+4], status) ;  //setup Relay
+
+        mysql_free_result(res);
     }
+    
     previous_relay_status = relay_currentvalue;  
     
     pairio.connection = 0;
@@ -825,7 +877,9 @@ void server_2_remote_unit_by_tcp(void)
     static int                client_len;
     struct sockaddr_in        new_client_addr;
     
-    static time_t checktime, last_tx_activity_time = 0, last_rx_activity_time = 0;
+    static time_t checktime;
+    static uint64_t last_tx_activity_time = 0;
+    static uint64_t last_rx_activity_time = 0;
     
     int wlen;
     static int newsockfd = -1;
@@ -879,10 +933,18 @@ void server_2_remote_unit_by_tcp(void)
     }
     
     // If no RX activity in last 10s, assume connection lost
-    if (pairio.connection && (time(NULL) - last_rx_activity_time > 10)) {
-        dbg_printf("last_rx_activity_time > 10s\n"); 
+    uint64_t now_ms = get_milliseconds();
+    
+    if (pairio.connection && (now_ms  - last_rx_activity_time > LOST_CONNECTION_MILLISECONDS)) {
+        dbg_printf("Didn't get message from peer on time\n");
         tcpstate = SM_CLOSE_SOCK;
     }
+    
+    // If no RX activity in last 10s, assume connection lost
+    //if (pairio.connection && (time(NULL) - last_rx_activity_time > LOST_CONNECTION_MILLISECONDS)) {
+    //    dbg_printf("last_rx_activity_time > 10s\n"); 
+    //    tcpstate = SM_CLOSE_SOCK;
+    //}
     
     switch (tcpstate)
     {
@@ -987,7 +1049,7 @@ void server_2_remote_unit_by_tcp(void)
                         {
                             //fcntl(newsockfd, F_SETFL, fcntl(newsockfd, F_GETFL) | O_NONBLOCK);  //Set the newsockfd to no-block  
                             FD_SET (newsockfd, &active_fd_set);
-                            last_rx_activity_time = time(NULL);
+                            last_rx_activity_time = now_ms;
                             pairio.connection = 1;
                         }
                         else 
@@ -1013,7 +1075,7 @@ void server_2_remote_unit_by_tcp(void)
                                if (rxbuff[i] == 0x1c) dbg_printf("\n");
                             }
                             #endif
-                            last_rx_activity_time = time(NULL);
+                            last_rx_activity_time = now_ms;
                             pairio.connection = 1;
                         }
                     }
@@ -1172,7 +1234,9 @@ void server_2_remote_unit_by_ssl(void)
     int client_len;
     int k, i, max_sd;
     
-    static time_t checktime, last_tx_activity_time = 0, last_rx_activity_time = 0;
+    static time_t checktime;
+    static uint64_t last_tx_activity_time = 0;
+    static uint64_t last_rx_activity_time = 0;
     
     int rc, on;
     
@@ -1242,10 +1306,17 @@ void server_2_remote_unit_by_ssl(void)
         }
     }
     
-    // If no RX activity in last 10s, assume connection lost
-    if (pairio.connection && (time(NULL) - last_rx_activity_time > 10)) {
+    // If no RX activity in last 150ms, assume connection lost
+    uint64_t now_ms = get_milliseconds();
+    
+    if (pairio.connection && (now_ms  - last_rx_activity_time > LOST_CONNECTION_MILLISECONDS)) {
         sslstate = SM_SSL_CLOSE_SOCK;
     }
+    
+    // If no RX activity in last 10s, assume connection lost
+    //if (pairio.connection && (time(NULL) - last_rx_activity_time > LOST_CONNECTION_MILLISECONDS)) {
+    //    sslstate = SM_SSL_CLOSE_SOCK;
+    //}
 
     switch (sslstate)
     {
@@ -1418,7 +1489,7 @@ void server_2_remote_unit_by_ssl(void)
                             //fcntl(newsockfd, F_SETFL, fcntl(newsockfd, F_GETFL) | O_NONBLOCK);  //Set the newsockfd to no-block
                             FD_SET (newsockfd, &active_fd_set);
                             pairio.connection = 1;
-                            last_rx_activity_time = time(NULL);
+                            last_rx_activity_time = now_ms;
                             //break; 
                         }  
                     }
@@ -1446,7 +1517,7 @@ void server_2_remote_unit_by_ssl(void)
                            }
                            #endif
                            process_income_message(buffer);
-                           last_rx_activity_time = time(NULL);  // Update last activity time
+                           last_rx_activity_time = now_ms;  // Update last activity time
                            pairio.connection = 1;
                     }
                     else if (wlen < 0) {
@@ -1467,7 +1538,7 @@ void server_2_remote_unit_by_ssl(void)
                     if (is_new_message_ready == true) {
                         wlen = SSL_write((SSL*)ssl_socket_fd, message_buffer, MSGLENGTH);
                         if (wlen > 0) {
-                            last_rx_activity_time = time(NULL);  // Update last activity time
+                            last_rx_activity_time = now_ms;  // Update last activity time
                             pairio.connection = 1;
                             is_new_message_ready = false;
                         }
@@ -1548,7 +1619,9 @@ void client_2_remote_unit_by_tcp(void)
     
     struct timeval timeout; 
     
-    static time_t checktime, last_tx_activity_time = 0, last_rx_activity_time = 0;
+    static time_t checktime;
+    static uint64_t last_tx_activity_time = 0;
+    static uint64_t last_rx_activity_time = 0;
     
     static time_t check_connection_timer;
     //static time_t checkwritetimer;
@@ -1577,10 +1650,18 @@ void client_2_remote_unit_by_tcp(void)
         tcpstate = SM_TCP_PREPARE;
     }
     
-    if ((time(NULL) - last_rx_activity_time > 10) && pairio.connection) {
+    // If no RX activity in last 10s, assume connection lost
+    uint64_t now_ms = get_milliseconds();
+    
+    if (pairio.connection && (now_ms  - last_rx_activity_time > LOST_CONNECTION_MILLISECONDS)) {
+        dbg_printf("Didn't get message from peer on time\n");
         tcpstate = SM_CLOSE_SOCK;
-        dbg_printf("no last_rx_activity_time, go to SM_CLOSE_SOCK\n");
-    } 
+    }
+    
+    //if ((time(NULL) - last_rx_activity_time > LOST_CONNECTION_MILLISECONDS) && pairio.connection) {
+    //    tcpstate = SM_CLOSE_SOCK;
+    //    dbg_printf("no last_rx_activity_time, go to SM_CLOSE_SOCK\n");
+    //} 
     
     switch (tcpstate)
     {
@@ -1670,7 +1751,7 @@ void client_2_remote_unit_by_tcp(void)
                             
                             tcpstate = SM_CHECK_UPDATED;
                             pairio.connection = 1;
-                            last_rx_activity_time = time(NULL);
+                            last_rx_activity_time = now_ms;
                         }
                     }
                     else if (wlen < 0) {
@@ -1776,7 +1857,9 @@ void client_2_remote_unit_by_ssl(void)
     socklen_t                 optlen;
     
     int                       newmessage;
-    static time_t checktime, last_tx_activity_time = 0, last_rx_activity_time = 0;
+    static time_t checktime;
+    static uint64_t last_tx_activity_time = 0;
+    static uint64_t last_rx_activity_time = 0;
     
     static fd_set             active_fd_set, write_fd_set, read_fd_set;
     
@@ -1819,10 +1902,17 @@ void client_2_remote_unit_by_ssl(void)
         ssl_tcp_state = SM_SSL_PREPARE;
     }
     
-    // If no RX activity in last 10s, assume connection lost
-    if (pairio.connection && (time(NULL) - last_rx_activity_time > 10)) {
+    // If no RX activity in last 150ms, assume connection lost
+    uint64_t now_ms = get_milliseconds();
+    
+    if (pairio.connection && (now_ms  - last_rx_activity_time > LOST_CONNECTION_MILLISECONDS)) {
         ssl_tcp_state = SM_SSL_CLOSE_SOCK;
     }
+    
+    // If no RX activity in last 10s, assume connection lost
+    //if (pairio.connection && (time(NULL) - last_rx_activity_time > LOST_CONNECTION_MILLISECONDS)) {
+    //    ssl_tcp_state = SM_SSL_CLOSE_SOCK;
+    //}
     
     switch (ssl_tcp_state)
     {
@@ -2052,7 +2142,7 @@ void client_2_remote_unit_by_ssl(void)
                     if (wlen > 0) 
                     {
       	                if (process_income_message(tbuffer)) {
-                         	 last_rx_activity_time = time(NULL);
+                         	 last_rx_activity_time = now_ms;
                              pairio.connection = 1;
                         }
       	                #ifdef DEBUG 
@@ -2141,6 +2231,12 @@ void relay_keep_or_clear_disconnection(void)
                 sprintf(s,"update `output` set `status`=%d where id=%d;",0, i);
                 mysql_query(&mysql, s); 
                 //mysql_query(&mysql, "update updated set status=1;"); 
+                if (is_set(previous_relay_status,i)) {
+                    clear_bit(&previous_relay_status, i);
+                    sprintf(s, "insert into `event_log`(`log_text`) values('Relay %d status clear due to loss of connection.');", i+1);
+                    mysql_query(&mysql, s); 
+                }
+                
             }
         }
         mysql_close(&mysql);  //close mysql connection
@@ -2165,7 +2261,7 @@ bool process_income_message(char *buffer)
     unsigned char   current_relay_status_byte = 0xff, bitchanged=0x00;
     int             pair, value;
     
-    static char     previous_buffer[18] = {0}; // Store last processed buffer (assuming 18 bytes)
+    //static char     previous_buffer[18] = {0}; // Store last processed buffer (assuming 18 bytes)
     
     MYSQL mysql;
     
@@ -2175,10 +2271,10 @@ bool process_income_message(char *buffer)
     }
     
     // Compare to previous message to avoid reprocessing
-    if (memcmp(buffer, previous_buffer, 18) == 0) {
-        return true; // Message is the same as last one; nothing to do
-    }
-    memcpy(previous_buffer, buffer, 18);
+    //if (memcmp(buffer, previous_buffer, 18) == 0) {
+    //    return true; // Message is the same as last one; nothing to do
+    //}
+    //memcpy(previous_buffer, buffer, 18);
     
     current_relay_status_byte = 0;
     for (int i=0; i<GPIO_MAXNUM_OUTPUT; i++) {
@@ -2487,15 +2583,12 @@ void update_input_status_and_build_message(void)
     unsigned char current_input_value = 0;
     unsigned char diff = 0;
     char clevel = '0';
-    time_t now = time(NULL);
     int ret;
-
+    
+    uint64_t now_ms = get_milliseconds();
     bool connection_changed = (pairio.connection != last_connection_status);
     
-    // Set periodic trigger interval based on pairio type
-    int periodic_trigger = (pairio.type == 0) ? 7 : 5;
-    
-    bool time_triggered = (now - last_message_time >= periodic_trigger); 
+    bool time_triggered = (now_ms - last_message_time >= 150);  // 100-millisecond periodic trigger
 
     const char *gpio_in_s[] = {
         INPUT_1S, INPUT_2S, INPUT_3S, INPUT_4S
@@ -2545,14 +2638,14 @@ void update_input_status_and_build_message(void)
             {
                 recent_input_status.status[i] = is_set(current_input_value, i);
                 gpio_set_level(led_s[i], recent_input_status.status[i]);  // Update LED
-                recent_input_status.t[i] = now;
+                recent_input_status.t[i] = now_ms;
             }
         }
 
         recent_input_status.currentvalue = current_input_value;
         last_input_value = current_input_value;
         last_connection_status = pairio.connection;
-        last_message_time = now;
+        last_message_time = now_ms;
 
         // Build the message buffer
         message_buffer[0] = 0x1A;  // Start marker
@@ -2796,7 +2889,7 @@ void check_update_thread()
         generate_relay_email();
         alarm_log_email_connection();
         scan_and_update_speeds();
-        std::this_thread::sleep_for(std::chrono::milliseconds(1500));
+        std::this_thread::sleep_for(std::chrono::milliseconds(500));
     }
 }
 

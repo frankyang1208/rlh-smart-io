@@ -10,7 +10,7 @@
     ob_start();
     
     // MySQL dump command
-    $command = "mysqldump -uroot -prlh@admin smart_db";
+    $command = "mysqldump -uroot -prlh@admin smart_db --ignore-table=smart_db.network";
     
     // Run the command and output directly to the browser
     passthru($command);

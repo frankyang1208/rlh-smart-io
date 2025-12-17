@@ -62,6 +62,9 @@ do_install (){
         install -d ${D}/etc/php-fpm.d
         install -m 0644 ${S}/www.conf ${D}/etc/php-fpm.d/
         
+        install -d ${D}/etc/nginx
+        install -m 0644 ${S}/nginx.conf ${D}/etc/nginx/
+        
         # Nginx site configs
         install -d ${D}/etc/nginx/site-available
         install -m 0644 ${S}/default_server ${D}/etc/nginx/site-available/
@@ -120,11 +123,17 @@ do_install (){
         
         install -d ${D}${bindir}
         install -m 0755 ${S}/gpio_write.sh ${D}${bindir}/gpio_write.sh
+        
+        install -d ${D}/usr/local/update
+        install -d ${D}/usr/local/update/tmp_chunks
+          
+        chmod 0755 ${D}/usr/local/update
+        chmod 0755 ${D}/usr/local/update/tmp_chunks
 }
 
 FILES:${PN} += " \
              /etc/php-fpm.conf \
-             /etc/nginx.conf \
+             /etc/nginx/nginx.conf \
              /etc/php-fpm.d/www.conf \
              /etc/http.enable \
              /etc/https.enable \
@@ -145,11 +154,17 @@ FILES:${PN} += " \
              /etc/mosquitto/passwd \
              /etc/mosquitto/broker-server.cnf \
              ${bindir}/gpio_write.sh \
+             /usr/local/update \
+             /usr/local/update/tmp_chunks \             
              "              
 
 RDEPENDS:${PN} = " "
 
 pkg_postinst_ontarget:${PN}() {
+    mkdir -p /usr/local/update/tmp_chunks
+    chown -R www-data:www-data /usr/local/update
+    chmod 0777 /usr/local/update
+    chmod 0777 /usr/local/update/tmp_chunks 
     chown -R www-data:www-data /var/www/
     chmod -R 0777 /var/www/upload/
     chmod 0755 /var/www/reboot.php

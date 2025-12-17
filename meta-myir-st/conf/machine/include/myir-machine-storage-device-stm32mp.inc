@@ -66,7 +66,7 @@ python () {
 # We need to align this size to get the first offset to use
 DEVICE_START_OFFSET:EMMC    ?= "0x00080000"
 # 32 Gbit
-DEVICE_MAX_OFFSET:EMMC      ?= "0x100000000"
+DEVICE_MAX_OFFSET:EMMC      ?= "0x200000000"
 DEVICE_ALIGNMENT_SIZE:EMMC  ?= "0x00080000"
 
 # Specific to EMMC, there are two boot partitions using specific offset to access

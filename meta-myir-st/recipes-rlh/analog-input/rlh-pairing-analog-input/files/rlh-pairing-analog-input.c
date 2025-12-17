@@ -11,6 +11,20 @@ char message_buffer[MESSAGE_BUFFER_SIZE];  // Global message buffer
 
 std::atomic<bool> running(true);
 
+constexpr uint64_t LOST_CONNECTION_MILLISECONDS = 2500;
+
+
+static uint64_t get_milliseconds();
+
+
+static uint64_t get_milliseconds()
+{
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return (uint64_t)ts.tv_sec * 1000 + ts.tv_nsec / 1000000;
+}
+
+
 /**
  * @brief Executes a shell command without capturing its output.
  *
@@ -589,9 +603,12 @@ void get_analog_input_conf(void)
 bool build_analog_buffer_strip(char* buffer)
 {
     static std::vector<uint8_t> last_valid_vec;
-    static time_t last_fallback_time = time(nullptr) - 10;
+    
+    static uint64_t last_fallback_time;
 
     const std::vector<uint8_t>* vec_ptr = nullptr;
+    
+    uint64_t now_ms = get_milliseconds();
 
     auto vec_opt = fpgaToDacQueue.try_pop();
     if (vec_opt) {
@@ -604,9 +621,9 @@ bool build_analog_buffer_strip(char* buffer)
         }
 
         time_t now = time(nullptr);
-        if ((now - last_fallback_time) >= 7) {
+        if ((now_ms - last_fallback_time) >= 150) {
             std::cerr << "[Warning] Queue is empty. Reusing last valid buffer.\n";
-            last_fallback_time = now;
+            last_fallback_time = now_ms;
             vec_ptr = &last_valid_vec;
         } else {
             return false;
@@ -1568,7 +1585,10 @@ void sendout_analog_input_by_tcp(void)
     int          error = -1;
     bool         ret = false;
     int          newmessage;
-    static time_t checktime, last_tx_activity_time = 0, last_rx_activity_time = 0;
+    
+    static time_t checktime;
+    static uint64_t last_rx_activity_time = 0;
+    static uint64_t last_tx_activity_time = 0;
     
     static int   fd = -1;
     
@@ -1595,10 +1615,18 @@ void sendout_analog_input_by_tcp(void)
         }
     }
     
-    if ((time(NULL) - last_rx_activity_time > 7) && pairai.connection) {
+    // If no RX activity in last 10s, assume connection lost
+    uint64_t now_ms = get_milliseconds();
+    
+    if (pairai.connection && (now_ms  - last_rx_activity_time > LOST_CONNECTION_MILLISECONDS)) {
         tcpstate = SM_CLOSE_SOCK;
         dbg_printf("no last_rx_activity_time, go to SM_CLOSE_SOCK\n");
-    } 
+    }
+    
+    //if ((time(NULL) - last_rx_activity_time > 7) && pairai.connection) {
+    //    tcpstate = SM_CLOSE_SOCK;
+    //    dbg_printf("no last_rx_activity_time, go to SM_CLOSE_SOCK\n");
+    //} 
     
     switch (tcpstate)
     {
@@ -1722,7 +1750,7 @@ void sendout_analog_input_by_tcp(void)
                         if (valid_incoming_message(tbuffer))
                         {
                             pairai.connection = 1;
-                            last_rx_activity_time = time(NULL);
+                            last_rx_activity_time = now_ms;
                         }
                         #ifdef DEBUG  
                         for (i=0;i<wlen;i++) 
@@ -1858,7 +1886,9 @@ void sendout_analog_input_by_ssl(void)
     int                       rc, on = 1, optval;
     socklen_t                 optlen;
     int                       newmessage;
-    static time_t checktime, last_tx_activity_time = 0, last_rx_activity_time = 0;
+    
+    static time_t             checktime;
+    static uint64_t           last_rx_activity_time = 0;
     
     static bool               issetup_server_addr = false;
     
@@ -1910,11 +1940,19 @@ void sendout_analog_input_by_ssl(void)
         pairai.connection = 0; 
         ssl_tcp_state = SM_SSL_PREPARE;
     }
-  
-    if ((time(NULL) - last_rx_activity_time >10) && pairai.connection)
+    
+    // If no RX activity in last 10s, assume connection lost
+    uint64_t now_ms = get_milliseconds();
+    
+    if ((now_ms - last_rx_activity_time > LOST_CONNECTION_MILLISECONDS) && pairai.connection)
     {
         ssl_tcp_state = SM_SSL_CLOSE_SOCK;
     }
+  
+    //if ((time(NULL) - last_rx_activity_time >10) && pairai.connection)
+    //{
+    //   ssl_tcp_state = SM_SSL_CLOSE_SOCK;
+    //}
   
     switch (ssl_tcp_state)
     {
@@ -2088,7 +2126,7 @@ void sendout_analog_input_by_ssl(void)
                  }
             }
             pairai.connection = 1;
-            last_rx_activity_time = time(NULL);
+            last_rx_activity_time = now_ms;
             ssl_tcp_state = SM_SSL_SEND_DATA;
                //break;     
              
@@ -2146,7 +2184,7 @@ void sendout_analog_input_by_ssl(void)
                     {
       	                if (valid_incoming_message(tbuffer))
                         {
-                         	last_rx_activity_time = time(NULL);
+                         	last_rx_activity_time = now_ms;
                              pairai.connection = 1;
                         }
       	                #ifdef DEBUG  
@@ -2261,7 +2299,9 @@ void single_analog_input_to_multiple_analog_output_by_tcp(void)
     static int         fd = -1;
     int                newsockfd;
     
-    static time_t      last_rx_activity_time = 0;
+   static uint64_t     last_rx_activity_time = 0;
+    
+    
     static fd_set      active_fd_set, write_fd_set, read_fd_set;
     static std::vector<int> open_sockets;  // 🔹 Track active client sockets
     
@@ -2298,9 +2338,16 @@ void single_analog_input_to_multiple_analog_output_by_tcp(void)
         tcpstate = SM_SERVER_PREPARE;
     }
     
-    if ((time(NULL) - last_rx_activity_time > 10) && pairai.connection) {
+    // If no RX activity in last 10s, assume connection lost
+    uint64_t now_ms = get_milliseconds();
+    
+    if ((now_ms - last_rx_activity_time > LOST_CONNECTION_MILLISECONDS) && pairai.connection) {
         tcpstate = SM_CLOSE_SOCK;
-    }     
+    }  
+    
+    //if ((time(NULL) - last_rx_activity_time > 10) && pairai.connection) {
+    //    tcpstate = SM_CLOSE_SOCK;
+    //}     
 
     switch (tcpstate)
     {
@@ -2417,7 +2464,7 @@ void single_analog_input_to_multiple_analog_output_by_tcp(void)
                     if (parter_addr.sin_addr.s_addr == 0 || parter_addr.sin_addr.s_addr == client_addr.sin_addr.s_addr) {
                         FD_SET(newsockfd, &active_fd_set);
                         open_sockets.push_back(newsockfd);  // 🔹 Track it
-                        last_rx_activity_time = time(NULL);
+                        last_rx_activity_time = now_ms;
                         pairai.connection = 1;
                     } else {
                         close(newsockfd);
@@ -2445,7 +2492,7 @@ void single_analog_input_to_multiple_analog_output_by_tcp(void)
                             dbg_printf("\n");
                             #endif
                             pairai.connection = 1;
-                            last_rx_activity_time = time(NULL);
+                            last_rx_activity_time = now_ms;
                             break; //Only get one, it is ok to break the loop
                         }
                     }
@@ -2673,7 +2720,8 @@ void single_analog_input_to_multiple_analog_output_by_ssl(void)
     bool           done = false;
     long           sslptr;
     
-    static time_t  last_rx_activity_time = 0;
+    static uint64_t last_rx_activity_time = 0;
+    
     static fd_set  active_fd_set, write_fd_set, read_fd_set;
     static std::vector<int> open_sockets;
     
@@ -2739,9 +2787,16 @@ void single_analog_input_to_multiple_analog_output_by_ssl(void)
         sslstate = SM_SSL_PREPARE;
     }
     
-    if ((time(NULL) - last_rx_activity_time > 10) && pairai.connection) {
+    // If no RX activity in last 10s, assume connection lost
+    uint64_t now_ms = get_milliseconds();
+    
+    if ((now_ms - last_rx_activity_time > LOST_CONNECTION_MILLISECONDS) && pairai.connection) {
         sslstate = SM_SSL_CLOSE_SOCK;
     }
+    
+    //if ((time(NULL) - last_rx_activity_time > 10) && pairai.connection) {
+    //    sslstate = SM_SSL_CLOSE_SOCK;
+    //}
     
     switch (sslstate)
     {
@@ -2916,7 +2971,7 @@ void single_analog_input_to_multiple_analog_output_by_ssl(void)
                     FD_SET (newsockfd, &active_fd_set);
                     map_ssl_socket.insert(pair<int, long>(newsockfd, (long)ssl));
                     pairai.connection = 1;
-                    last_rx_activity_time = time(NULL);
+                    last_rx_activity_time = now_ms;
                 }  
             }
             
@@ -2962,7 +3017,7 @@ void single_analog_input_to_multiple_analog_output_by_ssl(void)
                         dbg_printf("\n");
                         #endif 
                         pairai.connection = 1;
-                        last_rx_activity_time = time(NULL);
+                        last_rx_activity_time = now_ms;
                         break;    //Only get one, it is ok to break the loop
                     }
                     else if (wlen < 0) // ==0 client quit; if (length < 0) ,then something is wrong  

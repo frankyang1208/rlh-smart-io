@@ -12,9 +12,9 @@ DEPENDS += "python3-setuptools-native"
 
 COMPATIBLE_MACHINE = "(stm32mpcommon)"
 
-SRC_URI = "git://github.com/MYiR-Dev/myir-st-u-boot.git;protocol=https;branch=${SRCBRANCH}"
-SRCREV  = "7e709a983f0816e63e8c13387d66f01225f01848"
-SRCBRANCH = "develop-yf13x-v2021.10"
+SRC_URI = "git://github.com/frankyang1208/rlh-u-boot.git;protocol=https;branch=${SRCBRANCH}"
+SRCREV  = "9d6ca90f3d187e34fba7c82f52878915cd660757"
+SRCBRANCH = "rlh-smart-io"
 
 
 
@@ -37,8 +37,8 @@ S = "${WORKDIR}/git"
 # ---------------------------------
 BBCLASSEXTEND = "devupstream:target"
 
-SRC_URI:class-devupstream = "git://github.com/MYiR-Dev/myir-st-u-boot.git;protocol=https;branch=${SRCBRANCH}"
-SRCREV:class-devupstream = "7e709a983f0816e63e8c13387d66f01225f01848"
+SRC_URI:class-devupstream = "git://github.com/frankyang1208/rlh-u-boot.git;protocol=https;branch=${SRCBRANCH}"
+SRCREV:class-devupstream = "9d6ca90f3d187e34fba7c82f52878915cd660757"
 
 # ---------------------------------
 # Configure default preference to manage dynamic selection between tarball and github

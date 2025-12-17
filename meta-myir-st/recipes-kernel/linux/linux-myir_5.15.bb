@@ -16,8 +16,9 @@ LINUX_TARNAME = "linux-${LINUX_VERSION}.${LINUX_SUBVERSION}"
 SRC_URI[kernel.sha256sum] = "da47d9a80b694548835ccb553b6eb1a1f3f5d5cddd9e2bd6f4886b99ca14f940"
 
 #SRC_URI = "git://github.com/MYiR-Dev/myir-st-linux.git;protocol=https;branch=${SRCBRANCH}"
-SRC_URI = "git://github.com/frankyang1208/myir-st-linux.git;protocol=https;branch=${SRCBRANCH}"
-SRCREV = "b7f784f6b5370ef3fbf8662d8e73d4b3a6deecae"
+#SRC_URI = "git://github.com/frankyang1208/myir-st-linux.git;protocol=https;branch=${SRCBRANCH}"
+SRC_URI = "git:///home/arm/myir-st-linux;protocol=file;branch=${SRCBRANCH}"
+SRCREV = "9030618a5710463c8b96b3a8523ace9075fde00d"
 #SRCBRANCH = "develop-yf13x-L5.15"
 SRCBRANCH = "main"
 
@@ -43,8 +44,9 @@ S = "${WORKDIR}/git"
 BBCLASSEXTEND = "devupstream:target"
 
 # SRC_URI:class-devupstream = "git://github.com/MYiR-Dev/myir-st-linux.git;protocol=https;branch=${SRCBRANCH}"
-SRC_URI = "git://github.com/frankyang1208/myir-st-linux.git;protocol=https;branch=${SRCBRANCH}"
-SRCREV:class-devupstream = "b7f784f6b5370ef3fbf8662d8e73d4b3a6deecae"
+# SRC_URI = "git://github.com/frankyang1208/myir-st-linux.git;protocol=https;branch=${SRCBRANCH}"
+SRC_URI = "git:///home/arm/myir-st-linux;protocol=file;branch=${SRCBRANCH}"
+SRCREV:class-devupstream = "9030618a5710463c8b96b3a8523ace9075fde00d"
 
 # ---------------------------------
 # Configure default preference to manage dynamic selection between tarball and github

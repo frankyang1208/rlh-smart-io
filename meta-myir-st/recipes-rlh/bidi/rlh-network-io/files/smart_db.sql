@@ -609,9 +609,10 @@ CREATE TABLE `network` (
 
 LOCK TABLES `network` WRITE;
 /*!40000 ALTER TABLE `network` DISABLE KEYS */;
-INSERT INTO `network` VALUES
-(1,0,0,'192.168.2.203','255.255.255.0','192.168.2.1','192.168.2.15','F0:DA:7C:C8:23:16',4,'TLS','CHAP','testing','leapleapleap123','frankpeap','Inactived','clientpassword'),
-(2,0,0,'192.168.1.203','255.255.255.0','192.168.1.1','192.168.1.15','F0:DA:7C:64:EF:20',5,'TTLS','MSCHAPV2','testuser','1234567890',NULL,'Inactived','34567890');
+INSERT INTO `network` 
+(`id`,`method`,`dhcp`,`ip`,`mask`,`gateway`,`dns`,`speed`,`eap`,`inner_auth`,`userid`,`password`,`anonymous`,`status_8021x`,`priv_pass`) VALUES
+(1,0,0,'192.168.2.203','255.255.255.0','192.168.2.1','192.168.2.15',4,'TLS','CHAP','testing','leapleap123','frankpeap','Inactived','clientpassword'),
+(2,0,0,'192.168.1.203','255.255.255.0','192.168.1.1','192.168.1.15',5,'TTLS','MSCHAPV2','testuser','1234567890',NULL,'Inactived',NULL);
 /*!40000 ALTER TABLE `network` ENABLE KEYS */;
 UNLOCK TABLES;
 

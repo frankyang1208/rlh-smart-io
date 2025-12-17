@@ -9,6 +9,15 @@ map<int,long> map_ssl_socket;
 std::atomic<bool> pairing_changed{false};
 bool isconnectable;
 
+constexpr uint64_t LOST_CONNECTION_MILLISECONDS = 2500;
+
+static uint64_t get_milliseconds()
+{
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return (uint64_t)ts.tv_sec * 1000 + ts.tv_nsec / 1000000;
+}
+
 
 //****************************************************************************
 //  Function:
@@ -390,7 +399,10 @@ void recv_analog_input_by_tcp(void)
     
     static struct sockaddr_in server_addr, client_addr, parter_addr;
     static int client_len;
-    static time_t checktime, last_tx_activity_time = 0, last_rx_activity_time = 0;
+    
+    static time_t checktime;
+    static uint64_t last_tx_activity_time = 0;
+    static uint64_t last_rx_activity_time = 0;
     
     int wlen;
     int newsockfd;
@@ -430,9 +442,17 @@ void recv_analog_input_by_tcp(void)
     }
     
     // If no RX activity in last 10s, assume connection lost
-    if (pairo.connection && (time(NULL) - last_rx_activity_time > 10)) {
+    uint64_t now_ms = get_milliseconds();
+    
+    if (pairo.connection && (now_ms  - last_rx_activity_time > LOST_CONNECTION_MILLISECONDS)) {
+        dbg_printf("Didn't get message from peer on time\n");
         tcpstate = SM_CLOSE_SOCK;
     }
+    
+    // If no RX activity in last 10s, assume connection lost
+    //if (pairo.connection && (time(NULL) - last_rx_activity_time > 10)) {
+    //    tcpstate = SM_CLOSE_SOCK;
+    //}
 
     switch (tcpstate) {
         case SM_SERVER_PREPARE:
@@ -508,7 +528,7 @@ void recv_analog_input_by_tcp(void)
                 break;
             } else if (rc == 0) {
                 // Timeout, check if connection is still alive
-                if (time(NULL) - last_rx_activity_time > 10) {
+                if (time(NULL) - now_ms/1000 > 10) {
                     // No activity for 10s, assume connection is dead
                     tcpstate = SM_CLOSE_SOCK;
                 }
@@ -526,8 +546,8 @@ void recv_analog_input_by_tcp(void)
                         FD_SET(newsockfd, &active_fd_set);
                         open_sockets.push_back(newsockfd);  // 🔹 Track it
                         
-                        last_rx_activity_time = time(NULL);
-                        last_tx_activity_time = time(NULL);
+                        last_rx_activity_time = now_ms;
+                        last_tx_activity_time = now_ms;
                         pairo.connection = 1;
                     } else {
                         close(newsockfd);
@@ -548,7 +568,7 @@ void recv_analog_input_by_tcp(void)
                     if (wlen > 0) {
                         if (process_income_message(rxbuff)) {
                             pairo.connection = 1;
-                            last_rx_activity_time = time(NULL);  // Update last activity time
+                            last_rx_activity_time = now_ms;  // Update last activity time
                         }
                     } else if (wlen == 0) {
                         // Connection closed by peer
@@ -583,7 +603,7 @@ void recv_analog_input_by_tcp(void)
             }
             
             // Process all tracked sockets
-            if (time(NULL) - last_tx_activity_time > 5) {
+            if (now_ms - last_tx_activity_time >= 150)  {
                 for (auto it = open_sockets.begin(); it != open_sockets.end(); ) {
                     int sockfd = *it;
                 
@@ -609,7 +629,7 @@ void recv_analog_input_by_tcp(void)
                         ++it;
                     }
                 }
-                last_tx_activity_time = time(NULL);  // ✅ only update once per loop
+                last_tx_activity_time = now_ms;  // ✅ only update once per loop
             }
             tcpstate = SM_ACCEPT;
             break;
@@ -777,7 +797,9 @@ void recv_analog_input_by_ssl(void)
     int client_len;
     int k, i, max_sd;
     
-    static time_t checktime, last_tx_activity_time = 0, last_rx_activity_time = 0;
+    static time_t checktime;
+    static uint64_t last_tx_activity_time = 0;
+    static uint64_t last_rx_activity_time = 0;
     
     int rc, on;
     
@@ -842,12 +864,19 @@ void recv_analog_input_by_ssl(void)
         }
         pairo.connection = 0;
         sslstate = SM_SSL_PREPARE;
-    } 
+    }
 
-    // If no RX activity in last 10s, assume connection lost
-    if (pairo.connection && (time(NULL) - last_rx_activity_time > 10)) {
+    // If no RX activity in last 150ms, assume connection lost
+    uint64_t now_ms = get_milliseconds();
+    
+    if (pairo.connection && (now_ms  - last_rx_activity_time > LOST_CONNECTION_MILLISECONDS)) {
         sslstate = SM_SSL_CLOSE_SOCK;
     }    
+
+    // If no RX activity in last 10s, assume connection lost
+    //if (pairo.connection && (time(NULL) - last_rx_activity_time > 10)) {
+    //    sslstate = SM_SSL_CLOSE_SOCK;
+    //}    
   
   // dbg_printf("pairo.crypto = %d!\n", pairo.crypto);
     switch (sslstate)
@@ -1019,8 +1048,8 @@ void recv_analog_input_by_ssl(void)
                             open_sockets.push_back(newsockfd);  // 🔹 Track it
                             FD_SET (newsockfd, &active_fd_set);
                             pairo.connection = 1;
-                            last_rx_activity_time = time(NULL);
-                            last_tx_activity_time = time(NULL);
+                            last_rx_activity_time = now_ms;
+                            last_tx_activity_time = now_ms;
                             mapSSLSocket.insert(pair<int, long>(newsockfd, (long)newsslfd));
                         }  
                     }
@@ -1068,7 +1097,7 @@ void recv_analog_input_by_ssl(void)
                                }
                                #endif
                                if (process_income_message(buffer)) {
-                                   last_rx_activity_time = time(NULL);  // Update last activity time
+                                   last_rx_activity_time = now_ms;  // Update last activity time
                                    pairo.connection = 1;
                                }
                         }
@@ -1098,7 +1127,7 @@ void recv_analog_input_by_ssl(void)
                 break;
             }
             
-            if (time(NULL) - last_tx_activity_time > 5) {
+            if (now_ms - last_tx_activity_time > 150) {
                 // Process all tracked sockets
                 for (auto it = open_sockets.begin(); it != open_sockets.end(); ) {
                     int sockfd = *it;
@@ -1138,7 +1167,7 @@ void recv_analog_input_by_ssl(void)
                         ++it;
                     }
                 }
-                last_tx_activity_time = time(NULL);  // ✅ only update for last socket
+                last_tx_activity_time = now_ms;  // ✅ only update for last socket
             }
             sslstate = SM_SSL_PREPARE;
             break;
@@ -1267,7 +1296,9 @@ void many_output_2_single_input_by_tcp(void)
     
     struct timeval timeout; 
     
-    static time_t checktime, last_tx_activity_time = 0, last_rx_activity_time = 0;
+    static time_t checktime;
+    static uint64_t last_tx_activity_time = 0;
+    static uint64_t last_rx_activity_time = 0;
     
     static int  count_fd_not_in_write_fd_set = 0;
     
@@ -1300,10 +1331,17 @@ void many_output_2_single_input_by_tcp(void)
         tcpstate = SM_TCP_PREPARE;
     } 
     
-    // If no RX activity in last 10s, assume connection lost
-    if (pairo.connection && (time(NULL) - last_rx_activity_time > 10)) {
+    // If no RX activity in last 150ms, assume connection lost
+    uint64_t now_ms = get_milliseconds();
+    
+    if (pairo.connection && (now_ms  - last_rx_activity_time > LOST_CONNECTION_MILLISECONDS)) {
         tcpstate = SM_CLOSE_SOCK;
     }
+  
+    // If no RX activity in last 10s, assume connection lost
+    //if (pairo.connection && (time(NULL) - last_rx_activity_time > 10)) {
+    //    tcpstate = SM_CLOSE_SOCK;
+    //}
     
     switch (tcpstate)
     {
@@ -1409,7 +1447,7 @@ void many_output_2_single_input_by_tcp(void)
             FD_ZERO(&write_fd_set);
             FD_SET(fd, &active_fd_set);
             pairo.connection = 1;
-            last_rx_activity_time = time(NULL);
+            last_rx_activity_time = now_ms;
             tcpstate = SM_RECEIVE_DATA;
             checktime = time(NULL);
             break;
@@ -1491,7 +1529,7 @@ void many_output_2_single_input_by_tcp(void)
             }
         
             // keepalive check — send dummy packet every 5s
-            if (time(NULL) - last_tx_activity_time > 5) {
+            if (now_ms - last_tx_activity_time > 150) {
                 if (FD_ISSET(fd, &write_fd_set)) {
                     wlen = send(fd, tbuffer, 10, 0);
                     dbg_printf("Sent out 10 bytes dummy\n");
@@ -1500,7 +1538,7 @@ void many_output_2_single_input_by_tcp(void)
                         tcpstate = SM_CLOSE_SOCK;
                         break;
                     } else {
-                        last_tx_activity_time = time(NULL);
+                        last_tx_activity_time = now_ms;
                     }
         
                     count_fd_not_in_write_fd_set = 0;
@@ -1615,7 +1653,8 @@ void many_output_2_single_input_by_ssl(void)
     static SSL_CTX *ctx2 = NULL;
 
     static time_t checktime;
-    static time_t last_tx_activity_time = 0, last_rx_activity_time = 0;
+    static uint64_t last_tx_activity_time = 0;
+    static uint64_t last_rx_activity_time = 0;
 
     static fd_set active_fd_set, write_fd_set, read_fd_set;
     char   tbuffer[10] = {0x30,0x30,0x30,0x30,0x30,0x30,0x30,0x30,0x30,0x30};
@@ -1661,10 +1700,16 @@ void many_output_2_single_input_by_ssl(void)
         sslstate = SM_SSL_PREPARE;
     }
     
-    // If no RX activity in last 10s, assume connection lost
-    if (pairo.connection && (time(NULL) - last_rx_activity_time > 10)) {
+    // If no RX activity in last 150ms, assume connection lost
+    uint64_t now_ms = get_milliseconds();
+    
+    if (pairo.connection && (now_ms  - last_rx_activity_time > LOST_CONNECTION_MILLISECONDS)) {
         sslstate = SM_SSL_CLOSE_SOCK;
     }
+    // If no RX activity in last 10s, assume connection lost
+    //if (pairo.connection && (time(NULL) - last_rx_activity_time > 10)) {
+    //    sslstate = SM_SSL_CLOSE_SOCK;
+    //}
     
     switch (sslstate)
     {
@@ -1839,7 +1884,7 @@ void many_output_2_single_input_by_ssl(void)
            }
            sslstate = SM_SSL_OPERATION;
            //pairo.connection = 1;
-           last_rx_activity_time = time(NULL);
+           last_rx_activity_time = now_ms;
            //break;
        case SM_SSL_OPERATION:
            FD_ZERO(&read_fd_set);
@@ -1893,7 +1938,7 @@ void many_output_2_single_input_by_ssl(void)
                             }
                             #endif	
                             pairo.connection = 1;
-                            last_rx_activity_time = time(NULL);
+                            last_rx_activity_time = now_ms;
                         }
                     }
                     else if (wlen <= 0)  
@@ -1903,7 +1948,7 @@ void many_output_2_single_input_by_ssl(void)
                     }
                 }
                 
-                if (time(NULL) - last_tx_activity_time > 5) //using this to judge if the socket is alive.
+                if (now_ms - last_tx_activity_time > 150) //using this to judge if the socket is alive.
                 {
                     if (FD_ISSET (fd, &write_fd_set))
                     {
@@ -1915,7 +1960,7 @@ void many_output_2_single_input_by_ssl(void)
                             break;
                         }
                     }
-                    last_tx_activity_time = time(NULL);
+                    last_tx_activity_time = now_ms;
                 }
            }
            sslstate = SM_SSL_CHECK_UPDATED; 

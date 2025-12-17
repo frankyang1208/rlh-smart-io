@@ -29,17 +29,17 @@ if ($_SESSION['id'] == 2) { // user is the guest and can only view the overview 
 		    <!-- form -->
 		    <div class="card mb-4">
 		        <div class="card-body">
-		            <div>Reboot/Shut Down Management Interface</div>
+		            <div>Reboot Management Interface</div>
 		        </div>
 		        <div class="card-footer bg-white d-flex align-items-center" style="gap: 30px;">
                     <form action="reboot.php" method="post" class="m-0">
                         <input type="submit" class="btn btn-primary btn-lg" value="REBOOT">
                     </form>
-                
+                    <!--
                     <form action="shutdown.php" method="post" class="m-0">
                         <input type="submit" class="btn btn-danger btn-lg" value="SHUT DOWN">
                     </form>
-                
+                    -->
                     <div id="submit_message" class="submit_message ms-4"></div>
                 </div>
 
