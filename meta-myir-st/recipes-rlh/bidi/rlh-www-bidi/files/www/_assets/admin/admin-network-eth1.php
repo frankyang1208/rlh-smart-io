@@ -32,40 +32,17 @@ if ( isset($_POST['config'])) { // *** name of input or input group
     $macUpdate = "";
     if (isset($_POST['mac']) && !empty($_POST['mac'])) {
         $mac = addcslashes($_POST['mac'], "'");
-    
         // Validate MAC address format
         if (validateMAC($mac)) {
             $macUpdate = "mac = '$mac',";
-    
-            // --- Write MAC to /etc/machine-mac/eth1 using sudo tee ---
-            $mac_dir  = "/etc/machine-mac";
-            $mac_file = "/etc/machine-mac/eth1";
-    
-            // Create directory if it does not exist (www-data should have write to this directory or use sudo)
-            if (!file_exists($mac_dir)) {
-                mkdir($mac_dir, 0755, true);
-            }
-    
-            // Use sudo tee to write MAC
-            $cmd = "echo '$mac' | sudo tee $mac_file > /dev/null";
-            exec($cmd, $output, $retval);
-    
-            if ($retval !== 0) {
-                $_SESSION['error_message'] = "Failed to write MAC to $mac_file via sudo.";
-                mysqli_close($con);
-                header('Location: ../../network-eth0.php');
-                exit();
-            }
-    
         } else {
             // Invalid MAC address - set error message and redirect
             $_SESSION['error_message'] = 'Invalid MAC address format. Please use XX:XX:XX:XX:XX:XX or XX-XX-XX-XX-XX-XX format.';
             mysqli_close($con);
-            header('Location: ../../network-eth0.php');
+            header('Location: ../../network-eth1.php');
             exit();
         }
     }
-
     
     if ($method == 1) {
         $eap         = addcslashes($_POST['cable_eap_method'], "'"); 

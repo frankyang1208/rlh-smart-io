@@ -1,5 +1,5 @@
 #!/bin/bash
-MAC_DIR="/etc/machine-mac"
+MAC_DIR="/usr/local/machine-mac"
 
 # Function to generate a random MAC address (locally administered, unicast)
 generate_mac() {

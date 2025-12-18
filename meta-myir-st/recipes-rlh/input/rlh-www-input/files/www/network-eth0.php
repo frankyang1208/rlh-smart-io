@@ -53,7 +53,7 @@ $ip                = $row['ip'];
 $mask              = $row['mask'];
 $gateway           = $row['gateway'];
 $dns               = $row['dns'];
-$mac               = $row['mac'];
+//$mac               = $row['mac'];
 $copper_port_speed = $row['speed'];
 
 $eap            = $row['eap'];
@@ -135,11 +135,15 @@ if ($copper_port_speed == 4) {
      $client_key_presence = 'client.key is not present'; 
  }
 
-// MAC handling
-//if (!file_exists('/etc/machine-mac/eth0')) {
-//    $prefix = "F0:DA:7C";
-//    $mac = sprintf("%s:%02X:%02X:%02X", $prefix, rand(0, 255), rand(0, 255), rand(0, 255));
-//}
+// 直接从文件读取MAC地址
+ $mac_file_path = '/usr/local/machine-mac/eth0';
+ if (file_exists($mac_file_path) && is_readable($mac_file_path)) {
+     // 读取文件内容，去除前后空白字符
+     $mac = trim(file_get_contents($mac_file_path));
+ } else {
+     // 文件不存在，设为空字符串
+     $mac = '';
+ }
 
 ?>
 
@@ -364,7 +368,7 @@ if ($copper_port_speed == 4) {
                         <div class="col-sm-10">
                             <input type="text" class="form-control" id="mac" name="mac" 
                                    value="<?php echo htmlspecialchars($mac); ?>"
-                                   <?php echo file_exists('/etc/machine-mac/eth0') ? 'readonly' : ''; ?>>
+                                   <?php echo file_exists('/usr/local/machine-mac/eth0') ? 'readonly' : ''; ?>>
                         </div>
                     </div>
                     

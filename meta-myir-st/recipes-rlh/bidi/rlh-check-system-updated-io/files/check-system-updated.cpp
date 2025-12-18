@@ -2363,7 +2363,7 @@ typedef enum {
     STATE_WPA_AUTH_DONE,
 } WPAAuthState;
 
-bool config_network_eth0(void)
+bool config_network_eth0(int time_run)
 {
     MYSQL      mysql;
     MYSQL_RES  *res;
@@ -2413,84 +2413,126 @@ bool config_network_eth0(void)
     res = mysql_store_result(&mysql);
     row = mysql_fetch_row(res);
     
-    if (row[1] != NULL)
-        config_method = atoi(row[1]);
-    else 
-        config_method = 0;
-    
-    if (row[2] != NULL)
-        dhcp = atoi(row[2]);    
-    else 
-        dhcp = 0;
+    // ---- Parse columns safely ---- //
+    config_method = (row[1] ? atoi(row[1]) : 0);
+    dhcp          = (row[2] ? atoi(row[2]) : 0);
 
-    if (row[3] != NULL)
-        strcpy(ip, row[3]);   
-    else 
-        strcpy(ip, "192.168.1.202");
+    strcpy(ip,   row[3] ? row[3] : "192.168.2.202");
+    strcpy(mask, row[4] ? row[4] : "255.255.255.0");
+    strcpy(gw,   row[5] ? row[5] : "192.168.2.1");
+    strcpy(dns,  row[6] ? row[6] : "192.168.2.15");
     
-    if (row[4] != NULL)
-        strcpy(mask, row[4]);   
-    else 
-        strcpy(mask, "255.255.255.0");
+    strcpy(mac, row[7] ? row[7] : "");
     
-    if (row[5] != NULL)
-        strcpy(gw, row[5]);   
-    else 
-        strcpy(gw, "192.168.1.1");
+    port_speed = (row[8] ? atoi(row[8]) : 5);
     
-    if (row[6] != NULL)
-        strcpy(dns, row[6]);   
-    else 
-        strcpy(dns, "192.168.1.15");
-    
-    if (row[7] != NULL)  // MAC address from database
-        strcpy(mac, row[7]);   
-    else 
-        strcpy(mac, "");
-    
-    if (row[8] != NULL)
-        port_speed = atoi(row[8]);   
-    else 
-        port_speed = 5;
-    
-    if (config_method == 1) {
-        if (row[9] != NULL)
-            strcpy(eap, row[9]);  
-        else 
-            strcpy(eap, "MD5");      
-        
-        if (row[10] != NULL)
-            strcpy(phase_2, row[10]);  
-        else 
-            strcpy(phase_2, "");
-        
-        if (row[11] != NULL)
-            strcpy(identity, row[11]);  
-        else 
-            strcpy(identity, "rlh");
-        
-        if (row[12] != NULL)
-            strcpy(passphrase, row[12]);  
-        else 
-            strcpy(passphrase, "123456789");
-        
-        if (row[13] != NULL)
-            strcpy(anonymous, row[13]);  
-        else 
-            strcpy(anonymous, "");
-        
-        if (row[14] != NULL)
-            strcpy(wpa_status, row[14]);  
-        else 
-            strcpy(wpa_status, "");
-        
-        if (row[15] != NULL)
-            strcpy(priv_pass, row[15]);  
-        else 
-            strcpy(priv_pass, "clientpassword");
+    // If IEEE 802.1X is enabled
+    if (config_method == 1)
+    {
+        strcpy(eap,         row[9]  ? row[9]  : "MD5");
+        strcpy(phase_2,     row[10] ? row[10] : "");
+        strcpy(identity,    row[11] ? row[11] : "rlh");
+        strcpy(passphrase,  row[12] ? row[12] : "123456789");
+        strcpy(anonymous,   row[13] ? row[13] : "");
+        strcpy(wpa_status,  row[14] ? row[14] : "");
+        strcpy(priv_pass,   row[15] ? row[15] : "clientpassword");
     }
     
     mysql_free_result(res);
+    
+    // ---- MAC address handling ---- //
+    const char *mac_file = "/usr/local/machine-mac/eth0";
+    const char *mac_dir  = "/usr/local/machine-mac";
+
+    if (time_run == 0)
+    {
+        // First run: if file exists, load MAC and update DB
+        if (access(mac_file, F_OK) == 0)
+        {
+            char saved_mac[64] = {0};
+            file = fopen(mac_file, "r");
+    
+            if (file && fgets(saved_mac, sizeof(saved_mac), file))
+            {
+                saved_mac[strcspn(saved_mac, "\n")] = 0; // trim newline
+    
+                char sql_update[256];
+                snprintf(sql_update, sizeof(sql_update),
+                         "UPDATE network SET mac='%s' WHERE id=1;", saved_mac);
+    
+                if (mysql_query(&mysql, sql_update) != 0)
+                {
+                    fprintf(stderr, "Failed to update MAC in DB: %s\n",
+                            mysql_error(&mysql));
+                }
+            }
+    
+            if (file) fclose(file);
+        }
+    }
+    else
+    {
+        // Not first run: ensure MAC file exists or create one
+        if (access(mac_file, F_OK) == 0)
+        {
+            // Read MAC file and update DB
+            char saved_mac[64] = {0};
+            file = fopen(mac_file, "r");
+    
+            if (file && fgets(saved_mac, sizeof(saved_mac), file))
+            {
+                saved_mac[strcspn(saved_mac, "\n")] = 0;
+    
+                char sql_update[256];
+                snprintf(sql_update, sizeof(sql_update),
+                         "UPDATE network SET mac='%s' WHERE id=1;", saved_mac);
+    
+                if (mysql_query(&mysql, sql_update) != 0)
+                {
+                    fprintf(stderr, "Failed to update MAC in DB: %s\n",
+                            mysql_error(&mysql));
+                }
+            }
+    
+            if (file) fclose(file);
+        }
+        else
+        {
+            // MAC file does NOT exist → create it using DB MAC value
+            if (strlen(mac) > 0)
+            {
+                // Create directory if missing
+                if (access(mac_dir, F_OK) != 0)
+                {
+                    char cmd[128];
+                    snprintf(cmd, sizeof(cmd), "mkdir -p %s", mac_dir);
+                    exe_shell_cmd(cmd);
+                }
+    
+                // Create file
+                file = fopen(mac_file, "w");
+                if (file)
+                {
+                    fprintf(file, "%s\n", mac);
+                    fclose(file);
+                    
+                    char cmd[128];
+                    // chmod 644
+                    snprintf(cmd, sizeof(cmd), "chmod 644 %s", mac_file);
+                    exe_shell_cmd(cmd);
+    
+                    // Apply MAC to eth1
+                    char apply_cmd[256];
+                    snprintf(apply_cmd, sizeof(apply_cmd),
+                             "ip link set dev eth0 down && "
+                             "ip link set dev eth0 address %s && "
+                             "ip link set dev eth0 up", mac);
+                    exe_shell_cmd(apply_cmd);
+                }
+            }
+        }
+    }
+    
     mysql_close(&mysql);  //close mysql connection
     
     if (config_method == 1) {   //802.1x Security Configure Network, let wpa_supplicant get authentication
@@ -2661,7 +2703,7 @@ bool config_network_eth0(void)
     return true;
 }
 
-bool config_network_eth1(void)
+bool config_network_eth1(int time_run)
 {
     MYSQL      mysql;
     MYSQL_RES  *res;
@@ -2709,84 +2751,127 @@ bool config_network_eth1(void)
     res = mysql_store_result(&mysql);
     row = mysql_fetch_row(res);
     
-    if (row[1] != NULL)
-        config_method = atoi(row[1]);
-    else 
-        config_method = 0;
-    
-    if (row[2] != NULL)
-        dhcp = atoi(row[2]);    
-    else 
-        dhcp = 0;
+    // ---- Parse columns safely ---- //
+    config_method = (row[1] ? atoi(row[1]) : 0);
+    dhcp          = (row[2] ? atoi(row[2]) : 0);
 
-    if (row[3] != NULL)
-        strcpy(ip, row[3]);   
-    else 
-        strcpy(ip, "192.168.1.203");
+    strcpy(ip,   row[3] ? row[3] : "192.168.1.203");
+    strcpy(mask, row[4] ? row[4] : "255.255.255.0");
+    strcpy(gw,   row[5] ? row[5] : "192.168.1.1");
+    strcpy(dns,  row[6] ? row[6] : "192.168.1.15");
     
-    if (row[4] != NULL)
-        strcpy(mask, row[4]);   
-    else 
-        strcpy(mask, "255.255.255.0");
+    strcpy(mac, row[7] ? row[7] : "");
     
-    if (row[5] != NULL)
-        strcpy(gw, row[5]);   
-    else 
-        strcpy(gw, "192.168.1.1");
+    port_speed = (row[8] ? atoi(row[8]) : 5);
     
-    if (row[6] != NULL)
-        strcpy(dns, row[6]);   
-    else 
-        strcpy(dns, "192.168.1.15");
-    
-    if (row[7] != NULL)  // MAC address from database
-        strcpy(mac, row[7]);   
-    else 
-        strcpy(mac, "");
-    
-    if (row[8] != NULL)
-        port_speed = atoi(row[8]);   
-    else 
-        port_speed = 5;
-    
-    if (config_method == 1) {
-        if (row[9] != NULL)
-            strcpy(eap, row[9]);  
-        else 
-            strcpy(eap, "MD5");      
-        
-        if (row[10] != NULL)
-            strcpy(phase_2, row[10]);  
-        else 
-            strcpy(phase_2, "");
-        
-        if (row[11] != NULL)
-            strcpy(identity, row[11]);  
-        else 
-            strcpy(identity, "rlh");
-        
-        if (row[12] != NULL)
-            strcpy(passphrase, row[12]);  
-        else 
-            strcpy(passphrase, "123456789");
-        
-        if (row[13] != NULL)
-            strcpy(anonymous, row[13]);  
-        else 
-            strcpy(anonymous, "");
-        
-        if (row[14] != NULL)
-            strcpy(wpa_status, row[14]);  
-        else 
-            strcpy(wpa_status, "");
-        
-        if (row[15] != NULL)
-            strcpy(priv_pass, row[15]);  
-        else 
-            strcpy(priv_pass, "clientpassword");
+    // If IEEE 802.1X is enabled
+    if (config_method == 1)
+    {
+        strcpy(eap,         row[9]  ? row[9]  : "MD5");
+        strcpy(phase_2,     row[10] ? row[10] : "");
+        strcpy(identity,    row[11] ? row[11] : "rlh");
+        strcpy(passphrase,  row[12] ? row[12] : "123456789");
+        strcpy(anonymous,   row[13] ? row[13] : "");
+        strcpy(wpa_status,  row[14] ? row[14] : "");
+        strcpy(priv_pass,   row[15] ? row[15] : "clientpassword");
     }
     
     mysql_free_result(res);
+    
+    // ---- MAC address handling ---- //
+    const char *mac_file = "/usr/local/machine-mac/eth1";
+    const char *mac_dir  = "/usr/local/machine-mac";
+
+    if (time_run == 0)
+    {
+        // First run: if file exists, load MAC and update DB
+        if (access(mac_file, F_OK) == 0)
+        {
+            char saved_mac[64] = {0};
+            file = fopen(mac_file, "r");
+    
+            if (file && fgets(saved_mac, sizeof(saved_mac), file))
+            {
+                saved_mac[strcspn(saved_mac, "\n")] = 0; // trim newline
+    
+                char sql_update[256];
+                snprintf(sql_update, sizeof(sql_update),
+                         "UPDATE network SET mac='%s' WHERE id=2;", saved_mac);
+    
+                if (mysql_query(&mysql, sql_update) != 0)
+                {
+                    fprintf(stderr, "Failed to update MAC in DB: %s\n",
+                            mysql_error(&mysql));
+                }
+            }
+    
+            if (file) fclose(file);
+        }
+    }
+    else
+    {
+        // Not first run: ensure MAC file exists or create one
+        if (access(mac_file, F_OK) == 0)
+        {
+            // Read MAC file and update DB
+            char saved_mac[64] = {0};
+            file = fopen(mac_file, "r");
+    
+            if (file && fgets(saved_mac, sizeof(saved_mac), file))
+            {
+                saved_mac[strcspn(saved_mac, "\n")] = 0;
+    
+                char sql_update[256];
+                snprintf(sql_update, sizeof(sql_update),
+                         "UPDATE network SET mac='%s' WHERE id=2;", saved_mac);
+    
+                if (mysql_query(&mysql, sql_update) != 0)
+                {
+                    fprintf(stderr, "Failed to update MAC in DB: %s\n",
+                            mysql_error(&mysql));
+                }
+            }
+    
+            if (file) fclose(file);
+        }
+        else
+        {
+            // MAC file does NOT exist → create it using DB MAC value
+            if (strlen(mac) > 0)
+            {
+                // Create directory if missing
+                if (access(mac_dir, F_OK) != 0)
+                {
+                    char cmd[128];
+                    snprintf(cmd, sizeof(cmd), "mkdir -p %s", mac_dir);
+                    exe_shell_cmd(cmd);
+                }
+    
+                // Create file
+                file = fopen(mac_file, "w");
+                if (file)
+                {
+                    fprintf(file, "%s\n", mac);
+                    fclose(file);
+    
+                    char cmd[128];
+    
+                    // chmod 644
+                    snprintf(cmd, sizeof(cmd), "chmod 644 %s", mac_file);
+                    exe_shell_cmd(cmd);
+    
+                    // Apply MAC to eth1
+                    char apply_cmd[256];
+                    snprintf(apply_cmd, sizeof(apply_cmd),
+                             "ip link set dev eth1 down && "
+                             "ip link set dev eth1 address %s && "
+                             "ip link set dev eth1 up", mac);
+                    exe_shell_cmd(apply_cmd);
+                }
+            }
+        }
+    }
+    
     mysql_close(&mysql);  //close mysql connection
     
     if (config_method == 1) {   //802.1x Security Configure Network, let wpa_supplicant get authentication

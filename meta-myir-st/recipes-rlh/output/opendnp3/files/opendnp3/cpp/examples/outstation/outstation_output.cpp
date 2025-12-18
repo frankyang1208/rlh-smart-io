@@ -762,7 +762,10 @@ int main()
             {
                 state.binary[i] = (cur_io_status & (1 << i)) != 0;  // Set binary state based on bit position
                 // Binary Output Status (commanded state)
-                builder.Update(BinaryOutputStatus(commandHandler->GetBinaryOutputs()[i], Flags(0x01), application->Now()), i, EventMode::Detect);
+                //builder.Update(BinaryOutputStatus(commandHandler->GetBinaryOutputs()[i], Flags(0x01), application->Now()), i, EventMode::Detect);
+                
+                // Update Binary Output Status (Group10/11) with ACTUAL physical state
+                builder.Update(BinaryOutputStatus(state.binary[i], Flags(0x01), application->Now()), i, EventMode::Detect);
                 
                 // Binary Input (hardware state)
                 builder.Update(Binary(state.binary[i], Flags(0x01),application->Now()), i, EventMode::Detect);
