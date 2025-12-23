@@ -15,10 +15,11 @@ IMAGE_LINGUAS = "en-us"
 #    "
     
 IMAGE_FEATURES += "\
-    package-management  \
     ssh-server-dropbear \
     "    
     
+IMAGE_INSTALL:remove = "v4l-utils gnupg"    
+   
 #
 # INSTALL addons
 #
@@ -50,10 +51,8 @@ CORE_IMAGE_EXTRA_INSTALL += " \
     ${@bb.utils.contains('COMBINED_FEATURES', 'optee', 'packagegroup-optee-core', '', d)}   \
     ${@bb.utils.contains('COMBINED_FEATURES', 'optee', 'packagegroup-optee-test', '', d)}   \
     libmodbus \
-    iperf3 \
     udev-extraconf \
     genext2fs \
-    ppp \
     "
     
     
@@ -72,4 +71,84 @@ install_demo() {
  # Disable serial login on /dev/ttySTM0
  #   rm -f ${IMAGE_ROOTFS}/etc/systemd/system/getty.target.wants/serial-getty@ttySTM0.service
  #   ln -sf /dev/null ${IMAGE_ROOTFS}${systemd_system_unitdir}/serial-getty@ttySTM0.service
+ 
+ # Remove unwanted binaries
+    rm -f ${IMAGE_ROOTFS}/usr/bin/mariadb-client-test-embedded
+    rm -f ${IMAGE_ROOTFS}/usr/bin/mariadb-test-embedded
+    rm -f ${IMAGE_ROOTFS}/usr/bin/mariadb-upgrade
+    rm -f ${IMAGE_ROOTFS}/usr/bin/resolve_stack_dump
+    rm -f ${IMAGE_ROOTFS}/usr/bin/mariadb-test
+    rm -f ${IMAGE_ROOTFS}/usr/bin/mariadb-client-test
+    rm -f ${IMAGE_ROOTFS}/usr/bin/mariadb-binlog
+    rm -f ${IMAGE_ROOTFS}/usr/bin/myisam*
+    rm -f ${IMAGE_ROOTFS}/usr/bin/perror
+    rm -f ${IMAGE_ROOTFS}/usr/bin/mariadb-slap
+    rm -f ${IMAGE_ROOTFS}/usr/bin/myisampack
+    rm -f ${IMAGE_ROOTFS}/usr/bin/myisamlog
+    rm -f ${IMAGE_ROOTFS}/usr/bin/myisam_ftdump
+    rm -f ${IMAGE_ROOTFS}/usr/bin/mariadb-slap
+    rm -f ${IMAGE_ROOTFS}/usr/bin/mariadb-show
+    rm -f ${IMAGE_ROOTFS}/usr/bin/mariadb-plugin
+    rm -f ${IMAGE_ROOTFS}/usr/bin/kermit
+    rm -f ${IMAGE_ROOTFS}/usr/bin/strace
+    rm -f ${IMAGE_ROOTFS}/usr/bin/btmon
+    rm -f ${IMAGE_ROOTFS}/usr/bin/apt-ftparchive
+    rm -f ${IMAGE_ROOTFS}/usr/bin/lz4
+    rm -f ${IMAGE_ROOTFS}/usr/bin/lsusb.usbutils
+    rm -f ${IMAGE_ROOTFS}/usr/bin/2to3
+    rm -f ${IMAGE_ROOTFS}/usr/bin/2to3-3.10
+    rm -f ${IMAGE_ROOTFS}/usr/bin/amdgpu_stress
+    rm -f ${IMAGE_ROOTFS}/usr/bin/etnaviv_*
+    rm -f ${IMAGE_ROOTFS}/usr/bin/dvb-*
+    rm -f ${IMAGE_ROOTFS}/usr/bin/v4l2-*
+    rm -f ${IMAGE_ROOTFS}/usr/bin/can*
+    rm -f ${IMAGE_ROOTFS}/usr/bin/bluemoon
+    rm -f ${IMAGE_ROOTFS}/usr/bin/btattach
+    rm -f ${IMAGE_ROOTFS}/usr/bin/rpc*
+    rm -f ${IMAGE_ROOTFS}/usr/bin/telnet, tftp
+    rm -f ${IMAGE_ROOTFS}/usr/bin/nettle-*
+    rm -f ${IMAGE_ROOTFS}/usr/bin/rpc*
+    rm -f ${IMAGE_ROOTFS}/usr/bin/write
+    rm -f ${IMAGE_ROOTFS}/usr/bin/mesg
+    rm -f ${IMAGE_ROOTFS}/usr/bin/smbencrypt
+    rm -f ${IMAGE_ROOTFS}/usr/bin/evtest
+    rm -f ${IMAGE_ROOTFS}/usr/bin/kms-*
+    rm -f ${IMAGE_ROOTFS}/usr/bin/memtester
+    rm -f ${IMAGE_ROOTFS}/usr/bin/unicode_start
+    rm -f ${IMAGE_ROOTFS}/usr/bin/unicode_stop
+    rm -f ${IMAGE_ROOTFS}/usr/bin/loadkeys
+    rm -f ${IMAGE_ROOTFS}/usr/bin/setfont
+}
+
+ROOTFS_POSTPROCESS_COMMAND:append = " trim_snmp_client; remove_debug_bt_binaries;"
+
+trim_snmp_client() {
+    rm -f ${IMAGE_ROOTFS}/usr/bin/snmpget
+    rm -f ${IMAGE_ROOTFS}/usr/bin/snmpwalk
+    rm -f ${IMAGE_ROOTFS}/usr/bin/snmpbulkwalk
+    rm -f ${IMAGE_ROOTFS}/usr/bin/snmptranslate
+    rm -f ${IMAGE_ROOTFS}/usr/bin/snmptable
+    rm -f ${IMAGE_ROOTFS}/usr/bin/snmptest
+}
+
+
+remove_debug_bt_binaries() {
+    echo "Removing debug/test and Bluetooth binaries..."
+
+    # Bluetooth tools
+    rm -f ${IMAGE_ROOTFS}/usr/bin/bluetoothctl
+    rm -f ${IMAGE_ROOTFS}/usr/bin/hcitool
+    rm -f ${IMAGE_ROOTFS}/usr/bin/hciconfig
+    rm -f ${IMAGE_ROOTFS}/usr/bin/rfcomm
+    rm -f ${IMAGE_ROOTFS}/usr/bin/l2ping
+
+    # Debug/test binaries
+    rm -f ${IMAGE_ROOTFS}/usr/bin/rctest
+    rm -f ${IMAGE_ROOTFS}/usr/bin/v4l2-compliance
+    rm -f ${IMAGE_ROOTFS}/usr/bin/v4l2-ctl
+
+    # Remove all iio_* binaries
+    for bin in ${IMAGE_ROOTFS}/usr/bin/iio_*; do
+        [ -f "$bin" ] && rm -f "$bin"
+    done
 }

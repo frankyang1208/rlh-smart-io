@@ -58,8 +58,20 @@ COMMON_EXTRA_OECONF = "--enable-sockets \
                        --with-pic \
                        --libdir=${PHP_LIBDIR} \
 "
-EXTRA_OECONF = "--enable-mbstring \
-                --enable-fpm \
+#EXTRA_OECONF = "--enable-mbstring \
+#                --enable-fpm \
+#                --with-libdir=${baselib} \
+#                --with-gettext=${STAGING_LIBDIR}/.. \
+#                --with-zlib=${STAGING_LIBDIR}/.. \
+#                --with-iconv=${STAGING_LIBDIR}/.. \
+#                --with-bz2=${STAGING_DIR_TARGET}${exec_prefix} \
+#                --with-config-file-path=${sysconfdir}/php/apache2-php${PHP_MAJOR_VERSION} \
+#                ${@oe.utils.conditional('SITEINFO_ENDIANNESS', 'le', 'ac_cv_c_bigendian_php=no', 'ac_cv_c_bigendian_php=yes', d)} \
+#                ${@bb.utils.contains('PACKAGECONFIG', 'pam', '', 'ac_cv_lib_pam_pam_start=no', d)} \
+#                ${COMMON_EXTRA_OECONF} \
+#"
+
+EXTRA_OECONF = "--enable-fpm \
                 --with-libdir=${baselib} \
                 --with-gettext=${STAGING_LIBDIR}/.. \
                 --with-zlib=${STAGING_LIBDIR}/.. \
@@ -86,9 +98,13 @@ EXTRA_OECONF:class-native = " \
                 ${COMMON_EXTRA_OECONF} \
 "
 
-PACKAGECONFIG ??= "mysql sqlite3 imap opcache openssl \
+#PACKAGECONFIG ??= "mysql sqlite3 imap opcache openssl \
+#                   ${@bb.utils.filter('DISTRO_FEATURES', 'ipv6 pam', d)} \
+#"
+PACKAGECONFIG ??= "mysql openssl \
                    ${@bb.utils.filter('DISTRO_FEATURES', 'ipv6 pam', d)} \
 "
+
 PACKAGECONFIG:class-native = ""
 
 PACKAGECONFIG[zip] = "--with-zip --with-zlib-dir=${STAGING_EXECPREFIXDIR},,libzip"

@@ -77,8 +77,8 @@ string      char_2_string(const char * contentChar);
 void        delete_line_in_file(const char* fileName, int lineNum);
 void        modify_line_in_file(const char* fileName, int lineNum, const char* lineData);
 void        config_port_speed(void);
-bool        config_network_eth0(void);
-bool        config_network_eth1(void);
+bool        config_network_eth0(int time_run);
+bool        config_network_eth1(int time_run);
 void        config_hostname(void);
 void        config_snmp_trap(void);
 int         config_trap(void);
@@ -3692,8 +3692,8 @@ void thread_mysql_monitor(void) {
     
     //exe_shell_cmd("systemctl restart mysqld.service");
     //config_mac_address();
-    config_network_eth0();
-    config_network_eth1();
+    config_network_eth0(0);
+    config_network_eth1(0);
     config_ntp();
     config_httpd();
     config_snmp_trap();
@@ -3714,7 +3714,7 @@ void thread_mysql_monitor(void) {
             port0_cur_state = 1; 
             if (port0_pre_state != port0_cur_state) 
             {
-                config_network_eth0();  
+                config_network_eth0(0);  
                 port0_pre_state =  port0_cur_state;             
             }            
         }
@@ -3729,8 +3729,7 @@ void thread_mysql_monitor(void) {
             port1_cur_state = 1;  
             if (port1_pre_state != port1_cur_state) 
             {
-                dbg_printf("running config_network_eth1() step2\n");
-                config_network_eth1();  
+                config_network_eth1(0);  
                 port1_pre_state =  port1_cur_state;             
             }
         }
@@ -3751,7 +3750,7 @@ void thread_mysql_monitor(void) {
                 row = mysql_fetch_row(res);
                 if (row[0] != NULL) { //network eth0
                     if (atoi(row[0]) == 1) { //network
-                        if (config_network_eth0()) //Return true if the network configuration is complete; otherwise, continue waiting.
+                        if (config_network_eth0(1)) //Return true if the network configuration is complete; otherwise, continue waiting.
                         {
                             mysql_query(&mysql,"UPDATE updated SET network_eth0=0;");
                             mysql_query(&mysql,"update updated set web=1;"); 
@@ -3855,7 +3854,7 @@ void thread_mysql_monitor(void) {
 
                 if (row[20] != NULL) { 
                     if (atoi(row[20]) == 1) { //network for eth1 port
-                        if (config_network_eth1()) //Return true if the network configuration is complete; otherwise, continue waiting.
+                        if (config_network_eth1(1)) //Return true if the network configuration is complete; otherwise, continue waiting.
                         {
                             mysql_query(&mysql,"UPDATE updated SET network_eth1=0;");
                             mysql_query(&mysql,"update updated set web=1;"); 

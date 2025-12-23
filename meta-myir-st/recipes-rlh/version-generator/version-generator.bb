@@ -6,10 +6,12 @@ SRC_URI = ""
 PREFIX ?= "rlhsmart2"
 X_TYPE ?= "output"
 
+do_install[nostamp] = "1"
+
 do_install() {
     install -d ${D}${localstatedir}
     
-    # 使用 date 命令获取 YYYYMMDDHHMM 格式的时间戳
+    # 使用 date 命令获取 YYYYMMDDHHMM 格式的时间戳 
     CURRENT_DATETIME=$(date +%Y%m%d%H%M)
     echo "${PREFIX}${X_TYPE}${CURRENT_DATETIME}" > ${D}${localstatedir}/version
 }

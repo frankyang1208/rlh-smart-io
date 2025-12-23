@@ -96,6 +96,18 @@ EXTRA_OECMAKE = "-DWITH_EMBEDDED_SERVER=ON \
                  -DMYSQL_DATADIR:PATH=/var/mysql \
                  -DCAT_EXECUTABLE=`which cat` \
                  -DCMAKE_AR:FILEPATH=${AR}"
+                 
+# 在基础配置上只添加这几项
+EXTRA_OECMAKE += " \
+    -DWITH_UNIT_TESTS=OFF \
+    -DSKIP_TESTS=ON \
+    -DPLUGIN_ARCHIVE=NO \
+    -DPLUGIN_BLACKHOLE=NO \
+    -DPLUGIN_FEDERATED=NO \
+    -DWITHOUT_ROCKSDB=1 \
+    -DWITHOUT_COLUMNSTORE=1 \
+    -DWITH_SSL=system \
+    -DWITH_ZLIB=system"    
 
 EXTRA_OECMAKE:prepend:class-target = "-DCMAKE_CROSSCOMPILING_EMULATOR=${WORKDIR}/qemuwrapper "
 

@@ -1,0 +1,11 @@
+[Unit]
+Description=OTA Rollback Check
+After=ota-mark-success.service
+Requires=ota-mark-success.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/ota-rollback-check.sh
+
+[Install]
+WantedBy=multi-user.target

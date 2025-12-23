@@ -35,7 +35,7 @@ SRC_URI = " \
          
 S = "${WORKDIR}"
 
-inherit extrausers
+inherit extrausers systemd
 
 EXTRA_USERS_PARAMS = " groupadd www-data; \
                        useradd -g www-data -p '' www-data; \
@@ -127,7 +127,6 @@ do_install (){
           
         chmod 0755 ${D}/usr/local/update
         chmod 0755 ${D}/usr/local/update/tmp_chunks
-          
 }
 
 FILES:${PN} += " \

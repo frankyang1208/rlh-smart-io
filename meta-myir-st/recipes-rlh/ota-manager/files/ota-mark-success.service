@@ -1,0 +1,11 @@
+[Unit]
+Description=OTA Mark Success
+After=local-fs.target
+Before=ota-rollback.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/ota-mark-success.sh
+
+[Install]
+WantedBy=multi-user.target

@@ -11,11 +11,13 @@ SRC_URI = " \
            file://smart_db \
            file://mysql \
            file://performance_schema \
+           file://rlh-db-init.service \
+           file://rlh-db-init.sh \
           "
           
 S = "${WORKDIR}"
 
-inherit extrausers
+inherit extrausers systemd
 
 EXTRA_USERS_PARAMS = " groupadd mysql; \
                        useradd -g mysql -p '' mysql; \
@@ -23,6 +25,14 @@ EXTRA_USERS_PARAMS = " groupadd mysql; \
                      "
 
 do_install (){
+        # Install the main script
+        install -d ${D}${bindir}
+        install -m 0755 ${S}/rlh-db-init.sh ${D}${bindir}/rlh-db-init
+        
+        # Install systemd service file
+        install -d ${D}${systemd_system_unitdir}
+        install -m 0644 ${S}/rlh-db-init.service ${D}${systemd_system_unitdir}
+        
         install -d ${D}/var/lib/mysql/smart_db
         install -d ${D}/var/lib/mysql/mysql
         install -d ${D}/var/lib/mysql/performance_schema
@@ -34,7 +44,10 @@ do_install (){
 
 
 
-FILES:${PN} += "/var/lib/mysql/smart_db/* \
+FILES:${PN} += " \
+                ${bindir}/rlh-db-init \
+                ${systemd_system_unitdir}/rlh-db-init.service \
+                /var/lib/mysql/smart_db/* \
                 /var/lib/mysql/mysql/* \
                 /var/lib/mysql/performance_schema/* \
                " 

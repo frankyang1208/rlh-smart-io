@@ -180,7 +180,7 @@ if ($_SESSION['id'] == 2) { // user is the guest and can only view the overview 
                             <label for="firmware_file">Select firmware file:</label>
                             <input type="file" id="firmware_file" accept=".ext4"
                                    required class="form-control-file">
-                            <small class="form-text text-muted">Firmware 500MB ~ 650MB, uploaded in safe chunks</small>
+                            <small class="form-text text-muted">Firmware 400MB ~ 500MB, uploaded in safe chunks</small>
                         </div>
                     
                         <!-- Progress Container -->
@@ -214,8 +214,7 @@ if ($_SESSION['id'] == 2) { // user is the guest and can only view the overview 
                             <li>Ensure you have selected the correct firmware file.</li>
                             <li>The device will automatically reboot after the upgrade is complete.</li>
                             <li>If the upload speed is very slow, consider rebooting the device first before starting the upgrade.</li>
-                            <li>After upgrading to the new firmware, the device's IP address will be reset to the default factory IP.</li>
-                            <li>The upgrade process may take 20 ~ 30 minutes.</li>
+                            <li>The upgrade process may take 15 ~ 30 minutes.</li>
                         </ul>
                         <button type="button" class="close" data-dismiss="alert" aria-label="Close">
                             <span aria-hidden="true">×</span>
@@ -679,6 +678,7 @@ document.addEventListener('DOMContentLoaded', function() {
         
         if (!isValid) {
             console.log('Validation failed, stopping upgrade process');
+            resetUploadUI();
             return;
         }
         
@@ -952,11 +952,11 @@ document.addEventListener('DOMContentLoaded', function() {
         showMessage('Device restart initiated...', 'warning');
         
         // 4. 开始倒计时，等待设备重启
-        let countdown = 150;
+        let countdown = 180;
         const countdownInterval = setInterval(() => {
             countdown--;
             
-            const progressPercent = ((150 - countdown) / 150 * 100).toFixed(1);
+            const progressPercent = ((180 - countdown) / 180 * 100).toFixed(1);
             
             uploadStatus.innerHTML = `
                 <div class="text-success">
@@ -988,7 +988,7 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         }, 1000);
         
-        // 5. 备用重试机制：如果150秒后还没重启，显示手动刷新按钮
+        // 5. 备用重试机制：如果180秒后还没重启，显示手动刷新按钮
         setTimeout(() => {
             clearInterval(countdownInterval);
             
@@ -999,7 +999,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     <ol class="small">
                         <li>Wait a few minutes for the device to fully restart</li>
                         <li>Refresh this page manually</li>
-                        <li>If still not working, check the device connection</li>
+                        <li>If still not working, check the device connection or try power cycling it.</li>
                     </ol>
                     <div class="mt-3">
                         <button class="btn btn-primary btn-sm" onclick="location.reload()">
@@ -1013,7 +1013,7 @@ document.addEventListener('DOMContentLoaded', function() {
             `;
             
             showMessage('Device may still be restarting. Try refreshing the page.', 'info');
-        }, 150000); // 150秒后显示备用信息
+        }, 180000); // 180秒后显示备用信息
         
     } catch (error) {
         console.error('Error during reboot process:', error);
@@ -1104,7 +1104,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 setTimeout(() => {
                     resetUploadUI();
                     showMessage('Firmware validation failed. Please upload a valid .ext4 file.', 'danger');
-                }, 120000);
+                }, 2000);
                 return false;
             }
             
@@ -1128,7 +1128,7 @@ document.addEventListener('DOMContentLoaded', function() {
             
             setTimeout(() => {
                 resetUploadUI();
-            }, 15000);
+            }, 1500);
             return false;
         }
     }
@@ -1202,7 +1202,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         }
                     }, 500);
                 }
-            }, 30000); // 30秒后隐藏错误信息
+            }, 10000); // 10秒后隐藏错误信息
         }
         
         // 滚动到结果

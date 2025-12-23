@@ -59,19 +59,15 @@ get_current_boot_info() {
 
 # Identify active and inactive partitions
 identify_partitions() {
-    log "Identifying partitions from /proc/cmdline..."
     
     local current_info
     if ! current_info=$(get_current_boot_info); then
-        log "Failed to get current boot information"
         exit 1
     fi
     
     IFS=':' read -r CURRENT_PARTUUID CURRENT_DEVICE <<< "$current_info"
     
     CURRENT_DEVICE_NAME=$(basename "$CURRENT_DEVICE")
-    log "Currently running from: $CURRENT_DEVICE ($CURRENT_DEVICE_NAME)"
-    log "Current PARTUUID: $CURRENT_PARTUUID"
     
     if [ "$CURRENT_DEVICE_NAME" = "mmcblk0p8" ]; then
         ACTIVE_PARTITION="/dev/mmcblk0p8"
@@ -86,18 +82,14 @@ identify_partitions() {
         ACTIVE_NAME="secondary"
         INACTIVE_NAME="primary"
     else
-        log "ERROR: Unknown device: $CURRENT_DEVICE_NAME"
-        log "Expected: mmcblk0p8 or mmcblk0p10"
         exit 1
     fi
     
     if [ ! -b "$ACTIVE_PARTITION" ]; then
-        log "ERROR: Active partition $ACTIVE_PARTITION does not exist"
         exit 1
     fi
     
     if [ ! -b "$INACTIVE_PARTITION" ]; then
-        log "ERROR: Inactive partition $INACTIVE_PARTITION does not exist"
         exit 1
     fi
     
@@ -110,15 +102,7 @@ identify_partitions() {
     ACTIVE_LABEL=$(blkid "$ACTIVE_PARTITION" -s LABEL -o value 2>/dev/null || echo "unknown")
     INACTIVE_LABEL=$(blkid "$INACTIVE_PARTITION" -s LABEL -o value 2>/dev/null || echo "unknown")
     
-    log "Active partition: $ACTIVE_PARTITION"
-    log "  PARTUUID: $ACTIVE_PARTUUID"
-    log "  LABEL: $ACTIVE_LABEL"
-    log "Inactive partition: $INACTIVE_PARTITION"
-    log "  PARTUUID: $INACTIVE_PARTUUID"
-    log "  LABEL: $INACTIVE_LABEL"
-    
     if [ "$ACTIVE_PARTUUID" = "$INACTIVE_PARTUUID" ]; then
-        log "ERROR: Both partitions have the same PARTUUID!"
         exit 1
     fi
 }
@@ -126,12 +110,9 @@ identify_partitions() {
 # Update bootloader configuration
 update_bootloader_config() {
     local target_partuuid="$1"
-    
-    log "Updating bootloader configuration to PARTUUID: $target_partuuid"
-    
+      
     local config_file="/boot/mmc1_extlinux/myb-stm32mp135x-512m_extlinux.conf"
     if [ ! -f "$config_file" ]; then
-        log "ERROR: Config file not found: $config_file"
         return 1
     fi
     
@@ -142,11 +123,45 @@ update_bootloader_config() {
     sed -i "s|root=PARTUUID=[a-f0-9-]*|root=PARTUUID=$target_partuuid|g" "$config_file"
     
     if ! grep -q "root=PARTUUID=$target_partuuid" "$config_file"; then
-        log "ERROR: Failed to update $config_file"
         return 1
     fi
     
-    log "Successfully updated $config_file"
+    # ===================================================
+    # ADDED: Backup database before reboot
+    # ===================================================
+    # Backup the entire database
+    if mysqldump -uroot -prlh@admin smart_db > /usr/local/smart_upgrade.sql 2>/dev/null; then
+        # Check if backup was successful
+        if [ -s /usr/local/smart_upgrade.sql ]; then
+            # Count tables in backup
+            table_count=$(grep -c "^CREATE TABLE" /usr/local/smart_upgrade.sql || echo "unknown")
+            log "Number of tables backed up: $table_count"
+            
+            # Set proper permissions
+            chmod 644 /usr/local/smart_upgrade.sql
+        else
+            rm -f /usr/local/smart_upgrade.sql
+        fi
+    else
+        log "WARNING: Failed to backup database"
+        log "Check MySQL status and credentials"
+        rm -f /usr/local/smart_upgrade.sql
+    fi
+    
+    # Create system upgrade flag
+    touch /usr/local/.system_upgraded
+    chmod 644 /usr/local/.system_upgraded
+    
+    # Verify files were created
+    if [ -f /usr/local/.system_upgraded ]; then
+        log "System upgrade flag created successfully"
+    fi
+    
+    if [ -f /usr/local/smart_upgrade.sql ]; then
+        log "Database backup available at: /usr/local/smart_upgrade.sql"
+    fi
+    # ===================================================
+    
     return 0
 }
 
