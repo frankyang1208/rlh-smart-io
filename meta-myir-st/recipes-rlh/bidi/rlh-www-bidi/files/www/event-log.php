@@ -85,7 +85,6 @@ $results = mysqli_query($con, $sql);
 
 		    <div class="card mb-4">
 		        <div class="card-body">
-			        
 			        <table id="event_log_table" class="display" style="width:100%">
 					    <thead>
 							<tr>

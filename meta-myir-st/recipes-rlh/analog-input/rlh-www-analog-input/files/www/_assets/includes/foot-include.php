@@ -7,16 +7,51 @@
 $(document).ready(function() {
     
     // data table
+    //$('#event_log_table').DataTable( {
+	//    'order': [ 0, 'desc' ], // we want the table initially sorted by the date column descending
+	//    stateSave: false, // we don't want the table state to be saved on reload
+	//    'pageLength': 10, // we want to start with 10 rows per page
+    //    initComplete: function () {
+    //        this.api().columns().every( function () {
+    //            var column = this;
+    //            var select = $('<select><option value=""></option></select>')
+    //                .appendTo( $(column.footer()).empty() )
+    //                //.appendTo( $(column.header()) )
+    //                .on( 'change', function () {
+    //                    var val = $.fn.dataTable.util.escapeRegex(
+    //                        $(this).val()
+    //                    );
+    //
+    //                    column
+    //                        .search( val ? '^'+val+'$' : '', true, false )
+    //                        .draw();
+    //                } );
+    //
+    //            column.data().unique().sort().each( function ( d, j ) {
+    //                select.append( '<option value="'+d+'">'+d+'</option>' )
+    //            } );
+    //        } );
+    //    }
+    //} );
+    //
+    //$('#event_log_table_wrapper select').addClass('form-control');
+    
     $('#event_log_table').DataTable( {
-	    'order': [ 0, 'desc' ], // we want the table initially sorted by the date column descending
-	    stateSave: false, // we don't want the table state to be saved on reload
-	    'pageLength': 10, // we want to start with 10 rows per page
+        'order': [ 0, 'desc' ],
+        stateSave: false,
+        'pageLength': 10,
+        
+        // 只显示需要的选项，最大到150
+        "lengthMenu": [[10, 25, 50, 100, 150], [10, 25, 50, 100, 150]],
+        
+        // 或者显示"All"选项，表示显示所有记录（最多150条）
+        // "lengthMenu": [[10, 25, 50, 100, -1], [10, 25, 50, 100, "All"]],
+        
         initComplete: function () {
             this.api().columns().every( function () {
                 var column = this;
                 var select = $('<select><option value=""></option></select>')
                     .appendTo( $(column.footer()).empty() )
-                    //.appendTo( $(column.header()) )
                     .on( 'change', function () {
                         var val = $.fn.dataTable.util.escapeRegex(
                             $(this).val()

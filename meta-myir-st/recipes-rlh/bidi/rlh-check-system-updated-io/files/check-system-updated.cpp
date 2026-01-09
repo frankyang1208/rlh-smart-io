@@ -1502,40 +1502,67 @@ void config_email(void)
     }
 }
 
-void config_pairing(void)
+typedef struct
 {
-    MYSQL     mysql;
+    unsigned char pair;
+    unsigned char type;
+    unsigned char crypto;
+    char remoteip[20];
+    int  tcpport;
+    unsigned char connection;
+    unsigned char alarm;
+} t_pairio;
+
+t_pairio pairio;
+
+bool config_pairing(void)
+{
+    MYSQL mysql;
     MYSQL_RES *res;
     MYSQL_ROW row;
-    
-    int enable_pair = 0;
-    
-    mysql_init(&mysql);  //Before connect mysql, initialize the handler first
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
+    bool changed = false;
+
+    // Backup the current values
+    t_pairio old = pairio;
+
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0)) {
+        mysql_close(&mysql);
+        return false;
+    }
+
+    if (mysql_query(&mysql, "SELECT * FROM pair_io") == 0)
     {
-        return;
+        res = mysql_store_result(&mysql);
+        if (res != NULL)
+        {
+            row = mysql_fetch_row(res);
+            if (row)
+            {
+                pairio.pair     = (row[0] != NULL) ? (unsigned char)atoi(row[0]) : 0;
+                pairio.type     = (row[1] != NULL) ? (unsigned char)atoi(row[1]) : 0;
+                strcpy(pairio.remoteip, (row[2] != NULL) ? row[2] : "127.0.0.1");
+                pairio.tcpport  = (row[3] != NULL) ? atoi(row[3]) : 6402;
+                pairio.crypto   = (row[4] != NULL) ? (unsigned char)atoi(row[4]) : 0;
+                pairio.alarm    = (row[5] != NULL) ? (unsigned char)atoi(row[5]) : 0;
+                // Check if any value has changed
+                if (pairio.pair        != old.pair ||
+                    pairio.type        != old.type ||
+                    pairio.crypto      != old.crypto ||
+                    strcmp(pairio.remoteip, old.remoteip) != 0 ||
+                    pairio.tcpport     != old.tcpport)
+                {
+                    changed = true;
+                }
+            }
+            mysql_free_result(res);
+        }
     }
-    mysql_query(&mysql, "use smart_db;"); 
-    if (mysql_query(&mysql, "select link from pair_io;") != 0)  //sucess return 0
-    {
-        return;
-    }
-    
-    res = mysql_store_result(&mysql);
-    row = mysql_fetch_row(res);
-    if (row[0] != NULL)
-       enable_pair = atoi(row[0]);
-    else 
-       enable_pair = 0;
-    mysql_free_result(res);
-    mysql_close(&mysql);  //close mysql connection
-    if (enable_pair == 1) {
-        exe_shell_cmd("systemctl restart rlh-pairing-io.service");    
-    }
-    else {
-        exe_shell_cmd("systemctl stop rlh-pairing-io.service");     
-    }
+
+    mysql_close(&mysql);
+    return changed;
 }
+
 
 void config_modbus(void)
 {
@@ -1695,7 +1722,7 @@ void config_mqtt_broker(void)
             fprintf(file, "protocol mqtt\n");  
             fprintf(file, "cafile /etc/ssl/mqtt/certs/ca.crt\n");
             fprintf(file, "certfile /etc/ssl/mqtt/certs/broker-server.crt\n"); 
-            fprintf(file, "keyfile /etc/ssl/mqtt/certs/broker-server.key\n"); 
+            fprintf(file, "keyfile /etc/ssl/mqtt/certs/server.key\n"); 
             fprintf(file, "require_certificate false\n");            
         }
         
@@ -3704,6 +3731,7 @@ void thread_mysql_monitor(void) {
     config_modbus();
     config_dnp();
     config_hostname();
+    config_pairing();
     while (1)
     {
         // The following code handles a cable change event, transitioning from unplugged to plugged, 
@@ -3814,13 +3842,15 @@ void thread_mysql_monitor(void) {
                     }
                 }
                 
-                //if (row[13] != NULL) { 
-                //    if (atoi(row[13]) == 1) { //paring config
-                //        if (mysql_query(&mysql,"UPDATE updated SET pair_io=0;") == 0) { //sucess return 0
-                //            //config_pairing();
-                //        }
-                //    }
-                //}
+                if (row[13] != NULL) { 
+                    if (atoi(row[13]) == 1) { //paring config
+                        if (mysql_query(&mysql,"UPDATE updated SET pair_io=0;") == 0) { //sucess return 0
+                            if (config_pairing()) {
+                                exe_shell_cmd("systemctl restart rlh-pairing-io.service");
+                            }
+                        }
+                    }
+                }
                 
                 if (row[17] != NULL) {  //cert_self
                     if (atoi(row[17]) == 1) { 

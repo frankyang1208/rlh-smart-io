@@ -339,9 +339,9 @@ init_bidi(void)
     const oid relay4TrapOffGenericTrapType_oid[] =    { 1,3,6,1,4,1,38714,5,5,4,9,4 };
     const oid relay4TrapOffTrapOID_oid[] =            { 1,3,6,1,4,1,38714,5,5,4,9,5 };
     const oid relay4TrapOffTrapValue_oid[] =          { 1,3,6,1,4,1,38714,5,5,4,9,6 };
-    const oid relay4TrapOffEnterpriseOID_oid[] =      { 1,3,6,1,4,1,38714,5,5,5,9,7 };
-    const oid relay4TrapOffSpecificValue_oid[] =      { 1,3,6,1,4,1,38714,5,5,5,9,8,1 };
-    const oid relay4TrapOffAgentAddress_oid[] =       { 1,3,6,1,4,1,38714,5,5,5,9,8,2 };
+    const oid relay4TrapOffEnterpriseOID_oid[] =      { 1,3,6,1,4,1,38714,5,5,4,9,7 };
+    const oid relay4TrapOffSpecificValue_oid[] =      { 1,3,6,1,4,1,38714,5,5,4,9,8,1 };
+    const oid relay4TrapOffAgentAddress_oid[] =       { 1,3,6,1,4,1,38714,5,5,4,9,8,2 };
     
     const oid relayExecConfig_oid[] =                 { 1,3,6,1,4,1,38714,5,5,5 };
     const oid enableLinkPairing_oid[] =               { 1,3,6,1,4,1,38714,5,6,1 };
@@ -17000,21 +17000,71 @@ handle_deviceName(netsnmp_mib_handler *handler,
 }
 int
 handle_deviceVersion(netsnmp_mib_handler *handler,
-                          netsnmp_handler_registration *reginfo,
-                          netsnmp_agent_request_info   *reqinfo,
-                          netsnmp_request_info         *requests)
+                     netsnmp_handler_registration *reginfo,
+                     netsnmp_agent_request_info   *reqinfo,
+                     netsnmp_request_info         *requests)
 {
+    char fw_version[64] = "Unknown";   /* default fallback */
+    char response[128];
+    FILE *fp;
+    char buf[128];
+    size_t len;
+    int i, count;
 
-    const char *s = "Firmware Ver 2.0.0.  Hardware Ver 2.0.0";
-    switch(reqinfo->mode) {
+    switch (reqinfo->mode) {
         case MODE_GET:
-            snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,
-                                             s,
-                                             strlen(s));
+
+            /* 1. Read /var/version */
+            fp = fopen("/var/version", "r");
+            if (fp) {
+                if (fgets(buf, sizeof(buf), fp)) {
+                    /* Trim newline */
+                    buf[strcspn(buf, "\r\n")] = '\0';
+                    len = strlen(buf);
+
+                    /* 2. Extract YYYYMMDDHHMM (12 digits) */
+                    for (i = 0; i <= (int)len - 12; i++) {
+                        count = 0;
+                        while (count < 12 &&
+                               isdigit((unsigned char)buf[i + count])) {
+                            count++;
+                        }
+
+                        if (count == 12) {
+                            snprintf(fw_version,
+                                     sizeof(fw_version),
+                                     "%.*s",
+                                     12,
+                                     &buf[i]);
+                            break;
+                        }
+                    }
+
+                    /* 3. No timestamp found → use full string */
+                    if (strcmp(fw_version, "Unknown") == 0) {
+                        strncpy(fw_version, buf, sizeof(fw_version));
+                        fw_version[sizeof(fw_version) - 1] = '\0';
+                    }
+                }
+                fclose(fp);
+            }
+
+            snprintf(response, sizeof(response),
+                     "Firmware Ver %s. Hardware Ver 2.0.0",
+                     fw_version);
+
+            snmp_set_var_typed_value(
+                requests->requestvb,
+                ASN_OCTET_STR,
+                (u_char *)response,
+                strlen(response)
+            );
             break;
+
         default:
-            // we should never get here, so this is a really bad error 
-            snmp_log(LOG_ERR, "unknown mode (%d) in handle_deviceVersion\n", reqinfo->mode );
+            snmp_log(LOG_ERR,
+                     "unknown mode (%d) in handle_deviceVersion\n",
+                     reqinfo->mode);
             return SNMP_ERR_GENERR;
     }
 

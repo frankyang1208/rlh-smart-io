@@ -441,8 +441,6 @@ else if ($page == '/upgrade-firmware.php') {
         
         <li class="text_in_sidenav copyright">&copy; <?php echo date('Y'); ?> RLH Industries, Inc.</li>
         
-        <li class="text_in_sidenav grouped extra_indent">Firmware: <?php echo htmlspecialchars($firmware_version); ?></li>
-        <li class="text_in_sidenav extra_indent">Hardware: 2.0.0</li>
-        
+        <li class="text_in_sidenav grouped extra_indent">Version: <?php echo htmlspecialchars($firmware_version); ?></li>
     </ul>
 </div>

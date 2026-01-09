@@ -285,6 +285,10 @@ void alarm_monitor_connection(void)
  */
 int init_app(void)
 {
+    MYSQL       mysql;
+    MYSQL_RES   *res;
+    MYSQL_ROW   row;
+    
     get_pair_para();
     get_analog_output_conf();
        
@@ -296,6 +300,17 @@ int init_app(void)
 
     pairo.connection = 0;
     gpio_set_level(gpio_alarm_s[0], 0);  
+    
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin",
+                            "smart_db", 3306, NULL, 0))
+    {
+        mysql_close(&mysql);
+        return -1;
+    }
+    
+    mysql_query(&mysql, "UPDATE pair_o SET connection = 0;");
+    mysql_close(&mysql);
 
     return 0;
 }

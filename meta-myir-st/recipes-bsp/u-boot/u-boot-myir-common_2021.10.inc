@@ -16,9 +16,6 @@ SRC_URI = "git://github.com/frankyang1208/rlh-u-boot.git;protocol=https;branch=$
 SRCREV  = "9d6ca90f3d187e34fba7c82f52878915cd660757"
 SRCBRANCH = "rlh-smart-io"
 
-
-
-
 U_BOOT_VERSION = "v2021.10"
 U_BOOT_SUBVERSION = "stm32mp"
 U_BOOT_RELEASE = "r2"

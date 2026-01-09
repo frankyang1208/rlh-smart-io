@@ -254,10 +254,10 @@ $message_4 = ($connection == 0)
         }
         
         if (systemPairingRadio1.checked) {
-            ipHelpText.textContent = 'Client Mode: Enter the IP address of the remote io.';
+            ipHelpText.textContent = 'Client Mode: Enter the IP address of the remote device.';
             portHelpText.textContent = 'Client Mode: Remote unit\'s listening port.';
         } else if (systemPairingRadio2.checked) {
-            ipHelpText.textContent = 'Server Mode: Enter the IP address of the remote io.';
+            ipHelpText.textContent = 'Server Mode: Enter the IP address of the remote device';
             portHelpText.textContent = 'Server Mode: Listening port for incoming connections.';
         }
     }

@@ -1,21 +1,120 @@
 #include "rlh-pairing-io.h"
-
-#define MAX_CLIENTS 10
-#define MESSAGE_BUFFER_SIZE 18  // 1 start + 16 data + 1 end
-
 using namespace std;
 
-std::atomic<bool> pairing_changed{false};
-bool isconnectable;
+fd_set active_fd_set, write_fd_set, read_fd_set;
+int       client_tcp_fd = -1;
+int       client_ssl_fd = -1;
 
-char message_buffer[MESSAGE_BUFFER_SIZE];  // Global message buffer
+SSL       *ssl = NULL;    
+SSL_CTX   *client_ctx = NULL;
 
-// Atomic flag to indicate a new message is ready
-std::atomic<bool> is_new_message_ready{false};
 
-constexpr uint64_t LOST_CONNECTION_MILLISECONDS = 2500;
+int server_tcp_listen_fd = -1;
+int server_tcp_conn_fd = -1;
 
-static uint64_t get_milliseconds();
+
+SSL *server_ssl;
+SSL_CTX *server_ctx;
+int server_ssl_fd = -1;
+int server_ssl_conn_fd = -1;
+
+/**
+ * @brief Clean up all TCP/SSL related resources
+ * @param none
+ */
+void cleanup_all_network_resources(void)
+{
+    dbg_printf("Cleaning up all network resources...\n");
+    
+    // 3. Clean up file descriptor sets
+    FD_ZERO(&active_fd_set);
+    FD_ZERO(&write_fd_set);
+    FD_ZERO(&read_fd_set);
+    
+    // 1. Clean up file descriptors
+    if (client_tcp_fd != -1) {
+        close(client_tcp_fd);
+        client_tcp_fd = -1;
+        dbg_printf("Closed global socket fd\n");
+    }
+    
+    if (client_ssl_fd != -1) {
+        close(client_ssl_fd);
+        client_ssl_fd = -1;
+        dbg_printf("Closed client SSL connection fd\n");
+    }
+    
+    if (server_tcp_listen_fd != -1) {
+        close(server_tcp_listen_fd);
+        server_tcp_listen_fd = -1;
+        dbg_printf("Closed server listen fd\n");
+    }
+    
+    if (server_tcp_conn_fd != -1) {
+        close(server_tcp_conn_fd);
+        server_tcp_conn_fd = -1;
+        dbg_printf("Closed server connection fd\n");
+    }
+    
+    if (server_ssl_fd != -1) {
+        close(server_ssl_fd);
+        server_ssl_fd = -1;
+        dbg_printf("Closed server ssl listen fd\n");
+    }
+    
+    if (server_ssl_conn_fd != -1) {
+        close(server_ssl_conn_fd);
+        server_ssl_conn_fd = -1;
+        dbg_printf("Closed server ssl conn fd\n");
+    }
+    
+    
+    // 2. Clean up SSL resources
+    //if (is_ssl_mode) {
+        if (ssl != NULL) {
+            SSL_shutdown(ssl);
+            SSL_free(ssl);
+            ssl = NULL;
+            dbg_printf("Cleaned ssl\n");
+        }
+        
+        if (server_ssl != NULL) {
+            SSL_shutdown(server_ssl);
+            SSL_free(server_ssl);
+            server_ssl = NULL;
+            dbg_printf("Cleaned server_ssl\n");
+        }
+        
+        if (client_ctx != NULL) {
+            SSL_CTX_free(client_ctx);
+            client_ctx = NULL;
+            dbg_printf("Cleaned Client SSL context\n");
+        }
+        
+        if (server_ctx != NULL) {
+            SSL_CTX_free(server_ctx);
+            server_ctx = NULL;
+            dbg_printf("Cleaned Server SSL context\n");
+        }
+        
+        // Clear OpenSSL error queue
+        ERR_clear_error();
+    //}
+    
+    
+    
+    // 4. Reset connection state
+    pairio.connection = 0;
+    
+    // 5. Optional: Reset OpenSSL library (if SSL will no longer be used)
+    //if (is_ssl_mode) {
+    //    EVP_cleanup();
+    //    CRYPTO_cleanup_all_ex_data();
+    //    ERR_free_strings();
+    //}
+    
+    dbg_printf("All network resources cleaned\n");
+}
 
 //****************************************************************************
 //  Function:
@@ -380,7 +479,7 @@ void alarm_log_email_connection(void)
     static unsigned char pre_connection_status = 0;
     unsigned char email_notification_on = 0;
     
-    if (pre_connection_status ^ pairio.connection == 0 )
+    if ((pre_connection_status ^ pairio.connection) == 0 )
         return;
     
     pre_connection_status = pairio.connection;
@@ -448,8 +547,6 @@ void alarm_log_email_connection(void)
     mysql_close(&mysql);  //close mysql connection
     dbg_printf("Status Saved done!\n");
 }
-
-
 
 
 //******************************************************************************
@@ -555,67 +652,12 @@ void generate_relay_email(void)
     mysql_close(&mysql);  //close mysql connection
 }
 
-//******************************************************************************
-//  Function:       void gpio_init(void)
-//  Description:    Initialize the gpio and set the direction of each gpio
-//  Input:          None
-//  Output:         None
-//  Return:         none
-//  Others:         NONE
-//*******************************************************************************
-void gpio_init(void)
-{
-    int gpio_io[8] = {INPUT_1,INPUT_2,INPUT_3,INPUT_4,OUTPUT_1,OUTPUT_2,OUTPUT_3,OUTPUT_4};
-    int gpio_led[9] = {LED_1,LED_2,LED_3,LED_4,LED_5,LED_6,LED_7,LED_8,ALARM_PORT};                                          
-    
-    int ret = 0;
-    int i;
-
-    for (i=0; i<GPIO_MAXNUM_INPUT; i++)
-    {
-        ret = gpio_export(gpio_io[i]);
-        if (ret < 0)
-        {
-            if(errno != EBUSY) continue;
-        }
-        
-        ret = gpio_set_direction(gpio_io_s[i], GPIO_IN);
-        if (ret < 0) continue;
-    }
-    
-    for (i=0; i<GPIO_MAXNUM_OUTPUT; i++)
-    {
-        ret = gpio_export(gpio_io[i+4]);
-        if (ret < 0)
-        {
-            if(errno != EBUSY) continue;
-        }
-        
-        ret = gpio_set_direction(gpio_io_s[i+4], GPIO_OUT);
-        if (ret < 0) continue;
-    }
-       
-    for (i=0; i<9; i++)
-    {
-        ret = gpio_export(gpio_led[i]);
-        if (ret < 0) 
-        {
-            if(errno != EBUSY) continue;
-        }
-        ret = gpio_set_direction(gpio_led_s[i], GPIO_OUT);
-        if (ret < 0) continue;
-    }
-
-    gpio_set_level(gpio_alarm_s[0], 0) ;  //setup ALARM OFF
-}
-
-static uint64_t get_milliseconds()
+uint64_t get_milliseconds()
 {
     struct timespec ts;
     clock_gettime(CLOCK_MONOTONIC, &ts);
     return (uint64_t)ts.tv_sec * 1000 + ts.tv_nsec / 1000000;
 }
-
 
 
 //****************************************************************************
@@ -747,6 +789,7 @@ void init_app(void)
         mysql_query(&mysql, s);
     }
     recent_input_status.currentvalue = current_input_value;
+    mysql_query(&mysql, "UPDATE pair_io SET connection = 0;");
     mysql_close(&mysql);  //close mysql connection
 }
 
@@ -796,18 +839,11 @@ unsigned char is_set(const unsigned char a, int i)
 // *************************************************************************
 void sync_remote_unit_status(void)
 {
-    //if (pairio.type == 0) {
-    //    if (pairio.crypto == 0)
-            client_2_remote_unit_by_tcp();
-    //    else 
-            client_2_remote_unit_by_ssl();
-    //} 
-    //else {
-    //    if (pairio.crypto == 0)
-            server_2_remote_unit_by_tcp();
-    //    else 
-            server_2_remote_unit_by_ssl();
-    //}  
+    client_2_remote_unit_by_tcp();
+    client_2_remote_unit_by_ssl();
+    
+    server_2_remote_unit_by_tcp();
+    server_2_remote_unit_by_ssl();
 }
 
 //****************************************************************************
@@ -882,8 +918,6 @@ void server_2_remote_unit_by_tcp(void)
     static uint64_t last_rx_activity_time = 0;
     
     int wlen;
-    static int newsockfd = -1;
-    
     int k, i,rc, on=1;
     
     struct timeval timeout;  
@@ -892,45 +926,32 @@ void server_2_remote_unit_by_tcp(void)
     
     bool done = false;
     
-    static int fd = -1;
-    
-    static fd_set active_fd_set, write_fd_set, read_fd_set;
-    
     static char  buffer[20] = {0x30};
     char tbuffer[10] = {0x30,0x30,0x30,0x30,0x30,0x30,0x30,0x30,0x30,0x30};
     
     if (!(pairio.pair == 1 && pairio.type == 1 && pairio.crypto == 0))
     {
-        if (fd != -1) 
-        {
-            close(fd);
-            fd = -1;
-            pairio.connection = 0; 
-            tcpstate = SM_SERVER_PREPARE;
-        } 
-        if (newsockfd != -1)  
-        {  
-            close(newsockfd);
-            newsockfd = -1;
+        if (server_tcp_listen_fd != -1) {
+            close(server_tcp_listen_fd);
+            server_tcp_listen_fd = -1;
+            dbg_printf("Closed server listen fd\n");
+        }
+        
+        if (server_tcp_conn_fd != -1) {
+            close(server_tcp_conn_fd);
+            server_tcp_conn_fd = -1;
+            dbg_printf("Closed server connection fd\n");
         }
         return;        
     }
     
     if (pairing_changed) {
         pairing_changed = false;
-        if (fd != -1)
-        {
-            close(fd);
-            fd = -1;
-        }
-        if (newsockfd != -1)  
-        {  
-            close(newsockfd);
-            newsockfd = -1;
-        }
-        pairio.connection = 0;
+        cleanup_all_network_resources();
         tcpstate = SM_SERVER_PREPARE;
+        return;
     }
+    
     
     // If no RX activity in last 10s, assume connection lost
     uint64_t now_ms = get_milliseconds();
@@ -949,22 +970,23 @@ void server_2_remote_unit_by_tcp(void)
     switch (tcpstate)
     {
         case SM_SERVER_PREPARE:
-            fd = -1; 
+            server_tcp_listen_fd = -1; 
+            server_tcp_conn_fd = -1;
             tcpstate = SM_CREATE_SOCK;
             break;
 
         case SM_CREATE_SOCK:
-            if((fd = socket(AF_INET, SOCK_STREAM, 0)) < 0)
+            if((server_tcp_listen_fd = socket(AF_INET, SOCK_STREAM, 0)) < 0)
             {
                 dbg_perror("create tcp socket error!\n"); 
                 tcpstate = SM_SERVER_PREPARE;
             }
-            rc = setsockopt(fd, SOL_SOCKET,  SO_REUSEADDR, (char *)&on, sizeof(on));
+            rc = setsockopt(server_tcp_listen_fd, SOL_SOCKET,  SO_REUSEADDR, (char *)&on, sizeof(on));
             if (rc < 0)
             {
                 dbg_perror("setsockopt() failed");
-                close(fd);
-                fd = -1;
+                close(server_tcp_listen_fd);
+                server_tcp_listen_fd = -1;
                 break;
             }
             bzero(&server_addr, sizeof(struct sockaddr_in));
@@ -981,7 +1003,7 @@ void server_2_remote_unit_by_tcp(void)
             break;
         case SM_BIND:
             //bind; if sucess return 0, otherwise return SOCKET_ERROR
-            if (bind(fd, (struct sockaddr *)&server_addr, sizeof(struct sockaddr_in)) < 0)
+            if (bind(server_tcp_listen_fd, (struct sockaddr *)&server_addr, sizeof(struct sockaddr_in)) < 0)
             {
                 if (time(NULL) - checktime > 5)
                 {
@@ -995,8 +1017,8 @@ void server_2_remote_unit_by_tcp(void)
             dbg_printf("SM_BIND\n");
             break;
         case SM_LISTEN:
-            //if (listen(fd, FD_SETSIZE) < -1)  //backlog=8
-            if (listen(fd, FD_SETSIZE) < 0)  //backlog = 1
+            //if (listen(server_tcp_listen_fd, FD_SETSIZE) < -1)  //backlog=8
+            if (listen(server_tcp_listen_fd, 1) == -1)  //backlog = 1
             {
                 if (time(NULL) - checktime > 5) {
                     tcpstate = SM_CLOSE_SOCK;
@@ -1004,17 +1026,17 @@ void server_2_remote_unit_by_tcp(void)
                 break;
             }
             dbg_printf("SM_LISTEN\n");
-            //fcntl(fd, F_SETFL, fcntl(fd, F_GETFL) | O_NONBLOCK);  //Set the fd to no-block
+            //fcntl(server_tcp_listen_fd, F_SETFL, fcntl(server_tcp_listen_fd, F_GETFL) | O_NONBLOCK);  //Set the server_tcp_listen_fd to no-block
             FD_ZERO(&active_fd_set);
             FD_ZERO(&read_fd_set);
             FD_ZERO(&write_fd_set);
-            FD_SET(fd, &active_fd_set);
+            FD_SET(server_tcp_listen_fd, &active_fd_set);
             tcpstate = SM_OPERATION;
             break;
         case SM_OPERATION:
             timeout.tv_sec = 1;  //every loop, we need assign timeout again
             timeout.tv_usec = 5000;
-            FD_SET(fd, &active_fd_set);
+            FD_SET(server_tcp_listen_fd, &active_fd_set);
             read_fd_set = active_fd_set;   //every loop, we need assign read_fd_set again
             write_fd_set = active_fd_set;  //every loop, we need assign write_fd_set again
             rc = select (FD_SETSIZE,  &read_fd_set, &write_fd_set, NULL, &timeout);
@@ -1038,32 +1060,32 @@ void server_2_remote_unit_by_tcp(void)
                 return;
             }
             
-            if (newsockfd == -1) {
-                if ( FD_ISSET (fd, &read_fd_set)) {
+            if (server_tcp_conn_fd == -1) {
+                if ( FD_ISSET (server_tcp_listen_fd, &read_fd_set)) {
                     //Connection request on original socket.
                     client_len = sizeof(client_addr);
-                    newsockfd = accept(fd, (struct sockaddr *)&client_addr, (socklen_t *)&client_len);
+                    server_tcp_conn_fd = accept(server_tcp_listen_fd, (struct sockaddr *)&client_addr, (socklen_t *)&client_len);
                     
-                    if (newsockfd > 0) {
+                    if (server_tcp_conn_fd > 0) {
                         if (parter_addr.sin_addr.s_addr != 0 && parter_addr.sin_addr.s_addr == client_addr.sin_addr.s_addr)
                         {
-                            //fcntl(newsockfd, F_SETFL, fcntl(newsockfd, F_GETFL) | O_NONBLOCK);  //Set the newsockfd to no-block  
-                            FD_SET (newsockfd, &active_fd_set);
+                            //fcntl(server_tcp_conn_fd, F_SETFL, fcntl(server_tcp_conn_fd, F_GETFL) | O_NONBLOCK);  //Set the server_tcp_conn_fd to no-block  
+                            FD_SET (server_tcp_conn_fd, &active_fd_set);
                             last_rx_activity_time = now_ms;
                             pairio.connection = 1;
                         }
                         else 
                         {
-                            close(newsockfd);
-                            newsockfd = -1;
+                            close(server_tcp_conn_fd);
+                            server_tcp_conn_fd = -1;
                         }
                     }
                 }
             }
             else {
-                if (FD_ISSET (newsockfd, &read_fd_set))           
+                if (FD_ISSET (server_tcp_conn_fd, &read_fd_set))           
                 {    
-                    wlen = recv(newsockfd, rxbuff, sizeof(rxbuff), 0);
+                    wlen = recv(server_tcp_conn_fd, rxbuff, sizeof(rxbuff), 0);
                     
                     if (wlen > 0)
                     {
@@ -1081,20 +1103,20 @@ void server_2_remote_unit_by_tcp(void)
                     }
                     else if (wlen < 0) {
                         dbg_printf("Connection closed by peer or no data received.\n");
-                        FD_CLR(newsockfd, &read_fd_set);
-                        FD_CLR(newsockfd, &write_fd_set);
-                        FD_CLR(newsockfd, &active_fd_set);
+                        FD_CLR(server_tcp_conn_fd, &read_fd_set);
+                        FD_CLR(server_tcp_conn_fd, &write_fd_set);
+                        FD_CLR(server_tcp_conn_fd, &active_fd_set);
                         tcpstate = SM_CLOSE_SOCK;
                         break;
                     }
                 }
                 
-                if (FD_ISSET (newsockfd, &write_fd_set))//for testing the other side still is live.
+                if (FD_ISSET (server_tcp_conn_fd, &write_fd_set))//for testing the other side still is live.
                 {
                     //newmessage = build_message(buffer);
                     if (is_new_message_ready == true) {
                         dbg_printf("Sent out new message to sync\n");
-                        wlen = send(newsockfd, message_buffer, MSGLENGTH, 0);
+                        wlen = send(server_tcp_conn_fd, message_buffer, MSGLENGTH, 0);
                         if (wlen == MSGLENGTH) 
                         { //succefully
                             is_new_message_ready =  false;
@@ -1102,9 +1124,9 @@ void server_2_remote_unit_by_tcp(void)
                         else 
                         {
                             tcpstate = SM_CLOSE_SOCK;
-                            FD_CLR(newsockfd, &read_fd_set);
-                            FD_CLR(newsockfd, &write_fd_set);
-                            FD_CLR(newsockfd, &active_fd_set);
+                            FD_CLR(server_tcp_conn_fd, &read_fd_set);
+                            FD_CLR(server_tcp_conn_fd, &write_fd_set);
+                            FD_CLR(server_tcp_conn_fd, &active_fd_set);
                             break;
                         }
                     }
@@ -1118,16 +1140,22 @@ void server_2_remote_unit_by_tcp(void)
             break;
             
         case SM_CLOSE_SOCK:
-            if (fd != -1) {
-                close(fd);   //sucess return 0, error return -1
-                fd = -1;
+            if (server_tcp_listen_fd != -1) {
+                close(server_tcp_listen_fd);
+                server_tcp_listen_fd = -1;
+                dbg_printf("Closed server listen fd\n");
             }
-            if (newsockfd != -1) {
-                close(newsockfd);   //sucess return 0, error return -1
-                newsockfd = -1;    
+            
+            if (server_tcp_conn_fd != -1) {
+                close(server_tcp_conn_fd);
+                server_tcp_conn_fd = -1;
+                dbg_printf("Closed server connection fd\n");
             }
-            tcpstate = SM_SERVER_PREPARE;
+            FD_CLR(client_tcp_fd, &read_fd_set);
+            FD_CLR(client_tcp_fd, &write_fd_set);
+            FD_CLR(client_tcp_fd, &active_fd_set);
             pairio.connection = 0;
+            tcpstate = SM_SERVER_PREPARE;
             dbg_printf("close socket\n");
             break;
           
@@ -1230,7 +1258,6 @@ void server_2_remote_unit_by_ssl(void)
     static struct sockaddr_in parter_addr;
     static struct sockaddr_in newparter_addr;
     
-    static int newsockfd = -1;
     int client_len;
     int k, i, max_sd;
     
@@ -1247,63 +1274,45 @@ void server_2_remote_unit_by_ssl(void)
     bool done = false;
     long sslptr;
     
-    static SSL *ssl_socket_fd;
-    static SSL *ssl;    
-    static SSL_CTX *ctx;
-    static int fd = -1;
-    static fd_set active_fd_set, write_fd_set, read_fd_set;
     int client_sockets[MAX_CLIENTS];
     
     char tbuffer[10] = {0x30,0x30,0x30,0x30,0x30,0x30,0x30,0x30,0x30,0x30};
     
     if (!(pairio.pair == 1 && pairio.type == 1 && pairio.crypto == 1))
     {
-        if (ctx != NULL || fd != -1) 
-        {
-            if (ssl_socket_fd != NULL) {
-               SSL_shutdown((SSL*)ssl_socket_fd); 
-               SSL_free((SSL*)ssl_socket_fd);
-            }
-            if (ctx != NULL) 
-            {
-               SSL_CTX_free(ctx);
-            }
-            if (fd != -1)  
-            {  
-                close(fd);
-                fd = -1;
-            }
-            if (newsockfd != -1)  
-            {  
-                close(newsockfd);
-                newsockfd = -1;
-            }
-            pairio.connection = 0;
-            sslstate = SM_SSL_PREPARE;
+        if (server_ssl_fd != -1) {
+            close(server_ssl_fd);
+            server_ssl_fd = -1;
+            dbg_printf("Closed server ssl listen fd\n");
         }
+        
+        if (server_ssl_conn_fd != -1) {
+            close(server_ssl_conn_fd);
+            server_ssl_conn_fd = -1;
+            dbg_printf("Closed server ssl conn fd\n");
+        }
+        
+        if (server_ssl != NULL) {
+            SSL_shutdown(server_ssl);
+            SSL_free(server_ssl);
+            server_ssl = NULL;
+            dbg_printf("Cleaned server_ssl\n");
+        }
+        
+        if (server_ctx != NULL) {
+            SSL_CTX_free(server_ctx);
+            server_ctx = NULL;
+            dbg_printf("Cleaned Server SSL context\n");
+        }
+        
         return;        
     }
     
     if (pairing_changed) {
         pairing_changed = false;
-        if (ctx != NULL || fd != -1) 
-        {
-            if (ssl_socket_fd != NULL) {
-               SSL_shutdown((SSL*)ssl_socket_fd); 
-               SSL_free((SSL*)ssl_socket_fd);
-            }
-            if (ctx != NULL) 
-            {
-               SSL_CTX_free(ctx);
-            }
-            if (fd != -1)  
-            {  
-                close(fd);
-                fd = -1;
-            }
-            pairio.connection = 0;
-            sslstate = SM_SSL_PREPARE;
-        }
+        cleanup_all_network_resources();
+        sslstate = SM_SSL_PREPARE;
+        return;
     }
     
     // If no RX activity in last 150ms, assume connection lost
@@ -1313,15 +1322,10 @@ void server_2_remote_unit_by_ssl(void)
         sslstate = SM_SSL_CLOSE_SOCK;
     }
     
-    // If no RX activity in last 10s, assume connection lost
-    //if (pairio.connection && (time(NULL) - last_rx_activity_time > LOST_CONNECTION_MILLISECONDS)) {
-    //    sslstate = SM_SSL_CLOSE_SOCK;
-    //}
-
     switch (sslstate)
     {
         case SM_SSL_PREPARE:
-           if (fd != -1) 
+           if (server_ssl_fd != -1) 
                sslstate = SM_SSL_ACCEPT;
            else 
                sslstate = SM_SSL_INIT;
@@ -1329,51 +1333,57 @@ void server_2_remote_unit_by_ssl(void)
        
         case SM_SSL_INIT:
             dbg_printf("SM_SSL_INIT\n");
+            server_ssl_conn_fd = -1;
+            server_ssl_fd = -1;
             SSL_load_error_strings();
             OpenSSL_add_ssl_algorithms();
-            ctx = SSL_CTX_new( TLS_server_method() );
-            if (NULL == ctx) 
+            server_ctx = SSL_CTX_new( TLS_server_method() );
+            if (NULL == server_ctx) 
             {
                  //sslstate = SM_SSL_PREPARE;
+                 dbg_printf("SM_SSL_INIT 2\n");
                  break;
             }
-            if (SSL_CTX_use_certificate_file(ctx, "/etc/ssl/output/certs/server.crt", SSL_FILETYPE_PEM) <= 0) {
+            if (SSL_CTX_use_certificate_file(server_ctx, "/etc/ssl/output/certs/server.crt", SSL_FILETYPE_PEM) <= 0) {
                 ERR_print_errors_fp(stderr);
-                SSL_CTX_free(ctx);
-                ctx = NULL;
+                SSL_CTX_free(server_ctx);
+                server_ctx = NULL;
+                break;
             }
-            if (SSL_CTX_use_PrivateKey_file(ctx, "/etc/ssl/output/certs/server.key", SSL_FILETYPE_PEM) <= 0) {
+            if (SSL_CTX_use_PrivateKey_file(server_ctx, "/etc/ssl/output/certs/server.key", SSL_FILETYPE_PEM) <= 0) {
                 ERR_print_errors_fp(stderr);
-                SSL_CTX_free(ctx);
-                ctx = NULL;
+                SSL_CTX_free(server_ctx);
+                server_ctx = NULL;
+                break;
             }
-            SSL_CTX_set_mode(ctx, SSL_MODE_AUTO_RETRY);
+            SSL_CTX_set_mode(server_ctx, SSL_MODE_AUTO_RETRY);
             sslstate = SM_SSL_CREATE_SOCK;
+            dbg_printf("SM_SSL_INIT 3\n");
             break;
           
         case SM_SSL_CREATE_SOCK: //create a normal socket
             dbg_printf("SM_SSL_CREATE_SOCK\n");
             
-            if((fd = socket(AF_INET, SOCK_STREAM, 0)) < 0)
+            if((server_ssl_fd = socket(AF_INET, SOCK_STREAM, 0)) < 0)
             {
                 printf("Socket creation failed: %s\n", strerror(errno));
-                SSL_CTX_free(ctx);
-                ctx = NULL;
-                fd = -1;
+                SSL_CTX_free(server_ctx);
+                server_ctx = NULL;
+                server_ssl_fd = -1;
                 sslstate = SM_SSL_PREPARE;
                 break;
             }
-             dbg_printf("fd=%d, error:%d\n",fd, errno); 
+             dbg_printf("server_ssl_fd=%d, error:%d\n",server_ssl_fd, errno); 
             //Permits multiple AF_INET or AF_INET6 sockets to be bound to an identical socket address.
             on = 1;
-            rc = setsockopt(fd, SOL_SOCKET,  SO_REUSEADDR, (char *)&on, sizeof(on));
+            rc = setsockopt(server_ssl_fd, SOL_SOCKET,  SO_REUSEADDR, (char *)&on, sizeof(on));
             if (rc < 0)
             {
                 sslstate = SM_SSL_PREPARE;
-                SSL_CTX_free(ctx);
-                ctx = NULL;
-                close(fd);
-                fd = -1;
+                SSL_CTX_free(server_ctx);
+                server_ctx = NULL;
+                close(server_ssl_fd);
+                server_ssl_fd = -1;
                 break;
             } 
             sslstate = SM_SSL_BIND;
@@ -1390,17 +1400,20 @@ void server_2_remote_unit_by_ssl(void)
             parter_addr.sin_port = htons(pairio.tcpport);
             parter_addr.sin_addr.s_addr = inet_addr(pairio.remoteip);
             
-            rc = bind (fd, (struct sockaddr *) &server_addr, sizeof(struct sockaddr_in));
+            rc = bind (server_ssl_fd, (struct sockaddr *) &server_addr, sizeof(struct sockaddr_in));
             if (rc < 0)   
             {
                if (time(NULL) - checktime > 5)
                {
-                      close(fd);
-                      fd = -1;
-                      SSL_CTX_free(ctx);
-                      ctx = NULL;
+                      close(server_ssl_fd);
+                      server_ssl_fd = -1;
+                      if (server_ctx != NULL) 
+                      {
+                         SSL_CTX_free(server_ctx);
+                         server_ctx = NULL;
+                      }
                       sslstate = SM_SSL_PREPARE;
-                      dbg_printf("SM_SSL_BIND failed, fd=%d, value:%d\n",fd, errno); 
+                      dbg_printf("SM_SSL_BIND failed, server_ssl_fd=%d, value:%d\n",server_ssl_fd, errno); 
                }
                break;
             }
@@ -1411,24 +1424,27 @@ void server_2_remote_unit_by_ssl(void)
          
         case SM_SSL_LISTEN: 
             dbg_printf("SM_SSL_LISTEN\n"); 
-            if (listen(fd, FD_SETSIZE) < -1)  // backlog=16
+            if (listen(server_ssl_fd, 1) == -1)  
             {
                 if (time(NULL) - checktime > 5) 
                 {
-                    close(fd);
-                    fd = -1;
-                    SSL_CTX_free(ctx);
-                    ctx = NULL;
+                    close(server_ssl_fd);
+                    server_ssl_fd = -1;
+                    if (server_ctx != NULL) 
+                    {
+                       SSL_CTX_free(server_ctx);
+                       server_ctx = NULL;
+                    }
                     sslstate = SM_SSL_PREPARE;
                 }
                 break;
             }
             
-            //fcntl(fd, F_SETFL, fcntl(fd, F_GETFL) | O_NONBLOCK);  //Set the fd to no-block
+            //fcntl(server_ssl_fd, F_SETFL, fcntl(server_ssl_fd, F_GETFL) | O_NONBLOCK);  //Set the server_ssl_fd to no-block
             FD_ZERO(&active_fd_set);
             FD_ZERO(&read_fd_set);
             FD_ZERO(&write_fd_set);
-            FD_SET(fd, &active_fd_set);
+            FD_SET(server_ssl_fd, &active_fd_set);
             sslstate = SM_SSL_ACCEPT;
             break;
         case SM_SSL_ACCEPT:
@@ -1436,17 +1452,22 @@ void server_2_remote_unit_by_ssl(void)
             //dbg_printf("SM_SSL_ACCEPT\n");        
             timeout.tv_sec = 1;  //every loop, we need assign timeout again
             timeout.tv_usec = 5000;
-            FD_SET(fd, &active_fd_set);
+            FD_SET(server_ssl_fd, &active_fd_set);
             read_fd_set = active_fd_set;  //every loop, we need assign read_fd_set again
             write_fd_set = active_fd_set; 
             rc = select (FD_SETSIZE,  &read_fd_set, &write_fd_set, NULL, &timeout);
             if (rc < 0 && rc != -1)
             {
                  dbg_perror ("select");
-                 close(fd);
-                 fd = -1;
-                 SSL_CTX_free(ctx);
-                 ctx = NULL;
+                 if (server_ssl_fd != -1) {
+                    close(server_ssl_fd);
+                    server_ssl_fd = -1;
+                 }
+                 if (server_ctx != NULL) 
+                 {
+                    SSL_CTX_free(server_ctx);
+                    server_ctx = NULL;
+                 }
                  sslstate = SM_SSL_CHECK_UPDATED;
                  break;
             }
@@ -1459,35 +1480,36 @@ void server_2_remote_unit_by_ssl(void)
             else if (rc == 0 ) //timeout
             {
                  dbg_printf("Timeout\n");
+                 usleep(10000); // Sleep 10ms on timeout to prevent spinning
                  sslstate = SM_SSL_CHECK_UPDATED;
                  break;
             }
             // Service all the sockets with input pending.
-            if (newsockfd == -1) {
-                if (FD_ISSET (fd, &read_fd_set))
+            if (server_ssl_conn_fd == -1) {
+                if (FD_ISSET (server_ssl_fd, &read_fd_set))
                 {
                     //Connection request on original socket.
                     client_len = sizeof(client_addr);
-                    newsockfd = accept(fd, (struct sockaddr *)&client_addr, (socklen_t *)&client_len);
-                    if (newsockfd >= 0) {
+                    server_ssl_conn_fd = accept(server_ssl_fd, (struct sockaddr *)&client_addr, (socklen_t *)&client_len);
+                    if (server_ssl_conn_fd >= 0) {
                         if (parter_addr.sin_addr.s_addr != client_addr.sin_addr.s_addr)
                         {
-                            close(newsockfd);
-                            newsockfd = -1;
+                            close(server_ssl_conn_fd);
+                            server_ssl_conn_fd = -1;
                             sslstate = SM_SSL_CHECK_UPDATED;
                             return;
                             //continue;
                         }
                         //dbg_printf("RUNNING here step 3\n");
                         
-                        ssl_socket_fd = SSL_new (ctx);
-                        SSL_set_fd (ssl_socket_fd, newsockfd);
+                        server_ssl = SSL_new (server_ctx);
+                        SSL_set_fd (server_ssl, server_ssl_conn_fd);
                         
-                        k = SSL_accept (ssl_socket_fd);
+                        k = SSL_accept (server_ssl);
                         if (1 == k)  //The TLS/SSL handshake was successfully completed, a TLS/SSL connection has been established.
                         {
-                            //fcntl(newsockfd, F_SETFL, fcntl(newsockfd, F_GETFL) | O_NONBLOCK);  //Set the newsockfd to no-block
-                            FD_SET (newsockfd, &active_fd_set);
+                            //fcntl(server_ssl_conn_fd, F_SETFL, fcntl(server_ssl_conn_fd, F_GETFL) | O_NONBLOCK);  //Set the server_ssl_conn_fd to no-block
+                            FD_SET (server_ssl_conn_fd, &active_fd_set);
                             pairio.connection = 1;
                             last_rx_activity_time = now_ms;
                             //break; 
@@ -1496,12 +1518,12 @@ void server_2_remote_unit_by_ssl(void)
                 }
             }
             else {
-                if (FD_ISSET(newsockfd, &read_fd_set))
+                if (FD_ISSET(server_ssl_conn_fd, &read_fd_set))
                 {
                     checktime = time(NULL);
                     while (true) 
                     {
-                        wlen = SSL_read((SSL*)ssl_socket_fd, buffer, 18);
+                        wlen = SSL_read((SSL*)server_ssl, buffer, 18);
                         if (wlen > 0 || (time(NULL) - checktime > 2)) 
                             break;
                         usleep(10000); // Sleep briefly to prevent CPU overuse
@@ -1522,30 +1544,25 @@ void server_2_remote_unit_by_ssl(void)
                     }
                     else if (wlen < 0) {
                          dbg_printf("This socket can not be reached!\n");
-                         //close(newsockfd);
-                         //SSL_shutdown((SSL*)ssl_socket_fd);  
-                         //SSL_free((SSL*)ssl_socket_fd);
-                         FD_CLR (newsockfd, &read_fd_set);
-                         FD_CLR (newsockfd, &write_fd_set);
-                         FD_CLR (newsockfd, &active_fd_set);
+                         FD_CLR (server_ssl_conn_fd, &read_fd_set);
+                         FD_CLR (server_ssl_conn_fd, &write_fd_set);
+                         FD_CLR (server_ssl_conn_fd, &active_fd_set);
                          sslstate = SM_SSL_CLOSE_SOCK;
                          break;
                     } 
                 }
                 
-                if (FD_ISSET (newsockfd, &write_fd_set))
+                if (FD_ISSET (server_ssl_conn_fd, &write_fd_set))
                 {
                     if (is_new_message_ready == true) {
-                        wlen = SSL_write((SSL*)ssl_socket_fd, message_buffer, MSGLENGTH);
+                        wlen = SSL_write((SSL*)server_ssl, message_buffer, MSGLENGTH);
                         if (wlen > 0) {
-                            last_rx_activity_time = now_ms;  // Update last activity time
-                            pairio.connection = 1;
                             is_new_message_ready = false;
                         }
                         else if (wlen < 0) {
-                            FD_CLR (newsockfd, &read_fd_set);
-                            FD_CLR (newsockfd, &write_fd_set);
-                            FD_CLR (newsockfd, &active_fd_set);
+                            FD_CLR (server_ssl_conn_fd, &read_fd_set);
+                            FD_CLR (server_ssl_conn_fd, &write_fd_set);
+                            FD_CLR (server_ssl_conn_fd, &active_fd_set);
                             sslstate = SM_SSL_CLOSE_SOCK;
                             break;
                         }
@@ -1559,27 +1576,39 @@ void server_2_remote_unit_by_ssl(void)
             break;
           
         case SM_SSL_CLOSE_SOCK:
-            if (ssl_socket_fd != NULL) {
-               SSL_shutdown((SSL*)ssl_socket_fd); 
-               SSL_free((SSL*)ssl_socket_fd);
+            if (server_ssl_fd != -1) {
+                close(server_ssl_fd);
+                server_ssl_fd = -1;
+                dbg_printf("Closed server ssl listen fd\n");
             }
-            if (ctx != NULL) { 
-               SSL_CTX_free(ctx);
+            
+            if (server_ssl_conn_fd != -1) {
+                close(server_ssl_conn_fd);
+                server_ssl_conn_fd = -1;
+                dbg_printf("Closed server ssl conn fd\n");
             }
-            if (fd != -1) {
-                close(fd);
-                fd = -1;
+            
+            if (server_ssl != NULL) {
+                SSL_shutdown(server_ssl);
+                SSL_free(server_ssl);
+                server_ssl = NULL;
+                dbg_printf("Cleaned server_ssl\n");
             }
-            if (newsockfd != -1) {
-                close(newsockfd);
-                newsockfd = -1;
+            
+            if (server_ctx != NULL) {
+                SSL_CTX_free(server_ctx);
+                server_ctx = NULL;
+                dbg_printf("Cleaned Server SSL context\n");
             }
-           sslstate = SM_SSL_PREPARE;
-           pairio.connection = 0;
-           break;
+            FD_CLR(client_tcp_fd, &read_fd_set);
+            FD_CLR(client_tcp_fd, &write_fd_set);
+            FD_CLR(client_tcp_fd, &active_fd_set);
+            pairio.connection = 0;
+            sslstate = SM_SSL_PREPARE;
+            break;
        default: 
-           sslstate = SM_SSL_CLOSE_SOCK;
-           break;
+            sslstate = SM_SSL_CLOSE_SOCK;
+            break;
     }
 }
 
@@ -1610,7 +1639,6 @@ void client_2_remote_unit_by_tcp(void)
     struct sockaddr_in        new_server_addr;
     char buffer[20] = "0x30";
     char rxbuffer[20];
-    static int fd = -1;
     
     int i, wlen, rc, on=1;
     
@@ -1623,34 +1651,25 @@ void client_2_remote_unit_by_tcp(void)
     static uint64_t last_tx_activity_time = 0;
     static uint64_t last_rx_activity_time = 0;
     
-    static time_t check_connection_timer;
-    //static time_t checkwritetimer;
+    char          tbuffer[10] = {0x30};
     
-    static fd_set active_fd_set, write_fd_set, read_fd_set;
-    char          tbuffer[10] = {0x30,0x30,0x30,0x30,0x30,0x30,0x30,0x30,0x30,0x30};
     
     if (!(pairio.pair == 1 && pairio.type == 0 && pairio.crypto == 0 )) {
-        if (fd != -1) {
-            close(fd);
-            fd = -1;
-            pairio.connection = 0; 
-            tcpstate = SM_TCP_PREPARE;
-        } 
+        if (client_tcp_fd != -1) {
+            close(client_tcp_fd);
+            client_tcp_fd = -1;
+            dbg_printf("Closed global socket fd\n");
+        }
         return;        
     }
     
     if (pairing_changed) {
         pairing_changed = false;
-        if (fd != -1) 
-        {
-            close(fd);
-            fd = -1;
-            pairio.connection = 0; 
-        } 
+        cleanup_all_network_resources();
         tcpstate = SM_TCP_PREPARE;
+        return;
     }
     
-    // If no RX activity in last 10s, assume connection lost
     uint64_t now_ms = get_milliseconds();
     
     if (pairio.connection && (now_ms  - last_rx_activity_time > LOST_CONNECTION_MILLISECONDS)) {
@@ -1658,29 +1677,24 @@ void client_2_remote_unit_by_tcp(void)
         tcpstate = SM_CLOSE_SOCK;
     }
     
-    //if ((time(NULL) - last_rx_activity_time > LOST_CONNECTION_MILLISECONDS) && pairio.connection) {
-    //    tcpstate = SM_CLOSE_SOCK;
-    //    dbg_printf("no last_rx_activity_time, go to SM_CLOSE_SOCK\n");
-    //} 
-    
     switch (tcpstate)
     {
        case SM_TCP_PREPARE:
-            fd = -1;
+            client_tcp_fd = -1;
             tcpstate = SM_CREATE_SOCK;
             dbg_printf("Goto create socket, and working as a CLIENT TCP\n");
             break;
        case SM_CREATE_SOCK:
-       	    if((fd = socket(AF_INET, SOCK_STREAM, 0)) == -1)
+       	    if((client_tcp_fd = socket(AF_INET, SOCK_STREAM, 0)) == -1)
             {
                 dbg_perror("create tcp socket error!\n"); 
                 break;
             }
-            rc = setsockopt(fd, SOL_SOCKET, SO_REUSEADDR, (char *)&on, sizeof(on));
+            rc = setsockopt(client_tcp_fd, SOL_SOCKET, SO_REUSEADDR, (char *)&on, sizeof(on));
             if (rc < 0)
             {
                 dbg_perror("setsockopt() failed");
-                close(fd);
+                close(client_tcp_fd);
                 break;
             } 
             
@@ -1689,28 +1703,29 @@ void client_2_remote_unit_by_tcp(void)
             server_addr.sin_port = htons(pairio.tcpport);
             server_addr.sin_addr.s_addr = inet_addr(pairio.remoteip);
             pairio.connection = 0;
-            //fcntl(fd, F_SETFL, fcntl(fd, F_GETFL) | O_NONBLOCK);  //Set the fd to no-block
+            //fcntl(client_tcp_fd, F_SETFL, fcntl(client_tcp_fd, F_GETFL) | O_NONBLOCK);  //Set the client_tcp_fd to no-block
             tcpstate = SM_CONNECT;
             break;
             
        case SM_CONNECT:
-            if(connect(fd,(struct sockaddr*)(&server_addr), sizeof(struct sockaddr)) == -1) 
+            if(connect(client_tcp_fd,(struct sockaddr*)(&server_addr), sizeof(struct sockaddr)) == -1) 
             {
                 dbg_perror("create tcp socket error!"); 
+                tcpstate = SM_CLOSE_SOCK;
                 break;                
             }
     
             FD_ZERO(&read_fd_set);
             FD_ZERO(&write_fd_set);
-            FD_SET(fd, &active_fd_set);
+            FD_SET(client_tcp_fd, &active_fd_set);
             tcpstate = SM_RECEIVE_SEND_DATA;
-           //break;     
+            break;     
        case SM_RECEIVE_SEND_DATA:
             timeout.tv_sec = 1;  //every loop, we need assign timeout again
             timeout.tv_usec = 5000;
             read_fd_set = active_fd_set;  //every loop, we need assign read_fd_set again
             write_fd_set = active_fd_set;
-            rc = select (fd+1, &read_fd_set, &write_fd_set,  NULL, &timeout);
+            rc = select (client_tcp_fd + 1, &read_fd_set, &write_fd_set,  NULL, &timeout);
             if (rc < 0 && errno != EINTR)
             {
                 dbg_perror ("select");
@@ -1719,7 +1734,7 @@ void client_2_remote_unit_by_tcp(void)
             }
             else if (rc == -1 && errno != EINTR ) //|| ret == 0)  // it is not an error
             {
-                dbg_printf("errno = %d, fd = %d\n",errno, fd);
+                dbg_printf("errno = %d, client_tcp_fd = %d\n",errno, client_tcp_fd);
                 tcpstate = SM_CHECK_UPDATED;
                 break;
             }
@@ -1731,9 +1746,9 @@ void client_2_remote_unit_by_tcp(void)
             }
             else if (rc > 0)
             {
-                if (FD_ISSET(fd, &read_fd_set))
+                if (FD_ISSET(client_tcp_fd, &read_fd_set))
                 {
-                    wlen = recv(fd, rxbuffer, MSGLENGTH, 0);
+                    wlen = recv(client_tcp_fd, rxbuffer, MSGLENGTH, 0);
                     
                     if (wlen > 0) 
                     {
@@ -1753,18 +1768,19 @@ void client_2_remote_unit_by_tcp(void)
                             pairio.connection = 1;
                             last_rx_activity_time = now_ms;
                         }
+                        tcpstate = SM_CHECK_UPDATED;
                     }
                     else if (wlen < 0) {
                         dbg_printf("recv() error: %s\n", strerror(errno));
-                        //close(fd);
-                        FD_CLR(fd, &read_fd_set);
-                        FD_CLR(fd, &write_fd_set);
+                        //close(client_tcp_fd);
+                        FD_CLR(client_tcp_fd, &read_fd_set);
+                        FD_CLR(client_tcp_fd, &write_fd_set);
                         tcpstate = SM_CLOSE_SOCK;
                     }
                 }
 
                 
-                if (FD_ISSET (fd, &write_fd_set))//for testing the other side still is live.
+                if (FD_ISSET (client_tcp_fd, &write_fd_set))//for testing the other side still is live.
                 {
                     //newmessage = build_message(buffer);
                     
@@ -1774,7 +1790,7 @@ void client_2_remote_unit_by_tcp(void)
                         break;
                     }
                     dbg_printf("Sent out new message to sync\n");
-                    wlen = send(fd, message_buffer, MSGLENGTH, 0);
+                    wlen = send(client_tcp_fd, message_buffer, MSGLENGTH, 0);
                     if (wlen == MSGLENGTH) 
                     { //succefully
                         tcpstate = SM_CHECK_UPDATED;
@@ -1783,11 +1799,10 @@ void client_2_remote_unit_by_tcp(void)
                     else 
                     {
                         tcpstate = SM_CLOSE_SOCK;
-                        FD_CLR(fd, &read_fd_set);
-                        FD_CLR(fd, &write_fd_set);
+                        FD_CLR(client_tcp_fd, &read_fd_set);
+                        FD_CLR(client_tcp_fd, &write_fd_set);
                     }
                 }
-                tcpstate = SM_CHECK_UPDATED;
                 break;
               }
             break;
@@ -1797,8 +1812,15 @@ void client_2_remote_unit_by_tcp(void)
             break;
     
         case SM_CLOSE_SOCK:
-            close(fd);
-            fd = -1;
+            if (client_tcp_fd != -1) {
+                // Clear from fd_sets before closing
+                FD_CLR(client_tcp_fd, &read_fd_set);
+                FD_CLR(client_tcp_fd, &write_fd_set);
+                FD_CLR(client_tcp_fd, &active_fd_set);
+                close(client_tcp_fd);
+                client_tcp_fd = -1;
+                dbg_printf("Closed global socket fd\n");
+            }
             pairio.connection = 0;
             tcpstate = SM_TCP_PREPARE;
             break;
@@ -1847,9 +1869,7 @@ void client_2_remote_unit_by_ssl(void)
     int                       error = -1;
     bool                      ret = false, done = false;
 
-    static int                fd = -1;
-    static SSL                *ssl = NULL;    
-    static SSL_CTX            *ctx = NULL;
+    
     
     struct timeval            timeout;
     
@@ -1861,45 +1881,33 @@ void client_2_remote_unit_by_ssl(void)
     static uint64_t last_tx_activity_time = 0;
     static uint64_t last_rx_activity_time = 0;
     
-    static fd_set             active_fd_set, write_fd_set, read_fd_set;
-    
     if (!(pairio.pair == 1 && pairio.type == 0 && pairio.crypto == 1)) {
-        if (ssl != NULL) {
-            SSL_shutdown(ssl);  
-            SSL_free(ssl);
-            SSL_CTX_free(ctx);
-            ctx = NULL;
-            ssl = NULL;
-            pairio.connection = 0; 
-            ssl_tcp_state = SM_SSL_PREPARE;
+        if (client_ssl_fd != -1) {
+            close(client_ssl_fd);
+            client_ssl_fd = -1;
         }
         
-        if (fd != -1) {
-            close(fd);
-            fd = -1;
-            pairio.connection = 0; 
-            ssl_tcp_state = SM_SSL_PREPARE;
-        } 
+        if (ssl != NULL) {
+            SSL_shutdown(ssl);
+            SSL_free(ssl);
+            ssl = NULL;
+            dbg_printf("Cleaned ssl\n");
+        }
+        
+        if (client_ctx != NULL) {
+            SSL_CTX_free(client_ctx);
+            client_ctx = NULL;
+            dbg_printf("Cleaned Client SSL context\n");
+        }
+        
         return;        
     }
     
     if (pairing_changed) {
         pairing_changed = false;
-        if (ssl != NULL) {
-            SSL_shutdown(ssl);  
-            SSL_free(ssl);
-            SSL_CTX_free(ctx);
-            ctx = NULL;
-            ssl = NULL;
-        }
-        
-        if (fd != -1) {
-            close(fd);
-            fd = -1;
-        } 
-        
-        pairio.connection = 0; 
+        cleanup_all_network_resources();
         ssl_tcp_state = SM_SSL_PREPARE;
+        return;
     }
     
     // If no RX activity in last 150ms, assume connection lost
@@ -1924,65 +1932,66 @@ void client_2_remote_unit_by_ssl(void)
             dbg_printf("SM_SSL_INIT\n");
             SSL_load_error_strings();
             OpenSSL_add_ssl_algorithms();
-            ctx = SSL_CTX_new( TLS_client_method() );
-            if (NULL == ctx) 
+            client_ctx = SSL_CTX_new( TLS_client_method() );
+            if (NULL == client_ctx) 
             {
                  break;
             }
             // Load CA certificate to verify server
-            if (!SSL_CTX_load_verify_locations(ctx, "/etc/ssl/input/certs/ca.crt", NULL)) {
+            if (!SSL_CTX_load_verify_locations(client_ctx, "/etc/ssl/input/certs/ca.crt", NULL)) {
                 ERR_print_errors_fp(stderr);
-                SSL_CTX_free(ctx);
-                ctx = NULL;
+                if (NULL != client_ctx) 
+                   SSL_CTX_free(client_ctx);
+                client_ctx = NULL;
                 break;
             }
             
             // Load client certificate and private key
-            if (SSL_CTX_use_certificate_file(ctx, "/etc/ssl/input/certs/client.crt", SSL_FILETYPE_PEM) <= 0) {
+            if (SSL_CTX_use_certificate_file(client_ctx, "/etc/ssl/input/certs/client.crt", SSL_FILETYPE_PEM) <= 0) {
                 ERR_print_errors_fp(stderr);
-                SSL_CTX_free(ctx);
-                ctx = NULL;
+                SSL_CTX_free(client_ctx);
+                client_ctx = NULL;
                 break;
             }
-            if (SSL_CTX_use_PrivateKey_file(ctx, "/etc/ssl/input/certs/client.key", SSL_FILETYPE_PEM) <= 0) {
+            if (SSL_CTX_use_PrivateKey_file(client_ctx, "/etc/ssl/input/certs/client.key", SSL_FILETYPE_PEM) <= 0) {
                 ERR_print_errors_fp(stderr);
-                SSL_CTX_free(ctx);
-                ctx = NULL;
+                SSL_CTX_free(client_ctx);
+                client_ctx = NULL;
                 break;
             }
             ssl_tcp_state = SM_CREATE_SOCK;
             //break;     
                 
         case SM_CREATE_SOCK: //create a normal socket
-            if((fd = socket(AF_INET, SOCK_STREAM, 0)) == -1)
+            if((client_ssl_fd = socket(AF_INET, SOCK_STREAM, 0)) == -1)
             {
-                SSL_CTX_free(ctx);
-                ctx = NULL;
+                SSL_CTX_free(client_ctx);
+                client_ctx = NULL;
                 ssl_tcp_state = SM_SSL_PREPARE;
                 break;
             }
             
-            rc = setsockopt(fd, SOL_SOCKET,  SO_REUSEADDR, (char *)&on, sizeof(on));
+            rc = setsockopt(client_ssl_fd, SOL_SOCKET,  SO_REUSEADDR, (char *)&on, sizeof(on));
             if (rc < 0)
             {
                 dbg_perror("setsockopt() failed");
                 ssl_tcp_state = SM_SSL_PREPARE;
-                SSL_CTX_free(ctx);
-                ctx = NULL;
-                close(fd);
-                fd = -1;
+                SSL_CTX_free(client_ctx);
+                client_ctx = NULL;
+                close(client_ssl_fd);
+                client_ssl_fd = -1;
                 break;
             } 
             // Enable TCP Keep-Alive
-            rc = setsockopt(fd, SOL_SOCKET, SO_KEEPALIVE, (char *)&on, sizeof(on)); 
+            rc = setsockopt(client_ssl_fd, SOL_SOCKET, SO_KEEPALIVE, (char *)&on, sizeof(on)); 
             if (rc < 0)
             {  
                 dbg_perror("setsockopt() failed");
                 ssl_tcp_state = SM_SSL_PREPARE;
-                SSL_CTX_free(ctx);
-                ctx = NULL;
-                close(fd);
-                fd = -1;
+                SSL_CTX_free(client_ctx);
+                client_ctx = NULL;
+                close(client_ssl_fd);
+                client_ssl_fd = -1;
                 break;
             }
             
@@ -1995,24 +2004,24 @@ void client_2_remote_unit_by_ssl(void)
             
         case SM_SSL_CREATE_SOCK:
             dbg_printf("SSL create socket\n");
-            ssl = SSL_new(ctx);    // create a sink.ssl socket
+            ssl = SSL_new(client_ctx);    // create a sink.ssl socket
             if (NULL == ssl) {
                 dbg_perror("SSL_new fail!\n");
                 break;
             }
             
-            if (0 >= SSL_set_fd (ssl, fd)) //apply a sink.ssl socket 
+            if (0 >= SSL_set_fd (ssl, client_ssl_fd)) //apply a sink.ssl socket 
             {    
                 dbg_perror("Attach to Line fail!\n");
                 break;
             }
             ssl_tcp_state = SM_CONNECT;
-            //fcntl(fd, F_SETFL, fcntl(fd, F_GETFL) | O_NONBLOCK);  //Set the sink.sockfd to no-block
+            //fcntl(client_ssl_fd, F_SETFL, fcntl(client_ssl_fd, F_GETFL) | O_NONBLOCK);  //Set the sink.sockfd to no-block
             //break;                                
 
         case SM_CONNECT:  // Normal non-blocking connect
         {
-            rc = connect(fd, (struct sockaddr*)(&server_addr), sizeof(struct sockaddr));
+            rc = connect(client_ssl_fd, (struct sockaddr*)(&server_addr), sizeof(struct sockaddr));
         
             if (rc < 0) {
                 if (errno != EINPROGRESS) {
@@ -2024,11 +2033,11 @@ void client_2_remote_unit_by_ssl(void)
         
                 // Connection is in progress, wait for writability
                 FD_ZERO(&write_fd_set);
-                FD_SET(fd, &write_fd_set);
+                FD_SET(client_ssl_fd, &write_fd_set);
                 timeout.tv_sec = 5;
                 timeout.tv_usec = 0;
         
-                rc = select(fd + 1, NULL, &write_fd_set, NULL, &timeout);
+                rc = select(client_ssl_fd + 1, NULL, &write_fd_set, NULL, &timeout);
                 if (rc <= 0) {
                     // rc == 0: timeout, rc < 0: select error
                     fprintf(stderr, "Connection timeout or error\n");
@@ -2039,7 +2048,7 @@ void client_2_remote_unit_by_ssl(void)
         
                 // Check the result of the connection
                 optlen = sizeof(optval);
-                if (getsockopt(fd, SOL_SOCKET, SO_ERROR, &optval, &optlen) < 0) {
+                if (getsockopt(client_ssl_fd, SOL_SOCKET, SO_ERROR, &optval, &optlen) < 0) {
                     perror("getsockopt");
                     std::this_thread::sleep_for(std::chrono::milliseconds(1000));
                     ssl_tcp_state = SM_SSL_CLOSE_SOCK;
@@ -2063,10 +2072,10 @@ void client_2_remote_unit_by_ssl(void)
              if (SSL_connect(ssl) != 1) 
              {
                  FD_ZERO(&read_fd_set);
-                 FD_SET(fd, &read_fd_set);
+                 FD_SET(client_ssl_fd, &read_fd_set);
                  timeout.tv_sec = 1; 
                  timeout.tv_usec = 5000;
-                 rc = select (fd+1, &read_fd_set, NULL, NULL, &timeout);
+                 rc = select (client_ssl_fd + 1, &read_fd_set, NULL, NULL, &timeout);
                  if (rc < 0 && rc != -1)
                  {
                      dbg_perror ("select SSL");
@@ -2086,21 +2095,21 @@ void client_2_remote_unit_by_ssl(void)
                  }
             }
             pairio.connection = 1;
-            last_rx_activity_time = time(NULL);
+            last_rx_activity_time = now_ms; //time(NULL);
             ssl_tcp_state = SM_SSL_SEND_DATA;
                //break;      
              
          case SM_SSL_SEND_DATA:
             FD_ZERO(&write_fd_set);
-            FD_SET(fd, &write_fd_set);
+            FD_SET(client_ssl_fd, &write_fd_set);
             FD_ZERO(&read_fd_set);
-            FD_SET(fd, &read_fd_set);
+            FD_SET(client_ssl_fd, &read_fd_set);
             timeout.tv_sec = 1; 
             timeout.tv_usec = 5000;
-            rc = select (fd+1, &read_fd_set, &write_fd_set, NULL, &timeout);
+            rc = select (client_ssl_fd + 1, &read_fd_set, &write_fd_set, NULL, &timeout);
             if (rc < 0 && rc != -1)
             {
-                dbg_perror ("select");
+                //dbg_perror ("select");
                 ssl_tcp_state = SM_SSL_CLOSE_SOCK;
                 break;
             }
@@ -2115,7 +2124,7 @@ void client_2_remote_unit_by_ssl(void)
             } 
             else if (rc > 0)
            	{	
-                if (FD_ISSET (fd, &write_fd_set)) {
+                if (FD_ISSET (client_ssl_fd, &write_fd_set)) {
                 	if (is_new_message_ready) {
                         wlen = SSL_write( ssl, message_buffer, MSGLENGTH);
                         if (wlen < 0) // ==0 client quit; if (length < 0) ,then something is wrong  
@@ -2128,7 +2137,7 @@ void client_2_remote_unit_by_ssl(void)
                     }
                 }
                 
-                if (FD_ISSET(fd, &read_fd_set)) {
+                if (FD_ISSET(client_ssl_fd, &read_fd_set)) {
                     char tbuffer[19];
                	    checktime = time(NULL);
                     while (true) 
@@ -2171,20 +2180,28 @@ void client_2_remote_unit_by_ssl(void)
             break;    
           
         case SM_SSL_CLOSE_SOCK:
-            dbg_printf("Shut down SSL\n");
-            if (ssl != NULL)
-            {
-                SSL_shutdown(ssl);  
-                SSL_free(ssl);
-                SSL_CTX_free(ctx);
-                ctx = NULL;
-                ssl = NULL;
-                //sleep(10);
+            if (client_ssl_fd != -1) {
+                close(client_ssl_fd);
+                client_ssl_fd = -1;
             }
-            close(fd);
-            fd = -1;
-            ssl_tcp_state = SM_SSL_PREPARE;
+            
+            if (ssl != NULL) {
+                SSL_shutdown(ssl);
+                SSL_free(ssl);
+                ssl = NULL;
+                dbg_printf("Cleaned ssl\n");
+            }
+            
+            if (client_ctx != NULL) {
+                SSL_CTX_free(client_ctx);
+                client_ctx = NULL;
+                dbg_printf("Cleaned Client SSL context\n");
+            }
+            FD_CLR(client_tcp_fd, &read_fd_set);
+            FD_CLR(client_tcp_fd, &write_fd_set);
+            FD_CLR(client_tcp_fd, &active_fd_set);
             pairio.connection = 0;
+            ssl_tcp_state = SM_SSL_PREPARE;
             break;
                          
         default:
@@ -2213,7 +2230,7 @@ void relay_keep_or_clear_disconnection(void)
     if (connection_status == pairio.connection)
         return;
     connection_status = pairio.connection;
-    if (pairio.connection == 0) 
+    if (pairio.connection == 0 && pairio.pair == 1) 
     {
         mysql_init(&mysql);  
         if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
@@ -2493,77 +2510,6 @@ void get_input_relay_cfg(void)
     mysql_close(&mysql);  //close mysql connection
 }
 
-//******************************************************************************
-//  Function:       void get_input_status(void)
-//  Description:    Get input sensor status by reading the GPIOs
-//  Input:          None
-//  Output:         None
-//  Return:         none
-//  Others:         NONE
-//******************************************************************************
-#if 0
-void get_input_status(void)
-{
-    int  i;
-    int  ret;
-    static unsigned char lasttimevalue = 0;
-    unsigned char currentvalue = 0;
-    unsigned char diff;
-    
-    // read back level '0': low; '1': high
-    char clevel = 0;
-    
-    const char *gpio_in_s[] = {INPUT_1S,INPUT_2S,INPUT_3S,INPUT_4S};
-    const char *led_s[] = {LED_1S,LED_2S,LED_3S,LED_4S};
-    
-    time_t checktime;
-      
-    currentvalue = 0;
-    for (i=0; i<GPIO_MAXNUM_INPUT; i++) 
-    {
-        clevel = '0';
-        ret = gpio_get_level(gpio_in_s[i], &clevel);
-        if (ret < 0) {
-            //dbg_perror("get gpio level wrong\n");
-           continue;
-        }
-        if(clevel == '0')  // physical ON
-        {    
-            if (inputcfg.invert[i]) 
-                clear_bit(&currentvalue, i);
-            else 
-                set_bit(&currentvalue, i);
-        }
-        else if (clevel == '1') //physical OFF
-        {
-            if (inputcfg.invert[i]) 
-               set_bit(&currentvalue, i);
-            else 
-               clear_bit(&currentvalue, i);
-        }
-    }
-      
-    diff = lasttimevalue ^ currentvalue;
-    if (diff) 
-    {
-        checktime = time(NULL);
-        for (i=0; i<GPIO_MAXNUM_INPUT; i++) {
-            if (is_set(diff, i)) {
-                recent_input_status.status[i] = is_set(currentvalue,i);  
-                gpio_set_level(led_s[i], recent_input_status.status[i]) ;  //setup Channel LED
-                recent_input_status.t[i] = checktime;
-            }
-        }
-        recent_input_status.currentvalue = currentvalue;
-        lasttimevalue = currentvalue;
-    }
-    else {
-        // No change detected, block-like behavior
-        usleep(100000); // 100ms (adjust based on responsiveness vs. CPU)
-    }
-}
-#endif
-
 /**
  * @brief Reads GPIO input levels and updates the input status structure.
  *        If the input state or connection status has changed, updates timestamps,
@@ -2788,7 +2734,7 @@ void scan_and_update_speeds(void)
         const char *ifname = interfaces[i];
         int id = ids[i];
 
-        dbg_printf("[DEBUG] Scanning interface: %s (DB id=%d)\n", ifname, id);
+        //dbg_printf("[DEBUG] Scanning interface: %s (DB id=%d)\n", ifname, id);
 
         int sock = socket(AF_INET, SOCK_DGRAM, 0);
         if (sock < 0) {
@@ -2814,8 +2760,8 @@ void scan_and_update_speeds(void)
         int speed = ethtool_cmd_speed(&edata);
         int duplex = edata.duplex;
 
-        dbg_printf("[DEBUG] Raw speed = %d Mbps, duplex = %s\n",
-               speed, (duplex == DUPLEX_FULL ? "FULL" : "HALF"));
+        //dbg_printf("[DEBUG] Raw speed = %d Mbps, duplex = %s\n",
+        //       speed, (duplex == DUPLEX_FULL ? "FULL" : "HALF"));
 
         //if (speed == SPEED_UNKNOWN) {
         //    printf("[DEBUG] %s speed unknown, skipping update\n", ifname);
@@ -2830,8 +2776,8 @@ void scan_and_update_speeds(void)
         else if (speed == 10 && duplex == DUPLEX_HALF) value = 1;
         else if (speed == SPEED_UNKNOWN) value = 6;
 
-        dbg_printf("[DEBUG] Mapped speed value = %d, previous value = %d\n",
-               value, prev_values[i]);
+        //dbg_printf("[DEBUG] Mapped speed value = %d, previous value = %d\n",
+        //       value, prev_values[i]);
 
         if (prev_values[i] != value) {
             char query[256];
@@ -2841,12 +2787,12 @@ void scan_and_update_speeds(void)
             if (mysql_query(&mysql, query)) {
                 //dbg_printf(stderr, "[ERROR] MySQL query failed: %s\n", mysql_error(&mysql));
             } else {
-                dbg_printf("[INFO] Updated DB for %s (id=%d) to %d\n", ifname, id, value);
+                //dbg_printf("[INFO] Updated DB for %s (id=%d) to %d\n", ifname, id, value);
             }
 
             prev_values[i] = value;
         } else {
-            dbg_printf("[DEBUG] No change in speed for %s, DB not updated\n", ifname);
+            //dbg_printf("[DEBUG] No change in speed for %s, DB not updated\n", ifname);
         }
 
         //dbg_printf("--------------------------------------------------\n");

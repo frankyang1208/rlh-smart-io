@@ -1588,7 +1588,6 @@ void sendout_analog_input_by_tcp(void)
     
     static time_t checktime;
     static uint64_t last_rx_activity_time = 0;
-    static uint64_t last_tx_activity_time = 0;
     
     static int   fd = -1;
     
