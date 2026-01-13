@@ -43,7 +43,7 @@ int  gpio_export(int number)
         return -1;
     }
     
-    sprintf(gpio_str, "%d", number);
+    snprintf(gpio_str, sizeof(gpio_str), "%d", number);
     len = strlen(gpio_str);
     if (write(fd, gpio_str, len) < len) {
         dbg_perror("write to export");
@@ -78,7 +78,7 @@ int  gpio_unexport(int number)
           return -1;
     }
     
-    sprintf(gpio_str, "%d", number);
+    snprintf(gpio_str, sizeof(gpio_str), "%d", number);
     len = strlen(gpio_str);
     if (write(fd, gpio_str, len) < len) {
         dbg_perror("write to unexport");
@@ -109,7 +109,7 @@ int  gpio_set_direction(const char *port, int dir)
     char dir_verify[4] = { '\0' };
     char dir_write[4] = {'\0'};
     
-    sprintf(dir_path, "/sys/class/gpio/%s/direction", port);
+    snprintf(dir_path, sizeof(dir_path), "/sys/class/gpio/%s/direction", port);
     fd = open(dir_path, O_RDWR);
     if (fd < 0) {
         dbg_perror("open gpio direction");
@@ -178,7 +178,7 @@ int  gpio_get_direction(const char *port, char* dir)
 
     memset(dir_verify, 0, sizeof(dir_verify));
     
-    sprintf(dir_path, "/sys/class/gpio/%s/direction", port);
+    snprintf(dir_path, sizeof(dir_path), "/sys/class/gpio/%s/direction", port);
     fd = open(dir_path, O_RDWR);
     if (fd < 0) {
         dbg_perror("open gpio direction");
@@ -215,7 +215,7 @@ int  gpio_set_level(const char *port, int level)
     char value;
     char value_verify;
 
-    sprintf(value_path, "/sys/class/gpio/%s/value", port);
+    snprintf(value_path, sizeof(value_path), "/sys/class/gpio/%s/value", port);
     fd = open(value_path, O_RDWR);
     if (fd < 0) {
         dbg_perror("open gpio value");
@@ -272,7 +272,7 @@ int gpio_get_level(const char *port, char *level)
     int  fd;
     char value_path[MAX_INPUT] = { '\0' };
 
-    sprintf(value_path, "/sys/class/gpio/%s/value", port);
+    snprintf(value_path, sizeof(value_path), "/sys/class/gpio/%s/value", port);
     fd = open(value_path, O_RDWR);
     if (fd < 0) {
         dbg_perror("open gpio value");
@@ -288,43 +288,6 @@ int gpio_get_level(const char *port, char *level)
     close(fd);
     return ret;
 }
-
-
-//******************************************************************************
-//  Function:       gpio_set_edge
-//  Description:    set the gpio edge to "both"
-//  Input:          number  --  gpio number integer value. eg. gpio3_7 = 3*32+7
-//  Output:          
-//  Return:         int            --  return the result
-//  Others:         NONE
-//*******************************************************************************
-int gpio_set_edge(const char *port)
-{
-    int  ret = 0;
-    int  fd = -1;
-    char dir_path[MAX_INPUT] = {'\0'};
-    char dir_write[5] = {'\0'};
-    
-    sprintf(dir_path, "/sys/class/gpio/%s/edge", port);
-    fd = open(dir_path, O_RDWR);
-    if (fd < 0) {
-        dbg_perror("open gpio edge");
-        return -1;
-    }
-
-  strcpy(dir_write, "both");
-
-    ret = write(fd, dir_write, strlen(dir_write));
-    if (ret < 0) {
-        dbg_perror("write gpio edge");
-        close(fd);
-      return -1;
-    }
-    
-    close(fd);
-    return 0;
-}
-
 
 //******************************************************************************
 //  Function:       void gpio_init(void)
@@ -575,7 +538,7 @@ void record_connection(void)
         if (email_notification_on) 
         {
             // Step 1: Check the number of rows
-            sprintf(s, "SELECT COUNT(*) FROM email_content;");
+            snprintf(s, sizeof(s), "SELECT COUNT(*) FROM email_content;");
             mysql_query(&mysql, s);
             MYSQL_RES *result = mysql_store_result(&mysql);
             MYSQL_ROW row = mysql_fetch_row(result);
@@ -583,7 +546,7 @@ void record_connection(void)
             
             // Step 2: If more than 20 rows, delete the oldest ones
             if (row_count >= 20) {
-                sprintf(s, "DELETE FROM email_content ORDER BY id ASC LIMIT %d;", row_count - 19);
+                snprintf(s, sizeof(s), "DELETE FROM email_content ORDER BY id ASC LIMIT %d;", row_count - 19);
                 mysql_query(&mysql, s);
             }
             
@@ -637,7 +600,7 @@ void record_input_status_database(void)
         }
         mysql_query(&mysql, "use smart_db;");
         for (i=0; i<GPIO_MAXNUM_INPUT; i++)  {
-            sprintf(s, "update `input` set `status`=%d where id=%d", recentstatus.status[i], i); 
+            snprintf(s, sizeof(s), "update `input` set `status`=%d where id=%d", recentstatus.status[i], i); 
             mysql_query(&mysql, s);
         }
         mysql_close(&mysql);  //close mysql connection
@@ -680,7 +643,7 @@ void record_input_status_database(void)
                 if (strlen(inputcfg.name[i]) != 0) 
                     strcpy(name,inputcfg.name[i]);
                 else 
-                    sprintf(name,"Input_%d",i+1);
+                    snprintf(name, sizeof(name), "Input_%d",i+1);
                 
                 snprintf(s, sizeof(s), "insert into `event_log`(`log_text`) values('%s status changed to %s');", name, status);
                 mysql_query(&mysql, s); 
@@ -689,7 +652,7 @@ void record_input_status_database(void)
                 if (isemailon && inputcfg.email[i]) 
                 {
                     // Step 1: Check the number of rows
-                    sprintf(s, "SELECT COUNT(*) FROM email_content;");
+                    snprintf(s, sizeof(s), "SELECT COUNT(*) FROM email_content;");
                     mysql_query(&mysql, s);
                     MYSQL_RES *result = mysql_store_result(&mysql);
                     MYSQL_ROW row = mysql_fetch_row(result);
@@ -697,7 +660,7 @@ void record_input_status_database(void)
                     
                     // Step 2: If more than 20 rows, delete the oldest ones
                     if (row_count >= 20) {
-                        sprintf(s, "DELETE FROM email_content ORDER BY id ASC LIMIT %d;", row_count - 19);
+                        snprintf(s, sizeof(s), "DELETE FROM email_content ORDER BY id ASC LIMIT %d;", row_count - 19);
                         mysql_query(&mysql, s);
                     }
                     
@@ -955,7 +918,7 @@ void get_input_conf(void)
     mysql_query(&mysql, "UPDATE updated SET input=0;");
     for (i=0; i<8; i++)
     {
-        sprintf(s, "select * from input where id=%d;",i);
+        snprintf(s, sizeof(s), "select * from input where id=%d;",i);
         if (mysql_query(&mysql, s) == 0) 
         { 
             res = mysql_store_result(&mysql);
@@ -2797,6 +2760,10 @@ void get_input_status_thread()
     while (running)
     {
         update_input_status_and_build_message();
+        if (pairi.pair == 1)
+            std::this_thread::sleep_for(std::chrono::milliseconds(5));
+        else 
+            std::this_thread::sleep_for(std::chrono::milliseconds(100));
     }
 }
 

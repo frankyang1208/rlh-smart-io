@@ -3731,7 +3731,7 @@ void thread_mysql_monitor(void) {
     config_modbus();
     config_dnp();
     config_hostname();
-    config_pairing();
+    //config_pairing();
     while (1)
     {
         // The following code handles a cable change event, transitioning from unplugged to plugged, 
@@ -3842,15 +3842,15 @@ void thread_mysql_monitor(void) {
                     }
                 }
                 
-                if (row[13] != NULL) { 
-                    if (atoi(row[13]) == 1) { //paring config
-                        if (mysql_query(&mysql,"UPDATE updated SET pair_io=0;") == 0) { //sucess return 0
-                            if (config_pairing()) {
-                                exe_shell_cmd("systemctl restart rlh-pairing-io.service");
-                            }
-                        }
-                    }
-                }
+                //if (row[13] != NULL) { 
+                //    if (atoi(row[13]) == 1) { //paring config
+                //        if (mysql_query(&mysql,"UPDATE updated SET pair_io=0;") == 0) { //sucess return 0
+                //            if (config_pairing()) {
+                //                exe_shell_cmd("systemctl restart rlh-pairing-io.service");
+                //            }
+                //        }
+                //    }
+                //}
                 
                 if (row[17] != NULL) {  //cert_self
                     if (atoi(row[17]) == 1) { 

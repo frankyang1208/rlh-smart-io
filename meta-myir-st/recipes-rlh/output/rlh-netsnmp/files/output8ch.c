@@ -2396,7 +2396,7 @@ handle_portSpeedCopper(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "update network set speed=%d where id=2;", value);
+            snprintf(sql_w, sizeof(sql_w), "update network set speed=%d where id=2;", value);
             flag = mysql_query(&mysql,sql_w);
             
             if (flag) {
@@ -2404,7 +2404,7 @@ handle_portSpeedCopper(netsnmp_mib_handler *handler,
                 ret = SNMP_ERR_NOACCESS;
             } else {
                  //execute_shell_cmd("reconfig --speed");//, result);
-                //sprintf(sql_w, "update updated set network=1;", value);
+                //snprintf(sql_w, sizeof(sql_w), "update updated set network=1;", value);
                 //mysql_query(&mysql,sql_w);
             }
             break;
@@ -2492,7 +2492,7 @@ handle_ieee8021xCopper(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "update network set method=%d where id=2;", value);
+            snprintf(sql_w, sizeof(sql_w), "update network set method=%d where id=2;", value);
             flag = mysql_query(&mysql,sql_w);
             
             if (flag) {
@@ -2500,7 +2500,7 @@ handle_ieee8021xCopper(netsnmp_mib_handler *handler,
                 ret = SNMP_ERR_NOACCESS;
             } else {
                  //execute_shell_cmd("reconfig --speed");//, result);
-                //sprintf(sql_w, "update updated set network=1;", value);
+                //snprintf(sql_w, sizeof(sql_w), "update updated set network=1;", value);
                 //mysql_query(&mysql,sql_w);
             }
             break;
@@ -2604,7 +2604,7 @@ handle_authMethodCopper(netsnmp_mib_handler *handler,
                 break;
             }
 
-            sprintf(sql_w, "update network set eap=%s where id=2;", method[value]);
+            snprintf(sql_w, sizeof(sql_w), "update network set eap=%s where id=2;", method[value]);
             flag = mysql_query(&mysql,sql_w);
             
             if (flag) {
@@ -2612,7 +2612,7 @@ handle_authMethodCopper(netsnmp_mib_handler *handler,
                 ret = SNMP_ERR_NOACCESS;
             } else {
                  //execute_shell_cmd("reconfig --speed");//, result);
-                //sprintf(sql_w, "update updated set network=1;", value);
+                //snprintf(sql_w, sizeof(sql_w), "update updated set network=1;", value);
                 //mysql_query(&mysql,sql_w);
             }
             break;
@@ -2706,7 +2706,7 @@ handle_identityCopper(netsnmp_mib_handler *handler,
             memcpy(buf, requests->requestvb->buf, requests->requestvb->val_len);
             buf[requests->requestvb->val_len] = 0;
             
-                  sprintf(sql_w, "update network set userid='%s' where id=2;", buf);
+                  snprintf(sql_w, sizeof(sql_w), "update network set userid='%s' where id=2;", buf);
                   flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -2743,9 +2743,9 @@ handle_caCertCopper(netsnmp_mib_handler *handler,
 
         case MODE_GET:
             if (access(filename, F_OK) == 0) {
-                sprintf(str, "ca.crt is present.");
+                snprintf(str, sizeof(str), "ca.crt is present.");
             } else {
-                sprintf(str, "ca.crt is not present.");
+                snprintf(str, sizeof(str), "ca.crt is not present.");
             }
             snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,
                                        str,
@@ -2773,9 +2773,9 @@ handle_userCertCopper(netsnmp_mib_handler *handler,
 
         case MODE_GET:
             if (access(filename, F_OK) == 0) {
-                sprintf(str, "client.crt is present.");
+                snprintf(str, sizeof(str), "client.crt is present.");
             } else {
-                sprintf(str, "client.crt is not present.");
+                snprintf(str, sizeof(str), "client.crt is not present.");
             }
             snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,
                                        str,
@@ -2803,9 +2803,9 @@ handle_privatekeyCopper(netsnmp_mib_handler *handler,
 
         case MODE_GET:
             if (access(filename, F_OK) == 0) {
-                sprintf(str, "client.key is present.");
+                snprintf(str, sizeof(str), "client.key is present.");
             } else {
-                sprintf(str, "client.key is not present.");
+                snprintf(str, sizeof(str), "client.key is not present.");
             }
             snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,
                                        str,
@@ -2896,7 +2896,7 @@ handle_privateKeyPasswordCopper(netsnmp_mib_handler *handler,
             memcpy(buf, requests->requestvb->buf, requests->requestvb->val_len);
             buf[requests->requestvb->val_len] = 0;
             
-                  sprintf(sql_w, "update network set priv_pass='%s' where id=2;", buf);
+                  snprintf(sql_w, sizeof(sql_w), "update network set priv_pass='%s' where id=2;", buf);
                   flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -2993,7 +2993,7 @@ handle_anonymousIdentityCopper(netsnmp_mib_handler *handler,
             
             memcpy(buf, requests->requestvb->buf, requests->requestvb->val_len);
             buf[requests->requestvb->val_len] = 0;
-            sprintf(sql_w, "update network set anonymous='%s' where id=2;", buf);
+            snprintf(sql_w, sizeof(sql_w), "update network set anonymous='%s' where id=2;", buf);
             flag = mysql_query(&mysql,sql_w);
             if (flag) {
                     netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
@@ -3100,7 +3100,7 @@ handle_innerAuthenticationMethodCopper(netsnmp_mib_handler *handler,
                 break;
             }
 
-            sprintf(sql_w, "update network set inner_auth=%s where id=2;", inner[value]);
+            snprintf(sql_w, sizeof(sql_w), "update network set inner_auth=%s where id=2;", inner[value]);
             flag = mysql_query(&mysql,sql_w);
             
             if (flag) {
@@ -3108,7 +3108,7 @@ handle_innerAuthenticationMethodCopper(netsnmp_mib_handler *handler,
                 ret = SNMP_ERR_NOACCESS;
             } else {
                  //execute_shell_cmd("reconfig --speed");//, result);
-                //sprintf(sql_w, "update updated set network=1;", value);
+                //snprintf(sql_w, sizeof(sql_w), "update updated set network=1;", value);
                 //mysql_query(&mysql,sql_w);
             }
             break;
@@ -3197,7 +3197,7 @@ handle_enableDhcpCopper(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "update network set dhcp=%d where id=2;", value);
+            snprintf(sql_w, sizeof(sql_w), "update network set dhcp=%d where id=2;", value);
             flag = mysql_query(&mysql,sql_w);
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
@@ -3284,8 +3284,8 @@ handle_ipAddressCopper(netsnmp_mib_handler *handler,
 
         case MODE_SET_ACTION:
             stInAddr.s_addr = *(requests->requestvb->val.integer);
-            sprintf(ip, "%s",inet_ntoa(stInAddr));
-            sprintf(sql_w, "update network set ip='%s' where id=2;", ip);
+            snprintf(ip, sizeof(ip), "%s",inet_ntoa(stInAddr));
+            snprintf(sql_w, sizeof(sql_w), "update network set ip='%s' where id=2;", ip);
             flag = mysql_query(&mysql,sql_w);
             if (flag) {
                 //debug cout << "Update hostname from network failed!\n" << endl;
@@ -3378,8 +3378,8 @@ handle_gatewayCopper(netsnmp_mib_handler *handler,
 
         case MODE_SET_ACTION:
             stInAddr.s_addr = *(requests->requestvb->val.integer);
-            sprintf(gw, "%s",inet_ntoa(stInAddr));
-            sprintf(sql_w, "update network set gateway='%s' where id=2;", gw);
+            snprintf(gw, sizeof(gw), "%s",inet_ntoa(stInAddr));
+            snprintf(sql_w, sizeof(sql_w), "update network set gateway='%s' where id=2;", gw);
             flag = mysql_query(&mysql,sql_w);
             if (flag) {
                 //debug cout << "Update hostname from network failed!\n" << endl;
@@ -3472,8 +3472,8 @@ handle_subnetMaskCopper(netsnmp_mib_handler *handler,
 
         case MODE_SET_ACTION:
             stInAddr.s_addr = *(requests->requestvb->val.integer);
-            sprintf(ip, "%s",inet_ntoa(stInAddr));
-            sprintf(sql_w, "update network set mask='%s' where id=2;", ip);
+            snprintf(ip, sizeof(ip), "%s",inet_ntoa(stInAddr));
+            snprintf(sql_w, sizeof(sql_w), "update network set mask='%s' where id=2;", ip);
             flag = mysql_query(&mysql,sql_w);
             if (flag) {
                 //debug cout << "Update hostname from network failed!\n" << endl;
@@ -3566,8 +3566,8 @@ handle_dnsCopper(netsnmp_mib_handler *handler,
 
         case MODE_SET_ACTION:
             stInAddr.s_addr = *(requests->requestvb->val.integer);
-            sprintf(ip, "%s",inet_ntoa(stInAddr));
-            sprintf(sql_w, "update network set dns='%s' where id=2;", ip);
+            snprintf(ip, sizeof(ip), "%s",inet_ntoa(stInAddr));
+            snprintf(sql_w, sizeof(sql_w), "update network set dns='%s' where id=2;", ip);
             flag = mysql_query(&mysql,sql_w);
             if (flag) {
                 //debug cout << "Update hostname from network failed!\n" << endl;
@@ -3668,7 +3668,7 @@ handle_copperPortConfig(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "update updated set network_eth1=%d;", value);
+            snprintf(sql_w, sizeof(sql_w), "update updated set network_eth1=%d;", value);
             flag = mysql_query(&mysql,sql_w);
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
@@ -3817,7 +3817,7 @@ handle_portSpeedFiber(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "update network set speed=%d where id=1;", value);
+            snprintf(sql_w, sizeof(sql_w), "update network set speed=%d where id=1;", value);
             flag = mysql_query(&mysql,sql_w);
             
             if (flag) {
@@ -3825,7 +3825,7 @@ handle_portSpeedFiber(netsnmp_mib_handler *handler,
                 ret = SNMP_ERR_NOACCESS;
             } else {
                  //execute_shell_cmd("reconfig --speed");//, result);
-                //sprintf(sql_w, "update updated set network=1;", value);
+                //snprintf(sql_w, sizeof(sql_w), "update updated set network=1;", value);
                 //mysql_query(&mysql,sql_w);
             }
             break;
@@ -3913,7 +3913,7 @@ handle_ieee8021xFiber(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "update network set method=%d where id=1;", value);
+            snprintf(sql_w, sizeof(sql_w), "update network set method=%d where id=1;", value);
             flag = mysql_query(&mysql,sql_w);
             
             if (flag) {
@@ -3921,7 +3921,7 @@ handle_ieee8021xFiber(netsnmp_mib_handler *handler,
                 ret = SNMP_ERR_NOACCESS;
             } else {
                  //execute_shell_cmd("reconfig --speed");//, result);
-                //sprintf(sql_w, "update updated set network=1;", value);
+                //snprintf(sql_w, sizeof(sql_w), "update updated set network=1;", value);
                 //mysql_query(&mysql,sql_w);
             }
             break;
@@ -4025,7 +4025,7 @@ handle_authMethodFiber(netsnmp_mib_handler *handler,
                 break;
             }
 
-            sprintf(sql_w, "update network set eap=%s where id=1;", method[value]);
+            snprintf(sql_w, sizeof(sql_w), "update network set eap=%s where id=1;", method[value]);
             flag = mysql_query(&mysql,sql_w);
             
             if (flag) {
@@ -4033,7 +4033,7 @@ handle_authMethodFiber(netsnmp_mib_handler *handler,
                 ret = SNMP_ERR_NOACCESS;
             } else {
                  //execute_shell_cmd("reconfig --speed");//, result);
-                //sprintf(sql_w, "update updated set network=1;", value);
+                //snprintf(sql_w, sizeof(sql_w), "update updated set network=1;", value);
                 //mysql_query(&mysql,sql_w);
             }
             break;
@@ -4127,7 +4127,7 @@ handle_identityFiber(netsnmp_mib_handler *handler,
             memcpy(buf, requests->requestvb->buf, requests->requestvb->val_len);
             buf[requests->requestvb->val_len] = 0;
             
-                  sprintf(sql_w, "update network set userid='%s' where id=1;", buf);
+                  snprintf(sql_w, sizeof(sql_w), "update network set userid='%s' where id=1;", buf);
                   flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -4164,9 +4164,9 @@ handle_caCertFiber(netsnmp_mib_handler *handler,
 
         case MODE_GET:
             if (access(filename, F_OK) == 0) {
-                sprintf(str, "ca.crt is present.");
+                snprintf(str, sizeof(str), "ca.crt is present.");
             } else {
-                sprintf(str, "ca.crt is not present.");
+                snprintf(str, sizeof(str), "ca.crt is not present.");
             }
             snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,
                                        str,
@@ -4194,9 +4194,9 @@ handle_userCertFiber(netsnmp_mib_handler *handler,
 
         case MODE_GET:
             if (access(filename, F_OK) == 0) {
-                sprintf(str, "client.crt is present.");
+                snprintf(str, sizeof(str), "client.crt is present.");
             } else {
-                sprintf(str, "client.crt is not present.");
+                snprintf(str, sizeof(str), "client.crt is not present.");
             }
             snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,
                                        str,
@@ -4224,9 +4224,9 @@ handle_privatekeyFiber(netsnmp_mib_handler *handler,
 
         case MODE_GET:
             if (access(filename, F_OK) == 0) {
-                sprintf(str, "client.key is present.");
+                snprintf(str, sizeof(str), "client.key is present.");
             } else {
-                sprintf(str, "client.key is not present.");
+                snprintf(str, sizeof(str), "client.key is not present.");
             }
             snmp_set_var_typed_value(requests->requestvb, ASN_OCTET_STR,
                                        str,
@@ -4316,7 +4316,7 @@ handle_privateKeyPasswordFiber(netsnmp_mib_handler *handler,
             memcpy(buf, requests->requestvb->buf, requests->requestvb->val_len);
             buf[requests->requestvb->val_len] = 0;
             
-                  sprintf(sql_w, "update network set priv_pass='%s' where id=1;", buf);
+                  snprintf(sql_w, sizeof(sql_w), "update network set priv_pass='%s' where id=1;", buf);
                   flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -4413,7 +4413,7 @@ handle_anonymousIdentityFiber(netsnmp_mib_handler *handler,
             
             memcpy(buf, requests->requestvb->buf, requests->requestvb->val_len);
             buf[requests->requestvb->val_len] = 0;
-            sprintf(sql_w, "update network set anonymous='%s' where id=1;", buf);
+            snprintf(sql_w, sizeof(sql_w), "update network set anonymous='%s' where id=1;", buf);
             flag = mysql_query(&mysql,sql_w);
             if (flag) {
                     netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
@@ -4520,7 +4520,7 @@ handle_innerAuthenticationMethodFiber(netsnmp_mib_handler *handler,
                 break;
             }
 
-            sprintf(sql_w, "update network set inner_auth=%s where id=1;", inner[value]);
+            snprintf(sql_w, sizeof(sql_w), "update network set inner_auth=%s where id=1;", inner[value]);
             flag = mysql_query(&mysql,sql_w);
             
             if (flag) {
@@ -4528,7 +4528,7 @@ handle_innerAuthenticationMethodFiber(netsnmp_mib_handler *handler,
                 ret = SNMP_ERR_NOACCESS;
             } else {
                  //execute_shell_cmd("reconfig --speed");//, result);
-                //sprintf(sql_w, "update updated set network=1;", value);
+                //snprintf(sql_w, sizeof(sql_w), "update updated set network=1;", value);
                 //mysql_query(&mysql,sql_w);
             }
             break;
@@ -4617,7 +4617,7 @@ handle_enableDhcpFiber(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "update network set dhcp=%d where id=1;", value);
+            snprintf(sql_w, sizeof(sql_w), "update network set dhcp=%d where id=1;", value);
             flag = mysql_query(&mysql,sql_w);
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
@@ -4704,8 +4704,8 @@ handle_ipAddressFiber(netsnmp_mib_handler *handler,
 
         case MODE_SET_ACTION:
             stInAddr.s_addr = *(requests->requestvb->val.integer);
-            sprintf(ip, "%s",inet_ntoa(stInAddr));
-            sprintf(sql_w, "update network set ip='%s' where id=1;", ip);
+            snprintf(ip, sizeof(ip), "%s",inet_ntoa(stInAddr));
+            snprintf(sql_w, sizeof(sql_w), "update network set ip='%s' where id=1;", ip);
             flag = mysql_query(&mysql,sql_w);
             if (flag) {
                 //debug cout << "Update hostname from network failed!\n" << endl;
@@ -4798,8 +4798,8 @@ handle_gatewayFiber(netsnmp_mib_handler *handler,
 
         case MODE_SET_ACTION:
             stInAddr.s_addr = *(requests->requestvb->val.integer);
-            sprintf(gw, "%s",inet_ntoa(stInAddr));
-            sprintf(sql_w, "update network set gateway='%s' where id=1;", gw);
+            snprintf(gw, sizeof(gw), "%s",inet_ntoa(stInAddr));
+            snprintf(sql_w, sizeof(sql_w), "update network set gateway='%s' where id=1;", gw);
             flag = mysql_query(&mysql,sql_w);
             if (flag) {
                 //debug cout << "Update hostname from network failed!\n" << endl;
@@ -4892,8 +4892,8 @@ handle_subnetMaskFiber(netsnmp_mib_handler *handler,
 
         case MODE_SET_ACTION:
             stInAddr.s_addr = *(requests->requestvb->val.integer);
-            sprintf(ip, "%s",inet_ntoa(stInAddr));
-            sprintf(sql_w, "update network set mask='%s' where id=1;", ip);
+            snprintf(ip, sizeof(ip), "%s",inet_ntoa(stInAddr));
+            snprintf(sql_w, sizeof(sql_w), "update network set mask='%s' where id=1;", ip);
             flag = mysql_query(&mysql,sql_w);
             if (flag) {
                 //debug cout << "Update hostname from network failed!\n" << endl;
@@ -4986,8 +4986,8 @@ handle_dnsFiber(netsnmp_mib_handler *handler,
 
         case MODE_SET_ACTION:
             stInAddr.s_addr = *(requests->requestvb->val.integer);
-            sprintf(ip, "%s",inet_ntoa(stInAddr));
-            sprintf(sql_w, "update network set dns='%s' where id=1;", ip);
+            snprintf(ip, sizeof(ip), "%s",inet_ntoa(stInAddr));
+            snprintf(sql_w, sizeof(sql_w), "update network set dns='%s' where id=1;", ip);
             flag = mysql_query(&mysql,sql_w);
             if (flag) {
                 //debug cout << "Update hostname from network failed!\n" << endl;
@@ -5088,7 +5088,7 @@ handle_fiberPortConfig(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "update updated set network_eth0=%d;", value);
+            snprintf(sql_w, sizeof(sql_w), "update updated set network_eth0=%d;", value);
             flag = mysql_query(&mysql,sql_w);
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
@@ -5188,7 +5188,7 @@ handle_hostName(netsnmp_mib_handler *handler,
             
             memcpy(buf, requests->requestvb->buf, requests->requestvb->val_len);
             buf[requests->requestvb->val_len] = 0;
-            sprintf(sql_w, "update device_hosts set name='%s';", buf);
+            snprintf(sql_w, sizeof(sql_w), "update device_hosts set name='%s';", buf);
             flag = mysql_query(&mysql,sql_w);
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
@@ -5282,14 +5282,14 @@ handle_httpEnable(netsnmp_mib_handler *handler,
                 ret = SNMP_ERR_WRONGVALUE;
                 break;
             }
-            sprintf(sql_w, "update web set http=%d;", value);
+            snprintf(sql_w, sizeof(sql_w), "update web set http=%d;", value);
             flag = mysql_query(&mysql,sql_w);
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
             } else {
                  //execute_shell_cmd("reconfig --speed");//, result);
-                 //sprintf(sql_w, "update updated set web=1;", value);
+                 //snprintf(sql_w, sizeof(sql_w), "update updated set web=1;", value);
                  //    mysql_query(&mysql,sql_w);
             }
             break;
@@ -5379,7 +5379,7 @@ handle_httpPort(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "update web set http_port=%d;", value);
+            snprintf(sql_w, sizeof(sql_w), "update web set http_port=%d;", value);
             flag = mysql_query(&mysql,sql_w);
             
             if (flag) {
@@ -5470,14 +5470,14 @@ handle_httpsEnable(netsnmp_mib_handler *handler,
                 ret = SNMP_ERR_WRONGVALUE;
                 break;
             }
-            sprintf(sql_w, "update web set https=%d;", value);
+            snprintf(sql_w, sizeof(sql_w), "update web set https=%d;", value);
             flag = mysql_query(&mysql,sql_w);
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
             } else {
                  //execute_shell_cmd("reconfig --speed");//, result);
-                 //sprintf(sql_w, "update updated set web=1;", value);
+                 //snprintf(sql_w, sizeof(sql_w), "update updated set web=1;", value);
                  //    mysql_query(&mysql,sql_w);
             }
             break;
@@ -5567,7 +5567,7 @@ handle_httpsPort(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "update web set https_port=%d;", value);
+            snprintf(sql_w, sizeof(sql_w), "update web set https_port=%d;", value);
             flag = mysql_query(&mysql,sql_w);
             
             if (flag) {
@@ -5663,7 +5663,7 @@ handle_webServerName(netsnmp_mib_handler *handler,
             
             memcpy(buf, requests->requestvb->buf, requests->requestvb->val_len);
             buf[requests->requestvb->val_len] = 0;
-            sprintf(sql_w, "update web set webserver_name='%s';", buf);
+            snprintf(sql_w, sizeof(sql_w), "update web set webserver_name='%s';", buf);
             flag = mysql_query(&mysql,sql_w);
             if (flag) {
                     netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
@@ -5756,7 +5756,7 @@ handle_accessMethod(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "update web set radius=%d;", value);
+            snprintf(sql_w, sizeof(sql_w), "update web set radius=%d;", value);
             flag = mysql_query(&mysql,sql_w);
             
             if (flag) {
@@ -5856,7 +5856,7 @@ handle_radiusServer(netsnmp_mib_handler *handler,
             
             memcpy(buf, requests->requestvb->buf, requests->requestvb->val_len);
             buf[requests->requestvb->val_len] = 0;
-            sprintf(sql_w, "update raidus_server set ip='%s';", buf);
+            snprintf(sql_w, sizeof(sql_w), "update raidus_server set ip='%s';", buf);
             flag = mysql_query(&mysql,sql_w);
             if (flag) {
                     netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
@@ -5952,7 +5952,7 @@ handle_sharedSecret(netsnmp_mib_handler *handler,
             
             memcpy(buf, requests->requestvb->buf, requests->requestvb->val_len);
             buf[requests->requestvb->val_len] = 0;
-            sprintf(sql_w, "update raidus_server set shared_key='%s';", buf);
+            snprintf(sql_w, sizeof(sql_w), "update raidus_server set shared_key='%s';", buf);
             flag = mysql_query(&mysql,sql_w);
             if (flag) {
                     netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
@@ -6048,7 +6048,7 @@ handle_nasIdentifier(netsnmp_mib_handler *handler,
             
             memcpy(buf, requests->requestvb->buf, requests->requestvb->val_len);
             buf[requests->requestvb->val_len] = 0;
-            sprintf(sql_w, "update raidus_server set nas_id='%s';", buf);
+            snprintf(sql_w, sizeof(sql_w), "update raidus_server set nas_id='%s';", buf);
             flag = mysql_query(&mysql,sql_w);
             if (flag) {
                     netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
@@ -6140,7 +6140,7 @@ handle_authTimeout(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "update radius_server set auth_timeout=%d;", value);
+            snprintf(sql_w, sizeof(sql_w), "update radius_server set auth_timeout=%d;", value);
             flag = mysql_query(&mysql,sql_w);
             
             if (flag) {
@@ -6148,7 +6148,7 @@ handle_authTimeout(netsnmp_mib_handler *handler,
                 ret = SNMP_ERR_NOACCESS;
             } else {
                  //execute_shell_cmd("reconfig --speed");//, result);
-                //sprintf(sql_w, "update updated set network=1;", value);
+                //snprintf(sql_w, sizeof(sql_w), "update updated set network=1;", value);
                 //mysql_query(&mysql,sql_w);
             }
             break;
@@ -6237,7 +6237,7 @@ handle_reauthInterval(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "update radius_server set reauth_interval=%d;", value);
+            snprintf(sql_w, sizeof(sql_w), "update radius_server set reauth_interval=%d;", value);
             flag = mysql_query(&mysql,sql_w);
             
             if (flag) {
@@ -6245,7 +6245,7 @@ handle_reauthInterval(netsnmp_mib_handler *handler,
                 ret = SNMP_ERR_NOACCESS;
             } else {
                  //execute_shell_cmd("reconfig --speed");//, result);
-                //sprintf(sql_w, "update updated set network=1;", value);
+                //snprintf(sql_w, sizeof(sql_w), "update updated set network=1;", value);
                 //mysql_query(&mysql,sql_w);
             }
             break;
@@ -6333,14 +6333,14 @@ handle_webServerConfig(netsnmp_mib_handler *handler,
                 ret = SNMP_ERR_WRONGVALUE;
                 break;
             }
-            sprintf(sql_w, "update updated set web=%d;", value);
+            snprintf(sql_w, sizeof(sql_w), "update updated set web=%d;", value);
             flag = mysql_query(&mysql,sql_w);
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
                 ret = SNMP_ERR_NOACCESS;
             } else {
                  //execute_shell_cmd("reconfig --speed");//, result);
-                 //sprintf(sql_w, "update updated set web=1;", value);
+                 //snprintf(sql_w, sizeof(sql_w), "update updated set web=1;", value);
                  //mysql_query(&mysql,sql_w);
             }
             break;
@@ -6436,7 +6436,7 @@ handle_emailServer(netsnmp_mib_handler *handler,
             memcpy(buf, requests->requestvb->buf, requests->requestvb->val_len);
             buf[requests->requestvb->val_len] = 0;
             
-                  sprintf(sql_w, "update email_cnf set server='%s';", buf);
+                  snprintf(sql_w, sizeof(sql_w), "update email_cnf set server='%s';", buf);
                   flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -6533,7 +6533,7 @@ handle_emailSmtpPort(netsnmp_mib_handler *handler,
                 break;
             }
             
-                  sprintf(sql_w, "update email_cnf set email_port=%d;", value);
+                  snprintf(sql_w, sizeof(sql_w), "update email_cnf set email_port=%d;", value);
                   flag = mysql_query(&mysql,sql_w);
                   
                   if (flag) {
@@ -6629,7 +6629,7 @@ handle_emailEncrypted(netsnmp_mib_handler *handler,
                 break;
             }
             
-                  sprintf(sql_w, "update email_cnf set encrpt=%d;", value);
+                  snprintf(sql_w, sizeof(sql_w), "update email_cnf set encrpt=%d;", value);
                   flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -6727,7 +6727,7 @@ handle_emailUsername(netsnmp_mib_handler *handler,
             memcpy(user, requests->requestvb->buf, requests->requestvb->val_len);
             user[requests->requestvb->val_len] = 0;
             
-              sprintf(sql_w, "update email_cnf set username='%s';", user);
+              snprintf(sql_w, sizeof(sql_w), "update email_cnf set username='%s';", user);
                   flag = mysql_query(&mysql,sql_w);
             
                   if (flag) {
@@ -6824,7 +6824,7 @@ handle_emailFrom(netsnmp_mib_handler *handler,
             memcpy(from, requests->requestvb->buf, requests->requestvb->val_len);
             from[requests->requestvb->val_len] = 0;
             
-              sprintf(sql_w, "update email_cnf set sender='%s';", from);
+              snprintf(sql_w, sizeof(sql_w), "update email_cnf set sender='%s';", from);
                   flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -6921,7 +6921,7 @@ handle_emailTo(netsnmp_mib_handler *handler,
             memcpy(receiver, requests->requestvb->buf, requests->requestvb->val_len);
             receiver[requests->requestvb->val_len] = 0;
             
-              sprintf(sql_w, "update email_cnf set receiver='%s';", receiver);
+              snprintf(sql_w, sizeof(sql_w), "update email_cnf set receiver='%s';", receiver);
                   flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -7016,7 +7016,7 @@ handle_emailCc(netsnmp_mib_handler *handler,
             memcpy(cc, requests->requestvb->buf, requests->requestvb->val_len);
             cc[requests->requestvb->val_len] = 0;
             
-             sprintf(sql_w, "update email_cnf set cc='%s';", cc);
+             snprintf(sql_w, sizeof(sql_w), "update email_cnf set cc='%s';", cc);
                   flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -7109,7 +7109,7 @@ handle_emailEnableTest(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "update email_cnf set onsave=%d;", value);
+            snprintf(sql_w, sizeof(sql_w), "update email_cnf set onsave=%d;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -7118,7 +7118,7 @@ handle_emailEnableTest(netsnmp_mib_handler *handler,
             }
             
             if (value == 1) {
-                sprintf(sql_w, "insert into email_content (email_subject, body) values ('Test Email - Smart Input Sensor', 'Test Email Successful!')");
+                snprintf(sql_w, sizeof(sql_w), "insert into email_content (email_subject, body) values ('Test Email - Smart Input Sensor', 'Test Email Successful!')");
                 flag = mysql_query(&mysql,sql_w);
                 if (flag) {
                     netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
@@ -7209,7 +7209,7 @@ handle_selectSetupDateTime(netsnmp_mib_handler *handler,
                 break;
             }
             
-                  sprintf(sql_w, "update ntp set sync=%d;", value);
+                  snprintf(sql_w, sizeof(sql_w), "update ntp set sync=%d;", value);
                   flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -7413,7 +7413,7 @@ handle_ntpServer1(netsnmp_mib_handler *handler,
             memcpy(buf, requests->requestvb->buf, requests->requestvb->val_len);
             buf[requests->requestvb->val_len] = 0;
      
-              sprintf(sql_w, "update ntp set primary_ntpserver='%s';", buf);
+              snprintf(sql_w, sizeof(sql_w), "update ntp set primary_ntpserver='%s';", buf);
                   flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -7515,7 +7515,7 @@ handle_ntpServer2(netsnmp_mib_handler *handler,
             memcpy(buf, requests->requestvb->buf, requests->requestvb->val_len);
             buf[requests->requestvb->val_len] = 0;
      
-              sprintf(sql_w, "update ntp set secondary_ntpserver='%s';", buf);
+              snprintf(sql_w, sizeof(sql_w), "update ntp set secondary_ntpserver='%s';", buf);
                   flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -7614,7 +7614,7 @@ handle_ntpPort(netsnmp_mib_handler *handler,
                 break;
             }
             
-              sprintf(sql_w, "update ntp set pri_port=%d;", value);
+              snprintf(sql_w, sizeof(sql_w), "update ntp set pri_port=%d;", value);
                   flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -7702,7 +7702,7 @@ handle_setTimeZone(netsnmp_mib_handler *handler,
                 ret = SNMP_ERR_WRONGVALUE;
                 break;
             }
-            sprintf(sql_w, "update ntp set zone=%d;", value);
+            snprintf(sql_w, sizeof(sql_w), "update ntp set zone=%d;", value);
                   flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -7798,7 +7798,7 @@ handle_ntpserverConfig(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "update updated set ntp=%d;", value);
+            snprintf(sql_w, sizeof(sql_w), "update updated set ntp=%d;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -7892,7 +7892,7 @@ handle_snmpConfigPort(netsnmp_mib_handler *handler,
                 break;
             }
             
-                  sprintf(sql_w, "update snmp set snmp_port=%d;", value);
+                  snprintf(sql_w, sizeof(sql_w), "update snmp set snmp_port=%d;", value);
                   flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -7986,7 +7986,7 @@ handle_snmpv2Enable(netsnmp_mib_handler *handler,
                 break;
             }
             
-                 sprintf(sql_w, "update snmp set snmpv2=%d;", value);
+                 snprintf(sql_w, sizeof(sql_w), "update snmp set snmpv2=%d;", value);
                  flag = mysql_query(&mysql,sql_w);
                  
            if (flag) {
@@ -8084,7 +8084,7 @@ handle_snmpv3Enable(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "update snmp set snmpv3=%d;", value);
+            snprintf(sql_w, sizeof(sql_w), "update snmp set snmpv3=%d;", value);
             flag = mysql_query(&mysql,sql_w);
                  
             if (flag) {
@@ -8182,7 +8182,7 @@ handle_snmpExecConfig(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "update updated set snmp=%d;", value);
+            snprintf(sql_w, sizeof(sql_w), "update updated set snmp=%d;", value);
             flag = mysql_query(&mysql,sql_w);
                  
             if (flag) {
@@ -8280,7 +8280,7 @@ handle_readCommunity(netsnmp_mib_handler *handler,
             
             memcpy(rocom, requests->requestvb->buf, requests->requestvb->val_len);
             rocom[requests->requestvb->val_len] = 0;
-            sprintf(sql_w, "update snmpv2 set readcomm='%s';", rocom);
+            snprintf(sql_w, sizeof(sql_w), "update snmpv2 set readcomm='%s';", rocom);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -8379,7 +8379,7 @@ handle_writeCommunity(netsnmp_mib_handler *handler,
             
             memcpy(wrcomm, requests->requestvb->buf, requests->requestvb->val_len);
             wrcomm[requests->requestvb->val_len] = 0;
-            sprintf(sql_w, "update snmpv2 set writecomm='%s';", wrcomm);
+            snprintf(sql_w, sizeof(sql_w), "update snmpv2 set writecomm='%s';", wrcomm);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -8478,7 +8478,7 @@ handle_snmpv2Views(netsnmp_mib_handler *handler,
             
             memcpy(views, requests->requestvb->buf, requests->requestvb->val_len);
             views[requests->requestvb->val_len] = 0;
-            sprintf(sql_w, "update snmpv2 set views='%s';", views);
+            snprintf(sql_w, sizeof(sql_w), "update snmpv2 set views='%s';", views);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -8506,1241 +8506,6 @@ handle_snmpv2Views(netsnmp_mib_handler *handler,
     return ret;
 }
 
-/***
-// Typical data structure for a row entry  
-struct viewConfigTable_entry {
-    // Index values  
-    long viewConfigIndex;
-
-    // Column values  
-    //long old_viewConfigIndex;
-    char viewName[100];
-    size_t viewName_len;
-    //char old_viewName[100];
-    //size_t old_viewName_len;
-    long viewType;
-    //long old_viewType;
-    char viewOID[100];
-    size_t viewOID_len;
-    //char old_viewOID[100];
-    //size_t old_viewOID_len;
-    long viewConfigTableRowStatus;
-
-    // Illustrate using a simple linked list  
-    int   valid;
-    struct viewConfigTable_entry *next;
-};
-
-struct viewConfigTable_entry  *viewConfigTable_head;
-***/
-//Initialize the viewConfigTable table by defining its contents and how it's structured
-/***  
-void
-initialize_table_viewConfigTable(void)
-{
-    const oid viewConfigTable_oid[] = {1,3,6,1,4,1,38714,1,5,3,1};
-    const size_t viewConfigTable_oid_len   = OID_LENGTH(viewConfigTable_oid);
-    netsnmp_handler_registration    *reg;
-    netsnmp_iterator_info           *iinfo;
-    netsnmp_table_registration_info *table_info;
-
-    DEBUGMSGTL(("rlh:init", "initializing table viewConfigTable\n"));
-
-    reg = netsnmp_create_handler_registration(
-              "viewConfigTable",     viewConfigTable_handler,
-              viewConfigTable_oid, viewConfigTable_oid_len,
-              HANDLER_CAN_RWRITE
-              );
-
-    table_info = SNMP_MALLOC_TYPEDEF( netsnmp_table_registration_info );
-    netsnmp_table_helper_add_indexes(table_info,
-                           ASN_INTEGER,  // index: viewConfigIndex  
-                           0);
-    table_info->min_column = COLUMN_VIEWCONFIGINDEX;
-    table_info->max_column = COLUMN_VIEWCONFIGTABLEROWSTATUS;
-    
-    iinfo = SNMP_MALLOC_TYPEDEF( netsnmp_iterator_info );
-    iinfo->get_first_data_point = viewConfigTable_get_first_data_point;
-    iinfo->get_next_data_point  = viewConfigTable_get_next_data_point;
-    iinfo->table_reginfo        = table_info;
-    
-    netsnmp_register_table_iterator( reg, iinfo );
-
-    // Initialise the contents of the table here  
-    // Populate the table with rows  
-    populate_viewConfigTable();
-}
-
-
-void 
-populate_viewConfigTable() {
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-    struct viewConfigTable_entry *entry = NULL;
-
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         return;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    if (mysql_query(&mysql, "SELECT * FROM snmpv3_view;")) {  
-        mysql_close(&mysql);
-        return;
-    }
-    
-    res = mysql_store_result(&mysql);
-    if (res == NULL) {
-        mysql_close(&mysql);
-        return;
-    }
-    
-    // Process rows and populate the table
-    while ((row = mysql_fetch_row(res)) != NULL) {
-        entry = SNMP_MALLOC_TYPEDEF(struct viewConfigTable_entry);
-        if (entry == NULL) {
-            break;
-        }
-        entry->viewConfigIndex = atoi(row[0]); // Convert viewConfigIndex to integer
-        
-        strcpy(entry->viewName, row[1]);
-        entry->viewName_len = strlen(entry->viewName);
-        
-        entry->viewType = atol(row[2]);
-        
-        strcpy(entry->viewOID, row[3]);
-        entry->viewOID_len = strlen(entry->viewOID);
-        
-        entry->viewConfigTableRowStatus = RS_ACTIVE;
-        
-        entry->valid = 1; // Set the entry as valid
-        // Insert the new entry into the linked list
-        entry->next = viewConfigTable_head;
-        viewConfigTable_head = entry;
-        entry = NULL; // Reset entry for next iteration
-    }
-    mysql_free_result(res);
-    mysql_close(&mysql);
-}
-
-// create a new row in the (unsorted) table  
-struct viewConfigTable_entry *
-viewConfigTable_createEntry(
-                 long  viewConfigIndex,
-                 char  *viewName,
-                 long viewType,
-                 char *viewOID
-                ) {
-    struct viewConfigTable_entry *entry = NULL;
-
-    entry = SNMP_MALLOC_TYPEDEF(struct viewConfigTable_entry);
-    if (!entry)
-        return NULL;
-
-    entry->viewConfigIndex = viewConfigIndex;
-    strcpy(entry->viewName,  viewName);
-    entry->viewType = viewType;
-    strcpy(entry->viewOID,  viewOID);
-    entry->next = viewConfigTable_head;
-    viewConfigTable_head = entry;
-    
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-       return NULL;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    // Query to check row count
-    if (mysql_query(&mysql, "SELECT COUNT(*) FROM snmpv3_view")) {
-        mysql_close(&mysql);
-        return NULL;
-    }
-    
-    res = mysql_store_result(&mysql);
-    if (res == NULL) {
-        mysql_close(&mysql);
-        return NULL;
-    }
-
-    // Fetch row count
-    row = mysql_fetch_row(res);
-    int row_count = atoi(row[0]);
-    mysql_free_result(res);
-
-    // Check the condition
-    if (row_count < 10) {
-        char query[512];
-        snprintf(query, sizeof(query),
-             "INSERT INTO snmpv3_view (id, name, type, oid) "
-             "VALUES (%ld, '%s', %ld, '%s') "
-             "ON DUPLICATE KEY UPDATE "
-             "name = VALUES(name), type = VALUES(type), oid = VALUES(oid);",
-              entry->viewConfigIndex, entry->viewName, entry->viewType, entry->viewOID);
-        if (mysql_query(&mysql, query)) {
-            mysql_close(&mysql); 
-            return NULL;
-        } 
-    }
-    return entry;
-}
-
-
-// remove a row from the table  
-void
-viewConfigTable_removeEntry( struct viewConfigTable_entry *entry ) {
-    struct viewConfigTable_entry *ptr, *prev;
-
-    if (!entry)
-        return;    // Nothing to remove  
-
-    for ( ptr  = viewConfigTable_head, prev = NULL;
-          ptr != NULL;
-          prev = ptr, ptr = ptr->next ) 
-    {
-        if ( ptr == entry )
-            break;
-    }
-    if ( !ptr )
-        return;    // Can't find it  
-    
-    MYSQL mysql;
-    
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         return;
-    }
-    mysql_query(&mysql, "use smart_db;");
-    
-    char query[100];
-    sprintf(query, "DELETE FROM snmpv3_view WHERE id=%ld", entry->viewConfigIndex);
-    if (mysql_query(&mysql, query)) {
-       mysql_close(&mysql); 
-       return;
-    } 
-    
-    if ( prev == NULL )
-        viewConfigTable_head = ptr->next;
-    else
-        prev->next = ptr->next;
-    
-    SNMP_FREE( entry );   // XXX - release any other internal resources  
-}
-
-
-// Example iterator hook routines - using 'get_next' to do most of the work  
-netsnmp_variable_list *
-viewConfigTable_get_first_data_point(void **my_loop_context,
-                          void **my_data_context,
-                          netsnmp_variable_list *put_index_data,
-                          netsnmp_iterator_info *mydata)
-{
-    *my_loop_context = viewConfigTable_head;
-    return viewConfigTable_get_next_data_point(my_loop_context, my_data_context,
-                                    put_index_data,  mydata );
-}
-
-netsnmp_variable_list *
-viewConfigTable_get_next_data_point(void **my_loop_context,
-                          void **my_data_context,
-                          netsnmp_variable_list *put_index_data,
-                          netsnmp_iterator_info *mydata)
-{
-    struct viewConfigTable_entry *entry = (struct viewConfigTable_entry *)*my_loop_context;
-    netsnmp_variable_list *idx = put_index_data;
-
-    if ( entry ) {
-        snmp_set_var_typed_integer( idx, ASN_INTEGER, entry->viewConfigIndex );
-        idx = idx->next_variable;
-        *my_data_context = (void *)entry;
-        *my_loop_context = (void *)entry->next;
-        return put_index_data;
-    } else {
-        return NULL;
-    }
-}
-
-
-// handles requests for the viewConfigTable table  
-int
-viewConfigTable_handler(
-    netsnmp_mib_handler               *handler,
-    netsnmp_handler_registration      *reginfo,
-    netsnmp_agent_request_info        *reqinfo,
-    netsnmp_request_info              *requests) {
-
-    netsnmp_request_info       *request;
-    netsnmp_table_request_info *table_info;
-    struct viewConfigTable_entry          *table_entry;
-    int ret;
-
-    DEBUGMSGTL(("rlh:handler", "Processing request (%d)\n", reqinfo->mode));
-
-    switch (reqinfo->mode) {
-         // Read-support (also covers GetNext requests)
-    case MODE_GET:
-        for (request=requests; request; request=request->next) {
-            table_entry = (struct viewConfigTable_entry *)
-                              netsnmp_extract_iterator_context(request);
-            table_info  =     netsnmp_extract_table_info(      request);
-    
-            switch (table_info->colnum) {
-            case COLUMN_VIEWCONFIGINDEX:
-                if ( !table_entry ) {
-                    netsnmp_set_request_error(reqinfo, request,
-                                              SNMP_NOSUCHINSTANCE);
-                    continue;
-                }
-                snmp_set_var_typed_integer( request->requestvb, ASN_INTEGER,
-                                            table_entry->viewConfigIndex);
-                break;
-            case COLUMN_VIEWNAME:
-                if ( !table_entry ) {
-                    netsnmp_set_request_error(reqinfo, request,
-                                              SNMP_NOSUCHINSTANCE);
-                    continue;
-                }
-                snmp_set_var_typed_value( request->requestvb, ASN_OCTET_STR,
-                                          table_entry->viewName,
-                                          table_entry->viewName_len);
-                break;
-            case COLUMN_VIEWTYPE:
-                if ( !table_entry ) {
-                    netsnmp_set_request_error(reqinfo, request,
-                                              SNMP_NOSUCHINSTANCE);
-                    continue;
-                }
-                snmp_set_var_typed_integer( request->requestvb, ASN_INTEGER,
-                                            table_entry->viewType);
-                break;
-            case COLUMN_VIEWOID:
-                if ( !table_entry ) {
-                    netsnmp_set_request_error(reqinfo, request,
-                                              SNMP_NOSUCHINSTANCE);
-                    continue;
-                }
-                snmp_set_var_typed_value( request->requestvb, ASN_OCTET_STR,
-                                          table_entry->viewOID,
-                                          table_entry->viewOID_len);
-                break;
-            case COLUMN_VIEWCONFIGTABLEROWSTATUS:
-                if ( !table_entry ) {
-                    netsnmp_set_request_error(reqinfo, request,
-                                              SNMP_NOSUCHINSTANCE);
-                    continue;
-                }
-                snmp_set_var_typed_integer( request->requestvb, ASN_INTEGER,
-                                            table_entry->viewConfigTableRowStatus);
-                break;
-            default:
-                netsnmp_set_request_error(reqinfo, request,
-                                          SNMP_NOSUCHOBJECT);
-                break;
-            }
-        }
-        break;
-
-         //Write-support
-    case MODE_SET_RESERVE1:
-        for (request=requests; request; request=request->next) {
-            table_entry = (struct viewConfigTable_entry *)
-                              netsnmp_extract_iterator_context(request);
-            table_info  =     netsnmp_extract_table_info(      request);
-    
-            switch (table_info->colnum) {
-            case COLUMN_VIEWCONFIGINDEX:
-                // or possibly 'netsnmp_check_vb_int_range'  
-                ret = netsnmp_check_vb_int( request->requestvb );
-                if ( ret != SNMP_ERR_NOERROR ) {
-                    netsnmp_set_request_error( reqinfo, request, ret );
-                    return SNMP_ERR_NOERROR;
-                }
-                break;
-            case COLUMN_VIEWNAME:
-	        // or possibly 'netsnmp_check_vb_type_and_size'  
-                ret = netsnmp_check_vb_type_and_max_size(
-                          request->requestvb, ASN_OCTET_STR, sizeof(table_entry->viewName));
-                if ( ret != SNMP_ERR_NOERROR ) {
-                    netsnmp_set_request_error( reqinfo, request, ret );
-                    return SNMP_ERR_NOERROR;
-                }
-                break;
-            case COLUMN_VIEWTYPE:
-                // or possibly 'netsnmp_check_vb_int_range'  
-                ret = netsnmp_check_vb_int( request->requestvb );
-                if ( ret != SNMP_ERR_NOERROR ) {
-                    netsnmp_set_request_error( reqinfo, request, ret );
-                    return SNMP_ERR_NOERROR;
-                }
-                break;
-            case COLUMN_VIEWOID:
-	        // or possibly 'netsnmp_check_vb_type_and_size'  
-                ret = netsnmp_check_vb_type_and_max_size(
-                          request->requestvb, ASN_OCTET_STR, sizeof(table_entry->viewOID));
-                if ( ret != SNMP_ERR_NOERROR ) {
-                    netsnmp_set_request_error( reqinfo, request, ret );
-                    return SNMP_ERR_NOERROR;
-                }
-                break;
-            case COLUMN_VIEWCONFIGTABLEROWSTATUS:
-                ret = netsnmp_check_vb_rowstatus(request->requestvb,
-                         (table_entry ? RS_ACTIVE : RS_NONEXISTENT ));
-                if ( ret != SNMP_ERR_NOERROR ) {
-                    netsnmp_set_request_error( reqinfo, request, ret );
-                    return SNMP_ERR_NOERROR;
-                }
-                break;
-            default:
-                netsnmp_set_request_error( reqinfo, request,
-                                           SNMP_ERR_NOTWRITABLE );
-                return SNMP_ERR_NOERROR;
-            }
-        }
-        break;
-        
-    case MODE_SET_RESERVE2:
-        break;
-        
-    case MODE_SET_FREE:
-        for (request=requests; request; request=request->next) {
-            table_entry = (struct viewConfigTable_entry *)
-                              netsnmp_extract_iterator_context(request);
-            table_info  =     netsnmp_extract_table_info(      request);
-    
-            switch (table_info->colnum) {
-            case COLUMN_VIEWCONFIGTABLEROWSTATUS:
-                switch (*request->requestvb->val.integer) {
-                case RS_CREATEANDGO:
-                case RS_CREATEANDWAIT:
-                    if (table_entry && !table_entry->valid) {
-                        viewConfigTable_removeEntry(table_entry);
-                    }
-                }
-            }
-        }
-        break;
-
-    case MODE_SET_ACTION:
-        for (request=requests; request; request=request->next) {
-            table_entry = (struct viewConfigTable_entry *)
-                              netsnmp_extract_iterator_context(request);
-            table_info  =     netsnmp_extract_table_info(      request);
-    
-            switch (table_info->colnum) {
-            case COLUMN_VIEWCONFIGINDEX:
-                //table_entry->old_viewConfigIndex = table_entry->viewConfigIndex;
-                table_entry->viewConfigIndex     = *request->requestvb->val.integer;
-                break;
-            case COLUMN_VIEWNAME:
-                //memcpy( table_entry->old_viewName,
-                //        table_entry->viewName,
-                //        sizeof(table_entry->viewName));
-                //table_entry->old_viewName_len =
-                //        table_entry->viewName_len;
-                memset( table_entry->viewName, 0,
-                        sizeof(table_entry->viewName));
-                memcpy( table_entry->viewName,
-                        request->requestvb->val.string,
-                        request->requestvb->val_len);
-                table_entry->viewName_len =
-                        request->requestvb->val_len;
-                break;
-            case COLUMN_VIEWTYPE:
-                //table_entry->old_viewType = table_entry->viewType;
-                table_entry->viewType     = *request->requestvb->val.integer;
-                break;
-            case COLUMN_VIEWOID:
-                //memcpy( table_entry->old_viewOID,
-                //        table_entry->viewOID,
-                //        sizeof(table_entry->viewOID));
-                //table_entry->old_viewOID_len =
-                //        table_entry->viewOID_len;
-                memset( table_entry->viewOID, 0,
-                        sizeof(table_entry->viewOID));
-                memcpy( table_entry->viewOID,
-                        request->requestvb->val.string,
-                        request->requestvb->val_len);
-                table_entry->viewOID_len =
-                        request->requestvb->val_len;
-                break;
-            }
-        }
-
-        break;
-
-    case MODE_SET_UNDO:
-        break;
-
-    case MODE_SET_COMMIT:
-        for (request=requests; request; request=request->next) {
-            table_entry = (struct viewConfigTable_entry *)
-                              netsnmp_extract_iterator_context(request);
-            table_info  =     netsnmp_extract_table_info(      request);
-    
-            switch (table_info->colnum) {
-            case COLUMN_VIEWCONFIGTABLEROWSTATUS:
-                switch (*request->requestvb->val.integer) {
-                case RS_CREATEANDGO:
-                    table_entry->valid = 1;
-                    // Fall-through  
-                case RS_ACTIVE:
-                    table_entry->viewConfigTableRowStatus = RS_ACTIVE;
-                    struct viewConfigTable_entry *table_row;
-                    table_row = viewConfigTable_createEntry(
-                               *table_info->indexes->val.integer,
-                               table_entry->viewName,
-                               table_entry->viewType,
-                               table_entry->viewOID
-                           );
-                    if (table_row) {
-                        netsnmp_insert_iterator_context( request, table_row );
-                    } else {
-                        netsnmp_set_request_error( reqinfo, request,
-                                                   SNMP_ERR_RESOURCEUNAVAILABLE );
-                        return SNMP_ERR_NOERROR;
-                    }
-                    break;
-
-                case RS_CREATEANDWAIT:
-                    table_entry->valid = 1;
-                    // Fall-through  
-                case RS_NOTINSERVICE:
-                    table_entry->viewConfigTableRowStatus = RS_NOTINSERVICE;
-                    break;
-
-                case RS_DESTROY:
-                    viewConfigTable_removeEntry(table_entry);
-                    break;
-                }
-            }
-        }
-        break;
-    }
-    return SNMP_ERR_NOERROR;
-}
-****/
-/****
-// Typical data structure for a row entry
-struct userConfigTable_entry {
-    // Column values  
-    long userConfigIndex;
-    //long old_userConfigIndex;
-    char usmUser[50];
-    size_t usmUser_len;
-    //char old_usmUser[50];
-    //size_t old_usmUser_len;
-    long accessControl;
-    //long old_accessControl;
-    long securityLevel;
-    //long old_securityLevel;
-    long authAlgorithm;
-    //long old_authAlgorithm;
-    char authPassword[250];
-    size_t authPassword_len;
-    //char old_authPassword[250];
-    //size_t old_authPassword_len;
-    long privacyAlgorithm;
-    //long old_privacyAlgorithm;
-    char privacyPassword[250];
-    size_t privacyPassword_len;
-    //char old_privacyPassword[250];
-    //size_t old_privacyPassword_len;
-    char viewArray[100];
-    size_t viewArray_len;
-    //char old_viewArray[100];
-    //size_t old_viewArray_len;
-    long userConfigTableRowStatus;
-
-    // Illustrate using a simple linked list
-    int   valid;
-    struct userConfigTable_entry *next;
-};
-
-struct userConfigTable_entry  *userConfigTable_head;
-
-// Initialize the userConfigTable table by defining its contents and how it's structured 
-void
-initialize_table_userConfigTable(void)
-{
-    const oid userConfigTable_oid[] = {1,3,6,1,4,1,38714,1,5,4,1};
-    const size_t userConfigTable_oid_len   = OID_LENGTH(userConfigTable_oid);
-    netsnmp_handler_registration    *reg;
-    netsnmp_iterator_info           *iinfo;
-    netsnmp_table_registration_info *table_info;
-
-    DEBUGMSGTL(("rlh:init", "initializing table userConfigTable\n"));
-
-    reg = netsnmp_create_handler_registration(
-              "userConfigTable",     userConfigTable_handler,
-              userConfigTable_oid, userConfigTable_oid_len,
-              HANDLER_CAN_RWRITE
-              );
-
-    table_info = SNMP_MALLOC_TYPEDEF( netsnmp_table_registration_info );
-    netsnmp_table_helper_add_indexes(table_info,
-                           ASN_INTEGER,  // index: userConfigIndex 
-                           0);
-    table_info->min_column = COLUMN_USERCONFIGINDEX;
-    table_info->max_column = COLUMN_USERCONFIGTABLEROWSTATUS;
-    
-    iinfo = SNMP_MALLOC_TYPEDEF( netsnmp_iterator_info );
-    iinfo->get_first_data_point = userConfigTable_get_first_data_point;
-    iinfo->get_next_data_point  = userConfigTable_get_next_data_point;
-    iinfo->table_reginfo        = table_info;
-    
-    netsnmp_register_table_iterator( reg, iinfo );
-
-    // Initialise the contents of the table here 
-    populate_userConfigTable();
-}
-
-void 
-populate_userConfigTable() {
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-    
-    struct userConfigTable_entry *entry = NULL;
-
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         return;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    if (mysql_query(&mysql, "SELECT * FROM snmpv3_user;")) {  
-        mysql_close(&mysql);
-        return;
-    }
-    
-    res = mysql_store_result(&mysql);
-    if (res == NULL) {
-        mysql_close(&mysql);
-        return;
-    }
-    
-    // Process rows and populate the table
-    while ((row = mysql_fetch_row(res)) != NULL) {
-        entry = SNMP_MALLOC_TYPEDEF(struct userConfigTable_entry);
-        if (entry == NULL) {
-            break;
-        }
-        entry->userConfigIndex = atoi(row[0]); // Convert viewConfigIndex to integer
-        strcpy(entry->usmUser, row[1]);
-        
-        entry->usmUser_len = strlen(entry->usmUser);
-        
-        entry->accessControl = atol(row[2]);
-        
-        entry->authAlgorithm = atol(row[3]);
-        
-        strcpy(entry->authPassword, row[4]);
-        
-        entry->authPassword_len = strlen(entry->authPassword);
-        
-        entry->privacyAlgorithm = atol(row[5]);
-        
-        strcpy(entry->privacyPassword, row[6]);
-        
-        entry->privacyPassword_len = strlen(entry->privacyPassword);
-        
-        entry->securityLevel = atol(row[7]);
-        
-        strcpy(entry->viewArray, row[8]);
-        
-        entry->viewArray_len = strlen(entry->viewArray);
-        
-        entry->userConfigTableRowStatus = RS_ACTIVE;
-        entry->valid = 1; // Set the entry as valid
-        // Insert the new entry into the linked list
-        entry->next = userConfigTable_head;
-        userConfigTable_head = entry;
-        entry = NULL; // Reset entry for next iteration
-    }
-    mysql_free_result(res);
-    mysql_close(&mysql);
-}
-
-
-
-// create a new row in the (unsorted) table 
-struct userConfigTable_entry *
-userConfigTable_createEntry(
-                 long  userConfigIndex,
-                 char  *usmUser,
-                 long accessControl,
-                 long authAlgorithm,
-                 char *authPassword,
-                 long privacyAlgorithm,
-                 char *privacyPassword,
-                 long securityLevel,
-                 char *viewArray
-                ) {
-    struct userConfigTable_entry *entry = NULL;
-
-    entry = SNMP_MALLOC_TYPEDEF(struct userConfigTable_entry);
-    if (!entry)
-        return NULL; // Memory allocation failed, return NULL
-
-    entry->userConfigIndex = userConfigIndex;
-    strcpy(entry->usmUser,usmUser);
-    entry->usmUser_len = strlen(usmUser);
-    entry->accessControl = accessControl;
-    entry->authAlgorithm = authAlgorithm;
-    strcpy(entry->authPassword, authPassword);
-    entry->authPassword_len = strlen(authPassword);
-    entry->privacyAlgorithm = privacyAlgorithm;
-    strcpy(entry->privacyPassword, privacyPassword);
-    entry->privacyPassword_len = strlen(privacyPassword);
-    entry->securityLevel = securityLevel;
-    strcpy(entry->viewArray, viewArray);
-    entry->viewArray_len = strlen(viewArray);
-    
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-       return NULL;
-    }
-    
-    mysql_query(&mysql, "use smart_db;");
-    
-    // Query to check row count
-    if (mysql_query(&mysql, "SELECT COUNT(*) FROM snmpv3_user")) {
-        mysql_close(&mysql);
-        return NULL;
-    }
-    
-    res = mysql_store_result(&mysql);
-    if (res == NULL) {
-        mysql_close(&mysql);
-        return NULL;
-    }
-
-    // Fetch row count
-    row = mysql_fetch_row(res);
-    int row_count = atoi(row[0]);
-    mysql_free_result(res);
-
-    // Check the condition
-    if (row_count < 10) {
-        char *query = (char *)malloc(2048 * sizeof(char));  // Dynamically allocate memory
-        sprintf(query, 
-              "INSERT INTO snmpv3_user "
-              "(id, user_name, acl, auth, auth_pass, priv, priv_pass, level, views) "
-              "VALUES (%ld, '%s', %ld, %ld, '%s', %ld, '%s', %ld, '%s') "
-              "ON DUPLICATE KEY UPDATE "
-              "user_name = VALUES(user_name), "
-              "acl = VALUES(acl), "
-              "auth = VALUES(auth), "
-              "auth_pass = VALUES(auth_pass), "
-              "priv = VALUES(priv), "
-              "priv_pass = VALUES(priv_pass), "
-              "level = VALUES(level), "
-              "views = VALUES(views);",
-              entry->userConfigIndex, 
-              entry->usmUser, 
-              entry->accessControl, 
-              entry->authAlgorithm,
-              entry->authPassword,
-              entry->privacyAlgorithm,
-              entry->privacyPassword,
-              entry->securityLevel,
-              entry->viewArray);
-        if (mysql_query(&mysql, query)) {
-            mysql_close(&mysql); 
-            free(query);
-            return NULL;
-        } 
-        free(query);
-        mysql_close(&mysql); 
-    }
-    
-    entry->next = userConfigTable_head;
-    userConfigTable_head = entry;
-    return entry;
-}
-
-// remove a row from the table 
-void
-userConfigTable_removeEntry( struct userConfigTable_entry *entry ) {
-    struct userConfigTable_entry *ptr, *prev;
-
-    if (!entry)
-        return;    // Nothing to remove 
-
-    for ( ptr  = userConfigTable_head, prev = NULL;
-          ptr != NULL;
-          prev = ptr, ptr = ptr->next ) {
-        if ( ptr == entry )
-            break;
-    }
-    if ( !ptr )
-        return;    // Can't find it
-    
-    MYSQL mysql;
-    
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-         return;
-    }
-    mysql_query(&mysql, "use smart_db;");
-    
-    char sql[100];
-    sprintf(sql, "DELETE FROM snmpv3_user WHERE id=%ld", entry->userConfigIndex);
-    mysql_query(&mysql, sql);
-    mysql_close(&mysql);
-
-    if ( prev == NULL )
-        userConfigTable_head = ptr->next;
-    else
-        prev->next = ptr->next;
-
-    SNMP_FREE( entry );   // XXX - release any other internal resources
-}
-
-
-// Example iterator hook routines - using 'get_next' to do most of the work 
-netsnmp_variable_list *
-userConfigTable_get_first_data_point(void **my_loop_context,
-                          void **my_data_context,
-                          netsnmp_variable_list *put_index_data,
-                          netsnmp_iterator_info *mydata)
-{
-    *my_loop_context = userConfigTable_head;
-    return userConfigTable_get_next_data_point(my_loop_context, my_data_context,
-                                    put_index_data,  mydata );
-}
-
-netsnmp_variable_list *
-userConfigTable_get_next_data_point(void **my_loop_context,
-                          void **my_data_context,
-                          netsnmp_variable_list *put_index_data,
-                          netsnmp_iterator_info *mydata)
-{
-    struct userConfigTable_entry *entry = (struct userConfigTable_entry *)*my_loop_context;
-    netsnmp_variable_list *idx = put_index_data;
-
-    if ( entry ) {
-        snmp_set_var_typed_integer( idx, ASN_INTEGER, entry->userConfigIndex );
-        idx = idx->next_variable;
-        *my_data_context = (void *)entry;
-        *my_loop_context = (void *)entry->next;
-        return put_index_data;
-    } else {
-        return NULL;
-    }
-}
-
-
-// handles requests for the userConfigTable table
-int
-userConfigTable_handler(
-    netsnmp_mib_handler               *handler,
-    netsnmp_handler_registration      *reginfo,
-    netsnmp_agent_request_info        *reqinfo,
-    netsnmp_request_info              *requests) {
-
-    netsnmp_request_info       *request;
-    netsnmp_table_request_info *table_info;
-    struct userConfigTable_entry          *table_entry;
-    struct userConfigTable_entry   *table_row;
-    
-    int ret;
-
-    DEBUGMSGTL(("rlh:handler", "Processing request (%d)\n", reqinfo->mode));
-
-    switch (reqinfo->mode) {
-         // Read-support (also covers GetNext requests)
-    case MODE_GET:
-        for (request=requests; request; request=request->next) {
-            table_entry = (struct userConfigTable_entry *)
-                              netsnmp_extract_iterator_context(request);
-            table_info  =     netsnmp_extract_table_info(      request);
-    
-            switch (table_info->colnum) {
-            case COLUMN_USERCONFIGINDEX:
-                if ( !table_entry ) {
-                    netsnmp_set_request_error(reqinfo, request,
-                                              SNMP_NOSUCHINSTANCE);
-                    continue;
-                }
-                snmp_set_var_typed_integer( request->requestvb, ASN_INTEGER,
-                                            table_entry->userConfigIndex);
-                break;
-            case COLUMN_USMUSER:
-                if ( !table_entry ) {
-                    netsnmp_set_request_error(reqinfo, request,
-                                              SNMP_NOSUCHINSTANCE);
-                    continue;
-                }
-                snmp_set_var_typed_value( request->requestvb, ASN_OCTET_STR,
-                                          table_entry->usmUser,
-                                          table_entry->usmUser_len);
-                break;
-            case COLUMN_ACCESSCONTROL:
-                if ( !table_entry ) {
-                    netsnmp_set_request_error(reqinfo, request,
-                                              SNMP_NOSUCHINSTANCE);
-                    continue;
-                }
-                snmp_set_var_typed_integer( request->requestvb, ASN_INTEGER,
-                                            table_entry->accessControl);
-                break;
-            case COLUMN_SECURITYLEVEL:
-                if ( !table_entry ) {
-                    netsnmp_set_request_error(reqinfo, request,
-                                              SNMP_NOSUCHINSTANCE);
-                    continue;
-                }
-                snmp_set_var_typed_integer( request->requestvb, ASN_INTEGER,
-                                            table_entry->securityLevel);
-                break;
-            case COLUMN_AUTHALGORITHM:
-                if ( !table_entry ) {
-                    netsnmp_set_request_error(reqinfo, request,
-                                              SNMP_NOSUCHINSTANCE);
-                    continue;
-                }
-                snmp_set_var_typed_integer( request->requestvb, ASN_INTEGER,
-                                            table_entry->authAlgorithm);
-                break;
-            case COLUMN_AUTHPASSWORD:
-                if ( !table_entry ) {
-                    netsnmp_set_request_error(reqinfo, request,
-                                              SNMP_NOSUCHINSTANCE);
-                    continue;
-                }
-                snmp_set_var_typed_value( request->requestvb, ASN_OCTET_STR,
-                                          table_entry->authPassword,
-                                          table_entry->authPassword_len);
-                break;
-            case COLUMN_PRIVACYALGORITHM:
-                if ( !table_entry ) {
-                    netsnmp_set_request_error(reqinfo, request,
-                                              SNMP_NOSUCHINSTANCE);
-                    continue;
-                }
-                snmp_set_var_typed_integer( request->requestvb, ASN_INTEGER,
-                                            table_entry->privacyAlgorithm);
-                break;
-            case COLUMN_PRIVACYPASSWORD:
-                if ( !table_entry ) {
-                    netsnmp_set_request_error(reqinfo, request,
-                                              SNMP_NOSUCHINSTANCE);
-                    continue;
-                }
-                snmp_set_var_typed_value( request->requestvb, ASN_OCTET_STR,
-                                          table_entry->privacyPassword,
-                                          table_entry->privacyPassword_len);
-                break;
-            case COLUMN_VIEWARRAY:
-                if ( !table_entry ) {
-                    netsnmp_set_request_error(reqinfo, request,
-                                              SNMP_NOSUCHINSTANCE);
-                    continue;
-                }
-                snmp_set_var_typed_value( request->requestvb, ASN_OCTET_STR,
-                                          table_entry->viewArray,
-                                          table_entry->viewArray_len);
-                break;
-            case COLUMN_USERCONFIGTABLEROWSTATUS:
-                if ( !table_entry ) {
-                    netsnmp_set_request_error(reqinfo, request,
-                                              SNMP_NOSUCHINSTANCE);
-                    continue;
-                }
-                snmp_set_var_typed_integer( request->requestvb, ASN_INTEGER,
-                                            table_entry->userConfigTableRowStatus);
-                break;
-            default:
-                netsnmp_set_request_error(reqinfo, request,
-                                          SNMP_NOSUCHOBJECT);
-                break;
-            }
-        }
-        break;
-
-         // Write-support
-    case MODE_SET_RESERVE1:
-        for (request=requests; request; request=request->next) {
-            table_entry = (struct userConfigTable_entry *)
-                              netsnmp_extract_iterator_context(request);
-            table_info  =     netsnmp_extract_table_info(      request);
-    
-            switch (table_info->colnum) {
-            case COLUMN_USERCONFIGINDEX:
-                // or possibly 'netsnmp_check_vb_int_range' 
-                ret = netsnmp_check_vb_int( request->requestvb );
-                if ( ret != SNMP_ERR_NOERROR ) {
-                    netsnmp_set_request_error( reqinfo, request, ret );
-                    return SNMP_ERR_NOERROR;
-                }
-                break;
-            case COLUMN_USMUSER:
-	        // or possibly 'netsnmp_check_vb_type_and_size'
-                ret = netsnmp_check_vb_type_and_max_size(
-                          request->requestvb, ASN_OCTET_STR, sizeof(table_entry->usmUser));
-                if ( ret != SNMP_ERR_NOERROR ) {
-                    netsnmp_set_request_error( reqinfo, request, ret );
-                    return SNMP_ERR_NOERROR;
-                }
-                break;
-            case COLUMN_ACCESSCONTROL:
-                // or possibly 'netsnmp_check_vb_int_range'
-                ret = netsnmp_check_vb_int( request->requestvb );
-                if ( ret != SNMP_ERR_NOERROR ) {
-                    netsnmp_set_request_error( reqinfo, request, ret );
-                    return SNMP_ERR_NOERROR;
-                }
-                break;
-            case COLUMN_SECURITYLEVEL:
-                // or possibly 'netsnmp_check_vb_int_range'
-                ret = netsnmp_check_vb_int( request->requestvb );
-                if ( ret != SNMP_ERR_NOERROR ) {
-                    netsnmp_set_request_error( reqinfo, request, ret );
-                    return SNMP_ERR_NOERROR;
-                }
-                break;
-            case COLUMN_AUTHALGORITHM:
-                // or possibly 'netsnmp_check_vb_int_range' 
-                ret = netsnmp_check_vb_int( request->requestvb );
-                if ( ret != SNMP_ERR_NOERROR ) {
-                    netsnmp_set_request_error( reqinfo, request, ret );
-                    return SNMP_ERR_NOERROR;
-                }
-                break;
-            case COLUMN_AUTHPASSWORD:
-	        // or possibly 'netsnmp_check_vb_type_and_size' 
-                ret = netsnmp_check_vb_type_and_max_size(
-                          request->requestvb, ASN_OCTET_STR, sizeof(table_entry->authPassword));
-                if ( ret != SNMP_ERR_NOERROR ) {
-                    netsnmp_set_request_error( reqinfo, request, ret );
-                    return SNMP_ERR_NOERROR;
-                }
-                break;
-            case COLUMN_PRIVACYALGORITHM:
-               // or possibly 'netsnmp_check_vb_int_range' 
-                ret = netsnmp_check_vb_int( request->requestvb );
-                if ( ret != SNMP_ERR_NOERROR ) {
-                    netsnmp_set_request_error( reqinfo, request, ret );
-                    return SNMP_ERR_NOERROR;
-                }
-                break;
-            case COLUMN_PRIVACYPASSWORD:
-	        // or possibly 'netsnmp_check_vb_type_and_size' 
-                ret = netsnmp_check_vb_type_and_max_size(
-                          request->requestvb, ASN_OCTET_STR, sizeof(table_entry->privacyPassword));
-                if ( ret != SNMP_ERR_NOERROR ) {
-                    netsnmp_set_request_error( reqinfo, request, ret );
-                    return SNMP_ERR_NOERROR;
-                }
-                break;
-            case COLUMN_VIEWARRAY:
-	        // or possibly 'netsnmp_check_vb_type_and_size' 
-                ret = netsnmp_check_vb_type_and_max_size(
-                          request->requestvb, ASN_OCTET_STR, sizeof(table_entry->viewArray));
-                if ( ret != SNMP_ERR_NOERROR ) {
-                    netsnmp_set_request_error( reqinfo, request, ret );
-                    return SNMP_ERR_NOERROR;
-                }
-                break;
-            case COLUMN_USERCONFIGTABLEROWSTATUS:
-                ret = netsnmp_check_vb_rowstatus(request->requestvb,
-                         (table_entry ? RS_ACTIVE : RS_NONEXISTENT ));
-                if ( ret != SNMP_ERR_NOERROR ) {
-                    netsnmp_set_request_error( reqinfo, request, ret );
-                    return SNMP_ERR_NOERROR;
-                }
-                break;
-            default:
-                netsnmp_set_request_error( reqinfo, request,
-                                           SNMP_ERR_NOTWRITABLE );
-                return SNMP_ERR_NOERROR;
-            }
-        }
-        break;
-
-    case MODE_SET_RESERVE2:
-        break;
-
-    case MODE_SET_FREE:
-        for (request=requests; request; request=request->next) {
-            table_entry = (struct userConfigTable_entry *)
-                              netsnmp_extract_iterator_context(request);
-            table_info  =     netsnmp_extract_table_info(      request);
-    
-            switch (table_info->colnum) {
-            case COLUMN_USERCONFIGTABLEROWSTATUS:
-                switch (*request->requestvb->val.integer) {
-                case RS_CREATEANDGO:
-                case RS_CREATEANDWAIT:
-                    if (table_entry && !table_entry->valid) {
-                        userConfigTable_removeEntry(table_entry);
-                    }
-                }
-            }
-        }
-        break;
-
-    case MODE_SET_ACTION:
-        for (request=requests; request; request=request->next) {
-            table_entry = (struct userConfigTable_entry *)
-                              netsnmp_extract_iterator_context(request);
-            table_info  =     netsnmp_extract_table_info(      request);
-    
-            switch (table_info->colnum) {
-            case COLUMN_USERCONFIGINDEX:
-                //table_entry->old_userConfigIndex = table_entry->userConfigIndex;
-                table_entry->userConfigIndex     = *request->requestvb->val.integer;
-                break;
-            case COLUMN_USMUSER:
-                //memcpy( table_entry->old_usmUser,
-                //        table_entry->usmUser,
-                //        sizeof(table_entry->usmUser));
-                //table_entry->old_usmUser_len =
-                //        table_entry->usmUser_len;
-                memset( table_entry->usmUser, 0,
-                        sizeof(table_entry->usmUser));
-                memcpy( table_entry->usmUser,
-                        request->requestvb->val.string,
-                        request->requestvb->val_len);
-                table_entry->usmUser_len =
-                        request->requestvb->val_len;
-                break;
-            case COLUMN_ACCESSCONTROL:
-                //table_entry->old_accessControl = table_entry->accessControl;
-                table_entry->accessControl     = *request->requestvb->val.integer;
-                break;
-            case COLUMN_SECURITYLEVEL:
-                //table_entry->old_securityLevel = table_entry->securityLevel;
-                table_entry->securityLevel     = *request->requestvb->val.integer;
-                break;
-            case COLUMN_AUTHALGORITHM:
-                //table_entry->old_authAlgorithm = table_entry->authAlgorithm;
-                table_entry->authAlgorithm     = *request->requestvb->val.integer;
-                break;
-            case COLUMN_AUTHPASSWORD:
-                //memcpy( table_entry->old_authPassword,
-                //        table_entry->authPassword,
-                //        sizeof(table_entry->authPassword));
-                //table_entry->old_authPassword_len =
-                //        table_entry->authPassword_len;
-                memset( table_entry->authPassword, 0,
-                        sizeof(table_entry->authPassword));
-                memcpy( table_entry->authPassword,
-                        request->requestvb->val.string,
-                        request->requestvb->val_len);
-                table_entry->authPassword_len =
-                        request->requestvb->val_len;
-                break;
-            case COLUMN_PRIVACYALGORITHM:
-                //table_entry->old_privacyAlgorithm = table_entry->privacyAlgorithm;
-                table_entry->privacyAlgorithm     = *request->requestvb->val.integer;
-                break;
-            case COLUMN_PRIVACYPASSWORD:
-                //memcpy( table_entry->old_privacyPassword,
-                //        table_entry->privacyPassword,
-                //        sizeof(table_entry->privacyPassword));
-                //table_entry->old_privacyPassword_len =
-                //        table_entry->privacyPassword_len;
-                memset( table_entry->privacyPassword, 0,
-                        sizeof(table_entry->privacyPassword));
-                memcpy( table_entry->privacyPassword,
-                        request->requestvb->val.string,
-                        request->requestvb->val_len);
-                table_entry->privacyPassword_len =
-                        request->requestvb->val_len;
-                break;
-            case COLUMN_VIEWARRAY:
-                //memcpy( table_entry->old_viewArray,
-                //        table_entry->viewArray,
-                //        sizeof(table_entry->viewArray));
-                //table_entry->old_viewArray_len =
-                //        table_entry->viewArray_len;
-                memset( table_entry->viewArray, 0,
-                        sizeof(table_entry->viewArray));
-                memcpy( table_entry->viewArray,
-                        request->requestvb->val.string,
-                        request->requestvb->val_len);
-                table_entry->viewArray_len =
-                        request->requestvb->val_len;
-                break;
-            }
-        }
-        break;
-
-    case MODE_SET_UNDO:
-        break;
-
-    case MODE_SET_COMMIT:
-        for (request=requests; request; request=request->next) {
-            table_entry = (struct userConfigTable_entry *)
-                              netsnmp_extract_iterator_context(request);
-            table_info  =     netsnmp_extract_table_info(      request);
-    
-            switch (table_info->colnum) {
-            case COLUMN_USERCONFIGTABLEROWSTATUS:
-                switch (*request->requestvb->val.integer) {
-                case RS_CREATEANDGO:
-                    table_entry->valid = 1;
-                    // Fall-through 
-                case RS_ACTIVE:
-                    table_entry->userConfigTableRowStatus = RS_ACTIVE;
-                    table_row = userConfigTable_createEntry(
-                               *table_info->indexes->val.integer,
-                               table_entry->usmUser,
-                               table_entry->accessControl,
-                               table_entry->authAlgorithm,
-                               table_entry->authPassword,
-                               table_entry->privacyAlgorithm,
-                               table_entry->privacyPassword,
-                               table_entry->securityLevel,
-                               table_entry->viewArray
-                           );
-                    if (table_row) {
-                        netsnmp_insert_iterator_context( request, table_row );
-                    } else {
-                        netsnmp_set_request_error( reqinfo, request,
-                                                   SNMP_ERR_RESOURCEUNAVAILABLE );
-                        return SNMP_ERR_NOERROR;
-                    }
-                    break;
-                    
-                    break;
-
-                case RS_CREATEANDWAIT:
-                    table_entry->valid = 1;
-                    // Fall-through 
-                case RS_NOTINSERVICE:
-                    table_entry->userConfigTableRowStatus = RS_NOTINSERVICE;
-                    break;
-
-                case RS_DESTROY:
-                    userConfigTable_removeEntry(table_entry);
-                }
-            }
-        }
-        break;
-    }
-    return SNMP_ERR_NOERROR;
-}
-*****/
 int
 handle_trapServer1Address(netsnmp_mib_handler *handler,
                           netsnmp_handler_registration *reginfo,
@@ -9814,7 +8579,7 @@ handle_trapServer1Address(netsnmp_mib_handler *handler,
             }
             memcpy(server, requests->requestvb->buf, requests->requestvb->val_len);
             server[requests->requestvb->val_len] = 0;
-            sprintf(sql_w, "update trap set server1='%s';", server);
+            snprintf(sql_w, sizeof(sql_w), "update trap set server1='%s';", server);
             flag = mysql_query(&mysql,sql_w);
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
@@ -9910,7 +8675,7 @@ handle_trapServer1Port(netsnmp_mib_handler *handler,
                 ret = SNMP_ERR_WRONGVALUE;
                 break;
             }
-            sprintf(sql_w, "update trap set port1=%d;", value);
+            snprintf(sql_w, sizeof(sql_w), "update trap set port1=%d;", value);
             flag = mysql_query(&mysql,sql_w);
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
@@ -10009,7 +8774,7 @@ handle_trapServer2Address(netsnmp_mib_handler *handler,
             }
             memcpy(server, requests->requestvb->buf, requests->requestvb->val_len);
             server[requests->requestvb->val_len] = 0;
-            sprintf(sql_w, "update trap set server2='%s';", server);
+            snprintf(sql_w, sizeof(sql_w), "update trap set server2='%s';", server);
             flag = mysql_query(&mysql,sql_w);
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
@@ -10105,7 +8870,7 @@ handle_trapServer2Port(netsnmp_mib_handler *handler,
                 ret = SNMP_ERR_WRONGVALUE;
                 break;
             }
-            sprintf(sql_w, "update trap set port2=%d;", value);
+            snprintf(sql_w, sizeof(sql_w), "update trap set port2=%d;", value);
             flag = mysql_query(&mysql,sql_w);
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
@@ -10202,7 +8967,7 @@ handle_trapEnableSNMPv2(netsnmp_mib_handler *handler,
                 break;
             }
             
-              sprintf(sql_w, "update trap set snmpv2=%d;", value);
+              snprintf(sql_w, sizeof(sql_w), "update trap set snmpv2=%d;", value);
                   flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -10300,7 +9065,7 @@ handle_trapEnableSNMPv3(netsnmp_mib_handler *handler,
                 break;
             }
             
-              sprintf(sql_w, "update trap set snmpv3=%d;", value);
+              snprintf(sql_w, sizeof(sql_w), "update trap set snmpv3=%d;", value);
                   flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -10401,7 +9166,7 @@ handle_trapsnmpv2Community1(netsnmp_mib_handler *handler,
             
             memcpy(comm, requests->requestvb->buf, requests->requestvb->val_len);
             comm[requests->requestvb->val_len] = 0;
-            sprintf(sql_w, "update trap set comm1='%s';", comm);
+            snprintf(sql_w, sizeof(sql_w), "update trap set comm1='%s';", comm);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -10500,7 +9265,7 @@ handle_trapsnmpv2Community2(netsnmp_mib_handler *handler,
             
             memcpy(comm, requests->requestvb->buf, requests->requestvb->val_len);
             comm[requests->requestvb->val_len] = 0;
-            sprintf(sql_w, "update trap set comm2='%s';", comm);
+            snprintf(sql_w, sizeof(sql_w), "update trap set comm2='%s';", comm);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -10601,7 +9366,7 @@ handle_trapv3ServerAddress(netsnmp_mib_handler *handler,
             }
             memcpy(server, requests->requestvb->buf, requests->requestvb->val_len);
             server[requests->requestvb->val_len] = 0;
-            sprintf(sql_w, "update trap set trapv3server='%s';", server);
+            snprintf(sql_w, sizeof(sql_w), "update trap set trapv3server='%s';", server);
             flag = mysql_query(&mysql,sql_w);
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
@@ -10697,7 +9462,7 @@ handle_trapv3ServerPort(netsnmp_mib_handler *handler,
                 ret = SNMP_ERR_WRONGVALUE;
                 break;
             }
-            sprintf(sql_w, "update trap set trapv3port=%d;", value);
+            snprintf(sql_w, sizeof(sql_w), "update trap set trapv3port=%d;", value);
             flag = mysql_query(&mysql,sql_w);
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
@@ -10794,7 +9559,7 @@ handle_trapusmUser(netsnmp_mib_handler *handler,
             
             memcpy(usm, requests->requestvb->buf, requests->requestvb->val_len);
             usm[requests->requestvb->val_len] = 0;
-            sprintf(sql_w, "update trap set usm='%s';", usm);
+            snprintf(sql_w, sizeof(sql_w), "update trap set usm='%s';", usm);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -10892,7 +9657,7 @@ handle_trapsecurityLevel(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "update trap set sec_lev=%d;", value);
+            snprintf(sql_w, sizeof(sql_w), "update trap set sec_lev=%d;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -10986,7 +9751,7 @@ handle_trapauthAlgorithm(netsnmp_mib_handler *handler,
                 ret = SNMP_ERR_WRONGVALUE;
                 break;
             }
-            sprintf(sql_w, "update trap set auth=%d;", value);
+            snprintf(sql_w, sizeof(sql_w), "update trap set auth=%d;", value);
             flag = mysql_query(&mysql,sql_w);
             
             if (flag) {
@@ -11081,7 +9846,7 @@ handle_trapauthPassword(netsnmp_mib_handler *handler,
             memcpy(password, requests->requestvb->buf, requests->requestvb->val_len);
             password[requests->requestvb->val_len] = 0;
             
-              sprintf(sql_w, "update trap set auth_pass='%s';", password);
+              snprintf(sql_w, sizeof(sql_w), "update trap set auth_pass='%s';", password);
                   flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -11178,7 +9943,7 @@ handle_trapprivacyAlgorithm(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "update trap set privacy=%d;", value);
+            snprintf(sql_w, sizeof(sql_w), "update trap set privacy=%d;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -11271,7 +10036,7 @@ handle_trapprivacyPassword(netsnmp_mib_handler *handler,
             
             memcpy(password, requests->requestvb->buf, requests->requestvb->val_len);
             password[requests->requestvb->val_len] = 0;
-            sprintf(sql_w, "update trap set pri_pass='%s';", password);
+            snprintf(sql_w, sizeof(sql_w), "update trap set pri_pass='%s';", password);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -11363,7 +10128,7 @@ handle_trapEngineID(netsnmp_mib_handler *handler,
             
             memcpy(engineid, requests->requestvb->buf, requests->requestvb->val_len);
             engineid[requests->requestvb->val_len] = 0;
-            sprintf(sql_w, "update trap set engineid='%s';", engineid);
+            snprintf(sql_w, sizeof(sql_w), "update trap set engineid='%s';", engineid);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -11572,7 +10337,7 @@ handle_trapReceiverEnable(netsnmp_mib_handler *handler,
                 ret = SNMP_ERR_WRONGVALUE;
                 break;
             }
-            sprintf(sql_w, "update trap_alarm set enable=%d;", value);
+            snprintf(sql_w, sizeof(sql_w), "update trap_alarm set enable=%d;", value);
             flag = mysql_query(&mysql,sql_w);
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
@@ -11660,7 +10425,7 @@ handle_trapReceiverTCPUDP(netsnmp_mib_handler *handler,
                 ret = SNMP_ERR_WRONGVALUE;
                 break;
             }
-            sprintf(sql_w, "update trap_alarm set tcp_udp=%d;", value);
+            snprintf(sql_w, sizeof(sql_w), "update trap_alarm set tcp_udp=%d;", value);
             flag = mysql_query(&mysql,sql_w);
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
@@ -11748,7 +10513,7 @@ handle_trapReceiverPort(netsnmp_mib_handler *handler,
                 ret = SNMP_ERR_WRONGVALUE;
                 break;
             }
-            sprintf(sql_w, "update trap_alarm set port=%d;", value);
+            snprintf(sql_w, sizeof(sql_w), "update trap_alarm set port=%d;", value);
             flag = mysql_query(&mysql,sql_w);
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
@@ -11836,7 +10601,7 @@ handle_trapReceiverSNMPv1v2cEnable(netsnmp_mib_handler *handler,
                 ret = SNMP_ERR_WRONGVALUE;
                 break;
             }
-            sprintf(sql_w, "update trap_alarm set enable_v2=%d;", value);
+            snprintf(sql_w, sizeof(sql_w), "update trap_alarm set enable_v2=%d;", value);
             flag = mysql_query(&mysql,sql_w);
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
@@ -11924,7 +10689,7 @@ handle_trapReceiverSNMPv1v2cCommunity(netsnmp_mib_handler *handler,
             
             memcpy(comm, requests->requestvb->buf, requests->requestvb->val_len);
             comm[requests->requestvb->val_len] = 0;
-            sprintf(sql_w, "update trap_alarm set community='%s';", comm);
+            snprintf(sql_w, sizeof(sql_w), "update trap_alarm set community='%s';", comm);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -12012,7 +10777,7 @@ handle_trapReceiverSNMPv3Enable(netsnmp_mib_handler *handler,
                 ret = SNMP_ERR_WRONGVALUE;
                 break;
             }
-            sprintf(sql_w, "update trap_alarm set enable_v3=%d;", value);
+            snprintf(sql_w, sizeof(sql_w), "update trap_alarm set enable_v3=%d;", value);
             flag = mysql_query(&mysql,sql_w);
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
@@ -12109,7 +10874,7 @@ handle_trapReceiverSNMPv3Username(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm SET username='%s';", name);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm SET username='%s';", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -12193,7 +10958,7 @@ handle_trapReceiverSNMPv3SecurityLevel(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "UPDATE trap_alarm SET security_level=%d", value);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm SET security_level=%d", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -12280,7 +11045,7 @@ handle_trapReceiverSNMPv3Auth(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "UPDATE trap_alarm SET auth=%d", value);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm SET auth=%d", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -12378,7 +11143,7 @@ handle_trapReceiverSNMPv3AuthPassword(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm SET auth_psw='%s'", name);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm SET auth_psw='%s'", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -12465,7 +11230,7 @@ handle_trapReceiverSNMPv3Priv(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "UPDATE trap_alarm SET priv=%d", value);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm SET priv=%d", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -12563,7 +11328,7 @@ handle_trapReceiverSNMPv3PrivPassword(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm SET priv_psw='%s'", name);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm SET priv_psw='%s'", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -12652,7 +11417,7 @@ handle_trapReceiverSNMPv3EngineID(netsnmp_mib_handler *handler,
             
             memcpy(engineid, requests->requestvb->buf, requests->requestvb->val_len);
             engineid[requests->requestvb->val_len] = 0;
-            sprintf(sql_w, "update trap set engineid='%s';", engineid);
+            snprintf(sql_w, sizeof(sql_w), "update trap set engineid='%s';", engineid);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -12750,7 +11515,7 @@ handle_trapReceiverExecConfig(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "update updated set trap_receiver=%d;", value);
+            snprintf(sql_w, sizeof(sql_w), "update updated set trap_receiver=%d;", value);
             flag = mysql_query(&mysql,sql_w);
                  
             if (flag) {
@@ -12845,7 +11610,7 @@ handle_dnpv3enable(netsnmp_mib_handler *handler,
                 ret = SNMP_ERR_WRONGVALUE;
                 break;
             }
-            sprintf(sql_w, "update dnp set link=%d;", value);
+            snprintf(sql_w, sizeof(sql_w), "update dnp set link=%d;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -12942,7 +11707,7 @@ handle_dnpv3Port(netsnmp_mib_handler *handler,
                 break;
             }
             
-                  sprintf(sql_w, "update dnp set dnp_port=%d;", value);
+                  snprintf(sql_w, sizeof(sql_w), "update dnp set dnp_port=%d;", value);
                   flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -13038,7 +11803,7 @@ handle_encryption(netsnmp_mib_handler *handler,
                 break;
             }
             
-                  sprintf(sql_w, "update dnp set crypto=%d;", value);
+                  snprintf(sql_w, sizeof(sql_w), "update dnp set crypto=%d;", value);
                   flag = mysql_query(&mysql,sql_w);
                         
             if (flag) {
@@ -13134,7 +11899,7 @@ handle_localAddress(netsnmp_mib_handler *handler,
                 break;
             }
             
-                  sprintf(sql_w, "update dnp set src_addr=%d;", value);
+                  snprintf(sql_w, sizeof(sql_w), "update dnp set src_addr=%d;", value);
                   flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -13231,7 +11996,7 @@ handle_remoteAddress(netsnmp_mib_handler *handler,
                 ret = SNMP_ERR_WRONGVALUE;
                 break;
             }
-            sprintf(sql_w, "update dnp set dst_addr=%d;", value);
+            snprintf(sql_w, sizeof(sql_w), "update dnp set dst_addr=%d;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -13327,7 +12092,7 @@ handle_sendUnsolicitedMessages(netsnmp_mib_handler *handler,
                 ret = SNMP_ERR_WRONGVALUE;
                 break;
             }
-            sprintf(sql_w, "update dnp set unsolicited=%d;", value);
+            snprintf(sql_w, sizeof(sql_w), "update dnp set unsolicited=%d;", value);
             flag = mysql_query(&mysql,sql_w);
                         
             if (flag) {
@@ -13421,7 +12186,7 @@ handle_responseTimeout(netsnmp_mib_handler *handler,
                 ret = SNMP_ERR_WRONGVALUE;
                 break;
             }
-            sprintf(sql_w, "update dnp set dst_addr=%d;", value);
+            snprintf(sql_w, sizeof(sql_w), "update dnp set dst_addr=%d;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -13518,7 +12283,7 @@ handle_dnpv3ExecConfig(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "update updated set dnp=%d;", value);
+            snprintf(sql_w, sizeof(sql_w), "update updated set dnp=%d;", value);
             flag = mysql_query(&mysql,sql_w);
                         
             if (flag) {
@@ -13616,7 +12381,7 @@ handle_enableModbusTCP(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "update modbus_conf set modbus=%d;", value);
+            snprintf(sql_w, sizeof(sql_w), "update modbus_conf set modbus=%d;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -13709,7 +12474,7 @@ handle_modbusPort(netsnmp_mib_handler *handler,
                 ret = SNMP_ERR_WRONGVALUE;
                 break;
             }
-            sprintf(sql_w, "update modbus_conf set modbus_port=%d;", value);
+            snprintf(sql_w, sizeof(sql_w), "update modbus_conf set modbus_port=%d;", value);
             flag = mysql_query(&mysql,sql_w);
             if (flag) {
                     netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
@@ -13805,7 +12570,7 @@ handle_coilAddress(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "update modbus_func_conf set f5_addr=%d;", value);
+            snprintf(sql_w, sizeof(sql_w), "update modbus_func_conf set f5_addr=%d;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -13900,7 +12665,7 @@ handle_holdingRegistersAddress(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "update modbus_func_conf set f6_addr=%d;", value);
+            snprintf(sql_w, sizeof(sql_w), "update modbus_func_conf set f6_addr=%d;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -13997,7 +12762,7 @@ handle_modbusExecConfig(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "update updated set modbus=%d;", value);
+            snprintf(sql_w, sizeof(sql_w), "update updated set modbus=%d;", value);
             flag = mysql_query(&mysql,sql_w);
                         
             if (flag) {
@@ -14089,7 +12854,7 @@ handle_enableMqttBroker(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "UPDATE mqtt_broker SET  enable_broker=%d;", value);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE mqtt_broker SET  enable_broker=%d;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -14170,7 +12935,7 @@ handle_mqttBrokerPort(netsnmp_mib_handler *handler,
 
         case MODE_SET_ACTION:
             value = *(requests->requestvb->val.integer);
-            sprintf(sql_w, "UPDATE mqtt_broker SET port=%d;", value);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE mqtt_broker SET port=%d;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -14251,7 +13016,7 @@ handle_brokerMaxConnections(netsnmp_mib_handler *handler,
 
         case MODE_SET_ACTION:
             value = *(requests->requestvb->val.integer);
-            sprintf(sql_w, "UPDATE mqtt_broker SET max_connections=%d;", value);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE mqtt_broker SET max_connections=%d;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -14339,7 +13104,7 @@ handle_enableAllowAnonymous(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "UPDATE mqtt_broker SET allow_anonymous=%d;", value);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE mqtt_broker SET allow_anonymous=%d;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -14603,7 +13368,7 @@ handle_enableBrokerTls(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "UPDATE mqtt_broker SET enable_mqtt_tls=%d;", value);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE mqtt_broker SET enable_mqtt_tls=%d;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -14691,7 +13456,7 @@ handle_mqttBrokerExecConfig(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "UPDATE updated SET mqtt_broker=%d;", value);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE updated SET mqtt_broker=%d;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -14779,7 +13544,7 @@ handle_enableMqttSubscriber(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "UPDATE mqtt_sub_conf SET enable=%d;", value);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE mqtt_sub_conf SET enable=%d;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -14862,8 +13627,8 @@ handle_brokerIP(netsnmp_mib_handler *handler,
 
         case MODE_SET_ACTION:
             stInAddr.s_addr = *(requests->requestvb->val.integer);
-            sprintf(ip, "%s",inet_ntoa(stInAddr));
-            sprintf(sql_w, "UPDATE mqtt_sub_conf SET broker='%s'", ip);
+            snprintf(ip, sizeof(ip), "%s",inet_ntoa(stInAddr));
+            snprintf(sql_w, sizeof(sql_w), "UPDATE mqtt_sub_conf SET broker='%s'", ip);
             flag = mysql_query(&mysql,sql_w);
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
@@ -14948,7 +13713,7 @@ handle_mqttPort(netsnmp_mib_handler *handler,
 
         case MODE_SET_ACTION:
             value = *(requests->requestvb->val.integer);
-            sprintf(sql_w, "UPDATE mqtt_sub_conf SET port=%d;", value);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE mqtt_sub_conf SET port=%d;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -15124,7 +13889,7 @@ handle_enableLoginBroker(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "UPDATE mqtt_sub_conf SET login=%d;", value);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE mqtt_sub_conf SET login=%d;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -15388,7 +14153,7 @@ handle_tlsMqtt(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "UPDATE mqtt_sub_conf SET tls=%d;", value);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE mqtt_sub_conf SET tls=%d;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -15476,7 +14241,7 @@ handle_qosMqtt(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "UPDATE mqtt_sub_conf SET qos=%d;", value);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE mqtt_sub_conf SET qos=%d;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -15654,7 +14419,7 @@ handle_mqttSubscriberExecConfig(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "update updated set mqtt_sub=%d;", value);
+            snprintf(sql_w, sizeof(sql_w), "update updated set mqtt_sub=%d;", value);
             flag = mysql_query(&mysql,sql_w);
                         
             if (flag) {
@@ -15747,7 +14512,7 @@ handle_generateCertificate(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "update updated set cert_self=%d;", value);
+            snprintf(sql_w, sizeof(sql_w), "update updated set cert_self=%d;", value);
             flag = mysql_query(&mysql,sql_w);
                         
             if (flag) {
@@ -15843,7 +14608,7 @@ handle_generateHTTPSServer(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "update certificate set http=%d;", value);
+            snprintf(sql_w, sizeof(sql_w), "update certificate set http=%d;", value);
             flag = mysql_query(&mysql,sql_w);
                         
             if (flag) {
@@ -15938,7 +14703,7 @@ handle_generateInputTLSClient(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "update certificate set input=%d;", value);
+            snprintf(sql_w, sizeof(sql_w), "update certificate set input=%d;", value);
             flag = mysql_query(&mysql,sql_w);
                         
             if (flag) {
@@ -16034,7 +14799,7 @@ handle_generateDnpTLSOutstationServer(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "update certificate set dnp=%d;", value);
+            snprintf(sql_w, sizeof(sql_w), "update certificate set dnp=%d;", value);
             flag = mysql_query(&mysql,sql_w);
                         
             if (flag) {
@@ -16130,7 +14895,7 @@ handle_generateWebAccessByRadiusClient(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "update certificate set radius=%d;", value);
+            snprintf(sql_w, sizeof(sql_w), "update certificate set radius=%d;", value);
             flag = mysql_query(&mysql,sql_w);
                         
             if (flag) {
@@ -16226,7 +14991,7 @@ handle_generate8021xSupplicantClient(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "update certificate set wpa=%d;", value);
+            snprintf(sql_w, sizeof(sql_w), "update certificate set wpa=%d;", value);
             flag = mysql_query(&mysql,sql_w);
                         
             if (flag) {
@@ -16323,7 +15088,7 @@ handle_deleteCertificate(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "update updated set cert_delete=%d;", value);
+            snprintf(sql_w, sizeof(sql_w), "update updated set cert_delete=%d;", value);
             flag = mysql_query(&mysql,sql_w);
                         
             if (flag) {
@@ -16418,7 +15183,7 @@ handle_deleteHTTPSServer(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "update certificate set http1=%d;", value);
+            snprintf(sql_w, sizeof(sql_w), "update certificate set http1=%d;", value);
             flag = mysql_query(&mysql,sql_w);
                         
             if (flag) {
@@ -16514,7 +15279,7 @@ handle_deleteInputTLSClient(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "update certificate set input1=%d;", value);
+            snprintf(sql_w, sizeof(sql_w), "update certificate set input1=%d;", value);
             flag = mysql_query(&mysql,sql_w);
                         
             if (flag) {
@@ -16610,7 +15375,7 @@ handle_deleteDnpTLSOutstationServer(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "update certificate set dnp1=%d;", value);
+            snprintf(sql_w, sizeof(sql_w), "update certificate set dnp1=%d;", value);
             flag = mysql_query(&mysql,sql_w);
                         
             if (flag) {
@@ -16706,7 +15471,7 @@ handle_deleteWebAccessByRadiusClient(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "update certificate set radius1=%d;", value);
+            snprintf(sql_w, sizeof(sql_w), "update certificate set radius1=%d;", value);
             flag = mysql_query(&mysql,sql_w);
                         
             if (flag) {
@@ -16802,7 +15567,7 @@ handle_delete8021xSupplicantClient(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "update certificate set wpa1=%d;", value);
+            snprintf(sql_w, sizeof(sql_w), "update certificate set wpa1=%d;", value);
             flag = mysql_query(&mysql,sql_w);
                         
             if (flag) {
@@ -16898,7 +15663,7 @@ handle_restoreFactorySettings(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "update updated set restore_factory=%d;", value);
+            snprintf(sql_w, sizeof(sql_w), "update updated set restore_factory=%d;", value);
             flag = mysql_query(&mysql,sql_w);
                         
             if (flag) {
@@ -17584,7 +16349,7 @@ handle_relay1name(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "update output set name='%s' where id=0;", name);
+            snprintf(sql_w, sizeof(sql_w), "update output set name='%s' where id=0;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -17692,7 +16457,7 @@ handle_relay2name(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "update output set name='%s' where id=1;", name);
+            snprintf(sql_w, sizeof(sql_w), "update output set name='%s' where id=1;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -17800,7 +16565,7 @@ handle_relay3name(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "update output set name='%s' where id=2;", name);
+            snprintf(sql_w, sizeof(sql_w), "update output set name='%s' where id=2;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -17908,7 +16673,7 @@ handle_relay4name(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "update output set name='%s' where id=3;", name);
+            snprintf(sql_w, sizeof(sql_w), "update output set name='%s' where id=3;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -18016,7 +16781,7 @@ handle_relay5name(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "update output set name='%s' where id=4;", name);
+            snprintf(sql_w, sizeof(sql_w), "update output set name='%s' where id=4;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -18124,7 +16889,7 @@ handle_relay6name(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "update output set name='%s' where id=5;", name);
+            snprintf(sql_w, sizeof(sql_w), "update output set name='%s' where id=5;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -18232,7 +16997,7 @@ handle_relay7name(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "update output set name='%s' where id=6;", name);
+            snprintf(sql_w, sizeof(sql_w), "update output set name='%s' where id=6;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -18340,7 +17105,7 @@ handle_relay8name(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "update output set name='%s' where id=7;", name);
+            snprintf(sql_w, sizeof(sql_w), "update output set name='%s' where id=7;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -18448,7 +17213,7 @@ handle_relay1description(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "update output set note='%s' where id=0;", name);
+            snprintf(sql_w, sizeof(sql_w), "update output set note='%s' where id=0;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -18556,7 +17321,7 @@ handle_relay2description(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "update output set note='%s' where id=1;", name);
+            snprintf(sql_w, sizeof(sql_w), "update output set note='%s' where id=1;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -18664,7 +17429,7 @@ handle_relay3description(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "update output set note='%s' where id=2;", name);
+            snprintf(sql_w, sizeof(sql_w), "update output set note='%s' where id=2;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -18772,7 +17537,7 @@ handle_relay4description(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "update output set note='%s' where id=3;", name);
+            snprintf(sql_w, sizeof(sql_w), "update output set note='%s' where id=3;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -18880,7 +17645,7 @@ handle_relay5description(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "update output set note='%s' where id=4;", name);
+            snprintf(sql_w, sizeof(sql_w), "update output set note='%s' where id=4;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -18988,7 +17753,7 @@ handle_relay6description(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "update output set note='%s' where id=5;", name);
+            snprintf(sql_w, sizeof(sql_w), "update output set note='%s' where id=5;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -19096,7 +17861,7 @@ handle_relay7description(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "update output set note='%s' where id=6;", name);
+            snprintf(sql_w, sizeof(sql_w), "update output set note='%s' where id=6;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -19204,7 +17969,7 @@ handle_relay8description(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "update output set note='%s' where id=7;", name);
+            snprintf(sql_w, sizeof(sql_w), "update output set note='%s' where id=7;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -19303,7 +18068,7 @@ handle_relay1email(netsnmp_mib_handler *handler,
                 break;
             }
             
-              sprintf(sql_w, "update output set email=%d where id=0;", value);
+              snprintf(sql_w, sizeof(sql_w), "update output set email=%d where id=0;", value);
                   flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -19402,7 +18167,7 @@ handle_relay2email(netsnmp_mib_handler *handler,
                 break;
             }
             
-              sprintf(sql_w, "update output set email=%d where id=1;", value);
+              snprintf(sql_w, sizeof(sql_w), "update output set email=%d where id=1;", value);
                   flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -19501,7 +18266,7 @@ handle_relay3email(netsnmp_mib_handler *handler,
                 break;
             }
             
-              sprintf(sql_w, "update output set email=%d where id=2;", value);
+              snprintf(sql_w, sizeof(sql_w), "update output set email=%d where id=2;", value);
                   flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -19600,7 +18365,7 @@ handle_relay4email(netsnmp_mib_handler *handler,
                 break;
             }
             
-              sprintf(sql_w, "update output set email=%d where id=3;", value);
+              snprintf(sql_w, sizeof(sql_w), "update output set email=%d where id=3;", value);
                   flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -19699,7 +18464,7 @@ handle_relay5email(netsnmp_mib_handler *handler,
                 break;
             }
             
-              sprintf(sql_w, "update output set email=%d where id=4;", value);
+              snprintf(sql_w, sizeof(sql_w), "update output set email=%d where id=4;", value);
                   flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -19798,7 +18563,7 @@ handle_relay6email(netsnmp_mib_handler *handler,
                 break;
             }
             
-              sprintf(sql_w, "update output set email=%d where id=5;", value);
+              snprintf(sql_w, sizeof(sql_w), "update output set email=%d where id=5;", value);
                   flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -19897,7 +18662,7 @@ handle_relay7email(netsnmp_mib_handler *handler,
                 break;
             }
             
-              sprintf(sql_w, "update output set email=%d where id=6;", value);
+              snprintf(sql_w, sizeof(sql_w), "update output set email=%d where id=6;", value);
                   flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -19996,7 +18761,7 @@ handle_relay8email(netsnmp_mib_handler *handler,
                 break;
             }
             
-              sprintf(sql_w, "update output set email=%d where id=7;", value);
+              snprintf(sql_w, sizeof(sql_w), "update output set email=%d where id=7;", value);
                   flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -20095,7 +18860,7 @@ handle_relay1trap(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "update output set trap=%d where id=0;", value);
+            snprintf(sql_w, sizeof(sql_w), "update output set trap=%d where id=0;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -20193,7 +18958,7 @@ handle_relay2trap(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "update output set trap=%d where id=1;", value);
+            snprintf(sql_w, sizeof(sql_w), "update output set trap=%d where id=1;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -20291,7 +19056,7 @@ handle_relay3trap(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "update output set trap=%d where id=2;", value);
+            snprintf(sql_w, sizeof(sql_w), "update output set trap=%d where id=2;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -20389,7 +19154,7 @@ handle_relay4trap(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "update output set trap=%d where id=3;", value);
+            snprintf(sql_w, sizeof(sql_w), "update output set trap=%d where id=3;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -20487,7 +19252,7 @@ handle_relay5trap(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "update output set trap=%d where id=4;", value);
+            snprintf(sql_w, sizeof(sql_w), "update output set trap=%d where id=4;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -20585,7 +19350,7 @@ handle_relay6trap(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "update output set trap=%d where id=5;", value);
+            snprintf(sql_w, sizeof(sql_w), "update output set trap=%d where id=5;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -20683,7 +19448,7 @@ handle_relay7trap(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "update output set trap=%d where id=6;", value);
+            snprintf(sql_w, sizeof(sql_w), "update output set trap=%d where id=6;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -20781,7 +19546,7 @@ handle_relay8trap(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "update output set trap=%d where id=7;", value);
+            snprintf(sql_w, sizeof(sql_w), "update output set trap=%d where id=7;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -20879,7 +19644,7 @@ handle_relay1retain(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "update output set retain=%d where id=0;", value);
+            snprintf(sql_w, sizeof(sql_w), "update output set retain=%d where id=0;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -20977,7 +19742,7 @@ handle_relay2retain(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "update output set retain=%d where id=1;", value);
+            snprintf(sql_w, sizeof(sql_w), "update output set retain=%d where id=1;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -21075,7 +19840,7 @@ handle_relay3retain(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "update output set retain=%d where id=2;", value);
+            snprintf(sql_w, sizeof(sql_w), "update output set retain=%d where id=2;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -21173,7 +19938,7 @@ handle_relay4retain(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "update output set retain=%d where id=3;", value);
+            snprintf(sql_w, sizeof(sql_w), "update output set retain=%d where id=3;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -21271,7 +20036,7 @@ handle_relay5retain(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "update output set retain=%d where id=4;", value);
+            snprintf(sql_w, sizeof(sql_w), "update output set retain=%d where id=4;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -21369,7 +20134,7 @@ handle_relay6retain(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "update output set retain=%d where id=5;", value);
+            snprintf(sql_w, sizeof(sql_w), "update output set retain=%d where id=5;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -21467,7 +20232,7 @@ handle_relay7retain(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "update output set retain=%d where id=6;", value);
+            snprintf(sql_w, sizeof(sql_w), "update output set retain=%d where id=6;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -21565,7 +20330,7 @@ handle_relay8retain(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "update output set retain=%d where id=7;", value);
+            snprintf(sql_w, sizeof(sql_w), "update output set retain=%d where id=7;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -21611,7 +20376,7 @@ int gpio_set_level(const char *port, int level)
     char value;
     char value_verify;
     //dbg_printf("gpio_set_level\n");
-    sprintf(value_path, "/sys/class/gpio/%s/value", port);
+    snprintf(value_path, sizeof(value_path), "/sys/class/gpio/%s/value", port);
     fd = open(value_path, O_RDWR);
     if (fd < 0) {
         //dbg_perror("open gpio value");
@@ -21744,7 +20509,7 @@ handle_relay1control(netsnmp_mib_handler *handler,
                 
             }
             
-            sprintf(sql_w, "update output set control=%d where id=0;", value);
+            snprintf(sql_w, sizeof(sql_w), "update output set control=%d where id=0;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -21857,7 +20622,7 @@ handle_relay2control(netsnmp_mib_handler *handler,
                 mysql_query(&mysql,"UPDATE updated set status=1;"); 
             }
             
-            sprintf(sql_w, "update output set control=%d where id=1;", value);
+            snprintf(sql_w, sizeof(sql_w), "update output set control=%d where id=1;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -21971,7 +20736,7 @@ handle_relay3control(netsnmp_mib_handler *handler,
                 pre_value = value;
                 mysql_query(&mysql,"UPDATE updated set status=1;"); 
             }
-            sprintf(sql_w, "update output set control=%d where id=2;", value);
+            snprintf(sql_w, sizeof(sql_w), "update output set control=%d where id=2;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -22085,7 +20850,7 @@ handle_relay4control(netsnmp_mib_handler *handler,
                 pre_value = value;
                 mysql_query(&mysql,"UPDATE updated set status=1;"); 
             }
-            sprintf(sql_w, "update output set control=%d where id=3;", value);
+            snprintf(sql_w, sizeof(sql_w), "update output set control=%d where id=3;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -22199,7 +20964,7 @@ handle_relay5control(netsnmp_mib_handler *handler,
                 pre_value = value;
                 mysql_query(&mysql,"UPDATE updated set status=1;"); 
             }
-            sprintf(sql_w, "update output set control=%d where id=4;", value);
+            snprintf(sql_w, sizeof(sql_w), "update output set control=%d where id=4;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -22313,7 +21078,7 @@ handle_relay6control(netsnmp_mib_handler *handler,
                 pre_value = value;
                 mysql_query(&mysql,"UPDATE updated set status=1;"); 
             }
-            sprintf(sql_w, "update output set control=%d where id=5;", value);
+            snprintf(sql_w, sizeof(sql_w), "update output set control=%d where id=5;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -22429,7 +21194,7 @@ handle_relay7control(netsnmp_mib_handler *handler,
                 mysql_query(&mysql,"UPDATE updated set status=1;"); 
             }
             
-            sprintf(sql_w, "update output set control=%d where id=6;", value);
+            snprintf(sql_w, sizeof(sql_w), "update output set control=%d where id=6;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -22545,7 +21310,7 @@ handle_relay8control(netsnmp_mib_handler *handler,
                 mysql_query(&mysql,"UPDATE updated set status=1;"); 
             }
             
-            sprintf(sql_w, "update output set control=%d where id=7;", value);
+            snprintf(sql_w, sizeof(sql_w), "update output set control=%d where id=7;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -22644,7 +21409,7 @@ handle_relay1mapping(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "update output set selected_input=%d where id=0;", value-1);
+            snprintf(sql_w, sizeof(sql_w), "update output set selected_input=%d where id=0;", value-1);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -22737,7 +21502,7 @@ handle_relay2mapping(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "update output set selected_input=%d where id=1;", value-1);
+            snprintf(sql_w, sizeof(sql_w), "update output set selected_input=%d where id=1;", value-1);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -22833,7 +21598,7 @@ handle_relay3mapping(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "update output set selected_input=%d where id=2;", value-1);
+            snprintf(sql_w, sizeof(sql_w), "update output set selected_input=%d where id=2;", value-1);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -22929,7 +21694,7 @@ handle_relay4mapping(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "update output set selected_input=%d where id=3;", value-1);
+            snprintf(sql_w, sizeof(sql_w), "update output set selected_input=%d where id=3;", value-1);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -23025,7 +21790,7 @@ handle_relay5mapping(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "update output set selected_input=%d where id=4;", value-1);
+            snprintf(sql_w, sizeof(sql_w), "update output set selected_input=%d where id=4;", value-1);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -23121,7 +21886,7 @@ handle_relay6mapping(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "update output set selected_input=%d where id=5;", value-1);
+            snprintf(sql_w, sizeof(sql_w), "update output set selected_input=%d where id=5;", value-1);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -23217,7 +21982,7 @@ handle_relay7mapping(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "update output set selected_input=%d where id=6;", value-1);
+            snprintf(sql_w, sizeof(sql_w), "update output set selected_input=%d where id=6;", value-1);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -23313,7 +22078,7 @@ handle_relay8mapping(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "update output set selected_input=%d where id=7;", value-1);
+            snprintf(sql_w, sizeof(sql_w), "update output set selected_input=%d where id=7;", value-1);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -23403,7 +22168,7 @@ handle_relay1EnableTrapOn(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET enable=%d where id=1;", value);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_on SET enable=%d where id=1;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -23490,7 +22255,7 @@ handle_relay1TrapOnVersion(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET version=%d where id=1;", value);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_on SET version=%d where id=1;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -23588,7 +22353,7 @@ handle_relay1TrapOnSourceIP(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET source_ip='%s' where id=1;", name);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_on SET source_ip='%s' where id=1;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -23675,7 +22440,7 @@ handle_relay1TrapOnGenericTrapType(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET generic_trap_t=%d where id=1;", value);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_on SET generic_trap_t=%d where id=1;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -23773,7 +22538,7 @@ handle_relay1TrapOnTrapOID(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET trap_oid='%s' where id=1;", name);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_on SET trap_oid='%s' where id=1;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -23871,7 +22636,7 @@ handle_relay1TrapOnTrapValue(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET trapvalue='%s' where id=1;", name);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_on SET trapvalue='%s' where id=1;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -23969,7 +22734,7 @@ handle_relay1TrapOnEnterpriseOID(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET enterprise_oid='%s' where id=1;", name);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_on SET enterprise_oid='%s' where id=1;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -24050,7 +22815,7 @@ handle_relay1TrapOnSpecificValue (netsnmp_mib_handler *handler,
         case MODE_SET_ACTION:
             value = *(requests->requestvb->val.integer);
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET specific_trap_num=%d WHERE id=1;", value);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_on SET specific_trap_num=%d WHERE id=1;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -24148,7 +22913,7 @@ handle_relay1TrapOnAgentAddress(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET agent_address='%s' where id=1;", name);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_on SET agent_address='%s' where id=1;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -24235,7 +23000,7 @@ handle_relay1EnableTrapOff(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET enable=%d where id=1;", value);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_off SET enable=%d where id=1;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -24322,7 +23087,7 @@ handle_relay1TrapOffVersion(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET version=%d where id=1;", value);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_off SET version=%d where id=1;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -24420,7 +23185,7 @@ handle_relay1TrapOffSourceIP(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET source_ip='%s' where id=1;", name);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_off SET source_ip='%s' where id=1;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -24507,7 +23272,7 @@ handle_relay1TrapOffGenericTrapType(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET generic_trap_t=%d where id=1;", value);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_off SET generic_trap_t=%d where id=1;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -24605,7 +23370,7 @@ handle_relay1TrapOffTrapOID(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET trap_oid='%s' where id=1;", name);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_off SET trap_oid='%s' where id=1;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -24703,7 +23468,7 @@ handle_relay1TrapOffTrapValue(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET trapvalue='%s' where id=1;", name);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_off SET trapvalue='%s' where id=1;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -24801,7 +23566,7 @@ handle_relay1TrapOffEnterpriseOID(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET enterprise_oid='%s' where id=1;", name);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_off SET enterprise_oid='%s' where id=1;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -24880,7 +23645,7 @@ handle_relay1TrapOffSpecificValue (netsnmp_mib_handler *handler,
         case MODE_SET_ACTION:
             value = *(requests->requestvb->val.integer);
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET specific_trap_num=%d where id=1;", value);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_off SET specific_trap_num=%d where id=1;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -24978,7 +23743,7 @@ handle_relay1TrapOffAgentAddress(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET agent_address='%s' where id=1;", name);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_off SET agent_address='%s' where id=1;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -25066,7 +23831,7 @@ handle_relay2EnableTrapOn(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET enable=%d where id=2;", value);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_on SET enable=%d where id=2;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -25153,7 +23918,7 @@ handle_relay2TrapOnVersion(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET version=%d where id=2;", value);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_on SET version=%d where id=2;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -25251,7 +24016,7 @@ handle_relay2TrapOnSourceIP(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET source_ip='%s' where id=2;", name);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_on SET source_ip='%s' where id=2;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -25338,7 +24103,7 @@ handle_relay2TrapOnGenericTrapType(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET generic_trap_t=%d where id=2;", value);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_on SET generic_trap_t=%d where id=2;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -25436,7 +24201,7 @@ handle_relay2TrapOnTrapOID(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET trap_oid='%s' where id=2;", name);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_on SET trap_oid='%s' where id=2;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -25534,7 +24299,7 @@ handle_relay2TrapOnTrapValue(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET trapvalue='%s' where id=2;", name);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_on SET trapvalue='%s' where id=2;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -25632,7 +24397,7 @@ handle_relay2TrapOnEnterpriseOID(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET enterprise_oid='%s' where id=2;", name);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_on SET enterprise_oid='%s' where id=2;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -25711,7 +24476,7 @@ handle_relay2TrapOnSpecificValue (netsnmp_mib_handler *handler,
         case MODE_SET_ACTION:
             value = *(requests->requestvb->val.integer);
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET specific_trap_num=%d where id=2;", value);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_on SET specific_trap_num=%d where id=2;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -25809,7 +24574,7 @@ handle_relay2TrapOnAgentAddress(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET agent_address='%s' where id=2;", name);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_on SET agent_address='%s' where id=2;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -25896,7 +24661,7 @@ handle_relay2EnableTrapOff(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET enable=%d where id=2;", value);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_off SET enable=%d where id=2;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -25983,7 +24748,7 @@ handle_relay2TrapOffVersion(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET version=%d where id=2;", value);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_off SET version=%d where id=2;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -26081,7 +24846,7 @@ handle_relay2TrapOffSourceIP(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET source_ip='%s' where id=2;", name);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_off SET source_ip='%s' where id=2;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -26168,7 +24933,7 @@ handle_relay2TrapOffGenericTrapType(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET generic_trap_t=%d where id=2;", value);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_off SET generic_trap_t=%d where id=2;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -26266,7 +25031,7 @@ handle_relay2TrapOffTrapOID(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET trap_oid='%s' where id=2;", name);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_off SET trap_oid='%s' where id=2;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -26364,7 +25129,7 @@ handle_relay2TrapOffTrapValue(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET trapvalue='%s' where id=2;", name);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_off SET trapvalue='%s' where id=2;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -26462,7 +25227,7 @@ handle_relay2TrapOffEnterpriseOID(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET enterprise_oid='%s' where id=2;", name);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_off SET enterprise_oid='%s' where id=2;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -26541,7 +25306,7 @@ handle_relay2TrapOffSpecificValue (netsnmp_mib_handler *handler,
         case MODE_SET_ACTION:
             value = *(requests->requestvb->val.integer);
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET specific_trap_num=%d where id=2;", value);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_off SET specific_trap_num=%d where id=2;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -26639,7 +25404,7 @@ handle_relay2TrapOffAgentAddress(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET agent_address='%s' where id=2;", name);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_off SET agent_address='%s' where id=2;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -26728,7 +25493,7 @@ handle_relay3EnableTrapOn(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET enable=%d where id=3;", value);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_on SET enable=%d where id=3;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -26815,7 +25580,7 @@ handle_relay3TrapOnVersion(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET version=%d where id=3;", value);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_on SET version=%d where id=3;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -26913,7 +25678,7 @@ handle_relay3TrapOnSourceIP(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET source_ip='%s' where id=3;", name);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_on SET source_ip='%s' where id=3;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -27000,7 +25765,7 @@ handle_relay3TrapOnGenericTrapType(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET generic_trap_t=%d where id=3;", value);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_on SET generic_trap_t=%d where id=3;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -27098,7 +25863,7 @@ handle_relay3TrapOnTrapOID(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET trap_oid='%s' where id=3;", name);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_on SET trap_oid='%s' where id=3;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -27196,7 +25961,7 @@ handle_relay3TrapOnTrapValue(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET trapvalue='%s' where id=3;", name);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_on SET trapvalue='%s' where id=3;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -27294,7 +26059,7 @@ handle_relay3TrapOnEnterpriseOID(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET enterprise_oid='%s' where id=3;", name);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_on SET enterprise_oid='%s' where id=3;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -27373,7 +26138,7 @@ handle_relay3TrapOnSpecificValue (netsnmp_mib_handler *handler,
         case MODE_SET_ACTION:
             value = *(requests->requestvb->val.integer);
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET specific_trap_num=%d where id=3;", value);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_on SET specific_trap_num=%d where id=3;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -27471,7 +26236,7 @@ handle_relay3TrapOnAgentAddress(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET agent_address='%s' where id=3;", name);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_on SET agent_address='%s' where id=3;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -27558,7 +26323,7 @@ handle_relay3EnableTrapOff(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET enable=%d where id=3;", value);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_off SET enable=%d where id=3;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -27645,7 +26410,7 @@ handle_relay3TrapOffVersion(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET version=%d where id=3;", value);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_off SET version=%d where id=3;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -27743,7 +26508,7 @@ handle_relay3TrapOffSourceIP(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET source_ip='%s' where id=3;", name);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_off SET source_ip='%s' where id=3;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -27830,7 +26595,7 @@ handle_relay3TrapOffGenericTrapType(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET generic_trap_t=%d where id=3;", value);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_off SET generic_trap_t=%d where id=3;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -27928,7 +26693,7 @@ handle_relay3TrapOffTrapOID(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET trap_oid='%s' where id=3;", name);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_off SET trap_oid='%s' where id=3;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -28026,7 +26791,7 @@ handle_relay3TrapOffTrapValue(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET trapvalue='%s' where id=3;", name);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_off SET trapvalue='%s' where id=3;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -28124,7 +26889,7 @@ handle_relay3TrapOffEnterpriseOID(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET enterprise_oid='%s' where id=3;", name);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_off SET enterprise_oid='%s' where id=3;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -28203,7 +26968,7 @@ handle_relay3TrapOffSpecificValue (netsnmp_mib_handler *handler,
         case MODE_SET_ACTION:
             value = *(requests->requestvb->val.integer);
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET specific_trap_num=%d where id=3;", value);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_off SET specific_trap_num=%d where id=3;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -28301,7 +27066,7 @@ handle_relay3TrapOffAgentAddress(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET agent_address='%s' where id=3;", name);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_off SET agent_address='%s' where id=3;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -28390,7 +27155,7 @@ handle_relay4EnableTrapOn(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET enable=%d where id=4;", value);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_on SET enable=%d where id=4;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -28477,7 +27242,7 @@ handle_relay4TrapOnVersion(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET version=%d where id=4;", value);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_on SET version=%d where id=4;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -28575,7 +27340,7 @@ handle_relay4TrapOnSourceIP(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET source_ip='%s' where id=4;", name);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_on SET source_ip='%s' where id=4;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -28662,7 +27427,7 @@ handle_relay4TrapOnGenericTrapType(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET generic_trap_t=%d where id=4;", value);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_on SET generic_trap_t=%d where id=4;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -28760,7 +27525,7 @@ handle_relay4TrapOnTrapOID(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET trap_oid='%s' where id=4;", name);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_on SET trap_oid='%s' where id=4;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -28858,7 +27623,7 @@ handle_relay4TrapOnTrapValue(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET trapvalue='%s' where id=4;", name);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_on SET trapvalue='%s' where id=4;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -28956,7 +27721,7 @@ handle_relay4TrapOnEnterpriseOID(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET enterprise_oid='%s' where id=4;", name);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_on SET enterprise_oid='%s' where id=4;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -29035,7 +27800,7 @@ handle_relay4TrapOnSpecificValue (netsnmp_mib_handler *handler,
         case MODE_SET_ACTION:
             value = *(requests->requestvb->val.integer);
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET specific_trap_num=%d where id=4;", value);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_on SET specific_trap_num=%d where id=4;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -29133,7 +27898,7 @@ handle_relay4TrapOnAgentAddress(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET agent_address='%s' where id=4;", name);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_on SET agent_address='%s' where id=4;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -29220,7 +27985,7 @@ handle_relay4EnableTrapOff(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET enable=%d where id=4;", value);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_off SET enable=%d where id=4;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -29307,7 +28072,7 @@ handle_relay4TrapOffVersion(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET version=%d where id=4;", value);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_off SET version=%d where id=4;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -29405,7 +28170,7 @@ handle_relay4TrapOffSourceIP(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET source_ip='%s' where id=4;", name);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_off SET source_ip='%s' where id=4;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -29492,7 +28257,7 @@ handle_relay4TrapOffGenericTrapType(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET generic_trap_t=%d where id=4;", value);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_off SET generic_trap_t=%d where id=4;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -29590,7 +28355,7 @@ handle_relay4TrapOffTrapOID(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET trap_oid='%s' where id=4;", name);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_off SET trap_oid='%s' where id=4;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -29688,7 +28453,7 @@ handle_relay4TrapOffTrapValue(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET trapvalue='%s' where id=4;", name);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_off SET trapvalue='%s' where id=4;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -29786,7 +28551,7 @@ handle_relay4TrapOffEnterpriseOID(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET enterprise_oid='%s' where id=4;", name);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_off SET enterprise_oid='%s' where id=4;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -29865,7 +28630,7 @@ handle_relay4TrapOffSpecificValue (netsnmp_mib_handler *handler,
         case MODE_SET_ACTION:
             value = *(requests->requestvb->val.integer);
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET specific_trap_num=%d where id=4;", value);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_off SET specific_trap_num=%d where id=4;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -29963,7 +28728,7 @@ handle_relay4TrapOffAgentAddress(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET agent_address='%s' where id=4;", name);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_off SET agent_address='%s' where id=4;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -30052,7 +28817,7 @@ handle_relay5EnableTrapOn(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET enable=%d where id=5;", value);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_on SET enable=%d where id=5;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -30139,7 +28904,7 @@ handle_relay5TrapOnVersion(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET version=%d where id=5;", value);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_on SET version=%d where id=5;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -30237,7 +29002,7 @@ handle_relay5TrapOnSourceIP(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET source_ip='%s' where id=5;", name);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_on SET source_ip='%s' where id=5;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -30324,7 +29089,7 @@ handle_relay5TrapOnGenericTrapType(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET generic_trap_t=%d where id=5;", value);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_on SET generic_trap_t=%d where id=5;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -30422,7 +29187,7 @@ handle_relay5TrapOnTrapOID(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET trap_oid='%s' where id=5;", name);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_on SET trap_oid='%s' where id=5;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -30520,7 +29285,7 @@ handle_relay5TrapOnTrapValue(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET trapvalue='%s' where id=5;", name);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_on SET trapvalue='%s' where id=5;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -30618,7 +29383,7 @@ handle_relay5TrapOnEnterpriseOID(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET enterprise_oid='%s' where id=5;", name);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_on SET enterprise_oid='%s' where id=5;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -30697,7 +29462,7 @@ handle_relay5TrapOnSpecificValue (netsnmp_mib_handler *handler,
         case MODE_SET_ACTION:
             value = *(requests->requestvb->val.integer);
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET specific_trap_num=%d where id=5;", value);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_on SET specific_trap_num=%d where id=5;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -30795,7 +29560,7 @@ handle_relay5TrapOnAgentAddress(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET agent_address='%s' where id=5;", name);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_on SET agent_address='%s' where id=5;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -30882,7 +29647,7 @@ handle_relay5EnableTrapOff(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET enable=%d where id=5;", value);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_off SET enable=%d where id=5;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -30969,7 +29734,7 @@ handle_relay5TrapOffVersion(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET version=%d where id=5;", value);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_off SET version=%d where id=5;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -31067,7 +29832,7 @@ handle_relay5TrapOffSourceIP(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET source_ip='%s' where id=5;", name);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_off SET source_ip='%s' where id=5;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -31154,7 +29919,7 @@ handle_relay5TrapOffGenericTrapType(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET generic_trap_t=%d where id=5;", value);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_off SET generic_trap_t=%d where id=5;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -31252,7 +30017,7 @@ handle_relay5TrapOffTrapOID(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET trap_oid='%s' where id=5;", name);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_off SET trap_oid='%s' where id=5;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -31350,7 +30115,7 @@ handle_relay5TrapOffTrapValue(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET trapvalue='%s' where id=5;", name);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_off SET trapvalue='%s' where id=5;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -31448,7 +30213,7 @@ handle_relay5TrapOffEnterpriseOID(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET enterprise_oid='%s' where id=5;", name);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_off SET enterprise_oid='%s' where id=5;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -31527,7 +30292,7 @@ handle_relay5TrapOffSpecificValue (netsnmp_mib_handler *handler,
         case MODE_SET_ACTION:
             value = *(requests->requestvb->val.integer);
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET specific_trap_num=%d where id=5;", value);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_off SET specific_trap_num=%d where id=5;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -31625,7 +30390,7 @@ handle_relay5TrapOffAgentAddress(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET agent_address='%s' where id=5;", name);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_off SET agent_address='%s' where id=5;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -31714,7 +30479,7 @@ handle_relay6EnableTrapOn(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET enable=%d where id=6;", value);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_on SET enable=%d where id=6;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -31801,7 +30566,7 @@ handle_relay6TrapOnVersion(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET version=%d where id=6;", value);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_on SET version=%d where id=6;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -31899,7 +30664,7 @@ handle_relay6TrapOnSourceIP(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET source_ip='%s' where id=6;", name);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_on SET source_ip='%s' where id=6;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -31986,7 +30751,7 @@ handle_relay6TrapOnGenericTrapType(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET generic_trap_t=%d where id=6;", value);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_on SET generic_trap_t=%d where id=6;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -32084,7 +30849,7 @@ handle_relay6TrapOnTrapOID(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET trap_oid='%s' where id=6;", name);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_on SET trap_oid='%s' where id=6;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -32182,7 +30947,7 @@ handle_relay6TrapOnTrapValue(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET trapvalue='%s' where id=6;", name);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_on SET trapvalue='%s' where id=6;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -32280,7 +31045,7 @@ handle_relay6TrapOnEnterpriseOID(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET enterprise_oid='%s' where id=6;", name);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_on SET enterprise_oid='%s' where id=6;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -32359,7 +31124,7 @@ handle_relay6TrapOnSpecificValue (netsnmp_mib_handler *handler,
         case MODE_SET_ACTION:
             value = *(requests->requestvb->val.integer);
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET specific_trap_num=%d where id=6;", value);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_on SET specific_trap_num=%d where id=6;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -32457,7 +31222,7 @@ handle_relay6TrapOnAgentAddress(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET agent_address='%s' where id=6;", name);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_on SET agent_address='%s' where id=6;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -32544,7 +31309,7 @@ handle_relay6EnableTrapOff(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET enable=%d where id=6;", value);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_off SET enable=%d where id=6;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -32631,7 +31396,7 @@ handle_relay6TrapOffVersion(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET version=%d where id=6;", value);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_off SET version=%d where id=6;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -32729,7 +31494,7 @@ handle_relay6TrapOffSourceIP(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET source_ip='%s' where id=6;", name);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_off SET source_ip='%s' where id=6;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -32816,7 +31581,7 @@ handle_relay6TrapOffGenericTrapType(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET generic_trap_t=%d where id=6;", value);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_off SET generic_trap_t=%d where id=6;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -32914,7 +31679,7 @@ handle_relay6TrapOffTrapOID(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET trap_oid='%s' where id=6;", name);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_off SET trap_oid='%s' where id=6;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -33012,7 +31777,7 @@ handle_relay6TrapOffTrapValue(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET trapvalue='%s' where id=6;", name);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_off SET trapvalue='%s' where id=6;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -33110,7 +31875,7 @@ handle_relay6TrapOffEnterpriseOID(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET enterprise_oid='%s' where id=6;", name);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_off SET enterprise_oid='%s' where id=6;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -33189,7 +31954,7 @@ handle_relay6TrapOffSpecificValue (netsnmp_mib_handler *handler,
         case MODE_SET_ACTION:
             value = *(requests->requestvb->val.integer);
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET specific_trap_num=%d where id=6;", value);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_off SET specific_trap_num=%d where id=6;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -33287,7 +32052,7 @@ handle_relay6TrapOffAgentAddress(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET agent_address='%s' where id=6;", name);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_off SET agent_address='%s' where id=6;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -33376,7 +32141,7 @@ handle_relay7EnableTrapOn(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET enable=%d where id=7;", value);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_on SET enable=%d where id=7;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -33463,7 +32228,7 @@ handle_relay7TrapOnVersion(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET version=%d where id=7;", value);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_on SET version=%d where id=7;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -33561,7 +32326,7 @@ handle_relay7TrapOnSourceIP(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET source_ip='%s' where id=7;", name);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_on SET source_ip='%s' where id=7;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -33648,7 +32413,7 @@ handle_relay7TrapOnGenericTrapType(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET generic_trap_t=%d where id=7;", value);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_on SET generic_trap_t=%d where id=7;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -33746,7 +32511,7 @@ handle_relay7TrapOnTrapOID(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET trap_oid='%s' where id=7;", name);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_on SET trap_oid='%s' where id=7;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -33844,7 +32609,7 @@ handle_relay7TrapOnTrapValue(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET trapvalue='%s' where id=7;", name);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_on SET trapvalue='%s' where id=7;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -33942,7 +32707,7 @@ handle_relay7TrapOnEnterpriseOID(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET enterprise_oid='%s' where id=7;", name);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_on SET enterprise_oid='%s' where id=7;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -34021,7 +32786,7 @@ handle_relay7TrapOnSpecificValue (netsnmp_mib_handler *handler,
         case MODE_SET_ACTION:
             value = *(requests->requestvb->val.integer);
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET specific_trap_num=%d where id=7;", value);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_on SET specific_trap_num=%d where id=7;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -34119,7 +32884,7 @@ handle_relay7TrapOnAgentAddress(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET agent_address='%s' where id=7;", name);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_on SET agent_address='%s' where id=7;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -34206,7 +32971,7 @@ handle_relay7EnableTrapOff(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET enable=%d where id=7;", value);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_off SET enable=%d where id=7;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -34293,7 +33058,7 @@ handle_relay7TrapOffVersion(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET version=%d where id=7;", value);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_off SET version=%d where id=7;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -34391,7 +33156,7 @@ handle_relay7TrapOffSourceIP(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET source_ip='%s' where id=7;", name);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_off SET source_ip='%s' where id=7;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -34478,7 +33243,7 @@ handle_relay7TrapOffGenericTrapType(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET generic_trap_t=%d where id=7;", value);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_off SET generic_trap_t=%d where id=7;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -34576,7 +33341,7 @@ handle_relay7TrapOffTrapOID(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET trap_oid='%s' where id=7;", name);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_off SET trap_oid='%s' where id=7;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -34674,7 +33439,7 @@ handle_relay7TrapOffTrapValue(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET trapvalue='%s' where id=7;", name);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_off SET trapvalue='%s' where id=7;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -34772,7 +33537,7 @@ handle_relay7TrapOffEnterpriseOID(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET enterprise_oid='%s' where id=7;", name);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_off SET enterprise_oid='%s' where id=7;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -34851,7 +33616,7 @@ handle_relay7TrapOffSpecificValue (netsnmp_mib_handler *handler,
         case MODE_SET_ACTION:
             value = *(requests->requestvb->val.integer);
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET specific_trap_num=%d where id=7;", value);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_off SET specific_trap_num=%d where id=7;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -34949,7 +33714,7 @@ handle_relay7TrapOffAgentAddress(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET agent_address='%s' where id=7;", name);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_off SET agent_address='%s' where id=7;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -35038,7 +33803,7 @@ handle_relay8EnableTrapOn(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET enable=%d where id=8;", value);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_on SET enable=%d where id=8;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -35125,7 +33890,7 @@ handle_relay8TrapOnVersion(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET version=%d where id=8;", value);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_on SET version=%d where id=8;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -35223,7 +33988,7 @@ handle_relay8TrapOnSourceIP(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET source_ip='%s' where id=8;", name);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_on SET source_ip='%s' where id=8;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -35310,7 +34075,7 @@ handle_relay8TrapOnGenericTrapType(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET generic_trap_t=%d where id=8;", value);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_on SET generic_trap_t=%d where id=8;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -35408,7 +34173,7 @@ handle_relay8TrapOnTrapOID(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET trap_oid='%s' where id=8;", name);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_on SET trap_oid='%s' where id=8;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -35506,7 +34271,7 @@ handle_relay8TrapOnTrapValue(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET trapvalue='%s' where id=8;", name);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_on SET trapvalue='%s' where id=8;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -35604,7 +34369,7 @@ handle_relay8TrapOnEnterpriseOID(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET enterprise_oid='%s' where id=8;", name);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_on SET enterprise_oid='%s' where id=8;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -35683,7 +34448,7 @@ handle_relay8TrapOnSpecificValue (netsnmp_mib_handler *handler,
         case MODE_SET_ACTION:
             value = *(requests->requestvb->val.integer);
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET specific_trap_num=%d where id=8;", value);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_on SET specific_trap_num=%d where id=8;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -35781,7 +34546,7 @@ handle_relay8TrapOnAgentAddress(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_on SET agent_address='%s' where id=8;", name);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_on SET agent_address='%s' where id=8;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -35868,7 +34633,7 @@ handle_relay8EnableTrapOff(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET enable=%d where id=8;", value);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_off SET enable=%d where id=8;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -35955,7 +34720,7 @@ handle_relay8TrapOffVersion(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET version=%d where id=8;", value);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_off SET version=%d where id=8;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -36053,7 +34818,7 @@ handle_relay8TrapOffSourceIP(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET source_ip='%s' where id=8;", name);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_off SET source_ip='%s' where id=8;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -36140,7 +34905,7 @@ handle_relay8TrapOffGenericTrapType(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET generic_trap_t=%d where id=8;", value);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_off SET generic_trap_t=%d where id=8;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -36238,7 +35003,7 @@ handle_relay8TrapOffTrapOID(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET trap_oid='%s' where id=8;", name);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_off SET trap_oid='%s' where id=8;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -36336,7 +35101,7 @@ handle_relay8TrapOffTrapValue(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET trapvalue='%s' where id=8;", name);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_off SET trapvalue='%s' where id=8;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -36434,7 +35199,7 @@ handle_relay8TrapOffEnterpriseOID(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET enterprise_oid='%s' where id=8;", name);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_off SET enterprise_oid='%s' where id=8;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -36513,7 +35278,7 @@ handle_relay8TrapOffSpecificValue (netsnmp_mib_handler *handler,
         case MODE_SET_ACTION:
             value = *(requests->requestvb->val.integer);
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET specific_trap_num=%d where id=8;", value);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_off SET specific_trap_num=%d where id=8;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -36611,7 +35376,7 @@ handle_relay8TrapOffAgentAddress(netsnmp_mib_handler *handler,
             memcpy(name, requests->requestvb->buf, requests->requestvb->val_len);
             name[requests->requestvb->val_len] = 0;
             
-            sprintf(sql_w, "UPDATE trap_alarm_off SET agent_address='%s' where id=8;", name);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE trap_alarm_off SET agent_address='%s' where id=8;", name);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -36698,7 +35463,7 @@ handle_relayExecConfig(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "UPDATE updated SET output=%d;", value);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE updated SET output=%d;", value);
             flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -36793,7 +35558,7 @@ handle_enableLinkPairing(netsnmp_mib_handler *handler,
                 break;
             }
             
-                  sprintf(sql_w, "update pair_o set link=%d;", value);
+                  snprintf(sql_w, sizeof(sql_w), "update pair_o set link=%d;", value);
                   flag = mysql_query(&mysql,sql_w);
                   
             if (flag) {
@@ -36885,7 +35650,7 @@ handle_pairingPattern(netsnmp_mib_handler *handler,
                 ret = SNMP_ERR_WRONGVALUE;
                 break;
             }
-            sprintf(sql_w, "update pair_o set type=%d;", value);
+            snprintf(sql_w, sizeof(sql_w), "update pair_o set type=%d;", value);
             flag = mysql_query(&mysql,sql_w);
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
@@ -36971,8 +35736,8 @@ handle_remoteIP(netsnmp_mib_handler *handler,
 
         case MODE_SET_ACTION:
             stInAddr.s_addr = *(requests->requestvb->val.integer);
-            sprintf(ip, "%s",inet_ntoa(stInAddr));
-            sprintf(sql_w, "update pair_o set pairip='%s';", ip);
+            snprintf(ip, sizeof(ip), "%s",inet_ntoa(stInAddr));
+            snprintf(sql_w, sizeof(sql_w), "update pair_o set pairip='%s';", ip);
             flag = mysql_query(&mysql,sql_w);
             if (flag) {
                 //debug cout << "Update hostname from network failed!\n" << endl;
@@ -37075,7 +35840,7 @@ handle_remotePort(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "update pair_o set port=%d;", value);
+            snprintf(sql_w, sizeof(sql_w), "update pair_o set port=%d;", value);
             flag = mysql_query(&mysql,sql_w);
             
             if (flag) {
@@ -37170,7 +35935,7 @@ handle_enableTLSEncryption(netsnmp_mib_handler *handler,
                 break;
             }
             
-            sprintf(sql_w, "update pair_o set crypto=%d;", value);
+            snprintf(sql_w, sizeof(sql_w), "update pair_o set crypto=%d;", value);
             flag = mysql_query(&mysql,sql_w);
             
             if (flag) {
@@ -37265,7 +36030,7 @@ handle_activateLinkFailureAlarm(netsnmp_mib_handler *handler,
                 ret = SNMP_ERR_WRONGVALUE;
                 break;
             }
-            sprintf(sql_w, "update pair_o set alarm=%d;", value);
+            snprintf(sql_w, sizeof(sql_w), "update pair_o set alarm=%d;", value);
             flag = mysql_query(&mysql,sql_w);
             
             if (flag) {
@@ -37358,7 +36123,7 @@ handle_outputLinkExecConfig(netsnmp_mib_handler *handler,
                 ret = SNMP_ERR_WRONGVALUE;
                 break;
             }
-            sprintf(sql_w, "update updated set pair_o=%d;", value);
+            snprintf(sql_w, sizeof(sql_w), "update updated set pair_o=%d;", value);
             flag = mysql_query(&mysql,sql_w);
             if (flag) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
@@ -37599,7 +36364,7 @@ int gpio_get_level(const char *port, char *level)
     int  fd;
     char value_path[80] = { '\0' };
 
-    sprintf(value_path, "/sys/class/gpio/%s/value", port);
+    snprintf(value_path, sizeof(value_path), "/sys/class/gpio/%s/value", port);
     fd = open(value_path, O_RDWR);
     if (fd < 0) {
         //dbg_perror("open gpio value");
@@ -37997,7 +36762,6 @@ viewConfigTable_removeEntry( struct viewConfigTable_entry *entry ) {
     snprintf(query, sizeof(query),
              "DELETE FROM snmpv3_view WHERE id = %ld",
              entry->viewConfigIndex);
-    //sprintf(query, "DELETE FROM snmpv3_view WHERE id=%ld", entry->viewConfigIndex);
     if (mysql_query(&mysql, query)) {
        mysql_close(&mysql); 
        return;
@@ -38798,7 +37562,7 @@ userConfigTable_removeEntry( struct userConfigTable_entry *entry ) {
     mysql_query(&mysql, "use smart_db;");
     
     char sql[100];
-    sprintf(sql, "DELETE FROM snmpv3_user WHERE id=%ld", entry->userConfigIndex);
+    snprintf(sql, sizeof(sql),  "DELETE FROM snmpv3_user WHERE id=%ld", entry->userConfigIndex);
     mysql_query(&mysql, sql);
     mysql_close(&mysql);
 
@@ -39682,7 +38446,6 @@ ipSrcTable_removeEntry( struct ipSrcTable_entry *entry ) {
     snprintf(query, sizeof(query),
              "DELETE FROM sub_allowed_ip WHERE id = %ld",
              entry->ipIndex);
-    //sprintf(query, "DELETE FROM snmpv3_view WHERE id=%ld", entry->viewConfigIndex);
     if (mysql_query(&mysql, query)) {
        mysql_close(&mysql); 
        return;

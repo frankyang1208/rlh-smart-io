@@ -172,7 +172,7 @@ int  gpio_set_level(const char *port, int level)
     char value;
     char value_verify;
 
-    sprintf(value_path, "/sys/class/gpio/%s/value", port);
+    snprintf(value_path, sizeof(value_path), "/sys/class/gpio/%s/value", port);
     fd = open(value_path, O_RDWR);
     if (fd < 0) {
         dbg_perror("open gpio value");
@@ -289,7 +289,7 @@ void record_pair_connection(void)
         if (email_notification_on) 
         {
             // Step 1: Check the number of rows
-            sprintf(s, "SELECT COUNT(*) FROM email_content;");
+            snprintf(s, sizeof(s), "SELECT COUNT(*) FROM email_content;");
             mysql_query(&mysql, s);
             MYSQL_RES *result = mysql_store_result(&mysql);
             MYSQL_ROW row = mysql_fetch_row(result);
@@ -297,7 +297,7 @@ void record_pair_connection(void)
             
             // Step 2: If more than 20 rows, delete the oldest ones
             if (row_count >= 20) {
-                sprintf(s, "DELETE FROM email_content ORDER BY id ASC LIMIT %d;", row_count - 19);
+                snprintf(s, sizeof(s), "DELETE FROM email_content ORDER BY id ASC LIMIT %d;", row_count - 19);
                 mysql_query(&mysql, s);
             }
             

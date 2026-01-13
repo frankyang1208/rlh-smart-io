@@ -13,182 +13,6 @@ constexpr uint64_t LOST_CONNECTION_MILLISECONDS = 2500;
 
 //****************************************************************************
 //  Function:
-//      int gpio_export(int number)
-// 
-//  Summary:
-//  Description:
-//  PreCondition:
-//  parameters:
-//  Remarks:
-//     None.
-// *************************************************************************
-int  gpio_export(int number)
-{
-    int fd;
-    char gpio_str[8] =  { '\0' };
-    int  len;
-    
-    fd = open("/sys/class/gpio/export", O_WRONLY);
-    if (fd < 0) {
-        dbg_perror("open gpio export");
-        return -1;
-    }
-    
-    sprintf(gpio_str, "%d", number);
-    len = strlen(gpio_str);
-    if (write(fd, gpio_str, len) < len) {
-        dbg_perror("write to export");
-        close(fd);
-        return -1;
-    }
-    
-    close(fd);
-    return 0;
-}
-
-//****************************************************************************
-//  Function:
-//  int gpio_unexport(int number)
-// 
-//  Summary:
-//  Description:
-//  PreCondition:
-//  parameters:
-//  Remarks:
-//     None.
-// *************************************************************************
-int  gpio_unexport(int number)
-{
-    int  fd;
-    char gpio_str[8] =  { '\0' };
-    int  len;
-    
-    fd = open("/sys/class/gpio/unexport", O_WRONLY);
-    if (fd < 0) {
-          dbg_perror("open gpio unexport");
-          return -1;
-    }
-    
-    sprintf(gpio_str, "%d", number);
-    len = strlen(gpio_str);
-    if (write(fd, gpio_str, len) < len) {
-        dbg_perror("write to unexport");
-        close(fd);
-        return -1;
-    }
-    
-    close(fd);
-    return 0;
-}
-
-//****************************************************************************
-//  Function:
-//      int    gpio_set_direction(int number, int dir)
-// 
-//  Summary:             
-//  Description:        
-//  PreCondition:
-//  parameters:
-//  Remarks:
-//     None.
-// *************************************************************************
-int  gpio_set_direction(const char *port, int dir)
-{
-    int  ret = 0;
-    int  fd = -1;
-    char dir_path[MAX_OUTPUT] = {'\0'};
-    char dir_verify[4] = { '\0' };
-    char dir_write[4] = {'\0'};
-    dbg_printf("gpio_set_direction\n");
-    sprintf(dir_path, "/sys/class/gpio/%s/direction", port);
-    fd = open(dir_path, O_RDWR);
-    if (fd < 0) {
-        dbg_perror("open gpio direction");
-        return -1;
-    }
-
-    if(dir == GPIO_IN) {
-        strcpy(dir_write, "in");
-    }
-    else if(dir == GPIO_OUT) {
-        strcpy(dir_write, "out");
-    }
-    else {
-        return -2;
-    }
-
-    ret = write(fd, dir_write, strlen(dir_write));
-    if (ret < 0) {
-        dbg_perror("write gpio direction");
-        close(fd);
-        return -1;
-    }
-    
-    close(fd);
-    
-    fd = open(dir_path, O_RDWR);
-    if (fd < 0) {
-        dbg_perror("open gpio value");
-        return -1;
-    }
-
-    ret = read(fd, dir_verify, strlen(dir_write));
-    if (ret < 0) {
-        dbg_perror("read direction back");
-        close(fd);
-      return -1;
-    }
-
-    if (strncmp(dir_write, dir_verify, strlen(dir_write)) != 0) {
-        dbg_printf("set direction failed\n");
-        close(fd);
-        return -1;
-    }
-
-    close(fd);
-    return 0;
-}
-
-//****************************************************************************
-//  Function:
-//      int    gpio_get_direction(int number, char* dir)
-// 
-//  Summary:            
-//  Description:        
-//  PreCondition:
-//  parameters:
-//  Remarks:
-//     None.
-// *************************************************************************
-int  gpio_get_direction(const char *port, char* dir)
-{
-    int  ret = 0;
-    int  fd = -1;
-    char dir_path[MAX_OUTPUT] = {'\0'};
-    char dir_verify[4] = { 0 };
-
-    memset(dir_verify, 0, sizeof(dir_verify));
-    
-    sprintf(dir_path, "/sys/class/gpio/%s/direction", port);
-    fd = open(dir_path, O_RDWR);
-    if (fd < 0) {
-        dbg_perror("open gpio direction");
-        return -1;
-    }
-    ret = read(fd, dir_verify, 3);
-    if (ret < 0) {
-        close(fd);
-        dbg_perror("read direction back");
-      return -1;
-    }
-
-    memcpy(dir, dir_verify, 3);
-    close(fd);
-    return 0;
-}
-
-//****************************************************************************
-//  Function:
 //      int    gpio_set_level
 // 
 //  Summary:    set the gpio level         
@@ -206,7 +30,7 @@ int  gpio_set_level(const char *port, int level)
     char value;
     char value_verify;
     //dbg_printf("gpio_set_level\n");
-    sprintf(value_path, "/sys/class/gpio/%s/value", port);
+    snprintf(value_path, sizeof(value_path), "/sys/class/gpio/%s/value", port);
     fd = open(value_path, O_RDWR);
     if (fd < 0) {
         dbg_perror("open gpio value");
@@ -263,7 +87,7 @@ int gpio_get_level(const char *port, char *level)
     int  fd;
     char value_path[MAX_OUTPUT] = { '\0' };
     //dbg_printf("gpio_get_level\n");
-    sprintf(value_path, "/sys/class/gpio/%s/value", port);
+    snprintf(value_path, sizeof(value_path), "/sys/class/gpio/%s/value", port);
     fd = open(value_path, O_RDWR);
     if (fd < 0) {
         dbg_perror("open gpio value");
@@ -296,7 +120,7 @@ int gpio_set_edge(const char *port)
     char dir_path[MAX_OUTPUT] = {'\0'};
     char dir_write[5] = {'\0'};
     
-    sprintf(dir_path, "/sys/class/gpio/%s/edge", port);
+    snprintf(dir_path, sizeof(dir_path), "/sys/class/gpio/%s/edge", port);
     fd = open(dir_path, O_RDWR);
     if (fd < 0) {
         dbg_perror("open gpio edge");
@@ -314,36 +138,6 @@ int gpio_set_edge(const char *port)
     
     close(fd);
     return 0;
-}
-
-
-//******************************************************************************
-//  Function:       void store_client_ip_database(struct in_addr client)
-//  Description:    Store the client IP address to database who was connected this device.
-//  Input:          struct in_addr client
-//  Output:         None
-//  Return:         none
-//  Others:        
-//*******************************************************************************
-void store_client_ip_database(struct in_addr client)
-{
-     MYSQL mysql;
-     MYSQL_RES *res;
-     MYSQL_ROW row;
-
-     mysql_init(&mysql);  //Before connect mysql, initialize the handler first
-     if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-       {
-          mysql_close(&mysql);  //close mysql connection
-          return;
-       }
-     mysql_query(&mysql, "use smart_db;");
-      
-     char s[100]; 
-     //client_addr.sin_addr.s_addr = inet_addr(pairi.remoteip);
-     sprintf(s, "insert into `event_log`(`log_text`) values('%s connected !');", inet_ntoa(client));
-     mysql_query(&mysql, s); 
-     mysql_close(&mysql);  //close mysql connection
 }
 
 //******************************************************************************
@@ -447,7 +241,7 @@ void alarm_log_email_connection(void)
         if (email_notification_on) 
         {
             // Step 1: Check the number of rows
-            sprintf(s, "SELECT COUNT(*) FROM email_content;");
+            snprintf(s, sizeof(s), "SELECT COUNT(*) FROM email_content;");
             mysql_query(&mysql, s);
             MYSQL_RES *result = mysql_store_result(&mysql);
             MYSQL_ROW row = mysql_fetch_row(result);
@@ -455,7 +249,7 @@ void alarm_log_email_connection(void)
             
             // Step 2: If more than 20 rows, delete the oldest ones
             if (row_count >= 20) {
-                sprintf(s, "DELETE FROM email_content ORDER BY id ASC LIMIT %d;", row_count - 19);
+                snprintf(s, sizeof(s), "DELETE FROM email_content ORDER BY id ASC LIMIT %d;", row_count - 19);
                 mysql_query(&mysql, s);
             }
             
@@ -560,7 +354,7 @@ void email_notification(void)
             if (strlen(relaycfg.name[i]) != 0) 
                 strcpy(name, relaycfg.name[i]);
             else 
-                sprintf(name, "Relay_%d", i+1);
+                snprintf(name, sizeof(name), "Relay_%d", i+1);
             
             if (relaycfg.email[i]) 
             {
@@ -573,7 +367,7 @@ void email_notification(void)
                 
                 // Step 2: If more than 20 rows, delete the oldest ones
                 if (row_count >= 20) {
-                    sprintf(s, "DELETE FROM email_content ORDER BY id ASC LIMIT %d;", row_count - 19);
+                    snprintf(s, sizeof(s), "DELETE FROM email_content ORDER BY id ASC LIMIT %d;", row_count - 19);
                     mysql_query(&mysql, s);
                 }
                 
@@ -2363,14 +2157,15 @@ void check_connection_and_keep_or_clear_relay(void)
             {
                 gpio_set_level(gpio_led_s[i], 0) ;
                 gpio_set_level(gpio_out_s[i], 0) ;
-                sprintf(s,"update `output` set `status`=%d where id=%d;",0, i);
+                snprintf(s, sizeof(s), "update `output` set `status`=%d where id=%d;",0, i);
                 mysql_query(&mysql, s); 
                 mysql_query(&mysql, "update updated set status=1;"); 
                 
                 if (is_set(database_status_byte,i)) {
                     clear_bit(&database_status_byte, i);
-                    sprintf(s, "insert into `event_log`(`log_text`) values('Relay %d status clear due to loss of connection.');", i+1);
+                    snprintf(s, sizeof(s), "insert into `event_log`(`log_text`) values('Relay %d status clear due to loss of connection.');", i+1);
                     mysql_query(&mysql, s); 
+                    mysql_query(&mysql, "DELETE FROM event_log WHERE id NOT IN (SELECT id FROM ( SELECT id FROM event_log ORDER BY id DESC LIMIT 150)a);"); 
                 }
             }
         }
@@ -2439,13 +2234,14 @@ bool process_income_message(char *buffer)
         {
             if (is_set(bitchanged, i)) {
                 if (is_set(current_relay_status_byte, i)) 
-                   sprintf(s,"UPDATE output SET status=1 WHERE id=%d;", i);
+                   snprintf(s, sizeof(s), "UPDATE output SET status=1 WHERE id=%d;", i);
                 else 
-                   sprintf(s,"UPDATE output SET status=0 WHERE id=%d;", i);
+                   snprintf(s, sizeof(s), "UPDATE output SET status=0 WHERE id=%d;", i);
                 mysql_query(&mysql,s);
                 
-                sprintf(s, "insert into `event_log`(`log_text`) values('Relay %d status changed by Input mapping.');", i+1);
+                snprintf(s, sizeof(s), "insert into `event_log`(`log_text`) values('Relay %d status changed by Input mapping.');", i+1);
                 mysql_query(&mysql, s); 
+                mysql_query(&mysql, "DELETE FROM event_log WHERE id NOT IN (SELECT id FROM ( SELECT id FROM event_log ORDER BY id DESC LIMIT 150)a);"); 
             }                 
         }
         mysql_query(&mysql, "update updated set status=1;");
@@ -2621,7 +2417,7 @@ void get_relay_cfg(void)
     mysql_query(&mysql, "use smart_db;");      
     for (i=0; i<GPIO_MAXNUM_OUTPUT; i++) 
     {
-        sprintf(s, "select * from output where id = %d;", i);
+        snprintf(s, sizeof(s),"select * from output where id = %d;", i);
         if (mysql_query(&mysql, s) == 0) 
         { 
             res = mysql_store_result(&mysql);
