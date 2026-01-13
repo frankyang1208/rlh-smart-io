@@ -1,23 +1,6 @@
 #include "rlh-pairing-io.h"
 using namespace std;
 
-fd_set active_fd_set, write_fd_set, read_fd_set;
-int       client_tcp_fd = -1;
-int       client_ssl_fd = -1;
-
-SSL       *ssl = NULL;    
-SSL_CTX   *client_ctx = NULL;
-
-
-int server_tcp_listen_fd = -1;
-int server_tcp_conn_fd = -1;
-
-
-SSL *server_ssl;
-SSL_CTX *server_ctx;
-int server_ssl_fd = -1;
-int server_ssl_conn_fd = -1;
-
 /**
  * @brief Clean up all TCP/SSL related resources
  * @param none
@@ -116,158 +99,30 @@ void cleanup_all_network_resources(void)
     dbg_printf("All network resources cleaned\n");
 }
 
-//****************************************************************************
-//  Function:
-//      int gpio_export(int number)
-// 
-//  Summary:
-//  Description:
-//  PreCondition:
-//  parameters:
-//  Remarks:
-//     None.
-// *************************************************************************
-int  gpio_export(int number)
-{
-    int fd;
-    char gpio_str[8] =  { '\0' };
-    int  len;
-    
-    fd = open("/sys/class/gpio/export", O_WRONLY);
-    if (fd < 0) {
-        dbg_perror("open gpio export");
-        return -1;
-    }
-    
-    snprintf(gpio_str, sizeof(gpio_str), "%d", number);
-    len = strlen(gpio_str);
-    if (write(fd, gpio_str, len) < len) {
-        dbg_perror("write to export");
-        close(fd);
-        return -1;
-    }
-    
-    close(fd);
-    return 0;
-}
-
-//****************************************************************************
-//  Function:
-//      int    gpio_set_direction(int number, int dir)
-// 
-//  Summary:             
-//  Description:        
-//  PreCondition:
-//  parameters:
-//  Remarks:
-//     None.
-// *************************************************************************
-int  gpio_set_direction(const char *port, int dir)
-{
-    int  ret = 0;
-    int  fd = -1;
-    char dir_path[MAX_OUTPUT] = {'\0'};
-    char dir_verify[4] = { '\0' };
-    char dir_write[4] = {'\0'};
-    dbg_printf("gpio_set_direction\n");
-    snprintf(dir_path,sizeof(dir_path), "/sys/class/gpio/%s/direction", port);
-    fd = open(dir_path, O_RDWR);
-    if (fd < 0) {
-        dbg_perror("open gpio direction");
-        return -1;
-    }
-
-    if(dir == GPIO_IN) {
-        strcpy(dir_write, "in");
-    }
-    else if(dir == GPIO_OUT) {
-        strcpy(dir_write, "out");
-    }
-    else {
-        return -2;
-    }
-
-    ret = write(fd, dir_write, strlen(dir_write));
-    if (ret < 0) {
-        dbg_perror("write gpio direction");
-        close(fd);
-        return -1;
-    }
-    
-    close(fd);
-    
-    fd = open(dir_path, O_RDWR);
-    if (fd < 0) {
-        dbg_perror("open gpio value");
-        return -1;
-    }
-
-    ret = read(fd, dir_verify, strlen(dir_write));
-    if (ret < 0) {
-        dbg_perror("read direction back");
-        close(fd);
-      return -1;
-    }
-
-    if (strncmp(dir_write, dir_verify, strlen(dir_write)) != 0) {
-        dbg_printf("set direction failed\n");
-        close(fd);
-        return -1;
-    }
-
-    close(fd);
-    return 0;
-}
-
-//****************************************************************************
-//  Function:
-//      int    gpio_get_direction(int number, char* dir)
-// 
-//  Summary:            
-//  Description:        
-//  PreCondition:
-//  parameters:
-//  Remarks:
-//     None.
-// *************************************************************************
-int  gpio_get_direction(const char *port, char* dir)
-{
-    int  ret = 0;
-    int  fd = -1;
-    char dir_path[MAX_OUTPUT] = {'\0'};
-    char dir_verify[4] = { 0 };
-
-    memset(dir_verify, 0, sizeof(dir_verify));
-    
-    snprintf(dir_path, sizeof(dir_path),"/sys/class/gpio/%s/direction", port);
-    fd = open(dir_path, O_RDWR);
-    if (fd < 0) {
-        dbg_perror("open gpio direction");
-        return -1;
-    }
-    ret = read(fd, dir_verify, 3);
-    if (ret < 0) {
-        close(fd);
-        dbg_perror("read direction back");
-      return -1;
-    }
-
-    memcpy(dir, dir_verify, 3);
-    close(fd);
-    return 0;
-}
-
-//****************************************************************************
-//  Function:
-//      int    gpio_set_level
-// 
-//  Summary:    set the gpio level         
-//  Input:          number        --  gpio number integer value. eg.gpio3_7 = 3*32+7
-//                  level         --  set gpio level. 1: high; 0: low. 
-//  Output:          
-//  Return:         int           --  return the result
-//  Others:         NONE
-// *************************************************************************
+//******************************************************************************
+/**
+ * @brief Set the logic level of a GPIO pin.
+ *
+ * This function writes the specified level ('0' for Low, '1' for High)
+ * to the sysfs GPIO interface (`/sys/class/gpio/<port>/value`) and verifies
+ * that the write was successful by reading the value back.
+ *
+ * @param[in] port  GPIO port name string (e.g., "gpio3_7").
+ * @param[in] level Desired level to set:
+ *                  - 0 → Low
+ *                  - 1 → High
+ *
+ * @return int
+ *         - 0   : Success
+ *         - -1  : Error occurred (e.g., file open/read/write failed, verification failed)
+ *
+ * @pre The GPIO must have been exported and configured as output.
+ *
+ * @remarks
+ * - Uses sysfs interface, so only works on Linux with GPIO sysfs support.
+ * - Always closes the file descriptor before returning.
+ * - Verifies the GPIO level after setting to ensure reliability.
+ */
 int  gpio_set_level(const char *port, int level)
 {
     int  ret = 0;
@@ -319,14 +174,28 @@ int  gpio_set_level(const char *port, int level)
 }
 
 //******************************************************************************
-//  Function:       gpio_get_level
-//  Description:    get the gpio level
-//  Input:          number --  gpio number integer value. eg. gpio3_7 = 3*32+7
-//                  level  --  1: high; 0: low. 
-//  Output:          
-//  Return:         int    --  return the result
-//  Others:         NONE
-//*******************************************************************************
+/**
+ * @brief Read the current logic level of a GPIO pin.
+ *
+ * This function reads the value of the specified GPIO pin from the
+ * sysfs interface (`/sys/class/gpio/<port>/value`) and returns it
+ * through the `level` pointer.
+ *
+ * @param[in]  port  GPIO port name string (e.g., "gpio3_7").
+ * @param[out] level Pointer to a char that receives the GPIO level:
+ *                   - '0' → Low
+ *                   - '1' → High
+ *
+ * @return int
+ *         - >=1 : Number of bytes read (success)
+ *         - -1  : Error occurred (e.g., file open/read failed)
+ *
+ * @pre The GPIO must have been exported and configured as input/output.
+ *
+ * @remarks
+ * - Uses sysfs interface, so only works on Linux with GPIO sysfs support.
+ * - Always closes the file descriptor before returning.
+ */
 int gpio_get_level(const char *port, char *level)
 {
     int  ret = 0;
@@ -352,13 +221,25 @@ int gpio_get_level(const char *port, char *level)
 
 
 //******************************************************************************
-//  Function:       void get_output_status(void)
-//  Description:    Get output status by reading the GPIOs
-//  Input:          None
-//  Output:         None
-//  Return:         none
-//  Others:         NONE
-//******************************************************************************
+/**
+ * @brief Read and return the current status of all output GPIO channels.
+ *
+ * This function reads the levels of the output GPIO pins (physical outputs)
+ * and returns their logical state as a bitfield in a single byte.
+ * Each bit in the returned `unsigned char` corresponds to one output:
+ * - Bit set (1)  → Output is ON (physical low '0' level)
+ * - Bit clear (0) → Output is OFF (physical high '1' level)
+ *
+ * @pre `gpio_io_s` array must be properly initialized and configured.
+ * @pre `GPIO_MAXNUM_OUTPUT` defines the number of output channels.
+ *
+ * @return unsigned char
+ *         Bitfield representing the status of each output channel.
+ *
+ * @remarks
+ * - This function interprets a physical '0' level as ON and '1' as OFF.
+ * - Uses `set_bit()` and `clear_bit()` utility functions to manage the bitfield.
+ */
 unsigned char get_output_status(void)
 {
     int  i;
@@ -389,13 +270,32 @@ unsigned char get_output_status(void)
 }
 
 //******************************************************************************
-//  Function:       void alarm_log_email_connection(void )
-//  Description:    Store connection to database.
-//  Input:          None
-//  Output:         None
-//  Return:         none
-//  Others:        
-//*******************************************************************************
+/**
+ * @brief Log and notify changes in connection status of the Smart IO system.
+ *
+ * This function monitors the `pairio.connection` status. If the connection
+ * status changes:
+ * 1. Updates the `pair_io` table in the database with the current status.
+ * 2. Toggles system LED (gpio_sysled_s) to reflect connection state.
+ * 3. If `pairio.alarm` is enabled:
+ *    - Logs the connection event to the `event_log` table (keeps max 150 entries).
+ *    - Sends an email notification if email notifications are enabled.
+ *    - Ensures only the latest 100 email notifications are kept.
+ *
+ * @pre The MySQL database "smart_db" exists with tables `pair_io`, `event_log`, and `email_cnf`.
+ * @pre `pairio`, `gpio_sysled_s`, `gpio_alarm_s`, and `dbg_printf` are initialized and accessible.
+ *
+ * @post Database and LEDs are updated to reflect connection state.
+ * @post Email notifications are generated if configured.
+ *
+ * @param None
+ * @return None
+ *
+ * @remarks
+ * - Connects to MySQL as root user with password "rlh@admin".
+ * - Uses global variables: `pairio`, `gpio_sysled_s`, `gpio_alarm_s`.
+ * - Limits log and email entries to prevent database overflow.
+ */
 void alarm_log_email_connection(void)
 {
     MYSQL mysql;
@@ -480,13 +380,28 @@ void alarm_log_email_connection(void)
 
 
 //******************************************************************************
-//  Function:       void store_log_email_database(void )
-//  Description:    Store log and email notifications to database.
-//  Input:          None
-//  Output:         None
-//  Return:         none
-//  Others:        
-//*******************************************************************************
+/**
+ * @brief Store relay status changes as email notifications in the database.
+ *
+ * This function monitors the current relay output status and compares it with
+ * the previous state. If any relay status has changed:
+ * 1. It checks if email notifications are enabled in the `email_cnf` table.
+ * 2. For each relay that changed and is configured for email notifications:
+ *    - Constructs the email subject and body using relay name and description.
+ *    - Inserts the notification into the `email_content` table.
+ *    - Ensures only the latest 100 notifications are kept in the table.
+ *
+ * @pre `previous_relay_status` and `relaycfg` must be initialized.
+ * @post Relay status changes are logged to the database for email notifications.
+ *
+ * @param None
+ * @return None
+ *
+ * @remarks
+ * - Connects to the MySQL database "smart_db" as root user with password "rlh@admin".
+ * - Limits the number of email notification entries to avoid database overflow.
+ * - Uses global structures `previous_relay_status` and `relaycfg`.
+ */
 void generate_relay_email(void)
 {
     MYSQL mysql;
@@ -582,6 +497,11 @@ void generate_relay_email(void)
     mysql_close(&mysql);  //close mysql connection
 }
 
+/**
+ * @brief Get current time in milliseconds since program start.
+ *
+ * @return uint64_t Milliseconds since the program started (monotonic).
+ */
 uint64_t get_milliseconds()
 {
     struct timespec ts;
@@ -591,16 +511,28 @@ uint64_t get_milliseconds()
 
 
 //****************************************************************************
-//  Function:
-//       void initapp(void)
-// 
-//  Summary:
-//  Description:        
-//  PreCondition: None
-//  parameters: None
-//  Remarks:
-//     None.
-// ************************************************************************* 
+/**
+ * @brief Initialize the application, configure GPIOs, and synchronize with the database.
+ *
+ * This function performs the following steps:
+ * 1. Retrieves pairing and input/relay configuration.
+ * 2. Connects to the local MySQL database and reads the current output states.
+ * 3. Updates the database and hardware GPIOs for outputs accordingly.
+ * 4. Reads the input GPIOs, applies inversion logic, updates the current input status,
+ *    and updates LEDs and database to reflect the input states.
+ * 5. Initializes connection status and clears alarms and system LED indicators.
+ *
+ * @pre None
+ * @post Hardware and database states are synchronized. Input and output GPIOs are configured.
+ *
+ * @param None
+ * @return None
+ *
+ * @remarks
+ * - Assumes MySQL server is running locally with user "root" and password "rlh@admin".
+ * - Uses global structures `pairio`, `inputcfg`, `recent_input_status`, and `previous_relay_status`.
+ * - Hardware control is done via `gpio_set_level` and `gpio_get_level`.
+ */
 void init_app(void)
 {
     MYSQL       mysql;
@@ -724,29 +656,51 @@ void init_app(void)
 }
 
 
-//****************************************************************************
-//  Function:
-//    void set_bit(unsigned char *a, int i)
-//    void clear_bit(unsigned char *a, int i)
-//    char is_set(const unsigned char a, int i)
-//  Summary:    Bitwise operation.
-//  Description:        
-//  PreCondition: None
-//  parameters: None
-//  Remarks:
-//     None.
-// *************************************************************************
+/**
+ * @file bit_utils.h
+ * @brief Utility functions for bitwise operations on unsigned char values.
+ */
+
+/**
+ * @brief Sets a specific bit in a byte.
+ *
+ * Sets the bit at index `i` in the byte pointed to by `a` to 1.
+ *
+ * @param a Pointer to the byte in which the bit will be set.
+ * @param i Bit index to set (0 for least significant bit).
+ *
+ * @return None
+ */
 void set_bit(unsigned char *a, int i)
 {
     *a |= (1<<i);
 }
 
-
+/**
+ * @brief Clears a specific bit in a byte.
+ *
+ * Clears the bit at index `i` in the byte pointed to by `a` (sets it to 0).
+ *
+ * @param a Pointer to the byte in which the bit will be cleared.
+ * @param i Bit index to clear (0 for least significant bit).
+ *
+ * @return None
+ */
 void clear_bit(unsigned char *a, int i)
 {   
     *a &= (~(1<<i));    
 }
 
+/**
+ * @brief Checks if a specific bit is set.
+ *
+ * Tests whether the bit at index `i` in byte `a` is set (1).
+ *
+ * @param a Byte to check.
+ * @param i Bit index to test (0 for least significant bit).
+ *
+ * @return 1 if the bit is set, 0 otherwise.
+ */
 unsigned char is_set(const unsigned char a, int i)
 {
     if (a & (1<<i)) 
@@ -756,17 +710,32 @@ unsigned char is_set(const unsigned char a, int i)
 }
 
 
-//****************************************************************************
-//  Function:
-//     void sync_remote_unit_status(void)
-//
-//  Summary:Pair to the input sensor and build connection between the input and the relay.
-//  Description:
-//  PreCondition: None
-//  parameters: 
-//  return:  None 
-//  Remarks: None.
-// *************************************************************************
+/**
+ * @brief Synchronizes the relay with the remote input sensor.
+ *
+ * This function handles the pairing and connection management between the relay
+ * and input sensor devices. Depending on the pairing state, it calls the appropriate
+ * TCP or SSL client/server routines to establish or maintain communication.
+ *
+ * @pre
+ *  - Network resources must be available for connection.
+ *  - Pairing parameters (pairio) must be initialized.
+ *
+ * @note
+ *  - If `pairing_changed` is true, the function steps through initialization
+ *    routines in a sequential manner (TCP/SSL client and server) to re-establish
+ *    connections.
+ *  - If `pairing_changed` is false, it continuously maintains the existing connections
+ *    by calling all TCP and SSL client/server handlers.
+ *
+ * @param None
+ *
+ * @return None
+ *
+ * @remarks
+ *  - Uses a static variable `step` to track initialization progress during pairing.
+ *  - Calls `cleanup_all_network_resources()` when pairing is complete or changed.
+ */
 void sync_remote_unit_status(void)
 {
     static int step = 0;
@@ -808,17 +777,28 @@ void sync_remote_unit_status(void)
     }
 }
 
-//****************************************************************************
-//  Function:
-//     int build_message(char *buff)
-//
-//  Summary:    build a meaasge to be sent.
-//  Description:        
-//  PreCondition: None
-//  parameters: 
-//  return:  1:successfully, 0:no message;
-//  Remarks: 
-// *************************************************************************
+/**
+ * @brief Builds an input status message for transmission if input states changed.
+ *
+ * This function compares the current input status with the previously transmitted
+ * status. If any input state has changed, it constructs a fixed-length message
+ * containing the pairing configuration and status of each input channel. The
+ * message is framed with start (0x1A) and end (0x1C) markers for transmission.
+ *
+ * @pre
+ *  - The buffer must point to at least 18 bytes of writable memory.
+ *
+ * @param[out] buffer Pointer to the output message buffer.
+ *
+ * @return int
+ *  - 1: Message successfully built and ready to send.
+ *  - 0: No change detected; no message generated.
+ *
+ * @remarks
+ *  - The function uses a static variable to track the last transmitted input state.
+ *  - Inputs beyond GPIO_MAXNUM_INPUT up to 8 are padded with ASCII '0' (0x30).
+ *  - Only changes in input state trigger message generation.
+ */
 int build_message(char *buffer)
 {
     int           i;
@@ -847,17 +827,43 @@ int build_message(char *buffer)
     return 1;
 }
 
-//****************************************************************************
-//  Function:
-//     void server_2_remote_unit_by_tcp(void)
-//
-//  Summary:receive message from input sensor by TCP / Encrypto TCP
-//  Description:
-//  PreCondition: None
-//  parameters: 
-//  return:  None 
-//  Remarks: 
-//*************************************************************************
+/**
+ * @brief Acts as a non-blocking TCP server to receive sensor messages
+ *        from a paired remote unit and send synchronization data.
+ *
+ *        This function implements a TCP server using an internal
+ *        state machine. It listens on a configured TCP port, accepts
+ *        a single client connection from a paired remote unit, and
+ *        exchanges application-level messages over a non-blocking socket.
+ *
+ *        The function:
+ *        - Creates and configures a TCP listening socket
+ *        - Binds to the configured local port
+ *        - Listens with a backlog of one connection
+ *        - Accepts a single client connection from a predefined peer IP
+ *        - Uses select() for non-blocking I/O multiplexing
+ *        - Receives and processes inbound sensor messages
+ *        - Sends outbound synchronization messages when available
+ *        - Monitors receive activity to detect connection loss
+ *        - Closes sockets and resets state on errors, timeouts,
+ *          or pairing configuration changes
+ *
+ *        Connection loss is detected if no receive activity occurs
+ *        within the configured timeout window.
+ *
+ * @note This function is designed to be called periodically from the
+ *       main execution loop. Each invocation advances the TCP server
+ *       state machine without blocking.
+ *
+ * @note Only one client connection is supported at a time. Any
+ *       connection attempt from an unexpected peer IP address
+ *       is rejected.
+ *
+ * @warning This function performs socket I/O and must not be called
+ *          from interrupt context or hard real-time execution paths.
+ *
+ * @see server_2_remote_unit_by_ssl
+ */
 void server_2_remote_unit_by_tcp(void)
 {
     static enum _tcpState
@@ -1141,81 +1147,38 @@ void server_2_remote_unit_by_tcp(void)
     }
 }
 
-//****************************************************************************
-//  Function:
-//     long get_ssl_socket(int fd )
-//
-//  Summary:  Get the SSL socket handler which was attached the accepted socket fd from the map<int,long>
-//  Description:
-//  PreCondition: None
-//  parameters: 
-//  return: SSL socket handle pointer 
-//  Remarks: 
-//*************************************************************************
-//long get_ssl_socket(int fd )
-//{
-//    map<int, long>::iterator it = mapSSLSocket.find(fd);
-//    if (it != mapSSLSocket.end() )
-//        return it->second;
-//    return 0;
-//}
 
-//****************************************************************************
-//  Function:
-//     void erase_ssl_socket(int fd)
-//
-//  Summary:To erase th SSL socket handler point which was associated with fd from the map<>
-//  Description:
-//  PreCondition: None
-//  parameters: 
-//  return:  None 
-//  Remarks: 
-//*************************************************************************
-//void erase_ssl_socket(int fd)
-//{
-//    map<int, long>::iterator key = mapSSLSocket.find(fd);
-//    if(key != mapSSLSocket.end())
-//    {
-//        mapSSLSocket.erase(key);
-//    }
-//}
-
-
-//****************************************************************************
-//  Function:
-//     void close_ssl_socket(void)
-//
-//  Summary:to close all SSL sockets which stored in the map<>
-//  Description:
-//  PreCondition: None
-//  parameters: 
-//  return:  None 
-//  Remarks: 
-//*************************************************************************
-//void close_ssl_socket(void)
-//{
-//    map<int, long>::iterator it;
-//    if (mapSSLSocket.empty())
-//        return;
-//    for(it = mapSSLSocket.begin(); it != mapSSLSocket.end();)
-//    {
-//        SSL_shutdown((SSL*)it->second);  
-//        SSL_free((SSL*)it->second);
-//        mapSSLSocket.erase(it++);
-//    }
-//}
-
-//****************************************************************************
-//  Function:
-//     void recv_sensorstatus_by_ssl(void)
-//
-//  Summary:Receive message from input sensor by SSL
-//  Description:
-//  PreCondition: None
-//  parameters: 
-//  return:  None 
-//  Remarks: 
-// *************************************************************************
+/**
+ * @brief Acts as an SSL/TLS server to receive sensor input messages and
+ *        exchange synchronization data with paired relay units.
+ *
+ *        This function implements a non-blocking SSL/TLS server state machine
+ *        that listens for incoming connections from a paired remote unit,
+ *        performs a secure handshake, and exchanges control/status messages.
+ *
+ *        The function:
+ *        - Initializes the OpenSSL server context and loads certificates/keys
+ *        - Creates, binds, and listens on a TCP socket
+ *        - Accepts and validates incoming client connections
+ *        - Performs SSL/TLS handshakes and manages secure sessions
+ *        - Receives sensor messages and processes relay updates
+ *        - Sends outbound synchronization messages when updates are available
+ *        - Monitors receive activity to detect connection loss
+ *        - Cleans up sockets and SSL resources on errors or configuration changes
+ *
+ *        All operations are handled through an internal state machine to avoid
+ *        blocking the main execution loop.
+ *
+ * @note This function is intended to be called periodically from the main loop.
+ *       Each invocation advances the SSL server state machine.
+ *
+ * @note Connection loss is detected using receive activity timeouts and updates
+ *       the pairing connection status accordingly.
+ *
+ * @warning This function performs network I/O, SSL operations, and message
+ *          processing and must not be called from interrupt or hard real-time
+ *          contexts.
+ */
 void server_2_remote_unit_by_ssl(void)
 {
     static enum _sslState
@@ -1598,17 +1561,34 @@ void server_2_remote_unit_by_ssl(void)
     }
 }
 
-/****************************************************************************
-  Function:
-     void client_2_remote_unit_by_tcp(void)
-
-  Summary:many (up to 8) relay(acts as client) receive message from single input sensor (acts as server)
-  Description:
-  PreCondition: None
-  parameters: 
-  return:  None 
-  Remarks: 
- *************************************************************************/
+/**
+ * @brief Establishes and maintains a TCP client connection to a remote input
+ *        sensor and exchanges relay control/status messages.
+ *
+ *        This function implements a non-blocking TCP state machine that allows
+ *        multiple relay units (clients) to communicate with a single input
+ *        sensor (server) over an unencrypted TCP connection.
+ *
+ *        The function:
+ *        - Creates and configures a TCP socket
+ *        - Connects to the remote input unit
+ *        - Periodically sends outbound synchronization messages
+ *        - Receives inbound control messages and updates relay states
+ *        - Monitors receive activity to detect connection loss
+ *        - Cleans up socket resources on errors or configuration changes
+ *
+ *        State progression is handled incrementally to avoid blocking the main
+ *        execution loop.
+ *
+ * @note This function is designed to be called repeatedly from the main loop.
+ *       Each invocation advances the internal TCP state machine.
+ *
+ * @note Connection loss is detected using receive activity timeouts and the
+ *       pairing connection status is updated accordingly.
+ *
+ * @warning This function performs network I/O and message processing and must
+ *          not be called from interrupt or hard real-time contexts.
+ */
 void client_2_remote_unit_by_tcp(void)
 {
     static enum _tcpState
@@ -1826,18 +1806,40 @@ void client_2_remote_unit_by_tcp(void)
 }
 
 
-//****************************************************************************
-//  Function:
-//     void manyrelaytosingleinput__by_ssl(void)
-//
-//  Summary:many (up to 1024) relay(acts as client) receive message from single input 
-//            sensor (acts as server) by ssl.
-//  Description:
-//  PreCondition: None
-//  parameters: 
-//  return:  None 
-//  Remarks: 
-// *************************************************************************
+/**
+ * @brief Establishes and maintains an SSL/TLS client connection to a remote
+ *        input unit and exchanges control/status messages.
+ *
+ *        This function implements a non-blocking state machine that allows
+ *        multiple relay units (clients) to communicate with a single remote
+ *        input sensor (server) over a secured SSL/TLS TCP connection.
+ *
+ *        The function:
+ *        - Initializes the OpenSSL library and client context
+ *        - Creates and configures a TCP socket with keep-alive enabled
+ *        - Performs a non-blocking TCP connect followed by an SSL handshake
+ *        - Sends outbound messages when new data is available
+ *        - Receives inbound messages and processes relay updates
+ *        - Monitors receive activity to detect connection loss
+ *        - Cleans up all network and SSL resources on errors or configuration changes
+ *
+ *        Connection progress and recovery are controlled by an internal
+ *        state machine to avoid blocking the main execution loop.
+ *
+ * @note This function is designed to be called periodically from the main loop.
+ *       It does not block indefinitely and advances the connection state
+ *       incrementally on each invocation.
+ *
+ * @note Connection loss is detected using receive activity timeouts, and the
+ *       pairing connection state is updated accordingly.
+ *
+ * @note SSL/TLS certificates and keys are loaded from the local filesystem.
+ *
+ * @warning This function performs network I/O, SSL operations, GPIO updates,
+ *          and message processing, and must not be called from interrupt or
+ *          hard real-time contexts.
+ */
+
 void client_2_remote_unit_by_ssl(void)
 {
     static enum _tcpState
@@ -2226,17 +2228,28 @@ void client_2_remote_unit_by_ssl(void)
 }
 
 
-//****************************************************************************
-//  Function:
-//     void relay_keep_or_clear_disconnection(void)
-//
-//  Summary: check the connection state, if lost connection, and relay was set not to retain the previous state, clear it.
-//  Description:
-//  PreCondition: None
-//  parameters: 
-//  return:  None 
-//  Remarks: 
-// *************************************************************************
+/**
+ * @brief Handles relay state retention behavior on pairing connection changes.
+ *
+ *        The function monitors the current pairing connection state and detects
+ *        transitions using a cached connection status. When a connection loss
+ *        is detected while pairing is enabled, all relays that are not marked
+ *        for state retention are cleared.
+ *
+ *        For each affected relay, the function:
+ *        - Turns off the corresponding relay and LED outputs
+ *        - Updates the relay status field in the database
+ *        - Logs a disconnection-related event when the relay state changes
+ *        - Maintains a bounded event log size
+ *
+ *        Relays configured with retain enabled are left unchanged.
+ *
+ * @note Connection state changes are detected using a static cached value to
+ *       avoid repeated processing while the connection remains unchanged.
+ *
+ * @note This function performs synchronous GPIO control and database updates
+ *       and should not be called from time-critical or interrupt contexts.
+ */
 void relay_keep_or_clear_disconnection(void)
 {
     char                 s[150]; 
@@ -2278,17 +2291,34 @@ void relay_keep_or_clear_disconnection(void)
 }
 
 
-//****************************************************************************
-//  Function:
-//     bool process_income_message(void)
-//
-//  Summary: process the incoming message,and set up the gloable variable recent_input_status.currentvalue
-//  Description:
-//  PreCondition: None
-//  parameters: 
-//  return:  None 
-//  Remarks: 
-// *************************************************************************
+/**
+ * @brief Processes an incoming paired-control message and updates relay outputs
+ *        and system state accordingly.
+ *
+ *        The function validates the message frame, parses paired input/output
+ *        control values, and applies relay and LED updates based on the current
+ *        mapping configuration. Relay states are packed into a status bitmask
+ *        and compared against the previously applied state.
+ *
+ *        If any relay state has changed, the function:
+ *        - Updates the corresponding relay status fields in the database
+ *        - Logs relay change events to the event_log table
+ *        - Maintains a bounded event log size
+ *
+ *        Change detection is performed using XOR comparison to efficiently
+ *        identify modified relay bits.
+ *
+ * @param buffer Pointer to the received message buffer. The buffer must contain
+ *        a valid frame with start and end delimiters.
+ *
+ * @return true  if the message was valid and processed successfully
+ * @return false if the message format is invalid or a database operation failed
+ *
+ * @note The function assumes a fixed message format and buffer length.
+ *
+ * @note This function performs synchronous GPIO manipulation and database
+ *       updates and should not be invoked from real-time or interrupt contexts.
+ */
 bool process_income_message(char *buffer)
 {
     char            s[100]; 
@@ -2304,12 +2334,6 @@ bool process_income_message(char *buffer)
         return false;
     }
     
-    // Compare to previous message to avoid reprocessing
-    //if (memcmp(buffer, previous_buffer, 18) == 0) {
-    //    return true; // Message is the same as last one; nothing to do
-    //}
-    //memcpy(previous_buffer, buffer, 18);
-    
     current_relay_status_byte = 0;
     for (int i=0; i<GPIO_MAXNUM_OUTPUT; i++) {
         pair = buffer[2*i + 1] - 0x30;
@@ -2323,7 +2347,6 @@ bool process_income_message(char *buffer)
             if (value==1) set_bit(&current_relay_status_byte, i);
         }
     }
-     
     if (current_relay_status_byte != previous_relay_status) {
         mysql_init(&mysql);  
         if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", "smart_db", 3306, NULL,   0))
@@ -2342,7 +2365,7 @@ bool process_income_message(char *buffer)
                 mysql_query(&mysql,s);
                 snprintf(s, sizeof(s), "insert into `event_log`(`log_text`) values('Relay %d status changed by Input mapping.');", i+1);
                 mysql_query(&mysql, s);
-                mysql_query(&mysql, "DELETE FROM event_log WHERE id NOT IN (SELECT id FROM ( SELECT id FROM event_log ORDER BY id DESC LIMIT 200)a);");   
+                mysql_query(&mysql, "DELETE FROM event_log WHERE id NOT IN (SELECT id FROM ( SELECT id FROM event_log ORDER BY id DESC LIMIT 150)a);");   
             }                 
         }
         mysql_close(&mysql);  //close mysql connection 
@@ -2388,24 +2411,30 @@ int cable_is_pluged(void) {
     return link0 || link1;
 }
 
-//****************************************************************************
-//  Function:
-//      void get_pair_para(void)
-//
-//  Summary:Get pair parameters from Mysql database.
-//  Description:
-//  PreCondition: None
-//  parameters: 
-//  return:  return a pointer of t_pairio structure 
-//  Remarks:
-//     None.
-//  `link` tinyint(4) DEFAULT '0',
-//  `pairip` varchar(16) NOT NULL,
-//  `port` int(11) DEFAULT NULL,
-//  `crypto` tinyint(4) DEFAULT NULL,
-//  `alarm` tinyint(4) DEFAULT NULL,
-//  `connection` tinyint(4) DEFAULT NULL
-// *************************************************************************
+/**
+ * @brief Reads pairing configuration parameters from the MySQL database and
+ *        updates the global pairio structure.
+ *
+ *        The function retrieves pairing enable state, connection type,
+ *        remote IP address, TCP port, cryptography enable flag, and alarm
+ *        configuration from the `pair_io` table. NULL database fields are
+ *        replaced with safe default values.
+ *
+ *        Before updating, the current pairio structure is backed up and
+ *        compared against the newly loaded values. If any relevant field
+ *        has changed, the function returns true to indicate a configuration
+ *        update.
+ *
+ * @return true  if any pairing parameter has changed compared to the previous
+ *               configuration
+ * @return false if no changes were detected or if the database operation failed
+ *
+ * @note Establishes a local MySQL connection for the duration of the call.
+ *       Database connection or query failures are handled gracefully.
+ *
+ * @note This function performs synchronous database access and should not be
+ *       avoided in real-time or latency-sensitive execution paths.
+ */
 bool get_pair_para(void)
 {
     MYSQL mysql;
@@ -2456,18 +2485,25 @@ bool get_pair_para(void)
 }
 
 
-//****************************************************************************
-//  Function:
-//      void get_input_relay_cfg(void)
-//
-//  Summary:Get relay parameters from Mysql database.
-//  Description:
-//  PreCondition: None
-//  parameters: 
-//  return: return the value to the structure of t_relaycfg. 
-//  Remarks:
-//     None.
-// *************************************************************************
+/**
+ * @brief Reads input and output (relay) configuration parameters from the MySQL
+ *        database and updates the global inputcfg and relaycfg structures.
+ *
+ *        For each GPIO output, the function loads email, trap, control,
+ *        retain, status, mapping, name, and note fields from the `output` table.
+ *        For each GPIO input, it loads email, trap, invert, pair, name,
+ *        and note fields from the `input` table.
+ *
+ *        Missing or NULL database fields are safely converted to default values.
+ *
+ * @note Establishes a local MySQL connection for the duration of the call.
+ *       If the database connection or a query fails, the function exits
+ *       gracefully without modifying remaining entries.
+ *
+ * @note This function performs synchronous database access and should not be
+ *       called from time-critical or real-time execution paths.
+ */
+
 void get_input_relay_cfg(void)
 {
     MYSQL     mysql;

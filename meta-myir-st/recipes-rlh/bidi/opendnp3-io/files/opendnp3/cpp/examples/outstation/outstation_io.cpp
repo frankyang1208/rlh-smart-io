@@ -223,7 +223,7 @@ int gpio_get_level(const char *port, char *level)
     int  fd;
     char value_path[255] = { '\0' };
 
-    sprintf(value_path, "/sys/class/gpio/%s/value", port);
+    snprintf(value_path, sizeof(value_path), "/sys/class/gpio/%s/value", port);
     fd = open(value_path, O_RDWR);
     if (fd < 0) {
         //dbg_perror("open gpio value");
@@ -259,7 +259,7 @@ int gpio_set_level(const char *port, int level)
     char value;
     char value_verify;
     //dbg_printf("gpio_set_level\n");
-    sprintf(value_path, "/sys/class/gpio/%s/value", port);
+    snprintf(value_path, sizeof(value_path), "/sys/class/gpio/%s/value", port);
     fd = open(value_path, O_RDWR);
     if (fd < 0) {
         //dbg_perror("open gpio value");
@@ -540,9 +540,9 @@ public:
             binary_outputs[index] = true;
             gpio_set_level(gpio_led_s[index+4], 1) ;  //setup Channel LED
             gpio_set_level(gpio_io_s[index+4], 1) ;  //setup Relay
-            sprintf(query, "INSERT INTO event_log (log_text) VALUES ('Relay %d was latched ON by DNP3 Master');", index+1);
+            snprintf(query, sizeof(query),  "INSERT INTO event_log (log_text) VALUES ('Relay %d was latched ON by DNP3 Master');", index+1);
             mysql_query(&mysql, query);
-            sprintf(query, "UPDATE output SET status=1 WHERE id=%d",index);
+            snprintf(query, sizeof(query),  "UPDATE output SET status=1 WHERE id=%d",index);
             mysql_query(&mysql, query);
             mysql_query(&mysql, "UPDATE updated SET status=1;");
         }
@@ -551,22 +551,22 @@ public:
             binary_outputs[index] = false;
             gpio_set_level(gpio_led_s[index+4], 0) ;  //setup Channel LED
             gpio_set_level(gpio_io_s[index+4], 0) ;  //setup Relay
-            sprintf(query, "INSERT INTO event_log (log_text) VALUES ('Relay %d was latched OFF by DNP3 Master');", index+1);
+            snprintf(query, sizeof(query),  "INSERT INTO event_log (log_text) VALUES ('Relay %d was latched OFF by DNP3 Master');", index+1);
             mysql_query(&mysql, query);
-            sprintf(query, "UPDATE output SET status=0 WHERE id=%d",index);
+            snprintf(query, sizeof(query),  "UPDATE output SET status=0 WHERE id=%d",index);
             mysql_query(&mysql, query);
             mysql_query(&mysql, "UPDATE updated SET status=1;");
         }
         else if (command.opType ==  OperationType::PULSE_ON)
         {
             HandlePulse(index, true, command.onTimeMS);
-            sprintf(query, "INSERT INTO event_log (log_text) VALUES ('Relay %d was pulsed On by DNP3 Master');", index+1);
+            snprintf(query, sizeof(query),  "INSERT INTO event_log (log_text) VALUES ('Relay %d was pulsed On by DNP3 Master');", index+1);
             mysql_query(&mysql, query);
         }
         else if (command.opType ==  OperationType::PULSE_OFF)
         {
             HandlePulse(index, false, command.offTimeMS);
-            sprintf(query, "INSERT INTO event_log (log_text) VALUES ('Relay %d was pulsed Off by DNP3 Master');", index+1);
+            snprintf(query, sizeof(query),  "INSERT INTO event_log (log_text) VALUES ('Relay %d was pulsed Off by DNP3 Master');", index+1);
             mysql_query(&mysql, query);
         }
         else
@@ -678,7 +678,7 @@ void write_connection_state_to_db(bool state)
 	}
      
 	mysql_query(&mysql, "use smart_db;");
-    sprintf(query,"UPDATE dnp SET connection=%d", state);    
+    snprintf(query, sizeof(query), "UPDATE dnp SET connection=%d", state);    
     mysql_query(&mysql,query);
     mysql_close(&mysql);  //close mysql connection
 }

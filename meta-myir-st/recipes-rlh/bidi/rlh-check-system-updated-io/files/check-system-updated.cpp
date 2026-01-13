@@ -186,7 +186,7 @@ int gpio_get_level(const char *port, char *level)
     int  fd;
     char value_path[255] = { '\0' };
     //dbg_printf("gpio_get_level\n");
-    sprintf(value_path, "/sys/class/gpio/%s/value", port);
+    snprintf(value_path, sizeof(value_path), "/sys/class/gpio/%s/value", port);
     fd = open(value_path, O_RDWR);
     if (fd < 0) {
         dbg_perror("open gpio value");
@@ -222,7 +222,7 @@ int  gpio_set_level(const char *port, int level)
     char value;
     char value_verify;
     //dbg_printf("gpio_set_level\n");
-    sprintf(value_path, "/sys/class/gpio/%s/value", port);
+    snprintf(value_path, sizeof(value_path), "/sys/class/gpio/%s/value", port);
     fd = open(value_path, O_RDWR);
     if (fd < 0) {
         dbg_perror("open gpio value");
@@ -395,24 +395,20 @@ void modify_line_in_file(const char* fileName, int lineNum, const char* lineData
     if (trap_snmpv2_en == 1) { //trap snmpv2 enable 
             if (row[2] != NULL && row[3] != NULL) { //IP & Port
                 if (row[6]!= NULL) { //community
-                    sprintf(s, "trap2sink %s:%s  %s ", row[2], row[3], row[6]);
-                   // sprintf(s1,"trapsink %s:%s  %s ", row[2], row[3], row[6]);
+                    snprintf(s, sizeof(s), "trap2sink %s:%s  %s ", row[2], row[3], row[6]);
                 }
                 else {
-                    sprintf(s, "trap2sink %s:%s", row[2], row[3]);
-                    //sprintf(s1,"trapsink %s:%s",  row[2], row[3]);
+                    snprintf(s, sizeof(s), "trap2sink %s:%s", row[2], row[3]);
                 }
                // modify_line_in_file("/etc/snmp/snmpd.conf", 23, s1);
                 modify_line_in_file("/etc/snmp/snmpd.conf", 25, s);
             }
             if (row[4] != NULL && row[5] != NULL) { //IP & Port
                 if (row[7]!= NULL) { //community
-                    sprintf(s, "trap2sink %s:%s %s ", row[4], row[5], row[7]);
-                   // sprintf(s1,"trapsink %s:%s %s ", row[4], row[5], row[7]);
+                    snprintf(s, sizeof(s), "trap2sink %s:%s %s ", row[4], row[5], row[7]);
                 }
                 else {
-                    sprintf(s, "trap2sink %s:%s", row[4], row[5]);
-                  //  sprintf(s1,"trapsink %s:%s", row[4], row[5]);
+                    snprintf(s, sizeof(s), "trap2sink %s:%s", row[4], row[5]);
                 }
               //  modify_line_in_file("/etc/snmp/snmpd.conf", 24, s1);
                 modify_line_in_file("/etc/snmp/snmpd.conf", 26, s);
@@ -439,35 +435,35 @@ void modify_line_in_file(const char* fileName, int lineNum, const char* lineData
         if (row[12] != NULL) vpri  = atoi(row[12]); //0: DES  2: AES
         if (row[13] == NULL) strcpy(pri_pass,"");  else strcpy(pri_pass,row[13]);
         if (strcmp(usm, "") != 0) {
-            sprintf(s, "createUser  %0s   %s   \"%s\"   %s   \"%s\"", usm, auth[vauth], auth_pass,  pri[vpri], pri_pass);
+            snprintf(s, sizeof(s), "createUser  %0s   %s   \"%s\"   %s   \"%s\"", usm, auth[vauth], auth_pass,  pri[vpri], pri_pass);
             modify_line_in_file("/etc/snmp/snmpd.conf", 6, s);
             if (strcmp(row[9], "0") == 0) {//0: no auth, no priv  
                 if (row[2] != NULL) {
-                   sprintf(s, "trapsess -v 3 -u %s -e 0x1254eabc5d6f -l noAuthNoPriv %s:%s", usm, row[2], row[3]);
+                   snprintf(s, sizeof(s), "trapsess -v 3 -u %s -e 0x1254eabc5d6f -l noAuthNoPriv %s:%s", usm, row[2], row[3]);
                    modify_line_in_file("/etc/snmp/snmpd.conf", 28, s);
                 }
                 if (row[4] != NULL) {
-                   sprintf(s, "trapsess -v 3 -u %s -e 0x1254eabc5d6f -l noAuthNoPriv %s:%s", usm, row[4], row[5]);
+                   snprintf(s, sizeof(s), "trapsess -v 3 -u %s -e 0x1254eabc5d6f -l noAuthNoPriv %s:%s", usm, row[4], row[5]);
                    modify_line_in_file("/etc/snmp/snmpd.conf", 29, s);
                 }
             }
             else if (strcmp(row[9], "1") == 0) {  //1: auth, no priv   
                  if (row[2] != NULL) {
-                    sprintf(s, "trapsess -v 3 -u %s -e 0x1254eabc5d6f -a %s -A %s -l authNoPriv %s:%s", usm, auth[vauth], auth_pass, row[2], row[3]);
+                    snprintf(s, sizeof(s), "trapsess -v 3 -u %s -e 0x1254eabc5d6f -a %s -A %s -l authNoPriv %s:%s", usm, auth[vauth], auth_pass, row[2], row[3]);
                     modify_line_in_file("/etc/snmp/snmpd.conf", 28, s);
                 }
                 if (row[4] != NULL) {
-                    sprintf(s, "trapsess -v 3 -u %s -e 0x1254eabc5d6f -a %s -A %s -l authNoPriv %s:%s", usm, auth[vauth], auth_pass, row[4], row[5]);
+                    snprintf(s, sizeof(s), "trapsess -v 3 -u %s -e 0x1254eabc5d6f -a %s -A %s -l authNoPriv %s:%s", usm, auth[vauth], auth_pass, row[4], row[5]);
                     modify_line_in_file("/etc/snmp/snmpd.conf", 29, s);
                 }
             } 
             else if (strcmp(row[9], "2") == 0) { //2: auth, priv   
                  if (row[2] != NULL) {
-                   sprintf(s, "trapsess -v 3 -u %s -e 0x1254eabc5d6f -a %s -A %s -x %s -X %s -l authPriv %s:%s", usm, auth[vauth], auth_pass, pri[vpri], pri_pass, row[2], row[3]);
+                    snprintf(s, sizeof(s), "trapsess -v 3 -u %s -e 0x1254eabc5d6f -a %s -A %s -x %s -X %s -l authPriv %s:%s", usm, auth[vauth], auth_pass, pri[vpri], pri_pass, row[2], row[3]);
                     modify_line_in_file("/etc/snmp/snmpd.conf", 28, s);
                 }
                 if (row[4] != NULL) {
-                    sprintf(s, "trapsess -v 3 -u %s -e 0x1254eabc5d6f -a %s -A %s -x %s -X %s -l authPriv %s:%s", usm, auth[vauth], auth_pass, pri[vpri], pri_pass, row[4], row[5]);
+                    snprintf(s, sizeof(s), "trapsess -v 3 -u %s -e 0x1254eabc5d6f -a %s -A %s -x %s -X %s -l authPriv %s:%s", usm, auth[vauth], auth_pass, pri[vpri], pri_pass, row[4], row[5]);
                     modify_line_in_file("/etc/snmp/snmpd.conf", 29, s);
                 }
             }
@@ -977,12 +973,12 @@ void config_snmp_trap(void)
                 if (useritems[i].level == 1) //Auth,NoPriv
                 {
                     if ( useritems[i].acl == 0)               
-                        sprintf(s, "net-snmp-create-v3-user -ro -A %s -a %s   %s", \
+                        snprintf(s, sizeof(s), "net-snmp-create-v3-user -ro -A %s -a %s   %s", \
                                       useritems[i].auth_pass, \
                                       auth[useritems[i].auth], \
                                       useritems[i].name);
                     else if ( useritems[i].acl == 1)
-                        sprintf(s, "net-snmp-create-v3-user -A %s -a %s   %s", \
+                        snprintf(s, sizeof(s), "net-snmp-create-v3-user -A %s -a %s   %s", \
                                     useritems[i].auth_pass, \
                                     auth[useritems[i].auth], \
                                     useritems[i].name);
@@ -990,21 +986,21 @@ void config_snmp_trap(void)
                 else if (useritems[i].level == 2) //Auth,Priv
                 {
                     if ( useritems[i].acl == 0)               
-                        sprintf(s, "net-snmp-create-v3-user -ro -A %s -a  %s  -X  %s  -x %s  %s", \
+                        snprintf(s, sizeof(s), "net-snmp-create-v3-user -ro -A %s -a  %s  -X  %s  -x %s  %s", \
                                      useritems[i].auth_pass,  \
                                      auth[useritems[i].auth], \
                                      useritems[i].priv_pass,  \
                                      priv[useritems[i].priv], \
                                      useritems[i].name);
                     else if ( useritems[i].acl == 1)
-                        sprintf(s, "net-snmp-create-v3-user -A %s -a  %s  -X  %s  -x %s  %s", 
+                        snprintf(s, sizeof(s), "net-snmp-create-v3-user -A %s -a  %s  -X  %s  -x %s  %s", 
                                      useritems[i].auth_pass, \
                                      auth[useritems[i].auth], \
                                      useritems[i].priv_pass, \
                                      priv[useritems[i].priv], \
                                      useritems[i].name);
                 }
-                //sprintf(s, "net-snmp-create-v3-user -ro -A my_authpass -X my_privpass -a SHA -x AES myv3user123"); 
+                //snprintf(s, sizeof(s), "net-snmp-create-v3-user -ro -A my_authpass -X my_privpass -a SHA -x AES myv3user123"); 
                 //dbg_printf("The Command is %s\n", s);
                 exe_shell_cmd(s);
             }
@@ -1013,14 +1009,14 @@ void config_snmp_trap(void)
         {
             if (trap_security_level == 1) //Auth,NoPriv
             {
-                sprintf(s, "net-snmp-create-v3-user -ro  -A %s -a %s   %s", 
+                snprintf(s, sizeof(s), "net-snmp-create-v3-user -ro  -A %s -a %s   %s", 
                               trap_auth_pass, 
                               auth[trap_auth_algorithm], 
                               trap_usm_user);
             }
             else if (trap_security_level == 2) //Auth,Priv
             {
-                sprintf(s, "net-snmp-create-v3-user -ro -A  %s  -a  %s  -X  %s  -x %s  %s", 
+                snprintf(s, sizeof(s), "net-snmp-create-v3-user -ro -A  %s  -a  %s  -X  %s  -x %s  %s", 
                                 trap_auth_pass, 
                                 auth[trap_auth_algorithm], 
                                 trap_priv_pass, 
@@ -1361,20 +1357,20 @@ int is_app_running(const char *app_name)
                 if (useritems[i].level == 0) //noAuthNoPriv 
                 {
                     if ( useritems[i].acl == 0)               
-                        sprintf(s, "net-snmp-config --create-snmpv3-user -ro %s", useritems[i].name);
+                        snprintf(s, sizeof(s), "net-snmp-config --create-snmpv3-user -ro %s", useritems[i].name);
                     else if ( useritems[i].acl == 1)
-                        sprintf(s, "net-snmp-config --create-snmpv3-user  %s", useritems[i].name);
+                        snprintf(s, sizeof(s), "net-snmp-config --create-snmpv3-user  %s", useritems[i].name);
             
                 }
                 else if (useritems[i].level == 1) //Auth,NoPriv
                 {
                     if ( useritems[i].acl == 0)               
-                        sprintf(s, "net-snmp-config --create-snmpv3-user -ro %s  -a %s -A %s   %s", \
+                        snprintf(s, sizeof(s), "net-snmp-config --create-snmpv3-user -ro %s  -a %s -A %s   %s", \
                                       useritems[i].auth_pass, \
                                       auth[useritems[i].auth], \
                                       useritems[i].name);
                     else if ( useritems[i].acl == 1)
-                        sprintf(s, "net-snmp-config --create-snmpv3-user -a %s -A %s   %s", \
+                        snprintf(s, sizeof(s), "net-snmp-config --create-snmpv3-user -a %s -A %s   %s", \
                                     useritems[i].auth_pass, \
                                     auth[useritems[i].auth], \
                                     useritems[i].name);
@@ -1382,14 +1378,14 @@ int is_app_running(const char *app_name)
                 else if (useritems[i].level == 2) //Auth,Priv
                 {
                     if ( useritems[i].acl == 0)               
-                        sprintf(s, "net-snmp-config --create-snmpv3-user -ro %s  -a %s -A  %s  -x  %s  -X %s  %s", \
+                        snprintf(s, sizeof(s), "net-snmp-config --create-snmpv3-user -ro %s  -a %s -A  %s  -x  %s  -X %s  %s", \
                                      useritems[i].auth_pass,  \
                                      auth[useritems[i].auth], \
                                      useritems[i].priv_pass,  \
                                      priv[useritems[i].priv], \
                                      useritems[i].name);
                     else if ( useritems[i].acl == 1)
-                        sprintf(s, "net-snmp-config --create-snmpv3-user -a %s -A  %s  -x  %s  -X %s  %s", 
+                        snprintf(s, sizeof(s), "net-snmp-config --create-snmpv3-user -a %s -A  %s  -x  %s  -X %s  %s", 
                                      useritems[i].auth_pass, \
                                      auth[useritems[i].auth], \
                                      useritems[i].priv_pass, \
@@ -1406,20 +1402,20 @@ int is_app_running(const char *app_name)
             if (useritems[user_count-1].level == 0) //noAuthNoPriv 
             {
                 if ( useritems[user_count-1].acl == 0)               
-                    sprintf(s, "net-snmp-config --create-snmpv3-user -ro  %s", useritems[user_count-1].name);
+                    snprintf(s, sizeof(s), "net-snmp-config --create-snmpv3-user -ro  %s", useritems[user_count-1].name);
                 else if ( useritems[user_count-1].acl == 1)
-                    sprintf(s, "net-snmp-config --create-snmpv3-user  %s", useritems[user_count-1].name);
+                    snprintf(s, sizeof(s), "net-snmp-config --create-snmpv3-user  %s", useritems[user_count-1].name);
             
             }
             else if (useritems[user_count-1].level == 1) //Auth,NoPriv
             {
                 if ( useritems[user_count-1].acl == 0)               
-                    sprintf(s, "net-snmp-config --create-snmpv3-user -ro -a %s -A %s   %s", \
+                    snprintf(s, sizeof(s), "net-snmp-config --create-snmpv3-user -ro -a %s -A %s   %s", \
                                    useritems[user_count-1].auth_pass, \
                                    auth[useritems[user_count-1].auth], \
                                    useritems[user_count-1].name);
                 else if ( useritems[user_count-1].acl == 1)
-                    sprintf(s, "net-snmp-config --create-snmpv3-user -a %s -A %s   %s", \
+                    snprintf(s, sizeof(s), "net-snmp-config --create-snmpv3-user -a %s -A %s   %s", \
                                     useritems[user_count-1].auth_pass, \
                                     auth[useritems[user_count-1].auth], \
                                     useritems[user_count-1].name);
@@ -1427,14 +1423,14 @@ int is_app_running(const char *app_name)
             else if (useritems[user_count-1].level == 2) //Auth,Priv
             {
                 if ( useritems[user_count-1].acl == 0)               
-                    sprintf(s, "net-snmp-config --create-snmpv3-user -ro -a %s -A  %s  -x  %s  -X %s  %s", \
+                    snprintf(s, sizeof(s), "net-snmp-config --create-snmpv3-user -ro -a %s -A  %s  -x  %s  -X %s  %s", \
                                     useritems[user_count-1].auth_pass, \
                                     auth[useritems[user_count-1].auth], \
                                     useritems[user_count-1].priv_pass, \
                                     priv[useritems[user_count-1].priv], \
                                     useritems[user_count-1].name);
                 else if ( useritems[user_count-1].acl == 1)
-                    sprintf(s, "net-snmp-config --create-snmpv3-user -a %s -A  %s  -x  %s  -X %s  %s", \
+                    snprintf(s, sizeof(s), "net-snmp-config --create-snmpv3-user -a %s -A  %s  -x  %s  -X %s  %s", \
                                     useritems[user_count-1].auth_pass, \
                                     auth[useritems[user_count-1].auth], \
                                     useritems[user_count-1].priv_pass, \
@@ -1451,15 +1447,15 @@ int is_app_running(const char *app_name)
     {
         if (trap_security_level == 0) //noAuthNoPriv 
         {
-            sprintf(s, "net-snmp-config --create-snmpv3-user -ro  %s", trap_usm_user);
+            snprintf(s, sizeof(s), "net-snmp-config --create-snmpv3-user -ro  %s", trap_usm_user);
         }
         else if (trap_security_level == 1) //Auth,NoPriv
         {
-            sprintf(s, "net-snmp-config --create-snmpv3-user -ro  -a %s -A %s   %s", trap_auth_pass, auth[trap_auth_algorithm], trap_usm_user);
+            snprintf(s, sizeof(s), "net-snmp-config --create-snmpv3-user -ro  -a %s -A %s   %s", trap_auth_pass, auth[trap_auth_algorithm], trap_usm_user);
         }
         else if (trap_security_level == 2) //Auth,Priv
         {
-            sprintf(s, "net-snmp-config --create-snmpv3-user -ro -a  %s  -A  %s  -x  %s  -X %s  %s", trap_auth_pass, auth[trap_auth_algorithm], trap_priv_pass, priv[trap_priv_algorithm], trap_usm_user);
+            snprintf(s, sizeof(s), "net-snmp-config --create-snmpv3-user -ro -a  %s  -A  %s  -x  %s  -X %s  %s", trap_auth_pass, auth[trap_auth_algorithm], trap_priv_pass, priv[trap_priv_algorithm], trap_usm_user);
         }
         exe_shell_cmd(s);
         dbg_printf("Added a trap user: %s to snmpd.conf\n", trap_usm_user);
@@ -2070,13 +2066,13 @@ void config_ntp(void)
         exe_shell_cmd("systemctl disable systemd-timesyncd.service");
         exe_shell_cmd("systemctl stop ntpd.service");
 
-        sprintf(s, "server %s iburst", pri_server);
+        snprintf(s, sizeof(s), "server %s iburst", pri_server);
         modify_line_in_file("/etc/ntp.conf", 6, s);
 
         if (sec_server[0] != '\0')
-            sprintf(s, "server %s iburst", sec_server);
+            snprintf(s, sizeof(s), "server %s iburst", sec_server);
         else
-            sprintf(s, "#server placeholder iburst");
+            snprintf(s, sizeof(s), "#server placeholder iburst");
         modify_line_in_file("/etc/ntp.conf", 7, s);
 
         // Apply timezone
@@ -2291,15 +2287,15 @@ static void fetch_dhcp_result(const char *interface)
         port = 2;    
     }
     
-    sprintf(s, "UPDATE network SET ip='%s' WHERE id=%d", ip, port);
+    snprintf(s, sizeof(s), "UPDATE network SET ip='%s' WHERE id=%d", ip, port);
     mysql_query(&mysql, s);
-    sprintf(s, "UPDATE network SET mask='%s' WHERE id=%d;", netmask, port);
-    mysql_query(&mysql, s);
-    
-    sprintf(s, "UPDATE network SET gateway='%s' WHERE id=%d;", gateway, port);
+    snprintf(s, sizeof(s), "UPDATE network SET mask='%s' WHERE id=%d;", netmask, port);
     mysql_query(&mysql, s);
     
-    sprintf(s, "UPDATE network SET dns='%s' WHERE id=%d;", dns[0],port);
+    snprintf(s, sizeof(s), "UPDATE network SET gateway='%s' WHERE id=%d;", gateway, port);
+    mysql_query(&mysql, s);
+    
+    snprintf(s, sizeof(s), "UPDATE network SET dns='%s' WHERE id=%d;", dns[0],port);
     mysql_query(&mysql, s);
     mysql_close(&mysql);  //close mysql connection 
 }
@@ -3125,15 +3121,15 @@ void config_hostname(void)
     mysql_free_result(res);
     mysql_close(&mysql);  //close mysql connection
   
-    sprintf(s, "%s     %s",  ip_eth0, hostname); //format: ip1  servername
+    snprintf(s, sizeof(s), "%s     %s",  ip_eth0, hostname); //format: ip1  servername
     modify_line_in_file("/etc/hosts", 2, s);
-    sprintf(s, "%s     %s",  ip_eth1, hostname); //format: ip2  servername
+    snprintf(s, sizeof(s), "%s     %s",  ip_eth1, hostname); //format: ip2  servername
     modify_line_in_file("/etc/hosts", 3, s);
-    sprintf(s, "%s",  hostname);
+    snprintf(s, sizeof(s), "%s",  hostname);
     modify_line_in_file("/etc/hostname", 1, s);    
     exe_shell_cmd("systemctl restart systemd-resolved");
     //Set hostname
-    sprintf(s, "hostname %s",  hostname);
+    snprintf(s, sizeof(s), "hostname %s",  hostname);
     exe_shell_cmd(s);
     exe_shell_cmd("systemctl restart avahi-daemon");
 }
@@ -3190,14 +3186,14 @@ void config_mac_address(void)
     mysql_query(&mysql, "use smart_db;");
     
     get_mac(szMac, sizeof(szMac), s_port);
-    sprintf(s,"UPDATE network SET mac='%s' WHERE id=1;", szMac);
+    snprintf(s, sizeof(s), "UPDATE network SET mac='%s' WHERE id=1;", szMac);
     if (mysql_query(&mysql, s) != 0)  //sucess return 0
     {
         fprintf(stderr, "fail to update mac1 to network!\n");
     }
     strcpy(s_port, "eth1");
     get_mac(szMac, sizeof(szMac), s_port); 
-    sprintf(s,"UPDATE network SET mac='%s' WHERE id=2;", szMac);
+    snprintf(s, sizeof(s), "UPDATE network SET mac='%s' WHERE id=2;", szMac);
     if (mysql_query(&mysql, s) != 0)  //sucess return 0
     {
         fprintf(stderr, "fail to update mac2 to network!\n");
@@ -4014,6 +4010,7 @@ void thread_app_led_blink(void)
         gpio_set_level(gpio_out_s[0], state);
         state = !state;
         usleep(500000); // 500 ms
+        
     }
 }
 

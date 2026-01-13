@@ -101,8 +101,6 @@ else {
 
 ?>
 
-
-
 <?php require '_assets/includes/head-include.php'; ?>
 
     <title>DNP</title>
@@ -117,14 +115,6 @@ else {
 
         <div class="content p-4">
             <h2 class="mb-4">DNPv3/TCP Outstation</h2>
-            <!---
-            <div id="connect_status" class="success_message" style="display: none;">
-                <?php 
-                     if ($connection==1) echo "Master is connected.";
-                     else echo "Master is disconnected.";
-                ?>
-            </div>
-            -->
             <div id="error_message_dnp" class="error_message">
                 <p>
                     <?php 
