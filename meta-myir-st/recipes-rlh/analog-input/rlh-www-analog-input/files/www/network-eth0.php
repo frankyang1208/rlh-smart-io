@@ -372,15 +372,6 @@ if ($copper_port_speed == 4) {
                         </div>
                     </div>
                     
-                    <!--
-                    <div class="form-group row">
-		                <label class="col-sm-2 col-form-label">Mac Address:</label>
-                        <div class="col-sm-10">
-		                    <input type="text" class="form-control" id="mac" name = "mac" value="<?php echo $mac; ?>" readonly>
-		                </div>
-		            </div>
-                    -->
-                
                     <div class="form-group row">
 		                <label class="col-sm-2 col-form-label">Boot Method</label>
                         <div class="col-sm-10">
@@ -532,67 +523,8 @@ if ($copper_port_speed == 4) {
         
         // Attach the validation to the form submission
         document.getElementById("networkForm").onsubmit = validateForm;
-        
-        // Add MAC address validation and formatting
-        const macInput = document.getElementById("mac");
-        if (!macInput.readOnly) {
-            macInput.addEventListener('blur', validateMACAddress);
-            macInput.addEventListener('input', function() {
-                formatMACAddress(this);
-            });
-        }
     });
-    
-    // MAC Address Validation Functions
-    function validateMAC(mac) {
-        // Regular expression for MAC address validation
-        // Supports formats: XX:XX:XX:XX:XX:XX or XX-XX-XX-XX-XX-XX
-        const macPattern = /^([0-9A-Fa-f]{2}[:-]){5}([0-9A-Fa-f]{2})$/;
-        return macPattern.test(mac);
-    }
 
-    // Function to validate MAC address and show error message
-    function validateMACAddress() {
-        const macInput = document.getElementById("mac");
-        const macValue = macInput.value.trim();
-        
-        // If the field is readonly (file exists), skip validation
-        if (macInput.readOnly) {
-            return true;
-        }
-        
-        // If field is empty, show error
-        if (macValue === '') {
-            alert('MAC Address cannot be empty.');
-            macInput.focus();
-            return false;
-        }
-        
-        // Validate MAC address format
-        if (!validateMAC(macValue)) {
-            alert('Please enter a valid MAC address format.\n\nValid formats:\n- XX:XX:XX:XX:XX:XX\n- XX-XX-XX-XX-XX-XX\n\nWhere X is a hexadecimal digit (0-9, A-F).');
-            macInput.focus();
-            return false;
-        }
-        
-        return true;
-    }
-
-    // Function to format MAC address as user types (optional enhancement)
-    function formatMACAddress(input) {
-        let value = input.value.replace(/[^0-9A-Fa-f]/g, ''); // Remove non-hex characters
-        let formattedValue = '';
-        
-        // Format as XX:XX:XX:XX:XX:XX
-        for (let i = 0; i < value.length && i < 12; i++) {
-            if (i > 0 && i % 2 === 0) {
-                formattedValue += ':';
-            }
-            formattedValue += value[i];
-        }
-        
-        input.value = formattedValue.toUpperCase();
-    }
 
     function validateIPv4(fieldId, fieldLabel) {
         const input = document.getElementById(fieldId).value;
@@ -640,10 +572,10 @@ if ($copper_port_speed == 4) {
                 // Update div content with fetched data
                 //document.getElementById("connect_status").innerHTML = "802.1x Connection status:  " + data.status;
                 // Update div content based on connection status
-                let statusMessage = "802.1x Security Status: ";
+                let statusMessage = "802.1x Security ";
                 
                 switch (data.port_status) {
-                    case "CONNECTING......":
+                     case "CONNECTING......":
                         statusMessage += "Connecting......";
                         break;
                     case "DISCONNECTED":
@@ -672,7 +604,7 @@ if ($copper_port_speed == 4) {
             }
         } catch (error) {
             console.error("Error fetching data:", error);
-            document.getElementById("port_connect_status").innerHTML = "Copper port error loading connecting data";
+            document.getElementById("port_connect_status").innerHTML = "Fiber port error loading connecting data";
         }
     }
 

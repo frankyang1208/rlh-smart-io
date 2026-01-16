@@ -91,8 +91,6 @@ else {
     $checked4 = '';
 }
 
-
-
 $device_sql = "SELECT device_type FROM device;";
 $device_result = mysqli_query($con, $device_sql);
 $device_row = mysqli_fetch_assoc($device_result);
@@ -104,6 +102,7 @@ if ($device_type == 0) {
     $max_value_text = "Measured hexadecimal value for 20mA input signal";
     $button_record_low = "Record 4mA Value";
     $button_record_high = "Record 20mA Value";
+    $comment            = "4mA and 20mA";
 } elseif ($device_type == 1) {
     $alert_message = "when voltage exceeds warning threshold (e.g., > 10V or < 5V)";
     $min_value_text = "Measured hexadecimal value for 0VDC input signal";
@@ -111,9 +110,11 @@ if ($device_type == 0) {
     $real_value_text = "Real time measured hexadecimal value for input signal";
     $button_record_low = "Record 0VDC Value";
     $button_record_high = "Record 10VDC Value";
+    $comment            = "0VDC and 10VDC";
 } else {
     $alert_message = "when input exceeds warning threshold";
 }
+
 
 $real_value_text = "Live input signal measurement (hexadecimal value)";
 
@@ -298,7 +299,7 @@ $unit = ($device_type == 0) ? 'mA' : 'Voltage';
                                     <h5 style="font-size: 14px;">Calibration</h5>
                                 </div>
                                 <div class="offset-sm-2 col-sm-10 alert alert-warning alert-dismissible" style="max-width: 800px;">
-                                    When performing calibration, set the corresponding input signal and click the <strong>"Record"</strong> button to store the measured value.
+                                    When performing calibration, set the corresponding input signal (e.g., <?php echo $comment ?>) and click the <strong>"Record"</strong> button to store the measured value.
                                     <button type="button" class="close" data-dismiss="alert" aria-label="Close">
                                         <span aria-hidden="true">×</span>
                                     </button>

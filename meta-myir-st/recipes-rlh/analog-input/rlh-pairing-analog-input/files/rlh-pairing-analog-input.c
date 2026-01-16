@@ -247,7 +247,7 @@ void record_pair_connection(void)
     static unsigned char pre_connection_status = 0;
     unsigned char email_notification_on = 0;
     
-    if (pre_connection_status ^ pairai.connection == 0 )
+    if ((pre_connection_status ^ pairai.connection) == 0 )
         return;
     
     pre_connection_status = pairai.connection;
@@ -622,7 +622,7 @@ bool build_analog_buffer_strip(char* buffer)
 
         time_t now = time(nullptr);
         if ((now_ms - last_fallback_time) >= 150) {
-            std::cerr << "[Warning] Queue is empty. Reusing last valid buffer.\n";
+            //std::cerr << "[Warning] Queue is empty. Reusing last valid buffer.\n";
             last_fallback_time = now_ms;
             vec_ptr = &last_valid_vec;
         } else {
@@ -632,8 +632,8 @@ bool build_analog_buffer_strip(char* buffer)
 
     constexpr size_t expected_payload_size = TOTAL_GROUPS * 6;
     if (vec_ptr->size() < expected_payload_size) {
-        std::cerr << "[Error] Vector size too small. Expected " << expected_payload_size
-                  << ", got " << vec_ptr->size() << ".\n";
+        //std::cerr << "[Error] Vector size too small. Expected " << expected_payload_size
+        //          << ", got " << vec_ptr->size() << ".\n";
         return false;
     }
 
@@ -654,21 +654,21 @@ bool build_analog_buffer_strip(char* buffer)
     buffer[TOTAL_SIZE - 1] = 0x1C;
     
     #ifdef DEBUG
-    std::cout << "[DEBUG] Built Analog Buffer:\n";
-    std::cout << "Start: 0x" << std::hex << std::uppercase << (unsigned int)(uint8_t)buffer[0] << "\n";
-    std::cout << "Device Type: 0x" << (unsigned int)(uint8_t)buffer[1] << "\n";
+    //std::cout << "[DEBUG] Built Analog Buffer:\n";
+    //std::cout << "Start: 0x" << std::hex << std::uppercase << (unsigned int)(uint8_t)buffer[0] << "\n";
+    //std::cout << "Device Type: 0x" << (unsigned int)(uint8_t)buffer[1] << "\n";
 
-    for (int i = 0; i < TOTAL_GROUPS; ++i) {
-        const char* ptr = buffer + 2 + (i * GROUP_DATA_SIZE);
-        uint8_t pair_flag = (uint8_t)ptr[0];
-        std::string value_str(ptr + 1, ptr + 7);
+    //for (int i = 0; i < TOTAL_GROUPS; ++i) {
+    //    const char* ptr = buffer + 2 + (i * GROUP_DATA_SIZE);
+    //    uint8_t pair_flag = (uint8_t)ptr[0];
+    //    std::string value_str(ptr + 1, ptr + 7);
 
-        std::cout << "Group " << i << ": "
-                  << (pair_flag ? "Paired" : "Not Paired")
-                  << ", Value: " << value_str << "\n";
-    }
+    //    std::cout << "Group " << i << ": "
+    //              << (pair_flag ? "Paired" : "Not Paired")
+    //              << ", Value: " << value_str << "\n";
+    //}
 
-    std::cout << "End: 0x" << (unsigned int)(uint8_t)buffer[TOTAL_SIZE - 1] << "\n\n";
+    //std::cout << "End: 0x" << (unsigned int)(uint8_t)buffer[TOTAL_SIZE - 1] << "\n\n";
     #endif
     
     return true;
@@ -757,8 +757,8 @@ void scan_and_update_speeds(void)
         int speed = ethtool_cmd_speed(&edata);
         int duplex = edata.duplex;
 
-        dbg_printf("[DEBUG] Raw speed = %d Mbps, duplex = %s\n",
-               speed, (duplex == DUPLEX_FULL ? "FULL" : "HALF"));
+        //dbg_printf("[DEBUG] Raw speed = %d Mbps, duplex = %s\n",
+        //       speed, (duplex == DUPLEX_FULL ? "FULL" : "HALF"));
 
         //if (speed == SPEED_UNKNOWN) {
         //    printf("[DEBUG] %s speed unknown, skipping update\n", ifname);
@@ -784,12 +784,12 @@ void scan_and_update_speeds(void)
             if (mysql_query(&mysql, query)) {
                 //dbg_printf(stderr, "[ERROR] MySQL query failed: %s\n", mysql_error(&mysql));
             } else {
-                dbg_printf("[INFO] Updated DB for %s (id=%d) to %d\n", ifname, id, value);
+                //dbg_printf("[INFO] Updated DB for %s (id=%d) to %d\n", ifname, id, value);
             }
 
             prev_values[i] = value;
         } else {
-            dbg_printf("[DEBUG] No change in speed for %s, DB not updated\n", ifname);
+            //dbg_printf("[DEBUG] No change in speed for %s, DB not updated\n", ifname);
         }
 
         //dbg_printf("--------------------------------------------------\n");
@@ -988,7 +988,7 @@ void receive_data(int fd) {
         int ret = select(fd + 1, &readfds, NULL, NULL, &timeout);
         if (ret < 0) {
 #ifdef DEBUG
-            std::cerr << "select() error" << std::endl;
+            //std::cerr << "select() error" << std::endl;
 #endif
             continue;
         }
@@ -996,16 +996,16 @@ void receive_data(int fd) {
         ssize_t len = read(fd, read_buffer, sizeof(read_buffer));
         if (len <= 0) {
 #ifdef DEBUG
-            std::cerr << "read() error or no data: len = " << len << std::endl;
+            //std::cerr << "read() error or no data: len = " << len << std::endl;
 #endif
             continue;
         }
 
 #ifdef DEBUG
-        std::cout << "Read " << len << " bytes from UART: ";
-        for (ssize_t i = 0; i < len; ++i)
-            std::cout << std::hex << std::setw(2) << std::setfill('0') << int(read_buffer[i]) << " ";
-        std::cout << std::dec << std::endl;
+        //std::cout << "Read " << len << " bytes from UART: ";
+        //for (ssize_t i = 0; i < len; ++i)
+        //    std::cout << std::hex << std::setw(2) << std::setfill('0') << int(read_buffer[i]) << " ";
+        //std::cout << std::dec << std::endl;
 #endif
 
         for (ssize_t i = 0; i < len; ++i) {
@@ -1017,21 +1017,21 @@ void receive_data(int fd) {
                     buf.push_back(byte);
                     receiving = true;
 #ifdef DEBUG
-                    std::cout << "Start byte received, begin new frame" << std::endl;
+                    //std::cout << "Start byte received, begin new frame" << std::endl;
 #endif
                 }
             } else {
                 buf.push_back(byte);
 #ifdef DEBUG
-                std::cout << "Appending byte to frame: 0x" << std::hex << int(byte) << std::dec << std::endl;
+                //std::cout << "Appending byte to frame: 0x" << std::hex << int(byte) << std::dec << std::endl;
 #endif
 
                 if (buf.size() == FRAME_SIZE && byte == END_BYTE) {
 #ifdef DEBUG
-                    std::cout << "Complete frame received: ";
-                    for (auto b : buf)
-                        std::cout << std::hex << std::setw(2) << std::setfill('0') << int(b) << " ";
-                    std::cout << std::dec << std::endl;
+                    //std::cout << "Complete frame received: ";
+                    //for (auto b : buf)
+                    //    std::cout << std::hex << std::setw(2) << std::setfill('0') << int(b) << " ";
+                    //std::cout << std::dec << std::endl;
 #endif
                     uint16_t data[4];
                     std::string sql_query[4];
@@ -1067,9 +1067,9 @@ void receive_data(int fd) {
                                 need_db = true;
 
 #ifdef DEBUG
-                                std::cout << "[Channel " << i + 1 << "] Raw: " << data[i]
-                                          << ", Calibrated: " << value[i] << std::endl;
-                                std::cout << "SQL: " << sql_query[i] << std::endl;
+                               // std::cout << "[Channel " << i + 1 << "] Raw: " << data[i]
+                               //           << ", Calibrated: " << value[i] << std::endl;
+                               // std::cout << "SQL: " << sql_query[i] << std::endl;
 #endif
                             }
                         }
@@ -1077,18 +1077,18 @@ void receive_data(int fd) {
                         if (need_db) {
                             dbg_printf("value[0] = %f,  value[1] = %f, value[2] = %f, value[3] = %f\n", value[0], value[1], value[2], value[3]);
                             std::vector<uint8_t> formatted = format_values_as_fixed_vector(value);
-                            #ifdef DEBUG
-                            std::cout << "Formatted values pushed to FPGA DAC queue." << std::endl;
-                            for (int i = 0; i < 4; ++i) {
-                                std::string str(formatted.begin() + i * 6, formatted.begin() + (i + 1) * 6);
-                                std::cout << "  [ch" << (i + 1) << "] " << str << "\n";
-                            }
-                            #endif
+#ifdef DEBUG
+                            //std::cout << "Formatted values pushed to FPGA DAC queue." << std::endl;
+                            //for (int i = 0; i < 4; ++i) {
+                            //    std::string str(formatted.begin() + i * 6, formatted.begin() + (i + 1) * 6);
+                            //    std::cout << "  [ch" << (i + 1) << "] " << str << "\n";
+                            //}
+#endif
                             fpgaToDacQueue.push(formatted);
                             MYSQL *conn = mysql_init(NULL);
                             if (conn && mysql_real_connect(conn, "localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0)) {
 #ifdef DEBUG
-                                std::cout << "Connected to database." << std::endl;
+                                //std::cout << "Connected to database." << std::endl;
 #endif
                                 for (const auto& query : sql_query) {
                                     if (!query.empty()) {
@@ -1105,7 +1105,7 @@ void receive_data(int fd) {
                         }
                     } else {
 #ifdef DEBUG
-                        std::cerr << "Invalid message format" << std::endl;
+                        //std::cerr << "Invalid message format" << std::endl;
 #endif
                     }
 
@@ -1114,7 +1114,7 @@ void receive_data(int fd) {
 
                 if (buf.size() > FRAME_SIZE) {
 #ifdef DEBUG
-                    std::cerr << "Frame size exceeded limit, discarding buffer" << std::endl;
+                    //std::cerr << "Frame size exceeded limit, discarding buffer" << std::endl;
 #endif
                     buf.clear();
                     receiving = false;
@@ -1206,11 +1206,11 @@ void receive_data(int fd) {
                                 prev[i] = data[i];
                                 need_db = true;
 #ifdef DEBUG
-                                std::cout << "Received frame: ";
-                                for (auto b : buf) {
-                                    std::cout << std::hex << std::setw(2) << std::setfill('0') << int(b) << " ";
-                                }
-                                std::cout << std::dec << std::endl;
+                                //std::cout << "Received frame: ";
+                                //for (auto b : buf) {
+                                //    std::cout << std::hex << std::setw(2) << std::setfill('0') << int(b) << " ";
+                                //}
+                                //std::cout << std::dec << std::endl;
 #endif
                             }
                         }
@@ -1752,11 +1752,11 @@ void sendout_analog_input_by_tcp(void)
                             last_rx_activity_time = now_ms;
                         }
                         #ifdef DEBUG  
-                        for (i=0;i<wlen;i++) 
-                        {
-                            dbg_printf("%x ", tbuffer[i]);
-                        }
-                        dbg_printf("\n");
+                        //for (i=0;i<wlen;i++) 
+                        //{
+                        //    dbg_printf("%x ", tbuffer[i]);
+                        //}
+                        //dbg_printf("\n");
                         #endif 
                         tcpstate = SM_CHECK_UPDATED;
                        // break;    
@@ -2099,30 +2099,30 @@ void sendout_analog_input_by_ssl(void)
         }
             
         case SM_SSL_CONNECT:
-             if (SSL_connect(ssl) != 1) 
-             {
-                 FD_ZERO(&read_fd_set);
-                 FD_SET(fd, &read_fd_set);
-                 timeout.tv_sec = 1; 
-                 timeout.tv_usec = 5000;
-                 rc = select (fd+1, &read_fd_set, NULL, NULL, &timeout);
-                 if (rc < 0 && rc != -1)
-                 {
-                     dbg_perror ("select SSL");
-                     ssl_tcp_state = SM_SSL_CLOSE_SOCK;
-                     break;
-                 }
-                 else if (rc == -1 && errno != EINTR ) //|| ret == 0)  // it is not an error
-                 {
-                     dbg_perror ("select SSL");
-                     break;
-                 }
-                 else if (rc == 0 ) //timeout
-                 {
-                     ssl_tcp_state = SM_CONNECT;
-                     dbg_printf("Timeout SSL connected\n");
-                     break;
-                 }
+            if (SSL_connect(ssl) != 1) 
+            {
+                FD_ZERO(&read_fd_set);
+                FD_SET(fd, &read_fd_set);
+                timeout.tv_sec = 1; 
+                timeout.tv_usec = 5000;
+                rc = select (fd+1, &read_fd_set, NULL, NULL, &timeout);
+                if (rc < 0 && rc != -1)
+                {
+                    dbg_perror ("select SSL");
+                    ssl_tcp_state = SM_SSL_CLOSE_SOCK;
+                    break;
+                }
+                else if (rc == -1 && errno != EINTR ) //|| ret == 0)  // it is not an error
+                {
+                    dbg_perror ("select SSL");
+                    break;
+                }
+                else if (rc == 0 ) //timeout
+                {
+                    ssl_tcp_state = SM_CONNECT;
+                    dbg_printf("Timeout SSL connected\n");
+                    break;
+                }
             }
             pairai.connection = 1;
             last_rx_activity_time = now_ms;
@@ -2184,21 +2184,21 @@ void sendout_analog_input_by_ssl(void)
       	                if (valid_incoming_message(tbuffer))
                         {
                          	last_rx_activity_time = now_ms;
-                             pairai.connection = 1;
+                            pairai.connection = 1;
                         }
       	                #ifdef DEBUG  
-      	                for ( int i=0;i<wlen;i++) 
-      	                {
-      	                    dbg_printf("%x ", tbuffer[i]);
-	                    }
-                        dbg_printf("\n");
+      	                //for ( int i=0;i<wlen;i++) 
+      	                //{
+      	                //    dbg_printf("%x ", tbuffer[i]);
+	                    //}
+                        //dbg_printf("\n");
                         #endif 
                         break;    
 	                }
 	                else if (wlen < 0) // ==0 server quit; if (length < 0) ,then something is wrong  
 	                {
-	                	    ssl_tcp_state = SM_SSL_CLOSE_SOCK;
-	                	    break;
+	                	ssl_tcp_state = SM_SSL_CLOSE_SOCK;
+	                	break;
 	                }
                 }
             }
@@ -2484,11 +2484,11 @@ void single_analog_input_to_multiple_analog_output_by_tcp(void)
                         if (valid_incoming_message(rxbuff))
                         {
                             #ifdef DEBUG             
-                            for (int k=0; k<10; k++) 
-                            {
-                                dbg_printf("%x ", rxbuff[k]);
-                            }
-                            dbg_printf("\n");
+                            //for (int k=0; k<10; k++) 
+                            //{
+                            //    dbg_printf("%x ", rxbuff[k]);
+                            //}
+                            //dbg_printf("\n");
                             #endif
                             pairai.connection = 1;
                             last_rx_activity_time = now_ms;
@@ -3009,11 +3009,11 @@ void single_analog_input_to_multiple_analog_output_by_ssl(void)
                         dbg_printf("SSL_read wlen = %d\n",wlen);
                         valid_incoming_message(tbuffer);
                         #ifdef DEBUG  
-                        for ( int i=0;i<wlen;i++) 
-                        {
-                            dbg_printf("%x ", tbuffer[i]);
-                        }
-                        dbg_printf("\n");
+                        //for ( int i=0;i<wlen;i++) 
+                        //{
+                        //    dbg_printf("%x ", tbuffer[i]);
+                        //}
+                        //dbg_printf("\n");
                         #endif 
                         pairai.connection = 1;
                         last_rx_activity_time = now_ms;

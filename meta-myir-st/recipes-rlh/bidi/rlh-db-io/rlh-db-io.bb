@@ -42,7 +42,9 @@ do_install (){
         cp --preserve=mode,timestamps -R ${S}/performance_schema/* ${D}/var/lib/mysql/performance_schema
 }
 
-
+SYSTEMD_PACKAGES = "${PN}"
+SYSTEMD_SERVICE:${PN} = "rlh-db-init.service"
+SYSTEMD_AUTO_ENABLE = "enable"
 
 FILES:${PN} += " \
                 ${bindir}/rlh-db-init \

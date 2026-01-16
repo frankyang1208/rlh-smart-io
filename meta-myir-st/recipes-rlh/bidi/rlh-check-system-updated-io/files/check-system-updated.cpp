@@ -1052,7 +1052,7 @@ void config_trap_receiver(void)
     char            trap_priv_pass[250];
     char            trap_engine_id[20];
     
-    const char *auth[2] ={"MD5", "SHA"};
+    const char *auth[2] = {"MD5", "SHA"};
     const char *priv[2] = {"DES", "AES"};
     
     mysql_init(&mysql);  //Before connect mysql, initialize the handler first
@@ -2537,7 +2537,20 @@ bool config_network_eth0(int time_run)
                 if (file)
                 {
                     fprintf(file, "%s\n", mac);
+                    // Force sync to storage
+                    fflush(file);  // Flush C library buffer
+    
+                    // Force sync to storage
+                    fsync(fileno(file));
+                    
                     fclose(file);
+                    
+                    // Also sync the directory entry
+                    int dir_fd = open(mac_dir, O_RDONLY);
+                    if (dir_fd >= 0) {
+                        fsync(dir_fd);
+                        close(dir_fd);
+                    }
                     
                     char cmd[128];
                     // chmod 644
@@ -2875,7 +2888,19 @@ bool config_network_eth1(int time_run)
                 if (file)
                 {
                     fprintf(file, "%s\n", mac);
+                    fflush(file);  // Flush C library buffer
+    
+                    // Force sync to storage
+                    fsync(fileno(file));
+                    
                     fclose(file);
+                    
+                    // Also sync the directory entry
+                    int dir_fd = open(mac_dir, O_RDONLY);
+                    if (dir_fd >= 0) {
+                        fsync(dir_fd);
+                        close(dir_fd);
+                    }
     
                     char cmd[128];
     

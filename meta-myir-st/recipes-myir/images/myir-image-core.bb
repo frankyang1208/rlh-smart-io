@@ -63,7 +63,7 @@ CORE_IMAGE_EXTRA_INSTALL += " \
 ROOTFS_POSTPROCESS_COMMAND:append = "install_demo;"
 install_demo() {
 
- echo "bash eeprom.sh" >> ${IMAGE_ROOTFS}/etc/profile
+ # echo "bash eeprom.sh" >> ${IMAGE_ROOTFS}/etc/profile
  
  sed -i 's/myd-yf13x.*/myd-yf13x/g' ${IMAGE_ROOTFS}/etc/hosts
  sed -i 's/myd-yf13x.*/myd-yf13x/g' ${IMAGE_ROOTFS}/etc/hostname
@@ -118,6 +118,12 @@ install_demo() {
     rm -f ${IMAGE_ROOTFS}/usr/bin/unicode_stop
     rm -f ${IMAGE_ROOTFS}/usr/bin/loadkeys
     rm -f ${IMAGE_ROOTFS}/usr/bin/setfont
+    rm -f ${IMAGE_ROOTFS}/usr/share/pci.ids.gz
+    rm -rf ${IMAGE_ROOTFS}/usr/share/mysql/*
+    rm -rf ${IMAGE_ROOTFS}/usr/share/ca-certificates/*
+    rm -rf ${IMAGE_ROOTFS}/usr/share/factory/*
+    rm -rf ${IMAGE_ROOTFS}/usr/share/gnupg/*
+    rm -rf ${IMAGE_ROOTFS}/usr/share/keymaps/*
 }
 
 ROOTFS_POSTPROCESS_COMMAND:append = " trim_snmp_client; remove_debug_bt_binaries;"

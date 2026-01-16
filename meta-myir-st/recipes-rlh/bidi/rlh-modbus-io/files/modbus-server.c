@@ -160,7 +160,7 @@ int gpio_get_level(const char *port, char *level)
     int  fd;
     char value_path[255] = { '\0' };
 
-    sprintf(value_path, "/sys/class/gpio/%s/value", port);
+    snprintf(value_path, sizeof(value_path), "/sys/class/gpio/%s/value", port);
     fd = open(value_path, O_RDWR);
     if (fd < 0) {
         //dbg_perror("open gpio value");

@@ -105,7 +105,7 @@ if ($device_type == 0) {
     $max_value_text     = "Measured hexadecimal value for 20mA output signal";
     $button_record_low  = "Record 4mA Value";
     $button_record_high = "Record 20mA Value";
-    $comment            = "4mA or 20mA";
+    $comment            = "4mA and 20mA";
     $unit               = "mA";
 } elseif ($device_type == 1) {
     $alert_message      = "when voltage exceeds warning threshold (e.g., > 10V or < 5V)";
@@ -113,7 +113,7 @@ if ($device_type == 0) {
     $max_value_text     = "Measured hexadecimal value for 10VDC output signal";
     $button_record_low  = "Record 0VDC Value";
     $button_record_high = "Record 10VDC Value";
-    $comment            = "0VDC or 10VDC";
+    $comment            = "0VDC and 10VDC";
     $unit               = "Voltage";
 } else {
     $alert_message      = "when output exceeds warning threshold";
@@ -271,7 +271,7 @@ $real_value_text = "Live output signal measurement (hexadecimal value)";
                         <div id="calibration-section" style="display: <?php echo $cali_set ? 'block' : 'none'; ?>;">
                             <div class="form-group row">
                                 <div class="offset-sm-2 col-sm-10 alert alert-warning alert-dismissible" style="max-width: 800px;">
-Enter a hexadecimal or decimal value, then click the Refresh Output button. Once the device generates the desired analog output (e.g., <?php echo $comment ?>), record the value as a calibration point.
+Enter a hexadecimal or decimal value, then click the Refresh Output button. Once the device generates the desired analog output (e.g., <?php echo $comment ?>), click corresponding record button to record the value as a calibration point.
 When you are done setting calibration, uncheck Set Calibration and check Calibration to enable the calibrated output.
                                     <button type="button" class="close" data-dismiss="alert" aria-label="Close">
                                         <span aria-hidden="true">×</span>

@@ -583,7 +583,7 @@ switch ($copper_port_speed) {
     // Function to fetch connection data from the database
     async function fetchData() {
         try {
-            const response = await fetch('check-eth0-status.php');
+            const response = await fetch('check-eth1-status.php');
             const data = await response.json();
 
             // Check for errors in the response

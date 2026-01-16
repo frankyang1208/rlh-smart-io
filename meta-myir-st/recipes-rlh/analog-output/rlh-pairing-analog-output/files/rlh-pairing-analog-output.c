@@ -253,7 +253,7 @@ void alarm_monitor_connection(void)
             // Prepare email body and insert into queue
             snprintf(body, sizeof(body),
                 "The connection between Analog Output and Analog Input was %s\n\nRLH Industries Smart Analog Output Device",
-                pairo.connection ? "On" : "Off");
+                pairo.connection ? "connected" : "disconnected");
 
             snprintf(query, sizeof(query),
                 "INSERT INTO email_content(email_subject, body) VALUES('%s', '%s');", subject, body);
@@ -2940,6 +2940,11 @@ void pairing_analog_input_thread()
     while (running)
     {
         pairing_analog_input();  // blocking call
+        if (pairo.pair == 1)
+            //usleep(5000); // sleep 5 ms
+            std::this_thread::sleep_for(std::chrono::milliseconds(5));
+        else 
+            std::this_thread::sleep_for(std::chrono::milliseconds(3000));
     }
 }
 
