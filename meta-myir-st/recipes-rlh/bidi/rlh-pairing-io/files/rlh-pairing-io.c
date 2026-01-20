@@ -246,7 +246,6 @@ unsigned char get_output_status(void)
     int  ret;
     unsigned char currentvalue = 0;
     
-    // read back level '0': low; '1': high
     char clevel = 0;
   
     currentvalue = 0;
@@ -257,11 +256,11 @@ unsigned char get_output_status(void)
         if (ret < 0) {
             continue;
         }
-        if(clevel == '0')  // physical ON
+        if(clevel == '1')  // physical ON
         {
             set_bit(&currentvalue, i);
         }
-        else if (clevel == '1') //physical OFF
+        else if (clevel == '0') //physical OFF
         {
             clear_bit(&currentvalue, i);
         }
@@ -415,15 +414,17 @@ void generate_relay_email(void)
     char status[4];
     
     static unsigned char pre_output_status =0xff;
-    //unsigned char cur_output_status = 0x00;
+    unsigned char cur_output_status = 0x00;
     unsigned char email_notification_on = 0;
-    unsigned char diff_bit;
+    unsigned char diff_bit = 0;
     
-    if (previous_relay_status == pre_output_status)
+    cur_output_status = get_output_status();
+    
+    if (cur_output_status == pre_output_status)
         return;
     
-    diff_bit = previous_relay_status ^ pre_output_status;
-    pre_output_status = previous_relay_status;
+    diff_bit = cur_output_status ^ pre_output_status;
+    pre_output_status = cur_output_status;
         
     mysql_init(&mysql);  //Before connect mysql, initialize the handler first
     if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
@@ -486,7 +487,7 @@ void generate_relay_email(void)
                 }
                 
                 // Step 3: Insert the new row
-                snprintf(body, sizeof(body), "%s status was changed to %s. \\n\\nDescription: \\n  %s\\n\\nRLH Industries Smart Relay Device", name, status, relaycfg.note[i]);	
+                snprintf(body, sizeof(body), "%s status was changed to %s. \\n\\nDescription: \\n  %s\\n\\nRLH Industries Smart Bidi Device", name, status, relaycfg.note[i]);	
                 snprintf(subject, sizeof(subject), "%s status was changed", name);
                 snprintf(s, sizeof(s), "insert into `email_content`(`email_subject`,`body`) values ('%s','%s');", subject, body);
                 mysql_query(&mysql, s); 
@@ -2837,18 +2838,10 @@ void scan_and_update_speeds(void)
             snprintf(query, sizeof(query),
                      "UPDATE network SET speed=%d WHERE id=%d", value, id);
 
-            if (mysql_query(&mysql, query)) {
-                //dbg_printf(stderr, "[ERROR] MySQL query failed: %s\n", mysql_error(&mysql));
-            } else {
-                //dbg_printf("[INFO] Updated DB for %s (id=%d) to %d\n", ifname, id, value);
-            }
+            mysql_query(&mysql, query);
 
             prev_values[i] = value;
-        } else {
-            //dbg_printf("[DEBUG] No change in speed for %s, DB not updated\n", ifname);
-        }
-
-        //dbg_printf("--------------------------------------------------\n");
+        } 
     }
     mysql_close(&mysql);
     return;
@@ -2888,7 +2881,7 @@ void check_update_thread()
         generate_input_log_email();
         generate_relay_email();
         alarm_log_email_connection();
-        //scan_and_update_speeds();
+        scan_and_update_speeds();
         std::this_thread::sleep_for(std::chrono::milliseconds(500));
     }
 }

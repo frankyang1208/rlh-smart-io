@@ -131,9 +131,9 @@ LOCK TABLES `analog_output` WRITE;
 /*!40000 ALTER TABLE `analog_output` DISABLE KEYS */;
 INSERT INTO `analog_output` VALUES
 (1,'AO1','Analog Output 1',0,1,1.5,0,0,0,1,0,0,0,1,1,5,'08:00:00','18:00:00',0,0,32767,6527,32767,0,0,0),
-(2,'AO2','Analog Output 2',0,1,1,0,0,0,1,0,0,0,2,0.5,4.5,'06:00:00','22:00:00',0,0,0,100,900,0,0,0),
-(3,'AO3','Analog Output 3',0,2,3.3,0,0,0,1,0,0,0,3,2,6,'00:00:00','23:59:59',0,0,0,50,1050,0,0,0),
-(4,'AO4','Analog Output 4',0,1,0,0,0,0,1,0,0,0,0,NULL,NULL,NULL,NULL,0,0,16383,NULL,NULL,0,0,0);
+(2,'AO2','Analog Output 2',0,2,1,0,0,0,1,0,0,0,2,0.5,4.5,'06:00:00','22:00:00',0,0,0,100,900,0,0,0),
+(3,'AO3','Analog Output 3',0,3,3.3,0,0,0,1,0,0,0,3,2,6,'00:00:00','23:59:59',0,0,0,50,1050,0,0,0),
+(4,'AO4','Analog Output 4',0,4,0,0,0,0,1,0,0,0,0,NULL,NULL,NULL,NULL,0,0,16383,NULL,NULL,0,0,0);
 /*!40000 ALTER TABLE `analog_output` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -149,7 +149,7 @@ CREATE TABLE `analog_output_ch1` (
   `voltage_value` float NOT NULL,
   `record_time` datetime NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=MyISAM AUTO_INCREMENT=56 DEFAULT CHARSET=latin1;
+) ENGINE=MyISAM AUTO_INCREMENT=57 DEFAULT CHARSET=latin1;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -162,7 +162,8 @@ INSERT INTO `analog_output_ch1` VALUES
 (52,0,'2025-08-25 09:59:06'),
 (53,0,'2025-08-25 10:20:40'),
 (54,0,'2025-11-03 14:50:59'),
-(55,0,'2025-11-05 10:54:50');
+(55,0,'2025-11-05 10:54:50'),
+(56,0,'2026-01-20 02:23:38');
 /*!40000 ALTER TABLE `analog_output_ch1` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -178,7 +179,7 @@ CREATE TABLE `analog_output_ch2` (
   `voltage_value` float NOT NULL,
   `record_time` datetime NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=MyISAM AUTO_INCREMENT=56 DEFAULT CHARSET=latin1;
+) ENGINE=MyISAM AUTO_INCREMENT=57 DEFAULT CHARSET=latin1;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -191,7 +192,8 @@ INSERT INTO `analog_output_ch2` VALUES
 (52,0,'2025-08-25 09:59:06'),
 (53,0,'2025-08-25 10:20:40'),
 (54,0,'2025-11-03 14:50:59'),
-(55,0,'2025-11-05 10:54:51');
+(55,0,'2025-11-05 10:54:51'),
+(56,0,'2026-01-20 02:23:38');
 /*!40000 ALTER TABLE `analog_output_ch2` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -207,7 +209,7 @@ CREATE TABLE `analog_output_ch3` (
   `voltage_value` float NOT NULL,
   `record_time` datetime NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=MyISAM AUTO_INCREMENT=56 DEFAULT CHARSET=latin1;
+) ENGINE=MyISAM AUTO_INCREMENT=57 DEFAULT CHARSET=latin1;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -220,7 +222,8 @@ INSERT INTO `analog_output_ch3` VALUES
 (52,0,'2025-08-25 09:59:06'),
 (53,0,'2025-08-25 10:20:40'),
 (54,0,'2025-11-03 14:50:59'),
-(55,0,'2025-11-05 10:54:51');
+(55,0,'2025-11-05 10:54:51'),
+(56,0,'2026-01-20 02:23:38');
 /*!40000 ALTER TABLE `analog_output_ch3` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -236,7 +239,7 @@ CREATE TABLE `analog_output_ch4` (
   `voltage_value` float NOT NULL,
   `record_time` datetime NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=MyISAM AUTO_INCREMENT=56 DEFAULT CHARSET=latin1;
+) ENGINE=MyISAM AUTO_INCREMENT=57 DEFAULT CHARSET=latin1;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -249,7 +252,8 @@ INSERT INTO `analog_output_ch4` VALUES
 (52,0,'2025-08-25 09:59:06'),
 (53,0,'2025-08-25 10:20:40'),
 (54,0,'2025-11-03 14:50:59'),
-(55,0,'2025-11-05 10:54:51');
+(55,0,'2025-11-05 10:54:51'),
+(56,0,'2026-01-20 02:23:38');
 /*!40000 ALTER TABLE `analog_output_ch4` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -432,7 +436,7 @@ CREATE TABLE `device_hosts` (
 LOCK TABLES `device_hosts` WRITE;
 /*!40000 ALTER TABLE `device_hosts` DISABLE KEYS */;
 INSERT INTO `device_hosts` VALUES
-('smartanalog');
+('smartanalogoutput');
 /*!40000 ALTER TABLE `device_hosts` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -550,7 +554,7 @@ CREATE TABLE `event_log` (
 LOCK TABLES `event_log` WRITE;
 /*!40000 ALTER TABLE `event_log` DISABLE KEYS */;
 INSERT INTO `event_log` VALUES
-(1,'2025-11-05 18:57:12','System: The event log was cleared');
+(1,'2026-01-19 18:27:05','System: The event log was cleared');
 /*!40000 ALTER TABLE `event_log` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -576,7 +580,7 @@ CREATE TABLE `login_failures` (
 LOCK TABLES `login_failures` WRITE;
 /*!40000 ALTER TABLE `login_failures` DISABLE KEYS */;
 INSERT INTO `login_failures` VALUES
-(1,0,'2025-11-05 10:57:06');
+(1,0,'2026-01-20 02:26:02');
 /*!40000 ALTER TABLE `login_failures` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -708,10 +712,9 @@ CREATE TABLE `network` (
 
 LOCK TABLES `network` WRITE;
 /*!40000 ALTER TABLE `network` DISABLE KEYS */;
-INSERT INTO `network` 
-(`id`,`method`,`dhcp`,`ip`,`mask`,`gateway`,`dns`,`speed`,`eap`,`inner_auth`,`userid`,`password`,`anonymous`,`status_8021x`,`priv_pass`) VALUES
-(1,0,0,'192.168.2.205','255.255.255.0','192.168.2.1','192.168.2.15',4,'TLS','CHAP','testing','leapleap123','frankpeap','Inactived','clientpassword'),
-(2,0,0,'192.168.1.205','255.255.255.0','192.168.1.1','192.168.1.15',5,'TTLS','MSCHAPV2','testuser','1234567890',NULL,'Inactived',NULL);
+INSERT INTO `network` VALUES
+(1,0,0,'192.168.2.205','255.255.255.0','192.168.2.1','192.168.2.15','F0:DA:7C:7D:9A:29',4,'TLS','CHAP','testing','leapleapleap123','frankpeap','Inactived','clientpassword'),
+(2,0,0,'192.168.1.205','255.255.255.0','192.168.1.1','192.168.1.15','F0:DA:7C:FD:E8:DE',5,'TTLS','MSCHAPV2','testuser','1234567890',NULL,'Inactived',NULL);
 /*!40000 ALTER TABLE `network` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -1195,4 +1198,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2025-11-05 10:59:58
+-- Dump completed on 2026-01-19 10:28:34

@@ -165,11 +165,11 @@ unsigned char get_output_status(void)
         if (ret < 0) {
             continue;
         }
-        if(clevel == '0')  // physical ON
+        if(clevel == '1')  // physical ON
         {
             set_bit(&currentvalue, i);
         }
-        else if (clevel == '1') //physical OFF
+        else if (clevel == '0') //physical OFF
         {
             clear_bit(&currentvalue, i);
         }
