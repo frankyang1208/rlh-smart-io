@@ -82,6 +82,8 @@ foreach($result_array as &$value) {
 <html>
 <head>
 	<title>Overview</title>
+    <!-- Add this line to refresh every 10 seconds -->
+    <meta http-equiv="refresh" content="2">
 </head>
 
 <body class="bg-light overview_page">
