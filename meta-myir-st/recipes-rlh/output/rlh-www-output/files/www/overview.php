@@ -75,15 +75,12 @@ foreach($result_array as &$value) {
 ?>
 
 
-
 <?php require '_assets/includes/head-include.php'; ?>
 <!DOCTYPE html>
 
 <html>
 <head>
 	<title>Overview</title>
-    <!-- Add this line to refresh every 10 seconds -->
-    <meta http-equiv="refresh" content="2">
 </head>
 
 <body class="bg-light overview_page">
@@ -226,5 +223,52 @@ foreach($result_array as &$value) {
     <?php $con->close(); ?> 
     
 	<?php require '_assets/includes/foot-include.php'; ?>
+    
+<script>
+    // Function to refresh output status
+    function refreshOutputStatus() {
+        fetch('get-output-status.php') // We'll create this PHP file
+            .then(response => response.json())
+            .then(data => {
+                if (data && data.length > 0) {
+                    // Update each output row in the table
+                    data.forEach((output, index) => {
+                        const rowIndex = index + 1; // Table rows start from 1
+                        const statusCell = document.querySelector(`.table.table-striped tbody tr:nth-child(${rowIndex}) td:nth-child(2)`);
+                        
+                        if (statusCell) {
+                            // Update status with appropriate styling
+                            if (output.status == 0) {
+                                statusCell.innerHTML = '<span class="text-danger"><i class="fa fa-fw fa-times"></i> OFF</span>';
+                            } else {
+                                statusCell.innerHTML = '<span class="text-success"><i class="fa fa-fw fa-check"></i> ON</span>';
+                            }
+                        }
+                    });
+                    
+                    // Optional: Log refresh time
+                    const currentTime = new Date().toLocaleTimeString();
+                    console.log(`Output status refreshed at: ${currentTime}`);
+                }
+            })
+            .catch(error => {
+                console.error('Error refreshing output status:', error);
+            });
+    }
+    
+    // Auto-refresh function
+    function startAutoRefresh() {
+        // Refresh immediately on page load
+        refreshOutputStatus();
+        
+        // Set interval for automatic refresh (every 2 seconds)
+        setInterval(() => {
+            refreshOutputStatus();
+        }, 2000); // Refresh output status every 2 seconds
+    }
+    
+    // Start auto-refresh when page loads
+    document.addEventListener('DOMContentLoaded', startAutoRefresh);
+</script>
 </body>
 </html>

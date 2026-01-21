@@ -67,16 +67,12 @@ foreach($result_array as &$value) {
 }
 ?>
 
-
-
 <?php require '_assets/includes/head-include.php'; ?>
 <!DOCTYPE html>
 
 <html>
 <head>
 	<title>Overview</title>
-    <!-- Add this line to refresh every 10 seconds -->
-    <meta http-equiv="refresh" content="2">
 </head>
 
 <body class="bg-light overview_page">
@@ -214,6 +210,54 @@ foreach($result_array as &$value) {
 	</div>
     
     <?php $con->close(); ?> 
+    
+<script>
+    // Function to refresh input status
+    function refreshInputStatus() {
+        fetch('get-input-status.php') // Create this PHP file to fetch fresh status data
+            .then(response => response.json())
+            .then(data => {
+                if (data && data.length > 0) {
+                    // Update each input row in the table
+                    data.forEach((input, index) => {
+                        const rowIndex = index + 1; // Table rows start from 1
+                        const statusCell = document.querySelector(`table tbody tr:nth-child(${rowIndex}) td:nth-child(2)`);
+                        
+                        if (statusCell) {
+                            // Update status with appropriate styling
+                            if (input.status == 0) {
+                                statusCell.innerHTML = '<span class="text-danger"><i class="fa fa-fw fa-times"></i> OFF</span>';
+                            } else {
+                                statusCell.innerHTML = '<span class="text-success"><i class="fa fa-fw fa-check"></i> ON</span>';
+                            }
+                        }
+                    });
+                    
+                    // Optional: Update the timestamp of last refresh
+                    const currentTime = new Date().toLocaleTimeString();
+                    console.log(`Input status refreshed at: ${currentTime}`);
+                }
+            })
+            .catch(error => {
+                console.error('Error refreshing input status:', error);
+            });
+    }
+    
+    // Auto-refresh function
+    function startAutoRefresh() {
+        // Refresh immediately on page load
+        refreshInputStatus();
+        // Set interval for automatic refresh (every 2 seconds)
+        setInterval(() => {
+            refreshInputStatus();
+        }, 2000); // Refresh input status every 2 seconds
+        
+    }
+    
+    // Start auto-refresh when page loads
+    document.addEventListener('DOMContentLoaded', startAutoRefresh);
+    
+</script>
     
 	<?php require '_assets/includes/foot-include.php'; ?>
 </body>

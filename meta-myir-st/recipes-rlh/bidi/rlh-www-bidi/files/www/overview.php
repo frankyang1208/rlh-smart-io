@@ -84,8 +84,6 @@ foreach($result_array_out as &$value1) {
 <html>
 <head>
 	<title>Overview</title>
-    <!-- Add this line to refresh every 2 seconds -->
-    <meta http-equiv="refresh" content="2">
 </head>
 
 <body class="bg-light overview_page">
@@ -100,7 +98,7 @@ foreach($result_array_out as &$value1) {
 
 			<div class="mb-4">
 				<!-- top row info -->
-                <table class="table table-striped">
+                <table class="table table-striped" id="input-table">
                     <thead class="bg-dark text-light">
                         <tr>
                             <th scope="col">Input</th>
@@ -137,7 +135,7 @@ foreach($result_array_out as &$value1) {
                     </tbody>
                 </table>
                 
-                <table class="table table-striped">
+                <table class="table table-striped" id="output-table">
                     <thead class="bg-dark text-light">
                         <tr>
                             <th scope="col">Relay</th>
@@ -239,5 +237,100 @@ foreach($result_array_out as &$value1) {
     <?php $con->close(); ?> 
     
 	<?php require '_assets/includes/foot-include.php'; ?>
+    
+<script>
+// Function to fetch both input and output status
+function refreshAllStatus() {
+    // Fetch input status
+    fetch('get-input-status.php')
+        .then(response => response.json())
+        .then(inputData => {
+            if (inputData && inputData.length > 0) {
+                // Get the input table by ID
+                const inputTable = document.getElementById('input-table');
+                if (inputTable) {
+                    const rows = inputTable.querySelectorAll('tbody tr');
+                    
+                    // Update each input row
+                    inputData.forEach((input, index) => {
+                        if (rows[index]) {
+                            // Get all cells in this row
+                            const cells = rows[index].querySelectorAll('td');
+                            
+                            // Status should be the first td (index 0)
+                            // because the first column is a th with scope="row"
+                            if (cells.length >= 1) {
+                                const statusCell = cells[0]; // First td is status column
+                                
+                                if (input.status == 0) {
+                                    statusCell.innerHTML = '<span class="text-danger"><i class="fa fa-fw fa-times"></i> OFF</span>';
+                                } else {
+                                    statusCell.innerHTML = '<span class="text-success"><i class="fa fa-fw fa-check"></i> ON</span>';
+                                }
+                            }
+                        }
+                    });
+                }
+            }
+        })
+        .catch(error => {
+            console.error('Error refreshing input status:', error);
+        });
+    
+    // Fetch output status
+    fetch('get-output-status.php')
+        .then(response => response.json())
+        .then(outputData => {
+            if (outputData && outputData.length > 0) {
+                // Get the output table by ID
+                const outputTable = document.getElementById('output-table');
+                if (outputTable) {
+                    const rows = outputTable.querySelectorAll('tbody tr');
+                    
+                    // Update each output row
+                    outputData.forEach((output, index) => {
+                        if (rows[index]) {
+                            // Get all cells in this row
+                            const cells = rows[index].querySelectorAll('td');
+                            
+                            // Status should be the first td (index 0)
+                            // because the first column is a th with scope="row"
+                            if (cells.length >= 1) {
+                                const statusCell = cells[0]; // First td is status column
+                                
+                                if (output.status == 0) {
+                                    statusCell.innerHTML = '<span class="text-muted"><i class="fa fa-lightbulb-o"></i> OFF</span>';
+                                } else {
+                                    statusCell.innerHTML = '<span class="text-success"><i class="fa fa-lightbulb-o"></i> ON</span>';
+                                }
+                            }
+                        }
+                    });
+                }
+            }
+        })
+        .catch(error => {
+            console.error('Error refreshing output status:', error);
+        });
+}
+
+// Combined refresh function
+function refreshAll() {
+    refreshAllStatus();
+}
+
+// Auto-refresh setup
+function startAutoRefresh() {
+    // Initial refresh
+    refreshAll();
+    
+    // Auto-refresh inputs and outputs every 2 seconds
+    setInterval(refreshAllStatus, 2000);
+}
+
+// Start when DOM is loaded
+document.addEventListener('DOMContentLoaded', startAutoRefresh);
+</script>
+    
 </body>
 </html>
