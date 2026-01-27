@@ -270,6 +270,14 @@ Netsnmp_Next_Data_Point   ipDestTable_get_next_data_point;
 void populate_ipDestTable();
 void save_ipDestTable(void);
 
+
+void initialize_table_ipListenTable(void);
+Netsnmp_Node_Handler ipListenTable_handler;
+Netsnmp_First_Data_Point  ipListenTable_get_first_data_point;
+Netsnmp_Next_Data_Point   ipListenTable_get_next_data_point;
+void populate_ipListenTable();
+void save_ipListenTable(void);
+
 int gpio_get_level(const char *port, char *level);
 unsigned char get_input_status(void);
 void set_bit(unsigned char *a, int i);
@@ -300,6 +308,12 @@ unsigned char is_set(const unsigned char a, int i);
 #define COLUMN_IPINDEX          1
 #define COLUMN_IPDESTINATION    2
 #define COLUMN_IPDESTROWSTATUS	3
+
+
+// column number definitions for table ipListenTable 
+#define COLUMN_IPINDEX              1
+#define COLUMN_IPLISTEN             2
+#define COLUMN_IPLISTENROWSTATUS	3
 
 int valid_ip_address(const char *str);
 void exe_shell_cmd(const char *cmd);

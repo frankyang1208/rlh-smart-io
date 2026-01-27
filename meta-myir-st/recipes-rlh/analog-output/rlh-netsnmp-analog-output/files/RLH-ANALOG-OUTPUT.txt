@@ -2617,7 +2617,51 @@ RLH-ANALOG-OUTPUT DEFINITIONS ::= BEGIN
                 DESCRIPTION
                     "Specifies the remote IP address used for analog input mapping."
                 ::= { analogOutputLinkConfig 3 }
+            
+            ServerListenIPEntry ::= SEQUENCE {
+                serverlistenipIndex          Integer32,
+                serverlistenip               OCTET STRING (SIZE (0..39)),
+                serverlistenipTableRowStatus RowStatus
+            }                    
 
+            serverlistenipTable OBJECT-TYPE
+                SYNTAX      SEQUENCE OF ServerListenIPEntry
+                MAX-ACCESS  not-accessible
+                STATUS      current
+                DESCRIPTION "Table of Server listen IPs."
+                ::= { analogOutputLinkConfig 4 }
+                
+            serverlistenipEntry OBJECT-TYPE
+                SYNTAX      ServerListenIPEntry
+                MAX-ACCESS  not-accessible
+                STATUS      current
+                DESCRIPTION "An entry in the server listen IP table."
+                INDEX       { serverlistenipIndex }
+                ::= { serverlistenipTable 1 }
+            
+            
+            serverlistenipIndex OBJECT-TYPE
+                SYNTAX     Integer32
+                MAX-ACCESS read-only
+                STATUS     current
+                DESCRIPTION "Unique row ID (matches MySQL primary key 'id')"
+                ::= { serverlistenipEntry 1 }
+            
+            serverlistenip OBJECT-TYPE
+                SYNTAX      OCTET STRING (SIZE (0..39))
+                MAX-ACCESS  read-create
+                STATUS      current
+                DESCRIPTION "The server listen IP address."
+                ::= { serverlistenipEntry 2 }
+            
+            serverlistenipTableRowStatus OBJECT-TYPE
+                SYNTAX      RowStatus
+                MAX-ACCESS  read-create
+                STATUS      current
+                DESCRIPTION
+                    "The status of this row. Used to create, modify, or delete entries.
+                     createAndGo(4), createAndWait(5), and destroy(6) are supported."
+                ::= { serverlistenipEntry 3 }
             
             remotePort OBJECT-TYPE
                 SYNTAX INTEGER (1..65535)
@@ -2625,7 +2669,7 @@ RLH-ANALOG-OUTPUT DEFINITIONS ::= BEGIN
                 STATUS current
                 DESCRIPTION
                     "Specifies the remote port number to connect to for analog input mapping."
-                ::= { analogOutputLinkConfig 4 }
+                ::= { analogOutputLinkConfig 5 }
             
             enableTLSEncryption OBJECT-TYPE
                 SYNTAX INTEGER {
@@ -2637,7 +2681,7 @@ RLH-ANALOG-OUTPUT DEFINITIONS ::= BEGIN
                 DESCRIPTION
                     "Enables or disables TLS encryption for the link connection.
                      A value of 'enable(1)' enables encryption, while 'disable(0)' disables it."
-                ::= { analogOutputLinkConfig 5 }
+                ::= { analogOutputLinkConfig 6 }
             
             activateLinkFailureAlarm OBJECT-TYPE
                 SYNTAX INTEGER {
@@ -2649,7 +2693,7 @@ RLH-ANALOG-OUTPUT DEFINITIONS ::= BEGIN
                 DESCRIPTION
                     "Enables or disables the link failure alarm.
                      When enabled, an alarm and notification are triggered on connection failure."
-                ::= { analogOutputLinkConfig 6 }
+                ::= { analogOutputLinkConfig 7 }
             
             linkExecConfig OBJECT-TYPE
                 SYNTAX INTEGER {
@@ -2662,7 +2706,7 @@ RLH-ANALOG-OUTPUT DEFINITIONS ::= BEGIN
                     "Executes actions related to the analog output link configuration.
                      0 - Save the configuration.
                      1 - Apply the current configuration."
-                ::= { analogOutputLinkConfig 7 }
+                ::= { analogOutputLinkConfig 8 }
             
             linkConnectionStatus OBJECT-TYPE
                 SYNTAX INTEGER {
@@ -2673,7 +2717,7 @@ RLH-ANALOG-OUTPUT DEFINITIONS ::= BEGIN
                 STATUS current
                 DESCRIPTION
                     "Indicates the current connection status with the remote analog input(s)."
-                ::= { analogOutputLinkConfig 8 }
+                ::= { analogOutputLinkConfig 9 }
     
 
 END 

@@ -323,6 +323,13 @@ Netsnmp_Next_Data_Point   ipSrcTable_get_next_data_point;
 void populate_ipSrcTable();
 void save_ipSrcTable(void);
 
+void initialize_table_ipListenTable(void);
+Netsnmp_Node_Handler ipListenTable_handler;
+Netsnmp_First_Data_Point  ipListenTable_get_first_data_point;
+Netsnmp_Next_Data_Point   ipListenTable_get_next_data_point;
+void populate_ipListenTable();
+void save_ipListenTable(void);
+
 /* column number definitions for table viewConfigTable */
 #define COLUMN_VIEWCONFIGINDEX		        1
 #define COLUMN_VIEWNAME		                2

@@ -4,10 +4,6 @@
 // start session
 session_start();
 
-
-
-
-
 // Try and connect using the info above.
 $con = mysqli_connect($DATABASE_HOST, $DATABASE_USER, $DATABASE_PASS, $DATABASE_NAME);
 if (mysqli_connect_errno()) {
@@ -35,15 +31,15 @@ if (isset($_POST['submit'])) { // the form was actually submitted
         $enable_pairing = 1; 
         $type = $_POST['system_pairing_radio']; 
         
-        if (isset($_POST['system_pairing_remote_ip'])) {
-            $remote_ip = $_POST['system_pairing_remote_ip']; 
+        if (isset($_POST['pairing_remote_ip'])) {
+            $remote_ip = $_POST['pairing_remote_ip']; 
         }
         
-        if (isset($_POST['system_pairing_remote_port'])) {
-            $remote_port = $_POST['system_pairing_remote_port']; 
+        if (isset($_POST['pairing_remote_port'])) {
+            $remote_port = $_POST['pairing_remote_port']; 
         }
         
-        if (isset($_POST['system_pairing_enable_tls'])) { 
+        if (isset($_POST['pairing_enable_tls'])) { 
             $crypto = 1;
         }
         else 
@@ -74,8 +70,8 @@ if (isset($_POST['submit'])) { // the form was actually submitted
    mysqli_query($con, "DELETE FROM event_log WHERE id IN (SELECT id FROM (SELECT id FROM event_log ORDER BY id ASC LIMIT 1 OFFSET 149) AS t)");
 
    if ( mysqli_query($con, $sql) && mysqli_query($con, $sql2) && mysqli_query($con, $sql3) ) {
-       $_SESSION['success_message_system_pairing'] = 'You successfully updated the System Pairing configuration.'; // *** success message
-       $_SESSION['error_message_system_pairing'] = ''; // *** clear the error message because it was successful
+       $_SESSION['success_message'] = 'You successfully updated the System Pairing configuration.'; // *** success message
+       $_SESSION['error_message'] = ''; // *** clear the error message because it was successful
    }
    else {
        echo "ERROR: Was not able to execute $sql. " . mysqli_error($con);

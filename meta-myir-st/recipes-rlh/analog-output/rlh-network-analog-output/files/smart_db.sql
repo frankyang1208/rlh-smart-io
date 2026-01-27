@@ -45,47 +45,6 @@ INSERT INTO `accounts` VALUES
 UNLOCK TABLES;
 
 --
--- Table structure for table `analog_input`
---
-
-DROP TABLE IF EXISTS `analog_input`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8 */;
-CREATE TABLE `analog_input` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `name` varchar(80) DEFAULT NULL,
-  `note` varchar(300) DEFAULT NULL,
-  `pair` tinyint(4) DEFAULT NULL,
-  `email` tinyint(4) DEFAULT NULL,
-  `trap` tinyint(4) DEFAULT NULL,
-  `threshold_low` float DEFAULT NULL,
-  `threshold_high` float DEFAULT NULL,
-  `threshold_start` time DEFAULT NULL,
-  `threshold_end` time DEFAULT NULL,
-  `cali_min` int(11) DEFAULT NULL,
-  `cali_max` int(11) DEFAULT NULL,
-  `real_value` int(11) DEFAULT NULL,
-  `calibration` tinyint(4) DEFAULT NULL,
-  `decimal_value` float DEFAULT NULL,
-  PRIMARY KEY (`id`)
-) ENGINE=MyISAM AUTO_INCREMENT=5 DEFAULT CHARSET=latin1;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `analog_input`
---
-
-LOCK TABLES `analog_input` WRITE;
-/*!40000 ALTER TABLE `analog_input` DISABLE KEYS */;
-INSERT INTO `analog_input` VALUES
-(1,'Input 1','Sensor 1 description',1,1,1,4,20,'00:00:00','23:59:59',7053,35219,84,1,0.041184),
-(2,'Input 2','Sensor 2 description',1,1,1,10,150,'01:00:00','22:30:00',100,1200,0,2,0),
-(3,'Input 3','Sensor 3 description',2,0,1,5,200,'02:00:00','21:00:00',200,1500,21,1,1.79692),
-(4,'Input 4','Sensor 4 description',0,0,0,20,250,'03:00:00','20:00:00',7185,35680,140,1,0.044218);
-/*!40000 ALTER TABLE `analog_input` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
 -- Table structure for table `analog_output`
 --
 
@@ -149,7 +108,7 @@ CREATE TABLE `analog_output_ch1` (
   `voltage_value` float NOT NULL,
   `record_time` datetime NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=MyISAM AUTO_INCREMENT=57 DEFAULT CHARSET=latin1;
+) ENGINE=MyISAM AUTO_INCREMENT=58 DEFAULT CHARSET=latin1;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -163,7 +122,8 @@ INSERT INTO `analog_output_ch1` VALUES
 (53,0,'2025-08-25 10:20:40'),
 (54,0,'2025-11-03 14:50:59'),
 (55,0,'2025-11-05 10:54:50'),
-(56,0,'2026-01-20 02:23:38');
+(56,0,'2026-01-20 02:23:38'),
+(57,0,'2026-01-28 00:42:37');
 /*!40000 ALTER TABLE `analog_output_ch1` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -179,7 +139,7 @@ CREATE TABLE `analog_output_ch2` (
   `voltage_value` float NOT NULL,
   `record_time` datetime NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=MyISAM AUTO_INCREMENT=57 DEFAULT CHARSET=latin1;
+) ENGINE=MyISAM AUTO_INCREMENT=58 DEFAULT CHARSET=latin1;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -193,7 +153,8 @@ INSERT INTO `analog_output_ch2` VALUES
 (53,0,'2025-08-25 10:20:40'),
 (54,0,'2025-11-03 14:50:59'),
 (55,0,'2025-11-05 10:54:51'),
-(56,0,'2026-01-20 02:23:38');
+(56,0,'2026-01-20 02:23:38'),
+(57,0,'2026-01-28 00:42:37');
 /*!40000 ALTER TABLE `analog_output_ch2` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -209,7 +170,7 @@ CREATE TABLE `analog_output_ch3` (
   `voltage_value` float NOT NULL,
   `record_time` datetime NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=MyISAM AUTO_INCREMENT=57 DEFAULT CHARSET=latin1;
+) ENGINE=MyISAM AUTO_INCREMENT=58 DEFAULT CHARSET=latin1;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -223,7 +184,8 @@ INSERT INTO `analog_output_ch3` VALUES
 (53,0,'2025-08-25 10:20:40'),
 (54,0,'2025-11-03 14:50:59'),
 (55,0,'2025-11-05 10:54:51'),
-(56,0,'2026-01-20 02:23:38');
+(56,0,'2026-01-20 02:23:38'),
+(57,0,'2026-01-28 00:42:37');
 /*!40000 ALTER TABLE `analog_output_ch3` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -239,7 +201,7 @@ CREATE TABLE `analog_output_ch4` (
   `voltage_value` float NOT NULL,
   `record_time` datetime NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=MyISAM AUTO_INCREMENT=57 DEFAULT CHARSET=latin1;
+) ENGINE=MyISAM AUTO_INCREMENT=58 DEFAULT CHARSET=latin1;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -253,7 +215,8 @@ INSERT INTO `analog_output_ch4` VALUES
 (53,0,'2025-08-25 10:20:40'),
 (54,0,'2025-11-03 14:50:59'),
 (55,0,'2025-11-05 10:54:51'),
-(56,0,'2026-01-20 02:23:38');
+(56,0,'2026-01-20 02:23:38'),
+(57,0,'2026-01-28 00:42:37');
 /*!40000 ALTER TABLE `analog_output_ch4` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -713,7 +676,7 @@ CREATE TABLE `network` (
 LOCK TABLES `network` WRITE;
 /*!40000 ALTER TABLE `network` DISABLE KEYS */;
 INSERT INTO `network` VALUES
-(1,0,0,'192.168.2.205','255.255.255.0','192.168.2.1','192.168.2.15','F0:DA:7C:7D:9A:29',4,'TLS','CHAP','testing','leapleapleap123','frankpeap','Inactived','clientpassword'),
+(1,0,0,'192.168.2.205','255.255.255.0','192.168.2.1','192.168.2.15','F0:DA:7C:7D:9A:29',6,'TLS','CHAP','testing','leapleapleap123','frankpeap','Inactived','clientpassword'),
 (2,0,0,'192.168.1.205','255.255.255.0','192.168.1.1','192.168.1.15','F0:DA:7C:FD:E8:DE',5,'TTLS','MSCHAPV2','testuser','1234567890',NULL,'Inactived',NULL);
 /*!40000 ALTER TABLE `network` ENABLE KEYS */;
 UNLOCK TABLES;
@@ -752,34 +715,6 @@ LOCK TABLES `ntp` WRITE;
 INSERT INTO `ntp` VALUES
 (1,-8,'0.pool.ntp.org',123,'1.pool.ntp.org',123,'2025-07-27','16:49:00',0,NULL,NULL,NULL,NULL);
 /*!40000 ALTER TABLE `ntp` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
--- Table structure for table `overview`
---
-
-DROP TABLE IF EXISTS `overview`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8 */;
-CREATE TABLE `overview` (
-  `loadv` smallint(6) DEFAULT NULL,
-  `charge_state` smallint(6) DEFAULT NULL,
-  `running_time` bigint(20) DEFAULT NULL,
-  `dc1` varchar(30) DEFAULT NULL,
-  `dc2` varchar(30) DEFAULT NULL,
-  `load_current` float DEFAULT NULL
-) ENGINE=MyISAM DEFAULT CHARSET=utf8mb3;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `overview`
---
-
-LOCK TABLES `overview` WRITE;
-/*!40000 ALTER TABLE `overview` DISABLE KEYS */;
-INSERT INTO `overview` VALUES
-(0,0,0,'Input power Fault Exists.','Battery Fault Exists.',0);
-/*!40000 ALTER TABLE `overview` ENABLE KEYS */;
 UNLOCK TABLES;
 
 --
@@ -861,6 +796,31 @@ LOCK TABLES `record_period` WRITE;
 INSERT INTO `record_period` VALUES
 (10);
 /*!40000 ALTER TABLE `record_period` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `server_listen_ips`
+--
+
+DROP TABLE IF EXISTS `server_listen_ips`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `server_listen_ips` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `ip_address` varchar(45) NOT NULL,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uniq_ip_address` (`ip_address`)
+) ENGINE=MyISAM DEFAULT CHARSET=latin1;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `server_listen_ips`
+--
+
+LOCK TABLES `server_listen_ips` WRITE;
+/*!40000 ALTER TABLE `server_listen_ips` DISABLE KEYS */;
+/*!40000 ALTER TABLE `server_listen_ips` ENABLE KEYS */;
 UNLOCK TABLES;
 
 --
@@ -1155,7 +1115,7 @@ CREATE TABLE `updated` (
 LOCK TABLES `updated` WRITE;
 /*!40000 ALTER TABLE `updated` DISABLE KEYS */;
 INSERT INTO `updated` VALUES
-(0,0,0,0,0,0,0,0,0,0,0,1,1,0,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0);
+(0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0);
 /*!40000 ALTER TABLE `updated` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -1198,4 +1158,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-01-19 10:28:34
+-- Dump completed on 2026-01-27  8:44:31

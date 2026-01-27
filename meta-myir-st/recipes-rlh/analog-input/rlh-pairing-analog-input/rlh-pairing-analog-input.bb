@@ -51,6 +51,6 @@ FILES:${PN} += " \
 
 RDEPENDS:${PN} = ""
 
-#do_install (){
-#
-#}
+# do_install (){
+# 
+# }

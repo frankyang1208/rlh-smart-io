@@ -108,72 +108,84 @@ $message_4 = ($connection == 0)
             </div>
             
             <!-- form -->
-			<div class="card mb-4">
-		        <!--<div class="card-header bg-white font-weight-bold">
-		            Configuration
-		        </div>-->
-		        
-		        <div class="card-body">
-                     <p>
+            <div class="card mb-4">
+                <div class="card-body">
+                    <p>
                         <strong>System Pairing Status: </strong>
                         &nbsp;&nbsp;&nbsp;<?php echo $message_4; ?>
                     </p>
                     <hr>
                     
-		            <form action="_assets/admin/admin-system-pairing.php"  method="post">
-		                
-                        <div class="form-group row mb-0">
-		                    <div class="col-sm-12">
-		                        <div class="form-check">
-		                            <input class="form-check-input" type="checkbox" id="system_pairing_enable" name="system_pairing_enable" <?php echo $checked1; ?>>
-		                            <label class="form-check-label">
-		                                Enable System Pairing
-		                            </label>
-		                        </div>
-		                    </div>
-		                </div>
-		               
-                        <div class="form-group row mb-0">
-		                     <div class="col-sm-1"></div>
-		                     <div class="col-sm-11">
-		                         <div class="form-check">
-							  	      <input id="system_pairing_radio1" class="form-check-input" type="radio" name="system_pairing_radio" value="0" <?php echo $checked2; ?>>
-							  	      <label class="form-check-label">
-			                                 Client: Pair with One Remote Analog Output Unit
-							  	      </label>
-			            	      </div>
-		                     </div>
-		                </div>
+                    <form action="_assets/admin/admin-system-pairing.php" method="post">
                         
                         <div class="form-group row mb-0">
-		                        <div class="col-sm-1"></div>
-		                        <div class="col-sm-11">
-		                            <div class="form-check">
-									    <input id="system_pairing_radio2" class="form-check-input" type="radio" name="system_pairing_radio" value="1" <?php echo $checked2a; ?>>
-									    <label class="form-check-label">
-			                                Server: Pair with One or Many Remote Analog Output Units
-									    </label>
-			            		    </div>
-		                        </div>
-		                </div>
+                            <div class="col-sm-12">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="system_pairing_enable" name="system_pairing_enable" <?php echo $checked1; ?>>
+                                    <label class="form-check-label">
+                                        Enable System Pairing
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                       
+                        <div class="form-group row mb-0">
+                            <div class="col-sm-1"></div>
+                            <div class="col-sm-11">
+                                <div class="form-check">
+                                    <input id="system_pairing_radio1" class="form-check-input" type="radio" name="system_pairing_radio" value="0" <?php echo $checked2; ?>>
+                                    <label class="form-check-label">
+                                        Client: Pair with One Remote Analog Output Unit
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
                         
-                        <div class="form-group row">
-		                    <div class="col-sm-2"></div>
-		                    <div class="col-sm-10">
-                                <label class="col-form-label" for='pairing_remote_ip' >Remote IP:</label>
-		                        <input type="text" class="form-control" id="pairing_remote_ip" name="pairing_remote_ip" value="<?php echo $pairip; ?>">
+                        <div class="form-group row mb-0">
+                            <div class="col-sm-1"></div>
+                            <div class="col-sm-11">
+                                <div class="form-check">
+                                    <input id="system_pairing_radio2" class="form-check-input" type="radio" name="system_pairing_radio" value="1" <?php echo $checked2a; ?>>
+                                    <label class="form-check-label">
+                                        Server: Pair with One or Many Remote Analog Output Units
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Client IP Section (shown when radio1 is checked AND pairing is enabled) -->
+                        <div class="form-group row" id="client_ip">
+                            <div class="col-sm-2"></div>
+                            <div class="col-sm-10">
+                                <label class="col-form-label" for='pairing_remote_ip'>Remote IP:</label>
+                                <input type="text" class="form-control" id="pairing_remote_ip" name="pairing_remote_ip" value="<?php echo $pairip; ?>">
                                 <small id="ipHelpText" class="form-text text-muted"></small>
-		                    </div>
-		                </div>
+                            </div>
+                        </div>
                         
+                        <!-- Server IP List Section (shown when radio2 is checked AND pairing is enabled) -->
+                        <div class="form-group row" id="listen_ip">
+                            <div class="col-sm-2"></div>
+                            <div class="col-sm-10">
+                                <label class="col-form-label mb-2">Accept IP List</label>
+                                <div class="d-flex w-100">
+                                    <input type="text" class="form-control me-2" id="ipInput" placeholder="Enter IP Address">
+                                    <button type="button" class="btn btn-primary" onclick="addIp()">Add</button>
+                                </div>
+                                <!-- Container for displaying added IPs -->
+                                <div class="mt-2" id="ipListContainer"></div>
+                            </div>
+                        </div>
+                        
+                        <!-- Port Section - Label changes based on mode -->
                         <div class="form-group row">
-		                    <div class="col-sm-2"></div>
-		                    <div class="col-sm-10"> 
-                                <label class="col-form-label" for='pairing_remote_port'>Remote Port:</label>
-		                        <input type="number" class="form-control" id="pairing_remote_port" name="pairing_remote_port" value="<?php echo $port; ?>">
+                            <div class="col-sm-2"></div>
+                            <div class="col-sm-10"> 
+                                <label class="col-form-label" for='pairing_remote_port' id="portLabel">Remote Port:</label>
+                                <input type="number" class="form-control" id="pairing_remote_port" name="pairing_remote_port" value="<?php echo $port; ?>">
                                 <small id="portHelpText" class="form-text text-muted"></small>
-		                    </div>
-		                </div>
+                            </div>
+                        </div>
                         
 		                <div class="form-group row mb-0">
                             <div class="col-sm-1"></div>
@@ -223,61 +235,177 @@ $message_4 = ($connection == 0)
     const systemPairingEnable = document.getElementById('system_pairing_enable');
     const systemPairingRadio1 = document.getElementById('system_pairing_radio1');
     const systemPairingRadio2 = document.getElementById('system_pairing_radio2');
+    const clientIpSection = document.getElementById('client_ip');
+    const listenIpSection = document.getElementById('listen_ip');
     const systemPairingIP = document.getElementById('pairing_remote_ip');
     const systemPairingPort = document.getElementById('pairing_remote_port');
-    const labelip = document.querySelector("label[for='pairing_remote_ip']");  // Correct label reference
-    const labelport = document.querySelector("label[for='pairing_remote_port']");  // Correct label reference
+    const portLabel = document.getElementById('portLabel');
+    const labelip = document.querySelector("label[for='pairing_remote_ip']");
+    const labelport = document.querySelector("label[for='pairing_remote_port']");
     const ipHelpText = document.getElementById('ipHelpText');
     const portHelpText = document.getElementById('portHelpText');
-    
     const systemPairingTLS = document.getElementById('pairing_enable_tls');
 
-    // Function to enable or disable the select element based on the selected radio button
-    function toggleSelect() {
-        systemPairingRadio1.disabled = !systemPairingEnable.checked;
-        systemPairingRadio2.disabled = !systemPairingEnable.checked;
-        systemPairingTLS.disabled = !systemPairingEnable.checked;
-        systemPairingIP.disabled =  !systemPairingEnable.checked;
-        systemPairingPort.disabled = !systemPairingEnable.checked;
-        // Adjust the label opacity based on whether the input is enabled or not
-        if (systemPairingEnable.checked) {
-            labelip.style.opacity = "1";  // Label looks enabled
-            labelip.style.pointerEvents = "auto";  // Ensure the label is clickable if needed
-            labelport.style.opacity = "1";  // Label looks enabled
-            labelport.style.pointerEvents = "auto";  // Ensure the label is clickable if needed
-        } else {
-            labelip.style.opacity = "0.5";  // Label looks disabled
-            labelip.style.pointerEvents = "none";  // Prevent clicks on the label
-            labelport.style.opacity = "0.5";  // Label looks disabled
-            labelport.style.pointerEvents = "none";  // Prevent clicks on the label
-        }
+    // Function to load existing IPs from database on page load
+    function loadExistingIPs() {
+        fetch('get-existing-listen-ips.php') // Create this file to fetch existing IPs
+            .then(response => response.json())
+            .then(data => {
+                const ipListContainer = document.getElementById('ipListContainer');
+                ipListContainer.innerHTML = '';
+                
+                data.forEach(ip => {
+                    const ipItem = document.createElement('div');
+                    ipItem.className = 'd-flex align-items-center mb-2';
+                    ipItem.innerHTML = `
+                        <span class="me-2 p-1">${ip.ip_address}</span>
+                        <button type="button" class="btn btn-sm btn-outline-danger" onclick="removeIp(${ip.id}, this)">Remove</button>
+                        <input type="hidden" name="allowed_ips[]" value="${ip.ip_address}">
+                    `;
+                    ipListContainer.appendChild(ipItem);
+                });
+            })
+            .catch(error => console.error('Error loading IPs:', error));
+    }
+
+    // Function to handle visibility of IP sections and port label
+    function toggleIpSectionsAndLabels() {
+        const isEnabled = systemPairingEnable.checked;
         
-        if (!systemPairingEnable.checked) {
+        // Hide both sections initially if pairing is disabled
+        if (!isEnabled) {
+            clientIpSection.style.display = 'none';
+            listenIpSection.style.display = 'none';
+            systemPairingIP.disabled = true;
+            systemPairingPort.disabled = true;
+            systemPairingTLS.disabled = true;
+            
+            // Reset port label
+            portLabel.textContent = 'Remote Port:';
+            
+            // Adjust label opacity
+            labelip.style.opacity = "0.5";
+            labelip.style.pointerEvents = "none";
+            labelport.style.opacity = "0.5";
+            labelport.style.pointerEvents = "none";
+            
             ipHelpText.textContent = '';
             portHelpText.textContent = '';
             return;
         }
         
+        // Enable/disable form elements
+        systemPairingRadio1.disabled = false;
+        systemPairingRadio2.disabled = false;
+        systemPairingTLS.disabled = false;
+        systemPairingPort.disabled = false;
+        
+        // Adjust label opacity
+        labelip.style.opacity = "1";
+        labelip.style.pointerEvents = "auto";
+        labelport.style.opacity = "1";
+        labelport.style.pointerEvents = "auto";
+        
+        // Show/hide IP sections and update labels based on selected radio
         if (systemPairingRadio1.checked) {
-            ipHelpText.textContent = 'Client Mode: Enter the IP address of the remote analog output unit.';
+            // Client Mode
+            clientIpSection.style.display = 'flex';
+            listenIpSection.style.display = 'none';
+            systemPairingIP.disabled = false;
+            portLabel.textContent = 'Remote Port:';
+            ipHelpText.textContent = 'Client Mode: Enter the IP address of the remote relay output unit.';
             portHelpText.textContent = 'Client Mode: Remote unit\'s listening port.';
         } else if (systemPairingRadio2.checked) {
-            ipHelpText.textContent = 'Server Mode: Use analog output IP for one remote, or 0.0.0.0 for multiple.';
+            // Server Mode
+            clientIpSection.style.display = 'none';
+            listenIpSection.style.display = 'flex';
+            systemPairingIP.disabled = true;
+            portLabel.textContent = 'Listen Port:';
+            ipHelpText.textContent = 'Server Mode: Add IP addresses of allowed remote units.';
             portHelpText.textContent = 'Server Mode: Listening port for incoming connections.';
+            
+            // Load existing IPs when server mode is selected
+            loadExistingIPs();
         }
     }
     
-    // Add event listeners to all radio buttons
-    systemPairingEnable.addEventListener('change', toggleSelect);
-    systemPairingRadio1.addEventListener('change', toggleSelect);
-    systemPairingRadio2.addEventListener('change', toggleSelect);
-
-    // Initialize the state on page load
-    document.addEventListener('DOMContentLoaded', () => {
-        toggleSelect();
-    });
-</script>  
+    // Function to add IP to the list (for server mode) - now with AJAX
+    function addIp() {
+        const ipInput = document.getElementById('ipInput');
+        const ipAddress = ipInput.value.trim();
+        
+        if (!ipAddress) {
+            alert('Please enter an IP address');
+            return;
+        }
+        
+        // Basic IP validation
+        const ipPattern = /^(\d{1,3}\.){3}\d{1,3}$/;
+        if (!ipPattern.test(ipAddress)) {
+            alert('Please enter a valid IPv4 address (e.g., 192.168.1.1)');
+            return;
+        }
+        
+        // Send AJAX request to add IP
+        const formData = new FormData();
+        formData.append('ip', ipAddress);
+        
+        fetch('add-listen-ip.php', {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                loadExistingIPs();
+                ipInput.value = '';
+                // Optionally show success message
+                // alert(data.message);
+            } else {
+                alert('Error: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Network error occurred. Please try again.');
+        });
+    }
     
+    // Function to remove IP from the list
+    function removeIp(ipId, button) {
+        if (confirm('Are you sure you want to remove this IP?')) {
+            const formData = new FormData();
+            formData.append('ip_id', ipId);
+            
+            fetch('delete-listen-ip.php', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    button.parentElement.remove();
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Network error occurred.');
+            });
+        }
+    }
+    
+    // Add event listeners
+    systemPairingEnable.addEventListener('change', toggleIpSectionsAndLabels);
+    systemPairingRadio1.addEventListener('change', toggleIpSectionsAndLabels);
+    systemPairingRadio2.addEventListener('change', toggleIpSectionsAndLabels);
+
+    // Initialize on page load
+    document.addEventListener('DOMContentLoaded', () => {
+        toggleIpSectionsAndLabels();
+    });
+</script>
     
 
 <?php $con->close(); ?>

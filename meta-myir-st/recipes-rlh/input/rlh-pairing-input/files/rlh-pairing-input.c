@@ -833,6 +833,7 @@ unsigned char is_set(const unsigned char a, int i)
  * @return true  if any field in `pairi` has changed
  * @return false if all fields remain the same or if the query fails
  */
+#if 0 
 bool get_pair_conf(void)
 {
     MYSQL mysql;
@@ -876,6 +877,218 @@ bool get_pair_conf(void)
             }
             mysql_free_result(res);
         }
+    }
+
+    mysql_close(&mysql);
+    return changed;
+}
+#endif
+/**
+ * @brief Fetches pairing configuration from the database and updates the global `pairi` structure.
+ * 
+ *        Connects to MySQL database and reads configuration from two tables:
+ *        1. `pair_i` - Main pairing configuration (pairing mode, type, crypto, alarm, etc.)
+ *        2. `server_listen_ips` - Server mode IP whitelist (when type = server)
+ *        
+ *        The function compares the newly fetched values with the previous state stored in `pairi`.
+ *        Change detection follows specific rules:
+ *        - Basic fields (pair, crypto, alarm, tcpport) are always checked
+ *        - If pairing type changes (0=client, 1=server), configuration is considered changed
+ *        - If type remains 0 (client mode), only the remote IP is compared
+ *        - If type remains 1 (server mode), the IP list count and contents are compared
+ *          (IP order doesn't matter - sets are sorted before comparison)
+ *        
+ *        The function returns `true` if any configuration change is detected, allowing the
+ *        caller to trigger appropriate reconfiguration actions.
+ * 
+ * @note Database connection uses hardcoded credentials: localhost:3306, user "root", 
+ *       password "rlh@admin", database "smart_db"
+ * @note Maximum of 12 server IPs are supported (MAX_SERVER_IPS defined elsewhere)
+ * @note IP addresses are stored in fixed buffers of IP_ADDR_LENGTH (20 characters)
+ * @note Server IP comparison is order-independent - IPs are sorted before comparison
+ * 
+ * @return true  if any configuration field has changed compared to previous state
+ * @return false if all fields remain identical or if database connection fails
+ * 
+ * @global pairi The global pairing configuration structure that gets updated
+ * 
+ * @see t_pairi Structure definition for pairing configuration
+ * @see MAX_SERVER_IPS Maximum number of server IPs supported
+ * @see IP_ADDR_LENGTH Maximum length of IP address string
+ */
+bool get_pair_conf(void)
+{
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+    bool changed = false;
+
+    // Backup the current values
+    t_pairi old = pairi;
+
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0)) {
+        mysql_close(&mysql);
+        return false;
+    }
+
+    if (mysql_query(&mysql, "SELECT * FROM pair_i") == 0)
+    {
+        res = mysql_store_result(&mysql);
+        if (res != NULL)
+        {
+            row = mysql_fetch_row(res);
+            if (row)
+            {
+                pairi.pair     = (row[0] != NULL) ? (unsigned char)atoi(row[0]) : 0;
+                pairi.type     = (row[1] != NULL) ? (unsigned char)atoi(row[1]) : 0;
+                strcpy(pairi.remoteip, (row[2] != NULL) ? row[2] : "127.0.0.1");
+                pairi.tcpport  = (row[3] != NULL) ? atoi(row[3]) : 6402;
+                pairi.crypto   = (row[4] != NULL) ? (unsigned char)atoi(row[4]) : 0;
+                pairi.alarm    = (row[5] != NULL) ? (unsigned char)atoi(row[5]) : 0;
+            }
+            mysql_free_result(res);
+        }
+    }
+    
+    if (pairi.type == 1) 
+    {    
+        if (mysql_query(&mysql, "SELECT ip_address FROM server_listen_ips ORDER BY id") == 0)
+        {
+            res = mysql_store_result(&mysql);
+            if (res != NULL)
+            {
+                int row_count = mysql_num_rows(res);
+                
+                // First pass: Check if 0.0.0.0 exists
+                bool has_wildcard = false;
+                MYSQL_ROW temp_row;
+                
+                // Store all rows temporarily to check for wildcard
+                char temp_ip_list[MAX_SERVER_IPS][IP_ADDR_LENGTH];
+                int temp_count = 0;
+                
+                while ((temp_row = mysql_fetch_row(res)) && temp_count < MAX_SERVER_IPS)
+                {
+                    if (temp_row && temp_row[0] != NULL)
+                    {
+                        strncpy(temp_ip_list[temp_count], temp_row[0], IP_ADDR_LENGTH - 1);
+                        temp_ip_list[temp_count][IP_ADDR_LENGTH - 1] = '\0';
+                        
+                        // Check if this is the wildcard IP
+                        if (strcmp(temp_ip_list[temp_count], "0.0.0.0") == 0)
+                        {
+                            has_wildcard = true;
+                        }
+                        
+                        temp_count++;
+                    }
+                }
+                
+                // Reset result pointer to beginning
+                mysql_data_seek(res, 0);
+                
+                // Clear all IP slots first
+                for (int i = 0; i < MAX_SERVER_IPS; i++)
+                {
+                    memset(pairi.server_ip_list[i], 0, IP_ADDR_LENGTH);
+                }
+                
+                if (has_wildcard)
+                {
+                    // Only keep 0.0.0.0, ignore all other IPs
+                    strncpy(pairi.server_ip_list[0], "0.0.0.0", IP_ADDR_LENGTH - 1);
+                    pairi.server_ip_list[0][IP_ADDR_LENGTH - 1] = '\0';
+                    pairi.server_ip_count = 1;
+                    
+                    dbg_printf("Wildcard IP 0.0.0.0 found. Using only wildcard, ignoring %d other IPs\n", 
+                              temp_count - 1);
+                }
+                else
+                {
+                    // No wildcard, load all IPs up to MAX_SERVER_IPS
+                    pairi.server_ip_count = (temp_count > MAX_SERVER_IPS) ? MAX_SERVER_IPS : temp_count;
+                    
+                    for (int i = 0; i < pairi.server_ip_count; i++)
+                    {
+                        row = mysql_fetch_row(res);
+                        if (row && row[0] != NULL)
+                        {
+                            strncpy(pairi.server_ip_list[i], row[0], IP_ADDR_LENGTH - 1);
+                            pairi.server_ip_list[i][IP_ADDR_LENGTH - 1] = '\0';
+                        }
+                        else
+                        {
+                            memset(pairi.server_ip_list[i], 0, IP_ADDR_LENGTH);
+                        }
+                    }
+                }
+                
+                mysql_free_result(res);
+            }
+        }
+    }
+    
+    // Check if type changed
+    if (pairi.type != old.type)
+    {
+        changed = true;
+    }
+    else
+    {
+        // Type is the same, check based on type
+        if (pairi.type == 0)
+        {
+            // Client mode: only check remoteip
+            if (strcmp(pairi.remoteip, old.remoteip) != 0)
+            {
+                changed = true;
+            }
+        }
+        else if (pairi.type == 1)
+        {
+            // Server mode: check IP count and list
+            if (pairi.server_ip_count != old.server_ip_count)
+            {
+                changed = true;
+            }
+            else if (pairi.server_ip_count > 0)
+            {
+                // Count is same, check if IP sets are identical
+                // Create a copy and sort both lists for comparison
+                char sorted_old[MAX_SERVER_IPS][IP_ADDR_LENGTH];
+                char sorted_new[MAX_SERVER_IPS][IP_ADDR_LENGTH];
+                
+                // Copy IPs
+                for (int i = 0; i < pairi.server_ip_count; i++)
+                {
+                    strcpy(sorted_old[i], old.server_ip_list[i]);
+                    strcpy(sorted_new[i], pairi.server_ip_list[i]);
+                }
+                
+                // Sort both lists
+                qsort(sorted_old, pairi.server_ip_count, IP_ADDR_LENGTH, (int(*)(const void*, const void*))strcmp);
+                qsort(sorted_new, pairi.server_ip_count, IP_ADDR_LENGTH, (int(*)(const void*, const void*))strcmp);
+                
+                // Compare sorted lists
+                for (int i = 0; i < pairi.server_ip_count; i++)
+                {
+                    if (strcmp(sorted_old[i], sorted_new[i]) != 0)
+                    {
+                        changed = true;
+                        break;
+                    }
+                }
+            }
+        }
+    }
+    
+    // ALWAYS check these basic fields
+    if (pairi.pair != old.pair ||
+        pairi.crypto != old.crypto ||
+        pairi.tcpport != old.tcpport)
+    {
+        changed = true;
     }
 
     mysql_close(&mysql);
@@ -1758,7 +1971,8 @@ void single_input_to_multiple_relay_by_tcp(void)
           SM_CLOSE_SOCK
     } tcpstate = SM_SERVER_PREPARE;
     
-    static struct sockaddr_in server_addr,client_addr,parter_addr;
+    static struct sockaddr_in server_addr,client_addr; //,parter_addr;
+    static struct sockaddr_in partner_addrs[MAX_SERVER_IPS];  // Array of partner IPs
     
     struct sockaddr_in new_client_addr;
     static int         client_len;
@@ -1775,7 +1989,8 @@ void single_input_to_multiple_relay_by_tcp(void)
     static int         fd = -1;
     int                newsockfd;
     
-    static uint64_t last_rx_activity_time = 0;
+    static uint64_t    last_rx_activity_time = 0;
+    bool               allowed = false;
     
     static fd_set      active_fd_set, write_fd_set, read_fd_set;
     static std::vector<int> open_sockets;  // 🔹 Track active client sockets
@@ -1853,9 +2068,27 @@ void single_input_to_multiple_relay_by_tcp(void)
             server_addr.sin_port = htons(pairi.tcpport);
             server_addr.sin_addr.s_addr = inet_addr("0.0.0.0");
             
-            bzero(&parter_addr, sizeof(struct sockaddr_in));
-            parter_addr.sin_port = htons(pairi.tcpport);
-            parter_addr.sin_addr.s_addr = inet_addr(pairi.remoteip);
+            for (i = 0; i < pairi.server_ip_count; i++) {
+                memset(&partner_addrs[i], 0, sizeof(struct sockaddr_in));
+                partner_addrs[i].sin_family = AF_INET;
+                partner_addrs[i].sin_port = htons(pairi.tcpport);
+                
+                // Convert IP string to network address
+                if (strlen(pairi.server_ip_list[i]) > 0) {
+                    partner_addrs[i].sin_addr.s_addr = inet_addr(pairi.server_ip_list[i]);
+                    if (partner_addrs[i].sin_addr.s_addr == INADDR_NONE) {
+                        // Invalid IP address
+                        dbg_printf("Invalid partner IP: %s\n", pairi.server_ip_list[i]);
+                        partner_addrs[i].sin_addr.s_addr = 0;
+                    }
+                } else {
+                    partner_addrs[i].sin_addr.s_addr = 0;
+                }
+            }
+            
+            //bzero(&parter_addr, sizeof(struct sockaddr_in));
+            //parter_addr.sin_port = htons(pairi.tcpport);
+            //parter_addr.sin_addr.s_addr = inet_addr(pairi.remoteip);
             
             checktime = time(NULL);
             tcpstate = SM_BIND;
@@ -1929,7 +2162,7 @@ void single_input_to_multiple_relay_by_tcp(void)
             if (FD_ISSET(fd, &read_fd_set)) {
                 client_len = sizeof(client_addr);
                 newsockfd = accept(fd, (struct sockaddr *)&client_addr, (socklen_t *)&client_len);
-                
+#if 0                
                 if (newsockfd >= 0) {
                     /* Validate partner IP */
                     if (parter_addr.sin_addr.s_addr == 0 || parter_addr.sin_addr.s_addr == client_addr.sin_addr.s_addr) {
@@ -1939,6 +2172,34 @@ void single_input_to_multiple_relay_by_tcp(void)
                         pairi.connection = 1;
                     } else {
                         close(newsockfd);
+                        newsockfd = -1;
+                    }
+                }
+#endif
+                if (newsockfd >= 0) {
+                    // Check if client IP is in the allowed partner list
+                    allowed = false;
+                    if (partner_addrs[0].sin_addr.s_addr == 0 && pairi.server_ip_count == 1) {
+                        allowed = true;    
+                    } else {
+                        for (i = 0; i < pairi.server_ip_count; i++) {
+                            if (partner_addrs[i].sin_addr.s_addr == client_addr.sin_addr.s_addr) {
+                                allowed = true;
+                                break;
+                            }
+                        }
+                    }
+
+                    if (allowed) {
+                        FD_SET(newsockfd, &active_fd_set);
+                        open_sockets.push_back(newsockfd);
+                        last_rx_activity_time = now_ms;
+                        pairi.connection = 1;
+                        dbg_printf("Accepted connection from %s\n", inet_ntoa(client_addr.sin_addr));
+                    } else {
+                        dbg_printf("Rejected connection from %s (not in partner list)\n", inet_ntoa(client_addr.sin_addr));
+                        close(newsockfd);
+                        newsockfd = -1;
                     }
                 }
             }
@@ -2162,7 +2423,8 @@ void single_input_to_multiple_relay_by_ssl(void)
     } sslstate = SM_SSL_PREPARE;
     
     
-    static struct sockaddr_in server_addr,client_addr, parter_addr;
+    static struct sockaddr_in server_addr,client_addr; //, parter_addr;
+    static struct sockaddr_in partner_addrs[MAX_SERVER_IPS];  // Array of partner IPs
     struct sockaddr_in newparter_addr;
     
     int            newsockfd;
@@ -2181,6 +2443,7 @@ void single_input_to_multiple_relay_by_ssl(void)
     int            newmessage = 0;
     int            wlen;
     bool           done = false;
+    bool           allowed = false;
     long           sslptr;
     
     static uint64_t last_rx_activity_time = 0;
@@ -2324,8 +2587,26 @@ void single_input_to_multiple_relay_by_ssl(void)
             server_addr.sin_port = htons(pairi.tcpport);
             server_addr.sin_addr.s_addr = inet_addr("0.0.0.0");
             
-            parter_addr.sin_port = htons(pairi.tcpport);
-            parter_addr.sin_addr.s_addr = inet_addr(pairi.remoteip);
+            for (i = 0; i < pairi.server_ip_count; i++) {
+                memset(&partner_addrs[i], 0, sizeof(struct sockaddr_in));
+                partner_addrs[i].sin_family = AF_INET;
+                partner_addrs[i].sin_port = htons(pairi.tcpport);
+                
+                // Convert IP string to network address
+                if (strlen(pairi.server_ip_list[i]) > 0) {
+                    partner_addrs[i].sin_addr.s_addr = inet_addr(pairi.server_ip_list[i]);
+                    if (partner_addrs[i].sin_addr.s_addr == INADDR_NONE) {
+                        // Invalid IP address
+                        dbg_printf("Invalid partner IP: %s\n", pairi.server_ip_list[i]);
+                        partner_addrs[i].sin_addr.s_addr = 0;
+                    }
+                } else {
+                    partner_addrs[i].sin_addr.s_addr = 0;
+                }
+            }
+            
+            //parter_addr.sin_port = htons(pairi.tcpport);
+            //parter_addr.sin_addr.s_addr = inet_addr(pairi.remoteip);
             
             rc = bind (fd, (struct sockaddr *) &server_addr, sizeof(struct sockaddr_in));
             if (rc < 0)
@@ -2406,32 +2687,53 @@ void single_input_to_multiple_relay_by_ssl(void)
                 //Connection request on original socket.
                 client_len = sizeof(client_addr);
                 newsockfd = accept(fd, (struct sockaddr *)&client_addr, (socklen_t *)&client_len);
+                
                 if (newsockfd < 0)
                 {
                     dbg_perror ("accept SSL");
                     sslstate = SM_SSL_CLOSE_SOCK;
                     break;
                 }
-                
-                if (parter_addr.sin_addr.s_addr != 0 && parter_addr.sin_addr.s_addr != client_addr.sin_addr.s_addr)
+#if 0                
+                if (parter_addrs[0].sin_addr.s_addr != 0 && parter_addr.sin_addr.s_addr != client_addr.sin_addr.s_addr)
                 { //the ip of the parter is not valid ip 
                     close(newsockfd);
                     newsockfd = -1;
                     break;
                 }
-                ssl = SSL_new (ctx);
-                SSL_set_fd (ssl, newsockfd);
+#endif
+                // Check if client IP is in the allowed partner list
+                allowed = false;
+                if (partner_addrs[0].sin_addr.s_addr == 0 && pairi.server_ip_count == 1) {
+                    allowed = true;    
+                } else {
+                    for (i = 0; i < pairi.server_ip_count; i++) {
+                        if (partner_addrs[i].sin_addr.s_addr == client_addr.sin_addr.s_addr) {
+                            allowed = true;
+                            break;
+                        }
+                    }
+                }
                 
-                k = SSL_accept (ssl);
-                if (1 == k)  //The TLS/SSL handshake was successfully completed, a TLS/SSL connection has been established.
-                {
-                    //fcntl(newsockfd, F_SETFL, fcntl(newsockfd, F_GETFL) | O_NONBLOCK);  //Set the newsockfd to no-block
-                    open_sockets.push_back(newsockfd);  // 🔹 Track it
-                    FD_SET (newsockfd, &active_fd_set);
-                    map_ssl_socket.insert(pair<int, long>(newsockfd, (long)ssl));
-                    pairi.connection = 1;
-                    last_rx_activity_time = now_ms;
-                }  
+                if (allowed) {
+                    ssl = SSL_new (ctx);
+                    SSL_set_fd (ssl, newsockfd);
+                    
+                    k = SSL_accept (ssl);
+                    if (1 == k)  //The TLS/SSL handshake was successfully completed, a TLS/SSL connection has been established.
+                    {
+                        //fcntl(newsockfd, F_SETFL, fcntl(newsockfd, F_GETFL) | O_NONBLOCK);  //Set the newsockfd to no-block
+                        open_sockets.push_back(newsockfd);  // 🔹 Track it
+                        FD_SET (newsockfd, &active_fd_set);
+                        map_ssl_socket.insert(pair<int, long>(newsockfd, (long)ssl));
+                        pairi.connection = 1;
+                        last_rx_activity_time = now_ms;
+                    } 
+                } else {
+                    dbg_printf("Rejected connection from %s (not in partner list)\n", inet_ntoa(client_addr.sin_addr));
+                    close(newsockfd);
+                    newsockfd = -1;
+                }
             }
             
             

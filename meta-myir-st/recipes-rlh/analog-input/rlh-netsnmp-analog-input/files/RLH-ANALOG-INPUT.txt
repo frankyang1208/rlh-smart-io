@@ -1848,13 +1848,57 @@ RLH-ANALOG-INPUT DEFINITIONS ::= BEGIN
                 STATUS current
                 DESCRIPTION "Remote IP address to connect to."
                 ::= { analogInputLinkConfig 3 }
+                
+            ServerListenIPEntry ::= SEQUENCE {
+                serverlistenipIndex          Integer32,
+                serverlistenip               OCTET STRING (SIZE (0..39)),
+                serverlistenipTableRowStatus RowStatus
+            }                    
+
+            serverlistenipTable OBJECT-TYPE
+                SYNTAX      SEQUENCE OF ServerListenIPEntry
+                MAX-ACCESS  not-accessible
+                STATUS      current
+                DESCRIPTION "Table of Server listen IPs."
+                ::= { analogInputLinkConfig 4 }
+                
+            serverlistenipEntry OBJECT-TYPE
+                SYNTAX      ServerListenIPEntry
+                MAX-ACCESS  not-accessible
+                STATUS      current
+                DESCRIPTION "An entry in the server listen IP table."
+                INDEX       { serverlistenipIndex }
+                ::= { serverlistenipTable 1 }
+            
+            serverlistenipIndex OBJECT-TYPE
+                SYNTAX     Integer32
+                MAX-ACCESS read-only
+                STATUS     current
+                DESCRIPTION "Unique row ID (matches MySQL primary key 'id')"
+                ::= { serverlistenipEntry 1 }
+            
+            serverlistenip OBJECT-TYPE
+                SYNTAX      OCTET STRING (SIZE (0..39))
+                MAX-ACCESS  read-create
+                STATUS      current
+                DESCRIPTION "The server listen IP address."
+                ::= { serverlistenipEntry 2 }
+            
+            serverlistenipTableRowStatus OBJECT-TYPE
+                SYNTAX      RowStatus
+                MAX-ACCESS  read-create
+                STATUS      current
+                DESCRIPTION
+                    "The status of this row. Used to create, modify, or delete entries.
+                     createAndGo(4), createAndWait(5), and destroy(6) are supported."
+                ::= { serverlistenipEntry 3 }    
             
             remotePort OBJECT-TYPE
                 SYNTAX INTEGER (1..65535)
                 MAX-ACCESS read-write
                 STATUS current
                 DESCRIPTION "Remote Port number to connect to."
-                ::= { analogInputLinkConfig 4 }
+                ::= { analogInputLinkConfig 5 }
             
             enableTLSEncryption OBJECT-TYPE
                 SYNTAX INTEGER {
@@ -1864,7 +1908,7 @@ RLH-ANALOG-INPUT DEFINITIONS ::= BEGIN
                 MAX-ACCESS read-write
                 STATUS current
                 DESCRIPTION "Enable TLS Encryption: 0 for disable, 1 for enable."
-                ::= { analogInputLinkConfig 5 }
+                ::= { analogInputLinkConfig 6 }
            
             activateLinkFailureAlarm OBJECT-TYPE
                 SYNTAX INTEGER {
@@ -1874,7 +1918,7 @@ RLH-ANALOG-INPUT DEFINITIONS ::= BEGIN
                 MAX-ACCESS read-write
                 STATUS current
                 DESCRIPTION "Activate Input Link Failure Alarm & Send Notification on Link Failure: 0 for disable, 1 for enable."
-                ::= { analogInputLinkConfig 6 }
+                ::= { analogInputLinkConfig 7 }
                 
             analogInputLinkExecConfig  OBJECT-TYPE
                 SYNTAX  INTEGER {
@@ -1887,7 +1931,7 @@ RLH-ANALOG-INPUT DEFINITIONS ::= BEGIN
                     "Triggers execution of the input link configuration.
                      Use 'config(1)' to apply the configuration,
                      or 'save(0)' to store current settings."
-                ::= { analogInputLinkConfig 7 }    
+                ::= { analogInputLinkConfig 8 }    
 
             analogInputLinkConnectionStatus OBJECT-TYPE
                 SYNTAX      INTEGER { no(0), yes(1) }
@@ -1896,7 +1940,7 @@ RLH-ANALOG-INPUT DEFINITIONS ::= BEGIN
                 DESCRIPTION
                     "Indicates whether the analog input is connected to the RLH relay.
                      'yes(1)' means connected, and 'no(0)' means not connected."
-                ::= { analogInputLinkConfig 8 }    
+                ::= { analogInputLinkConfig 9 }    
 
 END   
 

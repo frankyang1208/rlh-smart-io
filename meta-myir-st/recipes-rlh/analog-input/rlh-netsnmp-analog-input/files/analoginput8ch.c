@@ -248,11 +248,11 @@ init_input8ch(void)
     const oid enableLinkPairing_oid[] =               { 1,3,6,1,4,1,38714,6,5,1 };
     const oid pairingPattern_oid[] =                  { 1,3,6,1,4,1,38714,6,5,2 };
     const oid remoteIP_oid[] =                        { 1,3,6,1,4,1,38714,6,5,3 };
-    const oid remotePort_oid[] =                      { 1,3,6,1,4,1,38714,6,5,4 };
-    const oid enableTLSEncryption_oid[] =             { 1,3,6,1,4,1,38714,6,5,5 };
-    const oid activateLinkFailureAlarm_oid[] =        { 1,3,6,1,4,1,38714,6,5,6 };
-    const oid InputLinkExecConfig_oid[] =             { 1,3,6,1,4,1,38714,6,5,7 };
-    const oid InputLinkConnectionStatus_oid[] =       { 1,3,6,1,4,1,38714,6,5,8 };
+    const oid remotePort_oid[] =                      { 1,3,6,1,4,1,38714,6,5,5 };
+    const oid enableTLSEncryption_oid[] =             { 1,3,6,1,4,1,38714,6,5,6 };
+    const oid activateLinkFailureAlarm_oid[] =        { 1,3,6,1,4,1,38714,6,5,7 };
+    const oid InputLinkExecConfig_oid[] =             { 1,3,6,1,4,1,38714,6,5,8 };
+    const oid InputLinkConnectionStatus_oid[] =       { 1,3,6,1,4,1,38714,6,5,9 };
 
    //DEBUGMSGTL(("input8ch", "Initializing\n"));
    
@@ -21785,6 +21785,691 @@ int valid_ip_address(const char *str) {
     return dots == 3;
 }
 
+// Typical data structure for a row entry in ipListenTable
+struct ipListenTable_entry {
+    // Column values
+    long ipIndex;
+    // Column values
+    char ipListen[20]; // Enough to store "255.255.255.255" + '\0'
+    size_t ipListen_len;
+    
+    long ipListenTableRowStatus;
+
+    // Metadata
+    int created_in_commit; // Track creation status for RowStatus handling
+    int valid;             // Mark if this row is currently valid (active)
+    struct ipListenTable_entry *next; // Linked list for row tracking
+};
+
+struct ipListenTable_entry  *ipListenTable_head = NULL;
+
+//Initialize the ipListenTable table by defining its contents and how it's structured 
+void
+initialize_table_ipListenTable(void)
+{
+    const oid ipListenTable_oid[] = {1,3,6,1,4,1,38714,6,5,4};
+    const size_t ipListenTable_oid_len   = OID_LENGTH(ipListenTable_oid);
+    netsnmp_handler_registration    *reg;
+    netsnmp_iterator_info           *iinfo;
+    netsnmp_table_registration_info *table_info;
+    
+    //DEBUGMSGTL(("input8ch", "initializing table ipSrcTable\n"));
+    
+    reg = netsnmp_create_handler_registration(
+              "ipListenTable",   
+              ipListenTable_handler,
+              ipListenTable_oid, 
+              ipListenTable_oid_len,
+              HANDLER_CAN_RWRITE
+              );
+
+    table_info = SNMP_MALLOC_TYPEDEF( netsnmp_table_registration_info );
+    netsnmp_table_helper_add_indexes(table_info,
+                           ASN_INTEGER,  // index: ipIndex  
+                           0);
+    
+    table_info->min_column = COLUMN_IPINDEX;
+    table_info->max_column = COLUMN_IPSOURCEROWSTATUS;
+    
+    iinfo = SNMP_MALLOC_TYPEDEF( netsnmp_iterator_info );
+    iinfo->get_first_data_point = ipListenTable_get_first_data_point;
+    iinfo->get_next_data_point  = ipListenTable_get_next_data_point;
+    iinfo->table_reginfo        = table_info;
+    
+    netsnmp_register_table_iterator( reg, iinfo );
+
+    // Initialise the contents of the table here  
+    // Populate the table with rows 
+    //DEBUGMSGTL(("input8ch", "populate_ipSrcTable starting\n"));      
+    populate_ipListenTable();
+}
+
+void 
+free_ipListenTable_list() {
+    struct ipListenTable_entry *entry = ipListenTable_head;
+    while (entry != NULL) {
+        struct ipListenTable_entry *temp = entry;
+        entry = entry->next;
+        SNMP_FREE(temp);  // You may also use free(temp) if SNMP_FREE is not defined
+    }
+    ipListenTable_head = NULL;
+}
+
+void 
+populate_ipListenTable() {
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+    
+    struct ipListenTable_entry *entry = NULL;
+
+    //DEBUGMSGTL(("input8ch", "populate_ipListenTable starting\n"));   
+
+    // Step 1: Clear existing entries
+    free_ipListenTable_list();
+
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0)) {
+        return;
+    }
+
+    mysql_query(&mysql, "use smart_db;");
+
+    if (mysql_query(&mysql, "SELECT * FROM server_listen_ips;")) {  
+        mysql_close(&mysql);
+        return;
+    }
+
+    res = mysql_store_result(&mysql);
+    if (res == NULL) {
+        mysql_close(&mysql);
+        return;
+    }
+
+    int rowCount = 0;
+    while ((row = mysql_fetch_row(res)) != NULL) {
+        
+        entry = SNMP_MALLOC_TYPEDEF(struct ipListenTable_entry);
+        if (entry == NULL) {
+            printf("populate_ipListenTable: memory allocation failed\n");
+            break;
+        }
+        entry->ipIndex = row[0] ? atol(row[0]) : 0;
+        snprintf(entry->ipListen, sizeof(entry->ipListen), "%s", row[1] ? row[1] : "");
+        entry->ipListen[sizeof(entry->ipListen) - 1] = '\0'; // Force null-termination
+        entry->ipListen_len = strlen(entry->ipListen);
+        //entry->ipListen_len = strlen(entry->ipListen);
+        
+        entry->ipListenTableRowStatus = RS_ACTIVE;
+        entry->valid = 1;
+        entry->created_in_commit = 1;
+
+        //DEBUGMSGTL(("input8ch", "Loaded entry: IP=%s id=%d\n", entry->ipListen, entry->ipIndex));
+
+        // Insert the new entry at the head
+        entry->next = ipListenTable_head;
+        ipListenTable_head = entry;
+        rowCount++;
+    }
+    //DEBUGMSGTL(("input8ch", "loaded %d rows from sub_allowed_ip'\n", rowCount));
+    mysql_free_result(res);
+    mysql_close(&mysql);
+}
+
+// Check for existing ipDestination
+struct ipListenTable_entry *find_entry_by_listen_ip(const char *ip) {
+    struct ipListenTable_entry *entry = ipListenTable_head;
+    while (entry) {
+        if (strcmp(entry->ipListen, ip) == 0) return entry;
+        entry = entry->next;
+    }
+    return NULL;
+}
+
+// Check for existing ipIndex
+struct ipListenTable_entry *find_entry_by_listen_index(int ipIndex) {
+    struct ipListenTable_entry *entry = ipListenTable_head;
+    while (entry) {
+        if (entry->ipIndex == ipIndex) return entry;
+        entry = entry->next;
+    }
+    return NULL;
+}
+
+
+// Create a new entry, ensuring uniqueness for both IP and index
+int get_next_available_listen_id(void) {
+    int max_id = 0;
+    struct ipListenTable_entry *entry = ipListenTable_head;
+
+    for (entry = ipListenTable_head; entry != NULL; entry = entry->next) {
+        if (entry->ipIndex > max_id) {
+            max_id = entry->ipIndex;
+        }
+    }
+    return max_id + 1;
+}
+
+// Function to handle special case when IP is set to 0.0.0.0
+void handle_zero_ip_override(struct ipListenTable_entry *new_entry) {
+    if (!new_entry || strcmp(new_entry->ipListen, "0.0.0.0") != 0) {
+        return;
+    }
+    
+    MYSQL mysql;
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", NULL, 3306, NULL, 0)) {
+        return;
+    }
+    
+    mysql_query(&mysql, "use smart_db;");
+    
+    // Delete all existing entries
+    mysql_query(&mysql, "DELETE FROM server_listen_ips");
+    
+    // Clear in-memory list
+    free_ipListenTable_list();
+    ipListenTable_head = NULL;
+    
+    // Insert the "0.0.0.0" entry
+    char query[128];
+    snprintf(query, sizeof(query),
+             "INSERT INTO server_listen_ips (id, ip_address) VALUES (%ld, '%s')",
+             new_entry->ipIndex, new_entry->ipListen);
+    mysql_query(&mysql, query);
+    
+    mysql_close(&mysql);
+    
+    // Repopulate the table (will only have 0.0.0.0)
+    populate_ipListenTable();
+}
+
+
+// Create a new entry, ensuring uniqueness for both IP and index
+struct ipListenTable_entry *
+ipListenTable_createEntry() {
+    
+    struct ipListenTable_entry *entry = calloc(1, sizeof(struct ipListenTable_entry));
+    if (!entry) return NULL;
+    
+    entry->ipIndex = get_next_available_listen_id();
+   
+    entry->ipListen[0] = '\0';
+    entry->ipListen_len = 0;
+
+    entry->ipListenTableRowStatus = RS_NOTINSERVICE;
+    entry->valid = 0;
+
+    // Insert at head of list
+    entry->next = ipListenTable_head;
+    ipListenTable_head = entry;
+    
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+    
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0)) {
+        return NULL;
+    }
+
+    mysql_query(&mysql, "use smart_db;");
+    
+    if (mysql_query(&mysql, "SELECT COUNT(*) FROM server_listen_ips")) {
+        return NULL;
+    }
+    
+    int count = 0;
+    res = mysql_store_result(&mysql);
+    if ((row = mysql_fetch_row(res))) {
+        count = atoi(row[0]);
+    }
+    mysql_free_result(res);
+
+    if (count < 12) {
+        char query[128];
+        snprintf(query, sizeof(query),
+                        "INSERT INTO server_listen_ips (id, ip_address) VALUES (%ld, '%s')",
+                        entry->ipIndex, entry->ipListen);
+        if (mysql_query(&mysql, query)) {
+           mysql_close(&mysql); 
+           return NULL;
+        } 
+        mysql_close(&mysql);
+        return entry;
+    }
+    return NULL;
+}
+
+// Create a new entry, ensuring uniqueness for both IP and index
+struct ipListenTable_entry *
+ipListenTable_createEntryByIndex(int ipIndex) {
+    if (find_entry_by_listen_index(ipIndex)) return NULL;  // Enforce unique index
+    struct ipListenTable_entry *entry = calloc(1, sizeof(struct ipListenTable_entry));
+    if (!entry) return NULL;
+    
+    entry->ipIndex = ipIndex;
+    entry->ipListen[0] = '\0';
+    entry->ipListen_len = 0;
+    entry->ipListenTableRowStatus = RS_NOTINSERVICE;
+    entry->valid = 0;
+
+    // Insert at head of list
+    entry->next = ipListenTable_head;
+    ipListenTable_head = entry;
+    
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+    
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0)) {
+        return NULL;
+    }
+
+    mysql_query(&mysql, "use smart_db;");
+    int count = 0;
+    
+    if (mysql_query(&mysql, "SELECT COUNT(*) FROM server_listen_ips")) {
+        return NULL;
+    }
+    res = mysql_store_result(&mysql);
+    if ((row = mysql_fetch_row(res))) {
+        count = atoi(row[0]);
+    }
+    mysql_free_result(res);
+
+    if (count < 10) {
+        char query[128];
+        snprintf(query, sizeof(query),
+                        "INSERT INTO server_listen_ips (id, ip_address) VALUES (%ld, '%s')",
+                        entry->ipIndex,entry->ipListen);
+        if (mysql_query(&mysql, query)) {
+           mysql_close(&mysql); 
+           return NULL;
+        } 
+        mysql_close(&mysql);
+        return entry;
+    }
+    return NULL;
+}
+
+
+// remove a row from the table  
+void
+ipListenTable_removeEntry( struct ipListenTable_entry *entry ) {
+    struct ipListenTable_entry *ptr, *prev;
+
+    if (!entry)
+        return;    // Nothing to remove  
+
+    for ( ptr  = ipListenTable_head, prev = NULL;
+          ptr != NULL;
+          prev = ptr, ptr = ptr->next ) 
+    {
+        if ( ptr == entry )
+            break;
+    }
+    if ( !ptr )
+        return;    // Can't find it  
+    MYSQL mysql;
+    char query[128];
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
+    {
+         return;
+    }
+    mysql_query(&mysql, "use smart_db;");
+    // Escape value just in case (although it's a number, still safe practice)
+    snprintf(query, sizeof(query),
+             "DELETE FROM server_listen_ips WHERE id = %ld",
+             entry->ipIndex);
+    if (mysql_query(&mysql, query)) {
+       mysql_close(&mysql); 
+       return;
+    } 
+    mysql_close(&mysql);
+    
+    if ( prev == NULL )
+        ipListenTable_head = ptr->next;
+    else
+        prev->next = ptr->next;
+    
+    SNMP_FREE( entry );   // XXX - release any other internal resources  
+}
+
+
+// Example iterator hook routines - using 'get_next' to do most of the work  
+netsnmp_variable_list *
+ipListenTable_get_first_data_point(void **my_loop_context,
+                          void **my_data_context,
+                          netsnmp_variable_list *put_index_data,
+                          netsnmp_iterator_info *mydata)
+{
+    populate_ipListenTable();
+    
+    *my_loop_context = ipListenTable_head;
+    return ipListenTable_get_next_data_point(my_loop_context, my_data_context,
+                                    put_index_data,  mydata );
+}
+
+netsnmp_variable_list *
+ipListenTable_get_next_data_point(void **my_loop_context,
+                          void **my_data_context,
+                          netsnmp_variable_list *put_index_data,
+                          netsnmp_iterator_info *mydata)
+{
+    struct ipListenTable_entry *entry = (struct ipListenTable_entry *)*my_loop_context;
+    netsnmp_variable_list *idx = put_index_data;
+    
+    while (entry && entry->valid == 0) {
+        entry = entry->next;
+    }
+    
+    if (entry) {
+        snmp_set_var_typed_integer(put_index_data, ASN_INTEGER, entry->ipIndex);
+
+        *my_data_context = (void *)entry;
+        *my_loop_context = (void *)entry->next;  // Move to next for next call
+
+        return put_index_data;
+    }
+    
+    return NULL;
+    
+}
+
+// handles requests for the ipSrcTable table  
+// handles requests for the userConfigTable table
+int
+ipListenTable_handler(
+    netsnmp_mib_handler               *handler,
+    netsnmp_handler_registration      *reginfo,
+    netsnmp_agent_request_info        *reqinfo,
+    netsnmp_request_info              *requests) {
+
+    netsnmp_request_info       *request;
+    netsnmp_table_request_info *table_info;
+    struct ipListenTable_entry   *table_entry;
+    struct ipListenTable_entry   *table_row;
+    int ret;
+    
+    static char temp_ip[64];
+    static int temp_index = -1;
+
+    switch (reqinfo->mode) {
+         // Read-support (also covers GetNext requests)
+    case MODE_GET:
+        for (request=requests; request; request=request->next) {
+            table_entry = (struct ipListenTable_entry *) netsnmp_extract_iterator_context(request);
+            if (!table_entry) {
+                netsnmp_set_request_error(reqinfo, request, SNMP_NOSUCHINSTANCE);
+                continue;
+            }
+            table_info  =     netsnmp_extract_table_info(      request);
+            
+            switch (table_info->colnum) {
+            case COLUMN_IPINDEX:
+                //snmp_log(LOG_INFO, "ipIndex: %d\n", table_entry->ipIndex);
+                snmp_set_var_typed_value(request->requestvb, ASN_INTEGER,
+                                         (u_char*)&table_entry->ipIndex,
+                                         sizeof(table_entry->ipIndex));                            
+                break;
+            case COLUMN_IPSOURCE:
+                //snmp_log(LOG_INFO, "ipListen: %s, len = %d\n", table_entry->ipListen, table_entry->ipListen_len);
+                if (table_entry->ipListen_len == 0 || !table_entry->ipListen) {
+                    // Send an empty string to SNMP client
+                    static const char empty_str[] = "";
+                    snmp_set_var_typed_value(request->requestvb, ASN_OCTET_STR,
+                                             (const u_char *)empty_str, 0);
+                } else {
+                    snmp_set_var_typed_value(request->requestvb, ASN_OCTET_STR,
+                                             table_entry->ipListen,
+                                             table_entry->ipListen_len);
+                }
+                break;
+            case COLUMN_IPSOURCEROWSTATUS:
+                //snmp_log(LOG_INFO, "RowStatus: %d\n", table_entry->ipSrcTableRowStatus);
+                snmp_set_var_typed_value(request->requestvb, ASN_INTEGER,
+                                 (u_char*)&table_entry->ipListenTableRowStatus,
+                                 sizeof(table_entry->ipListenTableRowStatus));                            
+                break;
+            default:
+                netsnmp_set_request_error(reqinfo, request,
+                                          SNMP_NOSUCHOBJECT);
+                break;
+            }
+        }
+        break;
+
+         // Write-support
+    case MODE_SET_RESERVE1:
+        for (request=requests; request; request=request->next) {
+            table_entry = (struct ipListenTable_entry *)
+                              netsnmp_extract_iterator_context(request);
+            table_info  =     netsnmp_extract_table_info(      request);
+    
+            switch (table_info->colnum) {
+            case COLUMN_IPINDEX:
+                // or possibly 'netsnmp_check_vb_int_range' 
+                ret = netsnmp_check_vb_int( request->requestvb );
+                if ( ret != SNMP_ERR_NOERROR ) {
+                    netsnmp_set_request_error( reqinfo, request, ret );
+                    return SNMP_ERR_NOERROR;
+                }
+                break;
+            case COLUMN_IPSOURCE:
+	        // or possibly 'netsnmp_check_vb_type_and_size'
+                ret = netsnmp_check_vb_type_and_max_size(
+                          request->requestvb, ASN_OCTET_STR, sizeof(table_entry->ipListen));
+                if ( ret != SNMP_ERR_NOERROR ) {
+                    netsnmp_set_request_error( reqinfo, request, ret );
+                    return SNMP_ERR_NOERROR;
+                }
+                if (!valid_ip_address(request->requestvb->val.string)) {
+                    netsnmp_set_request_error(reqinfo, request, SNMP_ERR_BADVALUE);
+                    return SNMP_ERR_NOERROR;
+                }
+                break;
+            case COLUMN_IPSOURCEROWSTATUS:
+                ret = netsnmp_check_vb_rowstatus(request->requestvb,
+                         (table_entry ? RS_ACTIVE : RS_NONEXISTENT ));
+                if ( ret != SNMP_ERR_NOERROR ) {
+                    netsnmp_set_request_error( reqinfo, request, ret );
+                    return SNMP_ERR_NOERROR;
+                }
+                break;
+            default:
+                netsnmp_set_request_error( reqinfo, request,
+                                           SNMP_ERR_NOTWRITABLE );
+                return SNMP_ERR_NOERROR;
+            }
+        }
+        break;
+        
+    case MODE_SET_RESERVE2:
+        for (request = requests; request; request = request->next) {
+            table_info = netsnmp_extract_table_info(request);
+            table_entry = (struct ipListenTable_entry *)
+                              netsnmp_extract_iterator_context(request);
+			
+            switch (table_info->colnum) {
+            case COLUMN_IPINDEX:
+                //temp_index  = *request->requestvb->val.integer;
+                //table_entry = ipSrcTable_createEntryByIndex(temp_index);
+                //if (!table_entry) {
+                //    netsnmp_set_request_error(reqinfo, request, SNMP_ERR_NOCREATION);
+                //    return SNMP_ERR_NOERROR;
+                //}
+                //table_entry->created_in_commit = 1;
+                //table_entry->valid = 0; // Will become valid in COMMIT
+                break;
+            case COLUMN_IPSOURCE:
+                memset( temp_ip, 0, sizeof(temp_ip));
+	            memcpy( temp_ip, request->requestvb->val.string, request->requestvb->val_len);
+                if (find_entry_by_listen_ip(temp_ip)) {
+                    netsnmp_set_request_error(reqinfo, request, SNMP_ERR_BADVALUE);
+                    return SNMP_ERR_NOERROR;    
+                }
+                break;
+            case COLUMN_IPSOURCEROWSTATUS:
+                int rowstatus = *request->requestvb->val.integer;
+                
+                if (rowstatus == RS_CREATEANDGO || rowstatus == RS_CREATEANDWAIT) {
+                    // Create a new entry
+                    //snmp_log(LOG_INFO, "ipSrcTable_createEntry 1\n");
+                    table_entry = ipListenTable_createEntry();
+                    if (!table_entry) {
+                        netsnmp_set_request_error(reqinfo, request, SNMP_ERR_NOCREATION);
+                        return SNMP_ERR_NOERROR;
+                    }
+				
+                    table_entry->valid = 0; // Will become valid in COMMIT
+                    netsnmp_insert_iterator_context(request, table_entry);
+                }
+                break;
+            default:
+                netsnmp_set_request_error( reqinfo, request,
+                                           SNMP_ERR_NOTWRITABLE );
+                return SNMP_ERR_NOERROR;
+            }			
+        }
+        break;
+
+    case MODE_SET_FREE:
+        for (request=requests; request; request=request->next) {
+            table_entry = (struct ipListenTable_entry *)
+                              netsnmp_extract_iterator_context(request);
+            table_info  =     netsnmp_extract_table_info(      request);
+    
+            switch (table_info->colnum) {
+            case COLUMN_IPSOURCEROWSTATUS:
+                switch (*request->requestvb->val.integer) {
+                case RS_CREATEANDGO:
+                case RS_CREATEANDWAIT:
+                    if (table_entry && !table_entry->valid) {
+                        ipListenTable_removeEntry(table_entry);
+                    }
+                }
+            }
+        }
+        break;
+
+    case MODE_SET_ACTION:
+        for (request=requests; request; request=request->next) {
+            table_entry = (struct ipListenTable_entry *)
+                              netsnmp_extract_iterator_context(request);
+            table_info  =     netsnmp_extract_table_info(      request);
+    
+            switch (table_info->colnum) {
+            case COLUMN_IPINDEX:
+                table_entry->ipIndex     = *request->requestvb->val.integer;
+                break;
+            case COLUMN_IPSOURCE:
+                if (request->requestvb->val_len < 20) {
+                    memset( table_entry->ipListen, 0,
+                            sizeof(table_entry->ipListen));
+                    memcpy( table_entry->ipListen,
+                            request->requestvb->val.string,
+                            request->requestvb->val_len);
+                    table_entry->ipListen_len =
+                            request->requestvb->val_len;
+                            
+                    // Check for special case
+                    if (strcmp(table_entry->ipListen, "0.0.0.0") == 0) {
+                        handle_zero_ip_override(table_entry);
+                    }        
+                }
+                break;
+            }
+        }
+        break;
+
+    case MODE_SET_UNDO:
+        for (request=requests; request; request=request->next) {
+            table_entry = (struct ipListenTable_entry *)
+                              netsnmp_extract_iterator_context(request);
+            table_info  =     netsnmp_extract_table_info(      request);
+        
+            if (table_info->colnum == COLUMN_IPSOURCEROWSTATUS) {
+                if (!table_entry->valid) {
+                    ipListenTable_removeEntry(table_entry);
+                }
+            }
+        }
+        break;
+
+    case MODE_SET_COMMIT:
+        for (request=requests; request; request=request->next) {
+            table_entry = (struct ipListenTable_entry *)
+                              netsnmp_extract_iterator_context(request);
+            table_info  =     netsnmp_extract_table_info(request);
+	        //snmp_log(LOG_INFO, "Here 1\n");
+            if (!table_info || !request->requestvb || request->requestvb->type != ASN_INTEGER)
+                continue;
+            
+            switch (table_info->colnum) {
+            case COLUMN_IPSOURCEROWSTATUS:
+                switch (*request->requestvb->val.integer) {
+                case RS_CREATEANDGO:
+                    table_entry->valid = 1;
+                    table_entry->ipListenTableRowStatus = RS_ACTIVE;
+                    break;
+	    
+                case RS_CREATEANDWAIT:
+                    table_entry->valid = 1;
+                    table_entry->ipListenTableRowStatus = RS_NOTINSERVICE;
+                    break;
+	    
+                case RS_ACTIVE:
+                    table_entry->ipListenTableRowStatus = RS_ACTIVE;
+                    break;
+	    
+                case RS_NOTINSERVICE:
+                    table_entry->ipListenTableRowStatus = RS_NOTINSERVICE;
+                    break;
+	    
+                case RS_DESTROY:
+                    ipListenTable_removeEntry(table_entry);
+                    break;
+                }
+                break;
+            }
+        }
+        // ✅ Write to persistent storage
+        save_ipListenTable();
+        break;
+    }
+    return SNMP_ERR_NOERROR;
+}
+
+
+void save_ipListenTable(void) {
+    MYSQL mysql;
+    char query[256];
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", NULL, 3306, NULL, 0)) {
+        return;
+    }
+    mysql_query(&mysql, "USE smart_db;");
+
+    struct ipListenTable_entry *entry = ipListenTable_head;
+    while (entry != NULL) {
+        if (entry->valid) {
+            snprintf(query, sizeof(query),
+                "UPDATE server_listen_ips SET ip_address = '%s' WHERE id = %ld",
+                entry->ipListen, entry->ipIndex);
+            if (mysql_query(&mysql, query)) {
+                mysql_close(&mysql);
+                return;
+            }
+        }
+        entry = entry->next;
+    }
+    mysql_close(&mysql);
+}
+
+
 
 
 
@@ -21815,6 +22500,7 @@ int main() {
     initialize_table_viewConfigTable();
     initialize_table_userConfigTable();
     initialize_table_ipDestTable();
+    initialize_table_ipListenTable();
 
     keep_running = 1;
     while (keep_running) {

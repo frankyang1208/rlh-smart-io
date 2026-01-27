@@ -3305,13 +3305,59 @@ RLH-OUTPUT DEFINITIONS ::= BEGIN
                 STATUS current
                 DESCRIPTION "Remote IP address to connect to."
                 ::= { outputLinkConfig 3 }
+                
+            ServerListenIPEntry ::= SEQUENCE {
+                serverlistenipIndex          Integer32,
+                serverlistenip               OCTET STRING (SIZE (0..39)),
+                serverlistenipTableRowStatus RowStatus
+            }                    
+
+            serverlistenipTable OBJECT-TYPE
+                SYNTAX      SEQUENCE OF ServerListenIPEntry
+                MAX-ACCESS  not-accessible
+                STATUS      current
+                DESCRIPTION "Table of Server listen IPs."
+                ::= { outputLinkConfig 4 }
+                
+            serverlistenipEntry OBJECT-TYPE
+                SYNTAX      ServerListenIPEntry
+                MAX-ACCESS  not-accessible
+                STATUS      current
+                DESCRIPTION "An entry in the server listen IP table."
+                INDEX       { serverlistenipIndex }
+                ::= { serverlistenipTable 1 }
+            
+            
+            serverlistenipIndex OBJECT-TYPE
+                SYNTAX     Integer32
+                MAX-ACCESS read-only
+                STATUS     current
+                DESCRIPTION "Unique row ID (matches MySQL primary key 'id')"
+                ::= { serverlistenipEntry 1 }
+            
+            serverlistenip OBJECT-TYPE
+                SYNTAX      OCTET STRING (SIZE (0..39))
+                MAX-ACCESS  read-create
+                STATUS      current
+                DESCRIPTION "The server listen IP address."
+                ::= { serverlistenipEntry 2 }
+            
+            serverlistenipTableRowStatus OBJECT-TYPE
+                SYNTAX      RowStatus
+                MAX-ACCESS  read-create
+                STATUS      current
+                DESCRIPTION
+                    "The status of this row. Used to create, modify, or delete entries.
+                     createAndGo(4), createAndWait(5), and destroy(6) are supported."
+                ::= { serverlistenipEntry 3 }     
+                
             
             remotePort OBJECT-TYPE
                 SYNTAX INTEGER (1..65535)
                 MAX-ACCESS read-write
                 STATUS current
                 DESCRIPTION "Remote Port number to connect to."
-                ::= { outputLinkConfig 4 }
+                ::= { outputLinkConfig 5 }
             
             enableTLSEncryption OBJECT-TYPE
                 SYNTAX INTEGER {
@@ -3321,7 +3367,7 @@ RLH-OUTPUT DEFINITIONS ::= BEGIN
                 MAX-ACCESS read-write
                 STATUS current
                 DESCRIPTION "Enable TLS Encryption: 0 for disable, 1 for enable."
-                ::= { outputLinkConfig 5 }
+                ::= { outputLinkConfig 6 }
            
             activateLinkFailureAlarm OBJECT-TYPE
                 SYNTAX INTEGER {
@@ -3331,14 +3377,14 @@ RLH-OUTPUT DEFINITIONS ::= BEGIN
                 MAX-ACCESS read-write
                 STATUS current
                 DESCRIPTION "Activate Link Failure Alarm & Send Notification on Link Failure: 0 for disable, 1 for enable."
-                ::= { outputLinkConfig 6 }
+                ::= { outputLinkConfig 7 }
                 
             outputLinkExecConfig  OBJECT-TYPE
                 SYNTAX INTEGER { Save(0), Config(1) }
                 MAX-ACCESS read-write
                 STATUS current
                 DESCRIPTION "Execute the configuration for Relay Link Configuration."
-                ::= { outputLinkConfig 7 }    
+                ::= { outputLinkConfig 8 }    
                 
                              
             outputLinkConnectionStatus OBJECT-TYPE
@@ -3347,6 +3393,6 @@ RLH-OUTPUT DEFINITIONS ::= BEGIN
                 STATUS current
                 DESCRIPTION
                     "Link status with remote input(s) "
-                ::= { outputLinkConfig 8 }     
+                ::= { outputLinkConfig 9 }     
 
 END 

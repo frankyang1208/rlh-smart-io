@@ -1975,15 +1975,62 @@ RLH-INPUT DEFINITIONS ::= BEGIN
                 SYNTAX IpAddress
                 MAX-ACCESS read-write
                 STATUS current
-                DESCRIPTION "Remote IP address to connect to."
+                DESCRIPTION "Remote IP address to connect to when act as client."
                 ::= { inputLinkConfig 3 }
+                
+            ServerListenIPEntry ::= SEQUENCE {
+                serverlistenipIndex          Integer32,
+                serverlistenip               OCTET STRING (SIZE (0..39)),
+                serverlistenipTableRowStatus RowStatus
+            }                    
+
+            serverlistenipTable OBJECT-TYPE
+                SYNTAX      SEQUENCE OF ServerListenIPEntry
+                MAX-ACCESS  not-accessible
+                STATUS      current
+                DESCRIPTION "Table of Server listen IPs."
+                ::= { inputLinkConfig 4 }
+                
+            serverlistenipEntry OBJECT-TYPE
+                SYNTAX      ServerListenIPEntry
+                MAX-ACCESS  not-accessible
+                STATUS      current
+                DESCRIPTION "An entry in the server listen IP table."
+                INDEX       { serverlistenipIndex }
+                ::= { serverlistenipTable 1 }
+            
+            
+            serverlistenipIndex OBJECT-TYPE
+                SYNTAX     Integer32
+                MAX-ACCESS read-only
+                STATUS     current
+                DESCRIPTION "Unique row ID (matches MySQL primary key 'id')"
+                ::= { serverlistenipEntry 1 }
+            
+            serverlistenip OBJECT-TYPE
+                SYNTAX      OCTET STRING (SIZE (0..39))
+                MAX-ACCESS  read-create
+                STATUS      current
+                DESCRIPTION "The server listen IP address."
+                ::= { serverlistenipEntry 2 }
+            
+            serverlistenipTableRowStatus OBJECT-TYPE
+                SYNTAX      RowStatus
+                MAX-ACCESS  read-create
+                STATUS      current
+                DESCRIPTION
+                    "The status of this row. Used to create, modify, or delete entries.
+                     createAndGo(4), createAndWait(5), and destroy(6) are supported."
+                ::= { serverlistenipEntry 3 }      
             
             remotePort OBJECT-TYPE
                 SYNTAX INTEGER (1..65535)
                 MAX-ACCESS read-write
                 STATUS current
                 DESCRIPTION "Remote Port number to connect to."
-                ::= { inputLinkConfig 4 }
+                ::= { inputLinkConfig 5 }
+                
+              
             
             enableTLSEncryption OBJECT-TYPE
                 SYNTAX INTEGER {
@@ -1993,7 +2040,7 @@ RLH-INPUT DEFINITIONS ::= BEGIN
                 MAX-ACCESS read-write
                 STATUS current
                 DESCRIPTION "Enable TLS Encryption: 0 for disable, 1 for enable."
-                ::= { inputLinkConfig 5 }
+                ::= { inputLinkConfig 6 }
            
             activateLinkFailureAlarm OBJECT-TYPE
                 SYNTAX INTEGER {
@@ -2003,14 +2050,14 @@ RLH-INPUT DEFINITIONS ::= BEGIN
                 MAX-ACCESS read-write
                 STATUS current
                 DESCRIPTION "Activate Input Link Failure Alarm & Send Notification on Link Failure: 0 for disable, 1 for enable."
-                ::= { inputLinkConfig 6 }
+                ::= { inputLinkConfig 7 }
                 
             InputLinkExecConfig  OBJECT-TYPE
                 SYNTAX INTEGER { Save(0), Config(1) }
                 MAX-ACCESS read-write
                 STATUS current
                 DESCRIPTION "Execute the configuration for Input Link Configuration."
-                ::= { inputLinkConfig 7 }    
+                ::= { inputLinkConfig 8 }    
 
             InputLinkConnectionStatus OBJECT-TYPE
                 SYNTAX  INTEGER  { yes(1), no(0) }
@@ -2018,7 +2065,7 @@ RLH-INPUT DEFINITIONS ::= BEGIN
                 STATUS current  
                 DESCRIPTION
                     "The Input Is connected to RLH Relay? "
-                ::= { inputLinkConfig 8 }     
+                ::= { inputLinkConfig 9 }     
 
 END   
 
