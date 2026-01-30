@@ -33,11 +33,11 @@ static uint64_t get_milliseconds();
 // *************************************************************************
 int  gpio_export(int number)
 {
-    int fd;
+    int fd = -1;
     char gpio_str[8] =  { '\0' };
-    int  len;
+    int  len = 0;
     
-    fd = open("/sys/class/gpio/export", O_WRONLY);
+    fd = open("/sys/class/gpio/export", O_WRONLY | O_CLOEXEC);
     if (fd < 0) {
         dbg_perror("open gpio export");
         return -1;
@@ -68,11 +68,11 @@ int  gpio_export(int number)
 // *************************************************************************
 int  gpio_unexport(int number)
 {
-    int  fd;
+    int  fd = -1;
     char gpio_str[8] =  { '\0' };
-    int  len;
+    int  len = 0;
     
-    fd = open("/sys/class/gpio/unexport", O_WRONLY);
+    fd = open("/sys/class/gpio/unexport", O_WRONLY | O_CLOEXEC);
     if (fd < 0) {
           dbg_perror("open gpio unexport");
           return -1;
@@ -110,7 +110,7 @@ int  gpio_set_direction(const char *port, int dir)
     char dir_write[4] = {'\0'};
     
     snprintf(dir_path, sizeof(dir_path), "/sys/class/gpio/%s/direction", port);
-    fd = open(dir_path, O_RDWR);
+    fd = open(dir_path, O_RDWR | O_CLOEXEC);
     if (fd < 0) {
         dbg_perror("open gpio direction");
         return -1;
@@ -135,7 +135,7 @@ int  gpio_set_direction(const char *port, int dir)
     
     close(fd);
     
-    fd = open(dir_path, O_RDWR);
+    fd = open(dir_path, O_RDWR | O_CLOEXEC);
     if (fd < 0) {
         dbg_perror("open gpio value");
         return -1;
@@ -179,7 +179,7 @@ int  gpio_get_direction(const char *port, char* dir)
     memset(dir_verify, 0, sizeof(dir_verify));
     
     snprintf(dir_path, sizeof(dir_path), "/sys/class/gpio/%s/direction", port);
-    fd = open(dir_path, O_RDWR);
+    fd = open(dir_path, O_RDWR | O_CLOEXEC);
     if (fd < 0) {
         dbg_perror("open gpio direction");
         return -1;
@@ -210,13 +210,13 @@ int  gpio_get_direction(const char *port, char* dir)
 int  gpio_set_level(const char *port, int level)
 {
     int  ret = 0;
-    int  fd;
+    int  fd = -1;
     char value_path[MAX_INPUT] = { '\0' };
-    char value;
+    char value = 0;
     char value_verify;
 
     snprintf(value_path, sizeof(value_path), "/sys/class/gpio/%s/value", port);
-    fd = open(value_path, O_RDWR);
+    fd = open(value_path, O_RDWR | O_CLOEXEC);
     if (fd < 0) {
         dbg_perror("open gpio value");
         return -1;
@@ -235,7 +235,7 @@ int  gpio_set_level(const char *port, int level)
     }
 
     close(fd);
-    fd = open(value_path, O_RDWR);
+    fd = open(value_path, O_RDWR | O_CLOEXEC);
     if (fd < 0) {
         dbg_perror("open gpio value");
         return -1;
@@ -269,11 +269,11 @@ int  gpio_set_level(const char *port, int level)
 int gpio_get_level(const char *port, char *level)
 {
     int  ret = 0;
-    int  fd;
+    int  fd = -1;
     char value_path[MAX_INPUT] = { '\0' };
 
     snprintf(value_path, sizeof(value_path), "/sys/class/gpio/%s/value", port);
-    fd = open(value_path, O_RDWR);
+    fd = open(value_path, O_RDWR | O_CLOEXEC);
     if (fd < 0) {
         dbg_perror("open gpio value");
         return -1;
@@ -308,7 +308,7 @@ void gpio_init(void)
     const char *led_s[] = {LED_1S,LED_2S,LED_3S,LED_4S,LED_5S,LED_6S,LED_7S,LED_8S};
 
     int ret = 0;
-    int i;
+    int i = 0;
     char clevel = 0;
     time_t checktime;
 
@@ -389,11 +389,12 @@ void update_input_status_and_build_message(void)
     unsigned char diff = 0;
     char clevel = '0';
     time_t now = time(NULL);
-    int ret;
+    int ret = 0;
+    constexpr int PERIODIC_TRIGGER_MS = 200;
     
     uint64_t now_ms = get_milliseconds();
     bool connection_changed = (pairi.connection != last_connection_status);
-    bool time_triggered = (now_ms - last_message_time >= 200);  // 200-millisecond periodic trigger
+    bool time_triggered = (now_ms - last_message_time >= PERIODIC_TRIGGER_MS);  // 200-millisecond periodic trigger
 
     const char *gpio_in_s[] = {
         INPUT_1S, INPUT_2S, INPUT_3S, INPUT_4S,
@@ -1025,6 +1026,9 @@ bool get_pair_conf(void)
                 }
                 
                 mysql_free_result(res);
+            }
+            else {
+                pairi.server_ip_count = 0;
             }
         }
     }

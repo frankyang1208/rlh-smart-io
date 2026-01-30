@@ -2658,6 +2658,9 @@ bool get_pair_conf(void)
                 
                 mysql_free_result(res);
             }
+            else {
+                pairo.server_ip_count = 0;    
+            }
         }
     }
     

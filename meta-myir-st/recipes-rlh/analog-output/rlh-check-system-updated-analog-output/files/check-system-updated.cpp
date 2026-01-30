@@ -47,7 +47,10 @@ Author:         Frank Yang
 
 
 using namespace std;
-#define DEBUG
+/* ============================================================
+ *  Debug Macros
+ * ============================================================ */
+// #define DEBUG
 #ifdef DEBUG
 #define dbg_printf(fmt, args...) printf(fmt, ##args)
 #define dbg_perror(msg) (perror(msg))
@@ -56,12 +59,18 @@ using namespace std;
 #define dbg_perror(msg)
 #endif
 
+/* ============================================================
+ *  GPIO Definitions
+ * ============================================================ */
 #define RESET_DEFAULT     (77)     //PE13 
 #define RESET_DEFAULT_S   "PE13"
 
 #define APP_LED           (24)     //PB8 
 #define APP_LED_S         "PB8"
 
+/* ============================================================
+ *  Function Prototypes
+ * ============================================================ */
 int         gpio_get_level(const char *port, char *level);
 int         gpio_set_level(const char *port, int level);
 
@@ -102,17 +111,18 @@ void        thread_check_rreset_button(void);
 void        thread_app_led_blink(void);
 
 
-/****************************************************************************
-  Function:
-    void executeshellcmd(const char *cmd) 
-  Summary:Execute a shell command
-  Description:
-     Returns after the command has been completed.
-  PreCondition: None
-  parameters: The shell command.
-  Remarks:
-     None.
- *************************************************************************/
+/**
+ * @brief Executes a shell command without capturing its output.
+ *
+ * This function runs the specified shell command using `popen` in read mode (`"r"`),
+ * but does not process or store the output. The `FILE*` stream is immediately closed.
+ *
+ * @param cmd The shell command to execute (as a null-terminated string).
+ *
+ * @note This function is intended for commands where the output is not needed.
+ *       It performs no error handling or logging if the command fails.
+ *       Use with caution—shell command injection risks apply if `cmd` is user-controlled.
+ */
 void exe_shell_cmd(const char *cmd)
 {
     char ps[1024] = {0};
@@ -154,21 +164,30 @@ void exe_shell_cmd(const char *cmd)
 }
 
 //******************************************************************************
-//  Function:       gpio_get_level
-//  Description:    get the gpio level
-//  Input:          number --  gpio number integer value. eg. gpio3_7 = 3*32+7
-//                  level  --  1: high; 0: low. 
-//  Output:          
-//  Return:         int    --  return the result
-//  Others:         NONE
-//*******************************************************************************
+/**
+ * @brief  Reads the current logic level of a specified GPIO port.
+ *
+ * This function opens the sysfs GPIO value file corresponding to the given
+ * GPIO port, reads a single byte representing the level, and returns it.
+ *
+ * @param[in]  port   Pointer to a string specifying the GPIO port (e.g., "gpio3_7").
+ * @param[out] level  Pointer to a char where the GPIO level will be stored.
+ *                    1: high; 0: low
+ *
+ * @return int
+ *         Number of bytes read on success (should be 1), or -1 on error.
+ *
+ * @note  The caller is responsible for providing a valid buffer for `level`.
+ *        The function opens and closes the file descriptor internally.
+ */
+//******************************************************************************
 int gpio_get_level(const char *port, char *level)
 {
     int  ret = 0;
     int  fd;
     char value_path[255] = { '\0' };
     //dbg_printf("gpio_get_level\n");
-    sprintf(value_path, "/sys/class/gpio/%s/value", port);
+    snprintf(value_path, sizeof(value_path), "/sys/class/gpio/%s/value", port);
     fd = open(value_path, O_RDWR);
     if (fd < 0) {
         dbg_perror("open gpio value");
@@ -185,17 +204,20 @@ int gpio_get_level(const char *port, char *level)
     return ret;
 }
 
-//****************************************************************************
-//  Function:
-//      int    gpio_set_level
-// 
-//  Summary:    set the gpio level         
-//  Input:          number        --  gpio number integer value. eg.gpio3_7 = 3*32+7
-//                  level         --  set gpio level. 1: high; 0: low. 
-//  Output:          
-//  Return:         int           --  return the result
-//  Others:         NONE
-// *************************************************************************
+/**
+ * @brief Sets the logic level (0 or 1) of a specified GPIO pin via the sysfs interface.
+ *
+ * Constructs the sysfs path `/sys/class/gpio/<port>/value`, opens it, writes the desired
+ * logic level, and then re-reads it to verify that the level was correctly applied.
+ *
+ * @param port The GPIO port name as a string (e.g., "gpio23").
+ * @param level Logic level to set: `0` for low, `1` for high.
+ * @return 0 on success, -1 on failure (e.g., file open/write/read error or mismatch on verification).
+ *
+ * @note This function uses the legacy sysfs GPIO interface. It assumes the GPIO port is
+ *       already exported and configured for output mode. For error output, it relies on
+ *       `dbg_perror` and `dbg_printf` for diagnostic messages.
+ */
 int  gpio_set_level(const char *port, int level)
 {
     int  ret = 0;
@@ -204,7 +226,7 @@ int  gpio_set_level(const char *port, int level)
     char value;
     char value_verify;
     //dbg_printf("gpio_set_level\n");
-    sprintf(value_path, "/sys/class/gpio/%s/value", port);
+    snprintf(value_path, sizeof(value_path), "/sys/class/gpio/%s/value", port);
     fd = open(value_path, O_RDWR);
     if (fd < 0) {
         dbg_perror("open gpio value");
@@ -814,12 +836,12 @@ void config_snmp_trap(void)
                 if (useritems[i].level == 1) //Auth,NoPriv
                 {
                     if ( useritems[i].acl == 0)               
-                        sprintf(s, "net-snmp-create-v3-user -ro -A %s -a %s   %s", \
+                        snprintf(s, sizeof(s), "net-snmp-create-v3-user -ro -A %s -a %s   %s", \
                                       useritems[i].auth_pass, \
                                       auth[useritems[i].auth], \
                                       useritems[i].name);
                     else if ( useritems[i].acl == 1)
-                        sprintf(s, "net-snmp-create-v3-user -A %s -a %s   %s", \
+                        snprintf(s, sizeof(s), "net-snmp-create-v3-user -A %s -a %s   %s", \
                                     useritems[i].auth_pass, \
                                     auth[useritems[i].auth], \
                                     useritems[i].name);
@@ -827,21 +849,21 @@ void config_snmp_trap(void)
                 else if (useritems[i].level == 2) //Auth,Priv
                 {
                     if ( useritems[i].acl == 0)               
-                        sprintf(s, "net-snmp-create-v3-user -ro -A %s -a  %s  -X  %s  -x %s  %s", \
+                        snprintf(s, sizeof(s), "net-snmp-create-v3-user -ro -A %s -a  %s  -X  %s  -x %s  %s", \
                                      useritems[i].auth_pass,  \
                                      auth[useritems[i].auth], \
                                      useritems[i].priv_pass,  \
                                      priv[useritems[i].priv], \
                                      useritems[i].name);
                     else if ( useritems[i].acl == 1)
-                        sprintf(s, "net-snmp-create-v3-user -A %s -a  %s  -X  %s  -x %s  %s", 
+                        snprintf(s, sizeof(s), "net-snmp-create-v3-user -A %s -a  %s  -X  %s  -x %s  %s", 
                                      useritems[i].auth_pass, \
                                      auth[useritems[i].auth], \
                                      useritems[i].priv_pass, \
                                      priv[useritems[i].priv], \
                                      useritems[i].name);
                 }
-                //sprintf(s, "net-snmp-create-v3-user -ro -A my_authpass -X my_privpass -a SHA -x AES myv3user123"); 
+                //snprintf(s, sizeof(s), "net-snmp-create-v3-user -ro -A my_authpass -X my_privpass -a SHA -x AES myv3user123"); 
                 //dbg_printf("The Command is %s\n", s);
                 exe_shell_cmd(s);
             }
@@ -850,14 +872,14 @@ void config_snmp_trap(void)
         {
             if (trap_security_level == 1) //Auth,NoPriv
             {
-                sprintf(s, "net-snmp-create-v3-user -ro  -A %s -a %s   %s", 
+                snprintf(s, sizeof(s), "net-snmp-create-v3-user -ro  -A %s -a %s   %s", 
                               trap_auth_pass, 
                               auth[trap_auth_algorithm], 
                               trap_usm_user);
             }
             else if (trap_security_level == 2) //Auth,Priv
             {
-                sprintf(s, "net-snmp-create-v3-user -ro -A  %s  -a  %s  -X  %s  -x %s  %s", 
+                snprintf(s, sizeof(s), "net-snmp-create-v3-user -ro -A  %s  -a  %s  -X  %s  -x %s  %s", 
                                 trap_auth_pass, 
                                 auth[trap_auth_algorithm], 
                                 trap_priv_pass, 
@@ -1566,6 +1588,7 @@ void config_ntp(void)
     // For manual date/time config:
     char manual_date[20] = {0};  // e.g. "2025-08-11"
     char manual_time[20] = {0};  // e.g. "14:30:00"
+    char timezone_str[10] = "+00:00";
 
     // Initialize and connect to MySQL
     mysql_init(&mysql);
@@ -1602,6 +1625,22 @@ void config_ntp(void)
     }
 
     mysql_free_result(res);
+    
+    // 将时区数字转换为MySQL格式（+HH:MM 或 -HH:MM）
+    if (zone >= 0) {
+        snprintf(timezone_str, sizeof(timezone_str), "+%02d:00", zone);
+    } else {
+        snprintf(timezone_str, sizeof(timezone_str), "-%02d:00", -zone);
+    }
+    
+    // 立即设置MySQL时区（在修改系统时间之前）
+    char mysql_tz_query[100];
+    snprintf(mysql_tz_query, sizeof(mysql_tz_query), "SET GLOBAL time_zone = '%s'", timezone_str);
+    mysql_query(&mysql, mysql_tz_query);
+    // 设置当前会话时区
+    snprintf(mysql_tz_query, sizeof(mysql_tz_query), "SET time_zone = '%s'", timezone_str);
+    mysql_query(&mysql, mysql_tz_query);
+    
     mysql_close(&mysql);
 
     exe_shell_cmd("killall ntpd");
@@ -1831,15 +1870,15 @@ static void fetch_dhcp_result(const char *interface)
         port = 2;    
     }
     
-    sprintf(s, "UPDATE network SET ip='%s' WHERE id=%d", ip, port);
+    snprintf(s, sizeof(s), "UPDATE network SET ip='%s' WHERE id=%d", ip, port);
     mysql_query(&mysql, s);
-    sprintf(s, "UPDATE network SET mask='%s' WHERE id=%d;", netmask, port);
-    mysql_query(&mysql, s);
-    
-    sprintf(s, "UPDATE network SET gateway='%s' WHERE id=%d;", gateway, port);
+    snprintf(s, sizeof(s), "UPDATE network SET mask='%s' WHERE id=%d;", netmask, port);
     mysql_query(&mysql, s);
     
-    sprintf(s, "UPDATE network SET dns='%s' WHERE id=%d;", dns[0],port);
+    snprintf(s, sizeof(s), "UPDATE network SET gateway='%s' WHERE id=%d;", gateway, port);
+    mysql_query(&mysql, s);
+    
+    snprintf(s, sizeof(s), "UPDATE network SET dns='%s' WHERE id=%d;", dns[0],port);
     mysql_query(&mysql, s);
     mysql_close(&mysql);  //close mysql connection 
 }

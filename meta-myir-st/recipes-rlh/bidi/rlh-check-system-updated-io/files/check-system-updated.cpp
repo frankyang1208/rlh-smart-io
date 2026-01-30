@@ -2019,6 +2019,7 @@ void config_ntp(void)
     // For manual date/time config:
     char manual_date[20] = {0};  // e.g. "2025-08-11"
     char manual_time[20] = {0};  // e.g. "14:30:00"
+    char timezone_str[10] = "+00:00";
 
     // Initialize and connect to MySQL
     mysql_init(&mysql);
@@ -2055,6 +2056,22 @@ void config_ntp(void)
     }
 
     mysql_free_result(res);
+    
+    // 将时区数字转换为MySQL格式（+HH:MM 或 -HH:MM）
+    if (zone >= 0) {
+        sprintf(timezone_str, "+%02d:00", zone);
+    } else {
+        sprintf(timezone_str, "-%02d:00", -zone);
+    }
+    
+    // 立即设置MySQL时区（在修改系统时间之前）
+    char mysql_tz_query[100];
+    snprintf(mysql_tz_query, sizeof(mysql_tz_query), "SET GLOBAL time_zone = '%s'", timezone_str);
+    mysql_query(&mysql, mysql_tz_query);
+    // 设置当前会话时区
+    snprintf(mysql_tz_query, sizeof(mysql_tz_query), "SET time_zone = '%s'", timezone_str);
+    mysql_query(&mysql, mysql_tz_query);
+    
     mysql_close(&mysql);
 
     exe_shell_cmd("killall ntpd");
@@ -2066,13 +2083,13 @@ void config_ntp(void)
         exe_shell_cmd("systemctl disable systemd-timesyncd.service");
         exe_shell_cmd("systemctl stop ntpd.service");
 
-        snprintf(s, sizeof(s), "server %s iburst", pri_server);
+        sprintf(s, "server %s iburst", pri_server);
         modify_line_in_file("/etc/ntp.conf", 6, s);
 
         if (sec_server[0] != '\0')
-            snprintf(s, sizeof(s), "server %s iburst", sec_server);
+            sprintf(s, "server %s iburst", sec_server);
         else
-            snprintf(s, sizeof(s), "#server placeholder iburst");
+            sprintf(s, "#server placeholder iburst");
         modify_line_in_file("/etc/ntp.conf", 7, s);
 
         // Apply timezone
@@ -2113,7 +2130,6 @@ void config_ntp(void)
 
     mysql_close(&mysql);
 }
-
 /**
  * get ip address.
  * @param net_dev net device.

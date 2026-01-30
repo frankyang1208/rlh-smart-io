@@ -42,18 +42,15 @@ Author:         Frank Yang
 #include <glob.h> 
 #include <linux/ethtool.h>
 
-//#include <asm/termios.h>
-#if 0
-#include <errno.h>
-#include <termios.h>
-#endif
-
 
 #define WPA_SUPPLICANT_WAIT_SECONDS  10
 
-
 using namespace std;
-#define DEBUG
+
+/* ============================================================
+ *  Debug Macros
+ * ============================================================ */
+// #define DEBUG
 #ifdef DEBUG
 #define dbg_printf(fmt, args...) printf(fmt, ##args)
 #define dbg_perror(msg) (perror(msg))
@@ -62,80 +59,72 @@ using namespace std;
 #define dbg_perror(msg)
 #endif
 
+/* ============================================================
+ *  GPIO Definitions
+ * ============================================================ */
 #define RESET_DEFAULT     (77)     //PE13 
 #define RESET_DEFAULT_S   "PE13"
 
 #define APP_LED           (24)     //PB8 
 #define APP_LED_S         "PB8"
 
+
+/* ============================================================
+ *  Function Prototypes
+ * ============================================================ */
 int         gpio_get_level(const char *port, char *level);
 int         gpio_set_level(const char *port, int level);
-
+            
 static void fetch_dhcp_result(const char *interface);
 
-void   exe_shell_cmd(const char *cmd); //, char *result);  
-bool   is_valid_ipv4(const std::string& ip);
-bool   is_valid_ipv6(const std::string& ip);
-int    netmask_to_cidr(const std::string& netmask);
-bool   is_cable_plugged_in(const std::string& interface);
-void   read_line_from_file(const char* fileName, int lineNum, char* data);
-string char_2_string(const char * contentChar);
-void   delete_line_in_file(const char* fileName, int lineNum);
-void   modify_line_in_file(const char* fileName, int lineNum, const char* lineData);
-void   config_port_speed(void);
-bool   config_network_eth0(int time_run);
-bool   config_network_eth1(int time_run);
-void   config_hostname(void);
-void   config_snmp_trap(void);
-int    config_trap(void);
-void   config_httpd(void);
-void   config_wpa_supplicant(bool *connected);
-void   config_mac_address(void);
-void   config_self_certs(void);
-void   config_upload_certs(void);
-void   get_ip_and_netmask(const char *interface, char *ip, char *netmask);
-int    get_mac(char *mac, int len_limit, char* inf);
-void   get_default_gateway(char *gateway);
-void   get_dns_servers(char dns[][INET_ADDRSTRLEN], int *dns_count) ;
-bool   waitForConnection();
-bool   isConnectionCompleted();
-int    is_app_running(const char *app_name);
-void   restore_factory_settings(void);
-void   settings_by_upload(void);
-void   config_mqtt_publisher(void);
-void   config_mqtt_broker(void);
-int    get_mask_length(const char *subnetMaskStr);
+void        exe_shell_cmd(const char *cmd); //, char *result);  
+bool        is_valid_ipv4(const std::string& ip);
+bool        is_valid_ipv6(const std::string& ip);
+int         netmask_to_cidr(const std::string& netmask);
+bool        is_cable_plugged_in(const std::string& interface);
+void        read_line_from_file(const char* fileName, int lineNum, char* data);
+string      char_2_string(const char * contentChar);
+void        delete_line_in_file(const char* fileName, int lineNum);
+void        modify_line_in_file(const char* fileName, int lineNum, const char* lineData);
+void        config_port_speed(void);
+bool        config_network_eth0(int time_run);
+bool        config_network_eth1(int time_run);
+void        config_hostname(void);
+void        config_snmp_trap(void);
+int         config_trap(void);
+void        config_httpd(void);
+void        config_wpa_supplicant(bool *connected);
+void        config_mac_address(void);
+void        config_self_certs(void);
+void        config_upload_certs(void);
+void        get_ip_and_netmask(const char *interface, char *ip, char *netmask);
+int         get_mac(char *mac, int len_limit, char* inf);
+void        get_default_gateway(char *gateway);
+void        get_dns_servers(char dns[][INET_ADDRSTRLEN], int *dns_count) ;
+bool        waitForConnection();
+bool        isConnectionCompleted();
+int         is_app_running(const char *app_name);
+void        restore_factory_settings(void);
+void        settings_by_upload(void);
+void        config_mqtt_publisher(void);
+void        config_mqtt_broker(void);
+int         get_mask_length(const char *subnetMaskStr);
 
-void thread_check_database_table_crash(void);
-void thread_mysql_monitor(void);
+void        thread_check_database_table_crash(void);
+void        thread_mysql_monitor(void);
 
-/****************************************************************************
-  Function:
-    void executeshellcmd(const char *cmd) 
-  Summary:Execute a shell command
-  Description:
-     Returns after the command has been completed.
-  PreCondition: None
-  parameters: The shell command.
-  Remarks:
-     None.
- *************************************************************************/
-#if 0
-void exe_shell_cmd(const char *cmd)   
-{   
-    char ps[1024]={0};   
-    FILE *ptr;   
-
-    strcpy(ps, cmd);   
-    if((ptr=popen(ps, "r"))!=NULL)   
-    {   
-        pclose(ptr);   
-        ptr = NULL;   
-    }   
-}
-#endif
-
-
+/**
+ * @brief Executes a shell command without capturing its output.
+ *
+ * This function runs the specified shell command using `popen` in read mode (`"r"`),
+ * but does not process or store the output. The `FILE*` stream is immediately closed.
+ *
+ * @param cmd The shell command to execute (as a null-terminated string).
+ *
+ * @note This function is intended for commands where the output is not needed.
+ *       It performs no error handling or logging if the command fails.
+ *       Use with caution—shell command injection risks apply if `cmd` is user-controlled.
+ */
 void exe_shell_cmd(const char *cmd)
 {
     char ps[1024] = {0};
@@ -177,21 +166,30 @@ void exe_shell_cmd(const char *cmd)
 }
 
 //******************************************************************************
-//  Function:       gpio_get_level
-//  Description:    get the gpio level
-//  Input:          number --  gpio number integer value. eg. gpio3_7 = 3*32+7
-//                  level  --  1: high; 0: low. 
-//  Output:          
-//  Return:         int    --  return the result
-//  Others:         NONE
-//*******************************************************************************
+/**
+ * @brief  Reads the current logic level of a specified GPIO port.
+ *
+ * This function opens the sysfs GPIO value file corresponding to the given
+ * GPIO port, reads a single byte representing the level, and returns it.
+ *
+ * @param[in]  port   Pointer to a string specifying the GPIO port (e.g., "gpio3_7").
+ * @param[out] level  Pointer to a char where the GPIO level will be stored.
+ *                    1: high; 0: low
+ *
+ * @return int
+ *         Number of bytes read on success (should be 1), or -1 on error.
+ *
+ * @note  The caller is responsible for providing a valid buffer for `level`.
+ *        The function opens and closes the file descriptor internally.
+ */
+//******************************************************************************
 int gpio_get_level(const char *port, char *level)
 {
     int  ret = 0;
     int  fd;
     char value_path[255] = { '\0' };
     //dbg_printf("gpio_get_level\n");
-    sprintf(value_path, "/sys/class/gpio/%s/value", port);
+    snprintf(value_path, sizeof(value_path), "/sys/class/gpio/%s/value", port);
     fd = open(value_path, O_RDWR);
     if (fd < 0) {
         dbg_perror("open gpio value");
@@ -208,17 +206,20 @@ int gpio_get_level(const char *port, char *level)
     return ret;
 }
 
-//****************************************************************************
-//  Function:
-//      int    gpio_set_level
-// 
-//  Summary:    set the gpio level         
-//  Input:          number        --  gpio number integer value. eg.gpio3_7 = 3*32+7
-//                  level         --  set gpio level. 1: high; 0: low. 
-//  Output:          
-//  Return:         int           --  return the result
-//  Others:         NONE
-// *************************************************************************
+/**
+ * @brief Sets the logic level (0 or 1) of a specified GPIO pin via the sysfs interface.
+ *
+ * Constructs the sysfs path `/sys/class/gpio/<port>/value`, opens it, writes the desired
+ * logic level, and then re-reads it to verify that the level was correctly applied.
+ *
+ * @param port The GPIO port name as a string (e.g., "gpio23").
+ * @param level Logic level to set: `0` for low, `1` for high.
+ * @return 0 on success, -1 on failure (e.g., file open/write/read error or mismatch on verification).
+ *
+ * @note This function uses the legacy sysfs GPIO interface. It assumes the GPIO port is
+ *       already exported and configured for output mode. For error output, it relies on
+ *       `dbg_perror` and `dbg_printf` for diagnostic messages.
+ */
 int  gpio_set_level(const char *port, int level)
 {
     int  ret = 0;
@@ -227,7 +228,7 @@ int  gpio_set_level(const char *port, int level)
     char value;
     char value_verify;
     //dbg_printf("gpio_set_level\n");
-    sprintf(value_path, "/sys/class/gpio/%s/value", port);
+    snprintf(value_path, sizeof(value_path), "/sys/class/gpio/%s/value", port);
     fd = open(value_path, O_RDWR);
     if (fd < 0) {
         dbg_perror("open gpio value");
@@ -845,12 +846,12 @@ void config_snmp_trap(void)
                 if (useritems[i].level == 1) //Auth,NoPriv
                 {
                     if ( useritems[i].acl == 0)               
-                        sprintf(s, "net-snmp-create-v3-user -ro -A %s -a %s   %s", \
+                        snprintf(s, sizeof(s),"net-snmp-create-v3-user -ro -A %s -a %s   %s", \
                                       useritems[i].auth_pass, \
                                       auth[useritems[i].auth], \
                                       useritems[i].name);
                     else if ( useritems[i].acl == 1)
-                        sprintf(s, "net-snmp-create-v3-user -A %s -a %s   %s", \
+                        snprintf(s, sizeof(s), "net-snmp-create-v3-user -A %s -a %s   %s", \
                                     useritems[i].auth_pass, \
                                     auth[useritems[i].auth], \
                                     useritems[i].name);
@@ -858,14 +859,14 @@ void config_snmp_trap(void)
                 else if (useritems[i].level == 2) //Auth,Priv
                 {
                     if ( useritems[i].acl == 0)               
-                        sprintf(s, "net-snmp-create-v3-user -ro -A %s -a  %s  -X  %s  -x %s  %s", \
+                        snprintf(s, sizeof(s), "net-snmp-create-v3-user -ro -A %s -a  %s  -X  %s  -x %s  %s", \
                                      useritems[i].auth_pass,  \
                                      auth[useritems[i].auth], \
                                      useritems[i].priv_pass,  \
                                      priv[useritems[i].priv], \
                                      useritems[i].name);
                     else if ( useritems[i].acl == 1)
-                        sprintf(s, "net-snmp-create-v3-user -A %s -a  %s  -X  %s  -x %s  %s", 
+                        snprintf(s, sizeof(s), "net-snmp-create-v3-user -A %s -a  %s  -X  %s  -x %s  %s", 
                                      useritems[i].auth_pass, \
                                      auth[useritems[i].auth], \
                                      useritems[i].priv_pass, \
@@ -881,14 +882,14 @@ void config_snmp_trap(void)
         {
             if (trap_security_level == 1) //Auth,NoPriv
             {
-                sprintf(s, "net-snmp-create-v3-user -ro  -A %s -a %s   %s", 
+                snprintf(s, sizeof(s), "net-snmp-create-v3-user -ro  -A %s -a %s   %s", 
                               trap_auth_pass, 
                               auth[trap_auth_algorithm], 
                               trap_usm_user);
             }
             else if (trap_security_level == 2) //Auth,Priv
             {
-                sprintf(s, "net-snmp-create-v3-user -ro -A  %s  -a  %s  -X  %s  -x %s  %s", 
+                snprintf(s, sizeof(s), "net-snmp-create-v3-user -ro -A  %s  -a  %s  -X  %s  -x %s  %s", 
                                 trap_auth_pass, 
                                 auth[trap_auth_algorithm], 
                                 trap_priv_pass, 
@@ -909,256 +910,6 @@ int is_app_running(const char *app_name)
     return (result == 0); // If system() returns 0, the app is running
 }
 
-//void config_snmpv3_user(void) must be executed after starting snmpd or within its runtime context
-#if 0
-//void config_snmpv3_user(bool isboot)
-{
-    MYSQL     mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-    char      s[250];  
-    int       user_count;
-    
-    unsigned char   trap_snmpv3_en;
-    char            trap_comm[2][20];
-    char            trap_usm_user[20];
-    unsigned char   trap_security_level;
-    unsigned char   trap_auth_algorithm;
-    char            trap_auth_pass[20];
-    unsigned char   trap_priv_algorithm;
-    char            trap_priv_pass[20];
-    
-    int max_rows = 10;
-    
-    TableUsers useritems[10];
-    
-    const char *auth[2] ={"MD5", "SHA"};
-    const char *priv[2] = {"DES", "AES"};
-    
-    if (!is_app_running("snmpd"))
-        return;
-    
-    mysql_init(&mysql);  //Before connect mysql, initialize the handler first
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
-    {
-        printf("Fail to connect mysql\n");
-        fprintf(stderr, " %s\n", mysql_error(&mysql));
-        return;
-    }
-    mysql_query(&mysql, "use smart_db;"); 
-    if (mysql_query(&mysql, "select * from snmp;") != 0)  //sucess return 0
-    {
-        fprintf(stderr, "fail to query snmp!\n");
-        mysql_close(&mysql);
-        return;
-    }
-    res = mysql_store_result(&mysql);
-    row = mysql_fetch_row(res);
-    
-    int snmpv3_en = atoi(row[1]);
-    
-    mysql_free_result(res);
-    
-    if (mysql_query(&mysql, "select * from trap;") != 0)  //sucess return 0
-    {
-        fprintf(stderr, "fail to query trap!\n");
-        mysql_close(&mysql);
-        return;
-    }
-    res = mysql_store_result(&mysql);
-    row = mysql_fetch_row(res);
-    
-    trap_snmpv3_en = atoi(row[1]);
-        
-    if (row[8] != NULL) 
-        strcpy(trap_usm_user,row[8]);
-    else 
-        trap_snmpv3_en = 0;
-    
-    trap_security_level = atoi(row[9]);
-    
-    if (row[10] != NULL) 
-        trap_auth_algorithm = atoi(row[10]);
-    
-    if (row[11] != NULL) 
-        strcpy(trap_auth_pass, row[11]);
-    else 
-        strcpy(trap_auth_pass,"");
-    
-    if (row[12] != NULL)
-        trap_priv_algorithm = atoi(row[12]);
-    
-    if (row[13] != NULL) 
-        strcpy(trap_priv_pass, row[13]);
-    else 
-        strcpy(trap_priv_pass,"");
-    
-    mysql_free_result(res);
-    
-    if (snmpv3_en) 
-    {
-        //retrive user
-        if (mysql_query(&mysql, "select * from snmpv3_user;") == 0)  //sucess return 0
-        {
-            // Store the result
-            res = mysql_store_result(&mysql);
-            if (res != NULL) 
-            {
-                user_count = 0;
-                while ((row = mysql_fetch_row(res)) && user_count < max_rows)
-                {
-                    if (row[1] != NULL) 
-                        strcpy(useritems[user_count].name, row[1]);
-                    else 
-                        continue;
-                    useritems[user_count].level = atoi(row[7]);
-                    
-                    useritems[user_count].acl = atoi(row[2]); 
-                    
-                    if (row[3] != NULL) 
-                        useritems[user_count].auth = atoi(row[3]);
-                    
-                    if (row[4] != NULL) 
-                        strcpy(useritems[user_count].auth_pass, row[4]);
-                    else 
-                        strcpy(useritems[user_count].auth_pass, "\"\"");
-                    
-                    if (row[5] != NULL) 
-                        useritems[user_count].priv = atoi(row[5]);
-                    
-                    if (row[6] != NULL) 
-                        strcpy(useritems[user_count].priv_pass, row[6]);
-                    else 
-                        strcpy(useritems[user_count].priv_pass, "\"\"");
-                    
-                    if (row[8] != NULL)
-                        strcpy(useritems[user_count].views, row[8]);
-                    else 
-                        continue; //invalid the current user retrive if views is empty
-                    user_count++;
-                }
-                mysql_free_result(res);
-                dbg_printf("Total User is %d\n", user_count);
-            }
-        }
-    }
-    mysql_close(&mysql);  //close mysql connection
-    
-    //net-snmp-config --create-snmpv3-user automatically add user to the file /var/lib/net-snmp/snmpd.conf
-    if (snmpv3_en) 
-    {
-        if (isboot)   //When system boots, need to load every user
-        {
-            for (int i=0; i< user_count; i++) 
-            {
-                if (useritems[i].level == 0) //noAuthNoPriv 
-                {
-                    if ( useritems[i].acl == 0)               
-                        sprintf(s, "net-snmp-config --create-snmpv3-user -ro %s", useritems[i].name);
-                    else if ( useritems[i].acl == 1)
-                        sprintf(s, "net-snmp-config --create-snmpv3-user  %s", useritems[i].name);
-            
-                }
-                else if (useritems[i].level == 1) //Auth,NoPriv
-                {
-                    if ( useritems[i].acl == 0)               
-                        sprintf(s, "net-snmp-config --create-snmpv3-user -ro %s  -a %s -A %s   %s", \
-                                      useritems[i].auth_pass, \
-                                      auth[useritems[i].auth], \
-                                      useritems[i].name);
-                    else if ( useritems[i].acl == 1)
-                        sprintf(s, "net-snmp-config --create-snmpv3-user -a %s -A %s   %s", \
-                                    useritems[i].auth_pass, \
-                                    auth[useritems[i].auth], \
-                                    useritems[i].name);
-                }
-                else if (useritems[i].level == 2) //Auth,Priv
-                {
-                    if ( useritems[i].acl == 0)               
-                        sprintf(s, "net-snmp-config --create-snmpv3-user -ro %s  -a %s -A  %s  -x  %s  -X %s  %s", \
-                                     useritems[i].auth_pass,  \
-                                     auth[useritems[i].auth], \
-                                     useritems[i].priv_pass,  \
-                                     priv[useritems[i].priv], \
-                                     useritems[i].name);
-                    else if ( useritems[i].acl == 1)
-                        sprintf(s, "net-snmp-config --create-snmpv3-user -a %s -A  %s  -x  %s  -X %s  %s", 
-                                     useritems[i].auth_pass, \
-                                     auth[useritems[i].auth], \
-                                     useritems[i].priv_pass, \
-                                     priv[useritems[i].priv], \
-                                     useritems[i].name);
-                }
-                exe_shell_cmd(s);
-                dbg_printf("command is %s\n", s); 
-                dbg_printf("Added a new user: %s to snmpd.conf\n", useritems[i].name);
-            }
-        }
-        else //When add a new user, then add the latest user to the snmpd
-        {
-            if (useritems[user_count-1].level == 0) //noAuthNoPriv 
-            {
-                if ( useritems[user_count-1].acl == 0)               
-                    sprintf(s, "net-snmp-config --create-snmpv3-user -ro  %s", useritems[user_count-1].name);
-                else if ( useritems[user_count-1].acl == 1)
-                    sprintf(s, "net-snmp-config --create-snmpv3-user  %s", useritems[user_count-1].name);
-            
-            }
-            else if (useritems[user_count-1].level == 1) //Auth,NoPriv
-            {
-                if ( useritems[user_count-1].acl == 0)               
-                    sprintf(s, "net-snmp-config --create-snmpv3-user -ro -a %s -A %s   %s", \
-                                   useritems[user_count-1].auth_pass, \
-                                   auth[useritems[user_count-1].auth], \
-                                   useritems[user_count-1].name);
-                else if ( useritems[user_count-1].acl == 1)
-                    sprintf(s, "net-snmp-config --create-snmpv3-user -a %s -A %s   %s", \
-                                    useritems[user_count-1].auth_pass, \
-                                    auth[useritems[user_count-1].auth], \
-                                    useritems[user_count-1].name);
-            }
-            else if (useritems[user_count-1].level == 2) //Auth,Priv
-            {
-                if ( useritems[user_count-1].acl == 0)               
-                    sprintf(s, "net-snmp-config --create-snmpv3-user -ro -a %s -A  %s  -x  %s  -X %s  %s", \
-                                    useritems[user_count-1].auth_pass, \
-                                    auth[useritems[user_count-1].auth], \
-                                    useritems[user_count-1].priv_pass, \
-                                    priv[useritems[user_count-1].priv], \
-                                    useritems[user_count-1].name);
-                else if ( useritems[user_count-1].acl == 1)
-                    sprintf(s, "net-snmp-config --create-snmpv3-user -a %s -A  %s  -x  %s  -X %s  %s", \
-                                    useritems[user_count-1].auth_pass, \
-                                    auth[useritems[user_count-1].auth], \
-                                    useritems[user_count-1].priv_pass, \
-                                    priv[useritems[user_count-1].priv], \
-                                    useritems[user_count-1].name);
-            }
-            exe_shell_cmd(s); 
-            dbg_printf("cpmmand is %s\n", s);             
-            dbg_printf("Added a new user: %s to snmpd.conf\n", useritems[user_count-1].name);            
-        }
-    }
-    
-    if (trap_snmpv3_en && isboot) 
-    {
-        if (trap_security_level == 0) //noAuthNoPriv 
-        {
-            sprintf(s, "net-snmp-config --create-snmpv3-user -ro  %s", trap_usm_user);
-        }
-        else if (trap_security_level == 1) //Auth,NoPriv
-        {
-            sprintf(s, "net-snmp-config --create-snmpv3-user -ro  -a %s -A %s   %s", trap_auth_pass, auth[trap_auth_algorithm], trap_usm_user);
-        }
-        else if (trap_security_level == 2) //Auth,Priv
-        {
-            sprintf(s, "net-snmp-config --create-snmpv3-user -ro -a  %s  -A  %s  -x  %s  -X %s  %s", trap_auth_pass, auth[trap_auth_algorithm], trap_priv_pass, priv[trap_priv_algorithm], trap_usm_user);
-        }
-        exe_shell_cmd(s);
-        dbg_printf("Added a trap user: %s to snmpd.conf\n", trap_usm_user);
-    }
-}
-#endif
 
 void config_email(void)
 {
@@ -1689,6 +1440,7 @@ void config_ntp(void)
     // For manual date/time config:
     char manual_date[20] = {0};  // e.g. "2025-08-11"
     char manual_time[20] = {0};  // e.g. "14:30:00"
+    char timezone_str[10] = "+00:00";
 
     // Initialize and connect to MySQL
     mysql_init(&mysql);
@@ -1725,6 +1477,22 @@ void config_ntp(void)
     }
 
     mysql_free_result(res);
+    
+    // 将时区数字转换为MySQL格式（+HH:MM 或 -HH:MM）
+    if (zone >= 0) {
+        snprintf(timezone_str, sizeof(timezone_str), "+%02d:00", zone);
+    } else {
+        snprintf(timezone_str, sizeof(timezone_str), "-%02d:00", -zone);
+    }
+    
+    // 立即设置MySQL时区（在修改系统时间之前）
+    char mysql_tz_query[100];
+    snprintf(mysql_tz_query, sizeof(mysql_tz_query), "SET GLOBAL time_zone = '%s'", timezone_str);
+    mysql_query(&mysql, mysql_tz_query);
+    // 设置当前会话时区
+    snprintf(mysql_tz_query, sizeof(mysql_tz_query), "SET time_zone = '%s'", timezone_str);
+    mysql_query(&mysql, mysql_tz_query);
+    
     mysql_close(&mysql);
 
     exe_shell_cmd("killall ntpd");
@@ -1740,9 +1508,9 @@ void config_ntp(void)
         modify_line_in_file("/etc/ntp.conf", 6, s);
 
         if (sec_server[0] != '\0')
-            sprintf(s, "server %s iburst", sec_server);
+            snprintf(s, sizeof(s), "server %s iburst", sec_server);
         else
-            sprintf(s, "#server placeholder iburst");
+            snprintf(s, sizeof(s), "#server placeholder iburst");
         modify_line_in_file("/etc/ntp.conf", 7, s);
 
         // Apply timezone
@@ -1957,15 +1725,15 @@ static void fetch_dhcp_result(const char *interface)
         port = 2;    
     }
     
-    sprintf(s, "UPDATE network SET ip='%s' WHERE id=%d", ip, port);
+    snprintf(s, sizeof(s), "UPDATE network SET ip='%s' WHERE id=%d", ip, port);
     mysql_query(&mysql, s);
-    sprintf(s, "UPDATE network SET mask='%s' WHERE id=%d;", netmask, port);
-    mysql_query(&mysql, s);
-    
-    sprintf(s, "UPDATE network SET gateway='%s' WHERE id=%d;", gateway, port);
+    snprintf(s, sizeof(s), "UPDATE network SET mask='%s' WHERE id=%d;", netmask, port);
     mysql_query(&mysql, s);
     
-    sprintf(s, "UPDATE network SET dns='%s' WHERE id=%d;", dns[0],port);
+    snprintf(s, sizeof(s), "UPDATE network SET gateway='%s' WHERE id=%d;", gateway, port);
+    mysql_query(&mysql, s);
+    
+    snprintf(s, sizeof(s), "UPDATE network SET dns='%s' WHERE id=%d;", dns[0],port);
     mysql_query(&mysql, s);
     mysql_close(&mysql);  //close mysql connection 
 }
@@ -2007,46 +1775,6 @@ int get_mask_length(const char *subnetMaskStr) {
 
     return maskLength;
 }
-
-#if 0
-bool isConnectionCompleted() {
-    // Execute the `wpa_cli -i eth0 status` command and capture the output
-    const std::string command = "wpa_cli -i eth0 status";
-    FILE* pipe = popen(command.c_str(), "r");
-    if (!pipe) {
-        std::cerr << "Failed to run command." << std::endl;
-        return false;
-    }
-
-    char buffer[128];
-    std::string output;
-    while (fgets(buffer, sizeof(buffer), pipe) != nullptr) {
-        output += buffer;
-    }
-    pclose(pipe);
-
-    // Search for "wpa_state=COMPLETED" in the output
-    return output.find("wpa_state=COMPLETED") != std::string::npos;
-}
-
-bool waitForConnection() {
-    constexpr int retryIntervalMs = 1000; // Retry every 1000 milliseconds
-    constexpr int maxRetries = 10;       // Maximum number of retries
-
-    for (int i = 0; i < maxRetries; ++i) {
-        if (isConnectionCompleted()) {
-            std::cout << "Connection completed!" << std::endl;
-            return true;
-        }
-        std::cout << "Not connected yet. Retrying..." << std::endl;
-        std::this_thread::sleep_for(std::chrono::milliseconds(retryIntervalMs));
-    }
-
-    std::cerr << "Failed to establish connection within the retry limit." << std::endl;
-    return false;
-}
-#endif
-
 
 // Define states
 typedef enum {
@@ -2817,15 +2545,15 @@ void config_hostname(void)
     mysql_free_result(res);
     mysql_close(&mysql);  //close mysql connection
   
-    sprintf(s, "%s     %s",  ip_eth0, hostname); //format: ip1  servername
+    snprintf(s, sizeof(s), "%s     %s",  ip_eth0, hostname); //format: ip1  servername
     modify_line_in_file("/etc/hosts", 2, s);
-    sprintf(s, "%s     %s",  ip_eth1, hostname); //format: ip2  servername
+    snprintf(s, sizeof(s), "%s     %s",  ip_eth1, hostname); //format: ip2  servername
     modify_line_in_file("/etc/hosts", 3, s);
-    sprintf(s, "%s",  hostname);
+    snprintf(s, sizeof(s), "%s",  hostname);
     modify_line_in_file("/etc/hostname", 1, s);    
     exe_shell_cmd("systemctl restart systemd-resolved");
     //Set hostname
-    sprintf(s, "hostname %s",  hostname);
+    snprintf(s, sizeof(s), "hostname %s",  hostname);
     exe_shell_cmd(s);
     exe_shell_cmd("systemctl restart avahi-daemon");
 }
@@ -2882,14 +2610,14 @@ void config_mac_address(void)
     mysql_query(&mysql, "use smart_db;");
     
     get_mac(szMac, sizeof(szMac), s_port);
-    sprintf(s,"UPDATE network SET mac='%s' WHERE id=1;", szMac);
+    snprintf(s, sizeof(s),"UPDATE network SET mac='%s' WHERE id=1;", szMac);
     if (mysql_query(&mysql, s) != 0)  //sucess return 0
     {
         fprintf(stderr, "fail to update mac1 to network!\n");
     }
     strcpy(s_port, "eth1");
     get_mac(szMac, sizeof(szMac), s_port); 
-    sprintf(s,"UPDATE network SET mac='%s' WHERE id=2;", szMac);
+    snprintf(s, sizeof(s), "UPDATE network SET mac='%s' WHERE id=2;", szMac);
     if (mysql_query(&mysql, s) != 0)  //sucess return 0
     {
         fprintf(stderr, "fail to update mac2 to network!\n");
