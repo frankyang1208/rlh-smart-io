@@ -2,9 +2,9 @@
 
 #define MAX_CLIENTS 10
 
-using namespace std;
+// using namespace std;
 
-map<int,long> map_ssl_socket;
+std::map<int,long> map_ssl_socket;
 
 std::atomic<bool> pairing_changed{false};
 bool isconnectable;
@@ -256,7 +256,7 @@ void alarm_monitor_connection(void)
 
             // If over 20 emails, remove the oldest
             if (row_count >= 20) {
-                snprintf(query, sizeof(query), "DELETE FROM email_content ORDER BY id ASC LIMIT %d;", row_count - 19);
+                snprintf(query, sizeof(query), "DELETE FROM email_content ORDER BY id ASC LIMIT %d;", row_count - EMAIL_NUMBER_MAX);
                 mysql_query(&mysql, query);
             }
 
@@ -293,7 +293,7 @@ void alarm_monitor_connection(void)
  *
  * @return Always returns 0.
  */
-int init_app(void)
+void init_app(void)
 {
     MYSQL       mysql;
     MYSQL_RES   *res;
@@ -316,13 +316,11 @@ int init_app(void)
                             "smart_db", 3306, NULL, 0))
     {
         mysql_close(&mysql);
-        return -1;
     }
-    
-    mysql_query(&mysql, "UPDATE pair_o SET connection = 0;");
-    mysql_close(&mysql);
-
-    return 0;
+    else {
+        mysql_query(&mysql, "UPDATE pair_o SET connection = 0;");
+        mysql_close(&mysql);
+    }
 }
 
 
@@ -753,7 +751,7 @@ void recv_analog_input_by_tcp(void)
  */
 long get_ssl_socket(int socket_fd)
 {
-    map<int, long>::iterator it = mapSSLSocket.find(socket_fd);
+    std::map<int, long>::iterator it = mapSSLSocket.find(socket_fd);
     if (it != mapSSLSocket.end())
         return it->second;
     return 0;
@@ -774,7 +772,7 @@ long get_ssl_socket(int socket_fd)
  */
 void erase_ssl_socket(int socket_fd)
 {
-    map<int, long>::iterator key = mapSSLSocket.find(socket_fd);
+    std::map<int, long>::iterator key = mapSSLSocket.find(socket_fd);
     if (key != mapSSLSocket.end())
     {
         mapSSLSocket.erase(key);
@@ -796,7 +794,7 @@ void erase_ssl_socket(int socket_fd)
  */
 void close_ssl_socket(void)
 {
-    map<int, long>::iterator it;
+    std::map<int, long>::iterator it;
     if (mapSSLSocket.empty())
         return;
     for(it = mapSSLSocket.begin(); it != mapSSLSocket.end();)
@@ -1152,7 +1150,7 @@ void recv_analog_input_by_ssl(void)
                             pairo.connection = 1;
                             last_rx_activity_time = now_ms;
                             last_tx_activity_time = now_ms;
-                            mapSSLSocket.insert(pair<int, long>(newsockfd, (long)newsslfd));
+                            mapSSLSocket.insert(std::pair<int, long>(newsockfd, (long)newsslfd));
                         }  
                     }
                     else 
@@ -1188,7 +1186,7 @@ void recv_analog_input_by_ssl(void)
                         pairo.connection = 1;
                         last_rx_activity_time = now_ms;
                         last_tx_activity_time = now_ms;
-                        mapSSLSocket.insert(pair<int, long>(newsockfd, (long)newsslfd));
+                        mapSSLSocket.insert(std::pair<int, long>(newsockfd, (long)newsslfd));
                     }  
                 } else {
                     dbg_printf("Rejected connection from %s (not in partner list)\n", inet_ntoa(client_addr.sin_addr));
@@ -2175,12 +2173,14 @@ uint16_t compute_calibrated_hex_value(float decimalValue, uint32_t calibrationMi
 bool process_income_message(const char* buffer)
 {
     if (!buffer) {
+#ifdef DEBUG        
         std::cerr << "[Error] Buffer is null\n";
+#endif        
         return false;
     }
 
     if (buffer[0] != 0x1A || buffer[1] != device_type || buffer[TOTAL_SIZE - 1] != 0x1C) {
-        #ifdef DEBUG
+#ifdef DEBUG
         std::cerr << "[Error] Invalid buffer format\n";
         std::cerr << "[Debug] Raw buffer bytes: ";
         for (int i = 0; i < TOTAL_SIZE; ++i) {
@@ -2188,7 +2188,7 @@ bool process_income_message(const char* buffer)
                       << (static_cast<uint8_t>(buffer[i])) << " ";
         }
         std::cerr << std::dec << "\n";
-        #endif
+#endif
         return false;
     }
 
@@ -2197,7 +2197,7 @@ bool process_income_message(const char* buffer)
   
     std::vector<uint8_t> frame(payload_start, payload_start + payload_length);
     receiveframeQueue.push(frame);
-    #ifdef DEBUG
+#ifdef DEBUG
     std::cout << "[TCP] Received new frame from Analog Input:\n";
     
     constexpr int GROUP_COUNT = 4;
@@ -2221,7 +2221,7 @@ bool process_income_message(const char* buffer)
                   << (pairing ? "Paired (1)" : "No pair (0)") << "  "
                   << value_str << " (=" << value << ")\n";
     }
-    #endif
+#endif
     return true;
 }
 
@@ -2276,10 +2276,10 @@ void process_analog_sources_and_update_outputs(void)
                 try {
                     input_analog_value[i] = std::stof(str_value);
                 } catch (...) {
-                    #ifdef DEBUG
+#ifdef DEBUG
                     std::cerr << "[Warning] Invalid analog input string for group " << i 
                               << ": \"" << str_value << "\"\n";
-                    #endif
+#endif
                     isPaired[i] = 0;
                 }
             }
@@ -2289,9 +2289,9 @@ void process_analog_sources_and_update_outputs(void)
     } else {
         input_analog_value = prev_input_value;
         isPaired = prev_isPaired;
-        #ifdef DEBUG
+#ifdef DEBUG
         std::cerr << "[Info] No new frame, reusing previous analog input values.\n";
-        #endif
+#endif
     }
     
     std::vector<std::string> queries;
@@ -2476,6 +2476,7 @@ void process_analog_sources_and_update_outputs(void)
  
 void update_analog_output_history() {
     MYSQL mysql;
+    
     mysql_init(&mysql);
     if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0)) {
 #ifdef DEBUG
@@ -2527,7 +2528,9 @@ void update_analog_output_history() {
     
     // Protect against invalid period values
     if (period_mins <= 0) {
+#ifdef DEBUG        
         std::cerr << "[Warning] Invalid record period_mins (" << period_mins << "), skipping update.\n";
+#endif        
         mysql_close(&mysql);
         return;
     }
@@ -2561,7 +2564,7 @@ void update_analog_output_history() {
 #ifdef DEBUG
             std::cerr << "[MySQL Error] DELETE failed: " << mysql_error(&mysql)
                       << "\nQuery: " << delete_oss.str() << std::endl;
- #endif
+#endif
         }
     }
     
@@ -2665,8 +2668,8 @@ bool get_pair_para(void)
                 // Assign with null checks and defaults
                 pairo.pair      = (row[0] != NULL) ? (unsigned char)atoi(row[0]) : 0;
                 pairo.type      = (row[1] != NULL) ? (unsigned char)atoi(row[1]) : 0;
-                strcpy(pairo.remoteip, (row[2] != NULL) ? row[2] : "127.0.0.1");
-                pairo.tcpport   = (row[3] != NULL) ? atoi(row[3]) : 12765;
+                strcpy(pairo.remoteip, (row[2] != NULL) ? row[2] : "192.168.1.204");
+                pairo.tcpport   = (row[3] != NULL) ? atoi(row[3]) : 6402;
                 pairo.crypto    = (row[4] != NULL) ? (unsigned char)atoi(row[4]) : 0;
                 pairo.alarm     = (row[5] != NULL) ? (unsigned char)atoi(row[5]) : 0;
 
@@ -2772,7 +2775,7 @@ bool get_pair_para(void)
             {
                 pairo.pair     = (row[0] != NULL) ? (unsigned char)atoi(row[0]) : 0;
                 pairo.type     = (row[1] != NULL) ? (unsigned char)atoi(row[1]) : 0;
-                strcpy(pairo.remoteip, (row[2] != NULL) ? row[2] : "127.0.0.1");
+                strcpy(pairo.remoteip, (row[2] != NULL) ? row[2] : "192.168.1.204");
                 pairo.tcpport  = (row[3] != NULL) ? atoi(row[3]) : 6402;
                 pairo.crypto   = (row[4] != NULL) ? (unsigned char)atoi(row[4]) : 0;
                 pairo.alarm    = (row[5] != NULL) ? (unsigned char)atoi(row[5]) : 0;
@@ -3048,11 +3051,6 @@ void scan_and_update_speeds(void)
         dbg_printf("[DEBUG] Raw speed = %d Mbps, duplex = %s\n",
                speed, (duplex == DUPLEX_FULL ? "FULL" : "HALF"));
 
-        //if (speed == SPEED_UNKNOWN) {
-        //    printf("[DEBUG] %s speed unknown, skipping update\n", ifname);
-        //    continue;
-        //}
-
         int value = 0;
         if (speed == 1000 && duplex == DUPLEX_FULL) value = 5;
         else if (speed == 100 && duplex == DUPLEX_FULL) value = 4;
@@ -3207,8 +3205,9 @@ void get_analog_output_conf(void)
 void uart_transmitter_thread()
 {
     const char* device = "/dev/ttySTM2";
+#ifdef DEBUG    
     std::cerr << "[UART] Opening device: " << device << std::endl;
-
+#endif
     int fd = open(device, O_RDWR | O_NOCTTY | O_SYNC);
     if (fd < 0) {
 #ifdef DEBUG
@@ -3235,9 +3234,13 @@ void uart_transmitter_thread()
 
             ssize_t bytes_written = write(fd, last_frame.data(), last_frame.size());
             if (bytes_written < 0) {
+#ifdef DEBUG                
                 std::cerr << "[UART] Write error: " << strerror(errno) << std::endl;
+#endif                
             } else {
-                //std::cerr << "[UART] Wrote new frame (" << bytes_written << " bytes)" << std::endl;
+#ifdef DEBUG                
+                std::cerr << "[UART] Wrote new frame (" << bytes_written << " bytes)" << std::endl;
+#endif                
             }
         } else {
             // No new data: resend last frame
@@ -3246,7 +3249,7 @@ void uart_transmitter_thread()
             if (bytes_written < 0) {
                 std::cerr << "[UART] Write error (resend): " << strerror(errno) << std::endl;
             } else {
-                //std::cerr << "[UART] Resent last frame (" << bytes_written << " bytes)" << std::endl;
+                std::cerr << "[UART] Resent last frame (" << bytes_written << " bytes)" << std::endl;
             }
 #endif
             std::this_thread::sleep_for(std::chrono::milliseconds(2000));

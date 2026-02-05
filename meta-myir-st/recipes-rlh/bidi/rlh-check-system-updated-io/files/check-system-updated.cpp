@@ -4,50 +4,63 @@ Date:       	2024/08/01
 Description:	reconfig system when it is changed
 Author:         Frank Yang
 ********************************************************/
+/*--------------------------- C++ Standard Headers ---------------------------*/
 #include <iostream>
 #include <fstream>
-#include <iomanip>
 #include <sstream>
+#include <iomanip>
 #include <string>
-#include <cstring>
 #include <vector>
-#include <stdint.h>
+#include <thread>
+#include <chrono>
+
+/*--------------------------- C Standard Headers ---------------------------*/
+#include <cstring>
 #include <string.h>
-#include <mysql.h>
-#include <stdlib.h>
-#include <stdio.h>
-#include <arpa/inet.h>  
-#include <unistd.h>   
-#include <net/if.h>
-#include <net/if_arp.h>
-#include <netinet/in.h> 
-#include <ctype.h>    
-#include <ifaddrs.h>
+#include <cstdlib>
+#include <cstdio>
+#include <cctype>
+
+/*--------------------------- POSIX / System Headers ---------------------------*/
+#include <unistd.h>
 #include <fcntl.h>
 #include <sys/types.h>
-#include <sys/param.h>
 #include <sys/stat.h>
+#include <sys/param.h>
+#include <sys/time.h>
 #include <sys/socket.h>
 #include <sys/ioctl.h>
 #include <signal.h>
-#include <sys/time.h>
 #include <pthread.h>
 #include <getopt.h>
 #include <errno.h>
-#include <resolv.h>
+#include <glob.h>
 #include <curses.h>
-#include <chrono>
-#include <thread>
+
+/*--------------------------- Networking Headers ---------------------------*/
+#include <arpa/inet.h>
+#include <net/if.h>
+#include <net/if_arp.h>
+#include <netinet/in.h>
+#include <ifaddrs.h>
+#include <netdb.h>
+#include <resolv.h>
 #include <linux/if.h>
 #include <linux/sockios.h>
-#include <netdb.h>
-#include <glob.h>
 
+/*--------------------------- Third-Party / Library Headers ---------------------------*/
+#include <mysql.h>
+
+/*--------------------------- Project Macros / Constants ---------------------------*/
 #define WPA_SUPPLICANT_WAIT_SECONDS  10
 
 
-using namespace std;
-#define DEBUG
+
+// using namespace std;
+/* ============================================================
+ *  Debug Macros
+ * ============================================================ */
+// #define DEBUG
 #ifdef DEBUG
 #define dbg_printf(fmt, args...) printf(fmt, ##args)
 #define dbg_perror(msg) (perror(msg))
@@ -56,12 +69,19 @@ using namespace std;
 #define dbg_perror(msg)
 #endif
 
+
+/* ============================================================
+ *  GPIO Definitions
+ * ============================================================ */
 #define RESET_DEFAULT     (77)     //PE13 
 #define RESET_DEFAULT_S   "PE13"
 
 #define APP_LED           (24)     //PB8 
 #define APP_LED_S         "PB8"
 
+/* ============================================================
+ *  Function Prototypes
+ * ============================================================ */
 int         gpio_get_level(const char *port, char *level);
 int         gpio_set_level(const char *port, int level);
 
@@ -73,7 +93,7 @@ int         netmask_to_cidr(const std::string& netmask);
 static void fetch_dhcp_result(const char *interface);
 bool        is_cable_plugged_in(const std::string& interface);
 void        read_line_from_file(const char* fileName, int lineNum, char* data);
-string      char_2_string(const char * contentChar);
+std::string char_2_string(const char * contentChar);
 void        delete_line_in_file(const char* fileName, int lineNum);
 void        modify_line_in_file(const char* fileName, int lineNum, const char* lineData);
 void        config_port_speed(void);
@@ -104,33 +124,18 @@ void        thread_app_led_blink(void);
 
 
 
-/****************************************************************************
-  Function:
-    void executeshellcmd(const char *cmd) 
-  Summary:Execute a shell command
-  Description:
-     Returns after the command has been completed.
-  PreCondition: None
-  parameters: The shell command.
-  Remarks:
-     None.
- *************************************************************************/
-#if 0
-void exe_shell_cmd(const char *cmd)   
-{   
-    char ps[1024]={0};   
-    FILE *ptr;   
-
-    strcpy(ps, cmd);   
-    if((ptr=popen(ps, "r"))!=NULL)   
-    {   
-        pclose(ptr);   
-        ptr = NULL;   
-    }   
-}
-#endif
-
-
+/**
+ * @brief Executes a shell command without capturing its output.
+ *
+ * This function runs the specified shell command using `popen` in read mode (`"r"`),
+ * but does not process or store the output. The `FILE*` stream is immediately closed.
+ *
+ * @param cmd The shell command to execute (as a null-terminated string).
+ *
+ * @note This function is intended for commands where the output is not needed.
+ *       It performs no error handling or logging if the command fails.
+ *       Use with caution—shell command injection risks apply if `cmd` is user-controlled.
+ */
 void exe_shell_cmd(const char *cmd)
 {
     char ps[1024] = {0};
@@ -172,14 +177,23 @@ void exe_shell_cmd(const char *cmd)
 }
 
 //******************************************************************************
-//  Function:       gpio_get_level
-//  Description:    get the gpio level
-//  Input:          number --  gpio number integer value. eg. gpio3_7 = 3*32+7
-//                  level  --  1: high; 0: low. 
-//  Output:          
-//  Return:         int    --  return the result
-//  Others:         NONE
-//*******************************************************************************
+/**
+ * @brief  Reads the current logic level of a specified GPIO port.
+ *
+ * This function opens the sysfs GPIO value file corresponding to the given
+ * GPIO port, reads a single byte representing the level, and returns it.
+ *
+ * @param[in]  port   Pointer to a string specifying the GPIO port (e.g., "gpio3_7").
+ * @param[out] level  Pointer to a char where the GPIO level will be stored.
+ *                    1: high; 0: low
+ *
+ * @return int
+ *         Number of bytes read on success (should be 1), or -1 on error.
+ *
+ * @note  The caller is responsible for providing a valid buffer for `level`.
+ *        The function opens and closes the file descriptor internally.
+ */
+//******************************************************************************
 int gpio_get_level(const char *port, char *level)
 {
     int  ret = 0;
@@ -203,17 +217,20 @@ int gpio_get_level(const char *port, char *level)
     return ret;
 }
 
-//****************************************************************************
-//  Function:
-//      int    gpio_set_level
-// 
-//  Summary:    set the gpio level         
-//  Input:          number        --  gpio number integer value. eg.gpio3_7 = 3*32+7
-//                  level         --  set gpio level. 1: high; 0: low. 
-//  Output:          
-//  Return:         int           --  return the result
-//  Others:         NONE
-// *************************************************************************
+/**
+ * @brief Sets the logic level (0 or 1) of a specified GPIO pin via the sysfs interface.
+ *
+ * Constructs the sysfs path `/sys/class/gpio/<port>/value`, opens it, writes the desired
+ * logic level, and then re-reads it to verify that the level was correctly applied.
+ *
+ * @param port The GPIO port name as a string (e.g., "gpio23").
+ * @param level Logic level to set: `0` for low, `1` for high.
+ * @return 0 on success, -1 on failure (e.g., file open/write/read error or mismatch on verification).
+ *
+ * @note This function uses the legacy sysfs GPIO interface. It assumes the GPIO port is
+ *       already exported and configured for output mode. For error output, it relies on
+ *       `dbg_perror` and `dbg_printf` for diagnostic messages.
+ */
 int  gpio_set_level(const char *port, int level)
 {
     int  ret = 0;
@@ -265,14 +282,21 @@ int  gpio_set_level(const char *port, int level)
 }
 
 
-/************************************
-@ Brief:  char to string
-@ Created: 2018/08/31
-@ Return:            
-************************************/
-string char_2_string(const char * contentChar)
+/**
+ * @brief Converts a null-terminated C-style string (char array) to a C++ std::string.
+ *
+ * This function iterates through each character of the input C-style string
+ * until it encounters the null terminator '\0', appending each character
+ * to a std::string which is then returned.
+ *
+ * @param contentChar Pointer to the input null-terminated char array.
+ * @return std::string A std::string containing the same characters as the input.
+ *
+ * @note If contentChar is a nullptr, the behavior is undefined.
+ */
+std::string char_2_string(const char * contentChar)
 {
-    string tempStr;
+    std::string tempStr;
     for (int i=0;contentChar[i]!='\0';i++)
     {
        tempStr+=contentChar[i];
@@ -280,16 +304,24 @@ string char_2_string(const char * contentChar)
     return tempStr;
 }
 
-/************************************
-@ Brief:   TO delete a line in a file
-@ Created:   2019/01/01
-@ Return:           
-************************************/
+/**
+ * @brief Deletes a specific line from a text file.
+ *
+ * This function reads the entire file into memory, removes the specified line,
+ * and then writes the modified content back to the file.
+ *
+ * @param fileName The path to the file to modify.
+ * @param lineNum The line number to delete (1-based index).
+ *
+ * @note If the specified line number does not exist, the file is left unchanged
+ *       except for rewriting it.
+ * @note Uses in-memory string storage; may not be suitable for very large files.
+ */
 void delete_line_in_file(const char* fileName, int lineNum)
 {
-    ifstream in;
+    std::ifstream in;
     in.open(fileName);
-    string strFileData = "";
+    std::string strFileData = "";
     int line = 1;
     char lineData[1024] = {0};
     while(in.getline(lineData, sizeof(lineData)))
@@ -307,21 +339,28 @@ void delete_line_in_file(const char* fileName, int lineNum)
     }
     in.close();
     //Write to file
-    ofstream out;
+    std::ofstream out;
     out.open(fileName);
     out.flush();
     out << strFileData;
     out.close();
 }
 
-/************************************
-@ Brief:   字符串转string类型
-@ Created: 2018/08/31
-@ Return:            
-************************************/
-string CharToStr(const char * contentChar)
+/**
+ * @brief Converts a null-terminated C-style string (char array) to a C++ std::string.
+ *
+ * This function iterates through each character of the input C-style string
+ * until it encounters the null terminator '\0', appending each character
+ * to a std::string which is then returned.
+ *
+ * @param contentChar Pointer to the input null-terminated char array.
+ * @return std::string A std::string containing the same characters as the input.
+ *
+ * @note If contentChar is a nullptr, the behavior is undefined.
+ */
+std::string CharToStr(const char * contentChar)
 {
-    string tempStr;
+    std::string tempStr;
     for (int i=0;contentChar[i]!='\0';i++)
     {
         tempStr+=contentChar[i];
@@ -330,16 +369,26 @@ string CharToStr(const char * contentChar)
 }
 
  
-/************************************
-@ Brief:        Modify a line in a file
-@ Created:      2019/01/01
-@ Return:       none     
-************************************/
+/**
+ * @brief Modifies a specific line in a text file.
+ *
+ * This function reads the entire file into memory, replaces the content of
+ * the specified line number with the provided new line data, and then
+ * writes the modified content back to the same file.
+ *
+ * @param fileName Pointer to a null-terminated string containing the path of the file to modify.
+ * @param lineNum The 1-based line number to be replaced.
+ * @param lineData Pointer to a null-terminated string containing the new line content.
+ *
+ * @note If the specified line number exceeds the total number of lines,
+ *       no modification occurs.
+ * @note The function reads the whole file into memory; avoid using it for very large files.
+ */
 void modify_line_in_file(const char* fileName, int lineNum, const char* lineData)
 {
-    ifstream in;
+    std::ifstream in;
     in.open(fileName);
-    string strFileData = "";
+    std::string strFileData = "";
     int line = 1;
     char tmpLineData[1024] = {0};
     while(in.getline(tmpLineData, sizeof(tmpLineData)))
@@ -359,140 +408,12 @@ void modify_line_in_file(const char* fileName, int lineNum, const char* lineData
         line++;
     }
     in.close();
-    ofstream out;
+    std::ofstream out;
     out.open(fileName);
     out.flush();
     out<<strFileData;
     out.close();
 }
-
-#if 0
-//int config_trap(void)
-{
-    MYSQL     mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-    char      s[250];        
-    int       level = 0; 
-    
-    mysql_init(&mysql);  //Before connect mysql, initialize the handler first
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0)) {
-        printf("Fail to connect mysql\n");
-        fprintf(stderr, " %s\n", mysql_error(&mysql));
-        return 0;
-    }
-    mysql_query(&mysql, "use smart_db;"); 
-    if (mysql_query(&mysql, "select * from trap;") != 0) { //sucess return 0
-        fprintf(stderr, "fail to query trap!\n");
-        return 0;
-    }
-    res = mysql_store_result(&mysql);
-    row = mysql_fetch_row(res);
-    
-    int trap_snmpv2_en = atoi(row[0]);
-    int trap_snmpv3_en = atoi(row[1]);
-    
-    if (trap_snmpv2_en == 1) { //trap snmpv2 enable 
-            if (row[2] != NULL && row[3] != NULL) { //IP & Port
-                if (row[6]!= NULL) { //community
-                    snprintf(s, sizeof(s), "trap2sink %s:%s  %s ", row[2], row[3], row[6]);
-                }
-                else {
-                    snprintf(s, sizeof(s), "trap2sink %s:%s", row[2], row[3]);
-                }
-               // modify_line_in_file("/etc/snmp/snmpd.conf", 23, s1);
-                modify_line_in_file("/etc/snmp/snmpd.conf", 25, s);
-            }
-            if (row[4] != NULL && row[5] != NULL) { //IP & Port
-                if (row[7]!= NULL) { //community
-                    snprintf(s, sizeof(s), "trap2sink %s:%s %s ", row[4], row[5], row[7]);
-                }
-                else {
-                    snprintf(s, sizeof(s), "trap2sink %s:%s", row[4], row[5]);
-                }
-              //  modify_line_in_file("/etc/snmp/snmpd.conf", 24, s1);
-                modify_line_in_file("/etc/snmp/snmpd.conf", 26, s);
-            }    
-    }
-    else {
-       // delete_line_in_file("/etc/snmp/snmpd.conf", 23);
-       // delete_line_in_file("/etc/snmp/snmpd.conf", 24);
-        delete_line_in_file("/etc/snmp/snmpd.conf", 25);
-        delete_line_in_file("/etc/snmp/snmpd.conf", 26);    
-    }
-    
-    if (trap_snmpv3_en == 1) {  //trap snmpv3 enable 
-        char *usm       = new char[50];
-        char *auth_pass = new char[30];
-        char *pri_pass  = new char[30];
-        const char *auth[2] ={"MD5", "SHA"};
-        const char *pri[2] = {"DES", "AES"};
-        int level, vauth, vpri;
-        if (row[8] == NULL) strcpy(usm,""); else strcpy(usm,row[8]);
-        if (row[9]  != NULL) level = atoi(row[9]);  //security level
-        if (row[10] != NULL) vauth = atoi(row[10]);  //0: MD5  1: SHA
-        if (row[11] == NULL) strcpy(auth_pass,""); else strcpy(auth_pass,row[11]);
-        if (row[12] != NULL) vpri  = atoi(row[12]); //0: DES  2: AES
-        if (row[13] == NULL) strcpy(pri_pass,"");  else strcpy(pri_pass,row[13]);
-        if (strcmp(usm, "") != 0) {
-            snprintf(s, sizeof(s), "createUser  %0s   %s   \"%s\"   %s   \"%s\"", usm, auth[vauth], auth_pass,  pri[vpri], pri_pass);
-            modify_line_in_file("/etc/snmp/snmpd.conf", 6, s);
-            if (strcmp(row[9], "0") == 0) {//0: no auth, no priv  
-                if (row[2] != NULL) {
-                   snprintf(s, sizeof(s), "trapsess -v 3 -u %s -e 0x1254eabc5d6f -l noAuthNoPriv %s:%s", usm, row[2], row[3]);
-                   modify_line_in_file("/etc/snmp/snmpd.conf", 28, s);
-                }
-                if (row[4] != NULL) {
-                   snprintf(s, sizeof(s), "trapsess -v 3 -u %s -e 0x1254eabc5d6f -l noAuthNoPriv %s:%s", usm, row[4], row[5]);
-                   modify_line_in_file("/etc/snmp/snmpd.conf", 29, s);
-                }
-            }
-            else if (strcmp(row[9], "1") == 0) {  //1: auth, no priv   
-                 if (row[2] != NULL) {
-                    snprintf(s, sizeof(s), "trapsess -v 3 -u %s -e 0x1254eabc5d6f -a %s -A %s -l authNoPriv %s:%s", usm, auth[vauth], auth_pass, row[2], row[3]);
-                    modify_line_in_file("/etc/snmp/snmpd.conf", 28, s);
-                }
-                if (row[4] != NULL) {
-                    snprintf(s, sizeof(s), "trapsess -v 3 -u %s -e 0x1254eabc5d6f -a %s -A %s -l authNoPriv %s:%s", usm, auth[vauth], auth_pass, row[4], row[5]);
-                    modify_line_in_file("/etc/snmp/snmpd.conf", 29, s);
-                }
-            } 
-            else if (strcmp(row[9], "2") == 0) { //2: auth, priv   
-                 if (row[2] != NULL) {
-                    snprintf(s, sizeof(s), "trapsess -v 3 -u %s -e 0x1254eabc5d6f -a %s -A %s -x %s -X %s -l authPriv %s:%s", usm, auth[vauth], auth_pass, pri[vpri], pri_pass, row[2], row[3]);
-                    modify_line_in_file("/etc/snmp/snmpd.conf", 28, s);
-                }
-                if (row[4] != NULL) {
-                    snprintf(s, sizeof(s), "trapsess -v 3 -u %s -e 0x1254eabc5d6f -a %s -A %s -x %s -X %s -l authPriv %s:%s", usm, auth[vauth], auth_pass, pri[vpri], pri_pass, row[4], row[5]);
-                    modify_line_in_file("/etc/snmp/snmpd.conf", 29, s);
-                }
-            }
-        }
-        else {
-            delete_line_in_file("/etc/snmp/snmpd.conf", 28);
-            delete_line_in_file("/etc/snmp/snmpd.conf", 29);
-        } 
-        delete [] usm;
-        delete [] auth_pass;
-        delete [] pri_pass;
-    }
-    else {
-        delete_line_in_file("/etc/snmp/snmpd.conf", 28);
-        delete_line_in_file("/etc/snmp/snmpd.conf", 29);    
-    }
-    mysql_free_result(res);
-    mysql_close(&mysql);  //close mysql connection	
-    
-    if (trap_snmpv2_en ==1 || trap_snmpv3_en == 1) 
-    {
-       return 1;    
-    }
-    else 
-    {
-        return 0;
-    }
-}
-#endif
 
 //Auth: Group using the authNoPriv Security Model
 //Noauth: Group using the noAuthNoPriv Security Model
@@ -517,7 +438,44 @@ typedef struct {
     char views[250];
 } TableUsers;
 
-//void config_snmp_trap(void) must be exectuted when system restart and enable snmpv2/snmpv3/trap enabled
+/**
+ * @brief Configure the SNMP agent and trap settings on system startup.
+ *
+ * This function initializes and configures SNMPv2, SNMPv3, and SNMP trap
+ * settings based on entries in the MySQL database "smart_db". It supports
+ * multiple trap servers, community strings for SNMPv2, and user-based 
+ * authentication for SNMPv3.
+ *
+ * The function performs the following steps:
+ *   - Connects to the MySQL database using root credentials.
+ *   - Retrieves SNMP agent configuration from the "snmp" table:
+ *       - Enable/disable SNMPv2 and SNMPv3.
+ *       - Agent listening port.
+ *   - Retrieves trap server configuration from the "trap" table:
+ *       - Enable/disable SNMPv2 and SNMPv3 traps.
+ *       - Trap server IPs, ports, community strings, and SNMPv3 credentials.
+ *   - Retrieves SNMPv3 views and user information from "snmpv3_view" and 
+ *     "snmpv3_user" tables.
+ *   - Validates retrieved data and disables SNMP versions if configurations 
+ *     are invalid.
+ *   - Generates the SNMP agent configuration file at "/etc/snmp/snmpd.conf",
+ *     including:
+ *       - Agent address and port.
+ *       - Views and access control for SNMPv3 users.
+ *       - SNMPv2 read/write communities.
+ *       - SNMPv2 and SNMPv3 trap sinks.
+ *       - Master agentX setting.
+ *   - Starts or restarts SNMP services: "snmpd" and "subagent".
+ *   - Creates SNMPv3 users using "net-snmp-create-v3-user" if needed, 
+ *     including noAuthNoPriv, authNoPriv, and authPriv users.
+ *
+ * @note This function should be executed during system restart when SNMP or
+ *       trap services are enabled.
+ * @note Requires appropriate system permissions to write "/etc/snmp/snmpd.conf"
+ *       and execute systemctl commands.
+ * @note If the database connection fails or there are no valid configurations,
+ *       the function stops SNMP services using "killall".
+ */
 void config_snmp_trap(void)
 {
     MYSQL     mysql;
@@ -1029,7 +987,33 @@ void config_snmp_trap(void)
 }
 
 
-//void config_snmp_trap(void) must be exectuted when system restart and enable snmpv2/snmpv3/trap enabled
+/**
+ * @brief Configure the SNMP trap receiver based on database settings.
+ *
+ * This function initializes and configures the SNMP trap receiver according
+ * to the settings stored in the MySQL database. It supports SNMPv2 and SNMPv3,
+ * and can handle both UDP and TCP transport for trap reception.
+ *
+ * The function performs the following steps:
+ *   - Connects to the MySQL database "smart_db" on localhost with root credentials.
+ *   - Queries the "trap_conf_analog" table for SNMP trap configuration:
+ *       - Enable/disable SNMPv2 traps.
+ *       - Enable/disable SNMPv3 traps.
+ *       - Trap receiver port and transport type (UDP/TCP).
+ *       - SNMPv2 community string.
+ *       - SNMPv3 user credentials, security level, authentication, and privacy settings.
+ *   - Queries the "trap" table for the SNMP engine ID.
+ *   - Generates the SNMP trap configuration file at "/etc/snmp/snmptrapd.conf".
+ *   - Starts or restarts the "snmptrapd.service" if any SNMP version is enabled.
+ *   - Stops the service if both SNMPv2 and SNMPv3 are disabled.
+ *
+ * @note The function executes shell commands to remove old configuration files,
+ *       restart or stop the SNMP trap daemon, and requires appropriate permissions.
+ *       The script "/usr/bin/script.sh" is set as the default trap handler.
+ *
+ * @warning If the database connection or query fails, the function returns
+ *          without modifying the SNMP trap service.
+ */
 void config_trap_receiver(void)
 {
     MYSQL     mysql;
@@ -1463,6 +1447,27 @@ int is_app_running(const char *app_name)
 }
 #endif
 
+/**
+ * @brief Configure the system email service based on database settings.
+ *
+ * This function connects to the MySQL database "smart_db" on localhost using
+ * the root user. It retrieves the "email" field from the "email_cnf" table
+ * to determine whether the email service should be enabled.
+ *
+ * If the "email" field is 1, the function restarts the "rlh-smtp.service";
+ * otherwise, it stops the service.
+ *
+ * The function handles the following steps:
+ *   - Initializes the MySQL handler.
+ *   - Connects to the database.
+ *   - Executes a query to get the email configuration.
+ *   - Reads the query result and determines if email is enabled.
+ *   - Closes the MySQL connection.
+ *   - Starts or stops the SMTP service based on the configuration.
+ *
+ * @note If the database connection or query fails, the function returns without
+ *       changing the service state.
+ */
 void config_email(void)
 {
     MYSQL     mysql;
@@ -1559,7 +1564,23 @@ bool config_pairing(void)
     return changed;
 }
 
-
+/**
+ * @brief Enable or disable the Modbus service based on database configuration.
+ *
+ * This function retrieves the Modbus enable flag from the MySQL database
+ * (table: modbus_conf) and controls the Modbus systemd service accordingly.
+ *
+ * The function performs the following actions:
+ *   - Connects to the local MySQL database and reads the `modbus` field
+ *     from the modbus_conf table.
+ *   - Restarts the Modbus service when Modbus is enabled.
+ *   - Stops the Modbus service when Modbus is disabled.
+ *
+ * @note
+ *        This function executes shell commands and requires administrative
+ *        privileges. Database and service management errors are handled on
+ *        a best-effort basis without returning an explicit status.
+ */
 void config_modbus(void)
 {
     MYSQL     mysql;
@@ -1596,6 +1617,25 @@ void config_modbus(void)
     }
 }
 
+/**
+ * @brief Enable or disable the DNP3 outstation service based on database configuration.
+ *
+ * This function reads the DNP3 link enable flag from the MySQL database
+ * (table: dnp) and controls the OpenDNP3 outstation systemd service
+ * accordingly.
+ *
+ * The function performs the following actions:
+ *   - Connects to the local MySQL database and retrieves the `link`
+ *     field from the dnp table.
+ *   - Restarts the OpenDNP3 outstation service when the link is enabled.
+ *   - Stops the OpenDNP3 outstation service when the link is disabled.
+ *
+ * @note
+ *        This function executes shell commands and requires
+ *        administrative privileges. Database and service control
+ *        errors are handled on a best-effort basis without returning
+ *        an explicit status.
+ */
 void config_dnp(void)
 {
     MYSQL     mysql;
@@ -1631,6 +1671,32 @@ void config_dnp(void)
     }
 }
 
+/**
+ * @brief Configure and control the MQTT broker service using database settings.
+ *
+ * This function reads MQTT broker configuration parameters from the
+ * MySQL database (table: mqtt_broker) and applies them to the Mosquitto
+ * broker configuration file. Based on the enable flag, it generates a
+ * new configuration file and starts the broker, or stops the service
+ * if the broker is disabled.
+ *
+ * The function performs the following actions:
+ *   - Retrieves broker enable flag, listener port, maximum connections,
+ *     anonymous access setting, TLS enable flag, and optional username
+ *     and password from the database.
+ *   - Generates /etc/mosquitto/mosquitto.conf with the retrieved settings.
+ *   - Creates or updates the Mosquitto password file when anonymous
+ *     access is disabled.
+ *   - Enables optional TLS support using predefined certificate paths.
+ *   - Restarts the mosquitto service to apply configuration changes,
+ *     or stops the service if the broker is disabled.
+ *
+ * @note
+ *        This function relies on fixed configuration paths and executes
+ *        shell commands. Administrative privileges are required, and
+ *        errors are handled on a best-effort basis without explicit
+ *        return status.
+ */
 void config_mqtt_broker(void)
 {
     MYSQL     mysql;
@@ -1730,7 +1796,24 @@ void config_mqtt_broker(void)
     }
 }
 
-
+/**
+ * @brief Enable or disable the MQTT subscriber/publisher service based on database configuration.
+ *
+ * This function reads the MQTT subscriber/publisher enable flag from the MySQL
+ * database (table: mqtt_sub_conf) and controls the corresponding
+ * systemd service accordingly.
+ *
+ * The function performs the following actions:
+ *   - Connects to the local MySQL database and retrieves the
+ *     `enable` field from the mqtt_sub_conf table.
+ *   - Restarts the MQTT subscriber service if the feature is enabled.
+ *   - Stops the MQTT subscriber service if the feature is disabled.
+ *
+ * @note
+ *        This function executes shell commands and requires
+ *        administrative privileges. Errors during database access
+ *        or service control are handled on a best-effort basis.
+ */
 void config_mqtt_pub_sub(void)
 {
     MYSQL     mysql;
@@ -1766,15 +1849,37 @@ void config_mqtt_pub_sub(void)
 }
 
 /**
- * @brief Configures the nginx web server (http/https) based on settings from a MySQL database.
+ * @brief Configure the HTTP/HTTPS web server using database settings.
+ *
+ * This function configures the nginx web server based on parameters
+ * stored in the MySQL database (table: web). It enables or disables
+ * HTTP and HTTPS services, selects the appropriate nginx configuration
+ * template, and applies runtime settings such as ports and server name.
  *
  * The function performs the following steps:
- * 1. Clears existing nginx logs.
- * 2. Connects to the local MySQL database (`smart_db`), and reads the `web` table.
- * 3. Determines whether to enable HTTP and/or HTTPS, and which ports and server name to use.
- * 4. Copies the appropriate nginx configuration template (http, https, or both).
- * 5. Modifies lines in the config file to set port and server name.
- * 6. Reloads nginx to apply the changes, or stops it if both protocols are disabled.
+ *   - Starts and enables the PHP-FPM service required by the web stack.
+ *   - Clears existing nginx access and error logs.
+ *   - Retrieves HTTP/HTTPS enable flags, port numbers, and server name
+ *     from the database.
+ *   - Stops nginx if both HTTP and HTTPS are disabled.
+ *   - Selects one of three nginx configuration templates:
+ *       - HTTP only
+ *       - HTTPS only
+ *       - Both HTTP and HTTPS
+ *   - Updates listen ports and server_name directives in the selected
+ *     configuration file.
+ *   - Restarts nginx to apply the new configuration.
+ *
+ * @note
+ *        This function relies on predefined nginx template files
+ *        (/etc/http.enable, /etc/https.enable, /etc/http_https.enable)
+ *        and fixed line numbers within those templates. Changes to
+ *        template structure may require code updates.
+ *
+ * @warning
+ *        This function executes shell commands and requires
+ *        administrative privileges. Errors are handled on a
+ *        best-effort basis and are not explicitly reported.
  */
 void config_httpd(void)
 {
@@ -1867,13 +1972,49 @@ void config_httpd(void)
     exe_shell_cmd("systemctl restart nginx");
 }
 
-// Helper to set PHP timezone line in config
+/**
+ * @brief Update the PHP timezone configuration.
+ *
+ * This function updates the PHP configuration file to set the
+ * `date.timezone` directive to the specified value. It modifies a
+ * predefined line in the php.ini file so that PHP scripts use the
+ * correct timezone.
+ *
+ * @param timezone
+ *        String containing the PHP timezone configuration line
+ *        (e.g. `date.timezone = "Asia/Shanghai"`).
+ *
+ * @note
+ *        The function assumes a fixed line number in php.ini.
+ *        Changes to the PHP configuration file structure may
+ *        require updating this line number.
+ */
 void set_php_timezone(const char *timezone)
 {
     // Assuming line 968 in php.ini needs update for timezone setting
     modify_line_in_file("/etc/php/apache2-php8/php.ini", 968, timezone);
 }
 
+/**
+ * @brief Manually set system date and time.
+ *
+ * This function disables automatic NTP synchronization, sets the
+ * system date and time using `timedatectl`, and synchronizes the
+ * hardware clock (RTC) with the updated system time.
+ *
+ * It is intended for manual time configuration when NTP is disabled.
+ *
+ * @param date_str
+ *        Date string in YYYY-MM-DD format.
+ *
+ * @param time_str
+ *        Time string in HH:MM:SS format.
+ *
+ * @note
+ *        This function requires administrative privileges and
+ *        executes shell commands. Errors are not explicitly returned
+ *        and are handled on a best-effort basis.
+ */
 void set_system_date_time(const char *date_str, const char *time_str)
 {
     char cmd[256];
@@ -1894,7 +2035,27 @@ void set_system_date_time(const char *date_str, const char *time_str)
     // exe_shell_cmd("systemctl start systemd-timesyncd.service");
 }
 
-// Helper to configure timezone symlink and PHP timezone line
+/**
+ * @brief Apply system and PHP timezone based on a numeric UTC offset.
+ *
+ * This function maps a numeric timezone offset (UTC-12 to UTC+12) to a
+ * predefined IANA timezone and applies it to the system by updating the
+ * /etc/localtime symbolic link. It also updates the PHP configuration
+ * to ensure PHP uses the same timezone setting.
+ *
+ * The mapping between numeric offsets and timezones is fixed and does not
+ * account for daylight saving time transitions. If the provided offset is
+ * outside the supported range, the function falls back to GMT.
+ *
+ * @param zone
+ *        Timezone offset relative to UTC, in hours (e.g. -8 for UTC-8,
+ *        0 for UTC, 8 for UTC+8).
+ *
+ * @note
+ *        This function executes shell commands and requires appropriate
+ *        system privileges. Errors are not explicitly reported and are
+ *        handled on a best-effort basis.
+ */
 void apply_timezone(int zone)
 {
     char cmd[256];
@@ -2005,6 +2166,35 @@ void apply_timezone(int zone)
     set_php_timezone(php_tz_line);
 }
 
+/**
+ * @brief Configure system time, timezone, and NTP settings using database values.
+ *
+ * This function retrieves NTP and time configuration parameters from the
+ * MySQL database (table: ntp) and applies them to the system and MySQL server.
+ * It supports both automatic time synchronization using NTP and manual
+ * date/time configuration.
+ *
+ * The function performs the following operations:
+ *   - Reads NTP enable flag, timezone offset, NTP server addresses, and
+ *     optional manual date/time values from the database.
+ *   - Converts the timezone offset to MySQL-compatible format (+HH:MM or -HH:MM)
+ *     and temporarily applies it to MySQL before system time changes.
+ *   - Stops any running NTP daemon to avoid conflicts.
+ *   - If NTP mode is enabled:
+ *       - Disables systemd-timesyncd to prevent interference.
+ *       - Updates /etc/ntp.conf with primary and secondary NTP servers.
+ *       - Applies the selected timezone.
+ *       - Enables and starts the ntpd service and waits for initial synchronization.
+ *   - If manual mode is selected:
+ *       - Applies the selected timezone.
+ *       - Sets the system date and time using database values.
+ *       - Ensures NTP services are stopped.
+ *   - Reconnects to MySQL and resets both GLOBAL and SESSION time zones
+ *     to SYSTEM so that MySQL follows the updated system timezone.
+ *
+ * This function does not return a value. Errors are reported via stderr,
+ * and partial configuration may still be applied if failures occur.
+ */
 void config_ntp(void)
 {
     MYSQL     mysql;
@@ -2130,12 +2320,24 @@ void config_ntp(void)
 
     mysql_close(&mysql);
 }
-/**
- * get ip address.
- * @param net_dev net device.
- * @param ipaddr a pointer to save ip address.
- * @return 0 success, or fail.
- */
+
+/****************************************************************************
+ * @brief  Retrieve the IP address and subnet mask of a network interface.
+ *
+ * This function opens a socket and uses ioctl calls to query the IP 
+ * address and netmask of the specified network interface.
+ *
+ * @param interface  Name of the network interface (e.g., "eth0", "wlan0")
+ * @param ip         Pointer to a buffer to store the IP address as a string.
+ * @param netmask    Pointer to a buffer to store the netmask as a string.
+ *
+ * @note If the IP or netmask cannot be retrieved, the function sets the 
+ *       corresponding buffer to "N/A" and prints an error message to stderr.
+ * @note The buffers pointed to by `ip` and `netmask` must be large enough
+ *       to hold an IPv4 address string (at least 16 bytes recommended).
+ *
+ * @return void
+ ***************************************************************************/
 void get_ip_and_netmask(const char *interface, char *ip, char *netmask) 
 {
     int fd;
@@ -2173,7 +2375,20 @@ void get_ip_and_netmask(const char *interface, char *ip, char *netmask)
 }
 
 
-// Function to convert netmask to CIDR
+/****************************************************************************
+ * @brief  Convert an IPv4 netmask string to CIDR notation.
+ *
+ * This function takes a standard IPv4 netmask (e.g., "255.255.255.0") 
+ * and calculates the corresponding CIDR prefix length (e.g., 24).
+ *
+ * @param netmask  The IPv4 netmask string in dot-decimal notation.
+ *
+ * @return The CIDR prefix length as an integer (0–32). Returns 0 if the 
+ *         netmask is invalid or all zeros.
+ *
+ * @note The function expects a valid IPv4 netmask string. Behavior is 
+ *       undefined if the input is not a valid IPv4 address.
+ ***************************************************************************/
 int netmask_to_cidr(const std::string& netmask) 
 {
     struct in_addr addr;
@@ -2187,7 +2402,23 @@ int netmask_to_cidr(const std::string& netmask)
     return cidr;
 }
 
-// Function to fetch the default gateway
+/****************************************************************************
+ * @brief  Retrieve the default gateway IP address of the system.
+ *
+ * This function reads the `/proc/net/route` file to find the default
+ * route (destination 0.0.0.0) and extracts the corresponding gateway
+ * IP address.
+ *
+ * @param gateway  Pointer to a buffer where the gateway IP address as
+ *                 a string will be stored.
+ *
+ * @note If the default gateway cannot be found or the `/proc/net/route`
+ *       file cannot be opened, the function sets the buffer to "N/A".
+ * @note The buffer pointed to by `gateway` must be large enough to hold
+ *       an IPv4 address string (at least 16 bytes recommended).
+ *
+ * @return void
+ ***************************************************************************/
 void get_default_gateway(char *gateway) 
 {
     FILE *fp = fopen("/proc/net/route", "r");
@@ -2219,7 +2450,15 @@ void get_default_gateway(char *gateway)
 }
 
 
-// Function to check if a string is a valid IPv4 address
+/****************************************************************************
+ * @brief  Check if a string is a valid IPv4 address.
+ *
+ * Uses inet_pton to validate the format of an IPv4 address string.
+ *
+ * @param ip  The IP address string to validate.
+ *
+ * @return true if valid IPv4, false otherwise.
+ ***************************************************************************/
 bool is_valid_ipv4(const std::string& ip) 
 {
     struct sockaddr_in sa;
@@ -2227,7 +2466,15 @@ bool is_valid_ipv4(const std::string& ip)
     return result != 0;
 }
 
-// Function to check if a string is a valid IPv6 address
+/****************************************************************************
+ * @brief  Check if a string is a valid IPv6 address.
+ *
+ * Uses inet_pton to validate the format of an IPv6 address string.
+ *
+ * @param ip  The IP address string to validate.
+ *
+ * @return true if valid IPv6, false otherwise.
+ ***************************************************************************/
 bool is_valid_ipv6(const std::string& ip) 
 {
     struct sockaddr_in6 sa;
@@ -2236,7 +2483,18 @@ bool is_valid_ipv6(const std::string& ip)
 }
 
 
-// Function to fetch DNS servers
+/****************************************************************************
+ * @brief  Fetch DNS server IP addresses from /etc/resolv.conf.
+ *
+ * Reads the first two "nameserver" entries from /etc/resolv.conf and stores
+ * them in the provided array.
+ *
+ * @param dns         2D array to store DNS IP addresses (up to 2).
+ * @param dns_count   Pointer to an integer to store the number of DNS servers found.
+ *
+ * @note The dns array must have space for at least 2 entries of INET_ADDRSTRLEN.
+ * @return void
+ ***************************************************************************/
 void get_dns_servers(char dns[][INET_ADDRSTRLEN], int *dns_count) 
 {
     FILE *fp = fopen("/etc/resolv.conf", "r");
@@ -2262,7 +2520,19 @@ void get_dns_servers(char dns[][INET_ADDRSTRLEN], int *dns_count)
     fclose(fp);
 }
 
-//Precondition: cable is pluged in
+/****************************************************************************
+ * @brief  Fetch DHCP result and update the network table in MySQL.
+ *
+ * Retrieves IP, netmask, default gateway, and DNS servers for a given
+ * interface and updates the corresponding fields in the 'network' table.
+ *
+ * @param interface  The network interface name (e.g., "eth0", "eth1").
+ *
+ * @pre Cable must be plugged in for the interface to obtain IP.
+ * @pre MySQL server must be running and accessible.
+ *
+ * @return void
+ ***************************************************************************/
 static void fetch_dhcp_result(const char *interface)
 {
     MYSQL     mysql;
@@ -2316,6 +2586,16 @@ static void fetch_dhcp_result(const char *interface)
     mysql_close(&mysql);  //close mysql connection 
 }
 
+/****************************************************************************
+ * @brief  Check if a network cable is plugged in for a given interface.
+ *
+ * Reads the 'operstate' file under /sys/class/net/<interface> to determine
+ * if the interface is up.
+ *
+ * @param interface  The network interface name (e.g., "eth0").
+ *
+ * @return true if the interface is "up", false otherwise.
+ ***************************************************************************/
 bool is_cable_plugged_in(const std::string& interface) 
 {
     std::string path = "/sys/class/net/" + interface + "/operstate";
@@ -2333,8 +2613,26 @@ bool is_cable_plugged_in(const std::string& interface)
     return state == "up";
 }
 
-// Function to split the subnet mask string into octets
-int getMaskLength(const char *subnetMaskStr) {
+/**
+ * @brief Convert an IPv4 subnet mask string to CIDR prefix length.
+ *
+ * This function parses an IPv4 subnet mask expressed in dotted-decimal
+ * notation (e.g. "255.255.255.0") and calculates the corresponding
+ * prefix length by counting the number of set bits across all octets.
+ *
+ * Each octet is validated to ensure it is within the valid range
+ * (0–255). The total number of bits set to '1' is returned as the
+ * subnet mask length.
+ *
+ * @param subnetMaskStr
+ *        Null-terminated string containing the subnet mask in
+ *        dotted-decimal format (e.g. "255.255.255.0").
+ *
+ * @return
+ *        The CIDR prefix length (e.g. 24 for "255.255.255.0"),
+ *        or -1 if the subnet mask contains an invalid octet.
+ */
+int get_mask_length(const char *subnetMaskStr) {
     int maskLength = 0;
     int octet;
     
@@ -2402,6 +2700,39 @@ typedef enum {
     STATE_WPA_AUTH_DONE,
 } WPAAuthState;
 
+/**
+ * @brief Configure Ethernet interface eth1 based on database settings.
+ *
+ * This function configures the eth1 network interface using parameters
+ * stored in the MySQL database (table: network, id = 1). It supports both
+ * standard IPv4 configuration (DHCP or static) and IEEE 802.1X authentication.
+ *
+ * The function performs the following major tasks:
+ *   - Connects to the local MySQL database and retrieves network settings.
+ *   - Handles persistent MAC address management via a local file:
+ *       - On first run, reads an existing MAC file (if present) and updates
+ *         the database.
+ *       - On subsequent runs, ensures the MAC file exists and applies the MAC
+ *         address to eth1 if required.
+ *   - If IEEE 802.1X is enabled:
+ *       - Generates a wpa_supplicant configuration file for eth1 based on
+ *         EAP settings (TLS, TTLS, PEAP, MD5, LEAP).
+ *       - Restarts the wpa_supplicant service and checks authentication status
+ *         using a simple state machine.
+ *   - Generates a systemd-networkd configuration file for eth1.
+ *       - Supports DHCP or static IPv4 configuration.
+ *   - Restarts relevant system services to apply network changes.
+ *   - Retrieves and stores DHCP results in the database when DHCP is enabled.
+ *
+ * @param time_run
+ *        Indicates whether this is the first execution of the function.
+ *        A value of 0 indicates the first run; non-zero values indicate
+ *        subsequent runs and trigger different MAC address handling logic.
+ *
+ * @return
+ *        true  if the network configuration process completes successfully.
+ *        false if a database error occurs or IEEE 802.1X authentication fails.
+ */
 bool config_network_eth0(int time_run)
 {
     MYSQL      mysql;
@@ -2737,7 +3068,7 @@ bool config_network_eth0(int time_run)
     else if (dhcp == 0)
     {
         const char *subnetMaskStr = mask; 
-        maskLength = getMaskLength(subnetMaskStr);
+        maskLength = get_mask_length(subnetMaskStr);
         fprintf(file, "Address=%s/%d\n", ip, maskLength);
         fprintf(file, "Gateway=%s\n", gw);
         fprintf(file, "DNS=%s\n", dns);
@@ -2754,6 +3085,40 @@ bool config_network_eth0(int time_run)
     }
     return true;
 }
+
+/**
+ * @brief Configure Ethernet interface eth1 based on database settings.
+ *
+ * This function configures the eth1 network interface using parameters
+ * stored in the MySQL database (table: network, id = 1). It supports both
+ * standard IPv4 configuration (DHCP or static) and IEEE 802.1X authentication.
+ *
+ * The function performs the following major tasks:
+ *   - Connects to the local MySQL database and retrieves network settings.
+ *   - Handles persistent MAC address management via a local file:
+ *       - On first run, reads an existing MAC file (if present) and updates
+ *         the database.
+ *       - On subsequent runs, ensures the MAC file exists and applies the MAC
+ *         address to eth1 if required.
+ *   - If IEEE 802.1X is enabled:
+ *       - Generates a wpa_supplicant configuration file for eth1 based on
+ *         EAP settings (TLS, TTLS, PEAP, MD5, LEAP).
+ *       - Restarts the wpa_supplicant service and checks authentication status
+ *         using a simple state machine.
+ *   - Generates a systemd-networkd configuration file for eth1.
+ *       - Supports DHCP or static IPv4 configuration.
+ *   - Restarts relevant system services to apply network changes.
+ *   - Retrieves and stores DHCP results in the database when DHCP is enabled.
+ *
+ * @param time_run
+ *        Indicates whether this is the first execution of the function.
+ *        A value of 0 indicates the first run; non-zero values indicate
+ *        subsequent runs and trigger different MAC address handling logic.
+ *
+ * @return
+ *        true  if the network configuration process completes successfully.
+ *        false if a database error occurs or IEEE 802.1X authentication fails.
+ */
 
 bool config_network_eth1(int time_run)
 {
@@ -3081,7 +3446,7 @@ bool config_network_eth1(int time_run)
     else if (dhcp == 0)
     {
         const char *subnetMaskStr = mask; 
-        maskLength = getMaskLength(subnetMaskStr);
+        maskLength = get_mask_length(subnetMaskStr);
         fprintf(file, "Address=%s/%d\n", ip, maskLength);
         fprintf(file, "Gateway=%s\n", gw);
         fprintf(file, "DNS=%s\n", dns);
@@ -3099,7 +3464,39 @@ bool config_network_eth1(int time_run)
     return true;
 }
 
-
+/**
+ * @brief Configure Ethernet interface eth1 based on database settings.
+ *
+ * This function configures the eth1 network interface using parameters
+ * stored in the MySQL database (table: network, id = 2). It supports both
+ * standard IPv4 configuration (DHCP or static) and IEEE 802.1X authentication.
+ *
+ * The function performs the following major tasks:
+ *   - Connects to the local MySQL database and retrieves network settings.
+ *   - Handles persistent MAC address management via a local file:
+ *       - On first run, reads an existing MAC file (if present) and updates
+ *         the database.
+ *       - On subsequent runs, ensures the MAC file exists and applies the MAC
+ *         address to eth1 if required.
+ *   - If IEEE 802.1X is enabled:
+ *       - Generates a wpa_supplicant configuration file for eth1 based on
+ *         EAP settings (TLS, TTLS, PEAP, MD5, LEAP).
+ *       - Restarts the wpa_supplicant service and checks authentication status
+ *         using a simple state machine.
+ *   - Generates a systemd-networkd configuration file for eth1.
+ *       - Supports DHCP or static IPv4 configuration.
+ *   - Restarts relevant system services to apply network changes.
+ *   - Retrieves and stores DHCP results in the database when DHCP is enabled.
+ *
+ * @param time_run
+ *        Indicates whether this is the first execution of the function.
+ *        A value of 0 indicates the first run; non-zero values indicate
+ *        subsequent runs and trigger different MAC address handling logic.
+ *
+ * @return
+ *        true  if the network configuration process completes successfully.
+ *        false if a database error occurs or IEEE 802.1X authentication fails.
+ */
 void config_hostname(void)
 {
     MYSQL      mysql;
@@ -3176,16 +3573,19 @@ void config_hostname(void)
 }
 
 /****************************************************************************
-  Function:
-   int get_mac(char *mac, int len_limit)
- 
-  Summary:Get the mac phy address.
-  Description:
-  PreCondition: None
-  parameters: None
-  Remarks:
-     None.
- *************************************************************************/ 
+ * @brief  Get the MAC (hardware) address of a network interface.
+ *
+ * This function opens a socket and queries the hardware (MAC) address
+ * of the specified network interface using ioctl.
+ *
+ * @param mac        Pointer to a buffer to store the MAC address string
+ * @param len_limit  Maximum length of the buffer (should be >=18)
+ * @param inf        Name of the network interface (e.g., "eth0")
+ *
+ * @return Number of characters written to mac on success, -1 on error
+ *
+ * @remark The MAC address will be formatted as "XX:XX:XX:XX:XX:XX".
+ ***************************************************************************/
 int get_mac(char *mac, int len_limit, char* inf)
 {
     struct ifreq ifreq;
@@ -3208,7 +3608,18 @@ int get_mac(char *mac, int len_limit, char* inf)
     return snprintf (mac, len_limit, "%02X:%02X:%02X:%02X:%02X:%02X", (unsigned char) ifreq.ifr_hwaddr.sa_data[0], (unsigned char) ifreq.ifr_hwaddr.sa_data[1], (unsigned char) ifreq.ifr_hwaddr.sa_data[2], (unsigned char) ifreq.ifr_hwaddr.sa_data[3], (unsigned char) ifreq.ifr_hwaddr.sa_data[4], (unsigned char) ifreq.ifr_hwaddr.sa_data[5]);
 }
 
-
+/**
+ * @brief Reads the MAC addresses of network interfaces eth0 and eth1,
+ *        and updates them into the 'network' table in the MySQL database.
+ *
+ * This function connects to the local MySQL database 'smart_db' using
+ * the 'root' user and password 'rlh@admin'. It retrieves the MAC
+ * addresses of eth0 and eth1 and updates the 'mac' field for
+ * records with id=1 and id=2, respectively.
+ *
+ * Any errors during database connection, MAC retrieval, or update
+ * operations are printed to stderr.
+ */
 void config_mac_address(void)
 {
     MYSQL     mysql;
@@ -3243,7 +3654,38 @@ void config_mac_address(void)
     mysql_close(&mysql);  //close mysql connection
 }
 
-
+/****************************************************************************
+ * @brief  Configure and distribute self-signed SSL/TLS certificates.
+ *
+ * This function connects to the local MySQL database "smart_db" and reads
+ * certificate enable flags from the "certificate" table (http, input, dnp,
+ * radius, wpa, mqtt, broker) and IP addresses from the "network" table.
+ *
+ * Based on the retrieved flags, it performs the following actions:
+ *   - Generates CA, server, and client certificates (commands commented out,
+ *     expected to be executed via exe_shell_cmd).
+ *   - Modifies the Mosquitto broker configuration with the correct IPs if
+ *     the broker is enabled.
+ *   - Copies the generated certificates to directories used by various
+ *     services:
+ *       - HTTP server (/etc/nginx/certs/)
+ *       - Input module (/etc/ssl/output/certs/)
+ *       - DNP module (/etc/ssl/dnp/certs/)
+ *       - RADIUS (/etc/ssl/radius/certs/)
+ *       - WPA supplicant (/etc/ssl/supplicant/certs/)
+ *       - MQTT (/etc/ssl/mqtt/certs/)
+ *
+ * Any errors during MySQL connection or queries are printed to stderr.
+ *
+ * @note The actual OpenSSL commands to generate certificates are currently
+ *       commented out. They should be executed via exe_shell_cmd or manually
+ *       before copying certificates.
+ *
+ * @pre  MySQL server must be running and accessible.
+ * @pre  Required directories for certificates must exist.
+ *
+ * @return void
+ ***************************************************************************/
 void config_self_certs(void)
 {
     MYSQL      mysql;
@@ -3374,6 +3816,34 @@ void config_self_certs(void)
     }
 } 
 
+/**
+ * @brief Upload SSL/TLS certificates to the appropriate system directories.
+ *
+ * This function reads certificate configuration flags from the MySQL database
+ * "smart_db" (table `certificate`) and copies uploaded certificate files from
+ * `/var/www/upload/` to their respective application directories.
+ *
+ * The steps performed are:
+ *   - Connects to MySQL using root credentials.
+ *   - Queries the `certificate` table for flags indicating which services require certificates:
+ *       - http1: Nginx HTTP server
+ *       - input1: Output/input module SSL
+ *       - dnp1: DNP3 module SSL
+ *       - radius1: RADIUS client SSL
+ *       - wpa1: WPA supplicant SSL
+ *       - mqtt1: MQTT client SSL
+ *       - broker1: MQTT broker SSL
+ *   - For each enabled service, checks for matching certificate files using glob patterns:
+ *       - `server.*` for server certificates
+ *       - `client.*` for client certificates
+ *       - `ca.*` for CA certificates
+ *   - Copies the files to their respective target directories if they exist.
+ *       - Example: `/etc/nginx/certs/` for HTTP server certificates.
+ *
+ * @note Requires root permissions to copy files into system directories.
+ * @note Uses `exe_shell_cmd()` to execute system copy commands.
+ * @note The function uses `glob()` to detect files matching patterns before copying.
+ */
 void config_upload_certs(void)
 {
     MYSQL      mysql;
@@ -3550,7 +4020,31 @@ void config_upload_certs(void)
     globfree(&glob_result);
 }  
 
-
+/**
+ * @brief Delete SSL/TLS certificates from system directories based on database flags.
+ *
+ * This function reads deletion flags from the `certificate` table in the MySQL database
+ * `smart_db` and removes certificate files from the corresponding service directories
+ * if the flags are set. Each flag corresponds to a service:
+ *
+ *   - http2: Nginx HTTP server certificates (`/etc/nginx/certs/`)
+ *   - input2: Output/input module certificates (`/etc/ssl/output/certs/`)
+ *   - dnp2: DNP3 module certificates (`/etc/ssl/dnpt/certs/`)
+ *   - radius2: RADIUS client certificates (`/etc/ssl/radius/certs/`)
+ *   - wpa2: WPA supplicant certificates (`/etc/ssl/supplicant/certs/`)
+ *   - mqtt2: MQTT client certificate (`/etc/ssl/mqtt/certs/client.crt`)
+ *   - broker2: MQTT broker certificate (`/etc/ssl/mqtt/certs/broker-server.crt`)
+ *
+ * Steps performed:
+ *   1. Connects to MySQL using root credentials.
+ *   2. Queries the `certificate` table for deletion flags.
+ *   3. Reads each flag and converts it to an integer (0 = do not delete, 1 = delete).
+ *   4. Closes the MySQL connection.
+ *   5. Executes shell commands to remove the certificates for the enabled flags.
+ *
+ * @note Requires root privileges to delete files from system directories.
+ * @note Uses `exe_shell_cmd()` to perform the deletion.
+ */
 void config_delete_certs(void)
 {
     MYSQL      mysql;
@@ -3612,10 +4106,24 @@ void config_delete_certs(void)
     }
 }  
 
-// Function: restore_factory_settings
-// Purpose: Restore the database to its factory state using a predefined SQL script,
-// then reboot the system to apply changes.
-// Preconditions: The SQL file (/etc/smart_db.sql) must exist on the system.
+/**
+ * @brief Restore the system database to its factory default state.
+ *
+ * This function applies a predefined SQL script (`/etc/smart_db.sql`) to reset
+ * the `smart_db` MySQL database to its original factory settings. After applying
+ * the SQL script, the system is rebooted to ensure all settings take effect.
+ *
+ * Steps performed:
+ *   1. Connects to the MySQL database `smart_db` using root credentials.
+ *   2. Clears the `email_cnf` table to prevent potential conflicts during import.
+ *   3. Closes the MySQL connection.
+ *   4. Executes a shell command to import the SQL file into `smart_db`.
+ *   5. Forces a system reboot to apply the restored settings.
+ *
+ * @note The SQL file `/etc/smart_db.sql` must exist on the system.
+ * @note Requires root privileges for MySQL import and system reboot.
+ * @note Uses `exe_shell_cmd()` to run shell commands for SQL import and reboot.
+ */
 void restore_factory_settings(void)
 {
     MYSQL      mysql;
@@ -3633,6 +4141,21 @@ void restore_factory_settings(void)
     //}    
 }
 
+/**
+ * @brief Apply system settings by uploading a SQL database file.
+ *
+ * This function checks for the existence of the file `/var/www/upload/smart_db.sql`.
+ * If the file exists, it will:
+ *   1. Connect to the MySQL database `smart_db`.
+ *   2. Clear the `email_cnf` table to avoid conflicts during import.
+ *   3. Close the MySQL connection.
+ *   4. Execute a shell command to import the SQL file into the `smart_db` database.
+ *   5. Remove the uploaded SQL file to prevent re-imports.
+ *   6. Force a system reboot to apply the new settings.
+ *
+ * @note Requires root privileges to execute MySQL import and system reboot.
+ * @note The MySQL `source` command cannot be run via `mysql_query()`, so a shell command is used.
+ */
 void settings_by_upload(void)
 {
     MYSQL      mysql;
@@ -3653,7 +4176,32 @@ void settings_by_upload(void)
     }
 }
 
-// Thread 2: check_database_table_crash
+/**
+ * @brief Continuously monitors MySQL tables and repairs any crashed tables.
+ *
+ * This function runs as a dedicated thread and performs the following steps
+ * indefinitely, with a 1-hour delay between each cycle:
+ *
+ * Steps:
+ *   1. Connects to the MySQL database `smart_db` using root credentials.
+ *   2. Retrieves all table names using `SHOW TABLES`.
+ *   3. For each table, executes `CHECK TABLE` to verify its integrity.
+ *   4. Prints the check results, including any warnings or errors.
+ *   5. If a table reports an error or is marked as "crashed", executes
+ *      `REPAIR TABLE` to attempt recovery.
+ *   6. Prints the results of the repair attempt.
+ *   7. Closes the MySQL connection.
+ *
+ * Additional Details:
+ *   - Any connection or query failure results in waiting 1 hour before retrying.
+ *   - Uses `mysql_real_connect`, `mysql_query`, `mysql_store_result`, and
+ *     `mysql_fetch_row` from the MySQL C API.
+ *   - Prints detailed messages to `stdout`/`stderr` for logging.
+ *
+ * @note Requires MySQL root privileges to perform table checks and repairs.
+ * @note Intended to run as a background monitoring thread.
+ * @note Uses blocking sleep for 1 hour (`sleep(3600)`) between checks.
+ */
 void thread_check_database_table_crash(void) {
     while (true) {
         MYSQL mysql;
@@ -3742,7 +4290,39 @@ void thread_check_database_table_crash(void) {
     }
 }
 
-// Thread 1: MySQL Configuration Monitor
+/**
+ * @brief Monitor the MySQL 'updated' table and apply system configuration changes.
+ *
+ * This function runs as a dedicated monitoring thread that continuously polls
+ * the `updated` table in the `smart_db` MySQL database to detect pending configuration
+ * updates. When an update flag is set, it executes the corresponding configuration
+ * function, then resets the flag in the database to indicate completion.
+ *
+ * The monitored flags include:
+ *   - network_eth0, network_eth1: Reconfigure Ethernet interfaces when cable is plugged in.
+ *   - web: Restart/configure HTTP server.
+ *   - snmp, trap: Configure SNMP and trap settings.
+ *   - ntp: Configure NTP synchronization.
+ *   - email_cnf: Apply email settings.
+ *   - modbus, dnp: Configure industrial protocols.
+ *   - cert_self, cert_upload, cert_delete: Manage self-signed and uploaded certificates.
+ *   - hostname: Update system hostname.
+ *   - restore_factory: Restore factory settings.
+ *   - set_file: Apply uploaded settings via SQL file.
+ *   - trap_receiver: Configure trap receiver.
+ *   - mqtt_broker, mqtt_sub: Configure MQTT broker and subscriber.
+ *
+ * Additional behaviors:
+ *   - Detects Ethernet cable plug/unplug events and reconfigures networks dynamically.
+ *   - Executes each configuration function only if the corresponding flag is set.
+ *   - Uses MySQL C API for querying and updating the `updated` table.
+ *   - Sleeps for 3 seconds between polling cycles to reduce load.
+ *
+ * @note This function runs indefinitely in a loop and should be executed as a dedicated thread.
+ * @note Requires MySQL access with sufficient privileges.
+ * @note Some functions (e.g., certificate handling, hostname) may execute system commands
+ *       that require root permissions.
+ */
 void thread_mysql_monitor(void) {
     MYSQL      mysql;
     MYSQL_RES  *res;
@@ -3984,7 +4564,30 @@ void thread_mysql_monitor(void) {
     }
 }
 
-// Thread 3: thread_check_rreset_button
+/**
+ * @brief Monitor the hardware reset button and trigger a factory reset.
+ *
+ * This function runs as a dedicated thread that continuously polls the GPIO
+ * input connected to the reset button. It detects long-press events and
+ * sets a flag in the database to initiate a factory reset.
+ *
+ * Behavior:
+ *   1. Reads the GPIO level of the reset button (active LOW).
+ *   2. If the button is pressed and held for at least 3 seconds:
+ *        - Connects to the MySQL `smart_db` database.
+ *        - Sets the `restore_factory` flag in the `updated` table to `1`.
+ *        - Closes the MySQL connection.
+ *   3. If the button is released before 3 seconds, the press is ignored.
+ *   4. Checks the button state every 100 ms using `usleep`.
+ *
+ * Variables:
+ *   - `press_start_time`: Timestamp when button was first pressed.
+ *   - `is_pressed`: Tracks whether the button is currently considered pressed.
+ *
+ * @note Active LOW button is assumed (pressed = '0', released = '1').
+ * @note Requires MySQL access with sufficient privileges to update the `updated` table.
+ * @note Intended to run as a continuous background monitoring thread.
+ */
 void thread_check_rreset_button(void)
 {
     static time_t press_start_time = 0;
@@ -4039,7 +4642,24 @@ void thread_check_rreset_button(void)
     }
 }
 
-// Thread 4: thread_app_led_blink
+/**
+ * @brief Blink the application LED at a fixed interval.
+ *
+ * This function runs as a dedicated thread to toggle the state of the application LED.
+ * It initializes the LED state and then continuously blinks it at a 500 ms interval.
+ *
+ * Behavior:
+ *   1. Waits 5 seconds on startup before starting the blink loop.
+ *   2. Toggles the GPIO output connected to the LED every 500 ms.
+ *   3. Runs indefinitely in a loop.
+ *
+ * Variables:
+ *   - `gpio_out_s[0]`: GPIO pin assigned to the application LED (`APP_LED_S`).
+ *   - `state`: Current ON/OFF state of the LED, toggled on each loop iteration.
+ *
+ * @note Uses `gpio_set_level()` to control the LED.
+ * @note Intended to run as a continuous background monitoring thread.
+ */
 void thread_app_led_blink(void)
 {
     const char *gpio_out_s[] = { APP_LED_S };
@@ -4055,7 +4675,27 @@ void thread_app_led_blink(void)
     }
 }
 
-// Main Thread
+/**
+ * @brief Main entry point of the application.
+ *
+ * This function initializes and starts the primary system monitoring threads:
+ *   - `thread_mysql_monitor`: Monitors the `updated` table in MySQL and applies configuration changes.
+ *   - `thread_check_database_table_crash`: Checks all MySQL tables for corruption and repairs crashed tables.
+ *   - `thread_check_rreset_button`: Monitors the hardware reset button to trigger a factory reset.
+ *   - `thread_app_led_blink`: Blinks the application LED as a status indicator.
+ *
+ * The main thread waits for all spawned threads to complete using `join()`, 
+ * effectively keeping the application running indefinitely.
+ *
+ * Behavior:
+ *   1. Creates and starts four threads for monitoring and background tasks.
+ *   2. Joins all threads to ensure the main function does not exit.
+ *   3. Runs continuously, performing monitoring, LED blinking, and database repair tasks.
+ *
+ * @note Each thread runs independently in an infinite loop.
+ * @note Requires root privileges for GPIO access and MySQL operations.
+ * @note Designed for an embedded or system daemon environment where continuous operation is expected.
+ */
 int main() {
     std::thread t1(thread_mysql_monitor);
     std::thread t2(thread_check_database_table_crash);

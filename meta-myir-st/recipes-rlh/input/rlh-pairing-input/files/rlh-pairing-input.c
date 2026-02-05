@@ -1,8 +1,8 @@
 #include "rlh-pairing-input.h"
 
-using namespace std;
+// using namespace std;
 
-map<int,long> map_ssl_socket;
+std::map<int,long> map_ssl_socket;
 
 std::atomic<bool> pairing_changed{false};
 bool isconnectable;
@@ -2347,7 +2347,7 @@ void show_certs(SSL* ssl)
 // *************************************************************************
 long get_ssl_socket(int fd )
 {
-    map<int, long>::iterator it = map_ssl_socket.find(fd);
+    std::map<int, long>::iterator it = map_ssl_socket.find(fd);
  
     if (it != map_ssl_socket.end() )
         return it->second;
@@ -2367,7 +2367,7 @@ long get_ssl_socket(int fd )
 // *************************************************************************
 void erase_ssl_socket(int fd)
 {
-    map<int,long>::iterator key = map_ssl_socket.find(fd);
+    std::map<int,long>::iterator key = map_ssl_socket.find(fd);
     if(key != map_ssl_socket.end())
     {
           map_ssl_socket.erase(key);
@@ -2386,7 +2386,7 @@ void erase_ssl_socket(int fd)
 // *************************************************************************
 void close_ssl_socket(void)
 {
-    map<int,long>::iterator it;
+    std::map<int,long>::iterator it;
     if (map_ssl_socket.empty())
          return;
     for(it = map_ssl_socket.begin(); it != map_ssl_socket.end();)
@@ -2729,7 +2729,7 @@ void single_input_to_multiple_relay_by_ssl(void)
                         //fcntl(newsockfd, F_SETFL, fcntl(newsockfd, F_GETFL) | O_NONBLOCK);  //Set the newsockfd to no-block
                         open_sockets.push_back(newsockfd);  // 🔹 Track it
                         FD_SET (newsockfd, &active_fd_set);
-                        map_ssl_socket.insert(pair<int, long>(newsockfd, (long)ssl));
+                        map_ssl_socket.insert(std::pair<int, long>(newsockfd, (long)ssl));
                         pairi.connection = 1;
                         last_rx_activity_time = now_ms;
                     } 

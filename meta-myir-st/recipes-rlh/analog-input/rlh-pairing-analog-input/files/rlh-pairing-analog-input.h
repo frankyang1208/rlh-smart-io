@@ -1,3 +1,6 @@
+#ifndef RLH_PAIRING_ANALOG_INPUT_H 
+#define RLH_PAIRING_ANALOG_INPUT_H 
+
 /* ============================================================
  *  C++ Standard Library
  * ============================================================ */
@@ -84,7 +87,7 @@
  * ============================================================ */
 #include <curses.h>
 
-using namespace std;
+// using namespace std;
 
 /* ============================================================
  *  termios2 compatibility
@@ -608,3 +611,5 @@ void receive_data(int fd);
 bool parse_message(const std::vector<uint8_t>& buffer, uint16_t& d1, uint16_t& d2, uint16_t& d3, uint16_t& d4);
 void scan_and_update_speeds(void);
 
+
+#endif

@@ -1,3 +1,5 @@
+#ifndef RLH_PAIRING_ANALOG_OUTPUT_H 
+#define RLH_PAIRING_ANALOG_OUTPUT_H 
 /* ============================================================
  *  C++ Standard Library
  * ============================================================ */
@@ -149,6 +151,8 @@ struct termios2 {
 #define MAX_SERVER_IPS               12
 #define IP_ADDR_LENGTH               20  // Enough for IPv4 addresses (15 chars + null terminator)
 
+#define EMAIL_NUMBER_MAX             20
+
 #define ARRAY_SIZE(a) (sizeof(a) / sizeof((a)[0]))
 
 
@@ -177,9 +181,9 @@ unsigned char device_type = 0;
 
 int isconnectcable = 0;
 
-using namespace std;
+// using namespace std;
 
-map<int, long> mapSSLSocket; 
+std::map<int, long> mapSSLSocket; 
 
 std::atomic<bool> running(true);
 
@@ -589,7 +593,7 @@ std::unique_ptr<MultiChannelAlarmMonitor> alarmMonitor;
 void execute_shell_cmd(const char *cmd);
 void configure_serial_port_8mbps(int fd);
 void alarm_monitor_connection(void);
-int init_app(void);
+void init_app(void);
 void set_bit(unsigned char *a, int i);
 void clear_bit(unsigned char *a, int i);
 unsigned char is_set(const unsigned char a, int i);
@@ -612,3 +616,5 @@ void uart_transmitter_thread();
 void analog_output_processing_thread();
 void pairing_analog_input_thread();
 void configuration_refresh_and_alarm_thread();
+
+#endif

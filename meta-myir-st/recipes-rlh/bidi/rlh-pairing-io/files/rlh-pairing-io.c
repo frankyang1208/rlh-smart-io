@@ -1,5 +1,5 @@
 #include "rlh-pairing-io.h"
-using namespace std;
+// using namespace std;
 
 /**
  * @brief Clean up all TCP/SSL related resources

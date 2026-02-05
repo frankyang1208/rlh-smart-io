@@ -2,6 +2,8 @@
 
 static uint64_t get_milliseconds();
 
+
+
 /**
  * @brief Get the current time in milliseconds.
  *
@@ -69,7 +71,9 @@ void configure_serial_port_8mbps(int serial_port_fd) {
     struct termios2 tty;
 
     if (ioctl(serial_port_fd, TCGETS2, &tty) != 0) {
+#ifdef DEBUG         
         std::cerr << "ioctl TCGETS2 failed: " << strerror(errno) << std::endl;
+#endif        
         return;
     }
   
@@ -106,7 +110,9 @@ void configure_serial_port_115200(int serial_port_fd) {
     struct termios2 tty;
 
     if (ioctl(serial_port_fd, TCGETS2, &tty) != 0) {
+#ifdef DEBUG         
         std::cerr << "ioctl TCGETS2 failed: " << strerror(errno) << std::endl;
+#endif        
         return;
     }
 
@@ -761,7 +767,9 @@ void get_analog_input_conf(void)
                     if (row[6]) analogInputConfigs[i].thresholdLow = std::stof(row[6]);
                     if (row[7]) analogInputConfigs[i].thresholdHigh = std::stof(row[7]);
                 } catch (const std::exception& e) {
+#ifdef DEBUG                     
                     std::cerr << "Float conversion error (thresholds): " << e.what() << std::endl;
+#endif                    
                 }
                 
                 // Threshold active time window
@@ -831,7 +839,9 @@ bool build_analog_buffer_strip(char* buffer)
         vec_ptr = &last_valid_vec;
     } else {
         if (last_valid_vec.empty()) {
+#ifdef DEBUG             
             std::cerr << "[Error] No data in queue and no valid fallback buffer.\n";
+#endif            
             return false;
         }
 
@@ -1306,13 +1316,17 @@ void receive_data(int serial_port_fd) {
                                 for (const auto& query : sql_query) {
                                     if (!query.empty()) {
                                         if (mysql_query(conn, query.c_str()) != 0) {
+#ifdef DEBUG                              
                                             std::cerr << "MySQL Error: " << mysql_error(conn) << std::endl;
+#endif                                            
                                         }
                                     }
                                 }
                                 mysql_close(conn);
                             } else {
+#ifdef DEBUG                                 
                                 std::cerr << "Failed to connect to database: " << mysql_error(conn) << std::endl;
+#endif                                
                                 if (conn) mysql_close(conn);
                             }
                         }
@@ -1438,20 +1452,24 @@ void receive_data(int serial_port_fd) {
                                 for (const auto& query : sql_query) {
                                     if (!query.empty()) {
                                         if (mysql_query(conn, query.c_str()) != 0) {
+#ifdef DEBUG                                             
                                             std::cerr << "MySQL Error: " << mysql_error(conn) << std::endl;
+#endif                                            
                                         }
                                     }
                                 }
                                 mysql_close(conn);
                             } else {
+#ifdef DEBUG                                 
                                 std::cerr << "Failed to connect to database: " << mysql_error(conn) << std::endl;
+#endif                                
                                 if (conn) mysql_close(conn);
                             }
                         }
                     } else {
-                        #ifdef DEBUG
+#ifdef DEBUG
                         std::cerr << "Invalid message format" << std::endl;
-                        #endif
+#endif
                     }
                     receiving = false;
                 }
@@ -1522,9 +1540,12 @@ void thread_uart_listener(void) {
  
 void update_analog_input_history() {
     MYSQL mysql;
+    
     mysql_init(&mysql);
     if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0)) {
+#ifdef DEBUG         
         std::cerr << "[MySQL Error] Connection failed: " << mysql_error(&mysql) << std::endl;
+#endif        
         return;
     }
 
@@ -1544,7 +1565,9 @@ void update_analog_input_history() {
             mysql_free_result(res);
         }
     } else {
+#ifdef DEBUG         
         std::cerr << "[MySQL Error] SELECT failed: " << mysql_error(&mysql) << std::endl;
+#endif        
         mysql_close(&mysql);
         return;
     }
@@ -1562,13 +1585,17 @@ void update_analog_input_history() {
             mysql_free_result(res);
         }
     } else {
+#ifdef DEBUG         
         std::cerr << "[MySQL Error] SELECT failed: " << mysql_error(&mysql) << std::endl;
+#endif        
         mysql_close(&mysql);
     }
     
     // Protect against invalid period values
     if (period_mins <= 0) {
+#ifdef DEBUG         
         std::cerr << "[Warning] Invalid record period (" << period_mins << "), skipping update.\n";
+#endif        
         mysql_close(&mysql);
         return;
     }
@@ -1585,8 +1612,10 @@ void update_analog_input_history() {
                    << ", NOW());";
 
         if (mysql_query(&mysql, insert_oss.str().c_str()) != 0) {
+#ifdef DEBUG             
             std::cerr << "[MySQL Error] INSERT failed: " << mysql_error(&mysql)
                       << "\nQuery: " << insert_oss.str() << std::endl;
+#endif                      
             continue;
         }
 
@@ -1597,8 +1626,10 @@ void update_analog_input_history() {
                    << " ORDER BY record_time DESC LIMIT 24) AS t);";
 
         if (mysql_query(&mysql, delete_oss.str().c_str()) != 0) {
+#ifdef DEBUG             
             std::cerr << "[MySQL Error] DELETE failed: " << mysql_error(&mysql)
                       << "\nQuery: " << delete_oss.str() << std::endl;
+#endif                      
         }
     }
 
@@ -2690,13 +2721,13 @@ void single_analog_input_to_multiple_analog_output_by_tcp(void)
                     {
                         if (valid_incoming_message(rxbuff))
                         {
-                            #ifdef DEBUG             
+#ifdef DEBUG             
                             //for (int k=0; k<10; k++) 
                             //{
                             //    dbg_printf("%x ", rxbuff[k]);
                             //}
                             //dbg_printf("\n");
-                            #endif
+#endif
                             pairai.connection = 1;
                             last_rx_activity_time = now_ms;
                             break; //Only get one, it is ok to break the loop
@@ -2820,7 +2851,7 @@ void show_certs(SSL* ssl)
 // *************************************************************************
 long get_ssl_socket(int socket_fd )
 {
-    map<int, long>::iterator it = map_ssl_socket.find(socket_fd);
+    std::map<int, long>::iterator it = map_ssl_socket.find(socket_fd);
  
     if (it != map_ssl_socket.end() )
         return it->second;
@@ -2840,7 +2871,7 @@ long get_ssl_socket(int socket_fd )
 // *************************************************************************
 void erase_ssl_socket(int socket_fd)
 {
-    map<int,long>::iterator key = map_ssl_socket.find(socket_fd);
+    std::map<int,long>::iterator key = map_ssl_socket.find(socket_fd);
     if(key != map_ssl_socket.end())
     {
           map_ssl_socket.erase(key);
@@ -2859,7 +2890,7 @@ void erase_ssl_socket(int socket_fd)
 // *************************************************************************
 void close_ssl_socket(void)
 {
-    map<int,long>::iterator it;
+    std::map<int,long>::iterator it;
     if (map_ssl_socket.empty())
          return;
     for(it = map_ssl_socket.begin(); it != map_ssl_socket.end();)
@@ -3210,7 +3241,7 @@ void single_analog_input_to_multiple_analog_output_by_ssl(void)
                     //fcntl(newsockfd, F_SETFL, fcntl(newsockfd, F_GETFL) | O_NONBLOCK);  //Set the newsockfd to no-block
                     open_sockets.push_back(newsockfd);  // 🔹 Track it
                     FD_SET (newsockfd, &active_fd_set);
-                    map_ssl_socket.insert(pair<int, long>(newsockfd, (long)ssl));
+                    map_ssl_socket.insert(std::pair<int, long>(newsockfd, (long)ssl));
                     pairai.connection = 1;
                     last_rx_activity_time = now_ms;
                 }  
@@ -3250,13 +3281,13 @@ void single_analog_input_to_multiple_analog_output_by_ssl(void)
                     {
                         dbg_printf("SSL_read wlen = %d\n",wlen);
                         valid_incoming_message(tbuffer);
-                        #ifdef DEBUG  
+#ifdef DEBUG  
                         //for ( int i=0;i<wlen;i++) 
                         //{
                         //    dbg_printf("%x ", tbuffer[i]);
                         //}
                         //dbg_printf("\n");
-                        #endif 
+#endif 
                         pairai.connection = 1;
                         last_rx_activity_time = now_ms;
                         break;    //Only get one, it is ok to break the loop

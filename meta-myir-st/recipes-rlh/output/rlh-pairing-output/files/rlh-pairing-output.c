@@ -2,9 +2,7 @@
 
 #define MAX_CLIENTS 10
 
-using namespace std;
-
-map<int,long> map_ssl_socket;
+std::map<int,long> map_ssl_socket;
 
 std::atomic<bool> pairo_changed{false};
 bool isconnectable;
@@ -950,7 +948,7 @@ void recv_sensor_status_by_tcp(void)
 //*************************************************************************
 long get_ssl_socket(int fd )
 {
-    map<int, long>::iterator it = mapSSLSocket.find(fd);
+    std::map<int, long>::iterator it = mapSSLSocket.find(fd);
     if (it != mapSSLSocket.end() )
         return it->second;
     return 0;
@@ -969,7 +967,7 @@ long get_ssl_socket(int fd )
 //*************************************************************************
 void erase_ssl_socket(int fd)
 {
-    map<int, long>::iterator key = mapSSLSocket.find(fd);
+    std::map<int, long>::iterator key = mapSSLSocket.find(fd);
     if(key != mapSSLSocket.end())
     {
         mapSSLSocket.erase(key);
@@ -990,7 +988,7 @@ void erase_ssl_socket(int fd)
 //*************************************************************************
 void close_ssl_socket(void)
 {
-    map<int, long>::iterator it;
+    std::map<int, long>::iterator it;
     if (mapSSLSocket.empty())
         return;
     for(it = mapSSLSocket.begin(); it != mapSSLSocket.end();)
@@ -1312,7 +1310,7 @@ void recv_sensor_status_by_ssl(void)
                             //last_tx_activity_time = time(NULL);
                             last_rx_activity_time = now_ms;
                             last_tx_activity_time = now_ms;
-                            mapSSLSocket.insert(pair<int, long>(newsockfd, (long)newsslfd));
+                            mapSSLSocket.insert(std::pair<int, long>(newsockfd, (long)newsslfd));
                         }  
                     }
                     else 
@@ -1348,7 +1346,7 @@ void recv_sensor_status_by_ssl(void)
                         pairo.connection = 1;
                         last_rx_activity_time = now_ms;
                         last_tx_activity_time = now_ms;
-                        mapSSLSocket.insert(pair<int, long>(newsockfd, (long)newsslfd));
+                        mapSSLSocket.insert(std::pair<int, long>(newsockfd, (long)newsslfd));
                     }  
                 } else {
                     dbg_printf("Rejected connection from %s (not in partner list)\n", inet_ntoa(client_addr.sin_addr));
