@@ -84,14 +84,18 @@ always @(posedge clk) begin
             state <= FS_READ_A;
         end
         FS_READ_A: begin
-            data[15:0] <= datai1;
-            data[47:32] <= datai2;
+            //data[15:0] <= datai1;
+            //data[47:32] <= datai2;
+            data[15:0]  <= (datai1 < 16'h00AA) ? 16'h0000 : datai1;
+            data[47:32] <= (datai2 < 16'h00AA) ? 16'h0000 : datai2;
             ab <= 2'b00;
             state <= FS_READ_B;
         end
         FS_READ_B: begin
-            data[31:16] <= datai1;
-            data[63:48] <= datai2;
+            //data[31:16] <= datai1;
+            //data[63:48] <= datai2;
+            data[31:16] <= (datai1 < 16'h00AA) ? 16'h0000 : datai1;
+            data[63:48] <= (datai2 < 16'h00AA) ? 16'h0000 : datai2;
             rd <= 2'b11;
             state <= FS_AVG;
         end

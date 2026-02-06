@@ -1,13 +1,12 @@
 |hw
-TP1 <= UART_RX.DB_MAX_OUTPUT_PORT_TYPE
-UART_RX => TP1.DATAIN
-UART_RX => uart_frame_parser:inst5.rx
+TP1 <= <GND>
 TP2 <= <GND>
 TP3 <= <GND>
 TP7 <= <GND>
 A0[0] <= dac_control:inst6.A0[0]
 A0[1] <= dac_control:inst6.A0[1]
 CLOCK => PLL:inst1.inclk0
+UART_RX => uart_frame_parser:inst5.rx
 A1[0] <= dac_control:inst6.A1[0]
 A1[1] <= dac_control:inst6.A1[1]
 D1[0] <= dac_control:inst6.odata1[0]

@@ -2475,13 +2475,11 @@ void process_analog_sources_and_update_outputs(void)
  */
  
 void update_analog_output_history() {
+    static bool firsttime = true;
     MYSQL mysql;
     
     mysql_init(&mysql);
     if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0)) {
-#ifdef DEBUG
-        std::cerr << "[MySQL Error] Connection failed: " << mysql_error(&mysql) << std::endl;
-#endif
         return;
     }
 
@@ -2501,9 +2499,6 @@ void update_analog_output_history() {
             mysql_free_result(res);
         }
     } else {
-#ifdef DEBUG
-        std::cerr << "[MySQL Error] SELECT failed: " << mysql_error(&mysql) << std::endl;
-#endif
         mysql_close(&mysql);
         return;
     }
@@ -2520,21 +2515,17 @@ void update_analog_output_history() {
             mysql_free_result(res);
         }
     } else {
-#ifdef DEBUG
-        std::cerr << "[MySQL Error] SELECT failed: " << mysql_error(&mysql) << std::endl;
-#endif
         mysql_close(&mysql);
     }
     
     // Protect against invalid period values
     if (period_mins <= 0) {
-#ifdef DEBUG        
-        std::cerr << "[Warning] Invalid record period_mins (" << period_mins << "), skipping update.\n";
-#endif        
         mysql_close(&mysql);
         return;
     }
 
+    //mysql_query(&mysql, "SELECT NOW() AS current_datetime;");
+    
     // Insert and prune history tables
     for (int i = 0; i < 4; ++i) {
         std::ostringstream insert_oss, delete_oss;
@@ -2547,12 +2538,22 @@ void update_analog_output_history() {
                    << ", NOW());";
 
         if (mysql_query(&mysql, insert_oss.str().c_str()) != 0) {
-#ifdef DEBUG
-            std::cerr << "[MySQL Error] INSERT failed: " << mysql_error(&mysql)
-                      << "\nQuery: " << insert_oss.str() << std::endl;
-#endif
             continue;
         }
+        
+        if (firsttime) {
+            // Get the ID of the newly inserted row
+            my_ulonglong last_id = mysql_insert_id(&mysql);
+            
+            // Delete the newly inserted row
+            delete_oss << "DELETE FROM " << table
+                       << " WHERE id = " << last_id << ";";
+            
+            mysql_query(&mysql, delete_oss.str().c_str());
+        }
+        
+        delete_oss.str("");
+        delete_oss.clear();
 
         // Keep only the latest 24 rows
         delete_oss << "DELETE FROM " << table
@@ -2560,13 +2561,11 @@ void update_analog_output_history() {
                    << "SELECT id FROM (SELECT id FROM " << table
                    << " ORDER BY record_time DESC LIMIT 24) AS t);";
 
-        if (mysql_query(&mysql, delete_oss.str().c_str()) != 0) {
-#ifdef DEBUG
-            std::cerr << "[MySQL Error] DELETE failed: " << mysql_error(&mysql)
-                      << "\nQuery: " << delete_oss.str() << std::endl;
-#endif
-        }
+        mysql_query(&mysql, delete_oss.str().c_str());
     }
+    
+    if (firsttime) 
+        firsttime = false;
     
     // Sleep loop with period-change detection
     constexpr int MAX_SLEEP_SECONDS = 10;

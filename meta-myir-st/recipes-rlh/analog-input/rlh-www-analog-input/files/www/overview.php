@@ -128,6 +128,7 @@ while ($row = mysqli_fetch_assoc($results2)) {
                           id="record_period"
                           class="form-control form-control-sm mr-2"
                           min="1"
+                          max="120"
                           style="width: 60px;"
                           value="<?= htmlspecialchars($period); ?>"
                           required

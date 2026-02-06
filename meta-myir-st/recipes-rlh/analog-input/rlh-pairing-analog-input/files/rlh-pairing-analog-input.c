@@ -1260,6 +1260,11 @@ void receive_data(int serial_port_fd) {
                     std::string sql_query[4];
                     float value[4] = {0.0f};
                     bool need_db = false;
+                    
+                    if (data[0] < 0x0a) data[0] = 0x0;
+                    if (data[1] < 0x0a) data[1] = 0x0;
+                    if (data[2] < 0x0a) data[2] = 0x0;
+                    if (data[3] < 0x0a) data[3] = 0x0;
 
                     if (parse_message(buf, data[0], data[1], data[2], data[3])) {
                         buf.clear();
@@ -1288,12 +1293,6 @@ void receive_data(int serial_port_fd) {
 
                                 prev[i] = data[i];
                                 need_db = true;
-
-#ifdef DEBUG
-                               // std::cout << "[Channel " << i + 1 << "] Raw: " << data[i]
-                               //           << ", Calibrated: " << value[i] << std::endl;
-                               // std::cout << "SQL: " << sql_query[i] << std::endl;
-#endif
                             }
                         }
                         first_time_receive = false;
@@ -1539,6 +1538,7 @@ void thread_uart_listener(void) {
  */
  
 void update_analog_input_history() {
+    static bool firsttime = true;
     MYSQL mysql;
     
     mysql_init(&mysql);
@@ -1571,7 +1571,6 @@ void update_analog_input_history() {
         mysql_close(&mysql);
         return;
     }
-    
     
     int period_mins = 0;  // initialize with default or fallback value
 
@@ -1618,7 +1617,20 @@ void update_analog_input_history() {
 #endif                      
             continue;
         }
-
+        
+        if (firsttime) {
+            // Get the ID of the newly inserted row
+            my_ulonglong last_id = mysql_insert_id(&mysql);
+            
+            // Delete the newly inserted row
+            delete_oss << "DELETE FROM " << table
+                       << " WHERE id = " << last_id << ";";
+            
+            mysql_query(&mysql, delete_oss.str().c_str());
+        }
+        
+        delete_oss.str("");
+        delete_oss.clear();
         // Keep only the latest 24 rows
         delete_oss << "DELETE FROM " << table
                    << " WHERE id NOT IN ("
@@ -1631,6 +1643,10 @@ void update_analog_input_history() {
                       << "\nQuery: " << delete_oss.str() << std::endl;
 #endif                      
         }
+    }
+    
+    if (firsttime) {
+        firsttime = false;
     }
 
         // Sleep loop with period-change detection

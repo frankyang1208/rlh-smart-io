@@ -796,10 +796,6 @@ https://fpgasoftware.intel.com/eula.
 	(bus)
 )
 (connector
-	(pt 640 952)
-	(pt 640 1000)
-)
-(connector
 	(text "rst_n" (rect 938 304 961 321)(font "Intel Clear" ))
 	(pt 928 320)
 	(pt 1024 320)
@@ -986,20 +982,8 @@ https://fpgasoftware.intel.com/eula.
 	(pt 640 920)
 )
 (connector
-	(pt 640 920)
-	(pt 640 952)
-)
-(connector
 	(pt 696 888)
 	(pt 640 888)
-)
-(connector
-	(pt 640 880)
-	(pt 640 888)
-)
-(connector
-	(pt 640 888)
-	(pt 640 920)
 )
 (connector
 	(text "uart_rx" (rect -46 1192 -13 1209)(font "Intel Clear" ))
@@ -1007,9 +991,24 @@ https://fpgasoftware.intel.com/eula.
 	(pt 128 1208)
 )
 (connector
-	(text "uart_rx" (rect 482 840 515 857)(font "Intel Clear" ))
-	(pt 472 856)
+	(pt 640 920)
+	(pt 640 952)
+)
+(connector
+	(pt 640 952)
+	(pt 640 1000)
+)
+(connector
+	(pt 640 856)
 	(pt 696 856)
+)
+(connector
+	(pt 640 856)
+	(pt 640 888)
+)
+(connector
+	(pt 640 888)
+	(pt 640 920)
 )
 (junction (pt 520 1352))
 (junction (pt 640 952))

@@ -3,35 +3,35 @@ Timing Analyzer Summary
 ------------------------------------------------------------
 
 Type  : Slow 1000mV 100C Model Setup 'inst1|altpll_component|auto_generated|pll1|clk[3]'
-Slack : -19.878
-TNS   : -171.139
+Slack : -18.645
+TNS   : -180.152
 
 Type  : Slow 1000mV 100C Model Setup 'inst1|altpll_component|auto_generated|pll1|clk[2]'
-Slack : 91.936
+Slack : 92.790
 TNS   : 0.000
 
 Type  : Slow 1000mV 100C Model Setup 'div256:inst6|out'
-Slack : 97.566
+Slack : 97.179
 TNS   : 0.000
 
 Type  : Slow 1000mV 100C Model Setup 'inst1|altpll_component|auto_generated|pll1|clk[0]'
-Slack : 497.470
+Slack : 497.409
 TNS   : 0.000
 
 Type  : Slow 1000mV 100C Model Hold 'inst1|altpll_component|auto_generated|pll1|clk[2]'
-Slack : 0.353
+Slack : 0.370
 TNS   : 0.000
 
 Type  : Slow 1000mV 100C Model Hold 'inst1|altpll_component|auto_generated|pll1|clk[3]'
-Slack : 0.510
-TNS   : 0.000
-
-Type  : Slow 1000mV 100C Model Hold 'div256:inst6|out'
-Slack : 0.526
+Slack : 0.511
 TNS   : 0.000
 
 Type  : Slow 1000mV 100C Model Hold 'inst1|altpll_component|auto_generated|pll1|clk[0]'
-Slack : 0.526
+Slack : 0.525
+TNS   : 0.000
+
+Type  : Slow 1000mV 100C Model Hold 'div256:inst6|out'
+Slack : 0.533
 TNS   : 0.000
 
 Type  : Slow 1000mV 100C Model Minimum Pulse Width 'inst1|altpll_component|auto_generated|pll1|clk[3]'
@@ -43,35 +43,35 @@ Slack : 4.995
 TNS   : 0.000
 
 Type  : Slow 1000mV 100C Model Minimum Pulse Width 'inst1|altpll_component|auto_generated|pll1|clk[2]'
-Slack : 49.654
+Slack : 49.647
 TNS   : 0.000
 
 Type  : Slow 1000mV 100C Model Minimum Pulse Width 'inst1|altpll_component|auto_generated|pll1|clk[0]'
-Slack : 249.668
+Slack : 249.674
 TNS   : 0.000
 
 Type  : Slow 1000mV 100C Model Minimum Pulse Width 'div256:inst6|out'
-Slack : 62499.682
+Slack : 62499.678
 TNS   : 0.000
 
 Type  : Slow 1000mV -40C Model Setup 'inst1|altpll_component|auto_generated|pll1|clk[3]'
-Slack : -18.431
-TNS   : -156.145
+Slack : -17.310
+TNS   : -155.294
 
 Type  : Slow 1000mV -40C Model Setup 'inst1|altpll_component|auto_generated|pll1|clk[2]'
-Slack : 92.315
+Slack : 93.113
 TNS   : 0.000
 
 Type  : Slow 1000mV -40C Model Setup 'div256:inst6|out'
-Slack : 97.382
+Slack : 96.981
 TNS   : 0.000
 
 Type  : Slow 1000mV -40C Model Setup 'inst1|altpll_component|auto_generated|pll1|clk[0]'
-Slack : 497.566
+Slack : 497.515
 TNS   : 0.000
 
 Type  : Slow 1000mV -40C Model Hold 'inst1|altpll_component|auto_generated|pll1|clk[2]'
-Slack : 0.488
+Slack : 0.487
 TNS   : 0.000
 
 Type  : Slow 1000mV -40C Model Hold 'inst1|altpll_component|auto_generated|pll1|clk[3]'
@@ -79,11 +79,11 @@ Slack : 0.488
 TNS   : 0.000
 
 Type  : Slow 1000mV -40C Model Hold 'inst1|altpll_component|auto_generated|pll1|clk[0]'
-Slack : 0.497
+Slack : 0.496
 TNS   : 0.000
 
 Type  : Slow 1000mV -40C Model Hold 'div256:inst6|out'
-Slack : 0.499
+Slack : 0.526
 TNS   : 0.000
 
 Type  : Slow 1000mV -40C Model Minimum Pulse Width 'inst1|altpll_component|auto_generated|pll1|clk[3]'
@@ -95,47 +95,47 @@ Slack : 4.940
 TNS   : 0.000
 
 Type  : Slow 1000mV -40C Model Minimum Pulse Width 'inst1|altpll_component|auto_generated|pll1|clk[2]'
-Slack : 49.637
+Slack : 49.613
 TNS   : 0.000
 
 Type  : Slow 1000mV -40C Model Minimum Pulse Width 'inst1|altpll_component|auto_generated|pll1|clk[0]'
-Slack : 249.665
+Slack : 249.664
 TNS   : 0.000
 
 Type  : Slow 1000mV -40C Model Minimum Pulse Width 'div256:inst6|out'
-Slack : 62499.678
+Slack : 62499.677
 TNS   : 0.000
 
 Type  : Fast 1000mV -40C Model Setup 'inst1|altpll_component|auto_generated|pll1|clk[3]'
-Slack : -7.751
-TNS   : -49.612
+Slack : -6.965
+TNS   : -44.595
 
 Type  : Fast 1000mV -40C Model Setup 'inst1|altpll_component|auto_generated|pll1|clk[2]'
-Slack : 95.509
+Slack : 95.907
 TNS   : 0.000
 
 Type  : Fast 1000mV -40C Model Setup 'div256:inst6|out'
-Slack : 98.724
+Slack : 98.520
 TNS   : 0.000
 
 Type  : Fast 1000mV -40C Model Setup 'inst1|altpll_component|auto_generated|pll1|clk[0]'
-Slack : 498.652
-TNS   : 0.000
-
-Type  : Fast 1000mV -40C Model Hold 'inst1|altpll_component|auto_generated|pll1|clk[2]'
-Slack : 0.270
+Slack : 498.611
 TNS   : 0.000
 
 Type  : Fast 1000mV -40C Model Hold 'inst1|altpll_component|auto_generated|pll1|clk[3]'
 Slack : 0.270
 TNS   : 0.000
 
-Type  : Fast 1000mV -40C Model Hold 'div256:inst6|out'
-Slack : 0.277
+Type  : Fast 1000mV -40C Model Hold 'inst1|altpll_component|auto_generated|pll1|clk[2]'
+Slack : 0.275
 TNS   : 0.000
 
 Type  : Fast 1000mV -40C Model Hold 'inst1|altpll_component|auto_generated|pll1|clk[0]'
-Slack : 0.277
+Slack : 0.276
+TNS   : 0.000
+
+Type  : Fast 1000mV -40C Model Hold 'div256:inst6|out'
+Slack : 0.279
 TNS   : 0.000
 
 Type  : Fast 1000mV -40C Model Minimum Pulse Width 'inst1|altpll_component|auto_generated|pll1|clk[3]'
@@ -155,7 +155,7 @@ Slack : 249.762
 TNS   : 0.000
 
 Type  : Fast 1000mV -40C Model Minimum Pulse Width 'div256:inst6|out'
-Slack : 62499.727
+Slack : 62499.721
 TNS   : 0.000
 
 ------------------------------------------------------------

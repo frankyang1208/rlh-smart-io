@@ -1,6 +1,0 @@
-<?xml version="1.0" ?>
-<LOG_ROOT>
-	<PROJECT NAME="hw">
-		<CBX_INST_ENTRY INSTANCE_NAME="|hw|clk:inst|PLL:b2v_inst1|altpll:altpll_component" CBX_FILE_NAME="PLL_altpll.v"/>
-	</PROJECT>
-</LOG_ROOT>

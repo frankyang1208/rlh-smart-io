@@ -209,7 +209,7 @@ https://fpgasoftware.intel.com/eula.
 )
 (pin
 	(output)
-	(rect 312 776 488 792)
+	(rect 312 784 488 800)
 	(text "OUTPUT" (rect 1 0 39 10)(font "Arial" (font_size 6)))
 	(text "TP1" (rect 90 0 108 17)(font "Intel Clear" ))
 	(pt 0 8)
@@ -222,7 +222,7 @@ https://fpgasoftware.intel.com/eula.
 		(line (pt 82 8)(pt 78 12))
 		(line (pt 78 12)(pt 82 8))
 	)
-	(annotation_block (location)(rect 584 792 656 816))
+	(annotation_block (location)(rect 584 800 656 824))
 )
 (pin
 	(output)
@@ -1093,15 +1093,15 @@ https://fpgasoftware.intel.com/eula.
 	(pt 304 752)
 )
 (connector
-	(pt 304 784)
-	(pt 312 784)
+	(pt 304 792)
+	(pt 312 792)
 )
 (connector
 	(pt 304 752)
-	(pt 304 784)
+	(pt 304 792)
 )
 (connector
-	(pt 304 784)
+	(pt 304 792)
 	(pt 304 824)
 )
 (junction (pt -80 1352))
@@ -1110,4 +1110,4 @@ https://fpgasoftware.intel.com/eula.
 (junction (pt 144 344))
 (junction (pt 304 712))
 (junction (pt 304 752))
-(junction (pt 304 784))
+(junction (pt 304 792))

@@ -36,10 +36,10 @@ else if ($page == '/analog-output-3.php') {
 else if ($page == '/analog-output-4.php') {
     $current_page = 4;
 }
-else if ($page == '/network-details.php') {
+else if ($page == '/system-pairing.php') {
     $current_page = 6;
 }
-else if ($page == '/system-pairing.php') {
+else if ($page == '/network-details.php') {
     $current_page = 9;
 }
 else if ($page == '/network-eth0.php') {
@@ -126,12 +126,10 @@ else if ($page == '/upgrade-firmware.php') {
                 <i class="fa fa-fw fa-cog"></i> Configuration
             </a>
             <ul id="rlh_config" class="list-unstyled collapse
-                                       <?php
-                                            if ($current_page > 0 && $current_page < 10) {
-                                                echo 'show'; // keep the accordion open
-                                            }
-                                       ?>
-                                       " data-parent="#accordion">
+                    <?php
+                         echo 'show'; // keep the accordion open
+                    ?>         
+                    " data-parent="#accordion">
                 <li><a href="analog-output-1.php">Analog Output 1
                     <?php
                         if ($current_page == 1) {
@@ -162,7 +160,7 @@ else if ($page == '/upgrade-firmware.php') {
                 </li>
                 <li><a href="system-pairing.php">System Pairing
                     <?php
-                        if ($current_page == 9) {
+                        if ($current_page == 6) {
                             echo ' <i class="fa fa-fw fa-check"></i>';}
                     ?>
                     </a>
@@ -178,7 +176,9 @@ else if ($page == '/upgrade-firmware.php') {
             </a>
             <ul id="rlh_admin" class="list-unstyled collapse
                                       <?php
-                                             echo 'show'; // keep the accordion open
+                                            if ($current_page > 6) {
+                                                echo 'show'; // keep the accordion open
+                                            }
                                        ?>
                                       " data-parent="#accordion">
                 <li>
@@ -187,7 +187,7 @@ else if ($page == '/upgrade-firmware.php') {
                     </a>
                     <ul id="network_config" class="list-unstyled collapse
                         <?php
-                            if ($current_page == 6 || $current_page == 10 || $current_page == 11 || $current_page == 29) {
+                            if ($current_page == 9 || $current_page == 10 || $current_page == 11 || $current_page == 29) {
                                 echo 'show'; // Keep Network sub-menu open
                             }
                         ?>
@@ -195,7 +195,7 @@ else if ($page == '/upgrade-firmware.php') {
                     
                         <li><a href="network-details.php">&nbsp;&nbsp;&nbsp;- Details 
                             <?php
-                                if ($current_page == 6) {
+                                if ($current_page == 9) {
                                     echo ' <i class="fa fa-fw fa-check"></i>';
                                 }
                             ?>

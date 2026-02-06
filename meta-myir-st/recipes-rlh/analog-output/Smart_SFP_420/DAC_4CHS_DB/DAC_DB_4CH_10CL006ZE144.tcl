@@ -15,8 +15,11 @@ set_location_assignment	PIN_87	-to LED[2]
 set_location_assignment	PIN_85	-to LED[3]
 
 
-set_location_assignment	PIN_77	-to UART_TX
-set_location_assignment	PIN_76	-to UART_RX
+#TX
+set_location_assignment	PIN_34	-to UART_TX
+set_location_assignment	PIN_33	-to UART_RX
+#set_location_assignment	PIN_77	-to UART_TX
+#set_location_assignment	PIN_76	-to UART_RX
 
 set_location_assignment	PIN_66	-to CONNECTION
 

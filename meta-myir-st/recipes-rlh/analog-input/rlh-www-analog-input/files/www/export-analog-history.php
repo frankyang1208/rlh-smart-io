@@ -58,10 +58,10 @@ function mapChannelToLabels($channel, $labels) {
 }
 
 // Build rows: time + voltages
-$ao1 = mapChannelToLabels($channels['ch1'], $timeLabels);
-$ao2 = mapChannelToLabels($channels['ch2'], $timeLabels);
-$ao3 = mapChannelToLabels($channels['ch3'], $timeLabels);
-$ao4 = mapChannelToLabels($channels['ch4'], $timeLabels);
+$ai1 = mapChannelToLabels($channels['ch1'], $timeLabels);
+$ai2 = mapChannelToLabels($channels['ch2'], $timeLabels);
+$ai3 = mapChannelToLabels($channels['ch3'], $timeLabels);
+$ai4 = mapChannelToLabels($channels['ch4'], $timeLabels);
 
 // === Output as CSV ===
 header('Content-Type: text/csv');

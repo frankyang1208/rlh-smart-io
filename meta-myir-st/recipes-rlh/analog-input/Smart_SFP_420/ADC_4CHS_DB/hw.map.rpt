@@ -1,5 +1,5 @@
 Analysis & Synthesis report for hw
-Wed Jul 30 15:09:24 2025
+Fri Feb 06 09:23:46 2026
 Quartus Prime Version 20.1.0 Build 711 06/05/2020 SJ Standard Edition
 
 
@@ -72,13 +72,13 @@ https://fpgasoftware.intel.com/eula.
 +--------------------------------------------------------------------------------------+
 ; Analysis & Synthesis Summary                                                         ;
 +------------------------------------+-------------------------------------------------+
-; Analysis & Synthesis Status        ; Successful - Wed Jul 30 15:09:24 2025           ;
+; Analysis & Synthesis Status        ; Successful - Fri Feb 06 09:23:46 2026           ;
 ; Quartus Prime Version              ; 20.1.0 Build 711 06/05/2020 SJ Standard Edition ;
 ; Revision Name                      ; hw                                              ;
 ; Top-level Entity Name              ; hw                                              ;
 ; Family                             ; Cyclone 10 LP                                   ;
-; Total logic elements               ; 936                                             ;
-;     Total combinational functions  ; 685                                             ;
+; Total logic elements               ; 944                                             ;
+;     Total combinational functions  ; 709                                             ;
 ;     Dedicated logic registers      ; 497                                             ;
 ; Total registers                    ; 497                                             ;
 ; Total pins                         ; 59                                              ;
@@ -253,16 +253,16 @@ https://fpgasoftware.intel.com/eula.
 +---------------------------------------------+-------------------------------------------------------------------------------+
 ; Resource                                    ; Usage                                                                         ;
 +---------------------------------------------+-------------------------------------------------------------------------------+
-; Estimated Total logic elements              ; 936                                                                           ;
+; Estimated Total logic elements              ; 944                                                                           ;
 ;                                             ;                                                                               ;
-; Total combinational functions               ; 685                                                                           ;
+; Total combinational functions               ; 709                                                                           ;
 ; Logic element usage by number of LUT inputs ;                                                                               ;
-;     -- 4 input functions                    ; 186                                                                           ;
-;     -- 3 input functions                    ; 278                                                                           ;
-;     -- <=2 input functions                  ; 221                                                                           ;
+;     -- 4 input functions                    ; 206                                                                           ;
+;     -- 3 input functions                    ; 280                                                                           ;
+;     -- <=2 input functions                  ; 223                                                                           ;
 ;                                             ;                                                                               ;
 ; Logic elements by mode                      ;                                                                               ;
-;     -- normal mode                          ; 377                                                                           ;
+;     -- normal mode                          ; 401                                                                           ;
 ;     -- arithmetic mode                      ; 308                                                                           ;
 ;                                             ;                                                                               ;
 ; Total registers                             ; 497                                                                           ;
@@ -279,8 +279,8 @@ https://fpgasoftware.intel.com/eula.
 ;                                             ;                                                                               ;
 ; Maximum fan-out node                        ; PLL:inst1|altpll:altpll_component|PLL_altpll1:auto_generated|wire_pll1_clk[0] ;
 ; Maximum fan-out                             ; 547                                                                           ;
-; Total fan-out                               ; 4606                                                                          ;
-; Average fan-out                             ; 3.37                                                                          ;
+; Total fan-out                               ; 4696                                                                          ;
+; Average fan-out                             ; 3.38                                                                          ;
 +---------------------------------------------+-------------------------------------------------------------------------------+
 
 
@@ -289,8 +289,8 @@ https://fpgasoftware.intel.com/eula.
 +----------------------------------------------+---------------------+---------------------------+-------------+--------------+---------+-----------+------+--------------+---------------------------------------------------------------------------------------------------------------------------------------------------+----------------------------+--------------+
 ; Compilation Hierarchy Node                   ; Combinational ALUTs ; Dedicated Logic Registers ; Memory Bits ; DSP Elements ; DSP 9x9 ; DSP 18x18 ; Pins ; Virtual Pins ; Full Hierarchy Name                                                                                                                               ; Entity Name                ; Library Name ;
 +----------------------------------------------+---------------------+---------------------------+-------------+--------------+---------+-----------+------+--------------+---------------------------------------------------------------------------------------------------------------------------------------------------+----------------------------+--------------+
-; |hw                                          ; 685 (0)             ; 497 (0)                   ; 4096        ; 0            ; 0       ; 0         ; 59   ; 0            ; |hw                                                                                                                                               ; hw                         ; work         ;
-;    |ADCControl:inst|                         ; 297 (297)           ; 238 (238)                 ; 0           ; 0            ; 0       ; 0         ; 0    ; 0            ; |hw|ADCControl:inst                                                                                                                               ; ADCControl                 ; work         ;
+; |hw                                          ; 709 (0)             ; 497 (0)                   ; 4096        ; 0            ; 0       ; 0         ; 59   ; 0            ; |hw                                                                                                                                               ; hw                         ; work         ;
+;    |ADCControl:inst|                         ; 321 (321)           ; 238 (238)                 ; 0           ; 0            ; 0       ; 0         ; 0    ; 0            ; |hw|ADCControl:inst                                                                                                                               ; ADCControl                 ; work         ;
 ;    |PLL:inst1|                               ; 0 (0)               ; 0 (0)                     ; 0           ; 0            ; 0       ; 0         ; 0    ; 0            ; |hw|PLL:inst1                                                                                                                                     ; PLL                        ; work         ;
 ;       |altpll:altpll_component|              ; 0 (0)               ; 0 (0)                     ; 0           ; 0            ; 0       ; 0         ; 0    ; 0            ; |hw|PLL:inst1|altpll:altpll_component                                                                                                             ; altpll                     ; work         ;
 ;          |PLL_altpll1:auto_generated|        ; 0 (0)               ; 0 (0)                     ; 0           ; 0            ; 0       ; 0         ; 0    ; 0            ; |hw|PLL:inst1|altpll:altpll_component|PLL_altpll1:auto_generated                                                                                  ; PLL_altpll1                ; work         ;
@@ -572,9 +572,6 @@ Encoding Type:  One-Hot
 ; uarttx_frame_sender_repeat:inst12|uarttx:uart|bit_idx[0]                                                                                                                         ; Deleted          ; Timing optimization ;
 ; uarttx_frame_sender_repeat:inst12|uarttx:uart|bit_idx[0]_OTERM15                                                                                                                 ; Retimed Register ; Timing optimization ;
 ; uarttx_frame_sender_repeat:inst12|uarttx:uart|bit_idx[0]_OTERM52                                                                                                                 ; Retimed Register ; Timing optimization ;
-; uarttx_frame_sender_repeat:inst12|uarttx:uart|bit_idx[0]~0                                                                                                                       ; Modified         ; Timing optimization ;
-; uarttx_frame_sender_repeat:inst12|uarttx:uart|bit_idx[0]~0_RTM076                                                                                                                ; Modified         ; Timing optimization ;
-; uarttx_frame_sender_repeat:inst12|uarttx:uart|bit_idx[0]~0_RTM080                                                                                                                ; Modified         ; Timing optimization ;
 ; uarttx_frame_sender_repeat:inst12|uarttx:uart|bit_idx[1]                                                                                                                         ; Deleted          ; Timing optimization ;
 ; uarttx_frame_sender_repeat:inst12|uarttx:uart|bit_idx[1]_NEW19_RTM021                                                                                                            ; Modified         ; Timing optimization ;
 ; uarttx_frame_sender_repeat:inst12|uarttx:uart|bit_idx[1]_OTERM20                                                                                                                 ; Retimed Register ; Timing optimization ;
@@ -598,6 +595,9 @@ Encoding Type:  One-Hot
 ; uarttx_frame_sender_repeat:inst12|uarttx:uart|bit_idx[3]_OTERM17                                                                                                                 ; Retimed Register ; Timing optimization ;
 ; uarttx_frame_sender_repeat:inst12|uarttx:uart|bit_idx[3]_OTERM48                                                                                                                 ; Retimed Register ; Timing optimization ;
 ; uarttx_frame_sender_repeat:inst12|uarttx:uart|bit_idx[3]_OTERM50                                                                                                                 ; Retimed Register ; Timing optimization ;
+; uarttx_frame_sender_repeat:inst12|uarttx:uart|bit_idx[3]~0                                                                                                                       ; Modified         ; Timing optimization ;
+; uarttx_frame_sender_repeat:inst12|uarttx:uart|bit_idx[3]~0_RTM076                                                                                                                ; Modified         ; Timing optimization ;
+; uarttx_frame_sender_repeat:inst12|uarttx:uart|bit_idx[3]~0_RTM080                                                                                                                ; Modified         ; Timing optimization ;
 ; uarttx_frame_sender_repeat:inst12|uarttx:uart|bit_idx~1                                                                                                                          ; Deleted          ; Timing optimization ;
 ; uarttx_frame_sender_repeat:inst12|uarttx:uart|lpm_divide:Mod0|lpm_divide_vam:auto_generated|sign_div_unsign_rlh:divider|alt_u_div_37f:divider|StageOut[25]~152                   ; Modified         ; Timing optimization ;
 ; uarttx_frame_sender_repeat:inst12|uarttx:uart|lpm_divide:Mod0|lpm_divide_vam:auto_generated|sign_div_unsign_rlh:divider|alt_u_div_37f:divider|StageOut[25]~152_OTERM32           ; Retimed Register ; Timing optimization ;
@@ -717,10 +717,10 @@ Encoding Type:  One-Hot
 +--------------------+-----------+---------------+----------------------+------------------------+------------+--------------------------------------------------------------+
 ; Multiplexer Inputs ; Bus Width ; Baseline Area ; Area if Restructured ; Saving if Restructured ; Registered ; Example Multiplexer Output                                   ;
 +--------------------+-----------+---------------+----------------------+------------------------+------------+--------------------------------------------------------------+
-; 3:1                ; 4 bits    ; 8 LEs         ; 4 LEs                ; 4 LEs                  ; Yes        ; |hw|uarttx_frame_sender_repeat:inst12|uarttx:uart|bit_idx[0] ;
+; 3:1                ; 4 bits    ; 8 LEs         ; 4 LEs                ; 4 LEs                  ; Yes        ; |hw|uarttx_frame_sender_repeat:inst12|uarttx:uart|bit_idx[3] ;
 ; 3:1                ; 4 bits    ; 8 LEs         ; 4 LEs                ; 4 LEs                  ; Yes        ; |hw|led:inst4|ledctr:inst3|led                               ;
-; 10:1               ; 8 bits    ; 48 LEs        ; 48 LEs               ; 0 LEs                  ; Yes        ; |hw|uarttx_frame_sender_repeat:inst12|current_byte[0]        ;
-; 5:1                ; 32 bits   ; 96 LEs        ; 32 LEs               ; 64 LEs                 ; Yes        ; |hw|uarttx_frame_sender_repeat:inst12|gap_counter[28]        ;
+; 10:1               ; 8 bits    ; 48 LEs        ; 48 LEs               ; 0 LEs                  ; Yes        ; |hw|uarttx_frame_sender_repeat:inst12|current_byte[1]        ;
+; 5:1                ; 32 bits   ; 96 LEs        ; 32 LEs               ; 64 LEs                 ; Yes        ; |hw|uarttx_frame_sender_repeat:inst12|gap_counter[12]        ;
 ; 3:1                ; 4 bits    ; 8 LEs         ; 8 LEs                ; 0 LEs                  ; No         ; |hw|uarttx_frame_sender_repeat:inst12|index                  ;
 ; 3:1                ; 2 bits    ; 4 LEs         ; 4 LEs                ; 0 LEs                  ; No         ; |hw|ADCControl:inst|state                                    ;
 ; 9:1                ; 3 bits    ; 18 LEs        ; 12 LEs               ; 6 LEs                  ; No         ; |hw|uarttx_frame_sender_repeat:inst12|Selector4              ;
@@ -1320,21 +1320,21 @@ Note: In order to hide this table in the UI and the text report file, please set
 ;     SCLR              ; 44                          ;
 ;     SLD               ; 4                           ;
 ;     plain             ; 121                         ;
-; cycloneiii_lcell_comb ; 691                         ;
+; cycloneiii_lcell_comb ; 715                         ;
 ;     arith             ; 308                         ;
 ;         2 data inputs ; 75                          ;
 ;         3 data inputs ; 233                         ;
-;     normal            ; 383                         ;
+;     normal            ; 407                         ;
 ;         0 data inputs ; 13                          ;
 ;         1 data inputs ; 27                          ;
-;         2 data inputs ; 112                         ;
-;         3 data inputs ; 45                          ;
-;         4 data inputs ; 186                         ;
+;         2 data inputs ; 114                         ;
+;         3 data inputs ; 47                          ;
+;         4 data inputs ; 206                         ;
 ; cycloneiii_pll        ; 1                           ;
 ; cycloneiii_ram_block  ; 64                          ;
 ;                       ;                             ;
 ; Max LUT depth         ; 24.40                       ;
-; Average LUT depth     ; 5.31                        ;
+; Average LUT depth     ; 5.35                        ;
 +-----------------------+-----------------------------+
 
 
@@ -1353,7 +1353,7 @@ Note: In order to hide this table in the UI and the text report file, please set
 Info: *******************************************************************
 Info: Running Quartus Prime Analysis & Synthesis
     Info: Version 20.1.0 Build 711 06/05/2020 SJ Standard Edition
-    Info: Processing started: Wed Jul 30 15:09:10 2025
+    Info: Processing started: Fri Feb 06 09:23:32 2026
 Info: Command: quartus_map --read_settings_files=on --write_settings_files=off hw -c hw
 Warning (18236): Number of processors has not been specified which may cause overloading on shared machines.  Set the global assignment NUM_PARALLEL_PROCESSORS in your QSF to an appropriate value for best performance.
 Info (20030): Parallel compilation is enabled and will use 4 of the 4 processors detected
@@ -1568,17 +1568,17 @@ Warning (21074): Design contains 3 input pin(s) that do not drive logic
     Warning (15610): No output dependent on input pin "EOC[1]"
     Warning (15610): No output dependent on input pin "EOC[0]"
     Warning (15610): No output dependent on input pin "CONNECTION"
-Info (21057): Implemented 1077 device resources after synthesis - the final resource count might be different
+Info (21057): Implemented 1101 device resources after synthesis - the final resource count might be different
     Info (21058): Implemented 38 input pins
     Info (21059): Implemented 21 output pins
-    Info (21061): Implemented 953 logic cells
+    Info (21061): Implemented 977 logic cells
     Info (21064): Implemented 64 RAM segments
     Info (21065): Implemented 1 PLLs
 Info: Quartus Prime Analysis & Synthesis was successful. 0 errors, 13 warnings
     Info: Peak virtual memory: 4809 megabytes
-    Info: Processing ended: Wed Jul 30 15:09:24 2025
+    Info: Processing ended: Fri Feb 06 09:23:46 2026
     Info: Elapsed time: 00:00:14
-    Info: Total CPU time (on all processors): 00:00:30
+    Info: Total CPU time (on all processors): 00:00:26
 
 
 +------------------------------------------+

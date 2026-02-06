@@ -126,6 +126,7 @@ require '_assets/includes/head-include.php';
                           id="record_period"
                           class="form-control form-control-sm mr-2"
                           min="1"
+                          max="120"
                           style="width: 60px;"
                           value="<?= htmlspecialchars($period); ?>"
                           required
