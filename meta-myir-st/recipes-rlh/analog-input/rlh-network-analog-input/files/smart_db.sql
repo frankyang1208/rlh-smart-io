@@ -78,10 +78,10 @@ CREATE TABLE `analog_input` (
 LOCK TABLES `analog_input` WRITE;
 /*!40000 ALTER TABLE `analog_input` DISABLE KEYS */;
 INSERT INTO `analog_input` VALUES
-(1,'Input 1','Sensor 1 description',1,0,0,4,20,'00:00:00','23:59:59',7053,35219,84,0,0.041184),
-(2,'Input 2','Sensor 2 description',1,0,0,10,150,'01:00:00','22:30:00',100,1200,0,0,0),
-(3,'Input 3','Sensor 3 description',1,0,0,5,200,'02:00:00','21:00:00',200,1500,20,0,0.012207),
-(4,'Input 4','Sensor 4 description',1,0,0,20,250,'03:00:00','20:00:00',7185,35680,140,0,0.044218);
+(1,'Input 1','Sensor 1 description',1,0,0,0,0,'00:00:00','23:59:59',0,0,0,0,0.0),
+(2,'Input 2','Sensor 2 description',1,0,0,0,0,'01:00:00','22:30:00',0,0,0,0,0.0),
+(3,'Input 3','Sensor 3 description',1,0,0,0,0,'02:00:00','21:00:00',0,0,0,0,0.0),
+(4,'Input 4','Sensor 4 description',1,0,0,0,0,'03:00:00','20:00:00',0,0,0,0,0.0);
 /*!40000 ALTER TABLE `analog_input` ENABLE KEYS */;
 UNLOCK TABLES;
 

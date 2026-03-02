@@ -115,8 +115,7 @@ struct termios2 {
 /* ============================================================
  *  Debug Macros
  * ============================================================ */
-//#define DEBUG
-
+// #define DEBUG
 #ifdef DEBUG
 #define dbg_printf(fmt, ...)  std::printf(fmt, ##__VA_ARGS__)
 #define dbg_perror(msg)       std::perror(msg)

@@ -2,7 +2,7 @@
 
 #define MAX_CLIENTS 10
 
-std::map<int,long> map_ssl_socket;
+// std::map<int,long> map_ssl_socket;
 
 std::atomic<bool> pairo_changed{false};
 bool isconnectable;
@@ -195,7 +195,7 @@ void alarm_log_email_connection(void)
     static unsigned char pre_connection_status = 0;
     unsigned char email_notification_on = 0;
     
-    if (pre_connection_status ^ pairo.connection == 0 )
+    if ((pre_connection_status ^ pairo.connection) == 0 )
         return;
     
     pre_connection_status = pairo.connection;
@@ -220,7 +220,7 @@ void alarm_log_email_connection(void)
     if (pairo.alarm) 
     {
         gpio_set_level(gpio_alarm_s[0], pairo.connection == 0 ? 1 : 0);
-        snprintf(subject, sizeof(subject), "The connection is %s", pairo.connection ? "On" : "Off");
+        snprintf(subject, sizeof(subject), "The system pairing connection is %s", pairo.connection ? "On" : "Off");
         
         //log it
         snprintf(s, sizeof(s), "insert into `event_log`(`log_text`) values('%s');", subject);

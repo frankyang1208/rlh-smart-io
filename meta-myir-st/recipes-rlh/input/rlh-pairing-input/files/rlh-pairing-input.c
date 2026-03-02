@@ -496,7 +496,7 @@ void record_connection(void)
     static unsigned char pre_connection_status = 0;
     unsigned char email_notification_on = 0;
     
-    if (pre_connection_status ^ pairi.connection == 0 )
+    if ((pre_connection_status ^ pairi.connection) == 0 )
         return;
     
     pre_connection_status = pairi.connection;

@@ -1,13 +1,14 @@
 SUMMARY = "Using Systemd-network to set static ip"
 
 DESCRIPTION = "Using Systemd-network to set static ip"
-LICENSE = "MIT"
-LIC_FILES_CHKSUM = "file://${COMMON_LICENSE_DIR}/MIT;md5=0835ade698e0bcf8506ecda2f7b4f302"
+#LICENSE = "MIT"
+#LIC_FILES_CHKSUM = "file://${COMMON_LICENSE_DIR}/MIT;md5=0835ade698e0bcf8506ecda2f7b4f302"
+
+LICENSE = "CLOSED"
 PV = "0.1"
 PR = "v1"
 
 SRC_URI = " \
-        file://licenses/GPL-2 \
         file://10-eth0.network  \
 	file://10-eth1.network  \
         file://hostname  \

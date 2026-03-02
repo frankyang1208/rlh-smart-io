@@ -343,6 +343,9 @@ int init_app(void)
     MYSQL_RES   *res;
     MYSQL_ROW   row;
     
+    int data[4]  = {0x00};
+    float value[4] = {0.0};
+    
     get_pair_conf();
     get_analog_input_conf();
     //gpio_init();
@@ -358,6 +361,22 @@ int init_app(void)
         mysql_close(&mysql);  //close mysql connection
         return -1;
     }
+    
+    /* i = 1 ~ 4  → array index 0 ~ 3 */
+    for (i = 0; i < 4; i++)
+    {
+        std::string sql =
+            "UPDATE analog_input SET real_value=" +
+            std::to_string(data[i]) +
+            ", decimal_value=" +
+            std::to_string(value[i]) +
+            " WHERE id=" +
+            std::to_string(i + 1) + ";";
+
+        mysql_query(&mysql, sql.c_str());
+    }
+    
+    
     mysql_query(&mysql, "update pair_i set connection = 0;");
     mysql_close(&mysql);  //close mysql connection
     
@@ -998,8 +1017,8 @@ void scan_and_update_speeds(void)
         else if (speed == 10 && duplex == DUPLEX_HALF) value = 1;
         else if (speed == SPEED_UNKNOWN) value = 6;
 
-        dbg_printf("[DEBUG] Mapped speed value = %d, previous value = %d\n",
-               value, prev_values[i]);
+        //dbg_printf("[DEBUG] Mapped speed value = %d, previous value = %d\n",
+        //       value, prev_values[i]);
 
         if (prev_values[i] != value) {
             char query[256];
@@ -1007,14 +1026,14 @@ void scan_and_update_speeds(void)
                      "UPDATE network SET speed=%d WHERE id=%d", value, id);
 
             if (mysql_query(&mysql, query)) {
-                dbg_printf(stderr, "[ERROR] MySQL query failed: %s\n", mysql_error(&mysql));
+               // dbg_printf(stderr, "[ERROR] MySQL query failed: %s\n", mysql_error(&mysql));
             } else {
-                dbg_printf("[INFO] Updated DB for %s (id=%d) to %d\n", ifname, id, value);
+               // dbg_printf("[INFO] Updated DB for %s (id=%d) to %d\n", ifname, id, value);
             }
 
             prev_values[i] = value;
         } else {
-            dbg_printf("[DEBUG] No change in speed for %s, DB not updated\n", ifname);
+            //dbg_printf("[DEBUG] No change in speed for %s, DB not updated\n", ifname);
         }
 
         dbg_printf("--------------------------------------------------\n");
@@ -1192,12 +1211,17 @@ void receive_data(int serial_port_fd) {
     constexpr uint8_t END_BYTE = 0x1C;
     constexpr size_t FRAME_SIZE = 10;
     const int CHANGE_THRESHOLD = 160;
-    static bool first_time_receive = true;
+    //static bool first_time_receive = true;
+    
+    static time_t last_db_save_time = 0;
+    const int DB_SAVE_INTERVAL_SEC = 120;
 
     uint16_t prev[4] = {0}; // d1a, d2a, d3a, d4a
     uint8_t read_buffer[10];
 
     bool receiving = false;
+    
+    static float value[4] = {0.0f};
 
     buf.reserve(FRAME_SIZE);  // Optimize memory allocation
     
@@ -1240,49 +1264,49 @@ void receive_data(int serial_port_fd) {
                     buf.push_back(byte);
                     receiving = true;
 #ifdef DEBUG
-                    //std::cout << "Start byte received, begin new frame" << std::endl;
+                    std::cout << "Start byte received, begin new frame" << std::endl;
 #endif
                 }
             } else {
                 buf.push_back(byte);
 #ifdef DEBUG
-                //std::cout << "Appending byte to frame: 0x" << std::hex << int(byte) << std::dec << std::endl;
+               // std::cout << "Appending byte to frame: 0x" << std::hex << int(byte) << std::dec << std::endl;
 #endif
 
                 if (buf.size() == FRAME_SIZE && byte == END_BYTE) {
 #ifdef DEBUG
-                    //std::cout << "Complete frame received: ";
-                    //for (auto b : buf)
-                    //    std::cout << std::hex << std::setw(2) << std::setfill('0') << int(b) << " ";
-                    //std::cout << std::dec << std::endl;
+                    std::cout << "Complete frame received: ";
+                    for (auto b : buf)
+                        std::cout << std::hex << std::setw(2) << std::setfill('0') << int(b) << " ";
+                    std::cout << std::dec << std::endl;
 #endif
                     uint16_t data[4];
                     std::string sql_query[4];
-                    float value[4] = {0.0f};
+                    //float value[4] = {0.0f};
                     bool need_db = false;
                     
-                    if (data[0] < 0x0a) data[0] = 0x0;
-                    if (data[1] < 0x0a) data[1] = 0x0;
-                    if (data[2] < 0x0a) data[2] = 0x0;
-                    if (data[3] < 0x0a) data[3] = 0x0;
-
                     if (parse_message(buf, data[0], data[1], data[2], data[3])) {
+                        dbg_printf("data[0] = %x,  data[1] = %x, data[2] = %x, data[3] = %x\n", data[0], data[1], data[2], data[3]);
+                        time_t now = time(nullptr);
+                        bool force_db_save = (last_db_save_time == 0) || (difftime(now, last_db_save_time) >= DB_SAVE_INTERVAL_SEC);
+
                         buf.clear();
+                        
                         for (int i = 0; i < 4; ++i) {
-                            if ((std::abs(static_cast<int>(data[i]) - static_cast<int>(prev[i])) > CHANGE_THRESHOLD) || first_time_receive) {
+                            if ((std::abs(static_cast<int>(data[i]) - static_cast<int>(prev[i])) > CHANGE_THRESHOLD) || force_db_save) {
                                 const auto& config = analogInputConfigs[i];
 
                                 if (device_type == 0) {
                                     if (config.enableCalibration == 1) {
                                         value[i] = computeCalibratedValue(data[i], config.calibrationMin, config.calibrationMax, 4.0f, 20.0f);
                                     } else {
-                                        value[i] = 20.0f * static_cast<float>(data[i]) / 0x7FFF;
+                                        value[i] = 20.0f * static_cast<float>(data[i]) / 32767.0;
                                     }
                                 } else if (device_type == 1) {
                                     if (config.enableCalibration == 1) {
                                         value[i] = computeCalibratedValue(data[i], config.calibrationMin, config.calibrationMax, 0.0f, 10.0f);
                                     } else {
-                                        value[i] = 10.0f * static_cast<float>(data[i]) / 0x7FFF;
+                                        value[i] = 10.0f * static_cast<float>(data[i]) / 32767.0;
                                     }
                                 }
 
@@ -1295,16 +1319,17 @@ void receive_data(int serial_port_fd) {
                                 need_db = true;
                             }
                         }
-                        first_time_receive = false;
+                        
                         if (need_db) {
+                            last_db_save_time = now;
                             dbg_printf("value[0] = %f,  value[1] = %f, value[2] = %f, value[3] = %f\n", value[0], value[1], value[2], value[3]);
                             std::vector<uint8_t> formatted = format_values_as_fixed_vector(value);
 #ifdef DEBUG
-                            //std::cout << "Formatted values pushed to FPGA DAC queue." << std::endl;
-                            //for (int i = 0; i < 4; ++i) {
-                            //    std::string str(formatted.begin() + i * 6, formatted.begin() + (i + 1) * 6);
-                            //    std::cout << "  [ch" << (i + 1) << "] " << str << "\n";
-                            //}
+                            std::cout << "Formatted values pushed to FPGA DAC queue." << std::endl;
+                            for (int i = 0; i < 4; ++i) {
+                                std::string str(formatted.begin() + i * 6, formatted.begin() + (i + 1) * 6);
+                                std::cout << "  [ch" << (i + 1) << "] " << str << "\n";
+                            }
 #endif
                             fpgaToDacQueue.push(formatted);
                             MYSQL *conn = mysql_init(NULL);

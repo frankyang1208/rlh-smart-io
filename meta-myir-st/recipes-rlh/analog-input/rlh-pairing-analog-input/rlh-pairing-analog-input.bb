@@ -1,8 +1,10 @@
 SUMMARY = "RLH Input Connection Application"
 DESCRIPTION = "RLH Input Connection Application, it will connect to the Output device with TCP/TCP-SSL, also it will work as a server which can connect 1 or more output"
 
-LICENSE = "MIT"
-LIC_FILES_CHKSUM = "file://${COMMON_LICENSE_DIR}/MIT;md5=0835ade698e0bcf8506ecda2f7b4f302"
+#LICENSE = "MIT"
+#LIC_FILES_CHKSUM = "file://${COMMON_LICENSE_DIR}/MIT;md5=0835ade698e0bcf8506ecda2f7b4f302"
+
+LICENSE = "CLOSED"
 
 
 SRC_URI = " \
@@ -36,8 +38,6 @@ do_install (){
         install -d ${D}${systemd_system_unitdir}
         install -m 0644 ${S}/rlh-pairing-analog-input.service  ${D}${systemd_system_unitdir}
 }
-
-
 
 SYSTEMD_PACKAGES = "${PN}"
 INITSCRIPT_PACKAGES = "${PN}"

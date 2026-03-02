@@ -218,7 +218,7 @@ void alarm_monitor_connection(void)
         gpio_set_level(gpio_alarm_s[0], pairo.connection == 0 ? 1 : 0);
 
         // Compose subject and log text
-        snprintf(subject, sizeof(subject), "The connection is %s", pairo.connection ? "On" : "Off");
+        snprintf(subject, sizeof(subject), "The system pairing connection is %s", pairo.connection ? "On" : "Off");
 
         // Log the event in `event_log`
         snprintf(query, sizeof(query), "INSERT INTO event_log(log_text) VALUES('%s');", subject);

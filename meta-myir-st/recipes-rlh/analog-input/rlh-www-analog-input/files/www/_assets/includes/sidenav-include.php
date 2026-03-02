@@ -2,112 +2,59 @@
 // start session
 session_start();
 $current_user = $_SESSION['id']; // we need to know who the user is to see if they are blocked from specific menu items below
-// Read firmware version from /var/version
-$firmware_version = 'Unknown'; // default fallback
-if (file_exists('/var/version')) {
-    $version_content = file_get_contents('/var/version');
-    if ($version_content !== false) {
-        $full_version = trim($version_content);
-        
-        // Extract YYYYMMDDHHMM timestamp from the version string
-        if (preg_match('/(\d{12})/', $full_version, $matches)) {
-            $firmware_version = $matches[1]; // Get just the timestamp
-        } else {
-            // If no timestamp found, use the full version as fallback
-            $firmware_version = $full_version;
-        }
+
+// -----------------------------
+// Firmware Version Detection
+// -----------------------------
+$firmware_version = 'Unknown';
+
+if (is_readable('/var/version')) {
+    $version_content = trim(file_get_contents('/var/version'));
+
+    if ($version_content !== false && preg_match('/(\d{12})/', $version_content, $matches)) {
+        $firmware_version = $matches[1];
+    } elseif (!empty($version_content)) {
+        $firmware_version = $version_content;
     }
 }
-?>
 
-<?php
-// get the page we're on
-$page = $_SERVER['REQUEST_URI'];
-$current_page = 0;
-if ($page == '/analog-input-1.php') {
-    $current_page = 1;
-}
-else if ($page == '/analog-input-2.php') {
-    $current_page = 2;
-}
-else if ($page == '/analog-input-3.php') {
-    $current_page = 3;
-}
-else if ($page == '/analog-input-4.php') {
-    $current_page = 4;
-}
-else if ($page == '/system-pairing.php') {
-    $current_page = 9;
-}
-else if ($page == '/network-eth0.php') {
-    $current_page = 10;
-}
-else if ($page == '/network-eth1.php') {
-    $current_page = 11;
-}
-else if ($page == '/network-details.php') {
-    $current_page = 30;
-}
-else if ($page == '/web.php') {
-    $current_page = 12;
-}
-else if ($page == '/date-time.php') {
-    $current_page = 13;
-}
-else if ($page == '/user.php') {
-    $current_page = 14;
-}
-else if ($page == '/email-notifications.php') {
-    $current_page = 15;
-}
-else if ($page == '/modbus-tcp.php') {
-    $current_page = 16;
-}
-else if ($page == '/dnp.php') {
-    $current_page = 17;
-}
-else if ($page == '/snmp-port.php') {
-    $current_page = 18;
-}
-else if ($page == '/snmp-v2-config.php') {
-    $current_page = 19;
-}
-else if ($page == '/snmp-v3-user-config.php') {
-    $current_page = 20;
-}
-else if ($page == '/snmp-view-config.php') {
-    $current_page = 21;
-}
-else if ($page == '/snmp-traps.php') {
-    $current_page = 22;
-}
-else if ($page == '/radius.php') {
-    $current_page = 23;
-}
-else if ($page == '/certificates.php') {
-    $current_page = 25;
-}
-else if ($page == '/configuration.php') {
-    $current_page = 26;
-}
-else if ($page == '/restart.php') {
-    $current_page = 27;
-}
-else if ($page == '/access-control.php') {
-    $current_page = 28;
-}
-else if ($page == '/network-hostname.php') {
-    $current_page = 29;
-}
-else if ($page == '/mqtt-pub.php') {
-    $current_page = 31;
-}
-else if ($page == '/mqtt-broker.php') {
-    $current_page = 32;
-}
-else if ($page == '/upgrade-firmware.php') {
-    $current_page = 33;
-}
+// -----------------------------
+// Current Page Detection
+// -----------------------------
+$current_file = basename(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH));
+
+$page_map = [
+    'analog-input-1.php'       => 1,
+    'analog-input-2.php'       => 2,
+    'analog-input-3.php'       => 3,
+    'analog-input-4.php'       => 4,
+    'system-pairing.php'       => 9,
+    'network-eth0.php'         => 10,
+    'network-eth1.php'         => 11,
+    'web.php'                  => 12,
+    'date-time.php'            => 13,
+    'user.php'                 => 14,
+    'email-notifications.php'  => 15,
+    'modbus-tcp.php'           => 16,
+    'dnp.php'                  => 17,
+    'snmp-port.php'            => 18,
+    'snmp-v2-config.php'       => 19,
+    'snmp-v3-user-config.php'  => 20,
+    'snmp-view-config.php'     => 21,
+    'snmp-traps.php'           => 22,
+    'radius.php'               => 23,
+    'certificates.php'         => 25,
+    'configuration.php'        => 26,
+    'restart.php'              => 27,
+    'access-control.php'       => 28,
+    'network-hostname.php'     => 29,
+    'network-details.php'      => 30,
+    'mqtt-pub.php'             => 31,
+    'mqtt-broker.php'          => 32,
+    'upgrade-firmware.php'     => 33
+];
+
+$current_page = $page_map[$current_file] ?? 0;
 ?>
 
 <div id="accordion" class="sidebar sidebar-dark bg-dark">
@@ -271,7 +218,7 @@ else if ($page == '/upgrade-firmware.php') {
                     </ul>
                 </li>
                 
-                <li><a href="date-time.php">Date &amp; Time
+                <li><a href="date-time.php"><i class="fa fa-fw fa-clock"></i> Date &amp; Time
                     <?php
                         if ($current_page == 13) {
                             echo ' <i class="fa fa-fw fa-check"></i>';}
@@ -279,7 +226,7 @@ else if ($page == '/upgrade-firmware.php') {
                     </a>
                 </li>
                 
-                <li><a href="email-notifications.php">Email Notifications
+                <li><a href="email-notifications.php"><i class="fa fa-fw fa-envelope"></i> Email Notifications
                     <?php
                         if ($current_page == 15) {
                             echo ' <i class="fa fa-fw fa-check"></i>';}
@@ -290,7 +237,7 @@ else if ($page == '/upgrade-firmware.php') {
                 <!-- MQTT Collapsible Section Start -->
                 <li>
                     <a href="#mqtt_config" data-toggle="collapse">
-                        <i class="fa fa-fw fa-microchip"></i> MQTT
+                        <i class="fa fa-fw fa-project-diagram"></i> MQTT
                     </a>
                     <ul id="mqtt_config" class="list-unstyled collapse
                         <?php
@@ -317,14 +264,14 @@ else if ($page == '/upgrade-firmware.php') {
                     </ul>
                 </li>
                 <!-- MQTT Collapsible Section End -->
-                <li><a href="modbus-tcp.php">Modbus TCP
+                <li><a href="modbus-tcp.php"><i class="fa fa-fw fa-plug"></i>Modbus TCP
                     <?php
                         if ($current_page == 16) {
                             echo ' <i class="fa fa-fw fa-check"></i>';}
                     ?>
                     </a>
                 </li>
-                <li><a href="dnp.php">DNP TCP
+                <li><a href="dnp.php"><i class="fa fa-fw fa-bolt"></i>DNP TCP
                     <?php
                         if ($current_page == 17) {
                             echo ' <i class="fa fa-fw fa-check"></i>';}
@@ -387,7 +334,7 @@ else if ($page == '/upgrade-firmware.php') {
                     </ul>
                 </li>
 
-                <li><a href="certificates.php">Certificates
+                <li><a href="certificates.php"><i class="fa fa-fw fa-certificate"></i>Certificates
                     <?php
                         if ($current_page == 25) {
                             echo ' <i class="fa fa-fw fa-check"></i>';}
