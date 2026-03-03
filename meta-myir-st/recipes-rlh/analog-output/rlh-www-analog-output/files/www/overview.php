@@ -47,14 +47,13 @@ $results2 = $con->query($sql2);
 
 $result_array = [];
 while ($row = $results2->fetch_assoc()) {
-    // Add threshold and alert settings to the result array
     $result_array[] = [
         'id' => $row['id'],
         'name' => $row['name'],
         'note' => $row['note'],
-        'calibration' => $row['calibration'],
-        'offset_check' => $row['offset_check'],
-        'gain_check' => $row['gain_check'],
+        'calibration' => $row['calibration'] ?? 0,
+        'offset_check' => $row['offset_check'] ?? 0,
+        'gain_check' => $row['gain_check'] ?? 0,
         'email' => $row['email'] ?? 0,
         'trap' => $row['trap'] ?? 0,
         'threshold_low' => $row['threshold_low'] ?? '',
@@ -150,17 +149,22 @@ require '_assets/includes/head-include.php';
 }
 
 .threshold-low {
-    color: #dc3545;
+    color: #ffc107;
     font-weight: bold;
 }
 
 .threshold-high {
-    color: #dc3545;
+    color: #ffc107;
     font-weight: bold;
 }
 
 .threshold-normal {
     color: #28a745;
+    font-weight: bold;
+}
+
+.threshold-invalid {
+    color: #dc3545;
     font-weight: bold;
 }
 
@@ -207,6 +211,12 @@ require '_assets/includes/head-include.php';
     background-color: #ffe6e6;
 }
 
+.unit-label.warning {
+    color: #ffc107;
+    font-weight: bold;
+    background-color: #fff3cd;
+}
+
 .current-value {
     font-size: 1.4em;
     font-weight: bold;
@@ -215,6 +225,10 @@ require '_assets/includes/head-include.php';
 
 .unit-label.alarm .current-value {
     color: #dc3545;
+}
+
+.unit-label.warning .current-value {
+    color: #ffc107;
 }
 
 .default-badge {
@@ -226,6 +240,22 @@ require '_assets/includes/head-include.php';
     border-radius: 3px;
     margin-left: 5px;
     font-weight: normal;
+}
+
+/* Table value highlighting */
+.value-up {
+    background-color: #d4edda !important;
+    font-weight: bold;
+}
+
+.value-down {
+    background-color: #f8d7da !important;
+    font-weight: bold;
+}
+
+/* Display toggle */
+.display-toggle {
+    min-width: 150px;
 }
 
 /* Adjust content padding */
@@ -243,11 +273,17 @@ require '_assets/includes/head-include.php';
 <div class="d-flex">
     <?php require '_assets/includes/sidenav-include.php'; ?>
     <div class="content p-4">
-        <!-- Analog Output Gauges (Styled as Card) -->
+        <!-- Analog Output Display (Table or Gauges) -->
         <div class="mb-4">
             <div class="card">
                 <div class="card-header bg-white font-weight-bold d-flex justify-content-between align-items-center">
-                    Analog Output Values
+                    <div class="d-flex align-items-center">
+                       <!-- <span class="mr-3">Analog Output Values</span> -->
+                        <select id="displayMode" class="form-control form-control-sm display-toggle" onchange="toggleDisplayMode()">
+                            <option value="gauge" selected>Gauge Display</option>
+                            <option value="table">Table Display</option>
+                        </select>
+                    </div>
                     <form class="form-inline">
                         <label for="updateInterval" class="mb-0 mr-2">Refresh Interval (ms):</label>
                         <input type="number" id="updateInterval" class="form-control form-control-sm mr-2" min="100" value="1000">
@@ -255,9 +291,43 @@ require '_assets/includes/head-include.php';
                     </form>
                 </div>
                 <div class="card-body">
-                    <div id="gaugeContainer" class="gauge-container">
-                        <!-- Gauges will be dynamically inserted here -->
+                    <!-- Table Display -->
+                    <div id="tableDisplay" class="table-responsive" style="display: none;">
+                        <table class="table table-striped mb-0">
+                            <thead class="bg-dark text-light">
+                                <tr>
+                                    <th>No.</th>
+                                    <th>Adjusted</th>
+                                    <th>Output Value</th>
+                                    <th>Source Value</th>
+                                    <th>Name</th>
+                                    <th>Description</th>
+                                    <th>Alert Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <?php foreach ($result_array as $index => $row): ?>
+                                <tr>
+                                    <th scope="row"><?= $index + 1 ?></th>
+                                    <td><?= ($row['calibration'] == 1 || $row['offset_check'] == 1 || $row['gain_check'] == 1) ? 'Yes' : 'No' ?></td>
+                                    <td id="act_<?= htmlspecialchars($row['id']) ?>"></td>
+                                    <td id="set_<?= htmlspecialchars($row['id']) ?>"></td>
+                                    <td><?= htmlspecialchars($row['name']) ?></td>
+                                    <td><?= htmlspecialchars($row['note']) ?></td>
+                                    <td id="alert_status_<?= htmlspecialchars($row['id']) ?>"></td>
+                                </tr>
+                                <?php endforeach; ?>
+                            </tbody>
+                        </table>
                     </div>
+                    
+                    <!-- Gauge Display -->
+                    <div id="gaugeDisplay">
+                        <div id="gaugeContainer" class="gauge-container">
+                            <!-- Gauges will be dynamically inserted here -->
+                        </div>
+                    </div>
+                    
                     <div id="analogConfigData" style="display: none;"><?= htmlspecialchars(json_encode($result_array)) ?></div>
                 </div>
             </div>
@@ -277,7 +347,6 @@ require '_assets/includes/head-include.php';
                           id="record_period"
                           class="form-control form-control-sm mr-2"
                           min="1"
-                          max="120"
                           style="width: 60px;"
                           value="<?= htmlspecialchars($period); ?>"
                           required
@@ -372,14 +441,12 @@ require '_assets/includes/head-include.php';
 const deviceType = <?= json_encode((int)$device_type) ?>;
 const analogConfig = <?= json_encode($result_array) ?>;
 const gauges = {};
-
-// Track current max values per gauge for dynamic adjustment
 const gaugeMaxValues = {};
+const previousValues = {};
 
 // Function to get threshold values based on device type and alert settings
 function getThresholdValues(config) {
     const hasAlert = (config.email == 1 || config.trap == 1);
-    const maxValue = deviceType === 0 ? 20 : 10;
     
     let low, high;
     let isDefault = false;
@@ -389,14 +456,12 @@ function getThresholdValues(config) {
         low = parseFloat(config.threshold_low);
         high = parseFloat(config.threshold_high);
     } else {
-        // Use default warning zones
+        // Use default ranges based on device type
         isDefault = true;
         if (deviceType === 0) {
-            // Current mode: 4-20mA warning zone (below 4mA or above 20mA)
             low = 4;
             high = 18;
         } else {
-            // Voltage mode: 1-9V warning zone (below 1V or above 9V)
             low = 1;
             high = 9;
         }
@@ -406,7 +471,8 @@ function getThresholdValues(config) {
 }
 
 // Helper function to create/update gauge
-function createGauge(channelId, canvas, maxValue, low, high) {
+function createGauge(channelId, canvas, maxValue, config) {
+    const { low, high, isDefault, hasAlert } = config;
     const unit = deviceType === 0 ? 'mA' : 'V';
     
     // Generate labels based on device type and current max value
@@ -448,15 +514,37 @@ function createGauge(channelId, canvas, maxValue, low, high) {
         .sort((a, b) => a - b)
         .map(val => Math.round(val)); // Ensure all labels are integers
     
-    // Create zones based on thresholds (scaled to maxValue)
-    const lowScaled = Math.min(low, maxValue);
-    const highScaled = Math.min(high, maxValue);
+    // Create zones based on device type and alert settings
+    let staticZones;
     
-    const staticZones = [
-        {strokeStyle: "#dc3545", min: 0, max: lowScaled}, // Red zone for low warning
-        {strokeStyle: "#28a745", min: lowScaled, max: highScaled}, // Green zone for normal range
-        {strokeStyle: "#dc3545", min: highScaled, max: maxValue} // Red zone for high warning
-    ];
+    if (!hasAlert) {
+        // No alerts - use fixed color zones based on device type
+        if (deviceType === 0) {
+            // 4-20mA model zones
+            staticZones = [
+                {strokeStyle: "#dc3545", min: 0, max: 4},        // Red: 0-3.999mA (invalid)
+                {strokeStyle: "#ffc107", min: 4, max: 6},        // Yellow: 4-5.999mA (low margin)
+                {strokeStyle: "#28a745", min: 6, max: 18},       // Green: 6-18mA (normal)
+                {strokeStyle: "#ffc107", min: 18, max: 20},      // Yellow: 18.001-20mA (high margin)
+                {strokeStyle: "#dc3545", min: 20, max: maxValue} // Red: 20.001mA+ (invalid)
+            ];
+        } else {
+            // 0-10V model zones
+            staticZones = [
+                {strokeStyle: "#ffc107", min: 0, max: 1},        // Yellow: 0-0.999V (low margin)
+                {strokeStyle: "#28a745", min: 1, max: 9},        // Green: 1-9V (normal)
+                {strokeStyle: "#ffc107", min: 9, max: 10},       // Yellow: 9.001-10V (high margin)
+                {strokeStyle: "#dc3545", min: 10, max: maxValue} // Red: 10.001V+ (invalid)
+            ];
+        }
+    } else {
+        // Alerts enabled - use threshold-based zones
+        staticZones = [
+            {strokeStyle: "#28a745", min: low, max: high},  // Green: normal range between thresholds
+            {strokeStyle: "#dc3545", min: 0, max: low},     // Red: below low threshold
+            {strokeStyle: "#dc3545", min: high, max: maxValue} // Red: above high threshold
+        ];
+    }
     
     // Create gauge options
     const opts = {
@@ -497,6 +585,8 @@ function createGauge(channelId, canvas, maxValue, low, high) {
 // Initialize gauges
 function initializeGauges() {
     const container = document.getElementById('gaugeContainer');
+    if (!container) return;
+    
     container.innerHTML = ''; // Clear existing content
     
     analogConfig.forEach((config, index) => {
@@ -507,7 +597,8 @@ function initializeGauges() {
         // Initialize max value tracking
         gaugeMaxValues[config.id] = defaultMaxValue;
         
-        const { low, high, isDefault, hasAlert } = getThresholdValues(config);
+        const thresholdConfig = getThresholdValues(config);
+        const { low, high, isDefault, hasAlert } = thresholdConfig;
         
         // Create gauge container
         const gaugeItem = document.createElement('div');
@@ -524,22 +615,36 @@ function initializeGauges() {
         }
         titleHtml += `</div>`;
         
-        // Create threshold info display
-        let thresholdHtml = '';
-        if (isDefault) {
-            thresholdHtml = `
-                <div class="threshold-info">
-                    <span class="threshold-default">▼ Warning: Below ${low} ${unit}</span>
-                    <span class="threshold-normal">● Normal</span>
-                    <span class="threshold-default">▲ Warning: Above ${high} ${unit}</span>
-                </div>
-            `;
+        // Create threshold info display based on device type and alert settings
+        let thresholdHtml;
+        if (!hasAlert) {
+            // No alerts - show fixed zones
+            if (deviceType === 0) {
+                thresholdHtml = `
+                    <div class="threshold-info">
+                        <span class="threshold-invalid">🔴 Invalid: Below 4mA or above 20mA</span><br>
+                        <span class="threshold-low">🟡 Warning: 4-6mA or 18-20mA</span><br>
+                        <span class="threshold-normal">🟢 Normal: 6-18mA</span>
+                    </div>
+                `;
+            } else {
+                thresholdHtml = `
+                    <div class="threshold-info">
+                        <span class="threshold-low">🟡 Warning: Below 1V or above 9V</span><br>
+                        <span class="threshold-normal">🟢 Normal: 1-9V</span><br>
+                        <span class="threshold-invalid">🔴 Invalid: Above 10V</span>
+                    </div>
+                `;
+            }
         } else {
+            // Alerts enabled - show threshold-based zones
+            const lowFormatted = low.toFixed(1) + (deviceType === 0 ? ' mA' : ' V');
+            const highFormatted = high.toFixed(1) + (deviceType === 0 ? ' mA' : ' V');
+            
             thresholdHtml = `
                 <div class="threshold-info">
-                    <span class="threshold-low">▼ Low: ${low} ${unit}</span> 
-                    <span class="threshold-normal">● Normal</span>
-                    <span class="threshold-high">▲ High: ${high} ${unit}</span>
+                    <span class="threshold-normal">🟢 Normal: ${lowFormatted} - ${highFormatted}</span><br>
+                    <span class="threshold-invalid">🔴 Alert: Below ${lowFormatted} or above ${highFormatted}</span>
                 </div>
             `;
         }
@@ -559,7 +664,7 @@ function initializeGauges() {
         const canvas = document.getElementById(gaugeId);
         
         // Create gauge with dynamic max value
-        const gauge = createGauge(config.id, canvas, defaultMaxValue, low, high);
+        const gauge = createGauge(config.id, canvas, defaultMaxValue, { low, high, isDefault, hasAlert });
         
         gauges[config.id] = {
             gauge: gauge,
@@ -620,7 +725,7 @@ function updateGaugeValue(channelId, value) {
             delete gauges[channelId];
             
             // Create new gauge with updated max value
-            const newGauge = createGauge(channelId, canvas, newMax, low, high);
+            const newGauge = createGauge(channelId, canvas, newMax, { low, high, isDefault, hasAlert });
             if (newGauge) {
                 gauges[channelId] = {
                     gauge: newGauge,
@@ -640,25 +745,101 @@ function updateGaugeValue(channelId, value) {
         gaugeData.gauge.set(value);
     }
     
-    // Check if value is in warning zone
+    // Check value status and update unit label
     const unitLabel = document.getElementById(`unit_label_${channelId}`);
     const badge = document.getElementById(`badge_${channelId}`);
     const container = document.getElementById(`gauge_container_${channelId}`);
+    const alertStatusCell = document.getElementById(`alert_status_${channelId}`);
     
-    // Check warning zones (using original thresholds, not scaled)
-    if (value < low || value > high) {
-        // In warning zone
+    let status = 'normal';
+    let statusText = '';
+    
+    if (hasAlert) {
+        // Alerts enabled - use threshold-based status
+        if (value >= low && value <= high) {
+            status = 'normal';
+            statusText = 'Normal';
+        } else {
+            status = 'invalid';
+            statusText = 'Alert';
+        }
+    } else {
+        // No alerts - use fixed zone status
+        if (deviceType === 0) {
+            // 4-20mA model
+            if (value < 4 || value > 20) {
+                status = 'invalid';
+                statusText = 'Invalid';
+            } else if ((value >= 4 && value < 6) || (value > 18 && value <= 20)) {
+                status = 'warning';
+                statusText = 'Warning';
+            } else {
+                status = 'normal';
+                statusText = 'Normal';
+            }
+        } else {
+            // 0-10V model
+            if (value > 10) {
+                status = 'invalid';
+                statusText = 'Invalid';
+            } else if (value < 1 || value > 9) {
+                status = 'warning';
+                statusText = 'Warning';
+            } else {
+                status = 'normal';
+                statusText = 'Normal';
+            }
+        }
+    }
+    
+    // Update alert status in table
+    if (alertStatusCell) {
+        alertStatusCell.textContent = statusText;
+        alertStatusCell.className = '';
+        if (status === 'invalid') {
+            alertStatusCell.classList.add('text-danger', 'font-weight-bold');
+        } else if (status === 'warning') {
+            alertStatusCell.classList.add('text-warning', 'font-weight-bold');
+        } else {
+            alertStatusCell.classList.add('text-success', 'font-weight-bold');
+        }
+    }
+    
+    // Update UI based on status
+    unitLabel.classList.remove('alarm', 'warning');
+    if (badge) badge.classList.remove('active');
+    if (container) container.style.border = 'none';
+    
+    if (status === 'invalid') {
         unitLabel.classList.add('alarm');
         if (badge && hasAlert) badge.classList.add('active');
         if (container) container.style.border = '2px solid #dc3545';
-    } else {
-        // Normal state
-        unitLabel.classList.remove('alarm');
-        if (badge) badge.classList.remove('active');
-        if (container) container.style.border = 'none';
+    } else if (status === 'warning') {
+        unitLabel.classList.add('warning');
+        if (container) container.style.border = '2px solid #ffc107';
     }
 }
 
+// Toggle between table and gauge display
+function toggleDisplayMode() {
+    const mode = document.getElementById('displayMode').value;
+    const tableDisplay = document.getElementById('tableDisplay');
+    const gaugeDisplay = document.getElementById('gaugeDisplay');
+    
+    if (mode === 'table') {
+        tableDisplay.style.display = 'block';
+        gaugeDisplay.style.display = 'none';
+    } else {
+        tableDisplay.style.display = 'none';
+        gaugeDisplay.style.display = 'block';
+        // Reinitialize gauges if needed
+        if (Object.keys(gauges).length === 0) {
+            initializeGauges();
+        }
+    }
+}
+
+// Fetch and update data
 async function fetchAnalogData() {
     try {
         const response = await fetch('retrieve-analog-data.php');
@@ -666,47 +847,64 @@ async function fetchAnalogData() {
 
         if (Array.isArray(data)) {
             data.forEach(item => {
-                const valueSpan = document.getElementById(`value_${item.id}`);
-                if (!valueSpan) return;
-
+                // Update table cells
+                const actCell = document.getElementById(`act_${item.id}`);
+                const setCell = document.getElementById(`set_${item.id}`);
+                
                 const analog = analogConfig.find(cfg => cfg.id == item.id);
-                if (!analog) {
-                    valueSpan.textContent = "N/A";
-                    return;
-                }
+                if (!analog) return;
 
                 const act_value = parseFloat(item.actual_value);
-                if (isNaN(act_value)) {
-                    valueSpan.textContent = "Invalid";
-                    return;
-                }
+                const set_value = parseFloat(item.set_value);
+                
+                if (!isNaN(act_value) && !isNaN(set_value)) {
+                    const formattedActValue = act_value.toFixed(3) + (deviceType === 0 ? " mA" : " V");
+                    const formattedSetValue = set_value.toFixed(3) + (deviceType === 0 ? " mA" : " V");
 
-                const formattedActValue = act_value.toFixed(3);
-                
-                // Update gauge value and check warnings
-                if (gauges[item.id]) {
-                    updateGaugeValue(item.id, act_value);
+                    // Update table if visible
+                    if (actCell && setCell) {
+                        const prev = previousValues[item.id];
+                        previousValues[item.id] = act_value;
+
+                        actCell.textContent = formattedActValue;
+                        setCell.textContent = formattedSetValue;
+
+                        if (prev !== undefined) {
+                            actCell.classList.remove('value-up', 'value-down');
+                            setCell.classList.remove('value-up', 'value-down');
+                            
+                            if (act_value > prev) {
+                                actCell.classList.add('value-up');
+                                setCell.classList.add('value-up');
+                            } else if (act_value < prev) {
+                                actCell.classList.add('value-down');
+                                setCell.classList.add('value-down');
+                            }
+                        }
+                    }
+                    
+                    // Update gauge if visible
+                    const valueSpan = document.getElementById(`value_${item.id}`);
+                    if (valueSpan) {
+                        valueSpan.textContent = act_value.toFixed(3);
+                        if (gauges[item.id]) {
+                            updateGaugeValue(item.id, act_value);
+                        }
+                    }
                 }
-                
-                // Update value display
-                valueSpan.textContent = formattedActValue;
             });
-        } else if (data.error) {
-            console.error("Server error:", data.error);
         }
     } catch (error) {
         console.error("Fetch error:", error);
     }
 }
 
-// === Dynamic Interval Logic ===
+// Interval management
 let intervalId = null;
 let currentInterval = 1000;
 
 function startFetching(interval) {
-    if (intervalId) {
-        clearInterval(intervalId);
-    }
+    if (intervalId) clearInterval(intervalId);
     intervalId = setInterval(fetchAnalogData, interval);
     currentInterval = interval;
 }
@@ -721,13 +919,12 @@ function changeInterval() {
     }
 }
 
-// Initialize gauges and start fetching
+// Initialize
 initializeGauges();
 fetchAnalogData();
 startFetching(currentInterval);
-</script>
 
-<script>
+// Chart history
 async function fetchAnalogHistoryData() {
     try {
         const response = await fetch('fetch_analog_history_data.php');
