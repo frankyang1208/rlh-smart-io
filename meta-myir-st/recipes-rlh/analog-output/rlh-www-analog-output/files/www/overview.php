@@ -455,13 +455,33 @@ function getThresholdValues(config) {
         // Use database values if alert is enabled and thresholds are set
         low = parseFloat(config.threshold_low);
         high = parseFloat(config.threshold_high);
+        
+        // Ensure thresholds are within valid ranges
+        const maxHigh = deviceType === 0 ? 20 : 10;
+        low = Math.max(0, low); // low cannot be less than 0
+        high = Math.min(maxHigh, high); // high cannot exceed max value
+        // ✅ Validate logical relationship
+        if (low >= high) {
+            if (deviceType === 0) {
+                // Current mode: 4-20mA with margins
+                low = 4;
+                high = 18;
+            } else {
+                // Voltage mode: 1-9V with margins
+                low = 1;
+                high = 9;
+            }   
+        }
+
     } else {
         // Use default ranges based on device type
         isDefault = true;
         if (deviceType === 0) {
+            // Current mode: 4-20mA with margins
             low = 4;
             high = 18;
         } else {
+            // Voltage mode: 1-9V with margins
             low = 1;
             high = 9;
         }
@@ -623,15 +643,15 @@ function initializeGauges() {
                 thresholdHtml = `
                     <div class="threshold-info">
                         <span class="threshold-invalid">🔴 Invalid: Below 4mA or above 20mA</span><br>
-                        <span class="threshold-low">🟡 Warning: 4-6mA or 18-20mA</span><br>
-                        <span class="threshold-normal">🟢 Normal: 6-18mA</span>
+                        <span class="threshold-low">🟡 Near Limit: 4-6mA or 18-20mA</span><br>
+                        <span class="threshold-normal">🟢 Mid-Range: 6-18mA</span>
                     </div>
                 `;
             } else {
                 thresholdHtml = `
                     <div class="threshold-info">
-                        <span class="threshold-low">🟡 Warning: Below 1V or above 9V</span><br>
-                        <span class="threshold-normal">🟢 Normal: 1-9V</span><br>
+                        <span class="threshold-low">🟡 Near Limit: Below 1V or above 9V</span><br>
+                        <span class="threshold-normal">🟢 Mid-Range: 1-9V</span><br>
                         <span class="threshold-invalid">🔴 Invalid: Above 10V</span>
                     </div>
                 `;
@@ -772,7 +792,7 @@ function updateGaugeValue(channelId, value) {
                 statusText = 'Invalid';
             } else if ((value >= 4 && value < 6) || (value > 18 && value <= 20)) {
                 status = 'warning';
-                statusText = 'Warning';
+                statusText = 'Near Limit';
             } else {
                 status = 'normal';
                 statusText = 'Normal';
@@ -784,7 +804,7 @@ function updateGaugeValue(channelId, value) {
                 statusText = 'Invalid';
             } else if (value < 1 || value > 9) {
                 status = 'warning';
-                statusText = 'Warning';
+                statusText = 'Near Limit';
             } else {
                 status = 'normal';
                 statusText = 'Normal';

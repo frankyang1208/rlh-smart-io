@@ -503,6 +503,23 @@ function getThresholdValues(config) {
         // Use database values if alert is enabled and thresholds are set
         low = parseFloat(config.threshold_low);
         high = parseFloat(config.threshold_high);
+        
+        // Ensure thresholds are within valid ranges
+        const maxHigh = deviceType === 0 ? 20 : 10;
+        low = Math.max(0, low); // low cannot be less than 0
+        high = Math.min(maxHigh, high); // high cannot exceed max value
+        // ✅ Validate logical relationship
+        if (low >= high) {
+            if (deviceType === 0) {
+                // Current mode: 4-20mA with margins
+                low = 4;
+                high = 18;
+            } else {
+                // Voltage mode: 1-9V with margins
+                low = 1;
+                high = 9;
+            }   
+        }
     } else {
         // Use default ranges based on device type
         isDefault = true;
@@ -511,9 +528,9 @@ function getThresholdValues(config) {
             low = 4;
             high = 18;
         } else {
-            // Voltage mode: 1-9V (1000-9000mV) with margins
-            low = 1000;
-            high = 9000;
+            // Voltage mode: 1-9V with margins
+            low = 1;
+            high = 9;
         }
     }
     
@@ -523,7 +540,7 @@ function getThresholdValues(config) {
 // Helper function to create/update gauge
 function createGauge(channelId, canvas, maxValue, config) {
     const { low, high, isDefault, hasAlert } = config;
-    const unit = deviceType === 0 ? 'mA' : 'mV';
+    const unit = deviceType === 0 ? 'mA' : 'V';
     
     // Generate labels based on device type and current max value
     let labels;
@@ -539,32 +556,34 @@ function createGauge(channelId, canvas, maxValue, config) {
             }
         }
     } else {
-        if (maxValue <= 10000) {
-            labels = [0, 1000, 2000, 3000, 4000, 5000, 6000, 7000, 8000, 9000, 10000];
+        // Voltage mode - always use integer labels
+        if (maxValue <= 10) {
+            labels = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
         } else {
-            // For values above 10V, create dynamic labels
+            // For values above 10V, create integer labels
             const step = Math.ceil(maxValue / 10);
-            // Round step to nearest 100
-            const roundedStep = Math.ceil(step / 100) * 100;
             labels = [];
             for (let i = 0; i <= 10; i++) {
-                labels.push(Math.round(i * roundedStep));
+                labels.push(Math.round(i * step));
             }
         }
     }
     
-    // Ensure min and max values are always shown
+    // Ensure min and max values are always shown as integers
     if (labels[0] !== 0) {
         labels.unshift(0);
     }
-    if (labels[labels.length - 1] !== maxValue) {
-        labels.push(maxValue);
+    if (labels[labels.length - 1] !== Math.round(maxValue)) {
+        labels.push(Math.round(maxValue));
     }
     
-    // Remove duplicates, sort, and ensure integers
-    labels = [...new Set(labels)]
-        .sort((a, b) => a - b)
-        .map(val => Math.round(val));
+    // Remove duplicates and sort
+    labels = [...new Set(labels)].sort((a, b) => a - b);
+    
+    // Ensure all labels are integers for voltage mode
+    if (deviceType === 1) {
+        labels = labels.map(val => Math.round(val));
+    }
     
     // Create zones based on device type and alert settings
     let staticZones;
@@ -581,12 +600,12 @@ function createGauge(channelId, canvas, maxValue, config) {
                 {strokeStyle: "#dc3545", min: 20, max: maxValue} // Red: 20.001mA+ (invalid)
             ];
         } else {
-            // 0-10V model zones (values in mV)
+            // 0-10V model zones
             staticZones = [
-                {strokeStyle: "#ffc107", min: 0, max: 1000},     // Yellow: 0-999mV (low margin)
-                {strokeStyle: "#28a745", min: 1000, max: 9000},  // Green: 1000-9000mV (normal)
-                {strokeStyle: "#ffc107", min: 9000, max: 10000}, // Yellow: 9001-10000mV (high margin)
-                {strokeStyle: "#dc3545", min: 10000, max: maxValue} // Red: 10001mV+ (invalid)
+                {strokeStyle: "#ffc107", min: 0, max: 1},        // Yellow: 0-0.999V (low margin)
+                {strokeStyle: "#28a745", min: 1, max: 9},        // Green: 1-9V (normal)
+                {strokeStyle: "#ffc107", min: 9, max: 10},       // Yellow: 9.001-10V (high margin)
+                {strokeStyle: "#dc3545", min: 10, max: maxValue} // Red: 10.001V+ (invalid)
             ];
         }
     } else {
@@ -602,7 +621,7 @@ function createGauge(channelId, canvas, maxValue, config) {
     const opts = {
         angle: 0.2,
         lineWidth: 0.44,
-        radiusScale: 0.9,  // Slightly reduce radius scale to give more space for labels
+        radiusScale: 0.9,
         pointer: {
             length: 0.6,
             strokeWidth: 0.035,
@@ -619,11 +638,11 @@ function createGauge(channelId, canvas, maxValue, config) {
             font: "9px sans-serif",
             labels: labels,
             color: "#000000",
-            fractionDigits: 0
+            fractionDigits: 0  // Always show integers
         },
         staticZones: staticZones,
         gaugeType: 'donut',
-        margin: 0.05  // Add margin to prevent label clipping
+        margin: 0.05
     };
     
     const gauge = new Gauge(canvas).setOptions(opts);
@@ -633,7 +652,6 @@ function createGauge(channelId, canvas, maxValue, config) {
     
     return gauge;
 }
-
 // Initialize gauges
 function initializeGauges() {
     // Don't proceed if Gauge library is not available
@@ -646,8 +664,8 @@ function initializeGauges() {
     
     analogConfig.forEach((config, index) => {
         const gaugeId = `gauge_${config.id}`;
-        const unit = deviceType === 0 ? 'mA' : 'mV';
-        const defaultMaxValue = deviceType === 0 ? 20 : 10000;
+        const unit = deviceType === 0 ? 'mA' : 'V';
+        const defaultMaxValue = deviceType === 0 ? 20 : 10;
         
         // Initialize max value tracking
         gaugeMaxValues[config.id] = defaultMaxValue;
@@ -678,23 +696,23 @@ function initializeGauges() {
                 thresholdHtml = `
                     <div class="threshold-info">
                         <span class="threshold-invalid">🔴 Invalid: Below 4mA or above 20mA</span><br>
-                        <span class="threshold-low">🟡 Warning: 4-6mA or 18-20mA</span><br>
-                        <span class="threshold-normal">🟢 Normal: 6-18mA</span>
+                        <span class="threshold-low">🟡 Near Limit: 4-6mA or 18-20mA</span><br>
+                        <span class="threshold-normal">🟢 Mid-Range: 6-18mA</span>
                     </div>
                 `;
             } else {
                 thresholdHtml = `
                     <div class="threshold-info">
-                        <span class="threshold-low">🟡 Warning: Below 1V or above 9V</span><br>
-                        <span class="threshold-normal">🟢 Normal: 1-9V</span><br>
+                        <span class="threshold-low">🟡 Near Limit: Below 1V or above 9V</span><br>
+                        <span class="threshold-normal">🟢 Mid-Range: 1-9V</span><br>
                         <span class="threshold-invalid">🔴 Invalid: Above 10V</span>
                     </div>
                 `;
             }
         } else {
             // Alerts enabled - show threshold-based zones
-            const lowFormatted = deviceType === 0 ? low.toFixed(1) + ' mA' : (low >= 1000 ? (low/1000).toFixed(2) + ' V' : low + ' mV');
-            const highFormatted = deviceType === 0 ? high.toFixed(1) + ' mA' : (high >= 1000 ? (high/1000).toFixed(2) + ' V' : high + ' mV');
+            const lowFormatted = low.toFixed(2) + (deviceType === 0 ? ' mA' : ' V');
+            const highFormatted = high.toFixed(2) + (deviceType === 0 ? ' mA' : ' V');
             
             thresholdHtml = `
                 <div class="threshold-info">
@@ -741,7 +759,7 @@ function updateGaugeValue(channelId, value, hexValue) {
     const { config, low, high, isDefault, hasAlert } = gaugeData;
     
     // Check if value exceeds current max value
-    const currentMax = gaugeMaxValues[channelId] || (deviceType === 0 ? 20 : 10000);
+    const currentMax = gaugeMaxValues[channelId] || (deviceType === 0 ? 20 : 10);
     
     if (value > currentMax) {
         // Calculate new max value (round up to next nice number)
@@ -758,17 +776,13 @@ function updateGaugeValue(channelId, value, hexValue) {
                 newMax = Math.ceil(value / 10) * 10;
             }
         } else {
-            // For voltage: round up to next 1000mV or 2000mV
-            if (value <= 11000) {
-                newMax = 11000;
-            } else if (value <= 12000) {
-                newMax = 12000;
-            } else if (value <= 15000) {
-                newMax = 15000;
-            } else if (value <= 20000) {
-                newMax = 20000;
+            // For voltage: round up to next 5V or 10V
+            if (value <= 15) {
+                newMax = 15;
+            } else if (value <= 20) {
+                newMax = 20;
             } else {
-                newMax = Math.ceil(value / 1000) * 1000;
+                newMax = Math.ceil(value);
             }
         }
         
@@ -838,19 +852,19 @@ function updateGaugeValue(channelId, value, hexValue) {
                 statusText = 'Invalid';
             } else if ((value >= 4 && value < 6) || (value > 18 && value <= 20)) {
                 status = 'warning';
-                statusText = 'Warning';
+                statusText = 'Near Limit';
             } else {
                 status = 'normal';
                 statusText = 'Normal';
             }
         } else {
-            // 0-10V model (values in mV)
-            if (value > 10000) {
+            // 0-10V model
+            if (value > 10) {
                 status = 'invalid';
                 statusText = 'Invalid';
-            } else if (value < 1000 || value > 9000) {
+            } else if (value < 1 || value > 9) {
                 status = 'warning';
-                statusText = 'Warning';
+                statusText = 'Near Limit';
             } else {
                 status = 'normal';
                 statusText = 'Normal';
@@ -924,7 +938,7 @@ async function fetchAnalogData() {
                 const hexValue = parseInt(item.hex_value);
                 
                 if (!isNaN(actValue) && !isNaN(hexValue)) {
-                    const unit = deviceType === 0 ? " mA" : " mV";
+                    const unit = deviceType === 0 ? " mA" : " V";
                     const formattedActValue = actValue.toFixed(3) + unit;
                     const formattedHexValue = "0x" + hexValue.toString(16).toUpperCase().padStart(4, '0');
 
@@ -1051,7 +1065,7 @@ async function fetchAnalogHistoryData() {
                         beginAtZero: true,
                         title: {
                             display: true,
-                            text: deviceType === 0 ? 'Current (mA)' : 'Voltage (mV)'
+                            text: deviceType === 0 ? 'Current (mA)' : 'Voltage (V)'
                         }
                     },
                     x: {
