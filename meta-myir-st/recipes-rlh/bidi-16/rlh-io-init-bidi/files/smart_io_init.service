@@ -1,0 +1,11 @@
+[Unit]
+Description=Smart IO Init Service
+
+[Service]
+Type=oneshot
+Environment=LANG=C
+ExecStart=/usr/bin/smart_io_init
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

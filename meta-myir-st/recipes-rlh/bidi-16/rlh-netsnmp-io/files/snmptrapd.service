@@ -1,0 +1,12 @@
+[Unit]
+Description=Simple Network Management Protocol (SNMP) Trap Daemon.
+Requires=mysqld.service 
+After=syslog.target network.target
+
+[Service]
+Type=simple
+ExecStart=/usr/sbin/snmptrapd -f -On -Lf /var/log/snmptrapd/snmptrapd.log
+ExecReload=/bin/kill -HUP $MAINPID
+
+[Install]
+WantedBy=multi-user.target

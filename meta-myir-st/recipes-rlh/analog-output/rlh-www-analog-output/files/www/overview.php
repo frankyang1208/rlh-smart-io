@@ -66,7 +66,7 @@ require '_assets/includes/head-include.php';
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Overview</title>
+    <title>Analog Output Overview</title>
     <script src="_assets/js/chart.js"></script>
     <script src="_assets/js/gauge.min.js"></script>
     <style>

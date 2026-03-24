@@ -1,0 +1,13 @@
+[Unit]
+Description=RLH Database Initialization Service
+After=mysqld.service
+Before=check-system-updated.service
+Wants=mysqld.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/rlh-db-init
+StandardOutput=journal
+
+[Install]
+WantedBy=multi-user.target
