@@ -90,7 +90,7 @@ def fetch_bit_invert_pair():
 
         with connection.cursor() as cursor:
             # Fetch invert and pair columns
-            sql = "SELECT invert, pair FROM input"
+            sql = "SELECT invert, pair FROM input LIMIT 24"
             cursor.execute(sql)
             results = cursor.fetchall()
 
@@ -230,9 +230,12 @@ def generate_mqtt_message(client, pub_allowed_ip, input_pair, changed_bits, MQTT
         return json.dumps(message, indent=2)
         
 def check_gpio_changed(input_invert, last_bit_state):
-    gpio_pins = ["PE0", "PD15", "PI2", "PC13", "PE10", "PD14", "PG7", "PE11"]
-    cur_bit_state = [0] * 8
-    changed_bits = [None] * 8  # Store changed bits, keep None for unchanged ones
+    gpio_pins = ["PE0", "PD15", "PI2", "PC13", "PE10", "PD14", "PG7", "PE11",
+                 "PE0", "PD15", "PI2", "PC13", "PE10", "PD14", "PG7", "PE11",
+                 "PE0", "PD15", "PI2", "PC13", "PE10", "PD14", "PG7", "PE11"]
+    
+    cur_bit_state = [0] * 24
+    changed_bits = [None] * 24  # Store changed bits, keep None for unchanged ones
 
     # Read the current state of GPIO pins
     for i, gpio in enumerate(gpio_pins):
@@ -248,7 +251,7 @@ def check_gpio_changed(input_invert, last_bit_state):
             cur_bit_state[i] = 1 - cur_bit_state[i]
     
     # Check for changes and store only the differences
-    for i in range(8):
+    for i in range(24):
         if last_bit_state[i] is None or cur_bit_state[i] != last_bit_state[i]:
             changed_bits[i] = cur_bit_state[i]
     
@@ -348,8 +351,8 @@ def mqtt_main():
     client.loop_start()  
     
     # Store the state of GPIOs
-    cur_bit_state = [1] * 8 
-    changed_bits = [None] * 8   
+    cur_bit_state = [1] * 24 
+    changed_bits = [None] * 24   
     
     cur_bit_state, changed_bits = check_gpio_changed(input_invert, cur_bit_state)    
     last_bit_fetch_time = time.time()
@@ -359,11 +362,11 @@ def mqtt_main():
         
         # Call check_gpio_changed every 100ms
         cur_bit_state, changed_bits = check_gpio_changed(input_invert, cur_bit_state)
-        if changed_bits != [None]*8:
+        if changed_bits != [None] * 24:
             print(f"changed_bits: {changed_bits}")  # Print input_pair
             message = generate_mqtt_message(client, pub_allowed_ip, input_pair, changed_bits, MQTT_MS_TYPE)
             publish_mqtt_message(client, MQTT_TOPIC, message, MQTT_QOS)
-            changed_bits = [None] * 8
+            changed_bits = [None] * 24
         # Sleep for 200ms (0.2 seconds) to ensure the GPIO check is called at the right interval
         time.sleep(0.5)  # 500ms = 0.5 seconds            
             

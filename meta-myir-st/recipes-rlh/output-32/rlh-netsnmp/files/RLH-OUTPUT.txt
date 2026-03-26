@@ -127,12 +127,12 @@ RLH-OUTPUT DEFINITIONS ::= BEGIN
                         output9Config                  OBJECT IDENTIFIER ::=  { outputConfig 9 } 
                               output9TrapOn                OBJECT IDENTIFIER ::=  { output9Config 8 }
                                     output9TrapOnSnmpv1             OBJECT IDENTIFIER ::=  { output9TrapOn 8 }
-                              output9TrapOff               OBJECT IDENTIFIER ::=  { output8Config 9 }
+                              output9TrapOff               OBJECT IDENTIFIER ::=  { output9Config 9 }
                                     output9TrapOffSnmpv1            OBJECT IDENTIFIER ::=  { output9TrapOff 8 }
                                     
                         output10Config                  OBJECT IDENTIFIER ::=  { outputConfig 10 } 
                               output10TrapOn                OBJECT IDENTIFIER ::=  { output10Config 8 }
-                                    output8TrapOnSnmpv1             OBJECT IDENTIFIER ::=  { output8TrapOn 8 }
+                                    output8TrapOnSnmpv1             OBJECT IDENTIFIER ::=  { output10TrapOn 8 }
                               output10TrapOff               OBJECT IDENTIFIER ::=  { output10Config 9 }
                                     output10TrapOffSnmpv1           OBJECT IDENTIFIER ::=  { output10TrapOff 8 } 
 
@@ -225,245 +225,6 @@ RLH-OUTPUT DEFINITIONS ::= BEGIN
                     
                notification       OBJECT IDENTIFIER ::=  { smartOutput 6 }
 
-               notification1      NOTIFICATION-TYPE
-                    OBJECTS {   
-                        output1name,
-                        output1status
-                       }
-                    STATUS current
-                    DESCRIPTION
-                        ""
-                      ::=   {notification 1}
-                      
-               notification2      NOTIFICATION-TYPE
-                    OBJECTS {   
-                        output2name,
-                        output2status
-                       }
-                    STATUS current
-                    DESCRIPTION
-                        ""
-                      ::=   {notification 2}  
-                      
-              notification3      NOTIFICATION-TYPE
-                    OBJECTS {   
-                        output3name,
-                        output3status
-                       }
-                    STATUS current
-                    DESCRIPTION
-                        ""
-                      ::=   {notification 3}   
-              
-              notification4      NOTIFICATION-TYPE
-                    OBJECTS {   
-                        output4name,
-                        output4status
-                       }
-                    STATUS current
-                    DESCRIPTION
-                        ""
-                      ::=   {notification 4} 
-                      
-              notification5      NOTIFICATION-TYPE
-                    OBJECTS {   
-                        output5name,
-                        output5status
-                       }
-                    STATUS current
-                    DESCRIPTION
-                        ""
-                      ::=   {notification 5} 
-                      
-             notification6      NOTIFICATION-TYPE
-                    OBJECTS {   
-                        output6name,
-                        output6status
-                       }
-                    STATUS current
-                    DESCRIPTION
-                        ""
-                      ::=   {notification 6} 
-                      
-             notification7      NOTIFICATION-TYPE
-                    OBJECTS {   
-                        output7name,
-                        output7status
-                       }
-                    STATUS current
-                    DESCRIPTION
-                        ""
-                      ::=   {notification 7} 
-                      
-             notification8      NOTIFICATION-TYPE
-                    OBJECTS {   
-                        output8name,
-                        output8status
-                       }
-                    STATUS current
-                    DESCRIPTION
-                        ""
-                      ::=   {notification 8}                                                      
-
-            notification9      NOTIFICATION-TYPE
-                    OBJECTS {   
-                        output9name,
-                        output9status
-                       }
-                    STATUS current
-                    DESCRIPTION
-                        ""
-                      ::=   {notification 9} 
-
-            notification10      NOTIFICATION-TYPE
-                                OBJECTS {   
-                                    output10name,
-                                    output10status
-                                   }
-                                STATUS current
-                                DESCRIPTION
-                                    ""
-                                  ::=   {notification 10} 
-            
-            notification11      NOTIFICATION-TYPE
-                                OBJECTS {   
-                                    output11name,
-                                    output11status
-                                   }
-                                STATUS current
-                                DESCRIPTION
-                                    ""
-                                  ::=   {notification 11} 
-            
-            notification12      NOTIFICATION-TYPE
-                                OBJECTS {   
-                                    output12name,
-                                    output12status
-                                   }
-                                STATUS current
-                                DESCRIPTION
-                                    ""
-                                  ::=   {notification 12} 
-            
-            notification13      NOTIFICATION-TYPE
-                                OBJECTS {   
-                                    output13name,
-                                    output13status
-                                   }
-                                STATUS current
-                                DESCRIPTION
-                                    ""
-                                  ::=   {notification 13} 
-            
-            notification14      NOTIFICATION-TYPE
-                                OBJECTS {   
-                                    output14name,
-                                    output14status
-                                   }
-                                STATUS current
-                                DESCRIPTION
-                                    ""
-                                  ::=   {notification 14} 
-            
-            notification15      NOTIFICATION-TYPE
-                                OBJECTS {   
-                                    output15name,
-                                    output15status
-                                   }
-                                STATUS current
-                                DESCRIPTION
-                                    ""
-                                  ::=   {notification 15} 
-            
-            notification16      NOTIFICATION-TYPE
-                                OBJECTS {   
-                                    output16name,
-                                    output16status
-                                   }
-                                STATUS current
-                                DESCRIPTION
-                                    ""
-                                  ::=   {notification 16} 
-            
-            notification17      NOTIFICATION-TYPE
-                                OBJECTS {   
-                                    output17name,
-                                    output17status
-                                   }
-                                STATUS current
-                                DESCRIPTION
-                                    ""
-                                  ::=   {notification 17} 
-            
-            notification18      NOTIFICATION-TYPE
-                                OBJECTS {   
-                                    output18name,
-                                    output18status
-                                   }
-                                STATUS current
-                                DESCRIPTION
-                                    ""
-                                  ::=   {notification 18} 
-            
-            notification19      NOTIFICATION-TYPE
-                                OBJECTS {   
-                                    output19name,
-                                    output19status
-                                   }
-                                STATUS current
-                                DESCRIPTION
-                                    ""
-                                  ::=   {notification 19} 
-            
-            notification20      NOTIFICATION-TYPE
-                                OBJECTS {   
-                                    output20name,
-                                    output20status
-                                   }
-                                STATUS current
-                                DESCRIPTION
-                                    ""
-                                  ::=   {notification 20} 
-            
-            notification21      NOTIFICATION-TYPE
-                                OBJECTS {   
-                                    output21name,
-                                    output21status
-                                   }
-                                STATUS current
-                                DESCRIPTION
-                                    ""
-                                  ::=   {notification 21} 
-            
-            notification22      NOTIFICATION-TYPE
-                                OBJECTS {   
-                                    output22name,
-                                    output22status
-                                   }
-                                STATUS current
-                                DESCRIPTION
-                                    ""
-                                  ::=   {notification 22} 
-            
-            notification23      NOTIFICATION-TYPE
-                                OBJECTS {   
-                                    output23name,
-                                    output23status
-                                   }
-                                STATUS current
-                                DESCRIPTION
-                                    ""
-                                  ::=   {notification 23} 
-            
-            notification24      NOTIFICATION-TYPE
-                                OBJECTS {   
-                                    output24name,
-                                    output24status
-                                   }
-                                STATUS current
-                                DESCRIPTION
-                                    ""
-                                  ::=   {notification 24}              
             
             macCopper OBJECT-TYPE
                 SYNTAX      OCTET STRING
@@ -6472,203 +6233,203 @@ RLH-OUTPUT DEFINITIONS ::= BEGIN
                 DESCRIPTION "Agent address OID in SNMPv1"
                 ::= { output24TrapOffSnmpv1 2 }
                 
-            RELAYCONFIGENTRY ::= SEQUENCE {
-                    relayIndex                  Integer32,
-                    relayName                   OCTET STRING (SIZE (0..79)),
-                    relayNote                   OCTET STRING (SIZE (0..199)),
-                    relayEmail                  INTEGER { disable(0), enable(1) },
-                    relayTrap                   INTEGER { disable(0), enable(1) },
-                    relayRetain                 INTEGER { disable(0), enable(1) },
-                    relayControl                INTEGER { turnoff(0), turnon(1), mapping(2) },
-                    relayMapping                INTEGER,
-                    relayEnableTrapOn           INTEGER { disable(0), enable(1) },
-                    relayTrapOnVersion          INTEGER,
-                    relayTrapOnSourceIP         OCTET STRING (SIZE (0..19)),
-                    relayTrapOnGenericTrapType  INTEGER { ColdStart(0), WarmStart(1), LinkDown(2), LinkUp(3), AuthenticationFailure(4), EGPNeighborLoss(5), EnterpriseSpecific(6)},
-                    relayTrapOnTrapOID          OCTET STRING (SIZE (0..99)),
-                    relayTrapOnTrapValue        OCTET STRING (SIZE (0..99)),
-                    relayTrapOnEntOID           OCTET STRING (SIZE (0..99)),
-                    relayTrapOnEntSpecificValue INTEGER,
-                    relayTrapOnAgentAddress     OCTET STRING (SIZE (0..99)),
-            
-                    relayEnableTrapOff          INTEGER { disable(0), enable(1) },
-                    relayTrapOffVersion         INTEGER,
-                    relayTrapOffSourceIP        OCTET STRING (SIZE (0..19)),
-                    relayTrapOffGenericTrapType INTEGER { ColdStart(0), WarmStart(1), LinkDown(2), LinkUp(3), AuthenticationFailure(4), EGPNeighborLoss(5), EnterpriseSpecific(6)},
-                    relayTrapOffTrapOID         OCTET STRING (SIZE (0..99)),
-                    relayTrapOffTrapValue       OCTET STRING (SIZE (0..99)),
-                    relayTrapOffEntOID          OCTET STRING (SIZE (0..99)),
-                    relayTrapOffEntSpecificValue INTEGER,
-                    relayTrapOffAgentAddress    OCTET STRING (SIZE (0..99)),
-                    relayConfigTableRowStatus   RowStatus
-            }
-            
-            relayConfigTable OBJECT-TYPE
-                SYNTAX      SEQUENCE OF RELAYCONFIGENTRY
-                MAX-ACCESS  not-accessible
-                STATUS      current
-                DESCRIPTION "Table of Relay Configuration"
-                ::= { outputConfig 25 }
-            
-            relayConfigEntry OBJECT-TYPE
-                SYNTAX  RELAYCONFIGENTRY
-                MAX-ACCESS not-accessible
-                STATUS current
-                DESCRIPTION "An entry in the relay configuration table."
-                INDEX { relayIndex }
-                ::= { relayConfigTable 1 }
-            
-            relayIndex OBJECT-TYPE
-                SYNTAX      INTEGER
-                MAX-ACCESS  read-only
-                STATUS      current
-                DESCRIPTION "Unique row ID (matches MySQL primary key 'id')"
-                ::= { relayConfigEntry 1 }
-            
-            relayName OBJECT-TYPE
-                SYNTAX      OCTET STRING (SIZE (0..79))
-                MAX-ACCESS  read-create
-                STATUS      current
-                DESCRIPTION "The name of the Relay."
-                ::= { relayConfigEntry 2 }
-            
-            relayNote OBJECT-TYPE
-                SYNTAX      OCTET STRING (SIZE (0..199))
-                MAX-ACCESS  read-create
-                STATUS      current
-                DESCRIPTION "The description of the Relay."
-                ::= { relayConfigEntry 3 }
-            
-            relayEmail OBJECT-TYPE
-                SYNTAX      INTEGER  { disable(0), enable(1) }
-                MAX-ACCESS  read-create
-                STATUS      current
-                ::= { relayConfigEntry 4 }
-            
-            relayTrap OBJECT-TYPE
-                SYNTAX      INTEGER  { disable(0), enable(1) }
-                MAX-ACCESS  read-create
-                ::= { relayConfigEntry 5 }
-            
-            relayRetain OBJECT-TYPE
-                SYNTAX      INTEGER  { disable(0), enable(1) }
-                MAX-ACCESS  read-create
-                ::= { relayConfigEntry 6 }
-            
-            relayControl OBJECT-TYPE
-                SYNTAX      INTEGER  { turnoff(0), turnon(1), mapping(2) }
-                MAX-ACCESS  read-create
-                ::= { relayConfigEntry 7 }
-            
-            relayMapping OBJECT-TYPE
-                SYNTAX      INTEGER
-                MAX-ACCESS  read-create
-                ::= { relayConfigEntry 8 }
-            
-            relayEnableTrapOn OBJECT-TYPE
-                SYNTAX      INTEGER  { disable(0), enable(1) }
-                MAX-ACCESS  read-create
-                ::= { relayConfigEntry 9 }
-            
-            relayTrapOnVersion OBJECT-TYPE
-                SYNTAX      INTEGER
-                MAX-ACCESS  read-create
-                ::= { relayConfigEntry 10 }
-            
-            relayTrapOnSourceIP OBJECT-TYPE
-                SYNTAX      OCTET STRING (SIZE (0..19))
-                MAX-ACCESS  read-create
-                ::= { relayConfigEntry 11 }
-            
-            relayTrapOnGenericTrapType OBJECT-TYPE
-                SYNTAX INTEGER { ColdStart(0), WarmStart(1), LinkDown(2), LinkUp(3), AuthenticationFailure(4), EGPNeighborLoss(5), EnterpriseSpecific(6)}
-                MAX-ACCESS read-create
-                ::= { relayConfigEntry 12 }
-            
-            relayTrapOnTrapOID OBJECT-TYPE
-                SYNTAX OCTET STRING (SIZE (0..99))
-                MAX-ACCESS read-create
-                ::= { relayConfigEntry 13 }
-            
-            relayTrapOnTrapValue OBJECT-TYPE
-                SYNTAX OCTET STRING (SIZE (0..99))
-                MAX-ACCESS read-create
-                ::= { relayConfigEntry 14 }
-            
-            relayTrapOnEntOID OBJECT-TYPE
-                SYNTAX OCTET STRING (SIZE (0..99))
-                MAX-ACCESS read-create
-                ::= { relayConfigEntry 15 }
-            
-            relayTrapOnEntSpecificValue OBJECT-TYPE
-                SYNTAX INTEGER
-                MAX-ACCESS read-create
-                ::= { relayConfigEntry 16 }
-            
-            relayTrapOnAgentAddress OBJECT-TYPE
-                SYNTAX OCTET STRING (SIZE (0..99))
-                MAX-ACCESS read-create
-                ::= { relayConfigEntry 17 }
-            
-            relayEnableTrapOff OBJECT-TYPE
-                SYNTAX INTEGER { disable(0), enable(1) }
-                MAX-ACCESS read-create
-                ::= { relayConfigEntry 18 }
-            
-            relayTrapOffVersion OBJECT-TYPE
-                SYNTAX INTEGER
-                MAX-ACCESS read-create
-                ::= { relayConfigEntry 19 }
-            
-            relayTrapOffSourceIP OBJECT-TYPE
-                SYNTAX OCTET STRING (SIZE (0..19))
-                MAX-ACCESS read-create
-                ::= { relayConfigEntry 20 }
-            
-            relayTrapOffGenericTrapType OBJECT-TYPE
-                SYNTAX INTEGER { ColdStart(0), WarmStart(1), LinkDown(2), LinkUp(3), AuthenticationFailure(4), EGPNeighborLoss(5), EnterpriseSpecific(6)}
-                MAX-ACCESS read-create
-                ::= { relayConfigEntry 21 }
-            
-            relayTrapOffTrapOID OBJECT-TYPE
-                SYNTAX OCTET STRING (SIZE (0..99))
-                MAX-ACCESS read-create
-                ::= { relayConfigEntry 22 }
-            
-            relayTrapOffTrapValue OBJECT-TYPE
-                SYNTAX OCTET STRING (SIZE (0..99))
-                MAX-ACCESS read-create
-                ::= { relayConfigEntry 23 }
-            
-            relayTrapOffEntOID OBJECT-TYPE
-                SYNTAX OCTET STRING (SIZE (0..99))
-                MAX-ACCESS read-create
-                ::= { relayConfigEntry 24 }
-            
-            relayTrapOffEntSpecificValue OBJECT-TYPE
-                SYNTAX INTEGER
-                MAX-ACCESS read-create
-                ::= { relayConfigEntry 25 }
-            
-            relayTrapOffAgentAddress OBJECT-TYPE
-                SYNTAX OCTET STRING (SIZE (0..99))
-                MAX-ACCESS read-create
-                ::= { relayConfigEntry 26 }
-            
-            relayConfigTableRowStatus OBJECT-TYPE
-                SYNTAX RowStatus
-                MAX-ACCESS read-create
-                STATUS current
-                DESCRIPTION
-                    "Row creation/deletion control"
-                ::= { relayConfigEntry 27 }            
-
-            relayExecConfig  OBJECT-TYPE
-                SYNTAX INTEGER { Save(0), Config(1) }
-                MAX-ACCESS read-write
-                STATUS current
-                DESCRIPTION "Execute the configuration for Relay Configuration."
-                ::= { outputConfig 26 }  
+             -- RELAYCONFIGENTRY ::= SEQUENCE {
+             --         relayIndex                  Integer32,
+             --         relayName                   OCTET STRING (SIZE (0..79)),
+             --         relayNote                   OCTET STRING (SIZE (0..199)),
+             --         relayEmail                  INTEGER { disable(0), enable(1) },
+             --         relayTrap                   INTEGER { disable(0), enable(1) },
+             --         relayRetain                 INTEGER { disable(0), enable(1) },
+             --         relayControl                INTEGER { turnoff(0), turnon(1), mapping(2) },
+             --         relayMapping                INTEGER,
+             --         relayEnableTrapOn           INTEGER { disable(0), enable(1) },
+             --         relayTrapOnVersion          INTEGER,
+             --         relayTrapOnSourceIP         OCTET STRING (SIZE (0..19)),
+             --         relayTrapOnGenericTrapType  INTEGER { ColdStart(0), WarmStart(1), LinkDown(2), LinkUp(3), AuthenticationFailure(4), EGPNeighborLoss(5), EnterpriseSpecific(6)},
+             --         relayTrapOnTrapOID          OCTET STRING (SIZE (0..99)),
+             --         relayTrapOnTrapValue        OCTET STRING (SIZE (0..99)),
+             --         relayTrapOnEntOID           OCTET STRING (SIZE (0..99)),
+             --         relayTrapOnEntSpecificValue INTEGER,
+             --         relayTrapOnAgentAddress     OCTET STRING (SIZE (0..99)),
+             -- 
+             --         relayEnableTrapOff          INTEGER { disable(0), enable(1) },
+             --         relayTrapOffVersion         INTEGER,
+             --         relayTrapOffSourceIP        OCTET STRING (SIZE (0..19)),
+             --         relayTrapOffGenericTrapType INTEGER { ColdStart(0), WarmStart(1), LinkDown(2), LinkUp(3), AuthenticationFailure(4), EGPNeighborLoss(5), EnterpriseSpecific(6)},
+             --         relayTrapOffTrapOID         OCTET STRING (SIZE (0..99)),
+             --         relayTrapOffTrapValue       OCTET STRING (SIZE (0..99)),
+             --         relayTrapOffEntOID          OCTET STRING (SIZE (0..99)),
+             --         relayTrapOffEntSpecificValue INTEGER,
+             --         relayTrapOffAgentAddress    OCTET STRING (SIZE (0..99)),
+             --         relayConfigTableRowStatus   RowStatus
+             -- }
+             -- 
+             -- relayConfigTable OBJECT-TYPE
+             --     SYNTAX      SEQUENCE OF RELAYCONFIGENTRY
+             --     MAX-ACCESS  not-accessible
+             --     STATUS      current
+             --     DESCRIPTION "Table of Relay Configuration"
+             --     ::= { outputConfig 25 }
+             -- 
+             -- relayConfigEntry OBJECT-TYPE
+             --     SYNTAX  RELAYCONFIGENTRY
+             --     MAX-ACCESS not-accessible
+             --     STATUS current
+             --     DESCRIPTION "An entry in the relay configuration table."
+             --     INDEX { relayIndex }
+             --     ::= { relayConfigTable 1 }
+             -- 
+             -- relayIndex OBJECT-TYPE
+             --     SYNTAX      INTEGER
+             --     MAX-ACCESS  read-only
+             --     STATUS      current
+             --     DESCRIPTION "Unique row ID (matches MySQL primary key 'id')"
+             --     ::= { relayConfigEntry 1 }
+             -- 
+             -- relayName OBJECT-TYPE
+             --     SYNTAX      OCTET STRING (SIZE (0..79))
+             --     MAX-ACCESS  read-create
+             --     STATUS      current
+             --     DESCRIPTION "The name of the Relay."
+             --     ::= { relayConfigEntry 2 }
+             -- 
+             -- relayNote OBJECT-TYPE
+             --     SYNTAX      OCTET STRING (SIZE (0..199))
+             --     MAX-ACCESS  read-create
+             --     STATUS      current
+             --     DESCRIPTION "The description of the Relay."
+             --     ::= { relayConfigEntry 3 }
+             -- 
+             -- relayEmail OBJECT-TYPE
+             --     SYNTAX      INTEGER  { disable(0), enable(1) }
+             --     MAX-ACCESS  read-create
+             --     STATUS      current
+             --     ::= { relayConfigEntry 4 }
+             -- 
+             -- relayTrap OBJECT-TYPE
+             --     SYNTAX      INTEGER  { disable(0), enable(1) }
+             --     MAX-ACCESS  read-create
+             --     ::= { relayConfigEntry 5 }
+             -- 
+             -- relayRetain OBJECT-TYPE
+             --     SYNTAX      INTEGER  { disable(0), enable(1) }
+             --     MAX-ACCESS  read-create
+             --     ::= { relayConfigEntry 6 }
+             -- 
+             -- relayControl OBJECT-TYPE
+             --     SYNTAX      INTEGER  { turnoff(0), turnon(1), mapping(2) }
+             --     MAX-ACCESS  read-create
+             --     ::= { relayConfigEntry 7 }
+             -- 
+             -- relayMapping OBJECT-TYPE
+             --     SYNTAX      INTEGER
+             --     MAX-ACCESS  read-create
+             --     ::= { relayConfigEntry 8 }
+             -- 
+             -- relayEnableTrapOn OBJECT-TYPE
+             --     SYNTAX      INTEGER  { disable(0), enable(1) }
+             --     MAX-ACCESS  read-create
+             --     ::= { relayConfigEntry 9 }
+             -- 
+             -- relayTrapOnVersion OBJECT-TYPE
+             --     SYNTAX      INTEGER
+             --     MAX-ACCESS  read-create
+             --     ::= { relayConfigEntry 10 }
+             -- 
+             -- relayTrapOnSourceIP OBJECT-TYPE
+             --     SYNTAX      OCTET STRING (SIZE (0..19))
+             --     MAX-ACCESS  read-create
+             --     ::= { relayConfigEntry 11 }
+             -- 
+             -- relayTrapOnGenericTrapType OBJECT-TYPE
+             --     SYNTAX INTEGER { ColdStart(0), WarmStart(1), LinkDown(2), LinkUp(3), AuthenticationFailure(4), EGPNeighborLoss(5), EnterpriseSpecific(6)}
+             --     MAX-ACCESS read-create
+             --     ::= { relayConfigEntry 12 }
+             -- 
+             -- relayTrapOnTrapOID OBJECT-TYPE
+             --     SYNTAX OCTET STRING (SIZE (0..99))
+             --     MAX-ACCESS read-create
+             --     ::= { relayConfigEntry 13 }
+             -- 
+             -- relayTrapOnTrapValue OBJECT-TYPE
+             --     SYNTAX OCTET STRING (SIZE (0..99))
+             --     MAX-ACCESS read-create
+             --     ::= { relayConfigEntry 14 }
+             -- 
+             -- relayTrapOnEntOID OBJECT-TYPE
+             --     SYNTAX OCTET STRING (SIZE (0..99))
+             --     MAX-ACCESS read-create
+             --     ::= { relayConfigEntry 15 }
+             -- 
+             -- relayTrapOnEntSpecificValue OBJECT-TYPE
+             --     SYNTAX INTEGER
+             --     MAX-ACCESS read-create
+             --     ::= { relayConfigEntry 16 }
+             -- 
+             -- relayTrapOnAgentAddress OBJECT-TYPE
+             --     SYNTAX OCTET STRING (SIZE (0..99))
+             --     MAX-ACCESS read-create
+             --     ::= { relayConfigEntry 17 }
+             -- 
+             -- relayEnableTrapOff OBJECT-TYPE
+             --     SYNTAX INTEGER { disable(0), enable(1) }
+             --     MAX-ACCESS read-create
+             --     ::= { relayConfigEntry 18 }
+             -- 
+             -- relayTrapOffVersion OBJECT-TYPE
+             --     SYNTAX INTEGER
+             --     MAX-ACCESS read-create
+             --     ::= { relayConfigEntry 19 }
+             -- 
+             -- relayTrapOffSourceIP OBJECT-TYPE
+             --     SYNTAX OCTET STRING (SIZE (0..19))
+             --     MAX-ACCESS read-create
+             --     ::= { relayConfigEntry 20 }
+             -- 
+             -- relayTrapOffGenericTrapType OBJECT-TYPE
+             --     SYNTAX INTEGER { ColdStart(0), WarmStart(1), LinkDown(2), LinkUp(3), AuthenticationFailure(4), EGPNeighborLoss(5), EnterpriseSpecific(6)}
+             --     MAX-ACCESS read-create
+             --     ::= { relayConfigEntry 21 }
+             -- 
+             -- relayTrapOffTrapOID OBJECT-TYPE
+             --     SYNTAX OCTET STRING (SIZE (0..99))
+             --     MAX-ACCESS read-create
+             --     ::= { relayConfigEntry 22 }
+             -- 
+             -- relayTrapOffTrapValue OBJECT-TYPE
+             --     SYNTAX OCTET STRING (SIZE (0..99))
+             --     MAX-ACCESS read-create
+             --     ::= { relayConfigEntry 23 }
+             -- 
+             -- relayTrapOffEntOID OBJECT-TYPE
+             --     SYNTAX OCTET STRING (SIZE (0..99))
+             --     MAX-ACCESS read-create
+             --     ::= { relayConfigEntry 24 }
+             -- 
+             -- relayTrapOffEntSpecificValue OBJECT-TYPE
+             --     SYNTAX INTEGER
+             --     MAX-ACCESS read-create
+             --     ::= { relayConfigEntry 25 }
+             -- 
+             -- relayTrapOffAgentAddress OBJECT-TYPE
+             --     SYNTAX OCTET STRING (SIZE (0..99))
+             --     MAX-ACCESS read-create
+             --     ::= { relayConfigEntry 26 }
+             -- 
+             -- relayConfigTableRowStatus OBJECT-TYPE
+             --     SYNTAX RowStatus
+             --     MAX-ACCESS read-create
+             --     STATUS current
+             --     DESCRIPTION
+             --         "Row creation/deletion control"
+             --     ::= { relayConfigEntry 27 }            
+             -- 
+             relayExecConfig  OBJECT-TYPE
+               SYNTAX INTEGER { Save(0), Config(1) }
+               MAX-ACCESS read-write
+               STATUS current
+               DESCRIPTION "Execute the configuration for Relay Configuration."
+               ::= { outputConfig 25 }  
 
             enableLinkPairing OBJECT-TYPE
                 SYNTAX INTEGER {

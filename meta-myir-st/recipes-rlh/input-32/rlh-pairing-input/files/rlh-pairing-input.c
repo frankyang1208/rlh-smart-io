@@ -7,7 +7,7 @@ std::map<int,long> map_ssl_socket;
 std::atomic<bool> pairing_changed{false};
 bool isconnectable;
 
-#define MESSAGE_BUFFER_SIZE 18  // 1 start + 16 data + 1 end
+#define MESSAGE_BUFFER_SIZE 67  // 1A - 16 BYTES(8 paired data) - 1C - 48 BYTES (24 paired data) - 1C
 
 char message_buffer[MESSAGE_BUFFER_SIZE];  // Global message buffer
 
@@ -18,183 +18,6 @@ constexpr uint64_t LOST_CONNECTION_MILLISECONDS = 2500;
 
 
 static uint64_t get_milliseconds();
-
-
-//****************************************************************************
-//  Function:
-//      int gpio_export(int number)
-// 
-//  Summary:
-//  Description:
-//  PreCondition:
-//  parameters:
-//  Remarks:
-//     None.
-// *************************************************************************
-int  gpio_export(int number)
-{
-    int fd = -1;
-    char gpio_str[8] =  { '\0' };
-    int  len = 0;
-    
-    fd = open("/sys/class/gpio/export", O_WRONLY | O_CLOEXEC);
-    if (fd < 0) {
-        dbg_perror("open gpio export");
-        return -1;
-    }
-    
-    snprintf(gpio_str, sizeof(gpio_str), "%d", number);
-    len = strlen(gpio_str);
-    if (write(fd, gpio_str, len) < len) {
-        dbg_perror("write to export");
-        close(fd);
-        return -1;
-    }
-    
-    close(fd);
-    return 0;
-}
-
-//****************************************************************************
-//  Function:
-//  int gpio_unexport(int number)
-// 
-//  Summary:
-//  Description:
-//  PreCondition:
-//  parameters:
-//  Remarks:
-//     None.
-// *************************************************************************
-int  gpio_unexport(int number)
-{
-    int  fd = -1;
-    char gpio_str[8] =  { '\0' };
-    int  len = 0;
-    
-    fd = open("/sys/class/gpio/unexport", O_WRONLY | O_CLOEXEC);
-    if (fd < 0) {
-          dbg_perror("open gpio unexport");
-          return -1;
-    }
-    
-    snprintf(gpio_str, sizeof(gpio_str), "%d", number);
-    len = strlen(gpio_str);
-    if (write(fd, gpio_str, len) < len) {
-        dbg_perror("write to unexport");
-        close(fd);
-        return -1;
-    }
-    
-    close(fd);
-    return 0;
-}
-
-//****************************************************************************
-//  Function:
-//      int    gpio_set_direction(int number, int dir)
-// 
-//  Summary:             
-//  Description:        
-//  PreCondition:
-//  parameters:
-//  Remarks:
-//     None.
-// *************************************************************************
-int  gpio_set_direction(const char *port, int dir)
-{
-    int  ret = 0;
-    int  fd = -1;
-    char dir_path[MAX_INPUT] = {'\0'};
-    char dir_verify[4] = { '\0' };
-    char dir_write[4] = {'\0'};
-    
-    snprintf(dir_path, sizeof(dir_path), "/sys/class/gpio/%s/direction", port);
-    fd = open(dir_path, O_RDWR | O_CLOEXEC);
-    if (fd < 0) {
-        dbg_perror("open gpio direction");
-        return -1;
-    }
-
-    if(dir == GPIO_IN) {
-        strcpy(dir_write, "in");
-    }
-    else if(dir == GPIO_OUT) {
-        strcpy(dir_write, "out");
-    }
-    else {
-        return -2;
-    }
-
-    ret = write(fd, dir_write, strlen(dir_write));
-    if (ret < 0) {
-        dbg_perror("write gpio direction");
-        close(fd);
-        return -1;
-    }
-    
-    close(fd);
-    
-    fd = open(dir_path, O_RDWR | O_CLOEXEC);
-    if (fd < 0) {
-        dbg_perror("open gpio value");
-        return -1;
-    }
-
-    ret = read(fd, dir_verify, strlen(dir_write));
-    if (ret < 0) {
-        dbg_perror("read direction back");
-        close(fd);
-      return -1;
-    }
-
-    if (strncmp(dir_write, dir_verify, strlen(dir_write)) != 0) {
-        dbg_printf("set direction failed\n");
-        close(fd);
-        return -1;
-    }
-
-    close(fd);
-    return 0;
-}
-
-//****************************************************************************
-//  Function:
-//      int    gpio_get_direction(int number, char* dir)
-// 
-//  Summary:            
-//  Description:        
-//  PreCondition:
-//  parameters:
-//  Remarks:
-//     None.
-// *************************************************************************
-int  gpio_get_direction(const char *port, char* dir)
-{
-    int  ret = 0;
-    int  fd = -1;
-    char dir_path[MAX_INPUT] = {'\0'};
-    char dir_verify[4] = { 0 };
-
-    memset(dir_verify, 0, sizeof(dir_verify));
-    
-    snprintf(dir_path, sizeof(dir_path), "/sys/class/gpio/%s/direction", port);
-    fd = open(dir_path, O_RDWR | O_CLOEXEC);
-    if (fd < 0) {
-        dbg_perror("open gpio direction");
-        return -1;
-    }
-    ret = read(fd, dir_verify, 3);
-    if (ret < 0) {
-        close(fd);
-        dbg_perror("read direction back");
-      return -1;
-    }
-
-    memcpy(dir, dir_verify, 3);
-    close(fd);
-    return 0;
-}
 
 //****************************************************************************
 //  Function:
@@ -289,85 +112,6 @@ int gpio_get_level(const char *port, char *level)
     return ret;
 }
 
-//******************************************************************************
-//  Function:       void gpio_init(void)
-//  Description:    Initialize the gpio and set the direction of each gpio
-//  Input:          None
-//  Output:         None
-//  Return:         none
-//  Others:         NONE
-//*******************************************************************************
-void gpio_init(void)
-{
-    int gpio_in[GPIO_MAXNUM_INPUT] = {INPUT_1,INPUT_2,INPUT_3,INPUT_4,INPUT_5,INPUT_6,INPUT_7,INPUT_8};
-    int gpio_out[GPIO_MAXNUM_OUTPUT+2] = {LED_1,LED_2,LED_3,LED_4,LED_5,LED_6,LED_7,LED_8,ALARM_PORT,SYSTEM_LED};                                          
-    
-    const char *gpio_in_s[] = {INPUT_1S,INPUT_2S,INPUT_3S,INPUT_4S,INPUT_5S,INPUT_6S,INPUT_7S,INPUT_8S};
-    const char *gpio_out_s[] = {LED_1S,LED_2S,LED_3S,LED_4S,LED_5S,LED_6S,LED_7S,LED_8S,ALARM_PORTS,SYSTEM_LEDS};
-    
-    const char *led_s[] = {LED_1S,LED_2S,LED_3S,LED_4S,LED_5S,LED_6S,LED_7S,LED_8S};
-
-    int ret = 0;
-    int i = 0;
-    char clevel = 0;
-    time_t checktime;
-
-    for (i=0; i<GPIO_MAXNUM_INPUT; i++)
-    {
-        ret = gpio_export(gpio_in[i]);
-        if (ret < 0)
-        {
-            if(errno != EBUSY) continue;
-        }
-        
-        ret = gpio_set_direction(gpio_in_s[i], GPIO_IN);
-        if (ret < 0) continue;
-    }
-       
-    for (i=0; i<GPIO_MAXNUM_OUTPUT+2; i++)
-    {
-        ret = gpio_export(gpio_out[i]);
-        if (ret < 0) 
-        {
-            if(errno != EBUSY) continue;
-        }
-        ret = gpio_set_direction(gpio_out_s[i], GPIO_OUT);
-        if (ret < 0) continue;
-    }
-    
-    unsigned char currentvalue = 0;
-    for (i=0; i<GPIO_MAXNUM_INPUT; i++) 
-    {
-        clevel = '0';
-        ret = gpio_get_level(gpio_in_s[i], &clevel);
-        if (ret < 0) {
-           continue;
-        }
-        if(clevel == '0')  // physical ON
-        {    
-            if (inputcfg.invert[i]) 
-                clear_bit(&currentvalue, i);
-            else 
-                set_bit(&currentvalue, i);
-        }
-        else if (clevel == '1') //physical OFF
-        {
-            if (inputcfg.invert[i]) 
-               set_bit(&currentvalue, i);
-            else 
-               clear_bit(&currentvalue, i);
-        }
-    }
-    
-    checktime = time(NULL);
-    for (i=0; i<GPIO_MAXNUM_INPUT; i++) {
-        recentstatus.status[i] = is_set(currentvalue, i);  
-        gpio_set_level(led_s[i], recentstatus.status[i]) ;  //setup Channel LED
-        recentstatus.t[i] = checktime;
-    }
-    
-    gpio_set_level(ALARM_PORTS, 0) ;  //setup ALARM OFF
-}
 
 /**
  * @brief Reads GPIO input levels and updates the input status structure.
@@ -380,13 +124,13 @@ void gpio_init(void)
  */
 void update_input_status_and_build_message(void)
 {
-    static unsigned char last_input_value = 0;
+    static uint32_t last_input_value = 0;
     static int last_connection_status = -1;
     static uint64_t last_message_time = 0;
     static bool is_first_time = true;
 
-    unsigned char current_input_value = 0;
-    unsigned char diff = 0;
+    uint32_t current_input_value = 0;
+    uint32_t diff = 0;
     char clevel = '0';
     time_t now = time(NULL);
     int ret = 0;
@@ -396,14 +140,16 @@ void update_input_status_and_build_message(void)
     bool connection_changed = (pairi.connection != last_connection_status);
     bool time_triggered = (now_ms - last_message_time >= PERIODIC_TRIGGER_MS);  // 200-millisecond periodic trigger
 
-    const char *gpio_in_s[] = {
-        INPUT_1S, INPUT_2S, INPUT_3S, INPUT_4S,
-        INPUT_5S, INPUT_6S, INPUT_7S, INPUT_8S
+    const char *gpio_in_s[24] = {
+        INPUT_1S,  INPUT_2S,  INPUT_3S,  INPUT_4S,  INPUT_5S,  INPUT_6S,  INPUT_7S,  INPUT_8S,
+        INPUT_9S,  INPUT_10S, INPUT_11S, INPUT_12S, INPUT_13S, INPUT_14S, INPUT_15S, INPUT_16S,
+        INPUT_17S, INPUT_18S, INPUT_19S, INPUT_20S, INPUT_21S, INPUT_22S, INPUT_23S, INPUT_24S
     };
 
-    const char *led_s[] = {
-        LED_1S, LED_2S, LED_3S, LED_4S,
-        LED_5S, LED_6S, LED_7S, LED_8S
+    const char *led_s[24] = {
+        LED_1S,  LED_2S,  LED_3S,  LED_4S,  LED_5S,  LED_6S,  LED_7S,  LED_8S,
+        LED_9S,  LED_10S, LED_11S, LED_12S, LED_13S, LED_14S, LED_15S, LED_16S,
+        LED_17S, LED_18S, LED_19S, LED_20S, LED_21S, LED_22S, LED_23S, LED_24S
     };
 
     // Read current GPIO input levels
@@ -454,7 +200,7 @@ void update_input_status_and_build_message(void)
         // Build the message buffer
         message_buffer[0] = 0x1A;  // Start marker
 
-        for (int i = 0; i < GPIO_MAXNUM_INPUT; i++)
+        for (int i = 0; i < 8; i++)
         {
             message_buffer[2 * i + 1] = inputcfg.pair[i] | 0x30;
             if (inputcfg.pair[i] == 1) 
@@ -462,17 +208,23 @@ void update_input_status_and_build_message(void)
             else 
                 message_buffer[2 * i + 2] = 0x30;
         }
+        
+        message_buffer[17] = 0x1C;  // End marker for compatibility
+        
+        for (int i = 8; i < GPIO_MAXNUM_INPUT; i++)
+        {
+            message_buffer[2 * i + 2] = inputcfg.pair[i] | 0x30;
+            if (inputcfg.pair[i] == 1) 
+                message_buffer[2 * i + 3] = recentstatus.status[i] | 0x30;
+            else 
+                message_buffer[2 * i + 3] = 0x30;
+        }
 
-        message_buffer[17] = 0x1C;  // End marker
+        message_buffer[66] = 0x1C;  // End marker
 
         // Signal that a new message is ready
         is_new_message_ready = true;
     }
-    //else
-    //{
-    //    // No change, sleep briefly
-    //    usleep(50000);  // 50 ms
-    //}
 }
 
 
@@ -580,9 +332,10 @@ void record_input_status_database(void)
     MYSQL       mysql;
     MYSQL_RES   *res;
     MYSQL_ROW   row;
-    static unsigned char lasttimevalue = 0xFF;
+    static uint32_t lasttimevalue = 0xFFFF;
     unsigned char        isemailon = 0;
-    unsigned char        diff_bit, i;
+    uint32_t             diff_bit = 0;
+    int  i = 0;
     static unsigned char firsttime = 1;
     
     char s[800];
@@ -636,7 +389,7 @@ void record_input_status_database(void)
         {
             if (is_set(diff_bit, i)) 
             {
-                snprintf(s, sizeof(s), "update `input` set `status`=%d where id=%d", recentstatus.status[i], i); 
+                snprintf(s, sizeof(s), "UPDATE `input` SET `status`=%d WHERE id=%d", recentstatus.status[i], i); 
                 mysql_query(&mysql, s);
                 
                 strcpy(status, recentstatus.status[i]==1? "On" : "Off");
@@ -704,54 +457,6 @@ void execute_shell_cmd(const char *cmd)
     }   
 }
 
-//****************************************************************************
-//  Function:
-//       int init_daemon(void) 
-// 
-//  Summary:    To create a linux daemon
-//  Description:        
-//  PreCondition: None
-//  parameters: None
-//  Remarks:
-//     None.
-// *************************************************************************
-//int init_daemon(void) 
-//{ 
-//    int pid; 
-//    int i; 
-// 
-//    signal(SIGTTOU,SIG_IGN);
-//    signal(SIGTTIN,SIG_IGN);
-//    signal(SIGTSTP,SIG_IGN);
-//    signal(SIGHUP,SIG_IGN);
-//    
-//    pid = fork();
-//    if(pid > 0) {
-//     exit(0); 
-//  }
-//    else if(pid < 0) { 
-//         return -1;
-//    }
-// 
-//    setsid();
-// 
-//    pid=fork();
-//    if( pid > 0) {
-//        exit(0);
-//    }
-//    else if( pid< 0) {
-//        return -1;
-//    }
-//    for(i=0;i< NOFILE;close(i++));
-//
-//    chdir("/");
-// 
-//    umask(0);
-// 
-//    signal(SIGCHLD,SIG_IGN); 
-//    
-//    return 0;
-//}
 
 //****************************************************************************
 //  Function:
@@ -805,85 +510,24 @@ int init_app(void)
 //  Remarks:
 //     None.
 // *************************************************************************
-void set_bit(unsigned char *a, int i)
+unsigned char is_set(uint32_t number, int bit_position) {
+    return (number & (1UL << bit_position)) != 0;
+}
+
+void set_bit(uint32_t *a, int i)
 {
-    *a |= (1<<i);
+    if (i < 0 || i >= 24) return;   // protect range
+    *a |= (1UL << i);
 }
 
-
-void clear_bit(unsigned char *a, int i)
-{   
-    *a &= (~(1<<i));    
-}
-
-unsigned char is_set(const unsigned char a, int i)
+void clear_bit(uint32_t *a, int i)
 {
-    if (a & (1<<i)) 
-        return 1;
-    else 
-        return 0;
+    if (i < 0 || i >= 24) return;
+    *a &= ~(1UL << i);
 }
 
 
-/**
- * @brief Fetches input pairing configuration from the database and updates the global `pairi` structure.
- * 
- *        Connects to MySQL and reads from the `pair_i` table in the `smart_db` database.
- *        If any field in `pairi` changes compared to the previous state, the function returns `true`.
- * 
- * @return true  if any field in `pairi` has changed
- * @return false if all fields remain the same or if the query fails
- */
-#if 0 
-bool get_pair_conf(void)
-{
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-    bool changed = false;
 
-    // Backup the current values
-    t_pairi old = pairi;
-
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0)) {
-        mysql_close(&mysql);
-        return false;
-    }
-
-    if (mysql_query(&mysql, "SELECT * FROM pair_i") == 0)
-    {
-        res = mysql_store_result(&mysql);
-        if (res != NULL)
-        {
-            row = mysql_fetch_row(res);
-            if (row)
-            {
-                pairi.pair     = (row[0] != NULL) ? (unsigned char)atoi(row[0]) : 0;
-                pairi.type     = (row[1] != NULL) ? (unsigned char)atoi(row[1]) : 0;
-                strcpy(pairi.remoteip, (row[2] != NULL) ? row[2] : "127.0.0.1");
-                pairi.tcpport  = (row[3] != NULL) ? atoi(row[3]) : 6402;
-                pairi.crypto   = (row[4] != NULL) ? (unsigned char)atoi(row[4]) : 0;
-                pairi.alarm    = (row[5] != NULL) ? (unsigned char)atoi(row[5]) : 0;
-
-                // Check if any value has changed
-                if (pairi.pair        != old.pair ||
-                    pairi.type        != old.type ||
-                    pairi.crypto      != old.crypto ||
-                    strcmp(pairi.remoteip, old.remoteip) != 0 ||
-                    pairi.tcpport     != old.tcpport)
-                {
-                    changed = true;
-                }
-            }
-            mysql_free_result(res);
-        }
-    }
-
-    mysql_close(&mysql);
-    return changed;
-}
-#endif
 /**
  * @brief Fetches pairing configuration from the database and updates the global `pairi` structure.
  * 
@@ -1111,7 +755,6 @@ bool get_pair_conf(void)
 //  Remarks:
 //     None.
 // *************************************************************************
-
 void get_input_conf(void)
 {
     MYSQL mysql;
@@ -1133,9 +776,9 @@ void get_input_conf(void)
     mysql_query(&mysql, "use smart_db;");
     
     mysql_query(&mysql, "UPDATE updated SET input=0;");
-    for (i=0; i<8; i++)
+    for (i=0; i<24; i++)
     {
-        snprintf(s, sizeof(s), "select * from input where id=%d;",i);
+        snprintf(s, sizeof(s), "SELECT * FROM input WHERE id=%d;",i);
         if (mysql_query(&mysql, s) == 0) 
         { 
             res = mysql_store_result(&mysql);
@@ -1180,62 +823,11 @@ void get_input_conf(void)
 // *************************************************************************
 void sendout_input_status(void)
 {
-    //if (pairi.type == 0) {
-    //    if (pairi.crypto == 0)
-            sendout_input_status_by_tcp();
-    //    else 
-            sendout_input_status_by_ssl();
-    //} 
-    //else {
-    //    if (pairi.crypto == 0)
-            single_input_to_multiple_relay_by_tcp();
-    //    else 
-            single_input_to_multiple_relay_by_ssl();
-    //}  
+    sendout_input_status_by_tcp();
+    sendout_input_status_by_ssl();
+    single_input_to_multiple_relay_by_tcp();
+    single_input_to_multiple_relay_by_ssl();
 }
-
-/**
- * @brief Build a message buffer based on current input status and pairing connection state.
- *        The function only rebuilds the message if there's a change in input status or connection state.
- *
- * @param[out] buffer The buffer to populate with the message.
- * @return int Returns 1 if the message was updated, 0 otherwise.
- */
-#if 0
-int build_message(char *buffer)
-{
-    int i;
-    int input_diff;
-    static unsigned char last_input_status = 0;
-    static int last_connection_status = -1;
-
-    // Detect changes in digital input status
-    input_diff = last_input_status ^ recentstatus.currentvalue;
-
-    // If neither input status nor connection status changed, skip building message
-    if (input_diff == 0 && !connection_changed)
-    {
-        return 0;
-    }
-    dbg_printf("build_message\n");
-    // Update cached status values
-    last_input_status = recentstatus.currentvalue;
-    last_connection_status = pairi.connection;
-
-    // Begin constructing the message
-    buffer[0] = 0x1A; // Message start marker
-
-    for (i = 0; i < GPIO_MAXNUM_INPUT; i++)
-    {
-        buffer[2 * i + 1] = inputcfg.pair[i] | 0x30;           // Pairing index in ASCII
-        buffer[2 * i + 2] = recentstatus.status[i] | 0x30;     // Input status in ASCII
-    }
-
-    buffer[17] = 0x1C; // Message end marker
-
-    return 1;
-}
-#endif
 
 /**
  * @brief Validate if the incoming message contains only ASCII '0' (0x30) characters
@@ -1295,7 +887,7 @@ void sendout_input_status_by_tcp(void)
     struct sockaddr_in         new_server_addr;
     struct timeval             timeout; 
     static fd_set              write_fd_set, read_fd_set;
-    static char  buffer[20] = {0x30};
+    //static char  buffer[70] = {0x30};
     char         tbuffer[20];
     int          i, wlen;
     int          rc, on = 1;
@@ -1574,8 +1166,7 @@ void sendout_input_status_by_ssl(void)
 
     static struct sockaddr_in server_addr;
     struct sockaddr_in        new_server_addr;
-    static char               buffer[20] = "0x30";
-    int                       seed_int[100];
+    //static char               buffer[20] = "0x30";
     
     int                       wlen;
 
@@ -1930,26 +1521,6 @@ void sendout_input_status_by_ssl(void)
     }
 }
 
-
-int read_from_client (int filedes, char *buffer)
-{
-    int nbytes;
-    
-    nbytes = read (filedes, buffer, 50);
-    if (nbytes < 0)
-    {
-        // Read error. 
-        return -1;
-    }
-    else if (nbytes == 0)
-        /* End-of-file. */
-        return -1;
-    else
-        return nbytes;
-    
-}
-
-
 //****************************************************************************
 //  Function:
 //     void single_input_to_multiple_relay_by_tcp(void)
@@ -1986,7 +1557,7 @@ void single_input_to_multiple_relay_by_tcp(void)
     //static fd_set  active_fd_set, write_fd_set;
     struct timeval     timeout;
     
-    char               buffer[50];
+    //char               buffer[50];
     int                newmessage = 0;
     int                wlen;
     bool               done = false;
@@ -2303,39 +1874,6 @@ void single_input_to_multiple_relay_by_tcp(void)
 
 //****************************************************************************
 //  Function:
-//     void show_certs(SSL* ssl) 
-//
-//  Summary:     show the certificates (if available) 
-//  Description:        
-//  PreCondition: None
-//  parameters: 
-//  return:  None 
-//  Remarks: 
-// *************************************************************************
-void show_certs(SSL* ssl)                                                            
-{   
-    X509 *cert;                                                                     
-    char *line;                                                                     
-                                                                                    
-    cert = SSL_get_peer_certificate(ssl);    /* Get certificates (if available) */     
-    if ( cert != NULL )                                                             
-    {                                                                               
-        dbg_printf("Server certificates:\n");                                           
-        line = X509_NAME_oneline(X509_get_subject_name(cert), 0, 0);                
-        dbg_printf("Subject: %s\n", line);                                              
-        free(line);                                                                 
-        line = X509_NAME_oneline(X509_get_issuer_name(cert), 0, 0);                 
-        dbg_printf("Issuer: %s\n", line);                                               
-        free(line);                                                                 
-        X509_free(cert);                                                            
-    }                                                                               
-    else                                                                            
-        dbg_printf("No certificates.\n");                                               
-} 
-
-
-//****************************************************************************
-//  Function:
 //     long get_ssl_socket(int fd ) 
 //
 //  Summary:     Get the SSL socket handle from the map (if available) 
@@ -2443,7 +1981,7 @@ void single_input_to_multiple_relay_by_ssl(void)
     int            rc, on=1;
     struct timeval timeout;
     
-    char           buffer[50];
+    //char           buffer[50];
     int            newmessage = 0;
     int            wlen;
     bool           done = false;

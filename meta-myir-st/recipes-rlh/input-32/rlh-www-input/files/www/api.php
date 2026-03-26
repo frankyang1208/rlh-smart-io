@@ -113,9 +113,9 @@ function handleSpecificInput($method, $inputId) {
     $inputIndex = $inputId - 1;
     
     // Validate input ID
-    if ($inputId < 1 || $inputId > 8) {
+    if ($inputId < 1 || $inputId > 24) {
         http_response_code(400);
-        echo json_encode(["error" => "Invalid input ID. Must be between 1-8"]);
+        echo json_encode(["error" => "Invalid input ID. Must be between 1-24"]);
         return;
     }
     
@@ -149,7 +149,7 @@ function handleStatus($method) {
     global $con;
     
     // Get inputs only (8 inputs)
-    $inputResult = $con->query("SELECT * FROM input ORDER BY id LIMIT 8");
+    $inputResult = $con->query("SELECT * FROM input ORDER BY id LIMIT 24");
     $inputs = [];
     while ($row = $inputResult->fetch_assoc()) {
         $inputNumber = $row['id'] + 1;
@@ -169,11 +169,11 @@ function showHelp() {
     echo json_encode([
         "api" => "RLH Smart BiDi Inputs API",
         "version" => "1.0",
-        "description" => "API for reading input status only (8 inputs available)",
+        "description" => "API for reading input status only (24 inputs available)",
         "endpoints" => [
             "GET  /" => "This help message",
-            "GET  /inputs" => "Get all inputs status (1-8)",
-            "GET  /inputs/{id}" => "Get specific input status (1-8)",
+            "GET  /inputs" => "Get all inputs status (1-24)",
+            "GET  /inputs/{id}" => "Get specific input status (1-24)",
             "GET  /status" => "Get device status with inputs"
         ],
         "authentication" => "Bearer token in Authorization header",
@@ -184,15 +184,17 @@ function showHelp() {
             "Get device status" => "curl -H 'Authorization: Bearer your-token' '$baseUrl/status'"
         ],
         "input_specifications" => [
-            "available_inputs" => ["Input-1", "Input-2", "Input-3", "Input-4", "Input-5", "Input-6", "Input-7", "Input-8"],
-            "total_inputs" => 8,
+            "available_inputs" => ["Input-1", "Input-2", "Input-3", "Input-4", "Input-5", "Input-6", "Input-7", "Input-8",
+                                   "Input-9", "Input-10", "Input-11", "Input-12", "Input-13", "Input-14", "Input-15", "Input-16",
+                                   "Input-17", "Input-18", "Input-19", "Input-20", "Input-21", "Input-22", "Input-23", "Input-24"],
+            "total_inputs" => 24,
             "status_values" => ["ON", "OFF"],
-            "notes" => "Input status is read-only. 8 inputs available (1-8)."
+            "notes" => "Input status is read-only. 24 inputs available (1-24)."
         ],
         "troubleshooting" => [
             "check_authentication" => "Verify Bearer token is correct",
             "check_api_status" => "Ensure REST API is enabled in database",
-            "valid_input_range" => "Input IDs must be between 1-8",
+            "valid_input_range" => "Input IDs must be between 1-24",
             "note" => "This API version only supports input reading. Relay control is not available."
         ]
     ]);

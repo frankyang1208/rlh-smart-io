@@ -19,7 +19,7 @@
     <div class="navbar-collapse collapse justify-content-end">
       <ul class="navbar-nav d-flex align-items-center">
         <li class="nav-item text-white px-3">
-          P/N: SM8-IN-DR-1/SM8-IN-24-1/SM8-IN-48-1
+          P/N: SM24-IN-DR-1/SM24-IN-24-1/SM24-IN-48-1
         </li>
         <li class="nav-item text-white px-3">
           <?php

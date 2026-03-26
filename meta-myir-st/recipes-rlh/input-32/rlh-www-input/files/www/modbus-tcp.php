@@ -204,7 +204,7 @@ else {
                         <div class="form-group row"> 
 			                <div class="col-sm-12">
                                  <div class="alert alert-warning alert-dismissible">
-                    	            All quantities are 8.
+                    	            All quantities are 24.
                                     <button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">×</span></button>
                                  </div>
                             </div>

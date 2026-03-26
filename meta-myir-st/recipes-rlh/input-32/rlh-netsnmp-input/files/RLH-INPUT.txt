@@ -84,97 +84,35 @@ RLH-INPUT DEFINITIONS ::= BEGIN
                                    
                inputState                 OBJECT IDENTIFIER ::=  { smartInput 3 }    
                inputConfig                OBJECT IDENTIFIER ::=  { smartInput 4 }
-                       input1config                  OBJECT IDENTIFIER ::=  { inputConfig 1 }
-                       input2config                  OBJECT IDENTIFIER ::=  { inputConfig 2 }
-                       input3config                  OBJECT IDENTIFIER ::=  { inputConfig 3 }
-                       input4config                  OBJECT IDENTIFIER ::=  { inputConfig 4 }
-                       input5config                  OBJECT IDENTIFIER ::=  { inputConfig 5 }
-                       input6config                  OBJECT IDENTIFIER ::=  { inputConfig 6 }
-                       input7config                  OBJECT IDENTIFIER ::=  { inputConfig 7 }
-                       input8config                  OBJECT IDENTIFIER ::=  { inputConfig 8 } 
+                       input1config                   OBJECT IDENTIFIER ::=  { inputConfig 1 }
+                       input2config                   OBJECT IDENTIFIER ::=  { inputConfig 2 }
+                       input3config                   OBJECT IDENTIFIER ::=  { inputConfig 3 }
+                       input4config                   OBJECT IDENTIFIER ::=  { inputConfig 4 }
+                       input5config                   OBJECT IDENTIFIER ::=  { inputConfig 5 }
+                       input6config                   OBJECT IDENTIFIER ::=  { inputConfig 6 }
+                       input7config                   OBJECT IDENTIFIER ::=  { inputConfig 7 }
+                       input8config                   OBJECT IDENTIFIER ::=  { inputConfig 8 } 
+                       input9config                   OBJECT IDENTIFIER ::=  { inputConfig 9 }
+                       input10config                  OBJECT IDENTIFIER ::=  { inputConfig 10 }
+                       input11config                  OBJECT IDENTIFIER ::=  { inputConfig 11 }
+                       input12config                  OBJECT IDENTIFIER ::=  { inputConfig 12 }
+                       input13config                  OBJECT IDENTIFIER ::=  { inputConfig 13 }
+                       input14config                  OBJECT IDENTIFIER ::=  { inputConfig 14 }
+                       input15config                  OBJECT IDENTIFIER ::=  { inputConfig 15 }
+                       input16config                  OBJECT IDENTIFIER ::=  { inputConfig 16 } 
+                       input17config                  OBJECT IDENTIFIER ::=  { inputConfig 17 }
+                       input18config                  OBJECT IDENTIFIER ::=  { inputConfig 18 }
+                       input19config                  OBJECT IDENTIFIER ::=  { inputConfig 19 }
+                       input20config                  OBJECT IDENTIFIER ::=  { inputConfig 20 }
+                       input21config                  OBJECT IDENTIFIER ::=  { inputConfig 21 }
+                       input22config                  OBJECT IDENTIFIER ::=  { inputConfig 22 }
+                       input23config                  OBJECT IDENTIFIER ::=  { inputConfig 23 }
+                       input24config                  OBJECT IDENTIFIER ::=  { inputConfig 24 } 
                                            
                inputLinkConfig            OBJECT IDENTIFIER ::=  { smartInput 5 }                       
                 
                notification       OBJECT IDENTIFIER ::=  { smartInput 6 }
-               notification1      NOTIFICATION-TYPE
-                    OBJECTS {   
-                        input1name,
-                        input1status
-                       }
-                    STATUS current
-                    DESCRIPTION
-                        ""
-                      ::=   {notification 1}
-
-               notification2      NOTIFICATION-TYPE
-                    OBJECTS {   
-                        input2name,
-                        input2status
-                       }
-                    STATUS current
-                    DESCRIPTION
-                        ""
-                      ::=   {notification 2}  
-                      
-              notification3      NOTIFICATION-TYPE
-                    OBJECTS {   
-                        input3name,
-                        input3status
-                       }
-                    STATUS current
-                    DESCRIPTION
-                        ""
-                      ::=   {notification 3}   
-
-              notification4      NOTIFICATION-TYPE
-                    OBJECTS {   
-                        input4name,
-                        input4status
-                       }
-                    STATUS current
-                    DESCRIPTION
-                        ""
-                      ::=   {notification 4} 
-                      
-              notification5      NOTIFICATION-TYPE
-                    OBJECTS {   
-                        input5name,
-                        input5status
-                       }
-                    STATUS current
-                    DESCRIPTION
-                        ""
-                      ::=   {notification 5} 
-
-              notification6      NOTIFICATION-TYPE
-                    OBJECTS {   
-                        input6name,
-                        input6status
-                       }
-                    STATUS current
-                    DESCRIPTION
-                        ""
-                      ::=   {notification 6} 
-                      
-             notification7      NOTIFICATION-TYPE
-                    OBJECTS {   
-                        input7name,
-                        input7status
-                       }
-                    STATUS current
-                    DESCRIPTION
-                        ""
-                      ::=   {notification 7} 
-                      
-             notification8      NOTIFICATION-TYPE
-                    OBJECTS {   
-                        input8name,
-                        input8status
-                       }
-                    STATUS current
-                    DESCRIPTION
-                        ""
-                      ::=   {notification 8}                                                      
+                                 
                
             macCopper OBJECT-TYPE
                 SYNTAX      OCTET STRING
@@ -1557,7 +1495,135 @@ RLH-INPUT DEFINITIONS ::= BEGIN
                     "No.8 Input state"
                 ::= { inputState   8 }             
             
-             input1sync  OBJECT-TYPE
+            input9status OBJECT-TYPE
+                SYNTAX INTEGER  {off(0), on(1) }
+                MAX-ACCESS read-only
+                STATUS current
+                DESCRIPTION   
+                    "No.9 Input state"
+                ::= { inputState   9 }
+
+            input10status OBJECT-TYPE
+                SYNTAX INTEGER  {off(0), on(1) }
+                MAX-ACCESS read-only
+                STATUS current
+                DESCRIPTION   
+                    "No.10 Input state"
+                ::= { inputState   10 }
+
+            input11status OBJECT-TYPE
+                SYNTAX INTEGER  {off(0), on(1) }
+                MAX-ACCESS read-only
+                STATUS current
+                DESCRIPTION   
+                    "No.11 Input state"
+                ::= { inputState   11 }
+
+            input12status OBJECT-TYPE
+                SYNTAX INTEGER  {off(0), on(1) }
+                MAX-ACCESS read-only
+                STATUS current
+                DESCRIPTION   
+                    "No.12 Input state"
+                ::= { inputState   12 }
+
+            input13status OBJECT-TYPE
+                SYNTAX INTEGER  {off(0), on(1) }
+                MAX-ACCESS read-only
+                STATUS current
+                DESCRIPTION   
+                    "No.13 Input state"
+                ::= { inputState   13 }
+
+            input14status OBJECT-TYPE
+                SYNTAX INTEGER  {off(0), on(1) }
+                MAX-ACCESS read-only
+                STATUS current
+                DESCRIPTION   
+                    "No.14 Input state"
+                ::= { inputState   14 }
+
+            input15status OBJECT-TYPE
+                SYNTAX INTEGER  {off(0), on(1) }
+                MAX-ACCESS read-only
+                STATUS current
+                DESCRIPTION   
+                    "No.15 Input state"
+                ::= { inputState   15 }
+
+            input16status OBJECT-TYPE
+                SYNTAX INTEGER  {off(0), on(1) }
+                MAX-ACCESS read-only
+                STATUS current
+                DESCRIPTION   
+                    "No.16 Input state"
+                ::= { inputState   16 }
+
+            input17status OBJECT-TYPE
+                SYNTAX INTEGER  {off(0), on(1) }
+                MAX-ACCESS read-only
+                STATUS current
+                DESCRIPTION   
+                    "No.17 Input state"
+                ::= { inputState   17 }
+
+            input18status OBJECT-TYPE
+                SYNTAX INTEGER  {off(0), on(1) }
+                MAX-ACCESS read-only
+                STATUS current
+                DESCRIPTION   
+                    "No.18 Input state"
+                ::= { inputState   18 }
+
+            input19status OBJECT-TYPE
+                SYNTAX INTEGER  {off(0), on(1) }
+                MAX-ACCESS read-only
+                STATUS current
+                DESCRIPTION   
+                    "No.19 Input state"
+                ::= { inputState   19 }
+
+            input20status OBJECT-TYPE
+                SYNTAX INTEGER  {off(0), on(1) }
+                MAX-ACCESS read-only
+                STATUS current
+                DESCRIPTION   
+                    "No.20 Input state"
+                ::= { inputState   20 }
+
+            input21status OBJECT-TYPE
+                SYNTAX INTEGER  {off(0), on(1) }
+                MAX-ACCESS read-only
+                STATUS current
+                DESCRIPTION   
+                    "No.21 Input state"
+                ::= { inputState   21 }
+
+            input22status OBJECT-TYPE
+                SYNTAX INTEGER  {off(0), on(1) }
+                MAX-ACCESS read-only
+                STATUS current
+                DESCRIPTION   
+                    "No.22 Input state"
+                ::= { inputState   22 }
+
+            input23status OBJECT-TYPE
+                SYNTAX INTEGER  {off(0), on(1) }
+                MAX-ACCESS read-only
+                STATUS current
+                DESCRIPTION   
+                    "No.23 Input state"
+                ::= { inputState   23 }
+
+            input24status OBJECT-TYPE
+                SYNTAX INTEGER  {off(0), on(1) }
+                MAX-ACCESS read-only
+                STATUS current
+                DESCRIPTION   
+                    "No.24 Input state"
+                ::= { inputState   24 }
+            
+            input1sync  OBJECT-TYPE
                 SYNTAX  INTEGER { no(0), yes(1) }
                 MAX-ACCESS read-write
                 STATUS current
@@ -1943,13 +2009,781 @@ RLH-INPUT DEFINITIONS ::= BEGIN
                     "No.8 Input Description attached to Email, up to 90 characters."
                 ::= { input8config 6 }
                 
+            input9sync  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Syncing the system link with Input"
+                ::= { input9config 1 }
+            
+            input9email  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Report the Input State change by email"
+                ::= { input9config 2 }
+            
+            input9trap  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Report the Input State change by trap"
+                ::= { input9config 3 }            
+            
+            input9name OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..29))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "No.9 Input Name attached to Email, up to 30 characters. "
+                ::= { input9config 4 }
+              
+            input9invert  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Invert Input State"
+                ::= { input9config 5 }
+            
+            input9description  OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..89))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "No.9 Input Description attached to Email, up to 90 characters."
+                ::= { input9config 6 }
+
+            input10sync  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Syncing the system link with Input"
+                ::= { input10config 1 }
+            
+            input10email  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Report the Input State change by email"
+                ::= { input10config 2 }
+            
+            input10trap  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Report the Input State change by trap"
+                ::= { input10config 3 }            
+            
+            input10name OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..29))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "No.10 Input Name attached to Email, up to 30 characters. "
+                ::= { input10config 4 }
+              
+            input10invert  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Invert Input State"
+                ::= { input10config 5 }
+            
+            input10description  OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..89))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "No.10 Input Description attached to Email, up to 90 characters."
+                ::= { input10config 6 }
+
+            input11sync  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Syncing the system link with Input"
+                ::= { input11config 1 }
+            
+            input11email  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Report the Input State change by email"
+                ::= { input11config 2 }
+            
+            input11trap  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Report the Input State change by trap"
+                ::= { input11config 3 }            
+            
+            input11name OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..29))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "No.11 Input Name attached to Email, up to 30 characters. "
+                ::= { input11config 4 }
+              
+            input11invert  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Invert Input State"
+                ::= { input11config 5 }
+            
+            input11description  OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..89))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "No.11 Input Description attached to Email, up to 90 characters."
+                ::= { input11config 6 }
+
+            input12sync  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Syncing the system link with Input"
+                ::= { input12config 1 }
+            
+            input12email  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Report the Input State change by email"
+                ::= { input12config 2 }
+            
+            input12trap  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Report the Input State change by trap"
+                ::= { input12config 3 }            
+            
+            input12name OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..29))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "No.12 Input Name attached to Email, up to 30 characters. "
+                ::= { input12config 4 }
+              
+            input12invert  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Invert Input State"
+                ::= { input12config 5 }
+            
+            input12description  OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..89))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "No.12 Input Description attached to Email, up to 90 characters."
+                ::= { input12config 6 }
+
+            input13sync  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Syncing the system link with Input"
+                ::= { input13config 1 }
+            
+            input13email  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Report the Input State change by email"
+                ::= { input13config 2 }
+            
+            input13trap  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Report the Input State change by trap"
+                ::= { input13config 3 }            
+            
+            input13name OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..29))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "No.13 Input Name attached to Email, up to 30 characters. "
+                ::= { input13config 4 }
+              
+            input13invert  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Invert Input State"
+                ::= { input13config 5 }
+            
+            input13description  OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..89))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "No.13 Input Description attached to Email, up to 90 characters."
+                ::= { input13config 6 }
+
+            input14sync  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Syncing the system link with Input"
+                ::= { input14config 1 }
+            
+            input14email  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Report the Input State change by email"
+                ::= { input14config 2 }
+            
+            input14trap  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Report the Input State change by trap"
+                ::= { input14config 3 }            
+            
+            input14name OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..29))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "No.14 Input Name attached to Email, up to 30 characters. "
+                ::= { input14config 4 }
+              
+            input14invert  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Invert Input State"
+                ::= { input14config 5 }
+            
+            input14description  OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..89))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "No.14 Input Description attached to Email, up to 90 characters."
+                ::= { input14config 6 }
+
+            input15sync  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Syncing the system link with Input"
+                ::= { input15config 1 }
+            
+            input15email  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Report the Input State change by email"
+                ::= { input15config 2 }
+            
+            input15trap  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Report the Input State change by trap"
+                ::= { input15config 3 }            
+            
+            input15name OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..29))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "No.15 Input Name attached to Email, up to 30 characters. "
+                ::= { input15config 4 }
+              
+            input15invert  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Invert Input State"
+                ::= { input15config 5 }
+            
+            input15description  OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..89))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "No.15 Input Description attached to Email, up to 90 characters."
+                ::= { input15config 6 }
+
+            input16sync  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Syncing the system link with Input"
+                ::= { input16config 1 }
+            
+            input16email  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Report the Input State change by email"
+                ::= { input16config 2 }
+            
+            input16trap  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Report the Input State change by trap"
+                ::= { input16config 3 }            
+            
+            input16name OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..29))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "No.16 Input Name attached to Email, up to 30 characters. "
+                ::= { input16config 4 }
+              
+            input16invert  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Invert Input State"
+                ::= { input16config 5 }
+            
+            input16description  OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..89))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "No.16 Input Description attached to Email, up to 90 characters."
+                ::= { input16config 6 }
+
+            input17sync  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Syncing the system link with Input"
+                ::= { input17config 1 }
+            
+            input17email  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Report the Input State change by email"
+                ::= { input17config 2 }
+            
+            input17trap  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Report the Input State change by trap"
+                ::= { input17config 3 }            
+            
+            input17name OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..29))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "No.17 Input Name attached to Email, up to 30 characters. "
+                ::= { input17config 4 }
+              
+            input17invert  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Invert Input State"
+                ::= { input17config 5 }
+            
+            input17description  OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..89))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "No.17 Input Description attached to Email, up to 90 characters."
+                ::= { input17config 6 }
+
+            input18sync  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Syncing the system link with Input"
+                ::= { input18config 1 }
+            
+            input18email  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Report the Input State change by email"
+                ::= { input18config 2 }
+            
+            input18trap  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Report the Input State change by trap"
+                ::= { input18config 3 }            
+            
+            input18name OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..29))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "No.18 Input Name attached to Email, up to 30 characters. "
+                ::= { input18config 4 }
+              
+            input18invert  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Invert Input State"
+                ::= { input18config 5 }
+            
+            input18description  OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..89))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "No.18 Input Description attached to Email, up to 90 characters."
+                ::= { input18config 6 }
+
+            input19sync  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Syncing the system link with Input"
+                ::= { input19config 1 }
+            
+            input19email  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Report the Input State change by email"
+                ::= { input19config 2 }
+            
+            input19trap  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Report the Input State change by trap"
+                ::= { input19config 3 }            
+            
+            input19name OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..29))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "No.19 Input Name attached to Email, up to 30 characters. "
+                ::= { input19config 4 }
+              
+            input19invert  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Invert Input State"
+                ::= { input19config 5 }
+            
+            input19description  OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..89))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "No.19 Input Description attached to Email, up to 90 characters."
+                ::= { input19config 6 }
+
+            input20sync  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Syncing the system link with Input"
+                ::= { input20config 1 }
+            
+            input20email  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Report the Input State change by email"
+                ::= { input20config 2 }
+            
+            input20trap  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Report the Input State change by trap"
+                ::= { input20config 3 }            
+            
+            input20name OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..29))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "No.20 Input Name attached to Email, up to 30 characters. "
+                ::= { input20config 4 }
+              
+            input20invert  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Invert Input State"
+                ::= { input20config 5 }
+            
+            input20description  OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..89))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "No.20 Input Description attached to Email, up to 90 characters."
+                ::= { input20config 6 }
+
+            input21sync  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Syncing the system link with Input"
+                ::= { input21config 1 }
+            
+            input21email  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Report the Input State change by email"
+                ::= { input21config 2 }
+            
+            input21trap  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Report the Input State change by trap"
+                ::= { input21config 3 }            
+            
+            input21name OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..29))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "No.21 Input Name attached to Email, up to 30 characters. "
+                ::= { input21config 4 }
+              
+            input21invert  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Invert Input State"
+                ::= { input21config 5 }
+            
+            input21description  OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..89))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "No.21 Input Description attached to Email, up to 90 characters."
+                ::= { input21config 6 }
+
+            input22sync  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Syncing the system link with Input"
+                ::= { input22config 1 }
+            
+            input22email  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Report the Input State change by email"
+                ::= { input22config 2 }
+            
+            input22trap  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Report the Input State change by trap"
+                ::= { input22config 3 }            
+            
+            input22name OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..29))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "No.22 Input Name attached to Email, up to 30 characters. "
+                ::= { input22config 4 }
+              
+            input22invert  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Invert Input State"
+                ::= { input22config 5 }
+            
+            input22description  OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..89))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "No.22 Input Description attached to Email, up to 90 characters."
+                ::= { input22config 6 }
+
+            input23sync  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Syncing the system link with Input"
+                ::= { input23config 1 }
+            
+            input23email  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Report the Input State change by email"
+                ::= { input23config 2 }
+            
+            input23trap  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Report the Input State change by trap"
+                ::= { input23config 3 }            
+            
+            input23name OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..29))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "No.23 Input Name attached to Email, up to 30 characters. "
+                ::= { input23config 4 }
+              
+            input23invert  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Invert Input State"
+                ::= { input23config 5 }
+            
+            input23description  OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..89))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "No.23 Input Description attached to Email, up to 90 characters."
+                ::= { input23config 6 }
+
+            input24sync  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Syncing the system link with Input"
+                ::= { input24config 1 }
+            
+            input24email  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Report the Input State change by email"
+                ::= { input24config 2 }
+            
+            input24trap  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Report the Input State change by trap"
+                ::= { input24config 3 }            
+            
+            input24name OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..29))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "No.24 Input Name attached to Email, up to 30 characters. "
+                ::= { input24config 4 }
+              
+            input24invert  OBJECT-TYPE
+                SYNTAX  INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "Invert Input State"
+                ::= { input24config 5 }
+            
+            input24description  OBJECT-TYPE
+                SYNTAX  DisplayString (SIZE (0..89))
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "No.24 Input Description attached to Email, up to 90 characters."
+                ::= { input24config 6 }
+                
             execInputconfig  OBJECT-TYPE
                 SYNTAX  DisplayString (SIZE (0..89))
                 MAX-ACCESS read-write
                 STATUS current
                 DESCRIPTION
                     "Execute the configuration of Input."
-                ::= { inputConfig 9 }  
+                ::= { inputConfig 25 }  
                 
             enableLinkPairing OBJECT-TYPE
                 SYNTAX INTEGER {

@@ -2464,7 +2464,7 @@ bool process_income_message(char *buffer, size_t msg_len)
     
     // Check start marker
     if (buffer[0] != 0x1a) {
-        //dbg_printf("Invalid start marker: 0x%02X, expected 0x1A\n", buffer[0]);
+        dbg_printf("Invalid start marker: 0x%02X, expected 0x1A\n", buffer[0]);
         return false;
     }
     
@@ -2472,45 +2472,49 @@ bool process_income_message(char *buffer, size_t msg_len)
     if (msg_len == 18) {
         // For 18-byte messages, end marker is at position 17
         if (buffer[17] != 0x1c) {
-            //dbg_printf("Invalid end marker at position 17: 0x%02X, expected 0x1C\n", buffer[17]);
+            dbg_printf("Invalid end marker at position 17: 0x%02X, expected 0x1C\n", buffer[17]);
             return false;
         }
         num_channels = 8;  // 8 channels
         
-        //dbg_printf("18-byte message: %d channels\n", num_channels);
+        dbg_printf("18-byte message: %d channels\n", num_channels);
     } 
     else if (msg_len == 67) {
         // For 67-byte messages, end marker is at position 66 (last byte)
         if (buffer[66] != 0x1c) {
-            //dbg_printf("Invalid end marker at position 66: 0x%02X, expected 0x1C\n", buffer[66]);
+            dbg_printf("Invalid end marker at position 66: 0x%02X, expected 0x1C\n", buffer[66]);
             return false;
         }
         num_channels = 24; 
         
-        //dbg_printf("67-byte message: %d channels (buffer[17]=0x%02X is data)\n", 
-        //           num_channels, buffer[17]);
+        dbg_printf("67-byte message: %d channels (buffer[17]=0x%02X is data)\n", num_channels, buffer[17]);
     }
     
     // Process channels - handling the different data layouts
     current_relay_status = 0;
     
-    for (int i = 0; i < num_channels; i++) {
-        // Extract pair bytes
-        if (num_channels == 8)
-            pair = buffer[1 + (i * 2)] - 0x30;
-        else 
-            pair = buffer[18 + ((i-8) * 2)] - 0x30;
-        
+    for (int i = 0; i < GPIO_MAXNUM_OUTPUT; i++) {
         mapping_index = relaycfg.mapping[i];
         
-        if (mapping_index > 1 && mapping_index < 9 ) { //channel 1 .. 8
-            value = buffer[2 + ((mapping_index - 1) * 2)] - 0x30;
+        if (mapping_index >= 0) {
+            if (mapping_index < 8 ) { //channel 1 .. 8
+                pair  = buffer[1 + (mapping_index * 2)] - 0x30;
+                value = buffer[2 + (mapping_index * 2)] - 0x30;
+            }
+            else if (mapping_index < 24 ) { //channel 9 ... 24
+                if (num_channels == 24) {
+                    pair  = buffer[18 + (mapping_index - 8)*2] - 0x30;
+                    value = buffer[18 + (mapping_index - 8) * 2 + 1] - 0x30;
+                }
+                else {
+                    value = 0;
+                    pair = 0;
+                }
+            }
         }
-        else if (mapping_index <= 24 ) { //channel 9 ... 24
-            if (num_channels == 24) 
-                value = buffer[18 + (mapping_index - 9) * 2 + 1] - 0x30;
-            else 
-                value = 0;
+        else {
+            value = 0;
+            pair = 0;
         }
        
         if (pair == 1 && relaycfg.control[i] == 2)  //paired

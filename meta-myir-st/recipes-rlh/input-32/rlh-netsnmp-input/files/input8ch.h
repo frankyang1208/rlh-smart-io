@@ -8,6 +8,57 @@
 //INPUT PORT DEFINED
 //0  16  32  48  64  80  96  112  128
 //A   B  C   D   E   F   G   H    I
+// #define INPUT_1       (116)   //PH4
+// #define INPUT_2       (135)   //PI7
+// #define INPUT_3       (50)    //PD2
+// #define INPUT_4       (40)    //PC8
+// #define INPUT_5       (60)    //PD12 
+// #define INPUT_6       (130)   //PI2
+// #define INPUT_7       (45)    //PC13  
+// #define INPUT_8       (74)    //PE10 
+// #define INPUT_9       (72)    //PE8
+// #define INPUT_10      (128)   //PI0
+// #define INPUT_11      (108)   //PG12
+// #define INPUT_12      (59)    //PD11  new added
+// #define INPUT_13      (77)    //PE13  new added
+// #define INPUT_14      (103)   //PG7
+// #define INPUT_15      (62)    //PD14
+// #define INPUT_16      (63)    //PD15
+// #define INPUT_17      (64)    //PE0
+// #define INPUT_18      (49)    //PD1   new added
+// #define INPUT_19      (111)   //PG15  new added
+// #define INPUT_20      (58)    //PD10  new added
+// #define INPUT_21      (79)    //PE15  new added
+// #define INPUT_22      (15)    //PA15  new added
+// #define INPUT_23      (81)    //PF1   new added
+// #define INPUT_24      (52)    //PD4   new added  
+// 
+// #define INPUT_1S       "PH4"
+// #define INPUT_2S       "PI7"
+// #define INPUT_3S       "PD2"
+// #define INPUT_4S       "PC8"
+// #define INPUT_5S       "PD12" 
+// #define INPUT_6S       "PI2"
+// #define INPUT_7S       "PC13"  
+// #define INPUT_8S       "PE10" 
+// #define INPUT_9S       "PE8"
+// #define INPUT_10S      "PI0"
+// #define INPUT_11S      "PG12"
+// #define INPUT_12S      "PD11"  //  new added
+// #define INPUT_13S      "PE13"  //  new added
+// #define INPUT_14S      "PG7"
+// #define INPUT_15S      "PD14"
+// #define INPUT_16S      "PD15"
+// #define INPUT_17S      "PE0"
+// #define INPUT_18S      "PD1"   // new added
+// #define INPUT_19S      "PG15"  // new added
+// #define INPUT_20S      "PD10"  // new added
+// #define INPUT_21S      "PE15"  // new added
+// #define INPUT_22S      "PA15"  // new added
+// #define INPUT_23S      "PF1"   // new added
+// #define INPUT_24S      "PD4"   // new added 
+
+
 #define INPUT_1S     "PE0" 
 #define INPUT_2S     "PD15"
 #define INPUT_3S     "PI2"
@@ -16,6 +67,24 @@
 #define INPUT_6S     "PD14"
 #define INPUT_7S     "PG7" 
 #define INPUT_8S     "PE11" 
+
+#define INPUT_9S     "PE0" 
+#define INPUT_10S    "PD15"
+#define INPUT_11S    "PI2"
+#define INPUT_12S    "PC13" 
+#define INPUT_13S    "PE10"
+#define INPUT_14S    "PD14"
+#define INPUT_15S    "PG7" 
+#define INPUT_16S    "PE11" 
+
+#define INPUT_17S    "PE0" 
+#define INPUT_18S    "PD15"
+#define INPUT_19S    "PI2"
+#define INPUT_20S    "PC13" 
+#define INPUT_21S    "PE10"
+#define INPUT_22S    "PD14"
+#define INPUT_23S    "PG7" 
+#define INPUT_24S    "PE11" 
 
 /* function declarations */
 void init_input8ch(void);
@@ -178,12 +247,32 @@ Netsnmp_Node_Handler handle_input5status;
 Netsnmp_Node_Handler handle_input6status;
 Netsnmp_Node_Handler handle_input7status;
 Netsnmp_Node_Handler handle_input8status;
+
+Netsnmp_Node_Handler handle_input9status;
+Netsnmp_Node_Handler handle_input10status;
+Netsnmp_Node_Handler handle_input11status;
+Netsnmp_Node_Handler handle_input12status;
+Netsnmp_Node_Handler handle_input13status;
+Netsnmp_Node_Handler handle_input14status;
+Netsnmp_Node_Handler handle_input15status;
+Netsnmp_Node_Handler handle_input16status;
+
+Netsnmp_Node_Handler handle_input17status;
+Netsnmp_Node_Handler handle_input18status;
+Netsnmp_Node_Handler handle_input19status;
+Netsnmp_Node_Handler handle_input20status;
+Netsnmp_Node_Handler handle_input21status;
+Netsnmp_Node_Handler handle_input22status;
+Netsnmp_Node_Handler handle_input23status;
+Netsnmp_Node_Handler handle_input24status;
+
 Netsnmp_Node_Handler handle_input1sync;
 Netsnmp_Node_Handler handle_input1email;
 Netsnmp_Node_Handler handle_input1trap;
 Netsnmp_Node_Handler handle_input1name;
 Netsnmp_Node_Handler handle_input1invert;
 Netsnmp_Node_Handler handle_input1description;
+
 Netsnmp_Node_Handler handle_input2sync;
 Netsnmp_Node_Handler handle_input2email;
 Netsnmp_Node_Handler handle_input2trap;
@@ -220,12 +309,126 @@ Netsnmp_Node_Handler handle_input7trap;
 Netsnmp_Node_Handler handle_input7name;
 Netsnmp_Node_Handler handle_input7invert;
 Netsnmp_Node_Handler handle_input7description;
+
 Netsnmp_Node_Handler handle_input8sync;
 Netsnmp_Node_Handler handle_input8email;
 Netsnmp_Node_Handler handle_input8trap;
 Netsnmp_Node_Handler handle_input8name;
 Netsnmp_Node_Handler handle_input8invert;
 Netsnmp_Node_Handler handle_input8description;
+
+Netsnmp_Node_Handler handle_input9sync;
+Netsnmp_Node_Handler handle_input9email;
+Netsnmp_Node_Handler handle_input9trap;
+Netsnmp_Node_Handler handle_input9name;
+Netsnmp_Node_Handler handle_input9invert;
+Netsnmp_Node_Handler handle_input9description;
+
+Netsnmp_Node_Handler handle_input10sync;
+Netsnmp_Node_Handler handle_input10email;
+Netsnmp_Node_Handler handle_input10trap;
+Netsnmp_Node_Handler handle_input10name;
+Netsnmp_Node_Handler handle_input10invert;
+Netsnmp_Node_Handler handle_input10description;
+
+Netsnmp_Node_Handler handle_input11sync;
+Netsnmp_Node_Handler handle_input11email;
+Netsnmp_Node_Handler handle_input11trap;
+Netsnmp_Node_Handler handle_input11name;
+Netsnmp_Node_Handler handle_input11invert;
+Netsnmp_Node_Handler handle_input11description;
+
+Netsnmp_Node_Handler handle_input12sync;
+Netsnmp_Node_Handler handle_input12email;
+Netsnmp_Node_Handler handle_input12trap;
+Netsnmp_Node_Handler handle_input12name;
+Netsnmp_Node_Handler handle_input12invert;
+Netsnmp_Node_Handler handle_input12description;
+
+Netsnmp_Node_Handler handle_input13sync;
+Netsnmp_Node_Handler handle_input13email;
+Netsnmp_Node_Handler handle_input13trap;
+Netsnmp_Node_Handler handle_input13name;
+Netsnmp_Node_Handler handle_input13invert;
+Netsnmp_Node_Handler handle_input13description;
+
+Netsnmp_Node_Handler handle_input14sync;
+Netsnmp_Node_Handler handle_input14email;
+Netsnmp_Node_Handler handle_input14trap;
+Netsnmp_Node_Handler handle_input14name;
+Netsnmp_Node_Handler handle_input14invert;
+Netsnmp_Node_Handler handle_input14description;
+
+Netsnmp_Node_Handler handle_input15sync;
+Netsnmp_Node_Handler handle_input15email;
+Netsnmp_Node_Handler handle_input15trap;
+Netsnmp_Node_Handler handle_input15name;
+Netsnmp_Node_Handler handle_input15invert;
+Netsnmp_Node_Handler handle_input15description;
+
+Netsnmp_Node_Handler handle_input16sync;
+Netsnmp_Node_Handler handle_input16email;
+Netsnmp_Node_Handler handle_input16trap;
+Netsnmp_Node_Handler handle_input16name;
+Netsnmp_Node_Handler handle_input16invert;
+Netsnmp_Node_Handler handle_input16description;
+
+Netsnmp_Node_Handler handle_input17sync;
+Netsnmp_Node_Handler handle_input17email;
+Netsnmp_Node_Handler handle_input17trap;
+Netsnmp_Node_Handler handle_input17name;
+Netsnmp_Node_Handler handle_input17invert;
+Netsnmp_Node_Handler handle_input17description;
+
+Netsnmp_Node_Handler handle_input18sync;
+Netsnmp_Node_Handler handle_input18email;
+Netsnmp_Node_Handler handle_input18trap;
+Netsnmp_Node_Handler handle_input18name;
+Netsnmp_Node_Handler handle_input18invert;
+Netsnmp_Node_Handler handle_input18description;
+
+Netsnmp_Node_Handler handle_input19sync;
+Netsnmp_Node_Handler handle_input19email;
+Netsnmp_Node_Handler handle_input19trap;
+Netsnmp_Node_Handler handle_input19name;
+Netsnmp_Node_Handler handle_input19invert;
+Netsnmp_Node_Handler handle_input19description;
+
+Netsnmp_Node_Handler handle_input20sync;
+Netsnmp_Node_Handler handle_input20email;
+Netsnmp_Node_Handler handle_input20trap;
+Netsnmp_Node_Handler handle_input20name;
+Netsnmp_Node_Handler handle_input20invert;
+Netsnmp_Node_Handler handle_input20description;
+
+Netsnmp_Node_Handler handle_input21sync;
+Netsnmp_Node_Handler handle_input21email;
+Netsnmp_Node_Handler handle_input21trap;
+Netsnmp_Node_Handler handle_input21name;
+Netsnmp_Node_Handler handle_input21invert;
+Netsnmp_Node_Handler handle_input21description;
+
+Netsnmp_Node_Handler handle_input22sync;
+Netsnmp_Node_Handler handle_input22email;
+Netsnmp_Node_Handler handle_input22trap;
+Netsnmp_Node_Handler handle_input22name;
+Netsnmp_Node_Handler handle_input22invert;
+Netsnmp_Node_Handler handle_input22description;
+
+Netsnmp_Node_Handler handle_input23sync;
+Netsnmp_Node_Handler handle_input23email;
+Netsnmp_Node_Handler handle_input23trap;
+Netsnmp_Node_Handler handle_input23name;
+Netsnmp_Node_Handler handle_input23invert;
+Netsnmp_Node_Handler handle_input23description;
+
+Netsnmp_Node_Handler handle_input24sync;
+Netsnmp_Node_Handler handle_input24email;
+Netsnmp_Node_Handler handle_input24trap;
+Netsnmp_Node_Handler handle_input24name;
+Netsnmp_Node_Handler handle_input24invert;
+Netsnmp_Node_Handler handle_input24description;
+
 Netsnmp_Node_Handler handle_execInputconfig;
 Netsnmp_Node_Handler handle_enableLinkPairing;
 Netsnmp_Node_Handler handle_pairingPattern;
@@ -237,15 +440,6 @@ Netsnmp_Node_Handler handle_InputLinkExecConfig;
 Netsnmp_Node_Handler handle_InputLinkConnectionStatus;
 
 SNMPAlarmCallback send_trap_notification;
-SNMPAlarmCallback send_trap1_notification;
-SNMPAlarmCallback send_trap2_notification;
-SNMPAlarmCallback send_trap3_notification;
-SNMPAlarmCallback send_trap4_notification;
-SNMPAlarmCallback send_trap5_notification;
-SNMPAlarmCallback send_trap6_notification;
-SNMPAlarmCallback send_trap7_notification;
-SNMPAlarmCallback send_trap8_notification;
-
 
 void initialize_table_viewConfigTable(void);
 Netsnmp_Node_Handler viewConfigTable_handler;
@@ -277,12 +471,6 @@ Netsnmp_First_Data_Point  ipListenTable_get_first_data_point;
 Netsnmp_Next_Data_Point   ipListenTable_get_next_data_point;
 void populate_ipListenTable();
 void save_ipListenTable(void);
-
-int gpio_get_level(const char *port, char *level);
-unsigned char get_input_status(void);
-void set_bit(unsigned char *a, int i);
-void clear_bit(unsigned char *a, int i);
-unsigned char is_set(const unsigned char a, int i);
 
 
 // column number definitions for table viewConfigTable 
@@ -320,11 +508,11 @@ void exe_shell_cmd(const char *cmd);
 int FormatNetBIOSName(char *name);
 void strupr(char *str);
 
-void SetBit(unsigned char *a, int i);
-void ClearBit(unsigned char *a, int i);
-char IsSet(const char a, int i);
-void configdefault(void);
-unsigned char get_input_status(void);
+void set_bit(uint32_t *a, int i);
+void clear_bit(uint32_t *a, int i);
+uint8_t is_set(uint32_t number, uint8_t bit_position);
+
+uint32_t get_input_status(void);
 int gpio_get_level(const char *port, char *level);
 
 

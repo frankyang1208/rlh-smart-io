@@ -25,10 +25,58 @@
 #include <thread>
 #include <atomic>
 
-#define NUM_OUTPUTS    4
-#define NUM_INPUTS     4
 #define MAX_CONNECTIONS 10
 #define MODBUS_TCP_MAX_ADU_LENGTH 260
+// #define INPUT_1       (116)   //PH4
+// #define INPUT_2       (135)   //PI7
+// #define INPUT_3       (50)    //PD2
+// #define INPUT_4       (40)    //PC8
+// #define INPUT_5       (60)    //PD12 
+// #define INPUT_6       (130)   //PI2
+// #define INPUT_7       (45)    //PC13  
+// #define INPUT_8       (74)    //PE10 
+// #define INPUT_9       (72)    //PE8
+// #define INPUT_10      (128)   //PI0
+// #define INPUT_11      (108)   //PG12
+// #define INPUT_12      (59)    //PD11  new added
+// #define INPUT_13      (77)    //PE13  new added
+// #define INPUT_14      (103)   //PG7
+// #define INPUT_15      (62)    //PD14
+// #define INPUT_16      (63)    //PD15
+// #define INPUT_17      (64)    //PE0
+// #define INPUT_18      (49)    //PD1   new added
+// #define INPUT_19      (111)   //PG15  new added
+// #define INPUT_20      (58)    //PD10  new added
+// #define INPUT_21      (79)    //PE15  new added
+// #define INPUT_22      (15)    //PA15  new added
+// #define INPUT_23      (81)    //PF1   new added
+// #define INPUT_24      (52)    //PD4   new added  
+// 
+// #define INPUT_1S       "PH4"
+// #define INPUT_2S       "PI7"
+// #define INPUT_3S       "PD2"
+// #define INPUT_4S       "PC8"
+// #define INPUT_5S       "PD12" 
+// #define INPUT_6S       "PI2"
+// #define INPUT_7S       "PC13"  
+// #define INPUT_8S       "PE10" 
+// #define INPUT_9S       "PE8"
+// #define INPUT_10S      "PI0"
+// #define INPUT_11S      "PG12"
+// #define INPUT_12S      "PD11"  //  new added
+// #define INPUT_13S      "PE13"  //  new added
+// #define INPUT_14S      "PG7"
+// #define INPUT_15S      "PD14"
+// #define INPUT_16S      "PD15"
+// #define INPUT_17S      "PE0"
+// #define INPUT_18S      "PD1"   // new added
+// #define INPUT_19S      "PG15"  // new added
+// #define INPUT_20S      "PD10"  // new added
+// #define INPUT_21S      "PE15"  // new added
+// #define INPUT_22S      "PA15"  // new added
+// #define INPUT_23S      "PF1"   // new added
+// #define INPUT_24S      "PD4"   // new added 
+
 
 //INPUT PORT DEFINED
 //0  16  32  48  64  80  96  112  128
@@ -41,6 +89,24 @@
 #define INPUT_6     (62)     //PD14
 #define INPUT_7     (103)    //PG7 
 #define INPUT_8     (75)     //PE11 
+
+#define INPUT_9     (64)     //PE0    
+#define INPUT_10     (63)     //PD15 
+#define INPUT_11     (130)    //PI2
+#define INPUT_12     (45)     //PC13  
+#define INPUT_13     (74)     //PE10 
+#define INPUT_14     (62)     //PD14
+#define INPUT_15     (103)    //PG7 
+#define INPUT_16     (75)     //PE11 
+
+#define INPUT_17     (64)     //PE0    
+#define INPUT_18     (63)     //PD15 
+#define INPUT_19     (130)    //PI2
+#define INPUT_20     (45)     //PC13  
+#define INPUT_21     (74)     //PE10 
+#define INPUT_22     (62)     //PD14
+#define INPUT_23     (103)    //PG7 
+#define INPUT_24     (75)     //PE11 
 //LED PORT DEFINED  
 #define LED_1       (116)   //PH4
 #define LED_2       (135)   //PI7 
@@ -50,6 +116,24 @@
 #define LED_6       (72)    //PE8
 #define LED_7       (128)   //PI0
 #define LED_8       (108)   //PG12
+
+#define LED_9       (116)   //PH4
+#define LED_10       (135)   //PI7 
+#define LED_11       (50)    //PD2 
+#define LED_12       (40)    //PC8
+#define LED_13       (60)    //PD12
+#define LED_14       (72)    //PE8
+#define LED_15       (128)   //PI0
+#define LED_16       (108)   //PG12
+
+#define LED_17       (116)   //PH4
+#define LED_18       (135)   //PI7 
+#define LED_19       (50)    //PD2 
+#define LED_20       (40)    //PC8
+#define LED_21       (60)    //PD12
+#define LED_22       (72)    //PE8
+#define LED_23       (128)   //PI0
+#define LED_24       (108)   //PG12
 #define ALARM_PORT  (73)    //PE9
 #define SYSTEM_LED  (124)   //PH12
                     
@@ -61,6 +145,24 @@
 #define INPUT_6S     "PD14"
 #define INPUT_7S     "PG7" 
 #define INPUT_8S     "PE11" 
+
+#define INPUT_9S     "PE0" 
+#define INPUT_10S     "PD15"
+#define INPUT_11S     "PI2"
+#define INPUT_12S     "PC13" 
+#define INPUT_13S     "PE10"
+#define INPUT_14S     "PD14"
+#define INPUT_15S     "PG7" 
+#define INPUT_16S     "PE11" 
+
+#define INPUT_17S     "PE0" 
+#define INPUT_18S     "PD15"
+#define INPUT_19S     "PI2"
+#define INPUT_20S     "PC13" 
+#define INPUT_21S     "PE10"
+#define INPUT_22S     "PD14"
+#define INPUT_23S     "PG7" 
+#define INPUT_24S     "PE11" 
 //LED PORT DEFINED  
 #define LED_1S      "PH4"
 #define LED_2S      "PI7"  
@@ -70,6 +172,25 @@
 #define LED_6S      "PE8"
 #define LED_7S      "PI0"
 #define LED_8S      "PG12"
+
+#define LED_9S      "PH4"
+#define LED_10S      "PI7"  
+#define LED_11S      "PD2"  
+#define LED_12S      "PC8"
+#define LED_13S      "PD12"
+#define LED_14S      "PE8"
+#define LED_15S      "PI0"
+#define LED_16S      "PG12"
+
+#define LED_17S      "PH4"
+#define LED_18S      "PI7"  
+#define LED_19S      "PD2"  
+#define LED_20S      "PC8"
+#define LED_21S      "PD12"
+#define LED_22S      "PE8"
+#define LED_23S      "PI0"
+#define LED_24S      "PG12"
+
 #define ALARM_PORTS "PE9"
 #define SYSTEM_LEDS "PH12"
 
@@ -82,8 +203,14 @@
 #define dbg_perror(msg)
 #endif
 
-const char *gpio_ports[] = {INPUT_1S,INPUT_2S,INPUT_3S,INPUT_4S,INPUT_5S,INPUT_6S,INPUT_7S,INPUT_8S};
-const char *led_ports[] = {LED_1S,LED_2S,LED_3S,LED_4S,LED_5S,LED_6S,LED_7S,LED_8S,ALARM_PORTS,SYSTEM_LEDS};
+const char *gpio_ports[24] = {INPUT_1S,INPUT_2S,INPUT_3S,INPUT_4S,INPUT_5S,INPUT_6S,INPUT_7S,INPUT_8S,
+                              INPUT_9S,INPUT_10S,INPUT_11S,INPUT_12S,INPUT_13S,INPUT_14S,INPUT_15S,INPUT_16S,
+                              INPUT_17S,INPUT_18S,INPUT_19S,INPUT_20S,INPUT_21S,INPUT_22S,INPUT_23S,INPUT_24S
+};
+const char *led_ports[26] = {LED_1S,LED_2S,LED_3S,LED_4S,LED_5S,LED_6S,LED_7S,LED_8S,
+                             LED_9S,LED_10S,LED_11S,LED_12S,LED_13S,LED_14S,LED_15S,LED_16S,
+                             LED_17S,LED_18S,LED_19S,LED_20S,LED_21S,LED_22S,LED_23S,LED_24S,
+                             ALARM_PORTS,SYSTEM_LEDS};
 
   
 typedef struct
@@ -94,7 +221,7 @@ typedef struct
     int func_2_address;
     int func_3_address;
     int func_4_address;
-    int invert[8];
+    int invert[24];
 } t_modbus;
 
 t_modbus modbus, pre_modbus;
@@ -103,22 +230,21 @@ fd_set active_fd_set, read_fd_set;
 
 uint8_t  parameters_changed = 0;
 
-uint8_t  ut_bits_tab[8]; //only one byte (total 8 channels)
-uint8_t  ut_input_bits_tab[8]; //only one byte (total 8 channels)
-uint16_t ut_holding_registers_tab[8];
-uint16_t ut_input_registers_tab[8];
+uint8_t  ut_bits_tab[24]; //only one byte (total 8 channels)
+uint8_t  ut_input_bits_tab[24]; //only one byte (total 8 channels)
+uint16_t ut_holding_registers_tab[24];
+uint16_t ut_input_registers_tab[24];
 
-int gpio_set_level(const char *port, bool level);
 int gpio_get_level(const char *port, char *level);
-unsigned char get_io_status(void);
+uint32_t get_io_status(void);
 void check_modbus_parameters(void);
 void modbus_server(void);
-void set_bit(unsigned char *a, int i);
-void clear_bit(unsigned char *a, int i);
-bool is_bit_set(int number, int bit_position);
+void set_bit(uint32_t *a, int i);
+void clear_bit(uint32_t *a, int i);
+bool is_bit_set(uint32_t number, int bit_position);
 
-bool is_bit_set(int number, int bit_position) {
-    return (number & (1 << bit_position)) != 0;
+bool is_bit_set(uint32_t number, int bit_position) {
+    return (number & (1UL << bit_position)) != 0;
 }
 
 //****************************************************************************
@@ -133,15 +259,16 @@ bool is_bit_set(int number, int bit_position) {
 //  Remarks:
 //     None.
 // *************************************************************************
-void set_bit(unsigned char *a, int i)
+void set_bit(uint32_t *a, int i)
 {
-    *a |= (1<<i);
+    if (i < 0 || i >= 24) return;   // protect range
+    *a |= (1UL << i);
 }
 
-
-void clear_bit(unsigned char *a, int i)
-{   
-    *a &= (~(1<<i));    
+void clear_bit(uint32_t *a, int i)
+{
+    if (i < 0 || i >= 24) return;
+    *a &= ~(1UL << i);
 }
 
 
@@ -160,7 +287,7 @@ int gpio_get_level(const char *port, char *level)
     int  fd;
     char value_path[255] = { '\0' };
 
-    sprintf(value_path, "/sys/class/gpio/%s/value", port);
+    snprintf(value_path, sizeof(value_path), "/sys/class/gpio/%s/value", port);
     fd = open(value_path, O_RDWR);
     if (fd < 0) {
         //dbg_perror("open gpio value");
@@ -178,88 +305,6 @@ int gpio_get_level(const char *port, char *level)
 }
 
  
-// Function to write GPIO state
-int gpio_set_level(const char *port, bool level) {
-    char path[128];
-    snprintf(path, sizeof(path), "/sys/class/gpio/%s/value", port);
-    int fd = open(path, O_WRONLY);
-    if (fd < 0) {
-        perror("Failed to open GPIO value file");
-        return -1;
-    }
-    char value = level ? '1' : '0';
-    if (write(fd, &value, 1) < 0) {
-        perror("Failed to write GPIO value");
-        close(fd);
-        return -1;
-    }
-    close(fd);
-    return 0;
-}
-
-// Update GPIO states for outputs
-//void update_output_states() {
-//    static uint8_t  ut_bits_tab_pre[8] = {0}; // Coils (discrete outputs)
-//    MYSQL mysql;
-//    mysql_init(&mysql);
-//    if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", NULL, 3306, NULL, 0)) {
-//        return;
-//    }
-//
-//    if (mysql_query(&mysql, "use smart_db;")) {
-//        mysql_close(&mysql);
-//        return;
-//    }
-//    
-//    for (int i = 0; i < 8; i++) {
-//        if (ut_bits_tab[i] != ut_bits_tab_pre[i]) {
-//            ut_bits_tab_pre[i] = ut_bits_tab[i];
-//            gpio_set_level(gpio_ports[i], ut_bits_tab[i]);
-//            gpio_set_level(led_ports[i], ut_bits_tab[i]);
-//            
-//            char sql[100];
-//            snprintf(sql, sizeof(sql), "INSERT INTO event_log (log_text) VALUES ('Modbus: Relay %d was triggered by Modbus!')", i+1);
-//            mysql_query(&mysql, sql);
-//            mysql_query(&mysql, "DELETE FROM event_log WHERE id NOT IN (SELECT id FROM ( SELECT id FROM event_log ORDER BY id DESC LIMIT 150)a);"); 
-//            snprintf(sql, sizeof(sql), "UPDATE output SET status=%d where id=%d", ut_bits_tab[i], i);
-//            mysql_query(&mysql, sql);
-//        }
-//    }
-//    mysql_close(&mysql);
-//}
-//
-//// Update GPIO states for holding register outputs
-//void update_register_output_states() {
-//    static uint16_t ut_holding_registers_tab_pre[8] = {0}; // Holding registers
-//    MYSQL mysql;
-//    mysql_init(&mysql);
-//    if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", NULL, 3306, NULL, 0)) {
-//        return;
-//    }
-//
-//    if (mysql_query(&mysql, "use smart_db;")) {
-//        mysql_close(&mysql);
-//        return;
-//    }
-//    
-//    for (int i = 0; i < 8; i++) {
-//        if (ut_holding_registers_tab[i] != ut_holding_registers_tab_pre[i]) {
-//            ut_holding_registers_tab_pre[i] = ut_holding_registers_tab[i];
-//            gpio_set_level(gpio_ports[i], ut_holding_registers_tab[i] != 0);
-//            gpio_set_level(led_ports[i], ut_holding_registers_tab[i] != 0);
-//            char sql[100];
-//            snprintf(sql, sizeof(sql), "INSERT INTO event_log (log_text) VALUES ('Modbus: Relay %d was triggered by Modbus!')", i+1);
-//            mysql_query(&mysql, sql);
-//            mysql_query(&mysql, "DELETE FROM event_log WHERE id NOT IN (SELECT id FROM ( SELECT id FROM event_log ORDER BY id DESC LIMIT 150)a);"); 
-//            //mysql_query(&mysql, "UPDATE updated SET status=1");
-//            snprintf(sql, sizeof(sql), "UPDATE output SET status=%d where id=%d", ut_holding_registers_tab[i] != 0, i);
-//            mysql_query(&mysql, sql);
-//        }
-//    }
-//    mysql_close(&mysql);
-//}
-
-
 void check_modbus_parameters(void)
 {
     MYSQL mysql;
@@ -312,14 +357,14 @@ void check_modbus_parameters(void)
         }
     }
     
-    if (mysql_query(&mysql, "SELECT invert FROM input;") == 0) { // Success
+    if (mysql_query(&mysql, "SELECT invert FROM input LIMIT 24;") == 0) { // Success
         res = mysql_store_result(&mysql);
         if (res) {
             int i=0;
             while ((row = mysql_fetch_row(res))) { 
                 modbus.invert[i] = (row[0] != NULL) ? atoi(row[0]) : 0; 
                 i++;
-                if (i>8) break;
+                if (i>24) break;
             }
             mysql_free_result(res);
         }
@@ -344,14 +389,14 @@ void check_input_parameters(void)
     }
     mysql_query(&mysql, "use smart_db;");
     
-    if (mysql_query(&mysql, "SELECT invert FROM input;") == 0) { // Success
+    if (mysql_query(&mysql, "SELECT invert FROM input LIMIT 24;") == 0) { // Success
         res = mysql_store_result(&mysql);
         if (res) {
             int i=0;
             while ((row = mysql_fetch_row(res))) { 
                 modbus.invert[i] = (row[0] != NULL) ? atoi(row[0]) : 0; 
                 i++;
-                if (i>8) break;
+                if (i>24) break;
             }
             mysql_free_result(res);
         }
@@ -367,16 +412,15 @@ void check_input_parameters(void)
 //  Return:         none
 //  Others:         NONE
 //******************************************************************************
-unsigned char get_io_status(void)
+uint32_t get_io_status(void)
 {
     int  i;
     int  ret;
-    unsigned char currentvalue = 0xff;
+    uint32_t currentvalue = 0xffff;
     
     // read back level '0': low; '1': high
     char clevel = 0;
-    currentvalue = 0xff;
-    for (i=0; i<8; i++) 
+    for (i=0; i<24; i++) 
     {
         clevel = '0';
         ret = gpio_get_level(gpio_ports[i], &clevel);
@@ -439,8 +483,8 @@ void modbus_server(void)
         //SM_CLOSE_MODBUS
     } modbusstate = SM_PREPARE;
     
-    unsigned char  tmpstatus;
-    unsigned char  value;
+    uint32_t  tmpstatus;
+    uint32_t  value;
     
     //check_modbus_parameters();
     
@@ -497,10 +541,10 @@ void modbus_server(void)
             }
             // Allocate and initialize modbus mapping
             mb_mapping = modbus_mapping_new_start_address(
-                    modbus.func_1_address,  8,   // Coils (discrete outputs)
-                    modbus.func_2_address,  8,   // Discrete inputs
-                    modbus.func_3_address,  8,   // Holding registers
-                    modbus.func_4_address,  8    // Input registers
+                    modbus.func_1_address,  24,   // Coils (discrete outputs)
+                    modbus.func_2_address,  24,   // Discrete inputs
+                    modbus.func_3_address,  24,   // Holding registers
+                    modbus.func_4_address,  24    // Input registers
                     );
             
             if (mb_mapping == NULL) {
@@ -508,10 +552,10 @@ void modbus_server(void)
             }
             else {
                 // Initialize coils and registers
-                memset(mb_mapping->tab_bits, 0, 8);
-                memset(mb_mapping->tab_input_bits, 0, 8);
-                memset(mb_mapping->tab_registers, 0, 8 * sizeof(uint16_t));
-                memset(mb_mapping->tab_input_registers, 0, 8 * sizeof(uint16_t));
+                memset(mb_mapping->tab_bits, 0, 24);
+                memset(mb_mapping->tab_input_bits, 0, 24);
+                memset(mb_mapping->tab_registers, 0, 24 * sizeof(uint16_t));
+                memset(mb_mapping->tab_input_registers, 0, 24 * sizeof(uint16_t));
                 modbusstate = SM_ACCEPT;
             }
             break;        
@@ -573,11 +617,16 @@ void modbus_server(void)
                                 ) 
                                 {
                                     tmpstatus = get_io_status();
-                                    //tmpstatus            = 0xff;  //for debug
-                                    ut_bits_tab[0]       = tmpstatus; //only one byte (total 8 channels)
-                                    ut_input_bits_tab[0] = tmpstatus; //only one byte (total 8 channels)
                                     
-                                    for (int i=0; i<8; i++) 
+                                    // Extract bytes from uint32_t (LSB first)
+                                    ut_bits_tab[0] = tmpstatus & 0xFF;           // Bits 0-7
+                                    ut_bits_tab[1] = (tmpstatus >> 8) & 0xFF;    // Bits 8-15
+                                    ut_bits_tab[2] = (tmpstatus >> 16) & 0xFF;   // Bits 16-23
+                                    
+                                    // For discrete inputs as well
+                                    memcpy(ut_input_bits_tab, ut_bits_tab, 3);
+
+                                    for (int i=0; i<24; i++) 
                                     {
                                         if (is_bit_set(tmpstatus, i)) 
                                         {                    
@@ -592,15 +641,15 @@ void modbus_server(void)
                                     }
                                     
                                     // Initialize array to store Coils
-                                    modbus_set_bits_from_bytes(mb_mapping->tab_bits, 0, 8, ut_bits_tab);  
+                                    modbus_set_bits_from_bytes(mb_mapping->tab_bits, 0, 24, ut_bits_tab);  
                                     // Initialize array to store Discrete Inputs
-                                    modbus_set_bits_from_bytes(mb_mapping->tab_input_bits, 0, 8, ut_input_bits_tab);
+                                    modbus_set_bits_from_bytes(mb_mapping->tab_input_bits, 0, 24, ut_input_bits_tab);
                                     //Initialize values of HOLDING REGISTERS 
-                                    for (i = 0; i < 8; i++) {
+                                    for (i = 0; i < 24; i++) {
                                         mb_mapping->tab_registers[i] = ut_holding_registers_tab[i];
                                     }
                                     // Initialize values of INPUT REGISTERS 
-                                    for (i = 0; i < 8; i++) {
+                                    for (i = 0; i < 24; i++) {
                                         mb_mapping->tab_input_registers[i] = ut_input_registers_tab[i];
                                     }
                                     

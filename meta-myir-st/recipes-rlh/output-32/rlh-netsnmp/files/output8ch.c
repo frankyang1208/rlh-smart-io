@@ -18,10 +18,6 @@
 #include <netinet/in.h> //互联网地址族   定义数据结构sockaddr_in
 #include <ctype.h>      //一批C语言字符分类函数 用于测试字符是否属于特定的字符类别  topper()在这里
 
-MYSQL mysql;
-MYSQL_RES *res;
-MYSQL_ROW row;
-
 // Initializes the rlh module
 void init_output24ch(void)
 {
@@ -452,15 +448,15 @@ void init_output24ch(void)
     const oid relay8TrapOffAgentAddress_oid[] = {1, 3, 6, 1, 4, 1, 38714, 4, 4, 8, 9, 8, 2};
 
     // Relay 9
-    const oid relay9name_oid[] = {1, 3, 6, 1, 4, 1, 38714, 4, 4, 9, 1};
+    const oid relay9name_oid[] =        {1, 3, 6, 1, 4, 1, 38714, 4, 4, 9, 1};
     const oid relay9description_oid[] = {1, 3, 6, 1, 4, 1, 38714, 4, 4, 9, 2};
     const oid relay9email_oid[] = {1, 3, 6, 1, 4, 1, 38714, 4, 4, 9, 3};
     const oid relay9trap_oid[] = {1, 3, 6, 1, 4, 1, 38714, 4, 4, 9, 4};
     const oid relay9retain_oid[] = {1, 3, 6, 1, 4, 1, 38714, 4, 4, 9, 5};
-    const oid relay9control_oid[] = {1, 3, 6, 1, 4, 1, 38714, 4, 4, 9, 6};
-    const oid relay9mapping_oid[] = {1, 3, 6, 1, 4, 1, 38714, 4, 4, 9, 7};
-    const oid relay9EnableTrapOn_oid[] = {1, 3, 6, 1, 4, 1, 38714, 4, 4, 9, 8, 1};
-    const oid relay9TrapOnVersion_oid[] = {1, 3, 6, 1, 4, 1, 38714, 4, 4, 9, 8, 2};
+    const oid relay9control_oid[] =        {1, 3, 6, 1, 4, 1, 38714, 4, 4, 9, 6};
+    const oid relay9mapping_oid[] =        {1, 3, 6, 1, 4, 1, 38714, 4, 4, 9, 7};
+    const oid relay9EnableTrapOn_oid[] =   {1, 3, 6, 1, 4, 1, 38714, 4, 4, 9, 8, 1};
+    const oid relay9TrapOnVersion_oid[] =  {1, 3, 6, 1, 4, 1, 38714, 4, 4, 9, 8, 2};
     const oid relay9TrapOnSourceIP_oid[] = {1, 3, 6, 1, 4, 1, 38714, 4, 4, 9, 8, 3};
     const oid relay9TrapOnGenericTrapType_oid[] = {1, 3, 6, 1, 4, 1, 38714, 4, 4, 9, 8, 4};
     const oid relay9TrapOnTrapOID_oid[] = {1, 3, 6, 1, 4, 1, 38714, 4, 4, 9, 8, 5};
@@ -480,7 +476,7 @@ void init_output24ch(void)
     const oid relay9TrapOffAgentAddress_oid[] = {1, 3, 6, 1, 4, 1, 38714, 4, 4, 9, 9, 8, 2};
 
     // Relay 10
-    const oid relay10name_oid[] = {1, 3, 6, 1, 4, 1, 38714, 4, 4, 10, 1};
+    const oid relay10name_oid[] =        {1, 3, 6, 1, 4, 1, 38714, 4, 4, 10, 1};
     const oid relay10description_oid[] = {1, 3, 6, 1, 4, 1, 38714, 4, 4, 10, 2};
     const oid relay10email_oid[] = {1, 3, 6, 1, 4, 1, 38714, 4, 4, 10, 3};
     const oid relay10trap_oid[] = {1, 3, 6, 1, 4, 1, 38714, 4, 4, 10, 4};
@@ -4081,6 +4077,18 @@ int handle_macCopper(netsnmp_mib_handler *handler,
     char mac[20];
     int flag;
     int ret = SNMP_ERR_NOERROR;
+    
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
     case MODE_GET:
@@ -4117,6 +4125,7 @@ int handle_macCopper(netsnmp_mib_handler *handler,
         snmp_log(LOG_ERR, "unknown mode (%d) in handle_MAC_copper\n", reqinfo->mode);
         ret = SNMP_ERR_GENERR;
     }
+    mysql_close(&mysql);
     return ret;
 }
 int handle_portSpeedCopper(netsnmp_mib_handler *handler,
@@ -4129,6 +4138,17 @@ int handle_portSpeedCopper(netsnmp_mib_handler *handler,
 
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
     case MODE_GET:
@@ -4202,6 +4222,7 @@ int handle_portSpeedCopper(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_ieee8021xCopper(netsnmp_mib_handler *handler,
@@ -4209,11 +4230,23 @@ int handle_ieee8021xCopper(netsnmp_mib_handler *handler,
                            netsnmp_agent_request_info *reqinfo,
                            netsnmp_request_info *requests)
 {
+    
     int value;
     int flag;
 
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
     case MODE_GET:
@@ -4286,6 +4319,7 @@ int handle_ieee8021xCopper(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_authMethodCopper(netsnmp_mib_handler *handler,
@@ -4304,6 +4338,17 @@ int handle_authMethodCopper(netsnmp_mib_handler *handler,
         "MD5",
         "LEAP"};
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
     case MODE_GET:
@@ -4385,6 +4430,7 @@ int handle_authMethodCopper(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_identityCopper(netsnmp_mib_handler *handler,
@@ -4397,6 +4443,17 @@ int handle_identityCopper(netsnmp_mib_handler *handler,
     char buf[100];
     char sql_w[150];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -4478,6 +4535,7 @@ int handle_identityCopper(netsnmp_mib_handler *handler,
         snmp_log(LOG_ERR, "unknown mode (%d) in handle_identityCopper\n", reqinfo->mode);
         ret = SNMP_ERR_GENERR;
     }
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -4488,6 +4546,7 @@ int handle_caCertCopper(netsnmp_mib_handler *handler,
 {
     const char *filename = "/etc/ssl/supplicant/certs/ca.crt";
     char str[25];
+    
     switch (reqinfo->mode)
     {
 
@@ -4520,6 +4579,7 @@ int handle_userCertCopper(netsnmp_mib_handler *handler,
 {
     const char *filename = "/etc/ssl/supplicant/certs/client.crt";
     char str[30];
+    
     switch (reqinfo->mode)
     {
 
@@ -4552,6 +4612,7 @@ int handle_privatekeyCopper(netsnmp_mib_handler *handler,
 {
     const char *filename = "/etc/ssl/supplicant/certs/client.key";
     char str[30];
+    
     switch (reqinfo->mode)
     {
 
@@ -4587,6 +4648,17 @@ int handle_privateKeyPasswordCopper(netsnmp_mib_handler *handler,
     char buf[100];
     char sql_w[150];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -4669,6 +4741,7 @@ int handle_privateKeyPasswordCopper(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_anonymousIdentityCopper(netsnmp_mib_handler *handler,
@@ -4681,6 +4754,17 @@ int handle_anonymousIdentityCopper(netsnmp_mib_handler *handler,
     char buf[100];
     char sql_w[150];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -4761,6 +4845,7 @@ int handle_anonymousIdentityCopper(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_innerAuthenticationMethodCopper(netsnmp_mib_handler *handler,
@@ -4779,6 +4864,17 @@ int handle_innerAuthenticationMethodCopper(netsnmp_mib_handler *handler,
         "MD5",
         "GTC"};
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
     case MODE_GET:
@@ -4860,6 +4956,7 @@ int handle_innerAuthenticationMethodCopper(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_enableDhcpCopper(netsnmp_mib_handler *handler,
@@ -4872,6 +4969,17 @@ int handle_enableDhcpCopper(netsnmp_mib_handler *handler,
 
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
     case MODE_GET:
@@ -4944,6 +5052,7 @@ int handle_enableDhcpCopper(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_ipAddressCopper(netsnmp_mib_handler *handler,
@@ -4958,6 +5067,17 @@ int handle_ipAddressCopper(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
     case MODE_GET:
@@ -5023,6 +5143,7 @@ int handle_ipAddressCopper(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_gatewayCopper(netsnmp_mib_handler *handler,
@@ -5037,6 +5158,17 @@ int handle_gatewayCopper(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
     case MODE_GET:
@@ -5102,6 +5234,7 @@ int handle_gatewayCopper(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_subnetMaskCopper(netsnmp_mib_handler *handler,
@@ -5116,6 +5249,17 @@ int handle_subnetMaskCopper(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
+    
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
     
     switch (reqinfo->mode)
     {
@@ -5181,6 +5325,7 @@ int handle_subnetMaskCopper(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_dnsCopper(netsnmp_mib_handler *handler,
@@ -5195,6 +5340,17 @@ int handle_dnsCopper(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
+    
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
     
     switch (reqinfo->mode)
     {
@@ -5260,6 +5416,7 @@ int handle_dnsCopper(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_copperPortConfig(netsnmp_mib_handler *handler,
@@ -5272,6 +5429,17 @@ int handle_copperPortConfig(netsnmp_mib_handler *handler,
 
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
     case MODE_GET:
@@ -5343,6 +5511,7 @@ int handle_copperPortConfig(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -5354,6 +5523,17 @@ int handle_macFiber(netsnmp_mib_handler *handler,
     char mac[20];
     int flag;
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
     case MODE_GET:
@@ -5391,6 +5571,7 @@ int handle_macFiber(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_portSpeedFiber(netsnmp_mib_handler *handler,
@@ -5403,6 +5584,17 @@ int handle_portSpeedFiber(netsnmp_mib_handler *handler,
 
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
     case MODE_GET:
@@ -5475,6 +5667,7 @@ int handle_portSpeedFiber(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_ieee8021xFiber(netsnmp_mib_handler *handler,
@@ -5487,6 +5680,17 @@ int handle_ieee8021xFiber(netsnmp_mib_handler *handler,
 
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
     case MODE_GET:
@@ -5558,6 +5762,7 @@ int handle_ieee8021xFiber(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_authMethodFiber(netsnmp_mib_handler *handler,
@@ -5576,6 +5781,17 @@ int handle_authMethodFiber(netsnmp_mib_handler *handler,
         "MD5",
         "LEAP"};
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
     case MODE_GET:
@@ -5657,6 +5873,7 @@ int handle_authMethodFiber(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_identityFiber(netsnmp_mib_handler *handler,
@@ -5669,6 +5886,17 @@ int handle_identityFiber(netsnmp_mib_handler *handler,
     char buf[100];
     char sql_w[150];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -5751,6 +5979,7 @@ int handle_identityFiber(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -5761,6 +5990,7 @@ int handle_caCertFiber(netsnmp_mib_handler *handler,
 {
     const char *filename = "/etc/ssl/supplicant/certs/ca.crt";
     char str[25];
+    
     switch (reqinfo->mode)
     {
 
@@ -5793,9 +6023,9 @@ int handle_userCertFiber(netsnmp_mib_handler *handler,
 {
     const char *filename = "/etc/ssl/supplicant/certs/client.crt";
     char str[30];
+    
     switch (reqinfo->mode)
     {
-
     case MODE_GET:
         if (access(filename, F_OK) == 0)
         {
@@ -5825,6 +6055,7 @@ int handle_privatekeyFiber(netsnmp_mib_handler *handler,
 {
     const char *filename = "/etc/ssl/supplicant/certs/client.key";
     char str[30];
+    
     switch (reqinfo->mode)
     {
 
@@ -5860,6 +6091,17 @@ int handle_privateKeyPasswordFiber(netsnmp_mib_handler *handler,
     char buf[100];
     char sql_w[150];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -5942,6 +6184,7 @@ int handle_privateKeyPasswordFiber(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_anonymousIdentityFiber(netsnmp_mib_handler *handler,
@@ -5954,6 +6197,17 @@ int handle_anonymousIdentityFiber(netsnmp_mib_handler *handler,
     char buf[100];
     char sql_w[150];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -6034,6 +6288,7 @@ int handle_anonymousIdentityFiber(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql); 
     return ret;
 }
 int handle_innerAuthenticationMethodFiber(netsnmp_mib_handler *handler,
@@ -6052,6 +6307,17 @@ int handle_innerAuthenticationMethodFiber(netsnmp_mib_handler *handler,
         "MD5",
         "GTC"};
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
     case MODE_GET:
@@ -6133,6 +6399,7 @@ int handle_innerAuthenticationMethodFiber(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_enableDhcpFiber(netsnmp_mib_handler *handler,
@@ -6145,6 +6412,17 @@ int handle_enableDhcpFiber(netsnmp_mib_handler *handler,
 
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
     case MODE_GET:
@@ -6217,6 +6495,7 @@ int handle_enableDhcpFiber(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_ipAddressFiber(netsnmp_mib_handler *handler,
@@ -6231,6 +6510,17 @@ int handle_ipAddressFiber(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
     case MODE_GET:
@@ -6295,6 +6585,7 @@ int handle_ipAddressFiber(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_gatewayFiber(netsnmp_mib_handler *handler,
@@ -6309,6 +6600,17 @@ int handle_gatewayFiber(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
     case MODE_GET:
@@ -6373,6 +6675,7 @@ int handle_gatewayFiber(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_subnetMaskFiber(netsnmp_mib_handler *handler,
@@ -6387,6 +6690,17 @@ int handle_subnetMaskFiber(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
     case MODE_GET:
@@ -6452,6 +6766,7 @@ int handle_subnetMaskFiber(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_dnsFiber(netsnmp_mib_handler *handler,
@@ -6466,6 +6781,17 @@ int handle_dnsFiber(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
     case MODE_GET:
@@ -6531,6 +6857,7 @@ int handle_dnsFiber(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_fiberPortConfig(netsnmp_mib_handler *handler,
@@ -6543,6 +6870,17 @@ int handle_fiberPortConfig(netsnmp_mib_handler *handler,
 
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
     case MODE_GET:
@@ -6615,6 +6953,7 @@ int handle_fiberPortConfig(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -6628,6 +6967,17 @@ int handle_hostName(netsnmp_mib_handler *handler,
     char sql_w[150];
     char buf[100];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
     case MODE_GET:
@@ -6712,6 +7062,7 @@ int handle_hostName(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_httpEnable(netsnmp_mib_handler *handler,
@@ -6724,6 +7075,17 @@ int handle_httpEnable(netsnmp_mib_handler *handler,
 
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
     case MODE_GET:
@@ -6795,6 +7157,7 @@ int handle_httpEnable(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_httpPort(netsnmp_mib_handler *handler,
@@ -6807,6 +7170,17 @@ int handle_httpPort(netsnmp_mib_handler *handler,
     // char buf[17];
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
     case MODE_GET:
@@ -6880,6 +7254,7 @@ int handle_httpPort(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_httpsEnable(netsnmp_mib_handler *handler,
@@ -6892,6 +7267,17 @@ int handle_httpsEnable(netsnmp_mib_handler *handler,
 
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
     case MODE_GET:
@@ -6963,6 +7349,7 @@ int handle_httpsEnable(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_httpsPort(netsnmp_mib_handler *handler,
@@ -6975,6 +7362,17 @@ int handle_httpsPort(netsnmp_mib_handler *handler,
     // char buf[17];
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
     case MODE_GET:
@@ -7048,6 +7446,7 @@ int handle_httpsPort(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_webServerName(netsnmp_mib_handler *handler,
@@ -7060,6 +7459,17 @@ int handle_webServerName(netsnmp_mib_handler *handler,
     char buf[100];
     char sql_w[150];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -7140,6 +7550,7 @@ int handle_webServerName(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_accessMethod(netsnmp_mib_handler *handler,
@@ -7152,6 +7563,17 @@ int handle_accessMethod(netsnmp_mib_handler *handler,
 
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
     case MODE_GET:
@@ -7223,6 +7645,7 @@ int handle_accessMethod(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_radiusServer(netsnmp_mib_handler *handler,
@@ -7235,6 +7658,17 @@ int handle_radiusServer(netsnmp_mib_handler *handler,
     char buf[100];
     char sql_w[150];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -7315,6 +7749,7 @@ int handle_radiusServer(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_sharedSecret(netsnmp_mib_handler *handler,
@@ -7327,6 +7762,17 @@ int handle_sharedSecret(netsnmp_mib_handler *handler,
     char buf[100];
     char sql_w[150];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -7406,6 +7852,7 @@ int handle_sharedSecret(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_nasIdentifier(netsnmp_mib_handler *handler,
@@ -7418,6 +7865,17 @@ int handle_nasIdentifier(netsnmp_mib_handler *handler,
     char buf[100];
     char sql_w[150];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -7498,6 +7956,7 @@ int handle_nasIdentifier(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_authTimeout(netsnmp_mib_handler *handler,
@@ -7510,6 +7969,17 @@ int handle_authTimeout(netsnmp_mib_handler *handler,
 
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
     case MODE_GET:
@@ -7583,6 +8053,7 @@ int handle_authTimeout(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_reauthInterval(netsnmp_mib_handler *handler,
@@ -7595,6 +8066,17 @@ int handle_reauthInterval(netsnmp_mib_handler *handler,
 
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
     case MODE_GET:
@@ -7668,6 +8150,7 @@ int handle_reauthInterval(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_webServerConfig(netsnmp_mib_handler *handler,
@@ -7680,6 +8163,17 @@ int handle_webServerConfig(netsnmp_mib_handler *handler,
 
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
     case MODE_GET:
@@ -7751,6 +8245,7 @@ int handle_webServerConfig(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_emailServer(netsnmp_mib_handler *handler,
@@ -7763,6 +8258,17 @@ int handle_emailServer(netsnmp_mib_handler *handler,
     char buf[100];
     char sql_w[150];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -7845,6 +8351,7 @@ int handle_emailServer(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_emailSmtpPort(netsnmp_mib_handler *handler,
@@ -7857,6 +8364,17 @@ int handle_emailSmtpPort(netsnmp_mib_handler *handler,
     // char buf[17];
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -7932,6 +8450,7 @@ int handle_emailSmtpPort(netsnmp_mib_handler *handler,
         break;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_emailEncrypted(netsnmp_mib_handler *handler,
@@ -7944,6 +8463,17 @@ int handle_emailEncrypted(netsnmp_mib_handler *handler,
     // char buf[17];
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -8017,6 +8547,7 @@ int handle_emailEncrypted(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_emailUsername(netsnmp_mib_handler *handler,
@@ -8029,6 +8560,17 @@ int handle_emailUsername(netsnmp_mib_handler *handler,
     // char buf[100];
     char sql_w[150];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -8110,6 +8652,7 @@ int handle_emailUsername(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_emailFrom(netsnmp_mib_handler *handler,
@@ -8122,6 +8665,17 @@ int handle_emailFrom(netsnmp_mib_handler *handler,
     // char buf[17];
     char sql_w[150];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -8200,6 +8754,7 @@ int handle_emailFrom(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_emailTo(netsnmp_mib_handler *handler,
@@ -8211,6 +8766,17 @@ int handle_emailTo(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[250];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -8291,6 +8857,7 @@ int handle_emailTo(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_emailCc(netsnmp_mib_handler *handler,
@@ -8302,6 +8869,17 @@ int handle_emailCc(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[250];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
     case MODE_GET:
@@ -8380,6 +8958,7 @@ int handle_emailCc(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_emailEnableTest(netsnmp_mib_handler *handler,
@@ -8391,6 +8970,17 @@ int handle_emailEnableTest(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[150];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
     case MODE_GET:
@@ -8474,6 +9064,7 @@ int handle_emailEnableTest(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_selectSetupDateTime(netsnmp_mib_handler *handler,
@@ -8487,6 +9078,17 @@ int handle_selectSetupDateTime(netsnmp_mib_handler *handler,
     char buf[17];
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -8565,6 +9167,7 @@ int handle_selectSetupDateTime(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_manualSetDateTime(netsnmp_mib_handler *handler,
@@ -8576,6 +9179,17 @@ int handle_manualSetDateTime(netsnmp_mib_handler *handler,
     char sql_query[256];
     int flag;
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
     case MODE_GET:
@@ -8667,6 +9281,7 @@ int handle_manualSetDateTime(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -8681,6 +9296,17 @@ int handle_ntpServer1(netsnmp_mib_handler *handler,
     char buf[100];
     char sql_w[150];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -8761,6 +9387,7 @@ int handle_ntpServer1(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_ntpServer2(netsnmp_mib_handler *handler,
@@ -8774,6 +9401,17 @@ int handle_ntpServer2(netsnmp_mib_handler *handler,
     char buf[100];
     char sql_w[150];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -8855,6 +9493,7 @@ int handle_ntpServer2(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_ntpPort(netsnmp_mib_handler *handler,
@@ -8867,6 +9506,17 @@ int handle_ntpPort(netsnmp_mib_handler *handler,
 
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -8941,6 +9591,7 @@ int handle_ntpPort(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_setTimeZone(netsnmp_mib_handler *handler,
@@ -8953,6 +9604,17 @@ int handle_setTimeZone(netsnmp_mib_handler *handler,
 
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -9026,6 +9688,7 @@ int handle_setTimeZone(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -9039,6 +9702,17 @@ int handle_ntpserverConfig(netsnmp_mib_handler *handler,
 
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -9113,6 +9787,7 @@ int handle_ntpserverConfig(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_snmpConfigPort(netsnmp_mib_handler *handler,
@@ -9125,6 +9800,17 @@ int handle_snmpConfigPort(netsnmp_mib_handler *handler,
 
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -9198,6 +9884,7 @@ int handle_snmpConfigPort(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_snmpv2Enable(netsnmp_mib_handler *handler,
@@ -9210,6 +9897,17 @@ int handle_snmpv2Enable(netsnmp_mib_handler *handler,
 
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -9284,6 +9982,7 @@ int handle_snmpv2Enable(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_snmpv3Enable(netsnmp_mib_handler *handler,
@@ -9296,6 +9995,17 @@ int handle_snmpv3Enable(netsnmp_mib_handler *handler,
 
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -9370,6 +10080,7 @@ int handle_snmpv3Enable(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_snmpExecConfig(netsnmp_mib_handler *handler,
@@ -9382,6 +10093,17 @@ int handle_snmpExecConfig(netsnmp_mib_handler *handler,
 
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -9459,6 +10181,7 @@ int handle_snmpExecConfig(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_readCommunity(netsnmp_mib_handler *handler,
@@ -9470,6 +10193,17 @@ int handle_readCommunity(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[70];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -9550,6 +10284,7 @@ int handle_readCommunity(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_writeCommunity(netsnmp_mib_handler *handler,
@@ -9561,6 +10296,17 @@ int handle_writeCommunity(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[70];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -9641,6 +10387,7 @@ int handle_writeCommunity(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_snmpv2Views(netsnmp_mib_handler *handler,
@@ -9652,6 +10399,17 @@ int handle_snmpv2Views(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[170];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -9732,6 +10490,7 @@ int handle_snmpv2Views(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -9745,6 +10504,17 @@ int handle_trapServer1Address(netsnmp_mib_handler *handler,
     // char buf[17];
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -9823,6 +10593,7 @@ int handle_trapServer1Address(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_trapServer1Port(netsnmp_mib_handler *handler,
@@ -9835,6 +10606,17 @@ int handle_trapServer1Port(netsnmp_mib_handler *handler,
     // char buf[17];
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -9907,6 +10689,7 @@ int handle_trapServer1Port(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_trapServer2Address(netsnmp_mib_handler *handler,
@@ -9919,6 +10702,17 @@ int handle_trapServer2Address(netsnmp_mib_handler *handler,
     // char buf[17];
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -9997,6 +10791,7 @@ int handle_trapServer2Address(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_trapServer2Port(netsnmp_mib_handler *handler,
@@ -10009,6 +10804,17 @@ int handle_trapServer2Port(netsnmp_mib_handler *handler,
     // char buf[17];
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -10081,6 +10887,7 @@ int handle_trapServer2Port(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_trapEnableSNMPv2(netsnmp_mib_handler *handler,
@@ -10093,6 +10900,17 @@ int handle_trapEnableSNMPv2(netsnmp_mib_handler *handler,
     // char buf[17];
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -10168,6 +10986,7 @@ int handle_trapEnableSNMPv2(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_trapEnableSNMPv3(netsnmp_mib_handler *handler,
@@ -10180,6 +10999,17 @@ int handle_trapEnableSNMPv3(netsnmp_mib_handler *handler,
     // char buf[17];
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -10254,6 +11084,7 @@ int handle_trapEnableSNMPv3(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -10266,6 +11097,17 @@ int handle_trapsnmpv2Community1(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[70];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -10346,6 +11188,7 @@ int handle_trapsnmpv2Community1(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_trapsnmpv2Community2(netsnmp_mib_handler *handler,
@@ -10357,6 +11200,17 @@ int handle_trapsnmpv2Community2(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[70];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -10437,6 +11291,7 @@ int handle_trapsnmpv2Community2(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -10450,6 +11305,17 @@ int handle_trapv3ServerAddress(netsnmp_mib_handler *handler,
     // char buf[17];
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -10528,6 +11394,7 @@ int handle_trapv3ServerAddress(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_trapv3ServerPort(netsnmp_mib_handler *handler,
@@ -10540,6 +11407,17 @@ int handle_trapv3ServerPort(netsnmp_mib_handler *handler,
     // char buf[17];
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -10612,6 +11490,7 @@ int handle_trapv3ServerPort(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_trapusmUser(netsnmp_mib_handler *handler,
@@ -10623,6 +11502,17 @@ int handle_trapusmUser(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[70];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -10703,6 +11593,7 @@ int handle_trapusmUser(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -10715,6 +11606,17 @@ int handle_trapsecurityLevel(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -10788,6 +11690,7 @@ int handle_trapsecurityLevel(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_trapauthAlgorithm(netsnmp_mib_handler *handler,
@@ -10799,6 +11702,17 @@ int handle_trapauthAlgorithm(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -10871,6 +11785,7 @@ int handle_trapauthAlgorithm(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_trapauthPassword(netsnmp_mib_handler *handler,
@@ -10884,6 +11799,17 @@ int handle_trapauthPassword(netsnmp_mib_handler *handler,
     int ret = SNMP_ERR_NOERROR;
 
     const char *sql_r = "select auth_pass from trap ;";
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -10957,6 +11883,7 @@ int handle_trapauthPassword(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_trapprivacyAlgorithm(netsnmp_mib_handler *handler,
@@ -10970,6 +11897,17 @@ int handle_trapprivacyAlgorithm(netsnmp_mib_handler *handler,
     int ret = SNMP_ERR_NOERROR;
 
     const char *sql_r = "select privacy from trap ;";
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -11043,6 +11981,7 @@ int handle_trapprivacyAlgorithm(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_trapprivacyPassword(netsnmp_mib_handler *handler,
@@ -11054,6 +11993,17 @@ int handle_trapprivacyPassword(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[70];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -11126,6 +12076,7 @@ int handle_trapprivacyPassword(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_trapEngineID(netsnmp_mib_handler *handler,
@@ -11137,6 +12088,17 @@ int handle_trapEngineID(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[70];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -11209,6 +12171,7 @@ int handle_trapEngineID(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -11336,6 +12299,17 @@ int handle_trapReceiverEnable(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -11407,6 +12381,7 @@ int handle_trapReceiverEnable(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_trapReceiverTCPUDP(netsnmp_mib_handler *handler,
@@ -11418,6 +12393,17 @@ int handle_trapReceiverTCPUDP(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -11489,6 +12475,7 @@ int handle_trapReceiverTCPUDP(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_trapReceiverPort(netsnmp_mib_handler *handler,
@@ -11500,6 +12487,17 @@ int handle_trapReceiverPort(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -11571,6 +12569,7 @@ int handle_trapReceiverPort(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_trapReceiverSNMPv1v2cEnable(netsnmp_mib_handler *handler,
@@ -11582,6 +12581,17 @@ int handle_trapReceiverSNMPv1v2cEnable(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -11653,6 +12663,7 @@ int handle_trapReceiverSNMPv1v2cEnable(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_trapReceiverSNMPv1v2cCommunity(netsnmp_mib_handler *handler,
@@ -11664,6 +12675,17 @@ int handle_trapReceiverSNMPv1v2cCommunity(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[70];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -11735,6 +12757,7 @@ int handle_trapReceiverSNMPv1v2cCommunity(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_trapReceiverSNMPv3Enable(netsnmp_mib_handler *handler,
@@ -11746,6 +12769,17 @@ int handle_trapReceiverSNMPv3Enable(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -11817,6 +12851,7 @@ int handle_trapReceiverSNMPv3Enable(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_trapReceiverSNMPv3Username(netsnmp_mib_handler *handler,
@@ -11828,6 +12863,17 @@ int handle_trapReceiverSNMPv3Username(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -11911,6 +12957,7 @@ int handle_trapReceiverSNMPv3Username(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_trapReceiverSNMPv3SecurityLevel(netsnmp_mib_handler *handler,
@@ -11922,6 +12969,17 @@ int handle_trapReceiverSNMPv3SecurityLevel(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
     case MODE_GET:
@@ -11991,6 +13049,7 @@ int handle_trapReceiverSNMPv3SecurityLevel(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_trapReceiverSNMPv3Auth(netsnmp_mib_handler *handler,
@@ -12002,6 +13061,17 @@ int handle_trapReceiverSNMPv3Auth(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -12072,6 +13142,7 @@ int handle_trapReceiverSNMPv3Auth(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_trapReceiverSNMPv3AuthPassword(netsnmp_mib_handler *handler,
@@ -12083,6 +13154,17 @@ int handle_trapReceiverSNMPv3AuthPassword(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[390];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -12166,6 +13248,7 @@ int handle_trapReceiverSNMPv3AuthPassword(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_trapReceiverSNMPv3Priv(netsnmp_mib_handler *handler,
@@ -12177,6 +13260,17 @@ int handle_trapReceiverSNMPv3Priv(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -12247,6 +13341,7 @@ int handle_trapReceiverSNMPv3Priv(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_trapReceiverSNMPv3PrivPassword(netsnmp_mib_handler *handler,
@@ -12258,6 +13353,17 @@ int handle_trapReceiverSNMPv3PrivPassword(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[390];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -12341,6 +13447,7 @@ int handle_trapReceiverSNMPv3PrivPassword(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_trapReceiverSNMPv3EngineID(netsnmp_mib_handler *handler,
@@ -12352,6 +13459,17 @@ int handle_trapReceiverSNMPv3EngineID(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[70];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -12424,6 +13542,7 @@ int handle_trapReceiverSNMPv3EngineID(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -12437,6 +13556,17 @@ int handle_trapReceiverExecConfig(netsnmp_mib_handler *handler,
 
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -12514,6 +13644,7 @@ int handle_trapReceiverExecConfig(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_dnpv3enable(netsnmp_mib_handler *handler,
@@ -12525,6 +13656,17 @@ int handle_dnpv3enable(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -12601,6 +13743,7 @@ int handle_dnpv3enable(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_dnpv3Port(netsnmp_mib_handler *handler,
@@ -12612,6 +13755,17 @@ int handle_dnpv3Port(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -12688,6 +13842,7 @@ int handle_dnpv3Port(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_encryption(netsnmp_mib_handler *handler,
@@ -12699,6 +13854,17 @@ int handle_encryption(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -12776,6 +13942,7 @@ int handle_encryption(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_localAddress(netsnmp_mib_handler *handler,
@@ -12787,6 +13954,17 @@ int handle_localAddress(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -12863,6 +14041,7 @@ int handle_localAddress(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_remoteAddress(netsnmp_mib_handler *handler,
@@ -12876,6 +14055,17 @@ int handle_remoteAddress(netsnmp_mib_handler *handler,
     int ret = SNMP_ERR_NOERROR;
 
     const char *sql_r = "select dst_addr from dnp ;";
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -12951,6 +14141,7 @@ int handle_remoteAddress(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -12963,6 +14154,17 @@ int handle_sendUnsolicitedMessages(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -13038,6 +14240,7 @@ int handle_sendUnsolicitedMessages(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_responseTimeout(netsnmp_mib_handler *handler,
@@ -13049,6 +14252,17 @@ int handle_responseTimeout(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -13124,6 +14338,7 @@ int handle_responseTimeout(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_dnpv3ExecConfig(netsnmp_mib_handler *handler,
@@ -13135,6 +14350,17 @@ int handle_dnpv3ExecConfig(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -13212,6 +14438,7 @@ int handle_dnpv3ExecConfig(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_enableModbusTCP(netsnmp_mib_handler *handler,
@@ -13225,6 +14452,17 @@ int handle_enableModbusTCP(netsnmp_mib_handler *handler,
     int ret = SNMP_ERR_NOERROR;
 
     const char *sql_r = "select modbus from modbus_conf ;";
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -13301,6 +14539,7 @@ int handle_enableModbusTCP(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_modbusPort(netsnmp_mib_handler *handler,
@@ -13312,6 +14551,17 @@ int handle_modbusPort(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
     case MODE_GET:
@@ -13384,6 +14634,7 @@ int handle_modbusPort(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_coilAddress(netsnmp_mib_handler *handler,
@@ -13395,6 +14646,17 @@ int handle_coilAddress(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -13471,6 +14733,7 @@ int handle_coilAddress(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_holdingRegistersAddress(netsnmp_mib_handler *handler,
@@ -13482,6 +14745,17 @@ int handle_holdingRegistersAddress(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -13558,6 +14832,7 @@ int handle_holdingRegistersAddress(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_modbusExecConfig(netsnmp_mib_handler *handler,
@@ -13569,6 +14844,17 @@ int handle_modbusExecConfig(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -13646,6 +14932,7 @@ int handle_modbusExecConfig(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_enableMqttBroker(netsnmp_mib_handler *handler,
@@ -13657,6 +14944,17 @@ int handle_enableMqttBroker(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
     case MODE_GET:
@@ -13728,6 +15026,7 @@ int handle_enableMqttBroker(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_mqttBrokerPort(netsnmp_mib_handler *handler,
@@ -13739,6 +15038,17 @@ int handle_mqttBrokerPort(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
     case MODE_GET:
@@ -13802,6 +15112,7 @@ int handle_mqttBrokerPort(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_brokerMaxConnections(netsnmp_mib_handler *handler,
@@ -13813,6 +15124,17 @@ int handle_brokerMaxConnections(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
     case MODE_GET:
@@ -13876,6 +15198,7 @@ int handle_brokerMaxConnections(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_enableAllowAnonymous(netsnmp_mib_handler *handler,
@@ -13887,6 +15210,17 @@ int handle_enableAllowAnonymous(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
     case MODE_GET:
@@ -13958,6 +15292,7 @@ int handle_enableAllowAnonymous(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_usernameForLoginBroker(netsnmp_mib_handler *handler,
@@ -13969,6 +15304,17 @@ int handle_usernameForLoginBroker(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -14040,6 +15386,7 @@ int handle_usernameForLoginBroker(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_passwordForLoginBroker(netsnmp_mib_handler *handler,
@@ -14051,6 +15398,17 @@ int handle_passwordForLoginBroker(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[300];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -14122,6 +15480,7 @@ int handle_passwordForLoginBroker(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_enableBrokerTls(netsnmp_mib_handler *handler,
@@ -14133,6 +15492,17 @@ int handle_enableBrokerTls(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
     case MODE_GET:
@@ -14204,6 +15574,7 @@ int handle_enableBrokerTls(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_mqttBrokerExecConfig(netsnmp_mib_handler *handler,
@@ -14215,6 +15586,17 @@ int handle_mqttBrokerExecConfig(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
     case MODE_GET:
@@ -14286,6 +15668,7 @@ int handle_mqttBrokerExecConfig(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_enableMqttSubscriber(netsnmp_mib_handler *handler,
@@ -14297,6 +15680,17 @@ int handle_enableMqttSubscriber(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
     case MODE_GET:
@@ -14368,6 +15762,7 @@ int handle_enableMqttSubscriber(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_brokerIP(netsnmp_mib_handler *handler,
@@ -14382,6 +15777,17 @@ int handle_brokerIP(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
     case MODE_GET:
@@ -14444,6 +15850,7 @@ int handle_brokerIP(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_mqttPort(netsnmp_mib_handler *handler,
@@ -14455,6 +15862,17 @@ int handle_mqttPort(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
     case MODE_GET:
@@ -14518,6 +15936,7 @@ int handle_mqttPort(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_clientUniqueID(netsnmp_mib_handler *handler,
@@ -14529,6 +15948,17 @@ int handle_clientUniqueID(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -14600,6 +16030,7 @@ int handle_clientUniqueID(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_enableLoginBroker(netsnmp_mib_handler *handler,
@@ -14611,6 +16042,17 @@ int handle_enableLoginBroker(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
     case MODE_GET:
@@ -14682,6 +16124,7 @@ int handle_enableLoginBroker(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_usernameBroker(netsnmp_mib_handler *handler,
@@ -14693,6 +16136,17 @@ int handle_usernameBroker(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -14764,6 +16218,7 @@ int handle_usernameBroker(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_passwordBroker(netsnmp_mib_handler *handler,
@@ -14775,6 +16230,17 @@ int handle_passwordBroker(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[300];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -14846,6 +16312,7 @@ int handle_passwordBroker(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_tlsMqtt(netsnmp_mib_handler *handler,
@@ -14857,6 +16324,17 @@ int handle_tlsMqtt(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
     case MODE_GET:
@@ -14928,6 +16406,7 @@ int handle_tlsMqtt(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_qosMqtt(netsnmp_mib_handler *handler,
@@ -14939,6 +16418,17 @@ int handle_qosMqtt(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
     case MODE_GET:
@@ -15010,6 +16500,7 @@ int handle_qosMqtt(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_topicMqtt(netsnmp_mib_handler *handler,
@@ -15021,6 +16512,17 @@ int handle_topicMqtt(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[150];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -15092,6 +16594,7 @@ int handle_topicMqtt(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_mqttSubscriberExecConfig(netsnmp_mib_handler *handler,
@@ -15103,6 +16606,17 @@ int handle_mqttSubscriberExecConfig(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -15176,6 +16690,7 @@ int handle_mqttSubscriberExecConfig(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_generateCertificate(netsnmp_mib_handler *handler,
@@ -15187,6 +16702,17 @@ int handle_generateCertificate(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -15264,6 +16790,7 @@ int handle_generateCertificate(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_generateHTTPSServer(netsnmp_mib_handler *handler,
@@ -15275,6 +16802,17 @@ int handle_generateHTTPSServer(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -15351,6 +16889,7 @@ int handle_generateHTTPSServer(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_generateInputTLSClient(netsnmp_mib_handler *handler,
@@ -15362,6 +16901,17 @@ int handle_generateInputTLSClient(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -15438,6 +16988,7 @@ int handle_generateInputTLSClient(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_generateDnpTLSOutstationServer(netsnmp_mib_handler *handler,
@@ -15449,6 +17000,17 @@ int handle_generateDnpTLSOutstationServer(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -15525,6 +17087,7 @@ int handle_generateDnpTLSOutstationServer(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_generateWebAccessByRadiusClient(netsnmp_mib_handler *handler,
@@ -15536,6 +17099,17 @@ int handle_generateWebAccessByRadiusClient(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -15612,6 +17186,7 @@ int handle_generateWebAccessByRadiusClient(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_generate8021xSupplicantClient(netsnmp_mib_handler *handler,
@@ -15623,6 +17198,17 @@ int handle_generate8021xSupplicantClient(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -15699,6 +17285,7 @@ int handle_generate8021xSupplicantClient(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_deleteCertificate(netsnmp_mib_handler *handler,
@@ -15710,6 +17297,17 @@ int handle_deleteCertificate(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -15787,6 +17385,7 @@ int handle_deleteCertificate(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_deleteHTTPSServer(netsnmp_mib_handler *handler,
@@ -15798,6 +17397,17 @@ int handle_deleteHTTPSServer(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -15874,6 +17484,7 @@ int handle_deleteHTTPSServer(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_deleteInputTLSClient(netsnmp_mib_handler *handler,
@@ -15885,6 +17496,17 @@ int handle_deleteInputTLSClient(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -15961,6 +17583,7 @@ int handle_deleteInputTLSClient(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_deleteDnpTLSOutstationServer(netsnmp_mib_handler *handler,
@@ -15972,6 +17595,17 @@ int handle_deleteDnpTLSOutstationServer(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -16048,6 +17682,7 @@ int handle_deleteDnpTLSOutstationServer(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_deleteWebAccessByRadiusClient(netsnmp_mib_handler *handler,
@@ -16059,6 +17694,17 @@ int handle_deleteWebAccessByRadiusClient(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -16135,6 +17781,7 @@ int handle_deleteWebAccessByRadiusClient(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_delete8021xSupplicantClient(netsnmp_mib_handler *handler,
@@ -16146,6 +17793,17 @@ int handle_delete8021xSupplicantClient(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -16222,6 +17880,7 @@ int handle_delete8021xSupplicantClient(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_restoreFactorySettings(netsnmp_mib_handler *handler,
@@ -16233,6 +17892,17 @@ int handle_restoreFactorySettings(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -16309,6 +17979,7 @@ int handle_restoreFactorySettings(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_rebootDevice(netsnmp_mib_handler *handler,
@@ -16319,6 +17990,7 @@ int handle_rebootDevice(netsnmp_mib_handler *handler,
     int value;
     int flag;
     int ret = SNMP_ERR_NOERROR;
+    
     switch (reqinfo->mode)
     {
 
@@ -16377,7 +18049,7 @@ int handle_deviceName(netsnmp_mib_handler *handler,
                       netsnmp_agent_request_info *reqinfo,
                       netsnmp_request_info *requests)
 {
-    const char *s = "RLH Smart Relay 8 Channel.";
+    const char *s = "RLH Smart Relay 24 Channel.";
     switch (reqinfo->mode)
     {
     case MODE_GET:
@@ -16404,6 +18076,7 @@ int handle_deviceVersion(netsnmp_mib_handler *handler,
     char buf[128];
     size_t len;
     int i, count;
+    
     switch (reqinfo->mode)
     {
     case MODE_GET:
@@ -16479,9 +18152,17 @@ int handle_relay1status(netsnmp_mib_handler *handler,
     int ret = SNMP_ERR_NOERROR;
 
     const char *sql_r = "select status from output where id=0 ;";
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
 
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
     
-    mysql_query(&mysql, "use smart_db;");
     switch (reqinfo->mode)
     {
     case MODE_GET:
@@ -16514,6 +18195,7 @@ int handle_relay1status(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -16527,6 +18209,17 @@ int handle_relay2status(netsnmp_mib_handler *handler,
     int ret = SNMP_ERR_NOERROR;
 
     const char *sql_r = "select status from output where id=1 ;";
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
     case MODE_GET:
@@ -16559,6 +18252,7 @@ int handle_relay2status(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -16572,6 +18266,17 @@ int handle_relay3status(netsnmp_mib_handler *handler,
     int ret = SNMP_ERR_NOERROR;
 
     const char *sql_r = "select status from output where id=2 ;";
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
     case MODE_GET:
@@ -16604,6 +18309,7 @@ int handle_relay3status(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -16615,8 +18321,17 @@ int handle_relay4status(netsnmp_mib_handler *handler,
     int value;
     int flag;
     int ret = SNMP_ERR_NOERROR;
-
     const char *sql_r = "select status from output where id=3 ;";
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
     case MODE_GET:
@@ -16649,6 +18364,7 @@ int handle_relay4status(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -16662,6 +18378,16 @@ int handle_relay5status(netsnmp_mib_handler *handler,
     int ret = SNMP_ERR_NOERROR;
 
     const char *sql_r = "select status from output where id=4 ;";
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
     case MODE_GET:
@@ -16694,6 +18420,7 @@ int handle_relay5status(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -16707,6 +18434,17 @@ int handle_relay6status(netsnmp_mib_handler *handler,
     int ret = SNMP_ERR_NOERROR;
 
     const char *sql_r = "select status from output where id=5 ;";
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
     case MODE_GET:
@@ -16739,6 +18477,7 @@ int handle_relay6status(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -16752,6 +18491,17 @@ int handle_relay7status(netsnmp_mib_handler *handler,
     int ret = SNMP_ERR_NOERROR;
 
     const char *sql_r = "select status from output where id=6 ;";
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
     case MODE_GET:
@@ -16784,6 +18534,7 @@ int handle_relay7status(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -16798,6 +18549,17 @@ int handle_relay8status(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select status from output where id=7 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
     case MODE_GET:
@@ -16830,6 +18592,7 @@ int handle_relay8status(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 // Relay 9 (id=8)
@@ -16844,6 +18607,17 @@ int handle_relay9status(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select status from output where id=8 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
     case MODE_GET:
@@ -16874,6 +18648,7 @@ int handle_relay9status(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -16889,6 +18664,17 @@ int handle_relay10status(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select status from output where id=9 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
     case MODE_GET:
@@ -16919,6 +18705,7 @@ int handle_relay10status(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -16934,6 +18721,17 @@ int handle_relay11status(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select status from output where id=10 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
     case MODE_GET:
@@ -16964,6 +18762,7 @@ int handle_relay11status(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -16979,6 +18778,17 @@ int handle_relay12status(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select status from output where id=11 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
     case MODE_GET:
@@ -17009,6 +18819,7 @@ int handle_relay12status(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -17024,6 +18835,17 @@ int handle_relay13status(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select status from output where id=12 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
     case MODE_GET:
@@ -17054,6 +18876,7 @@ int handle_relay13status(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -17069,6 +18892,17 @@ int handle_relay14status(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select status from output where id=13 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
     case MODE_GET:
@@ -17099,6 +18933,7 @@ int handle_relay14status(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -17114,6 +18949,17 @@ int handle_relay15status(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select status from output where id=14 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
     case MODE_GET:
@@ -17144,6 +18990,7 @@ int handle_relay15status(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -17159,6 +19006,17 @@ int handle_relay16status(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select status from output where id=15 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
     case MODE_GET:
@@ -17189,6 +19047,7 @@ int handle_relay16status(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -17204,6 +19063,17 @@ int handle_relay17status(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select status from output where id=16 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
     case MODE_GET:
@@ -17234,6 +19104,7 @@ int handle_relay17status(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -17249,6 +19120,17 @@ int handle_relay18status(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select status from output where id=17 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
     case MODE_GET:
@@ -17279,6 +19161,7 @@ int handle_relay18status(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -17294,6 +19177,17 @@ int handle_relay19status(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select status from output where id=18 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
     case MODE_GET:
@@ -17324,6 +19218,7 @@ int handle_relay19status(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -17339,6 +19234,17 @@ int handle_relay20status(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select status from output where id=19 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
     case MODE_GET:
@@ -17369,6 +19275,7 @@ int handle_relay20status(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -17384,6 +19291,17 @@ int handle_relay21status(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select status from output where id=20 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
     case MODE_GET:
@@ -17414,6 +19332,7 @@ int handle_relay21status(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -17429,6 +19348,17 @@ int handle_relay22status(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select status from output where id=21 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
     case MODE_GET:
@@ -17459,6 +19389,7 @@ int handle_relay22status(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -17474,6 +19405,17 @@ int handle_relay23status(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select status from output where id=22 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
     case MODE_GET:
@@ -17504,6 +19446,7 @@ int handle_relay23status(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -17519,6 +19462,17 @@ int handle_relay24status(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select status from output where id=23 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
     case MODE_GET:
@@ -17549,6 +19503,7 @@ int handle_relay24status(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -17563,6 +19518,17 @@ int handle_relay1name(netsnmp_mib_handler *handler,
     int ret = SNMP_ERR_NOERROR;
 
     const char *sql_r = "select name from output where id=0 ;";
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -17655,6 +19621,7 @@ int handle_relay1name(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay2name(netsnmp_mib_handler *handler,
@@ -17668,6 +19635,17 @@ int handle_relay2name(netsnmp_mib_handler *handler,
     int ret = SNMP_ERR_NOERROR;
 
     const char *sql_r = "select name from output where id=1 ;";
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -17760,6 +19738,7 @@ int handle_relay2name(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay3name(netsnmp_mib_handler *handler,
@@ -17773,6 +19752,17 @@ int handle_relay3name(netsnmp_mib_handler *handler,
     int ret = SNMP_ERR_NOERROR;
 
     const char *sql_r = "select name from output where id=2 ;";
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -17865,6 +19855,7 @@ int handle_relay3name(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay4name(netsnmp_mib_handler *handler,
@@ -17878,6 +19869,17 @@ int handle_relay4name(netsnmp_mib_handler *handler,
     int ret = SNMP_ERR_NOERROR;
 
     const char *sql_r = "select name from output where id=3 ;";
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -17970,6 +19972,7 @@ int handle_relay4name(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay5name(netsnmp_mib_handler *handler,
@@ -17983,6 +19986,17 @@ int handle_relay5name(netsnmp_mib_handler *handler,
     int ret = SNMP_ERR_NOERROR;
 
     const char *sql_r = "select name from output where id=4 ;";
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -18075,6 +20089,7 @@ int handle_relay5name(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay6name(netsnmp_mib_handler *handler,
@@ -18088,6 +20103,17 @@ int handle_relay6name(netsnmp_mib_handler *handler,
     int ret = SNMP_ERR_NOERROR;
 
     const char *sql_r = "select name from output where id=5 ;";
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -18180,6 +20206,7 @@ int handle_relay6name(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay7name(netsnmp_mib_handler *handler,
@@ -18193,6 +20220,17 @@ int handle_relay7name(netsnmp_mib_handler *handler,
     int ret = SNMP_ERR_NOERROR;
 
     const char *sql_r = "select name from output where id=6 ;";
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -18285,6 +20323,7 @@ int handle_relay7name(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay8name(netsnmp_mib_handler *handler,
@@ -18298,6 +20337,17 @@ int handle_relay8name(netsnmp_mib_handler *handler,
     int ret = SNMP_ERR_NOERROR;
 
     const char *sql_r = "select name from output where id=7 ;";
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -18390,6 +20440,7 @@ int handle_relay8name(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 // Relay 9 Name (id=8)
@@ -18405,6 +20456,17 @@ int handle_relay9name(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select name from output where id=8 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
     case MODE_GET:
@@ -18494,6 +20556,7 @@ int handle_relay9name(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -18510,6 +20573,17 @@ int handle_relay10name(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select name from output where id=9 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
     case MODE_GET:
@@ -18599,6 +20673,7 @@ int handle_relay10name(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -18615,6 +20690,17 @@ int handle_relay11name(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select name from output where id=10 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
     case MODE_GET:
@@ -18704,6 +20790,7 @@ int handle_relay11name(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -18720,6 +20807,17 @@ int handle_relay12name(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select name from output where id=11 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
     case MODE_GET:
@@ -18809,6 +20907,7 @@ int handle_relay12name(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -18825,6 +20924,17 @@ int handle_relay13name(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select name from output where id=12 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
     case MODE_GET:
@@ -18914,6 +21024,7 @@ int handle_relay13name(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -18930,6 +21041,17 @@ int handle_relay14name(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select name from output where id=13 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
     case MODE_GET:
@@ -19019,6 +21141,7 @@ int handle_relay14name(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -19035,6 +21158,17 @@ int handle_relay15name(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select name from output where id=14 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
     case MODE_GET:
@@ -19124,6 +21258,7 @@ int handle_relay15name(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -19140,6 +21275,17 @@ int handle_relay16name(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select name from output where id=15 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
     case MODE_GET:
@@ -19229,6 +21375,7 @@ int handle_relay16name(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -19245,6 +21392,17 @@ int handle_relay17name(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select name from output where id=16 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
     case MODE_GET:
@@ -19334,6 +21492,7 @@ int handle_relay17name(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -19350,6 +21509,17 @@ int handle_relay18name(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select name from output where id=17 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
     case MODE_GET:
@@ -19439,6 +21609,7 @@ int handle_relay18name(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -19455,6 +21626,17 @@ int handle_relay19name(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select name from output where id=18 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
     case MODE_GET:
@@ -19544,6 +21726,7 @@ int handle_relay19name(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -19560,6 +21743,17 @@ int handle_relay20name(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select name from output where id=19 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
     case MODE_GET:
@@ -19649,6 +21843,7 @@ int handle_relay20name(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -19665,6 +21860,17 @@ int handle_relay21name(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select name from output where id=20 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
     case MODE_GET:
@@ -19754,6 +21960,7 @@ int handle_relay21name(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -19770,6 +21977,17 @@ int handle_relay22name(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select name from output where id=21 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
     case MODE_GET:
@@ -19859,6 +22077,7 @@ int handle_relay22name(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -19875,6 +22094,17 @@ int handle_relay23name(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select name from output where id=22 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
     case MODE_GET:
@@ -19964,6 +22194,7 @@ int handle_relay23name(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -19980,6 +22211,17 @@ int handle_relay24name(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select name from output where id=23 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
     case MODE_GET:
@@ -20069,6 +22311,7 @@ int handle_relay24name(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay1description(netsnmp_mib_handler *handler,
@@ -20082,6 +22325,17 @@ int handle_relay1description(netsnmp_mib_handler *handler,
     int ret = SNMP_ERR_NOERROR;
 
     const char *sql_r = "select note from output where id=0 ;";
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -20174,6 +22428,7 @@ int handle_relay1description(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay2description(netsnmp_mib_handler *handler,
@@ -20188,6 +22443,17 @@ int handle_relay2description(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select note from output where id=1 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -20280,6 +22546,7 @@ int handle_relay2description(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay3description(netsnmp_mib_handler *handler,
@@ -20293,6 +22560,17 @@ int handle_relay3description(netsnmp_mib_handler *handler,
     int ret = SNMP_ERR_NOERROR;
 
     const char *sql_r = "select note from output where id=2 ;";
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -20385,6 +22663,7 @@ int handle_relay3description(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay4description(netsnmp_mib_handler *handler,
@@ -20398,6 +22677,17 @@ int handle_relay4description(netsnmp_mib_handler *handler,
     int ret = SNMP_ERR_NOERROR;
 
     const char *sql_r = "select note from output where id=3 ;";
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -20490,6 +22780,7 @@ int handle_relay4description(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay5description(netsnmp_mib_handler *handler,
@@ -20503,6 +22794,17 @@ int handle_relay5description(netsnmp_mib_handler *handler,
     int ret = SNMP_ERR_NOERROR;
 
     const char *sql_r = "select note from output where id=4 ;";
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -20595,6 +22897,7 @@ int handle_relay5description(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay6description(netsnmp_mib_handler *handler,
@@ -20608,6 +22911,17 @@ int handle_relay6description(netsnmp_mib_handler *handler,
     int ret = SNMP_ERR_NOERROR;
 
     const char *sql_r = "select note from output where id=5 ;";
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -20700,6 +23014,7 @@ int handle_relay6description(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay7description(netsnmp_mib_handler *handler,
@@ -20713,6 +23028,17 @@ int handle_relay7description(netsnmp_mib_handler *handler,
     int ret = SNMP_ERR_NOERROR;
 
     const char *sql_r = "select note from output where id=6 ;";
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -20805,6 +23131,7 @@ int handle_relay7description(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay8description(netsnmp_mib_handler *handler,
@@ -20818,6 +23145,17 @@ int handle_relay8description(netsnmp_mib_handler *handler,
     int ret = SNMP_ERR_NOERROR;
 
     const char *sql_r = "select note from output where id=7 ;";
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -20910,6 +23248,7 @@ int handle_relay8description(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 // Relay 9 Description (id=8)
@@ -20924,6 +23263,17 @@ int handle_relay9description(netsnmp_mib_handler *handler,
     int ret = SNMP_ERR_NOERROR;
 
     const char *sql_r = "select note from output where id=8 ;";
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -21014,6 +23364,7 @@ int handle_relay9description(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -21029,6 +23380,17 @@ int handle_relay10description(netsnmp_mib_handler *handler,
     int ret = SNMP_ERR_NOERROR;
 
     const char *sql_r = "select note from output where id=9 ;";
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -21119,6 +23481,7 @@ int handle_relay10description(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -21134,6 +23497,17 @@ int handle_relay11description(netsnmp_mib_handler *handler,
     int ret = SNMP_ERR_NOERROR;
 
     const char *sql_r = "select note from output where id=10 ;";
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -21224,6 +23598,7 @@ int handle_relay11description(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -21239,6 +23614,17 @@ int handle_relay12description(netsnmp_mib_handler *handler,
     int ret = SNMP_ERR_NOERROR;
 
     const char *sql_r = "select note from output where id=11 ;";
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -21329,6 +23715,7 @@ int handle_relay12description(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -21344,6 +23731,17 @@ int handle_relay13description(netsnmp_mib_handler *handler,
     int ret = SNMP_ERR_NOERROR;
 
     const char *sql_r = "select note from output where id=12 ;";
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -21434,6 +23832,7 @@ int handle_relay13description(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -21449,6 +23848,17 @@ int handle_relay14description(netsnmp_mib_handler *handler,
     int ret = SNMP_ERR_NOERROR;
 
     const char *sql_r = "select note from output where id=13 ;";
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -21539,6 +23949,7 @@ int handle_relay14description(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -21554,6 +23965,17 @@ int handle_relay15description(netsnmp_mib_handler *handler,
     int ret = SNMP_ERR_NOERROR;
 
     const char *sql_r = "select note from output where id=14 ;";
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -21644,6 +24066,7 @@ int handle_relay15description(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -21659,6 +24082,17 @@ int handle_relay16description(netsnmp_mib_handler *handler,
     int ret = SNMP_ERR_NOERROR;
 
     const char *sql_r = "select note from output where id=15 ;";
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -21749,6 +24183,7 @@ int handle_relay16description(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -21764,6 +24199,17 @@ int handle_relay17description(netsnmp_mib_handler *handler,
     int ret = SNMP_ERR_NOERROR;
 
     const char *sql_r = "select note from output where id=16 ;";
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -21854,6 +24300,7 @@ int handle_relay17description(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -21869,6 +24316,17 @@ int handle_relay18description(netsnmp_mib_handler *handler,
     int ret = SNMP_ERR_NOERROR;
 
     const char *sql_r = "select note from output where id=17 ;";
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -21959,6 +24417,7 @@ int handle_relay18description(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -21974,6 +24433,17 @@ int handle_relay19description(netsnmp_mib_handler *handler,
     int ret = SNMP_ERR_NOERROR;
 
     const char *sql_r = "select note from output where id=18 ;";
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -22064,6 +24534,7 @@ int handle_relay19description(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -22079,6 +24550,17 @@ int handle_relay20description(netsnmp_mib_handler *handler,
     int ret = SNMP_ERR_NOERROR;
 
     const char *sql_r = "select note from output where id=19 ;";
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -22169,6 +24651,7 @@ int handle_relay20description(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -22184,6 +24667,17 @@ int handle_relay21description(netsnmp_mib_handler *handler,
     int ret = SNMP_ERR_NOERROR;
 
     const char *sql_r = "select note from output where id=20 ;";
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -22274,6 +24768,7 @@ int handle_relay21description(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -22289,6 +24784,17 @@ int handle_relay22description(netsnmp_mib_handler *handler,
     int ret = SNMP_ERR_NOERROR;
 
     const char *sql_r = "select note from output where id=21 ;";
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -22379,6 +24885,7 @@ int handle_relay22description(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -22394,6 +24901,17 @@ int handle_relay23description(netsnmp_mib_handler *handler,
     int ret = SNMP_ERR_NOERROR;
 
     const char *sql_r = "select note from output where id=22 ;";
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -22484,6 +25002,7 @@ int handle_relay23description(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -22499,6 +25018,17 @@ int handle_relay24description(netsnmp_mib_handler *handler,
     int ret = SNMP_ERR_NOERROR;
 
     const char *sql_r = "select note from output where id=23 ;";
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
     case MODE_GET:
@@ -22588,6 +25118,7 @@ int handle_relay24description(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay1email(netsnmp_mib_handler *handler,
@@ -22602,6 +25133,17 @@ int handle_relay1email(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select email from output where id=0 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -22679,6 +25221,7 @@ int handle_relay1email(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay2email(netsnmp_mib_handler *handler,
@@ -22693,6 +25236,17 @@ int handle_relay2email(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select email from output where id=1 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -22770,6 +25324,7 @@ int handle_relay2email(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay3email(netsnmp_mib_handler *handler,
@@ -22784,6 +25339,17 @@ int handle_relay3email(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select email from output where id=2 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -22861,6 +25427,7 @@ int handle_relay3email(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay4email(netsnmp_mib_handler *handler,
@@ -22875,6 +25442,17 @@ int handle_relay4email(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select email from output where id=3 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -22952,6 +25530,7 @@ int handle_relay4email(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay5email(netsnmp_mib_handler *handler,
@@ -22966,6 +25545,17 @@ int handle_relay5email(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select email from output where id=4 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -23043,6 +25633,7 @@ int handle_relay5email(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay6email(netsnmp_mib_handler *handler,
@@ -23057,6 +25648,17 @@ int handle_relay6email(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select email from output where id=5 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -23134,6 +25736,7 @@ int handle_relay6email(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay7email(netsnmp_mib_handler *handler,
@@ -23148,6 +25751,17 @@ int handle_relay7email(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select email from output where id=6 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -23225,6 +25839,7 @@ int handle_relay7email(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay8email(netsnmp_mib_handler *handler,
@@ -23239,6 +25854,17 @@ int handle_relay8email(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select email from output where id=7 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -23316,6 +25942,7 @@ int handle_relay8email(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 // Relay 9 Email (id=8)
@@ -23331,6 +25958,17 @@ int handle_relay9email(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select email from output where id=8 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -23406,6 +26044,7 @@ int handle_relay9email(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -23422,6 +26061,17 @@ int handle_relay10email(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select email from output where id=9 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -23497,6 +26147,7 @@ int handle_relay10email(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -23513,6 +26164,17 @@ int handle_relay11email(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select email from output where id=10 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -23588,6 +26250,7 @@ int handle_relay11email(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -23604,6 +26267,17 @@ int handle_relay12email(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select email from output where id=11 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -23679,6 +26353,7 @@ int handle_relay12email(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -23695,6 +26370,17 @@ int handle_relay13email(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select email from output where id=12 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -23770,6 +26456,7 @@ int handle_relay13email(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -23786,6 +26473,17 @@ int handle_relay14email(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select email from output where id=13 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -23861,6 +26559,7 @@ int handle_relay14email(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -23877,6 +26576,17 @@ int handle_relay15email(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select email from output where id=14 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -23952,6 +26662,7 @@ int handle_relay15email(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -23968,6 +26679,17 @@ int handle_relay16email(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select email from output where id=15 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -24043,6 +26765,7 @@ int handle_relay16email(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -24059,6 +26782,17 @@ int handle_relay17email(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select email from output where id=16 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -24134,6 +26868,7 @@ int handle_relay17email(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -24150,6 +26885,17 @@ int handle_relay18email(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select email from output where id=17 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -24225,6 +26971,7 @@ int handle_relay18email(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -24241,6 +26988,17 @@ int handle_relay19email(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select email from output where id=18 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -24316,6 +27074,7 @@ int handle_relay19email(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -24332,6 +27091,17 @@ int handle_relay20email(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select email from output where id=19 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -24407,6 +27177,7 @@ int handle_relay20email(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -24423,6 +27194,17 @@ int handle_relay21email(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select email from output where id=20 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -24498,6 +27280,7 @@ int handle_relay21email(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -24514,6 +27297,17 @@ int handle_relay22email(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select email from output where id=21 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -24589,6 +27383,7 @@ int handle_relay22email(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -24605,6 +27400,17 @@ int handle_relay23email(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select email from output where id=22 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -24680,6 +27486,7 @@ int handle_relay23email(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -24696,6 +27503,17 @@ int handle_relay24email(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select email from output where id=23 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -24771,6 +27589,7 @@ int handle_relay24email(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -24786,6 +27605,17 @@ int handle_relay1trap(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select trap from output where id=0 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -24863,6 +27693,7 @@ int handle_relay1trap(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay2trap(netsnmp_mib_handler *handler,
@@ -24877,6 +27708,17 @@ int handle_relay2trap(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select trap from output where id=1 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -24954,6 +27796,7 @@ int handle_relay2trap(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay3trap(netsnmp_mib_handler *handler,
@@ -24968,6 +27811,17 @@ int handle_relay3trap(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select trap from output where id=2 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -25045,6 +27899,7 @@ int handle_relay3trap(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay4trap(netsnmp_mib_handler *handler,
@@ -25059,6 +27914,17 @@ int handle_relay4trap(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select trap from output where id=3 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -25136,6 +28002,7 @@ int handle_relay4trap(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay5trap(netsnmp_mib_handler *handler,
@@ -25150,6 +28017,17 @@ int handle_relay5trap(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select trap from output where id=4 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -25227,6 +28105,7 @@ int handle_relay5trap(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay6trap(netsnmp_mib_handler *handler,
@@ -25241,6 +28120,17 @@ int handle_relay6trap(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select trap from output where id=5 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -25318,6 +28208,7 @@ int handle_relay6trap(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay7trap(netsnmp_mib_handler *handler,
@@ -25332,6 +28223,17 @@ int handle_relay7trap(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select trap from output where id=6 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -25409,6 +28311,7 @@ int handle_relay7trap(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay8trap(netsnmp_mib_handler *handler,
@@ -25423,6 +28326,17 @@ int handle_relay8trap(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select trap from output where id=7 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -25500,6 +28414,7 @@ int handle_relay8trap(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 // Relay 9 Trap (id=8)
@@ -25515,6 +28430,17 @@ int handle_relay9trap(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select trap from output where id=8 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -25590,6 +28516,7 @@ int handle_relay9trap(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -25606,6 +28533,17 @@ int handle_relay10trap(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select trap from output where id=9 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -25681,6 +28619,7 @@ int handle_relay10trap(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -25697,6 +28636,17 @@ int handle_relay11trap(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select trap from output where id=10 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -25772,6 +28722,7 @@ int handle_relay11trap(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -25788,6 +28739,17 @@ int handle_relay12trap(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select trap from output where id=11 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -25863,6 +28825,7 @@ int handle_relay12trap(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -25879,6 +28842,17 @@ int handle_relay13trap(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select trap from output where id=12 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -25954,6 +28928,7 @@ int handle_relay13trap(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -25970,6 +28945,17 @@ int handle_relay14trap(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select trap from output where id=13 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -26045,6 +29031,7 @@ int handle_relay14trap(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -26061,6 +29048,17 @@ int handle_relay15trap(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select trap from output where id=14 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -26136,6 +29134,7 @@ int handle_relay15trap(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -26152,6 +29151,17 @@ int handle_relay16trap(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select trap from output where id=15 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -26227,6 +29237,7 @@ int handle_relay16trap(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -26243,6 +29254,17 @@ int handle_relay17trap(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select trap from output where id=16 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -26318,6 +29340,7 @@ int handle_relay17trap(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -26334,6 +29357,17 @@ int handle_relay18trap(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select trap from output where id=17 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -26409,6 +29443,7 @@ int handle_relay18trap(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -26425,6 +29460,17 @@ int handle_relay19trap(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select trap from output where id=18 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -26500,6 +29546,7 @@ int handle_relay19trap(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -26516,6 +29563,17 @@ int handle_relay20trap(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select trap from output where id=19 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -26591,6 +29649,7 @@ int handle_relay20trap(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -26607,6 +29666,17 @@ int handle_relay21trap(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select trap from output where id=20 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -26682,6 +29752,7 @@ int handle_relay21trap(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -26698,6 +29769,17 @@ int handle_relay22trap(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select trap from output where id=21 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -26773,6 +29855,7 @@ int handle_relay22trap(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -26789,6 +29872,17 @@ int handle_relay23trap(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select trap from output where id=22 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -26864,6 +29958,7 @@ int handle_relay23trap(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -26880,6 +29975,17 @@ int handle_relay24trap(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select trap from output where id=23 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -26955,6 +30061,7 @@ int handle_relay24trap(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay1retain(netsnmp_mib_handler *handler,
@@ -26969,6 +30076,17 @@ int handle_relay1retain(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select retain from output where id=0 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -27046,6 +30164,7 @@ int handle_relay1retain(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay2retain(netsnmp_mib_handler *handler,
@@ -27060,6 +30179,17 @@ int handle_relay2retain(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select retain from output where id=1 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -27137,6 +30267,7 @@ int handle_relay2retain(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay3retain(netsnmp_mib_handler *handler,
@@ -27151,6 +30282,17 @@ int handle_relay3retain(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select retain from output where id=2 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -27228,6 +30370,7 @@ int handle_relay3retain(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay4retain(netsnmp_mib_handler *handler,
@@ -27242,6 +30385,17 @@ int handle_relay4retain(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select retain from output where id=3 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -27319,6 +30473,7 @@ int handle_relay4retain(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay5retain(netsnmp_mib_handler *handler,
@@ -27333,6 +30488,17 @@ int handle_relay5retain(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select retain from output where id=4 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -27410,6 +30576,7 @@ int handle_relay5retain(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay6retain(netsnmp_mib_handler *handler,
@@ -27424,6 +30591,17 @@ int handle_relay6retain(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select retain from output where id=5 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -27501,6 +30679,7 @@ int handle_relay6retain(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay7retain(netsnmp_mib_handler *handler,
@@ -27515,6 +30694,17 @@ int handle_relay7retain(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select retain from output where id=6 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -27592,6 +30782,7 @@ int handle_relay7retain(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay8retain(netsnmp_mib_handler *handler,
@@ -27606,6 +30797,17 @@ int handle_relay8retain(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select retain from output where id=7 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -27683,6 +30885,7 @@ int handle_relay8retain(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 // Relay 9 Retain (id=8)
@@ -27698,6 +30901,17 @@ int handle_relay9retain(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select retain from output where id=8 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -27773,6 +30987,7 @@ int handle_relay9retain(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -27789,6 +31004,17 @@ int handle_relay10retain(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select retain from output where id=9 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -27864,6 +31090,7 @@ int handle_relay10retain(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -27880,6 +31107,17 @@ int handle_relay11retain(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select retain from output where id=10 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -27955,6 +31193,7 @@ int handle_relay11retain(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -27971,6 +31210,17 @@ int handle_relay12retain(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select retain from output where id=11 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -28046,6 +31296,7 @@ int handle_relay12retain(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -28062,6 +31313,17 @@ int handle_relay13retain(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select retain from output where id=12 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -28137,6 +31399,7 @@ int handle_relay13retain(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -28153,6 +31416,17 @@ int handle_relay14retain(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select retain from output where id=13 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -28228,6 +31502,7 @@ int handle_relay14retain(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -28244,6 +31519,17 @@ int handle_relay15retain(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select retain from output where id=14 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -28319,6 +31605,7 @@ int handle_relay15retain(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -28335,6 +31622,17 @@ int handle_relay16retain(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select retain from output where id=15 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -28410,6 +31708,7 @@ int handle_relay16retain(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -28426,6 +31725,17 @@ int handle_relay17retain(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select retain from output where id=16 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -28501,6 +31811,7 @@ int handle_relay17retain(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -28517,6 +31828,17 @@ int handle_relay18retain(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select retain from output where id=17 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -28592,6 +31914,7 @@ int handle_relay18retain(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -28608,6 +31931,17 @@ int handle_relay19retain(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select retain from output where id=18 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -28683,6 +32017,7 @@ int handle_relay19retain(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -28699,6 +32034,17 @@ int handle_relay20retain(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select retain from output where id=19 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -28774,6 +32120,7 @@ int handle_relay20retain(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -28790,6 +32137,17 @@ int handle_relay21retain(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select retain from output where id=20 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -28865,6 +32223,7 @@ int handle_relay21retain(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -28881,6 +32240,17 @@ int handle_relay22retain(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select retain from output where id=21 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -28956,6 +32326,7 @@ int handle_relay22retain(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -28972,6 +32343,17 @@ int handle_relay23retain(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select retain from output where id=22 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -29047,6 +32429,7 @@ int handle_relay23retain(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -29063,6 +32446,17 @@ int handle_relay24retain(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select retain from output where id=23 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -29138,6 +32532,7 @@ int handle_relay24retain(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -29222,6 +32617,17 @@ int handle_relay1control(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select control from output where id=0 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -29313,6 +32719,7 @@ int handle_relay1control(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay2control(netsnmp_mib_handler *handler,
@@ -29328,6 +32735,17 @@ int handle_relay2control(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select control from output where id=1 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -29423,6 +32841,7 @@ int handle_relay2control(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay3control(netsnmp_mib_handler *handler,
@@ -29438,6 +32857,17 @@ int handle_relay3control(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select control from output where id=2 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -29531,6 +32961,7 @@ int handle_relay3control(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay4control(netsnmp_mib_handler *handler,
@@ -29546,6 +32977,17 @@ int handle_relay4control(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select control from output where id=3 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -29639,6 +33081,7 @@ int handle_relay4control(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay5control(netsnmp_mib_handler *handler,
@@ -29654,6 +33097,17 @@ int handle_relay5control(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select control from output where id=4 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -29747,6 +33201,7 @@ int handle_relay5control(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay6control(netsnmp_mib_handler *handler,
@@ -29762,6 +33217,17 @@ int handle_relay6control(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select control from output where id=5 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -29855,6 +33321,7 @@ int handle_relay6control(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay7control(netsnmp_mib_handler *handler,
@@ -29870,6 +33337,17 @@ int handle_relay7control(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select control from output where id=6 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -29965,6 +33443,7 @@ int handle_relay7control(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay8control(netsnmp_mib_handler *handler,
@@ -29980,6 +33459,17 @@ int handle_relay8control(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select control from output where id=7 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -30075,6 +33565,7 @@ int handle_relay8control(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 // Relay 9 Control (id=8)
@@ -30091,6 +33582,17 @@ int handle_relay9control(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select control from output where id=8 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -30184,6 +33686,7 @@ int handle_relay9control(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -30201,6 +33704,17 @@ int handle_relay10control(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select control from output where id=9 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -30294,6 +33808,7 @@ int handle_relay10control(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -30311,6 +33826,17 @@ int handle_relay11control(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select control from output where id=10 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -30404,6 +33930,7 @@ int handle_relay11control(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -30421,6 +33948,17 @@ int handle_relay12control(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select control from output where id=11 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -30514,6 +34052,7 @@ int handle_relay12control(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -30531,6 +34070,17 @@ int handle_relay13control(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select control from output where id=12 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -30624,6 +34174,7 @@ int handle_relay13control(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -30641,6 +34192,17 @@ int handle_relay14control(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select control from output where id=13 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -30734,6 +34296,7 @@ int handle_relay14control(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -30751,6 +34314,17 @@ int handle_relay15control(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select control from output where id=14 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -30844,6 +34418,7 @@ int handle_relay15control(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -30861,6 +34436,17 @@ int handle_relay16control(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select control from output where id=15 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -30954,6 +34540,7 @@ int handle_relay16control(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -30971,6 +34558,17 @@ int handle_relay17control(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select control from output where id=16 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -31064,6 +34662,7 @@ int handle_relay17control(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -31081,6 +34680,17 @@ int handle_relay18control(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select control from output where id=17 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -31174,6 +34784,7 @@ int handle_relay18control(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -31191,6 +34802,17 @@ int handle_relay19control(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select control from output where id=18 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -31284,6 +34906,7 @@ int handle_relay19control(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -31301,6 +34924,17 @@ int handle_relay20control(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select control from output where id=19 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -31394,6 +35028,7 @@ int handle_relay20control(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -31411,6 +35046,17 @@ int handle_relay21control(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select control from output where id=20 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -31504,6 +35150,7 @@ int handle_relay21control(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -31521,6 +35168,17 @@ int handle_relay22control(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select control from output where id=21 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -31614,6 +35272,7 @@ int handle_relay22control(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -31631,6 +35290,17 @@ int handle_relay23control(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select control from output where id=22 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -31724,6 +35394,7 @@ int handle_relay23control(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -31741,6 +35412,17 @@ int handle_relay24control(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select control from output where id=23 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -31834,6 +35516,7 @@ int handle_relay24control(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay1mapping(netsnmp_mib_handler *handler,
@@ -31848,6 +35531,17 @@ int handle_relay1mapping(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select selected_input from output where id=0 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -31892,7 +35586,7 @@ int handle_relay1mapping(netsnmp_mib_handler *handler,
     case MODE_SET_ACTION:
         value = *(requests->requestvb->val.integer);
 
-        if (value < 1 || value > 8)
+        if (value < 0 || value > 24)
         {
             netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
             ret = SNMP_ERR_WRONGVALUE;
@@ -31921,6 +35615,7 @@ int handle_relay1mapping(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay2mapping(netsnmp_mib_handler *handler,
@@ -31935,6 +35630,17 @@ int handle_relay2mapping(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select selected_input from output where id=1 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -31979,7 +35685,7 @@ int handle_relay2mapping(netsnmp_mib_handler *handler,
     case MODE_SET_ACTION:
         value = *(requests->requestvb->val.integer);
 
-        if (value < 1 || value > 8)
+        if (value < 0 || value > 24)
         {
             netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
             ret = SNMP_ERR_WRONGVALUE;
@@ -32012,6 +35718,7 @@ int handle_relay2mapping(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay3mapping(netsnmp_mib_handler *handler,
@@ -32026,6 +35733,17 @@ int handle_relay3mapping(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select selected_input from output where id=2 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -32070,7 +35788,7 @@ int handle_relay3mapping(netsnmp_mib_handler *handler,
     case MODE_SET_ACTION:
         value = *(requests->requestvb->val.integer);
 
-        if (value < 1 || value > 8)
+        if (value < 1 || value > 24)
         {
             netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
             ret = SNMP_ERR_WRONGVALUE;
@@ -32103,6 +35821,7 @@ int handle_relay3mapping(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay4mapping(netsnmp_mib_handler *handler,
@@ -32117,6 +35836,17 @@ int handle_relay4mapping(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select selected_input from output where id=3 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -32161,7 +35891,7 @@ int handle_relay4mapping(netsnmp_mib_handler *handler,
     case MODE_SET_ACTION:
         value = *(requests->requestvb->val.integer);
 
-        if (value < 0 || value > 8)
+        if (value < 0 || value > 24)
         {
             netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
             ret = SNMP_ERR_WRONGVALUE;
@@ -32194,6 +35924,7 @@ int handle_relay4mapping(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay5mapping(netsnmp_mib_handler *handler,
@@ -32208,6 +35939,17 @@ int handle_relay5mapping(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select selected_input from output where id=4 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -32252,7 +35994,7 @@ int handle_relay5mapping(netsnmp_mib_handler *handler,
     case MODE_SET_ACTION:
         value = *(requests->requestvb->val.integer);
 
-        if (value < 1 || value > 8)
+        if (value < 1 || value > 24)
         {
             netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
             ret = SNMP_ERR_WRONGVALUE;
@@ -32285,6 +36027,7 @@ int handle_relay5mapping(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay6mapping(netsnmp_mib_handler *handler,
@@ -32299,6 +36042,17 @@ int handle_relay6mapping(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select selected_input from output where id=5 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -32343,7 +36097,7 @@ int handle_relay6mapping(netsnmp_mib_handler *handler,
     case MODE_SET_ACTION:
         value = *(requests->requestvb->val.integer);
 
-        if (value < 1 || value > 8)
+        if (value < 0 || value > 24)
         {
             netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
             ret = SNMP_ERR_WRONGVALUE;
@@ -32376,6 +36130,7 @@ int handle_relay6mapping(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay7mapping(netsnmp_mib_handler *handler,
@@ -32390,6 +36145,17 @@ int handle_relay7mapping(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select selected_input from output where id=6 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -32434,7 +36200,7 @@ int handle_relay7mapping(netsnmp_mib_handler *handler,
     case MODE_SET_ACTION:
         value = *(requests->requestvb->val.integer);
 
-        if (value < 1 || value > 8)
+        if (value < 0 || value > 24)
         {
             netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
             ret = SNMP_ERR_WRONGVALUE;
@@ -32467,6 +36233,7 @@ int handle_relay7mapping(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay8mapping(netsnmp_mib_handler *handler,
@@ -32481,6 +36248,17 @@ int handle_relay8mapping(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select selected_input from output where id=7 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -32525,7 +36303,7 @@ int handle_relay8mapping(netsnmp_mib_handler *handler,
     case MODE_SET_ACTION:
         value = *(requests->requestvb->val.integer);
 
-        if (value < 1 || value > 8)
+        if (value < 0 || value > 24)
         {
             netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
             ret = SNMP_ERR_WRONGVALUE;
@@ -32558,6 +36336,7 @@ int handle_relay8mapping(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 // Relay 9 Mapping (id=8)
@@ -32573,6 +36352,17 @@ int handle_relay9mapping(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select selected_input from output where id=8 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -32616,7 +36406,7 @@ int handle_relay9mapping(netsnmp_mib_handler *handler,
     case MODE_SET_ACTION:
         value = *(requests->requestvb->val.integer);
 
-        if (value < 1 || value > 8)
+        if (value < 0 || value > 24)
         {
             netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
             ret = SNMP_ERR_WRONGVALUE;
@@ -32648,6 +36438,7 @@ int handle_relay9mapping(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -32664,6 +36455,17 @@ int handle_relay10mapping(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select selected_input from output where id=9 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -32707,7 +36509,7 @@ int handle_relay10mapping(netsnmp_mib_handler *handler,
     case MODE_SET_ACTION:
         value = *(requests->requestvb->val.integer);
 
-        if (value < 1 || value > 8)
+        if (value < 0 || value > 24)
         {
             netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
             ret = SNMP_ERR_WRONGVALUE;
@@ -32739,6 +36541,7 @@ int handle_relay10mapping(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -32755,6 +36558,17 @@ int handle_relay11mapping(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select selected_input from output where id=10 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -32798,7 +36612,7 @@ int handle_relay11mapping(netsnmp_mib_handler *handler,
     case MODE_SET_ACTION:
         value = *(requests->requestvb->val.integer);
 
-        if (value < 1 || value > 8)
+        if (value < 0 || value > 24)
         {
             netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
             ret = SNMP_ERR_WRONGVALUE;
@@ -32830,6 +36644,7 @@ int handle_relay11mapping(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -32846,6 +36661,17 @@ int handle_relay12mapping(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select selected_input from output where id=11 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -32889,7 +36715,7 @@ int handle_relay12mapping(netsnmp_mib_handler *handler,
     case MODE_SET_ACTION:
         value = *(requests->requestvb->val.integer);
 
-        if (value < 1 || value > 8)
+        if (value < 0 || value > 24)
         {
             netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
             ret = SNMP_ERR_WRONGVALUE;
@@ -32921,6 +36747,7 @@ int handle_relay12mapping(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -32937,6 +36764,17 @@ int handle_relay13mapping(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select selected_input from output where id=12 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -32980,7 +36818,7 @@ int handle_relay13mapping(netsnmp_mib_handler *handler,
     case MODE_SET_ACTION:
         value = *(requests->requestvb->val.integer);
 
-        if (value < 1 || value > 8)
+        if (value < 0 || value > 24)
         {
             netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
             ret = SNMP_ERR_WRONGVALUE;
@@ -33012,6 +36850,7 @@ int handle_relay13mapping(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -33028,6 +36867,17 @@ int handle_relay14mapping(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select selected_input from output where id=13 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -33071,7 +36921,7 @@ int handle_relay14mapping(netsnmp_mib_handler *handler,
     case MODE_SET_ACTION:
         value = *(requests->requestvb->val.integer);
 
-        if (value < 1 || value > 8)
+        if (value < 0 || value > 24)
         {
             netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
             ret = SNMP_ERR_WRONGVALUE;
@@ -33103,6 +36953,7 @@ int handle_relay14mapping(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -33119,6 +36970,17 @@ int handle_relay15mapping(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select selected_input from output where id=14 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -33162,7 +37024,7 @@ int handle_relay15mapping(netsnmp_mib_handler *handler,
     case MODE_SET_ACTION:
         value = *(requests->requestvb->val.integer);
 
-        if (value < 1 || value > 8)
+        if (value < 0 || value > 24)
         {
             netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
             ret = SNMP_ERR_WRONGVALUE;
@@ -33194,6 +37056,7 @@ int handle_relay15mapping(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -33210,6 +37073,17 @@ int handle_relay16mapping(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select selected_input from output where id=15 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -33253,7 +37127,7 @@ int handle_relay16mapping(netsnmp_mib_handler *handler,
     case MODE_SET_ACTION:
         value = *(requests->requestvb->val.integer);
 
-        if (value < 1 || value > 8)
+        if (value < 0 || value > 24)
         {
             netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
             ret = SNMP_ERR_WRONGVALUE;
@@ -33285,6 +37159,7 @@ int handle_relay16mapping(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -33301,6 +37176,17 @@ int handle_relay17mapping(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select selected_input from output where id=16 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -33344,7 +37230,7 @@ int handle_relay17mapping(netsnmp_mib_handler *handler,
     case MODE_SET_ACTION:
         value = *(requests->requestvb->val.integer);
 
-        if (value < 1 || value > 8)
+        if (value < 0 || value > 24)
         {
             netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
             ret = SNMP_ERR_WRONGVALUE;
@@ -33376,6 +37262,7 @@ int handle_relay17mapping(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -33392,6 +37279,17 @@ int handle_relay18mapping(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select selected_input from output where id=17 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -33435,7 +37333,7 @@ int handle_relay18mapping(netsnmp_mib_handler *handler,
     case MODE_SET_ACTION:
         value = *(requests->requestvb->val.integer);
 
-        if (value < 1 || value > 8)
+        if (value < 0 || value > 24)
         {
             netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
             ret = SNMP_ERR_WRONGVALUE;
@@ -33467,6 +37365,7 @@ int handle_relay18mapping(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -33483,6 +37382,17 @@ int handle_relay19mapping(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select selected_input from output where id=18 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -33526,7 +37436,7 @@ int handle_relay19mapping(netsnmp_mib_handler *handler,
     case MODE_SET_ACTION:
         value = *(requests->requestvb->val.integer);
 
-        if (value < 1 || value > 8)
+        if (value < 0 || value > 24)
         {
             netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
             ret = SNMP_ERR_WRONGVALUE;
@@ -33558,6 +37468,7 @@ int handle_relay19mapping(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -33574,6 +37485,17 @@ int handle_relay20mapping(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select selected_input from output where id=19 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -33617,7 +37539,7 @@ int handle_relay20mapping(netsnmp_mib_handler *handler,
     case MODE_SET_ACTION:
         value = *(requests->requestvb->val.integer);
 
-        if (value < 1 || value > 8)
+        if (value < 0 || value > 24)
         {
             netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
             ret = SNMP_ERR_WRONGVALUE;
@@ -33649,6 +37571,7 @@ int handle_relay20mapping(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -33665,6 +37588,17 @@ int handle_relay21mapping(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select selected_input from output where id=20 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -33708,7 +37642,7 @@ int handle_relay21mapping(netsnmp_mib_handler *handler,
     case MODE_SET_ACTION:
         value = *(requests->requestvb->val.integer);
 
-        if (value < 1 || value > 8)
+        if (value < 0 || value > 24)
         {
             netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
             ret = SNMP_ERR_WRONGVALUE;
@@ -33740,6 +37674,7 @@ int handle_relay21mapping(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -33756,6 +37691,17 @@ int handle_relay22mapping(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select selected_input from output where id=21 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -33799,7 +37745,7 @@ int handle_relay22mapping(netsnmp_mib_handler *handler,
     case MODE_SET_ACTION:
         value = *(requests->requestvb->val.integer);
 
-        if (value < 1 || value > 8)
+        if (value < 0 || value > 24)
         {
             netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
             ret = SNMP_ERR_WRONGVALUE;
@@ -33831,6 +37777,7 @@ int handle_relay22mapping(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -33847,6 +37794,17 @@ int handle_relay23mapping(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select selected_input from output where id=22 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -33890,7 +37848,7 @@ int handle_relay23mapping(netsnmp_mib_handler *handler,
     case MODE_SET_ACTION:
         value = *(requests->requestvb->val.integer);
 
-        if (value < 1 || value > 8)
+        if (value < 0 || value > 24)
         {
             netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
             ret = SNMP_ERR_WRONGVALUE;
@@ -33922,6 +37880,7 @@ int handle_relay23mapping(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -33938,6 +37897,17 @@ int handle_relay24mapping(netsnmp_mib_handler *handler,
 
     const char *sql_r = "select selected_input from output where id=23 ;";
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -33981,7 +37951,7 @@ int handle_relay24mapping(netsnmp_mib_handler *handler,
     case MODE_SET_ACTION:
         value = *(requests->requestvb->val.integer);
 
-        if (value < 1 || value > 8)
+        if (value < 0 || value > 24)
         {
             netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
             ret = SNMP_ERR_WRONGVALUE;
@@ -34013,6 +37983,7 @@ int handle_relay24mapping(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay1EnableTrapOn(netsnmp_mib_handler *handler,
@@ -34025,6 +37996,17 @@ int handle_relay1EnableTrapOn(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -34095,6 +38077,7 @@ int handle_relay1EnableTrapOn(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay1TrapOnVersion(netsnmp_mib_handler *handler,
@@ -34107,6 +38090,17 @@ int handle_relay1TrapOnVersion(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -34177,6 +38171,7 @@ int handle_relay1TrapOnVersion(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay1TrapOnSourceIP(netsnmp_mib_handler *handler,
@@ -34189,6 +38184,17 @@ int handle_relay1TrapOnSourceIP(netsnmp_mib_handler *handler,
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -34272,6 +38278,7 @@ int handle_relay1TrapOnSourceIP(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay1TrapOnGenericTrapType(netsnmp_mib_handler *handler,
@@ -34284,6 +38291,17 @@ int handle_relay1TrapOnGenericTrapType(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -34354,6 +38372,7 @@ int handle_relay1TrapOnGenericTrapType(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay1TrapOnTrapOID(netsnmp_mib_handler *handler,
@@ -34366,6 +38385,17 @@ int handle_relay1TrapOnTrapOID(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -34449,6 +38479,7 @@ int handle_relay1TrapOnTrapOID(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay1TrapOnTrapValue(netsnmp_mib_handler *handler,
@@ -34461,6 +38492,17 @@ int handle_relay1TrapOnTrapValue(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -34544,6 +38586,7 @@ int handle_relay1TrapOnTrapValue(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay1TrapOnEnterpriseOID(netsnmp_mib_handler *handler,
@@ -34556,6 +38599,17 @@ int handle_relay1TrapOnEnterpriseOID(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -34639,6 +38693,7 @@ int handle_relay1TrapOnEnterpriseOID(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay1TrapOnSpecificValue(netsnmp_mib_handler *handler,
@@ -34651,6 +38706,17 @@ int handle_relay1TrapOnSpecificValue(netsnmp_mib_handler *handler,
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -34714,6 +38780,7 @@ int handle_relay1TrapOnSpecificValue(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay1TrapOnAgentAddress(netsnmp_mib_handler *handler,
@@ -34726,6 +38793,17 @@ int handle_relay1TrapOnAgentAddress(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -34809,6 +38887,7 @@ int handle_relay1TrapOnAgentAddress(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay1EnableTrapOff(netsnmp_mib_handler *handler,
@@ -34821,6 +38900,17 @@ int handle_relay1EnableTrapOff(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -34891,6 +38981,7 @@ int handle_relay1EnableTrapOff(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay1TrapOffVersion(netsnmp_mib_handler *handler,
@@ -34903,6 +38994,17 @@ int handle_relay1TrapOffVersion(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -34973,6 +39075,7 @@ int handle_relay1TrapOffVersion(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay1TrapOffSourceIP(netsnmp_mib_handler *handler,
@@ -34985,6 +39088,17 @@ int handle_relay1TrapOffSourceIP(netsnmp_mib_handler *handler,
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -35068,6 +39182,7 @@ int handle_relay1TrapOffSourceIP(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay1TrapOffGenericTrapType(netsnmp_mib_handler *handler,
@@ -35080,6 +39195,17 @@ int handle_relay1TrapOffGenericTrapType(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -35150,6 +39276,7 @@ int handle_relay1TrapOffGenericTrapType(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay1TrapOffTrapOID(netsnmp_mib_handler *handler,
@@ -35162,6 +39289,17 @@ int handle_relay1TrapOffTrapOID(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -35245,6 +39383,7 @@ int handle_relay1TrapOffTrapOID(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay1TrapOffTrapValue(netsnmp_mib_handler *handler,
@@ -35257,6 +39396,17 @@ int handle_relay1TrapOffTrapValue(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -35340,6 +39490,7 @@ int handle_relay1TrapOffTrapValue(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay1TrapOffEnterpriseOID(netsnmp_mib_handler *handler,
@@ -35352,6 +39503,17 @@ int handle_relay1TrapOffEnterpriseOID(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -35435,6 +39597,7 @@ int handle_relay1TrapOffEnterpriseOID(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay1TrapOffSpecificValue(netsnmp_mib_handler *handler,
@@ -35447,6 +39610,17 @@ int handle_relay1TrapOffSpecificValue(netsnmp_mib_handler *handler,
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -35510,6 +39684,7 @@ int handle_relay1TrapOffSpecificValue(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay1TrapOffAgentAddress(netsnmp_mib_handler *handler,
@@ -35522,6 +39697,17 @@ int handle_relay1TrapOffAgentAddress(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -35605,6 +39791,7 @@ int handle_relay1TrapOffAgentAddress(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -35618,6 +39805,17 @@ int handle_relay2EnableTrapOn(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -35688,6 +39886,7 @@ int handle_relay2EnableTrapOn(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay2TrapOnVersion(netsnmp_mib_handler *handler,
@@ -35699,6 +39898,17 @@ int handle_relay2TrapOnVersion(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -35769,6 +39979,7 @@ int handle_relay2TrapOnVersion(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay2TrapOnSourceIP(netsnmp_mib_handler *handler,
@@ -35780,6 +39991,17 @@ int handle_relay2TrapOnSourceIP(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -35863,6 +40085,7 @@ int handle_relay2TrapOnSourceIP(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay2TrapOnGenericTrapType(netsnmp_mib_handler *handler,
@@ -35874,6 +40097,17 @@ int handle_relay2TrapOnGenericTrapType(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -35944,6 +40178,7 @@ int handle_relay2TrapOnGenericTrapType(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay2TrapOnTrapOID(netsnmp_mib_handler *handler,
@@ -35955,6 +40190,17 @@ int handle_relay2TrapOnTrapOID(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -36038,6 +40284,7 @@ int handle_relay2TrapOnTrapOID(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay2TrapOnTrapValue(netsnmp_mib_handler *handler,
@@ -36049,6 +40296,17 @@ int handle_relay2TrapOnTrapValue(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -36132,6 +40390,7 @@ int handle_relay2TrapOnTrapValue(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay2TrapOnEnterpriseOID(netsnmp_mib_handler *handler,
@@ -36143,6 +40402,17 @@ int handle_relay2TrapOnEnterpriseOID(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -36226,6 +40496,7 @@ int handle_relay2TrapOnEnterpriseOID(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay2TrapOnSpecificValue(netsnmp_mib_handler *handler,
@@ -36237,6 +40508,17 @@ int handle_relay2TrapOnSpecificValue(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -36300,6 +40582,7 @@ int handle_relay2TrapOnSpecificValue(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay2TrapOnAgentAddress(netsnmp_mib_handler *handler,
@@ -36311,6 +40594,17 @@ int handle_relay2TrapOnAgentAddress(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -36394,6 +40688,7 @@ int handle_relay2TrapOnAgentAddress(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay2EnableTrapOff(netsnmp_mib_handler *handler,
@@ -36405,6 +40700,17 @@ int handle_relay2EnableTrapOff(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -36475,6 +40781,7 @@ int handle_relay2EnableTrapOff(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay2TrapOffVersion(netsnmp_mib_handler *handler,
@@ -36486,6 +40793,17 @@ int handle_relay2TrapOffVersion(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -36556,6 +40874,7 @@ int handle_relay2TrapOffVersion(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay2TrapOffSourceIP(netsnmp_mib_handler *handler,
@@ -36567,6 +40886,17 @@ int handle_relay2TrapOffSourceIP(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -36650,6 +40980,7 @@ int handle_relay2TrapOffSourceIP(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay2TrapOffGenericTrapType(netsnmp_mib_handler *handler,
@@ -36661,6 +40992,17 @@ int handle_relay2TrapOffGenericTrapType(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -36731,6 +41073,7 @@ int handle_relay2TrapOffGenericTrapType(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay2TrapOffTrapOID(netsnmp_mib_handler *handler,
@@ -36742,6 +41085,17 @@ int handle_relay2TrapOffTrapOID(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -36825,6 +41179,7 @@ int handle_relay2TrapOffTrapOID(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay2TrapOffTrapValue(netsnmp_mib_handler *handler,
@@ -36836,6 +41191,17 @@ int handle_relay2TrapOffTrapValue(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -36919,6 +41285,7 @@ int handle_relay2TrapOffTrapValue(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay2TrapOffEnterpriseOID(netsnmp_mib_handler *handler,
@@ -36930,6 +41297,17 @@ int handle_relay2TrapOffEnterpriseOID(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -37013,6 +41391,7 @@ int handle_relay2TrapOffEnterpriseOID(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay2TrapOffSpecificValue(netsnmp_mib_handler *handler,
@@ -37024,6 +41403,17 @@ int handle_relay2TrapOffSpecificValue(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -37087,6 +41477,7 @@ int handle_relay2TrapOffSpecificValue(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay2TrapOffAgentAddress(netsnmp_mib_handler *handler,
@@ -37099,6 +41490,17 @@ int handle_relay2TrapOffAgentAddress(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -37182,6 +41584,7 @@ int handle_relay2TrapOffAgentAddress(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -37195,6 +41598,17 @@ int handle_relay3EnableTrapOn(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -37265,6 +41679,7 @@ int handle_relay3EnableTrapOn(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay3TrapOnVersion(netsnmp_mib_handler *handler,
@@ -37277,6 +41692,17 @@ int handle_relay3TrapOnVersion(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -37347,6 +41773,7 @@ int handle_relay3TrapOnVersion(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay3TrapOnSourceIP(netsnmp_mib_handler *handler,
@@ -37359,6 +41786,17 @@ int handle_relay3TrapOnSourceIP(netsnmp_mib_handler *handler,
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -37442,6 +41880,7 @@ int handle_relay3TrapOnSourceIP(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay3TrapOnGenericTrapType(netsnmp_mib_handler *handler,
@@ -37453,6 +41892,17 @@ int handle_relay3TrapOnGenericTrapType(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -37523,6 +41973,7 @@ int handle_relay3TrapOnGenericTrapType(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay3TrapOnTrapOID(netsnmp_mib_handler *handler,
@@ -37534,6 +41985,17 @@ int handle_relay3TrapOnTrapOID(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -37617,6 +42079,7 @@ int handle_relay3TrapOnTrapOID(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay3TrapOnTrapValue(netsnmp_mib_handler *handler,
@@ -37628,6 +42091,17 @@ int handle_relay3TrapOnTrapValue(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -37711,6 +42185,7 @@ int handle_relay3TrapOnTrapValue(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay3TrapOnEnterpriseOID(netsnmp_mib_handler *handler,
@@ -37722,6 +42197,17 @@ int handle_relay3TrapOnEnterpriseOID(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -37805,6 +42291,7 @@ int handle_relay3TrapOnEnterpriseOID(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay3TrapOnSpecificValue(netsnmp_mib_handler *handler,
@@ -37816,6 +42303,17 @@ int handle_relay3TrapOnSpecificValue(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -37879,6 +42377,7 @@ int handle_relay3TrapOnSpecificValue(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay3TrapOnAgentAddress(netsnmp_mib_handler *handler,
@@ -37890,6 +42389,17 @@ int handle_relay3TrapOnAgentAddress(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -37973,6 +42483,7 @@ int handle_relay3TrapOnAgentAddress(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay3EnableTrapOff(netsnmp_mib_handler *handler,
@@ -37984,6 +42495,17 @@ int handle_relay3EnableTrapOff(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -38054,6 +42576,7 @@ int handle_relay3EnableTrapOff(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay3TrapOffVersion(netsnmp_mib_handler *handler,
@@ -38065,6 +42588,17 @@ int handle_relay3TrapOffVersion(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -38135,6 +42669,7 @@ int handle_relay3TrapOffVersion(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay3TrapOffSourceIP(netsnmp_mib_handler *handler,
@@ -38146,6 +42681,17 @@ int handle_relay3TrapOffSourceIP(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -38229,6 +42775,7 @@ int handle_relay3TrapOffSourceIP(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay3TrapOffGenericTrapType(netsnmp_mib_handler *handler,
@@ -38241,6 +42788,17 @@ int handle_relay3TrapOffGenericTrapType(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -38311,6 +42869,7 @@ int handle_relay3TrapOffGenericTrapType(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay3TrapOffTrapOID(netsnmp_mib_handler *handler,
@@ -38322,6 +42881,17 @@ int handle_relay3TrapOffTrapOID(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -38405,6 +42975,7 @@ int handle_relay3TrapOffTrapOID(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay3TrapOffTrapValue(netsnmp_mib_handler *handler,
@@ -38416,6 +42987,17 @@ int handle_relay3TrapOffTrapValue(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -38499,6 +43081,7 @@ int handle_relay3TrapOffTrapValue(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay3TrapOffEnterpriseOID(netsnmp_mib_handler *handler,
@@ -38510,6 +43093,17 @@ int handle_relay3TrapOffEnterpriseOID(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -38593,6 +43187,7 @@ int handle_relay3TrapOffEnterpriseOID(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay3TrapOffSpecificValue(netsnmp_mib_handler *handler,
@@ -38604,6 +43199,17 @@ int handle_relay3TrapOffSpecificValue(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -38667,6 +43273,7 @@ int handle_relay3TrapOffSpecificValue(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay3TrapOffAgentAddress(netsnmp_mib_handler *handler,
@@ -38678,6 +43285,17 @@ int handle_relay3TrapOffAgentAddress(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -38761,6 +43379,7 @@ int handle_relay3TrapOffAgentAddress(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -38773,6 +43392,17 @@ int handle_relay4EnableTrapOn(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -38843,6 +43473,7 @@ int handle_relay4EnableTrapOn(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay4TrapOnVersion(netsnmp_mib_handler *handler,
@@ -38854,6 +43485,17 @@ int handle_relay4TrapOnVersion(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -38924,6 +43566,7 @@ int handle_relay4TrapOnVersion(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay4TrapOnSourceIP(netsnmp_mib_handler *handler,
@@ -38935,6 +43578,17 @@ int handle_relay4TrapOnSourceIP(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -39018,6 +43672,7 @@ int handle_relay4TrapOnSourceIP(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay4TrapOnGenericTrapType(netsnmp_mib_handler *handler,
@@ -39029,6 +43684,17 @@ int handle_relay4TrapOnGenericTrapType(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -39099,6 +43765,7 @@ int handle_relay4TrapOnGenericTrapType(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay4TrapOnTrapOID(netsnmp_mib_handler *handler,
@@ -39110,6 +43777,17 @@ int handle_relay4TrapOnTrapOID(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -39193,6 +43871,7 @@ int handle_relay4TrapOnTrapOID(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay4TrapOnTrapValue(netsnmp_mib_handler *handler,
@@ -39204,6 +43883,17 @@ int handle_relay4TrapOnTrapValue(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -39287,6 +43977,7 @@ int handle_relay4TrapOnTrapValue(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay4TrapOnEnterpriseOID(netsnmp_mib_handler *handler,
@@ -39298,6 +43989,17 @@ int handle_relay4TrapOnEnterpriseOID(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -39381,6 +44083,7 @@ int handle_relay4TrapOnEnterpriseOID(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay4TrapOnSpecificValue(netsnmp_mib_handler *handler,
@@ -39392,6 +44095,17 @@ int handle_relay4TrapOnSpecificValue(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -39455,6 +44169,7 @@ int handle_relay4TrapOnSpecificValue(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay4TrapOnAgentAddress(netsnmp_mib_handler *handler,
@@ -39466,6 +44181,17 @@ int handle_relay4TrapOnAgentAddress(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -39549,6 +44275,7 @@ int handle_relay4TrapOnAgentAddress(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay4EnableTrapOff(netsnmp_mib_handler *handler,
@@ -39560,6 +44287,17 @@ int handle_relay4EnableTrapOff(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -39630,6 +44368,7 @@ int handle_relay4EnableTrapOff(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay4TrapOffVersion(netsnmp_mib_handler *handler,
@@ -39641,6 +44380,17 @@ int handle_relay4TrapOffVersion(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -39711,6 +44461,7 @@ int handle_relay4TrapOffVersion(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay4TrapOffSourceIP(netsnmp_mib_handler *handler,
@@ -39722,6 +44473,17 @@ int handle_relay4TrapOffSourceIP(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -39805,6 +44567,7 @@ int handle_relay4TrapOffSourceIP(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay4TrapOffGenericTrapType(netsnmp_mib_handler *handler,
@@ -39816,6 +44579,17 @@ int handle_relay4TrapOffGenericTrapType(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -39886,6 +44660,7 @@ int handle_relay4TrapOffGenericTrapType(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay4TrapOffTrapOID(netsnmp_mib_handler *handler,
@@ -39897,6 +44672,17 @@ int handle_relay4TrapOffTrapOID(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -39980,6 +44766,7 @@ int handle_relay4TrapOffTrapOID(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay4TrapOffTrapValue(netsnmp_mib_handler *handler,
@@ -39991,6 +44778,17 @@ int handle_relay4TrapOffTrapValue(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -40074,6 +44872,7 @@ int handle_relay4TrapOffTrapValue(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay4TrapOffEnterpriseOID(netsnmp_mib_handler *handler,
@@ -40085,6 +44884,17 @@ int handle_relay4TrapOffEnterpriseOID(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -40168,6 +44978,7 @@ int handle_relay4TrapOffEnterpriseOID(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay4TrapOffSpecificValue(netsnmp_mib_handler *handler,
@@ -40179,6 +44990,17 @@ int handle_relay4TrapOffSpecificValue(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -40242,6 +45064,7 @@ int handle_relay4TrapOffSpecificValue(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay4TrapOffAgentAddress(netsnmp_mib_handler *handler,
@@ -40253,6 +45076,17 @@ int handle_relay4TrapOffAgentAddress(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -40336,6 +45170,7 @@ int handle_relay4TrapOffAgentAddress(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -40348,6 +45183,17 @@ int handle_relay5EnableTrapOn(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -40418,6 +45264,7 @@ int handle_relay5EnableTrapOn(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay5TrapOnVersion(netsnmp_mib_handler *handler,
@@ -40429,6 +45276,17 @@ int handle_relay5TrapOnVersion(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -40499,6 +45357,7 @@ int handle_relay5TrapOnVersion(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay5TrapOnSourceIP(netsnmp_mib_handler *handler,
@@ -40510,6 +45369,17 @@ int handle_relay5TrapOnSourceIP(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -40593,6 +45463,7 @@ int handle_relay5TrapOnSourceIP(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay5TrapOnGenericTrapType(netsnmp_mib_handler *handler,
@@ -40604,6 +45475,17 @@ int handle_relay5TrapOnGenericTrapType(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -40674,6 +45556,7 @@ int handle_relay5TrapOnGenericTrapType(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay5TrapOnTrapOID(netsnmp_mib_handler *handler,
@@ -40685,6 +45568,17 @@ int handle_relay5TrapOnTrapOID(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -40768,6 +45662,7 @@ int handle_relay5TrapOnTrapOID(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay5TrapOnTrapValue(netsnmp_mib_handler *handler,
@@ -40779,6 +45674,17 @@ int handle_relay5TrapOnTrapValue(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -40862,6 +45768,7 @@ int handle_relay5TrapOnTrapValue(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay5TrapOnEnterpriseOID(netsnmp_mib_handler *handler,
@@ -40873,6 +45780,17 @@ int handle_relay5TrapOnEnterpriseOID(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -40956,6 +45874,7 @@ int handle_relay5TrapOnEnterpriseOID(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay5TrapOnSpecificValue(netsnmp_mib_handler *handler,
@@ -40967,6 +45886,17 @@ int handle_relay5TrapOnSpecificValue(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -41030,6 +45960,7 @@ int handle_relay5TrapOnSpecificValue(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay5TrapOnAgentAddress(netsnmp_mib_handler *handler,
@@ -41041,6 +45972,17 @@ int handle_relay5TrapOnAgentAddress(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -41124,6 +46066,7 @@ int handle_relay5TrapOnAgentAddress(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay5EnableTrapOff(netsnmp_mib_handler *handler,
@@ -41135,6 +46078,17 @@ int handle_relay5EnableTrapOff(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -41205,6 +46159,7 @@ int handle_relay5EnableTrapOff(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay5TrapOffVersion(netsnmp_mib_handler *handler,
@@ -41216,6 +46171,17 @@ int handle_relay5TrapOffVersion(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -41286,6 +46252,7 @@ int handle_relay5TrapOffVersion(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay5TrapOffSourceIP(netsnmp_mib_handler *handler,
@@ -41297,6 +46264,17 @@ int handle_relay5TrapOffSourceIP(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -41380,6 +46358,7 @@ int handle_relay5TrapOffSourceIP(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay5TrapOffGenericTrapType(netsnmp_mib_handler *handler,
@@ -41391,6 +46370,17 @@ int handle_relay5TrapOffGenericTrapType(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -41461,6 +46451,7 @@ int handle_relay5TrapOffGenericTrapType(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay5TrapOffTrapOID(netsnmp_mib_handler *handler,
@@ -41472,6 +46463,17 @@ int handle_relay5TrapOffTrapOID(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -41555,6 +46557,7 @@ int handle_relay5TrapOffTrapOID(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay5TrapOffTrapValue(netsnmp_mib_handler *handler,
@@ -41566,6 +46569,17 @@ int handle_relay5TrapOffTrapValue(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -41649,6 +46663,7 @@ int handle_relay5TrapOffTrapValue(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay5TrapOffEnterpriseOID(netsnmp_mib_handler *handler,
@@ -41660,6 +46675,17 @@ int handle_relay5TrapOffEnterpriseOID(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -41743,6 +46769,7 @@ int handle_relay5TrapOffEnterpriseOID(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay5TrapOffSpecificValue(netsnmp_mib_handler *handler,
@@ -41754,6 +46781,17 @@ int handle_relay5TrapOffSpecificValue(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -41817,6 +46855,7 @@ int handle_relay5TrapOffSpecificValue(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay5TrapOffAgentAddress(netsnmp_mib_handler *handler,
@@ -41828,6 +46867,17 @@ int handle_relay5TrapOffAgentAddress(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -41911,6 +46961,7 @@ int handle_relay5TrapOffAgentAddress(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -41923,6 +46974,17 @@ int handle_relay6EnableTrapOn(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -41993,6 +47055,7 @@ int handle_relay6EnableTrapOn(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay6TrapOnVersion(netsnmp_mib_handler *handler,
@@ -42004,6 +47067,17 @@ int handle_relay6TrapOnVersion(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -42074,6 +47148,7 @@ int handle_relay6TrapOnVersion(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay6TrapOnSourceIP(netsnmp_mib_handler *handler,
@@ -42085,6 +47160,17 @@ int handle_relay6TrapOnSourceIP(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -42168,6 +47254,7 @@ int handle_relay6TrapOnSourceIP(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay6TrapOnGenericTrapType(netsnmp_mib_handler *handler,
@@ -42179,6 +47266,17 @@ int handle_relay6TrapOnGenericTrapType(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -42249,6 +47347,7 @@ int handle_relay6TrapOnGenericTrapType(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay6TrapOnTrapOID(netsnmp_mib_handler *handler,
@@ -42260,6 +47359,17 @@ int handle_relay6TrapOnTrapOID(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -42343,6 +47453,7 @@ int handle_relay6TrapOnTrapOID(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay6TrapOnTrapValue(netsnmp_mib_handler *handler,
@@ -42354,6 +47465,17 @@ int handle_relay6TrapOnTrapValue(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -42437,6 +47559,7 @@ int handle_relay6TrapOnTrapValue(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay6TrapOnEnterpriseOID(netsnmp_mib_handler *handler,
@@ -42448,6 +47571,17 @@ int handle_relay6TrapOnEnterpriseOID(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -42531,6 +47665,7 @@ int handle_relay6TrapOnEnterpriseOID(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay6TrapOnSpecificValue(netsnmp_mib_handler *handler,
@@ -42542,6 +47677,17 @@ int handle_relay6TrapOnSpecificValue(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -42605,6 +47751,7 @@ int handle_relay6TrapOnSpecificValue(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay6TrapOnAgentAddress(netsnmp_mib_handler *handler,
@@ -42616,6 +47763,17 @@ int handle_relay6TrapOnAgentAddress(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -42699,6 +47857,7 @@ int handle_relay6TrapOnAgentAddress(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay6EnableTrapOff(netsnmp_mib_handler *handler,
@@ -42710,6 +47869,17 @@ int handle_relay6EnableTrapOff(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -42780,6 +47950,7 @@ int handle_relay6EnableTrapOff(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay6TrapOffVersion(netsnmp_mib_handler *handler,
@@ -42791,6 +47962,17 @@ int handle_relay6TrapOffVersion(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -42861,6 +48043,7 @@ int handle_relay6TrapOffVersion(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay6TrapOffSourceIP(netsnmp_mib_handler *handler,
@@ -42872,6 +48055,17 @@ int handle_relay6TrapOffSourceIP(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -42955,6 +48149,7 @@ int handle_relay6TrapOffSourceIP(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay6TrapOffGenericTrapType(netsnmp_mib_handler *handler,
@@ -42966,6 +48161,17 @@ int handle_relay6TrapOffGenericTrapType(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -43036,6 +48242,7 @@ int handle_relay6TrapOffGenericTrapType(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay6TrapOffTrapOID(netsnmp_mib_handler *handler,
@@ -43047,6 +48254,17 @@ int handle_relay6TrapOffTrapOID(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -43130,6 +48348,7 @@ int handle_relay6TrapOffTrapOID(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay6TrapOffTrapValue(netsnmp_mib_handler *handler,
@@ -43141,6 +48360,17 @@ int handle_relay6TrapOffTrapValue(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -43224,6 +48454,7 @@ int handle_relay6TrapOffTrapValue(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay6TrapOffEnterpriseOID(netsnmp_mib_handler *handler,
@@ -43235,6 +48466,17 @@ int handle_relay6TrapOffEnterpriseOID(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -43318,6 +48560,7 @@ int handle_relay6TrapOffEnterpriseOID(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay6TrapOffSpecificValue(netsnmp_mib_handler *handler,
@@ -43329,6 +48572,17 @@ int handle_relay6TrapOffSpecificValue(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -43392,6 +48646,7 @@ int handle_relay6TrapOffSpecificValue(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay6TrapOffAgentAddress(netsnmp_mib_handler *handler,
@@ -43403,6 +48658,17 @@ int handle_relay6TrapOffAgentAddress(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -43486,6 +48752,7 @@ int handle_relay6TrapOffAgentAddress(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -43498,6 +48765,17 @@ int handle_relay7EnableTrapOn(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -43568,6 +48846,7 @@ int handle_relay7EnableTrapOn(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay7TrapOnVersion(netsnmp_mib_handler *handler,
@@ -43579,6 +48858,17 @@ int handle_relay7TrapOnVersion(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -43649,6 +48939,7 @@ int handle_relay7TrapOnVersion(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay7TrapOnSourceIP(netsnmp_mib_handler *handler,
@@ -43660,6 +48951,17 @@ int handle_relay7TrapOnSourceIP(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -43743,6 +49045,7 @@ int handle_relay7TrapOnSourceIP(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay7TrapOnGenericTrapType(netsnmp_mib_handler *handler,
@@ -43754,6 +49057,17 @@ int handle_relay7TrapOnGenericTrapType(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -43824,6 +49138,7 @@ int handle_relay7TrapOnGenericTrapType(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay7TrapOnTrapOID(netsnmp_mib_handler *handler,
@@ -43835,6 +49150,17 @@ int handle_relay7TrapOnTrapOID(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -43918,6 +49244,7 @@ int handle_relay7TrapOnTrapOID(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay7TrapOnTrapValue(netsnmp_mib_handler *handler,
@@ -43929,6 +49256,17 @@ int handle_relay7TrapOnTrapValue(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -44012,6 +49350,7 @@ int handle_relay7TrapOnTrapValue(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay7TrapOnEnterpriseOID(netsnmp_mib_handler *handler,
@@ -44023,6 +49362,17 @@ int handle_relay7TrapOnEnterpriseOID(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -44106,6 +49456,7 @@ int handle_relay7TrapOnEnterpriseOID(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay7TrapOnSpecificValue(netsnmp_mib_handler *handler,
@@ -44117,6 +49468,17 @@ int handle_relay7TrapOnSpecificValue(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -44180,6 +49542,7 @@ int handle_relay7TrapOnSpecificValue(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay7TrapOnAgentAddress(netsnmp_mib_handler *handler,
@@ -44191,6 +49554,17 @@ int handle_relay7TrapOnAgentAddress(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -44274,6 +49648,7 @@ int handle_relay7TrapOnAgentAddress(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay7EnableTrapOff(netsnmp_mib_handler *handler,
@@ -44285,6 +49660,17 @@ int handle_relay7EnableTrapOff(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -44355,6 +49741,7 @@ int handle_relay7EnableTrapOff(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay7TrapOffVersion(netsnmp_mib_handler *handler,
@@ -44366,6 +49753,17 @@ int handle_relay7TrapOffVersion(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -44436,6 +49834,7 @@ int handle_relay7TrapOffVersion(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay7TrapOffSourceIP(netsnmp_mib_handler *handler,
@@ -44447,6 +49846,17 @@ int handle_relay7TrapOffSourceIP(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -44530,6 +49940,7 @@ int handle_relay7TrapOffSourceIP(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay7TrapOffGenericTrapType(netsnmp_mib_handler *handler,
@@ -44541,6 +49952,17 @@ int handle_relay7TrapOffGenericTrapType(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -44611,6 +50033,7 @@ int handle_relay7TrapOffGenericTrapType(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay7TrapOffTrapOID(netsnmp_mib_handler *handler,
@@ -44622,6 +50045,17 @@ int handle_relay7TrapOffTrapOID(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -44705,6 +50139,7 @@ int handle_relay7TrapOffTrapOID(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay7TrapOffTrapValue(netsnmp_mib_handler *handler,
@@ -44716,6 +50151,17 @@ int handle_relay7TrapOffTrapValue(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -44799,6 +50245,7 @@ int handle_relay7TrapOffTrapValue(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay7TrapOffEnterpriseOID(netsnmp_mib_handler *handler,
@@ -44810,6 +50257,17 @@ int handle_relay7TrapOffEnterpriseOID(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -44893,6 +50351,7 @@ int handle_relay7TrapOffEnterpriseOID(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay7TrapOffSpecificValue(netsnmp_mib_handler *handler,
@@ -44904,6 +50363,17 @@ int handle_relay7TrapOffSpecificValue(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -44967,6 +50437,7 @@ int handle_relay7TrapOffSpecificValue(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay7TrapOffAgentAddress(netsnmp_mib_handler *handler,
@@ -44978,6 +50449,17 @@ int handle_relay7TrapOffAgentAddress(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -45061,6 +50543,7 @@ int handle_relay7TrapOffAgentAddress(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -45073,6 +50556,17 @@ int handle_relay8EnableTrapOn(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -45143,6 +50637,7 @@ int handle_relay8EnableTrapOn(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay8TrapOnVersion(netsnmp_mib_handler *handler,
@@ -45154,6 +50649,17 @@ int handle_relay8TrapOnVersion(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -45224,6 +50730,7 @@ int handle_relay8TrapOnVersion(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay8TrapOnSourceIP(netsnmp_mib_handler *handler,
@@ -45235,6 +50742,17 @@ int handle_relay8TrapOnSourceIP(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -45318,6 +50836,7 @@ int handle_relay8TrapOnSourceIP(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay8TrapOnGenericTrapType(netsnmp_mib_handler *handler,
@@ -45329,6 +50848,17 @@ int handle_relay8TrapOnGenericTrapType(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -45399,6 +50929,7 @@ int handle_relay8TrapOnGenericTrapType(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay8TrapOnTrapOID(netsnmp_mib_handler *handler,
@@ -45410,6 +50941,17 @@ int handle_relay8TrapOnTrapOID(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -45493,6 +51035,7 @@ int handle_relay8TrapOnTrapOID(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay8TrapOnTrapValue(netsnmp_mib_handler *handler,
@@ -45504,6 +51047,17 @@ int handle_relay8TrapOnTrapValue(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -45587,6 +51141,7 @@ int handle_relay8TrapOnTrapValue(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay8TrapOnEnterpriseOID(netsnmp_mib_handler *handler,
@@ -45598,6 +51153,17 @@ int handle_relay8TrapOnEnterpriseOID(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -45681,6 +51247,7 @@ int handle_relay8TrapOnEnterpriseOID(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay8TrapOnSpecificValue(netsnmp_mib_handler *handler,
@@ -45692,6 +51259,17 @@ int handle_relay8TrapOnSpecificValue(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -45755,6 +51333,7 @@ int handle_relay8TrapOnSpecificValue(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay8TrapOnAgentAddress(netsnmp_mib_handler *handler,
@@ -45766,6 +51345,17 @@ int handle_relay8TrapOnAgentAddress(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -45849,6 +51439,7 @@ int handle_relay8TrapOnAgentAddress(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay8EnableTrapOff(netsnmp_mib_handler *handler,
@@ -45860,6 +51451,17 @@ int handle_relay8EnableTrapOff(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -45930,6 +51532,7 @@ int handle_relay8EnableTrapOff(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay8TrapOffVersion(netsnmp_mib_handler *handler,
@@ -45941,6 +51544,17 @@ int handle_relay8TrapOffVersion(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -46011,6 +51625,7 @@ int handle_relay8TrapOffVersion(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay8TrapOffSourceIP(netsnmp_mib_handler *handler,
@@ -46022,6 +51637,17 @@ int handle_relay8TrapOffSourceIP(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -46105,6 +51731,7 @@ int handle_relay8TrapOffSourceIP(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay8TrapOffGenericTrapType(netsnmp_mib_handler *handler,
@@ -46116,6 +51743,17 @@ int handle_relay8TrapOffGenericTrapType(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -46186,6 +51824,7 @@ int handle_relay8TrapOffGenericTrapType(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay8TrapOffTrapOID(netsnmp_mib_handler *handler,
@@ -46197,6 +51836,17 @@ int handle_relay8TrapOffTrapOID(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -46280,6 +51930,7 @@ int handle_relay8TrapOffTrapOID(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay8TrapOffTrapValue(netsnmp_mib_handler *handler,
@@ -46291,6 +51942,17 @@ int handle_relay8TrapOffTrapValue(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -46374,6 +52036,7 @@ int handle_relay8TrapOffTrapValue(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay8TrapOffEnterpriseOID(netsnmp_mib_handler *handler,
@@ -46385,6 +52048,17 @@ int handle_relay8TrapOffEnterpriseOID(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -46468,6 +52142,7 @@ int handle_relay8TrapOffEnterpriseOID(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay8TrapOffSpecificValue(netsnmp_mib_handler *handler,
@@ -46479,6 +52154,17 @@ int handle_relay8TrapOffSpecificValue(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -46542,6 +52228,7 @@ int handle_relay8TrapOffSpecificValue(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relay8TrapOffAgentAddress(netsnmp_mib_handler *handler,
@@ -46553,6 +52240,17 @@ int handle_relay8TrapOffAgentAddress(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -46636,6 +52334,7 @@ int handle_relay8TrapOffAgentAddress(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 // Relay 9 Trap On Handlers
@@ -46649,6 +52348,17 @@ int handle_relay9EnableTrapOn(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -46718,6 +52428,7 @@ int handle_relay9EnableTrapOn(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -46731,6 +52442,17 @@ int handle_relay9TrapOnVersion(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -46800,6 +52522,7 @@ int handle_relay9TrapOnVersion(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -46813,6 +52536,17 @@ int handle_relay9TrapOnSourceIP(netsnmp_mib_handler *handler,
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -46895,6 +52629,7 @@ int handle_relay9TrapOnSourceIP(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -46908,6 +52643,17 @@ int handle_relay9TrapOnGenericTrapType(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -46977,6 +52723,7 @@ int handle_relay9TrapOnGenericTrapType(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -46990,6 +52737,17 @@ int handle_relay9TrapOnTrapOID(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -47072,6 +52830,7 @@ int handle_relay9TrapOnTrapOID(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -47085,6 +52844,17 @@ int handle_relay9TrapOnTrapValue(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -47167,6 +52937,7 @@ int handle_relay9TrapOnTrapValue(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -47180,6 +52951,17 @@ int handle_relay9TrapOnEnterpriseOID(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -47262,6 +53044,7 @@ int handle_relay9TrapOnEnterpriseOID(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -47275,6 +53058,17 @@ int handle_relay9TrapOnSpecificValue(netsnmp_mib_handler *handler,
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -47337,6 +53131,7 @@ int handle_relay9TrapOnSpecificValue(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -47350,6 +53145,17 @@ int handle_relay9TrapOnAgentAddress(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -47432,6 +53238,7 @@ int handle_relay9TrapOnAgentAddress(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -47446,6 +53253,17 @@ int handle_relay9EnableTrapOff(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -47515,6 +53333,7 @@ int handle_relay9EnableTrapOff(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -47528,6 +53347,17 @@ int handle_relay9TrapOffVersion(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -47597,6 +53427,7 @@ int handle_relay9TrapOffVersion(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -47610,6 +53441,17 @@ int handle_relay9TrapOffSourceIP(netsnmp_mib_handler *handler,
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -47692,6 +53534,7 @@ int handle_relay9TrapOffSourceIP(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -47705,6 +53548,17 @@ int handle_relay9TrapOffGenericTrapType(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -47774,6 +53628,7 @@ int handle_relay9TrapOffGenericTrapType(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -47787,6 +53642,17 @@ int handle_relay9TrapOffTrapOID(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -47869,6 +53735,7 @@ int handle_relay9TrapOffTrapOID(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -47882,6 +53749,17 @@ int handle_relay9TrapOffTrapValue(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -47964,6 +53842,7 @@ int handle_relay9TrapOffTrapValue(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -47977,6 +53856,17 @@ int handle_relay9TrapOffEnterpriseOID(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -48059,6 +53949,7 @@ int handle_relay9TrapOffEnterpriseOID(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -48072,6 +53963,17 @@ int handle_relay9TrapOffSpecificValue(netsnmp_mib_handler *handler,
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -48134,6 +54036,7 @@ int handle_relay9TrapOffSpecificValue(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -48147,6 +54050,17 @@ int handle_relay9TrapOffAgentAddress(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -48229,6 +54143,7 @@ int handle_relay9TrapOffAgentAddress(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 // Relay 10 Trap On Handlers
@@ -48242,6 +54157,17 @@ int handle_relay10EnableTrapOn(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -48311,6 +54237,7 @@ int handle_relay10EnableTrapOn(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -48324,6 +54251,17 @@ int handle_relay10TrapOnVersion(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -48393,6 +54331,7 @@ int handle_relay10TrapOnVersion(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -48406,6 +54345,17 @@ int handle_relay10TrapOnSourceIP(netsnmp_mib_handler *handler,
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -48488,6 +54438,7 @@ int handle_relay10TrapOnSourceIP(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -48501,6 +54452,17 @@ int handle_relay10TrapOnGenericTrapType(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -48570,6 +54532,7 @@ int handle_relay10TrapOnGenericTrapType(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -48583,6 +54546,17 @@ int handle_relay10TrapOnTrapOID(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -48665,6 +54639,7 @@ int handle_relay10TrapOnTrapOID(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -48678,6 +54653,17 @@ int handle_relay10TrapOnTrapValue(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -48760,6 +54746,7 @@ int handle_relay10TrapOnTrapValue(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -48773,6 +54760,17 @@ int handle_relay10TrapOnEnterpriseOID(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -48855,6 +54853,7 @@ int handle_relay10TrapOnEnterpriseOID(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -48868,6 +54867,17 @@ int handle_relay10TrapOnSpecificValue(netsnmp_mib_handler *handler,
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -48930,6 +54940,7 @@ int handle_relay10TrapOnSpecificValue(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -48943,6 +54954,17 @@ int handle_relay10TrapOnAgentAddress(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -49025,6 +55047,7 @@ int handle_relay10TrapOnAgentAddress(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -49039,6 +55062,17 @@ int handle_relay10EnableTrapOff(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -49108,6 +55142,7 @@ int handle_relay10EnableTrapOff(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -49121,6 +55156,17 @@ int handle_relay10TrapOffVersion(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -49190,6 +55236,7 @@ int handle_relay10TrapOffVersion(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -49203,6 +55250,17 @@ int handle_relay10TrapOffSourceIP(netsnmp_mib_handler *handler,
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -49285,6 +55343,7 @@ int handle_relay10TrapOffSourceIP(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -49298,6 +55357,17 @@ int handle_relay10TrapOffGenericTrapType(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -49367,6 +55437,7 @@ int handle_relay10TrapOffGenericTrapType(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -49380,6 +55451,17 @@ int handle_relay10TrapOffTrapOID(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -49462,6 +55544,7 @@ int handle_relay10TrapOffTrapOID(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -49475,6 +55558,17 @@ int handle_relay10TrapOffTrapValue(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -49557,6 +55651,7 @@ int handle_relay10TrapOffTrapValue(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -49570,6 +55665,17 @@ int handle_relay10TrapOffEnterpriseOID(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -49652,6 +55758,7 @@ int handle_relay10TrapOffEnterpriseOID(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -49665,6 +55772,17 @@ int handle_relay10TrapOffSpecificValue(netsnmp_mib_handler *handler,
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -49727,6 +55845,7 @@ int handle_relay10TrapOffSpecificValue(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -49740,6 +55859,17 @@ int handle_relay10TrapOffAgentAddress(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -49822,6 +55952,7 @@ int handle_relay10TrapOffAgentAddress(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 // Relay 11 Trap On Handlers
@@ -49835,6 +55966,17 @@ int handle_relay11EnableTrapOn(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -49904,6 +56046,7 @@ int handle_relay11EnableTrapOn(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -49917,6 +56060,17 @@ int handle_relay11TrapOnVersion(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -49986,6 +56140,7 @@ int handle_relay11TrapOnVersion(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -49999,6 +56154,17 @@ int handle_relay11TrapOnSourceIP(netsnmp_mib_handler *handler,
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -50081,6 +56247,7 @@ int handle_relay11TrapOnSourceIP(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -50094,6 +56261,17 @@ int handle_relay11TrapOnGenericTrapType(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -50163,6 +56341,7 @@ int handle_relay11TrapOnGenericTrapType(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -50176,6 +56355,17 @@ int handle_relay11TrapOnTrapOID(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -50258,6 +56448,7 @@ int handle_relay11TrapOnTrapOID(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -50271,6 +56462,17 @@ int handle_relay11TrapOnTrapValue(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -50353,6 +56555,7 @@ int handle_relay11TrapOnTrapValue(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -50366,6 +56569,17 @@ int handle_relay11TrapOnEnterpriseOID(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -50448,6 +56662,7 @@ int handle_relay11TrapOnEnterpriseOID(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -50461,6 +56676,17 @@ int handle_relay11TrapOnSpecificValue(netsnmp_mib_handler *handler,
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -50523,6 +56749,7 @@ int handle_relay11TrapOnSpecificValue(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -50536,6 +56763,17 @@ int handle_relay11TrapOnAgentAddress(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -50618,6 +56856,7 @@ int handle_relay11TrapOnAgentAddress(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -50632,6 +56871,17 @@ int handle_relay11EnableTrapOff(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -50701,6 +56951,7 @@ int handle_relay11EnableTrapOff(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -50714,6 +56965,17 @@ int handle_relay11TrapOffVersion(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -50783,6 +57045,7 @@ int handle_relay11TrapOffVersion(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -50796,6 +57059,17 @@ int handle_relay11TrapOffSourceIP(netsnmp_mib_handler *handler,
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -50878,6 +57152,7 @@ int handle_relay11TrapOffSourceIP(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -50891,6 +57166,17 @@ int handle_relay11TrapOffGenericTrapType(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -50960,6 +57246,7 @@ int handle_relay11TrapOffGenericTrapType(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -50973,6 +57260,17 @@ int handle_relay11TrapOffTrapOID(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -51055,6 +57353,7 @@ int handle_relay11TrapOffTrapOID(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -51068,6 +57367,17 @@ int handle_relay11TrapOffTrapValue(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -51150,6 +57460,7 @@ int handle_relay11TrapOffTrapValue(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -51163,6 +57474,17 @@ int handle_relay11TrapOffEnterpriseOID(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -51245,6 +57567,7 @@ int handle_relay11TrapOffEnterpriseOID(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -51258,6 +57581,17 @@ int handle_relay11TrapOffSpecificValue(netsnmp_mib_handler *handler,
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -51320,6 +57654,7 @@ int handle_relay11TrapOffSpecificValue(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -51333,6 +57668,17 @@ int handle_relay11TrapOffAgentAddress(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -51415,6 +57761,7 @@ int handle_relay11TrapOffAgentAddress(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 // Relay 12 Trap On Handlers
@@ -51428,6 +57775,17 @@ int handle_relay12EnableTrapOn(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -51497,6 +57855,7 @@ int handle_relay12EnableTrapOn(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -51510,6 +57869,17 @@ int handle_relay12TrapOnVersion(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -51579,6 +57949,7 @@ int handle_relay12TrapOnVersion(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -51592,6 +57963,17 @@ int handle_relay12TrapOnSourceIP(netsnmp_mib_handler *handler,
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -51674,6 +58056,7 @@ int handle_relay12TrapOnSourceIP(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -51687,6 +58070,17 @@ int handle_relay12TrapOnGenericTrapType(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -51756,6 +58150,7 @@ int handle_relay12TrapOnGenericTrapType(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -51769,6 +58164,17 @@ int handle_relay12TrapOnTrapOID(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -51851,6 +58257,7 @@ int handle_relay12TrapOnTrapOID(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -51864,6 +58271,17 @@ int handle_relay12TrapOnTrapValue(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -51946,6 +58364,7 @@ int handle_relay12TrapOnTrapValue(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -51959,6 +58378,17 @@ int handle_relay12TrapOnEnterpriseOID(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -52041,6 +58471,7 @@ int handle_relay12TrapOnEnterpriseOID(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -52054,6 +58485,17 @@ int handle_relay12TrapOnSpecificValue(netsnmp_mib_handler *handler,
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -52116,6 +58558,7 @@ int handle_relay12TrapOnSpecificValue(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -52129,6 +58572,17 @@ int handle_relay12TrapOnAgentAddress(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -52211,6 +58665,7 @@ int handle_relay12TrapOnAgentAddress(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -52225,6 +58680,17 @@ int handle_relay12EnableTrapOff(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -52294,6 +58760,7 @@ int handle_relay12EnableTrapOff(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -52307,6 +58774,17 @@ int handle_relay12TrapOffVersion(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -52376,6 +58854,7 @@ int handle_relay12TrapOffVersion(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -52389,6 +58868,17 @@ int handle_relay12TrapOffSourceIP(netsnmp_mib_handler *handler,
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -52471,6 +58961,7 @@ int handle_relay12TrapOffSourceIP(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -52484,6 +58975,17 @@ int handle_relay12TrapOffGenericTrapType(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -52553,6 +59055,7 @@ int handle_relay12TrapOffGenericTrapType(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -52566,6 +59069,17 @@ int handle_relay12TrapOffTrapOID(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -52648,6 +59162,7 @@ int handle_relay12TrapOffTrapOID(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -52661,6 +59176,17 @@ int handle_relay12TrapOffTrapValue(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -52743,6 +59269,7 @@ int handle_relay12TrapOffTrapValue(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -52756,6 +59283,17 @@ int handle_relay12TrapOffEnterpriseOID(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -52838,6 +59376,7 @@ int handle_relay12TrapOffEnterpriseOID(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -52851,6 +59390,17 @@ int handle_relay12TrapOffSpecificValue(netsnmp_mib_handler *handler,
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -52913,6 +59463,7 @@ int handle_relay12TrapOffSpecificValue(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -52926,6 +59477,17 @@ int handle_relay12TrapOffAgentAddress(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -53008,6 +59570,7 @@ int handle_relay12TrapOffAgentAddress(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 // Relay 13 Trap On Handlers
@@ -53021,6 +59584,17 @@ int handle_relay13EnableTrapOn(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -53090,6 +59664,7 @@ int handle_relay13EnableTrapOn(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -53103,6 +59678,17 @@ int handle_relay13TrapOnVersion(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -53172,6 +59758,7 @@ int handle_relay13TrapOnVersion(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -53185,6 +59772,17 @@ int handle_relay13TrapOnSourceIP(netsnmp_mib_handler *handler,
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -53267,6 +59865,7 @@ int handle_relay13TrapOnSourceIP(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -53280,6 +59879,17 @@ int handle_relay13TrapOnGenericTrapType(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -53349,6 +59959,7 @@ int handle_relay13TrapOnGenericTrapType(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -53362,6 +59973,17 @@ int handle_relay13TrapOnTrapOID(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -53444,6 +60066,7 @@ int handle_relay13TrapOnTrapOID(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -53457,6 +60080,17 @@ int handle_relay13TrapOnTrapValue(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -53539,6 +60173,7 @@ int handle_relay13TrapOnTrapValue(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -53552,6 +60187,17 @@ int handle_relay13TrapOnEnterpriseOID(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -53634,6 +60280,7 @@ int handle_relay13TrapOnEnterpriseOID(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -53647,6 +60294,17 @@ int handle_relay13TrapOnSpecificValue(netsnmp_mib_handler *handler,
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -53709,6 +60367,7 @@ int handle_relay13TrapOnSpecificValue(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -53722,6 +60381,17 @@ int handle_relay13TrapOnAgentAddress(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -53804,6 +60474,7 @@ int handle_relay13TrapOnAgentAddress(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -53818,6 +60489,17 @@ int handle_relay13EnableTrapOff(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -53887,6 +60569,7 @@ int handle_relay13EnableTrapOff(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -53900,6 +60583,17 @@ int handle_relay13TrapOffVersion(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -53969,6 +60663,7 @@ int handle_relay13TrapOffVersion(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -53982,6 +60677,17 @@ int handle_relay13TrapOffSourceIP(netsnmp_mib_handler *handler,
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -54064,6 +60770,7 @@ int handle_relay13TrapOffSourceIP(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -54077,6 +60784,17 @@ int handle_relay13TrapOffGenericTrapType(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -54146,6 +60864,7 @@ int handle_relay13TrapOffGenericTrapType(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -54159,6 +60878,17 @@ int handle_relay13TrapOffTrapOID(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -54241,6 +60971,7 @@ int handle_relay13TrapOffTrapOID(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -54254,6 +60985,17 @@ int handle_relay13TrapOffTrapValue(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -54336,6 +61078,7 @@ int handle_relay13TrapOffTrapValue(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -54349,6 +61092,17 @@ int handle_relay13TrapOffEnterpriseOID(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -54431,6 +61185,7 @@ int handle_relay13TrapOffEnterpriseOID(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -54444,6 +61199,17 @@ int handle_relay13TrapOffSpecificValue(netsnmp_mib_handler *handler,
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -54506,6 +61272,7 @@ int handle_relay13TrapOffSpecificValue(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -54519,6 +61286,17 @@ int handle_relay13TrapOffAgentAddress(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -54601,6 +61379,7 @@ int handle_relay13TrapOffAgentAddress(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -54615,6 +61394,17 @@ int handle_relay14EnableTrapOn(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -54684,6 +61474,7 @@ int handle_relay14EnableTrapOn(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -54697,6 +61488,17 @@ int handle_relay14TrapOnVersion(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -54766,6 +61568,7 @@ int handle_relay14TrapOnVersion(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -54779,6 +61582,17 @@ int handle_relay14TrapOnSourceIP(netsnmp_mib_handler *handler,
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -54861,6 +61675,7 @@ int handle_relay14TrapOnSourceIP(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -54874,6 +61689,17 @@ int handle_relay14TrapOnGenericTrapType(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -54943,6 +61769,7 @@ int handle_relay14TrapOnGenericTrapType(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -54956,6 +61783,17 @@ int handle_relay14TrapOnTrapOID(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -55038,6 +61876,7 @@ int handle_relay14TrapOnTrapOID(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -55051,6 +61890,17 @@ int handle_relay14TrapOnTrapValue(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -55133,6 +61983,7 @@ int handle_relay14TrapOnTrapValue(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -55146,6 +61997,17 @@ int handle_relay14TrapOnEnterpriseOID(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -55228,6 +62090,7 @@ int handle_relay14TrapOnEnterpriseOID(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -55241,6 +62104,17 @@ int handle_relay14TrapOnSpecificValue(netsnmp_mib_handler *handler,
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -55303,6 +62177,7 @@ int handle_relay14TrapOnSpecificValue(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -55316,6 +62191,17 @@ int handle_relay14TrapOnAgentAddress(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -55398,6 +62284,7 @@ int handle_relay14TrapOnAgentAddress(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -55412,6 +62299,17 @@ int handle_relay14EnableTrapOff(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -55481,6 +62379,7 @@ int handle_relay14EnableTrapOff(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -55494,6 +62393,17 @@ int handle_relay14TrapOffVersion(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -55563,6 +62473,7 @@ int handle_relay14TrapOffVersion(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -55576,6 +62487,17 @@ int handle_relay14TrapOffSourceIP(netsnmp_mib_handler *handler,
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -55658,6 +62580,7 @@ int handle_relay14TrapOffSourceIP(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -55671,6 +62594,17 @@ int handle_relay14TrapOffGenericTrapType(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -55740,6 +62674,7 @@ int handle_relay14TrapOffGenericTrapType(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -55753,6 +62688,17 @@ int handle_relay14TrapOffTrapOID(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -55835,6 +62781,7 @@ int handle_relay14TrapOffTrapOID(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -55848,6 +62795,17 @@ int handle_relay14TrapOffTrapValue(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -55930,6 +62888,7 @@ int handle_relay14TrapOffTrapValue(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -55943,6 +62902,17 @@ int handle_relay14TrapOffEnterpriseOID(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -56025,6 +62995,7 @@ int handle_relay14TrapOffEnterpriseOID(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -56038,6 +63009,17 @@ int handle_relay14TrapOffSpecificValue(netsnmp_mib_handler *handler,
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -56100,6 +63082,7 @@ int handle_relay14TrapOffSpecificValue(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -56113,6 +63096,17 @@ int handle_relay14TrapOffAgentAddress(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -56195,6 +63189,7 @@ int handle_relay14TrapOffAgentAddress(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -56209,6 +63204,17 @@ int handle_relay15EnableTrapOn(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -56278,6 +63284,7 @@ int handle_relay15EnableTrapOn(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -56291,6 +63298,17 @@ int handle_relay15TrapOnVersion(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -56360,6 +63378,7 @@ int handle_relay15TrapOnVersion(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -56373,6 +63392,17 @@ int handle_relay15TrapOnSourceIP(netsnmp_mib_handler *handler,
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -56455,6 +63485,7 @@ int handle_relay15TrapOnSourceIP(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -56468,6 +63499,17 @@ int handle_relay15TrapOnGenericTrapType(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -56537,6 +63579,7 @@ int handle_relay15TrapOnGenericTrapType(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -56550,6 +63593,17 @@ int handle_relay15TrapOnTrapOID(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -56632,6 +63686,7 @@ int handle_relay15TrapOnTrapOID(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -56645,6 +63700,17 @@ int handle_relay15TrapOnTrapValue(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -56727,6 +63793,7 @@ int handle_relay15TrapOnTrapValue(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -56740,6 +63807,17 @@ int handle_relay15TrapOnEnterpriseOID(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -56822,6 +63900,7 @@ int handle_relay15TrapOnEnterpriseOID(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -56835,6 +63914,17 @@ int handle_relay15TrapOnSpecificValue(netsnmp_mib_handler *handler,
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -56897,6 +63987,7 @@ int handle_relay15TrapOnSpecificValue(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -56910,6 +64001,17 @@ int handle_relay15TrapOnAgentAddress(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -56992,6 +64094,7 @@ int handle_relay15TrapOnAgentAddress(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -57006,6 +64109,17 @@ int handle_relay15EnableTrapOff(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -57075,6 +64189,7 @@ int handle_relay15EnableTrapOff(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -57088,6 +64203,17 @@ int handle_relay15TrapOffVersion(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -57157,6 +64283,7 @@ int handle_relay15TrapOffVersion(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -57170,6 +64297,17 @@ int handle_relay15TrapOffSourceIP(netsnmp_mib_handler *handler,
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -57252,6 +64390,7 @@ int handle_relay15TrapOffSourceIP(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -57265,6 +64404,17 @@ int handle_relay15TrapOffGenericTrapType(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -57334,6 +64484,7 @@ int handle_relay15TrapOffGenericTrapType(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -57347,6 +64498,17 @@ int handle_relay15TrapOffTrapOID(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -57429,6 +64591,7 @@ int handle_relay15TrapOffTrapOID(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -57442,6 +64605,17 @@ int handle_relay15TrapOffTrapValue(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -57524,6 +64698,7 @@ int handle_relay15TrapOffTrapValue(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -57537,6 +64712,17 @@ int handle_relay15TrapOffEnterpriseOID(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -57619,6 +64805,7 @@ int handle_relay15TrapOffEnterpriseOID(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -57632,6 +64819,17 @@ int handle_relay15TrapOffSpecificValue(netsnmp_mib_handler *handler,
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -57694,6 +64892,7 @@ int handle_relay15TrapOffSpecificValue(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -57707,6 +64906,17 @@ int handle_relay15TrapOffAgentAddress(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -57789,6 +64999,7 @@ int handle_relay15TrapOffAgentAddress(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 // Relay 16 Trap On Handlers
@@ -57802,6 +65013,17 @@ int handle_relay16EnableTrapOn(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -57871,6 +65093,7 @@ int handle_relay16EnableTrapOn(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -57884,6 +65107,17 @@ int handle_relay16TrapOnVersion(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -57953,6 +65187,7 @@ int handle_relay16TrapOnVersion(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -57966,6 +65201,17 @@ int handle_relay16TrapOnSourceIP(netsnmp_mib_handler *handler,
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -58048,6 +65294,7 @@ int handle_relay16TrapOnSourceIP(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -58061,6 +65308,17 @@ int handle_relay16TrapOnGenericTrapType(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -58130,6 +65388,7 @@ int handle_relay16TrapOnGenericTrapType(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -58143,6 +65402,17 @@ int handle_relay16TrapOnTrapOID(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -58225,6 +65495,7 @@ int handle_relay16TrapOnTrapOID(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -58238,6 +65509,17 @@ int handle_relay16TrapOnTrapValue(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -58320,6 +65602,7 @@ int handle_relay16TrapOnTrapValue(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -58333,6 +65616,17 @@ int handle_relay16TrapOnEnterpriseOID(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -58415,6 +65709,7 @@ int handle_relay16TrapOnEnterpriseOID(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -58428,6 +65723,17 @@ int handle_relay16TrapOnSpecificValue(netsnmp_mib_handler *handler,
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -58490,6 +65796,7 @@ int handle_relay16TrapOnSpecificValue(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -58503,6 +65810,17 @@ int handle_relay16TrapOnAgentAddress(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -58585,6 +65903,7 @@ int handle_relay16TrapOnAgentAddress(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -58599,6 +65918,17 @@ int handle_relay16EnableTrapOff(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -58668,6 +65998,7 @@ int handle_relay16EnableTrapOff(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -58681,6 +66012,17 @@ int handle_relay16TrapOffVersion(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -58750,6 +66092,7 @@ int handle_relay16TrapOffVersion(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -58763,6 +66106,17 @@ int handle_relay16TrapOffSourceIP(netsnmp_mib_handler *handler,
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -58845,6 +66199,7 @@ int handle_relay16TrapOffSourceIP(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -58858,6 +66213,17 @@ int handle_relay16TrapOffGenericTrapType(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -58927,6 +66293,7 @@ int handle_relay16TrapOffGenericTrapType(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -58940,6 +66307,17 @@ int handle_relay16TrapOffTrapOID(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -59022,6 +66400,7 @@ int handle_relay16TrapOffTrapOID(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -59035,6 +66414,17 @@ int handle_relay16TrapOffTrapValue(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -59117,6 +66507,7 @@ int handle_relay16TrapOffTrapValue(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -59130,6 +66521,17 @@ int handle_relay16TrapOffEnterpriseOID(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -59212,6 +66614,7 @@ int handle_relay16TrapOffEnterpriseOID(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -59225,6 +66628,17 @@ int handle_relay16TrapOffSpecificValue(netsnmp_mib_handler *handler,
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -59287,6 +66701,7 @@ int handle_relay16TrapOffSpecificValue(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -59300,6 +66715,17 @@ int handle_relay16TrapOffAgentAddress(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -59382,6 +66808,7 @@ int handle_relay16TrapOffAgentAddress(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 // Relay 17 Trap On Handlers
@@ -59395,6 +66822,17 @@ int handle_relay17EnableTrapOn(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -59464,6 +66902,7 @@ int handle_relay17EnableTrapOn(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -59477,6 +66916,17 @@ int handle_relay17TrapOnVersion(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -59546,6 +66996,7 @@ int handle_relay17TrapOnVersion(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -59559,6 +67010,17 @@ int handle_relay17TrapOnSourceIP(netsnmp_mib_handler *handler,
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -59641,6 +67103,7 @@ int handle_relay17TrapOnSourceIP(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -59654,6 +67117,17 @@ int handle_relay17TrapOnGenericTrapType(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -59723,6 +67197,7 @@ int handle_relay17TrapOnGenericTrapType(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -59736,6 +67211,17 @@ int handle_relay17TrapOnTrapOID(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -59818,6 +67304,7 @@ int handle_relay17TrapOnTrapOID(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -59831,6 +67318,17 @@ int handle_relay17TrapOnTrapValue(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -59913,6 +67411,7 @@ int handle_relay17TrapOnTrapValue(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -59926,6 +67425,17 @@ int handle_relay17TrapOnEnterpriseOID(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -60008,6 +67518,7 @@ int handle_relay17TrapOnEnterpriseOID(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -60021,6 +67532,17 @@ int handle_relay17TrapOnSpecificValue(netsnmp_mib_handler *handler,
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -60083,6 +67605,7 @@ int handle_relay17TrapOnSpecificValue(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -60096,6 +67619,17 @@ int handle_relay17TrapOnAgentAddress(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -60178,6 +67712,7 @@ int handle_relay17TrapOnAgentAddress(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -60192,6 +67727,17 @@ int handle_relay17EnableTrapOff(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -60261,6 +67807,7 @@ int handle_relay17EnableTrapOff(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -60274,6 +67821,17 @@ int handle_relay17TrapOffVersion(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -60343,6 +67901,7 @@ int handle_relay17TrapOffVersion(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -60356,6 +67915,17 @@ int handle_relay17TrapOffSourceIP(netsnmp_mib_handler *handler,
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -60438,6 +68008,7 @@ int handle_relay17TrapOffSourceIP(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -60451,6 +68022,17 @@ int handle_relay17TrapOffGenericTrapType(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -60520,6 +68102,7 @@ int handle_relay17TrapOffGenericTrapType(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -60533,6 +68116,17 @@ int handle_relay17TrapOffTrapOID(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -60615,6 +68209,7 @@ int handle_relay17TrapOffTrapOID(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -60628,6 +68223,17 @@ int handle_relay17TrapOffTrapValue(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -60710,6 +68316,7 @@ int handle_relay17TrapOffTrapValue(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -60723,6 +68330,17 @@ int handle_relay17TrapOffEnterpriseOID(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -60805,6 +68423,7 @@ int handle_relay17TrapOffEnterpriseOID(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -60818,6 +68437,17 @@ int handle_relay17TrapOffSpecificValue(netsnmp_mib_handler *handler,
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -60880,6 +68510,7 @@ int handle_relay17TrapOffSpecificValue(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -60893,6 +68524,17 @@ int handle_relay17TrapOffAgentAddress(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -60975,6 +68617,7 @@ int handle_relay17TrapOffAgentAddress(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 // Relay 18 Trap On Handlers
@@ -60988,6 +68631,17 @@ int handle_relay18EnableTrapOn(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -61057,6 +68711,7 @@ int handle_relay18EnableTrapOn(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -61070,6 +68725,17 @@ int handle_relay18TrapOnVersion(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -61139,6 +68805,7 @@ int handle_relay18TrapOnVersion(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -61152,6 +68819,17 @@ int handle_relay18TrapOnSourceIP(netsnmp_mib_handler *handler,
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -61234,6 +68912,7 @@ int handle_relay18TrapOnSourceIP(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -61247,6 +68926,17 @@ int handle_relay18TrapOnGenericTrapType(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -61316,6 +69006,7 @@ int handle_relay18TrapOnGenericTrapType(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -61329,6 +69020,17 @@ int handle_relay18TrapOnTrapOID(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -61411,6 +69113,7 @@ int handle_relay18TrapOnTrapOID(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -61424,6 +69127,17 @@ int handle_relay18TrapOnTrapValue(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -61506,6 +69220,7 @@ int handle_relay18TrapOnTrapValue(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -61519,6 +69234,17 @@ int handle_relay18TrapOnEnterpriseOID(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -61601,6 +69327,7 @@ int handle_relay18TrapOnEnterpriseOID(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -61614,6 +69341,17 @@ int handle_relay18TrapOnSpecificValue(netsnmp_mib_handler *handler,
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -61676,6 +69414,7 @@ int handle_relay18TrapOnSpecificValue(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -61689,6 +69428,17 @@ int handle_relay18TrapOnAgentAddress(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -61771,6 +69521,7 @@ int handle_relay18TrapOnAgentAddress(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -61785,6 +69536,17 @@ int handle_relay18EnableTrapOff(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -61854,6 +69616,7 @@ int handle_relay18EnableTrapOff(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -61867,6 +69630,17 @@ int handle_relay18TrapOffVersion(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -61936,6 +69710,7 @@ int handle_relay18TrapOffVersion(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -61949,6 +69724,17 @@ int handle_relay18TrapOffSourceIP(netsnmp_mib_handler *handler,
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -62031,6 +69817,7 @@ int handle_relay18TrapOffSourceIP(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -62044,6 +69831,17 @@ int handle_relay18TrapOffGenericTrapType(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -62113,6 +69911,7 @@ int handle_relay18TrapOffGenericTrapType(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -62126,6 +69925,17 @@ int handle_relay18TrapOffTrapOID(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -62208,6 +70018,7 @@ int handle_relay18TrapOffTrapOID(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -62221,6 +70032,17 @@ int handle_relay18TrapOffTrapValue(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -62303,6 +70125,7 @@ int handle_relay18TrapOffTrapValue(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -62316,6 +70139,17 @@ int handle_relay18TrapOffEnterpriseOID(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -62398,6 +70232,7 @@ int handle_relay18TrapOffEnterpriseOID(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -62411,6 +70246,17 @@ int handle_relay18TrapOffSpecificValue(netsnmp_mib_handler *handler,
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -62473,6 +70319,7 @@ int handle_relay18TrapOffSpecificValue(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -62486,6 +70333,17 @@ int handle_relay18TrapOffAgentAddress(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -62568,6 +70426,7 @@ int handle_relay18TrapOffAgentAddress(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 // Relay 19 Trap On Handlers
@@ -62581,6 +70440,17 @@ int handle_relay19EnableTrapOn(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -62650,6 +70520,7 @@ int handle_relay19EnableTrapOn(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -62663,6 +70534,17 @@ int handle_relay19TrapOnVersion(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -62732,6 +70614,7 @@ int handle_relay19TrapOnVersion(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -62745,6 +70628,17 @@ int handle_relay19TrapOnSourceIP(netsnmp_mib_handler *handler,
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -62827,6 +70721,7 @@ int handle_relay19TrapOnSourceIP(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -62840,6 +70735,17 @@ int handle_relay19TrapOnGenericTrapType(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -62909,6 +70815,7 @@ int handle_relay19TrapOnGenericTrapType(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -62922,6 +70829,17 @@ int handle_relay19TrapOnTrapOID(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -63004,6 +70922,7 @@ int handle_relay19TrapOnTrapOID(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -63017,6 +70936,17 @@ int handle_relay19TrapOnTrapValue(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -63099,6 +71029,7 @@ int handle_relay19TrapOnTrapValue(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -63112,6 +71043,17 @@ int handle_relay19TrapOnEnterpriseOID(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -63194,6 +71136,7 @@ int handle_relay19TrapOnEnterpriseOID(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -63207,6 +71150,17 @@ int handle_relay19TrapOnSpecificValue(netsnmp_mib_handler *handler,
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -63269,6 +71223,7 @@ int handle_relay19TrapOnSpecificValue(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -63282,6 +71237,17 @@ int handle_relay19TrapOnAgentAddress(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -63364,6 +71330,7 @@ int handle_relay19TrapOnAgentAddress(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -63378,6 +71345,17 @@ int handle_relay19EnableTrapOff(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -63447,6 +71425,7 @@ int handle_relay19EnableTrapOff(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -63460,6 +71439,17 @@ int handle_relay19TrapOffVersion(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -63529,6 +71519,7 @@ int handle_relay19TrapOffVersion(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -63542,6 +71533,17 @@ int handle_relay19TrapOffSourceIP(netsnmp_mib_handler *handler,
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -63624,6 +71626,7 @@ int handle_relay19TrapOffSourceIP(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -63637,6 +71640,17 @@ int handle_relay19TrapOffGenericTrapType(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -63706,6 +71720,7 @@ int handle_relay19TrapOffGenericTrapType(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -63719,6 +71734,17 @@ int handle_relay19TrapOffTrapOID(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -63801,6 +71827,7 @@ int handle_relay19TrapOffTrapOID(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -63814,6 +71841,17 @@ int handle_relay19TrapOffTrapValue(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -63896,6 +71934,7 @@ int handle_relay19TrapOffTrapValue(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -63909,6 +71948,17 @@ int handle_relay19TrapOffEnterpriseOID(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -63991,6 +72041,7 @@ int handle_relay19TrapOffEnterpriseOID(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -64004,6 +72055,17 @@ int handle_relay19TrapOffSpecificValue(netsnmp_mib_handler *handler,
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -64066,6 +72128,7 @@ int handle_relay19TrapOffSpecificValue(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -64079,6 +72142,17 @@ int handle_relay19TrapOffAgentAddress(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -64161,6 +72235,7 @@ int handle_relay19TrapOffAgentAddress(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 // Relay 20 Trap On Handlers
@@ -64174,6 +72249,17 @@ int handle_relay20EnableTrapOn(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -64243,6 +72329,7 @@ int handle_relay20EnableTrapOn(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -64256,6 +72343,17 @@ int handle_relay20TrapOnVersion(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -64325,6 +72423,7 @@ int handle_relay20TrapOnVersion(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -64338,6 +72437,17 @@ int handle_relay20TrapOnSourceIP(netsnmp_mib_handler *handler,
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -64420,6 +72530,7 @@ int handle_relay20TrapOnSourceIP(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -64433,6 +72544,17 @@ int handle_relay20TrapOnGenericTrapType(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -64502,6 +72624,7 @@ int handle_relay20TrapOnGenericTrapType(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -64515,6 +72638,17 @@ int handle_relay20TrapOnTrapOID(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -64597,6 +72731,7 @@ int handle_relay20TrapOnTrapOID(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -64610,6 +72745,17 @@ int handle_relay20TrapOnTrapValue(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -64692,6 +72838,7 @@ int handle_relay20TrapOnTrapValue(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -64705,6 +72852,17 @@ int handle_relay20TrapOnEnterpriseOID(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -64787,6 +72945,7 @@ int handle_relay20TrapOnEnterpriseOID(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -64800,6 +72959,17 @@ int handle_relay20TrapOnSpecificValue(netsnmp_mib_handler *handler,
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -64862,6 +73032,7 @@ int handle_relay20TrapOnSpecificValue(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -64875,6 +73046,17 @@ int handle_relay20TrapOnAgentAddress(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -64957,6 +73139,7 @@ int handle_relay20TrapOnAgentAddress(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -64971,6 +73154,17 @@ int handle_relay20EnableTrapOff(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -65040,6 +73234,7 @@ int handle_relay20EnableTrapOff(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -65053,6 +73248,17 @@ int handle_relay20TrapOffVersion(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -65122,6 +73328,7 @@ int handle_relay20TrapOffVersion(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -65135,6 +73342,17 @@ int handle_relay20TrapOffSourceIP(netsnmp_mib_handler *handler,
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -65217,6 +73435,7 @@ int handle_relay20TrapOffSourceIP(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -65230,6 +73449,17 @@ int handle_relay20TrapOffGenericTrapType(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -65299,6 +73529,7 @@ int handle_relay20TrapOffGenericTrapType(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -65312,6 +73543,17 @@ int handle_relay20TrapOffTrapOID(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -65394,6 +73636,7 @@ int handle_relay20TrapOffTrapOID(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -65407,6 +73650,17 @@ int handle_relay20TrapOffTrapValue(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -65489,6 +73743,7 @@ int handle_relay20TrapOffTrapValue(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -65502,6 +73757,17 @@ int handle_relay20TrapOffEnterpriseOID(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -65584,6 +73850,7 @@ int handle_relay20TrapOffEnterpriseOID(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -65597,6 +73864,17 @@ int handle_relay20TrapOffSpecificValue(netsnmp_mib_handler *handler,
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -65659,6 +73937,7 @@ int handle_relay20TrapOffSpecificValue(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -65672,6 +73951,17 @@ int handle_relay20TrapOffAgentAddress(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -65754,6 +74044,7 @@ int handle_relay20TrapOffAgentAddress(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 // Relay 21 Trap On Handlers
@@ -65767,6 +74058,17 @@ int handle_relay21EnableTrapOn(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -65836,6 +74138,7 @@ int handle_relay21EnableTrapOn(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -65849,6 +74152,17 @@ int handle_relay21TrapOnVersion(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -65918,6 +74232,7 @@ int handle_relay21TrapOnVersion(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -65931,6 +74246,17 @@ int handle_relay21TrapOnSourceIP(netsnmp_mib_handler *handler,
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -66013,6 +74339,7 @@ int handle_relay21TrapOnSourceIP(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -66026,6 +74353,17 @@ int handle_relay21TrapOnGenericTrapType(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -66095,6 +74433,7 @@ int handle_relay21TrapOnGenericTrapType(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -66108,6 +74447,17 @@ int handle_relay21TrapOnTrapOID(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -66190,6 +74540,7 @@ int handle_relay21TrapOnTrapOID(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -66203,6 +74554,17 @@ int handle_relay21TrapOnTrapValue(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -66285,6 +74647,7 @@ int handle_relay21TrapOnTrapValue(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -66298,6 +74661,17 @@ int handle_relay21TrapOnEnterpriseOID(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -66380,6 +74754,7 @@ int handle_relay21TrapOnEnterpriseOID(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -66393,6 +74768,17 @@ int handle_relay21TrapOnSpecificValue(netsnmp_mib_handler *handler,
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -66455,6 +74841,7 @@ int handle_relay21TrapOnSpecificValue(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -66468,6 +74855,17 @@ int handle_relay21TrapOnAgentAddress(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -66550,6 +74948,7 @@ int handle_relay21TrapOnAgentAddress(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -66564,6 +74963,17 @@ int handle_relay21EnableTrapOff(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -66633,6 +75043,7 @@ int handle_relay21EnableTrapOff(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -66646,6 +75057,17 @@ int handle_relay21TrapOffVersion(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -66715,6 +75137,7 @@ int handle_relay21TrapOffVersion(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -66728,6 +75151,17 @@ int handle_relay21TrapOffSourceIP(netsnmp_mib_handler *handler,
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -66810,6 +75244,7 @@ int handle_relay21TrapOffSourceIP(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -66823,6 +75258,17 @@ int handle_relay21TrapOffGenericTrapType(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -66892,6 +75338,7 @@ int handle_relay21TrapOffGenericTrapType(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -66905,6 +75352,17 @@ int handle_relay21TrapOffTrapOID(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -66987,6 +75445,7 @@ int handle_relay21TrapOffTrapOID(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -67000,6 +75459,17 @@ int handle_relay21TrapOffTrapValue(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -67082,6 +75552,7 @@ int handle_relay21TrapOffTrapValue(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -67095,6 +75566,17 @@ int handle_relay21TrapOffEnterpriseOID(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -67177,6 +75659,7 @@ int handle_relay21TrapOffEnterpriseOID(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -67190,6 +75673,17 @@ int handle_relay21TrapOffSpecificValue(netsnmp_mib_handler *handler,
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -67252,6 +75746,7 @@ int handle_relay21TrapOffSpecificValue(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -67265,6 +75760,17 @@ int handle_relay21TrapOffAgentAddress(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -67347,6 +75853,7 @@ int handle_relay21TrapOffAgentAddress(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 // Relay 22 Trap On Handlers
@@ -67360,6 +75867,17 @@ int handle_relay22EnableTrapOn(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -67429,6 +75947,7 @@ int handle_relay22EnableTrapOn(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -67442,6 +75961,17 @@ int handle_relay22TrapOnVersion(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -67511,6 +76041,7 @@ int handle_relay22TrapOnVersion(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -67524,6 +76055,17 @@ int handle_relay22TrapOnSourceIP(netsnmp_mib_handler *handler,
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -67606,6 +76148,7 @@ int handle_relay22TrapOnSourceIP(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -67619,6 +76162,17 @@ int handle_relay22TrapOnGenericTrapType(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -67688,6 +76242,7 @@ int handle_relay22TrapOnGenericTrapType(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -67701,6 +76256,17 @@ int handle_relay22TrapOnTrapOID(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -67783,6 +76349,7 @@ int handle_relay22TrapOnTrapOID(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -67796,6 +76363,17 @@ int handle_relay22TrapOnTrapValue(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -67878,6 +76456,7 @@ int handle_relay22TrapOnTrapValue(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -67891,6 +76470,17 @@ int handle_relay22TrapOnEnterpriseOID(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -67973,6 +76563,7 @@ int handle_relay22TrapOnEnterpriseOID(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -67986,6 +76577,17 @@ int handle_relay22TrapOnSpecificValue(netsnmp_mib_handler *handler,
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -68048,6 +76650,7 @@ int handle_relay22TrapOnSpecificValue(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -68061,6 +76664,17 @@ int handle_relay22TrapOnAgentAddress(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -68143,6 +76757,7 @@ int handle_relay22TrapOnAgentAddress(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -68157,6 +76772,17 @@ int handle_relay22EnableTrapOff(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -68226,6 +76852,7 @@ int handle_relay22EnableTrapOff(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -68239,6 +76866,17 @@ int handle_relay22TrapOffVersion(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -68308,6 +76946,7 @@ int handle_relay22TrapOffVersion(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -68321,6 +76960,17 @@ int handle_relay22TrapOffSourceIP(netsnmp_mib_handler *handler,
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -68403,6 +77053,7 @@ int handle_relay22TrapOffSourceIP(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -68416,6 +77067,17 @@ int handle_relay22TrapOffGenericTrapType(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -68485,6 +77147,7 @@ int handle_relay22TrapOffGenericTrapType(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -68498,6 +77161,17 @@ int handle_relay22TrapOffTrapOID(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -68580,6 +77254,7 @@ int handle_relay22TrapOffTrapOID(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -68593,6 +77268,17 @@ int handle_relay22TrapOffTrapValue(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -68675,6 +77361,7 @@ int handle_relay22TrapOffTrapValue(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -68688,6 +77375,17 @@ int handle_relay22TrapOffEnterpriseOID(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -68770,6 +77468,7 @@ int handle_relay22TrapOffEnterpriseOID(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -68783,6 +77482,17 @@ int handle_relay22TrapOffSpecificValue(netsnmp_mib_handler *handler,
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -68845,6 +77555,7 @@ int handle_relay22TrapOffSpecificValue(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -68858,6 +77569,17 @@ int handle_relay22TrapOffAgentAddress(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -68940,6 +77662,7 @@ int handle_relay22TrapOffAgentAddress(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 // Relay 23 Trap On Handlers
@@ -68953,6 +77676,17 @@ int handle_relay23EnableTrapOn(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -69022,6 +77756,7 @@ int handle_relay23EnableTrapOn(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -69035,6 +77770,17 @@ int handle_relay23TrapOnVersion(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -69104,6 +77850,7 @@ int handle_relay23TrapOnVersion(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -69117,6 +77864,17 @@ int handle_relay23TrapOnSourceIP(netsnmp_mib_handler *handler,
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -69199,6 +77957,7 @@ int handle_relay23TrapOnSourceIP(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -69212,6 +77971,17 @@ int handle_relay23TrapOnGenericTrapType(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -69281,6 +78051,7 @@ int handle_relay23TrapOnGenericTrapType(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -69294,6 +78065,17 @@ int handle_relay23TrapOnTrapOID(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -69376,6 +78158,7 @@ int handle_relay23TrapOnTrapOID(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -69389,6 +78172,17 @@ int handle_relay23TrapOnTrapValue(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -69471,6 +78265,7 @@ int handle_relay23TrapOnTrapValue(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -69484,6 +78279,17 @@ int handle_relay23TrapOnEnterpriseOID(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -69566,6 +78372,7 @@ int handle_relay23TrapOnEnterpriseOID(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -69579,6 +78386,17 @@ int handle_relay23TrapOnSpecificValue(netsnmp_mib_handler *handler,
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -69641,6 +78459,7 @@ int handle_relay23TrapOnSpecificValue(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -69654,6 +78473,17 @@ int handle_relay23TrapOnAgentAddress(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -69736,6 +78566,7 @@ int handle_relay23TrapOnAgentAddress(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -69750,6 +78581,17 @@ int handle_relay23EnableTrapOff(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -69819,6 +78661,7 @@ int handle_relay23EnableTrapOff(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -69832,6 +78675,17 @@ int handle_relay23TrapOffVersion(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -69901,6 +78755,7 @@ int handle_relay23TrapOffVersion(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -69914,6 +78769,17 @@ int handle_relay23TrapOffSourceIP(netsnmp_mib_handler *handler,
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -69996,6 +78862,7 @@ int handle_relay23TrapOffSourceIP(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -70009,6 +78876,17 @@ int handle_relay23TrapOffGenericTrapType(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -70078,6 +78956,7 @@ int handle_relay23TrapOffGenericTrapType(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -70091,6 +78970,17 @@ int handle_relay23TrapOffTrapOID(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -70173,6 +79063,7 @@ int handle_relay23TrapOffTrapOID(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -70186,6 +79077,17 @@ int handle_relay23TrapOffTrapValue(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -70268,6 +79170,7 @@ int handle_relay23TrapOffTrapValue(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -70281,6 +79184,17 @@ int handle_relay23TrapOffEnterpriseOID(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -70363,6 +79277,7 @@ int handle_relay23TrapOffEnterpriseOID(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -70376,6 +79291,17 @@ int handle_relay23TrapOffSpecificValue(netsnmp_mib_handler *handler,
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -70438,6 +79364,7 @@ int handle_relay23TrapOffSpecificValue(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -70451,6 +79378,17 @@ int handle_relay23TrapOffAgentAddress(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -70533,6 +79471,7 @@ int handle_relay23TrapOffAgentAddress(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 // Relay 24 Trap On Handlers
@@ -70546,6 +79485,17 @@ int handle_relay24EnableTrapOn(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -70615,6 +79565,7 @@ int handle_relay24EnableTrapOn(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -70628,6 +79579,17 @@ int handle_relay24TrapOnVersion(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -70697,6 +79659,7 @@ int handle_relay24TrapOnVersion(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -70710,6 +79673,17 @@ int handle_relay24TrapOnSourceIP(netsnmp_mib_handler *handler,
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -70792,6 +79766,7 @@ int handle_relay24TrapOnSourceIP(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -70805,6 +79780,17 @@ int handle_relay24TrapOnGenericTrapType(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -70874,6 +79860,7 @@ int handle_relay24TrapOnGenericTrapType(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -70887,6 +79874,17 @@ int handle_relay24TrapOnTrapOID(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -70969,6 +79967,7 @@ int handle_relay24TrapOnTrapOID(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -70982,6 +79981,17 @@ int handle_relay24TrapOnTrapValue(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -71064,6 +80074,7 @@ int handle_relay24TrapOnTrapValue(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -71077,6 +80088,17 @@ int handle_relay24TrapOnEnterpriseOID(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -71159,6 +80181,7 @@ int handle_relay24TrapOnEnterpriseOID(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -71172,6 +80195,17 @@ int handle_relay24TrapOnSpecificValue(netsnmp_mib_handler *handler,
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -71234,6 +80268,7 @@ int handle_relay24TrapOnSpecificValue(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -71247,6 +80282,17 @@ int handle_relay24TrapOnAgentAddress(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -71329,6 +80375,7 @@ int handle_relay24TrapOnAgentAddress(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -71343,6 +80390,17 @@ int handle_relay24EnableTrapOff(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -71412,6 +80470,7 @@ int handle_relay24EnableTrapOff(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -71425,6 +80484,17 @@ int handle_relay24TrapOffVersion(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -71494,6 +80564,7 @@ int handle_relay24TrapOffVersion(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -71507,6 +80578,17 @@ int handle_relay24TrapOffSourceIP(netsnmp_mib_handler *handler,
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -71589,6 +80671,7 @@ int handle_relay24TrapOffSourceIP(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -71602,6 +80685,17 @@ int handle_relay24TrapOffGenericTrapType(netsnmp_mib_handler *handler,
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -71671,6 +80765,7 @@ int handle_relay24TrapOffGenericTrapType(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -71684,6 +80779,17 @@ int handle_relay24TrapOffTrapOID(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -71766,6 +80872,7 @@ int handle_relay24TrapOffTrapOID(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -71779,6 +80886,17 @@ int handle_relay24TrapOffTrapValue(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -71861,6 +80979,7 @@ int handle_relay24TrapOffTrapValue(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -71874,6 +80993,17 @@ int handle_relay24TrapOffEnterpriseOID(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -71956,6 +81086,7 @@ int handle_relay24TrapOffEnterpriseOID(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -71969,6 +81100,17 @@ int handle_relay24TrapOffSpecificValue(netsnmp_mib_handler *handler,
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -72031,6 +81173,7 @@ int handle_relay24TrapOffSpecificValue(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -72044,6 +81187,17 @@ int handle_relay24TrapOffAgentAddress(netsnmp_mib_handler *handler,
     char sql_w[370];
     int ret = SNMP_ERR_NOERROR;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -72126,6 +81280,7 @@ int handle_relay24TrapOffAgentAddress(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_relayExecConfig(netsnmp_mib_handler *handler,
@@ -72137,6 +81292,17 @@ int handle_relayExecConfig(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -72207,6 +81373,7 @@ int handle_relayExecConfig(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -72221,6 +81388,17 @@ int handle_enableLinkPairing(netsnmp_mib_handler *handler,
     int ret = SNMP_ERR_NOERROR;
 
     const char *sql_r = "select link from pair_o ;";
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -72292,6 +81470,7 @@ int handle_enableLinkPairing(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_pairingPattern(netsnmp_mib_handler *handler,
@@ -72305,6 +81484,17 @@ int handle_pairingPattern(netsnmp_mib_handler *handler,
     int ret = SNMP_ERR_NOERROR;
 
     const char *sql_r = "select type from pair_o ;";
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -72378,6 +81568,7 @@ int handle_pairingPattern(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_remoteIP(netsnmp_mib_handler *handler,
@@ -72392,6 +81583,17 @@ int handle_remoteIP(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -72457,6 +81659,7 @@ int handle_remoteIP(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_remotePort(netsnmp_mib_handler *handler,
@@ -72469,6 +81672,17 @@ int handle_remotePort(netsnmp_mib_handler *handler,
     // char buf[17];
     char sql_w[100];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -72546,6 +81760,7 @@ int handle_remotePort(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_enableTLSEncryption(netsnmp_mib_handler *handler,
@@ -72557,6 +81772,17 @@ int handle_enableTLSEncryption(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -72633,6 +81859,7 @@ int handle_enableTLSEncryption(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_activateLinkFailureAlarm(netsnmp_mib_handler *handler,
@@ -72644,6 +81871,17 @@ int handle_activateLinkFailureAlarm(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -72718,6 +81956,7 @@ int handle_activateLinkFailureAlarm(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_outputLinkExecConfig(netsnmp_mib_handler *handler,
@@ -72729,6 +81968,17 @@ int handle_outputLinkExecConfig(netsnmp_mib_handler *handler,
     int flag;
     char sql_w[50];
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -72798,6 +82048,7 @@ int handle_outputLinkExecConfig(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 int handle_outputLinkConnectionStatus(netsnmp_mib_handler *handler,
@@ -72808,6 +82059,17 @@ int handle_outputLinkConnectionStatus(netsnmp_mib_handler *handler,
     int value;
     int flag;
     int ret = SNMP_ERR_NOERROR;
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        ret = SNMP_ERR_NOACCESS;
+    }
+    
     switch (reqinfo->mode)
     {
 
@@ -72840,6 +82102,7 @@ int handle_outputLinkConnectionStatus(netsnmp_mib_handler *handler,
         ret = SNMP_ERR_GENERR;
     }
 
+    mysql_close(&mysql);
     return ret;
 }
 
@@ -72884,8 +82147,8 @@ void send_trap_notification(unsigned int clientreg, void *clientarg)
 
     oid relaytrap_oid[] = {1, 3, 6, 1, 4, 1, 38714, 4, 6};
     size_t relaytrap_oid_len = OID_LENGTH(relaytrap_oid);
-
-    oid relayname_oid[24][12] = {
+    
+    oid relayname_oid[24][11] = {
         {1, 3, 6, 1, 4, 1, 38714, 4, 4, 1, 1},
         {1, 3, 6, 1, 4, 1, 38714, 4, 4, 2, 1},
         {1, 3, 6, 1, 4, 1, 38714, 4, 4, 3, 1},
@@ -72911,7 +82174,7 @@ void send_trap_notification(unsigned int clientreg, void *clientarg)
         {1, 3, 6, 1, 4, 1, 38714, 4, 4, 23, 1},
         {1, 3, 6, 1, 4, 1, 38714, 4, 4, 24, 1}};
 
-    oid relaystatus_oid[24][12] = {
+    oid relaystatus_oid[24][10] = {
         {1, 3, 6, 1, 4, 1, 38714, 4, 3, 1},
         {1, 3, 6, 1, 4, 1, 38714, 4, 3, 2},
         {1, 3, 6, 1, 4, 1, 38714, 4, 3, 3},
@@ -72951,6 +82214,10 @@ void send_trap_notification(unsigned int clientreg, void *clientarg)
 
     int snmpv2_en = 0, snmpv3_en = 0;
 
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+
     // Step 1: read hardware status
     tmpstatus = get_output_status();
     changed = tmpstatus ^ currentstatus;
@@ -72958,6 +82225,14 @@ void send_trap_notification(unsigned int clientreg, void *clientarg)
         return; // no change
 
     currentstatus = tmpstatus;
+
+    // Step 2: connect DB
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0)) {
+        mysql_close(&mysql);
+        return;
+    }
+
 
     // Step 3: fetch trap enable flags
     if (mysql_query(&mysql, "SELECT snmpv2, snmpv3 FROM trap;") == 0)
@@ -72976,16 +82251,18 @@ void send_trap_notification(unsigned int clientreg, void *clientarg)
     }
     else
     {
+        mysql_close(&mysql);
         return;
     }
 
     if (snmpv2_en != 1 && snmpv3_en != 1)
     {
+        mysql_close(&mysql);
         return;
     }
 
     // Step 4: fetch all output configs in one query
-    if (mysql_query(&mysql, "SELECT id, trap, name FROM output;") == 0)
+    if (mysql_query(&mysql, "SELECT id, trap, name FROM output LIMIT 24;") == 0)
     {
         res = mysql_store_result(&mysql);
         if (res != NULL)
@@ -73040,7 +82317,7 @@ void send_trap_notification(unsigned int clientreg, void *clientarg)
                                   relaystatus_oid[i], OID_LENGTH(relaystatus_oid[i]),
                                   ASN_INTEGER, (u_char *)&snmp_value, sizeof(snmp_value));
     }
-
+    mysql_close(&mysql);
     // Step 6: send traps
     if (snmpv2_en == 1)
         send_v2trap(notification_vars);
@@ -73183,48 +82460,48 @@ void free_viewConfigTable_list()
     viewConfigTable_head = NULL;
 }
 
-void populate_viewConfigTable()
-{
-
+void 
+populate_viewConfigTable() {
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
     struct viewConfigTable_entry *entry = NULL;
 
-    //DEBUGMSGTL(("output8ch", "populate_viewConfigTable starting\n"));
+    DEBUGMSGTL(("input8ch", "populate_viewConfigTable starting\n"));   
 
     // Step 1: Clear existing entries
     free_viewConfigTable_list();
 
-    if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", NULL, 3306, NULL, 0))
-    {
-        //printf("populate_viewConfigTable: MySQL connection failed: %s\n", mysql_error(&mysql));
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0)) {
+        printf("populate_viewConfigTable: MySQL connection failed: %s\n", mysql_error(&mysql));
         return;
     }
 
-    if (mysql_query(&mysql, "SELECT * FROM snmpv3_view;"))
-    {
-        //printf("populate_viewConfigTable: Query failed: %s\n", mysql_error(&mysql));
+    mysql_query(&mysql, "use smart_db;");
 
+    if (mysql_query(&mysql, "SELECT * FROM snmpv3_view;")) {  
+        printf("populate_viewConfigTable: Query failed: %s\n", mysql_error(&mysql));
+        mysql_close(&mysql);
         return;
     }
 
     res = mysql_store_result(&mysql);
-    if (res == NULL)
-    {
-        //printf("populate_viewConfigTable: store_result failed: %s\n", mysql_error(&mysql));
-
+    if (res == NULL) {
+        printf("populate_viewConfigTable: store_result failed: %s\n", mysql_error(&mysql));
+        mysql_close(&mysql);
         return;
     }
 
     int rowCount = 0;
-    while ((row = mysql_fetch_row(res)) != NULL)
-    {
+    while ((row = mysql_fetch_row(res)) != NULL) {
         entry = SNMP_MALLOC_TYPEDEF(struct viewConfigTable_entry);
-        if (entry == NULL)
-        {
+        if (entry == NULL) {
             printf("populate_viewConfigTable: memory allocation failed\n");
             break;
         }
 
-        entry->viewConfigIndex = row[0] ? atoi(row[0]) : 0;
+        entry->viewConfigIndex =  row[0] ? atoi(row[0]) : 0;        
         snprintf(entry->viewName, sizeof(entry->viewName), "%s", row[1] ? row[1] : "");
         entry->viewName_len = strlen(entry->viewName);
         entry->viewType = atol(row[2]);
@@ -73233,8 +82510,8 @@ void populate_viewConfigTable()
         entry->viewConfigTableRowStatus = RS_ACTIVE;
         entry->valid = 1;
 
-       // DEBUGMSGTL(("output8ch", "Loaded entry: Index=%d, Name='%s', Type=%ld, OID='%s'\n",
-        //            entry->viewConfigIndex, entry->viewName, entry->viewType, entry->viewOID));
+        DEBUGMSGTL(("input8ch", "Loaded entry: Index=%d, Name='%s', Type=%ld, OID='%s'\n",
+            entry->viewConfigIndex, entry->viewName, entry->viewType, entry->viewOID));
 
         // Insert the new entry at the head
         entry->next = viewConfigTable_head;
@@ -73242,8 +82519,9 @@ void populate_viewConfigTable()
         rowCount++;
     }
 
-    //DEBUGMSGTL(("output8ch", "loaded %d rows from snmpv3_view'\n", rowCount));
+    DEBUGMSGTL(("input8ch", "loaded %d rows from snmpv3_view'\n", rowCount));
     mysql_free_result(res);
+    mysql_close(&mysql);
 }
 
 // Check for existing viewname
@@ -73288,10 +82566,9 @@ int get_next_available_view_id(void)
     return max_id + 1;
 }
 
-// create a new row in the (unsorted) table
+// create a new row in the (unsorted) table  
 struct viewConfigTable_entry *
-viewConfigTable_createEntry()
-{
+viewConfigTable_createEntry() {
     struct viewConfigTable_entry *entry = NULL;
 
     entry = SNMP_MALLOC_TYPEDEF(struct viewConfigTable_entry);
@@ -73301,41 +82578,46 @@ viewConfigTable_createEntry()
     entry->viewConfigIndex = get_next_available_view_id();
     entry->viewName[0] = '\0';
     entry->viewName_len = 0;
-
+    
     entry->viewType = 0;
     entry->viewOID[0] = '\0';
     entry->viewOID_len = 0;
-
+    
     entry->viewConfigTableRowStatus = RS_NOTINSERVICE;
     entry->valid = 0;
-
-    // snprintf(entry->viewName, sizeof(entry->viewName), "%s", viewName? viewName : "");
-    // entry->viewName_len = strlen(entry->viewName);
-
-    // entry->viewType = viewType;
-    // snprintf(entry->viewOID, sizeof(entry->viewOID), "%s", viewOID? viewOID:"");
-    // entry->viewOID_len = strlen(entry->viewOID);
-
+    
+    //snprintf(entry->viewName, sizeof(entry->viewName), "%s", viewName? viewName : "");
+    //entry->viewName_len = strlen(entry->viewName);
+    
+    //entry->viewType = viewType;
+    //snprintf(entry->viewOID, sizeof(entry->viewOID), "%s", viewOID? viewOID:"");
+    //entry->viewOID_len = strlen(entry->viewOID);
+    
     // Insert at head of list
     entry->next = viewConfigTable_head;
     viewConfigTable_head = entry;
 
-    if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", NULL, 3306, NULL, 0))
-    {
-        return NULL;
-    }
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
 
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
+    {
+       return NULL;
+    }
+    
+    mysql_query(&mysql, "use smart_db;");
+    
     // Query to check row count
-    if (mysql_query(&mysql, "SELECT COUNT(*) FROM snmpv3_view"))
-    {
-
+    if (mysql_query(&mysql, "SELECT COUNT(*) FROM snmpv3_view")) {
+        mysql_close(&mysql);
         return NULL;
     }
-
+    
     res = mysql_store_result(&mysql);
-    if (res == NULL)
-    {
-
+    if (res == NULL) {
+        mysql_close(&mysql);
         return NULL;
     }
 
@@ -73345,64 +82627,63 @@ viewConfigTable_createEntry()
     mysql_free_result(res);
 
     // Check the condition
-    if (row_count < 10)
-    {
+    if (row_count < 10) {
         char query[100];
         // Escape strings to avoid SQL injection
         snprintf(query, sizeof(query),
-                 "INSERT INTO snmpv3_view (id,name, type, oid) VALUES (%ld, '%s', %ld, '%s')",
-                 entry->viewConfigIndex, entry->viewName, entry->viewType, entry->viewOID);
-        if (mysql_query(&mysql, query))
-        {
-
+             "INSERT INTO snmpv3_view (id,name, type, oid) VALUES (%ld, '%s', %ld, '%s')",
+              entry->viewConfigIndex, entry->viewName, entry->viewType, entry->viewOID);
+        if (mysql_query(&mysql, query)) {
+            mysql_close(&mysql); 
             return NULL;
-        }
+        } 
     }
 
     return entry;
 }
+
 
 // Create a new entry, ensuring uniqueness for both IP and index
 struct viewConfigTable_entry *
-viewConfigTable_createEntryByIndex(int Index)
-{
-    if (find_entry_by_view_index(Index))
-        return NULL; // Enforce unique index
+viewConfigTable_createEntryByIndex(int Index) {
+    if (find_entry_by_view_index(Index)) return NULL;  // Enforce unique index
     struct viewConfigTable_entry *entry = calloc(1, sizeof(struct viewConfigTable_entry));
-    if (!entry)
-        return NULL;
-
+    if (!entry) return NULL;
+    
     entry->viewConfigIndex = get_next_available_view_id();
     entry->viewName[0] = '\0';
     entry->viewName_len = 0;
-
+    
     entry->viewType = 0;
     entry->viewOID[0] = '\0';
     entry->viewOID_len = 0;
-
+    
     entry->viewConfigTableRowStatus = RS_NOTINSERVICE;
     entry->valid = 0;
 
     // Insert at head of list
     entry->next = viewConfigTable_head;
     viewConfigTable_head = entry;
-
-    if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", NULL, 3306, NULL, 0))
-    {
+    
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+    
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0)) {
         return NULL;
     }
 
-    // Query to check row count
-    if (mysql_query(&mysql, "SELECT COUNT(*) FROM snmpv3_view"))
-    {
-
+    mysql_query(&mysql, "use smart_db;");
+        // Query to check row count
+    if (mysql_query(&mysql, "SELECT COUNT(*) FROM snmpv3_view")) {
+        mysql_close(&mysql);
         return NULL;
     }
-
+    
     res = mysql_store_result(&mysql);
-    if (res == NULL)
-    {
-
+    if (res == NULL) {
+        mysql_close(&mysql);
         return NULL;
     }
 
@@ -73412,65 +82693,63 @@ viewConfigTable_createEntryByIndex(int Index)
     mysql_free_result(res);
 
     // Check the condition
-    if (row_count < 10)
-    {
+    if (row_count < 10) {
         char query[100];
         // Escape strings to avoid SQL injection
         snprintf(query, sizeof(query),
-                 "INSERT INTO snmpv3_view (id, name, type, oid) VALUES (%ld, '%s', %ld, '%s')",
-                 entry->viewConfigIndex, entry->viewName, entry->viewType, entry->viewOID);
-        if (mysql_query(&mysql, query))
-        {
-
+             "INSERT INTO snmpv3_view (id, name, type, oid) VALUES (%ld, '%s', %ld, '%s')",
+              entry->viewConfigIndex, entry->viewName, entry->viewType, entry->viewOID);
+        if (mysql_query(&mysql, query)) {
+            mysql_close(&mysql); 
             return NULL;
-        }
+        } 
     }
 
     return entry;
 }
-
-// remove a row from the table
-void viewConfigTable_removeEntry(struct viewConfigTable_entry *entry)
-{
+// remove a row from the table  
+void
+viewConfigTable_removeEntry( struct viewConfigTable_entry *entry ) {
     struct viewConfigTable_entry *ptr, *prev;
 
     if (!entry)
-        return; // Nothing to remove
+        return;    // Nothing to remove  
 
-    for (ptr = viewConfigTable_head, prev = NULL;
-         ptr != NULL;
-         prev = ptr, ptr = ptr->next)
+    for ( ptr  = viewConfigTable_head, prev = NULL;
+          ptr != NULL;
+          prev = ptr, ptr = ptr->next ) 
     {
-        if (ptr == entry)
+        if ( ptr == entry )
             break;
     }
-    if (!ptr)
-        return; // Can't find it
-
+    if ( !ptr )
+        return;    // Can't find it  
+    
+    MYSQL mysql;
     char query[128];
-
-    if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", NULL, 3306, NULL, 0))
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", "smart_db", 3306, NULL,   0))
     {
-        return;
+         return;
     }
-
     // Escape value just in case (although it's a number, still safe practice)
     snprintf(query, sizeof(query),
              "DELETE FROM snmpv3_view WHERE id = %ld",
              entry->viewConfigIndex);
-    if (mysql_query(&mysql, query))
-    {
-
-        return;
-    }
-
-    if (prev == NULL)
+    if (mysql_query(&mysql, query)) {
+       mysql_close(&mysql); 
+       return;
+    } 
+    mysql_close(&mysql);
+    
+    if ( prev == NULL )
         viewConfigTable_head = ptr->next;
     else
         prev->next = ptr->next;
-
-    SNMP_FREE(entry); // XXX - release any other internal resources
+    
+    SNMP_FREE( entry );   // XXX - release any other internal resources  
 }
+
 
 // Example iterator hook routines - using 'get_next' to do most of the work
 netsnmp_variable_list *
@@ -73511,109 +82790,96 @@ viewConfigTable_get_next_data_point(void **my_loop_context,
     return NULL;
 }
 
-// handles requests for the viewConfigTable table
-int viewConfigTable_handler(
-    netsnmp_mib_handler *handler,
-    netsnmp_handler_registration *reginfo,
-    netsnmp_agent_request_info *reqinfo,
-    netsnmp_request_info *requests)
-{
+// handles requests for the viewConfigTable table  
+int
+viewConfigTable_handler(
+    netsnmp_mib_handler               *handler,
+    netsnmp_handler_registration      *reginfo,
+    netsnmp_agent_request_info        *reqinfo,
+    netsnmp_request_info              *requests) {
 
-    netsnmp_request_info *request;
+    netsnmp_request_info       *request;
     netsnmp_table_request_info *table_info;
-    struct viewConfigTable_entry *table_entry;
+    struct viewConfigTable_entry          *table_entry;
     int ret;
-
+    
     static char temp_viewname[20];
     static int temp_index = -1;
-    switch (reqinfo->mode)
-    {
-        // Read-support (also covers GetNext requests)
-    case MODE_GET:
-        for (request = requests; request; request = request->next)
-        {
-            table_entry = (struct viewConfigTable_entry *)
-                netsnmp_extract_iterator_context(request);
-            table_info = netsnmp_extract_table_info(request);
 
-            switch (table_info->colnum)
-            {
+    switch (reqinfo->mode) {
+         // Read-support (also covers GetNext requests)
+    case MODE_GET:
+        for (request=requests; request; request=request->next) {
+            table_entry = (struct viewConfigTable_entry *)
+                              netsnmp_extract_iterator_context(request);
+            table_info  =     netsnmp_extract_table_info(      request);
+    
+            switch (table_info->colnum) {
             case COLUMN_VIEWCONFIGINDEX:
-                if (!table_entry)
-                {
+                if ( !table_entry ) {
                     netsnmp_set_request_error(reqinfo, request,
                                               SNMP_NOSUCHINSTANCE);
                     continue;
                 }
-                // snmp_set_var_typed_integer( request->requestvb, ASN_INTEGER,
-                //                             table_entry->viewConfigIndex);
+                //snmp_set_var_typed_integer( request->requestvb, ASN_INTEGER,
+                //                            table_entry->viewConfigIndex);
                 snmp_set_var_typed_value(request->requestvb, ASN_INTEGER,
-                                         (u_char *)&table_entry->viewConfigIndex,
-                                         sizeof(table_entry->viewConfigIndex));
+                                 (u_char*)&table_entry->viewConfigIndex,
+                                 sizeof(table_entry->viewConfigIndex));                            
                 break;
             case COLUMN_VIEWNAME:
-                if (!table_entry)
-                {
+                if ( !table_entry ) {
                     netsnmp_set_request_error(reqinfo, request,
                                               SNMP_NOSUCHINSTANCE);
                     continue;
                 }
-                if (table_entry->viewName_len == 0 || !table_entry->viewName)
-                {
+                if (table_entry->viewName_len == 0 || !table_entry->viewName) {
                     // Send an empty string to SNMP client
                     static const char empty_str[] = "";
                     snmp_set_var_typed_value(request->requestvb, ASN_OCTET_STR,
                                              (const u_char *)empty_str, 0);
-                }
-                else
-                {
+                } else {
                     snmp_set_var_typed_value(request->requestvb, ASN_OCTET_STR,
                                              table_entry->viewName,
                                              table_entry->viewName_len);
                 }
                 break;
             case COLUMN_VIEWTYPE:
-                if (!table_entry)
-                {
+                if ( !table_entry ) {
                     netsnmp_set_request_error(reqinfo, request,
                                               SNMP_NOSUCHINSTANCE);
                     continue;
                 }
                 snmp_set_var_typed_value(request->requestvb, ASN_INTEGER,
-                                         (u_char *)&table_entry->viewType,
-                                         sizeof(table_entry->viewType));
+                                 (u_char*)&table_entry->viewType,
+                                 sizeof(table_entry->viewType));
                 break;
             case COLUMN_VIEWOID:
-                if (!table_entry)
-                {
+                if ( !table_entry ) {
                     netsnmp_set_request_error(reqinfo, request,
                                               SNMP_NOSUCHINSTANCE);
                     continue;
                 }
-                if (table_entry->viewOID_len == 0 || !table_entry->viewOID)
-                {
+                if (table_entry->viewOID_len == 0 || !table_entry->viewOID) {
                     // Send an empty string to SNMP client
                     static const char empty_str[] = "";
                     snmp_set_var_typed_value(request->requestvb, ASN_OCTET_STR,
                                              (const u_char *)empty_str, 0);
-                }
-                else
-                {
+                } else {
                     snmp_set_var_typed_value(request->requestvb, ASN_OCTET_STR,
                                              table_entry->viewOID,
                                              table_entry->viewOID_len);
                 }
                 break;
             case COLUMN_VIEWCONFIGTABLEROWSTATUS:
-                if (!table_entry)
-                {
+                if ( !table_entry ) {
                     netsnmp_set_request_error(reqinfo, request,
                                               SNMP_NOSUCHINSTANCE);
                     continue;
                 }
                 snmp_set_var_typed_value(request->requestvb, ASN_INTEGER,
-                                         (u_char *)&table_entry->viewConfigTableRowStatus,
-                                         sizeof(table_entry->viewConfigTableRowStatus));
+                                 (u_char*)&table_entry->viewConfigTableRowStatus,
+                                 sizeof(table_entry->viewConfigTableRowStatus));
                 break;
             default:
                 netsnmp_set_request_error(reqinfo, request,
@@ -73623,97 +82889,87 @@ int viewConfigTable_handler(
         }
         break;
 
-        // Write-support
+         //Write-support
     case MODE_SET_RESERVE1:
-        for (request = requests; request; request = request->next)
-        {
+        for (request=requests; request; request=request->next) {
             table_entry = (struct viewConfigTable_entry *)
-                netsnmp_extract_iterator_context(request);
-            table_info = netsnmp_extract_table_info(request);
-
-            switch (table_info->colnum)
-            {
+                              netsnmp_extract_iterator_context(request);
+            table_info  =     netsnmp_extract_table_info(      request);
+    
+            switch (table_info->colnum) {
             case COLUMN_VIEWCONFIGINDEX:
-                // or possibly 'netsnmp_check_vb_int_range'
-                ret = netsnmp_check_vb_int(request->requestvb);
-                if (ret != SNMP_ERR_NOERROR)
-                {
-                    netsnmp_set_request_error(reqinfo, request, ret);
+                // or possibly 'netsnmp_check_vb_int_range'  
+                ret = netsnmp_check_vb_int( request->requestvb );
+                if ( ret != SNMP_ERR_NOERROR ) {
+                    netsnmp_set_request_error( reqinfo, request, ret );
                     return SNMP_ERR_NOERROR;
                 }
                 break;
             case COLUMN_VIEWNAME:
-                // or possibly 'netsnmp_check_vb_type_and_size'
+	        // or possibly 'netsnmp_check_vb_type_and_size'  
                 ret = netsnmp_check_vb_type_and_max_size(
-                    request->requestvb, ASN_OCTET_STR, sizeof(table_entry->viewName));
-                if (ret != SNMP_ERR_NOERROR)
-                {
-                    netsnmp_set_request_error(reqinfo, request, ret);
+                          request->requestvb, ASN_OCTET_STR, sizeof(table_entry->viewName));
+                if ( ret != SNMP_ERR_NOERROR ) {
+                    netsnmp_set_request_error( reqinfo, request, ret );
                     return SNMP_ERR_NOERROR;
                 }
                 break;
             case COLUMN_VIEWTYPE:
-                // or possibly 'netsnmp_check_vb_int_range'
-                ret = netsnmp_check_vb_int(request->requestvb);
-                if (ret != SNMP_ERR_NOERROR)
-                {
-                    netsnmp_set_request_error(reqinfo, request, ret);
+                // or possibly 'netsnmp_check_vb_int_range'  
+                ret = netsnmp_check_vb_int( request->requestvb );
+                if ( ret != SNMP_ERR_NOERROR ) {
+                    netsnmp_set_request_error( reqinfo, request, ret );
                     return SNMP_ERR_NOERROR;
                 }
                 break;
             case COLUMN_VIEWOID:
-                // or possibly 'netsnmp_check_vb_type_and_size'
+	        // or possibly 'netsnmp_check_vb_type_and_size'  
                 ret = netsnmp_check_vb_type_and_max_size(
-                    request->requestvb, ASN_OCTET_STR, sizeof(table_entry->viewOID));
-                if (ret != SNMP_ERR_NOERROR)
-                {
-                    netsnmp_set_request_error(reqinfo, request, ret);
+                          request->requestvb, ASN_OCTET_STR, sizeof(table_entry->viewOID));
+                if ( ret != SNMP_ERR_NOERROR ) {
+                    netsnmp_set_request_error( reqinfo, request, ret );
                     return SNMP_ERR_NOERROR;
                 }
                 break;
             case COLUMN_VIEWCONFIGTABLEROWSTATUS:
                 ret = netsnmp_check_vb_rowstatus(request->requestvb,
-                                                 (table_entry ? RS_ACTIVE : RS_NONEXISTENT));
-                if (ret != SNMP_ERR_NOERROR)
-                {
-                    netsnmp_set_request_error(reqinfo, request, ret);
+                         (table_entry ? RS_ACTIVE : RS_NONEXISTENT ));
+                if ( ret != SNMP_ERR_NOERROR ) {
+                    netsnmp_set_request_error( reqinfo, request, ret );
                     return SNMP_ERR_NOERROR;
                 }
                 break;
             default:
-                netsnmp_set_request_error(reqinfo, request,
-                                          SNMP_ERR_NOTWRITABLE);
+                netsnmp_set_request_error( reqinfo, request,
+                                           SNMP_ERR_NOTWRITABLE );
                 return SNMP_ERR_NOERROR;
             }
         }
         break;
-
+        
     case MODE_SET_RESERVE2:
-        for (request = requests; request; request = request->next)
-        {
+        for (request = requests; request; request = request->next) {
             table_info = netsnmp_extract_table_info(request);
             table_entry = (struct viewConfigTable_entry *)netsnmp_extract_iterator_context(request);
-
-            switch (table_info->colnum)
-            {
+                              
+            switch (table_info->colnum) {
             case COLUMN_VIEWCONFIGINDEX:
-                // table_entry = viewConfigTable_createEntryByIndex(*request->requestvb->val.integer);
-                // if (!table_entry) {
-                //     netsnmp_set_request_error(reqinfo, request, SNMP_ERR_NOCREATION);
-                //     return SNMP_ERR_NOERROR;
-                // }
-                // table_entry->created_in_commit = 1;
-                // table_entry->valid = 0; // Will become valid in COMMIT
+                //table_entry = viewConfigTable_createEntryByIndex(*request->requestvb->val.integer);
+                //if (!table_entry) {
+                //    netsnmp_set_request_error(reqinfo, request, SNMP_ERR_NOCREATION);
+                //    return SNMP_ERR_NOERROR;
+                //}
+                //table_entry->created_in_commit = 1;
+                //table_entry->valid = 0; // Will become valid in COMMIT
                 break;
             case COLUMN_VIEWNAME:
-                memset(temp_viewname, 0, sizeof(temp_viewname));
-                memcpy(temp_viewname, request->requestvb->val.string, request->requestvb->val_len);
-                if (find_entry_by_viewname(temp_viewname))
-                {
+	            memset( temp_viewname, 0, sizeof(temp_viewname));
+	            memcpy( temp_viewname, request->requestvb->val.string, request->requestvb->val_len); 
+                if (find_entry_by_viewname(temp_viewname)) {
                     netsnmp_set_request_error(reqinfo, request, SNMP_ERR_BADVALUE);
-                    return SNMP_ERR_NOERROR;
+                    return SNMP_ERR_NOERROR;    
                 }
-
+                
                 break;
             case COLUMN_VIEWTYPE:
                 break;
@@ -73721,46 +82977,40 @@ int viewConfigTable_handler(
                 break;
             case COLUMN_VIEWCONFIGTABLEROWSTATUS:
                 int rowstatus = *request->requestvb->val.integer;
-
-                if (rowstatus == RS_CREATEANDGO || rowstatus == RS_CREATEANDWAIT)
-                {
+                
+                if (rowstatus == RS_CREATEANDGO || rowstatus == RS_CREATEANDWAIT) {
                     // Create a new entry
-                    // snmp_log(LOG_INFO, "ipSrcTable_createEntry 1\n");
+                    //snmp_log(LOG_INFO, "ipSrcTable_createEntry 1\n");
                     table_entry = viewConfigTable_createEntry();
-                    if (!table_entry)
-                    {
+                    if (!table_entry) {
                         netsnmp_set_request_error(reqinfo, request, SNMP_ERR_NOCREATION);
                         return SNMP_ERR_NOERROR;
                     }
-
+				
                     table_entry->valid = 0; // Will become valid in COMMIT
                     netsnmp_insert_iterator_context(request, table_entry);
                 }
                 break;
             default:
-                netsnmp_set_request_error(reqinfo, request,
-                                          SNMP_ERR_NOTWRITABLE);
+                netsnmp_set_request_error( reqinfo, request,
+                                           SNMP_ERR_NOTWRITABLE );
                 return SNMP_ERR_NOERROR;
             }
         }
         break;
 
     case MODE_SET_FREE:
-        for (request = requests; request; request = request->next)
-        {
+        for (request=requests; request; request=request->next) {
             table_entry = (struct viewConfigTable_entry *)
-                netsnmp_extract_iterator_context(request);
-            table_info = netsnmp_extract_table_info(request);
-
-            switch (table_info->colnum)
-            {
+                              netsnmp_extract_iterator_context(request);
+            table_info  =     netsnmp_extract_table_info(      request);
+    
+            switch (table_info->colnum) {
             case COLUMN_VIEWCONFIGTABLEROWSTATUS:
-                switch (*request->requestvb->val.integer)
-                {
+                switch (*request->requestvb->val.integer) {
                 case RS_CREATEANDGO:
                 case RS_CREATEANDWAIT:
-                    if (table_entry && !table_entry->valid)
-                    {
+                    if (table_entry && !table_entry->valid) {
                         viewConfigTable_removeEntry(table_entry);
                     }
                 }
@@ -73769,51 +83019,45 @@ int viewConfigTable_handler(
         break;
 
     case MODE_SET_ACTION:
-        for (request = requests; request; request = request->next)
-        {
+        for (request=requests; request; request=request->next) {
             table_entry = (struct viewConfigTable_entry *)
-                netsnmp_extract_iterator_context(request);
-            table_info = netsnmp_extract_table_info(request);
-
-            switch (table_info->colnum)
-            {
+                              netsnmp_extract_iterator_context(request);
+            table_info  =     netsnmp_extract_table_info(      request);
+    
+            switch (table_info->colnum) {
             case COLUMN_VIEWCONFIGINDEX:
-                table_entry->viewConfigIndex = *request->requestvb->val.integer;
+                table_entry->viewConfigIndex     = *request->requestvb->val.integer;
                 break;
             case COLUMN_VIEWNAME:
-                if (request->requestvb->val_len < 20)
-                {
-                    memset(table_entry->viewName, 0,
-                           sizeof(table_entry->viewName));
-                    memcpy(table_entry->viewName,
-                           request->requestvb->val.string,
-                           request->requestvb->val_len);
+                if (request->requestvb->val_len < 20) {
+                    memset( table_entry->viewName, 0,
+                            sizeof(table_entry->viewName));
+                    memcpy( table_entry->viewName,
+                            request->requestvb->val.string,
+                            request->requestvb->val_len);
                     table_entry->viewName_len =
-                        request->requestvb->val_len;
+                            request->requestvb->val_len;
                 }
-                else
-                {
+                else {
                     table_entry->viewName[0] = '\0';
-                    table_entry->viewName_len = 0;
+                    table_entry->viewName_len = 0;                    
                 }
                 break;
             case COLUMN_VIEWTYPE:
-                table_entry->viewType = *request->requestvb->val.integer;
+                table_entry->viewType     = *request->requestvb->val.integer;
                 break;
             case COLUMN_VIEWOID:
-                if (request->requestvb->val_len < 100)
-                {
-                    memset(table_entry->viewOID, 0,
-                           sizeof(table_entry->viewOID));
-                    memcpy(table_entry->viewOID,
-                           request->requestvb->val.string,
-                           request->requestvb->val_len);
+                if (request->requestvb->val_len < 100) {
+                    memset( table_entry->viewOID, 0,
+                            sizeof(table_entry->viewOID));
+                    memcpy( table_entry->viewOID,
+                            request->requestvb->val.string,
+                            request->requestvb->val_len);
                     table_entry->viewOID_len =
-                        request->requestvb->val_len;
+                            request->requestvb->val_len;
                 }
-                else
-                {
-                    table_entry->viewOID[0] = '\0';
+                else {
+                    table_entry->viewOID[0] = '\0';    
                     table_entry->viewOID_len = 0;
                 }
                 break;
@@ -73823,37 +83067,32 @@ int viewConfigTable_handler(
         break;
 
     case MODE_SET_UNDO:
-        for (request = requests; request; request = request->next)
-        {
+        for (request=requests; request; request=request->next) {
             table_entry = (struct viewConfigTable_entry *)
-                netsnmp_extract_iterator_context(request);
-            table_info = netsnmp_extract_table_info(request);
-
-            if (table_info->colnum == COLUMN_VIEWCONFIGTABLEROWSTATUS)
-            {
-                if (!table_entry->valid)
-                {
+                              netsnmp_extract_iterator_context(request);
+            table_info  =     netsnmp_extract_table_info(      request);
+        
+            if (table_info->colnum == COLUMN_VIEWCONFIGTABLEROWSTATUS) {
+                if (!table_entry->valid) {
                     viewConfigTable_removeEntry(table_entry);
                 }
             }
         }
         break;
 
-    case MODE_SET_COMMIT:
-        for (request = requests; request; request = request->next)
-        {
-            table_entry = (struct viewConfigTable_entry *)
-                netsnmp_extract_iterator_context(request);
-            table_info = netsnmp_extract_table_info(request);
 
+    case MODE_SET_COMMIT:
+        for (request=requests; request; request=request->next) {
+            table_entry = (struct viewConfigTable_entry *)
+                              netsnmp_extract_iterator_context(request);
+            table_info  =     netsnmp_extract_table_info(      request);
+            
             if (!table_info || !request->requestvb || !request->requestvb->val.integer)
                 continue;
-
-            switch (table_info->colnum)
-            {
+        
+            switch (table_info->colnum) {
             case COLUMN_VIEWCONFIGTABLEROWSTATUS:
-                switch (*request->requestvb->val.integer)
-                {
+                switch (*request->requestvb->val.integer) {
                 case RS_CREATEANDGO:
                     table_entry->valid = 1;
                     table_entry->viewConfigTableRowStatus = RS_ACTIVE;
@@ -73862,15 +83101,15 @@ int viewConfigTable_handler(
                     table_entry->valid = 1;
                     table_entry->viewConfigTableRowStatus = RS_NOTINSERVICE;
                     break;
-
+	    
                 case RS_ACTIVE:
                     table_entry->viewConfigTableRowStatus = RS_ACTIVE;
                     break;
-
+	    
                 case RS_NOTINSERVICE:
                     table_entry->viewConfigTableRowStatus = RS_NOTINSERVICE;
                     break;
-
+	    
                 case RS_DESTROY:
                     viewConfigTable_removeEntry(table_entry);
                     break;
@@ -73884,39 +83123,35 @@ int viewConfigTable_handler(
     return SNMP_ERR_NOERROR;
 }
 
-void save_viewConfigTable(void)
-{
-
+void save_viewConfigTable(void) {
+    MYSQL mysql;
     char query[256];
-
-    if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", NULL, 3306, NULL, 0))
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
     {
-        return;
+         return;
     }
-
+    mysql_query(&mysql, "use smart_db;");
+    
     struct viewConfigTable_entry *entry = viewConfigTable_head;
-    while (entry != NULL)
-    {
-        if (entry->valid)
-        {
+    while (entry != NULL) {
+        if (entry->valid) {
             snprintf(query, sizeof(query),
-                     "UPDATE snmpv3_view SET name = '%s', type = %d, oid = '%s' WHERE id=%ld",
-                     entry->viewName, entry->viewType, entry->viewOID, entry->viewConfigIndex);
-            if (mysql_query(&mysql, query))
-            {
-
-                return;
-            }
+                 "UPDATE snmpv3_view SET name = '%s', type = %d, oid = '%s' WHERE id=%ld",
+                 entry->viewName, entry->viewType, entry->viewOID, entry->viewConfigIndex);                                        
+            if (mysql_query(&mysql, query)) {
+               mysql_close(&mysql); 
+               return;
+            } 
         }
-
+        
         entry = entry->next;
     }
+    mysql_close(&mysql);
 }
-
 // Typical data structure for a row entry
-struct userConfigTable_entry
-{
-    // Column values
+struct userConfigTable_entry {
+    // Column values  
     long userConfigIndex;
     char usmUser[50];
     size_t usmUser_len;
@@ -73933,111 +83168,109 @@ struct userConfigTable_entry
     long userConfigTableRowStatus;
     int created_in_commit; // Add this field to track creation status
     // Illustrate using a simple linked list
-    int valid;
+    int   valid;
     struct userConfigTable_entry *next;
 };
 
-struct userConfigTable_entry *userConfigTable_head;
+struct userConfigTable_entry  *userConfigTable_head;
 
-// Initialize the viewConfigTable table by defining its contents and how it's structured
-void initialize_table_userConfigTable(void)
+//Initialize the viewConfigTable table by defining its contents and how it's structured 
+void
+initialize_table_userConfigTable(void)
 {
-    const oid userConfigTable_oid[] = {1, 3, 6, 1, 4, 1, 38714, 1, 5, 4, 1};
-    const size_t userConfigTable_oid_len = OID_LENGTH(userConfigTable_oid);
-
-    netsnmp_handler_registration *reg;
-    netsnmp_iterator_info *iinfo;
+    const oid userConfigTable_oid[] = {1,3,6,1,4,1,38714,1,5,4,1};
+    const size_t userConfigTable_oid_len   = OID_LENGTH(userConfigTable_oid);
+    
+    netsnmp_handler_registration    *reg;
+    netsnmp_iterator_info           *iinfo;
     netsnmp_table_registration_info *table_info;
-
-    //DEBUGMSGTL(("output8ch", "initializing table userConfigTable\n"));
-
+    
+    DEBUGMSGTL(("input8ch", "initializing table userConfigTable\n"));
+    
     reg = netsnmp_create_handler_registration(
-        "userConfigTable", userConfigTable_handler,
-        userConfigTable_oid, userConfigTable_oid_len,
-        HANDLER_CAN_RWRITE);
+              "userConfigTable",     userConfigTable_handler,
+              userConfigTable_oid, userConfigTable_oid_len,
+              HANDLER_CAN_RWRITE
+              );
 
-    table_info = SNMP_MALLOC_TYPEDEF(netsnmp_table_registration_info);
+    table_info = SNMP_MALLOC_TYPEDEF( netsnmp_table_registration_info );
     netsnmp_table_helper_add_indexes(table_info,
-                                     ASN_INTEGER, // index: userConfigIndex
-                                     0);
+                           ASN_INTEGER,  // index: userConfigIndex  
+                           0);
     table_info->min_column = COLUMN_USERCONFIGINDEX;
     table_info->max_column = COLUMN_USERCONFIGTABLEROWSTATUS;
-
-    iinfo = SNMP_MALLOC_TYPEDEF(netsnmp_iterator_info);
+    
+    iinfo = SNMP_MALLOC_TYPEDEF( netsnmp_iterator_info );
     iinfo->get_first_data_point = userConfigTable_get_first_data_point;
-    iinfo->get_next_data_point = userConfigTable_get_next_data_point;
-    iinfo->table_reginfo = table_info;
+    iinfo->get_next_data_point  = userConfigTable_get_next_data_point;
+    iinfo->table_reginfo        = table_info;
+    
+    netsnmp_register_table_iterator( reg, iinfo );
 
-    netsnmp_register_table_iterator(reg, iinfo);
-
-    // Initialise the contents of the table here
-    // Populate the table with rows
-    //DEBUGMSGTL(("output8ch", "populate_userConfigTable starting\n"));
+    // Initialise the contents of the table here  
+    // Populate the table with rows 
+    DEBUGMSGTL(("input8ch", "populate_userConfigTable starting\n"));      
     populate_userConfigTable();
 }
 
-void free_userConfigTable_list()
-{
+void 
+free_userConfigTable_list() {
     struct userConfigTable_entry *entry = userConfigTable_head;
-    while (entry != NULL)
-    {
+    while (entry != NULL) {
         struct userConfigTable_entry *temp = entry;
         entry = entry->next;
-        SNMP_FREE(temp); // You may also use free(temp) if SNMP_FREE is not defined
+        SNMP_FREE(temp);  // You may also use free(temp) if SNMP_FREE is not defined
     }
     userConfigTable_head = NULL;
 }
 
-void populate_userConfigTable()
-{
-
+void 
+populate_userConfigTable() {
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
     struct userConfigTable_entry *entry = NULL;
-
-    // snmp_log(LOG_INFO, "populate_userConfigTable: Starting population process.\n");
+    
+    //snmp_log(LOG_INFO, "populate_userConfigTable: Starting population process.\n");
 
     // Step 1: Clear existing entries
-    // snmp_log(LOG_INFO, "populate_userConfigTable: Clearing existing entries.\n");
+    //snmp_log(LOG_INFO, "populate_userConfigTable: Clearing existing entries.\n");
     free_userConfigTable_list();
 
-    if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", NULL, 3306, NULL, 0))
-    {
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", NULL, 3306, NULL, 0)) {
         snmp_log(LOG_ERR, "populate_userConfigTable: Failed to connect to MySQL: %s\n", mysql_error(&mysql));
         return;
     }
-
+    
     snmp_log(LOG_INFO, "populate_userConfigTable: Connected to MySQL successfully.\n");
 
-    if (mysql_query(&mysql, "USE smart_db;"))
-    {
+    if (mysql_query(&mysql, "USE smart_db;")) {
         snmp_log(LOG_ERR, "populate_userConfigTable: Failed to select database: %s\n", mysql_error(&mysql));
-
+        mysql_close(&mysql);
         return;
     }
 
-    if (mysql_query(&mysql, "SELECT * FROM snmpv3_user;"))
-    {
+    if (mysql_query(&mysql, "SELECT * FROM snmpv3_user;")) {
         snmp_log(LOG_ERR, "populate_userConfigTable: Failed to execute query: %s\n", mysql_error(&mysql));
-
+        mysql_close(&mysql);
         return;
     }
 
     res = mysql_store_result(&mysql);
-    if (res == NULL)
-    {
+    if (res == NULL) {
         snmp_log(LOG_ERR, "populate_userConfigTable: Failed to store result: %s\n", mysql_error(&mysql));
-
+        mysql_close(&mysql);
         return;
     }
 
     snmp_log(LOG_INFO, "populate_userConfigTable: Processing rows from snmpv3_user table.\n");
 
     // Process rows and populate the table
-    while ((row = mysql_fetch_row(res)) != NULL)
-    {
+    while ((row = mysql_fetch_row(res)) != NULL) {
         entry = SNMP_MALLOC_TYPEDEF(struct userConfigTable_entry);
-        if (entry == NULL)
-        {
-            // snmp_log(LOG_ERR, "populate_userConfigTable: Memory allocation failed for new entry.\n");
+        if (entry == NULL) {
+            //snmp_log(LOG_ERR, "populate_userConfigTable: Memory allocation failed for new entry.\n");
             break;
         }
 
@@ -74061,52 +83294,45 @@ void populate_userConfigTable()
         entry->next = userConfigTable_head;
         userConfigTable_head = entry;
 
-        // snmp_log(LOG_INFO, "populate_userConfigTable: Added entry with userConfigIndex=%ld, usmUser=%s\n",
-        //          entry->userConfigIndex, entry->usmUser);
+        //snmp_log(LOG_INFO, "populate_userConfigTable: Added entry with userConfigIndex=%ld, usmUser=%s\n",
+        //         entry->userConfigIndex, entry->usmUser);
 
-        // entry = NULL; // Reset entry for next iteration
+        //entry = NULL; // Reset entry for next iteration
     }
 
     mysql_free_result(res);
+    mysql_close(&mysql);
 
-    // snmp_log(LOG_INFO, "populate_userConfigTable: Finished populating userConfigTable.\n");
+    //snmp_log(LOG_INFO, "populate_userConfigTable: Finished populating userConfigTable.\n");
 }
 
 // Check for existing usmUser
-struct userConfigTable_entry *find_entry_by_username(const char *usmUser)
-{
+struct userConfigTable_entry *find_entry_by_username(const char *usmUser) {
     struct userConfigTable_entry *entry = userConfigTable_head;
-    while (entry)
-    {
-        if (strcmp(entry->usmUser, usmUser) == 0)
-            return entry;
+    while (entry) {
+        if (strcmp(entry->usmUser, usmUser) == 0) return entry;
         entry = entry->next;
     }
     return NULL;
 }
 
 // Check for existing ipIndex
-struct userConfigTable_entry *find_entry_by_usm_index(int userConfigIndex)
-{
+struct userConfigTable_entry *find_entry_by_usm_index(int userConfigIndex) {
     struct userConfigTable_entry *entry = userConfigTable_head;
-    while (entry)
-    {
-        if (entry->userConfigIndex == userConfigIndex)
-            return entry;
+    while (entry) {
+        if (entry->userConfigIndex == userConfigIndex) return entry;
         entry = entry->next;
     }
     return NULL;
 }
 
-int get_next_available_user_id(void)
-{
+
+int get_next_available_user_id(void) {
     int max_id = 0;
     struct userConfigTable_entry *entry = userConfigTable_head;
 
-    for (entry = userConfigTable_head; entry != NULL; entry = entry->next)
-    {
-        if (entry->userConfigIndex > max_id)
-        {
+    for (entry = userConfigTable_head; entry != NULL; entry = entry->next) {
+        if (entry->userConfigIndex > max_id) {
             max_id = entry->userConfigIndex;
         }
     }
@@ -74114,33 +83340,34 @@ int get_next_available_user_id(void)
 }
 
 struct userConfigTable_entry *
-userConfigTable_createEntry()
-{
-
+userConfigTable_createEntry() {
+    
     struct userConfigTable_entry *entry = calloc(1, sizeof(struct userConfigTable_entry));
-    if (!entry)
-        return NULL;
-
+    if (!entry) return NULL;
+    
     entry->userConfigIndex = get_next_available_user_id();
-    // entry->userConfigIndex = userConfigIndex;
+    //entry->userConfigIndex = userConfigIndex;
     entry->usmUser[0] = '\0';
     entry->usmUser_len = 0;
-
+    
     entry->accessControl = 0;
     entry->authAlgorithm = 0;
-
+    
     entry->authPassword[0] = '\0';
     entry->authPassword_len = 0;
+    
 
     entry->privacyAlgorithm = 0;
-
+    
     entry->privacyPassword[0] = '\0';
     entry->privacyPassword_len = 0;
+    
 
     entry->securityLevel = 0;
-
+    
     entry->viewArray[0] = '\0';
     entry->viewArray_len = 0;
+    
 
     entry->userConfigTableRowStatus = RS_NOTINSERVICE;
     entry->valid = 0;
@@ -74148,82 +83375,83 @@ userConfigTable_createEntry()
     // Insert at head of list
     entry->next = userConfigTable_head;
     userConfigTable_head = entry;
-
-    if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", NULL, 3306, NULL, 0))
-    {
+    
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+    
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0)) {
         return NULL;
     }
 
-    if (mysql_query(&mysql, "SELECT COUNT(*) FROM snmpv3_user"))
-    {
+    mysql_query(&mysql, "use smart_db;");
+    
+    if (mysql_query(&mysql, "SELECT COUNT(*) FROM snmpv3_user")) {
         return NULL;
     }
     res = mysql_store_result(&mysql);
     int count = 0;
-
-    if ((row = mysql_fetch_row(res)))
-    {
+    
+    if ((row = mysql_fetch_row(res))) {
         count = atoi(row[0]);
     }
     mysql_free_result(res);
-
-    if (count < 10)
-    {
+    
+    if (count < 10) {
         char query[300];
         snprintf(query, sizeof(query),
-                 "INSERT INTO snmpv3_user (id, user_name, acl, auth, auth_pass, priv, priv_pass, level, views) \
+                        "INSERT INTO snmpv3_user (id, user_name, acl, auth, auth_pass, priv, priv_pass, level, views) \
                         VALUES (%ld, '%s', %ld, %ld, '%s', %ld, '%s', %ld, '%s')",
-                 entry->userConfigIndex,
-                 entry->usmUser,
-                 entry->accessControl,
-                 entry->authAlgorithm,
-                 entry->authPassword,
-                 entry->privacyAlgorithm,
-                 entry->privacyPassword,
-                 entry->securityLevel,
-                 entry->viewArray);
-        if (mysql_query(&mysql, query))
-        {
-
-            return NULL;
-        }
-
+                        entry->userConfigIndex,
+                        entry->usmUser,
+                        entry->accessControl,
+                        entry->authAlgorithm,
+                        entry->authPassword,
+                        entry->privacyAlgorithm,
+                        entry->privacyPassword,
+                        entry->securityLevel,
+                        entry->viewArray);
+        if (mysql_query(&mysql, query)) {
+           mysql_close(&mysql); 
+           return NULL;
+        } 
+        mysql_close(&mysql);
         return entry;
     }
     return NULL;
 }
 
 struct userConfigTable_entry *
-userConfigTable_createEntryByIndex(int Index)
-{
-    if (find_entry_by_usm_index(Index))
-        return NULL; // Enforce unique index
-
+userConfigTable_createEntryByIndex(int Index) {
+    if (find_entry_by_usm_index(Index)) return NULL;  // Enforce unique index
+    
     snmp_log(LOG_INFO, "userConfigTable_createEntryByIndex\n");
-
+    
     struct userConfigTable_entry *entry = calloc(1, sizeof(struct userConfigTable_entry));
-    if (!entry)
-        return NULL;
-
+    if (!entry) return NULL;
+    
     entry->userConfigIndex = Index;
     entry->usmUser[0] = '\0';
     entry->usmUser_len = 0;
-
+    
     entry->accessControl = 0;
     entry->authAlgorithm = 0;
-
+    
     entry->authPassword[0] = '\0';
     entry->authPassword_len = 0;
-
+    
     entry->privacyAlgorithm = 0;
-
+    
     entry->privacyPassword[0] = '\0';
     entry->privacyPassword_len = 0;
+    
 
     entry->securityLevel = 0;
-
+    
     entry->viewArray[0] = '\0';
     entry->viewArray_len = 0;
+    
 
     entry->userConfigTableRowStatus = RS_NOTINSERVICE;
     entry->valid = 0;
@@ -74231,303 +83459,284 @@ userConfigTable_createEntryByIndex(int Index)
     // Insert at head of list
     entry->next = userConfigTable_head;
     userConfigTable_head = entry;
-
-    if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", NULL, 3306, NULL, 0))
-    {
+    
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+    
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0)) {
         return NULL;
     }
 
-    if (mysql_query(&mysql, "SELECT COUNT(*) FROM snmpv3_user"))
-    {
+    mysql_query(&mysql, "use smart_db;");
+    
+    if (mysql_query(&mysql, "SELECT COUNT(*) FROM snmpv3_user")) {
         return NULL;
     }
-
+    
     res = mysql_store_result(&mysql);
     int count = 0;
-
-    if ((row = mysql_fetch_row(res)))
-    {
+    
+    if ((row = mysql_fetch_row(res))) {
         count = atoi(row[0]);
     }
     mysql_free_result(res);
     snmp_log(LOG_INFO, "userConfigTable_createEntryByIndex\n");
-
-    if (count < 10)
-    {
+    
+    if (count < 10) {
         char query[300];
         snprintf(query, sizeof(query),
-                 "INSERT INTO snmpv3_user (id, user_name, acl, auth, auth_pass, priv, priv_pass, level, views) \
+                        "INSERT INTO snmpv3_user (id, user_name, acl, auth, auth_pass, priv, priv_pass, level, views) \
                         VALUES (%ld, '%s', %ld, %ld, '%s', %ld, '%s', %ld, '%s')",
-                 entry->userConfigIndex,
-                 entry->usmUser,
-                 entry->accessControl,
-                 entry->authAlgorithm,
-                 entry->authPassword,
-                 entry->privacyAlgorithm,
-                 entry->privacyPassword,
-                 entry->securityLevel,
-                 entry->viewArray);
-        if (mysql_query(&mysql, query))
-        {
-
-            return NULL;
-        }
-
+                        entry->userConfigIndex,
+                        entry->usmUser,
+                        entry->accessControl,
+                        entry->authAlgorithm,
+                        entry->authPassword,
+                        entry->privacyAlgorithm,
+                        entry->privacyPassword,
+                        entry->securityLevel,
+                        entry->viewArray);
+        if (mysql_query(&mysql, query)) {
+           mysql_close(&mysql); 
+           return NULL;
+        } 
+        mysql_close(&mysql);
         return entry;
     }
     return NULL;
 }
 
-// remove a row from the table
-void userConfigTable_removeEntry(struct userConfigTable_entry *entry)
-{
+// remove a row from the table 
+void
+userConfigTable_removeEntry( struct userConfigTable_entry *entry ) {
     struct userConfigTable_entry *ptr, *prev;
 
     if (!entry)
-        return; // Nothing to remove
+        return;    // Nothing to remove 
 
-    for (ptr = userConfigTable_head, prev = NULL;
-         ptr != NULL;
-         prev = ptr, ptr = ptr->next)
-    {
-        if (ptr == entry)
+    for ( ptr  = userConfigTable_head, prev = NULL;
+          ptr != NULL;
+          prev = ptr, ptr = ptr->next ) {
+        if ( ptr == entry )
             break;
     }
-    if (!ptr)
-        return; // Can't find it
-
-    if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", NULL, 3306, NULL, 0))
+    if ( !ptr )
+        return;    // Can't find it
+    
+    MYSQL mysql;
+    
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
     {
-        return;
+         return;
     }
-
+    mysql_query(&mysql, "use smart_db;");
+    
     char sql[100];
-    snprintf(sql, sizeof(sql), "DELETE FROM snmpv3_user WHERE id=%ld", entry->userConfigIndex);
+    snprintf(sql, sizeof(sql),  "DELETE FROM snmpv3_user WHERE id=%ld", entry->userConfigIndex);
     mysql_query(&mysql, sql);
+    mysql_close(&mysql);
 
-    if (prev == NULL)
+    if ( prev == NULL )
         userConfigTable_head = ptr->next;
     else
         prev->next = ptr->next;
 
-    SNMP_FREE(entry); // XXX - release any other internal resources
+    SNMP_FREE( entry );   // XXX - release any other internal resources
 }
 
-// Example iterator hook routines - using 'get_next' to do most of the work
+
+// Example iterator hook routines - using 'get_next' to do most of the work 
 netsnmp_variable_list *
 userConfigTable_get_first_data_point(void **my_loop_context,
-                                     void **my_data_context,
-                                     netsnmp_variable_list *put_index_data,
-                                     netsnmp_iterator_info *mydata)
+                          void **my_data_context,
+                          netsnmp_variable_list *put_index_data,
+                          netsnmp_iterator_info *mydata)
 {
     populate_userConfigTable();
     *my_loop_context = userConfigTable_head;
     return userConfigTable_get_next_data_point(my_loop_context, my_data_context,
-                                               put_index_data, mydata);
+                                    put_index_data,  mydata );
 }
 
 netsnmp_variable_list *
 userConfigTable_get_next_data_point(void **my_loop_context,
-                                    void **my_data_context,
-                                    netsnmp_variable_list *put_index_data,
-                                    netsnmp_iterator_info *mydata)
+                          void **my_data_context,
+                          netsnmp_variable_list *put_index_data,
+                          netsnmp_iterator_info *mydata)
 {
     struct userConfigTable_entry *entry = (struct userConfigTable_entry *)*my_loop_context;
     netsnmp_variable_list *idx = put_index_data;
-
-    while (entry && entry->valid == 0)
-    {
+    
+    while (entry && entry->valid == 0) {
         entry = entry->next;
     }
 
-    if (entry)
-    {
-        snmp_set_var_typed_integer(idx, ASN_INTEGER, entry->userConfigIndex);
+    if ( entry ) {
+        snmp_set_var_typed_integer( idx, ASN_INTEGER, entry->userConfigIndex );
         idx = idx->next_variable;
         *my_data_context = (void *)entry;
         *my_loop_context = (void *)entry->next;
         return put_index_data;
-    }
+    } 
     return NULL;
 }
 
 // handles requests for the userConfigTable table
-int userConfigTable_handler(
-    netsnmp_mib_handler *handler,
-    netsnmp_handler_registration *reginfo,
-    netsnmp_agent_request_info *reqinfo,
-    netsnmp_request_info *requests)
-{
+int
+userConfigTable_handler(
+    netsnmp_mib_handler               *handler,
+    netsnmp_handler_registration      *reginfo,
+    netsnmp_agent_request_info        *reqinfo,
+    netsnmp_request_info              *requests) {
 
-    netsnmp_request_info *request;
+    netsnmp_request_info       *request;
     netsnmp_table_request_info *table_info;
-    struct userConfigTable_entry *table_entry;
-    struct userConfigTable_entry *table_row;
+    struct userConfigTable_entry          *table_entry;
+    struct userConfigTable_entry   *table_row;
     int ret;
-
+    
     static char temp_user[50];
     static int temp_index = -1;
-    switch (reqinfo->mode)
-    {
-        // Read-support (also covers GetNext requests)
-    case MODE_GET:
-        for (request = requests; request; request = request->next)
-        {
-            table_entry = (struct userConfigTable_entry *)
-                netsnmp_extract_iterator_context(request);
-            table_info = netsnmp_extract_table_info(request);
 
-            switch (table_info->colnum)
-            {
+    switch (reqinfo->mode) {
+         // Read-support (also covers GetNext requests)
+    case MODE_GET:
+        for (request=requests; request; request=request->next) {
+            table_entry = (struct userConfigTable_entry *)
+                              netsnmp_extract_iterator_context(request);
+            table_info  =     netsnmp_extract_table_info(      request);
+    
+            switch (table_info->colnum) {
             case COLUMN_USERCONFIGINDEX:
-                if (!table_entry)
-                {
+                if ( !table_entry ) {
                     netsnmp_set_request_error(reqinfo, request,
                                               SNMP_NOSUCHINSTANCE);
                     continue;
                 }
                 snmp_set_var_typed_value(request->requestvb, ASN_INTEGER,
-                                         (u_char *)&table_entry->userConfigIndex,
-                                         sizeof(table_entry->userConfigIndex));
+                                 (u_char*)&table_entry->userConfigIndex,
+                                 sizeof(table_entry->userConfigIndex));                            
                 break;
             case COLUMN_USMUSER:
-                if (!table_entry)
-                {
+                if ( !table_entry ) {
                     netsnmp_set_request_error(reqinfo, request,
                                               SNMP_NOSUCHINSTANCE);
                     continue;
                 }
-                if (table_entry->usmUser_len == 0 || !table_entry->usmUser)
-                {
+                if (table_entry->usmUser_len == 0 || !table_entry->usmUser) {
                     // Send an empty string to SNMP client
                     static const char empty_str[] = "";
                     snmp_set_var_typed_value(request->requestvb, ASN_OCTET_STR,
                                              (const u_char *)empty_str, 0);
-                }
-                else
-                {
+                } else {
                     snmp_set_var_typed_value(request->requestvb, ASN_OCTET_STR,
                                              table_entry->usmUser,
                                              table_entry->usmUser_len);
                 }
                 break;
             case COLUMN_ACCESSCONTROL:
-                if (!table_entry)
-                {
+                if ( !table_entry ) {
                     netsnmp_set_request_error(reqinfo, request,
                                               SNMP_NOSUCHINSTANCE);
                     continue;
                 }
                 snmp_set_var_typed_value(request->requestvb, ASN_INTEGER,
-                                         (u_char *)&table_entry->accessControl,
-                                         sizeof(table_entry->accessControl));
+                                 (u_char*)&table_entry->accessControl,
+                                 sizeof(table_entry->accessControl));                            
                 break;
             case COLUMN_SECURITYLEVEL:
-                if (!table_entry)
-                {
+                if ( !table_entry ) {
                     netsnmp_set_request_error(reqinfo, request,
                                               SNMP_NOSUCHINSTANCE);
                     continue;
                 }
                 snmp_set_var_typed_value(request->requestvb, ASN_INTEGER,
-                                         (u_char *)&table_entry->securityLevel,
-                                         sizeof(table_entry->securityLevel));
+                                 (u_char*)&table_entry->securityLevel,
+                                 sizeof(table_entry->securityLevel));                             
                 break;
             case COLUMN_AUTHALGORITHM:
-                if (!table_entry)
-                {
+                if ( !table_entry ) {
                     netsnmp_set_request_error(reqinfo, request,
                                               SNMP_NOSUCHINSTANCE);
                     continue;
                 }
                 snmp_set_var_typed_value(request->requestvb, ASN_INTEGER,
-                                         (u_char *)&table_entry->authAlgorithm,
-                                         sizeof(table_entry->authAlgorithm));
+                                 (u_char*)&table_entry->authAlgorithm,
+                                 sizeof(table_entry->authAlgorithm));                             
                 break;
             case COLUMN_AUTHPASSWORD:
-                if (!table_entry)
-                {
+                if ( !table_entry ) {
                     netsnmp_set_request_error(reqinfo, request,
                                               SNMP_NOSUCHINSTANCE);
                     continue;
                 }
-                if (table_entry->authPassword_len == 0 || !table_entry->authPassword)
-                {
+                if (table_entry->authPassword_len == 0 || !table_entry->authPassword) {
                     // Send an empty string to SNMP client
                     static const char empty_str[] = "";
                     snmp_set_var_typed_value(request->requestvb, ASN_OCTET_STR,
                                              (const u_char *)empty_str, 0);
-                }
-                else
-                {
+                } else {
                     snmp_set_var_typed_value(request->requestvb, ASN_OCTET_STR,
                                              table_entry->authPassword,
                                              table_entry->authPassword_len);
                 }
                 break;
             case COLUMN_PRIVACYALGORITHM:
-                if (!table_entry)
-                {
+                if ( !table_entry ) {
                     netsnmp_set_request_error(reqinfo, request,
                                               SNMP_NOSUCHINSTANCE);
                     continue;
                 }
                 snmp_set_var_typed_value(request->requestvb, ASN_INTEGER,
-                                         (u_char *)&table_entry->privacyAlgorithm,
-                                         sizeof(table_entry->privacyAlgorithm));
+                                 (u_char*)&table_entry->privacyAlgorithm,
+                                 sizeof(table_entry->privacyAlgorithm));                             
                 break;
             case COLUMN_PRIVACYPASSWORD:
-                if (!table_entry)
-                {
+                if ( !table_entry ) {
                     netsnmp_set_request_error(reqinfo, request,
                                               SNMP_NOSUCHINSTANCE);
                     continue;
                 }
-                if (table_entry->privacyPassword_len == 0 || !table_entry->privacyPassword)
-                {
+                if (table_entry->privacyPassword_len == 0 || !table_entry->privacyPassword) {
                     // Send an empty string to SNMP client
                     static const char empty_str[] = "";
                     snmp_set_var_typed_value(request->requestvb, ASN_OCTET_STR,
                                              (const u_char *)empty_str, 0);
-                }
-                else
-                {
+                } else {
                     snmp_set_var_typed_value(request->requestvb, ASN_OCTET_STR,
                                              table_entry->privacyPassword,
                                              table_entry->privacyPassword_len);
                 }
                 break;
             case COLUMN_VIEWARRAY:
-                if (!table_entry)
-                {
+                if ( !table_entry ) {
                     netsnmp_set_request_error(reqinfo, request,
                                               SNMP_NOSUCHINSTANCE);
                     continue;
                 }
-                if (table_entry->viewArray_len == 0 || !table_entry->viewArray)
-                {
+                if (table_entry->viewArray_len == 0 || !table_entry->viewArray) {
                     // Send an empty string to SNMP client
                     static const char empty_str[] = "";
                     snmp_set_var_typed_value(request->requestvb, ASN_OCTET_STR,
                                              (const u_char *)empty_str, 0);
-                }
-                else
-                {
+                } else {
                     snmp_set_var_typed_value(request->requestvb, ASN_OCTET_STR,
                                              table_entry->viewArray,
                                              table_entry->viewArray_len);
                 }
                 break;
             case COLUMN_USERCONFIGTABLEROWSTATUS:
-                if (!table_entry)
-                {
+                if ( !table_entry ) {
                     netsnmp_set_request_error(reqinfo, request,
                                               SNMP_NOSUCHINSTANCE);
                     continue;
                 }
                 snmp_set_var_typed_value(request->requestvb, ASN_INTEGER,
-                                         (u_char *)&table_entry->userConfigTableRowStatus,
-                                         sizeof(table_entry->userConfigTableRowStatus));
+                                 (u_char*)&table_entry->userConfigTableRowStatus,
+                                 sizeof(table_entry->userConfigTableRowStatus));                            
                 break;
             default:
                 netsnmp_set_request_error(reqinfo, request,
@@ -74538,225 +83747,198 @@ int userConfigTable_handler(
         snmp_log(LOG_INFO, "userConfigTable_handler: GET DONE");
         break;
 
-        // Write-support
+         // Write-support
     case MODE_SET_RESERVE1:
-        for (request = requests; request; request = request->next)
-        {
+        for (request=requests; request; request=request->next) {
             table_entry = (struct userConfigTable_entry *)
-                netsnmp_extract_iterator_context(request);
-            table_info = netsnmp_extract_table_info(request);
-
-            switch (table_info->colnum)
-            {
+                              netsnmp_extract_iterator_context(request);
+            table_info  =     netsnmp_extract_table_info(      request);
+    
+            switch (table_info->colnum) {
             case COLUMN_USERCONFIGINDEX:
-                ret = netsnmp_check_vb_int(request->requestvb);
-                if (ret != SNMP_ERR_NOERROR)
-                {
-                    netsnmp_set_request_error(reqinfo, request, ret);
+                ret = netsnmp_check_vb_int( request->requestvb );
+                if ( ret != SNMP_ERR_NOERROR ) {
+                    netsnmp_set_request_error( reqinfo, request, ret );
                     return SNMP_ERR_NOERROR;
                 }
                 break;
             case COLUMN_USMUSER:
                 ret = netsnmp_check_vb_type_and_max_size(
-                    request->requestvb, ASN_OCTET_STR, sizeof(table_entry->usmUser));
-                if (ret != SNMP_ERR_NOERROR)
-                {
-                    netsnmp_set_request_error(reqinfo, request, ret);
+                          request->requestvb, ASN_OCTET_STR, sizeof(table_entry->usmUser));
+                if ( ret != SNMP_ERR_NOERROR ) {
+                    netsnmp_set_request_error( reqinfo, request, ret );
                     return SNMP_ERR_NOERROR;
                 }
                 break;
             case COLUMN_ACCESSCONTROL:
-                ret = netsnmp_check_vb_int(request->requestvb);
-                if (ret != SNMP_ERR_NOERROR)
-                {
-                    netsnmp_set_request_error(reqinfo, request, ret);
+                ret = netsnmp_check_vb_int( request->requestvb );
+                if ( ret != SNMP_ERR_NOERROR ) {
+                    netsnmp_set_request_error( reqinfo, request, ret );
                     return SNMP_ERR_NOERROR;
                 }
                 break;
             case COLUMN_SECURITYLEVEL:
-                ret = netsnmp_check_vb_int(request->requestvb);
-                if (ret != SNMP_ERR_NOERROR)
-                {
-                    netsnmp_set_request_error(reqinfo, request, ret);
+                ret = netsnmp_check_vb_int( request->requestvb );
+                if ( ret != SNMP_ERR_NOERROR ) {
+                    netsnmp_set_request_error( reqinfo, request, ret );
                     return SNMP_ERR_NOERROR;
                 }
                 break;
             case COLUMN_AUTHALGORITHM:
-                ret = netsnmp_check_vb_int(request->requestvb);
-                if (ret != SNMP_ERR_NOERROR)
-                {
-                    netsnmp_set_request_error(reqinfo, request, ret);
+                ret = netsnmp_check_vb_int( request->requestvb );
+                if ( ret != SNMP_ERR_NOERROR ) {
+                    netsnmp_set_request_error( reqinfo, request, ret );
                     return SNMP_ERR_NOERROR;
                 }
                 break;
             case COLUMN_AUTHPASSWORD:
                 ret = netsnmp_check_vb_type_and_max_size(
-                    request->requestvb, ASN_OCTET_STR, sizeof(table_entry->authPassword));
-                if (ret != SNMP_ERR_NOERROR)
-                {
-                    netsnmp_set_request_error(reqinfo, request, ret);
+                          request->requestvb, ASN_OCTET_STR, sizeof(table_entry->authPassword));
+                if ( ret != SNMP_ERR_NOERROR ) {
+                    netsnmp_set_request_error( reqinfo, request, ret );
                     return SNMP_ERR_NOERROR;
                 }
                 break;
             case COLUMN_PRIVACYALGORITHM:
-                ret = netsnmp_check_vb_int(request->requestvb);
-                if (ret != SNMP_ERR_NOERROR)
-                {
-                    netsnmp_set_request_error(reqinfo, request, ret);
+                ret = netsnmp_check_vb_int( request->requestvb );
+                if ( ret != SNMP_ERR_NOERROR ) {
+                    netsnmp_set_request_error( reqinfo, request, ret );
                     return SNMP_ERR_NOERROR;
                 }
                 break;
             case COLUMN_PRIVACYPASSWORD:
                 ret = netsnmp_check_vb_type_and_max_size(
-                    request->requestvb, ASN_OCTET_STR, sizeof(table_entry->privacyPassword));
-                if (ret != SNMP_ERR_NOERROR)
-                {
-                    netsnmp_set_request_error(reqinfo, request, ret);
+                          request->requestvb, ASN_OCTET_STR, sizeof(table_entry->privacyPassword));
+                if ( ret != SNMP_ERR_NOERROR ) {
+                    netsnmp_set_request_error( reqinfo, request, ret );
                     return SNMP_ERR_NOERROR;
                 }
                 break;
             case COLUMN_VIEWARRAY:
                 ret = netsnmp_check_vb_type_and_max_size(
-                    request->requestvb, ASN_OCTET_STR, sizeof(table_entry->viewArray));
-                if (ret != SNMP_ERR_NOERROR)
-                {
-                    netsnmp_set_request_error(reqinfo, request, ret);
+                          request->requestvb, ASN_OCTET_STR, sizeof(table_entry->viewArray));
+                if ( ret != SNMP_ERR_NOERROR ) {
+                    netsnmp_set_request_error( reqinfo, request, ret );
                     return SNMP_ERR_NOERROR;
                 }
                 break;
             case COLUMN_USERCONFIGTABLEROWSTATUS:
                 ret = netsnmp_check_vb_rowstatus(request->requestvb,
-                                                 (table_entry ? RS_ACTIVE : RS_NONEXISTENT));
-                if (ret != SNMP_ERR_NOERROR)
-                {
-                    netsnmp_set_request_error(reqinfo, request, ret);
+                         (table_entry ? RS_ACTIVE : RS_NONEXISTENT ));
+                if ( ret != SNMP_ERR_NOERROR ) {
+                    netsnmp_set_request_error( reqinfo, request, ret );
                     return SNMP_ERR_NOERROR;
                 }
                 break;
             default:
-                netsnmp_set_request_error(reqinfo, request,
-                                          SNMP_ERR_NOTWRITABLE);
+                netsnmp_set_request_error( reqinfo, request,
+                                           SNMP_ERR_NOTWRITABLE );
                 return SNMP_ERR_NOERROR;
             }
         }
         break;
-
+        
     case MODE_SET_RESERVE2:
-        for (request = requests; request; request = request->next)
-        {
+        for (request = requests; request; request = request->next) {
             table_info = netsnmp_extract_table_info(request);
             table_entry = (struct userConfigTable_entry *)
-                netsnmp_extract_iterator_context(request);
-            switch (table_info->colnum)
-            {
+                              netsnmp_extract_iterator_context(request);
+            switch (table_info->colnum) {
             case COLUMN_USERCONFIGINDEX:
-                // snmp_log(LOG_INFO, "COLUMN_USERCONFIGINDEX\n");
-                // table_entry = userConfigTable_createEntryByIndex(*request->requestvb->val.integer);
-                // if (!table_entry) {
-                //     netsnmp_set_request_error(reqinfo, request, SNMP_ERR_NOCREATION);
-                //     return SNMP_ERR_NOERROR;
-                // }
-                // table_entry->created_in_commit = 1;
-                // table_entry->valid = 0; // Will become valid in COMMIT
-
+                //snmp_log(LOG_INFO, "COLUMN_USERCONFIGINDEX\n");
+                //table_entry = userConfigTable_createEntryByIndex(*request->requestvb->val.integer);
+                //if (!table_entry) {
+                //    netsnmp_set_request_error(reqinfo, request, SNMP_ERR_NOCREATION);
+                //    return SNMP_ERR_NOERROR;
+                //}
+                //table_entry->created_in_commit = 1;
+                //table_entry->valid = 0; // Will become valid in COMMIT
+                
                 break;
             case COLUMN_USMUSER:
-                memset(temp_user, 0, sizeof(temp_user));
-                memcpy(temp_user, request->requestvb->val.string, request->requestvb->val_len);
-                if (find_entry_by_username(temp_user))
-                {
+                memset( temp_user, 0, sizeof(temp_user));
+	            memcpy( temp_user, request->requestvb->val.string, request->requestvb->val_len);
+                if (find_entry_by_username(temp_user)) {
                     netsnmp_set_request_error(reqinfo, request, SNMP_ERR_BADVALUE);
-                    return SNMP_ERR_NOERROR;
+                    return SNMP_ERR_NOERROR;    
                 }
                 break;
             case COLUMN_ACCESSCONTROL:
-                if (*request->requestvb->val.integer > 1 || *request->requestvb->val.integer < 0)
-                {
+                if (*request->requestvb->val.integer > 1 || *request->requestvb->val.integer < 0) {
                     netsnmp_set_request_error(reqinfo, request, SNMP_ERR_BADVALUE);
-                    return SNMP_ERR_NOERROR;
+                    return SNMP_ERR_NOERROR;    
                 }
                 break;
             case COLUMN_SECURITYLEVEL:
-                if (*request->requestvb->val.integer > 2 || *request->requestvb->val.integer < 0)
-                {
+                if (*request->requestvb->val.integer > 2 || *request->requestvb->val.integer < 0) {
                     netsnmp_set_request_error(reqinfo, request, SNMP_ERR_BADVALUE);
-                    return SNMP_ERR_NOERROR;
+                    return SNMP_ERR_NOERROR;    
                 }
                 break;
             case COLUMN_AUTHALGORITHM:
-                if (*request->requestvb->val.integer > 1 || *request->requestvb->val.integer < 0)
-                {
+                if (*request->requestvb->val.integer > 1 || *request->requestvb->val.integer < 0) {
                     netsnmp_set_request_error(reqinfo, request, SNMP_ERR_BADVALUE);
-                    return SNMP_ERR_NOERROR;
+                    return SNMP_ERR_NOERROR;    
                 }
                 break;
             case COLUMN_AUTHPASSWORD:
-                if (request->requestvb->val_len > 249)
-                {
+                if (request->requestvb->val_len > 249) {
                     netsnmp_set_request_error(reqinfo, request, SNMP_ERR_BADVALUE);
-                    return SNMP_ERR_NOERROR;
+                    return SNMP_ERR_NOERROR;    
                 }
                 break;
             case COLUMN_PRIVACYALGORITHM:
-                if (*request->requestvb->val.integer > 1 || *request->requestvb->val.integer < 0)
-                {
+                if (*request->requestvb->val.integer > 1 || *request->requestvb->val.integer < 0) {
                     netsnmp_set_request_error(reqinfo, request, SNMP_ERR_BADVALUE);
-                    return SNMP_ERR_NOERROR;
+                    return SNMP_ERR_NOERROR;    
                 }
                 break;
             case COLUMN_PRIVACYPASSWORD:
-                if (request->requestvb->val_len > 249)
-                {
+                if (request->requestvb->val_len > 249) {
                     netsnmp_set_request_error(reqinfo, request, SNMP_ERR_BADVALUE);
-                    return SNMP_ERR_NOERROR;
+                    return SNMP_ERR_NOERROR;    
                 }
                 break;
             case COLUMN_VIEWARRAY:
-                if (request->requestvb->val_len > 99)
-                {
+                if (request->requestvb->val_len > 99) {
                     netsnmp_set_request_error(reqinfo, request, SNMP_ERR_BADVALUE);
-                    return SNMP_ERR_NOERROR;
+                    return SNMP_ERR_NOERROR;    
                 }
                 break;
             case COLUMN_USERCONFIGTABLEROWSTATUS:
                 int rowstatus = *request->requestvb->val.integer;
-                if (rowstatus == RS_CREATEANDGO || rowstatus == RS_CREATEANDWAIT)
-                {
+                if (rowstatus == RS_CREATEANDGO || rowstatus == RS_CREATEANDWAIT) {
                     table_entry = userConfigTable_createEntry();
-                    if (!table_entry)
-                    {
+                    if (!table_entry) {
                         netsnmp_set_request_error(reqinfo, request, SNMP_ERR_NOCREATION);
                         return SNMP_ERR_NOERROR;
                     }
-
+				
                     table_entry->valid = 0; // Will become valid in COMMIT
                     netsnmp_insert_iterator_context(request, table_entry);
                 }
                 break;
             default:
-                netsnmp_set_request_error(reqinfo, request,
-                                          SNMP_ERR_NOTWRITABLE);
+                netsnmp_set_request_error( reqinfo, request,
+                                           SNMP_ERR_NOTWRITABLE );
                 return SNMP_ERR_NOERROR;
             }
+            
         }
         break;
 
     case MODE_SET_FREE:
-        for (request = requests; request; request = request->next)
-        {
+        for (request=requests; request; request=request->next) {
             table_entry = (struct userConfigTable_entry *)
-                netsnmp_extract_iterator_context(request);
-            table_info = netsnmp_extract_table_info(request);
-
-            switch (table_info->colnum)
-            {
+                              netsnmp_extract_iterator_context(request);
+            table_info  =     netsnmp_extract_table_info(      request);
+    
+            switch (table_info->colnum) {
             case COLUMN_USERCONFIGTABLEROWSTATUS:
-                switch (*request->requestvb->val.integer)
-                {
+                switch (*request->requestvb->val.integer) {
                 case RS_CREATEANDGO:
                 case RS_CREATEANDWAIT:
-                    if (table_entry && !table_entry->valid)
-                    {
+                    if (table_entry && !table_entry->valid) {
                         userConfigTable_removeEntry(table_entry);
                     }
                 }
@@ -74765,83 +83947,78 @@ int userConfigTable_handler(
         break;
 
     case MODE_SET_ACTION:
-        for (request = requests; request; request = request->next)
-        {
+        for (request=requests; request; request=request->next) {
             table_entry = (struct userConfigTable_entry *)
-                netsnmp_extract_iterator_context(request);
-            table_info = netsnmp_extract_table_info(request);
-
-            switch (table_info->colnum)
-            {
+                              netsnmp_extract_iterator_context(request);
+            table_info  =     netsnmp_extract_table_info(      request);
+    
+            switch (table_info->colnum) {
             case COLUMN_USERCONFIGINDEX:
-                table_entry->userConfigIndex = *request->requestvb->val.integer;
+                table_entry->userConfigIndex     = *request->requestvb->val.integer;
                 break;
             case COLUMN_USMUSER:
-                memset(table_entry->usmUser, 0,
-                       sizeof(table_entry->usmUser));
-                memcpy(table_entry->usmUser,
-                       request->requestvb->val.string,
-                       request->requestvb->val_len);
+                memset( table_entry->usmUser, 0,
+                        sizeof(table_entry->usmUser));
+                memcpy( table_entry->usmUser,
+                        request->requestvb->val.string,
+                        request->requestvb->val_len);
                 table_entry->usmUser_len =
-                    request->requestvb->val_len;
+                        request->requestvb->val_len;
                 break;
             case COLUMN_ACCESSCONTROL:
-                // table_entry->old_accessControl = table_entry->accessControl;
-                table_entry->accessControl = *request->requestvb->val.integer;
+                //table_entry->old_accessControl = table_entry->accessControl;
+                table_entry->accessControl     = *request->requestvb->val.integer;
                 break;
             case COLUMN_SECURITYLEVEL:
-                // table_entry->old_securityLevel = table_entry->securityLevel;
-                table_entry->securityLevel = *request->requestvb->val.integer;
+                //table_entry->old_securityLevel = table_entry->securityLevel;
+                table_entry->securityLevel     = *request->requestvb->val.integer;
                 break;
             case COLUMN_AUTHALGORITHM:
-                // table_entry->old_authAlgorithm = table_entry->authAlgorithm;
-                table_entry->authAlgorithm = *request->requestvb->val.integer;
+                //table_entry->old_authAlgorithm = table_entry->authAlgorithm;
+                table_entry->authAlgorithm     = *request->requestvb->val.integer;
                 break;
             case COLUMN_AUTHPASSWORD:
-                memset(table_entry->authPassword, 0,
-                       sizeof(table_entry->authPassword));
-                memcpy(table_entry->authPassword,
-                       request->requestvb->val.string,
-                       request->requestvb->val_len);
+                memset( table_entry->authPassword, 0,
+                        sizeof(table_entry->authPassword));
+                memcpy( table_entry->authPassword,
+                        request->requestvb->val.string,
+                        request->requestvb->val_len);
                 table_entry->authPassword_len =
-                    request->requestvb->val_len;
+                        request->requestvb->val_len;
                 break;
             case COLUMN_PRIVACYALGORITHM:
-                table_entry->privacyAlgorithm = *request->requestvb->val.integer;
+                table_entry->privacyAlgorithm     = *request->requestvb->val.integer;
                 break;
             case COLUMN_PRIVACYPASSWORD:
-                memset(table_entry->privacyPassword, 0,
-                       sizeof(table_entry->privacyPassword));
-                memcpy(table_entry->privacyPassword,
-                       request->requestvb->val.string,
-                       request->requestvb->val_len);
+                memset( table_entry->privacyPassword, 0,
+                        sizeof(table_entry->privacyPassword));
+                memcpy( table_entry->privacyPassword,
+                        request->requestvb->val.string,
+                        request->requestvb->val_len);
                 table_entry->privacyPassword_len =
-                    request->requestvb->val_len;
+                        request->requestvb->val_len;
                 break;
             case COLUMN_VIEWARRAY:
-                memset(table_entry->viewArray, 0,
-                       sizeof(table_entry->viewArray));
-                memcpy(table_entry->viewArray,
-                       request->requestvb->val.string,
-                       request->requestvb->val_len);
+                memset( table_entry->viewArray, 0,
+                        sizeof(table_entry->viewArray));
+                memcpy( table_entry->viewArray,
+                        request->requestvb->val.string,
+                        request->requestvb->val_len);
                 table_entry->viewArray_len =
-                    request->requestvb->val_len;
+                        request->requestvb->val_len;
                 break;
             }
         }
         break;
 
     case MODE_SET_UNDO:
-        for (request = requests; request; request = request->next)
-        {
+        for (request=requests; request; request=request->next) {
             table_entry = (struct userConfigTable_entry *)
-                netsnmp_extract_iterator_context(request);
-            table_info = netsnmp_extract_table_info(request);
-
-            if (table_info->colnum == COLUMN_USERCONFIGTABLEROWSTATUS)
-            {
-                if (!table_entry->valid)
-                {
+                              netsnmp_extract_iterator_context(request);
+            table_info  =     netsnmp_extract_table_info(      request);
+        
+            if (table_info->colnum == COLUMN_USERCONFIGTABLEROWSTATUS) {
+                if (!table_entry->valid) {
                     userConfigTable_removeEntry(table_entry);
                 }
             }
@@ -74849,38 +84026,35 @@ int userConfigTable_handler(
         break;
 
     case MODE_SET_COMMIT:
-        for (request = requests; request; request = request->next)
-        {
+        for (request=requests; request; request=request->next) {
             table_entry = (struct userConfigTable_entry *)
-                netsnmp_extract_iterator_context(request);
-            table_info = netsnmp_extract_table_info(request);
-
+                              netsnmp_extract_iterator_context(request);
+            table_info  =     netsnmp_extract_table_info(      request);
+            
             if (!table_info || !request->requestvb || !request->requestvb->val.integer)
                 continue;
-
-            switch (table_info->colnum)
-            {
+    
+            switch (table_info->colnum) {
             case COLUMN_USERCONFIGTABLEROWSTATUS:
-                switch (*request->requestvb->val.integer)
-                {
+                switch (*request->requestvb->val.integer) {
                 case RS_CREATEANDGO:
                     table_entry->valid = 1;
                     table_entry->userConfigTableRowStatus = RS_ACTIVE;
                     break;
-
+	    
                 case RS_CREATEANDWAIT:
                     table_entry->valid = 1;
                     table_entry->userConfigTableRowStatus = RS_NOTINSERVICE;
                     break;
-
+	    
                 case RS_ACTIVE:
                     table_entry->userConfigTableRowStatus = RS_ACTIVE;
                     break;
-
+	    
                 case RS_NOTINSERVICE:
                     table_entry->userConfigTableRowStatus = RS_NOTINSERVICE;
                     break;
-
+	    
                 case RS_DESTROY:
                     userConfigTable_removeEntry(table_entry);
                     break;
@@ -74895,17 +84069,23 @@ int userConfigTable_handler(
     return SNMP_ERR_NOERROR;
 }
 
-void save_userConfigTable(void)
-{
+void save_userConfigTable(void) {
+    MYSQL mysql;
+    
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
+    {
+         return;
+    }
+    mysql_query(&mysql, "use smart_db;");
+    
     struct userConfigTable_entry *entry = userConfigTable_head;
     char query[1024];
-
-    while (entry != NULL)
-    {
-        if (entry->valid)
-        {
+    
+    while (entry != NULL) {
+        if (entry->valid) {
             snprintf(query, sizeof(query),
-                     "UPDATE snmpv3_user SET \
+                 "UPDATE snmpv3_user SET \
                        user_name = '%s', \
                        acl = %d, \
                        auth = %d,\
@@ -74914,131 +84094,133 @@ void save_userConfigTable(void)
                        priv_pass = '%s',\
                        level = %d,\
                        views = '%s' \
-                       WHERE id=%ld",
-                     entry->usmUser,
-                     entry->accessControl,
-                     entry->authAlgorithm,
-                     entry->authPassword,
-                     entry->privacyAlgorithm,
-                     entry->privacyPassword,
-                     entry->securityLevel,
-                     entry->viewArray,
-                     entry->userConfigIndex);
-            if (mysql_query(&mysql, query))
-            {
-
-                return;
-            }
+                       WHERE id=%ld", \
+                       entry->usmUser, \
+                       entry->accessControl, \
+                       entry->authAlgorithm, \
+                       entry->authPassword, \
+                       entry->privacyAlgorithm, \
+                       entry->privacyPassword, \
+                       entry->securityLevel, \
+                       entry->viewArray, \
+                       entry->userConfigIndex \
+                       );                                        
+            if (mysql_query(&mysql, query)) {
+               mysql_close(&mysql); 
+               return;
+            } 
         }
         entry = entry->next;
     }
+    mysql_close(&mysql);
 }
 
 // Typical data structure for a row entry in ipSrcTable
-struct ipSrcTable_entry
-{
+struct ipSrcTable_entry {
     // Column values
     long ipIndex;
     // Column values
     char ipDestination[20]; // Enough to store "255.255.255.255" + '\0'
     size_t ipDestination_len;
-
+    
     long ipSrcTableRowStatus;
 
     // Metadata
-    int created_in_commit;         // Track creation status for RowStatus handling
-    int valid;                     // Mark if this row is currently valid (active)
+    int created_in_commit; // Track creation status for RowStatus handling
+    int valid;             // Mark if this row is currently valid (active)
     struct ipSrcTable_entry *next; // Linked list for row tracking
 };
 
-struct ipSrcTable_entry *ipSrcTable_head = NULL;
+struct ipSrcTable_entry  *ipSrcTable_head = NULL;
 
-// Initialize the ipSrcTable table by defining its contents and how it's structured
-void initialize_table_ipSrcTable(void)
+//Initialize the ipSrcTable table by defining its contents and how it's structured 
+void
+initialize_table_ipSrcTable(void)
 {
-    const oid ipSrcTable_oid[] = {1, 3, 6, 1, 4, 1, 38714, 1, 8, 2, 12};
-    const size_t ipSrcTable_oid_len = OID_LENGTH(ipSrcTable_oid);
-    netsnmp_handler_registration *reg;
-    netsnmp_iterator_info *iinfo;
+    const oid ipSrcTable_oid[] = {1,3,6,1,4,1,38714,1,8,2,12};
+    const size_t ipSrcTable_oid_len   = OID_LENGTH(ipSrcTable_oid);
+    netsnmp_handler_registration    *reg;
+    netsnmp_iterator_info           *iinfo;
     netsnmp_table_registration_info *table_info;
-
-    //DEBUGMSGTL(("output8ch", "initializing table ipSrcTable\n"));
-
+    
+    DEBUGMSGTL(("input8ch", "initializing table ipSrcTable\n"));
+    
     reg = netsnmp_create_handler_registration(
-        "ipSrcTable",
-        ipSrcTable_handler,
-        ipSrcTable_oid,
-        ipSrcTable_oid_len,
-        HANDLER_CAN_RWRITE);
+              "ipSrcTable",   
+              ipSrcTable_handler,
+              ipSrcTable_oid, 
+              ipSrcTable_oid_len,
+              HANDLER_CAN_RWRITE
+              );
 
-    table_info = SNMP_MALLOC_TYPEDEF(netsnmp_table_registration_info);
+    table_info = SNMP_MALLOC_TYPEDEF( netsnmp_table_registration_info );
     netsnmp_table_helper_add_indexes(table_info,
-                                     ASN_INTEGER, // index: ipIndex
-                                     0);
-
+                           ASN_INTEGER,  // index: ipIndex  
+                           0);
+    
     table_info->min_column = COLUMN_IPINDEX;
     table_info->max_column = COLUMN_IPSOURCEROWSTATUS;
-
-    iinfo = SNMP_MALLOC_TYPEDEF(netsnmp_iterator_info);
+    
+    iinfo = SNMP_MALLOC_TYPEDEF( netsnmp_iterator_info );
     iinfo->get_first_data_point = ipSrcTable_get_first_data_point;
-    iinfo->get_next_data_point = ipSrcTable_get_next_data_point;
-    iinfo->table_reginfo = table_info;
+    iinfo->get_next_data_point  = ipSrcTable_get_next_data_point;
+    iinfo->table_reginfo        = table_info;
+    
+    netsnmp_register_table_iterator( reg, iinfo );
 
-    netsnmp_register_table_iterator(reg, iinfo);
-
-    // Initialise the contents of the table here
-    // Populate the table with rows
-    //DEBUGMSGTL(("output8ch", "populate_ipSrcTable starting\n"));
+    // Initialise the contents of the table here  
+    // Populate the table with rows 
+    DEBUGMSGTL(("input8ch", "populate_ipSrcTable starting\n"));      
     populate_ipSrcTable();
 }
 
-void free_ipSrcTable_list()
-{
+void 
+free_ipSrcTable_list() {
     struct ipSrcTable_entry *entry = ipSrcTable_head;
-    while (entry != NULL)
-    {
+    while (entry != NULL) {
         struct ipSrcTable_entry *temp = entry;
         entry = entry->next;
-        SNMP_FREE(temp); // You may also use free(temp) if SNMP_FREE is not defined
+        SNMP_FREE(temp);  // You may also use free(temp) if SNMP_FREE is not defined
     }
     ipSrcTable_head = NULL;
 }
 
-void populate_ipSrcTable()
-{
-
+void 
+populate_ipSrcTable() {
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+    
     struct ipSrcTable_entry *entry = NULL;
 
-    // DEBUGMSGTL(("output8ch", "populate_ipSrcTable starting\n"));
+    //DEBUGMSGTL(("input8ch", "populate_ipSrcTable starting\n"));   
 
     // Step 1: Clear existing entries
     free_ipSrcTable_list();
 
-    if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", NULL, 3306, NULL, 0))
-    {
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0)) {
         return;
     }
 
-    if (mysql_query(&mysql, "SELECT * FROM sub_allowed_ip;"))
-    {
+    mysql_query(&mysql, "use smart_db;");
 
+    if (mysql_query(&mysql, "SELECT * FROM sub_allowed_ip;")) {  
+        mysql_close(&mysql);
         return;
     }
 
     res = mysql_store_result(&mysql);
-    if (res == NULL)
-    {
-
+    if (res == NULL) {
+        mysql_close(&mysql);
         return;
     }
 
     int rowCount = 0;
-    while ((row = mysql_fetch_row(res)) != NULL)
-    {
-
+    while ((row = mysql_fetch_row(res)) != NULL) {
+        
         entry = SNMP_MALLOC_TYPEDEF(struct ipSrcTable_entry);
-        if (entry == NULL)
-        {
+        if (entry == NULL) {
             printf("populate_ipSrcTable: memory allocation failed\n");
             break;
         }
@@ -75046,59 +84228,52 @@ void populate_ipSrcTable()
         snprintf(entry->ipDestination, sizeof(entry->ipDestination), "%s", row[1] ? row[1] : "");
         entry->ipDestination[sizeof(entry->ipDestination) - 1] = '\0'; // Force null-termination
         entry->ipDestination_len = strlen(entry->ipDestination);
-        // entry->ipDestination_len = strlen(entry->ipDestination);
-
+        //entry->ipDestination_len = strlen(entry->ipDestination);
+        
         entry->ipSrcTableRowStatus = RS_ACTIVE;
         entry->valid = 1;
         entry->created_in_commit = 1;
 
-        // DEBUGMSGTL(("output8ch", "Loaded entry: IP=%s id=%d\n", entry->ipDestination, entry->ipIndex));
+        //DEBUGMSGTL(("input8ch", "Loaded entry: IP=%s id=%d\n", entry->ipDestination, entry->ipIndex));
 
         // Insert the new entry at the head
         entry->next = ipSrcTable_head;
         ipSrcTable_head = entry;
         rowCount++;
     }
-    // DEBUGMSGTL(("output8ch", "loaded %d rows from sub_allowed_ip'\n", rowCount));
+    //DEBUGMSGTL(("input8ch", "loaded %d rows from sub_allowed_ip'\n", rowCount));
     mysql_free_result(res);
+    mysql_close(&mysql);
 }
 
 // Check for existing ipDestination
-struct ipSrcTable_entry *find_entry_by_ip(const char *ip)
-{
+struct ipSrcTable_entry *find_entry_by_ip(const char *ip) {
     struct ipSrcTable_entry *entry = ipSrcTable_head;
-    while (entry)
-    {
-        if (strcmp(entry->ipDestination, ip) == 0)
-            return entry;
+    while (entry) {
+        if (strcmp(entry->ipDestination, ip) == 0) return entry;
         entry = entry->next;
     }
     return NULL;
 }
 
 // Check for existing ipIndex
-struct ipSrcTable_entry *find_entry_by_index(int ipIndex)
-{
+struct ipSrcTable_entry *find_entry_by_index(int ipIndex) {
     struct ipSrcTable_entry *entry = ipSrcTable_head;
-    while (entry)
-    {
-        if (entry->ipIndex == ipIndex)
-            return entry;
+    while (entry) {
+        if (entry->ipIndex == ipIndex) return entry;
         entry = entry->next;
     }
     return NULL;
 }
 
+
 // Create a new entry, ensuring uniqueness for both IP and index
-int get_next_available_id(void)
-{
+int get_next_available_id(void) {
     int max_id = 0;
     struct ipSrcTable_entry *entry = ipSrcTable_head;
 
-    for (entry = ipSrcTable_head; entry != NULL; entry = entry->next)
-    {
-        if (entry->ipIndex > max_id)
-        {
+    for (entry = ipSrcTable_head; entry != NULL; entry = entry->next) {
+        if (entry->ipIndex > max_id) {
             max_id = entry->ipIndex;
         }
     }
@@ -75107,15 +84282,13 @@ int get_next_available_id(void)
 
 // Create a new entry, ensuring uniqueness for both IP and index
 struct ipSrcTable_entry *
-ipSrcTable_createEntry()
-{
-
+ipSrcTable_createEntry() {
+    
     struct ipSrcTable_entry *entry = calloc(1, sizeof(struct ipSrcTable_entry));
-    if (!entry)
-        return NULL;
-
+    if (!entry) return NULL;
+    
     entry->ipIndex = get_next_available_id();
-
+   
     entry->ipDestination[0] = '\0';
     entry->ipDestination_len = 0;
 
@@ -75125,37 +84298,39 @@ ipSrcTable_createEntry()
     // Insert at head of list
     entry->next = ipSrcTable_head;
     ipSrcTable_head = entry;
-
-    if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", NULL, 3306, NULL, 0))
-    {
+    
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+    
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0)) {
         return NULL;
     }
 
-    if (mysql_query(&mysql, "SELECT COUNT(*) FROM sub_allowed_ip"))
-    {
+    mysql_query(&mysql, "use smart_db;");
+    
+    if (mysql_query(&mysql, "SELECT COUNT(*) FROM sub_allowed_ip")) {
         return NULL;
     }
-
+    
     int count = 0;
     res = mysql_store_result(&mysql);
-    if ((row = mysql_fetch_row(res)))
-    {
+    if ((row = mysql_fetch_row(res))) {
         count = atoi(row[0]);
     }
     mysql_free_result(res);
 
-    if (count < 10)
-    {
+    if (count < 10) {
         char query[128];
         snprintf(query, sizeof(query),
-                 "INSERT INTO sub_allowed_ip (id, ip) VALUES (%ld, '%s')",
-                 entry->ipIndex, entry->ipDestination);
-        if (mysql_query(&mysql, query))
-        {
-
-            return NULL;
-        }
-
+                        "INSERT INTO sub_allowed_ip (id, ip) VALUES (%ld, '%s')",
+                        entry->ipIndex, entry->ipDestination);
+        if (mysql_query(&mysql, query)) {
+           mysql_close(&mysql); 
+           return NULL;
+        } 
+        mysql_close(&mysql);
         return entry;
     }
     return NULL;
@@ -75163,14 +84338,11 @@ ipSrcTable_createEntry()
 
 // Create a new entry, ensuring uniqueness for both IP and index
 struct ipSrcTable_entry *
-ipSrcTable_createEntryByIndex(int ipIndex)
-{
-    if (find_entry_by_index(ipIndex))
-        return NULL; // Enforce unique index
+ipSrcTable_createEntryByIndex(int ipIndex) {
+    if (find_entry_by_index(ipIndex)) return NULL;  // Enforce unique index
     struct ipSrcTable_entry *entry = calloc(1, sizeof(struct ipSrcTable_entry));
-    if (!entry)
-        return NULL;
-
+    if (!entry) return NULL;
+    
     entry->ipIndex = ipIndex;
     entry->ipDestination[0] = '\0';
     entry->ipDestination_len = 0;
@@ -75180,180 +84352,182 @@ ipSrcTable_createEntryByIndex(int ipIndex)
     // Insert at head of list
     entry->next = ipSrcTable_head;
     ipSrcTable_head = entry;
-
-    if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", NULL, 3306, NULL, 0))
-    {
+    
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+    
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0)) {
         return NULL;
     }
 
+    mysql_query(&mysql, "use smart_db;");
     int count = 0;
-
-    if (mysql_query(&mysql, "SELECT COUNT(*) FROM sub_allowed_ip"))
-    {
+    
+    if (mysql_query(&mysql, "SELECT COUNT(*) FROM sub_allowed_ip")) {
         return NULL;
     }
     res = mysql_store_result(&mysql);
-    if ((row = mysql_fetch_row(res)))
-    {
+    if ((row = mysql_fetch_row(res))) {
         count = atoi(row[0]);
     }
     mysql_free_result(res);
 
-    if (count < 10)
-    {
+    if (count < 10) {
         char query[128];
         snprintf(query, sizeof(query),
-                 "INSERT INTO sub_allowed_ip (id, ip) VALUES (%ld, '%s')",
-                 entry->ipIndex, entry->ipDestination);
-        if (mysql_query(&mysql, query))
-        {
-
-            return NULL;
-        }
-
+                        "INSERT INTO sub_allowed_ip (id, ip) VALUES (%ld, '%s')",
+                        entry->ipIndex,entry->ipDestination);
+        if (mysql_query(&mysql, query)) {
+           mysql_close(&mysql); 
+           return NULL;
+        } 
+        mysql_close(&mysql);
         return entry;
     }
     return NULL;
 }
 
-// remove a row from the table
-void ipSrcTable_removeEntry(struct ipSrcTable_entry *entry)
-{
+
+// remove a row from the table  
+void
+ipSrcTable_removeEntry( struct ipSrcTable_entry *entry ) {
     struct ipSrcTable_entry *ptr, *prev;
 
     if (!entry)
-        return; // Nothing to remove
+        return;    // Nothing to remove  
 
-    for (ptr = ipSrcTable_head, prev = NULL;
-         ptr != NULL;
-         prev = ptr, ptr = ptr->next)
+    for ( ptr  = ipSrcTable_head, prev = NULL;
+          ptr != NULL;
+          prev = ptr, ptr = ptr->next ) 
     {
-        if (ptr == entry)
+        if ( ptr == entry )
             break;
     }
-    if (!ptr)
-        return; // Can't find it
-
+    if ( !ptr )
+        return;    // Can't find it  
+    MYSQL mysql;
     char query[128];
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
+    {
+         return;
+    }
+    mysql_query(&mysql, "use smart_db;");
     // Escape value just in case (although it's a number, still safe practice)
     snprintf(query, sizeof(query),
              "DELETE FROM sub_allowed_ip WHERE id = %ld",
              entry->ipIndex);
-    if (mysql_query(&mysql, query))
-    {
-
-        return;
-    }
-
-    if (prev == NULL)
+    if (mysql_query(&mysql, query)) {
+       mysql_close(&mysql); 
+       return;
+    } 
+    mysql_close(&mysql);
+    
+    if ( prev == NULL )
         ipSrcTable_head = ptr->next;
     else
         prev->next = ptr->next;
-
-    SNMP_FREE(entry); // XXX - release any other internal resources
+    
+    SNMP_FREE( entry );   // XXX - release any other internal resources  
 }
 
-// Example iterator hook routines - using 'get_next' to do most of the work
+
+// Example iterator hook routines - using 'get_next' to do most of the work  
 netsnmp_variable_list *
 ipSrcTable_get_first_data_point(void **my_loop_context,
-                                void **my_data_context,
-                                netsnmp_variable_list *put_index_data,
-                                netsnmp_iterator_info *mydata)
+                          void **my_data_context,
+                          netsnmp_variable_list *put_index_data,
+                          netsnmp_iterator_info *mydata)
 {
     populate_ipSrcTable();
-
+    
     *my_loop_context = ipSrcTable_head;
     return ipSrcTable_get_next_data_point(my_loop_context, my_data_context,
-                                          put_index_data, mydata);
+                                    put_index_data,  mydata );
 }
 
 netsnmp_variable_list *
 ipSrcTable_get_next_data_point(void **my_loop_context,
-                               void **my_data_context,
-                               netsnmp_variable_list *put_index_data,
-                               netsnmp_iterator_info *mydata)
+                          void **my_data_context,
+                          netsnmp_variable_list *put_index_data,
+                          netsnmp_iterator_info *mydata)
 {
     struct ipSrcTable_entry *entry = (struct ipSrcTable_entry *)*my_loop_context;
     netsnmp_variable_list *idx = put_index_data;
-
-    while (entry && entry->valid == 0)
-    {
+    
+    while (entry && entry->valid == 0) {
         entry = entry->next;
     }
-
-    if (entry)
-    {
+    
+    if (entry) {
         snmp_set_var_typed_integer(put_index_data, ASN_INTEGER, entry->ipIndex);
 
         *my_data_context = (void *)entry;
-        *my_loop_context = (void *)entry->next; // Move to next for next call
+        *my_loop_context = (void *)entry->next;  // Move to next for next call
 
         return put_index_data;
     }
-
+    
     return NULL;
+    
 }
 
-// handles requests for the ipSrcTable table
+// handles requests for the ipSrcTable table  
 // handles requests for the userConfigTable table
-int ipSrcTable_handler(
-    netsnmp_mib_handler *handler,
-    netsnmp_handler_registration *reginfo,
-    netsnmp_agent_request_info *reqinfo,
-    netsnmp_request_info *requests)
-{
+int
+ipSrcTable_handler(
+    netsnmp_mib_handler               *handler,
+    netsnmp_handler_registration      *reginfo,
+    netsnmp_agent_request_info        *reqinfo,
+    netsnmp_request_info              *requests) {
 
-    netsnmp_request_info *request;
+    netsnmp_request_info       *request;
     netsnmp_table_request_info *table_info;
-    struct ipSrcTable_entry *table_entry;
-    struct ipSrcTable_entry *table_row;
+    struct ipSrcTable_entry   *table_entry;
+    struct ipSrcTable_entry   *table_row;
     int ret;
-
+    
     static char temp_ip[64];
     static int temp_index = -1;
-    switch (reqinfo->mode)
-    {
-        // Read-support (also covers GetNext requests)
+
+    switch (reqinfo->mode) {
+         // Read-support (also covers GetNext requests)
     case MODE_GET:
-        for (request = requests; request; request = request->next)
-        {
-            table_entry = (struct ipSrcTable_entry *)netsnmp_extract_iterator_context(request);
-            if (!table_entry)
-            {
+        for (request=requests; request; request=request->next) {
+            table_entry = (struct ipSrcTable_entry *) netsnmp_extract_iterator_context(request);
+            if (!table_entry) {
                 netsnmp_set_request_error(reqinfo, request, SNMP_NOSUCHINSTANCE);
                 continue;
             }
-            table_info = netsnmp_extract_table_info(request);
-
-            switch (table_info->colnum)
-            {
+            table_info  =     netsnmp_extract_table_info(      request);
+            
+            switch (table_info->colnum) {
             case COLUMN_IPINDEX:
-                // snmp_log(LOG_INFO, "ipIndex: %d\n", table_entry->ipIndex);
+                //snmp_log(LOG_INFO, "ipIndex: %d\n", table_entry->ipIndex);
                 snmp_set_var_typed_value(request->requestvb, ASN_INTEGER,
-                                         (u_char *)&table_entry->ipIndex,
-                                         sizeof(table_entry->ipIndex));
+                                         (u_char*)&table_entry->ipIndex,
+                                         sizeof(table_entry->ipIndex));                            
                 break;
             case COLUMN_IPSOURCE:
-                // snmp_log(LOG_INFO, "ipDest: %s, len = %d\n", table_entry->ipDestination, table_entry->ipDestination_len);
-                if (table_entry->ipDestination_len == 0 || !table_entry->ipDestination)
-                {
+                //snmp_log(LOG_INFO, "ipDest: %s, len = %d\n", table_entry->ipDestination, table_entry->ipDestination_len);
+                if (table_entry->ipDestination_len == 0 || !table_entry->ipDestination) {
                     // Send an empty string to SNMP client
                     static const char empty_str[] = "";
                     snmp_set_var_typed_value(request->requestvb, ASN_OCTET_STR,
                                              (const u_char *)empty_str, 0);
-                }
-                else
-                {
+                } else {
                     snmp_set_var_typed_value(request->requestvb, ASN_OCTET_STR,
                                              table_entry->ipDestination,
                                              table_entry->ipDestination_len);
                 }
                 break;
             case COLUMN_IPSOURCEROWSTATUS:
-                // snmp_log(LOG_INFO, "RowStatus: %d\n", table_entry->ipSrcTableRowStatus);
+                //snmp_log(LOG_INFO, "RowStatus: %d\n", table_entry->ipSrcTableRowStatus);
                 snmp_set_var_typed_value(request->requestvb, ASN_INTEGER,
-                                         (u_char *)&table_entry->ipSrcTableRowStatus,
-                                         sizeof(table_entry->ipSrcTableRowStatus));
+                                 (u_char*)&table_entry->ipSrcTableRowStatus,
+                                 sizeof(table_entry->ipSrcTableRowStatus));                            
                 break;
             default:
                 netsnmp_set_request_error(reqinfo, request,
@@ -75363,127 +84537,112 @@ int ipSrcTable_handler(
         }
         break;
 
-        // Write-support
+         // Write-support
     case MODE_SET_RESERVE1:
-        for (request = requests; request; request = request->next)
-        {
+        for (request=requests; request; request=request->next) {
             table_entry = (struct ipSrcTable_entry *)
-                netsnmp_extract_iterator_context(request);
-            table_info = netsnmp_extract_table_info(request);
-
-            switch (table_info->colnum)
-            {
+                              netsnmp_extract_iterator_context(request);
+            table_info  =     netsnmp_extract_table_info(      request);
+    
+            switch (table_info->colnum) {
             case COLUMN_IPINDEX:
-                // or possibly 'netsnmp_check_vb_int_range'
-                ret = netsnmp_check_vb_int(request->requestvb);
-                if (ret != SNMP_ERR_NOERROR)
-                {
-                    netsnmp_set_request_error(reqinfo, request, ret);
+                // or possibly 'netsnmp_check_vb_int_range' 
+                ret = netsnmp_check_vb_int( request->requestvb );
+                if ( ret != SNMP_ERR_NOERROR ) {
+                    netsnmp_set_request_error( reqinfo, request, ret );
                     return SNMP_ERR_NOERROR;
                 }
                 break;
             case COLUMN_IPSOURCE:
-                // or possibly 'netsnmp_check_vb_type_and_size'
+	        // or possibly 'netsnmp_check_vb_type_and_size'
                 ret = netsnmp_check_vb_type_and_max_size(
-                    request->requestvb, ASN_OCTET_STR, sizeof(table_entry->ipDestination));
-                if (ret != SNMP_ERR_NOERROR)
-                {
-                    netsnmp_set_request_error(reqinfo, request, ret);
+                          request->requestvb, ASN_OCTET_STR, sizeof(table_entry->ipDestination));
+                if ( ret != SNMP_ERR_NOERROR ) {
+                    netsnmp_set_request_error( reqinfo, request, ret );
                     return SNMP_ERR_NOERROR;
                 }
-                if (!valid_ip_address(request->requestvb->val.string))
-                {
+                if (!valid_ip_address(request->requestvb->val.string)) {
                     netsnmp_set_request_error(reqinfo, request, SNMP_ERR_BADVALUE);
                     return SNMP_ERR_NOERROR;
                 }
                 break;
             case COLUMN_IPSOURCEROWSTATUS:
                 ret = netsnmp_check_vb_rowstatus(request->requestvb,
-                                                 (table_entry ? RS_ACTIVE : RS_NONEXISTENT));
-                if (ret != SNMP_ERR_NOERROR)
-                {
-                    netsnmp_set_request_error(reqinfo, request, ret);
+                         (table_entry ? RS_ACTIVE : RS_NONEXISTENT ));
+                if ( ret != SNMP_ERR_NOERROR ) {
+                    netsnmp_set_request_error( reqinfo, request, ret );
                     return SNMP_ERR_NOERROR;
                 }
                 break;
             default:
-                netsnmp_set_request_error(reqinfo, request,
-                                          SNMP_ERR_NOTWRITABLE);
+                netsnmp_set_request_error( reqinfo, request,
+                                           SNMP_ERR_NOTWRITABLE );
                 return SNMP_ERR_NOERROR;
             }
         }
         break;
-
+        
     case MODE_SET_RESERVE2:
-        for (request = requests; request; request = request->next)
-        {
+        for (request = requests; request; request = request->next) {
             table_info = netsnmp_extract_table_info(request);
             table_entry = (struct ipSrcTable_entry *)
-                netsnmp_extract_iterator_context(request);
-
-            switch (table_info->colnum)
-            {
+                              netsnmp_extract_iterator_context(request);
+			
+            switch (table_info->colnum) {
             case COLUMN_IPINDEX:
-                // temp_index  = *request->requestvb->val.integer;
-                // table_entry = ipSrcTable_createEntryByIndex(temp_index);
-                // if (!table_entry) {
-                //     netsnmp_set_request_error(reqinfo, request, SNMP_ERR_NOCREATION);
-                //     return SNMP_ERR_NOERROR;
-                // }
-                // table_entry->created_in_commit = 1;
-                // table_entry->valid = 0; // Will become valid in COMMIT
+                //temp_index  = *request->requestvb->val.integer;
+                //table_entry = ipSrcTable_createEntryByIndex(temp_index);
+                //if (!table_entry) {
+                //    netsnmp_set_request_error(reqinfo, request, SNMP_ERR_NOCREATION);
+                //    return SNMP_ERR_NOERROR;
+                //}
+                //table_entry->created_in_commit = 1;
+                //table_entry->valid = 0; // Will become valid in COMMIT
                 break;
             case COLUMN_IPSOURCE:
-                memset(temp_ip, 0, sizeof(temp_ip));
-                memcpy(temp_ip, request->requestvb->val.string, request->requestvb->val_len);
-                if (find_entry_by_ip(temp_ip))
-                {
+                memset( temp_ip, 0, sizeof(temp_ip));
+	            memcpy( temp_ip, request->requestvb->val.string, request->requestvb->val_len);
+                if (find_entry_by_ip(temp_ip)) {
                     netsnmp_set_request_error(reqinfo, request, SNMP_ERR_BADVALUE);
-                    return SNMP_ERR_NOERROR;
+                    return SNMP_ERR_NOERROR;    
                 }
                 break;
             case COLUMN_IPSOURCEROWSTATUS:
                 int rowstatus = *request->requestvb->val.integer;
-
-                if (rowstatus == RS_CREATEANDGO || rowstatus == RS_CREATEANDWAIT)
-                {
+                
+                if (rowstatus == RS_CREATEANDGO || rowstatus == RS_CREATEANDWAIT) {
                     // Create a new entry
-                    // snmp_log(LOG_INFO, "ipSrcTable_createEntry 1\n");
+                    //snmp_log(LOG_INFO, "ipSrcTable_createEntry 1\n");
                     table_entry = ipSrcTable_createEntry();
-                    if (!table_entry)
-                    {
+                    if (!table_entry) {
                         netsnmp_set_request_error(reqinfo, request, SNMP_ERR_NOCREATION);
                         return SNMP_ERR_NOERROR;
                     }
-
+				
                     table_entry->valid = 0; // Will become valid in COMMIT
                     netsnmp_insert_iterator_context(request, table_entry);
                 }
                 break;
             default:
-                netsnmp_set_request_error(reqinfo, request,
-                                          SNMP_ERR_NOTWRITABLE);
+                netsnmp_set_request_error( reqinfo, request,
+                                           SNMP_ERR_NOTWRITABLE );
                 return SNMP_ERR_NOERROR;
-            }
+            }			
         }
         break;
 
     case MODE_SET_FREE:
-        for (request = requests; request; request = request->next)
-        {
+        for (request=requests; request; request=request->next) {
             table_entry = (struct ipSrcTable_entry *)
-                netsnmp_extract_iterator_context(request);
-            table_info = netsnmp_extract_table_info(request);
-
-            switch (table_info->colnum)
-            {
+                              netsnmp_extract_iterator_context(request);
+            table_info  =     netsnmp_extract_table_info(      request);
+    
+            switch (table_info->colnum) {
             case COLUMN_IPSOURCEROWSTATUS:
-                switch (*request->requestvb->val.integer)
-                {
+                switch (*request->requestvb->val.integer) {
                 case RS_CREATEANDGO:
                 case RS_CREATEANDWAIT:
-                    if (table_entry && !table_entry->valid)
-                    {
+                    if (table_entry && !table_entry->valid) {
                         ipSrcTable_removeEntry(table_entry);
                     }
                 }
@@ -75492,27 +84651,24 @@ int ipSrcTable_handler(
         break;
 
     case MODE_SET_ACTION:
-        for (request = requests; request; request = request->next)
-        {
+        for (request=requests; request; request=request->next) {
             table_entry = (struct ipSrcTable_entry *)
-                netsnmp_extract_iterator_context(request);
-            table_info = netsnmp_extract_table_info(request);
-
-            switch (table_info->colnum)
-            {
+                              netsnmp_extract_iterator_context(request);
+            table_info  =     netsnmp_extract_table_info(      request);
+    
+            switch (table_info->colnum) {
             case COLUMN_IPINDEX:
-                table_entry->ipIndex = *request->requestvb->val.integer;
+                table_entry->ipIndex     = *request->requestvb->val.integer;
                 break;
             case COLUMN_IPSOURCE:
-                if (request->requestvb->val_len < 20)
-                {
-                    memset(table_entry->ipDestination, 0,
-                           sizeof(table_entry->ipDestination));
-                    memcpy(table_entry->ipDestination,
-                           request->requestvb->val.string,
-                           request->requestvb->val_len);
+                if (request->requestvb->val_len < 20) {
+                    memset( table_entry->ipDestination, 0,
+                            sizeof(table_entry->ipDestination));
+                    memcpy( table_entry->ipDestination,
+                            request->requestvb->val.string,
+                            request->requestvb->val_len);
                     table_entry->ipDestination_len =
-                        request->requestvb->val_len;
+                            request->requestvb->val_len;
                 }
                 break;
             }
@@ -75520,16 +84676,13 @@ int ipSrcTable_handler(
         break;
 
     case MODE_SET_UNDO:
-        for (request = requests; request; request = request->next)
-        {
+        for (request=requests; request; request=request->next) {
             table_entry = (struct ipSrcTable_entry *)
-                netsnmp_extract_iterator_context(request);
-            table_info = netsnmp_extract_table_info(request);
-
-            if (table_info->colnum == COLUMN_IPSOURCEROWSTATUS)
-            {
-                if (!table_entry->valid)
-                {
+                              netsnmp_extract_iterator_context(request);
+            table_info  =     netsnmp_extract_table_info(      request);
+        
+            if (table_info->colnum == COLUMN_IPSOURCEROWSTATUS) {
+                if (!table_entry->valid) {
                     ipSrcTable_removeEntry(table_entry);
                 }
             }
@@ -75537,38 +84690,35 @@ int ipSrcTable_handler(
         break;
 
     case MODE_SET_COMMIT:
-        for (request = requests; request; request = request->next)
-        {
+        for (request=requests; request; request=request->next) {
             table_entry = (struct ipSrcTable_entry *)
-                netsnmp_extract_iterator_context(request);
-            table_info = netsnmp_extract_table_info(request);
-            // snmp_log(LOG_INFO, "Here 1\n");
+                              netsnmp_extract_iterator_context(request);
+            table_info  =     netsnmp_extract_table_info(request);
+	        //snmp_log(LOG_INFO, "Here 1\n");
             if (!table_info || !request->requestvb || request->requestvb->type != ASN_INTEGER)
                 continue;
-
-            switch (table_info->colnum)
-            {
+            
+            switch (table_info->colnum) {
             case COLUMN_IPSOURCEROWSTATUS:
-                switch (*request->requestvb->val.integer)
-                {
+                switch (*request->requestvb->val.integer) {
                 case RS_CREATEANDGO:
                     table_entry->valid = 1;
                     table_entry->ipSrcTableRowStatus = RS_ACTIVE;
                     break;
-
+	    
                 case RS_CREATEANDWAIT:
                     table_entry->valid = 1;
                     table_entry->ipSrcTableRowStatus = RS_NOTINSERVICE;
                     break;
-
+	    
                 case RS_ACTIVE:
                     table_entry->ipSrcTableRowStatus = RS_ACTIVE;
                     break;
-
+	    
                 case RS_NOTINSERVICE:
                     table_entry->ipSrcTableRowStatus = RS_NOTINSERVICE;
                     break;
-
+	    
                 case RS_DESTROY:
                     ipSrcTable_removeEntry(table_entry);
                     break;
@@ -75583,157 +84733,164 @@ int ipSrcTable_handler(
     return SNMP_ERR_NOERROR;
 }
 
-void save_ipSrcTable(void)
-{
+
+void save_ipSrcTable(void) {
+    MYSQL mysql;
     char query[256];
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", NULL, 3306, NULL, 0)) {
+        return;
+    }
+    mysql_query(&mysql, "USE smart_db;");
 
     struct ipSrcTable_entry *entry = ipSrcTable_head;
-    while (entry != NULL)
-    {
-        if (entry->valid)
-        {
+    while (entry != NULL) {
+        if (entry->valid) {
             snprintf(query, sizeof(query),
-                     "UPDATE sub_allowed_ip SET ip = '%s' WHERE id = %ld",
-                     entry->ipDestination, entry->ipIndex);
-            if (mysql_query(&mysql, query))
-            {
-
+                "UPDATE sub_allowed_ip SET ip = '%s' WHERE id = %ld",
+                entry->ipDestination, entry->ipIndex);
+            if (mysql_query(&mysql, query)) {
+                mysql_close(&mysql);
                 return;
             }
         }
         entry = entry->next;
     }
+    mysql_close(&mysql);
 }
 
-int valid_ip_address(const char *str)
-{
-    if (str == NULL)
-        return 0;
+int valid_ip_address(const char *str) {
+    if (str == NULL) return 0;
 
     char ip[16];
     strncpy(ip, str, sizeof(ip));
-    ip[15] = '\0'; // Ensure null-termination
+    ip[15] = '\0';  // Ensure null-termination
 
     int num, dots = 0;
     char *ptr = strtok(ip, ".");
 
-    while (ptr)
-    {
+    while (ptr) {
         // Check if each part is a number
-        for (int i = 0; ptr[i]; ++i)
-        {
-            if (!isdigit((unsigned char)ptr[i]))
-                return 0;
+        for (int i = 0; ptr[i]; ++i) {
+            if (!isdigit((unsigned char)ptr[i])) return 0;
         }
 
         num = atoi(ptr);
-        if (num < 0 || num > 255)
-            return 0;
+        if (num < 0 || num > 255) return 0;
 
         ptr = strtok(NULL, ".");
-        if (ptr)
-            dots++;
+        if (ptr) dots++;
     }
 
     return dots == 3;
 }
 
 // Typical data structure for a row entry in ipListenTable
-struct ipListenTable_entry
-{
+struct ipListenTable_entry {
     // Column values
     long ipIndex;
     // Column values
     char ipListen[20]; // Enough to store "255.255.255.255" + '\0'
     size_t ipListen_len;
-
+    
     long ipListenTableRowStatus;
 
     // Metadata
-    int created_in_commit;            // Track creation status for RowStatus handling
-    int valid;                        // Mark if this row is currently valid (active)
+    int created_in_commit; // Track creation status for RowStatus handling
+    int valid;             // Mark if this row is currently valid (active)
     struct ipListenTable_entry *next; // Linked list for row tracking
 };
 
-struct ipListenTable_entry *ipListenTable_head = NULL;
+struct ipListenTable_entry  *ipListenTable_head = NULL;
 
-// Initialize the ipListenTable table by defining its contents and how it's structured
-void initialize_table_ipListenTable(void)
+//Initialize the ipListenTable table by defining its contents and how it's structured 
+void
+initialize_table_ipListenTable(void)
 {
-    const oid ipListenTable_oid[] = {1, 3, 6, 1, 4, 1, 38714, 4, 5, 4};
-    const size_t ipListenTable_oid_len = OID_LENGTH(ipListenTable_oid);
-    netsnmp_handler_registration *reg;
-    netsnmp_iterator_info *iinfo;
+    const oid ipListenTable_oid[] = {1,3,6,1,4,1,38714,4,5,4};
+    const size_t ipListenTable_oid_len   = OID_LENGTH(ipListenTable_oid);
+    netsnmp_handler_registration    *reg;
+    netsnmp_iterator_info           *iinfo;
     netsnmp_table_registration_info *table_info;
-
-    // DEBUGMSGTL(("output8ch", "initializing table ipSrcTable\n"));
-
+    
+    //DEBUGMSGTL(("input8ch", "initializing table ipSrcTable\n"));
+    
     reg = netsnmp_create_handler_registration(
-        "ipListenTable",
-        ipListenTable_handler,
-        ipListenTable_oid,
-        ipListenTable_oid_len,
-        HANDLER_CAN_RWRITE);
+              "ipListenTable",   
+              ipListenTable_handler,
+              ipListenTable_oid, 
+              ipListenTable_oid_len,
+              HANDLER_CAN_RWRITE
+              );
 
-    table_info = SNMP_MALLOC_TYPEDEF(netsnmp_table_registration_info);
+    table_info = SNMP_MALLOC_TYPEDEF( netsnmp_table_registration_info );
     netsnmp_table_helper_add_indexes(table_info,
-                                     ASN_INTEGER, // index: ipIndex
-                                     0);
-
+                           ASN_INTEGER,  // index: ipIndex  
+                           0);
+    
     table_info->min_column = COLUMN_IPINDEX;
     table_info->max_column = COLUMN_IPSOURCEROWSTATUS;
-
-    iinfo = SNMP_MALLOC_TYPEDEF(netsnmp_iterator_info);
+    
+    iinfo = SNMP_MALLOC_TYPEDEF( netsnmp_iterator_info );
     iinfo->get_first_data_point = ipListenTable_get_first_data_point;
-    iinfo->get_next_data_point = ipListenTable_get_next_data_point;
-    iinfo->table_reginfo = table_info;
+    iinfo->get_next_data_point  = ipListenTable_get_next_data_point;
+    iinfo->table_reginfo        = table_info;
+    
+    netsnmp_register_table_iterator( reg, iinfo );
 
-    netsnmp_register_table_iterator(reg, iinfo);
-
-    // Initialise the contents of the table here
-    // Populate the table with rows
-    // DEBUGMSGTL(("output8ch", "populate_ipSrcTable starting\n"));
+    // Initialise the contents of the table here  
+    // Populate the table with rows 
+    //DEBUGMSGTL(("input8ch", "populate_ipSrcTable starting\n"));      
     populate_ipListenTable();
 }
 
-void free_ipListenTable_list()
-{
+void 
+free_ipListenTable_list() {
     struct ipListenTable_entry *entry = ipListenTable_head;
-    while (entry != NULL)
-    {
+    while (entry != NULL) {
         struct ipListenTable_entry *temp = entry;
         entry = entry->next;
-        SNMP_FREE(temp); // You may also use free(temp) if SNMP_FREE is not defined
+        SNMP_FREE(temp);  // You may also use free(temp) if SNMP_FREE is not defined
     }
     ipListenTable_head = NULL;
 }
 
-void populate_ipListenTable()
-{
+void 
+populate_ipListenTable() {
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+    
     struct ipListenTable_entry *entry = NULL;
+
+    //DEBUGMSGTL(("input8ch", "populate_ipListenTable starting\n"));   
 
     // Step 1: Clear existing entries
     free_ipListenTable_list();
-    
-    if (mysql_query(&mysql, "SELECT * FROM server_listen_ips;"))
-    {
 
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0)) {
+        return;
+    }
+
+    mysql_query(&mysql, "use smart_db;");
+
+    if (mysql_query(&mysql, "SELECT * FROM server_listen_ips;")) {  
+        mysql_close(&mysql);
         return;
     }
 
     res = mysql_store_result(&mysql);
-    if (res == NULL)
-    {
-
+    if (res == NULL) {
+        mysql_close(&mysql);
         return;
     }
 
     int rowCount = 0;
-    while ((row = mysql_fetch_row(res)) != NULL)
-    {
+    while ((row = mysql_fetch_row(res)) != NULL) {
+        
         entry = SNMP_MALLOC_TYPEDEF(struct ipListenTable_entry);
-        if (entry == NULL)
-        {
+        if (entry == NULL) {
             printf("populate_ipListenTable: memory allocation failed\n");
             break;
         }
@@ -75741,59 +84898,52 @@ void populate_ipListenTable()
         snprintf(entry->ipListen, sizeof(entry->ipListen), "%s", row[1] ? row[1] : "");
         entry->ipListen[sizeof(entry->ipListen) - 1] = '\0'; // Force null-termination
         entry->ipListen_len = strlen(entry->ipListen);
-        // entry->ipListen_len = strlen(entry->ipListen);
-
+        //entry->ipListen_len = strlen(entry->ipListen);
+        
         entry->ipListenTableRowStatus = RS_ACTIVE;
         entry->valid = 1;
         entry->created_in_commit = 1;
 
-        // DEBUGMSGTL(("output8ch", "Loaded entry: IP=%s id=%d\n", entry->ipListen, entry->ipIndex));
+        //DEBUGMSGTL(("input8ch", "Loaded entry: IP=%s id=%d\n", entry->ipListen, entry->ipIndex));
 
         // Insert the new entry at the head
         entry->next = ipListenTable_head;
         ipListenTable_head = entry;
         rowCount++;
     }
-    // DEBUGMSGTL(("output8ch", "loaded %d rows from sub_allowed_ip'\n", rowCount));
+    //DEBUGMSGTL(("input8ch", "loaded %d rows from sub_allowed_ip'\n", rowCount));
     mysql_free_result(res);
+    mysql_close(&mysql);
 }
 
 // Check for existing ipDestination
-struct ipListenTable_entry *find_entry_by_listen_ip(const char *ip)
-{
+struct ipListenTable_entry *find_entry_by_listen_ip(const char *ip) {
     struct ipListenTable_entry *entry = ipListenTable_head;
-    while (entry)
-    {
-        if (strcmp(entry->ipListen, ip) == 0)
-            return entry;
+    while (entry) {
+        if (strcmp(entry->ipListen, ip) == 0) return entry;
         entry = entry->next;
     }
     return NULL;
 }
 
 // Check for existing ipIndex
-struct ipListenTable_entry *find_entry_by_listen_index(int ipIndex)
-{
+struct ipListenTable_entry *find_entry_by_listen_index(int ipIndex) {
     struct ipListenTable_entry *entry = ipListenTable_head;
-    while (entry)
-    {
-        if (entry->ipIndex == ipIndex)
-            return entry;
+    while (entry) {
+        if (entry->ipIndex == ipIndex) return entry;
         entry = entry->next;
     }
     return NULL;
 }
 
+
 // Create a new entry, ensuring uniqueness for both IP and index
-int get_next_available_listen_id(void)
-{
+int get_next_available_listen_id(void) {
     int max_id = 0;
     struct ipListenTable_entry *entry = ipListenTable_head;
 
-    for (entry = ipListenTable_head; entry != NULL; entry = entry->next)
-    {
-        if (entry->ipIndex > max_id)
-        {
+    for (entry = ipListenTable_head; entry != NULL; entry = entry->next) {
+        if (entry->ipIndex > max_id) {
             max_id = entry->ipIndex;
         }
     }
@@ -75801,42 +84951,49 @@ int get_next_available_listen_id(void)
 }
 
 // Function to handle special case when IP is set to 0.0.0.0
-void handle_zero_ip_override(struct ipListenTable_entry *new_entry)
-{
-    if (!new_entry || strcmp(new_entry->ipListen, "0.0.0.0") != 0)
-    {
+void handle_zero_ip_override(struct ipListenTable_entry *new_entry) {
+    if (!new_entry || strcmp(new_entry->ipListen, "0.0.0.0") != 0) {
         return;
     }
-
+    
+    MYSQL mysql;
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", NULL, 3306, NULL, 0)) {
+        return;
+    }
+    
+    mysql_query(&mysql, "use smart_db;");
+    
     // Delete all existing entries
     mysql_query(&mysql, "DELETE FROM server_listen_ips");
-
+    
     // Clear in-memory list
     free_ipListenTable_list();
     ipListenTable_head = NULL;
-
+    
     // Insert the "0.0.0.0" entry
     char query[128];
     snprintf(query, sizeof(query),
              "INSERT INTO server_listen_ips (id, ip_address) VALUES (%ld, '%s')",
              new_entry->ipIndex, new_entry->ipListen);
     mysql_query(&mysql, query);
-
+    
+    mysql_close(&mysql);
+    
     // Repopulate the table (will only have 0.0.0.0)
     populate_ipListenTable();
 }
 
+
 // Create a new entry, ensuring uniqueness for both IP and index
 struct ipListenTable_entry *
-ipListenTable_createEntry()
-{
-
+ipListenTable_createEntry() {
+    
     struct ipListenTable_entry *entry = calloc(1, sizeof(struct ipListenTable_entry));
-    if (!entry)
-        return NULL;
-
+    if (!entry) return NULL;
+    
     entry->ipIndex = get_next_available_listen_id();
-
+   
     entry->ipListen[0] = '\0';
     entry->ipListen_len = 0;
 
@@ -75846,32 +85003,39 @@ ipListenTable_createEntry()
     // Insert at head of list
     entry->next = ipListenTable_head;
     ipListenTable_head = entry;
-
-    if (mysql_query(&mysql, "SELECT COUNT(*) FROM server_listen_ips"))
-    {
+    
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+    
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0)) {
         return NULL;
     }
 
+    mysql_query(&mysql, "use smart_db;");
+    
+    if (mysql_query(&mysql, "SELECT COUNT(*) FROM server_listen_ips")) {
+        return NULL;
+    }
+    
     int count = 0;
     res = mysql_store_result(&mysql);
-    if ((row = mysql_fetch_row(res)))
-    {
+    if ((row = mysql_fetch_row(res))) {
         count = atoi(row[0]);
     }
     mysql_free_result(res);
 
-    if (count < 12)
-    {
+    if (count < 12) {
         char query[128];
         snprintf(query, sizeof(query),
-                 "INSERT INTO server_listen_ips (id, ip_address) VALUES (%ld, '%s')",
-                 entry->ipIndex, entry->ipListen);
-        if (mysql_query(&mysql, query))
-        {
-
-            return NULL;
-        }
-
+                        "INSERT INTO server_listen_ips (id, ip_address) VALUES (%ld, '%s')",
+                        entry->ipIndex, entry->ipListen);
+        if (mysql_query(&mysql, query)) {
+           mysql_close(&mysql); 
+           return NULL;
+        } 
+        mysql_close(&mysql);
         return entry;
     }
     return NULL;
@@ -75879,14 +85043,11 @@ ipListenTable_createEntry()
 
 // Create a new entry, ensuring uniqueness for both IP and index
 struct ipListenTable_entry *
-ipListenTable_createEntryByIndex(int ipIndex)
-{
-    if (find_entry_by_listen_index(ipIndex))
-        return NULL; // Enforce unique index
+ipListenTable_createEntryByIndex(int ipIndex) {
+    if (find_entry_by_listen_index(ipIndex)) return NULL;  // Enforce unique index
     struct ipListenTable_entry *entry = calloc(1, sizeof(struct ipListenTable_entry));
-    if (!entry)
-        return NULL;
-
+    if (!entry) return NULL;
+    
     entry->ipIndex = ipIndex;
     entry->ipListen[0] = '\0';
     entry->ipListen_len = 0;
@@ -75896,176 +85057,182 @@ ipListenTable_createEntryByIndex(int ipIndex)
     // Insert at head of list
     entry->next = ipListenTable_head;
     ipListenTable_head = entry;
+    
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+    
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0)) {
+        return NULL;
+    }
 
+    mysql_query(&mysql, "use smart_db;");
     int count = 0;
-
-    if (mysql_query(&mysql, "SELECT COUNT(*) FROM server_listen_ips"))
-    {
+    
+    if (mysql_query(&mysql, "SELECT COUNT(*) FROM server_listen_ips")) {
         return NULL;
     }
     res = mysql_store_result(&mysql);
-    if ((row = mysql_fetch_row(res)))
-    {
+    if ((row = mysql_fetch_row(res))) {
         count = atoi(row[0]);
     }
     mysql_free_result(res);
 
-    if (count < 10)
-    {
+    if (count < 10) {
         char query[128];
         snprintf(query, sizeof(query),
-                 "INSERT INTO server_listen_ips (id, ip_address) VALUES (%ld, '%s')",
-                 entry->ipIndex, entry->ipListen);
-        if (mysql_query(&mysql, query))
-        {
-
-            return NULL;
-        }
-
+                        "INSERT INTO server_listen_ips (id, ip_address) VALUES (%ld, '%s')",
+                        entry->ipIndex,entry->ipListen);
+        if (mysql_query(&mysql, query)) {
+           mysql_close(&mysql); 
+           return NULL;
+        } 
+        mysql_close(&mysql);
         return entry;
     }
     return NULL;
 }
 
-// remove a row from the table
-void ipListenTable_removeEntry(struct ipListenTable_entry *entry)
-{
+
+// remove a row from the table  
+void
+ipListenTable_removeEntry( struct ipListenTable_entry *entry ) {
     struct ipListenTable_entry *ptr, *prev;
 
     if (!entry)
-        return; // Nothing to remove
+        return;    // Nothing to remove  
 
-    for (ptr = ipListenTable_head, prev = NULL;
-         ptr != NULL;
-         prev = ptr, ptr = ptr->next)
+    for ( ptr  = ipListenTable_head, prev = NULL;
+          ptr != NULL;
+          prev = ptr, ptr = ptr->next ) 
     {
-        if (ptr == entry)
+        if ( ptr == entry )
             break;
     }
-    if (!ptr)
-        return; // Can't find it
-
+    if ( !ptr )
+        return;    // Can't find it  
+    MYSQL mysql;
     char query[128];
-
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
+    {
+         return;
+    }
+    mysql_query(&mysql, "use smart_db;");
     // Escape value just in case (although it's a number, still safe practice)
     snprintf(query, sizeof(query),
              "DELETE FROM server_listen_ips WHERE id = %ld",
              entry->ipIndex);
-    if (mysql_query(&mysql, query))
-    {
-
-        return;
-    }
-
-    if (prev == NULL)
+    if (mysql_query(&mysql, query)) {
+       mysql_close(&mysql); 
+       return;
+    } 
+    mysql_close(&mysql);
+    
+    if ( prev == NULL )
         ipListenTable_head = ptr->next;
     else
         prev->next = ptr->next;
-
-    SNMP_FREE(entry); // XXX - release any other internal resources
+    
+    SNMP_FREE( entry );   // XXX - release any other internal resources  
 }
 
-// Example iterator hook routines - using 'get_next' to do most of the work
+
+// Example iterator hook routines - using 'get_next' to do most of the work  
 netsnmp_variable_list *
 ipListenTable_get_first_data_point(void **my_loop_context,
-                                   void **my_data_context,
-                                   netsnmp_variable_list *put_index_data,
-                                   netsnmp_iterator_info *mydata)
+                          void **my_data_context,
+                          netsnmp_variable_list *put_index_data,
+                          netsnmp_iterator_info *mydata)
 {
     populate_ipListenTable();
-
+    
     *my_loop_context = ipListenTable_head;
     return ipListenTable_get_next_data_point(my_loop_context, my_data_context,
-                                             put_index_data, mydata);
+                                    put_index_data,  mydata );
 }
 
 netsnmp_variable_list *
 ipListenTable_get_next_data_point(void **my_loop_context,
-                                  void **my_data_context,
-                                  netsnmp_variable_list *put_index_data,
-                                  netsnmp_iterator_info *mydata)
+                          void **my_data_context,
+                          netsnmp_variable_list *put_index_data,
+                          netsnmp_iterator_info *mydata)
 {
     struct ipListenTable_entry *entry = (struct ipListenTable_entry *)*my_loop_context;
     netsnmp_variable_list *idx = put_index_data;
-
-    while (entry && entry->valid == 0)
-    {
+    
+    while (entry && entry->valid == 0) {
         entry = entry->next;
     }
-
-    if (entry)
-    {
+    
+    if (entry) {
         snmp_set_var_typed_integer(put_index_data, ASN_INTEGER, entry->ipIndex);
 
         *my_data_context = (void *)entry;
-        *my_loop_context = (void *)entry->next; // Move to next for next call
+        *my_loop_context = (void *)entry->next;  // Move to next for next call
 
         return put_index_data;
     }
-
+    
     return NULL;
+    
 }
 
-// handles requests for the ipSrcTable table
+// handles requests for the ipSrcTable table  
 // handles requests for the userConfigTable table
-int ipListenTable_handler(
-    netsnmp_mib_handler *handler,
-    netsnmp_handler_registration *reginfo,
-    netsnmp_agent_request_info *reqinfo,
-    netsnmp_request_info *requests)
-{
+int
+ipListenTable_handler(
+    netsnmp_mib_handler               *handler,
+    netsnmp_handler_registration      *reginfo,
+    netsnmp_agent_request_info        *reqinfo,
+    netsnmp_request_info              *requests) {
 
-    netsnmp_request_info *request;
+    netsnmp_request_info       *request;
     netsnmp_table_request_info *table_info;
-    struct ipListenTable_entry *table_entry;
-    struct ipListenTable_entry *table_row;
+    struct ipListenTable_entry   *table_entry;
+    struct ipListenTable_entry   *table_row;
     int ret;
-
+    
     static char temp_ip[64];
     static int temp_index = -1;
-    switch (reqinfo->mode)
-    {
-        // Read-support (also covers GetNext requests)
+
+    switch (reqinfo->mode) {
+         // Read-support (also covers GetNext requests)
     case MODE_GET:
-        for (request = requests; request; request = request->next)
-        {
-            table_entry = (struct ipListenTable_entry *)netsnmp_extract_iterator_context(request);
-            if (!table_entry)
-            {
+        for (request=requests; request; request=request->next) {
+            table_entry = (struct ipListenTable_entry *) netsnmp_extract_iterator_context(request);
+            if (!table_entry) {
                 netsnmp_set_request_error(reqinfo, request, SNMP_NOSUCHINSTANCE);
                 continue;
             }
-            table_info = netsnmp_extract_table_info(request);
-
-            switch (table_info->colnum)
-            {
+            table_info  =     netsnmp_extract_table_info(      request);
+            
+            switch (table_info->colnum) {
             case COLUMN_IPINDEX:
-                // snmp_log(LOG_INFO, "ipIndex: %d\n", table_entry->ipIndex);
+                //snmp_log(LOG_INFO, "ipIndex: %d\n", table_entry->ipIndex);
                 snmp_set_var_typed_value(request->requestvb, ASN_INTEGER,
-                                         (u_char *)&table_entry->ipIndex,
-                                         sizeof(table_entry->ipIndex));
+                                         (u_char*)&table_entry->ipIndex,
+                                         sizeof(table_entry->ipIndex));                            
                 break;
             case COLUMN_IPSOURCE:
-                // snmp_log(LOG_INFO, "ipListen: %s, len = %d\n", table_entry->ipListen, table_entry->ipListen_len);
-                if (table_entry->ipListen_len == 0 || !table_entry->ipListen)
-                {
+                //snmp_log(LOG_INFO, "ipListen: %s, len = %d\n", table_entry->ipListen, table_entry->ipListen_len);
+                if (table_entry->ipListen_len == 0 || !table_entry->ipListen) {
                     // Send an empty string to SNMP client
                     static const char empty_str[] = "";
                     snmp_set_var_typed_value(request->requestvb, ASN_OCTET_STR,
                                              (const u_char *)empty_str, 0);
-                }
-                else
-                {
+                } else {
                     snmp_set_var_typed_value(request->requestvb, ASN_OCTET_STR,
                                              table_entry->ipListen,
                                              table_entry->ipListen_len);
                 }
                 break;
             case COLUMN_IPSOURCEROWSTATUS:
-                // snmp_log(LOG_INFO, "RowStatus: %d\n", table_entry->ipSrcTableRowStatus);
+                //snmp_log(LOG_INFO, "RowStatus: %d\n", table_entry->ipSrcTableRowStatus);
                 snmp_set_var_typed_value(request->requestvb, ASN_INTEGER,
-                                         (u_char *)&table_entry->ipListenTableRowStatus,
-                                         sizeof(table_entry->ipListenTableRowStatus));
+                                 (u_char*)&table_entry->ipListenTableRowStatus,
+                                 sizeof(table_entry->ipListenTableRowStatus));                            
                 break;
             default:
                 netsnmp_set_request_error(reqinfo, request,
@@ -76075,127 +85242,112 @@ int ipListenTable_handler(
         }
         break;
 
-        // Write-support
+         // Write-support
     case MODE_SET_RESERVE1:
-        for (request = requests; request; request = request->next)
-        {
+        for (request=requests; request; request=request->next) {
             table_entry = (struct ipListenTable_entry *)
-                netsnmp_extract_iterator_context(request);
-            table_info = netsnmp_extract_table_info(request);
-
-            switch (table_info->colnum)
-            {
+                              netsnmp_extract_iterator_context(request);
+            table_info  =     netsnmp_extract_table_info(      request);
+    
+            switch (table_info->colnum) {
             case COLUMN_IPINDEX:
-                // or possibly 'netsnmp_check_vb_int_range'
-                ret = netsnmp_check_vb_int(request->requestvb);
-                if (ret != SNMP_ERR_NOERROR)
-                {
-                    netsnmp_set_request_error(reqinfo, request, ret);
+                // or possibly 'netsnmp_check_vb_int_range' 
+                ret = netsnmp_check_vb_int( request->requestvb );
+                if ( ret != SNMP_ERR_NOERROR ) {
+                    netsnmp_set_request_error( reqinfo, request, ret );
                     return SNMP_ERR_NOERROR;
                 }
                 break;
             case COLUMN_IPSOURCE:
-                // or possibly 'netsnmp_check_vb_type_and_size'
+	        // or possibly 'netsnmp_check_vb_type_and_size'
                 ret = netsnmp_check_vb_type_and_max_size(
-                    request->requestvb, ASN_OCTET_STR, sizeof(table_entry->ipListen));
-                if (ret != SNMP_ERR_NOERROR)
-                {
-                    netsnmp_set_request_error(reqinfo, request, ret);
+                          request->requestvb, ASN_OCTET_STR, sizeof(table_entry->ipListen));
+                if ( ret != SNMP_ERR_NOERROR ) {
+                    netsnmp_set_request_error( reqinfo, request, ret );
                     return SNMP_ERR_NOERROR;
                 }
-                if (!valid_ip_address(request->requestvb->val.string))
-                {
+                if (!valid_ip_address(request->requestvb->val.string)) {
                     netsnmp_set_request_error(reqinfo, request, SNMP_ERR_BADVALUE);
                     return SNMP_ERR_NOERROR;
                 }
                 break;
             case COLUMN_IPSOURCEROWSTATUS:
                 ret = netsnmp_check_vb_rowstatus(request->requestvb,
-                                                 (table_entry ? RS_ACTIVE : RS_NONEXISTENT));
-                if (ret != SNMP_ERR_NOERROR)
-                {
-                    netsnmp_set_request_error(reqinfo, request, ret);
+                         (table_entry ? RS_ACTIVE : RS_NONEXISTENT ));
+                if ( ret != SNMP_ERR_NOERROR ) {
+                    netsnmp_set_request_error( reqinfo, request, ret );
                     return SNMP_ERR_NOERROR;
                 }
                 break;
             default:
-                netsnmp_set_request_error(reqinfo, request,
-                                          SNMP_ERR_NOTWRITABLE);
+                netsnmp_set_request_error( reqinfo, request,
+                                           SNMP_ERR_NOTWRITABLE );
                 return SNMP_ERR_NOERROR;
             }
         }
         break;
-
+        
     case MODE_SET_RESERVE2:
-        for (request = requests; request; request = request->next)
-        {
+        for (request = requests; request; request = request->next) {
             table_info = netsnmp_extract_table_info(request);
             table_entry = (struct ipListenTable_entry *)
-                netsnmp_extract_iterator_context(request);
-
-            switch (table_info->colnum)
-            {
+                              netsnmp_extract_iterator_context(request);
+			
+            switch (table_info->colnum) {
             case COLUMN_IPINDEX:
-                // temp_index  = *request->requestvb->val.integer;
-                // table_entry = ipSrcTable_createEntryByIndex(temp_index);
-                // if (!table_entry) {
-                //     netsnmp_set_request_error(reqinfo, request, SNMP_ERR_NOCREATION);
-                //     return SNMP_ERR_NOERROR;
-                // }
-                // table_entry->created_in_commit = 1;
-                // table_entry->valid = 0; // Will become valid in COMMIT
+                //temp_index  = *request->requestvb->val.integer;
+                //table_entry = ipSrcTable_createEntryByIndex(temp_index);
+                //if (!table_entry) {
+                //    netsnmp_set_request_error(reqinfo, request, SNMP_ERR_NOCREATION);
+                //    return SNMP_ERR_NOERROR;
+                //}
+                //table_entry->created_in_commit = 1;
+                //table_entry->valid = 0; // Will become valid in COMMIT
                 break;
             case COLUMN_IPSOURCE:
-                memset(temp_ip, 0, sizeof(temp_ip));
-                memcpy(temp_ip, request->requestvb->val.string, request->requestvb->val_len);
-                if (find_entry_by_listen_ip(temp_ip))
-                {
+                memset( temp_ip, 0, sizeof(temp_ip));
+	            memcpy( temp_ip, request->requestvb->val.string, request->requestvb->val_len);
+                if (find_entry_by_listen_ip(temp_ip)) {
                     netsnmp_set_request_error(reqinfo, request, SNMP_ERR_BADVALUE);
-                    return SNMP_ERR_NOERROR;
+                    return SNMP_ERR_NOERROR;    
                 }
                 break;
             case COLUMN_IPSOURCEROWSTATUS:
                 int rowstatus = *request->requestvb->val.integer;
-
-                if (rowstatus == RS_CREATEANDGO || rowstatus == RS_CREATEANDWAIT)
-                {
+                
+                if (rowstatus == RS_CREATEANDGO || rowstatus == RS_CREATEANDWAIT) {
                     // Create a new entry
-                    // snmp_log(LOG_INFO, "ipSrcTable_createEntry 1\n");
+                    //snmp_log(LOG_INFO, "ipSrcTable_createEntry 1\n");
                     table_entry = ipListenTable_createEntry();
-                    if (!table_entry)
-                    {
+                    if (!table_entry) {
                         netsnmp_set_request_error(reqinfo, request, SNMP_ERR_NOCREATION);
                         return SNMP_ERR_NOERROR;
                     }
-
+				
                     table_entry->valid = 0; // Will become valid in COMMIT
                     netsnmp_insert_iterator_context(request, table_entry);
                 }
                 break;
             default:
-                netsnmp_set_request_error(reqinfo, request,
-                                          SNMP_ERR_NOTWRITABLE);
+                netsnmp_set_request_error( reqinfo, request,
+                                           SNMP_ERR_NOTWRITABLE );
                 return SNMP_ERR_NOERROR;
-            }
+            }			
         }
         break;
 
     case MODE_SET_FREE:
-        for (request = requests; request; request = request->next)
-        {
+        for (request=requests; request; request=request->next) {
             table_entry = (struct ipListenTable_entry *)
-                netsnmp_extract_iterator_context(request);
-            table_info = netsnmp_extract_table_info(request);
-
-            switch (table_info->colnum)
-            {
+                              netsnmp_extract_iterator_context(request);
+            table_info  =     netsnmp_extract_table_info(      request);
+    
+            switch (table_info->colnum) {
             case COLUMN_IPSOURCEROWSTATUS:
-                switch (*request->requestvb->val.integer)
-                {
+                switch (*request->requestvb->val.integer) {
                 case RS_CREATEANDGO:
                 case RS_CREATEANDWAIT:
-                    if (table_entry && !table_entry->valid)
-                    {
+                    if (table_entry && !table_entry->valid) {
                         ipListenTable_removeEntry(table_entry);
                     }
                 }
@@ -76204,33 +85356,29 @@ int ipListenTable_handler(
         break;
 
     case MODE_SET_ACTION:
-        for (request = requests; request; request = request->next)
-        {
+        for (request=requests; request; request=request->next) {
             table_entry = (struct ipListenTable_entry *)
-                netsnmp_extract_iterator_context(request);
-            table_info = netsnmp_extract_table_info(request);
-
-            switch (table_info->colnum)
-            {
+                              netsnmp_extract_iterator_context(request);
+            table_info  =     netsnmp_extract_table_info(      request);
+    
+            switch (table_info->colnum) {
             case COLUMN_IPINDEX:
-                table_entry->ipIndex = *request->requestvb->val.integer;
+                table_entry->ipIndex     = *request->requestvb->val.integer;
                 break;
             case COLUMN_IPSOURCE:
-                if (request->requestvb->val_len < 20)
-                {
-                    memset(table_entry->ipListen, 0,
-                           sizeof(table_entry->ipListen));
-                    memcpy(table_entry->ipListen,
-                           request->requestvb->val.string,
-                           request->requestvb->val_len);
+                if (request->requestvb->val_len < 20) {
+                    memset( table_entry->ipListen, 0,
+                            sizeof(table_entry->ipListen));
+                    memcpy( table_entry->ipListen,
+                            request->requestvb->val.string,
+                            request->requestvb->val_len);
                     table_entry->ipListen_len =
-                        request->requestvb->val_len;
-
+                            request->requestvb->val_len;
+                            
                     // Check for special case
-                    if (strcmp(table_entry->ipListen, "0.0.0.0") == 0)
-                    {
+                    if (strcmp(table_entry->ipListen, "0.0.0.0") == 0) {
                         handle_zero_ip_override(table_entry);
-                    }
+                    }        
                 }
                 break;
             }
@@ -76238,16 +85386,13 @@ int ipListenTable_handler(
         break;
 
     case MODE_SET_UNDO:
-        for (request = requests; request; request = request->next)
-        {
+        for (request=requests; request; request=request->next) {
             table_entry = (struct ipListenTable_entry *)
-                netsnmp_extract_iterator_context(request);
-            table_info = netsnmp_extract_table_info(request);
-
-            if (table_info->colnum == COLUMN_IPSOURCEROWSTATUS)
-            {
-                if (!table_entry->valid)
-                {
+                              netsnmp_extract_iterator_context(request);
+            table_info  =     netsnmp_extract_table_info(      request);
+        
+            if (table_info->colnum == COLUMN_IPSOURCEROWSTATUS) {
+                if (!table_entry->valid) {
                     ipListenTable_removeEntry(table_entry);
                 }
             }
@@ -76255,38 +85400,35 @@ int ipListenTable_handler(
         break;
 
     case MODE_SET_COMMIT:
-        for (request = requests; request; request = request->next)
-        {
+        for (request=requests; request; request=request->next) {
             table_entry = (struct ipListenTable_entry *)
-                netsnmp_extract_iterator_context(request);
-            table_info = netsnmp_extract_table_info(request);
-            // snmp_log(LOG_INFO, "Here 1\n");
+                              netsnmp_extract_iterator_context(request);
+            table_info  =     netsnmp_extract_table_info(request);
+	        //snmp_log(LOG_INFO, "Here 1\n");
             if (!table_info || !request->requestvb || request->requestvb->type != ASN_INTEGER)
                 continue;
-
-            switch (table_info->colnum)
-            {
+            
+            switch (table_info->colnum) {
             case COLUMN_IPSOURCEROWSTATUS:
-                switch (*request->requestvb->val.integer)
-                {
+                switch (*request->requestvb->val.integer) {
                 case RS_CREATEANDGO:
                     table_entry->valid = 1;
                     table_entry->ipListenTableRowStatus = RS_ACTIVE;
                     break;
-
+	    
                 case RS_CREATEANDWAIT:
                     table_entry->valid = 1;
                     table_entry->ipListenTableRowStatus = RS_NOTINSERVICE;
                     break;
-
+	    
                 case RS_ACTIVE:
                     table_entry->ipListenTableRowStatus = RS_ACTIVE;
                     break;
-
+	    
                 case RS_NOTINSERVICE:
                     table_entry->ipListenTableRowStatus = RS_NOTINSERVICE;
                     break;
-
+	    
                 case RS_DESTROY:
                     ipListenTable_removeEntry(table_entry);
                     break;
@@ -76301,31 +85443,36 @@ int ipListenTable_handler(
     return SNMP_ERR_NOERROR;
 }
 
-void save_ipListenTable(void)
-{
+
+void save_ipListenTable(void) {
+    MYSQL mysql;
     char query[256];
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", NULL, 3306, NULL, 0)) {
+        return;
+    }
+    mysql_query(&mysql, "USE smart_db;");
 
     struct ipListenTable_entry *entry = ipListenTable_head;
-    while (entry != NULL)
-    {
-        if (entry->valid)
-        {
+    while (entry != NULL) {
+        if (entry->valid) {
             snprintf(query, sizeof(query),
-                     "UPDATE server_listen_ips SET ip_address = '%s' WHERE id = %ld",
-                     entry->ipListen, entry->ipIndex);
-            if (mysql_query(&mysql, query))
-            {
-
+                "UPDATE server_listen_ips SET ip_address = '%s' WHERE id = %ld",
+                entry->ipListen, entry->ipIndex);
+            if (mysql_query(&mysql, query)) {
+                mysql_close(&mysql);
                 return;
             }
         }
         entry = entry->next;
     }
+    mysql_close(&mysql);
 }
 
-
+#if 0
 // Fixed number of rows (24)
 #define RELAY_CONFIG_TABLE_SIZE 24
+
 // Data structure for a row entry
 struct relayConfigTable_entry {
     // Index values  
@@ -76450,47 +85597,48 @@ void populate_relayConfigTable(void) {
     struct relayConfigTable_entry *entry = NULL;
     int rowCount = 0;
 
-    //DEBUGMSGTL(("relay", "populate_relayConfigTable starting\n"));   
+    snmp_log(LOG_INFO, "populate_relayConfigTable: starting\n");   
 
     // Free existing list
     free_relayConfigTable_list();
 
     // Initialize MySQL connection
-    //mysql_init(&mysql);
-    //if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", NULL, 3306, NULL, 0)) {
-    //    snmp_log(LOG_ERR, "populate_relayConfigTable: MySQL connection failed: %s\n", mysql_error(&mysql));
-    //    return;
-    //}
-
-    //mysql_query(&mysql, "use smart_db;");
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0)) {
+        snmp_log(LOG_ERR, "populate_relayConfigTable: MySQL connection failed: %s\n", mysql_error(&mysql));
+        return;
+    }
 
     // Query output table for IDs 0-23 (maps to relayIndex 1-24)
     if (mysql_query(&mysql, "SELECT id, name, note, email, trap, retain, control, selected_input FROM output WHERE id BETWEEN 0 AND 23 ORDER BY id;")) {  
-        //snmp_log(LOG_ERR, "populate_relayConfigTable: Query output failed: %s\n", mysql_error(&mysql));
-        //mysql_close(&mysql);
+        snmp_log(LOG_ERR, "populate_relayConfigTable: Query output failed: %s\n", mysql_error(&mysql));
+        mysql_close(&mysql);
         return;
     }
 
     res_output = mysql_store_result(&mysql);
     if (res_output == NULL) {
-        //snmp_log(LOG_ERR, "populate_relayConfigTable: store_result failed: %s\n", mysql_error(&mysql));
-        //mysql_close(&mysql);
+        snmp_log(LOG_ERR, "populate_relayConfigTable: store_result failed: %s\n", mysql_error(&mysql));
+        mysql_close(&mysql);
         return;
     }
 
+    int output_rows = mysql_num_rows(res_output);
+    snmp_log(LOG_INFO, "populate_relayConfigTable: output table has %d rows\n", output_rows);
+
     // Query trap_alarm_on table for IDs 1-24
     if (mysql_query(&mysql, "SELECT id, enable, version, source_ip, generic_trap_t, trap_oid, trapvalue, enterprise_oid, specific_trap_num, agent_address FROM trap_alarm_on WHERE id BETWEEN 1 AND 24 ORDER BY id;")) {
-        //snmp_log(LOG_ERR, "populate_relayConfigTable: Query trap_alarm_on failed: %s\n", mysql_error(&mysql));
+        snmp_log(LOG_ERR, "populate_relayConfigTable: Query trap_alarm_on failed: %s\n", mysql_error(&mysql));
         mysql_free_result(res_output);
-       // mysql_close(&mysql);
+        mysql_close(&mysql);
         return;
     }
 
     res_trap_on = mysql_store_result(&mysql);
     if (res_trap_on == NULL) {
-        //snmp_log(LOG_ERR, "populate_relayConfigTable: store_result trap_on failed: %s\n", mysql_error(&mysql));
+        snmp_log(LOG_ERR, "populate_relayConfigTable: store_result trap_on failed: %s\n", mysql_error(&mysql));
         mysql_free_result(res_output);
-        //mysql_close(&mysql);
+        mysql_close(&mysql);
         return;
     }
 
@@ -76499,28 +85647,28 @@ void populate_relayConfigTable(void) {
         snmp_log(LOG_ERR, "populate_relayConfigTable: Query trap_alarm_off failed: %s\n", mysql_error(&mysql));
         mysql_free_result(res_output);
         mysql_free_result(res_trap_on);
-        //mysql_close(&mysql);
+        mysql_close(&mysql);
         return;
     }
 
     res_trap_off = mysql_store_result(&mysql);
     if (res_trap_off == NULL) {
-        //snmp_log(LOG_ERR, "populate_relayConfigTable: store_result trap_off failed: %s\n", mysql_error(&mysql));
+        snmp_log(LOG_ERR, "populate_relayConfigTable: store_result trap_off failed: %s\n", mysql_error(&mysql));
         mysql_free_result(res_output);
         mysql_free_result(res_trap_on);
-        //mysql_close(&mysql);
+        mysql_close(&mysql);
         return;
     }
 
-    // Process each output row - create entries in order (head insertion will reverse)
-    // To maintain order, we'll build list in forward order
-    struct relayConfigTable_entry *tail = NULL;
+    // Process each output row - build list in order
+    //struct relayConfigTable_entry *tail = NULL;
     
     while ((row_output = mysql_fetch_row(res_output)) != NULL) {
         int output_id = row_output[0] ? atoi(row_output[0]) : -1;
         
         // Skip if ID is out of range
         if (output_id < 0 || output_id > 23) {
+            snmp_log(LOG_WARNING, "populate_relayConfigTable: skipping output_id %d\n", output_id);
             continue;
         }
         
@@ -76563,63 +85711,68 @@ void populate_relayConfigTable(void) {
         entry->relayControl = row_output[6] ? atoi(row_output[6]) : 0;
         entry->relayMapping = row_output[7] ? atoi(row_output[7]) : 0;
         
-        // Fill from trap_alarm_on table
+        // Fill from trap_alarm_on table - CORRECT MAPPING
         if (row_trap_on) {
             entry->relayEnableTrapOn = row_trap_on[1] ? atoi(row_trap_on[1]) : 0;
             entry->relayTrapOnVersion = row_trap_on[2] ? atoi(row_trap_on[2]) : 0;
-            safe_strcpy(entry->relayTrapOnEntOID, sizeof(entry->relayTrapOnEntOID),
-                       row_trap_on[3] ? row_trap_on[3] : "", &entry->relayTrapOnEntOID_len);
-            safe_strcpy(entry->relayTrapOnAgentAddress, sizeof(entry->relayTrapOnAgentAddress),
-                       row_trap_on[4] ? row_trap_on[4] : "", &entry->relayTrapOnAgentAddress_len);           
-            entry->relayTrapOnGenericTrapType = row_trap_on[5] ? atoi(row_trap_on[5]) : 0; 
-            entry->relayTrapOnEntSpecificValue = row_trap_on[6] ? atoi(row_trap_on[6]) : 0;
-            safe_strcpy(entry->relayTrapOnTrapOID, sizeof(entry->relayTrapOnTrapOID),
-                       row_trap_on[7] ? row_trap_on[7] : "", &entry->relayTrapOnTrapOID_len);
-            safe_strcpy(entry->relayTrapOnTrapValue, sizeof(entry->relayTrapOnTrapValue),
-                       row_trap_on[8] ? row_trap_on[8] : "", &entry->relayTrapOnTrapValue_len);
             safe_strcpy(entry->relayTrapOnSourceIP, sizeof(entry->relayTrapOnSourceIP),
-                       row_trap_on[9] ? row_trap_on[9] : "", &entry->relayTrapOnSourceIP_len);            
+                       row_trap_on[3] ? row_trap_on[3] : "", &entry->relayTrapOnSourceIP_len);
+            entry->relayTrapOnGenericTrapType = row_trap_on[4] ? atoi(row_trap_on[4]) : 0;
+            safe_strcpy(entry->relayTrapOnTrapOID, sizeof(entry->relayTrapOnTrapOID),
+                       row_trap_on[5] ? row_trap_on[5] : "", &entry->relayTrapOnTrapOID_len);
+            safe_strcpy(entry->relayTrapOnTrapValue, sizeof(entry->relayTrapOnTrapValue),
+                       row_trap_on[6] ? row_trap_on[6] : "", &entry->relayTrapOnTrapValue_len);
+            safe_strcpy(entry->relayTrapOnEntOID, sizeof(entry->relayTrapOnEntOID),
+                       row_trap_on[7] ? row_trap_on[7] : "", &entry->relayTrapOnEntOID_len);
+            entry->relayTrapOnEntSpecificValue = row_trap_on[8] ? atoi(row_trap_on[8]) : 0;
+            safe_strcpy(entry->relayTrapOnAgentAddress, sizeof(entry->relayTrapOnAgentAddress),
+                       row_trap_on[9] ? row_trap_on[9] : "", &entry->relayTrapOnAgentAddress_len);
         }
         
-        // Fill from trap_alarm_off table
+        // Fill from trap_alarm_off table - CORRECT MAPPING
         if (row_trap_off) {
             entry->relayEnableTrapOff = row_trap_off[1] ? atoi(row_trap_off[1]) : 0;
             entry->relayTrapOffVersion = row_trap_off[2] ? atoi(row_trap_off[2]) : 0;
-            safe_strcpy(entry->relayTrapOffEntOID, sizeof(entry->relayTrapOffEntOID),
-                       row_trap_off[3] ? row_trap_off[3] : "", &entry->relayTrapOffEntOID_len);
-            safe_strcpy(entry->relayTrapOffAgentAddress, sizeof(entry->relayTrapOffAgentAddress),
-                       row_trap_off[4] ? row_trap_off[4] : "", &entry->relayTrapOffAgentAddress_len);           
-            entry->relayTrapOffGenericTrapType = row_trap_off[5] ? atoi(row_trap_off[5]) : 0; 
-            entry->relayTrapOffEntSpecificValue = row_trap_off[6] ? atoi(row_trap_off[6]) : 0;
-            safe_strcpy(entry->relayTrapOffTrapOID, sizeof(entry->relayTrapOffTrapOID),
-                       row_trap_off[7] ? row_trap_off[7] : "", &entry->relayTrapOffTrapOID_len);
-            safe_strcpy(entry->relayTrapOffTrapValue, sizeof(entry->relayTrapOnTrapValue),
-                       row_trap_off[8] ? row_trap_off[8] : "", &entry->relayTrapOffTrapValue_len);
             safe_strcpy(entry->relayTrapOffSourceIP, sizeof(entry->relayTrapOffSourceIP),
-                       row_trap_off[9] ? row_trap_off[9] : "", &entry->relayTrapOffSourceIP_len);
+                       row_trap_off[3] ? row_trap_off[3] : "", &entry->relayTrapOffSourceIP_len);
+            entry->relayTrapOffGenericTrapType = row_trap_off[4] ? atoi(row_trap_off[4]) : 0;
+            safe_strcpy(entry->relayTrapOffTrapOID, sizeof(entry->relayTrapOffTrapOID),
+                       row_trap_off[5] ? row_trap_off[5] : "", &entry->relayTrapOffTrapOID_len);
+            safe_strcpy(entry->relayTrapOffTrapValue, sizeof(entry->relayTrapOffTrapValue),
+                       row_trap_off[6] ? row_trap_off[6] : "", &entry->relayTrapOffTrapValue_len);
+            safe_strcpy(entry->relayTrapOffEntOID, sizeof(entry->relayTrapOffEntOID),
+                       row_trap_off[7] ? row_trap_off[7] : "", &entry->relayTrapOffEntOID_len);
+            entry->relayTrapOffEntSpecificValue = row_trap_off[8] ? atoi(row_trap_off[8]) : 0;
+            safe_strcpy(entry->relayTrapOffAgentAddress, sizeof(entry->relayTrapOffAgentAddress),
+                       row_trap_off[9] ? row_trap_off[9] : "", &entry->relayTrapOffAgentAddress_len);
         }
         
         entry->relayConfigTableRowStatus = RS_ACTIVE;
         entry->valid = 1;
-        entry->next = NULL;
+        //entry->next = NULL;
+        entry->next = relayConfigTable_head;
         
         // Add to linked list in order
-        if (relayConfigTable_head == NULL) {
-            relayConfigTable_head = entry;
-            tail = entry;
-        } else {
-            tail->next = entry;
-            tail = entry;
-        }
+        //if (relayConfigTable_head == NULL) {
+        //    relayConfigTable_head = entry;
+        //    tail = entry;
+        //} else {
+        //    tail->next = entry;
+        //    tail = entry;
+        //}
+        relayConfigTable_head = entry;
         rowCount++;
+        
+        snmp_log(LOG_INFO, "populate_relayConfigTable: loaded relayIndex %ld (output_id %d)\n", 
+                 entry->relayIndex, output_id);
     }
 
-    //DEBUGMSGTL(("relay", "loaded %d rows from combined tables (output 0-23, trap tables 1-24)\n", rowCount));
+    snmp_log(LOG_INFO, "populate_relayConfigTable: loaded %d rows from combined tables\n", rowCount);
     
     mysql_free_result(res_output);
     mysql_free_result(res_trap_on);
     mysql_free_result(res_trap_off);
-    //mysql_close(&mysql);
+    mysql_close(&mysql);
 }
 
 // Initialize the relayConfigTable table
@@ -77275,16 +86428,15 @@ relayConfigTable_handler(
 
 // Save data to database with SQL injection protection
 void save_relayConfigTable(void) {
-    //MYSQL mysql;
+    MYSQL mysql;
     char query[2048];
     struct relayConfigTable_entry *entry;
     
-    //mysql_init(&mysql);
-    //if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", NULL, 3306, NULL, 0)) {
-    //    snmp_log(LOG_ERR, "save_relayConfigTable: MySQL connection failed\n");
-    //    return;
-    //}
-    //mysql_query(&mysql, "use smart_db;");
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0)) {
+        snmp_log(LOG_ERR, "save_relayConfigTable: MySQL connection failed\n");
+        return;
+    }
     
     for (entry = relayConfigTable_head; entry != NULL; entry = entry->next) {
         if (entry->valid) {
@@ -77381,7 +86533,9 @@ void save_relayConfigTable(void) {
     snmp_log(LOG_INFO, "save_relayConfigTable: successfully saved all entries\n");
 }
 
+#endif  // #if 0
 // The below code is for dynamically loadable oject
+
 
 static int keep_running;
 //
@@ -77394,12 +86548,6 @@ RETSIGTYPE stop_server(int __attribute__((unused)) a)
 int main()
 {
     const char *app_name = "output8ch";
-
-    if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", NULL, 3306, NULL, 0))
-    {
-        return;
-    }
-    mysql_query(&mysql, "USE smart_db;");
 
     snmp_enable_stderrlog(); // log to stderr
     debug_register_tokens("output8ch");
@@ -77418,7 +86566,7 @@ int main()
     initialize_table_userConfigTable();
     initialize_table_ipSrcTable();
     initialize_table_ipListenTable();
-    initialize_table_relayConfigTable();
+    // initialize_table_relayConfigTable();
 
     keep_running = 1;
     while (keep_running)

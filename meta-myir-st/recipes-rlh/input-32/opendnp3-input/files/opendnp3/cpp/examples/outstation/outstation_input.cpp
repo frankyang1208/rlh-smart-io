@@ -55,6 +55,56 @@
 
 using namespace std;
 using namespace opendnp3;
+// #define INPUT_1       (116)   //PH4
+// #define INPUT_2       (135)   //PI7
+// #define INPUT_3       (50)    //PD2
+// #define INPUT_4       (40)    //PC8
+// #define INPUT_5       (60)    //PD12 
+// #define INPUT_6       (130)   //PI2
+// #define INPUT_7       (45)    //PC13  
+// #define INPUT_8       (74)    //PE10 
+// #define INPUT_9       (72)    //PE8
+// #define INPUT_10      (128)   //PI0
+// #define INPUT_11      (108)   //PG12
+// #define INPUT_12      (59)    //PD11  new added
+// #define INPUT_13      (77)    //PE13  new added
+// #define INPUT_14      (103)   //PG7
+// #define INPUT_15      (62)    //PD14
+// #define INPUT_16      (63)    //PD15
+// #define INPUT_17      (64)    //PE0
+// #define INPUT_18      (49)    //PD1   new added
+// #define INPUT_19      (111)   //PG15  new added
+// #define INPUT_20      (58)    //PD10  new added
+// #define INPUT_21      (79)    //PE15  new added
+// #define INPUT_22      (15)    //PA15  new added
+// #define INPUT_23      (81)    //PF1   new added
+// #define INPUT_24      (52)    //PD4   new added  
+// 
+// #define INPUT_1S       "PH4"
+// #define INPUT_2S       "PI7"
+// #define INPUT_3S       "PD2"
+// #define INPUT_4S       "PC8"
+// #define INPUT_5S       "PD12" 
+// #define INPUT_6S       "PI2"
+// #define INPUT_7S       "PC13"  
+// #define INPUT_8S       "PE10" 
+// #define INPUT_9S       "PE8"
+// #define INPUT_10S      "PI0"
+// #define INPUT_11S      "PG12"
+// #define INPUT_12S      "PD11"  //  new added
+// #define INPUT_13S      "PE13"  //  new added
+// #define INPUT_14S      "PG7"
+// #define INPUT_15S      "PD14"
+// #define INPUT_16S      "PD15"
+// #define INPUT_17S      "PE0"
+// #define INPUT_18S      "PD1"   // new added
+// #define INPUT_19S      "PG15"  // new added
+// #define INPUT_20S      "PD10"  // new added
+// #define INPUT_21S      "PE15"  // new added
+// #define INPUT_22S      "PA15"  // new added
+// #define INPUT_23S      "PF1"   // new added
+// #define INPUT_24S      "PD4"   // new added 
+
 
 #define INPUT_1     (64)     //PE0    
 #define INPUT_2     (63)     //PD15 
@@ -64,6 +114,24 @@ using namespace opendnp3;
 #define INPUT_6     (62)     //PD14
 #define INPUT_7     (103)    //PG7 
 #define INPUT_8     (75)     //PE11 
+
+#define INPUT_9     (64)     //PE0    
+#define INPUT_10     (63)     //PD15 
+#define INPUT_11     (130)    //PI2
+#define INPUT_12     (45)     //PC13  
+#define INPUT_13     (74)     //PE10 
+#define INPUT_14     (62)     //PD14
+#define INPUT_15     (103)    //PG7 
+#define INPUT_16     (75)     //PE11 
+
+#define INPUT_17     (64)     //PE0    
+#define INPUT_18     (63)     //PD15 
+#define INPUT_19     (130)    //PI2
+#define INPUT_20     (45)     //PC13  
+#define INPUT_21     (74)     //PE10 
+#define INPUT_22     (62)     //PD14
+#define INPUT_23     (103)    //PG7 
+#define INPUT_24     (75)     //PE11 
                     
 #define INPUT_1S     "PE0" 
 #define INPUT_2S     "PD15"
@@ -74,12 +142,32 @@ using namespace opendnp3;
 #define INPUT_7S     "PG7" 
 #define INPUT_8S     "PE11" 
 
-const char *gpio_io_s[] = {INPUT_1S,INPUT_2S,INPUT_3S,INPUT_4S,INPUT_5S,INPUT_6S,INPUT_7S,INPUT_8S};
+#define INPUT_9S     "PE0" 
+#define INPUT_10S     "PD15"
+#define INPUT_11S     "PI2"
+#define INPUT_12S     "PC13" 
+#define INPUT_13S     "PE10"
+#define INPUT_14S     "PD14"
+#define INPUT_15S     "PG7" 
+#define INPUT_16S     "PE11" 
 
-void set_bit(unsigned char *a, int i);
-void clear_bit(unsigned char *a, int i);
-bool is_bit_set(int number, int bit_position);
-unsigned char get_io_status(void);
+#define INPUT_17S     "PE0" 
+#define INPUT_18S     "PD15"
+#define INPUT_19S     "PI2"
+#define INPUT_20S     "PC13" 
+#define INPUT_21S     "PE10"
+#define INPUT_22S     "PD14"
+#define INPUT_23S     "PG7" 
+#define INPUT_24S     "PE11" 
+
+const char *gpio_io_s[24] = {INPUT_1S,INPUT_2S,INPUT_3S,INPUT_4S,INPUT_5S,INPUT_6S,INPUT_7S,INPUT_8S,
+                           INPUT_9S,INPUT_10S,INPUT_11S,INPUT_12S,INPUT_13S,INPUT_14S,INPUT_15S,INPUT_16S,
+                           INPUT_17S,INPUT_18S,INPUT_19S,INPUT_20S,INPUT_21S,INPUT_22S,INPUT_23S,INPUT_24S};
+
+void set_bit(uint32_t *a, int i);
+void clear_bit(uint32_t *a, int i);
+uint8_t is_bit_set(const uint32_t number, uint8_t bit_position);
+uint32_t get_io_status(void);
 int gpio_get_level(const char *port, char *level);
 void write_connection_state_to_db(bool state);
 void fetch_input_invert(void) ;
@@ -87,7 +175,7 @@ void fetch_input_invert(void) ;
 //using namespace asiopal;
 //using namespace openpal;
 
-int input_invert[8] = {0};
+int input_invert[24] = {0};
 
 struct DNPParameters
 {
@@ -138,31 +226,24 @@ TLSConfig tlsConfig(
 );
 
 
-bool is_bit_set(int number, int bit_position) {
-    return (number & (1 << bit_position)) != 0;
-}
-
-//****************************************************************************
-//  Function:
-//       void set_bit(char *a, int i)
-//    void clear_bit(char *a, int i)
-//    char is_set(const char a, int i)
-//  Summary:    Bitwise operation.
-//  Description:        
-//  PreCondition: None
-//  parameters: None
-//  Remarks:
-//     None.
-// *************************************************************************
-void set_bit(unsigned char *a, int i)
+void set_bit(uint32_t *a, int i)
 {
-    *a |= (1<<i);
+    if (i < 0 || i >= 24) return;   // protect range
+    *a |= (1UL << i);
 }
 
+void clear_bit(uint32_t *a, int i)
+{
+    if (i < 0 || i >= 24) return;
+    *a &= ~(1UL << i);
+}
 
-void clear_bit(unsigned char *a, int i)
-{   
-    *a &= (~(1<<i));    
+uint8_t is_bit_set(const uint32_t number, uint8_t bit_position)
+{
+    if (bit_position >= 32)
+        return 0;  // prevent undefined behavior
+
+    return (number >> bit_position) & 0x01;
 }
 
 //******************************************************************************
@@ -205,16 +286,16 @@ int gpio_get_level(const char *port, char *level)
 //  Return:         none
 //  Others:         NONE
 //******************************************************************************
-unsigned char get_io_status(void)
+uint32_t get_io_status(void)
 {
     int  i;
     int  ret;
-    unsigned char currentvalue = 0;
+    uint32_t currentvalue = 0;
     
     // read back level '0': low; '1': high
     char clevel = 0;
     currentvalue = 0;
-    for (i=0; i<8; i++) 
+    for (i=0; i<24; i++) 
     {
         clevel = '0';
         ret = gpio_get_level(gpio_io_s[i], &clevel);
@@ -252,7 +333,7 @@ DatabaseConfig ConfigureDatabase(const DNPParameters& dnp_parameters)
     
     // Initialize 8 binary inputs by inserting them into the map
     // Initialize 8 binary inputs by inserting them into the map, the last 4 bits is for output
-    for (size_t i = 0; i < 8; ++i)
+    for (size_t i = 0; i < 24; ++i)
     {
         config.binary_input[i].svariation = (dnp_parameters.bi_static_type == 0) ? StaticBinaryVariation::Group1Var1 : StaticBinaryVariation::Group1Var2;
         config.binary_input[i].evariation = static_cast<EventBinaryVariation>(dnp_parameters.bi_event_type);
@@ -508,7 +589,7 @@ void fetch_input_invert(void)
 	    }
          
 	    mysql_query(&mysql, "use smart_db;"); 
-        if (mysql_query(&mysql, "SELECT invert FROM input LIMIT 8;") == 0) { // Success
+        if (mysql_query(&mysql, "SELECT invert FROM input LIMIT 24;") == 0) { // Success
             res = mysql_store_result(&mysql);
             if (res) {
                 int i=0;
@@ -574,7 +655,7 @@ int main()
     
     State state;
     
-    unsigned char pre_io_status=0xff, cur_io_status=0xff;
+    uint32_t pre_io_status=0xffff, cur_io_status=0xffff;
     
     db_result =  check_dnp_updated(pre_params);
     pre_params = db_result.first;
@@ -688,7 +769,7 @@ int main()
                 if (cur_io_status != pre_io_status) {
                     pre_io_status= cur_io_status;
                     UpdateBuilder builder;
-                    for (size_t i = 0; i < 8; ++i)
+                    for (size_t i = 0; i < 24; ++i)
                     {
                         state.binary[i] = (cur_io_status & (1 << i)) != 0;  // Set binary state based on bit position
                         builder.Update(Binary(state.binary[i], Flags(0x01), app->Now()), i, EventMode::Detect);
@@ -699,8 +780,7 @@ int main()
                     std::this_thread::sleep_for(std::chrono::milliseconds(300)); // Adjust the duration as needed
                 }
                 
-                auto now = Clock::now();
-        
+                //auto now = Clock::now();
                 // === Check master connection every 5 seconds ===
                 //if (now - last_master_check > std::chrono::seconds(5)) {
                 //    last_master_check = now;

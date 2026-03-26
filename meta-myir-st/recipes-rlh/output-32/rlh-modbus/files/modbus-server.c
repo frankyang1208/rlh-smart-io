@@ -23,6 +23,57 @@
 
 #define MAX_CONNECTIONS 10
 #define MODBUS_TCP_MAX_ADU_LENGTH 260
+// #define OUTPUT_1       (116)   //PH4
+// #define OUTPUT_2       (135)   //PI7
+// #define OUTPUT_3       (50)    //PD2
+// #define OUTPUT_4       (40)    //PC8
+// #define OUTPUT_5       (60)    //PD12 
+// #define OUTPUT_6       (130)   //PI2
+// #define OUTPUT_7       (45)    //PC13  
+// #define OUTPUT_8       (74)    //PE10 
+// #define OUTPUT_9       (72)    //PE8
+// #define OUTPUT_10      (128)   //PI0
+// #define OUTPUT_11      (108)   //PG12
+// #define OUTPUT_12      (59)    //PD11  new added
+// #define OUTPUT_13      (77)    //PE13  new added
+// #define OUTPUT_14      (103)   //PG7
+// #define OUTPUT_15      (62)    //PD14
+// #define OUTPUT_16      (63)    //PD15
+// #define OUTPUT_17      (64)    //PE0
+// #define OUTPUT_18      (49)    //PD1   new added
+// #define OUTPUT_19      (111)   //PG15  new added
+// #define OUTPUT_20      (58)    //PD10  new added
+// #define OUTPUT_21      (79)    //PE15  new added
+// #define OUTPUT_22      (15)    //PA15  new added
+// #define OUTPUT_23      (81)    //PF1   new added
+// #define OUTPUT_24      (52)    //PD4   new added  
+// 
+// #define OUTPUT_1S       "PH4"
+// #define OUTPUT_2S       "PI7"
+// #define OUTPUT_3S       "PD2"
+// #define OUTPUT_4S       "PC8"
+// #define OUTPUT_5S       "PD12" 
+// #define OUTPUT_6S       "PI2"
+// #define OUTPUT_7S       "PC13"  
+// #define OUTPUT_8S       "PE10" 
+// #define OUTPUT_9S       "PE8"
+// #define OUTPUT_10S      "PI0"
+// #define OUTPUT_11S      "PG12"
+// #define OUTPUT_12S      "PD11"  //  new added
+// #define OUTPUT_13S      "PE13"  //  new added
+// #define OUTPUT_14S      "PG7"
+// #define OUTPUT_15S      "PD14"
+// #define OUTPUT_16S      "PD15"
+// #define OUTPUT_17S      "PE0"
+// #define OUTPUT_18S      "PD1"   // new added
+// #define OUTPUT_19S      "PG15"  // new added
+// #define OUTPUT_20S      "PD10"  // new added
+// #define OUTPUT_21S      "PE15"  // new added
+// #define OUTPUT_22S      "PA15"  // new added
+// #define OUTPUT_23S      "PF1"   // new added
+// #define OUTPUT_24S      "PD4"   // new added  
+
+
 
 //INPUT PORT DEFINED
 //0  16  32  48  64  80  96  112  128
@@ -637,7 +688,13 @@ void modbus_server(void)
                                 {
                                     if (query[7] == MODBUS_FC_WRITE_SINGLE_COIL || 
                                         query[7] == MODBUS_FC_WRITE_MULTIPLE_COILS) {
-                                        memcpy(ut_bits_tab, mb_mapping->tab_bits, 3);
+                                        //memcpy(ut_bits_tab, mb_mapping->tab_bits, 3);
+                                        memset(ut_bits_tab, 0, 3);
+                                        for (int i = 0; i < 24; i++) {
+                                            if (mb_mapping->tab_bits[i]) {
+                                                ut_bits_tab[i / 8] |= (1 << (i % 8));
+                                            }
+                                        }
                                         update_output_states();
                                         rc = modbus_reply(ctx, query, valread, mb_mapping);  // Ensure response is sent
                                         if (rc == -1) {

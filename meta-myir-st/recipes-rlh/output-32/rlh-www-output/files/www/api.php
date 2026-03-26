@@ -87,7 +87,7 @@ function handleRelays($method) {
     
     switch ($method) {
         case 'GET':
-            $result = $con->query("SELECT * FROM output ORDER BY id LIMIT 8");
+            $result = $con->query("SELECT * FROM output ORDER BY id LIMIT 24");
             $relays = [];
             
             while ($row = $result->fetch_assoc()) {
@@ -135,10 +135,10 @@ function handleRelays($method) {
 function handleSpecificRelay($method, $relayId) {
     $relayIndex = $relayId - 1;
     
-    // Validate relay ID for 8 relays
-    if ($relayId < 1 || $relayId > 8) {
+    // Validate relay ID for 24 relays
+    if ($relayId < 1 || $relayId > 24) {
         http_response_code(400);
-        echo json_encode(["error" => "Invalid relay ID. Must be between 1-8"]);
+        echo json_encode(["error" => "Invalid relay ID. Must be between 1-24"]);
         return;
     }
     
@@ -196,8 +196,8 @@ function handleStatus($method) {
     
     global $con;
     
-    // Get outputs only (8 relays, no inputs)
-    $outputResult = $con->query("SELECT * FROM output ORDER BY id LIMIT 8");
+    // Get outputs only (24 relays, no inputs)
+    $outputResult = $con->query("SELECT * FROM output ORDER BY id LIMIT 24");
     $outputs = [];
     while ($row = $outputResult->fetch_assoc()) {
         $outputNumber = $row['id'] + 1;
@@ -217,7 +217,7 @@ function setRelayStatus($relayIndex, $status) {
     $status = strtoupper($status);
     $statusValue = ($status === "ON") ? 1 : 0;
     
-    // Updated commands array for 8 relays
+    // Updated commands array for 24 relays
     $commands = [
         0 => [ // Relay-1
             "ON" => ['sudo /usr/bin/gpio_write.sh PE0 1', 'sudo /usr/bin/gpio_write.sh PH4 1'],
@@ -250,6 +250,70 @@ function setRelayStatus($relayIndex, $status) {
         7 => [ // Relay-8 - ADD NEW RELAY COMMANDS HERE
             "ON" => ['sudo /usr/bin/gpio_write.sh PE11 1', 'sudo /usr/bin/gpio_write.sh PG12 1'],
             "OFF" => ['sudo /usr/bin/gpio_write.sh PE11 0', 'sudo /usr/bin/gpio_write.sh PG12 0']
+        ],
+        8 => [ // Relay-9
+            "ON" => ['sudo /usr/bin/gpio_write.sh PE0 1', 'sudo /usr/bin/gpio_write.sh PH4 1'],
+            "OFF" => ['sudo /usr/bin/gpio_write.sh PE0 0', 'sudo /usr/bin/gpio_write.sh PH4 0']
+        ],
+        9 => [ // Relay-10
+            "ON" => ['sudo /usr/bin/gpio_write.sh PD15 1', 'sudo /usr/bin/gpio_write.sh PD2  1'],
+            "OFF" => ['sudo /usr/bin/gpio_write.sh PD15 0', 'sudo /usr/bin/gpio_write.sh PD2  0']
+        ],
+        10 => [ // Relay-11
+            "ON" => ['sudo /usr/bin/gpio_write.sh PI2 1', 'sudo /usr/bin/gpio_write.sh PD12 1'],
+            "OFF" => ['sudo /usr/bin/gpio_write.sh PI2 0', 'sudo /usr/bin/gpio_write.sh PD12 0']
+        ],
+        11 => [ // Relay-12
+            "ON" => ['sudo /usr/bin/gpio_write.sh PC13 1', 'sudo /usr/bin/gpio_write.sh PI0 1'],
+            "OFF" => ['sudo /usr/bin/gpio_write.sh PC13 0', 'sudo /usr/bin/gpio_write.sh PI0 0']
+        ],
+        12 => [ // Relay-13 - ADD NEW RELAY COMMANDS HERE
+            "ON" => ['sudo /usr/bin/gpio_write.sh PE10 1', 'sudo /usr/bin/gpio_write.sh PI7 1'],
+            "OFF" => ['sudo /usr/bin/gpio_write.sh PE10 0', 'sudo /usr/bin/gpio_write.sh PI7 0']
+        ],
+        13 => [ // Relay-14 - ADD NEW RELAY COMMANDS HERE
+            "ON" => ['sudo /usr/bin/gpio_write.sh PD14 1', 'sudo /usr/bin/gpio_write.sh PC8 1'],
+            "OFF" => ['sudo /usr/bin/gpio_write.sh PD14 0', 'sudo /usr/bin/gpio_write.sh PC8 0']
+        ],
+        14 => [ // Relay-15 - ADD NEW RELAY COMMANDS HERE
+            "ON" => ['sudo /usr/bin/gpio_write.sh PG7 1', 'sudo /usr/bin/gpio_write.sh PE8 1'],
+            "OFF" => ['sudo /usr/bin/gpio_write.sh PG7 0', 'sudo /usr/bin/gpio_write.sh PE8 0']
+        ],
+        15 => [ // Relay-16 - ADD NEW RELAY COMMANDS HERE
+            "ON" => ['sudo /usr/bin/gpio_write.sh PE11 1', 'sudo /usr/bin/gpio_write.sh PG12 1'],
+            "OFF" => ['sudo /usr/bin/gpio_write.sh PE11 0', 'sudo /usr/bin/gpio_write.sh PG12 0']
+        ],
+        16 => [ // Relay-17
+            "ON" => ['sudo /usr/bin/gpio_write.sh PE0 1', 'sudo /usr/bin/gpio_write.sh PH4 1'],
+            "OFF" => ['sudo /usr/bin/gpio_write.sh PE0 0', 'sudo /usr/bin/gpio_write.sh PH4 0']
+        ],
+        17 => [ // Relay-18
+            "ON" => ['sudo /usr/bin/gpio_write.sh PD15 1', 'sudo /usr/bin/gpio_write.sh PD2  1'],
+            "OFF" => ['sudo /usr/bin/gpio_write.sh PD15 0', 'sudo /usr/bin/gpio_write.sh PD2  0']
+        ],
+        18 => [ // Relay-19
+            "ON" => ['sudo /usr/bin/gpio_write.sh PI2 1', 'sudo /usr/bin/gpio_write.sh PD12 1'],
+            "OFF" => ['sudo /usr/bin/gpio_write.sh PI2 0', 'sudo /usr/bin/gpio_write.sh PD12 0']
+        ],
+        19 => [ // Relay-20
+            "ON" => ['sudo /usr/bin/gpio_write.sh PC13 1', 'sudo /usr/bin/gpio_write.sh PI0 1'],
+            "OFF" => ['sudo /usr/bin/gpio_write.sh PC13 0', 'sudo /usr/bin/gpio_write.sh PI0 0']
+        ],
+        20 => [ // Relay-21 - ADD NEW RELAY COMMANDS HERE
+            "ON" => ['sudo /usr/bin/gpio_write.sh PE10 1', 'sudo /usr/bin/gpio_write.sh PI7 1'],
+            "OFF" => ['sudo /usr/bin/gpio_write.sh PE10 0', 'sudo /usr/bin/gpio_write.sh PI7 0']
+        ],
+        21 => [ // Relay-22 - ADD NEW RELAY COMMANDS HERE
+            "ON" => ['sudo /usr/bin/gpio_write.sh PD14 1', 'sudo /usr/bin/gpio_write.sh PC8 1'],
+            "OFF" => ['sudo /usr/bin/gpio_write.sh PD14 0', 'sudo /usr/bin/gpio_write.sh PC8 0']
+        ],
+        22 => [ // Relay-23 - ADD NEW RELAY COMMANDS HERE
+            "ON" => ['sudo /usr/bin/gpio_write.sh PG7 1', 'sudo /usr/bin/gpio_write.sh PE8 1'],
+            "OFF" => ['sudo /usr/bin/gpio_write.sh PG7 0', 'sudo /usr/bin/gpio_write.sh PE8 0']
+        ],
+        23 => [ // Relay-24 - ADD NEW RELAY COMMANDS HERE
+            "ON" => ['sudo /usr/bin/gpio_write.sh PE11 1', 'sudo /usr/bin/gpio_write.sh PG12 1'],
+            "OFF" => ['sudo /usr/bin/gpio_write.sh PE11 0', 'sudo /usr/bin/gpio_write.sh PG12 0']
         ]
     ];
     
@@ -277,30 +341,57 @@ function setRelayStatus($relayIndex, $status) {
 
 function showHelp() {
     $baseUrl = "http://" . $_SERVER['HTTP_HOST'];
-    
+
+    // Generate Relay-1 ... Relay-24
+    $validRelays = [];
+    for ($i = 1; $i <= 24; $i++) {
+        $validRelays[] = "Relay-$i";
+    }
+
+    // Generate "all ON"
+    $allOn = [];
+    $allOff = [];
+    $alternate = [];
+
+    for ($i = 1; $i <= 24; $i++) {
+        $key = "Relay-$i";
+        $allOn[$key] = "ON";
+        $allOff[$key] = "OFF";
+        $alternate[$key] = ($i % 2) ? "ON" : "OFF";
+    }
+
     echo json_encode([
         "api" => "RLH Smart BiDi Relay API",
         "version" => "1.0",
-        "description" => "API for controlling 8 relays (input functionality removed)",
+        "description" => "API for controlling 24 relays",
+
         "endpoints" => [
             "GET  /" => "This help message",
-            "GET  /relays" => "Get all relays status (1-8)",
-            "GET  /relays/{id}" => "Get specific relay status (1-8)",
-            "PUT  /relays/{id}" => "Set specific relay status (1-8)",
+            "GET  /relays" => "Get all relays status (1-24)",
+            "GET  /relays/{id}" => "Get specific relay status (1-24)",
+            "PUT  /relays/{id}" => "Set specific relay status (1-24)",
             "POST /relays" => "Set multiple relays",
             "GET  /status" => "Get device status with relays"
         ],
+
         "authentication" => "Bearer token in Authorization header",
+
         "examples" => [
             "Get help" => "curl -H 'Authorization: Bearer your-token' '$baseUrl/?help'",
             "Get all relays" => "curl -H 'Authorization: Bearer your-token' '$baseUrl/relays'",
             "Get specific relay" => "curl -H 'Authorization: Bearer your-token' '$baseUrl/relays/1'",
-            "Set relay to ON" => "curl -X PUT -H 'Authorization: Bearer your-token' -H 'Content-Type: application/json' -d '{\"status\":\"ON\"}' '$baseUrl/relays/1'",
-            
+
+            "Set relay to ON" =>
+                "curl -X PUT -H 'Authorization: Bearer your-token' -H 'Content-Type: application/json' -d '{\"status\":\"ON\"}' '$baseUrl/relays/1'",
+
             "Set multiple relays" => [
                 "description" => "Set multiple relays in a single POST request",
-                "curl_example" => "curl -X POST -H 'Authorization: Bearer your-token' -H 'Content-Type: application/json' -d '{\"Relay-1\": \"ON\", \"Relay-2\": \"OFF\", \"Relay-3\": \"ON\", \"Relay-5\": \"OFF\"}' '$baseUrl/relays'",
-                "javascript_example" => "fetch('$baseUrl/relays', {
+                "curl_example" =>
+                    "curl -X POST -H 'Authorization: Bearer your-token' -H 'Content-Type: application/json' " .
+                    "-d '{\"Relay-1\":\"ON\",\"Relay-2\":\"OFF\",\"Relay-3\":\"ON\",\"Relay-24\":\"OFF\"}' '$baseUrl/relays'",
+
+                "javascript_example" =>
+"fetch('$baseUrl/relays', {
   method: 'POST',
   headers: {
     'Authorization': 'Bearer your-token',
@@ -308,36 +399,46 @@ function showHelp() {
   },
   body: JSON.stringify({
     'Relay-1': 'ON',
-    'Relay-2': 'OFF', 
+    'Relay-2': 'OFF',
     'Relay-3': 'ON',
-    'Relay-5': 'OFF'
+    'Relay-24': 'OFF'
   })
 }).then(response => response.json()).then(console.log);"
             ],
-            
-            "Get device status" => "curl -H 'Authorization: Bearer your-token' '$baseUrl/status'"
+
+            "Get device status" =>
+                "curl -H 'Authorization: Bearer your-token' '$baseUrl/status'"
         ],
+
         "relay_specifications" => [
-            "valid_relays" => ["Relay-1", "Relay-2", "Relay-3", "Relay-4", "Relay-5", "Relay-6", "Relay-7", "Relay-8"],
-            "total_relays" => 8,
+            "valid_relays" => $validRelays,
+            "total_relays" => 24,
             "valid_states" => ["ON", "OFF", "on", "off", "On", "Off"],
             "notes" => "Relay names are case-sensitive. States are case-insensitive."
         ],
+
         "common_scenarios" => [
-            "turn_on_all_relays" => "{\"Relay-1\": \"ON\", \"Relay-2\": \"ON\", \"Relay-3\": \"ON\", \"Relay-4\": \"ON\", \"Relay-5\": \"ON\", \"Relay-6\": \"ON\", \"Relay-7\": \"ON\", \"Relay-8\": \"ON\"}",
-            "turn_off_all_relays" => "{\"Relay-1\": \"OFF\", \"Relay-2\": \"OFF\", \"Relay-3\": \"OFF\", \"Relay-4\": \"OFF\", \"Relay-5\": \"OFF\", \"Relay-6\": \"OFF\", \"Relay-7\": \"OFF\", \"Relay-8\": \"OFF\"}",
-            "alternate_relays" => "{\"Relay-1\": \"ON\", \"Relay-2\": \"OFF\", \"Relay-3\": \"ON\", \"Relay-4\": \"OFF\", \"Relay-5\": \"ON\", \"Relay-6\": \"OFF\", \"Relay-7\": \"ON\", \"Relay-8\": \"OFF\"}",
-            "first_four_on" => "{\"Relay-1\": \"ON\", \"Relay-2\": \"ON\", \"Relay-3\": \"ON\", \"Relay-4\": \"ON\"}"
+            "turn_on_all_relays" => json_encode($allOn),
+            "turn_off_all_relays" => json_encode($allOff),
+            "alternate_relays" => json_encode($alternate),
+            "first_four_on" =>
+                json_encode([
+                    "Relay-1" => "ON",
+                    "Relay-2" => "ON",
+                    "Relay-3" => "ON",
+                    "Relay-4" => "ON"
+                ])
         ],
+
         "troubleshooting" => [
             "check_authentication" => "Verify Bearer token is correct",
             "check_content_type" => "Ensure Content-Type: application/json header is set",
             "check_json_format" => "Verify JSON is properly formatted",
-            "check_relay_names" => "Use exact relay names: Relay-1 through Relay-8",
-            "check_api_status" => "Ensure REST API is enabled in database",
-            "note" => "Input functionality has been removed. Only relay control is available."
+            "check_relay_names" => "Use exact relay names: Relay-1 through Relay-24",
+            "check_api_status" => "Ensure REST API is enabled in database"
         ]
-    ]);
+
+    ], JSON_PRETTY_PRINT);
 }
 
 $con->close();

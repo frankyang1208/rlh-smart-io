@@ -108,8 +108,57 @@
 #define SYSTEM_LEDS "PH14"
 #define APP_LEDS    "PB8"
 
-
 #define RESET_DEFAULT_S   "PE13"
+// #define INPUT_1       (116)   //PH4
+// #define INPUT_2       (135)   //PI7
+// #define INPUT_3       (50)    //PD2
+// #define INPUT_4       (40)    //PC8
+// #define INPUT_5       (60)    //PD12 
+// #define INPUT_6       (130)   //PI2
+// #define INPUT_7       (45)    //PC13  
+// #define INPUT_8       (74)    //PE10 
+// #define INPUT_9       (72)    //PE8
+// #define INPUT_10      (128)   //PI0
+// #define INPUT_11      (108)   //PG12
+// #define INPUT_12      (59)    //PD11  new added
+// #define INPUT_13      (77)    //PE13  new added
+// #define INPUT_14      (103)   //PG7
+// #define INPUT_15      (62)    //PD14
+// #define INPUT_16      (63)    //PD15
+// #define INPUT_17      (64)    //PE0
+// #define INPUT_18      (49)    //PD1   new added
+// #define INPUT_19      (111)   //PG15  new added
+// #define INPUT_20      (58)    //PD10  new added
+// #define INPUT_21      (79)    //PE15  new added
+// #define INPUT_22      (15)    //PA15  new added
+// #define INPUT_23      (81)    //PF1   new added
+// #define INPUT_24      (52)    //PD4   new added  
+// 
+// #define INPUT_1S       "PH4"
+// #define INPUT_2S       "PI7"
+// #define INPUT_3S       "PD2"
+// #define INPUT_4S       "PC8"
+// #define INPUT_5S       "PD12" 
+// #define INPUT_6S       "PI2"
+// #define INPUT_7S       "PC13"  
+// #define INPUT_8S       "PE10" 
+// #define INPUT_9S       "PE8"
+// #define INPUT_10S      "PI0"
+// #define INPUT_11S      "PG12"
+// #define INPUT_12S      "PD11"  //  new added
+// #define INPUT_13S      "PE13"  //  new added
+// #define INPUT_14S      "PG7"
+// #define INPUT_15S      "PD14"
+// #define INPUT_16S      "PD15"
+// #define INPUT_17S      "PE0"
+// #define INPUT_18S      "PD1"   // new added
+// #define INPUT_19S      "PG15"  // new added
+// #define INPUT_20S      "PD10"  // new added
+// #define INPUT_21S      "PE15"  // new added
+// #define INPUT_22S      "PA15"  // new added
+// #define INPUT_23S      "PF1"   // new added
+// #define INPUT_24S      "PD4"   // new added 
+
 
 void gpio_interrupt_monitor(void);
 int gpio_fd_open(const char *gpio_str);

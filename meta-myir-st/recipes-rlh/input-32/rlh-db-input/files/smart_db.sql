@@ -282,7 +282,7 @@ CREATE TABLE `event_log` (
 LOCK TABLES `event_log` WRITE;
 /*!40000 ALTER TABLE `event_log` DISABLE KEYS */;
 INSERT INTO `event_log` VALUES
-(1,'2026-01-23 18:39:24','System: The event log was cleared');
+(1,'2026-03-25 20:48:01','System: The event log was cleared');
 /*!40000 ALTER TABLE `event_log` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -304,7 +304,7 @@ CREATE TABLE `input` (
   `status` tinyint(4) DEFAULT NULL,
   `t` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
   PRIMARY KEY (`id`)
-) ENGINE=MyISAM AUTO_INCREMENT=16 DEFAULT CHARSET=utf8mb3;
+) ENGINE=MyISAM AUTO_INCREMENT=32 DEFAULT CHARSET=utf8mb3;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -314,15 +314,64 @@ CREATE TABLE `input` (
 LOCK TABLES `input` WRITE;
 /*!40000 ALTER TABLE `input` DISABLE KEYS */;
 INSERT INTO `input` VALUES
-(0,0,0,'','',0,1,0,'2025-06-17 15:02:12'),
-(1,0,0,'','',0,1,0,'2025-08-22 20:14:49'),
-(2,0,0,'','',0,1,1,'2026-01-22 23:34:59'),
-(3,0,0,'','',0,1,1,'2026-01-22 23:34:59'),
-(4,0,0,'','',0,1,0,'2025-11-03 17:39:57'),
-(5,0,0,'','',0,1,1,'2026-01-22 23:34:59'),
-(6,0,0,'','',0,1,1,'2026-01-22 23:34:59'),
-(7,0,0,'','',0,1,1,'2026-01-22 23:34:59');
+(0,0,0,'','',0,1,0,'2026-03-25 20:47:29'),
+(1,0,0,'','',0,1,0,'2026-03-25 20:47:30'),
+(2,0,0,'','',0,1,0,'2026-03-25 20:47:31'),
+(3,0,0,'','',0,1,0,'2026-03-25 20:47:32'),
+(4,0,0,'','',0,1,0,'2026-03-25 20:47:33'),
+(5,0,0,'','',0,1,0,'2022-04-28 17:42:49'),
+(6,0,0,'','',0,1,0,'2022-04-28 17:42:49'),
+(7,0,0,'','',0,1,0,'2026-03-25 20:47:35'),
+(8,0,0,'','',0,1,0,'2026-03-25 20:44:52'),
+(9,0,0,'','',0,1,0,'2026-03-25 20:44:52'),
+(10,0,0,'','',0,1,0,'2026-03-25 20:44:52'),
+(11,0,0,'','',0,1,0,'2026-03-25 20:44:52'),
+(12,0,0,'','',0,1,0,'2026-03-25 20:44:52'),
+(13,0,0,'','',0,1,0,'2026-03-25 20:44:52'),
+(14,0,0,'','',0,1,0,'2026-03-25 20:44:52'),
+(15,0,0,'','',0,1,0,'2026-03-25 20:44:52'),
+(16,0,0,'','',0,1,0,'2026-03-25 20:44:52'),
+(17,0,0,'','',0,1,0,'2026-03-25 20:44:52'),
+(18,0,0,'','',0,1,0,'2026-03-25 20:44:52'),
+(19,0,0,'','',0,1,0,'2026-03-25 20:44:52'),
+(20,0,0,'','',0,1,0,'2026-03-25 20:44:52'),
+(21,0,0,'','',0,1,0,'2026-03-25 20:44:52'),
+(22,0,0,'','',0,1,0,'2026-03-25 20:44:52'),
+(23,0,0,'','',0,1,0,'2026-03-25 20:44:52'),
+(24,0,0,'','',0,1,0,'2026-03-25 20:44:52'),
+(25,0,0,'','',0,1,0,'2026-03-25 20:44:52'),
+(26,0,0,'','',0,1,0,'2026-03-25 20:44:52'),
+(27,0,0,'','',0,1,0,'2026-03-25 20:44:52'),
+(28,0,0,'','',0,1,0,'2026-03-25 20:44:52'),
+(29,0,0,'','',0,1,0,'2026-03-25 20:44:52'),
+(30,0,0,'','',0,1,0,'2026-03-25 20:44:52'),
+(31,0,0,'','',0,1,0,'2026-03-25 20:44:52');
 /*!40000 ALTER TABLE `input` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `log`
+--
+
+DROP TABLE IF EXISTS `log`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `log` (
+  `id` smallint(6) NOT NULL AUTO_INCREMENT,
+  `log_time` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  `t_log` tinyint(4) DEFAULT NULL,
+  `content` varchar(300) DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb3;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `log`
+--
+
+LOCK TABLES `log` WRITE;
+/*!40000 ALTER TABLE `log` DISABLE KEYS */;
+/*!40000 ALTER TABLE `log` ENABLE KEYS */;
 UNLOCK TABLES;
 
 --
@@ -347,7 +396,7 @@ CREATE TABLE `login_failures` (
 LOCK TABLES `login_failures` WRITE;
 /*!40000 ALTER TABLE `login_failures` DISABLE KEYS */;
 INSERT INTO `login_failures` VALUES
-(1,0,'2026-01-24 02:27:26');
+(1,0,'2026-03-25 12:47:57');
 /*!40000 ALTER TABLE `login_failures` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -516,7 +565,7 @@ LOCK TABLES `network` WRITE;
 /*!40000 ALTER TABLE `network` DISABLE KEYS */;
 INSERT INTO `network` VALUES
 (1,0,0,'192.168.2.201','255.255.255.0','192.168.2.1','192.168.2.15','F0:DA:7C:BD:6B:88',6,'TLS','CHAP','testing','leapleapleap123','frankpeap','Inactived','clientpassword'),
-(2,0,0,'192.168.1.201','255.255.255.0','192.168.1.1','192.168.1.15','F0:DA:7C:26:A1:77',5,'TTLS','MSCHAPV2','testuser','1234567890',NULL,'Inactived',NULL);
+(2,0,0,'192.168.1.201','255.255.255.0','192.168.1.1','192.168.1.15','F0:DA:7C:C6:5E:83',5,'TTLS','MSCHAPV2','testuser','1234567890',NULL,'Inactived',NULL);
 /*!40000 ALTER TABLE `network` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -957,4 +1006,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-01-23 10:40:00
+-- Dump completed on 2026-03-25 13:48:27
