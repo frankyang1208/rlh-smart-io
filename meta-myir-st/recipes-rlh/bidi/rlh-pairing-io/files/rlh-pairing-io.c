@@ -2746,7 +2746,7 @@ void generate_input_log_email(void)
                     }
                     
                     // Step 3: Insert the new row
-                    snprintf(body, sizeof(body), "%s status was changed to %s. \\n\\nDescription: \\n  %s\\n\\nRLH Industries Smart Input Device", name, status, inputcfg.note[i]);
+                    snprintf(body, sizeof(body), "%s status was changed to %s. \\n\\nDescription: \\n  %s\\n\\nRLH Industries Smart IO Device", name, status, inputcfg.note[i]);
                     snprintf(subject, sizeof(subject), "%s status was changed", name);
                     snprintf(s, sizeof(s), "insert into `email_content`(`email_subject`, `body`) values ('%s', '%s');", subject, body);
                     mysql_query(&mysql, s);

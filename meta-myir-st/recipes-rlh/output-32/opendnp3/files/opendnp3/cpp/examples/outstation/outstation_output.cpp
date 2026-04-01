@@ -796,7 +796,7 @@ int main()
     auto application = DefaultOutstationApplication::Create();
     auto config = ConfigureDatabase(num_binary_outputs);
     
-    uint32_t  pre_io_status=0xffff, cur_io_status=0xffff;
+    uint32_t  pre_io_status=0xffffff, cur_io_status=0xffffff;
     
     db_result =  check_dnp_updated(pre_params);
     pre_params = db_result.first;

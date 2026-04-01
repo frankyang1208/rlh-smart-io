@@ -12,14 +12,14 @@ $output_id = isset($_POST['output_id']) ? (int)$_POST['output_id'] : 0;
 $trap_id = $channel_display; // trap tables use 1-32, same as display
 
 // Validate display channel
-if ($channel_display < 1 || $channel_display > 32) {
+if ($channel_display < 1 || $channel_display > 24) {
     $_SESSION['error_message_relay'] = "Invalid channel number.";
     header("Location: ../../relay-config.php?ch=$channel_display");
     exit();
 }
 
 // Validate output_id (should be 0-31)
-if ($output_id < 0 || $output_id > 31) {
+if ($output_id < 0 || $output_id > 23) {
     $_SESSION['error_message_relay'] = "Invalid output ID.";
     header("Location: ../../relay-config.php?ch=$channel_display");
     exit();
@@ -152,38 +152,7 @@ if ( isset($_POST['submit']) ) {
                 $result = exec('sudo /usr/bin/gpio_write.sh PE11 0');
                 $result = exec('sudo /usr/bin/gpio_write.sh PG12 0');
                 break;
-            case 25:
-                $result = exec('sudo /usr/bin/gpio_write.sh PE0 0');
-                $result = exec('sudo /usr/bin/gpio_write.sh PH4 0');
-                break;
-            case 26:
-                $result = exec('sudo /usr/bin/gpio_write.sh PD15 0');
-                $result = exec('sudo /usr/bin/gpio_write.sh PD2 0');
-                break;
-            case 27:
-                $result = exec('sudo /usr/bin/gpio_write.sh PI2 0');
-                $result = exec('sudo /usr/bin/gpio_write.sh PD12 0');
-                break;
-            case 28:
-                $result = exec('sudo /usr/bin/gpio_write.sh PC13 0');
-                $result = exec('sudo /usr/bin/gpio_write.sh PI0 0');
-                break;
-            case 29:
-                $result = exec('sudo /usr/bin/gpio_write.sh PE10 0');
-                $result = exec('sudo /usr/bin/gpio_write.sh PI7 0');
-                break;
-            case 30:
-                $result = exec('sudo /usr/bin/gpio_write.sh PD14 0');
-                $result = exec('sudo /usr/bin/gpio_write.sh PC8 0');
-                break;
-            case 31:
-                $result = exec('sudo /usr/bin/gpio_write.sh PG7 0');
-                $result = exec('sudo /usr/bin/gpio_write.sh PE8 0');
-                break;
-            case 32:
-                $result = exec('sudo /usr/bin/gpio_write.sh PE11 0');
-                $result = exec('sudo /usr/bin/gpio_write.sh PG12 0');
-                break;                
+                     
             default:
                 // Default GPIO mapping
                 break;
@@ -290,38 +259,6 @@ if ( isset($_POST['submit']) ) {
                 $result = exec('sudo /usr/bin/gpio_write.sh PE11 1');
                 $result = exec('sudo /usr/bin/gpio_write.sh PG12 1');
                 break;
-            case 25:
-                $result = exec('sudo /usr/bin/gpio_write.sh PE0 1');
-                $result = exec('sudo /usr/bin/gpio_write.sh PH4 1');
-                break;
-            case 26:
-                $result = exec('sudo /usr/bin/gpio_write.sh PD15 1');
-                $result = exec('sudo /usr/bin/gpio_write.sh PD2 1');
-                break;
-            case 27:
-                $result = exec('sudo /usr/bin/gpio_write.sh PI2 1');
-                $result = exec('sudo /usr/bin/gpio_write.sh PD12 1');
-                break;
-            case 28:
-                $result = exec('sudo /usr/bin/gpio_write.sh PC13 1');
-                $result = exec('sudo /usr/bin/gpio_write.sh PI0 1');
-                break;
-            case 29:
-                $result = exec('sudo /usr/bin/gpio_write.sh PE10 1');
-                $result = exec('sudo /usr/bin/gpio_write.sh PI7 1');
-                break;
-            case 30:
-                $result = exec('sudo /usr/bin/gpio_write.sh PD14 1');
-                $result = exec('sudo /usr/bin/gpio_write.sh PC8 1');
-                break;
-            case 31:
-                $result = exec('sudo /usr/bin/gpio_write.sh PG7 1');
-                $result = exec('sudo /usr/bin/gpio_write.sh PE8 1');
-                break;
-            case 32:
-                $result = exec('sudo /usr/bin/gpio_write.sh PE11 1');
-                $result = exec('sudo /usr/bin/gpio_write.sh PG12 1');
-                break;                
             default:
                 // Default GPIO mapping
                 break;

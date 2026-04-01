@@ -115,7 +115,7 @@ CREATE TABLE `certificate` (
 LOCK TABLES `certificate` WRITE;
 /*!40000 ALTER TABLE `certificate` DISABLE KEYS */;
 INSERT INTO `certificate` VALUES
-(0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0);
+(0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0);
 /*!40000 ALTER TABLE `certificate` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -282,7 +282,7 @@ CREATE TABLE `event_log` (
 LOCK TABLES `event_log` WRITE;
 /*!40000 ALTER TABLE `event_log` DISABLE KEYS */;
 INSERT INTO `event_log` VALUES
-(1,'2025-11-05 18:21:30','System: The event log was cleared');
+(1,'2026-03-30 20:05:21','System: The event log was cleared');
 /*!40000 ALTER TABLE `event_log` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -331,7 +331,7 @@ DROP TABLE IF EXISTS `input`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8 */;
 CREATE TABLE `input` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `id` int(11) NOT NULL,
   `email` tinyint(4) DEFAULT NULL,
   `trap` tinyint(4) DEFAULT NULL,
   `name` varchar(80) DEFAULT NULL,
@@ -339,9 +339,9 @@ CREATE TABLE `input` (
   `invert` tinyint(4) DEFAULT NULL,
   `pair` tinyint(4) DEFAULT NULL,
   `status` tinyint(4) DEFAULT NULL,
-  `t` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  `t` timestamp NULL DEFAULT current_timestamp(),
   PRIMARY KEY (`id`)
-) ENGINE=MyISAM AUTO_INCREMENT=16 DEFAULT CHARSET=utf8mb3;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb3;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -351,14 +351,38 @@ CREATE TABLE `input` (
 LOCK TABLES `input` WRITE;
 /*!40000 ALTER TABLE `input` DISABLE KEYS */;
 INSERT INTO `input` VALUES
-(0,0,0,'','',0,1,0,'2025-06-27 17:29:23'),
-(1,0,0,'','',0,1,0,'2022-04-28 17:43:15'),
-(2,0,0,'','',0,1,1,'2025-08-11 21:41:41'),
-(3,0,0,'','',0,1,1,'2025-08-11 21:41:41'),
-(4,0,0,'','',0,0,1,'2024-12-09 18:41:37'),
-(5,0,0,'','',0,0,1,'2024-12-09 18:41:41'),
-(6,0,0,'','',0,0,1,'2024-12-09 18:41:44'),
-(7,0,0,'','',0,0,1,'2024-12-09 18:41:47');
+(0,0,0,'','',0,1,0,'2026-03-30 18:41:28'),
+(1,0,0,'','',0,1,0,'2026-03-30 18:41:28'),
+(2,0,0,'','',0,1,1,'2026-03-30 18:41:28'),
+(3,0,0,'','',0,1,1,'2026-03-30 18:41:28'),
+(4,0,0,'','',0,1,0,'2026-03-30 18:41:28'),
+(5,0,0,'','',0,1,0,'2026-03-30 18:41:28'),
+(6,0,0,'','',0,1,0,'2026-03-30 18:41:28'),
+(7,0,0,'','',0,1,0,'2026-03-30 18:41:28'),
+(8,0,0,'','',0,1,0,'2026-03-30 18:41:28'),
+(9,0,0,'','',0,1,0,'2026-03-30 18:41:28'),
+(10,0,0,'','',0,1,0,'2026-03-30 18:41:28'),
+(11,0,0,'','',0,1,0,'2026-03-30 18:41:28'),
+(12,0,0,'','',0,1,0,'2026-03-30 18:41:28'),
+(13,0,0,'','',0,1,0,'2026-03-30 18:41:28'),
+(14,0,0,'','',0,1,0,'2026-03-30 18:41:28'),
+(15,0,0,'','',0,1,0,'2026-03-30 18:41:28'),
+(16,0,0,'','',0,1,0,'2026-03-30 18:41:28'),
+(17,0,0,'','',0,1,0,'2026-03-30 18:41:28'),
+(18,0,0,'','',0,1,0,'2026-03-30 18:41:28'),
+(19,0,0,'','',0,1,0,'2026-03-30 18:41:28'),
+(20,0,0,'','',0,1,0,'2026-03-30 18:41:28'),
+(21,0,0,'','',0,1,0,'2026-03-30 18:41:28'),
+(22,0,0,'','',0,1,0,'2026-03-30 18:41:28'),
+(23,0,0,'','',0,1,0,'2026-03-30 18:41:28'),
+(24,0,0,'','',0,1,0,'2026-03-30 18:41:28'),
+(25,0,0,'','',0,1,0,'2026-03-30 18:41:28'),
+(26,0,0,'','',0,1,0,'2026-03-30 18:41:28'),
+(27,0,0,'','',0,1,0,'2026-03-30 18:41:28'),
+(28,0,0,'','',0,1,0,'2026-03-30 18:41:28'),
+(29,0,0,'','',0,1,0,'2026-03-30 18:41:28'),
+(30,0,0,'','',0,1,0,'2026-03-30 18:41:28'),
+(31,0,0,'','',0,1,0,'2026-03-30 18:41:28');
 /*!40000 ALTER TABLE `input` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -409,7 +433,7 @@ CREATE TABLE `login_failures` (
 LOCK TABLES `login_failures` WRITE;
 /*!40000 ALTER TABLE `login_failures` DISABLE KEYS */;
 INSERT INTO `login_failures` VALUES
-(1,0,'2025-11-05 10:21:00');
+(1,0,'2026-03-30 10:42:31');
 /*!40000 ALTER TABLE `login_failures` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -609,10 +633,9 @@ CREATE TABLE `network` (
 
 LOCK TABLES `network` WRITE;
 /*!40000 ALTER TABLE `network` DISABLE KEYS */;
-INSERT INTO `network` 
-(`id`,`method`,`dhcp`,`ip`,`mask`,`gateway`,`dns`,`speed`,`eap`,`inner_auth`,`userid`,`password`,`anonymous`,`status_8021x`,`priv_pass`) VALUES
-(1,0,0,'192.168.2.203','255.255.255.0','192.168.2.1','192.168.2.15',4,'TLS','CHAP','testing','leapleap123','frankpeap','Inactived','clientpassword'),
-(2,0,0,'192.168.1.203','255.255.255.0','192.168.1.1','192.168.1.15',5,'TTLS','MSCHAPV2','testuser','1234567890',NULL,'Inactived',NULL);
+INSERT INTO `network` VALUES
+(1,0,0,'192.168.2.203','255.255.255.0','192.168.2.1','192.168.2.15','F0:DA:7C:C8:23:16',6,'TLS','CHAP','testing','leapleapleap123','frankpeap','Inactived','clientpassword'),
+(2,0,0,'192.168.1.203','255.255.255.0','192.168.1.1','192.168.1.15','F0:DA:7C:64:EF:20',5,'TTLS','MSCHAPV2','testuser','1234567890',NULL,'Inactived','34567890');
 /*!40000 ALTER TABLE `network` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -660,7 +683,7 @@ DROP TABLE IF EXISTS `output`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8 */;
 CREATE TABLE `output` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `id` int(11) NOT NULL,
   `email` tinyint(4) DEFAULT NULL,
   `trap` tinyint(4) DEFAULT NULL,
   `control` tinyint(4) DEFAULT NULL,
@@ -671,7 +694,7 @@ CREATE TABLE `output` (
   `t` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
   `selected_input` tinyint(4) DEFAULT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=MyISAM AUTO_INCREMENT=16 DEFAULT CHARSET=utf8mb3;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb3;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -681,14 +704,38 @@ CREATE TABLE `output` (
 LOCK TABLES `output` WRITE;
 /*!40000 ALTER TABLE `output` DISABLE KEYS */;
 INSERT INTO `output` VALUES
-(0,0,0,2,'','',0,0,'2025-06-27 17:29:14',0),
-(1,0,0,2,'','',0,0,'2025-07-25 16:54:23',1),
-(2,0,0,2,'','',0,0,'2025-07-25 16:54:23',2),
-(3,0,0,2,'','',0,0,'2025-07-25 16:54:23',3),
-(4,0,0,2,'','',0,0,'2025-02-10 19:55:18',4),
-(5,0,0,2,'','',0,0,'2025-02-10 19:55:22',5),
-(6,0,0,2,'','',0,0,'2025-02-10 19:55:25',6),
-(7,0,0,2,'','',0,0,'2025-02-10 19:55:29',7);
+(0,0,0,2,'','',0,0,'2026-03-30 18:41:28',0),
+(1,0,0,2,'','',0,0,'2026-03-30 18:41:28',1),
+(2,0,0,2,'','',0,0,'2026-03-30 18:41:28',2),
+(3,0,0,2,'','',0,0,'2026-03-30 18:41:28',3),
+(4,0,0,2,'','',0,0,'2026-03-30 18:41:28',4),
+(5,0,0,2,'','',0,0,'2026-03-30 18:41:28',5),
+(6,0,0,2,'','',0,0,'2026-03-30 18:41:28',6),
+(7,0,0,2,'','',0,0,'2026-03-30 18:41:28',7),
+(8,0,0,2,'','',0,0,'2026-03-30 18:41:28',8),
+(9,0,0,2,'','',0,0,'2026-03-30 18:41:28',9),
+(10,0,0,2,'','',0,0,'2026-03-30 18:41:28',10),
+(11,0,0,2,'','',0,0,'2026-03-30 18:41:28',11),
+(12,0,0,2,'','',0,0,'2026-03-30 18:41:28',12),
+(13,0,0,2,'','',0,0,'2026-03-30 18:41:28',13),
+(14,0,0,2,'','',0,0,'2026-03-30 18:41:28',14),
+(15,0,0,2,'','',0,0,'2026-03-30 18:41:28',15),
+(16,0,0,2,'','',0,0,'2026-03-30 18:41:28',16),
+(17,0,0,2,'','',0,0,'2026-03-30 18:41:28',17),
+(18,0,0,2,'','',0,0,'2026-03-30 18:41:28',18),
+(19,0,0,2,'','',0,0,'2026-03-30 18:41:28',19),
+(20,0,0,2,'','',0,0,'2026-03-30 18:41:28',20),
+(21,0,0,2,'','',0,0,'2026-03-30 18:41:28',21),
+(22,0,0,2,'','',0,0,'2026-03-30 18:41:28',22),
+(23,0,0,2,'','',0,0,'2026-03-30 18:41:28',23),
+(24,0,0,2,'','',0,0,'2026-03-30 18:41:28',24),
+(25,0,0,2,'','',0,0,'2026-03-30 18:41:28',25),
+(26,0,0,2,'','',0,0,'2026-03-30 18:41:28',26),
+(27,0,0,2,'','',0,0,'2026-03-30 18:41:28',27),
+(28,0,0,2,'','',0,0,'2026-03-30 18:41:28',28),
+(29,0,0,2,'','',0,0,'2026-03-30 18:41:28',29),
+(30,0,0,2,'','',0,0,'2026-03-30 18:41:28',30),
+(31,0,0,2,'','',0,0,'2026-03-30 18:41:28',31);
 /*!40000 ALTER TABLE `output` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -721,35 +768,6 @@ INSERT INTO `overview` VALUES
 UNLOCK TABLES;
 
 --
--- Table structure for table `pair_i`
---
-
-DROP TABLE IF EXISTS `pair_i`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8 */;
-CREATE TABLE `pair_i` (
-  `link` tinyint(4) DEFAULT 0,
-  `type` tinyint(4) DEFAULT NULL,
-  `pairip` varchar(16) NOT NULL,
-  `port` int(11) DEFAULT NULL,
-  `crypto` tinyint(4) DEFAULT NULL,
-  `alarm` tinyint(4) DEFAULT NULL,
-  `connection` tinyint(4) DEFAULT NULL
-) ENGINE=MyISAM DEFAULT CHARSET=utf8mb3;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `pair_i`
---
-
-LOCK TABLES `pair_i` WRITE;
-/*!40000 ALTER TABLE `pair_i` DISABLE KEYS */;
-INSERT INTO `pair_i` VALUES
-(1,1,'192.168.1.203',6402,0,0,0);
-/*!40000 ALTER TABLE `pair_i` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
 -- Table structure for table `pair_io`
 --
 
@@ -776,35 +794,6 @@ LOCK TABLES `pair_io` WRITE;
 INSERT INTO `pair_io` VALUES
 (1,0,'192.168.2.203',6402,0,0,0);
 /*!40000 ALTER TABLE `pair_io` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
--- Table structure for table `pair_o`
---
-
-DROP TABLE IF EXISTS `pair_o`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8 */;
-CREATE TABLE `pair_o` (
-  `link` tinyint(4) DEFAULT 0,
-  `type` tinyint(4) DEFAULT NULL,
-  `pairip` varchar(16) NOT NULL,
-  `port` int(11) DEFAULT NULL,
-  `crypto` tinyint(4) DEFAULT NULL,
-  `alarm` tinyint(4) DEFAULT NULL,
-  `connection` tinyint(4) DEFAULT NULL
-) ENGINE=MyISAM DEFAULT CHARSET=utf8mb3;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `pair_o`
---
-
-LOCK TABLES `pair_o` WRITE;
-/*!40000 ALTER TABLE `pair_o` DISABLE KEYS */;
-INSERT INTO `pair_o` VALUES
-(0,1,'192.168.1.201',6402,1,0,0);
-/*!40000 ALTER TABLE `pair_o` ENABLE KEYS */;
 UNLOCK TABLES;
 
 --
@@ -1073,7 +1062,7 @@ DROP TABLE IF EXISTS `trap_alarm_off`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8 */;
 CREATE TABLE `trap_alarm_off` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `id` int(11) NOT NULL,
   `enable` tinyint(4) NOT NULL,
   `version` tinyint(4) NOT NULL,
   `enterprise_oid` varchar(100) DEFAULT NULL,
@@ -1087,7 +1076,7 @@ CREATE TABLE `trap_alarm_off` (
   `valuetype_v2` tinyint(4) DEFAULT NULL,
   `valuetype_v3` tinyint(4) DEFAULT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=MyISAM AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb3;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb3;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1097,14 +1086,38 @@ CREATE TABLE `trap_alarm_off` (
 LOCK TABLES `trap_alarm_off` WRITE;
 /*!40000 ALTER TABLE `trap_alarm_off` DISABLE KEYS */;
 INSERT INTO `trap_alarm_off` VALUES
-(1,0,0,'','',2,0,'','','',NULL,7,NULL),
-(2,0,0,'','',2,0,'','','','',6,NULL),
-(3,0,0,'','',2,0,'','','',NULL,NULL,NULL),
-(4,0,0,'','',2,0,'','','',NULL,NULL,NULL),
-(5,0,0,'','',2,0,'','','',NULL,NULL,NULL),
-(6,0,0,'','',2,0,'','','',NULL,NULL,NULL),
-(7,0,0,'','',2,0,'','','',NULL,NULL,NULL),
-(8,0,0,'','',2,0,'','','',NULL,NULL,NULL);
+(1,0,0,'','',2,0,'','','','',NULL,NULL),
+(2,0,0,'','',2,0,'','','','',NULL,NULL),
+(3,0,0,'','',2,0,'','','','',NULL,NULL),
+(4,0,0,'','',2,0,'','','','',NULL,NULL),
+(5,0,0,'','',2,0,'','','','',NULL,NULL),
+(6,0,0,'','',2,0,'','','','',NULL,NULL),
+(7,0,0,'','',2,0,'','','','',NULL,NULL),
+(8,0,0,'','',2,0,'','','','',NULL,NULL),
+(9,0,0,'','',2,0,'','','','',NULL,NULL),
+(10,0,0,'','',2,0,'','','','',NULL,NULL),
+(11,0,0,'','',2,0,'','','','',NULL,NULL),
+(12,0,0,'','',2,0,'','','','',NULL,NULL),
+(13,0,0,'','',2,0,'','','','',NULL,NULL),
+(14,0,0,'','',2,0,'','','','',NULL,NULL),
+(15,0,0,'','',2,0,'','','','',NULL,NULL),
+(16,0,0,'','',2,0,'','','','',NULL,NULL),
+(17,0,0,'','',2,0,'','','','',NULL,NULL),
+(18,0,0,'','',2,0,'','','','',NULL,NULL),
+(19,0,0,'','',2,0,'','','','',NULL,NULL),
+(20,0,0,'','',2,0,'','','','',NULL,NULL),
+(21,0,0,'','',2,0,'','','','',NULL,NULL),
+(22,0,0,'','',2,0,'','','','',NULL,NULL),
+(23,0,0,'','',2,0,'','','','',NULL,NULL),
+(24,0,0,'','',2,0,'','','','',NULL,NULL),
+(25,0,0,'','',2,0,'','','','',NULL,NULL),
+(26,0,0,'','',2,0,'','','','',NULL,NULL),
+(27,0,0,'','',2,0,'','','','',NULL,NULL),
+(28,0,0,'','',2,0,'','','','',NULL,NULL),
+(29,0,0,'','',2,0,'','','','',NULL,NULL),
+(30,0,0,'','',2,0,'','','','',NULL,NULL),
+(31,0,0,'','',2,0,'','','','',NULL,NULL),
+(32,0,0,'','',2,0,'','','','',NULL,NULL);
 /*!40000 ALTER TABLE `trap_alarm_off` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -1116,7 +1129,7 @@ DROP TABLE IF EXISTS `trap_alarm_on`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8 */;
 CREATE TABLE `trap_alarm_on` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `id` int(11) NOT NULL,
   `enable` tinyint(4) NOT NULL,
   `version` tinyint(4) NOT NULL,
   `enterprise_oid` varchar(100) DEFAULT NULL,
@@ -1130,7 +1143,7 @@ CREATE TABLE `trap_alarm_on` (
   `valuetype_v2` tinyint(4) DEFAULT NULL,
   `valuetype_v3` tinyint(4) DEFAULT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=MyISAM AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb3;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb3;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1140,14 +1153,38 @@ CREATE TABLE `trap_alarm_on` (
 LOCK TABLES `trap_alarm_on` WRITE;
 /*!40000 ALTER TABLE `trap_alarm_on` DISABLE KEYS */;
 INSERT INTO `trap_alarm_on` VALUES
-(1,0,0,'','',2,0,'','','','55',5,1),
-(2,0,0,'','',2,0,'','','','12345',NULL,4),
-(3,0,0,'','',2,0,'','','',NULL,NULL,NULL),
-(4,0,0,'','',2,0,'','','',NULL,NULL,NULL),
-(5,0,0,'','',2,0,'','','',NULL,NULL,NULL),
-(6,0,0,'','',2,0,'','','',NULL,NULL,NULL),
-(7,0,0,'','',2,0,'','','',NULL,NULL,NULL),
-(8,0,0,'','',2,0,'','','',NULL,NULL,NULL);
+(1,0,0,'','',2,0,'','','','',NULL,NULL),
+(2,0,0,'','',2,0,'','','','',NULL,NULL),
+(3,0,0,'','',2,0,'','','','',NULL,NULL),
+(4,0,0,'','',2,0,'','','','',NULL,NULL),
+(5,0,0,'','',2,0,'','','','',NULL,NULL),
+(6,0,0,'','',2,0,'','','','',NULL,NULL),
+(7,0,0,'','',2,0,'','','','',NULL,NULL),
+(8,0,0,'','',2,0,'','','','',NULL,NULL),
+(9,0,0,'','',2,0,'','','','',NULL,NULL),
+(10,0,0,'','',2,0,'','','','',NULL,NULL),
+(11,0,0,'','',2,0,'','','','',NULL,NULL),
+(12,0,0,'','',2,0,'','','','',NULL,NULL),
+(13,0,0,'','',2,0,'','','','',NULL,NULL),
+(14,0,0,'','',2,0,'','','','',NULL,NULL),
+(15,0,0,'','',2,0,'','','','',NULL,NULL),
+(16,0,0,'','',2,0,'','','','',NULL,NULL),
+(17,0,0,'','',2,0,'','','','',NULL,NULL),
+(18,0,0,'','',2,0,'','','','',NULL,NULL),
+(19,0,0,'','',2,0,'','','','',NULL,NULL),
+(20,0,0,'','',2,0,'','','','',NULL,NULL),
+(21,0,0,'','',2,0,'','','','',NULL,NULL),
+(22,0,0,'','',2,0,'','','','',NULL,NULL),
+(23,0,0,'','',2,0,'','','','',NULL,NULL),
+(24,0,0,'','',2,0,'','','','',NULL,NULL),
+(25,0,0,'','',2,0,'','','','',NULL,NULL),
+(26,0,0,'','',2,0,'','','','',NULL,NULL),
+(27,0,0,'','',2,0,'','','','',NULL,NULL),
+(28,0,0,'','',2,0,'','','','',NULL,NULL),
+(29,0,0,'','',2,0,'','','','',NULL,NULL),
+(30,0,0,'','',2,0,'','','','',NULL,NULL),
+(31,0,0,'','',2,0,'','','','',NULL,NULL),
+(32,0,0,'','',2,0,'','','','',NULL,NULL);
 /*!40000 ALTER TABLE `trap_alarm_on` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -1266,4 +1303,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2025-11-05 10:29:01
+-- Dump completed on 2026-03-30 13:05:42

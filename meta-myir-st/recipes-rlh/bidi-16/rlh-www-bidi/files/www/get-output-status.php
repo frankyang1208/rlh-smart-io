@@ -16,8 +16,8 @@ if (mysqli_connect_errno()) {
     die(json_encode(['error' => 'Failed to connect to MySQL: ' . mysqli_connect_error()]));
 }
 
-// Get current output status (only first 4)
-$sql = "SELECT id, status FROM output WHERE id <= 4 ORDER BY id";
+// Get current output status (only first 12)
+$sql = "SELECT id, status FROM output WHERE id <= 12 ORDER BY id";
 $result = mysqli_query($con, $sql);
 
 $outputs = [];

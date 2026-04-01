@@ -10,6 +10,23 @@ import sys
 import json
 import socket
 
+MASK_24BIT = 0xFFFFFF
+
+def set_bit(value, bit_position):
+    if bit_position < 0 or bit_position >= 24:
+        return value
+    return (value | (1 << bit_position)) & MASK_24BIT
+
+def clear_bit(value, bit_position):
+    if bit_position < 0 or bit_position >= 24:
+        return value
+    return (value & ~(1 << bit_position)) & MASK_24BIT
+
+def is_bit_set(value, bit_position):
+    if bit_position < 0 or bit_position >= 24:
+        return 0
+    return (value >> bit_position) & 1
+
 class DualStream:
     """Custom stream to redirect output to both console and log file."""
     def __init__(self, filename):
@@ -102,7 +119,7 @@ def fetch_bit_invert_pair():
 
         with connection.cursor() as cursor:
             # Fetch invert and pair columns
-            sql = "SELECT invert, pair FROM input"
+            sql = "SELECT invert, pair FROM input LIMIT 12"
             cursor.execute(sql)
             results = cursor.fetchall()
 
@@ -124,23 +141,15 @@ def fetch_bit_invert_pair():
     # Return the lists
     return invert_list, pair_list    
 
-# Set a bit in a byte at a specified position
-def set_bit(byte, bit_position):
-    return byte | (1 << bit_position)
-
-# Clear a bit in a byte at a specified position
-def clear_bit(byte, bit_position):
-    return byte & ~(1 << bit_position)
-
 # Function to control GPIO pins and log events
 def set_gpio_log(input_data, source):
     connection = None
     
-    gpio_pins = ["PE10", "PD14", "PG7", "PE11"]
-    gpio_leds = ["PD12", "PE8",  "PI0", "PG12"]
+    gpio_pins = ["PE10", "PD14", "PG7", "PE11","PE10", "PD14", "PG7", "PE11","PE10", "PD14", "PG7", "PE11"]
+    gpio_leds = ["PD12", "PE8",  "PI0", "PG12","PD12", "PE8",  "PI0", "PG12","PD12", "PE8",  "PI0", "PG12"]
     
     # Current state of each GPIO pin
-    cur_bit_state = [0] * 4
+    cur_bit_state = [0] * 12
 
     # Read the current state of GPIO pins
     for i, gpio in enumerate(gpio_pins):
@@ -295,25 +304,25 @@ def parse_json(msg):
         msg_json = json.loads(msg)
         destination = msg_json.get("destination", [])
         source = msg_json.get("source", "")
-        input_data = [None] * 4
+        input_data = [None] * 12
 
         # Parse input data from the JSON message
         for key, value in msg_json.items():
             if key.startswith("INPUT"):
                 index = int(key[5:]) - 1  # Extract the number from "INPUTn"
-                if 0 <= index < 4:
+                if 0 <= index < 12:
                     input_data[index] = int(value)
 
         return destination, source, input_data
     except json.JSONDecodeError as e:
         debug_log(f"Error parsing JSON message: {e}")
-        return None, None, [None] * 4
+        return None, None, [None] * 12
 
 # Parse plain text message format
 def parse_plain_text(msg):
     """Parse plain text messages with or without newlines and return destination, source, and input_data."""
     destination, source = None, None
-    input_data = [None] * 4  # Default input_data with None
+    input_data = [None] * 12  # Default input_data with None
 
     # Normalize input: Replace newlines with spaces for consistent splitting
     msg = msg.replace("\n", " ")
@@ -332,7 +341,7 @@ def parse_plain_text(msg):
     # Extract input data
     for index, value in input_matches:
         index = int(index) - 1  # Convert to zero-based index
-        if 0 <= index < 4:
+        if 0 <= index < 12:
             input_data[index] = int(value)
 
     return destination, source, input_data
@@ -374,9 +383,9 @@ def on_message(client, userdata, msg):
         debug_log(f"Error processing MQTT message: {e}")
         
 def check_input_changed(input_invert, last_bit_state):
-    gpio_pins = ["PE0", "PD15", "PI2", "PC13"]
-    cur_input_state = [0] * 4
-    changed_bits = [None] * 4  # Store changed bits, keep None for unchanged ones
+    gpio_pins = ["PE0", "PD15", "PI2", "PC13","PE0", "PD15", "PI2", "PC13","PE0", "PD15", "PI2", "PC13"]
+    cur_input_state = [0] * 12
+    changed_bits = [None] * 12  # Store changed bits, keep None for unchanged ones
 
     # Read the current state of GPIO pins
     for i, gpio in enumerate(gpio_pins):
@@ -392,7 +401,7 @@ def check_input_changed(input_invert, last_bit_state):
             cur_input_state[i] = 1 - cur_input_state[i]
     
     # Check for changes and store only the differences
-    for i in range(4):
+    for i in range(12):
         if last_bit_state[i] is None or cur_input_state[i] != last_bit_state[i]:
             changed_bits[i] = cur_input_state[i]
     
@@ -533,8 +542,8 @@ def mqtt_main():
     client.loop_start() 
 
     # Store the state of GPIOs
-    cur_input_bit_state = [1] * 4 
-    changed_bits = [None] * 4   
+    cur_input_bit_state = [1] * 12 
+    changed_bits = [None] * 12   
     
     cur_input_bit_state, changed_bits = check_input_changed(input_invert, cur_input_bit_state)    
     last_bit_fetch_time = time.time()
@@ -544,11 +553,11 @@ def mqtt_main():
         
         # Call check_input_changed every 100ms
         cur_input_bit_state, changed_bits = check_input_changed(input_invert, cur_input_bit_state)
-        if changed_bits != [None]*4:
+        if changed_bits != [None]*12:
             print(f"changed_bits: {changed_bits}")  # Print input_pair
             message = generate_mqtt_message(client, pub_allowed_ip, input_pair, changed_bits, MQTT_MS_TYPE)
             publish_mqtt_message(client, MQTT_TOPIC, message, MQTT_QOS)
-            changed_bits = [None] * 4
+            changed_bits = [None] * 12
         # Sleep for 200ms (0.2 seconds) to ensure the GPIO check is called at the right interval
         time.sleep(0.5)  # 500ms = 0.5 seconds            
             

@@ -178,8 +178,8 @@ else {
             <div class="alert alert-warning alert-dismissible">
                 <strong>When configuring the Modbus master, ensure that:</strong>
                 <ul>
-                    <li>The first 4 addresses correspond to input status readings.</li>
-                    <li>The next 4 addresses correspond to relay control/status.</li>
+                    <li>The first 12 addresses correspond to input status readings.</li>
+                    <li>The next 12 addresses correspond to relay control/status.</li>
                 </ul>
                 <button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">×</span></button>
             </div>

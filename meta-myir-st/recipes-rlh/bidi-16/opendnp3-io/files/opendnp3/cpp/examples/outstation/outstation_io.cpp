@@ -63,6 +63,57 @@
 using namespace std;
 using namespace opendnp3;
 
+// #define INPUT_1       (116)   //PH4
+// #define INPUT_2       (135)   //PI7
+// #define INPUT_3       (50)    //PD2
+// #define INPUT_4       (40)    //PC8
+// #define INPUT_5       (60)    //PD12 
+// #define INPUT_6       (130)   //PI2
+// #define INPUT_7       (45)    //PC13  
+// #define INPUT_8       (74)    //PE10 
+// #define INPUT_9       (72)    //PE8
+// #define INPUT_10      (128)   //PI0
+// #define INPUT_11      (108)   //PG12
+// #define INPUT_12      (59)    //PD11  new added
+// #define OUTPUT_1      (77)    //PE13  new added
+// #define OUTPUT_2      (103)   //PG7
+// #define OUTPUT_3      (62)    //PD14
+// #define OUTPUT_4      (63)    //PD15
+// #define OUTPUT_5      (64)    //PE0
+// #define OUTPUT_6      (49)    //PD1   new added
+// #define OUTPUT_7      (111)   //PG15  new added
+// #define OUTPUT_8      (58)    //PD10  new added
+// #define OUTPUT_9      (79)    //PE15  new added
+// #define OUTPUT_10      (15)    //PA15  new added
+// #define OUTPUT_11      (81)    //PF1   new added
+// #define OUTPUT_12      (52)    //PD4   new added  
+
+// #define INPUT_1S       (116)   //PH4
+// #define INPUT_2S       (135)   //PI7
+// #define INPUT_3S       (50)    //PD2
+// #define INPUT_4S       (40)    //PC8
+// #define INPUT_5S       (60)    //PD12 
+// #define INPUT_6S       (130)   //PI2
+// #define INPUT_7S       (45)    //PC13  
+// #define INPUT_8S       (74)    //PE10 
+// #define INPUT_9S       (72)    //PE8
+// #define INPUT_10S      (128)   //PI0
+// #define INPUT_11S      (108)   //PG12
+// #define INPUT_12S      (59)    //PD11  new added
+// #define OUTPUT_1S      (77)    //PE13  new added
+// #define OUTPUT_2S      (103)   //PG7
+// #define OUTPUT_3S      (62)    //PD14
+// #define OUTPUT_4S      (63)    //PD15
+// #define OUTPUT_5S      (64)    //PE0
+// #define OUTPUT_6S      (49)    //PD1   new added
+// #define OUTPUT_7S      (111)   //PG15  new added
+// #define OUTPUT_8S      (58)    //PD10  new added
+// #define OUTPUT_9S      (79)    //PE15  new added
+// #define OUTPUT_10S      (15)    //PA15  new added
+// #define OUTPUT_11S      (81)    //PF1   new added
+// #define OUTPUT_12S      (52)    //PD4   new added 
+
+
 //INPUT PORT DEFINED
 //0  16  32  48  64  80  96  112  128
 //A   B  C   D   E   F   G   H    I
@@ -70,10 +121,34 @@ using namespace opendnp3;
 #define INPUT_2     (63)     //PD15 
 #define INPUT_3     (130)    //PI2
 #define INPUT_4     (45)     //PC13  
+
+#define INPUT_5     (64)     //PE0    
+#define INPUT_6     (63)     //PD15 
+#define INPUT_7     (130)    //PI2
+#define INPUT_8     (45)     //PC13  
+
+#define INPUT_9     (64)     //PE0    
+#define INPUT_10     (63)     //PD15 
+#define INPUT_11     (130)    //PI2
+#define INPUT_12     (45)     //PC13  
+
 #define OUTPUT_1    (74)     //PE10 
 #define OUTPUT_2    (62)     //PD14
 #define OUTPUT_3    (103)    //PG7 
 #define OUTPUT_4    (75)     //PE11 
+
+#define OUTPUT_5    (74)     //PE10 
+#define OUTPUT_6    (62)     //PD14
+#define OUTPUT_7    (103)    //PG7 
+#define OUTPUT_8    (75)     //PE11 
+
+
+#define OUTPUT_9    (74)     //PE10 
+#define OUTPUT_10    (62)     //PD14
+#define OUTPUT_11    (103)    //PG7 
+#define OUTPUT_12    (75)     //PE11 
+
+
 //LED PORT DEFINED  
 #define LED_1       (116)   //PH4
 #define LED_2       (135)   //PI7 
@@ -83,6 +158,27 @@ using namespace opendnp3;
 #define LED_6       (72)    //PE8
 #define LED_7       (128)   //PI0
 #define LED_8       (108)   //PG12
+
+#define LED_9       (116)   //PH4
+#define LED_10       (135)   //PI7 
+#define LED_11       (50)    //PD2 
+#define LED_12       (40)    //PC8
+#define LED_13       (60)    //PD12
+#define LED_14       (72)    //PE8
+#define LED_15       (128)   //PI0
+#define LED_16       (108)   //PG12
+
+#define LED_17       (116)   //PH4
+#define LED_18       (135)   //PI7 
+#define LED_19       (50)    //PD2 
+#define LED_20       (40)    //PC8
+#define LED_21       (60)    //PD12
+#define LED_22       (72)    //PE8
+#define LED_23       (128)   //PI0
+#define LED_24       (108)   //PG12
+
+
+
 #define ALARM_PORT  (73)    //PE9
 #define SYSTEM_LED  (124)   //PH12
                     
@@ -90,47 +186,92 @@ using namespace opendnp3;
 #define INPUT_2S     "PD15"
 #define INPUT_3S     "PI2"
 #define INPUT_4S     "PC13" 
+
+#define INPUT_5S     "PE0" 
+#define INPUT_6S     "PD15"
+#define INPUT_7S     "PI2"
+#define INPUT_8S     "PC13" 
+
+#define INPUT_9S      "PE0" 
+#define INPUT_10S     "PD15"
+#define INPUT_11S     "PI2"
+#define INPUT_12S     "PC13" 
+
 #define OUTPUT_1S    "PE10"
 #define OUTPUT_2S    "PD14"
 #define OUTPUT_3S    "PG7" 
 #define OUTPUT_4S    "PE11" 
+
+#define OUTPUT_5S    "PE10"
+#define OUTPUT_6S    "PD14"
+#define OUTPUT_7S    "PG7" 
+#define OUTPUT_8S    "PE11" 
+
+#define OUTPUT_9S     "PE10"
+#define OUTPUT_10S    "PD14"
+#define OUTPUT_11S    "PG7" 
+#define OUTPUT_12S    "PE11" 
+
 //LED PORT DEFINED  
-#define LED_1S      "PH4"
-#define LED_2S      "PI7"  
-#define LED_3S      "PD2"  
-#define LED_4S      "PC8"
-#define LED_5S      "PD12"
-#define LED_6S      "PE8"
-#define LED_7S      "PI0"
-#define LED_8S      "PG12"
+#define LED_IN1S      "PH4"
+#define LED_IN2S      "PI7"  
+#define LED_IN3S      "PD2"  
+#define LED_IN4S      "PC8"
+            
+#define LED_IN5S      "PH4"
+#define LED_IN6S      "PI7"  
+#define LED_IN7S      "PD2"  
+#define LED_IN8S      "PC8"
+
+#define LED_IN9S      "PH4"
+#define LED_IN10S     "PI7"  
+#define LED_IN11S     "PD2"  
+#define LED_IN12S     "PC8"
+
+#define LED_OUT1S     "PD12"
+#define LED_OUT2S     "PE8"
+#define LED_OUT3S     "PI0"
+#define LED_OUT4S     "PG12"
+
+#define LED_OUT5S     "PD12"
+#define LED_OUT6S     "PE8"
+#define LED_OUT7S     "PI0"
+#define LED_OUT8S     "PG12"
+               
+#define LED_OUT9S      "PD12"
+#define LED_OUT10S     "PE8"
+#define LED_OUT11S     "PI0"
+#define LED_OUT12S     "PG12"
+
 #define ALARM_PORTS "PE9"
 #define SYSTEM_LEDS "PH12"
 
-const char *gpio_io_s[] = {INPUT_1S,INPUT_2S,INPUT_3S,INPUT_4S,OUTPUT_1S,OUTPUT_2S,OUTPUT_3S,OUTPUT_4S};
-const char *gpio_led_s[] = {LED_1S,LED_2S,LED_3S,LED_4S,LED_5S,LED_6S,LED_7S,LED_8S,ALARM_PORTS,SYSTEM_LEDS};
+const char *gpio_io_s[24] = {INPUT_1S,INPUT_2S,INPUT_3S,INPUT_4S,INPUT_5S,INPUT_6S,INPUT_7S,INPUT_8S,INPUT_9S,INPUT_10S,INPUT_11S,INPUT_12S,
+                           OUTPUT_1S,OUTPUT_2S,OUTPUT_3S,OUTPUT_4S,OUTPUT_5S,OUTPUT_6S,OUTPUT_7S,OUTPUT_8S,OUTPUT_9S,OUTPUT_10S,OUTPUT_11S,OUTPUT_12S};
+const char *gpio_led_s[24] = {LED_IN1S,LED_IN2S,LED_IN3S,LED_IN4S,LED_IN5S,LED_IN6S,LED_IN7S,LED_IN8S,LED_IN9S,LED_IN10S,LED_IN11S,LED_IN12S,
+                            LED_OUT1S,LED_OUT2S,LED_OUT3S,LED_OUT4S,LED_OUT5S,LED_OUT6S,LED_OUT7S,LED_OUT8S,LED_OUT9S,LED_OUT10S,LED_OUT11S,LED_OUT12S};
 
 
 struct State
 {
     uint32_t count = 0;
     double value = 0;
-    std::array<bool, 8> binary = {false};  // Array to hold the states of 8 binary channels
-    std::array<DoubleBit, 8> dbit = {DoubleBit::DETERMINED_OFF};  // For double-bit if needed
+    std::array<bool, 24> binary = {false};  // Array to hold the states of 24 binary channels
+    std::array<DoubleBit, 24> dbit = {DoubleBit::DETERMINED_OFF};  // For double-bit if needed
     uint8_t octetStringValue = 1;
 };
 
 
-void          set_bit(unsigned char *a, int i);
-void          clear_bit(unsigned char *a, int i);
-bool          is_bit_set(int number, int bit_position);
+void          set_bit(uint32_t *a, int i);
+void          clear_bit(uint32_t *a, int i);
+bool          is_bit_set(uint32_t number, int bit_position);
 int           gpio_get_level(const char *port, char *level);
-unsigned char get_io_status(void);
+uint32_t      get_io_status(void);
 int           gpio_set_level(const char *port, int level);
-void          write_connection_state_to_db(bool state);
 //void          AddUpdates(UpdateBuilder& builder, State& state);
 void          fetch_input_invert(void);
 
-int input_invert[4]        = {0}; // Initialize all to 0
+int input_invert[12]        = {0}; // Initialize all to 0
 
 struct DNPParameters
 {
@@ -180,15 +321,11 @@ DatabaseConfig ConfigureDatabase(const DNPParameters& pre);
 
 auto app = DefaultOutstationApplication::Create();
 
-bool is_bit_set(int number, int bit_position) {
-    return (number & (1 << bit_position)) != 0;
-}
-
 //****************************************************************************
 //  Function:
-//       void set_bit(char *a, int i)
-//    void clear_bit(char *a, int i)
-//    char is_set(const char a, int i)
+//       void set_bit(uint32_t *a, int i)
+//    void clear_bit(uint32_t *a, int i)
+//    char is_set(const uint32_t a, int i)
 //  Summary:    Bitwise operation.
 //  Description:        
 //  PreCondition: None
@@ -196,16 +333,24 @@ bool is_bit_set(int number, int bit_position) {
 //  Remarks:
 //     None.
 // *************************************************************************
-void set_bit(unsigned char *a, int i)
+void set_bit(uint32_t *a, int i)
 {
-    *a |= (1<<i);
+    if (i < 0 || i >= 24) return;   // protect range
+    *a |= (1UL << i);
 }
 
-
-void clear_bit(unsigned char *a, int i)
-{   
-    *a &= (~(1<<i));    
+void clear_bit(uint32_t *a, int i)
+{
+    if (i < 0 || i >= 24) return;
+    *a &= ~(1UL << i);
 }
+
+uint8_t is_set(uint32_t a, int i)
+{
+    if (i < 0 || i >= 24) return 0;
+    return (a >> i) & 1U;
+}
+
 
 
 //******************************************************************************
@@ -308,15 +453,15 @@ int gpio_set_level(const char *port, int level)
 //  Return:         none
 //  Others:         NONE
 //******************************************************************************
-unsigned char get_io_status(void)
+uint32_t get_io_status(void)
 {
     int  i;
     int  ret;
-    unsigned char currentvalue = 0;
+    uint32_t currentvalue = 0;
     // read back level '0': low; '1': high
     char clevel = 0;
     currentvalue = 0;
-    for (i=0; i<4; i++) 
+    for (i=0; i<12; i++) 
     {
         clevel = '0';
         ret = gpio_get_level(gpio_io_s[i], &clevel);
@@ -345,7 +490,7 @@ unsigned char get_io_status(void)
         }
     }
     
-    for (i=4; i<8; i++) 
+    for (i=12; i<24; i++) 
     {
         clevel = '0';
         ret = gpio_get_level(gpio_io_s[i], &clevel);
@@ -368,8 +513,8 @@ DatabaseConfig ConfigureDatabase(const DNPParameters& dnp_parameters)
 {
     DatabaseConfig config;  // Default constructor initializes everything
 
-    // Initialize 8 binary inputs by inserting them into the map, the last 4 bits is for output
-    for (size_t i = 0; i < 4; ++i)
+    // Initialize 12 binary inputs by inserting them into the map
+    for (size_t i = 0; i < 12; ++i)
     {
         config.binary_input[i].svariation = (dnp_parameters.bi_static_type == 0) ? StaticBinaryVariation::Group1Var1 : StaticBinaryVariation::Group1Var2;
         config.binary_input[i].evariation = static_cast<EventBinaryVariation>(dnp_parameters.bi_event_type);
@@ -393,7 +538,7 @@ DatabaseConfig ConfigureDatabase(const DNPParameters& dnp_parameters)
         //config.binary_input[i].clazz = PointClass::Class1;
     }
 
-    for (size_t i = 0; i < 4; ++i)
+    for (size_t i = 0; i < 12; ++i)
     {
         config.binary_output_status[i].clazz = PointClass::Class1;
         config.binary_output_status[i].svariation = StaticBinaryOutputStatusVariation::Group10Var2;
@@ -469,14 +614,14 @@ void fetch_input_invert(void)
 	    }
          
 	    mysql_query(&mysql, "use smart_db;"); 
-        if (mysql_query(&mysql, "SELECT invert FROM input LIMIT 4;") == 0) { // Success
+        if (mysql_query(&mysql, "SELECT invert FROM input LIMIT 12;") == 0) { // Success
             res = mysql_store_result(&mysql);
             if (res) {
                 int i=0;
                 while ((row = mysql_fetch_row(res))) { 
                     input_invert[i] = (row[0] != NULL) ? atoi(row[0]) : 0; 
                     i++;
-                    if (i > 3)
+                    if (i > 11)
                         break;
                 }
                 mysql_free_result(res);
@@ -538,8 +683,8 @@ public:
         if (command.opType ==  OperationType::LATCH_ON)
         {
             binary_outputs[index] = true;
-            gpio_set_level(gpio_led_s[index+4], 1) ;  //setup Channel LED
-            gpio_set_level(gpio_io_s[index+4], 1) ;  //setup Relay
+            gpio_set_level(gpio_led_s[index + 12], 1) ;  //setup Channel LED
+            gpio_set_level(gpio_io_s[index + 12], 1) ;  //setup Relay
             snprintf(query, sizeof(query),  "INSERT INTO event_log (log_text) VALUES ('Relay %d was latched ON by DNP3 Master');", index+1);
             mysql_query(&mysql, query);
             snprintf(query, sizeof(query),  "UPDATE output SET status=1 WHERE id=%d",index);
@@ -549,8 +694,8 @@ public:
         else if (command.opType ==  OperationType::LATCH_OFF)
         {
             binary_outputs[index] = false;
-            gpio_set_level(gpio_led_s[index+4], 0) ;  //setup Channel LED
-            gpio_set_level(gpio_io_s[index+4], 0) ;  //setup Relay
+            gpio_set_level(gpio_led_s[index + 12], 0) ;  //setup Channel LED
+            gpio_set_level(gpio_io_s[index + 12], 0) ;  //setup Relay
             snprintf(query, sizeof(query),  "INSERT INTO event_log (log_text) VALUES ('Relay %d was latched OFF by DNP3 Master');", index+1);
             mysql_query(&mysql, query);
             snprintf(query, sizeof(query),  "UPDATE output SET status=0 WHERE id=%d",index);
@@ -596,7 +741,7 @@ public:
                 return binary_outputs;  // Return current state if DB connection fails
             } 
             
-            if (mysql_query(&mysql, "SELECT status FROM output;") == 0)
+            if (mysql_query(&mysql, "SELECT status FROM output LIMIT 12;") == 0)
             {
                 res = mysql_store_result(&mysql);
                 if (res)
@@ -606,7 +751,7 @@ public:
                     {
                         binary_outputs[i] = (row[0] != NULL) ? (atoi(row[0]) != 0) : false;
                         i++;
-                        if (i>3) break;
+                        if (i>11) break;
                     }
                     mysql_free_result(res);
                 }
@@ -628,14 +773,14 @@ private:
         // Set the state and schedule a reset after the pulse duration
         binary_outputs[index] = state;
         
-        gpio_set_level(gpio_led_s[index+4], state) ;  //setup Channel LED
-        gpio_set_level(gpio_io_s[index+4], state) ;  //setup Relay
+        gpio_set_level(gpio_led_s[index + 12], state) ;  //setup Channel LED
+        gpio_set_level(gpio_io_s[index + 12], state) ;  //setup Relay
         
         std::this_thread::sleep_for(std::chrono::milliseconds(duration_ms));
         
         binary_outputs[index] = !state;
-        gpio_set_level(gpio_led_s[index+4], !state) ;  //setup Channel LED
-        gpio_set_level(gpio_io_s[index+4], !state) ;  //setup Relay
+        gpio_set_level(gpio_led_s[index + 12], !state) ;  //setup Channel LED
+        gpio_set_level(gpio_io_s[index + 12], !state) ;  //setup Relay
     }
 };
 
@@ -665,34 +810,6 @@ private:
     std::atomic<bool> isMasterConnected;
 };
 
-void write_connection_state_to_db(bool state)
-{
-	MYSQL     mysql;
-    
-    char query[200];
-	mysql_init(&mysql); 
-	if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL, 0))
-	{
-	   mysql_close(&mysql);  //close mysql connection
-       return;  // Return valid struct and true
-	}
-     
-	mysql_query(&mysql, "use smart_db;");
-    snprintf(query, sizeof(query), "UPDATE dnp SET connection=%d", state);    
-    mysql_query(&mysql,query);
-    mysql_close(&mysql);  //close mysql connection
-}
-
-
-//oid AddUpdates(UpdateBuilder& builder, State& state)
-//{
-//    unsigned char io_status = get_io_status();
-//    for (size_t i = 0; i < 8; ++i)
-//    {
-//        state.binary[i] = (io_status & (1 << i)) != 0;  // Set binary state based on bit position
-//        builder.Update(Binary(state.binary[i], Flags(0x01), app->Now()), i);  // 'i' is the index of the binary input
-//    }
-//}
 
 int main()
 {
@@ -703,14 +820,14 @@ int main()
     
     State state;
     
-    unsigned char pre_io_status=0xf0, cur_io_status=0xf0;
+    uint32_t pre_io_status=0x00fff000, cur_io_status=0x00fff000;
     
     dnp_params =  get_dnp_params();
     
     auto channelListener = std::make_shared<CustomChannelListener>();
     
     // Number of binary outputs
-    const size_t num_binary_outputs = 4;
+    const size_t num_binary_outputs = 12;
     // Create a custom command handler
     auto commandHandler = std::make_shared<CustomCommandHandler>(num_binary_outputs);
     
@@ -807,43 +924,28 @@ int main()
             cur_io_status = get_io_status();
             if (cur_io_status != pre_io_status) {
                 UpdateBuilder builder;
-                if ((cur_io_status & 0x0F) != (pre_io_status & 0x0F)) {
+                if ((cur_io_status & 0x00000FFF) != (pre_io_status & 0x00000FFF)) {
                     
-                    for (size_t i = 0; i < 4; ++i)
+                    for (size_t i = 0; i < 12; ++i)
                     {
                         state.binary[i] = (cur_io_status & (1 << i)) != 0;  // Set binary state based on bit position
                         builder.Update(Binary(state.binary[i], Flags(0x01), app->Now()), i, EventMode::Detect);  // 'i' is the index of the binary input
                     }
                 }
                 
-                if (((cur_io_status >> 4) & 0x0F) != ((pre_io_status >> 4) & 0x0F)) {
-                    for (size_t i = 0; i < 4; ++i)
+                if (((cur_io_status >> 12) & 0x0FFF) != ((pre_io_status >> 12) & 0x0FFF)) {
+                    for (size_t i = 0; i < 12; ++i)
                     {
-                        state.binary[i+4] = (cur_io_status & (1 << (i+4))) != 0;  // Set binary state based on bit position
+                        state.binary[i+12] = (cur_io_status & (1 << (i+12))) != 0;  // Set binary state based on bit position
                         //builder.Update(BinaryOutputStatus(commandHandler->GetBinaryOutputs()[i], Flags(0x01), app->Now()), i, EventMode::Detect);
-                        builder.Update(BinaryOutputStatus(state.binary[i+4], Flags(0x01), app->Now()), i, EventMode::Detect);
+                        builder.Update(BinaryOutputStatus(state.binary[i+12], Flags(0x01), app->Now()), i, EventMode::Detect);
 
                     }
                 }  
                 pre_io_status = cur_io_status;                    
                 outstation->Apply(builder.Build());
             }
-            //else {
-            //    std::this_thread::sleep_for(std::chrono::milliseconds(300)); // Adjust the duration as needed
-            //}
             
-            //auto now = Clock::now();
-            // === Check master connection every 5 seconds ===
-            //if (now - last_master_check > std::chrono::seconds(5)) {
-            //    last_master_check = now;
-            //    cur_master_connected = channelListener->IsMasterConnected();
-            //    if (cur_master_connected != pre_master_connected) 
-            //    {
-            //        pre_master_connected = cur_master_connected;
-            //        write_connection_state_to_db(pre_master_connected);
-            //    }
-            //}
-            // Sleep remaining time to keep 100ms loop cycle
             std::this_thread::sleep_until(loop_start + std::chrono::milliseconds(300));
         }
         

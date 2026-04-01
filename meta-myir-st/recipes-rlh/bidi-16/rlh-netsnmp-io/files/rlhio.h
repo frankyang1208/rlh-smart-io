@@ -12,6 +12,7 @@
 #define INPUT_2     (63)     //PD15 
 #define INPUT_3     (130)    //PI2
 #define INPUT_4     (45)     //PC13  
+
 #define OUTPUT_1    (74)     //PE10 
 #define OUTPUT_2    (62)     //PD14
 #define OUTPUT_3    (103)    //PG7 
@@ -32,25 +33,73 @@
 #define INPUT_2S     "PD15"
 #define INPUT_3S     "PI2"
 #define INPUT_4S     "PC13" 
-#define OUTPUT_1S    "PE10"
-#define OUTPUT_2S    "PD14"
-#define OUTPUT_3S    "PG7" 
-#define OUTPUT_4S    "PE11" 
+
+#define INPUT_5S     "PE0" 
+#define INPUT_6S     "PD15"
+#define INPUT_7S     "PI2"
+#define INPUT_8S     "PC13" 
+
+#define INPUT_9S     "PE0" 
+#define INPUT_10S     "PD15"
+#define INPUT_11S     "PI2"
+#define INPUT_12S     "PC13" 
+
+#define OUTPUT_1S     "PE10"
+#define OUTPUT_2S     "PD14"
+#define OUTPUT_3S     "PG7" 
+#define OUTPUT_4S     "PE11" 
+               
+#define OUTPUT_5S     "PE10"
+#define OUTPUT_6S     "PD14"
+#define OUTPUT_7S     "PG7" 
+#define OUTPUT_8S     "PE11"
+
+#define OUTPUT_9S     "PE10"
+#define OUTPUT_10S    "PD14"
+#define OUTPUT_11S    "PG7" 
+#define OUTPUT_12S    "PE11"
+
 //LED PORT DEFINED  
-#define LED_1S      "PH4"
-#define LED_2S      "PI7"  
-#define LED_3S      "PD2"  
-#define LED_4S      "PC8"
-#define LED_5S      "PD12"
-#define LED_6S      "PE8"
-#define LED_7S      "PI0"
-#define LED_8S      "PG12"
+#define LED_IN1S      "PH4"
+#define LED_IN2S      "PI7"  
+#define LED_IN3S      "PD2"  
+#define LED_IN4S      "PC8"
+#define LED_IN5S      "PH4"
+#define LED_IN6S      "PI7"  
+#define LED_IN7S      "PD2"  
+#define LED_IN8S      "PC8"
+#define LED_IN9S      "PH4"
+#define LED_IN10S      "PI7"  
+#define LED_IN11S      "PD2"  
+#define LED_IN12S      "PC8"
+
+
+#define LED_OUT1S       "PD12"
+#define LED_OUT2S       "PE8"
+#define LED_OUT3S       "PI0"
+#define LED_OUT4S       "PG12"
+#define LED_OUT5S       "PD12"
+#define LED_OUT6S       "PE8"
+#define LED_OUT7S       "PI0"
+#define LED_OUT8S       "PG12"
+#define LED_OUT9S       "PD12"
+#define LED_OUT10S      "PE8"
+#define LED_OUT11S      "PI0"
+#define LED_OUT12S      "PG12"
+
+
 #define ALARM_PORTS "PE9"
 #define SYSTEM_LEDS "PH12"
 
 
-const char *gpio_io_s[] = {INPUT_1S,INPUT_2S,INPUT_3S,INPUT_4S,OUTPUT_1S,OUTPUT_2S,OUTPUT_3S,OUTPUT_4S};
-const char *gpio_led_s[] = {LED_1S,LED_2S,LED_3S,LED_4S,LED_5S,LED_6S,LED_7S,LED_8S};
+const char *gpio_io_s[24] = {
+    INPUT_1S,INPUT_2S,INPUT_3S,INPUT_4S,INPUT_5S,INPUT_6S,INPUT_7S,INPUT_8S,INPUT_9S,INPUT_10S,INPUT_11S,INPUT_12S,
+    OUTPUT_1S,OUTPUT_2S,OUTPUT_3S,OUTPUT_4S,OUTPUT_5S,OUTPUT_6S,OUTPUT_7S,OUTPUT_8S,OUTPUT_9S,OUTPUT_10S,OUTPUT_11S,OUTPUT_12S
+    };
+const char *gpio_led_s[24] = {
+    LED_IN1S,LED_IN2S,LED_IN3S,LED_IN4S,LED_IN5S,LED_IN6S,LED_IN7S,LED_IN8S,LED_IN9S,LED_IN10S,LED_IN11S,LED_IN12S,
+    LED_OUT1S,LED_OUT2S,LED_OUT3S,LED_OUT4S,LED_OUT5S,LED_OUT6S,LED_OUT7S,LED_OUT8S,LED_OUT9S,LED_OUT10S,LED_OUT11S,LED_OUT12S
+};
 
 #define NAME_MAX_LEN      79
 #define NOTE_MAX_LEN      298
@@ -221,10 +270,26 @@ Netsnmp_Node_Handler handle_input1status;
 Netsnmp_Node_Handler handle_input2status;
 Netsnmp_Node_Handler handle_input3status;
 Netsnmp_Node_Handler handle_input4status;
+Netsnmp_Node_Handler handle_input5status;
+Netsnmp_Node_Handler handle_input6status;
+Netsnmp_Node_Handler handle_input7status;
+Netsnmp_Node_Handler handle_input8status;
+Netsnmp_Node_Handler handle_input9status;
+Netsnmp_Node_Handler handle_input10status;
+Netsnmp_Node_Handler handle_input11status;
+Netsnmp_Node_Handler handle_input12status;
 Netsnmp_Node_Handler handle_relay1status;
 Netsnmp_Node_Handler handle_relay2status;
 Netsnmp_Node_Handler handle_relay3status;
 Netsnmp_Node_Handler handle_relay4status;
+Netsnmp_Node_Handler handle_relay5status;
+Netsnmp_Node_Handler handle_relay6status;
+Netsnmp_Node_Handler handle_relay7status;
+Netsnmp_Node_Handler handle_relay8status;
+Netsnmp_Node_Handler handle_relay9status;
+Netsnmp_Node_Handler handle_relay10status;
+Netsnmp_Node_Handler handle_relay11status;
+Netsnmp_Node_Handler handle_relay12status;
 Netsnmp_Node_Handler handle_input1name;
 Netsnmp_Node_Handler handle_input1description;
 Netsnmp_Node_Handler handle_input1sync;
@@ -249,7 +314,66 @@ Netsnmp_Node_Handler handle_input4sync;
 Netsnmp_Node_Handler handle_input4email;
 Netsnmp_Node_Handler handle_input4trap;
 Netsnmp_Node_Handler handle_input4invert;
+
+Netsnmp_Node_Handler handle_input5name;
+Netsnmp_Node_Handler handle_input5description;
+Netsnmp_Node_Handler handle_input5sync;
+Netsnmp_Node_Handler handle_input5email;
+Netsnmp_Node_Handler handle_input5trap;
+Netsnmp_Node_Handler handle_input5invert;
+
+Netsnmp_Node_Handler handle_input6name;
+Netsnmp_Node_Handler handle_input6description;
+Netsnmp_Node_Handler handle_input6sync;
+Netsnmp_Node_Handler handle_input6email;
+Netsnmp_Node_Handler handle_input6trap;
+Netsnmp_Node_Handler handle_input6invert;
+
+Netsnmp_Node_Handler handle_input7name;
+Netsnmp_Node_Handler handle_input7description;
+Netsnmp_Node_Handler handle_input7sync;
+Netsnmp_Node_Handler handle_input7email;
+Netsnmp_Node_Handler handle_input7trap;
+Netsnmp_Node_Handler handle_input7invert;
+
+Netsnmp_Node_Handler handle_input8name;
+Netsnmp_Node_Handler handle_input8description;
+Netsnmp_Node_Handler handle_input8sync;
+Netsnmp_Node_Handler handle_input8email;
+Netsnmp_Node_Handler handle_input8trap;
+Netsnmp_Node_Handler handle_input8invert;
+
+Netsnmp_Node_Handler handle_input9name;
+Netsnmp_Node_Handler handle_input9description;
+Netsnmp_Node_Handler handle_input9sync;
+Netsnmp_Node_Handler handle_input9email;
+Netsnmp_Node_Handler handle_input9trap;
+Netsnmp_Node_Handler handle_input9invert;
+
+Netsnmp_Node_Handler handle_input10name;
+Netsnmp_Node_Handler handle_input10description;
+Netsnmp_Node_Handler handle_input10sync;
+Netsnmp_Node_Handler handle_input10email;
+Netsnmp_Node_Handler handle_input10trap;
+Netsnmp_Node_Handler handle_input10invert;
+
+Netsnmp_Node_Handler handle_input11name;
+Netsnmp_Node_Handler handle_input11description;
+Netsnmp_Node_Handler handle_input11sync;
+Netsnmp_Node_Handler handle_input11email;
+Netsnmp_Node_Handler handle_input11trap;
+Netsnmp_Node_Handler handle_input11invert;
+
+Netsnmp_Node_Handler handle_input12name;
+Netsnmp_Node_Handler handle_input12description;
+Netsnmp_Node_Handler handle_input12sync;
+Netsnmp_Node_Handler handle_input12email;
+Netsnmp_Node_Handler handle_input12trap;
+Netsnmp_Node_Handler handle_input12invert;
+
+
 Netsnmp_Node_Handler handle_inputExecConfig;
+
 Netsnmp_Node_Handler handle_relay1name;
 Netsnmp_Node_Handler handle_relay1description;
 Netsnmp_Node_Handler handle_relay1email;
@@ -275,6 +399,7 @@ Netsnmp_Node_Handler handle_relay1TrapOffTrapValue;
 Netsnmp_Node_Handler handle_relay1TrapOffEnterpriseOID;
 Netsnmp_Node_Handler handle_relay1TrapOffSpecificValue;
 Netsnmp_Node_Handler handle_relay1TrapOffAgentAddress;
+
 Netsnmp_Node_Handler handle_relay2name;
 Netsnmp_Node_Handler handle_relay2description;
 Netsnmp_Node_Handler handle_relay2email;
@@ -300,6 +425,7 @@ Netsnmp_Node_Handler handle_relay2TrapOffTrapValue;
 Netsnmp_Node_Handler handle_relay2TrapOffEnterpriseOID;
 Netsnmp_Node_Handler handle_relay2TrapOffSpecificValue;
 Netsnmp_Node_Handler handle_relay2TrapOffAgentAddress;
+
 Netsnmp_Node_Handler handle_relay3name;
 Netsnmp_Node_Handler handle_relay3description;
 Netsnmp_Node_Handler handle_relay3email;
@@ -325,6 +451,7 @@ Netsnmp_Node_Handler handle_relay3TrapOffTrapValue;
 Netsnmp_Node_Handler handle_relay3TrapOffEnterpriseOID;
 Netsnmp_Node_Handler handle_relay3TrapOffSpecificValue;
 Netsnmp_Node_Handler handle_relay3TrapOffAgentAddress;
+
 Netsnmp_Node_Handler handle_relay4name;
 Netsnmp_Node_Handler handle_relay4description;
 Netsnmp_Node_Handler handle_relay4email;
@@ -350,26 +477,227 @@ Netsnmp_Node_Handler handle_relay4TrapOffTrapValue;
 Netsnmp_Node_Handler handle_relay4TrapOffEnterpriseOID;
 Netsnmp_Node_Handler handle_relay4TrapOffSpecificValue;
 Netsnmp_Node_Handler handle_relay4TrapOffAgentAddress;
+
+Netsnmp_Node_Handler handle_relay5name;
+Netsnmp_Node_Handler handle_relay5description;
+Netsnmp_Node_Handler handle_relay5email;
+Netsnmp_Node_Handler handle_relay5trap;
+Netsnmp_Node_Handler handle_relay5retain;
+Netsnmp_Node_Handler handle_relay5control;
+Netsnmp_Node_Handler handle_relay5mapping;
+Netsnmp_Node_Handler handle_relay5EnableTrapOn;
+Netsnmp_Node_Handler handle_relay5TrapOnVersion;
+Netsnmp_Node_Handler handle_relay5TrapOnSourceIP;
+Netsnmp_Node_Handler handle_relay5TrapOnGenericTrapType;
+Netsnmp_Node_Handler handle_relay5TrapOnTrapOID;
+Netsnmp_Node_Handler handle_relay5TrapOnTrapValue;
+Netsnmp_Node_Handler handle_relay5TrapOnEnterpriseOID;
+Netsnmp_Node_Handler handle_relay5TrapOnSpecificValue;
+Netsnmp_Node_Handler handle_relay5TrapOnAgentAddress;
+Netsnmp_Node_Handler handle_relay5EnableTrapOff;
+Netsnmp_Node_Handler handle_relay5TrapOffVersion;
+Netsnmp_Node_Handler handle_relay5TrapOffSourceIP;
+Netsnmp_Node_Handler handle_relay5TrapOffGenericTrapType;
+Netsnmp_Node_Handler handle_relay5TrapOffTrapOID;
+Netsnmp_Node_Handler handle_relay5TrapOffTrapValue;
+Netsnmp_Node_Handler handle_relay5TrapOffEnterpriseOID;
+Netsnmp_Node_Handler handle_relay5TrapOffSpecificValue;
+Netsnmp_Node_Handler handle_relay5TrapOffAgentAddress;
+
+Netsnmp_Node_Handler handle_relay6name;
+Netsnmp_Node_Handler handle_relay6description;
+Netsnmp_Node_Handler handle_relay6email;
+Netsnmp_Node_Handler handle_relay6trap;
+Netsnmp_Node_Handler handle_relay6retain;
+Netsnmp_Node_Handler handle_relay6control;
+Netsnmp_Node_Handler handle_relay6mapping;
+Netsnmp_Node_Handler handle_relay6EnableTrapOn;
+Netsnmp_Node_Handler handle_relay6TrapOnVersion;
+Netsnmp_Node_Handler handle_relay6TrapOnSourceIP;
+Netsnmp_Node_Handler handle_relay6TrapOnGenericTrapType;
+Netsnmp_Node_Handler handle_relay6TrapOnTrapOID;
+Netsnmp_Node_Handler handle_relay6TrapOnTrapValue;
+Netsnmp_Node_Handler handle_relay6TrapOnEnterpriseOID;
+Netsnmp_Node_Handler handle_relay6TrapOnSpecificValue;
+Netsnmp_Node_Handler handle_relay6TrapOnAgentAddress;
+Netsnmp_Node_Handler handle_relay6EnableTrapOff;
+Netsnmp_Node_Handler handle_relay6TrapOffVersion;
+Netsnmp_Node_Handler handle_relay6TrapOffSourceIP;
+Netsnmp_Node_Handler handle_relay6TrapOffGenericTrapType;
+Netsnmp_Node_Handler handle_relay6TrapOffTrapOID;
+Netsnmp_Node_Handler handle_relay6TrapOffTrapValue;
+Netsnmp_Node_Handler handle_relay6TrapOffEnterpriseOID;
+Netsnmp_Node_Handler handle_relay6TrapOffSpecificValue;
+Netsnmp_Node_Handler handle_relay6TrapOffAgentAddress;
+
+Netsnmp_Node_Handler handle_relay7name;
+Netsnmp_Node_Handler handle_relay7description;
+Netsnmp_Node_Handler handle_relay7email;
+Netsnmp_Node_Handler handle_relay7trap;
+Netsnmp_Node_Handler handle_relay7retain;
+Netsnmp_Node_Handler handle_relay7control;
+Netsnmp_Node_Handler handle_relay7mapping;
+Netsnmp_Node_Handler handle_relay7EnableTrapOn;
+Netsnmp_Node_Handler handle_relay7TrapOnVersion;
+Netsnmp_Node_Handler handle_relay7TrapOnSourceIP;
+Netsnmp_Node_Handler handle_relay7TrapOnGenericTrapType;
+Netsnmp_Node_Handler handle_relay7TrapOnTrapOID;
+Netsnmp_Node_Handler handle_relay7TrapOnTrapValue;
+Netsnmp_Node_Handler handle_relay7TrapOnEnterpriseOID;
+Netsnmp_Node_Handler handle_relay7TrapOnSpecificValue;
+Netsnmp_Node_Handler handle_relay7TrapOnAgentAddress;
+Netsnmp_Node_Handler handle_relay7EnableTrapOff;
+Netsnmp_Node_Handler handle_relay7TrapOffVersion;
+Netsnmp_Node_Handler handle_relay7TrapOffSourceIP;
+Netsnmp_Node_Handler handle_relay7TrapOffGenericTrapType;
+Netsnmp_Node_Handler handle_relay7TrapOffTrapOID;
+Netsnmp_Node_Handler handle_relay7TrapOffTrapValue;
+Netsnmp_Node_Handler handle_relay7TrapOffEnterpriseOID;
+Netsnmp_Node_Handler handle_relay7TrapOffSpecificValue;
+Netsnmp_Node_Handler handle_relay7TrapOffAgentAddress;
+
+Netsnmp_Node_Handler handle_relay8name;
+Netsnmp_Node_Handler handle_relay8description;
+Netsnmp_Node_Handler handle_relay8email;
+Netsnmp_Node_Handler handle_relay8trap;
+Netsnmp_Node_Handler handle_relay8retain;
+Netsnmp_Node_Handler handle_relay8control;
+Netsnmp_Node_Handler handle_relay8mapping;
+Netsnmp_Node_Handler handle_relay8EnableTrapOn;
+Netsnmp_Node_Handler handle_relay8TrapOnVersion;
+Netsnmp_Node_Handler handle_relay8TrapOnSourceIP;
+Netsnmp_Node_Handler handle_relay8TrapOnGenericTrapType;
+Netsnmp_Node_Handler handle_relay8TrapOnTrapOID;
+Netsnmp_Node_Handler handle_relay8TrapOnTrapValue;
+Netsnmp_Node_Handler handle_relay8TrapOnEnterpriseOID;
+Netsnmp_Node_Handler handle_relay8TrapOnSpecificValue;
+Netsnmp_Node_Handler handle_relay8TrapOnAgentAddress;
+Netsnmp_Node_Handler handle_relay8EnableTrapOff;
+Netsnmp_Node_Handler handle_relay8TrapOffVersion;
+Netsnmp_Node_Handler handle_relay8TrapOffSourceIP;
+Netsnmp_Node_Handler handle_relay8TrapOffGenericTrapType;
+Netsnmp_Node_Handler handle_relay8TrapOffTrapOID;
+Netsnmp_Node_Handler handle_relay8TrapOffTrapValue;
+Netsnmp_Node_Handler handle_relay8TrapOffEnterpriseOID;
+Netsnmp_Node_Handler handle_relay8TrapOffSpecificValue;
+Netsnmp_Node_Handler handle_relay8TrapOffAgentAddress;
+
+Netsnmp_Node_Handler handle_relay9name;
+Netsnmp_Node_Handler handle_relay9description;
+Netsnmp_Node_Handler handle_relay9email;
+Netsnmp_Node_Handler handle_relay9trap;
+Netsnmp_Node_Handler handle_relay9retain;
+Netsnmp_Node_Handler handle_relay9control;
+Netsnmp_Node_Handler handle_relay9mapping;
+Netsnmp_Node_Handler handle_relay9EnableTrapOn;
+Netsnmp_Node_Handler handle_relay9TrapOnVersion;
+Netsnmp_Node_Handler handle_relay9TrapOnSourceIP;
+Netsnmp_Node_Handler handle_relay9TrapOnGenericTrapType;
+Netsnmp_Node_Handler handle_relay9TrapOnTrapOID;
+Netsnmp_Node_Handler handle_relay9TrapOnTrapValue;
+Netsnmp_Node_Handler handle_relay9TrapOnEnterpriseOID;
+Netsnmp_Node_Handler handle_relay9TrapOnSpecificValue;
+Netsnmp_Node_Handler handle_relay9TrapOnAgentAddress;
+Netsnmp_Node_Handler handle_relay9EnableTrapOff;
+Netsnmp_Node_Handler handle_relay9TrapOffVersion;
+Netsnmp_Node_Handler handle_relay9TrapOffSourceIP;
+Netsnmp_Node_Handler handle_relay9TrapOffGenericTrapType;
+Netsnmp_Node_Handler handle_relay9TrapOffTrapOID;
+Netsnmp_Node_Handler handle_relay9TrapOffTrapValue;
+Netsnmp_Node_Handler handle_relay9TrapOffEnterpriseOID;
+Netsnmp_Node_Handler handle_relay9TrapOffSpecificValue;
+Netsnmp_Node_Handler handle_relay9TrapOffAgentAddress;
+
+Netsnmp_Node_Handler handle_relay10name;
+Netsnmp_Node_Handler handle_relay10description;
+Netsnmp_Node_Handler handle_relay10email;
+Netsnmp_Node_Handler handle_relay10trap;
+Netsnmp_Node_Handler handle_relay10retain;
+Netsnmp_Node_Handler handle_relay10control;
+Netsnmp_Node_Handler handle_relay10mapping;
+Netsnmp_Node_Handler handle_relay10EnableTrapOn;
+Netsnmp_Node_Handler handle_relay10TrapOnVersion;
+Netsnmp_Node_Handler handle_relay10TrapOnSourceIP;
+Netsnmp_Node_Handler handle_relay10TrapOnGenericTrapType;
+Netsnmp_Node_Handler handle_relay10TrapOnTrapOID;
+Netsnmp_Node_Handler handle_relay10TrapOnTrapValue;
+Netsnmp_Node_Handler handle_relay10TrapOnEnterpriseOID;
+Netsnmp_Node_Handler handle_relay10TrapOnSpecificValue;
+Netsnmp_Node_Handler handle_relay10TrapOnAgentAddress;
+Netsnmp_Node_Handler handle_relay10EnableTrapOff;
+Netsnmp_Node_Handler handle_relay10TrapOffVersion;
+Netsnmp_Node_Handler handle_relay10TrapOffSourceIP;
+Netsnmp_Node_Handler handle_relay10TrapOffGenericTrapType;
+Netsnmp_Node_Handler handle_relay10TrapOffTrapOID;
+Netsnmp_Node_Handler handle_relay10TrapOffTrapValue;
+Netsnmp_Node_Handler handle_relay10TrapOffEnterpriseOID;
+Netsnmp_Node_Handler handle_relay10TrapOffSpecificValue;
+Netsnmp_Node_Handler handle_relay10TrapOffAgentAddress;
+
+Netsnmp_Node_Handler handle_relay11name;
+Netsnmp_Node_Handler handle_relay11description;
+Netsnmp_Node_Handler handle_relay11email;
+Netsnmp_Node_Handler handle_relay11trap;
+Netsnmp_Node_Handler handle_relay11retain;
+Netsnmp_Node_Handler handle_relay11control;
+Netsnmp_Node_Handler handle_relay11mapping;
+Netsnmp_Node_Handler handle_relay11EnableTrapOn;
+Netsnmp_Node_Handler handle_relay11TrapOnVersion;
+Netsnmp_Node_Handler handle_relay11TrapOnSourceIP;
+Netsnmp_Node_Handler handle_relay11TrapOnGenericTrapType;
+Netsnmp_Node_Handler handle_relay11TrapOnTrapOID;
+Netsnmp_Node_Handler handle_relay11TrapOnTrapValue;
+Netsnmp_Node_Handler handle_relay11TrapOnEnterpriseOID;
+Netsnmp_Node_Handler handle_relay11TrapOnSpecificValue;
+Netsnmp_Node_Handler handle_relay11TrapOnAgentAddress;
+Netsnmp_Node_Handler handle_relay11EnableTrapOff;
+Netsnmp_Node_Handler handle_relay11TrapOffVersion;
+Netsnmp_Node_Handler handle_relay11TrapOffSourceIP;
+Netsnmp_Node_Handler handle_relay11TrapOffGenericTrapType;
+Netsnmp_Node_Handler handle_relay11TrapOffTrapOID;
+Netsnmp_Node_Handler handle_relay11TrapOffTrapValue;
+Netsnmp_Node_Handler handle_relay11TrapOffEnterpriseOID;
+Netsnmp_Node_Handler handle_relay11TrapOffSpecificValue;
+Netsnmp_Node_Handler handle_relay11TrapOffAgentAddress;
+
+Netsnmp_Node_Handler handle_relay12name;
+Netsnmp_Node_Handler handle_relay12description;
+Netsnmp_Node_Handler handle_relay12email;
+Netsnmp_Node_Handler handle_relay12trap;
+Netsnmp_Node_Handler handle_relay12retain;
+Netsnmp_Node_Handler handle_relay12control;
+Netsnmp_Node_Handler handle_relay12mapping;
+Netsnmp_Node_Handler handle_relay12EnableTrapOn;
+Netsnmp_Node_Handler handle_relay12TrapOnVersion;
+Netsnmp_Node_Handler handle_relay12TrapOnSourceIP;
+Netsnmp_Node_Handler handle_relay12TrapOnGenericTrapType;
+Netsnmp_Node_Handler handle_relay12TrapOnTrapOID;
+Netsnmp_Node_Handler handle_relay12TrapOnTrapValue;
+Netsnmp_Node_Handler handle_relay12TrapOnEnterpriseOID;
+Netsnmp_Node_Handler handle_relay12TrapOnSpecificValue;
+Netsnmp_Node_Handler handle_relay12TrapOnAgentAddress;
+Netsnmp_Node_Handler handle_relay12EnableTrapOff;
+Netsnmp_Node_Handler handle_relay12TrapOffVersion;
+Netsnmp_Node_Handler handle_relay12TrapOffSourceIP;
+Netsnmp_Node_Handler handle_relay12TrapOffGenericTrapType;
+Netsnmp_Node_Handler handle_relay12TrapOffTrapOID;
+Netsnmp_Node_Handler handle_relay12TrapOffTrapValue;
+Netsnmp_Node_Handler handle_relay12TrapOffEnterpriseOID;
+Netsnmp_Node_Handler handle_relay12TrapOffSpecificValue;
+Netsnmp_Node_Handler handle_relay12TrapOffAgentAddress;
+
 Netsnmp_Node_Handler handle_relayExecConfig;
+
 Netsnmp_Node_Handler handle_enableLinkPairing;
 Netsnmp_Node_Handler handle_remoteIP;
 Netsnmp_Node_Handler handle_remotePort;
 Netsnmp_Node_Handler handle_enableTLSEncryption;
 Netsnmp_Node_Handler handle_activateLinkFailureAlarm;
-Netsnmp_Node_Handler handle_bisiLinkExecConfig;
+Netsnmp_Node_Handler handle_bidiLinkExecConfig;
 Netsnmp_Node_Handler handle_bidiLinkConnectionStatus;
 
 
 SNMPAlarmCallback send_trap_notification;
-SNMPAlarmCallback send_trap1_notification;
-SNMPAlarmCallback send_trap2_notification;
-SNMPAlarmCallback send_trap3_notification;
-SNMPAlarmCallback send_trap4_notification;
-SNMPAlarmCallback send_trap5_notification;
-SNMPAlarmCallback send_trap6_notification;
-SNMPAlarmCallback send_trap7_notification;
-SNMPAlarmCallback send_trap8_notification;
-
 
 void initialize_table_viewConfigTable(void);
 Netsnmp_Node_Handler viewConfigTable_handler;
@@ -452,11 +780,11 @@ void exe_shell_cmd(const char *cmd);
 int FormatNetBIOSName(char *name);
 void strupr(char *str);
 
-void set_bit(unsigned char *a, int i);
-void clear_bit(unsigned char *a, int i);
-char is_set(const char a, int i);
-void configdefault(void);
-unsigned char get_io_status(void);
-int gpio_get_level(const char *port, char *level);
+void set_bit(uint32_t *a, int i);
+void clear_bit(uint32_t *a, int i);
+uint8_t is_set(uint32_t number, uint8_t bit_position);
+uint32_t get_io_status(void);
+
+int pio_get_level(const char *port, char *level);
 
 #endif /* RLH_H */
