@@ -56,8 +56,6 @@ if ($results) {
 }
 ?>
 
-
-
 <?php require '_assets/includes/head-include.php'; ?>
 
 <title>SNMP View Configuration</title>

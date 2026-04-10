@@ -180,7 +180,6 @@ if ($_SESSION['id'] == 2) { // user is the guest and can only view the overview 
                             <label for="firmware_file">Select firmware file:</label>
                             <input type="file" id="firmware_file" accept=".ext4"
                                    required class="form-control-file">
-                            <small class="form-text text-muted">Firmware 350MB ~ 450MB, uploaded in safe chunks</small>
                         </div>
                     
                         <!-- Progress Container -->

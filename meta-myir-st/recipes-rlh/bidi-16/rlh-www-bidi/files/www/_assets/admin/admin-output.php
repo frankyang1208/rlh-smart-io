@@ -8,8 +8,8 @@ session_start();
 $channel_display = isset($_POST['channel_display']) ? (int)$_POST['channel_display'] : 1;
 $output_id = isset($_POST['output_id']) ? (int)$_POST['output_id'] : 0;
 
-// Note: trap_id should be the same as channel_display (1-32) for trap tables
-$trap_id = $channel_display; // trap tables use 1-32, same as display
+// Note: trap_id should be the same as channel_display (1-12) for trap tables
+$trap_id = $channel_display; // trap tables use 1-12, same as display
 
 // Validate display channel
 if ($channel_display < 1 || $channel_display > 12) {
@@ -18,7 +18,7 @@ if ($channel_display < 1 || $channel_display > 12) {
     exit();
 }
 
-// Validate output_id (should be 0-31)
+// Validate output_id (should be 0-11)
 if ($output_id < 0 || $output_id > 11) {
     $_SESSION['error_message_relay'] = "Invalid output ID.";
     header("Location: ../../relay-config.php?ch=$channel_display");
@@ -32,7 +32,7 @@ if (mysqli_connect_errno()) {
     die ('Failed to connect to MySQL: ' . mysqli_connect_error());
 }
 
-// Get current values from output table using output_id (0-31)
+// Get current values from output table using output_id (0-11)
 $stmt = $con->prepare("SELECT * FROM output WHERE id = ?");
 $stmt->bind_param("i", $output_id);
 $stmt->execute();
@@ -49,10 +49,33 @@ if ( isset($_POST['submit']) ) {
     $relay_description = addcslashes($_POST['relay_description'], "'");
     $control_radio = $_POST['control_radio'];
     
-    if (isset($_POST['selected_input']))
-        $selected_input = $_POST['selected_input']; 
+    // Get mapping protocol (1=TCP/TLS, 2=MQTT, 3=DDS)
+    $mapping_protocol = 1; // default to TCP/TLS
+    if (isset($_POST['mapping_protocol'])) {
+        $protocol_str = $_POST['mapping_protocol'];
+        if ($protocol_str == 'tcp') {
+            $mapping_protocol = 1;
+        } else if ($protocol_str == 'mqtt') {
+            $mapping_protocol = 2;
+        } else if ($protocol_str == 'dds') {
+            $mapping_protocol = 3;
+        }
+    }
     
-    // GPIO control based on display channel
+    // Get input device IP address from mapping_device column
+    $input_device_ip = '0.0.0.0';
+    if (isset($_POST['input_device_ip'])) {
+        $input_device_ip = addcslashes($_POST['input_device_ip'], "'");
+    }
+    
+    // Get selected input from POST (for Mapping to Input)
+    if (isset($_POST['selected_input'])) {
+        $selected_input = (int)$_POST['selected_input'];
+    } else if (isset($_POST['selected_input_advanced'])) {
+        $selected_input = (int)$_POST['selected_input_advanced'];
+    }
+    
+    // GPIO control based on display channel (only for manual ON/OFF)
     if ($control_radio != 1) {
         // Turn off relay
         switch($channel_display) {
@@ -168,24 +191,33 @@ if ( isset($_POST['submit']) ) {
         }
         $status_log = 'on';
         $status = 1;
+    } else {
+        // For control_radio values 2-7 (REST API, Modbus, SNMP Set, DNP3, Trap Receiver, Mapping to Input)
+        // Do not change GPIO state - keep current status
+        $status = $status_pre;
     }
     
+    // Email alerts checkbox
     if ( isset($_POST['relay_email']) )
         $relay_email = 1;
     else  
         $relay_email = 0; 
 
+    // SNMP Traps checkbox
     if ( isset($_POST['relay_trap']) )
         $relay_trap = 1;
     else  
         $relay_trap = 0;
 
-    if ( isset($_POST['relay_retain']) )
+    // Retain relay state checkbox - check both possible names
+    $relay_retain = 0;
+    if ( isset($_POST['relay_retain']) ) {
         $relay_retain = 1;
-    else  
-        $relay_retain = 0;  
+    } else if ( isset($_POST['relay_retain_advanced']) ) {
+        $relay_retain = 1;
+    }
    
-    // Update output table using output_id (0-31)
+    // Update output table using output_id (0-11) with new fields
     $sql = "UPDATE output SET
             email = $relay_email,
             trap = $relay_trap,
@@ -194,7 +226,9 @@ if ( isset($_POST['submit']) ) {
             note = '$relay_description', 
             control = $control_radio, 
             status = $status,
-            selected_input = $selected_input
+            selected_input = $selected_input,
+            mapping_protocol = $mapping_protocol,
+            mapping_device = '$input_device_ip'
             WHERE id = $output_id";
     
     if ($status_pre != $status) {
@@ -203,18 +237,18 @@ if ( isset($_POST['submit']) ) {
         $sql2 = "UPDATE updated SET output=1;";
     }
 
-    // Process Trap Alarm On using trap_id (1-32) - same as channel_display
+    // Process Trap Alarm On using trap_id (1-12) - same as channel_display
     if ( isset($_POST['enable_trap_trigge_on']) ) {
         $snmp_version_select_on = $_POST['snmp_version_select_on'];
         $source_ip_on = addcslashes($_POST['source_ip_on'], "'");
         $generic_trap_t_on = $_POST['trap_type_select_on'];
-        $trap_oid_on = $_POST['trap_oid_on'];
-        $trap_value_on = $_POST['trap_value_on'];
+        $trap_oid_on = addcslashes($_POST['trap_oid_on'], "'");
+        $trap_value_on = addcslashes($_POST['trap_value_on'], "'");
         
         if ($snmp_version_select_on == 0) { // snmpv1
-            $specific_on = $_POST['specific_on'];
-            $agent_address_on = $_POST['agent_address_on'];
-            $enterprise_oid_on = $_POST['enterprise_oid_v1_on'];
+            $specific_on = addcslashes($_POST['specific_on'], "'");
+            $agent_address_on = addcslashes($_POST['agent_address_on'], "'");
+            $enterprise_oid_on = addcslashes($_POST['enterprise_oid_v1_on'], "'");
             
             $sql3 = "UPDATE trap_alarm_on SET
                      enable = 1,
@@ -228,7 +262,7 @@ if ( isset($_POST['submit']) ) {
                      trapvalue = '$trap_value_on'                      
                      WHERE id = $trap_id";
         } else { // snmpv2c/snmpv3
-            $enterprise_oid_on = $_POST['enterprise_oid_v2_on'];
+            $enterprise_oid_on = addcslashes($_POST['enterprise_oid_v2_on'], "'");
             
             $sql3 = "UPDATE trap_alarm_on SET
                      enable = 1,
@@ -244,18 +278,18 @@ if ( isset($_POST['submit']) ) {
         $sql3 = "UPDATE trap_alarm_on SET enable = 0 WHERE id = $trap_id";
     }
 
-    // Process Trap Alarm Off using trap_id (1-32) - same as channel_display
+    // Process Trap Alarm Off using trap_id (1-12) - same as channel_display
     if ( isset($_POST['enable_trap_trigge_off']) ) {
         $snmp_version_select_off = $_POST['snmp_version_select_off'];
         $generic_trap_t_off = $_POST['trap_type_select_off'];
         $source_ip_off = addcslashes($_POST['source_ip_off'], "'");
-        $trap_oid_off = $_POST['trap_oid_off'];
-        $trap_value_off = $_POST['trap_value_off'];
+        $trap_oid_off = addcslashes($_POST['trap_oid_off'], "'");
+        $trap_value_off = addcslashes($_POST['trap_value_off'], "'");
         
         if ($snmp_version_select_off == 0) { // snmpv1
-            $specific_off = $_POST['specific_off'];
-            $agent_address_off = $_POST['agent_address_off'];
-            $enterprise_oid_off = $_POST['enterprise_oid_v1_off'];
+            $specific_off = addcslashes($_POST['specific_off'], "'");
+            $agent_address_off = addcslashes($_POST['agent_address_off'], "'");
+            $enterprise_oid_off = addcslashes($_POST['enterprise_oid_v1_off'], "'");
             
             $sql4 = "UPDATE trap_alarm_off SET
                      enable = 1,
@@ -269,7 +303,7 @@ if ( isset($_POST['submit']) ) {
                      trapvalue = '$trap_value_off'                     
                      WHERE id = $trap_id";
         } else { // snmpv2c/snmpv3
-            $enterprise_oid_off = $_POST['enterprise_oid_v2_off'];
+            $enterprise_oid_off = addcslashes($_POST['enterprise_oid_v2_off'], "'");
             
             $sql4 = "UPDATE trap_alarm_off SET
                      enable = 1,

@@ -1,4 +1,4 @@
-<<?php 
+<?php 
 
 require '_assets/includes/db-connection-include.php'; 
 
@@ -55,8 +55,6 @@ if ($results) {
     echo "Error fetching data from snmpv3_view table: " . mysqli_error($con);
 }
 ?>
-
-
 
 <?php require '_assets/includes/head-include.php'; ?>
 

@@ -126,7 +126,10 @@ install_demo() {
     rm -rf ${IMAGE_ROOTFS}/usr/share/keymaps/*
 }
 
+# ROOTFS_POSTPROCESS_COMMAND:append = " trim_snmp_client; remove_debug_bt_binaries; trim_opendds;"
+
 ROOTFS_POSTPROCESS_COMMAND:append = " trim_snmp_client; remove_debug_bt_binaries;"
+
 
 trim_snmp_client() {
     rm -f ${IMAGE_ROOTFS}/usr/bin/snmpget
@@ -157,4 +160,18 @@ remove_debug_bt_binaries() {
     for bin in ${IMAGE_ROOTFS}/usr/bin/iio_*; do
         [ -f "$bin" ] && rm -f "$bin"
     done
+}
+
+trim_opendds() {
+    # Remove optional OpenDDS libraries (saves ~8 MB)
+    rm -f ${IMAGE_ROOTFS}/usr/lib/libOpenDDS_monitor.so*
+    rm -f ${IMAGE_ROOTFS}/usr/lib/libOpenDDS_Security.so*
+    rm -f ${IMAGE_ROOTFS}/usr/lib/libOpenDDS_Federator.so*
+    rm -f ${IMAGE_ROOTFS}/usr/lib/libOpenDDS_Model.so*
+    rm -f ${IMAGE_ROOTFS}/usr/lib/libOpenDDS_QOS_XML_XSC_Handler.so*
+    
+    # Remove unused ACE/TAO libraries (saves ~3 MB)
+    rm -f ${IMAGE_ROOTFS}/usr/lib/libTAO_IDL_FE.so*
+    rm -f ${IMAGE_ROOTFS}/usr/lib/libTAO_CodecFactory.so*
+    rm -f ${IMAGE_ROOTFS}/usr/lib/libTAO_Codeset.so*
 }

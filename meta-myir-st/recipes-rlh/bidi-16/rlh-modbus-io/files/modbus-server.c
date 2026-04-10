@@ -25,8 +25,6 @@
 #include <thread>
 #include <atomic>
 
-#define NUM_OUTPUTS    4
-#define NUM_INPUTS     4
 #define MAX_CONNECTIONS 10
 #define MODBUS_TCP_MAX_ADU_LENGTH 260
 

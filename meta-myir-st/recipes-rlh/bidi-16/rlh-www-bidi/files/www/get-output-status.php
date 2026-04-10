@@ -17,7 +17,7 @@ if (mysqli_connect_errno()) {
 }
 
 // Get current output status (only first 12)
-$sql = "SELECT id, status FROM output WHERE id <= 12 ORDER BY id";
+$sql = "SELECT id, status FROM output WHERE id < 12 ORDER BY id";
 $result = mysqli_query($con, $sql);
 
 $outputs = [];

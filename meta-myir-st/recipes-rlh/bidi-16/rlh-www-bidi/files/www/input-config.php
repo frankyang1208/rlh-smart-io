@@ -132,10 +132,21 @@ $checked4 = ($invert == 1) ? 'checked="checked"' : '';
                                 <div class="form-check">
                                     <input class="form-check-input" type="checkbox" id="input_pair" name="input_pair" <?= $checked1 ?>>
                                     <label class="form-check-label" for="input_pair">
-                                        Enable System Link Syncing
+                                        Enable Mapping to Output
                                     </label>
                                 </div>
                             </div>
+                        </div>
+                        <div id="msg_protocol" style="display: none;">
+                            <div class="form-group row" >
+                                <div class="col-sm-2"></div>
+                                <div class="col-sm-10" style="max-width: 600px;">
+                                    <!-- Protocol-specific messages -->
+                                    <div><a href="system-pairing.php" target="_blank">🔌 Click here for TCP/TLS Configuration →</a></div>
+                                    <div><a href="mqtt-pub-sub.php" target="_blank">📡 Click here for MQTT Publisher Configuration →</a></div>
+                                    <div><a href="dds-config.php" target="_blank">🚀 Click here for DDS Publisher Configuration →</a> </div>
+                                </div>
+                            </div> 
                         </div>
                         
                         <div class="form-group row mb-0">
@@ -184,6 +195,28 @@ $checked4 = ($invert == 1) ? 'checked="checked"' : '';
             <!-- end form -->
         </div>
     </div>
+<script>
+// JavaScript to show/hide msg_protocol based on input_pair checkbox
+document.addEventListener('DOMContentLoaded', function() {
+    var pairCheckbox = document.getElementById('input_pair');
+    var msgProtocolDiv = document.getElementById('msg_protocol');
+    
+    // Function to toggle visibility
+    function toggleMsgProtocol() {
+        if (pairCheckbox.checked) {
+            msgProtocolDiv.style.display = 'block';
+        } else {
+            msgProtocolDiv.style.display = 'none';
+        }
+    }
+    
+    // Initial check on page load
+    toggleMsgProtocol();
+    
+    // Add event listener for checkbox changes
+    pairCheckbox.addEventListener('change', toggleMsgProtocol);
+});
+</script>    
 
 <?php 
 $stmt->close();
