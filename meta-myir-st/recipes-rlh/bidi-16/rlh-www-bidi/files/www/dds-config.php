@@ -42,26 +42,20 @@ $row = mysqli_fetch_assoc($result);
 // Global
 $dds_enable = $row['enable'] ?? 0;
 $domain_id = $row['domain_id'] ?? 42;
-
-// Shared DDS
 $topic = $row['topic'] ?? 'device/relay/1/state';
 $reliability = $row['reliability'] ?? 'RELIABLE';
 $durability = $row['durability'] ?? 'TRANSIENT_LOCAL';
 $deadline = $row['deadline'] ?? 100;
-// $data_type = $row['data_type'] ?? 'boolean';
-
-// Participants
 $pub_participant = $row['pub_participant'] ?? 'Publisher1';
 $sub_participant = $row['sub_participant'] ?? 'Subscriber1';
-
-// Publisher
-// $pub_default_payload = $row['pub_default_payload'] ?? 'false';
 $pub_publish_rate = $row['pub_publish_rate'] ?? 1;
-
-// Transport
 $transport = $row['transport'] ?? 'RTPS_UDP';
 
-// Helpers
+// Get online publisher count for badge
+$publisher_count_query = "SELECT COUNT(*) as count FROM dds_publisher_status WHERE status = 'online'";
+$publisher_count_result = mysqli_query($con, $publisher_count_query);
+$publisher_count = mysqli_fetch_assoc($publisher_count_result)['count'] ?? 0;
+
 function selected($value, $current) { 
     return $value === $current ? 'selected="selected"' : ''; 
 }
@@ -69,15 +63,81 @@ $checked = ($dds_enable == 1) ? 'checked="checked"' : '';
 ?>
 
 <?php require '_assets/includes/head-include.php'; ?>
-<title>Data Distribution Service Config</title>
+<title>DDS Configuration - Publisher & Subscriber</title>
+<style>
+.info-box {
+    background: #e7f3ff;
+    border-left: 4px solid #2196F3;
+    padding: 15px;
+    margin-bottom: 20px;
+    border-radius: 4px;
+}
+.code-block {
+    background: #f4f4f4;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    padding: 10px;
+    font-family: monospace;
+    font-size: 13px;
+    overflow-x: auto;
+    margin: 10px 0;
+}
+.btn-link {
+    padding: 0;
+    color: #007bff;
+    text-decoration: none;
+}
+.btn-link:hover {
+    text-decoration: underline;
+}
+.status-badge {
+    display: inline-block;
+    background-color: #28a745;
+    color: white;
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    text-align: center;
+    font-size: 12px;
+    line-height: 20px;
+    margin-left: 5px;
+}
+.status-badge.offline {
+    background-color: #dc3545;
+}
+</style>
 </head>
 <body class="bg-light">
 <?php require '_assets/includes/topnav-include.php'; ?>
 <div class="d-flex">
     <?php require '_assets/includes/sidenav-include.php'; ?>
     <div class="content p-4">
-        <h2 class="mb-4">DDS ( Data Distribution Service) Configuration</h2>
-
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="mb-0">DDS (Data Distribution Service) Configuration</h2>
+            <!-- Link to Publisher Status Page -->
+            <a href="dds-publisher-status.php" class="btn btn-info btn-lg">
+                <i class="fas fa-chart-line"></i> Publisher Status 
+                <?php if ($publisher_count > 0): ?>
+                    <span class="badge badge-light"><?php echo $publisher_count; ?> online</span>
+                <?php endif; ?>
+            </a>
+        </div>
+        
+        <!-- Add this near the top of your page, after the <h2> tag -->
+        <div class="alert alert-info alert-dismissible fade show" role="alert" style="border-left: 4px solid #17a2b8;">
+            <strong><i class="fas fa-info-circle"></i> DDS Implementation:</strong> 
+            This system uses <strong>OpenDDS DCPS (Data-Centric Publish-Subscribe)</strong> only.
+            <ul class="mb-0 mt-2">
+                <li>
+                    <strong>Using:</strong> DomainParticipant, Topic, Publisher, Subscriber, and all other QoS settings and entity configurations use DDS defaults (e.g., volatile durability, reliable communication, and automatic resource limits).
+                </li>
+                <li><strong>Transport:</strong> RTPS_UDP (default), RTPS_UDP with RTPS Discovery</li>
+            </ul>
+            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                <span aria-hidden="true">&times;</span>
+            </button>
+        </div>
+        
         <div id="error_message_dds" class="error_message">
             <p><?php echo $_SESSION['error_message_dds'] ?? ''; unset($_SESSION['error_message_dds']); ?></p>
         </div>
@@ -88,13 +148,13 @@ $checked = ($dds_enable == 1) ? 'checked="checked"' : '';
         <div class="mb-4">
             <div class="card-body">
                 <form action="_assets/admin/admin-dds.php" method="post">
-
+                    
                     <!-- Enable -->
                     <div class="form-group row mb-3">
                         <div class="col-sm-2"></div>
                         <div class="col-sm-10">
                             <div class="form-check">
-                                <input class="form-check-input" type="checkbox" name="dds_enable" value="1" <?php echo $checked; ?>>
+                                <input class="form-check-input" type="checkbox" name="dds_enable" value="1" id="dds_enable" <?php echo $checked; ?>>
                                 <label class="form-check-label">Enable DDS</label>
                             </div>
                         </div>
@@ -102,118 +162,47 @@ $checked = ($dds_enable == 1) ? 'checked="checked"' : '';
 
                     <div id="ddsConfig" style="display: <?php echo ($dds_enable ? 'block' : 'none'); ?>;">
 
-                        <!-- Core -->
+                        <!-- Core Settings -->
                         <div class="mb-3">
-                            <div class="card-header bg-white font-weight-bold">DDS Core Settings</div>
+                            <div class="card-header bg-white font-weight-bold">Core Settings</div>
                             <div class="card-body">
-
                                 <div class="form-group row">
                                     <label class="col-sm-2 col-form-label">Domain ID:</label>
                                     <div class="col-sm-10">
                                         <input type="number" class="form-control" name="domain_id" value="<?php echo $domain_id; ?>">
                                     </div>
                                 </div>
-
                                 <div class="form-group row">
                                     <label class="col-sm-2 col-form-label">Topic:</label>
                                     <div class="col-sm-10">
                                         <input type="text" class="form-control" name="topic" value="<?php echo htmlspecialchars($topic); ?>">
                                     </div>
                                 </div>
-                                <!-- Remove this block entirely -->
-                                <!--
-                                <div class="form-group row">
-                                    <label class="col-sm-2 col-form-label">Data Type:</label>
-                                    <div class="col-sm-10">
-                                        <select class="form-control default_select" name="data_type" id="pub_data_type">
-                                            <option value="boolean" <?php echo selected('boolean', $data_type); ?>>Boolean</option>
-                                            <option value="int" <?php echo selected('int', $data_type); ?>>Integer</option>
-                                            <option value="string" <?php echo selected('string', $data_type); ?>>String</option>
-                                        </select>
-                                    </div>
-                                </div>
-                                -->
-
                             </div>
                         </div>
-                        <!--
-                        <div class="mb-3">
-                            <div class="card-header bg-white font-weight-bold">QoS Settings</div>
-                            <div class="card-body">
-
-                                <div class="form-group row">
-                                    <label class="col-sm-2 col-form-label">Reliability:</label>
-                                    <div class="col-sm-10">
-                                        <select class="form-control default_select" name="reliability">
-                                            <option value="BEST_EFFORT" <?php echo selected('BEST_EFFORT', $reliability); ?>>BEST EFFORT</option>
-                                            <option value="RELIABLE" <?php echo selected('RELIABLE', $reliability); ?>>RELIABLE</option>
-                                        </select>
-                                    </div>
-                                </div>
-
-                                <div class="form-group row">
-                                    <label class="col-sm-2 col-form-label">Durability:</label>
-                                    <div class="col-sm-10">
-                                        <select class="form-control default_select" name="durability">
-                                            <option value="VOLATILE" <?php echo selected('VOLATILE', $durability); ?>>VOLATILE</option>
-                                            <option value="TRANSIENT_LOCAL" <?php echo selected('TRANSIENT_LOCAL', $durability); ?>>TRANSIENT LOCAL</option>
-                                        </select>
-                                    </div>
-                                </div>
-
-                                <div class="form-group row">
-                                    <label class="col-sm-2 col-form-label">Deadline (ms):</label>
-                                    <div class="col-sm-10">
-                                        <input type="number" class="form-control" name="deadline" value="<?php echo $deadline; ?>">
-                                    </div>
-                                </div>
-
-                            </div>
-                        </div>
-                        -->
 
                         <!-- Participants -->
                         <div class="mb-3">
                             <div class="card-header bg-white font-weight-bold">Participants</div>
                             <div class="card-body">
-
                                 <div class="form-group row">
-                                    <label class="col-sm-2 col-form-label">Publisher:</label>
+                                    <label class="col-sm-2 col-form-label">Publisher Name:</label>
                                     <div class="col-sm-10">
                                         <input type="text" class="form-control" name="pub_participant" value="<?php echo htmlspecialchars($pub_participant); ?>">
                                     </div>
                                 </div>
-
                                 <div class="form-group row">
-                                    <label class="col-sm-2 col-form-label">Subscriber:</label>
+                                    <label class="col-sm-2 col-form-label">Subscriber Name:</label>
                                     <div class="col-sm-10">
                                         <input type="text" class="form-control" name="sub_participant" value="<?php echo htmlspecialchars($sub_participant); ?>">
                                     </div>
                                 </div>
-
-                            </div>
-                        </div>
-
-                        <!-- Publisher -->
-                        <div class="mb-3">
-                            <div class="card-header bg-white font-weight-bold">Publisher Settings</div>
-                            <div class="card-body">
-                                <!--
-                                <div class="form-group row">
-                                    <label class="col-sm-2 col-form-label">Default Payload:</label>
-                                    <div class="col-sm-10">
-                                        <input type="text" class="form-control" name="pub_default_payload" id="pub_default_payload" value="<?php echo htmlspecialchars($pub_default_payload); ?>">
-                                        <small class="form-text text-muted payload-hint" id="payload_hint"></small>
-                                    </div>
-                                </div>
-                                -->
                                 <div class="form-group row">
                                     <label class="col-sm-2 col-form-label">Publish Rate (Hz):</label>
                                     <div class="col-sm-10">
                                         <input type="number" class="form-control" name="pub_publish_rate" value="<?php echo $pub_publish_rate; ?>">
                                     </div>
                                 </div>
-
                             </div>
                         </div>
 
@@ -225,27 +214,86 @@ $checked = ($dds_enable == 1) ? 'checked="checked"' : '';
                                     <label class="col-sm-2 col-form-label">Protocol:</label>
                                     <div class="col-sm-10">
                                         <select class="form-control default_select" id="transport" name="transport">
-                                            <option value="RTPS_UDP" <?php echo selected('RTPS_UDP', $transport); ?>>RTPS (UDP)</option>
-                                            <option value="RTPS_SECURE" <?php echo selected('RTPS_SECURE', $transport); ?>>RTPS + Security</option>
-                                            <!--
-                                            <option value="TCP" <?php echo selected('TCP', $transport); ?>>TCP</option>
-                                            <option value="TCP_TLS" <?php echo selected('TCP_TLS', $transport); ?>>TCP + TLS</option>
-                                            -->
+                                            <option value="RTPS_UDP" <?php echo selected('RTPS_UDP', $transport); ?>>RTPS_UDP (default)</option>
+                                            <option value="RTPS_UDP_DISCOVERY" <?php echo selected('RTPS_UDP_DISCOVERY', $transport); ?>>RTPS_UDP with RTPS Discovery</option>
                                         </select>
-                                        <div id="tls_msg" class="alert alert-info mt-2" style="display:none;">
-                                            TLS selected: ensure certificates are configured properly.
-                                        </div>
                                     </div>
                                 </div>
                             </div>
                         </div>
-
+                        
+                        <div class="card-footer bg-white">
+                            <button type="submit" name="submit" class="btn btn-primary btn-lg">Save Configuration</button>
+                        </div>
+                        
+                        <!-- SECURITY SECTION - COMMENTED OUT DUE TO OpenSSL/OpenDDS COMPATIBILITY ISSUES -->
+                        <!-- 
+                        <div id="securitySection" style="display: <?php echo ($transport == 'RTPS_SECURE') ? 'block' : 'none'; ?>;">
+                            <div class="mb-3">
+                                <div class="card-header bg-white font-weight-bold">DDS Security Certificates</div>
+                                <div class="card-body">
+                                    <div class="alert alert-info">
+                                        <strong><i class="fas fa-shield-alt"></i> DDS Security Certificates</strong><br>
+                                
+                                        <p>All certificate inputs, including self-signed CA certificates, are expected to be an X.509 v3 certificate in PEM format for either a 2048-bit RSA key or a 256-bit Elliptic Curve key (using the prime256v1 curve)</p>
+                                        <p>DDS security requires the following certificates for secure communication:</p>
+                                
+                                        <p><strong>Shared CA Certificates:</strong></p>
+                                        <ul>
+                                            <li><strong>identity_ca_cert.pem</strong> - Identity CA certificate</li>
+                                            <li><strong>permissions_ca_cert.pem</strong> - Permissions CA certificate</li>
+                                        </ul>
+                                
+                                        <p><strong>Publisher Certificates:</strong></p>
+                                        <ul>
+                                            <li><strong>publisher_part_cert.pem</strong> - Publisher identity certificate</li>
+                                            <li><strong>publisher_part_private_key.pem</strong> - Publisher private key</li>
+                                            <li><strong>permissions_publisher_signed.p7s</strong> - Publisher permissions file</li>
+                                        </ul>
+                                
+                                        <p><strong>Subscriber Certificates:</strong></p>
+                                        <ul>
+                                            <li><strong>subscriber_part_cert.pem</strong> - Subscriber identity certificate</li>
+                                            <li><strong>subscriber_part_private_key.pem</strong> - Subscriber private key</li>
+                                            <li><strong>permissions_subscriber_signed.p7s</strong> - Subscriber permissions file</li>
+                                        </ul>
+                                
+                                        <p><strong>Common Security Files:</strong></p>
+                                        <ul>
+                                            <li><strong>governance_signed.p7s</strong> - Governance rules</li>
+                                        </ul>
+                                
+                                        <div class="alert alert-warning mt-2">
+                                            <strong><i class="fas fa-exclamation-triangle"></i> Important:</strong><br>
+                                            Each DDS participant (Publisher and Subscriber) must use its own unique identity certificate and private key.
+                                            Do NOT reuse identity certificates between participants.
+                                        </div>
+                                
+                                        <hr>
+                                
+                                        <p>
+                                            <strong>Default Certificates:</strong><br>
+                                            The system supports a <strong>Self-signed Certificate Generate</strong> feature, which can create a complete set of default certificates. 
+                                            Users may use these self-signed certificates or replace them with custom certificates as required.
+                                        </p>
+                                
+                                        <p class="mt-2">
+                                            <strong>Reference:</strong> For detailed DDS security concepts and configuration, please refer to the 
+                                            <a href="https://opendds.readthedocs.io/en/latest-release/devguide/dds_security.html" target="_blank" class="btn-link">
+                                                <strong>OpenDDS DDS Security Documentation</strong>
+                                            </a>.
+                                        </p>
+                                
+                                        <p class="mt-2">
+                                            <strong>Note:</strong> For customization or replacement, update the certificates via system firmware or the 
+                                            <a href="certificates.php" class="btn-link"><strong>Certificates Management</strong></a> page.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        -->
                     </div>
-
-                    <div class="card-footer bg-white">
-                        <button type="submit" name="submit" class="btn btn-primary btn-lg">Save</button>
-                    </div>
-
                 </form>
             </div>
         </div>
@@ -253,20 +301,30 @@ $checked = ($dds_enable == 1) ? 'checked="checked"' : '';
 </div>
 
 <script>
-const enableCheckbox = document.querySelector('[name="dds_enable"]');
+const enableCheckbox = document.getElementById('dds_enable');
 const configDiv = document.getElementById('ddsConfig');
-const transportSelect = document.getElementById('transport');
-const tlsMsgDiv = document.getElementById('tls_msg');
+// Security section JavaScript is commented out since the section is disabled
+// const transportSelect = document.getElementById('transport');
+// const securitySection = document.getElementById('securitySection');
 
+// Toggle DDS config visibility
 enableCheckbox.addEventListener('change', () => {
     configDiv.style.display = enableCheckbox.checked ? 'block' : 'none';
 });
 
-function updateTransportInfo() {
-    tlsMsgDiv.style.display = (transportSelect.value === 'TCP_TLS') ? 'block' : 'none';
-}
-transportSelect.addEventListener('change', updateTransportInfo);
-updateTransportInfo();
+// Security section update function - disabled
+// function updateSecuritySection() {
+//     if (transportSelect.value === 'RTPS_SECURE') {
+//         securitySection.style.display = 'block';
+//     } else {
+//         securitySection.style.display = 'none';
+//     }
+// }
+
+// transportSelect.addEventListener('change', updateSecuritySection);
+
+// Initial updates - security section disabled
+// updateSecuritySection();
 </script>
 
 <?php $con->close(); ?>

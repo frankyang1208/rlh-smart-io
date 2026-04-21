@@ -31,6 +31,7 @@ SRC_URI = " \
        file://passwd \
        file://my.cnf \
        file://gpio_write.sh \
+       file://dds_security \
        "
 
          
@@ -48,11 +49,11 @@ do_install (){
         install -m 0644 ${S}/broker-server.cnf ${D}/etc/ssl/certs/
         install -m 0644 ${S}/broker-server.crt ${D}/etc/ssl/certs/
         install -m 0644 ${S}/server.crt ${D}/etc/ssl/certs/
-        install -m 0644 ${S}/server.key ${D}/etc/ssl/certs/
+        install -m 0600 ${S}/server.key ${D}/etc/ssl/certs/
         install -m 0644 ${S}/client.crt ${D}/etc/ssl/certs/
-        install -m 0644 ${S}/client.key ${D}/etc/ssl/certs/
+        install -m 0600 ${S}/client.key ${D}/etc/ssl/certs/
         install -m 0644 ${S}/ca.crt ${D}/etc/ssl/certs/
-        install -m 0644 ${S}/ca.key ${D}/etc/ssl/certs/ 
+        install -m 0600 ${S}/ca.key ${D}/etc/ssl/certs/ 
         
         install -d ${D}/etc
         install -m 0644 ${S}/php-fpm.conf ${D}/etc/
@@ -115,7 +116,38 @@ do_install (){
         
         install -d ${D}/etc/ssl/supplicant/certs
         cp --preserve=mode,timestamps -R ${S}/supplicant/* ${D}/etc/ssl/supplicant/certs
-
+        
+        install -d ${D}/etc/ssl/dds/certs/
+        install -m 0644 ${S}/dds_security/ca/identity_ca_cert.pem ${D}/etc/ssl/dds/certs/
+        install -m 0644 ${S}/dds_security/ca/permissions_ca_cert.pem ${D}/etc/ssl/dds/certs/
+        
+        install -m 0644 ${S}/dds_security/participants/publisher_part_cert.pem ${D}/etc/ssl/dds/certs/
+        install -m 0644 ${S}/dds_security/participants/publisher_part_private_key.pem ${D}/etc/ssl/dds/certs/
+        
+        install -m 0644 ${S}/dds_security/participants/subscriber_part_cert.pem ${D}/etc/ssl/dds/certs/
+        install -m 0644 ${S}/dds_security/participants/subscriber_part_private_key.pem ${D}/etc/ssl/dds/certs/
+        
+        install -m 0644 ${S}/dds_security/governance/governance_signed.p7s ${D}/etc/ssl/dds/certs/
+        
+        install -m 0644 ${S}/dds_security/permissions/permissions_publisher_signed.p7s ${D}/etc/ssl/dds/certs/
+        install -m 0644 ${S}/dds_security/permissions/permissions_subscriber_signed.p7s ${D}/etc/ssl/dds/certs/
+        
+        
+        install -d ${D}/etc/ssl/dds/certs/default/
+        install -m 0644 ${S}/dds_security/ca/identity_ca_cert.pem ${D}/etc/ssl/dds/certs/default/
+        install -m 0644 ${S}/dds_security/ca/permissions_ca_cert.pem ${D}/etc/ssl/dds/certs/default/
+        
+        install -m 0644 ${S}/dds_security/participants/publisher_part_cert.pem ${D}/etc/ssl/dds/certs/default/
+        install -m 0644 ${S}/dds_security/participants/publisher_part_private_key.pem ${D}/etc/ssl/dds/certs/default/
+        
+        install -m 0644 ${S}/dds_security/participants/subscriber_part_cert.pem ${D}/etc/ssl/dds/certs/default/
+        install -m 0644 ${S}/dds_security/participants/subscriber_part_private_key.pem ${D}/etc/ssl/dds/certs/default/
+        
+        install -m 0644 ${S}/dds_security/governance/governance_signed.p7s ${D}/etc/ssl/dds/certs/default/
+        
+        install -m 0644 ${S}/dds_security/permissions/permissions_publisher_signed.p7s ${D}/etc/ssl/dds/certs/default/
+        install -m 0644 ${S}/dds_security/permissions/permissions_subscriber_signed.p7s ${D}/etc/ssl/dds/certs/default/
+        
         install -d ${D}/var/www
 
         cp --preserve=mode,timestamps -R ${S}/www/* ${D}/var/www
@@ -125,6 +157,7 @@ do_install (){
         
         install -d ${D}${bindir}
         install -m 0755 ${S}/gpio_write.sh ${D}${bindir}/gpio_write.sh
+        
         
         install -d ${D}/usr/local/update
         install -d ${D}/usr/local/update/tmp_chunks
@@ -149,6 +182,7 @@ FILES:${PN} += " \
              /etc/ssl/dnp/certs/* \
              /etc/ssl/radius/certs/* \
              /etc/ssl/supplicant/certs/* \
+             /etc/ssl/dds/certs/* \
              /var/www/* \
              /etc/php/apache2-php8/php.ini \
              /etc/ssl/mqtt/certs/* \

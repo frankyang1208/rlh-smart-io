@@ -23,21 +23,56 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $mqtt = isset($_POST['mqtt']) ? 1 : 0;
     $broker = isset($_POST['broker']) ? 1 : 0;
     
-    if ($http==0 && $input==0 && $dnp ==0 && $radius==0 && $wpa==0 && $mqtt==0 && $broker==0) {
+    // DDS options
+    $dds_pub = isset($_POST['dds_pub']) ? 1 : 0;
+    $dds_sub = isset($_POST['dds_sub']) ? 1 : 0;
+    
+    if ($http==0 && $input==0 && $dnp ==0 && $radius==0 && $wpa==0 && $mqtt==0 && $broker==0 && $dds_pub==0 && $dds_sub==0) {
         echo json_encode(["message" => "No selection made; no certificates will be created!"]);
     }
     else {
-        $sql  = "UPDATE certificate SET http = $http, input = $input, dnp = $dnp, radius = $radius, wpa = $wpa, mqtt = $mqtt, broker = $broker;"; 
+        // Update the certificate table with all selections including DDS
+        $sql  = "UPDATE certificate SET 
+                http = $http, 
+                input = $input, 
+                dnp = $dnp, 
+                radius = $radius, 
+                wpa = $wpa, 
+                mqtt = $mqtt, 
+                broker = $broker,
+                dds_pub = $dds_pub,
+                dds_sub = $dds_sub;"; 
+        
         $sql2 = "UPDATE updated SET cert_self=1;";
+        
         if ( mysqli_query($con, $sql) && mysqli_query($con, $sql2)) {
-            // nothing
+            // Success - database updated
+            $message = "Request to create self-signed certificates successfully! ";
+            
+            // Build list of requested certificates
+            $requested = array();
+            if ($http) $requested[] = "HTTPS Server";
+            if ($input) $requested[] = "Pairing TLS";
+            if ($dnp) $requested[] = "DNP TLS";
+            if ($radius) $requested[] = "Radius Client";
+            if ($wpa) $requested[] = "802.1x Supplicant";
+            if ($mqtt) $requested[] = "MQTT Publisher";
+            if ($broker) $requested[] = "MQTT Broker";
+            if ($dds_pub) $requested[] = "DDS Publisher";
+            if ($dds_sub) $requested[] = "DDS Subscriber";
+            
+            if (!empty($requested)) {
+                $message .= "Requested: " . implode(", ", $requested) . ". ";
+            }
+            
+            $message .= "Please wait a moment and check it.";
+            
+            echo json_encode(["message" => $message]);
+            $_SESSION['success_message_self'] = 'Your self-generated certificate request was successful. Please wait a moment, then refresh the page to view the certificates.';
         }
         else {
-            echo "ERROR: Was not able to execute $sql. " . mysqli_error($link);
+            echo json_encode(["message" => "ERROR: Was not able to update the database. " . mysqli_error($con)]);
         }
-        
-        echo json_encode(["message" => "Request to create self-signed certificates successfully! Please wait a moment and check it."]);
-        $_SESSION['success_message_self'] = 'Your self-generated certificate request was successful. Please wait a moment, then refresh the page to view the certificates.'; // add an error message to the success message
     }
 } 
 else {

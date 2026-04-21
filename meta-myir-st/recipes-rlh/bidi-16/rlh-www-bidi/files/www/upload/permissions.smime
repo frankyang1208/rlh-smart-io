@@ -1,0 +1,86 @@
+MIME-Version: 1.0
+Content-Type: multipart/signed; protocol="application/x-pkcs7-signature"; micalg="sha-256"; boundary="----B3E619C71476F7AFDB010CE56FDB3468"
+
+This is an S/MIME signed message
+
+------B3E619C71476F7AFDB010CE56FDB3468
+Content-Type: text/plain
+
+<?xml version="1.0" encoding="UTF-8"?>
+<dds xmlns="http://www.omg.org/dds" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.omg.org/dds http://www.omg.org/spec/DDS-SECURITY/20170901/omg_shared_ca_permissions.xsd">
+    <permissions>
+        <grant name="bidi_16">
+            <!-- IMPORTANT: This must match the Subject Name in your Identity Certificate! -->
+            <subject_name>C=US, ST=CA, L=ORANGE, O=RLH, OU=ENGINEERING, CN=CLIENT, emailAddress=admin@fiberoptic.com</subject_name>
+            <validity>
+                <not_before>2024-01-01T00:00:00</not_before>
+                <not_after>2124-01-01T00:00:00</not_after>
+            </validity>
+            <allow_rule>
+                <domains>
+                    <id_range>
+                        <min>1</min> <!-- Your domain ID -->
+                        <max>10000</max>
+                    </id_range>
+                </domains>
+                <publish>
+                    <topics>
+                        <topic>*</topic>
+                        <!-- Add other topics this device can publish -->
+                    </topics>
+                    <partitions>
+                        <partition>*</partition> <!-- Use * to allow any partition -->
+                    </partitions>
+                </publish>
+                <subscribe>
+                    <topics>
+                        <topic>*</topic> <!-- * allows subscribing to any topic -->
+                    </topics>
+                    <partitions>
+                        <partition>*</partition>
+                    </partitions>
+                </subscribe>
+            </allow_rule>
+            <default>DENY</default>
+        </grant>
+    </permissions>
+</dds>
+------B3E619C71476F7AFDB010CE56FDB3468
+Content-Type: application/x-pkcs7-signature; name="smime.p7s"
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename="smime.p7s"
+
+MIIFpAYJKoZIhvcNAQcCoIIFlTCCBZECAQExDzANBglghkgBZQMEAgEFADALBgkq
+hkiG9w0BBwGgggMhMIIDHTCCAgWgAwIBAgIUF2oM4ykaDfh26ah9SsKl1FvQ3AQw
+DQYJKoZIhvcNAQELBQAwHTEbMBkGA1UEAwwSRERTIFBlcm1pc3Npb25zIENBMCAX
+DTI2MDQxNDIyMjc0MVoYDzIxMjYwMzIxMjIyNzQxWjAdMRswGQYDVQQDDBJERFMg
+UGVybWlzc2lvbnMgQ0EwggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEKAoIBAQDN
+ijStXTH1DHanYCMdzgu23h7NA1+loy4XlDvb2kynHS4WJBRXk/ErYCBJeZYgFr+V
+qY09ayt5lNscuy/qnwhxDzTcPK/GewPJEc7+L0wmsM3QlNoNyGu4frwqPTpr57c2
+m04TGsz5/dgn5VzZEuTfzbUQuffWwhlc5k6kErkX/QZhIHHywJ4i65mMM7VjQ1Zn
+KLv22w1aVQhPO5NUjOhVr8x65QfKzXAQYHSgxO266/+0McGWxK4efH4eqooCXi2T
+UfwF8Cpae/GFGP4YbGxVqkeYK5sLGO3se12lQhGMFkeDlRBCrfGUQVV9CsOwfTVK
+fV190jdm4s/B+XAne4CnAgMBAAGjUzBRMB0GA1UdDgQWBBQYVx3v31sdGWzxpz76
+Ar23Nuhz4zAfBgNVHSMEGDAWgBQYVx3v31sdGWzxpz76Ar23Nuhz4zAPBgNVHRMB
+Af8EBTADAQH/MA0GCSqGSIb3DQEBCwUAA4IBAQAh+SNd9tG8g+OcSgfWyU0forAd
+Q7dOVHdZcAzIm/IsCzbqLZfPBVT+VE/jCeAItDRa+WQmxAub/uVtO9Qn/QXrP9Df
+h8BSDS9hZ1qHhdav150ETboY4I3oko4i8sE65VHr1WVRWQ3atZMB6WDBlPu/Eya7
+6hlfYe4/LLr19/7WivOCGncscOJ2Yg2PsTHsoKAFrkq9vNWa6/mfi1HqQA+X4VDt
+RK4JhF4xyqmnVQ5qWjBjdWXza7y7AhCrFoZJQLNNTAOHX5S+zNXBkn4cEYxuykSr
+nUKCtLOqNd7Y/Ur/287+1AqH2s6wC7Loost/S+6Qiw1gG+PU8mcTmxSvJmouMYIC
+RzCCAkMCAQEwNTAdMRswGQYDVQQDDBJERFMgUGVybWlzc2lvbnMgQ0ECFBdqDOMp
+Gg34dumofUrCpdRb0NwEMA0GCWCGSAFlAwQCAQUAoIHkMBgGCSqGSIb3DQEJAzEL
+BgkqhkiG9w0BBwEwHAYJKoZIhvcNAQkFMQ8XDTI2MDQxNDIyNDIxNVowLwYJKoZI
+hvcNAQkEMSIEIP3Lp2E73rSRLggWxP2wcL4NMQKlzYn7N0Yt2p7STLB+MHkGCSqG
+SIb3DQEJDzFsMGowCwYJYIZIAWUDBAEqMAsGCWCGSAFlAwQBFjALBglghkgBZQME
+AQIwCgYIKoZIhvcNAwcwDgYIKoZIhvcNAwICAgCAMA0GCCqGSIb3DQMCAgFAMAcG
+BSsOAwIHMA0GCCqGSIb3DQMCAgEoMA0GCSqGSIb3DQEBAQUABIIBAK7YkDAKQYz2
+19X1eNH/4qMH4m8W50cybYEVXysuphNe0BL4IoeRDvGUu3fYjV9BccCOeZfoKqSW
+ttZILpxWMNmdkNYDmdMfqJNCbFIEjycF9LM/lR+OYcgD9GcPFjW8PvSLvkVE1Pqz
+z9c414Oup9n2qfNT1yaqmGHkOUPxhkKPRqiflthqduECZ7MgXmQU+fQc+bQDXbty
+3qxOC8pc3+ng0iKlCjgrsKFEkN9ZTYPFwHw9mreVUsQhbWnOvOpAKMkGXuYsq1ZC
+s+NFeOyDC2nCQ5bZKt3XF+/rHcoIlyMxlO61DXWybYptWRmwVsqzNEJPY4W+9Ygg
+WBjImw4RR+s=
+
+------B3E619C71476F7AFDB010CE56FDB3468--
+

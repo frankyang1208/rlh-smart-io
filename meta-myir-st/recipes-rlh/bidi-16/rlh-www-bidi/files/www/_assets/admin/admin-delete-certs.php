@@ -14,18 +14,23 @@ if (mysqli_connect_errno()) {
 <?php
 header('Content-Type: application/json');
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
-    $http2   = isset($_POST['https_server']) ? 1 : 0;
-    $input2  = isset($_POST['input_tls_client']) ? 1 : 0;
-    $dnp2    = isset($_POST['dnp_tls_server']) ? 1 : 0;
-    $radius2 = isset($_POST['radius_auth_client']) ? 1 : 0;
-    $wpa2    = isset($_POST['wpa_supplicant']) ? 1 : 0;
-    $mqtt2   = isset($_POST['mqtt']) ? 1 : 0;
+    $http2   = isset($_POST['https_server2']) ? 1 : 0;
+    $input2  = isset($_POST['input_tls_client2']) ? 1 : 0;
+    $dnp2    = isset($_POST['dnp_tls_server2']) ? 1 : 0;
+    $radius2 = isset($_POST['radius_auth_client2']) ? 1 : 0;
+    $wpa2    = isset($_POST['wpa_supplicant2']) ? 1 : 0;
+    $mqtt2   = isset($_POST['mqtt2']) ? 1 : 0;
     $broker2   = isset($_POST['broker2']) ? 1 : 0;
-    if ($http2==0 && $input2==0 && $dnp2 ==0 && $radius2==0 && $wpa2==0 && $mqtt2==0 && $broker2==0) {
+    
+    // DDS options
+    $dds_pub2 = isset($_POST['dds_pub2']) ? 1 : 0;
+    $dds_sub2 = isset($_POST['dds_sub2']) ? 1 : 0;
+    
+    if ($http2==0 && $input2==0 && $dnp2 ==0 && $radius2==0 && $wpa2==0 && $mqtt2==0 && $broker2==0 && $dds_pub2 == 0 && $dds_sub2 == 0) {
          echo json_encode(["message" => "No selection made; no certificates will be deleted!"]);
     }
     else {
-         $sql  = "UPDATE certificate SET http2 = $http2, input2 = $input2, dnp2 = $dnp2, radius2 = $radius2, wpa2 = $wpa2, mqtt2 = $mqtt2, broker2 = $broker2;"; 
+         $sql  = "UPDATE certificate SET http2 = $http2, input2 = $input2, dnp2 = $dnp2, radius2 = $radius2, wpa2 = $wpa2, mqtt2 = $mqtt2, broker2 = $broker2, dds_pub2  = $dds_pub2, dds_sub2  = $dds_sub2;"; 
          $sql2 = "UPDATE updated SET cert_delete=1;";
          if ( mysqli_query($con, $sql) && mysqli_query($con, $sql2)) {
              // nothing

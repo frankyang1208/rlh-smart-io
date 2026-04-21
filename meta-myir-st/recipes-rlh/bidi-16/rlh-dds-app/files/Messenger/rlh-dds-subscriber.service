@@ -1,0 +1,20 @@
+[Unit]
+Description=RLH OpenDDS Subscriber
+Requires=mysqld.service
+After=network.target mysqld.service
+
+[Service]
+Type=simple
+
+# 👇 change config file here
+Environment=CONFIG_FILE=rtps.ini
+
+ExecStart=/usr/bin/rlh-opendds-bidi-16/subscriber -DCPSConfigFile ${CONFIG_FILE}
+
+Restart=always
+RestartSec=2
+KillSignal=SIGTERM
+TimeoutStopSec=5
+
+[Install]
+WantedBy=multi-user.target
