@@ -15,6 +15,11 @@
 #include <iostream>
 #include "config_shared.h"
 
+// Comment out ACE_DEBUG - uncomment the following line to disable
+#ifdef ACE_DEBUG
+#undef ACE_DEBUG
+#endif
+#define ACE_DEBUG(x) ((void)0)
 
 void
 DataReaderListenerImpl::on_requested_deadline_missed(
@@ -60,15 +65,15 @@ void DataReaderListenerImpl::on_data_available(DDS::DataReader_ptr reader)
     
     const DDS::ReturnCode_t error = reader_i->take_next_sample(message, info);
     if (error == DDS::RETCODE_OK) {
-        std::cout << "SampleInfo.sample_rank = " << info.sample_rank << std::endl;
-        std::cout << "SampleInfo.instance_state = " << OpenDDS::DCPS::InstanceState::instance_state_mask_string(info.instance_state) << std::endl;
+        //std::cout << "SampleInfo.sample_rank = " << info.sample_rank << std::endl;
+        //std::cout << "SampleInfo.instance_state = " << OpenDDS::DCPS::InstanceState::instance_state_mask_string(info.instance_state) << std::endl;
         if (!info.valid_data)
             return;
-        std::cout << "Message: subject    = " << message.subject.in() << std::endl
-                  << "         subject_id = " << message.subject_id   << std::endl
-                  << "         from       = " << message.from.in()    << std::endl
-                  << "         count      = " << message.count        << std::endl
-                  << "         text       = " << message.text.in()    << std::endl;
+        //std::cout << "Message: subject    = " << message.subject.in() << std::endl
+        //          << "         subject_id = " << message.subject_id   << std::endl
+        //          << "         from       = " << message.from.in()    << std::endl
+        //          << "         count      = " << message.count        << std::endl
+        //          << "         text       = " << message.text.in()    << std::endl;
 
         std::string from = message.from.in();
         std::string text = message.text.in();

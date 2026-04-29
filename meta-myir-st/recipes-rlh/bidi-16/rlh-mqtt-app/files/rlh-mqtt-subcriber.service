@@ -1,0 +1,16 @@
+[Unit]
+Description=RLH MQTT Subcriber
+Requires=mysqld.service 
+After=network.target remote-fs.target nss-lookup.target mysqld.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/mqtt_subscriber
+ExecStop=/bin/kill -TERM $MAINPID
+Restart=always
+TimeoutStopSec=5
+KillMode=control-group
+
+[Install]
+WantedBy=multi-user.target
+

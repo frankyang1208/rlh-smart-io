@@ -1,0 +1,15 @@
+[Unit]
+Description=RLH MQTT PUBLISHER
+Requires=mysqld.service
+After=network.target remote-fs.target nss-lookup.target mysqld.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/mqtt_publisher
+ExecStop=/bin/kill -TERM $MAINPID
+Restart=always
+TimeoutStopSec=5
+KillMode=control-group
+
+[Install]
+WantedBy=multi-user.target

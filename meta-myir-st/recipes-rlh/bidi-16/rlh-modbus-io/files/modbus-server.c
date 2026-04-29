@@ -27,6 +27,7 @@
 
 #define MAX_CONNECTIONS 10
 #define MODBUS_TCP_MAX_ADU_LENGTH 260
+#define CONTROL_MODBUS 3
 
 //INPUT PORT DEFINED
 //0  16  32  48  64  80  96  112  128
@@ -175,6 +176,7 @@ typedef struct
     int func_2_address;
     int func_3_address;
     int func_4_address;
+    int control[MAX_INPUT];
     int invert[MAX_INPUT];
 } t_modbus;
 
@@ -279,7 +281,77 @@ int gpio_set_level(const char *port, bool level) {
     return 0;
 }
 
-// Update GPIO states for outputs
+/**
+ * @brief Update physical output states based on Modbus coil changes.
+ *
+ * This function monitors Modbus coil array (`ut_bits_tab`) for changes on output
+ * channels and applies those changes to physical GPIO ports, LEDs, and the database.
+ * Only outputs configured for Modbus control mode are processed.
+ *
+ * **Function Flow:**
+ *
+ * 1. **Database Connection:** 
+ *    - Opens connection to MySQL database (`smart_db`)
+ *    - Exits immediately if connection fails
+ *
+ * 2. **Output Channel Scanning:**
+ *    - Iterates through output channels (MAX_INPUT to MAX_INPUT_OUTPUT)
+ *    - Output index = i - MAX_INPUT (0-based output channel)
+ *
+ * 3. **Control Mode Check:**
+ *    - Verifies if output is configured for Modbus control (`modbus.control[output_index] == CONTROL_MODBUS`)
+ *    - Skips processing if not Modbus-controlled
+ *
+ * 4. **State Change Detection:**
+ *    - Compares current coil state (`ut_bits_tab`) with previous state (`ut_bits_tab_pre`)
+ *    - Proceeds only if state has changed
+ *
+ * 5. **Hardware Update:**
+ *    - Updates physical GPIO output via `gpio_set_level()`
+ *    - Updates corresponding LED status
+ *
+ * 6. **Database Synchronization:**
+ *    - Logs event to `event_log` table with relay number
+ *    - Maintains only last 150 log entries (auto-delete old records)
+ *    - Updates `output` table with new relay status
+ *
+ * 7. **State Caching:**
+ *    - Updates `ut_bits_tab_pre` with new state for future comparisons
+ *
+ * **Bit Mapping:**
+ * - `ut_bits_tab[0]`: Bits 0-7   (Outputs 0-7)
+ * - `ut_bits_tab[1]`: Bits 8-15  (Outputs 8-15)
+ * - `ut_bits_tab[2]`: Bits 16-23 (Outputs 16-23)
+ *
+ * **Channel Index Conversion:**
+ * - Loop index `i`: 12-23 (if MAX_INPUT = 12)
+ * - Output channel: `i - MAX_INPUT` (0-11)
+ * - Relay number in logs: `i - 11` (1-12)
+ * - Database ID: `i - 12` (1-12)
+ *
+ * @note
+ * - Function assumes `MAX_INPUT = 12` and `MAX_INPUT_OUTPUT = 24`
+ * - `ut_bits_tab` is populated by Modbus server from client write requests
+ * - `ut_bits_tab_pre` maintains previous state across function calls (static)
+ * - `CONTROL_MODBUS` should be defined as 3 (matching database value)
+ * - GPIO and LED arrays must be properly initialized with port names
+ *
+ * @warning
+ * - Database connection is opened/closed on every call (performance overhead)
+ * - Hardcoded database credentials (security risk in production)
+ * - No error handling for database operations beyond connection check
+ * - SQL queries use fixed buffer size (200 bytes) - may truncate long messages
+ * - Event log deletion subquery may be inefficient on large tables
+ * - Assumes `modbus.control[]` array is properly initialized via `get_input_config()`
+ * - Not thread-safe (uses static `ut_bits_tab_pre` and global `ut_bits_tab`)
+ *
+ * @see get_input_config()
+ * @see modbus_server()
+ * @see gpio_set_level()
+ * @see update_register_output_states()
+ *
+ * @return void (no return value)
+ */
 void update_output_states() {
     static uint8_t ut_bits_tab_pre[3] = {0, 0, 0}; // Coils (discrete outputs) - 24 channels
     MYSQL mysql;
@@ -289,34 +361,113 @@ void update_output_states() {
     }
 
     for (int i = MAX_INPUT; i < MAX_INPUT_OUTPUT; i++) {
-        int byte_index = i / 8;
-        int bit_index = i % 8;
-        uint8_t current_bit = (ut_bits_tab[byte_index] >> bit_index) & 1;
-        uint8_t previous_bit = (ut_bits_tab_pre[byte_index] >> bit_index) & 1;
-        
-        if (current_bit != previous_bit) {
-            // Update previous state
-            if (current_bit) {
-                ut_bits_tab_pre[byte_index] |= (1 << bit_index);
-            } else {
-                ut_bits_tab_pre[byte_index] &= ~(1 << bit_index);
+        // Check if this output is controlled by Modbus
+        if (modbus.control[i - MAX_INPUT] == CONTROL_MODBUS) {  // 3 = Modbus control mode
+            int byte_index = i / 8;
+            int bit_index = i % 8;
+            uint8_t current_bit = (ut_bits_tab[byte_index] >> bit_index) & 1;
+            uint8_t previous_bit = (ut_bits_tab_pre[byte_index] >> bit_index) & 1;
+            
+            if (current_bit != previous_bit) {
+                // Update previous state
+                if (current_bit) {
+                    ut_bits_tab_pre[byte_index] |= (1 << bit_index);
+                } else {
+                    ut_bits_tab_pre[byte_index] &= ~(1 << bit_index);
+                }
+                
+                gpio_set_level(gpio_ports[i], current_bit);
+                gpio_set_level(led_ports[i], current_bit);
+                
+                char sql[200];
+                snprintf(sql, sizeof(sql), "INSERT INTO event_log (log_text) VALUES ('Modbus: Relay %d was triggered by Modbus!')", i - 11);
+                mysql_query(&mysql, sql);
+                mysql_query(&mysql, "DELETE FROM event_log WHERE id NOT IN (SELECT id FROM ( SELECT id FROM event_log ORDER BY id DESC LIMIT 150)a);"); 
+                snprintf(sql, sizeof(sql), "UPDATE output SET status=%d where id=%d", current_bit, i - 12);
+                mysql_query(&mysql, sql);
             }
-            
-            gpio_set_level(gpio_ports[i], current_bit);
-            gpio_set_level(led_ports[i], current_bit);
-            
-            char sql[200];
-            snprintf(sql, sizeof(sql), "INSERT INTO event_log (log_text) VALUES ('Modbus: Relay %d was triggered by Modbus!')", i - 11);
-            mysql_query(&mysql, sql);
-            mysql_query(&mysql, "DELETE FROM event_log WHERE id NOT IN (SELECT id FROM ( SELECT id FROM event_log ORDER BY id DESC LIMIT 150)a);"); 
-            snprintf(sql, sizeof(sql), "UPDATE output SET status=%d where id=%d", current_bit, i - 12);
-            mysql_query(&mysql, sql);
         }
     }
     mysql_close(&mysql);
 }
 
-// Update GPIO states for holding register outputs
+/**
+ * @brief Update physical output states based on Modbus holding register changes.
+ *
+ * This function monitors Modbus holding register array (`ut_holding_registers_tab`)
+ * for changes on output channels and applies those changes to physical GPIO ports,
+ * LEDs, and the database. Unlike `update_output_states()` which uses coil bits,
+ * this function uses 16-bit holding registers (where non-zero values represent ON state).
+ * Only outputs configured for Modbus control mode are processed.
+ *
+ * **Function Flow:**
+ *
+ * 1. **Database Connection:** 
+ *    - Opens connection to MySQL database (`smart_db`)
+ *    - Exits immediately if connection fails
+ *
+ * 2. **Output Channel Scanning:**
+ *    - Iterates through output channels (MAX_INPUT to MAX_INPUT_OUTPUT)
+ *    - Output index = i - MAX_INPUT (0-based output channel)
+ *
+ * 3. **Control Mode Check:**
+ *    - Verifies if output is configured for Modbus control (`modbus.control[output_index] == CONTROL_MODBUS`)
+ *    - Skips processing if not Modbus-controlled
+ *
+ * 4. **Register Change Detection:**
+ *    - Compares current holding register value with previous value
+ *    - Proceeds only if value has changed
+ *    - Any non-zero value is considered ON/active
+ *
+ * 5. **Hardware Update:**
+ *    - Updates physical GPIO output (ON if register != 0, OFF if register == 0)
+ *    - Updates corresponding LED status
+ *
+ * 6. **Database Synchronization:**
+ *    - Logs event to `event_log` table with relay number
+ *    - Maintains only last 150 log entries (auto-delete old records)
+ *    - Updates `output` table with new relay status (1 for ON, 0 for OFF)
+ *
+ * 7. **State Caching:**
+ *    - Updates `ut_holding_registers_tab_pre` with new value for future comparisons
+ *
+ * **Key Differences from `update_output_states()`:**
+ * - Uses holding registers (16-bit values) instead of coils (bits)
+ * - Register value 0 = OFF, any non-zero value = ON (more flexible than binary)
+ * - Maintains separate state array `ut_holding_registers_tab_pre`
+ *
+ * **Channel Index Conversion:**
+ * - Loop index `i`: 12-23 (if MAX_INPUT = 12)
+ * - Output channel: `i - MAX_INPUT` (0-11)
+ * - Relay number in logs: `i - 11` (1-12)
+ * - Database ID: `i - 12` (1-12)
+ *
+ * @note
+ * - Function assumes `MAX_INPUT = 12` and `MAX_INPUT_OUTPUT = 24`
+ * - `ut_holding_registers_tab` is populated by Modbus server from client write requests
+ * - `ut_holding_registers_tab_pre` maintains previous state across function calls
+ * - `CONTROL_MODBUS` should be defined as 3 (matching database value)
+ * - Holding registers support values 0-65535, but only zero/non-zero distinction matters
+ * - Function is called from Modbus server for FC 0x06, 0x10, 0x17 (write register operations)
+ *
+ * @warning
+ * - Database connection is opened/closed on every call (performance overhead)
+ * - Hardcoded database credentials (security risk in production)
+ * - No error handling for database operations beyond connection check
+ * - SQL queries use fixed buffer size (100 bytes) - smaller than `update_output_states()`
+ * - Event log deletion subquery may be inefficient on large tables
+ * - Assumes `modbus.control[]` array is properly initialized via `get_input_config()`
+ * - Not thread-safe (uses static `ut_holding_registers_tab_pre` and global registers)
+ * - Commented out `UPDATE updated SET status=1` - system update signal not triggered
+ * - Register changes are not logged with specific values (only "triggered by Modbus")
+ *
+ * @see update_output_states()
+ * @see get_input_config()
+ * @see modbus_server()
+ * @see gpio_set_level()
+ *
+ * @return void (no return value)
+ */
 void update_register_output_states() {
     static uint16_t ut_holding_registers_tab_pre[MAX_INPUT_OUTPUT] = {0}; // Holding registers
     MYSQL mysql;
@@ -326,23 +477,103 @@ void update_register_output_states() {
     }
 
     for (int i = MAX_INPUT; i < MAX_INPUT_OUTPUT; i++) {
-        if (ut_holding_registers_tab[i] != ut_holding_registers_tab_pre[i]) {
-            ut_holding_registers_tab_pre[i] = ut_holding_registers_tab[i];
-            gpio_set_level(gpio_ports[i], ut_holding_registers_tab[i] != 0);
-            gpio_set_level(led_ports[i], ut_holding_registers_tab[i] != 0);
-            char sql[100];
-            snprintf(sql, sizeof(sql), "INSERT INTO event_log (log_text) VALUES ('Modbus: Relay %d was triggered by Modbus!')", i - 11);
-            mysql_query(&mysql, sql);
-            mysql_query(&mysql, "DELETE FROM event_log WHERE id NOT IN (SELECT id FROM ( SELECT id FROM event_log ORDER BY id DESC LIMIT 150)a);"); 
-            //mysql_query(&mysql, "UPDATE updated SET status=1");
-            snprintf(sql, sizeof(sql), "UPDATE output SET status=%d where id=%d", ut_holding_registers_tab[i] != 0, i - 12);
-            mysql_query(&mysql, sql);
+        if (modbus.control[i - MAX_INPUT] == CONTROL_MODBUS) {  // 3 = Modbus control mode
+            if (ut_holding_registers_tab[i] != ut_holding_registers_tab_pre[i]) {
+                ut_holding_registers_tab_pre[i] = ut_holding_registers_tab[i];
+                gpio_set_level(gpio_ports[i], ut_holding_registers_tab[i] != 0);
+                gpio_set_level(led_ports[i], ut_holding_registers_tab[i] != 0);
+                char sql[100];
+                snprintf(sql, sizeof(sql), "INSERT INTO event_log (log_text) VALUES ('Modbus: Relay %d was triggered by Modbus!')", i - 11);
+                mysql_query(&mysql, sql);
+                mysql_query(&mysql, "DELETE FROM event_log WHERE id NOT IN (SELECT id FROM ( SELECT id FROM event_log ORDER BY id DESC LIMIT 150)a);"); 
+                //mysql_query(&mysql, "UPDATE updated SET status=1");
+                snprintf(sql, sizeof(sql), "UPDATE output SET status=%d where id=%d", ut_holding_registers_tab[i] != 0, i - 12);
+                mysql_query(&mysql, sql);
+            }
         }
     }
     mysql_close(&mysql);
 }
 
-
+/**
+ * @brief Load Modbus server configuration parameters from database.
+ *
+ * This function retrieves Modbus server configuration from two database tables
+ * (`modbus_conf` and `modbus_func_conf`) and populates the global `modbus`
+ * structure with the retrieved values. The configuration controls Modbus TCP
+ * server behavior including enable/disable status, TCP port, and function code
+ * starting addresses.
+ *
+ * **Database Tables Structure:**
+ *
+ * 1. **modbus_conf** (row[0], row[1]):
+ *    - `enable` (row[0]): Modbus server enable flag (0=disabled, 1=enabled)
+ *    - `port` (row[1]): TCP port number for Modbus server (default: 502)
+ *
+ * 2. **modbus_func_conf** (row[0..7] - 4 function codes with starting address and size):
+ *    - Columns alternate: address0, size0, address1, size1, address2, size2, address3, size3
+ *    - Function 1: Read Coils (FC 0x01) - starting address
+ *    - Function 2: Read Discrete Inputs (FC 0x02) - starting address
+ *    - Function 3: Read Holding Registers (FC 0x03) - starting address
+ *    - Function 4: Read Input Registers (FC 0x04) - starting address
+ *
+ * **Function Flow:**
+ *
+ * 1. **Database Connection:**
+ *    - Initializes MySQL connection handler
+ *    - Connects to local MySQL server with root credentials
+ *    - Selects `smart_db` database
+ *
+ * 2. **Load Basic Configuration (modbus_conf):**
+ *    - Executes query to fetch all rows from `modbus_conf`
+ *    - Populates `modbus.enable` (first column)
+ *    - Populates `modbus.port` (second column)
+ *    - Handles NULL values safely (skips if NULL)
+ *
+ * 3. **Load Function Code Addresses (modbus_func_conf):**
+ *    - Executes query to fetch configuration for 4 Modbus function codes
+ *    - Uses array of pointers for clean address assignment
+ *    - Extracts starting addresses from even-numbered columns (0, 2, 4, 6)
+ *    - Skips address if database value is NULL
+ *    - Note: Size fields (odd-numbered columns) are currently ignored
+ *
+ * 4. **Cleanup:**
+ *    - Frees result sets
+ *    - Closes database connection
+ *
+ * **Modbus Structure Fields Populated:**
+ * - `modbus.enable`: Master enable/disable for Modbus server
+ * - `modbus.port`: TCP listening port (default usually 502)
+ * - `modbus.func_1_address`: Starting address for coils (FC 0x01)
+ * - `modbus.func_2_address`: Starting address for discrete inputs (FC 0x02)
+ * - `modbus.func_3_address`: Starting address for holding registers (FC 0x03)
+ * - `modbus.func_4_address`: Starting address for input registers (FC 0x04)
+ *
+ * @note
+ * - Function reads the FIRST row from each table (assumes single configuration)
+ * - Maximum of 4 Modbus function codes are configured
+ * - Size parameters from `modbus_func_conf` are currently ignored (not stored)
+ * - The function does NOT validate address ranges or conflicts
+ * - Multiple calls will overwrite previously loaded configuration
+ * - Addresses are used in `modbus_mapping_new_start_address()` call
+ *
+ * @warning
+ * - Database credentials are hardcoded (security risk in production)
+ * - No error checking for missing tables or columns
+ * - No validation that `modbus_func_conf` has at least 4 columns (assumes 8 columns)
+ * - NULL handling for function addresses uses pointer array but doesn't validate row indices
+ * - Size parameters are read but discarded (potential functionality gap)
+ * - No default values are set if configuration tables are empty
+ * - MySQL connection is opened/closed on every call (performance overhead)
+ * - `mysql_query(&mysql, "use smart_db;")` has no error checking
+ * - Assumes `modbus_func_conf` table has at least 8 columns (address0, size0, address1, size1...)
+ *
+ * @see modbus_server()
+ * @see get_input_config()
+ * @see modbus_mapping_new_start_address()
+ *
+ * @return void (no return value - populates global modbus structure)
+ */
 void get_modbus_parameters(void)
 {
     MYSQL mysql;
@@ -398,7 +629,46 @@ void get_modbus_parameters(void)
     mysql_close(&mysql);  //close mysql connection
 }
 
-
+/**
+ * @brief Load input channel configuration from database into Modbus control structure.
+ *
+ * This function retrieves configuration parameters for up to 12 input channels
+ * from the `input` table in the `smart_db` database. The configuration includes:
+ * 
+ * - `invert`: Whether the input signal should be inverted (logical NOT)
+ * - `control`: Control mode for the input channel (e.g., Modbus, DDS, direct)
+ *
+ * The function performs the following steps:
+ *
+ * 1. Initializes a MySQL connection handler.
+ * 2. Connects to the MySQL database server at localhost using root credentials.
+ * 3. Selects the `smart_db` database.
+ * 4. Executes a SELECT query to fetch `invert` and `control` fields for all inputs,
+ *    limited to the first 12 rows.
+ * 5. Iterates through the result set and populates the `modbus.invert` and 
+ *    `modbus.control` arrays with the retrieved values.
+ * 6. Handles NULL database values by defaulting to 0.
+ * 7. Properly frees MySQL resources and closes the connection.
+ *
+ * The loaded configuration is stored in the global `modbus` structure for use
+ * by other Modbus-related functions (e.g., input processing, inversion logic).
+ *
+ * @note
+ * - Maximum of 12 input channels are supported (LIMIT 12)
+ * - Assumes database columns `invert` and `control` are of type TINYINT or INT
+ * - The function does NOT validate the range of retrieved values
+ * - MySQL connection is opened and closed on every call (performance consideration)
+ *
+ * @warning
+ * - Database credentials are hardcoded (security risk in production)
+ * - No error handling for connection failures beyond early return
+ * - If the query fails, the function returns without updating configuration
+ * - The function does not initialize default values for indices beyond fetched rows
+ * - Uses fixed column indexes (row[0], row[1]) which is fragile if schema changes
+ *
+ * @see update_output_states()
+ * @see process_modbus_inputs()
+ */
 void get_input_config(void)
 {
     MYSQL mysql;
@@ -414,12 +684,13 @@ void get_input_config(void)
     }
     mysql_query(&mysql, "use smart_db;");
 
-    if (mysql_query(&mysql, "SELECT invert FROM input LIMIT 12;") == 0) { // Success
+    if (mysql_query(&mysql, "SELECT invert, control FROM input LIMIT 12;") == 0) { // Success
         res = mysql_store_result(&mysql);
         if (res) {
             int i=0;
             while ((row = mysql_fetch_row(res))) { 
                 modbus.invert[i] = (row[0] != NULL) ? atoi(row[0]) : 0; 
+                modbus.control[i] = (row[1] != NULL) ? atoi(row[1]) : 0; 
                 i++;
                 if (i>11) break;
             }
@@ -430,14 +701,62 @@ void get_input_config(void)
 }
 
 
-//******************************************************************************
-//  Function:       void get_io_status(void)
-//  Description:    Get input sensor status by reading the GPIOs
-//  Input:          None
-//  Output:         None
-//  Return:         none
-//  Others:         NONE
-//******************************************************************************
+/**
+ * @brief Read and aggregate the current physical state of all GPIO input/output ports.
+ *
+ * This function scans all configured GPIO ports (both input and output channels),
+ * reads their current physical level, and compiles them into a 32-bit status bitmask.
+ * The function handles input inversion logic and distinguishes between input and
+ * output ports in their processing.
+ *
+ * The function performs the following steps:
+ *
+ * 1. Iterates through the first MAX_INPUT ports (input channels):
+ *    - Reads the physical GPIO level (0 = low/ON, 1 = high/OFF)
+ *    - Applies inversion logic from `modbus.invert[]` configuration
+ *    - Sets or clears corresponding bits in the status bitmask
+ *
+ * 2. Iterates through the remaining ports (output channels from MAX_INPUT to MAX_INPUT_OUTPUT):
+ *    - Reads the physical GPIO level
+ *    - Sets bit if level is '1' (ON), clears bit if level is '0' (OFF)
+ *    - No inversion logic is applied to output channels
+ *
+ * 3. Returns the complete 32-bit status mask representing all I/O states.
+ *
+ * **Bit Mapping:**
+ * - Bits 0-11:   Input channels (subject to inversion configuration)
+ * - Bits 12-23:  Output channels (direct mapping)
+ * - Bits 24-31:  Unused (reserved)
+ *
+ * **Inversion Logic (Input channels only):**
+ * - When `modbus.invert[i] == 0`: Physical ON ('0') → Bit = 1
+ * - When `modbus.invert[i] == 1`: Physical ON ('0') → Bit = 0
+ *
+ * @return uint32_t Bitmask representing current I/O status:
+ *         - Bit N = 1 → Channel N is active/ON
+ *         - Bit N = 0 → Channel N is inactive/OFF
+ *
+ * @note
+ * - Input channels use gpio_ports[0] to gpio_ports[MAX_INPUT-1]
+ * - Output channels use gpio_ports[MAX_INPUT] to gpio_ports[MAX_INPUT_OUTPUT-1]
+ * - Physical level '0' typically represents ON/active (depending on wiring)
+ * - Physical level '1' typically represents OFF/inactive
+ * - Failed GPIO reads are skipped (bit remains unchanged from initialization)
+ *
+ * @warning
+ * - The function does not initialize `currentvalue` before setting bits (already done)
+ * - GPIO read failures are silently ignored (no error logging)
+ * - Assumes `MAX_INPUT` and `MAX_INPUT_OUTPUT` are properly defined
+ * - Assumes `gpio_get_level()` returns 0 on success, negative on error
+ * - Does not validate array bounds (relies on correct MAX_* definitions)
+ * - Output channels do NOT support inversion (invert array is ignored)
+ *
+ * @see gpio_get_level()
+ * @see set_bit()
+ * @see clear_bit()
+ * @see get_input_config()
+ * @see update_output_states()
+ */
 uint32_t get_io_status(void)
 {
     int  i;
@@ -495,7 +814,87 @@ uint32_t get_io_status(void)
     return currentvalue;
 }
 
-
+/**
+ * @brief Implements a Modbus TCP server with non-blocking state machine architecture.
+ *
+ * This function implements a complete Modbus TCP server that handles client connections,
+ * processes Modbus requests, and updates I/O states based on client commands. The server
+ * uses a state machine approach for robust error recovery and non-blocking operation.
+ *
+ * **State Machine States:**
+ * - `SM_CREATE_SOCK`: Create or recreate Modbus TCP context
+ * - `SM_LISTEN`: Create listening socket and set up non-blocking I/O
+ * - `SM_SET_MB_MAPPING`: Initialize Modbus memory mapping (coils, registers)
+ * - `SM_ACCEPT`: Main processing loop - accept connections and handle Modbus requests
+ * - `SM_CLOSE_SOCK`: Cleanup and close all resources on error
+ *
+ * **Key Features:**
+ *
+ * 1. **Non-blocking Operation:**
+ *    - Uses `select()` with timeout for socket monitoring
+ *    - Server socket is set to non-blocking mode
+ *    - Returns quickly to allow periodic configuration updates
+ *
+ * 2. **Modbus Function Codes Supported:**
+ *    - Read Coils (FC 0x01)
+ *    - Read Discrete Inputs (FC 0x02)
+ *    - Read Holding Registers (FC 0x03)
+ *    - Read Input Registers (FC 0x04)
+ *    - Write Single Coil (FC 0x05)
+ *    - Write Multiple Coils (FC 0x0F)
+ *    - Write Single Register (FC 0x06)
+ *    - Write Multiple Registers (FC 0x10)
+ *    - Read/Write Multiple Registers (FC 0x17)
+ *
+ * 3. **Memory Mapping:**
+ *    - Coils (discrete outputs): `tab_bits[]` - Writeable by Modbus clients
+ *    - Discrete inputs: `tab_input_bits[]` - Read-only I/O status
+ *    - Holding registers: `tab_registers[]` - Writeable register values
+ *    - Input registers: `tab_input_registers[]` - Read-only register values
+ *
+ * 4. **I/O Status Synchronization:**
+ *    - Reads physical I/O states via `get_io_status()`
+ *    - Updates Modbus memory maps with current system status
+ *    - Applies changes to physical outputs when coils are written
+ *
+ * 5. **Resource Management:**
+ *    - Maintains static variables across function calls (state persistence)
+ *    - Proper cleanup on errors or state transitions
+ *    - Connection tracking via `active_fd_set`
+ *
+ * **Data Flow:**
+ * - READ requests → Get I/O status → Update Modbus maps → Reply to client
+ * - WRITE requests → Update coil states → Call `update_output_states()` → Apply to hardware
+ *
+ * @note
+ * - Function is designed to be called periodically (e.g., in main loop)
+ * - State machine persists between calls using static variables
+ * - Maximum concurrent connections defined by `MAX_CONNECTIONS`
+ * - Modbus TCP port defined in `modbus.port`
+ * - Timeout is set to 3 seconds for client operations
+ *
+ * @warning
+ * - Function uses global/module-level variables:
+ *   - `ctx`: Modbus context (static)
+ *   - `server_socket`: Listening socket (static)
+ *   - `mb_mapping`: Modbus memory mapping (static)
+ *   - `active_fd_set`: Active socket file descriptor set
+ *   - `ut_bits_tab[]`, `ut_input_bits_tab[]`: I/O bit buffers
+ *   - `ut_holding_registers_tab[]`, `ut_input_registers_tab[]`: Register buffers
+ * - Not thread-safe (uses static variables and global state)
+ * - Blocking operations may occur during `modbus_reply()` calls
+ * - Error recovery may take up to 10 seconds for listening socket failures
+ * - Assumes `modbus.port`, `modbus.func_*_address` are properly initialized
+ *
+ * @see get_io_status()
+ * @see update_output_states()
+ * @see update_register_output_states()
+ * @see modbus_tcp_listen()
+ * @see modbus_receive()
+ * @see modbus_reply()
+ *
+ * @return void (no return value - state persists via static variables)
+ */
 void modbus_server(void)
 {
     static int              tempport = -1;

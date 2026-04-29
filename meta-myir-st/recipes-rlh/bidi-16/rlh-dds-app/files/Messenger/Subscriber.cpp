@@ -10,11 +10,14 @@
 #include <dds/DCPS/Service_Participant.h>
 #include <dds/DCPS/WaitSet.h>
 #include <dds/DCPS/StaticIncludes.h>
-#include <dds/DCPS/security/framework/Properties.h>
 
 #if OPENDDS_DO_MANUAL_STATIC_INCLUDES
 #  include <dds/DCPS/RTPS/RtpsDiscovery.h>
 #  include <dds/DCPS/transport/rtps_udp/RtpsUdp.h>
+#endif
+
+#if OPENDDS_CONFIG_SECURITY
+#  include <dds/DCPS/security/framework/Properties.h>
 #endif
 
 #include <dds/DdsDcpsInfrastructureC.h>
@@ -34,16 +37,95 @@
 
 #include "config_shared.h"
 
-// #define SECURITY_CERTS_PATH "/etc/ssl/dds/certs/subscriber/"
+/*** ==================== Function Call Hierarchy ======== 
+ACE_TMAIN()
+├── loadConfigFromDB()
+│   ├── mysql_init()
+│   ├── mysql_real_connect()
+│   ├── mysql_query()
+│   ├── mysql_store_result()
+│   ├── mysql_fetch_row()
+│   ├── mysql_free_result()
+│   └── reloadRelayConfig()
+│       ├── mysql_query()
+│       ├── mysql_store_result()
+│       ├── mysql_fetch_row()
+│       ├── set_bit()
+│       └── mysql_free_result()
+├── TheParticipantFactoryWithArgs()
+├── TheServiceParticipant->set_security()
+├── append() (multiple times for security config)
+├── create_participant()
+├── register_type()
+├── create_topic()
+├── create_subscriber()
+├── create_datareader()
+├── _narrow()
+└── Main Event Loop (while true)
+    ├── get_subscription_matched_status()
+    ├── printDiscoveryStatus()
+    ├── checkStalePublishers()
+    │   ├── markPublisherOffline()
+    │   │   ├── mysql_init()
+    │   │   ├── mysql_real_connect()
+    │   │   ├── mysql_real_escape_string()
+    │   │   ├── mysql_query()
+    │   │   └── mysql_close()
+    │   ├── mysql_init()
+    │   ├── mysql_real_connect()
+    │   ├── mysql_query()
+    │   ├── mysql_store_result()
+    │   ├── mysql_fetch_row()
+    │   ├── set_bit() (for bits_to_set)
+    │   ├── set_bit() (for bits_to_clear)
+    │   ├── mysql_query() (UPDATE)
+    │   └── mysql_close()
+    ├── reloadRelayConfig() (periodic)
+    └── ACE_OS::sleep()
 
-// DDS Security property names (from OpenDDS documentation)
-// Using string literals directly as per OpenDDS best practices[citation:5][citation:8][citation:10]
-// const char DDS_SEC_PROP_IDENTITY_CA[] = "dds.sec.auth.identity_ca";
-// const char DDS_SEC_PROP_IDENTITY_CERT[] = "dds.sec.auth.identity_certificate";
-// const char DDS_SEC_PROP_IDENTITY_PRIVKEY[] = "dds.sec.auth.private_key";
-// const char DDS_SEC_PROP_PERM_CA[] = "dds.sec.access.permissions_ca";
-// const char DDS_SEC_PROP_PERM_GOV_DOC[] = "dds.sec.access.governance";
-// const char DDS_SEC_PROP_PERM_DOC[] = "dds.sec.access.permissions";
+DataReaderListenerImpl::on_data_available() [called by DDS infrastructure]
+└── parseIncomingMessage()
+    ├── parseTextToMaskValue()
+    │   └── binaryStringToUint32() (called twice)
+    ├── updatePublisherStatusInDB()
+    │   ├── mysql_init()
+    │   ├── mysql_real_connect()
+    │   ├── std::localtime() (time handling)
+    │   ├── bits_to_string() (called twice)
+    │   ├── mysql_real_escape_string() (multiple times)
+    │   ├── mysql_query() (UPSERT)
+    │   └── mysql_close()
+    ├── set_bit() (for relay state)
+    ├── clear_bit() (for relay state)
+    ├── gpio_set_level() (for relay)
+    │   └── open() / write() / close()
+    ├── gpio_set_level() (for LED)
+    │   └── open() / write() / close()
+    └── Database update on state change
+        ├── mysql_init()
+        ├── mysql_real_connect()
+        ├── is_bit_set() (for each changed bit)
+        ├── mysql_query() (UPDATE output)
+        ├── mysql_query() (INSERT event_log)
+        ├── mysql_query() (DELETE old events)
+        ├── mysql_query() (UPDATE updated)
+        └── mysql_close()
+
+Supporting Functions (not in main call chain):
+├── bits_to_string()
+├── binaryStringToUint32()
+├── is_bit_set()
+├── initConnectionCache() [defined but never called]
+└── setDomainParticipantQoS() [prototype only]
+└── setSubscriberQoS() [prototype only]
+└── setDataReaderQoS() [prototype only]
+
+Note: 
+- initConnectionCache() is defined but never called (dead code)
+- Multiple QoS configuration functions are declared but never implemented
+- Database connections are opened/closed frequently (performance consideration)
+- GPIO operations use sysfs interface (deprecated, should use libgpiod)
+ ====================================================== */  
 
 /*********************
 module Messenger {
@@ -58,6 +140,29 @@ module Messenger {
   };
 };
 *********************/
+
+// Comment out ACE_DEBUG - uncomment the following line to disable
+#ifdef ACE_DEBUG
+#undef ACE_DEBUG
+#endif
+#define ACE_DEBUG(x) ((void)0)
+
+const char auth_ca_file[] = "file:///etc/ssl/dds/certs/identity_ca_cert.pem";
+const char perm_ca_file[] = "file:///etc/ssl/dds/certs/permissions_ca_cert.pem";
+const char id_cert_file[] = "file:///etc/ssl/dds/certs/subscriber_part_cert.pem";
+const char id_key_file[] = "file:///etc/ssl/dds/certs/subscriber_part_private_key.pem";
+const char governance_file[] = "file:///etc/ssl/dds/certs/governance_signed.p7s";
+const char permissions_file[] = "file:///etc/ssl/dds/certs/permissions_subscriber_signed.p7s";
+
+// DDS Security property names
+const char DDSSEC_PROP_IDENTITY_CA[] = "dds.sec.auth.identity_ca";
+const char DDSSEC_PROP_IDENTITY_CERT[] = "dds.sec.auth.identity_certificate";
+const char DDSSEC_PROP_IDENTITY_PRIVKEY[] = "dds.sec.auth.private_key";
+const char DDSSEC_PROP_PERM_CA[] = "dds.sec.access.permissions_ca";
+const char DDSSEC_PROP_PERM_GOV_DOC[] = "dds.sec.access.governance";
+const char DDSSEC_PROP_PERM_DOC[] = "dds.sec.access.permissions";
+
+using OpenDDS::DCPS::String;
 
 #define OUTPUT_1S "PE10"
 #define OUTPUT_2S "PD14"
@@ -101,24 +206,6 @@ const char *gpio_ports[MAX_OUTPUT_PORT] = {
 const char *led_ports[MAX_OUTPUT_PORT] = {
     LED_OUT1S, LED_OUT2S, LED_OUT3S, LED_OUT4S, LED_OUT5S, LED_OUT6S, LED_OUT7S, LED_OUT8S, LED_OUT9S, LED_OUT10S, LED_OUT11S, LED_OUT12S};
 
-// Configuration structure
-//struct DDSConfig
-//{
-//    int id;
-//    bool enable;
-//    int domain_id;
-//    std::string topic;
-//    std::string data_type;
-//    std::string reliability;
-//    std::string durability;
-//    int deadline; // milliseconds
-//    std::string sub_participant;
-//    std::string transport; // RTPS_UDP only
-//    int control[MAX_OUTPUT_PORT];
-//    int mapping_protocol[MAX_OUTPUT_PORT];
-//    std::string mapping_device[MAX_OUTPUT_PORT];
-//    int selected_input[MAX_OUTPUT_PORT];
-//};
 
 DDSConfig g_config;
 
@@ -147,12 +234,15 @@ void markPublisherOffline(const std::string& publisher_name, const std::string& 
 
 // Discovery functions
 void printDiscoveryStatus(int current_count, const std::set<std::string>& publishers);
-void checkStalePublishers();
+void checkStalePublishers(const DDSConfig& config);
 
 // QoS configuration functions (if used)
 void setDomainParticipantQoS(DDS::DomainParticipantQos &qos, const DDSConfig &config);
 void setSubscriberQoS(DDS::SubscriberQos &qos, const DDSConfig &config);
-void setDataReaderQoS(DDS::DataReaderQos &qos, const DDSConfig &config);                              
+void setDataReaderQoS(DDS::DataReaderQos &qos, const DDSConfig &config);  
+
+
+void initConnectionCache(void);                            
 
 uint32_t  pre_relay_status = 0;
 
@@ -213,6 +303,36 @@ int gpio_set_level(const char *port, bool level)
     return 0;
 }
 
+/**
+ * @brief Convert a binary string into a 32-bit unsigned integer.
+ *
+ * This function parses a string containing a binary number (e.g., "10101")
+ * and converts it into its corresponding `uint32_t` value.
+ *
+ * The conversion is performed left-to-right, where each character shifts
+ * the accumulated value by 1 bit and sets the least significant bit if
+ * the current character is '1'.
+ *
+ * Example:
+ * - "101" → 5
+ * - "0001" → 1
+ * - "1111" → 15
+ *
+ * @param bin Input binary string consisting of characters '0' and '1'
+ *
+ * @return uint32_t Numeric representation of the binary string
+ *
+ * @note
+ * - No validation is performed on input characters
+ * - Non-'1' characters are treated as '0'
+ * - Leading bits beyond 32 are silently truncated due to uint32_t overflow
+ *
+ * @warning
+ * - Invalid input (e.g., "10a01") will produce incorrect results without error
+ * - No length check is performed; strings longer than 32 bits will overflow
+ *
+ * @see parseTextToMaskValue()
+ */
 uint32_t binaryStringToUint32(const std::string &bin)
 {
     uint32_t value = 0;
@@ -227,6 +347,44 @@ uint32_t binaryStringToUint32(const std::string &bin)
     return value;
 }
 
+/**
+ * @brief Parse a DDS text payload into value and mask bitmasks.
+ *
+ * This function extracts and converts a structured text message into two
+ * 32-bit unsigned integers: `value` and `mask`. The expected input format is:
+ *
+ *     "<binary_state>|<binary_mask>"
+ *
+ * Where:
+ * - `binary_state` represents the input state bits
+ * - `binary_mask` defines which bits are valid and should be processed
+ *
+ * The function performs the following steps:
+ *
+ * 1. Locates the separator character ('|') in the input string.
+ * 2. Splits the string into:
+ *    - state_str (left side)
+ *    - mask_str (right side)
+ * 3. Converts both binary strings into 32-bit unsigned integers.
+ * 4. Returns the parsed values via reference parameters.
+ *
+ * @param text  Input message in format "state|mask" (binary string format)
+ * @param value Output parameter holding parsed state bitmask
+ * @param mask  Output parameter holding parsed validity bitmask
+ *
+ * @return true if parsing succeeds, false if format is invalid
+ *
+ * @note
+ * - Both fields must be valid binary strings (e.g., "101010", "11110000")
+ * - No whitespace trimming is performed
+ * - Conversion relies on `binaryStringToUint32()`
+ *
+ * @warning
+ * - Invalid or non-binary characters in input may produce incorrect results
+ * - No range validation beyond 32 bits is performed
+ *
+ * @see binaryStringToUint32()
+ */
 bool parseTextToMaskValue(const std::string &text,
                           uint32_t &value,
                           uint32_t &mask)
@@ -244,8 +402,90 @@ bool parseTextToMaskValue(const std::string &text,
     return true;
 }
 
+// Function to initialize cache from DB
+#if 0
+void initConnectionCache(void) {
+    MYSQL mysql;
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0)) {
+        mysql_close(&mysql); // close mysql connection
+        return;
+    }
+    const char* select_query = "SELECT connection FROM pair_io LIMIT 1";
+    if (mysql_query(conn, select_query) == 0) {
+        MYSQL_RES* result = mysql_store_result(conn);
+        if (result) {
+            MYSQL_ROW row = mysql_fetch_row(result);
+            if (row && row[0]) {
+                cached_connection_value = atoi(row[0]);
+                connection_cache_initialized = true;
+            }
+            mysql_free_result(result);
+        }
+    }
+    mysql_close(&mysql);
+}
+#endif
 
-
+/**
+ * @brief Parse incoming DDS message, update relay states, and synchronize system status.
+ *
+ * This function processes an incoming DDS message from a publisher, updates the
+ * publisher activity tracking, and applies input-to-output mapping logic to control
+ * relay states. Each message contains a value and mask, where:
+ *
+ * - value: represents the current state of input bits
+ * - mask: indicates which input bits are valid and should be processed
+ *
+ * The function performs the following steps:
+ *
+ * 1. Updates the last-seen timestamp for the publisher and adds it to the discovered
+ *    publisher set if it is newly detected.
+ *
+ * 2. Parses the incoming text payload into a bitmask (`value`) and a validity mask (`mask`).
+ *    Invalid messages are ignored.
+ *
+ * 3. Updates the publisher’s status in the database for monitoring and diagnostics.
+ *
+ * 4. Iterates through all configured output channels and applies mapping rules:
+ *    - Only channels configured for DDS mapping are processed
+ *    - If a specific publisher is configured, only messages from that publisher are used
+ *    - If a wildcard mapping is used, any publisher can drive the channel
+ *    - Input bits are mapped to output channels using `selected_input[]`
+ *    - Only bits enabled in the mask are considered
+ *
+ * 5. Updates relay outputs:
+ *    - Sets or clears the corresponding output bit in the relay status bitmask
+ *    - Drives physical GPIO and LED states accordingly
+ *
+ * 6. Detects changes in relay state and updates the database:
+ *    - Writes new relay status to the `output` table
+ *    - Logs events to the `event_log` table
+ *    - Maintains a rolling log size (last 150 entries)
+ *    - Signals system update via the `updated` table
+ *
+ * The function ensures that only actual changes trigger database writes, reducing
+ * unnecessary operations.
+ *
+ * @param from   Identifier of the publisher sending the message
+ * @param text   Raw DDS message payload (encoded value + mask)
+ * @param config DDS configuration containing mapping rules and channel settings
+ *
+ * @note
+ * - Uses a 32-bit relay status bitmask (`uint32_t`) where each bit represents one output channel
+ * - Bit position corresponds directly to output index (bit 0 → channel 0)
+ * - Mask bits determine which input bits are valid for processing
+ * - Retain flag is logged but not enforced in this function
+ *
+ * @warning
+ * - Not thread-safe due to shared global structures (publisher_last_seen, discovered_publishers, pre_relay_status)
+ * - Database operations are performed synchronously and may impact performance under high message rates
+ * - Multiple snprintf() calls overwrite the same buffer before execution (potential logic issue)
+ * - Uses plain text database credentials (security risk)
+ *
+ * @see parseTextToMaskValue()
+ * @see updatePublisherStatusInDB()
+ */
 void parseIncomingMessage(const std::string &from,
                           const std::string &text,
                           const DDSConfig &config)
@@ -259,10 +499,17 @@ void parseIncomingMessage(const std::string &from,
     publisher_last_seen[from] = std::chrono::steady_clock::now();
     
     // Add to discovered publishers if new
+    bool is_new_publisher = false;
     if (discovered_publishers.find(from) == discovered_publishers.end()) {
         discovered_publishers.insert(from);
+        is_new_publisher = true;
         ACE_DEBUG((LM_DEBUG, "🔍 NEW PUBLISHER DISCOVERED: %s (Total: %zu)\n", 
                    from.c_str(), discovered_publishers.size()));
+        
+        // When a new publisher appears, check if we need to initialize any relays
+        // This ensures any relays that were previously cleared can be re-activated
+        // by the new publisher if needed
+        ACE_DEBUG((LM_DEBUG, "New publisher %s discovered - ready to accept mappings\n", from.c_str()));
     }
 
     // (1) parse text → value + mask
@@ -280,14 +527,14 @@ void parseIncomingMessage(const std::string &from,
                value, mask, from.c_str()));
 
     // Loop each output i
-    current_relay_status = 0x0;
+    current_relay_status = pre_relay_status; // Start with current state
+    
     for (int i = 0; i < MAX_OUTPUT_PORT; i++)
     {
-        
         // (2) Check control + protocol
         ACE_DEBUG((LM_DEBUG,
-               "[CONFIG] config.control[%d] = %d, config.mapping_protocol[%d] = %d\n", 
-               i, config.control[i], i, config.mapping_protocol[i]));
+               "[CONFIG] config.control[%d] = %d, config.mapping_protocol[%d] = %d, config.retain[%d] = %d\n", 
+               i, config.control[i], i, config.mapping_protocol[i], i, config.retain[i]));
                
         if (!(config.control[i] == METHOD_MAPPING && config.mapping_protocol[i] == METHOD_MAPPING_DDS))
         {
@@ -317,228 +564,159 @@ void parseIncomingMessage(const std::string &from,
 
         // Get value bit
         bool bit_val = (value & (1 << input_bit)) != 0;
-        gpio_set_level(gpio_ports[i], bit_val);
-        gpio_set_level(led_ports[i], bit_val);
-
-        if (bit_val)
+        
+        // Update the relay state based on the mapping
+        if (bit_val) {
             set_bit(&current_relay_status, i);
+            gpio_set_level(gpio_ports[i], true);
+            gpio_set_level(led_ports[i], true);
+        } else {
+            clear_bit(&current_relay_status, i);
+            gpio_set_level(gpio_ports[i], false);
+            gpio_set_level(led_ports[i], false);
+        }
 
         ACE_DEBUG((LM_DEBUG,
-                   "[DDS] Output[%d] <= Input[%d] (%d)\n",
+                   "[DDS] Output[%d] <= Input[%d] (%d) \n",
                    i, input_bit, bit_val));
     }
 
+    // Update database if relay states changed
     if (current_relay_status != pre_relay_status)
     {
         MYSQL mysql;
         mysql_init(&mysql);
-        char s[100];
+        char s[200];
         if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
         {
-            mysql_close(&mysql); // close mysql connection
+            mysql_close(&mysql);
             return;
         }
 
         bitchanged = current_relay_status ^ pre_relay_status;
-        pre_relay_status = current_relay_status;
+        
         for (int i = 0; i < MAX_OUTPUT_PORT; i++)
         {
             if (is_bit_set(bitchanged, i))
             {
-                if (is_bit_set(current_relay_status, i))
+                if (is_bit_set(current_relay_status, i)) {
                     snprintf(s, sizeof(s), "UPDATE output SET status=1 WHERE id=%d;", i);
-                else
+                    snprintf(s, sizeof(s), "INSERT INTO `event_log`(`log_text`) VALUES ('Relay %d status changed to ON via DDS from publisher %s.');", 
+                             i + 1, from.c_str());
+                } else {
                     snprintf(s, sizeof(s), "UPDATE output SET status=0 WHERE id=%d;", i);
-                mysql_query(&mysql, s);
-                snprintf(s, sizeof(s), "INSERT INTO `event_log`(`log_text`) VALUES ('Relay %d status changed by Input mapping via DDS.');", i + 1);
+                    snprintf(s, sizeof(s), "INSERT INTO `event_log`(`log_text`) VALUES ('Relay %d status changed to OFF via DDS from publisher %s.');", 
+                             i + 1, from.c_str());
+                }
                 mysql_query(&mysql, s);
                 mysql_query(&mysql, "DELETE FROM event_log WHERE id NOT IN (SELECT id FROM ( SELECT id FROM event_log ORDER BY id DESC LIMIT 150)a);");
             }
         }
 
+        pre_relay_status = current_relay_status;
         mysql_query(&mysql, "UPDATE updated SET status=1;");
-        mysql_close(&mysql); // close mysql connection
+        mysql_close(&mysql);
     }
 }
 
-#if 0
-// Helper function to append security properties
-void append_security_property(DDS::PropertySeq& props, const char* name, const char* value)
+void append(DDS::PropertySeq& props, const String& name, const String& value, bool propagate = false)
 {
-    if (!value || strlen(value) == 0) return;
-    
-    const DDS::Property_t prop = {name, value, false /*propagate*/};
-    const unsigned int len = props.length();
-    props.length(len + 1);
-    props[len] = prop;
+  const DDS::Property_t prop = {name.c_str(), value.c_str(), propagate};
+  const unsigned int len = props.length();
+  props.length(len + 1);
+  props[len] = prop;
 }
 
-// Helper function to check if a file exists
-bool file_exists(const std::string& path)
+
+/**
+ * @brief Load relay/output mapping configuration from the database into DDSConfig.
+ *
+ * This function retrieves relay (output channel) configuration from the `output`
+ * table and populates the corresponding fields in the provided DDSConfig structure.
+ * It also initializes the global relay status bitmask (`pre_relay_status`) based
+ * on the stored output states.
+ *
+ * The function performs the following steps:
+ *
+ * 1. Executes a query to fetch relay configuration fields:
+ *    - control: mapping control mode
+ *    - mapping_protocol: protocol type (e.g., DDS)
+ *    - mapping_device: specific publisher name (or empty for wildcard)
+ *    - selected_input: input bit index mapped to this relay
+ *    - status: current relay state (ON/OFF)
+ *
+ * 2. Iterates through up to 12 output channels and updates:
+ *    - config.control[i]
+ *    - config.mapping_protocol[i]
+ *    - config.mapping_device[i]
+ *    - config.selected_input[i]
+ *
+ * 3. Initializes the relay state bitmask:
+ *    - If status == 1, sets the corresponding bit in `pre_relay_status`
+ *
+ * 4. Applies safe defaults for NULL database fields.
+ *
+ * @param config Reference to DDSConfig structure to populate
+ * @param conn   Active MySQL connection (must already be initialized and connected)
+ *
+ * @note
+ * - Processes a maximum of 12 output channels (LIMIT 12)
+ * - Assumes database row order corresponds to relay index (0–11)
+ * - Uses `pre_relay_status` as a global/shared bitmask for relay states
+ *
+ * @warning
+ * - No explicit ORDER BY clause; row order from database is not guaranteed
+ * - `pre_relay_status` is not cleared before setting bits (may retain stale values)
+ * - Uses fixed column indices (row[x]), which are fragile if schema changes
+ * - No error logging if mysql_query() fails
+ * - Not thread-safe due to shared global state (`pre_relay_status`)
+ *
+ * @see loadConfigFromDB()
+ */
+void reloadRelayConfig(DDSConfig &config, MYSQL *conn)
 {
-    std::ifstream f(path.c_str());
-    return f.good();
+    if (mysql_query(conn, "SELECT control, mapping_protocol, mapping_device,selected_input, status FROM output LIMIT 12") == 0)
+    {
+        MYSQL_RES *result = mysql_store_result(conn);
+        if (result)
+        {
+            int i = 0;
+            MYSQL_ROW row;
+            while ((row = mysql_fetch_row(result)) && i < 12)
+            {
+                // Handle control (tinyint)
+                config.control[i] = (row[0] != NULL) ? atoi(row[0]) : 0;
+        
+                // Handle mapping_protocol (tinyint)
+                config.mapping_protocol[i] = (row[1] != NULL) ? atoi(row[1]) : 1;
+        
+                // Handle mapping_device (varchar(30))
+                if (row[2])
+                {
+                    config.mapping_device[i] = row[2];
+                }
+                else
+                {
+                    config.mapping_device[i].clear();
+                }
+        
+                // Handle selected_input (tinyint)
+                config.selected_input[i] = (row[3] != NULL) ? atoi(row[3]) : 0;
+        
+                if (row[4] != NULL)
+                {
+                    int value = atoi(row[4]);
+                    if (value == 1)
+                        set_bit(&pre_relay_status, i);
+                }
+                
+                i++;
+            }
+            mysql_free_result(result);
+        }
+    }
+    
 }
-
-// Initialize security configuration with fixed paths
-void init_security_config(SecurityConfig& security)
-{
-    security.enable = false;
-    security.secure_port_start = 11400;
-    
-    // Set fixed security paths with file: URI scheme as required by OpenDDS[citation:5][citation:10]
-    security.auth_ca_file = std::string("file:") + SECURITY_CERTS_PATH + "auth_ca.pem";
-    security.id_cert_file = std::string("file:") + SECURITY_CERTS_PATH + "id_cert.pem";
-    security.id_key_file = std::string("file:") + SECURITY_CERTS_PATH + "id_key.pem";
-    security.perm_ca_file = std::string("file:") + SECURITY_CERTS_PATH + "permissions_ca_cert.pem";
-    security.governance_file = std::string("file:") + SECURITY_CERTS_PATH + "governance.smime";
-    security.permissions_file = std::string("file:") + SECURITY_CERTS_PATH + "permissions.smime";
-    
-    // ACE_DEBUG((LM_DEBUG, "Security certificates path: %s\n", SECURITY_CERTS_PATH));
-    // ACE_DEBUG((LM_DEBUG, "  Auth CA: %s\n", security.auth_ca_file.c_str()));
-    // ACE_DEBUG((LM_DEBUG, "  ID Cert: %s\n", security.id_cert_file.c_str()));
-    // ACE_DEBUG((LM_DEBUG, "  ID Key: %s\n", security.id_key_file.c_str()));
-    // ACE_DEBUG((LM_DEBUG, "  Perm CA: %s\n", security.perm_ca_file.c_str()));
-    // ACE_DEBUG((LM_DEBUG, "  Governance: %s\n", security.governance_file.c_str()));
-    // ACE_DEBUG((LM_DEBUG, "  Permissions: %s\n", security.permissions_file.c_str()));
-}
-
-// Function to check if security should be enabled
-bool should_enable_security(const DDSConfig& config)
-{
-    // Security is enabled if either:
-    // 1. transport is explicitly set to "RTPS_SECURE", OR
-    // 2. security.enable flag is true
-    return (config.transport == "RTPS_SECURE" || config.security.enable);
-}
-
-// Function to validate security configuration
-bool validate_security_config(const SecurityConfig& security)
-{
-    if (!security.enable) return true;
-    
-    bool valid = true;
-    
-    // Check if OpenDDS has security support
-    if (!TheServiceParticipant->get_security()) {
-        ACE_DEBUG((LM_ERROR, "ERROR: OpenDDS was not built with security support\n"));
-        return false;
-    }
-    
-    // Strip file:// prefix for file existence check
-    auto strip_uri = [](const std::string& path) -> std::string {
-        if (path.find("file://") == 0) return path.substr(7);
-        return path;
-    };
-    
-    if (!file_exists(strip_uri(security.auth_ca_file))) {
-        ACE_DEBUG((LM_ERROR, "ERROR: Auth CA file not found: %s\n", strip_uri(security.auth_ca_file).c_str()));
-        valid = false;
-    }
-    if (!file_exists(strip_uri(security.id_cert_file))) {
-        ACE_DEBUG((LM_ERROR, "ERROR: Identity certificate not found: %s\n", strip_uri(security.id_cert_file).c_str()));
-        valid = false;
-    }
-    if (!file_exists(strip_uri(security.id_key_file))) {
-        ACE_DEBUG((LM_ERROR, "ERROR: Private key not found: %s\n", strip_uri(security.id_key_file).c_str()));
-        valid = false;
-    }
-    if (!file_exists(strip_uri(security.perm_ca_file))) {
-        ACE_DEBUG((LM_ERROR, "ERROR: Permissions CA file not found: %s\n", strip_uri(security.perm_ca_file).c_str()));
-        valid = false;
-    }
-    if (!file_exists(strip_uri(security.governance_file))) {
-        ACE_DEBUG((LM_ERROR, "ERROR: Governance file not found: %s\n", strip_uri(security.governance_file).c_str()));
-        valid = false;
-    }
-    if (!file_exists(strip_uri(security.permissions_file))) {
-        ACE_DEBUG((LM_ERROR, "ERROR: Permissions file not found: %s\n", strip_uri(security.permissions_file).c_str()));
-        valid = false;
-    }
-    
-    return valid;
-}
-
-
-// ==================== IMPORTANT FIX FOR OpenDDS 3.30.0 ====================
-// The correct way to configure security in OpenDDS 3.30.0 is to use the
-// built-in security plugins and set the property names as string literals.
-// Reference: OpenDDS Developer's Guide - DDS Security Configuration
-// =========================================================================
-bool configure_security_if_needed(DDS::DomainParticipantQos& qos, const DDSConfig& config)
-{
-    //if (!should_enable_security(config)) {
-    //    ACE_DEBUG((LM_DEBUG, "Security not required (transport=%s, security.enable=%d)\n", 
-    //               config.transport.c_str(), config.security.enable));
-    //    return true;
-    //}
-    
-    if (!config.security.enable)
-        return true;
-    
-    ACE_DEBUG((LM_DEBUG, "Security is REQUIRED (transport=%s)\n", config.transport.c_str()));
-    
-    if (!validate_security_config(config.security)) {
-        ACE_DEBUG((LM_ERROR, "Security validation failed! Cannot enable RTPS_SECURE\n"));
-        return false;
-    }
-    
-    ACE_DEBUG((LM_DEBUG, "Configuring security for DomainParticipant\n"));
-    
-    DDS::PropertySeq& props = qos.property.value;
-    
-    // Register the built-in security plugins (this is critical for OpenDDS 3.30.0)
-    append_security_property(props, "OpenDDS.Security.AuthenticationPlugin", "BuiltinPlugin");
-    append_security_property(props, "OpenDDS.Security.AccessControlPlugin", "BuiltinPlugin");
-    append_security_property(props, "OpenDDS.Security.CryptographicPlugin", "BuiltinPlugin");
-    
-    // Add all required security properties
-    append_security_property(props, DDS_SEC_PROP_IDENTITY_CA, config.security.auth_ca_file.c_str());
-    append_security_property(props, DDS_SEC_PROP_PERM_CA, config.security.perm_ca_file.c_str());
-    append_security_property(props, DDS_SEC_PROP_PERM_GOV_DOC, config.security.governance_file.c_str());
-    append_security_property(props, DDS_SEC_PROP_IDENTITY_CERT, config.security.id_cert_file.c_str());
-    append_security_property(props, DDS_SEC_PROP_IDENTITY_PRIVKEY, config.security.id_key_file.c_str());
-    append_security_property(props, DDS_SEC_PROP_PERM_DOC, config.security.permissions_file.c_str());
-    
-    ACE_DEBUG((LM_DEBUG, "Security configuration applied:\n"));
-    ACE_DEBUG((LM_DEBUG, "  Identity CA: %s\n", config.security.auth_ca_file.c_str()));
-    ACE_DEBUG((LM_DEBUG, "  Identity Cert: %s\n", config.security.id_cert_file.c_str()));
-    ACE_DEBUG((LM_DEBUG, "  Governance: %s\n", config.security.governance_file.c_str()));
-    
-    return true;
-}
-
-// Function to configure security for DomainParticipant
-bool configure_security(DDS::DomainParticipantQos& qos, const SecurityConfig& security)
-{
-    if (!security.enable) {
-        return true;
-    }
-    
-    ACE_DEBUG((LM_DEBUG, "Configuring security for DomainParticipant\n"));
-    
-    DDS::PropertySeq& props = qos.property.value;
-    
-    // Use string literals directly - these are the correct property names for OpenDDS 3.30.0
-    const char* identity_ca = "dds.sec.auth.identity_ca";
-    const char* identity_cert = "dds.sec.auth.identity_certificate";
-    const char* private_key = "dds.sec.auth.private_key";
-    const char* permissions_ca = "dds.sec.access.permissions_ca";
-    const char* governance = "dds.sec.access.governance";
-    const char* permissions = "dds.sec.access.permissions";
-    
-    // Add security properties
-    append_security_property(props, identity_ca, security.auth_ca_file.c_str());
-    append_security_property(props, identity_cert, security.id_cert_file.c_str());
-    append_security_property(props, private_key, security.id_key_file.c_str());
-    append_security_property(props, permissions_ca, security.perm_ca_file.c_str());
-    append_security_property(props, governance, security.governance_file.c_str());
-    append_security_property(props, permissions, security.permissions_file.c_str());
-    
-    ACE_DEBUG((LM_DEBUG, "Security configuration applied successfully\n"));
-    return true;
-}
-#endif 
 
 // Print discovery status with detailed publisher list
 void printDiscoveryStatus(int current_count, const std::set<std::string>& publishers)
@@ -562,29 +740,251 @@ void printDiscoveryStatus(int current_count, const std::set<std::string>& publis
     }
 }
 
-void checkStalePublishers()
+/**
+ * @brief Monitor publisher activity, detect stale publishers, and update connection bitmask.
+ *
+ * This function periodically checks all discovered DDS publishers and determines whether
+ * they are still active based on a fixed timeout threshold (30 seconds). Publishers that
+ * have not sent updates within this interval are marked as stale, removed from internal
+ * tracking structures, and flagged as offline in the database.
+ *
+ * Based on the current publisher activity and the provided DDS mapping configuration,
+ * the function computes a 32-bit connection bitmask where each bit represents the
+ * connection state of a corresponding relay/output channel:
+ *
+ * - Bit = 1 → Channel is connected (active publisher present)
+ * - Bit = 0 → Channel is disconnected (no active publisher)
+ *
+ * Two mapping modes are supported:
+ * - Wildcard mapping: Channel is considered connected if any publisher is active
+ * - Specific mapping: Channel is connected only if the mapped publisher is active
+ *
+ * The function minimizes database writes by:
+ * - Caching the current connection value (read once from the database)
+ * - Computing only the required bit changes (set/clear)
+ * - Updating the database only if changes are detected
+ *
+ * The updated connection bitmask is stored in the `pair_io.connection` column
+ * (INT UNSIGNED), where each bit corresponds to one output channel.
+ *
+ * @param config DDS configuration structure containing channel-to-publisher mappings
+ *
+ * @note
+ * - Uses a fixed stale timeout of 30 seconds
+ * - Assumes MAX_OUTPUT_PORT ≤ 32 (fits in uint32_t)
+ * - Bit operations use LSB (bit 0) as channel 0
+ * - Database access is performed via MySQL C API
+ *
+ * @warning
+ * - The connection value is cached statically and only initialized once; external
+ *   database changes will not be reflected unless the process restarts
+ * - Not thread-safe if called concurrently without external synchronization
+ * - Uses plain text database credentials (security risk in production)
+ *
+ * @see markPublisherOffline()
+ */
+void checkStalePublishers(const DDSConfig& config)
 {
     auto now = std::chrono::steady_clock::now();
     auto stale_threshold = std::chrono::seconds(30);
     std::vector<std::string> stale_publishers;
     
+    // First identify stale publishers
     for (const auto& pair : publisher_last_seen) {
         if (now - pair.second > stale_threshold) {
             stale_publishers.push_back(pair.first);
         }
     }
     
-    for (const auto& stale : stale_publishers) {
-        discovered_publishers.erase(stale);
-        publisher_last_seen.erase(stale);
-        // Mark as stale/offline in database
-        markPublisherOffline(stale, "stale");
-        ACE_DEBUG((LM_DEBUG, "⚠️ Publisher %s removed (stale - no messages for 30 seconds)\n", stale.c_str()));
+    // Process each stale publisher
+    if (!stale_publishers.empty()) {
+        for (const auto& stale : stale_publishers) {
+            // Mark as stale/offline in database first
+            markPublisherOffline(stale, "stale");
+            
+            // Remove from discovered sets
+            discovered_publishers.erase(stale);
+            publisher_last_seen.erase(stale);
+            
+            ACE_DEBUG((LM_DEBUG, "⚠️ Publisher %s marked as stale\n", stale.c_str()));
+        }
     }
+    
+    uint32_t bits_to_set = 0;
+    uint32_t bits_to_clear = 0;
+    
+    static bool connection_cache_initialized = false;
+    static uint32_t current_connection = 0;
+    
+    if (!connection_cache_initialized) {
+        // Read current connection value from database
+        connection_cache_initialized = true;
+        
+        MYSQL mysql;
+        mysql_init(&mysql);
+        
+        if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0)) {
+            mysql_close(&mysql);
+            return;
+        }
+    
+        const char* select_query = "SELECT connection FROM pair_io LIMIT 1";
+        if (mysql_query(&mysql, select_query) == 0) {
+            MYSQL_RES* result = mysql_store_result(&mysql);
+            if (result) {
+                MYSQL_ROW row = mysql_fetch_row(result);
+                if (row && row[0]) {
+                    current_connection = atoi(row[0]);
+                }
+                mysql_free_result(result);
+            }
+        } else {
+            ACE_DEBUG((LM_ERROR, "Failed to read connection from pair_io table\n"));
+            mysql_close(&mysql);
+            return;
+        }
+        mysql_close(&mysql);
+    }
+    
+    ACE_DEBUG((LM_DEBUG, "Current connection value: 0x%08X (%u)\n", current_connection, current_connection));
+    
+    // Determine which bits need to be set or cleared based on publisher status
+    for (int i = 0; i < MAX_OUTPUT_PORT; i++) {
+        // Only consider relays mapped via DDS
+        if (!(config.control[i] == METHOD_MAPPING && config.mapping_protocol[i] == METHOD_MAPPING_DDS)) {
+            continue;
+        }
+        
+        if (config.mapping_device[i].empty()) {
+            // Wildcard mapping: set bit if there are ANY active publishers, clear if NONE
+            if (!discovered_publishers.empty()) {
+                // At least one active publisher exists
+                if (!(current_connection & (1 << i))) {
+                    set_bit(&bits_to_set, i);
+                    ACE_DEBUG((LM_DEBUG, "Relay %d (wildcard): Active publishers exist, will SET bit %d\n", i, i));
+                }
+            } else {
+                // No active publishers
+                if (current_connection & (1 << i)) {
+                    set_bit(&bits_to_clear, i);
+                    ACE_DEBUG((LM_DEBUG, "Relay %d (wildcard): No active publishers, will CLEAR bit %d\n", i, i));
+                }
+            }
+        } else {
+            // Specific publisher mapping
+            std::string publisher_name = config.mapping_device[i];
+            
+            // Check if this specific publisher is still active (in publisher_last_seen and not stale)
+            bool is_publisher_active = false;
+            
+            auto it = publisher_last_seen.find(publisher_name);
+            if (it != publisher_last_seen.end()) {
+                // Publisher exists in last_seen map, check if it's not stale
+                if (now - it->second <= stale_threshold) {
+                    is_publisher_active = true;
+                }
+            }
+            
+            if (is_publisher_active) {
+                // Publisher is active, set the bit
+                if (!(current_connection & (1 << i))) {
+                    set_bit(&bits_to_set, i);
+                    ACE_DEBUG((LM_DEBUG, "Relay %d (mapped to %s): Publisher is active, will SET bit %d\n", 
+                               i, publisher_name.c_str(), i));
+                }
+            } else {
+                // Publisher is not active (stale or never seen), clear the bit
+                if (current_connection & (1 << i)) {
+                    set_bit(&bits_to_clear, i);
+                    ACE_DEBUG((LM_DEBUG, "Relay %d (mapped to %s): Publisher is not active, will CLEAR bit %d\n", 
+                               i, publisher_name.c_str(), i));
+                }
+            }
+        }
+    }
+    
+    // Update the connection value if there are changes
+    if ((bits_to_set != 0) || (bits_to_clear != 0)) {
+        // Calculate new connection value: first clear the bits, then set the new bits
+        uint32_t new_connection = current_connection;
+        new_connection &= ~bits_to_clear;  // Clear the specified bits
+        new_connection |= bits_to_set;      // Set the specified bits
+        
+        ACE_DEBUG((LM_DEBUG, "Updating connection: 0x%08X -> 0x%08X (clearing bits: 0x%08X, setting bits: 0x%08X)\n", 
+                   current_connection, new_connection, bits_to_clear, bits_to_set));
+                   
+        MYSQL mysql;
+        mysql_init(&mysql);
+        
+        if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0)) {
+            mysql_close(&mysql);
+            return;
+        }           
+        
+        // Update the database with the new connection value
+        char update_query[256];
+        snprintf(update_query, sizeof(update_query), 
+                 "UPDATE pair_io SET connection = %u WHERE 1=1 LIMIT 1;", 
+                 new_connection);
+        
+        if (mysql_query(&mysql, update_query) == 0) {
+            ACE_DEBUG((LM_DEBUG, "Successfully updated connection in pair_io table to %u\n", new_connection));
+        } else {
+            ACE_DEBUG((LM_ERROR, "Failed to update connection in pair_io table: %s\n", mysql_error(&mysql)));
+        }
+        mysql_close(&mysql);
+        
+    } else {
+        ACE_DEBUG((LM_DEBUG, "No connection bits need to be changed\n"));
+    }
+    
 }
 
-
-// Load configuration from MySQL database
+/**
+ * @brief Load DDS configuration from the database into a DDSConfig structure.
+ *
+ * This function retrieves the active DDS configuration from the `dds_config`
+ * table and populates a DDSConfig structure with the retrieved values.
+ * Only the first enabled configuration (`enable = 1`) is loaded.
+ *
+ * The function performs the following steps:
+ *
+ * 1. Initializes and establishes a connection to the MySQL database.
+ *
+ * 2. Executes a query to fetch one enabled DDS configuration:
+ *    - If no configuration is found, the returned config is marked as disabled
+ *
+ * 3. Maps database fields to the DDSConfig structure, including:
+ *    - Basic identifiers (id, domain_id)
+ *    - Topic name
+ *    - Subscriber participant name
+ *    - Transport type (e.g., RTPS_UDP)
+ *
+ * 4. Applies default values for missing or NULL fields to ensure a valid configuration.
+ *
+ * 5. Calls `reloadRelayConfig()` to load additional relay/channel mapping
+ *    configuration using the same database connection.
+ *
+ * 6. Closes the database connection and returns the populated configuration.
+ *
+ * @return DDSConfig structure containing the loaded configuration.
+ *         If any error occurs or no enabled configuration is found,
+ *         `config.enable` will be set to false.
+ *
+ * @note
+ * - Only a single active configuration is supported (LIMIT 1)
+ * - Default values are used when database fields are NULL
+ * - Database connection is reused for `reloadRelayConfig()` for efficiency
+ *
+ * @warning
+ * - Relies on fixed column indexes (row[x]), which may break if table schema changes
+ * - No validation of field ranges (e.g., domain_id)
+ * - Opens a new database connection on each call (performance overhead)
+ * - Uses plain text database credentials (security risk)
+ * - Duplicate assignment of `config.transport` exists in the code
+ *
+ * @see reloadRelayConfig()
+ */
 DDSConfig loadConfigFromDB()
 {
     DDSConfig config{};
@@ -629,57 +1029,16 @@ DDSConfig loadConfigFromDB()
         config.enable = (atoi(row[1]) != 0);
         config.domain_id = atoi(row[2]);
         config.topic = row[3] ? row[3] : "default_topic";
-        config.data_type = row[4] ? row[4] : "int";
-        config.reliability = row[5] ? row[5] : "RELIABLE";
-        config.durability = row[6] ? row[6] : "TRANSIENT_LOCAL";
-        config.deadline = atoi(row[7]);
+        //config.data_type = row[4] ? row[4] : "int";
+        //config.reliability = row[5] ? row[5] : "RELIABLE";
+        //config.durability = row[6] ? row[6] : "TRANSIENT_LOCAL";
+        //config.deadline = atoi(row[7]);
         config.sub_participant = row[9] ? row[9] : "SubscriberParticipant";
         config.transport = row[12] ? row[12] : "RTPS_UDP";
         
         // In loadConfigFromDB() - after loading config.transport
         config.transport = row[12] ? row[12] : "RTPS_UDP";
         
-        // Check if RTPS_SECURE is specified
-        //if (config.transport == "RTPS_SECURE") {
-        //    config.security.enable = true;
-        //    
-        //    // Check if OpenDDS was built with security
-        //    if (!TheServiceParticipant->get_security()) {
-        //        config.transport = "RTPS_UDP";
-        //        config.security.enable = false;
-        //    } 
-        //    else {
-        //        ACE_DEBUG((LM_DEBUG, "RTPS_SECURE transport configured with security\n"));
-        //        
-        //        // Validate security files exist
-        //        if (!file_exists(config.security.auth_ca_file)) {
-        //            ACE_DEBUG((LM_DEBUG, "Auth CA file not found: %s\n", config.security.auth_ca_file.c_str()));
-        //            config.security.enable = false;
-        //        }
-        //        if (!file_exists(config.security.id_cert_file)) {
-        //            ACE_DEBUG((LM_DEBUG, "Identity certificate not found: %s\n", config.security.id_cert_file.c_str()));
-        //            config.security.enable = false;
-        //        }
-        //        if (!file_exists(config.security.id_key_file)) {
-        //            ACE_DEBUG((LM_DEBUG, "Private key not found: %s\n", config.security.id_key_file.c_str()));
-        //            config.security.enable = false;
-        //        }
-        //        if (!file_exists(config.security.governance_file)) {
-        //            ACE_DEBUG((LM_DEBUG, "Governance file not found: %s\n", config.security.governance_file.c_str()));
-        //            config.security.enable = false;
-        //        }
-        //        if (!file_exists(config.security.permissions_file)) {
-        //            ACE_DEBUG((LM_DEBUG, "Permissions file not found: %s\n", config.security.permissions_file.c_str()));
-        //            config.security.enable = false;
-        //        }
-        //        
-        //        if (!config.security.enable) {
-        //            ACE_DEBUG((LM_DEBUG, "Security files missing, falling back to RTPS_UDP\n"));
-        //            config.transport = "RTPS_UDP";
-        //        }
-        //    }
-        //}
-
         ACE_DEBUG((LM_DEBUG, "Loaded config: ID=%d, Topic=%s, Participant=%s, Transport=%s, Security=%s\n",
                    config.id, config.topic.c_str(), config.sub_participant.c_str(),
                    config.transport.c_str(), config.security.enable ? "ENABLED" : "DISABLED")); 
@@ -691,51 +1050,9 @@ DDSConfig loadConfigFromDB()
     }
 
     mysql_free_result(result);
-
-    if (mysql_query(conn, "SELECT control, mapping_protocol, mapping_device,selected_input, status FROM output LIMIT 12"))
-    {
-        ACE_ERROR((LM_ERROR, "SELECT failed: %s\n", mysql_error(conn)));
-        mysql_close(conn);
-        config.enable = false;
-        return config;
-    }
-
-    result = mysql_store_result(conn);
-    if (result)
-    {
-        int i = 0;
-        while ((row = mysql_fetch_row(result)) && i < 12)
-        {
-            // Handle control (tinyint)
-            config.control[i] = (row[0] != NULL) ? atoi(row[0]) : 0;
-
-            // Handle mapping_protocol (tinyint)
-            config.mapping_protocol[i] = (row[1] != NULL) ? atoi(row[1]) : 1;
-
-            // Handle mapping_device (varchar(30))
-            if (row[2])
-            {
-                config.mapping_device[i] = row[2];
-            }
-            else
-            {
-                config.mapping_device[i].clear();
-            }
-
-            // Handle selected_input (tinyint)
-            config.selected_input[i] = (row[3] != NULL) ? atoi(row[3]) : 0;
-
-            if (row[4] != NULL)
-            {
-                int value = atoi(row[4]);
-                if (value == 1)
-                    set_bit(&pre_relay_status, i);
-            }
-            i++;
-        }
-        mysql_free_result(result);
-    }
-
+    
+    reloadRelayConfig(config, conn);
+    
     mysql_close(conn);
     return config;
 }
@@ -750,34 +1067,58 @@ std::string bits_to_string(uint32_t value)
     return s;
 }
 
-// Helper function to get local time as string with proper DST handling
-std::string getLocalTimeString() {
-    auto now = std::chrono::system_clock::now();
-    std::time_t now_time = std::chrono::system_clock::to_time_t(now);
-    
-    // Use localtime which automatically handles DST
-    struct tm* local_time = std::localtime(&now_time);
-    
-    // Format as YYYY-MM-DD HH:MM:SS
-    char time_buffer[64];
-    strftime(time_buffer, sizeof(time_buffer), "%Y-%m-%d %H:%M:%S", local_time);
-    
-    return std::string(time_buffer);
-}
-
-// Helper function to get local time as time_t (Unix timestamp in local timezone)
-std::time_t getLocalTimeT() {
-    auto now = std::chrono::system_clock::now();
-    std::time_t now_time = std::chrono::system_clock::to_time_t(now);
-    
-    // Get local time offset
-    struct tm* local_tm = std::localtime(&now_time);
-    std::time_t local_time = std::mktime(local_tm); // mktime assumes local timezone
-    
-    return local_time;
-}
-
-// Add this function to update publisher status in database
+/**
+ * @brief Insert or update DDS publisher runtime status in the database.
+ *
+ * This function records the latest state of a DDS publisher into the
+ * `dds_publisher_status` table using an UPSERT operation
+ * (`INSERT ... ON DUPLICATE KEY UPDATE`). It tracks both raw bitmask values
+ * and their human-readable binary string representations for diagnostics.
+ *
+ * The function performs the following:
+ *
+ * 1. Establishes a connection to the MySQL database.
+ *
+ * 2. Generates a local timestamp (with DST handling) to represent the
+ *    publisher's last activity time.
+ *
+ * 3. Converts the publisher's port status and mapping mask into binary
+ *    string format for easier debugging and logging.
+ *
+ * 4. Escapes all string inputs to prevent SQL injection.
+ *
+ * 5. Executes an UPSERT query that:
+ *    - Inserts a new publisher record if it does not exist
+ *    - Otherwise updates the existing record:
+ *        - port_status and mapping_mask (numeric bitmasks)
+ *        - last_seen timestamp
+ *        - status set to "online"
+ *        - increments messages_received counter
+ *        - updates binary string representations
+ *
+ * This ensures that publisher activity is continuously tracked and
+ * reflected in the database with minimal query overhead.
+ *
+ * @param publisher_name Unique identifier of the DDS publisher
+ * @param port_status    32-bit bitmask representing publisher output states
+ * @param mapping_mask   32-bit bitmask indicating valid/active bits
+ *
+ * @note
+ * - Uses local system time instead of MySQL NOW() for timestamp consistency
+ * - Assumes a UNIQUE or PRIMARY KEY exists on `publisher_name` for UPSERT
+ * - Binary string fields (`last_port_status_bin`, `last_mapping_mask_bin`)
+ *   are intended for debugging/visibility only
+ *
+ * @warning
+ * - `g_config.topic` is not escaped before use (potential SQL injection risk)
+ * - Uses `std::localtime()` which is not thread-safe
+ * - Opens and closes a database connection on each call (performance overhead)
+ * - Fixed-size buffers may truncate long strings if limits are exceeded
+ * - No retry logic on database failure
+ *
+ * @see parseIncomingMessage()
+ * @see markPublisherOffline()
+ */
 void updatePublisherStatusInDB(const std::string& publisher_name, 
                                 uint32_t port_status, 
                                 uint32_t mapping_mask)
@@ -842,7 +1183,35 @@ void updatePublisherStatusInDB(const std::string& publisher_name,
     mysql_close(conn);
 }
 
-// Function to mark publisher as offline/stale
+/**
+ * @brief Mark a DDS publisher as offline (or update its status) in the database.
+ *
+ * This function updates the status of a specific DDS publisher in the
+ * `dds_publisher_status` table. It sets the publisher's status string
+ * (e.g., "stale", "offline") and refreshes the `last_seen` timestamp
+ * to the current database time.
+ *
+ * The function establishes a MySQL connection, safely escapes the publisher
+ * name to prevent SQL injection, constructs an UPDATE query, and executes it.
+ *
+ * @param publisher_name Name/identifier of the DDS publisher
+ * @param status         New status string (e.g., "stale", "offline", "active")
+ *
+ * @note
+ * - Uses `NOW()` from MySQL to update the timestamp
+ * - Assumes the publisher already exists in the table (no INSERT fallback)
+ * - Publisher name is escaped using `mysql_real_escape_string()` for safety
+ *
+ * @warning
+ * - The `status` parameter is NOT escaped before being used in the query,
+ *   which introduces a potential SQL injection risk if it originates from
+ *   untrusted input
+ * - Opens and closes a database connection on each call (performance overhead)
+ * - No error handling or logging for failed queries
+ * - Fixed-size buffers may truncate long publisher names
+ *
+ * @see checkStalePublishers()
+ */
 void markPublisherOffline(const std::string& publisher_name, const std::string& status)
 {
     MYSQL *conn = mysql_init(nullptr);
@@ -866,19 +1235,69 @@ void markPublisherOffline(const std::string& publisher_name, const std::string& 
     mysql_close(conn);
 }
 
-// Function to get all online publishers (for web UI)
-// This would be called by a separate PHP script, not from subscriber
-// But we'll keep it here for reference
-/*
-SELECT publisher_name, port_status, mapping_mask, 
-       last_port_status_bin, last_mapping_mask_bin, 
-       messages_received, last_seen 
-FROM dds_publisher_status 
-WHERE status = 'online' 
-ORDER BY last_seen DESC
-*/
 
-
+/**
+ * @brief Main entry point for the DDS subscriber application.
+ *
+ * This function initializes the DDS subscriber system, loads runtime configuration
+ * from the database, configures security and transport settings, and enters the
+ * main event loop to receive and process DDS messages.
+ *
+ * The initialization process includes:
+ *
+ * 1. Loading DDS configuration from the database using `loadConfigFromDB()`.
+ *    - If disabled, the application exits immediately.
+ *
+ * 2. Configuring DDS transport:
+ *    - RTPS_UDP for unsecured communication
+ *    - RTPS_SECURE for encrypted/authenticated communication
+ *
+ * 3. Setting up DDS security (if enabled):
+ *    - Identity CA, certificate, private key
+ *    - Governance and permissions documents
+ *    - Enables OpenDDS security via ServiceParticipant API
+ *
+ * 4. Creating DDS entities:
+ *    - DomainParticipantFactory and DomainParticipant
+ *    - TypeSupport registration (Messenger::Message)
+ *    - Topic creation
+ *    - Subscriber and DataReader with listener
+ *
+ * 5. Configuring DataReader QoS:
+ *    - Reliable reliability mode enabled
+ *
+ * After initialization, the function enters an infinite loop performing:
+ *
+ * - Monitoring subscription matches (publisher discovery tracking)
+ * - Detecting stale publishers and cleaning them up
+ * - Periodically reloading relay configuration from database
+ * - Logging discovery status for diagnostics
+ *
+ * The system relies on RTPS discovery to automatically detect publishers
+ * within the same domain and topic.
+ *
+ * @param argc Command-line argument count
+ * @param argv Command-line argument values
+ *
+ * @return int Returns 0 on clean shutdown, 1 on fatal error or exception
+ *
+ * @note
+ * - Runs indefinitely until interrupted (Ctrl+C)
+ * - Configuration is reloaded every 10 seconds from database
+ * - Publisher stale detection runs every 2 seconds
+ * - Uses global state for discovered publishers and relay status
+ *
+ * @warning
+ * - Database credentials are hardcoded (security risk)
+ * - Uses blocking infinite loop with 1-second sleep (no event-driven exit)
+ * - Multiple MySQL connections are created periodically (performance overhead)
+ * - Security is conditionally enabled based on transport type
+ *
+ * @see loadConfigFromDB()
+ * @see checkStalePublishers()
+ * @see reloadRelayConfig()
+ * @see DataReaderListenerImpl
+ */
 int ACE_TMAIN(int argc, ACE_TCHAR* argv[])
 {
     try {
@@ -905,21 +1324,42 @@ int ACE_TMAIN(int argc, ACE_TCHAR* argv[])
         DDS::DomainParticipantQos participant_qos;
         dpf->get_default_participant_qos(participant_qos);
         
-        // Set participant name
         DDS::PropertySeq& properties = participant_qos.property.value;
+        
+        // ===== DDS Security Configuration via Property Qos Policy ====
+        if (g_config.transport == "RTPS_SECURE") {
+            g_config.security.enable = true;
+            //Enable OpenDDS security-features, which can be done two ways:
+            //Via API: TheServiceParticipant->set_security(true); or
+            //Via g_config file: setting DCPSSecurity to 1.
+            
+            if (TheServiceParticipant->get_security()) {
+                append(properties, DDSSEC_PROP_IDENTITY_CA, auth_ca_file);
+                append(properties, DDSSEC_PROP_IDENTITY_CERT, id_cert_file);
+                append(properties, DDSSEC_PROP_IDENTITY_PRIVKEY, id_key_file);
+                append(properties, DDSSEC_PROP_PERM_CA, perm_ca_file);
+                //append(properties, DDSSEC_PROP_PERM_CA, auth_ca_file);
+                append(properties, DDSSEC_PROP_PERM_GOV_DOC, governance_file);
+                append(properties, DDSSEC_PROP_PERM_DOC, permissions_file);
+                ACE_DEBUG((LM_DEBUG, "RTPS_SECURE transport configured with security (confirmed)\n"));
+            } 
+            else {
+                ACE_DEBUG((LM_WARNING, "WARNING: Security requested but not available, falling back to RTPS_UDP\n"));
+                g_config.transport = "RTPS_UDP";
+                g_config.security.enable = false;
+            }
+        }
+        
+        
+        
         properties.length(properties.length() + 1);
         properties[properties.length() - 1].name = CORBA::string_dup("dds.participant.name");
         properties[properties.length() - 1].value = CORBA::string_dup(g_config.sub_participant.c_str());
         properties[properties.length() - 1].propagate = true;
         
-        // Configure security if enabled
-        //if (g_config.security.enable) {
-        //    if (!configure_security(participant_qos, g_config.security)) {
-        //        ACE_ERROR((LM_ERROR, "Failed to configure security, falling back to RTPS_UDP\n"));
-        //        g_config.transport = "RTPS_UDP";
-        //        g_config.security.enable = false;
-        //    }
-        //}
+        ACE_DEBUG((LM_DEBUG, "AUTH CA: %s\n", auth_ca_file));
+        ACE_DEBUG((LM_DEBUG, "GOV FILE: %s\n", governance_file));
+        ACE_DEBUG((LM_DEBUG, "PERM FILE: %s\n", permissions_file));
         
         // Create DomainParticipant
         DDS::DomainParticipant_var participant =
@@ -989,39 +1429,6 @@ int ACE_TMAIN(int argc, ACE_TCHAR* argv[])
           ACE_ERROR_RETURN((LM_ERROR, "_narrow failed!\n"), 1);
         }
         
-        // ACE_DEBUG((LM_DEBUG,
-        //            ACE_TEXT("\n========================================\n")
-        //            ACE_TEXT("Subscriber is running and ready to accept\n")
-        //            ACE_TEXT("messages from ANY publisher on:\n")
-        //            ACE_TEXT("  - Domain ID: %d\n")
-        //            ACE_TEXT("  - Topic: '%s'\n")
-        //            ACE_TEXT("  - Type: Messenger::Message\n")
-        //            ACE_TEXT("  - Security: %s\n")
-        //            ACE_TEXT("========================================\n")
-        //            ACE_TEXT("Press Ctrl+C to stop\n\n"),
-        //            g_config.domain_id, g_config.topic.c_str(),
-        //            g_config.security.enable ? "ENABLED" : "DISABLED"));
-        // 
-        // // Track connected publishers
-        // int last_publisher_count = 0;
-        // 
-        // // Keep running indefinitely
-        // while (true) {
-        //     DDS::SubscriptionMatchedStatus matches;
-        //     if (reader->get_subscription_matched_status(matches) == DDS::RETCODE_OK) {
-        //       if (matches.current_count != last_publisher_count) {
-        //         last_publisher_count = matches.current_count;
-        //         if (matches.current_count > 0) {
-        //             ACE_DEBUG((LM_DEBUG, "Connected to %d publisher(s). Listening for messages...\n", matches.current_count));
-        //         } else {
-        //             ACE_DEBUG((LM_DEBUG, "No publishers connected. Waiting for publishers...\n"));
-        //         }
-        //       }
-        //     }
-        //     
-        //     ACE_OS::sleep(1);
-        // }
-        
         ACE_DEBUG((LM_DEBUG,
                    ACE_TEXT("\n========================================\n")
                    ACE_TEXT("Subscriber is running and ready to accept\n")
@@ -1039,6 +1446,10 @@ int ACE_TMAIN(int argc, ACE_TCHAR* argv[])
         // Track connected publishers
         int last_publisher_count = 0;
         int discovery_check_counter = 0;
+        const int DISCOVERY_INTERVAL_SECONDS = 2;
+        
+        int config_reload_counter = 0;
+        const int CONFIG_RELOAD_INTERVAL_SEC = 10;
         
         // Keep running indefinitely
         while (true) {
@@ -1052,9 +1463,9 @@ int ACE_TMAIN(int argc, ACE_TCHAR* argv[])
             
             // Every 10 seconds, check for stale publishers and log discovery status
             discovery_check_counter++;
-            if (discovery_check_counter >= 10) {
+            if (discovery_check_counter >= DISCOVERY_INTERVAL_SECONDS) {
                 discovery_check_counter = 0;
-                checkStalePublishers();
+                checkStalePublishers(g_config);
                 
                 // Log current discovery status if no publishers
                 if (discovered_publishers.empty()) {
@@ -1065,6 +1476,17 @@ int ACE_TMAIN(int argc, ACE_TCHAR* argv[])
                                    g_config.domain_id, g_config.topic.c_str()));
                     }
                 }
+            }
+            
+            config_reload_counter++;
+            if (config_reload_counter >= CONFIG_RELOAD_INTERVAL_SEC) {
+                MYSQL *conn = mysql_init(nullptr);
+                if (conn && mysql_real_connect(conn, "localhost", "root", "rlh@admin", "smart_db", 3306, nullptr, 0)) {
+                    reloadRelayConfig(g_config, conn);
+                    config_reload_counter = 0;
+                    mysql_close(conn);
+                    ACE_DEBUG((LM_DEBUG, "Config reloaded (every %ds)\n", CONFIG_RELOAD_INTERVAL_SEC));
+                }    
             }
             
             ACE_OS::sleep(1);

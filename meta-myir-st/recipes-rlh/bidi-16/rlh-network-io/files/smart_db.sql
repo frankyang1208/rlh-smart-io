@@ -183,7 +183,7 @@ CREATE TABLE `dds_config` (
 LOCK TABLES `dds_config` WRITE;
 /*!40000 ALTER TABLE `dds_config` DISABLE KEYS */;
 INSERT INTO `dds_config` VALUES
-(1,1,42,'device/relay/1/state123','int','RELIABLE','TRANSIENT_LOCAL',100,'Publisher','Subscriber','1237',1,'RTPS_UDP');
+(1,0,42,'device/relay/1/state123','int','RELIABLE','TRANSIENT_LOCAL',100,'Publisher','Subscriber','1237',1,'RTPS_SECURE');
 /*!40000 ALTER TABLE `dds_config` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -361,7 +361,7 @@ CREATE TABLE `event_log` (
 LOCK TABLES `event_log` WRITE;
 /*!40000 ALTER TABLE `event_log` DISABLE KEYS */;
 INSERT INTO `event_log` VALUES
-(1,'2026-04-20 21:35:47','System: The event log was cleared');
+(1,'2026-04-27 16:46:20','System: The event log was cleared');
 /*!40000 ALTER TABLE `event_log` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -393,18 +393,18 @@ CREATE TABLE `input` (
 LOCK TABLES `input` WRITE;
 /*!40000 ALTER TABLE `input` DISABLE KEYS */;
 INSERT INTO `input` VALUES
-(0,0,0,'','',0,1,1,'2026-03-30 18:41:28'),
-(1,0,0,'','',0,1,1,'2026-03-30 18:41:28'),
+(0,0,0,'','',0,1,0,'2026-03-30 18:41:28'),
+(1,0,0,'','',0,1,0,'2026-03-30 18:41:28'),
 (2,0,0,'','',0,1,0,'2026-03-30 18:41:28'),
-(3,0,0,'','',0,1,0,'2026-03-30 18:41:28'),
-(4,0,0,'','',0,1,1,'2026-03-30 18:41:28'),
-(5,0,0,'','',0,1,1,'2026-03-30 18:41:28'),
+(3,0,0,'','',0,1,1,'2026-03-30 18:41:28'),
+(4,0,0,'','',0,1,0,'2026-03-30 18:41:28'),
+(5,0,0,'','',0,1,0,'2026-03-30 18:41:28'),
 (6,0,0,'','',0,1,0,'2026-03-30 18:41:28'),
-(7,0,0,'','',0,1,0,'2026-03-30 18:41:28'),
-(8,0,0,'','',0,1,1,'2026-03-30 18:41:28'),
-(9,0,0,'','',0,1,1,'2026-03-30 18:41:28'),
+(7,0,0,'','',0,1,1,'2026-03-30 18:41:28'),
+(8,0,0,'','',0,1,0,'2026-03-30 18:41:28'),
+(9,0,0,'','',0,1,0,'2026-03-30 18:41:28'),
 (10,0,0,'','',0,1,0,'2026-03-30 18:41:28'),
-(11,0,0,'','',0,1,0,'2026-03-30 18:41:28'),
+(11,0,0,'','',0,1,1,'2026-03-30 18:41:28'),
 (12,0,0,'','',0,1,0,'2026-03-30 18:41:28'),
 (13,0,0,'','',0,1,0,'2026-03-30 18:41:28'),
 (14,0,0,'','',0,1,0,'2026-03-30 18:41:28'),
@@ -475,7 +475,7 @@ CREATE TABLE `login_failures` (
 LOCK TABLES `login_failures` WRITE;
 /*!40000 ALTER TABLE `login_failures` DISABLE KEYS */;
 INSERT INTO `login_failures` VALUES
-(1,0,'2026-04-20 13:23:00');
+(1,0,'2026-04-27 08:46:15');
 /*!40000 ALTER TABLE `login_failures` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -642,6 +642,111 @@ INSERT INTO `mqtt_conf` VALUES
 UNLOCK TABLES;
 
 --
+-- Table structure for table `mqtt_pub_conf`
+--
+
+DROP TABLE IF EXISTS `mqtt_pub_conf`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `mqtt_pub_conf` (
+  `enable` tinyint(4) DEFAULT NULL,
+  `broker` varchar(50) DEFAULT NULL,
+  `port` int(11) DEFAULT NULL,
+  `client_id` varchar(50) DEFAULT NULL,
+  `login` tinyint(4) DEFAULT NULL,
+  `username` varchar(50) DEFAULT NULL,
+  `password` varchar(250) DEFAULT NULL,
+  `tls` tinyint(4) DEFAULT NULL,
+  `qos` tinyint(4) DEFAULT NULL,
+  `topic` varchar(100) DEFAULT NULL,
+  `msg` tinyint(4) DEFAULT NULL,
+  `connection` tinyint(4) DEFAULT NULL
+) ENGINE=MyISAM DEFAULT CHARSET=latin1;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `mqtt_pub_conf`
+--
+
+LOCK TABLES `mqtt_pub_conf` WRITE;
+/*!40000 ALTER TABLE `mqtt_pub_conf` DISABLE KEYS */;
+INSERT INTO `mqtt_pub_conf` VALUES
+(0,NULL,8883,NULL,0,NULL,NULL,0,0,'input/status',0,0);
+/*!40000 ALTER TABLE `mqtt_pub_conf` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `mqtt_publisher_status`
+--
+
+DROP TABLE IF EXISTS `mqtt_publisher_status`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `mqtt_publisher_status` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `publisher_name` varchar(100) NOT NULL,
+  `domain_id` int(11) DEFAULT 42,
+  `topic` varchar(100) DEFAULT 'device/relay/1/state',
+  `port_status` int(10) unsigned DEFAULT 0,
+  `mapping_mask` int(10) unsigned DEFAULT 0,
+  `status` enum('online','offline','stale') DEFAULT 'offline',
+  `last_seen` datetime DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  `first_seen` datetime DEFAULT current_timestamp(),
+  `messages_received` int(11) DEFAULT 0,
+  `last_port_status_bin` varchar(32) DEFAULT NULL,
+  `last_mapping_mask_bin` varchar(32) DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `publisher_name` (`publisher_name`),
+  KEY `idx_status` (`status`),
+  KEY `idx_last_seen` (`last_seen`),
+  KEY `idx_publisher_name` (`publisher_name`)
+) ENGINE=MyISAM DEFAULT CHARSET=latin1;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `mqtt_publisher_status`
+--
+
+LOCK TABLES `mqtt_publisher_status` WRITE;
+/*!40000 ALTER TABLE `mqtt_publisher_status` DISABLE KEYS */;
+/*!40000 ALTER TABLE `mqtt_publisher_status` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `mqtt_sub_conf`
+--
+
+DROP TABLE IF EXISTS `mqtt_sub_conf`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `mqtt_sub_conf` (
+  `enable` tinyint(4) DEFAULT NULL,
+  `broker` varchar(50) DEFAULT NULL,
+  `port` int(11) DEFAULT NULL,
+  `client_id` varchar(50) DEFAULT NULL,
+  `login` tinyint(4) DEFAULT NULL,
+  `username` varchar(50) DEFAULT NULL,
+  `password` varchar(250) DEFAULT NULL,
+  `tls` tinyint(4) DEFAULT NULL,
+  `qos` tinyint(4) DEFAULT NULL,
+  `topic` varchar(100) DEFAULT NULL,
+  `msg` tinyint(4) DEFAULT NULL,
+  `connection` tinyint(4) DEFAULT NULL
+) ENGINE=MyISAM DEFAULT CHARSET=latin1;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `mqtt_sub_conf`
+--
+
+LOCK TABLES `mqtt_sub_conf` WRITE;
+/*!40000 ALTER TABLE `mqtt_sub_conf` DISABLE KEYS */;
+INSERT INTO `mqtt_sub_conf` VALUES
+(1,'192.168.1.238',1883,NULL,0,NULL,NULL,1,0,'input/status',0,1);
+/*!40000 ALTER TABLE `mqtt_sub_conf` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
 -- Table structure for table `network`
 --
 
@@ -677,7 +782,7 @@ LOCK TABLES `network` WRITE;
 /*!40000 ALTER TABLE `network` DISABLE KEYS */;
 INSERT INTO `network` VALUES
 (1,0,0,'192.168.2.203','255.255.255.0','192.168.2.1','192.168.2.15','F0:DA:7C:C8:23:16',6,'TLS','CHAP','testing','leapleapleap123','frankpeap','Inactived','clientpassword'),
-(2,0,0,'192.168.1.203','255.255.255.0','192.168.1.1','192.168.1.15','F0:DA:7C:64:EF:20',5,'TTLS','MSCHAPV2','testuser','1234567890',NULL,'Inactived','34567890');
+(2,0,0,'192.168.1.203','255.255.255.0','192.168.1.1','192.168.1.15','12:FD:B4:D3:F6:B4',5,'TTLS','MSCHAPV2','testuser','1234567890',NULL,'Inactived','34567890');
 /*!40000 ALTER TABLE `network` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -748,12 +853,12 @@ CREATE TABLE `output` (
 LOCK TABLES `output` WRITE;
 /*!40000 ALTER TABLE `output` DISABLE KEYS */;
 INSERT INTO `output` VALUES
-(0,0,0,7,'','',1,0,'2026-04-09 19:58:28',19,3,''),
-(1,0,0,7,'','',0,0,'2026-04-10 17:44:13',1,3,''),
-(2,0,0,7,'','',0,0,'2026-04-10 17:44:19',2,3,''),
-(3,0,0,7,'','',0,0,'2026-04-10 17:44:26',3,3,''),
-(4,0,0,7,'','',0,0,'2026-04-10 17:44:33',4,3,''),
-(5,0,0,7,'','',0,0,'2026-04-10 17:44:40',5,3,''),
+(0,0,0,3,'','',1,0,'2026-04-24 19:40:33',0,1,''),
+(1,0,0,7,'','',0,0,'2026-04-24 15:30:56',1,1,''),
+(2,0,0,7,'','',0,0,'2026-04-24 15:31:01',2,1,''),
+(3,0,0,7,'','',0,0,'2026-04-24 15:31:06',3,1,''),
+(4,0,0,7,'','',0,0,'2026-04-24 15:31:12',4,1,''),
+(5,0,0,7,'','',0,0,'2026-04-24 15:31:16',5,1,''),
 (6,0,0,7,'','',0,0,'2026-03-31 02:41:28',6,1,'0.0.0.0'),
 (7,0,0,7,'','',0,0,'2026-03-31 02:41:28',7,1,'0.0.0.0'),
 (8,0,0,7,'','',0,0,'2026-03-31 02:41:28',8,1,'0.0.0.0'),
@@ -797,7 +902,7 @@ CREATE TABLE `pair_io` (
   `port` int(11) DEFAULT NULL,
   `crypto` tinyint(4) DEFAULT NULL,
   `alarm` tinyint(4) DEFAULT NULL,
-  `connection` tinyint(4) DEFAULT NULL
+  `connection` int(10) unsigned NOT NULL DEFAULT 0
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8mb3;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -1239,7 +1344,9 @@ CREATE TABLE `updated` (
   `trap_receiver` tinyint(4) DEFAULT NULL,
   `mqtt_broker` tinyint(4) DEFAULT NULL,
   `mqtt` tinyint(4) DEFAULT NULL,
-  `dds` tinyint(4) DEFAULT NULL
+  `dds` tinyint(4) DEFAULT NULL,
+  `mqtt_pub` tinyint(4) DEFAULT NULL,
+  `mqtt_sub` tinyint(4) DEFAULT NULL
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8mb3;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -1250,7 +1357,7 @@ CREATE TABLE `updated` (
 LOCK TABLES `updated` WRITE;
 /*!40000 ALTER TABLE `updated` DISABLE KEYS */;
 INSERT INTO `updated` VALUES
-(0,0,0,0,0,0,0,0,0,1,1,1,0,1,1,0,1,0,0,0,0,0,NULL,0,0,0,0,0);
+(0,0,0,0,0,0,0,0,0,1,1,1,0,1,1,0,1,0,0,0,0,0,NULL,0,0,0,0,0,0,0);
 /*!40000 ALTER TABLE `updated` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -1320,4 +1427,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-04-20 14:36:14
+-- Dump completed on 2026-04-27  9:46:58

@@ -193,7 +193,7 @@ $dds_publisher_presence = checkCertificates(
         '/etc/ssl/dds/certs/governance_signed.p7s',
         '/etc/ssl/dds/certs/permissions_publisher_signed.p7s'
     ],
-    'DDS Publisher artifacts'
+    'DDS publisher artifacts'
 );
 
 $dds_subscriber_presence = checkCertificates(
@@ -205,7 +205,7 @@ $dds_subscriber_presence = checkCertificates(
         '/etc/ssl/dds/certs/governance_signed.p7s',
         '/etc/ssl/dds/certs/permissions_subscriber_signed.p7s'
     ],
-    'DDS Subscriber artifacts'
+    'DDS subscriber artifacts'
 );
 
 ?>
@@ -251,10 +251,8 @@ $dds_subscriber_presence = checkCertificates(
                     <li><?php echo $wpa_presence_client; ?></li>
                     <li><?php echo $mqtt_publisher_presence; ?></li> 
                     <li><?php echo $mqtt_broker_presence; ?></li>
-                    <!--
                     <li><?php echo $dds_publisher_presence; ?></li>
                     <li><?php echo $dds_subscriber_presence; ?></li>
-                    -->
                 </ul>
             </div>
             
@@ -320,14 +318,13 @@ $dds_subscriber_presence = checkCertificates(
                             </label>
                         </div>
                         <!-- DDS Generate options -->
-                        <!--
                         <div class="col-sm-10">
                             <input type="checkbox" id="dds_pub" name="dds_pub">
                             <label class="form-check-label" for="dds_pub">
                                 DDS Publisher & Subscriber
                             </label>
                         </div>
-                        
+                        <!--
                         <div class="col-sm-10">
                             <input type="checkbox" id="dds_sub" name="dds_sub" >
                             <label class="form-check-label" for="dds_sub">
@@ -397,14 +394,14 @@ $dds_subscriber_presence = checkCertificates(
                             </label>
                         </div>
                         <!-- DDS Upload options -->
-                        <!--
+                        
                         <div class="col-sm-10">
                             <input type="checkbox" id="dds_pub1" name="dds_pub1">
                             <label class="form-check-label" for="dds_pub1">
                                 DDS Publisher & Subscriber
                             </label>
                         </div>
-                        
+                        <!--
                         <div class="col-sm-10">
                             <input type="checkbox" id="dds_sub1" name="dds_sub1">
                             <label class="form-check-label" for="dds_sub1">
@@ -418,7 +415,6 @@ $dds_subscriber_presence = checkCertificates(
                             <ul class="mb-0 mt-2">
                                 <li><strong>Certificate/Key files:</strong> ca.key, ca.crt, server.key, server.crt, client.key, client.crt</li>
                                 <li><strong>PEM files:</strong> ca.pem, client.pem, server.pem</li>
-                                <!--
                                 <li><strong>DDS files (OpenDDS Security):</strong></li>
                                 <ul>
                                     <li>identity_ca_cert.pem</li>
@@ -431,7 +427,6 @@ $dds_subscriber_presence = checkCertificates(
                                     <li>permissions_publisher_signed.p7s</li>
                                     <li>permissions_subscriber_signed.p7s</li>
                                 </ul>
-                                -->
                             </ul>
                             After uploading, the previous files will be replaced.
                             <button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">×</span></button>
@@ -492,14 +487,13 @@ $dds_subscriber_presence = checkCertificates(
                             </label>
                         </div>
                         <!-- DDS Delete options -->
-                        <!--
                         <div class="col-sm-10">
                             <input type="checkbox" id="dds_pub2" name="dds_pub2">
                             <label class="form-check-label" for="dds_pub2">
                                 DDS Publisher & Subscriber
                             </label>
                         </div>
-                        
+                        <!--
                         <div class="col-sm-10">
                             <input type="checkbox" id="dds_sub2" name="dds_sub2">
                             <label class="form-check-label" for="dds_sub2">

@@ -578,7 +578,7 @@ $checked8 = ($enable_off == 1) ? 'checked="checked"' : '';
                                                 🔌 TCP/TLS Protocol selected. <a href="system-pairing.php" target="_blank">Click here for Configuration →</a>
                                             </div>
                                             <div id="msg_protocol_mqtt" class="protocol-message" style="display: none; max-width: 400px;">
-                                                📡 MQTT Protocol selected. <a href="mqtt-pub-sub.php" target="_blank">Click here for Configuration →</a>
+                                                📡 MQTT Protocol selected. <a href="mqtt-sub.php" target="_blank">Click here for Configuration →</a>
                                             </div>
                                             <div id="msg_protocol_dds" class="protocol-message" style="display: none; max-width: 400px;">
                                                 🚀 DDS (Data Distribution Service) selected. <a href="dds-config.php" target="_blank">Click here for Configuration →</a>

@@ -43,9 +43,9 @@ $row = mysqli_fetch_assoc($result);
 $dds_enable = $row['enable'] ?? 0;
 $domain_id = $row['domain_id'] ?? 42;
 $topic = $row['topic'] ?? 'device/relay/1/state';
-$reliability = $row['reliability'] ?? 'RELIABLE';
-$durability = $row['durability'] ?? 'TRANSIENT_LOCAL';
-$deadline = $row['deadline'] ?? 100;
+// $reliability = $row['reliability'] ?? 'RELIABLE';
+// $durability = $row['durability'] ?? 'TRANSIENT_LOCAL';
+// $deadline = $row['deadline'] ?? 100;
 $pub_participant = $row['pub_participant'] ?? 'Publisher1';
 $sub_participant = $row['sub_participant'] ?? 'Subscriber1';
 $pub_publish_rate = $row['pub_publish_rate'] ?? 1;
@@ -105,6 +105,13 @@ $checked = ($dds_enable == 1) ? 'checked="checked"' : '';
 .status-badge.offline {
     background-color: #dc3545;
 }
+.warning-box {
+    background: #fff3cd;
+    border-left: 4px solid #ffc107;
+    padding: 12px;
+    margin: 10px 0;
+    border-radius: 4px;
+}
 </style>
 </head>
 <body class="bg-light">
@@ -131,7 +138,7 @@ $checked = ($dds_enable == 1) ? 'checked="checked"' : '';
                 <li>
                     <strong>Using:</strong> DomainParticipant, Topic, Publisher, Subscriber, and all other QoS settings and entity configurations use DDS defaults (e.g., volatile durability, reliable communication, and automatic resource limits).
                 </li>
-                <li><strong>Transport:</strong> RTPS_UDP (default), RTPS_UDP with RTPS Discovery</li>
+                <li><strong>Transport:</strong> RTPS_UDP (default), RTPS_UDP with Secure</li>
             </ul>
             <button type="button" class="close" data-dismiss="alert" aria-label="Close">
                 <span aria-hidden="true">&times;</span>
@@ -149,7 +156,7 @@ $checked = ($dds_enable == 1) ? 'checked="checked"' : '';
             <div class="card-body">
                 <form action="_assets/admin/admin-dds.php" method="post">
                     
-                    <!-- Enable -->
+                    <!-- Enable Toggle - KEPT VISIBLE -->
                     <div class="form-group row mb-3">
                         <div class="col-sm-2"></div>
                         <div class="col-sm-10">
@@ -160,8 +167,8 @@ $checked = ($dds_enable == 1) ? 'checked="checked"' : '';
                         </div>
                     </div>
 
-                    <div id="ddsConfig" style="display: <?php echo ($dds_enable ? 'block' : 'none'); ?>;">
-
+                    <!-- All config fields are always visible and can be submitted regardless of checkbox state -->
+                    <div id="ddsConfig">
                         <!-- Core Settings -->
                         <div class="mb-3">
                             <div class="card-header bg-white font-weight-bold">Core Settings</div>
@@ -191,18 +198,21 @@ $checked = ($dds_enable == 1) ? 'checked="checked"' : '';
                                         <input type="text" class="form-control" name="pub_participant" value="<?php echo htmlspecialchars($pub_participant); ?>">
                                     </div>
                                 </div>
+                               
                                 <div class="form-group row">
                                     <label class="col-sm-2 col-form-label">Subscriber Name:</label>
                                     <div class="col-sm-10">
                                         <input type="text" class="form-control" name="sub_participant" value="<?php echo htmlspecialchars($sub_participant); ?>">
                                     </div>
                                 </div>
+                                <!--
                                 <div class="form-group row">
                                     <label class="col-sm-2 col-form-label">Publish Rate (Hz):</label>
                                     <div class="col-sm-10">
                                         <input type="number" class="form-control" name="pub_publish_rate" value="<?php echo $pub_publish_rate; ?>">
                                     </div>
                                 </div>
+                                -->
                             </div>
                         </div>
 
@@ -214,8 +224,8 @@ $checked = ($dds_enable == 1) ? 'checked="checked"' : '';
                                     <label class="col-sm-2 col-form-label">Protocol:</label>
                                     <div class="col-sm-10">
                                         <select class="form-control default_select" id="transport" name="transport">
-                                            <option value="RTPS_UDP" <?php echo selected('RTPS_UDP', $transport); ?>>RTPS_UDP (default)</option>
-                                            <option value="RTPS_UDP_DISCOVERY" <?php echo selected('RTPS_UDP_DISCOVERY', $transport); ?>>RTPS_UDP with RTPS Discovery</option>
+                                            <option value="RTPS_UDP" <?php echo selected('RTPS_UDP', $transport); ?>>RTPS_UDP</option>
+                                            <option value="RTPS_SECURE" <?php echo selected('RTPS_SECURE', $transport); ?>>RTPS_SECURE</option>
                                         </select>
                                     </div>
                                 </div>
@@ -226,12 +236,23 @@ $checked = ($dds_enable == 1) ? 'checked="checked"' : '';
                             <button type="submit" name="submit" class="btn btn-primary btn-lg">Save Configuration</button>
                         </div>
                         
-                        <!-- SECURITY SECTION - COMMENTED OUT DUE TO OpenSSL/OpenDDS COMPATIBILITY ISSUES -->
-                        <!-- 
+                        <!-- SECURITY SECTION -->
                         <div id="securitySection" style="display: <?php echo ($transport == 'RTPS_SECURE') ? 'block' : 'none'; ?>;">
                             <div class="mb-3">
                                 <div class="card-header bg-white font-weight-bold">DDS Security Certificates</div>
                                 <div class="card-body">
+                                    <!-- IMPORTANT WARNING MESSAGE -->
+                                    <div class="alert alert-warning warning-box">
+                                        <strong><i class="fas fa-exclamation-triangle"></i> IMPORTANT:</strong>
+                                        <p class="mt-2 mb-0">
+                                            When RTPS_SECURE is selected, please ensure the following requirements are met:
+                                        </p>
+                                        <ul class="mt-2 mb-0">
+                                            <li><strong>Upload the certificates first</strong> or set the default certificates before enabling RTPS_SECURE</li>
+                                            <li><strong>Each participant (publisher and subscriber) requires its own unique set of certificates</strong></li>
+                                        </ul>
+                                    </div>
+                                    
                                     <div class="alert alert-info">
                                         <strong><i class="fas fa-shield-alt"></i> DDS Security Certificates</strong><br>
                                 
@@ -250,30 +271,24 @@ $checked = ($dds_enable == 1) ? 'checked="checked"' : '';
                                             <li><strong>publisher_part_private_key.pem</strong> - Publisher private key</li>
                                             <li><strong>permissions_publisher_signed.p7s</strong> - Publisher permissions file</li>
                                         </ul>
-                                
+                                        
                                         <p><strong>Subscriber Certificates:</strong></p>
                                         <ul>
-                                            <li><strong>subscriber_part_cert.pem</strong> - Subscriber identity certificate</li>
+                                            <li><subscriber_part_cert.pem</subscriber_part_cert.pem> - Subscriber identity certificate</li>
                                             <li><strong>subscriber_part_private_key.pem</strong> - Subscriber private key</li>
                                             <li><strong>permissions_subscriber_signed.p7s</strong> - Subscriber permissions file</li>
                                         </ul>
+                                        
                                 
                                         <p><strong>Common Security Files:</strong></p>
                                         <ul>
                                             <li><strong>governance_signed.p7s</strong> - Governance rules</li>
                                         </ul>
                                 
-                                        <div class="alert alert-warning mt-2">
-                                            <strong><i class="fas fa-exclamation-triangle"></i> Important:</strong><br>
-                                            Each DDS participant (Publisher and Subscriber) must use its own unique identity certificate and private key.
-                                            Do NOT reuse identity certificates between participants.
-                                        </div>
-                                
-                                        <hr>
-                                
                                         <p>
-                                            <strong>Default Certificates:</strong><br>
+                                            <strong>Default Certificates: </strong>
                                             The system supports a <strong>Self-signed Certificate Generate</strong> feature, which can create a complete set of default certificates. 
+                                            The default certificates generated are bound with domain ID, publisher name, and subscriber name to guarantee uniqueness. 
                                             Users may use these self-signed certificates or replace them with custom certificates as required.
                                         </p>
                                 
@@ -292,7 +307,6 @@ $checked = ($dds_enable == 1) ? 'checked="checked"' : '';
                                 </div>
                             </div>
                         </div>
-                        -->
                     </div>
                 </form>
             </div>
@@ -303,28 +317,25 @@ $checked = ($dds_enable == 1) ? 'checked="checked"' : '';
 <script>
 const enableCheckbox = document.getElementById('dds_enable');
 const configDiv = document.getElementById('ddsConfig');
-// Security section JavaScript is commented out since the section is disabled
-// const transportSelect = document.getElementById('transport');
-// const securitySection = document.getElementById('securitySection');
+const transportSelect = document.getElementById('transport');
+const securitySection = document.getElementById('securitySection');
 
-// Toggle DDS config visibility
-enableCheckbox.addEventListener('change', () => {
-    configDiv.style.display = enableCheckbox.checked ? 'block' : 'none';
-});
+// All config fields remain visible regardless of checkbox state
+// No hiding/showing based on enable checkbox
 
-// Security section update function - disabled
-// function updateSecuritySection() {
-//     if (transportSelect.value === 'RTPS_SECURE') {
-//         securitySection.style.display = 'block';
-//     } else {
-//         securitySection.style.display = 'none';
-//     }
-// }
+// Security section update function based on transport selection
+function updateSecuritySection() {
+    if (transportSelect.value === 'RTPS_SECURE') {
+        securitySection.style.display = 'block';
+    } else {
+        securitySection.style.display = 'none';
+    }
+}
 
-// transportSelect.addEventListener('change', updateSecuritySection);
+transportSelect.addEventListener('change', updateSecuritySection);
 
-// Initial updates - security section disabled
-// updateSecuritySection();
+// Initial update
+updateSecuritySection();
 </script>
 
 <?php $con->close(); ?>

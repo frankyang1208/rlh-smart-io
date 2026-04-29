@@ -185,6 +185,12 @@ else if ($page == '/mqtt-pub-sub.php') {
 else if ($page == '/dds-config.php') {
     $current_page = 50;
 }
+else if ($page == '/mqtt-pub.php') {
+    $current_page = 51;
+}
+else if ($page == '/mqtt-sub.php') {
+    $current_page = 52;
+}
 ?>
 
 <div id="accordion" class="sidebar sidebar-dark bg-dark">
@@ -304,7 +310,7 @@ else if ($page == '/dds-config.php') {
                     </a>
                     <ul id="mapping_config" class="list-unstyled collapse
                         <?php
-                            if (in_array($current_page, [25, 49, 50])) {
+                            if (in_array($current_page, [25, 50, 52])) {
                                 echo 'show'; // Keep Network sub-menu open
                             }
                         ?>
@@ -318,9 +324,9 @@ else if ($page == '/dds-config.php') {
                             ?>
                         </a></li>
                     
-                        <li><a href="mqtt-pub-sub.php">&nbsp;&nbsp;&nbsp;- MQTT
+                        <li><a href="mqtt-sub.php">&nbsp;&nbsp;&nbsp;- MQTT Subscriber
                             <?php
-                                if ($current_page == 49) {
+                                if ($current_page == 52) {
                                     echo ' <i class="fa fa-fw fa-check"></i>';
                                 }
                             ?>
@@ -459,23 +465,14 @@ else if ($page == '/dds-config.php') {
                     ?>
                     </a>
                 </li>
-                <li><a href="mqtt-broker.php"><i class="fa fa-fw fa-project-diagram"></i> MQTT Broker
-                    <?php
-                        if ($current_page == 48) {
-                            echo ' <i class="fa fa-fw fa-check"></i>';}
-                    ?>
-                    </a>
-                </li>
-                
                 <!-- MQTT Collapsible Section Start -->
-                <!--
                 <li>
                     <a href="#mqtt_config" data-toggle="collapse">
                         <i class="fa fa-fw fa-project-diagram"></i> MQTT
                     </a>
                     <ul id="mqtt_config" class="list-unstyled collapse
                         <?php
-                            if (in_array($current_page, [48, 49])) {
+                            if (in_array($current_page, [48, 51])) {
                                 echo 'show'; // keep MQTT sub-menu open
                             }
                         ?>
@@ -488,16 +485,15 @@ else if ($page == '/dds-config.php') {
                             ?>
                         </a></li>
                 
-                        <li><a href="mqtt-pub-sub.php"> &nbsp;&nbsp;&nbsp;- Pub & Sub
+                        <li><a href="mqtt-pub.php"> &nbsp;&nbsp;&nbsp;- Publisher
                             <?php
-                                if ($current_page == 49) {
+                                if ($current_page == 51) {
                                     echo ' <i class="fa fa-fw fa-check"></i>';
                                 }
                             ?>
                         </a></li>
                     </ul>
                 </li>
-                -->
                 
                 <li>
                     <a href="#snmp_config" data-toggle="collapse">

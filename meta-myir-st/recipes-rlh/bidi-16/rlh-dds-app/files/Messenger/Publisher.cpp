@@ -73,7 +73,11 @@
 #define MAX_OUTPUT 12
 #define MAX_INPUT_OUTPUT 24
 
-#define SECURITY_CERTS_PATH "/etc/ssl/dds/certs/publisher/"
+// Comment out ACE_DEBUG - uncomment the following line to disable
+#ifdef ACE_DEBUG
+#undef ACE_DEBUG
+#endif
+#define ACE_DEBUG(x) ((void)0)
 
 // DDS Security artifact file locations
 // const char auth_ca_file[] = "file:identity_ca_cert.pem";
@@ -83,24 +87,50 @@
 // const char governance_file[] = "file:governance_signed.p7s";
 // const char permissions_file[] = "file:permissions_01_signed.p7s";
 
-// const char auth_ca_file[] = "file:///etc/ssl/dds/certs/identity_ca_cert.pem";
-// const char perm_ca_file[] = "file:///etc/ssl/dds/certs/permissions_ca_cert.pem";
-// const char id_cert_file[] = "file:///etc/ssl/dds/certs/publisher_part_cert.pem";
-// const char id_key_file[] = "file:///etc/ssl/dds/certs/publisher_part_private_key.pem";
-// const char governance_file[] = "file:///etc/ssl/dds/certs/governance_signed.p7s";
-// const char permissions_file[] = "file:///etc/ssl/dds/certs/permissions_publisher_signed.p7s";
-// 
-// // DDS Security property names
-// const char DDSSEC_PROP_IDENTITY_CA[] = "dds.sec.auth.identity_ca";
-// const char DDSSEC_PROP_IDENTITY_CERT[] = "dds.sec.auth.identity_certificate";
-// const char DDSSEC_PROP_IDENTITY_PRIVKEY[] = "dds.sec.auth.private_key";
-// const char DDSSEC_PROP_PERM_CA[] = "dds.sec.access.permissions_ca";
-// const char DDSSEC_PROP_PERM_GOV_DOC[] = "dds.sec.access.governance";
-// const char DDSSEC_PROP_PERM_DOC[] = "dds.sec.access.permissions";
+const char auth_ca_file[] = "file:///etc/ssl/dds/certs/identity_ca_cert.pem";
+const char perm_ca_file[] = "file:///etc/ssl/dds/certs/permissions_ca_cert.pem";
+const char id_cert_file[] = "file:///etc/ssl/dds/certs/publisher_part_cert.pem";
+const char id_key_file[] = "file:///etc/ssl/dds/certs/publisher_part_private_key.pem";
+const char governance_file[] = "file:///etc/ssl/dds/certs/governance_signed.p7s";
+const char permissions_file[] = "file:///etc/ssl/dds/certs/permissions_publisher_signed.p7s";
+
+// DDS Security property names
+const char DDSSEC_PROP_IDENTITY_CA[] = "dds.sec.auth.identity_ca";
+const char DDSSEC_PROP_IDENTITY_CERT[] = "dds.sec.auth.identity_certificate";
+const char DDSSEC_PROP_IDENTITY_PRIVKEY[] = "dds.sec.auth.private_key";
+const char DDSSEC_PROP_PERM_CA[] = "dds.sec.access.permissions_ca";
+const char DDSSEC_PROP_PERM_GOV_DOC[] = "dds.sec.access.governance";
+const char DDSSEC_PROP_PERM_DOC[] = "dds.sec.access.permissions";
 
 using OpenDDS::DCPS::String;
 
-// SecurityConfig structure
+/**
+ * @brief DDS Security configuration structure
+ *
+ * This structure defines all parameters required to enable and configure
+ * DDS Security (RTPS_SECURE mode), including identity, authentication,
+ * and access control policies.
+ *
+ * Security model:
+ * - Identity (authentication): certificate-based identity verification
+ * - Permissions: governs read/write access control
+ * - Governance: defines overall security policy for the DDS domain
+ *
+ * Fields:
+ *
+ * - enable              : Enables/disables DDS security features
+ * - secure_port_start   : Starting port range for secure RTPS communication
+ *
+ * Certificate / identity files:
+ * - auth_ca_file        : CA certificate used to validate identity chain
+ * - id_cert_file        : Participant identity certificate
+ * - id_key_file         : Private key corresponding to identity certificate
+ *
+ * Permission enforcement:
+ * - perm_ca_file        : CA certificate used for permissions validation
+ * - governance_file     : Governance document defining security rules
+ * - permissions_file    : Permissions document defining access rights
+ */
 struct SecurityConfig
 {
     bool enable;
@@ -114,6 +144,7 @@ struct SecurityConfig
 };
 
 // DiscoveryConfig structure for RTPS discovery
+#if 0
 struct DiscoveryConfig
 {
     bool use_rtps_discovery;
@@ -121,9 +152,47 @@ struct DiscoveryConfig
     std::string peer_addresses;  // Comma-separated list of peer addresses
     int resend_period;           // Discovery resend period in seconds
 };
+#endif
 
-
-// DDSConfig structure
+/**
+ * @brief DDS runtime configuration structure
+ *
+ * This structure holds all runtime parameters used to configure and control
+ * a DDS publisher instance, including communication settings, transport mode,
+ * input mapping, and optional security/discovery features.
+ *
+ * Key components:
+ *
+ * - General control:
+ *   - id           : Database configuration ID
+ *   - enable       : Enables/disables DDS publisher runtime
+ *   - domain_id    : DDS domain identifier
+ *
+ * - Topic & QoS configuration:
+ *   - topic        : DDS topic name
+ *   - data_type    : DDS message type name
+ *   - reliability  : Reliability QoS policy (e.g., RELIABLE / BEST_EFFORT)
+ *   - durability   : Durability QoS policy
+ *   - deadline     : Deadline QoS value (if used)
+ *
+ * - Publisher settings:
+ *   - pub_participant       : DDS participant name
+ *   - pub_default_payload   : Default payload content
+ *   - pub_publish_rate      : Publish frequency in Hz
+ *
+ * - Transport:
+ *   - transport : DDS transport type (e.g., RTPS_UDP, RTPS_SECURE)
+ *
+ * - GPIO / Input mapping:
+ *   - invert[MAX_INPUT_PORT] : Per-input inversion flags
+ *   - mapping_mask           : Bitmask defining active input-output mapping
+ *
+ * - Security:
+ *   - security : DDS security configuration (certificates, permissions, etc.)
+ *
+ * - Discovery:
+ *   - discovery : DDS discovery configuration (RTPS behavior, multicast settings, etc.)
+ */
 struct DDSConfig
 {
     int id;
@@ -141,7 +210,9 @@ struct DDSConfig
     int invert[MAX_INPUT_PORT];
     uint32_t mapping_mask;
     SecurityConfig security;
+#if 0    
     DiscoveryConfig discovery;  // Add discovery config
+#endif    
 };
 
 const char *gpio_ports[MAX_INPUT_PORT] = {
@@ -186,6 +257,30 @@ int gpio_get_level(const char *port, char *level)
     return ret;
 }
 
+/**
+ * @brief Read GPIO input states and convert to bitmask
+ *
+ * This function reads the hardware GPIO levels for all configured input ports
+ * and converts them into a 32-bit bitmask representation.
+ *
+ * Behavior:
+ * 1. Iterates through all input ports (MAX_INPUT_PORT)
+ * 2. Reads GPIO level using gpio_get_level()
+ * 3. Applies inversion logic from configuration:
+ *    - If invert[i] == 0: normal mapping
+ *    - If invert[i] == 1: inverted logic
+ * 4. Sets or clears corresponding bit in the returned bitmask
+ *
+ * Bitmask format:
+ * - Bit i = 1 → input i is considered ACTIVE
+ * - Bit i = 0 → input i is considered INACTIVE
+ *
+ * Error handling:
+ * - If GPIO read fails (ret < 0), that input is skipped
+ *
+ * @param config Reference to DDSConfig containing invert settings
+ * @return uint32_t Bitmask representing current input states
+ */
 uint32_t get_input_status(const DDSConfig &config)
 {
     int i;
@@ -236,7 +331,27 @@ bool file_exists(const std::string& path)
     return f.good();
 }
 
-// Add a function to reload input configuration
+/**
+ * @brief Reload GPIO/input mapping configuration from database
+ *
+ * This function refreshes runtime input configuration from the MySQL table `input`.
+ * It updates per-input settings used by the DDS publisher for state mapping.
+ *
+ * Behavior:
+ * 1. Clears existing `mapping_mask`
+ * 2. Queries up to MAX_INPUT_PORT rows from `input` table
+ * 3. For each row:
+ *    - Loads inversion flag (invert[i])
+ *    - Loads pairing flag and updates mapping_mask bitset
+ * 4. Logs updated configuration for debugging purposes
+ *
+ * Database fields mapping:
+ * - row[0] : invert flag (0/1)
+ * - row[1] : pair flag (0/1) indicating input-output mapping
+ *
+ * @param config Reference to DDSConfig structure to update
+ * @param conn   Active MySQL connection handle (must already be connected)
+ */
 void reloadInputConfig(DDSConfig &config, MYSQL *conn)
 {
     // Clear current mapping_mask before rebuilding
@@ -269,35 +384,37 @@ void reloadInputConfig(DDSConfig &config, MYSQL *conn)
     }
 }
 
-// Function to reload configuration periodically (runs in separate thread)
-void configReloadThread(DDSConfig &config, bool &running)
-{
-    ACE_DEBUG((LM_DEBUG, "Configuration reload thread started (every 10 seconds)\n"));
-    
-    while (running) {
-        ACE_OS::sleep(ACE_Time_Value(10, 0)); // Sleep for 10 seconds
-        
-        MYSQL *conn = mysql_init(nullptr);
-        if (!conn) {
-            ACE_ERROR((LM_ERROR, "mysql_init() failed for config reload\n"));
-            continue;
-        }
-        
-        if (!mysql_real_connect(conn, "localhost", "root", "rlh@admin", "smart_db", 3306, nullptr, 0)) {
-            ACE_ERROR((LM_ERROR, "mysql_real_connect() failed for config reload: %s\n", mysql_error(conn)));
-            mysql_close(conn);
-            continue;
-        }
-        
-        // Reload input configuration
-        reloadInputConfig(config, conn);
-        
-        mysql_close(conn);
-    }
-}
-
-
-
+/**
+ * @brief Load DDS runtime configuration from MySQL database
+ *
+ * This function connects to the local MySQL database and retrieves the
+ * active DDS configuration from the `dds_config` table.
+ *
+ * It performs the following steps:
+ * 1. Initialize MySQL connection
+ * 2. Connect to database (smart_db)
+ * 3. Query enabled DDS configuration (enable = 1)
+ * 4. Parse result row into DDSConfig structure
+ * 5. Apply default values if fields are NULL or missing
+ * 6. Load additional input configuration via reloadInputConfig()
+ * 7. Clean up MySQL resources
+ *
+ * Database fields mapping:
+ * - row[0]  : id
+ * - row[1]  : enable flag
+ * - row[2]  : domain_id
+ * - row[3]  : topic name
+ * - row[8]  : publisher participant name
+ * - row[11] : publish rate (currently overridden to 2 Hz)
+ * - row[12] : transport type (RTPS_UDP / RTPS_SECURE / etc.)
+ *
+ * Error handling:
+ * - On any MySQL failure, returns config.enable = false
+ * - Logs errors using ACE_ERROR / ACE_DEBUG
+ *
+ * @return DDSConfig Fully populated configuration structure
+ *                  (or disabled config if DB access fails)
+ */
 DDSConfig loadConfigFromDB()
 {
     DDSConfig config{};
@@ -336,19 +453,20 @@ DDSConfig loadConfigFromDB()
         config.domain_id = atoi(row[2]);
         config.topic = row[3] ? row[3] : "default_topic";
         config.pub_participant = row[8] ? row[8] : "PublisherParticipant";
-        config.pub_publish_rate = atoi(row[11]);
+        //config.pub_publish_rate = atoi(row[11]);
+        config.pub_publish_rate = 2; //atoi(row[11]);
         config.transport = row[12] ? row[12] : "RTPS_UDP";
         // Configure discovery based on transport type
-        if (config.transport == "RTPS_UDP_DISCOVERY") {
-            config.discovery.use_rtps_discovery = true;
-            config.discovery.disable_multicast = false;  // Can be configured
-            config.discovery.resend_period = 2;          // Default 2 seconds
-            ACE_DEBUG((LM_DEBUG, "RTPS_UDP with RTPS Discovery enabled\n"));
-        } else {
-            config.discovery.use_rtps_discovery = true;  // DEFAULT_RTPS also uses RTPS discovery
-            config.discovery.disable_multicast = false;
-            config.discovery.resend_period = 2;
-        }
+        //if (config.transport == "RTPS_UDP_DISCOVERY") {
+        //    config.discovery.use_rtps_discovery = true;
+        //    config.discovery.disable_multicast = false;  // Can be configured
+        //    config.discovery.resend_period = 2;          // Default 2 seconds
+        //    ACE_DEBUG((LM_DEBUG, "RTPS_UDP with RTPS Discovery enabled\n"));
+        //} else {
+        //    config.discovery.use_rtps_discovery = true;  // DEFAULT_RTPS also uses RTPS discovery
+        //    config.discovery.disable_multicast = false;
+        //    config.discovery.resend_period = 2;
+        //}
         
     }
     else {
@@ -359,32 +477,45 @@ DDSConfig loadConfigFromDB()
     mysql_free_result(result);
     
     reloadInputConfig(config, conn);
-    // Load input configuration
-    //reloadInputConfig(config, conn);
-    //
-    //config.mapping_mask = 0;
-    //
-    //if (mysql_query(conn, "SELECT invert, pair FROM input LIMIT 12;") == 0) {
-    //    result = mysql_store_result(conn);
-    //    if (result) {
-    //        int i = 0;
-    //        while ((row = mysql_fetch_row(result))) {
-    //            config.invert[i] = (row[0] != NULL) ? atoi(row[0]) : 0;
-    //            if (row[1] != NULL && atoi(row[1]) == 1) {
-    //                set_bit(&config.mapping_mask, i);
-    //            }
-    //            i++;
-    //            if (i > 11) break;
-    //        }
-    //        mysql_free_result(result);
-    //    }
-    //}
-    //
     
     mysql_close(conn);
     return config;
 }
 
+/**
+ * @brief DDS Publisher main entry point (ACE_TMAIN)
+ *
+ * This application implements a DDS-based publisher with optional RTPS security,
+ * dynamic configuration loading from a database, and high-frequency state publishing.
+ *
+ * Key responsibilities:
+ * 1. Load runtime configuration from database (enable/disable, topic, rates, etc.)
+ * 2. Initialize DDS DomainParticipant and configure QoS
+ * 3. Optionally enable DDS Security (RTPS_SECURE mode with certificates)
+ * 4. Create Topic, Publisher, and DataWriter for message publishing
+ * 5. Wait for subscriber discovery before publishing
+ * 6. Continuously:
+ *    - Poll GPIO/input status every 5ms
+ *    - Reload configuration every 10 seconds
+ *    - Publish data:
+ *        - Immediately on state change
+ *        - Periodically based on configured rate
+ *        - Heartbeat every 10 seconds
+ *
+ * Security:
+ * - Supports RTPS_SECURE mode using identity and governance/permissions files
+ * - Falls back to RTPS_UDP if security initialization fails
+ *
+ * Timing model:
+ * - GPIO scan: 5ms
+ * - Config reload: 10s
+ * - Publish rate: configurable (Hz)
+ * - Heartbeat: 10s
+ *
+ * @param argc Command-line argument count
+ * @param argv Command-line arguments
+ * @return int Exit status (0 = success, non-zero = error)
+ */
 int ACE_TMAIN(int argc, ACE_TCHAR* argv[])
 {
     static uint32_t pre_port_status = 0;
@@ -398,9 +529,9 @@ int ACE_TMAIN(int argc, ACE_TCHAR* argv[])
             return 0;
         }
         
-        //if (config.transport == "RTPS_SECURE")
-        //    TheServiceParticipant->set_security(true);
-        //}
+        if (config.transport == "RTPS_SECURE") {
+            TheServiceParticipant->set_security(true);
+        }
         
         // ===== STEP 2: Initialize DomainParticipantFactory =====
         DDS::DomainParticipantFactory_var dpf = TheParticipantFactoryWithArgs(argc, argv);
@@ -413,37 +544,37 @@ int ACE_TMAIN(int argc, ACE_TCHAR* argv[])
         
         // ===== STEP 3: Check if security should be used =====
         // ===== DDS Security Configuration via Property Qos Policy ====
-        //if (config.transport == "RTPS_SECURE") {
-        //    config.security.enable = true;
-        //    //Enable OpenDDS security-features, which can be done two ways:
-        //    //Via API: TheServiceParticipant->set_security(true); or
-        //    //Via config file: setting DCPSSecurity to 1.
-        //    
-        //    if (TheServiceParticipant->get_security()) {
-        //        append(properties, DDSSEC_PROP_IDENTITY_CA, auth_ca_file);
-        //        append(properties, DDSSEC_PROP_IDENTITY_CERT, id_cert_file);
-        //        append(properties, DDSSEC_PROP_IDENTITY_PRIVKEY, id_key_file);
-        //        append(properties, DDSSEC_PROP_PERM_CA, perm_ca_file);
-        //        //append(properties, DDSSEC_PROP_PERM_CA, auth_ca_file);
-        //        append(properties, DDSSEC_PROP_PERM_GOV_DOC, governance_file);
-        //        append(properties, DDSSEC_PROP_PERM_DOC, permissions_file);
-        //        ACE_DEBUG((LM_DEBUG, "RTPS_SECURE transport configured with security (confirmed)\n"));
-        //    } 
-        //    else {
-        //        ACE_DEBUG((LM_WARNING, "WARNING: Security requested but not available, falling back to RTPS_UDP\n"));
-        //        config.transport = "RTPS_UDP";
-        //        config.security.enable = false;
-        //    }
-        //}
+        if (config.transport == "RTPS_SECURE") {
+            config.security.enable = true;
+            //Enable OpenDDS security-features, which can be done two ways:
+            //Via API: TheServiceParticipant->set_security(true); or
+            //Via config file: setting DCPSSecurity to 1.
+            
+            if (TheServiceParticipant->get_security()) {
+                append(properties, DDSSEC_PROP_IDENTITY_CA, auth_ca_file);
+                append(properties, DDSSEC_PROP_IDENTITY_CERT, id_cert_file);
+                append(properties, DDSSEC_PROP_IDENTITY_PRIVKEY, id_key_file);
+                append(properties, DDSSEC_PROP_PERM_CA, perm_ca_file);
+                //append(properties, DDSSEC_PROP_PERM_CA, auth_ca_file);
+                append(properties, DDSSEC_PROP_PERM_GOV_DOC, governance_file);
+                append(properties, DDSSEC_PROP_PERM_DOC, permissions_file);
+                ACE_DEBUG((LM_DEBUG, "RTPS_SECURE transport configured with security (confirmed)\n"));
+            } 
+            else {
+                ACE_DEBUG((LM_WARNING, "WARNING: Security requested but not available, falling back to RTPS_UDP\n"));
+                config.transport = "RTPS_UDP";
+                config.security.enable = false;
+            }
+        }
         
         properties.length(properties.length() + 1);
         properties[properties.length() - 1].name = CORBA::string_dup("dds.participant.name");
         properties[properties.length() - 1].value = CORBA::string_dup(config.pub_participant.c_str());
         properties[properties.length() - 1].propagate = true;
         
-        // ACE_DEBUG((LM_DEBUG, "AUTH CA: %s\n", auth_ca_file));
-        // ACE_DEBUG((LM_DEBUG, "GOV FILE: %s\n", governance_file));
-        // ACE_DEBUG((LM_DEBUG, "PERM FILE: %s\n", permissions_file));
+        ACE_DEBUG((LM_DEBUG, "AUTH CA: %s\n", auth_ca_file));
+        ACE_DEBUG((LM_DEBUG, "GOV FILE: %s\n", governance_file));
+        ACE_DEBUG((LM_DEBUG, "PERM FILE: %s\n", permissions_file));
         
         // Create DomainParticipant
         DDS::DomainParticipant_var participant = dpf->create_participant(

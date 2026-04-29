@@ -66,16 +66,15 @@ if (isset($_POST['submit'])) {
     // Transport - Updated options
     // =========================
     // Transport - Single option
-    $transport = 'RTPS_UDP';  // Always use RTPS_UDP
     $transport = mysqli_real_escape_string($con, $transport);
-    //$transport = $_POST['transport'] ?? 'RTPS_UDP';
-    //$valid_transport = ['RTPS_UDP', 'RTPS_UDP_DISCOVERY'];  // Removed RTPS_SECURE, added RTPS_UDP_DISCOVERY
-    //if (!in_array($transport, $valid_transport)) {
-    //    $transport = 'RTPS_UDP';
-    //    $default_used = 1;
-    //}
+    $transport = $_POST['transport'] ?? 'RTPS_UDP';
+    $valid_transport = ['RTPS_UDP', 'RTPS_SECURE'];  // Removed RTPS_SECURE, added RTPS_UDP_DISCOVERY
+    if (!in_array($transport, $valid_transport)) {
+        $transport = 'RTPS_UDP';
+        $default_used = 1;
+    }
     //
-    //$transport = mysqli_real_escape_string($con, $transport);
+    $transport = mysqli_real_escape_string($con, $transport);
     
     // Note: Certificate files are now managed in the Certificate Management page
     // The DDS configuration only stores basic settings
@@ -104,8 +103,8 @@ if (isset($_POST['submit'])) {
         mysqli_query($con, "UPDATE updated SET dds = 1");
         
         // Updated success messages for new transport options
-        if ($transport === 'RTPS_UDP_DISCOVERY') {
-            $_SESSION['success_message_dds'] = "DDS config updated with RTPS_UDP + RTPS Discovery transport.";
+        if ($transport === 'RTPS_SECURE') {
+            $_SESSION['success_message_dds'] = "DDS config updated with RTPS_UDP Secure.";
         } else {
             $_SESSION['success_message_dds'] = $default_used
                 ? "DDS config updated (defaults applied)."

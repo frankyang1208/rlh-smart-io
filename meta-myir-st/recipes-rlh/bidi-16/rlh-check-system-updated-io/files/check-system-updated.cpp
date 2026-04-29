@@ -107,6 +107,8 @@ void        config_wpa_supplicant(bool *connected);
 void        config_mac_address(void);
 void        config_self_certs(void);
 void        config_upload_certs(void);
+void        config_mqtt_subscriber(void);
+void        config_mqtt_publisher(void);
 void        get_ip_and_netmask(const char *interface, char *ip, char *netmask);
 int         get_mac(char *mac, int len_limit, char* inf);
 void        get_default_gateway(char *gateway);
@@ -1822,11 +1824,10 @@ void config_mqtt_pub_sub(void)
     
     int enable_mqtt = 0;
     mysql_init(&mysql);  //Before connect mysql, initialize the handler first
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", "smart_db", 3306, NULL,   0))
     {
         return;
     }
-    mysql_query(&mysql, "use smart_db;"); 
     if (mysql_query(&mysql, "select enable from mqtt_conf;") != 0)  //sucess return 0
     {
         return;
@@ -1849,39 +1850,140 @@ void config_mqtt_pub_sub(void)
 }
 
 /**
- * @brief Configure DDS (Data Distribution Service) transport based on database settings
+ * @brief Enable or disable the MQTT publisher service based on database configuration.
+ *
+ * This function reads the MQTT publisher enable flag from the MySQL
+ * database (table: mqtt_sub_conf) and controls the corresponding
+ * systemd service accordingly.
+ *
+ * The function performs the following actions:
+ *   - Connects to the local MySQL database and retrieves the
+ *     `enable` field from the mqtt_sub_conf table.
+ *   - Restarts the MQTT publisher service if the feature is enabled.
+ *   - Stops the MQTT publisher service if the feature is disabled.
+ *
+ * @note
+ *        This function executes shell commands and requires
+ *        administrative privileges. Errors during database access
+ *        or service control are handled on a best-effort basis.
+ */
+void config_mqtt_publisher(void)
+{
+    MYSQL     mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+    
+    int enable_mqtt_pub = 0;
+    mysql_init(&mysql);  //Before connect mysql, initialize the handler first
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
+    {
+        return;
+    }
+    mysql_query(&mysql, "use smart_db;"); 
+    if (mysql_query(&mysql, "select enable from mqtt_pub_conf;") != 0)  //sucess return 0
+    {
+        return;
+    }
+    
+    res = mysql_store_result(&mysql);
+    row = mysql_fetch_row(res);
+    if (row[0] != NULL)
+       enable_mqtt_pub = atoi(row[0]);
+    else 
+       enable_mqtt_pub = 0;
+    mysql_free_result(res);
+    mysql_close(&mysql);  //close mysql connection
+    if (enable_mqtt_pub == 1) {
+        exe_shell_cmd("systemctl restart rlh-mqtt-publisher.service"); 
+    }
+    else {
+        exe_shell_cmd("systemctl stop rlh-mqtt-publisher.service");     
+    }
+}
+
+/**
+ * @brief Enable or disable the MQTT subscriber service based on database configuration.
+ *
+ * This function reads the MQTT subscriber enable flag from the MySQL
+ * database (table: mqtt_sub_conf) and controls the corresponding
+ * systemd service accordingly.
+ *
+ * The function performs the following actions:
+ *   - Connects to the local MySQL database and retrieves the
+ *     `enable` field from the mqtt_sub_conf table.
+ *   - Restarts the MQTT subscriber service if the feature is enabled.
+ *   - Stops the MQTT subscriber service if the feature is disabled.
+ *
+ * @note
+ *        This function executes shell commands and requires
+ *        administrative privileges. Errors during database access
+ *        or service control are handled on a best-effort basis.
+ */
+void config_mqtt_subscriber(void)
+{
+    MYSQL     mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+    
+    int enable_mqtt_sub = 0;
+    
+    mysql_init(&mysql);  //Before connect mysql, initialize the handler first
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
+    {
+        return;
+    }
+    mysql_query(&mysql, "use smart_db;"); 
+    if (mysql_query(&mysql, "select enable from mqtt_sub_conf;") != 0)  //sucess return 0
+    {
+        return;
+    }
+    
+    res = mysql_store_result(&mysql);
+    row = mysql_fetch_row(res);
+    if (row[0] != NULL)
+       enable_mqtt_sub = atoi(row[0]);
+    else 
+       enable_mqtt_sub = 0;
+    mysql_free_result(res);
+    mysql_query(&mysql, "TRUNCATE TABLE mqtt_publisher_status;");
+    mysql_close(&mysql);  //close mysql connection
+    if (enable_mqtt_sub == 1) {
+        exe_shell_cmd("systemctl restart rlh-mqtt-subcriber.service");    
+    }
+    else {
+        exe_shell_cmd("systemctl stop rlh-mqtt-subcriber.service");     
+    }
+}
+
+/**
+ * @brief Configure DDS (Data Distribution Service) based on database enable flag
  * 
- * This function reads DDS configuration from the MySQL database table 'dds_conf',
- * which contains the 'enable' flag and 'transport' type. Based on these values,
- * it stops all running DDS services and starts the appropriate transport type
- * (UDP or secure) if DDS is enabled.
+ * This function reads DDS configuration from the MySQL database table 'dds_config',
+ * which contains the 'enable' flag. Based on this value, it stops all running DDS 
+ * services and restarts them if DDS is enabled.
  * 
  * @details
  * **Database Schema Expected:**
- * - Table: dds_conf
- * - Fields: enable (INT), transport (VARCHAR)
- * - Valid transport values: "RTPS_UDP" or "RTPS_SECURE"
+ * - Table: dds_config
+ * - Fields: enable (INT)
+ * - Value meaning: 0 = disabled, 1 = enabled
  * 
  * **Service Management:**
- * The function manages four systemd services:
- * - rlh-dds-subscriber.service (UDP transport)
- * - rlh-dds-publisher.service (UDP transport)
- * - rlh-dds-subscriber-secure.service (Secure transport)
- * - rlh-dds-publisher-secure.service (Secure transport)
+ * The function manages two systemd services:
+ * - rlh-dds-subscriber.service
+ * - rlh-dds-publisher.service
  * 
  * **Execution Flow:**
  * 1. Connects to MySQL database 'smart_db' on localhost
- * 2. Queries the 'enable' and 'transport' fields from 'dds_conf' table
- * 3. Parses the retrieved values (uses defaults if query fails or no data)
- * 4. Stops all four DDS services to ensure a clean state
+ * 2. Queries the 'enable' field from 'dds_config' table
+ * 3. Parses the retrieved value (uses default if query fails or no data)
+ * 4. Stops both DDS services to ensure a clean state
  * 5. If DDS is enabled (enable = 1):
- *    - Starts UDP services if transport = "RTPS_UDP"
- *    - Starts Secure services if transport = "RTPS_SECURE"
+ *    - Restarts both subscriber and publisher services
  * 6. If DDS is disabled (enable = 0), no services are started
  * 
  * **Default Behavior:**
- * - enable_dds defaults to 0 (disabled)
- * - transport defaults to "RTPS_UDP" if no value is specified
+ * - enable_dds defaults to 0 (disabled) if no configuration is found
  * 
  * **Return Value:**
  * - None (void function)
@@ -1891,16 +1993,15 @@ void config_mqtt_pub_sub(void)
  * - Returns immediately if MySQL connection fails
  * - Returns immediately if SQL query fails
  * - Returns immediately if result set is NULL
- * - Uses default values if row is NULL or fields are NULL
+ * - Uses default value (disabled) if row is NULL or enable field is NULL
  * 
  * **Notes:**
  * - All service commands use 'systemctl stop/restart'
  * - Services are unconditionally stopped before starting new ones
- * - Unknown transport values result in no services being started
+ * - Transport type is no longer configurable via database (uses default/system configuration)
  * 
  * @warning Database credentials are hardcoded (root/rlh@admin) - consider using config file
  * @warning Assumes MySQL server is running on localhost:3306
- * @warning Does not validate that transport values are exactly "RTPS_UDP" or "RTPS_SECURE"
  * 
  * @see exe_shell_cmd() External function that executes system commands
  */
@@ -1911,7 +2012,6 @@ void config_dds(void)
     MYSQL_ROW row;
     
     int enable_dds = 0;
-    char transport[16] = {0};  // Valid values: "RTPS_UDP" or "RTPS_SECURE"
     
     mysql_init(&mysql);  // Initialize MySQL handler before connecting
     if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
@@ -1919,7 +2019,7 @@ void config_dds(void)
         return;  // Connection failed
     }
 
-    if (mysql_query(&mysql, "SELECT enable, transport FROM dds_conf;") != 0)  // Success returns 0
+    if (mysql_query(&mysql, "SELECT enable FROM dds_config;") != 0)  // Success returns 0
     {
         mysql_close(&mysql);
         return;  // Query failed
@@ -1937,52 +2037,27 @@ void config_dds(void)
     {
         // Parse 'enable' field (0 = disabled, 1 = enabled)
         enable_dds = (row[0] != NULL) ? atoi(row[0]) : 0;
-        
-        // Parse 'transport' field (valid values: "RTPS_UDP" or "RTPS_SECURE")
-        if (row[1] != NULL)
-        {
-            strncpy(transport, row[1], sizeof(transport) - 1);
-            transport[sizeof(transport) - 1] = '\0';
-        }
-        else
-        {
-            strcpy(transport, "RTPS_UDP");  // Default transport
-        }
     }
     else
     {
-        // No row returned, use defaults
         enable_dds = 0;
-        strcpy(transport, "RTPS_UDP");
     }
     
     mysql_free_result(res);
+    
+    mysql_query(&mysql, "TRUNCATE TABLE dds_publisher_status;");
+    
     mysql_close(&mysql);
     
     // Stop all DDS services first to ensure clean state
     exe_shell_cmd("systemctl stop rlh-dds-subscriber.service"); 
     exe_shell_cmd("systemctl stop rlh-dds-publisher.service");
-    exe_shell_cmd("systemctl stop rlh-dds-subscriber-secure.service"); 
-    exe_shell_cmd("systemctl stop rlh-dds-publisher-secure.service"); 
     
     // Start appropriate services based on configuration
     if (enable_dds == 1)
     {
-        if (strcmp(transport, "RTPS_UDP") == 0)
-        {
-            exe_shell_cmd("systemctl restart rlh-dds-subscriber.service"); 
-            exe_shell_cmd("systemctl restart rlh-dds-publisher.service");
-        }
-        else if (strcmp(transport, "RTPS_SECURE") == 0)
-        {
-            exe_shell_cmd("systemctl restart rlh-dds-subscriber-secure.service"); 
-            exe_shell_cmd("systemctl restart rlh-dds-publisher-secure.service");
-        }
-        // Optionally handle unknown transport values
-        else
-        {
-            // Log error: unknown transport type
-        }
+        exe_shell_cmd("systemctl restart rlh-dds-subscriber.service"); 
+        exe_shell_cmd("systemctl restart rlh-dds-publisher.service");
     }
 }
 
@@ -3798,7 +3873,7 @@ void config_mac_address(void)
  *
  * This function connects to the local MySQL database "smart_db" and reads
  * certificate enable flags from the "certificate" table (http, input, dnp,
- * radius, wpa, mqtt, broker) and IP addresses from the "network" table.
+ * radius, wpa, mqtt, broker, dds_pub) and IP addresses from the "network" table.
  *
  * Based on the retrieved flags, it performs the following actions:
  *   - Generates CA, server, and client certificates (commands commented out,
@@ -3813,6 +3888,7 @@ void config_mac_address(void)
  *       - RADIUS (/etc/ssl/radius/certs/)
  *       - WPA supplicant (/etc/ssl/supplicant/certs/)
  *       - MQTT (/etc/ssl/mqtt/certs/)
+ *   - Generates DDS security certificates using build_dds_security.sh script
  *
  * Any errors during MySQL connection or queries are printed to stderr.
  *
@@ -3822,6 +3898,7 @@ void config_mac_address(void)
  *
  * @pre  MySQL server must be running and accessible.
  * @pre  Required directories for certificates must exist.
+ * @pre  build_dds_security.sh script must exist in /usr/bin/rlh-opendds-bidi-16/
  *
  * @return void
  ***************************************************************************/
@@ -3830,7 +3907,13 @@ void config_self_certs(void)
     MYSQL      mysql;
     MYSQL_RES  *res;
     MYSQL_ROW  row;
-    char       s[250];
+    char       s[512];
+    
+    char       *pub_participant = NULL;
+    char       *sub_participant = NULL;
+    int        domain_id = 0;
+    
+    
     char       ip[2][20];
     int        http=0,input=0,dnp=0, radius=0, wpa=0, mqtt=0, broker=0, dds_pub=0;
     
@@ -3841,6 +3924,7 @@ void config_self_certs(void)
     }
     mysql_query(&mysql, "use smart_db;");
 
+    //dds pub and sub share the same marker
     if (mysql_query(&mysql, "select http,input,dnp,radius,wpa, mqtt, broker, dds_pub from certificate;") != 0)  //sucess return 0
     {
         return;
@@ -3859,24 +3943,6 @@ void config_self_certs(void)
     //dds_sub = (row[8] != NULL) ? atoi(row[8]) : 0;
     
     mysql_free_result(res);
-    
-    if (mysql_query(&mysql, "select ip from network;") != 0)  //sucess return 0
-    {
-        fprintf(stderr, "fail to query network!\n");
-        return;
-    }
-    res = mysql_store_result(&mysql);
-    
-    int i = 0;
-    while ((row = mysql_fetch_row(res)) && i < 2) {
-        if (row[0]) {
-            strncpy(ip[i], row[0], sizeof(ip[i]) - 1);
-            ip[i][sizeof(ip[i]) - 1] = '\0'; // Null-terminate
-            i++;
-        }
-    }
-    mysql_free_result(res);
-    mysql_close(&mysql);  //close mysql connection
     
     //生成CA 证书
     //openssl genrsa -out ca.key 2048
@@ -3906,6 +3972,23 @@ void config_self_certs(void)
     //exe_shell_cmd("sudo -n /usr/bin/openssl x509 -req -days 36500 -sha256 -extensions v3_req -CA /etc/ssl/certs/ca.crt -CAkey /etc/ssl/certs/ca.key -CAserial /etc/ssl/certs/ca.srl -CAcreateserial -in /etc/ssl/certs/client.csr -out /etc/ssl/certs/client.crt");
     
     if (broker == 1) {
+        if (mysql_query(&mysql, "select ip from network;") != 0)  //sucess return 0
+        {
+            fprintf(stderr, "fail to query network!\n");
+            mysql_close(&mysql);  //close mysql connection
+            return;
+        }
+        res = mysql_store_result(&mysql);
+        
+        int i = 0;
+        while ((row = mysql_fetch_row(res)) && i < 2) {
+            if (row[0]) {
+                strncpy(ip[i], row[0], sizeof(ip[i]) - 1);
+                ip[i][sizeof(ip[i]) - 1] = '\0'; // Null-terminate
+                i++;
+            }
+        }
+        mysql_free_result(res);
         snprintf(s, sizeof(s), "CN = %s", ip[1]);
         modify_line_in_file("/etc/mosquitto/broker-server.cnf", 14, s);
         
@@ -3929,6 +4012,7 @@ void config_self_certs(void)
         exe_shell_cmd("cp /etc/ssl/certs/broker-server.crt /etc/ssl/certs/server.key /etc/ssl/mqtt/certs/");
     }
     
+    // ========== Copy Certificates to Services ==========
     if (http == 1) {
         exe_shell_cmd("cp /etc/ssl/certs/server.* /etc/ssl/certs/ca.* /etc/nginx/certs/");   
     }
@@ -3954,10 +4038,63 @@ void config_self_certs(void)
         exe_shell_cmd("cp /etc/ssl/certs/ca.crt /etc/ssl/mqtt/certs/");    
     }
     
+    // ========== DDS Security Certificate Generation ==========
     if (dds_pub == 1) {
-        exe_shell_cmd("cp /etc/ssl/dds/certs/default/* /etc/ssl/dds/certs/");    
+        if (mysql_query(&mysql, "select domain_id, pub_participant, sub_participant from dds_config;") != 0)  //sucess return 0
+        {
+            //fprintf(stderr, "fail to query dds_config!\n");
+            mysql_close(&mysql);  //close mysql connection
+            return;
+        }
+        res = mysql_store_result(&mysql);
+        if (res == NULL) {
+            mysql_close(&mysql);
+            return;
+        }
+        
+        // Get first row
+        if ((row = mysql_fetch_row(res)) != NULL) {
+            if (row[0] != NULL) domain_id = atoi(row[0]);
+            if (row[1] != NULL) pub_participant = row[1];
+            if (row[2] != NULL) sub_participant = row[2];
+        }
+        
+        // Validate participant names
+        if (pub_participant == NULL || strlen(pub_participant) == 0)
+        {
+            //fprintf(stderr, "ERROR: Publisher participant name is missing in dds_config\n");
+            mysql_close(&mysql);
+            return;
+        }
+        
+        if (sub_participant == NULL || strlen(sub_participant) == 0)
+        {
+            //fprintf(stderr, "ERROR: Subscriber participant name is missing in dds_config\n");
+            mysql_close(&mysql);
+            return;
+        }
+        
+        // Verify publisher and subscriber have different names
+        if (strcmp(pub_participant, sub_participant) == 0)
+        {
+            //fprintf(stderr, "ERROR: Publisher and subscriber cannot share the same name: %s\n", pub_participant);
+            //fprintf(stderr, "Please use different names in dds_config table\n");
+            mysql_close(&mysql);
+            return;
+        }
+        
+        mysql_free_result(res);
+        res = NULL;
+        
+        // Build and execute DDS certificate generation command
+        snprintf(s, sizeof(s), 
+                 "cd /usr/bin/rlh-opendds-bidi-16 && ./build_default_dds_certs.sh -d %d --pub-name %s --sub-name %s",
+                 domain_id, pub_participant, sub_participant);
+                 
+        exe_shell_cmd(s);   
     }
     
+    mysql_close(&mysql);  //close mysql connection
 } 
 
 /**
@@ -4771,7 +4908,8 @@ void thread_mysql_monitor(void) {
     config_trap_receiver();
     config_email();
     config_mqtt_broker();
-    config_mqtt_pub_sub();
+    config_mqtt_publisher();
+    config_mqtt_subscriber();
     config_modbus();
     
     config_dnp();
@@ -4978,18 +5116,34 @@ void thread_mysql_monitor(void) {
                     }
                 }
                 
-                if (row[26] != NULL) {  //MQTT
-                    if (atoi(row[26]) == 1) { 
-                        if (mysql_query(&mysql,"UPDATE updated SET mqtt=0") == 0) { //sucess return 0
-                            config_mqtt_pub_sub();
-                        }
-                    }
-                }
+                //if (row[26] != NULL) {  //MQTT
+                //    if (atoi(row[26]) == 1) { 
+                //        if (mysql_query(&mysql,"UPDATE updated SET mqtt=0") == 0) { //sucess return 0
+                //            config_mqtt_pub_sub();
+                //        }
+                //    }
+                //}
                 
                 if (row[27] != NULL) {  //DSS
                     if (atoi(row[27]) == 1) { 
                         if (mysql_query(&mysql,"UPDATE updated SET dds=0") == 0) { //sucess return 0
                             config_dds();
+                        }
+                    }
+                }
+                
+                if (row[28] != NULL) {  //mqtt_pub
+                    if (atoi(row[28]) == 1) { 
+                        if (mysql_query(&mysql,"UPDATE updated SET mqtt_pub=0") == 0) { //sucess return 0
+                            config_mqtt_publisher();
+                        }
+                    }
+                }
+                
+                if (row[29] != NULL) {  //mqtt_sub
+                    if (atoi(row[29]) == 1) { 
+                        if (mysql_query(&mysql,"UPDATE updated SET mqtt_sub=0") == 0) { //sucess return 0
+                            config_mqtt_subscriber();
                         }
                     }
                 }

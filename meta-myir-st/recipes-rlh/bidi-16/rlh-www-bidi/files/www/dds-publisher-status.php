@@ -12,22 +12,23 @@ if (mysqli_connect_errno()) {
     die('Failed to connect to MySQL: ' . mysqli_connect_error());
 }
 
-// Get all publisher status
+// Get all publisher status - Only online and stale
 $query = "SELECT publisher_name, status, domain_id, topic, 
           last_port_status_bin, last_mapping_mask_bin, 
           messages_received, last_seen, first_seen 
           FROM dds_publisher_status 
-          ORDER BY FIELD(status, 'online', 'stale', 'offline'), last_seen DESC";
+          WHERE status IN ('online', 'stale')
+          ORDER BY FIELD(status, 'online', 'stale'), last_seen DESC";
 $result = mysqli_query($con, $query);
 
-// Get summary statistics
+// Get summary statistics - Only online and stale
 $stats_query = "SELECT 
                     COUNT(*) as total,
                     SUM(CASE WHEN status = 'online' THEN 1 ELSE 0 END) as online,
                     SUM(CASE WHEN status = 'stale' THEN 1 ELSE 0 END) as stale,
-                    SUM(CASE WHEN status = 'offline' THEN 1 ELSE 0 END) as offline,
                     SUM(messages_received) as total_messages
-                FROM dds_publisher_status";
+                FROM dds_publisher_status
+                WHERE status IN ('online', 'stale')";
 $stats_result = mysqli_query($con, $stats_query);
 $stats = mysqli_fetch_assoc($stats_result);
 ?>
@@ -106,12 +107,6 @@ $stats = mysqli_fetch_assoc($stats_result);
         border: 1px solid var(--industrial-warning);
     }
     
-    .status-offline {
-        background: rgba(255, 68, 68, 0.15);
-        color: var(--industrial-danger);
-        border: 1px solid var(--industrial-danger);
-    }
-    
     /* LED Indicator */
     .led {
         display: inline-block;
@@ -130,10 +125,6 @@ $stats = mysqli_fetch_assoc($stats_result);
     .led-stale {
         background: var(--industrial-warning);
         box-shadow: 0 0 5px var(--industrial-warning);
-    }
-    
-    .led-offline {
-        background: var(--industrial-danger);
     }
     
     @keyframes pulse {
@@ -196,9 +187,30 @@ $stats = mysqli_fetch_assoc($stats_result);
     }
     
     .binary-bit-0 {
-        background: rgba(136, 136, 136, 0.1);
-        color: var(--industrial-text-dim);
-        border: 1px solid rgba(136, 136, 136, 0.3);
+        background: rgba(255, 68, 68, 0.1);
+        color: var(--industrial-danger);
+        border: 1px solid rgba(255, 68, 68, 0.3);
+    }
+    
+    /* New styles for LED indicators in the table */
+    .input-led {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        font-size: 18px;
+        border-radius: 4px;
+    }
+    
+    .input-led-active {
+        color: var(--industrial-success);
+        text-shadow: 0 0 5px var(--industrial-success);
+    }
+    
+    .input-led-inactive {
+        color: var(--industrial-danger);
+        opacity: 0.6;
     }
     
     .binary-label {
@@ -306,6 +318,13 @@ $stats = mysqli_fetch_assoc($stats_result);
         color: var(--industrial-bg);
     }
     
+    /* Input number styling */
+    .input-number {
+        font-family: monospace;
+        font-size: 8px;
+        font-weight: bold;
+    }
+    
 </style>
 </head>
 <body class="bg-light">
@@ -318,7 +337,7 @@ $stats = mysqli_fetch_assoc($stats_result);
         <div class="control-panel">
             <div class="panel-title">
                 📊 DDS PUBLISHER STATUS MONITOR
-                <small>Real-time Publisher Discovery & Health Monitoring</small>
+                <small>Active Publishers Only (Online & Stale)</small>
             </div>
             <div style="display: flex; gap: 15px; align-items: center;">
                 <label class="switch-label">
@@ -332,28 +351,22 @@ $stats = mysqli_fetch_assoc($stats_result);
         
         <!-- KPI Dashboard Cards - Ultra Thin -->
         <div class="row mb-3">
-            <div class="col-md-3">
+            <div class="col-md-4">
                 <div class="industrial-card" style="text-align: center; height: 60px; display: flex; align-items: center; justify-content: space-between; padding: 0 20px;">
-                    <h5 style="margin: 0; font-size: 11px;">📡 TOTAL</h5>
+                    <h5 style="margin: 0; font-size: 11px;">📡 TOTAL ACTIVE</h5>
                     <h2 style="font-size: 28px; margin: 0; line-height: 1;"><?php echo $stats['total']; ?></h2>
                 </div>
             </div>
-            <div class="col-md-3">
+            <div class="col-md-4">
                 <div class="industrial-card" style="text-align: center; height: 60px; display: flex; align-items: center; justify-content: space-between; padding: 0 20px;">
                     <h5 style="margin: 0; font-size: 11px;">🟢 ONLINE</h5>
                     <h2 style="color: var(--industrial-success); font-size: 28px; margin: 0; line-height: 1;"><?php echo $stats['online']; ?></h2>
                 </div>
             </div>
-            <div class="col-md-3">
+            <div class="col-md-4">
                 <div class="industrial-card" style="text-align: center; height: 60px; display: flex; align-items: center; justify-content: space-between; padding: 0 20px;">
                     <h5 style="margin: 0; font-size: 11px;">🟡 STALE</h5>
                     <h2 style="color: var(--industrial-warning); font-size: 28px; margin: 0; line-height: 1;"><?php echo $stats['stale']; ?></h2>
-                </div>
-            </div>
-            <div class="col-md-3">
-                <div class="industrial-card" style="text-align: center; height: 60px; display: flex; align-items: center; justify-content: space-between; padding: 0 20px;">
-                    <h5 style="margin: 0; font-size: 11px;">🔴 OFFLINE</h5>
-                    <h2 style="color: var(--industrial-danger); font-size: 28px; margin: 0; line-height: 1;"><?php echo $stats['offline']; ?></h2>
                 </div>
             </div>
         </div>
@@ -383,11 +396,10 @@ $stats = mysqli_fetch_assoc($stats_result);
                         for ($i = 0; $i < 32; $i++) {
                             if ($mask_bits[$i] == '1') {
                                 $input_num = 31 - $i; // Reverse to show Input 1-32
-                                $status = $port_bits[$i] == '1' ? '●' : '○';
+                                $value = $port_bits[$i];
                                 $active_inputs[] = [
                                     'num' => $input_num + 1,
-                                    'status' => $status,
-                                    'value' => $port_bits[$i]
+                                    'value' => $value
                                 ];
                             }
                         }
@@ -408,13 +420,17 @@ $stats = mysqli_fetch_assoc($stats_result);
                             <?php if (empty($active_inputs)): ?>
                                 <span style="color: var(--industrial-text-dim); font-size: 11px;">—</span>
                             <?php else: ?>
-                                <div style="display: flex; flex-wrap: wrap; gap: 3px; max-width: 280px;">
+                                <div style="display: flex; flex-wrap: wrap; gap: 5px; max-width: 350px;">
                                     <?php foreach ($active_inputs as $input): ?>
-                                        <div style="display: inline-flex; align-items: center;
-                                                    background: <?php echo $input['value'] == '1' ? 'var(--industrial-success)' : 'rgba(136, 136, 136, 0.3)'; ?>;
-                                                    border-radius: 2px; 
-                                                    padding: 2px 4px;">
-                                            <span style="font-family: monospace; font-size: 8px; font-weight: bold; color: <?php echo $input['value'] == '1' ? '#000' : 'var(--industrial-text-dim)'; ?>;">
+                                        <div style="display: inline-flex; flex-direction: column; align-items: center;">
+                                            <div style="font-size: 20px; line-height: 1;">
+                                                <?php if ($input['value'] == '1'): ?>
+                                                    <span style="color: var(--industrial-success); text-shadow: 0 0 5px var(--industrial-success);">●</span>
+                                                <?php else: ?>
+                                                    <span style="color: var(--industrial-danger); opacity: 0.6;">●</span>
+                                                <?php endif; ?>
+                                            </div>
+                                            <span style="font-family: monospace; font-size: 8px; color: var(--industrial-text-dim); margin-top: 2px;">
                                                 <?php echo str_pad($input['num'], 2, '0', STR_PAD_LEFT); ?>
                                             </span>
                                         </div>
@@ -428,9 +444,9 @@ $stats = mysqli_fetch_assoc($stats_result);
                     <?php endwhile; ?>
                     <?php if (mysqli_num_rows($result) == 0): ?>
                     <tr>
-                        <td colspan="8" style="text-align: center; padding: 40px;">
+                        <td colspan="7" style="text-align: center; padding: 40px;">
                             <div style="color: var(--industrial-text-dim);">
-                                🔍 No publishers discovered yet<br>
+                                🔍 No active publishers discovered yet<br>
                                 <small>Waiting for DDS publishers to connect...</small>
                             </div>
                         </td>
@@ -442,12 +458,11 @@ $stats = mysqli_fetch_assoc($stats_result);
         
         <!-- Status Legend -->
         <div class="industrial-card" style="margin-top: 20px;">
-            <div style="display: flex; gap: 30px; justify-content: center;">
+            <div style="display: flex; gap: 30px; justify-content: center; flex-wrap: wrap;">
                 <div><span class="led led-online" style="width: 12px; height: 12px;"></span> Online - Actively publishing</div>
                 <div><span class="led led-stale" style="width: 12px; height: 12px;"></span> Stale - No data for 30+ seconds</div>
-                <div><span class="led led-offline" style="width: 12px; height: 12px;"></span> Offline - Not responding</div>
-                <div><span class="binary-bit binary-bit-1" style="width: auto; padding: 2px 8px;">1</span> Active/High</div>
-                <div><span class="binary-bit binary-bit-0" style="width: auto; padding: 2px 8px;">0</span> Inactive/Low</div>
+                <div><span style="color: var(--industrial-success); font-size: 16px;">●</span> Active/High (1)</div>
+                <div><span style="color: var(--industrial-danger); font-size: 16px; opacity: 0.6;">●</span> Inactive/Low (0)</div>
             </div>
         </div>
         
