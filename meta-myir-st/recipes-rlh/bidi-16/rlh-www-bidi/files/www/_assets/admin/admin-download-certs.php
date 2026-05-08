@@ -4,38 +4,24 @@ session_start();
 // Initialize files array
 $files = [];
 
-// Add DDS publisher certificates
-// Add DDS publisher certificates (excluding default subdirectory and .csr files)
-$dds_pub_dir = '/etc/ssl/dds/certs/';
-if (is_dir($dds_pub_dir) && is_readable($dds_pub_dir)) {
-    $dir_handle = opendir($dds_pub_dir);
+// Add DDS certificates from /etc/ssl/dds/certs/ (excluding default subdirectory and .csr files)
+$dds_certs_dir = '/etc/ssl/dds/certs/';
+if (is_dir($dds_certs_dir) && is_readable($dds_certs_dir)) {
+    $dir_handle = opendir($dds_certs_dir);
     if ($dir_handle) {
         while (($file = readdir($dir_handle)) !== false) {
-            // Skip . and .., skip the 'default' subdirectory, and skip .csr files
-            if ($file != '.' && $file != '..' && $file != 'default' && !is_dir($dds_pub_dir . $file)) {
+            // Skip . and .., skip the 'default' subdirectory, and skip directories
+            if ($file != '.' && $file != '..' && $file != 'default' && !is_dir($dds_certs_dir . $file)) {
                 // Skip files with .csr extension
                 if (pathinfo($file, PATHINFO_EXTENSION) !== 'csr') {
-                    $files['publisher_' . $file] = $dds_pub_dir . $file;
+                    // Add file with its real name (including publisher_ prefix)
+                    $files[$file] = $dds_certs_dir . $file;
                 }
             }
         }
         closedir($dir_handle);
     }
 }
-
-// Add DDS subscriber certificates
-// $dds_sub_dir = '/etc/ssl/dds/certs/default/subscriber/';
-// if (is_dir($dds_sub_dir) && is_readable($dds_sub_dir)) {
-//     $dir_handle = opendir($dds_sub_dir);
-//     if ($dir_handle) {
-//         while (($file = readdir($dir_handle)) !== false) {
-//             if ($file != '.' && $file != '..') {
-//                 $files['subscriber_' . $file] = $dds_sub_dir . $file;
-//             }
-//         }
-//         closedir($dir_handle);
-//     }
-// }
 
 // Add standard SSL certificates and SNMP MIB file
 $standard_files = [
@@ -54,12 +40,12 @@ $files = array_merge($files, $standard_files);
 
 // Check if a specific file is requested
 if (isset($_GET['file'])) {
-    $requestedFile = basename($_GET['file']); // sanitize user input
+    $requestedFile = basename($_GET['file']);
     
     if (array_key_exists($requestedFile, $files)) {
         $fullPath = $files[$requestedFile];
         
-        if (file_exists($fullPath)) {
+        if (file_exists($fullPath) && is_readable($fullPath)) {
             // Set appropriate content type based on file extension
             $ext = pathinfo($requestedFile, PATHINFO_EXTENSION);
             switch($ext) {
@@ -98,7 +84,7 @@ if (isset($_GET['file'])) {
             exit;
         } else {
             http_response_code(404);
-            echo "File not found: " . htmlspecialchars($requestedFile);
+            echo "File not found or not readable: " . htmlspecialchars($requestedFile);
         }
     } else {
         http_response_code(400);
@@ -161,18 +147,6 @@ if (isset($_GET['file'])) {
                 font-size: 0.8em;
                 margin-left: 10px;
             }
-            .error {
-                color: red;
-                padding: 10px;
-                background-color: #ffe6e6;
-                border-radius: 4px;
-            }
-            .success {
-                color: green;
-                padding: 10px;
-                background-color: #e6ffe6;
-                border-radius: 4px;
-            }
             .badge {
                 display: inline-block;
                 padding: 2px 6px;
@@ -206,23 +180,39 @@ if (isset($_GET['file'])) {
         echo "<div class='error'>No files available for download. Please check directory permissions.</div>";
     } else {
         // Separate files by category
-        $publisher_files = [];
-        $subscriber_files = [];
+        $dds_files = [];
         $ssl_files = [];
         $snmp_files = [];
         
         foreach ($files as $name => $path) {
-            if (strpos($name, 'publisher_') === 0) {
-                $publisher_files[$name] = $path;
-            } elseif (strpos($name, 'subscriber_') === 0) {
-                $subscriber_files[$name] = $path;
-            } elseif (strpos($name, '.mib') !== false) {
+            // Check if file is from DDS directory
+            if (strpos($path, '/etc/ssl/dds/certs/') === 0) {
+                $dds_files[$name] = $path;
+            } elseif (strpos($name, '.mib') !== false || strpos($name, '.txt') !== false) {
                 $snmp_files[$name] = $path;
             } else {
                 $ssl_files[$name] = $path;
             }
         }
         
+        // Display DDS Certificates
+        if (!empty($dds_files)) {
+            echo "<div class='category'>
+                    <h4>🔐 DDS Certificates</h4>
+                    <ul class='file-list'>";
+            foreach ($dds_files as $name => $path) {
+                $size = file_exists($path) ? filesize($path) : 0;
+                $size_str = $size ? " (" . round($size/1024, 2) . " KB)" : "";
+                $badge = '';
+                if (strpos($name, '.crt') !== false || strpos($name, '.pem') !== false) {
+                    $badge = '<span class="badge badge-cert">Certificate</span>';
+                } elseif (strpos($name, '.key') !== false) {
+                    $badge = '<span class="badge badge-key">Private Key</span>';
+                }
+                echo "<li><a href='?file=" . urlencode($name) . "'>" . htmlspecialchars($name) . "</a><span class='file-size'>$size_str</span><span class='badge badge-dds'>DDS</span>$badge</li>";
+            }
+            echo "</ul></div>";
+        }
         
         // Display SSL Certificates and Keys
         if (!empty($ssl_files)) {
@@ -241,34 +231,6 @@ if (isset($_GET['file'])) {
                     $badge = '<span class="badge badge-cert">Config</span>';
                 }
                 echo "<li><a href='?file=" . urlencode($name) . "'>" . htmlspecialchars($name) . "</a><span class='file-size'>$size_str</span>$badge</li>";
-            }
-            echo "</ul></div>";
-        }
-        
-        // Display DDS Publisher Certificates
-        if (!empty($publisher_files)) {
-            echo "<div class='category'>
-                    <h4>🔐 DDS Security Artifacts</h4>
-                    <ul class='file-list'>";
-            foreach ($publisher_files as $name => $path) {
-                $display_name = str_replace('publisher_', '', $name);
-                $size = file_exists($path) ? filesize($path) : 0;
-                $size_str = $size ? " (" . round($size/1024, 2) . " KB)" : "";
-                echo "<li><a href='?file=" . urlencode($name) . "'>" . htmlspecialchars($display_name) . "</a><span class='file-size'>$size_str</span><span class='badge badge-dds'>DDS</span></li>";
-            }
-            echo "</ul></div>";
-        }
-        
-        // Display DDS Subscriber Certificates
-        if (!empty($subscriber_files)) {
-            echo "<div class='category'>
-                    <h4>🔐 DDS Subscriber Certificates</h4>
-                    <ul class='file-list'>";
-            foreach ($subscriber_files as $name => $path) {
-                $display_name = str_replace('subscriber_', '', $name);
-                $size = file_exists($path) ? filesize($path) : 0;
-                $size_str = $size ? " (" . round($size/1024, 2) . " KB)" : "";
-                echo "<li><a href='?file=" . urlencode($name) . "'>" . htmlspecialchars($display_name) . "</a><span class='file-size'>$size_str</span><span class='badge badge-dds'>DDS</span></li>";
             }
             echo "</ul></div>";
         }

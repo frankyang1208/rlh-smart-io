@@ -186,29 +186,29 @@ void init_bidi(void)
     const oid ddsTransport_oid[] = {1, 3, 6, 1, 4, 1, 38714, 1, 9, 6};
     const oid ddsExecConfig_oid[] = {1, 3, 6, 1, 4, 1, 38714, 1, 9, 7};
 
-    const oid generateCertificate_oid[] = {1, 3, 6, 1, 4, 1, 38714, 1, 9, 1, 1};
-    const oid generateHTTPSServer_oid[] = {1, 3, 6, 1, 4, 1, 38714, 1, 9, 1, 2};
-    const oid generateBidiTLSClient_oid[] = {1, 3, 6, 1, 4, 1, 38714, 1, 9, 1, 3};
-    const oid generateDnpTLSOutstationServer_oid[] = {1, 3, 6, 1, 4, 1, 38714, 1, 9, 1, 4};
-    const oid generateWebAccessByRadiusClient_oid[] = {1, 3, 6, 1, 4, 1, 38714, 1, 9, 1, 5};
-    const oid generate8021xSupplicantClient_oid[] = {1, 3, 6, 1, 4, 1, 38714, 1, 9, 1, 6};
-    const oid generateMQTTPubSub_oid[] = {1, 3, 6, 1, 4, 1, 38714, 1, 9, 1, 7};
-    const oid generateMQTTBroker_oid[] = {1, 3, 6, 1, 4, 1, 38714, 1, 9, 1, 8};
-    const oid generateDDS_oid[] =        {1, 3, 6, 1, 4, 1, 38714, 1, 9, 1, 9};
-
-    const oid deleteCertificate_oid[] = {1, 3, 6, 1, 4, 1, 38714, 1, 9, 2, 1};
-    const oid deleteHTTPSServer_oid[] = {1, 3, 6, 1, 4, 1, 38714, 1, 9, 2, 2};
-    const oid deleteBidiTLSClient_oid[] = {1, 3, 6, 1, 4, 1, 38714, 1, 9, 2, 3};
-    const oid deleteDnpTLSOutstationServer_oid[] = {1, 3, 6, 1, 4, 1, 38714, 1, 9, 2, 4};
-    const oid deleteWebAccessByRadiusClient_oid[] = {1, 3, 6, 1, 4, 1, 38714, 1, 9, 2, 5};
-    const oid delete8021xSupplicantClient_oid[] = {1, 3, 6, 1, 4, 1, 38714, 1, 9, 2, 6};
-    const oid deleteMQTTPubSub_oid[] = {1, 3, 6, 1, 4, 1, 38714, 1, 9, 2, 7};
-    const oid deleteMQTTBroker_oid[] = {1, 3, 6, 1, 4, 1, 38714, 1, 9, 2, 8};
-    const oid deleteDDS_oid[] =        {1, 3, 6, 1, 4, 1, 38714, 1, 9, 2, 9};
+    const oid generateCertificate_oid[] =             {1, 3, 6, 1, 4, 1, 38714, 1, 10, 1, 1};
+    const oid generateHTTPSServer_oid[] =             {1, 3, 6, 1, 4, 1, 38714, 1, 10, 1, 2};
+    const oid generateBidiTLSClient_oid[] =           {1, 3, 6, 1, 4, 1, 38714, 1, 10, 1, 3};
+    const oid generateDnpTLSOutstationServer_oid[] =  {1, 3, 6, 1, 4, 1, 38714, 1, 10, 1, 4};
+    const oid generateWebAccessByRadiusClient_oid[] = {1, 3, 6, 1, 4, 1, 38714, 1, 10, 1, 5};
+    const oid generate8021xSupplicantClient_oid[] =   {1, 3, 6, 1, 4, 1, 38714, 1, 10, 1, 6};
+    const oid generateMQTTPubSub_oid[] =              {1, 3, 6, 1, 4, 1, 38714, 1, 10, 1, 7};
+    const oid generateMQTTBroker_oid[] =              {1, 3, 6, 1, 4, 1, 38714, 1, 10, 1, 8};
+    const oid generateDDS_oid[] =                     {1, 3, 6, 1, 4, 1, 38714, 1, 10, 1, 9};
+                                                                  
+    const oid deleteCertificate_oid[] =               {1, 3, 6, 1, 4, 1, 38714, 1, 10, 2, 1};
+    const oid deleteHTTPSServer_oid[] =               {1, 3, 6, 1, 4, 1, 38714, 1, 10, 2, 2};
+    const oid deleteBidiTLSClient_oid[] =             {1, 3, 6, 1, 4, 1, 38714, 1, 10, 2, 3};
+    const oid deleteDnpTLSOutstationServer_oid[] =    {1, 3, 6, 1, 4, 1, 38714, 1, 10, 2, 4};
+    const oid deleteWebAccessByRadiusClient_oid[] =   {1, 3, 6, 1, 4, 1, 38714, 1, 10, 2, 5};
+    const oid delete8021xSupplicantClient_oid[] =     {1, 3, 6, 1, 4, 1, 38714, 1, 10, 2, 6};
+    const oid deleteMQTTPubSub_oid[] =                {1, 3, 6, 1, 4, 1, 38714, 1, 10, 2, 7};
+    const oid deleteMQTTBroker_oid[] =                {1, 3, 6, 1, 4, 1, 38714, 1, 10, 2, 8};
+    const oid deleteDDS_oid[] =                       {1, 3, 6, 1, 4, 1, 38714, 1, 10, 2, 9};
     
     
-    const oid restoreFactorySettings_oid[] = {1, 3, 6, 1, 4, 1, 38714, 1, 9, 3, 1};
-    const oid rebootDevice_oid[] = {1, 3, 6, 1, 4, 1, 38714, 1, 9, 4, 1};
+    const oid restoreFactorySettings_oid[] = {1, 3, 6, 1, 4, 1, 38714, 1, 10, 3, 1};
+    const oid rebootDevice_oid[] = {1, 3, 6, 1, 4, 1, 38714, 1, 10, 4, 1};
 
     const oid deviceName_oid[] = {1, 3, 6, 1, 4, 1, 38714, 5, 1};
     const oid deviceVersion_oid[] = {1, 3, 6, 1, 4, 1, 38714, 5, 2};
@@ -1306,6 +1306,18 @@ void init_bidi(void)
         netsnmp_create_handler_registration("delete8021xSupplicantClient", handle_delete8021xSupplicantClient,
                                             delete8021xSupplicantClient_oid, OID_LENGTH(delete8021xSupplicantClient_oid),
                                             HANDLER_CAN_RWRITE));
+    netsnmp_register_scalar(
+        netsnmp_create_handler_registration("deleteMQTTPubSub", handle_deleteMQTTPubSub,
+                                            deleteMQTTPubSub_oid, OID_LENGTH(deleteMQTTPubSub_oid),
+                                            HANDLER_CAN_RWRITE));
+    netsnmp_register_scalar(
+        netsnmp_create_handler_registration("deleteMQTTBroker", handle_deleteMQTTBroker,
+                                            deleteMQTTBroker_oid, OID_LENGTH(deleteMQTTBroker_oid),
+                                            HANDLER_CAN_RWRITE));
+    netsnmp_register_scalar(
+        netsnmp_create_handler_registration("deleteDDS", handle_deleteDDS,
+                                            deleteDDS_oid, OID_LENGTH(deleteDDS_oid),
+                                            HANDLER_CAN_RWRITE));                                           
     netsnmp_register_scalar(
         netsnmp_create_handler_registration("restoreFactorySettings", handle_restoreFactorySettings,
                                             restoreFactorySettings_oid, OID_LENGTH(restoreFactorySettings_oid),

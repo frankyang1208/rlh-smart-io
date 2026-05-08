@@ -44,7 +44,7 @@ if ( isset($_POST['submit']) ) {
     $sql3 = "INSERT INTO event_log (log_text) VALUES ('System: Configuration change submitted from web interface Email Notifications page')";
     $test_email = 0;
     if (isset($_POST['email_test'])) {
-        $email_subject = 'Test Email - Output device';
+        $email_subject = 'Test Email - Bidi device';
         $email_body = 'Test Email Successful!';
         mysqli_query($con, "DELETE FROM email_content WHERE id IN (SELECT id FROM (SELECT id FROM email_content ORDER BY id ASC LIMIT 1 OFFSET 19) AS t)");
         $sql4 = "INSERT INTO email_content (email_subject, body) VALUES ('$email_subject', '$email_body')";

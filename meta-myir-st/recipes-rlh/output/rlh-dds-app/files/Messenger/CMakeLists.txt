@@ -69,19 +69,19 @@ set(COMMON_INCLUDE_DIR ${CMAKE_CURRENT_SOURCE_DIR})
 # ------------------------------------------------------------
 # Publisher
 # ------------------------------------------------------------
-add_executable(publisher
-  Publisher.cpp
-)
+# add_executable(publisher
+#   Publisher.cpp
+# )
 
-target_include_directories(publisher PRIVATE
-    ${COMMON_INCLUDE_DIR}
-    ${MYSQL_INCLUDE_DIR}
-)
+# target_include_directories(publisher PRIVATE
+#     ${COMMON_INCLUDE_DIR}
+#     ${MYSQL_INCLUDE_DIR}
+# )
 
-target_link_libraries(publisher
-    ${opendds_libs}
-    ${MYSQL_LIBRARY}
-)
+# target_link_libraries(publisher
+#     ${opendds_libs}
+#     ${MYSQL_LIBRARY}
+# )
 
 # Add OpenSSL and Xerces-C for security if enabled
 if (OPEN_DDS_SECURITY_ENABLED)

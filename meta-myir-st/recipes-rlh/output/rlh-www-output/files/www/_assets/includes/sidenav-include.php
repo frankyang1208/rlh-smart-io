@@ -25,104 +25,122 @@ if (file_exists('/var/version')) {
 // get the page we're on
 $page = $_SERVER['REQUEST_URI'];
 $current_page = 0;
-if ($page == '/output-1.php') {
-    $current_page = 1;
+
+// Check for dynamic output/relay config URL
+if (preg_match('/relay-config\.php\?ch=(\d+)/', $page, $matches)) {
+    $current_page = (int)$matches[1] + 12; // Outputs start from page 13
 }
-else if ($page == '/output-2.php') {
-    $current_page = 2;
-}
-else if ($page == '/output-3.php') {
-    $current_page = 3;
-}
-else if ($page == '/output-4.php') {
-    $current_page = 4;
-}
-else if ($page == '/output-5.php') {
-    $current_page = 5;
-}
-else if ($page == '/output-6.php') {
-    $current_page = 6;
-}
-else if ($page == '/output-7.php') {
-    $current_page = 7;
-}
-else if ($page == '/output-8.php') {
-    $current_page = 8;
-}
-else if ($page == '/system-pairing.php') {
-    $current_page = 9;
-}
-else if ($page == '/network-eth0.php') {
-    $current_page = 10;
-}
-else if ($page == '/network-eth1.php') {
-    $current_page = 11;
-}
-else if ($page == '/network-details.php') {
-    $current_page = 30;
-}
-else if ($page == '/web.php') {
-    $current_page = 12;
-}
-else if ($page == '/date-time.php') {
+// Output/Relay files (13-20) - individual files for backward compatibility (8 relays only)
+else if ($page == '/output-1.php' || $page == '/relay-1.php') {
     $current_page = 13;
 }
-else if ($page == '/user.php') {
+else if ($page == '/output-2.php' || $page == '/relay-2.php') {
     $current_page = 14;
 }
-else if ($page == '/email-notifications.php') {
+else if ($page == '/output-3.php' || $page == '/relay-3.php') {
     $current_page = 15;
 }
-else if ($page == '/modbus-tcp.php') {
+else if ($page == '/output-4.php' || $page == '/relay-4.php') {
     $current_page = 16;
 }
-else if ($page == '/dnp.php') {
+else if ($page == '/output-5.php' || $page == '/relay-5.php') {
     $current_page = 17;
 }
-else if ($page == '/snmp-port.php') {
+else if ($page == '/output-6.php' || $page == '/relay-6.php') {
     $current_page = 18;
 }
-else if ($page == '/snmp-v2-config.php') {
+else if ($page == '/output-7.php' || $page == '/relay-7.php') {
     $current_page = 19;
 }
-else if ($page == '/snmp-v3-user-config.php') {
+else if ($page == '/output-8.php' || $page == '/relay-8.php') {
     $current_page = 20;
 }
-else if ($page == '/snmp-view-config.php') {
-    $current_page = 21;
-}
-else if ($page == '/snmp-traps.php') {
-    $current_page = 22;
-}
-else if ($page == '/radius.php') {
-    $current_page = 23;
-}
-else if ($page == '/certificates.php') {
+else if ($page == '/tunnel-system-pairing.php') {
     $current_page = 25;
 }
-else if ($page == '/configuration.php') {
+else if ($page == '/network-eth0.php') {
     $current_page = 26;
 }
-else if ($page == '/restart.php') {
+else if ($page == '/network-eth1.php') {
     $current_page = 27;
 }
-else if ($page == '/access-control.php') {
+else if ($page == '/network-details.php') {
     $current_page = 28;
 }
 else if ($page == '/network-hostname.php') {
     $current_page = 29;
 }
-else if ($page == '/snmp-traps-receiver.php') {
+else if ($page == '/web.php') {
     $current_page = 30;
 }
-else if ($page == '/mqtt-sub.php') {
+else if ($page == '/access-control.php') {
     $current_page = 31;
 }
-else if ($page == '/mqtt-broker.php') {
+else if ($page == '/user.php') {
     $current_page = 32;
 }
-else if ($page == '/upgrade-firmware.php') {
+else if ($page == '/radius.php') {
     $current_page = 33;
+}
+else if ($page == '/date-time.php') {
+    $current_page = 34;
+}
+else if ($page == '/email-notifications.php') {
+    $current_page = 35;
+}
+else if ($page == '/modbus-tcp.php') {
+    $current_page = 36;
+}
+else if ($page == '/dnp.php') {
+    $current_page = 37;
+}
+else if ($page == '/snmp-port.php') {
+    $current_page = 38;
+}
+else if ($page == '/snmp-view-config.php') {
+    $current_page = 39;
+}
+else if ($page == '/snmp-v2-config.php') {
+    $current_page = 40;
+}
+else if ($page == '/snmp-v3-user-config.php') {
+    $current_page = 41;
+}
+else if ($page == '/snmp-traps.php') {
+    $current_page = 42;
+}
+else if ($page == '/snmp-traps-receiver.php') {
+    $current_page = 43;
+}
+else if ($page == '/certificates.php') {
+    $current_page = 44;
+}
+else if ($page == '/configuration.php') {
+    $current_page = 45;
+}
+else if ($page == '/restart.php') {
+    $current_page = 46;
+}
+else if ($page == '/upgrade-firmware.php') {
+    $current_page = 47;
+}
+else if ($page == '/mqtt-broker.php') {
+    $current_page = 48;
+}
+else if ($page == '/mqtt-pub-sub.php') {
+    $current_page = 49;
+}
+else if ($page == '/dds-config.php') {
+    $current_page = 50;
+}
+else if ($page == '/mqtt-pub.php') {
+    $current_page = 51;
+}
+else if ($page == '/mqtt-sub.php') {
+    $current_page = 52;
+}
+else if ($page == '/connection-alarm-config.php') {
+    $current_page = 53;
 }
 ?>
 
@@ -130,80 +148,100 @@ else if ($page == '/upgrade-firmware.php') {
     <ul class="list-unstyled">
         <li><a href="overview.php"><i class="fa fa-fw fa-tachometer-alt"></i> Overview</a></li>
         
-        <!-- <li><a href="testing.php"><i class="fa fa-fw fa-check"></i> Testing</a></li> ONLY FOR TESTING -->
-        
-        
         <?php if ( $current_user == 1 ): // we only want this block to show for the admin ?>
+        
+        <!-- Configuration Section with Grouped Relays/Outputs (8 Relays) -->
         <li>
             <a href="#rlh_config" data-toggle="collapse">
                 <i class="fa fa-fw fa-cog"></i> Configuration
             </a>
-            <ul id="rlh_config" class="list-unstyled collapse
-                                       <?php
-                                                echo 'show'; // keep the accordion open
-                                       ?>
-                                       " data-parent="#accordion">
-                <li><a href="output-1.php">Relay 1
-                    <?php
-                        if ($current_page == 1) {
-                            echo ' <i class="fa fa-fw fa-check"></i>';}
-                    ?>
+            <ul id="rlh_config" class="list-unstyled collapse show" data-parent="#accordion" style="padding-left: 10px;">
+                
+                <!-- Relay Group 1: 1-4 -->
+                <li>
+                    <a href="#relay_group_1" data-toggle="collapse">
+                        <i class="fa fa-fw fa-layer-group"></i> Relays 1-4
                     </a>
+                    <ul id="relay_group_1" class="list-unstyled collapse <?php echo ($current_page >= 13 && $current_page <= 16) ? 'show' : ''; ?>" style="padding-left: 20px;">
+                        <?php for ($i = 1; $i <= 4; $i++): 
+                            $relay_page = $i + 12; // Relay 1 = page 13, Relay 2 = page 14, etc.
+                        ?>
+                        <li>
+                            <a href="relay-config.php?ch=<?= $i ?>">
+                                Relay <?= $i ?>
+                                <?php if ($current_page == $relay_page): ?>
+                                    <i class="fa fa-fw fa-check"></i>
+                                <?php endif; ?>
+                            </a>
+                        </li>
+                        <?php endfor; ?>
+                    </ul>
                 </li>
-                <li><a href="output-2.php">Relay 2
-                    <?php
-                        if ($current_page == 2) {
-                            echo ' <i class="fa fa-fw fa-check"></i>';}
-                    ?>
+                
+                <!-- Relay Group 2: 5-8 -->
+                <li>
+                    <a href="#relay_group_2" data-toggle="collapse">
+                        <i class="fa fa-fw fa-layer-group"></i> Relays 5-8
                     </a>
+                    <ul id="relay_group_2" class="list-unstyled collapse <?php echo ($current_page >= 17 && $current_page <= 20) ? 'show' : ''; ?>" style="padding-left: 20px;">
+                        <?php for ($i = 5; $i <= 8; $i++): 
+                            $relay_page = $i + 12; // Relay 5 = page 17, Relay 6 = page 18, etc.
+                        ?>
+                        <li>
+                            <a href="relay-config.php?ch=<?= $i ?>">
+                                Relay <?= $i ?>
+                                <?php if ($current_page == $relay_page): ?>
+                                    <i class="fa fa-fw fa-check"></i>
+                                <?php endif; ?>
+                            </a>
+                        </li>
+                        <?php endfor; ?>
+                    </ul>
                 </li>
-                <li><a href="output-3.php">Relay 3
-                    <?php
-                        if ($current_page == 3) {
-                            echo ' <i class="fa fa-fw fa-check"></i>';}
-                    ?>
+                
+                <!-- Separator line -->
+                <li><hr style="margin: 8px 0; border-color: #444;"></li>
+                
+                <!-- Mapping Input(s) Section -->
+                <li>
+                    <a href="#mapping_config" data-toggle="collapse">
+                        <i class="fa fa-fw fa-link"></i> Mapping Input(s)
                     </a>
+                    <ul id="mapping_config" class="list-unstyled collapse <?php echo (in_array($current_page, [25, 50, 52])) ? 'show' : ''; ?>" style="padding-left: 20px;">
+                        <li>
+                            <a href="tunnel-system-pairing.php">
+                                <i class="fa fa-fw fa-network-wired"></i> TCP/TLS
+                                <?php if ($current_page == 25): ?>
+                                    <i class="fa fa-fw fa-check"></i>
+                                <?php endif; ?>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="mqtt-sub.php">
+                                <i class="fa fa-fw fa-comment-dots"></i> MQTT
+                                <?php if ($current_page == 52): ?>
+                                    <i class="fa fa-fw fa-check"></i>
+                                <?php endif; ?>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="dds-config.php">
+                                <i class="fa fa-fw fa-share-alt"></i> DDS
+                                <?php if ($current_page == 50): ?>
+                                    <i class="fa fa-fw fa-check"></i>
+                                <?php endif; ?>
+                            </a>
+                        </li>
+                    </ul>
                 </li>
-                <li><a href="output-4.php">Relay 4
-                    <?php
-                        if ($current_page == 4) {
-                            echo ' <i class="fa fa-fw fa-check"></i>';}
-                    ?>
-                    </a>
-                </li>
-                <li><a href="output-5.php">Relay 5
-                    <?php
-                        if ($current_page == 5) {
-                            echo ' <i class="fa fa-fw fa-check"></i>';}
-                    ?>
-                    </a>
-                </li>
-                <li><a href="output-6.php">Relay 6
-                    <?php
-                        if ($current_page == 6) {
-                            echo ' <i class="fa fa-fw fa-check"></i>';}
-                    ?>
-                    </a>
-                </li>
-                <li><a href="output-7.php">Relay 7
-                    <?php
-                        if ($current_page == 7) {
-                            echo ' <i class="fa fa-fw fa-check"></i>';}
-                    ?>
-                    </a>
-                </li>
-                <li><a href="output-8.php">Relay 8
-                    <?php
-                        if ($current_page == 8) {
-                            echo ' <i class="fa fa-fw fa-check"></i>';}
-                    ?>
-                    </a>
-                </li>
-                <li><a href="system-pairing.php">System Pairing
-                    <?php
-                        if ($current_page == 9) {
-                            echo ' <i class="fa fa-fw fa-check"></i>';}
-                    ?>
+                
+                <!-- Connection Alarm - Same level as Mapping Input(s) -->
+                <li>
+                    <a href="connection-alarm-config.php">
+                        <i class="fa fa-fw fa-bell"></i> Connection Alarm
+                        <?php if ($current_page == 53): ?>
+                            <i class="fa fa-fw fa-check"></i>
+                        <?php endif; ?>
                     </a>
                 </li>
             </ul>
@@ -217,18 +255,20 @@ else if ($page == '/upgrade-firmware.php') {
             </a>
             <ul id="rlh_admin" class="list-unstyled collapse
                                       <?php
-                                            if ($current_page > 9) {
-                                                echo 'show'; // keep the accordion open
+                                            // Keep Admin open for all pages > 24
+                                            if ($current_page > 24 && $current_page != 25 && $current_page != 50 && $current_page != 52 && $current_page != 53) {
+                                                echo 'show';
                                             }
                                        ?>
                                       " data-parent="#accordion">
+                
                 <li>
                     <a href="#network_config" data-toggle="collapse">
                         <i class="fa fa-fw fa-network-wired"></i> Network
                     </a>
                     <ul id="network_config" class="list-unstyled collapse
                         <?php
-                            if ($current_page == 29 || $current_page == 30 || $current_page == 10 || $current_page == 11) {
+                            if (in_array($current_page, [26, 27, 28, 29])) {
                                 echo 'show'; // Keep Network sub-menu open
                             }
                         ?>
@@ -236,7 +276,7 @@ else if ($page == '/upgrade-firmware.php') {
                     
                         <li><a href="network-details.php">&nbsp;&nbsp;&nbsp;- Details 
                             <?php
-                                if ($current_page == 30) {
+                                if ($current_page == 28) {
                                     echo ' <i class="fa fa-fw fa-check"></i>';
                                 }
                             ?>
@@ -250,9 +290,9 @@ else if ($page == '/upgrade-firmware.php') {
                             ?>
                         </a></li>
                     
-                        <li><a href="network-eth0.php">&nbsp;&nbsp;&nbsp;- Fiber Port 
+                        <li><a href="network-eth0.php">&nbsp;&nbsp;&nbsp;- Fiber Port
                             <?php
-                                if ($current_page == 10) {
+                                if ($current_page == 26) {
                                     echo ' <i class="fa fa-fw fa-check"></i>';
                                 }
                             ?>
@@ -260,7 +300,7 @@ else if ($page == '/upgrade-firmware.php') {
                     
                         <li><a href="network-eth1.php">&nbsp;&nbsp;&nbsp;- Copper Port 
                             <?php
-                                if ($current_page == 11) {
+                                if ($current_page == 27) {
                                     echo ' <i class="fa fa-fw fa-check"></i>';
                                 }
                             ?>
@@ -268,21 +308,21 @@ else if ($page == '/upgrade-firmware.php') {
                     
                     </ul>
                 </li>
-                
+
                 <li>
                     <a href="#web_config" data-toggle="collapse">
                         <i class="fa fa-fw fa-globe"></i> Web
                     </a>
                     <ul id="web_config" class="list-unstyled collapse
                         <?php
-                            if ($current_page == 12 || $current_page == 28 || $current_page == 14 || $current_page == 23) {
+                            if (in_array($current_page, [30, 31, 32, 33])) {
                                 echo 'show'; // keep Web sub-menu open
                             }
                         ?>
                     " data-parent="#rlh_admin">
                         <li><a href="web.php">&nbsp;&nbsp;&nbsp;- HTTP/HTTPS
                             <?php
-                                if ($current_page == 12) {
+                                if ($current_page == 30) {
                                     echo ' <i class="fa fa-fw fa-check"></i>';
                                 }
                             ?>
@@ -290,14 +330,14 @@ else if ($page == '/upgrade-firmware.php') {
                 
                         <li><a href="access-control.php">&nbsp;&nbsp;&nbsp;- Access Method
                             <?php
-                                if ($current_page == 28) {
+                                if ($current_page == 31) {
                                     echo ' <i class="fa fa-fw fa-check"></i>';
                                 }
                             ?>
                         </a></li>
                         <li><a href="user.php">&nbsp;&nbsp;&nbsp;- Local User
                             <?php
-                                if ($current_page == 14) {
+                                if ($current_page == 32) {
                                     echo ' <i class="fa fa-fw fa-check"></i>';}
                             ?>
                             </a>
@@ -305,7 +345,7 @@ else if ($page == '/upgrade-firmware.php') {
                         
                         <li><a href="radius.php">&nbsp;&nbsp;&nbsp;- Radius Centralized
                             <?php
-                                if ($current_page == 23) {
+                                if ($current_page == 33) {
                                     echo ' <i class="fa fa-fw fa-check"></i>';}
                             ?>
                             </a>
@@ -313,21 +353,37 @@ else if ($page == '/upgrade-firmware.php') {
                     </ul>
                 </li>
                 
-                <li><a href="date-time.php"><i class="fa fa-fw fa-clock"></i>Date &amp; Time
+                <li><a href="date-time.php"><i class="fa fa-fw fa-clock"></i> Date &amp; Time
                     <?php
-                        if ($current_page == 13) {
+                        if ($current_page == 34) {
                             echo ' <i class="fa fa-fw fa-check"></i>';}
                     ?>
                     </a>
                 </li>
                 
-                <li><a href="email-notifications.php"><i class="fa fa-fw fa-envelope"></i>Email Notifications
+                <li><a href="email-notifications.php"><i class="fa fa-fw fa-envelope"></i> Email Notifications
                     <?php
-                        if ($current_page == 15) {
+                        if ($current_page == 35) {
                             echo ' <i class="fa fa-fw fa-check"></i>';}
                     ?>
                     </a>
                 </li>
+                
+                <li><a href="modbus-tcp.php"><i class="fa fa-fw fa-plug"></i> Modbus TCP
+                    <?php
+                        if ($current_page == 36) {
+                            echo ' <i class="fa fa-fw fa-check"></i>';}
+                    ?>
+                    </a>
+                </li>
+                <li><a href="dnp.php"><i class="fa fa-fw fa-bolt"></i> DNP TCP
+                    <?php
+                        if ($current_page == 37) {
+                            echo ' <i class="fa fa-fw fa-check"></i>';}
+                    ?>
+                    </a>
+                </li>
+                
                 <!-- MQTT Collapsible Section Start -->
                 <li>
                     <a href="#mqtt_config" data-toggle="collapse">
@@ -335,43 +391,35 @@ else if ($page == '/upgrade-firmware.php') {
                     </a>
                     <ul id="mqtt_config" class="list-unstyled collapse
                         <?php
-                            if ($current_page == 31 || $current_page == 32) {
+                            if (in_array($current_page, [48, 51, 52])) {
                                 echo 'show'; // keep MQTT sub-menu open
                             }
                         ?>
                     " data-parent="#rlh_admin">
                         <li><a href="mqtt-broker.php"> &nbsp;&nbsp;&nbsp;- Broker
                             <?php
-                                if ($current_page == 32) {
+                                if ($current_page == 48) {
                                     echo ' <i class="fa fa-fw fa-check"></i>';
                                 }
                             ?>
                         </a></li>
                 
+                        <li><a href="mqtt-pub.php"> &nbsp;&nbsp;&nbsp;- Publisher
+                            <?php
+                                if ($current_page == 51) {
+                                    echo ' <i class="fa fa-fw fa-check"></i>';
+                                }
+                            ?>
+                        </a></li>
+                        
                         <li><a href="mqtt-sub.php"> &nbsp;&nbsp;&nbsp;- Subscriber
                             <?php
-                                if ($current_page == 31) {
+                                if ($current_page == 52) {
                                     echo ' <i class="fa fa-fw fa-check"></i>';
                                 }
                             ?>
                         </a></li>
                     </ul>
-                </li>
-                <!-- MQTT Collapsible Section End -->
-                
-                <li><a href="modbus-tcp.php"><i class="fa fa-fw fa-plug"></i>Modbus TCP
-                    <?php
-                        if ($current_page == 16) {
-                            echo ' <i class="fa fa-fw fa-check"></i>';}
-                    ?>
-                    </a>
-                </li>
-                <li><a href="dnp.php"><i class="fa fa-fw fa-bolt"></i>DNP TCP
-                    <?php
-                        if ($current_page == 17) {
-                            echo ' <i class="fa fa-fw fa-check"></i>';}
-                    ?>
-                    </a>
                 </li>
                 
                 <li>
@@ -380,7 +428,7 @@ else if ($page == '/upgrade-firmware.php') {
                     </a>
                     <ul id="snmp_config" class="list-unstyled collapse
                         <?php
-                            if (in_array($current_page, [18, 19, 20, 21, 22, 30])) {
+                            if (in_array($current_page, [38, 39, 40, 41, 42, 43])) {
                                 echo 'show'; // Keep SNMP sub-menu open
                             }
                         ?>
@@ -388,7 +436,7 @@ else if ($page == '/upgrade-firmware.php') {
                 
                         <li><a href="snmp-port.php">&nbsp;&nbsp;&nbsp;- SNMP Enable
                             <?php
-                                if ($current_page == 18) {
+                                if ($current_page == 38) {
                                     echo ' <i class="fa fa-fw fa-check"></i>';
                                 }
                             ?>
@@ -396,7 +444,7 @@ else if ($page == '/upgrade-firmware.php') {
                 
                         <li><a href="snmp-view-config.php">&nbsp;&nbsp;&nbsp;- SNMP View Config
                             <?php
-                                if ($current_page == 21) {
+                                if ($current_page == 39) {
                                     echo ' <i class="fa fa-fw fa-check"></i>';
                                 }
                             ?>
@@ -404,7 +452,7 @@ else if ($page == '/upgrade-firmware.php') {
                 
                         <li><a href="snmp-v2-config.php">&nbsp;&nbsp;&nbsp;- SNMPv1/v2c Config
                             <?php
-                                if ($current_page == 19) {
+                                if ($current_page == 40) {
                                     echo ' <i class="fa fa-fw fa-check"></i>';
                                 }
                             ?>
@@ -412,7 +460,7 @@ else if ($page == '/upgrade-firmware.php') {
                 
                         <li><a href="snmp-v3-user-config.php">&nbsp;&nbsp;&nbsp;- SNMPv3 User Config
                             <?php
-                                if ($current_page == 20) {
+                                if ($current_page == 41) {
                                     echo ' <i class="fa fa-fw fa-check"></i>';
                                 }
                             ?>
@@ -420,7 +468,7 @@ else if ($page == '/upgrade-firmware.php') {
                 
                         <li><a href="snmp-traps.php">&nbsp;&nbsp;&nbsp;- Trap Notifications
                             <?php
-                                if ($current_page == 22) {
+                                if ($current_page == 42) {
                                     echo ' <i class="fa fa-fw fa-check"></i>';
                                 }
                             ?>
@@ -428,17 +476,17 @@ else if ($page == '/upgrade-firmware.php') {
                         
                         <li><a href="snmp-traps-receiver.php">&nbsp;&nbsp;&nbsp;- Traps Receiver
                             <?php
-                                if ($current_page == 30) {
+                                if ($current_page == 43) {
                                     echo ' <i class="fa fa-fw fa-check"></i>';}
                             ?>
-                        </a></li>
+                            </a>
+                        </li>
                     </ul>
                 </li>
-                
-                                
-                <li><a href="certificates.php"><i class="fa fa-fw fa-certificate"></i>Certificates
+
+                <li><a href="certificates.php"><i class="fa fa-fw fa-certificate"></i> Certificates
                     <?php
-                        if ($current_page == 25) {
+                        if ($current_page == 44) {
                             echo ' <i class="fa fa-fw fa-check"></i>';}
                     ?>
                     </a>
@@ -450,7 +498,7 @@ else if ($page == '/upgrade-firmware.php') {
                     </a>
                     <ul id="maintenance_menu" class="list-unstyled collapse
                         <?php
-                            if (in_array($current_page, [26, 27, 33])) {
+                            if (in_array($current_page, [45, 46, 47])) {
                                 echo 'show'; // Keep Maintenance sub-menu open
                             }
                         ?>
@@ -458,7 +506,7 @@ else if ($page == '/upgrade-firmware.php') {
                 
                         <li><a href="configuration.php">&nbsp;&nbsp;&nbsp;- Configuration
                             <?php
-                                if ($current_page == 26) {
+                                if ($current_page == 45) {
                                     echo ' <i class="fa fa-fw fa-check"></i>';
                                 }
                             ?>
@@ -466,14 +514,15 @@ else if ($page == '/upgrade-firmware.php') {
                 
                         <li><a href="restart.php">&nbsp;&nbsp;&nbsp;- Restart Device
                             <?php
-                                if ($current_page == 27) {
+                                if ($current_page == 46) {
                                     echo ' <i class="fa fa-fw fa-check"></i>';
                                 }
                             ?>
                         </a></li>
-                        <li><a href="upgrade-firmware.php">&nbsp;&nbsp;&nbsp;- Firmware Upgrade
+                        
+                         <li><a href="upgrade-firmware.php">&nbsp;&nbsp;&nbsp;- Upgrade Firmware
                             <?php
-                                if ($current_page == 33) {
+                                if ($current_page == 47) {
                                     echo ' <i class="fa fa-fw fa-check"></i>';
                                 }
                             ?>
@@ -481,14 +530,50 @@ else if ($page == '/upgrade-firmware.php') {
                 
                     </ul>
                 </li>
+
             </ul>
         </li>
         
         <?php endif; ?>
         
         <li class="text_in_sidenav copyright">&copy; <?php echo date('Y'); ?> RLH Industries, Inc.</li>
-        
         <li class="text_in_sidenav grouped extra_indent">Version: <?php echo htmlspecialchars($firmware_version); ?></li>
         
     </ul>
 </div>
+
+<style>
+/* Additional styling for better hierarchy */
+.sidebar ul ul {
+    padding-left: 10px;
+}
+
+.sidebar ul ul ul {
+    padding-left: 20px;
+}
+
+.sidebar .fa-layer-group {
+    color: #6c757d;
+    font-size: 0.9em;
+}
+
+.sidebar a[data-toggle="collapse"] .fa-layer-group {
+    transition: transform 0.2s;
+}
+
+.sidebar a[data-toggle="collapse"]:hover .fa-layer-group {
+    transform: scale(1.1);
+}
+
+/* Indentation for config groups */
+#rlh_config > li > ul {
+    border-left: 1px dashed #444;
+    margin-left: 5px;
+}
+
+/* Separator line styling */
+#rlh_config hr {
+    margin: 8px 0;
+    border-color: #444;
+}
+</style>

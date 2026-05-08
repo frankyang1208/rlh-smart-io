@@ -55,7 +55,8 @@ RLH-OUTPUT DEFINITIONS ::= BEGIN
                mqttConfig             OBJECT IDENTIFIER ::=  { smartCommonConfig 8 }
                     broker                OBJECT IDENTIFIER ::=  { mqttConfig 1 }
                     subscriber            OBJECT IDENTIFIER ::=  { mqttConfig 2 }
-               sysConfig              OBJECT IDENTIFIER ::=  { smartCommonConfig 9 }
+               ddsConfig              OBJECT IDENTIFIER ::=  { smartCommonConfig 9 }     
+               sysConfig              OBJECT IDENTIFIER ::=  { smartCommonConfig 10 }
                     generateCerts           OBJECT IDENTIFIER ::=  { sysConfig 1 }
                     deleteCerts             OBJECT IDENTIFIER ::=  { sysConfig 2 }
                     restoreFactory          OBJECT IDENTIFIER ::=  { sysConfig 3 }
@@ -85,44 +86,44 @@ RLH-OUTPUT DEFINITIONS ::= BEGIN
                outputState                 OBJECT IDENTIFIER ::=  { smartOutput 3 }    
                outputConfig                OBJECT IDENTIFIER ::=  { smartOutput 4 }
                        output1Config                  OBJECT IDENTIFIER ::=  { outputConfig 1 }
-                              output1TrapOn                OBJECT IDENTIFIER ::=  { output1Config 8 }
+                              output1TrapOn                OBJECT IDENTIFIER ::=  { output1Config 10 }
                                     output1TrapOnSnmpv1             OBJECT IDENTIFIER ::=  { output1TrapOn 8 }
-                              output1TrapOff               OBJECT IDENTIFIER ::=  { output1Config 9 }
+                              output1TrapOff               OBJECT IDENTIFIER ::=  { output1Config 11 }
                                     output1TrapOffSnmpv1            OBJECT IDENTIFIER ::=  { output1TrapOff 8 }
                        output2Config                  OBJECT IDENTIFIER ::=  { outputConfig 2 }
-                              output2TrapOn                OBJECT IDENTIFIER ::=  { output2Config 8 }
+                              output2TrapOn                OBJECT IDENTIFIER ::=  { output2Config 10 }
                                     output2TrapOnSnmpv1             OBJECT IDENTIFIER ::=  { output2TrapOn 8 }
-                              output2TrapOff               OBJECT IDENTIFIER ::=  { output2Config 9 }
+                              output2TrapOff               OBJECT IDENTIFIER ::=  { output2Config 11 }
                                     output2TrapOffSnmpv1             OBJECT IDENTIFIER ::=  { output2TrapOff 8 }
                        output3Config                  OBJECT IDENTIFIER ::=  { outputConfig 3 }
-                              output3TrapOn                OBJECT IDENTIFIER ::=  { output3Config 8 }
+                              output3TrapOn                OBJECT IDENTIFIER ::=  { output3Config 10 }
                                     output3TrapOnSnmpv1             OBJECT IDENTIFIER ::=  { output3TrapOn 8 }
-                              output3TrapOff               OBJECT IDENTIFIER ::=  { output3Config 9 }
+                              output3TrapOff               OBJECT IDENTIFIER ::=  { output3Config 11 }
                                     output3TrapOffSnmpv1             OBJECT IDENTIFIER ::=  { output3TrapOff 8 }
                        output4Config                  OBJECT IDENTIFIER ::=  { outputConfig 4 }
-                             output4TrapOn                OBJECT IDENTIFIER ::=  { output4Config 8 }
+                             output4TrapOn                OBJECT IDENTIFIER ::=  { output4Config 10 }
                                     output4TrapOnSnmpv1             OBJECT IDENTIFIER ::=  { output4TrapOn 8 }
-                              output4TrapOff               OBJECT IDENTIFIER ::=  { output4Config 9 }
+                              output4TrapOff               OBJECT IDENTIFIER ::=  { output4Config 11 }
                                     output4TrapOffSnmpv1             OBJECT IDENTIFIER ::=  { output4TrapOff 8 }
                        output5Config                  OBJECT IDENTIFIER ::=  { outputConfig 5 }
-                              output5TrapOn                OBJECT IDENTIFIER ::=  { output5Config 8 }
+                              output5TrapOn                OBJECT IDENTIFIER ::=  { output5Config 10 }
                                     output5TrapOnSnmpv1             OBJECT IDENTIFIER ::=  { output5TrapOn 8 }
-                              output5TrapOff               OBJECT IDENTIFIER ::=  { output5Config 9 }
+                              output5TrapOff               OBJECT IDENTIFIER ::=  { output5Config 11 }
                                     output5TrapOffSnmpv1             OBJECT IDENTIFIER ::=  { output5TrapOff 8 }
                        output6Config                  OBJECT IDENTIFIER ::=  { outputConfig 6 }
-                              output6TrapOn                OBJECT IDENTIFIER ::=  { output6Config 8 }
+                              output6TrapOn                OBJECT IDENTIFIER ::=  { output6Config 10 }
                                     output6TrapOnSnmpv1             OBJECT IDENTIFIER ::=  { output6TrapOn 8 }
-                              output6TrapOff               OBJECT IDENTIFIER ::=  { output6Config 9 }
+                              output6TrapOff               OBJECT IDENTIFIER ::=  { output6Config 11 }
                                     output6TrapOffSnmpv1             OBJECT IDENTIFIER ::=  { output6TrapOff 8 }
                        output7Config                  OBJECT IDENTIFIER ::=  { outputConfig 7 }
-                              output7TrapOn                OBJECT IDENTIFIER ::=  { output7Config 8 }
+                              output7TrapOn                OBJECT IDENTIFIER ::=  { output7Config 10 }
                                     output7TrapOnSnmpv1             OBJECT IDENTIFIER ::=  { output7TrapOn 8 }
-                              output7TrapOff               OBJECT IDENTIFIER ::=  { output7Config 9 }
+                              output7TrapOff               OBJECT IDENTIFIER ::=  { output7Config 11 }
                                     output7TrapOffSnmpv1             OBJECT IDENTIFIER ::=  { output7TrapOff 8 }
                        output8Config                  OBJECT IDENTIFIER ::=  { outputConfig 8 } 
-                              output8TrapOn                OBJECT IDENTIFIER ::=  { output8Config 8 }
+                              output8TrapOn                OBJECT IDENTIFIER ::=  { output8Config 10 }
                                     output8TrapOnSnmpv1             OBJECT IDENTIFIER ::=  { output8TrapOn 8 }
-                              output8TrapOff               OBJECT IDENTIFIER ::=  { output8Config 9 }
+                              output8TrapOff               OBJECT IDENTIFIER ::=  { output8Config 11 }
                                     output8TrapOffSnmpv1             OBJECT IDENTIFIER ::=  { output8TrapOff 8 }
                outputLinkConfig            OBJECT IDENTIFIER ::=  { smartOutput 5 }                       
                     
@@ -1470,7 +1471,56 @@ RLH-OUTPUT DEFINITIONS ::= BEGIN
                 MAX-ACCESS read-write
                 STATUS current
                 DESCRIPTION "Execute the configuration for MQTT Publisher."
-                ::= { subscriber 13 }    
+                ::= { subscriber 13 }  
+
+            ddsEnable OBJECT-TYPE
+                SYNTAX INTEGER {Enable(1), Disable(0) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Enable/Disable DDS (Data Distribution Service)."
+                ::= { ddsConfig 1 } 
+                
+            ddsDomainID OBJECT-TYPE
+                SYNTAX INTEGER 
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Domain ID of DDS."
+                ::= { ddsConfig 2 }
+            
+            ddsTopic OBJECT-TYPE
+                SYNTAX      OCTET STRING (SIZE (0..39))
+                MAX-ACCESS  read-write
+                STATUS      current
+                DESCRIPTION "The Topic of DDS"
+                ::= { ddsConfig 3 }
+
+            ddsPublisherName OBJECT-TYPE
+                SYNTAX      OCTET STRING (SIZE (0..39))
+                MAX-ACCESS  read-write
+                STATUS      current
+                DESCRIPTION "The Participant name of the Publisher"
+                ::= { ddsConfig 4 }
+
+            ddsSubscriberName OBJECT-TYPE
+                SYNTAX      OCTET STRING (SIZE (0..39))
+                MAX-ACCESS  read-write
+                STATUS      current
+                DESCRIPTION "The Participant name of the Subscriber"
+                ::= { ddsConfig 5 }                
+            
+            ddsTransport OBJECT-TYPE
+                SYNTAX INTEGER {RTPS_UDP(0), RTPS_SECURE(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "DDS transport protocol."
+                ::= { ddsConfig 6 }
+                
+            ddsExecConfig  OBJECT-TYPE
+                SYNTAX INTEGER {Config(1), Save(0) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Execute the configuration for DDS."
+                ::= { ddsConfig 7}                
 
             generateCertificate OBJECT-TYPE
                 SYNTAX INTEGER { disable(0), enable(1) }
@@ -1513,7 +1563,27 @@ RLH-OUTPUT DEFINITIONS ::= BEGIN
                 STATUS current
                 DESCRIPTION "Enable or disable 802.1x Supplicant (Client)"
                 ::= { generateCerts 6 }
+            generateMQTTSub OBJECT-TYPE
+                SYNTAX INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Enable or disable MQTT subscriber"
+                ::= { generateCerts 7 }
                 
+            generateMQTTBroker OBJECT-TYPE
+                SYNTAX INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Enable or disable MQTT Broker"
+                ::= { generateCerts 8 } 
+
+            generateDDS OBJECT-TYPE
+                SYNTAX INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Enable or disable DDS"
+                ::= { generateCerts 9 }            
+            
             deleteCertificate OBJECT-TYPE
                 SYNTAX INTEGER { disable(0), enable(1) }
                 MAX-ACCESS read-write
@@ -1554,7 +1624,28 @@ RLH-OUTPUT DEFINITIONS ::= BEGIN
                 MAX-ACCESS read-write
                 STATUS current
                 DESCRIPTION "Enable or disable 802.1x Supplicant (Client)"
-                ::= { deleteCerts 6 }    
+                ::= { deleteCerts 6 }  
+                
+            deleteMQTTSub OBJECT-TYPE
+                SYNTAX INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Enable or disable MQTT Publisher & Subscriber"
+                ::= { deleteCerts 7 }
+            
+            deleteMQTTBroker OBJECT-TYPE
+                SYNTAX INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Enable or disable MQTT Broker"
+                ::= { deleteCerts 8 } 
+
+            deleteDDS OBJECT-TYPE
+                SYNTAX INTEGER { no(0), yes(1) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION "Enable or disable DDS"
+                ::= { deleteCerts 9 }                 
                 
             restoreFactorySettings OBJECT-TYPE
                 SYNTAX  INTEGER
@@ -1685,13 +1776,29 @@ RLH-OUTPUT DEFINITIONS ::= BEGIN
                     "Control method of relay"
                 ::= { output1Config 6 }                           
             
-            relay1mapping  OBJECT-TYPE
+            relay1MappingProtocol  OBJECT-TYPE
+                SYNTAX  INTEGER { TCP(1), MQTT(2), DDS(3) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "The protocol of mapping to the input "
+                ::= { output1Config 7 } 
+                
+            relay1MappingInputAddress OBJECT-TYPE
                 SYNTAX  INTEGER
                 MAX-ACCESS read-write
                 STATUS current
                 DESCRIPTION
-                    "Mappying to input"
-                ::= { output1Config 7 }
+                    "The address or participant name of the Input"
+                ::= { output1Config 8 }    
+
+            relay1SelectedInput OBJECT-TYPE
+                SYNTAX  INTEGER
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "the Number of the mapping input"
+                ::= { output1Config 9 }
                 
             relay1EnableTrapOn OBJECT-TYPE
                 SYNTAX  INTEGER { Disable(0), Enable(1) }
@@ -1890,13 +1997,29 @@ RLH-OUTPUT DEFINITIONS ::= BEGIN
                     "Control method of relay"
                 ::= { output2Config 6 }                           
             
-            relay2mapping  OBJECT-TYPE
+            relay2MappingProtocol  OBJECT-TYPE
+                SYNTAX  INTEGER { TCP(1), MQTT(2), DDS(3) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "The protocol of mapping to the input "
+                ::= { output2Config 7 } 
+                
+            relay2MappingInputAddress OBJECT-TYPE
                 SYNTAX  INTEGER
                 MAX-ACCESS read-write
                 STATUS current
                 DESCRIPTION
-                    "Mappying to input"
-                ::= { output2Config 7 } 
+                    "The address or participant name of the Input"
+                ::= { output2Config 8 }    
+
+            relay2SelectedInput OBJECT-TYPE
+                SYNTAX  INTEGER
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "the Number of the mapping input"
+                ::= { output2Config 9 } 
 
             relay2EnableTrapOn OBJECT-TYPE
                 SYNTAX  INTEGER { Disable(0), Enable(1) }
@@ -2094,13 +2217,29 @@ RLH-OUTPUT DEFINITIONS ::= BEGIN
                     "Control method of relay"
                 ::= { output3Config 6 }                           
             
-            relay3mapping  OBJECT-TYPE
+            relay3MappingProtocol  OBJECT-TYPE
+                SYNTAX  INTEGER { TCP(1), MQTT(2), DDS(3) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "The protocol of mapping to the input "
+                ::= { output3Config 7 } 
+                
+            relay3MappingInputAddress OBJECT-TYPE
                 SYNTAX  INTEGER
                 MAX-ACCESS read-write
                 STATUS current
                 DESCRIPTION
-                    "Mappying to input"
-                ::= { output3Config 7 }
+                    "The address or participant name of the Input"
+                ::= { output3Config 8 }    
+
+            relay1SelectedInput OBJECT-TYPE
+                SYNTAX  INTEGER
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "the Number of the mapping input"
+                ::= { output1Config 9 }
 
             relay3EnableTrapOn OBJECT-TYPE
                 SYNTAX  INTEGER { Disable(0), Enable(1) }
@@ -2298,13 +2437,29 @@ RLH-OUTPUT DEFINITIONS ::= BEGIN
                     "Control method of relay"
                 ::= { output4Config 6 }                           
             
-            relay4mapping  OBJECT-TYPE
+            relay4MappingProtocol  OBJECT-TYPE
+                SYNTAX  INTEGER { TCP(1), MQTT(2), DDS(3) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "The protocol of mapping to the input "
+                ::= { output4Config 7 } 
+                
+            relay4MappingInputAddress OBJECT-TYPE
                 SYNTAX  INTEGER
                 MAX-ACCESS read-write
                 STATUS current
                 DESCRIPTION
-                    "Mappying to input"
-                ::= { output4Config 7 }
+                    "The address or participant name of the Input"
+                ::= { output4Config 8 }    
+
+            relay4SelectedInput OBJECT-TYPE
+                SYNTAX  INTEGER
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "the Number of the mapping input"
+                ::= { output4Config 9 }
 
             relay4EnableTrapOn OBJECT-TYPE
                 SYNTAX  INTEGER { Disable(0), Enable(1) }
@@ -2502,13 +2657,29 @@ RLH-OUTPUT DEFINITIONS ::= BEGIN
                     "Control method of relay"
                 ::= { output5Config 6 }                           
             
-            relay5mapping  OBJECT-TYPE
+            relay5MappingProtocol  OBJECT-TYPE
+                SYNTAX  INTEGER { TCP(1), MQTT(2), DDS(3) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "The protocol of mapping to the input "
+                ::= { output5Config 7 } 
+                
+            relay5MappingInputAddress OBJECT-TYPE
                 SYNTAX  INTEGER
                 MAX-ACCESS read-write
                 STATUS current
                 DESCRIPTION
-                    "Mappying to input"
-                ::= { output5Config 7 }
+                    "The address or participant name of the Input"
+                ::= { output5Config 8 }    
+
+            relay5SelectedInput OBJECT-TYPE
+                SYNTAX  INTEGER
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "the Number of the mapping input"
+                ::= { output51Config 9 }
                 
             relay5EnableTrapOn OBJECT-TYPE
                 SYNTAX  INTEGER { Disable(0), Enable(1) }
@@ -2706,13 +2877,29 @@ RLH-OUTPUT DEFINITIONS ::= BEGIN
                     "Control method of relay"
                 ::= { output6Config 6 }                           
             
-            relay6mapping  OBJECT-TYPE
+            relay6MappingProtocol  OBJECT-TYPE
+                SYNTAX  INTEGER { TCP(1), MQTT(2), DDS(3) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "The protocol of mapping to the input "
+                ::= { output6Config 7 } 
+                
+            relay6MappingInputAddress OBJECT-TYPE
                 SYNTAX  INTEGER
                 MAX-ACCESS read-write
                 STATUS current
                 DESCRIPTION
-                    "Mappying to input"
-                ::= { output6Config 7 }   
+                    "The address or participant name of the Input"
+                ::= { output6Config 8 }    
+
+            relay6SelectedInput OBJECT-TYPE
+                SYNTAX  INTEGER
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "the Number of the mapping input"
+                ::= { output6Config 9 }  
                 
             relay6EnableTrapOn OBJECT-TYPE
                 SYNTAX  INTEGER { Disable(0), Enable(1) }
@@ -2910,13 +3097,29 @@ RLH-OUTPUT DEFINITIONS ::= BEGIN
                     "Control method of the relay"
                 ::= { output7Config 6 }                           
             
-            relay7mapping  OBJECT-TYPE
+            relay7MappingProtocol  OBJECT-TYPE
+                SYNTAX  INTEGER { TCP(1), MQTT(2), DDS(3) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "The protocol of mapping to the input "
+                ::= { output7Config 7 } 
+                
+            relay7MappingInputAddress OBJECT-TYPE
                 SYNTAX  INTEGER
                 MAX-ACCESS read-write
                 STATUS current
                 DESCRIPTION
-                    "Mappying to input"
-                ::= { output7Config 7 }  
+                    "The address or participant name of the Input"
+                ::= { output7Config 8 }    
+
+            relay7SelectedInput OBJECT-TYPE
+                SYNTAX  INTEGER
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "the Number of the mapping input"
+                ::= { output7Config 9 } 
                 
             relay7EnableTrapOn OBJECT-TYPE
                 SYNTAX  INTEGER { Disable(0), Enable(1) }
@@ -3116,13 +3319,29 @@ RLH-OUTPUT DEFINITIONS ::= BEGIN
                     "Control method of relay"
                 ::= { output8Config 6 }                           
             
-            relay8mapping  OBJECT-TYPE
+            relay8MappingProtocol  OBJECT-TYPE
+                SYNTAX  INTEGER { TCP(1), MQTT(2), DDS(3) }
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "The protocol of mapping to the input "
+                ::= { output8Config 7 } 
+                
+            relay8MappingInputAddress OBJECT-TYPE
                 SYNTAX  INTEGER
                 MAX-ACCESS read-write
                 STATUS current
                 DESCRIPTION
-                    "Mappying to input"
-                ::= { output8Config 7 } 
+                    "The address or participant name of the Input"
+                ::= { output8Config 8 }    
+
+            relay8SelectedInput OBJECT-TYPE
+                SYNTAX  INTEGER
+                MAX-ACCESS read-write
+                STATUS current
+                DESCRIPTION
+                    "the Number of the mapping input"
+                ::= { output8Config 9 }
 
             relay8EnableTrapOn OBJECT-TYPE
                 SYNTAX  INTEGER { Disable(0), Enable(1) }

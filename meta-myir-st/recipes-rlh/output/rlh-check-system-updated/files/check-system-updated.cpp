@@ -1736,6 +1736,111 @@ void config_dnp(void)
 }
 
 /**
+ * @brief Configure DDS (Data Distribution Service) based on database enable flag
+ * 
+ * This function reads DDS configuration from the MySQL database table 'dds_config',
+ * which contains the 'enable' flag. Based on this value, it stops all running DDS 
+ * services and restarts them if DDS is enabled.
+ * 
+ * @details
+ * **Database Schema Expected:**
+ * - Table: dds_config
+ * - Fields: enable (INT)
+ * - Value meaning: 0 = disabled, 1 = enabled
+ * 
+ * **Service Management:**
+ * The function manages two systemd services:
+ * - rlh-dds-subscriber.service
+ * - rlh-dds-publisher.service
+ * 
+ * **Execution Flow:**
+ * 1. Connects to MySQL database 'smart_db' on localhost
+ * 2. Queries the 'enable' field from 'dds_config' table
+ * 3. Parses the retrieved value (uses default if query fails or no data)
+ * 4. Stops both DDS services to ensure a clean state
+ * 5. If DDS is enabled (enable = 1):
+ *    - Restarts both subscriber and publisher services
+ * 6. If DDS is disabled (enable = 0), no services are started
+ * 
+ * **Default Behavior:**
+ * - enable_dds defaults to 0 (disabled) if no configuration is found
+ * 
+ * **Return Value:**
+ * - None (void function)
+ * - Exits early without modifying services if database connection or query fails
+ * 
+ * **Error Handling:**
+ * - Returns immediately if MySQL connection fails
+ * - Returns immediately if SQL query fails
+ * - Returns immediately if result set is NULL
+ * - Uses default value (disabled) if row is NULL or enable field is NULL
+ * 
+ * **Notes:**
+ * - All service commands use 'systemctl stop/restart'
+ * - Services are unconditionally stopped before starting new ones
+ * - Transport type is no longer configurable via database (uses default/system configuration)
+ * 
+ * @warning Database credentials are hardcoded (root/rlh@admin) - consider using config file
+ * @warning Assumes MySQL server is running on localhost:3306
+ * 
+ * @see exe_shell_cmd() External function that executes system commands
+ */
+void config_dds(void)
+{
+    MYSQL     mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+    
+    int enable_dds = 0;
+    
+    mysql_init(&mysql);  // Initialize MySQL handler before connecting
+    if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        return;  // Connection failed
+    }
+
+    if (mysql_query(&mysql, "SELECT enable FROM dds_config;") != 0)  // Success returns 0
+    {
+        mysql_close(&mysql);
+        return;  // Query failed
+    }
+    
+    res = mysql_store_result(&mysql);
+    if (res == NULL)
+    {
+        mysql_close(&mysql);
+        return;  // No result set
+    }
+    
+    row = mysql_fetch_row(res);
+    if (row != NULL)
+    {
+        // Parse 'enable' field (0 = disabled, 1 = enabled)
+        enable_dds = (row[0] != NULL) ? atoi(row[0]) : 0;
+    }
+    else
+    {
+        enable_dds = 0;
+    }
+    
+    mysql_free_result(res);
+    
+    mysql_query(&mysql, "TRUNCATE TABLE dds_publisher_status;");
+    
+    mysql_close(&mysql);
+    
+    // Stop all DDS services first to ensure clean state
+    exe_shell_cmd("systemctl stop rlh-dds-subscriber.service"); 
+    
+    // Start appropriate services based on configuration
+    if (enable_dds == 1)
+    {
+        exe_shell_cmd("systemctl restart rlh-dds-subscriber.service"); 
+    }
+}
+
+
+/**
  * @brief Configure and control the MQTT broker service using database settings.
  *
  * This function reads MQTT broker configuration parameters from the
@@ -1904,6 +2009,9 @@ void config_mqtt_subscriber(void)
     else 
        enable_mqtt_sub = 0;
     mysql_free_result(res);
+    
+    mysql_query(&mysql, "TRUNCATE TABLE mqtt_publisher_status;");
+    
     mysql_close(&mysql);  //close mysql connection
     if (enable_mqtt_sub == 1) {
         exe_shell_cmd("systemctl restart rlh-mqtt-subcriber.service");    
@@ -4335,7 +4443,9 @@ void thread_mysql_monitor(void) {
     config_mqtt_subscriber();
     config_email();
     config_modbus();
+    config_dds();
     config_dnp();
+    
     while (1)
     {
         // The following code handles a cable change event, transitioning from unplugged to plugged, 
@@ -4535,8 +4645,16 @@ void thread_mysql_monitor(void) {
                     }
                 }
                 
-                if (row[26] != NULL) {  //MQTT subscriber
-                    if (atoi(row[26]) == 1) { 
+                if (row[27] != NULL) {  //DSS
+                    if (atoi(row[27]) == 1) { 
+                        if (mysql_query(&mysql,"UPDATE updated SET dds=0") == 0) { //sucess return 0
+                            config_dds();
+                        }
+                    }
+                }
+                
+                if (row[29] != NULL) {  //mqtt_sub
+                    if (atoi(row[29]) == 1) { 
                         if (mysql_query(&mysql,"UPDATE updated SET mqtt_sub=0") == 0) { //sucess return 0
                             config_mqtt_subscriber();
                         }

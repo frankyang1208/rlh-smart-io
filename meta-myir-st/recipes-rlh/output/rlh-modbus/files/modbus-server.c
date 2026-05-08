@@ -71,6 +71,8 @@
 #define ALARM_PORTS "PE9"
 #define SYSTEM_LEDS "PH12"
 
+#define CONTROL_MODBUS 3
+
 #define DEBUG
 #ifdef DEBUG
 #define dbg_printf(fmt, args...) printf(fmt, ##args)
@@ -92,6 +94,7 @@ typedef struct
     int func_2_address;
     int func_3_address;
     int func_4_address;
+    int control[8];
 } t_modbus;
 
 t_modbus modbus, pre_modbus;
@@ -194,6 +197,35 @@ int gpio_set_level(const char *port, bool level) {
     return 0;
 }
 
+void get_output_config(void)
+{
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+    int i;
+  
+    mysql_init(&mysql);  //Before connect mysql, initialize the handler first
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", "smart_db", 3306, NULL,   0))
+    {
+        mysql_close(&mysql);  //close mysql connection
+        return;
+    }
+
+    if (mysql_query(&mysql, "SELECT control FROM output LIMIT 8;") == 0) { // Success
+        res = mysql_store_result(&mysql);
+        if (res) {
+            int i=0;
+            while ((row = mysql_fetch_row(res))) { 
+                modbus.control[i] = (row[0] != NULL) ? atoi(row[0]) : 0; 
+                i++;
+                if (i>8) break;
+            }
+            mysql_free_result(res);
+        }
+    } 
+    mysql_close(&mysql);  //close mysql connection
+}
+
 // Update GPIO states for outputs
 void update_output_states() {
     static uint8_t  ut_bits_tab_pre[8] = {0}; // Coils (discrete outputs)
@@ -209,17 +241,19 @@ void update_output_states() {
     }
     
     for (int i = 0; i < 8; i++) {
-        if (ut_bits_tab[i] != ut_bits_tab_pre[i]) {
-            ut_bits_tab_pre[i] = ut_bits_tab[i];
-            gpio_set_level(gpio_ports[i], ut_bits_tab[i]);
-            gpio_set_level(led_ports[i], ut_bits_tab[i]);
-            
-            char sql[100];
-            snprintf(sql, sizeof(sql), "INSERT INTO event_log (log_text) VALUES ('Modbus: Relay %d was triggered by Modbus!')", i+1);
-            mysql_query(&mysql, sql);
-            mysql_query(&mysql, "DELETE FROM event_log WHERE id NOT IN (SELECT id FROM ( SELECT id FROM event_log ORDER BY id DESC LIMIT 150)a);"); 
-            snprintf(sql, sizeof(sql), "UPDATE output SET status=%d where id=%d", ut_bits_tab[i], i);
-            mysql_query(&mysql, sql);
+        if (modbus.control[i] == CONTROL_MODBUS) {  // 3 = Modbus control mode
+            if (ut_bits_tab[i] != ut_bits_tab_pre[i]) {
+                ut_bits_tab_pre[i] = ut_bits_tab[i];
+                gpio_set_level(gpio_ports[i], ut_bits_tab[i]);
+                gpio_set_level(led_ports[i], ut_bits_tab[i]);
+                
+                char sql[100];
+                snprintf(sql, sizeof(sql), "INSERT INTO event_log (log_text) VALUES ('Modbus: Relay %d was triggered by Modbus!')", i+1);
+                mysql_query(&mysql, sql);
+                mysql_query(&mysql, "DELETE FROM event_log WHERE id NOT IN (SELECT id FROM ( SELECT id FROM event_log ORDER BY id DESC LIMIT 150)a);"); 
+                snprintf(sql, sizeof(sql), "UPDATE output SET status=%d where id=%d", ut_bits_tab[i], i);
+                mysql_query(&mysql, sql);
+            }
         }
     }
     mysql_close(&mysql);
@@ -229,28 +263,27 @@ void update_output_states() {
 void update_register_output_states() {
     static uint16_t ut_holding_registers_tab_pre[8] = {0}; // Holding registers
     MYSQL mysql;
+    
     mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", NULL, 3306, NULL, 0)) {
-        return;
-    }
-
-    if (mysql_query(&mysql, "use smart_db;")) {
-        mysql_close(&mysql);
+    if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0)) {
+        mysql_close(&mysql);  //close mysql connection
         return;
     }
     
     for (int i = 0; i < 8; i++) {
-        if (ut_holding_registers_tab[i] != ut_holding_registers_tab_pre[i]) {
-            ut_holding_registers_tab_pre[i] = ut_holding_registers_tab[i];
-            gpio_set_level(gpio_ports[i], ut_holding_registers_tab[i] != 0);
-            gpio_set_level(led_ports[i], ut_holding_registers_tab[i] != 0);
-            char sql[100];
-            snprintf(sql, sizeof(sql), "INSERT INTO event_log (log_text) VALUES ('Modbus: Relay %d was triggered by Modbus!')", i+1);
-            mysql_query(&mysql, sql);
-            mysql_query(&mysql, "DELETE FROM event_log WHERE id NOT IN (SELECT id FROM ( SELECT id FROM event_log ORDER BY id DESC LIMIT 150)a);"); 
-            //mysql_query(&mysql, "UPDATE updated SET status=1");
-            snprintf(sql, sizeof(sql), "UPDATE output SET status=%d where id=%d", ut_holding_registers_tab[i] != 0, i);
-            mysql_query(&mysql, sql);
+        if (modbus.control[i] == CONTROL_MODBUS) {  // 3 = Modbus control mode
+            if (ut_holding_registers_tab[i] != ut_holding_registers_tab_pre[i]) {
+                ut_holding_registers_tab_pre[i] = ut_holding_registers_tab[i];
+                gpio_set_level(gpio_ports[i], ut_holding_registers_tab[i] != 0);
+                gpio_set_level(led_ports[i], ut_holding_registers_tab[i] != 0);
+                char sql[100];
+                snprintf(sql, sizeof(sql), "INSERT INTO event_log (log_text) VALUES ('Modbus: Relay %d was triggered by Modbus!')", i+1);
+                mysql_query(&mysql, sql);
+                mysql_query(&mysql, "DELETE FROM event_log WHERE id NOT IN (SELECT id FROM ( SELECT id FROM event_log ORDER BY id DESC LIMIT 150)a);"); 
+                //mysql_query(&mysql, "UPDATE updated SET status=1");
+                snprintf(sql, sizeof(sql), "UPDATE output SET status=%d where id=%d", ut_holding_registers_tab[i] != 0, i);
+                mysql_query(&mysql, sql);
+            }
         }
     }
     mysql_close(&mysql);
@@ -265,12 +298,11 @@ void check_modbus_parameters(void)
     int i;
     
     mysql_init(&mysql);  //Before connect mysql, initialize the handler first
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", "smart_db", 3306, NULL,   0))
     {
         mysql_close(&mysql);  //close mysql connection
         return;
     }
-    mysql_query(&mysql, "use smart_db;");
 
     if (mysql_query(&mysql, "select * from modbus_conf;") == 0)  //sucess return 0
     { 
@@ -605,17 +637,40 @@ void modbus_server(void)
     }
 }
 
+std::atomic<bool> running(true);
+
+// This thread only handles incoming TCP messages (blocking)
+void modbus_server_thread()
+{
+    while (running)
+    {
+        modbus_server(); 
+        usleep(10000);        
+    }
+}
+
+
+void get_output_config_thread()
+{
+    while (running)
+    {
+        get_output_config();
+        sleep(3);
+    }
+}
+
 
 
 int main(void)
 {
     
     check_modbus_parameters();
-    while(1) 
-    { 
-        modbus_server();
-        usleep(10000);
-    } 
+    
+    std::thread t1(modbus_server_thread);
+    std::thread t2(get_output_config_thread);
+
+    t1.join();
+    t2.join();
     return 0;   
 }
 

@@ -5,7 +5,7 @@ After=network.target remote-fs.target nss-lookup.target mysqld.service
 
 [Service]
 Type=simple
-ExecStart=/usr/bin/python3 /usr/bin/rlh-mqtt-subcriber.py
+ExecStart=/usr/bin/mqtt_subscriber
 ExecStop=/bin/kill -TERM $MAINPID
 Restart=always
 TimeoutStopSec=5

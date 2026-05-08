@@ -677,19 +677,29 @@ void get_input_config(void)
     int i;
   
     mysql_init(&mysql);  //Before connect mysql, initialize the handler first
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", "smart_db", 3306, NULL,   0))
     {
         mysql_close(&mysql);  //close mysql connection
         return;
     }
-    mysql_query(&mysql, "use smart_db;");
-
-    if (mysql_query(&mysql, "SELECT invert, control FROM input LIMIT 12;") == 0) { // Success
+    if (mysql_query(&mysql, "SELECT invert FROM input LIMIT 12;") == 0) { // Success
         res = mysql_store_result(&mysql);
         if (res) {
             int i=0;
             while ((row = mysql_fetch_row(res))) { 
                 modbus.invert[i] = (row[0] != NULL) ? atoi(row[0]) : 0; 
+                i++;
+                if (i>11) break;
+            }
+            mysql_free_result(res);
+        }
+    } 
+    
+    if (mysql_query(&mysql, "SELECT control FROM output LIMIT 12;") == 0) { // Success
+        res = mysql_store_result(&mysql);
+        if (res) {
+            int i=0;
+            while ((row = mysql_fetch_row(res))) { 
                 modbus.control[i] = (row[1] != NULL) ? atoi(row[1]) : 0; 
                 i++;
                 if (i>11) break;

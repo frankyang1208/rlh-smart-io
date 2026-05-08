@@ -164,47 +164,42 @@ const char DDSSEC_PROP_PERM_DOC[] = "dds.sec.access.permissions";
 
 using OpenDDS::DCPS::String;
 
-#define OUTPUT_1S "PE10"
-#define OUTPUT_2S "PD14"
-#define OUTPUT_3S "PG7"
-#define OUTPUT_4S "PE11"
-#define OUTPUT_5S "PE10"
-#define OUTPUT_6S "PD14"
-#define OUTPUT_7S "PG7"
-#define OUTPUT_8S "PE11"
-#define OUTPUT_9S "PE10"
-#define OUTPUT_10S "PD14"
-#define OUTPUT_11S "PG7"
-#define OUTPUT_12S "PE11"
+// ============================================================================
+// GPIO PIN DEFINITIONS
+// ============================================================================
+#define OUTPUT_1S     "PE0" 
+#define OUTPUT_2S     "PD15"  
+#define OUTPUT_3S     "PI2"
+#define OUTPUT_4S     "PC13"
+#define OUTPUT_5S     "PE10" 
+#define OUTPUT_6S     "PD14" 
+#define OUTPUT_7S     "PG7" 
+#define OUTPUT_8S     "PE11"
 
-#define LED_OUT1S "PD12"
-#define LED_OUT2S "PE8"
-#define LED_OUT3S "PI0"
-#define LED_OUT4S "PG12"
-#define LED_OUT5S "PD12"
-#define LED_OUT6S "PE8"
-#define LED_OUT7S "PI0"
-#define LED_OUT8S "PG12"
-#define LED_OUT9S "PD12"
-#define LED_OUT10S "PE8"
-#define LED_OUT11S "PI0"
-#define LED_OUT12S "PG12"
-
+//LED PORT DEFINED  
+#define LED_1S      "PH4"
+#define LED_2S      "PD2"  
+#define LED_3S      "PD12"  
+#define LED_4S      "PI0"
+#define LED_5S      "PI7"
+#define LED_6S      "PC8"
+#define LED_7S      "PE8"
+#define LED_8S      "PG12"
 #define ALARM_PORTS "PE9"
-#define SYSTEM_LEDS "PH12"
+#define SYSTEM_LEDS "PH14"
 
-#define MAX_INPUT_PORT 12
-#define MAX_OUTPUT_PORT 12
-#define MAX_INPUT_OUTPUT 24
+#define MAX_OUTPUT_PORT 8
 
 #define METHOD_MAPPING 7
 #define METHOD_MAPPING_DDS 3
 
 const char *gpio_ports[MAX_OUTPUT_PORT] = {
-    OUTPUT_1S, OUTPUT_2S, OUTPUT_3S, OUTPUT_4S, OUTPUT_5S, OUTPUT_6S, OUTPUT_7S, OUTPUT_8S, OUTPUT_9S, OUTPUT_10S, OUTPUT_11S, OUTPUT_12S};
+    OUTPUT_1S, OUTPUT_2S, OUTPUT_3S, OUTPUT_4S, 
+    OUTPUT_5S, OUTPUT_6S, OUTPUT_7S, OUTPUT_8S};
 
 const char *led_ports[MAX_OUTPUT_PORT] = {
-    LED_OUT1S, LED_OUT2S, LED_OUT3S, LED_OUT4S, LED_OUT5S, LED_OUT6S, LED_OUT7S, LED_OUT8S, LED_OUT9S, LED_OUT10S, LED_OUT11S, LED_OUT12S};
+    LED_OUT1S, LED_OUT2S, LED_OUT3S, LED_OUT4S, 
+    LED_OUT5S, LED_OUT6S, LED_OUT7S, LED_OUT8S};
 
 
 DDSConfig g_config;
@@ -551,7 +546,7 @@ void parseIncomingMessage(const std::string &from,
         // (4) Get selected input bit
         int input_bit = config.selected_input[i];
 
-        if (input_bit < 0 || input_bit >= 32)
+        if (input_bit < 0 || input_bit >= 8)
         {
             continue;
         }
@@ -675,14 +670,14 @@ void append(DDS::PropertySeq& props, const String& name, const String& value, bo
  */
 void reloadRelayConfig(DDSConfig &config, MYSQL *conn)
 {
-    if (mysql_query(conn, "SELECT control, mapping_protocol, mapping_device,selected_input, status FROM output LIMIT 12") == 0)
+    if (mysql_query(conn, "SELECT control, mapping_protocol, mapping_device,selected_input, status FROM output LIMIT 8") == 0)
     {
         MYSQL_RES *result = mysql_store_result(conn);
         if (result)
         {
             int i = 0;
             MYSQL_ROW row;
-            while ((row = mysql_fetch_row(result)) && i < 12)
+            while ((row = mysql_fetch_row(result)) && i < 8)
             {
                 // Handle control (tinyint)
                 config.control[i] = (row[0] != NULL) ? atoi(row[0]) : 0;
@@ -987,8 +982,8 @@ void checkStalePublishers(const DDSConfig& config)
  *
  * @see markPublisherOffline()
  */
-// DDS bit position definitions
-#define DDS_OUTPUT_BIT_START 12  // Output channel 0 starts at bit 12
+// DDS bit position definitions - 8 output channels only
+#define DDS_OUTPUT_BIT_START 0  // Output channel 0 starts at bit 0 (lowest 8 bits)
  
 void checkStalePublishers(const DDSConfig& config)
 {
@@ -1017,8 +1012,8 @@ void checkStalePublishers(const DDSConfig& config)
         }
     }
     
-    uint32_t bits_to_set = 0;    // Bits to set in output positions (12-23)
-    uint32_t bits_to_clear = 0;  // Bits to clear in output positions (12-23)
+    uint32_t bits_to_set = 0;    // Bits to set for output channels (bits 0-7)
+    uint32_t bits_to_clear = 0;  // Bits to clear for output channels (bits 0-7)
     
     static bool dds_bitmask_cache_initialized = false;
     static uint32_t current_dds_bitmask = 0;
@@ -1043,7 +1038,7 @@ void checkStalePublishers(const DDSConfig& config)
                 MYSQL_ROW row = mysql_fetch_row(result);
                 if (row && row[0]) {
                     current_dds_bitmask = (uint32_t)atoi(row[0]);
-                    ACE_DEBUG((LM_DEBUG, "Initialized current_dds_bitmask from database: 0x%08X\n", current_dds_bitmask));
+                    ACE_DEBUG((LM_DEBUG, "Initialized current_dds_bitmask from database: 0x%02X\n", current_dds_bitmask));
                 }
                 mysql_free_result(result);
             }
@@ -1055,20 +1050,18 @@ void checkStalePublishers(const DDSConfig& config)
         mysql_close(&mysql);
     }
     
-    ACE_DEBUG((LM_DEBUG, "Current DDS bitmask: 0x%08X (output bits: 0x%03X, input bits: 0x%03X)\n", 
-               current_dds_bitmask, 
-               (current_dds_bitmask >> 12) & 0xFFF,  // Output bits (bits 23-12)
-               current_dds_bitmask & 0xFFF));        // Input bits (bits 11-0)
+    ACE_DEBUG((LM_DEBUG, "Current DDS bitmask: 0x%02X (output bits: 0x%02X)\n", 
+               current_dds_bitmask, current_dds_bitmask & 0xFF));
     
     // Determine which output bits need to be set or cleared based on publisher status
-    // Output bits are in positions 12-23 (channel 0 = bit 12, channel 11 = bit 23)
+    // Output bits are in positions 0-7 (channel 0 = bit 0, channel 7 = bit 7)
     for (int i = 0; i < MAX_OUTPUT_PORT; i++) {
         // Only consider relays mapped via DDS
         if (!(config.control[i] == METHOD_MAPPING && config.mapping_protocol[i] == METHOD_MAPPING_DDS)) {
             continue;
         }
         
-        int output_bit_position = DDS_OUTPUT_BIT_START + i;  // bit 12 for channel 0, bit 23 for channel 11
+        int output_bit_position = DDS_OUTPUT_BIT_START + i;  // bit 0 for channel 0, bit 7 for channel 7
         
         if (config.mapping_device[i].empty()) {
             // Wildcard mapping: set bit if there are ANY active publishers, clear if NONE
@@ -1126,8 +1119,9 @@ void checkStalePublishers(const DDSConfig& config)
         uint32_t new_dds_bitmask = current_dds_bitmask;
         new_dds_bitmask &= ~bits_to_clear;  // Clear the specified bits
         new_dds_bitmask |= bits_to_set;      // Set the specified bits
+        new_dds_bitmask &= 0xFF;              // Only keep lower 8 bits for 8 outputs
         
-        ACE_DEBUG((LM_DEBUG, "Updating DDS bitmask: 0x%08X -> 0x%08X (clearing bits: 0x%08X, setting bits: 0x%08X)\n", 
+        ACE_DEBUG((LM_DEBUG, "Updating DDS bitmask: 0x%02X -> 0x%02X (clearing bits: 0x%02X, setting bits: 0x%02X)\n", 
                    current_dds_bitmask, new_dds_bitmask, bits_to_clear, bits_to_set));
         
         // Read current TCP and MQTT bitmasks to calculate overall_bitmask
@@ -1168,7 +1162,7 @@ void checkStalePublishers(const DDSConfig& config)
                  new_dds_bitmask, overall_bitmask);
         
         if (mysql_query(&mysql, update_query) == 0) {
-            ACE_DEBUG((LM_DEBUG, "Successfully updated dds_bitmask in connection_status table to 0x%08X\n", new_dds_bitmask));
+            ACE_DEBUG((LM_DEBUG, "Successfully updated dds_bitmask in connection_status table to 0x%02X\n", new_dds_bitmask));
             // Update cached value
             current_dds_bitmask = new_dds_bitmask;
         } else {

@@ -357,6 +357,15 @@ $OPENSSL_CMD smime -verify -in permissions_publisher_signed.p7s -signer permissi
 $OPENSSL_CMD smime -verify -in permissions_subscriber_signed.p7s -signer permissions_ca_cert.pem -out /dev/null 2>&1 && echo "✓ Subscriber permissions signature verified" || echo "✗ Subscriber permissions signature verification failed"
 
 ####################################################
+# Set permissions for web server
+####################################################
+echo ""
+echo "Setting file permissions..."
+chmod 644 ${OUTPUT_DIR}/*.pem ${OUTPUT_DIR}/*.crt ${OUTPUT_DIR}/*.key ${OUTPUT_DIR}/*.p7s ${OUTPUT_DIR}/*.xml 2>/dev/null || true
+chmod 755 ${OUTPUT_DIR}
+echo "✓ Permissions set (files: 644, directory: 755)"
+
+####################################################
 # DONE
 ####################################################
 echo ""

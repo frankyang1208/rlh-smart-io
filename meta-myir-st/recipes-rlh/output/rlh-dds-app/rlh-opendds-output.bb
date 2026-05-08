@@ -35,13 +35,13 @@ EXTRA_OECMAKE += "\
 
 do_install() {
     install -d ${D}${bindir}/${BPN}
-    install -m 0755 publisher ${D}${bindir}/${BPN}
+#    install -m 0755 publisher ${D}${bindir}/${BPN}
     install -m 0755 subscriber ${D}${bindir}/${BPN}
     install -m 0755 ${WORKDIR}/build_default_dds_certs.sh ${D}${bindir}/${BPN}
     install -m 0644 ${S}/rtps.ini ${D}${bindir}/${BPN}
     
     install -d ${D}${systemd_system_unitdir}
-    install -m 0644 ${S}/rlh-dds-publisher.service  ${D}${systemd_system_unitdir}
+#    install -m 0644 ${S}/rlh-dds-publisher.service  ${D}${systemd_system_unitdir}
     install -m 0644 ${S}/rlh-dds-subscriber.service  ${D}${systemd_system_unitdir}
     
 #    install -d ${D}/etc/ssl/dds/certs/
@@ -53,16 +53,23 @@ do_install() {
 
 SYSTEMD_PACKAGES = "${PN}"
 INITSCRIPT_PACKAGES = "${PN}"
-SYSTEMD_SERVICE:${PN} = "rlh-dds-publisher.service rlh-dds-subscriber.service"
+# SYSTEMD_SERVICE:${PN} = "rlh-dds-publisher.service rlh-dds-subscriber.service"
+SYSTEMD_SERVICE:${PN} = "rlh-dds-subscriber.service"
 SYSTEMD_AUTO_ENABLE:${PN} = "disable"
 
 INSANE_SKIP:${PN}-src += "buildpaths"
 
+# FILES:${PN} += " \
+#     ${bindir}/${BPN}/publisher \
+#     ${bindir}/${BPN}/subscriber \
+#     ${bindir}/${BPN}/build_default_dds_certs.sh \
+#     ${systemd_system_unitdir}/rlh-dds-publisher.service \
+#     ${systemd_system_unitdir}/rlh-dds-subscriber.service \
+# "
+
 FILES:${PN} += " \
-    ${bindir}/${BPN}/publisher \
     ${bindir}/${BPN}/subscriber \
     ${bindir}/${BPN}/build_default_dds_certs.sh \
-    ${systemd_system_unitdir}/rlh-dds-publisher.service \
     ${systemd_system_unitdir}/rlh-dds-subscriber.service \
 "
 
