@@ -740,6 +740,7 @@ void printDiscoveryStatus(int current_count, const std::set<std::string>& publis
     }
 }
 
+#if 0
 /**
  * @brief Monitor publisher activity, detect stale publishers, and update connection bitmask.
  *
@@ -939,6 +940,247 @@ void checkStalePublishers(const DDSConfig& config)
     }
     
 }
+#endif
+
+
+/**
+ * @brief Monitor publisher activity, detect stale publishers, and update DDS output bitmask.
+ *
+ * This function periodically checks all discovered DDS publishers and determines whether
+ * they are still active based on a fixed timeout threshold (30 seconds). Publishers that
+ * have not sent updates within this interval are marked as stale, removed from internal
+ * tracking structures, and flagged as offline in the database.
+ *
+ * Based on the current publisher activity and the provided DDS mapping configuration,
+ * the function computes a 32-bit connection bitmask where each bit represents the
+ * connection state of a corresponding output channel (bits 23-12):
+ *
+ * - Bit = 1 → Channel is connected (active publisher present)
+ * - Bit = 0 → Channel is disconnected (no active publisher)
+ *
+ * Two mapping modes are supported:
+ * - Wildcard mapping: Channel is considered connected if any publisher is active
+ * - Specific mapping: Channel is connected only if the mapped publisher is active
+ *
+ * The function minimizes database writes by:
+ * - Caching the current DDS bitmask value (read once from the database)
+ * - Computing only the required bit changes (set/clear)
+ * - Updating the database only if changes are detected
+ *
+ * The updated DDS output bitmask is stored in the `connection_status.dds_bitmask` column
+ * (INT UNSIGNED), where bits 23-12 correspond to output channels 1-12.
+ *
+ * @param config DDS configuration structure containing channel-to-publisher mappings
+ *
+ * @note
+ * - Uses a fixed stale timeout of 30 seconds
+ * - Assumes MAX_OUTPUT_PORT ≤ 12 (bits 23-12)
+ * - Bit operations use LSB (bit 12) for output channel 0
+ * - Input bits (bits 11-0) are preserved and never modified by this function
+ * - Database access is performed via MySQL C API
+ *
+ * @warning
+ * - The dds_bitmask value is cached statically and only initialized once; external
+ *   database changes will not be reflected unless the process restarts
+ * - Not thread-safe if called concurrently without external synchronization
+ * - Uses plain text database credentials (security risk in production)
+ *
+ * @see markPublisherOffline()
+ */
+// DDS bit position definitions
+#define DDS_OUTPUT_BIT_START 12  // Output channel 0 starts at bit 12
+ 
+void checkStalePublishers(const DDSConfig& config)
+{
+    auto now = std::chrono::steady_clock::now();
+    auto stale_threshold = std::chrono::seconds(30);
+    std::vector<std::string> stale_publishers;
+    
+    // First identify stale publishers
+    for (const auto& pair : publisher_last_seen) {
+        if (now - pair.second > stale_threshold) {
+            stale_publishers.push_back(pair.first);
+        }
+    }
+    
+    // Process each stale publisher
+    if (!stale_publishers.empty()) {
+        for (const auto& stale : stale_publishers) {
+            // Mark as stale/offline in database first
+            markPublisherOffline(stale, "stale");
+            
+            // Remove from discovered sets
+            discovered_publishers.erase(stale);
+            publisher_last_seen.erase(stale);
+            
+            ACE_DEBUG((LM_DEBUG, "⚠️ Publisher %s marked as stale\n", stale.c_str()));
+        }
+    }
+    
+    uint32_t bits_to_set = 0;    // Bits to set in output positions (12-23)
+    uint32_t bits_to_clear = 0;  // Bits to clear in output positions (12-23)
+    
+    static bool dds_bitmask_cache_initialized = false;
+    static uint32_t current_dds_bitmask = 0;
+    
+    if (!dds_bitmask_cache_initialized) {
+        // Read current DDS bitmask from connection_status table
+        dds_bitmask_cache_initialized = true;
+        
+        MYSQL mysql;
+        mysql_init(&mysql);
+        
+        if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0)) {
+            ACE_DEBUG((LM_ERROR, "Failed to connect to database for reading dds_bitmask\n"));
+            mysql_close(&mysql);
+            return;
+        }
+    
+        const char* select_query = "SELECT dds_bitmask FROM connection_status WHERE id = 1";
+        if (mysql_query(&mysql, select_query) == 0) {
+            MYSQL_RES* result = mysql_store_result(&mysql);
+            if (result) {
+                MYSQL_ROW row = mysql_fetch_row(result);
+                if (row && row[0]) {
+                    current_dds_bitmask = (uint32_t)atoi(row[0]);
+                    ACE_DEBUG((LM_DEBUG, "Initialized current_dds_bitmask from database: 0x%08X\n", current_dds_bitmask));
+                }
+                mysql_free_result(result);
+            }
+        } else {
+            ACE_DEBUG((LM_ERROR, "Failed to read dds_bitmask from connection_status table: %s\n", mysql_error(&mysql)));
+            mysql_close(&mysql);
+            return;
+        }
+        mysql_close(&mysql);
+    }
+    
+    ACE_DEBUG((LM_DEBUG, "Current DDS bitmask: 0x%08X (output bits: 0x%03X, input bits: 0x%03X)\n", 
+               current_dds_bitmask, 
+               (current_dds_bitmask >> 12) & 0xFFF,  // Output bits (bits 23-12)
+               current_dds_bitmask & 0xFFF));        // Input bits (bits 11-0)
+    
+    // Determine which output bits need to be set or cleared based on publisher status
+    // Output bits are in positions 12-23 (channel 0 = bit 12, channel 11 = bit 23)
+    for (int i = 0; i < MAX_OUTPUT_PORT; i++) {
+        // Only consider relays mapped via DDS
+        if (!(config.control[i] == METHOD_MAPPING && config.mapping_protocol[i] == METHOD_MAPPING_DDS)) {
+            continue;
+        }
+        
+        int output_bit_position = DDS_OUTPUT_BIT_START + i;  // bit 12 for channel 0, bit 23 for channel 11
+        
+        if (config.mapping_device[i].empty()) {
+            // Wildcard mapping: set bit if there are ANY active publishers, clear if NONE
+            if (!discovered_publishers.empty()) {
+                // At least one active publisher exists
+                if (!(current_dds_bitmask & (1 << output_bit_position))) {
+                    set_bit(&bits_to_set, output_bit_position);
+                    ACE_DEBUG((LM_DEBUG, "Output channel %d (wildcard): Active publishers exist, will SET bit %d\n", 
+                               i, output_bit_position));
+                }
+            } else {
+                // No active publishers
+                if (current_dds_bitmask & (1 << output_bit_position)) {
+                    set_bit(&bits_to_clear, output_bit_position);
+                    ACE_DEBUG((LM_DEBUG, "Output channel %d (wildcard): No active publishers, will CLEAR bit %d\n", 
+                               i, output_bit_position));
+                }
+            }
+        } else {
+            // Specific publisher mapping
+            std::string publisher_name = config.mapping_device[i];
+            
+            // Check if this specific publisher is still active (in publisher_last_seen and not stale)
+            bool is_publisher_active = false;
+            
+            auto it = publisher_last_seen.find(publisher_name);
+            if (it != publisher_last_seen.end()) {
+                // Publisher exists in last_seen map, check if it's not stale
+                if (now - it->second <= stale_threshold) {
+                    is_publisher_active = true;
+                }
+            }
+            
+            if (is_publisher_active) {
+                // Publisher is active, set the bit
+                if (!(current_dds_bitmask & (1 << output_bit_position))) {
+                    set_bit(&bits_to_set, output_bit_position);
+                    ACE_DEBUG((LM_DEBUG, "Output channel %d (mapped to %s): Publisher is active, will SET bit %d\n", 
+                               i, publisher_name.c_str(), output_bit_position));
+                }
+            } else {
+                // Publisher is not active (stale or never seen), clear the bit
+                if (current_dds_bitmask & (1 << output_bit_position)) {
+                    set_bit(&bits_to_clear, output_bit_position);
+                    ACE_DEBUG((LM_DEBUG, "Output channel %d (mapped to %s): Publisher is not active, will CLEAR bit %d\n", 
+                               i, publisher_name.c_str(), output_bit_position));
+                }
+            }
+        }
+    }
+    
+    // Update the DDS bitmask if there are changes
+    if ((bits_to_set != 0) || (bits_to_clear != 0)) {
+        // Calculate new DDS bitmask: first clear the bits, then set the new bits
+        uint32_t new_dds_bitmask = current_dds_bitmask;
+        new_dds_bitmask &= ~bits_to_clear;  // Clear the specified bits
+        new_dds_bitmask |= bits_to_set;      // Set the specified bits
+        
+        ACE_DEBUG((LM_DEBUG, "Updating DDS bitmask: 0x%08X -> 0x%08X (clearing bits: 0x%08X, setting bits: 0x%08X)\n", 
+                   current_dds_bitmask, new_dds_bitmask, bits_to_clear, bits_to_set));
+        
+        // Read current TCP and MQTT bitmasks to calculate overall_bitmask
+        MYSQL mysql;
+        mysql_init(&mysql);
+        
+        if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0)) {
+            ACE_DEBUG((LM_ERROR, "Failed to connect to database for updating dds_bitmask\n"));
+            mysql_close(&mysql);
+            return;
+        }
+        
+        // Get current TCP and MQTT bitmasks
+        uint32_t tcp_bitmask = 0;
+        uint32_t mqtt_bitmask = 0;
+        const char* read_query = "SELECT tcp_bitmask, mqtt_bitmask FROM connection_status WHERE id = 1";
+        if (mysql_query(&mysql, read_query) == 0) {
+            MYSQL_RES* result = mysql_store_result(&mysql);
+            if (result) {
+                MYSQL_ROW row = mysql_fetch_row(result);
+                if (row) {
+                    if (row[0]) tcp_bitmask = (uint32_t)atoi(row[0]);
+                    if (row[1]) mqtt_bitmask = (uint32_t)atoi(row[1]);
+                }
+                mysql_free_result(result);
+            }
+        } else {
+            ACE_DEBUG((LM_ERROR, "Failed to read TCP/MQTT bitmasks: %s\n", mysql_error(&mysql)));
+        }
+        
+        // Calculate overall_bitmask as OR of all three
+        uint32_t overall_bitmask = tcp_bitmask | mqtt_bitmask | new_dds_bitmask;
+        
+        // Update the database with the new DDS bitmask and overall bitmask
+        char update_query[512];
+        snprintf(update_query, sizeof(update_query), 
+                 "UPDATE connection_status SET dds_bitmask = %u, overall_bitmask = %u WHERE id = 1", 
+                 new_dds_bitmask, overall_bitmask);
+        
+        if (mysql_query(&mysql, update_query) == 0) {
+            ACE_DEBUG((LM_DEBUG, "Successfully updated dds_bitmask in connection_status table to 0x%08X\n", new_dds_bitmask));
+            // Update cached value
+            current_dds_bitmask = new_dds_bitmask;
+        } else {
+            ACE_DEBUG((LM_ERROR, "Failed to update dds_bitmask in connection_status table: %s\n", mysql_error(&mysql)));
+        }
+        mysql_close(&mysql);
+        
+    } else {
+        ACE_DEBUG((LM_DEBUG, "No DDS output bits need to be changed\n"));
+    }
+}
+
 
 /**
  * @brief Load DDS configuration from the database into a DDSConfig structure.

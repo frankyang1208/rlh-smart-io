@@ -25,7 +25,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     
     // DDS options
     $dds_pub = isset($_POST['dds_pub']) ? 1 : 0;
-    $dds_sub = isset($_POST['dds_sub']) ? 1 : 0;
+    //$dds_sub = isset($_POST['dds_sub']) ? 1 : 0;
     
     if ($http==0 && $input==0 && $dnp ==0 && $radius==0 && $wpa==0 && $mqtt==0 && $broker==0 && $dds_pub==0 && $dds_sub==0) {
         echo json_encode(["message" => "No selection made; no certificates will be created!"]);
@@ -40,8 +40,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                 wpa = $wpa, 
                 mqtt = $mqtt, 
                 broker = $broker,
-                dds_pub = $dds_pub,
-                dds_sub = $dds_sub;"; 
+                dds_pub = $dds_pub"; 
         
         $sql2 = "UPDATE updated SET cert_self=1;";
         
@@ -58,8 +57,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             if ($wpa) $requested[] = "802.1x Supplicant";
             if ($mqtt) $requested[] = "MQTT Publisher";
             if ($broker) $requested[] = "MQTT Broker";
-            if ($dds_pub) $requested[] = "DDS Publisher";
-            if ($dds_sub) $requested[] = "DDS Subscriber";
+            if ($dds_pub) $requested[] = "DDS Publisher & Subscriber";
+            //if ($dds_sub) $requested[] = "DDS Subscriber";
             
             if (!empty($requested)) {
                 $message .= "Requested: " . implode(", ", $requested) . ". ";

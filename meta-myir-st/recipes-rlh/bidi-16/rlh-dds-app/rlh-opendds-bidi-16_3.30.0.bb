@@ -56,8 +56,6 @@ INITSCRIPT_PACKAGES = "${PN}"
 SYSTEMD_SERVICE:${PN} = "rlh-dds-publisher.service rlh-dds-subscriber.service"
 SYSTEMD_AUTO_ENABLE:${PN} = "disable"
 
-
-
 INSANE_SKIP:${PN}-src += "buildpaths"
 
 FILES:${PN} += " \
@@ -70,3 +68,7 @@ FILES:${PN} += " \
 
 # Runtime dependencies - opendds must have been built with security
 RDEPENDS:${PN} += "opendds openssl bash"
+
+# do_install () {
+# 
+# }

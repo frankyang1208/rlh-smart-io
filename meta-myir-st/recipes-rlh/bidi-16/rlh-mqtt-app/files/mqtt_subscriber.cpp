@@ -1,5 +1,26 @@
 /**
  * MQTT Subscriber with Publisher Discovery and Tracking
+ * 
+ * This application subscribes to MQTT topics, processes incoming messages,
+ * controls GPIO relays based on message content, and tracks publisher status.
+ * It updates the mqtt_bitmask in connection_status table to indicate which
+ * output channels are connected to active publishers.
+ * 
+ * Bitmask Layout for mqtt_bitmask:
+ * - Bits 23-12: Output connection status (each bit represents a relay channel)
+ *   * Bit 12 = Channel 1 output connection status
+ *   * Bit 13 = Channel 2 output connection status
+ *   * ...
+ *   * Bit 23 = Channel 12 output connection status
+ * - Bits 11-0: Input connection status (preserved, not modified by this application)
+ * 
+ * When a publisher is active (sending messages):
+ * - For wildcard mapping (mapping_device = "0.0.0.0"): Sets bits for all MQTT-controlled relays
+ * - For specific mapping: Sets bit only for the relay mapped to that specific publisher
+ * 
+ * When a publisher becomes stale (no messages for STALE_THRESHOLD_SECONDS):
+ * - Clears the corresponding output bits
+ * - Marks publisher as offline in mqtt_publisher_status table
  */
 
 #include <iostream>
@@ -43,7 +64,7 @@
 // DEBUG MACROS
 // ============================================================================
 
-// #define DEBUG
+//#define DEBUG
 
 #ifdef DEBUG
 #define dbg_printf(fmt, args...) printf(fmt, ##args)
@@ -52,6 +73,10 @@
 #endif
 
 #define err_printf(fmt, args...) fprintf(stderr, fmt, ##args)
+
+// ============================================================================
+// GPIO PIN DEFINITIONS
+// ============================================================================
 
 #define OUTPUT_1S "PE10"
 #define OUTPUT_2S "PD14"
@@ -82,6 +107,10 @@
 #define ALARM_PORTS "PE9"
 #define SYSTEM_LEDS "PH12"
 
+// ============================================================================
+// CONSTANTS AND CONFIGURATION
+// ============================================================================
+
 #define MAX_INPUT_PORT 12
 #define MAX_OUTPUT_PORT 12
 #define MAX_INPUT_OUTPUT 24
@@ -89,11 +118,24 @@
 #define METHOD_MAPPING 7
 #define METHOD_MAPPING_MQTT 2
 
+// Bit position definitions for MQTT bitmask
+// Output bits: bits 23-12 (Channel 1 = bit 12, Channel 12 = bit 23)
+#define MQTT_OUTPUT_BIT_START 12   // Output channel 0 starts at bit 12
+#define MQTT_OUTPUT_BIT_END 23     // Output channel 11 ends at bit 23
+#define MQTT_INPUT_BIT_START 0     // Input bits start at bit 0 (preserved)
+
 const char *gpio_relays[MAX_OUTPUT_PORT] = {
-    OUTPUT_1S, OUTPUT_2S, OUTPUT_3S, OUTPUT_4S, OUTPUT_5S, OUTPUT_6S, OUTPUT_7S, OUTPUT_8S, OUTPUT_9S, OUTPUT_10S, OUTPUT_11S, OUTPUT_12S};
+    OUTPUT_1S, OUTPUT_2S, OUTPUT_3S, OUTPUT_4S, OUTPUT_5S, OUTPUT_6S, 
+    OUTPUT_7S, OUTPUT_8S, OUTPUT_9S, OUTPUT_10S, OUTPUT_11S, OUTPUT_12S};
 
 const char *gpio_leds[MAX_OUTPUT_PORT] = {
-    LED_OUT1S, LED_OUT2S, LED_OUT3S, LED_OUT4S, LED_OUT5S, LED_OUT6S, LED_OUT7S, LED_OUT8S, LED_OUT9S, LED_OUT10S, LED_OUT11S, LED_OUT12S};
+    LED_OUT1S, LED_OUT2S, LED_OUT3S, LED_OUT4S, LED_OUT5S, LED_OUT6S, 
+    LED_OUT7S, LED_OUT8S, LED_OUT9S, LED_OUT10S, LED_OUT11S, LED_OUT12S};
+
+const int MAX_RELAYS = 12;
+const int MASK_24BIT = 0xFFFFFF;
+const int STALE_THRESHOLD_SECONDS = 30;
+const int DISCOVERY_CHECK_INTERVAL_SECONDS = 10;
 
 // ============================================================================
 // FORWARD DECLARATIONS
@@ -102,15 +144,9 @@ const char *gpio_leds[MAX_OUTPUT_PORT] = {
 class DatabaseManager;
 
 // ============================================================================
-// CONSTANTS AND CONFIGURATION
+// DATABASE CONFIGURATION STRUCTURES
 // ============================================================================
 
-const int MAX_RELAYS = 12;
-const int MASK_24BIT = 0xFFFFFF;
-const int STALE_THRESHOLD_SECONDS = 30;
-const int DISCOVERY_CHECK_INTERVAL_SECONDS = 10;
-
-// Database configuration
 struct DBConfig {
     std::string db = "smart_db";
     std::string user = "root";
@@ -120,7 +156,6 @@ struct DBConfig {
     std::string socket = "/var/lib/mysql/mysql.sock";
 };
 
-// MQTT configuration
 struct MQTTConfig {
     int enable = 0;
     std::string broker = "localhost";
@@ -135,7 +170,6 @@ struct MQTTConfig {
     int connection = 0;
 };
 
-// Relay configuration structure
 struct RelayConfig {
     int control[MAX_RELAYS];              // 0=disabled, 7=MQTT control enabled
     int mapping_protocol[MAX_RELAYS];     // 1=MQTT, 2=DDS, etc.
@@ -143,36 +177,64 @@ struct RelayConfig {
     int selected_input[MAX_RELAYS];       // Input bit index mapped to this relay (1-12)
 };
 
-// Global relay configuration
-RelayConfig g_relayConfig;
+// ============================================================================
+// GLOBAL VARIABLES
+// ============================================================================
 
-// GPIO state tracking (actual hardware state)
+RelayConfig g_relayConfig;
 uint32_t g_currentState = 0;
 
 // ============================================================================
 // BIT OPERATIONS
 // ============================================================================
 
+/**
+ * @brief Set a specific bit in a 32-bit unsigned integer
+ * @param a Pointer to the bitmask to modify
+ * @param i Bit position to set (0-31)
+ */
 void set_bit(uint32_t *a, int i) {
-    if (i < 0 || i >= 24) return;
+    if (i < 0 || i >= 32) return;
     *a |= (1UL << i);
 }
 
+/**
+ * @brief Clear a specific bit in a 32-bit unsigned integer
+ * @param a Pointer to the bitmask to modify
+ * @param i Bit position to clear (0-31)
+ */
 void clear_bit(uint32_t *a, int i) {
-    if (i < 0 || i >= 24) return;
+    if (i < 0 || i >= 32) return;
     *a &= ~(1UL << i);
 }
 
+/**
+ * @brief Check if a specific bit is set in a 32-bit unsigned integer
+ * @param number Bitmask to examine
+ * @param bit_position Bit position to check (0-31)
+ * @return true if bit is set, false otherwise
+ */
 bool is_bit_set(uint32_t number, int bit_position) {
     return (number & (1UL << bit_position)) != 0;
 }
 
-// Use uint32_t for 32-bit unsigned integers
+/**
+ * @brief Set a bit in a 32-bit value and return the new value
+ * @param value Original value
+ * @param bitPosition Bit position to set (0-11 for relays)
+ * @return New value with bit set
+ */
 uint32_t set_bit_int(uint32_t value, int bitPosition) {
     if (bitPosition < 0 || bitPosition >= MAX_RELAYS) return value;
     return (value | (1UL << bitPosition)) & MASK_24BIT;
 }
 
+/**
+ * @brief Clear a bit in a 32-bit value and return the new value
+ * @param value Original value
+ * @param bitPosition Bit position to clear (0-11 for relays)
+ * @return New value with bit cleared
+ */
 uint32_t clear_bit_int(uint32_t value, int bitPosition) {
     if (bitPosition < 0 || bitPosition >= MAX_RELAYS) return value;
     return (value & ~(1UL << bitPosition)) & MASK_24BIT;
@@ -182,13 +244,18 @@ uint32_t clear_bit_int(uint32_t value, int bitPosition) {
 // GPIO FUNCTIONS
 // ============================================================================
 
+/**
+ * @brief Set the level of a GPIO pin
+ * @param port GPIO port name
+ * @param level true for high (1), false for low (0)
+ * @return 0 on success, -1 on error
+ */
 int gpio_set_level(const char *port, bool level) {
     char path[128];
     snprintf(path, sizeof(path), "/sys/class/gpio/%s/value", port);
     int fd = open(path, O_WRONLY);
-    if (fd < 0) {
-        return -1;
-    }
+    if (fd < 0) return -1;
+    
     char value = level ? '1' : '0';
     if (write(fd, &value, 1) < 0) {
         close(fd);
@@ -198,6 +265,12 @@ int gpio_set_level(const char *port, bool level) {
     return 0;
 }
 
+/**
+ * @brief Read the level of a GPIO pin
+ * @param port GPIO port name
+ * @param level Output buffer for read level ('0' or '1')
+ * @return 0 on success, -1 on error
+ */
 int gpio_get_level(const char *port, char *level) {
     int fd;
     char value_path[255] = {'\0'};
@@ -214,6 +287,9 @@ int gpio_get_level(const char *port, char *level) {
     return 0;
 }
 
+/**
+ * @brief Initialize GPIO states by reading current hardware levels
+ */
 void init_gpio_states() {
     char level = '0';
     g_currentState = 0;
@@ -232,6 +308,12 @@ void init_gpio_states() {
 // STRING CONVERSION UTILITIES
 // ============================================================================
 
+/**
+ * @brief Convert integer to binary string representation
+ * @param value Integer value to convert
+ * @param bits Number of bits to display
+ * @return Binary string (MSB first)
+ */
 std::string bits_to_string(int value, int bits = MAX_RELAYS) {
     std::string result;
     for (int i = bits - 1; i >= 0; --i) {
@@ -240,15 +322,25 @@ std::string bits_to_string(int value, int bits = MAX_RELAYS) {
     return result;
 }
 
+/**
+ * @brief Convert integer to 6-digit hexadecimal string
+ * @param value Integer value to convert
+ * @return Hexadecimal string (6 digits, uppercase)
+ */
 std::string int_to_hex(int value) {
     char buffer[16];
     sprintf(buffer, "%06X", value);
     return std::string(buffer);
 }
 
+/**
+ * @brief Calculate mapping mask and port status from input data
+ * @param inputData Vector of input values (-1 = not present, 0/1 = value)
+ * @return Pair of (mappingMask, portStatus)
+ */
 std::pair<int, int> calculateMaskAndStatus(const std::vector<int>& inputData) {
-    uint32_t  mappingMask = 0;
-    uint32_t  portStatus = 0;
+    uint32_t mappingMask = 0;
+    uint32_t portStatus = 0;
     
     for (size_t i = 0; i < inputData.size(); ++i) {
         if (inputData[i] != -1) {
@@ -267,6 +359,10 @@ std::pair<int, int> calculateMaskAndStatus(const std::vector<int>& inputData) {
 // DATABASE MANAGER CLASS (MySQL C API)
 // ============================================================================
 
+/**
+ * @class DatabaseManager
+ * @brief Manages MySQL database operations for configuration and status tracking
+ */
 class DatabaseManager {
 private:
     DBConfig config;
@@ -297,6 +393,9 @@ public:
         mysql_library_end();
     }
     
+    /**
+     * @brief Clear all records from mqtt_publisher_status table
+     */
     void clearPublisherStatusTable() {
         MYSQL* conn = connect();
         if (!conn) return;
@@ -312,6 +411,10 @@ public:
         mysql_close(conn);
     }
     
+    /**
+     * @brief Fetch MQTT configuration from database
+     * @return MQTTConfig structure with all settings
+     */
     MQTTConfig fetchMQTTConfig() {
         MQTTConfig mqtt_conf;
         MYSQL* conn = connect();
@@ -347,16 +450,16 @@ public:
     }
     
     /**
-     * @brief Load relay/output mapping configuration from the database
+     * @brief Load relay/output mapping configuration from database
+     * @param config Reference to RelayConfig structure to populate
      */
     void reloadRelayConfig(RelayConfig& config) {
         MYSQL* conn = connect();
         if (!conn) return;
         
-        // Clear existing configuration first
         for (int i = 0; i < MAX_RELAYS; ++i) {
             config.control[i] = -1;
-            config.mapping_protocol[i] = 0;  // Default to TCP/TLS protocol
+            config.mapping_protocol[i] = 0;
             config.mapping_device[i].clear();
             config.selected_input[i] = i;
         }
@@ -380,7 +483,7 @@ public:
                 if (row[2] && strlen(row[2]) > 0) {
                     config.mapping_device[i] = row[2];
                 } else {
-                    config.mapping_device[i] = "0.0.0.0";  // Use 0.0.0.0 to represent "any device"
+                    config.mapping_device[i] = "0.0.0.0";
                 }
                 
                 config.selected_input[i] = (row[3] != NULL) ? atoi(row[3]) : i;
@@ -394,24 +497,101 @@ public:
         }
         
         mysql_close(conn);
-#ifdef DEBUG       
-        int configuredCount = 0;
-        for (int i = 0; i < MAX_RELAYS; ++i) {
-            if (config.control[i] == METHOD_MAPPING && config.mapping_protocol[i] == METHOD_MAPPING_MQTT) {
-                configuredCount++;
-            }
-        }
-        dbg_printf("✅ Loaded relay configuration: %d/%d relays configured for MQTT control\n", 
-                   configuredCount, MAX_RELAYS);
-#endif                   
     }
     
+    /**
+     * @brief Update MQTT output bitmask in connection_status table
+     * @param outputBitmask 24-bit value where bits 23-12 represent output connection status
+     * @return true on success, false on failure
+     * 
+     * This function updates the mqtt_bitmask in connection_status table.
+     * Bit layout for mqtt_bitmask:
+     * - Bits 23-12: Output connection status (set/cleared by this function)
+     * - Bits 11-0:  Input connection status (preserved, not modified)
+     */
+    bool updateMQTTConnectionBitmask(uint32_t outputBitmask) {
+        MYSQL* conn = connect();
+        if (!conn) return false;
+        
+        // Ensure only bits 23-12 are modified (mask out input bits)
+        outputBitmask &= 0xFFF000;  // Keep only bits 23-12
+        
+        // Read current mqtt_bitmask to preserve input bits (bits 11-0)
+        uint32_t current_bitmask = 0;
+        const char* read_query = "SELECT mqtt_bitmask FROM connection_status WHERE id = 1";
+        
+        if (mysql_query(conn, read_query) != 0) {
+            err_printf("Failed to read current mqtt_bitmask: %s\n", mysql_error(conn));
+            mysql_close(conn);
+            return false;
+        }
+        
+        MYSQL_RES* result = mysql_store_result(conn);
+        if (result) {
+            MYSQL_ROW row = mysql_fetch_row(result);
+            if (row && row[0]) {
+                current_bitmask = (uint32_t)atoi(row[0]);
+            }
+            mysql_free_result(result);
+        }
+        
+        // Preserve input bits (bits 11-0) and combine with new output bits
+        uint32_t input_bits = current_bitmask & 0xFFF;
+        uint32_t new_mqtt_bitmask = outputBitmask | input_bits;
+        
+        // Read current TCP and DDS bitmasks to calculate overall_bitmask
+        uint32_t tcp_bitmask = 0;
+        uint32_t dds_bitmask = 0;
+        const char* read_all_query = "SELECT tcp_bitmask, dds_bitmask FROM connection_status WHERE id = 1";
+        
+        if (mysql_query(conn, read_all_query) != 0) {
+            err_printf("Failed to read TCP/DDS bitmasks: %s\n", mysql_error(conn));
+        } else {
+            MYSQL_RES* result2 = mysql_store_result(conn);
+            if (result2) {
+                MYSQL_ROW row = mysql_fetch_row(result2);
+                if (row) {
+                    if (row[0]) tcp_bitmask = (uint32_t)atoi(row[0]);
+                    if (row[1]) dds_bitmask = (uint32_t)atoi(row[1]);
+                }
+                mysql_free_result(result2);
+            }
+        }
+        
+        // Calculate overall_bitmask as OR of all three
+        uint32_t overall_bitmask = tcp_bitmask | new_mqtt_bitmask | dds_bitmask;
+        
+        // Update the database
+        char update_query[512];
+        snprintf(update_query, sizeof(update_query), 
+                 "UPDATE connection_status SET mqtt_bitmask = %u, overall_bitmask = %u WHERE id = 1",
+                 new_mqtt_bitmask, overall_bitmask);
+        
+        if (mysql_query(conn, update_query) != 0) {
+            err_printf("Failed to update mqtt_bitmask: %s\n", mysql_error(conn));
+            mysql_close(conn);
+            return false;
+        }
+        
+        dbg_printf("MQTT bitmask updated: output bits 0x%03X (input bits preserved: 0x%03X)\n",
+                   (new_mqtt_bitmask >> 12) & 0xFFF, new_mqtt_bitmask & 0xFFF);
+        
+        mysql_close(conn);
+        return true;
+    }
+    
+    /**
+     * @brief Update or insert publisher status in database
+     * @param publisherName Name/IP of the publisher
+     * @param portStatus Current port status bitmask
+     * @param mappingMask Mapping mask from message
+     * @param topic MQTT topic
+     */
     void updatePublisherStatus(const std::string& publisherName, int portStatus, 
                                 int mappingMask, const std::string& topic) {
         MYSQL* conn = connect();
         if (!conn) return;
         
-        // Get local time with proper DST handling (same as DDS version)
         auto now = std::chrono::system_clock::now();
         std::time_t now_time = std::chrono::system_clock::to_time_t(now);
         struct tm* local_time = std::localtime(&now_time);
@@ -422,7 +602,6 @@ public:
         std::string portStatusBin = bits_to_string(portStatus, MAX_RELAYS);
         std::string mappingMaskBin = bits_to_string(mappingMask, MAX_RELAYS);
         
-        // Escape strings for SQL to prevent injection
         char escaped_publisher[255];
         char escaped_topic[255];
         char escaped_port_bin[64];
@@ -435,7 +614,6 @@ public:
         mysql_real_escape_string(conn, escaped_mask_bin, mappingMaskBin.c_str(), mappingMaskBin.length());
         mysql_real_escape_string(conn, escaped_time, time_buffer, strlen(time_buffer));
         
-        // UPSERT - Insert or update using local time (same as DDS version)
         std::string query = "INSERT INTO mqtt_publisher_status "
                             "(publisher_name, topic, port_status, mapping_mask, status, "
                             "last_seen, messages_received, last_port_status_bin, last_mapping_mask_bin, first_seen) "
@@ -461,12 +639,16 @@ public:
         
         mysql_close(conn);
     }
-
+    
+    /**
+     * @brief Mark a publisher as offline in the database
+     * @param publisherName Name/IP of the publisher
+     * @param status Status string (e.g., "stale", "offline")
+     */
     void markPublisherOffline(const std::string& publisherName, const std::string& status) {
         MYSQL* conn = connect();
         if (!conn) return;
         
-        // Get local time (same as DDS version)
         auto now = std::chrono::system_clock::now();
         std::time_t now_time = std::chrono::system_clock::to_time_t(now);
         struct tm* local_time = std::localtime(&now_time);
@@ -494,7 +676,14 @@ public:
         
         mysql_close(conn);
     }
-
+    
+    /**
+     * @brief Log an event to the database
+     * @param relayId Relay ID (0-11)
+     * @param newState New state (0=off, 1=on)
+     * @param source Source of the event (publisher IP)
+     * @param method Method that triggered the event
+     */
     void logEvent(int relayId, int newState, const std::string& source, const std::string& method) {
         MYSQL* conn = connect();
         if (!conn) return;
@@ -523,6 +712,12 @@ public:
 // RELAY CONFIGURATION FILTERING
 // ============================================================================
 
+/**
+ * @brief Check if a relay should be controlled by MQTT from a specific source
+ * @param relayIdx Relay index (0-11)
+ * @param source Source IP/name from the message
+ * @return true if this relay should be controlled, false otherwise
+ */
 bool shouldControlRelayMQTT(int relayIdx, const std::string& source) {
     if (relayIdx < 0 || relayIdx >= MAX_RELAYS) return false;
     
@@ -533,40 +728,29 @@ bool shouldControlRelayMQTT(int relayIdx, const std::string& source) {
                g_relayConfig.mapping_device[relayIdx].c_str(),
                source.c_str());
     
-    // Check if relay is enabled for MQTT control
     if (g_relayConfig.control[relayIdx] != METHOD_MAPPING) {
-        dbg_printf("  Relay %d: SKIPPED - control not enabled (control=%d, expected=%d)\n", 
-                   relayIdx + 1, g_relayConfig.control[relayIdx], METHOD_MAPPING);
         return false;
     }
     
     if (g_relayConfig.mapping_protocol[relayIdx] != METHOD_MAPPING_MQTT) {
-        dbg_printf("  Relay %d: SKIPPED - protocol mismatch (protocol=%d, expected=%d)\n", 
-                   relayIdx + 1, g_relayConfig.mapping_protocol[relayIdx], METHOD_MAPPING_MQTT);
         return false;
     }
     
-    // Check device mapping
     std::string mappingDevice = g_relayConfig.mapping_device[relayIdx];
     
-    // If mappingDevice is "0.0.0.0" or empty, it's a wildcard (allow any source)
     if (mappingDevice == "0.0.0.0" || mappingDevice.empty()) {
-        dbg_printf("  Relay %d: ✓ ALLOWED - wildcard device (accepts any source)\n", relayIdx + 1);
         return true;
     }
     
-    // Otherwise, check if source matches the specific device
-    if (source == mappingDevice) {
-        dbg_printf("  Relay %d: ✓ ALLOWED - device matches (source='%s')\n", relayIdx + 1, source.c_str());
-        return true;
-    }
-    
-    // If we get here, source doesn't match the required device
-    dbg_printf("  Relay %d: SKIPPED - device mismatch (expected '%s', got '%s')\n",
-              relayIdx + 1, mappingDevice.c_str(), source.c_str());
-    return false;
+    return (source == mappingDevice);
 }
 
+/**
+ * @brief Apply GPIO changes based on parsed input data with configuration filtering
+ * @param inputData Vector of input values (-1=not present, 0/1=value)
+ * @param source Source IP/name of the publisher
+ * @param db DatabaseManager reference for logging
+ */
 void apply_gpio_changes_filtered(const std::vector<int>& inputData, 
                                    const std::string& source, 
                                    DatabaseManager& db) {
@@ -575,52 +759,42 @@ void apply_gpio_changes_filtered(const std::vector<int>& inputData,
     int changesApplied = 0;
     int changesSkipped = 0;
     
-    // For each output relay (0-11)
     for (int outputIdx = 0; outputIdx < MAX_RELAYS; ++outputIdx) {
-        // First check if this output relay should be controlled by this source
         if (!shouldControlRelayMQTT(outputIdx, source)) {
             changesSkipped++;
             continue;
         }
         
-        // Get which input bit this output is mapped to
         int inputBit = g_relayConfig.selected_input[outputIdx];
         
-        // Check if inputBit is valid (1-12) and convert to zero-based index
-        if (inputBit < 0 || inputBit > MAX_RELAYS -1 ) {
+        if (inputBit < 0 || inputBit >= MAX_RELAYS) {
             dbg_printf("  Relay %d: SKIPPED - invalid selected_input=%d\n", outputIdx + 1, inputBit);
             changesSkipped++;
             continue;
         }
         
-        // Check if this input bit was present in the message
         if (inputData[inputBit] == -1) {
             dbg_printf("  Relay %d (mapped to INPUT%d): No data in message for this input\n", 
                       outputIdx + 1, inputBit);
             continue;
         }
         
-        // Get the new state from the input data
         bool newState = (inputData[inputBit] == 1);
         bool currentState = is_bit_set(g_currentState, outputIdx);
         
         dbg_printf("  Relay %d (mapped to INPUT%d): current=%d, new=%d\n", 
                   outputIdx + 1, inputBit+1, currentState ? 1 : 0, newState ? 1 : 0);
         
-        // Only change if the state is different
         if (newState != currentState) {
-            // Operate the physical GPIO port
             gpio_set_level(gpio_relays[outputIdx], newState);
             gpio_set_level(gpio_leds[outputIdx], newState);
             
-            // Update the global state tracking
             if (newState) {
                 set_bit(&g_currentState, outputIdx);
             } else {
                 clear_bit(&g_currentState, outputIdx);
             }
             
-            // Log the event to database
             db.logEvent(outputIdx, newState ? 1 : 0, source, "MQTT");
             dbg_printf("    ✅ Relay %d: CHANGED from %d to %d (triggered by INPUT%d)\n", 
                       outputIdx + 1, currentState ? 1 : 0, newState ? 1 : 0, inputBit + 1);
@@ -638,6 +812,10 @@ void apply_gpio_changes_filtered(const std::vector<int>& inputData,
 // MESSAGE PARSING FUNCTIONS
 // ============================================================================
 
+/**
+ * @class MessageParser
+ * @brief Parses MQTT messages in JSON or plain text format
+ */
 class MessageParser {
 public:
     struct ParsedMessage {
@@ -647,6 +825,11 @@ public:
         std::string format;
     };
     
+    /**
+     * @brief Parse an MQTT message payload
+     * @param payload Raw message payload string
+     * @return ParsedMessage structure with extracted data
+     */
     static ParsedMessage parse(const std::string& payload) {
         ParsedMessage result;
         result.inputData.assign(MAX_RELAYS, -1);
@@ -769,6 +952,18 @@ private:
 // PUBLISHER TRACKING CLASS
 // ============================================================================
 
+/**
+ * @class PublisherTracker
+ * @brief Tracks discovered publishers and updates connection status in database
+ * 
+ * This class maintains a list of active publishers and updates the mqtt_bitmask
+ * in the connection_status table based on publisher activity.
+ * 
+ * Bit assignment for output bits (bits 23-12 in mqtt_bitmask):
+ * - For wildcard mapping: Sets bits for all MQTT-controlled relays when ANY publisher is active
+ * - For specific mapping: Sets bit only for the relay mapped to that specific publisher
+ * - Clears bits when publishers become stale (no messages for 30 seconds)
+ */
 class PublisherTracker {
 private:
     std::set<std::string> discoveredPublishers;
@@ -776,9 +971,61 @@ private:
     std::mutex trackerMutex;
     DatabaseManager& db;
     
+    /**
+     * @brief Calculate which output bits should be set based on active publishers and relay configuration
+     * @param now Current time for staleness check
+     * @return 24-bit mask with output bits (bits 23-12) set according to active publishers
+     */
+    uint32_t calculateOutputBitmask(const std::chrono::steady_clock::time_point& now) {
+        uint32_t output_bitmask = 0;
+        auto stale_threshold = std::chrono::seconds(STALE_THRESHOLD_SECONDS);
+        
+        // Determine which bits need to be set based on publisher status
+        for (int i = 0; i < MAX_OUTPUT_PORT; i++) {
+            // Only consider relays mapped via MQTT
+            if (!(g_relayConfig.control[i] == METHOD_MAPPING && 
+                  g_relayConfig.mapping_protocol[i] == METHOD_MAPPING_MQTT)) {
+                continue;
+            }
+            
+            if (g_relayConfig.mapping_device[i] == "0.0.0.0" || g_relayConfig.mapping_device[i].empty()) {
+                // Wildcard mapping: set bit if there are ANY active publishers
+                if (!discoveredPublishers.empty()) {
+                    set_bit(&output_bitmask, MQTT_OUTPUT_BIT_START + i);
+                    dbg_printf("Relay %d (wildcard): Active publishers exist, will SET bit %d\n", 
+                               i, MQTT_OUTPUT_BIT_START + i);
+                }
+            } else {
+                // Specific publisher mapping
+                std::string publisher_name = g_relayConfig.mapping_device[i];
+                
+                // Check if this specific publisher is still active
+                bool is_publisher_active = false;
+                auto it = publisherLastSeen.find(publisher_name);
+                if (it != publisherLastSeen.end()) {
+                    if (now - it->second <= stale_threshold) {
+                        is_publisher_active = true;
+                    }
+                }
+                
+                if (is_publisher_active) {
+                    set_bit(&output_bitmask, MQTT_OUTPUT_BIT_START + i);
+                    dbg_printf("Relay %d (mapped to %s): Publisher is active, will SET bit %d\n", 
+                               i, publisher_name.c_str(), MQTT_OUTPUT_BIT_START + i);
+                }
+            }
+        }
+        
+        return output_bitmask;
+    }
+    
 public:
     PublisherTracker(DatabaseManager& database) : db(database) {}
     
+    /**
+     * @brief Update or add a publisher to the tracking list
+     * @param publisherName Name/IP of the publisher
+     */
     void updatePublisher(const std::string& publisherName) {
         std::lock_guard<std::mutex> lock(trackerMutex);
         auto now = std::chrono::steady_clock::now();
@@ -793,26 +1040,58 @@ public:
         publisherLastSeen[publisherName] = now;
     }
     
+    /**
+     * @brief Check for stale publishers and update connection bitmask in database
+     * 
+     * This function:
+     * 1. Identifies publishers that haven't sent messages within STALE_THRESHOLD_SECONDS
+     * 2. Marks stale publishers as offline in the database
+     * 3. Removes stale publishers from tracking
+     * 4. Calculates which output bits should be set based on active publishers
+     * 5. Updates mqtt_bitmask in connection_status table (bits 23-12 only)
+     * 
+     * The bitmask is updated in the connection_status table, not pair_io.connection.
+     * Output bits (bits 23-12) represent which output channels have active connections.
+     * Input bits (bits 11-0) are preserved unchanged.
+     */
     void checkStalePublishers() {
         std::lock_guard<std::mutex> lock(trackerMutex);
         auto now = std::chrono::steady_clock::now();
+        auto stale_threshold = std::chrono::seconds(STALE_THRESHOLD_SECONDS);
         std::vector<std::string> stalePublishers;
         
+        // First identify stale publishers
         for (const auto& pair : publisherLastSeen) {
-            auto elapsed = std::chrono::duration_cast<std::chrono::seconds>(now - pair.second).count();
-            if (elapsed > STALE_THRESHOLD_SECONDS) {
+            if (now - pair.second > stale_threshold) {
                 stalePublishers.push_back(pair.first);
             }
         }
         
-        for (const auto& pub : stalePublishers) {
-            discoveredPublishers.erase(pub);
-            publisherLastSeen.erase(pub);
-            db.markPublisherOffline(pub, "stale");
-            dbg_printf("🗑️ Publisher %s removed (stale)\n", pub.c_str());
+        // Process each stale publisher
+        if (!stalePublishers.empty()) {
+            for (const auto& stale : stalePublishers) {
+                db.markPublisherOffline(stale, "stale");
+                discoveredPublishers.erase(stale);
+                publisherLastSeen.erase(stale);
+                dbg_printf("🗑️ Publisher %s removed (stale)\n", stale.c_str());
+            }
         }
+        
+        // Calculate output bitmask based on current active publishers
+        uint32_t output_bitmask = calculateOutputBitmask(now);
+        
+        // Update the mqtt_bitmask in connection_status table
+        if (db.updateMQTTConnectionBitmask(output_bitmask)) {
+            dbg_printf("✅ Updated MQTT connection bitmask: output bits 0x%03X\n", 
+                       (output_bitmask >> 12) & 0xFFF);
+        }
+        
+        printStatus();
     }
     
+    /**
+     * @brief Print current discovery status to debug output
+     */
     void printStatus() {
         if (discoveredPublishers.empty()) {
             dbg_printf("🔍 No publishers connected. Waiting for discovery...\n");
@@ -827,6 +1106,10 @@ public:
         }
     }
     
+    /**
+     * @brief Get the number of connected publishers
+     * @return Current publisher count
+     */
     int getConnectedCount() {
         std::lock_guard<std::mutex> lock(trackerMutex);
         return discoveredPublishers.size();
@@ -837,6 +1120,10 @@ public:
 // MQTT CALLBACK HANDLER CLASS
 // ============================================================================
 
+/**
+ * @class MQTTCallbackHandler
+ * @brief Handles MQTT callbacks for connection events and incoming messages
+ */
 class MQTTCallbackHandler : public virtual mqtt::callback,
                             public virtual mqtt::iaction_listener {
 private:
@@ -858,11 +1145,8 @@ private:
         memset(&dest, 0, sizeof(dest));
         dest.sin_family = AF_INET;
         dest.sin_port = htons(80);
-        
-        // Use a reliable external address (Google DNS)
         inet_pton(AF_INET, "8.8.8.8", &dest.sin_addr);
         
-        // Connect to determine the local interface IP
         if (connect(sock, (struct sockaddr*)&dest, sizeof(dest)) == 0) {
             struct sockaddr_in local_addr;
             socklen_t addr_len = sizeof(local_addr);
@@ -999,6 +1283,11 @@ public:
 // STALE PUBLISHER CHECKER THREAD
 // ============================================================================
 
+/**
+ * @brief Background thread that periodically checks for stale publishers
+ * @param tracker Reference to PublisherTracker
+ * @param running Atomic flag to control thread execution
+ */
 void stalePublisherCheckerLoop(PublisherTracker& tracker, std::atomic<bool>& running) {
     while (running) {
         std::this_thread::sleep_for(std::chrono::seconds(DISCOVERY_CHECK_INTERVAL_SECONDS));
@@ -1017,10 +1306,7 @@ int main() {
     
     DatabaseManager db_manager;
     
-    // Clear the publisher status table on startup
     db_manager.clearPublisherStatusTable();
-    
-    // Load relay configuration from database
     db_manager.reloadRelayConfig(g_relayConfig);
     
     MQTTConfig config = db_manager.fetchMQTTConfig();
@@ -1037,7 +1323,6 @@ int main() {
     dbg_printf("  Authentication: %s\n", config.login ? "Enabled" : "Disabled");
     dbg_printf("  TLS: %s\n", config.tls ? "Enabled" : "Disabled");
     
-    // Print relay configuration
     dbg_printf("\n📋 RELAY CONFIGURATION:\n");
     int mqtt_relays = 0;
     for (int i = 0; i < MAX_RELAYS; i++) {

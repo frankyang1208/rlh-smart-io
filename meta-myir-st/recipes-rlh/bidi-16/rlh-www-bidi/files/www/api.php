@@ -80,7 +80,7 @@ function handleRelays($method) {
     
     switch ($method) {
         case 'GET':
-            $result = $con->query("SELECT * FROM output ORDER BY id LIMIT 4");
+            $result = $con->query("SELECT * FROM output ORDER BY id LIMIT 12");
             $relays = [];
             
             while ($row = $result->fetch_assoc()) {
@@ -128,7 +128,7 @@ function handleRelays($method) {
 function handleSpecificRelay($method, $relayId) {
     $relayIndex = $relayId - 1;
     
-    if ($relayId < 1 || $relayId > 4) {
+    if ($relayId < 1 || $relayId > 12) {
         http_response_code(400);
         echo json_encode(["error" => "Invalid relay ID. Must be between 1-4"]);
         return;
@@ -187,7 +187,7 @@ function handleInputs($method) {
     }
     
     global $con;
-    $result = $con->query("SELECT * FROM input ORDER BY id LIMIT 4");
+    $result = $con->query("SELECT * FROM input ORDER BY id LIMIT 12");
     $inputs = [];
     
     while ($row = $result->fetch_assoc()) {
@@ -211,14 +211,14 @@ function handleStatus($method) {
     
     global $con;
     
-    $inputResult = $con->query("SELECT * FROM input ORDER BY id LIMIT 4");
+    $inputResult = $con->query("SELECT * FROM input ORDER BY id LIMIT 12");
     $inputs = [];
     while ($row = $inputResult->fetch_assoc()) {
         $inputNumber = $row['id'] + 1;
         $inputs["Input-$inputNumber"] = $row['status'] ? "ON" : "OFF";
     }
     
-    $outputResult = $con->query("SELECT * FROM output ORDER BY id LIMIT 4");
+    $outputResult = $con->query("SELECT * FROM output ORDER BY id LIMIT 12");
     $outputs = [];
     while ($row = $outputResult->fetch_assoc()) {
         $outputNumber = $row['id'] + 1;
@@ -239,45 +239,102 @@ function setRelayStatus($relayIndex, $status) {
     $status = strtoupper($status);
     $statusValue = ($status === "ON") ? 1 : 0;
     
-    $commands = [
-        0 => [ // Relay-1
-            "ON" => ['sudo /usr/bin/gpio_write.sh PE10 1', 'sudo /usr/bin/gpio_write.sh PD12 1'],
-            "OFF" => ['sudo /usr/bin/gpio_write.sh PE10 0', 'sudo /usr/bin/gpio_write.sh PD12 0']
-        ],
-        1 => [ // Relay-2
-            "ON" => ['sudo /usr/bin/gpio_write.sh PD14 1', 'sudo /usr/bin/gpio_write.sh PE8  1'],
-            "OFF" => ['sudo /usr/bin/gpio_write.sh PD14 0', 'sudo /usr/bin/gpio_write.sh PE8  0']
-        ],
-        2 => [ // Relay-3
-            "ON" => ['sudo /usr/bin/gpio_write.sh PG7 1', 'sudo /usr/bin/gpio_write.sh PI0 1'],
-            "OFF" => ['sudo /usr/bin/gpio_write.sh PG7 0', 'sudo /usr/bin/gpio_write.sh PI0 0']
-        ],
-        3 => [ // Relay-4
-            "ON" => ['sudo /usr/bin/gpio_write.sh PE11 1', 'sudo /usr/bin/gpio_write.sh PG12 1'],
-            "OFF" => ['sudo /usr/bin/gpio_write.sh PE11 0', 'sudo /usr/bin/gpio_write.sh PG12 0']
-        ]
-    ];
+    // Check the control method for this relay
+    $stmt = $con->prepare("SELECT control FROM output WHERE id = ?");
+    $stmt->bind_param("i", $relayIndex);
+    $stmt->execute();
+    $result = $stmt->get_result();
+    $row = $result->fetch_assoc();
     
-    if (!isset($commands[$relayIndex]) || !isset($commands[$relayIndex][$status])) {
-        return ["error" => "Invalid relay or status"];
+    if (!$row) {
+        return ["error" => "Relay not found"];
     }
     
-    foreach ($commands[$relayIndex][$status] as $cmd) {
-        exec($cmd);
-    }
+    $controlValue = (int)$row['control'];
     
+    // ALWAYS update the database status regardless of control value
     $stmt = $con->prepare("UPDATE output SET status = ? WHERE id = ?");
     $stmt->bind_param("ii", $statusValue, $relayIndex);
     $stmt->execute();
     
-    $logText = "Relay " . ($relayIndex + 1) . " was set to $status via HTTP API";
+    // Only change physical port state if control = 2 (REST API)
+    if ($controlValue === 2) {
+        $commands = [
+            0 => [ // Relay-1
+                "ON" => ['sudo /usr/bin/gpio_write.sh PE10 1', 'sudo /usr/bin/gpio_write.sh PD12 1'],
+                "OFF" => ['sudo /usr/bin/gpio_write.sh PE10 0', 'sudo /usr/bin/gpio_write.sh PD12 0']
+            ],
+            1 => [ // Relay-2
+                "ON" => ['sudo /usr/bin/gpio_write.sh PD14 1', 'sudo /usr/bin/gpio_write.sh PE8  1'],
+                "OFF" => ['sudo /usr/bin/gpio_write.sh PD14 0', 'sudo /usr/bin/gpio_write.sh PE8  0']
+            ],
+            2 => [ // Relay-3
+                "ON" => ['sudo /usr/bin/gpio_write.sh PG7 1', 'sudo /usr/bin/gpio_write.sh PI0 1'],
+                "OFF" => ['sudo /usr/bin/gpio_write.sh PG7 0', 'sudo /usr/bin/gpio_write.sh PI0 0']
+            ],
+            3 => [ // Relay-4
+                "ON" => ['sudo /usr/bin/gpio_write.sh PE11 1', 'sudo /usr/bin/gpio_write.sh PG12 1'],
+                "OFF" => ['sudo /usr/bin/gpio_write.sh PE11 0', 'sudo /usr/bin/gpio_write.sh PG12 0']
+            ],
+            4 => [ // Relay-5
+                "ON" => ['sudo /usr/bin/gpio_write.sh PE10 1', 'sudo /usr/bin/gpio_write.sh PD12 1'],
+                "OFF" => ['sudo /usr/bin/gpio_write.sh PE10 0', 'sudo /usr/bin/gpio_write.sh PD12 0']
+            ],
+            5 => [ // Relay-6
+                "ON" => ['sudo /usr/bin/gpio_write.sh PD14 1', 'sudo /usr/bin/gpio_write.sh PE8  1'],
+                "OFF" => ['sudo /usr/bin/gpio_write.sh PD14 0', 'sudo /usr/bin/gpio_write.sh PE8  0']
+            ],
+            6 => [ // Relay-7
+                "ON" => ['sudo /usr/bin/gpio_write.sh PG7 1', 'sudo /usr/bin/gpio_write.sh PI0 1'],
+                "OFF" => ['sudo /usr/bin/gpio_write.sh PG7 0', 'sudo /usr/bin/gpio_write.sh PI0 0']
+            ],
+            7 => [ // Relay-8
+                "ON" => ['sudo /usr/bin/gpio_write.sh PE11 1', 'sudo /usr/bin/gpio_write.sh PG12 1'],
+                "OFF" => ['sudo /usr/bin/gpio_write.sh PE11 0', 'sudo /usr/bin/gpio_write.sh PG12 0']
+            ],
+            8 => [ // Relay-9
+                "ON" => ['sudo /usr/bin/gpio_write.sh PE10 1', 'sudo /usr/bin/gpio_write.sh PD12 1'],
+                "OFF" => ['sudo /usr/bin/gpio_write.sh PE10 0', 'sudo /usr/bin/gpio_write.sh PD12 0']
+            ],
+            9 => [ // Relay-10
+                "ON" => ['sudo /usr/bin/gpio_write.sh PD14 1', 'sudo /usr/bin/gpio_write.sh PE8  1'],
+                "OFF" => ['sudo /usr/bin/gpio_write.sh PD14 0', 'sudo /usr/bin/gpio_write.sh PE8  0']
+            ],
+            10 => [ // Relay-11
+                "ON" => ['sudo /usr/bin/gpio_write.sh PG7 1', 'sudo /usr/bin/gpio_write.sh PI0 1'],
+                "OFF" => ['sudo /usr/bin/gpio_write.sh PG7 0', 'sudo /usr/bin/gpio_write.sh PI0 0']
+            ],
+            11 => [ // Relay-12
+                "ON" => ['sudo /usr/bin/gpio_write.sh PE11 1', 'sudo /usr/bin/gpio_write.sh PG12 1'],
+                "OFF" => ['sudo /usr/bin/gpio_write.sh PE11 0', 'sudo /usr/bin/gpio_write.sh PG12 0']
+            ]            
+        ];
+        
+        if (!isset($commands[$relayIndex]) || !isset($commands[$relayIndex][$status])) {
+            return ["error" => "Invalid relay or status"];
+        }
+        
+        // Execute GPIO commands to change physical port state
+        foreach ($commands[$relayIndex][$status] as $cmd) {
+            exec($cmd);
+        }
+        
+        $logText = "Relay " . ($relayIndex + 1) . " was set to $status via REST API (physical port state changed - control=2)";
+        $message = "Relay updated successfully - physical port state changed via REST API";
+    } else {
+        $logText = "Relay " . ($relayIndex + 1) . " was set to $status via REST API (database only - physical port NOT changed because control=$controlValue)";
+        $message = "Relay status updated in database only - physical port state NOT changed";
+    }
+    
+    // Log the action
     $logStmt = $con->prepare("INSERT INTO event_log (log_text) VALUES (?)");
     $logStmt->bind_param("s", $logText);
     $logStmt->execute();
     
+    // Clean up old log entries
     $con->query("DELETE FROM event_log WHERE id NOT IN (SELECT id FROM (SELECT id FROM event_log ORDER BY id DESC LIMIT 150) AS temp)");
     
-    return ["status" => $status, "message" => "Relay updated successfully"];
+    return ["status" => $status, "message" => $message];
 }
 
 function showHelp() {

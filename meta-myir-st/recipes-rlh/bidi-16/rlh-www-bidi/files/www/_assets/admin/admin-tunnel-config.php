@@ -47,23 +47,22 @@ if (isset($_POST['submit'])) { // the form was actually submitted
         $enable_pairing = 0;
     }
     
-    if (isset($_POST['activate_system_alarm'])) { // *** this is the middle checkbox
-        $activate_alarm = 1;
-    }
-    else {
-        $activate_alarm = 0;
-    }
+    // if (isset($_POST['activate_system_alarm'])) { // *** this is the middle checkbox
+    //     $activate_alarm = 1;
+    // }
+    // else {
+    //     $activate_alarm = 0;
+    // }
     
     $sql = "UPDATE pair_io SET 
              link = $enable_pairing, 
              type = $type, 
              pairip = '$remote_ip', 
              port = $remote_port, 
-             crypto = $enable_tls, 
-             alarm = $activate_alarm"; 
+             crypto = $enable_tls"; 
 
     $sql2 = "UPDATE updated SET pair_io = 1";
-    $sql3 = "INSERT INTO event_log (log_text) VALUES ('System: Configuration change submitted from web interface System Pairing page')";
+    $sql3 = "INSERT INTO event_log (log_text) VALUES ('System: Configuration change submitted from web interface Tunnel configuration page')";
     // a configuration change was logged
     mysqli_query($con, "DELETE FROM event_log WHERE id IN (SELECT id FROM (SELECT id FROM event_log ORDER BY id ASC LIMIT 1 OFFSET 149) AS t)");
 
@@ -73,10 +72,10 @@ if (isset($_POST['submit'])) { // the form was actually submitted
     else {
         echo "ERROR: Was not able to execute $sql. " . mysqli_error($con);
     }
-    $_SESSION['success_message'] = 'You successfully updated the Pairing configuration.'; // *** success message
+    $_SESSION['success_message'] = 'You successfully updated the TCP/TLS Tunnel configuration.'; // *** success message
     $_SESSION['error_message'] = ''; // *** clear the error message because it was successful
 }
 
-header('Location: ../../system-pairing.php'); // *** redirect back to page and show success message
+header('Location: ../../tunnel-system-pairing.php'); // *** redirect back to page and show success message
 mysqli_close($con);
 ?>

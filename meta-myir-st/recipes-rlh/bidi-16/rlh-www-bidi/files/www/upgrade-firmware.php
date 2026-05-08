@@ -858,7 +858,7 @@ document.addEventListener('DOMContentLoaded', function() {
         // 等待3秒后触发重启
         setTimeout(async () => {
             await triggerReboot();
-        }, 3000);
+        }, 2000);
     }
     
     function handleUpgradeTimeout() {
@@ -951,11 +951,11 @@ document.addEventListener('DOMContentLoaded', function() {
         showMessage('Device restart initiated...', 'warning');
         
         // 4. 开始倒计时，等待设备重启
-        let countdown = 180;
+        let countdown = 120;
         const countdownInterval = setInterval(() => {
             countdown--;
             
-            const progressPercent = ((180 - countdown) / 180 * 100).toFixed(1);
+            const progressPercent = ((120 - countdown) / 120 * 100).toFixed(1);
             
             uploadStatus.innerHTML = `
                 <div class="text-success">
@@ -987,7 +987,7 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         }, 1000);
         
-        // 5. 备用重试机制：如果180秒后还没重启，显示手动刷新按钮
+        // 5. 备用重试机制：如果120秒后还没重启，显示手动刷新按钮
         setTimeout(() => {
             clearInterval(countdownInterval);
             
@@ -1012,7 +1012,7 @@ document.addEventListener('DOMContentLoaded', function() {
             `;
             
             showMessage('Device may still be restarting. Try refreshing the page.', 'info');
-        }, 180000); // 180秒后显示备用信息
+        }, 120000); // 120秒后显示备用信息
         
     } catch (error) {
         console.error('Error during reboot process:', error);
@@ -1064,7 +1064,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 // 30秒后自动刷新
                 setTimeout(() => {
                     location.reload();
-                }, 30000);
+                }, 20000);
             }, 2000);
         }
     }

@@ -43,9 +43,6 @@ $row = mysqli_fetch_assoc($result);
 $dds_enable = $row['enable'] ?? 0;
 $domain_id = $row['domain_id'] ?? 42;
 $topic = $row['topic'] ?? 'device/relay/1/state';
-// $reliability = $row['reliability'] ?? 'RELIABLE';
-// $durability = $row['durability'] ?? 'TRANSIENT_LOCAL';
-// $deadline = $row['deadline'] ?? 100;
 $pub_participant = $row['pub_participant'] ?? 'Publisher1';
 $sub_participant = $row['sub_participant'] ?? 'Subscriber1';
 $pub_publish_rate = $row['pub_publish_rate'] ?? 1;
@@ -55,6 +52,51 @@ $transport = $row['transport'] ?? 'RTPS_UDP';
 $publisher_count_query = "SELECT COUNT(*) as count FROM dds_publisher_status WHERE status = 'online'";
 $publisher_count_result = mysqli_query($con, $publisher_count_query);
 $publisher_count = mysqli_fetch_assoc($publisher_count_result)['count'] ?? 0;
+
+// Function to check if DDS security certificates exist
+function checkDDSSecurityCerts() {
+    $publisher_certs = [
+        '/etc/ssl/dds/certs/identity_ca_cert.pem',
+        '/etc/ssl/dds/certs/permissions_ca_cert.pem',
+        '/etc/ssl/dds/certs/publisher_part_cert.pem',
+        '/etc/ssl/dds/certs/publisher_part_private_key.pem',
+        '/etc/ssl/dds/certs/governance_signed.p7s',
+        '/etc/ssl/dds/certs/permissions_publisher_signed.p7s'
+    ];
+    
+    $subscriber_certs = [
+        '/etc/ssl/dds/certs/identity_ca_cert.pem',
+        '/etc/ssl/dds/certs/permissions_ca_cert.pem',
+        '/etc/ssl/dds/certs/subscriber_part_cert.pem',
+        '/etc/ssl/dds/certs/subscriber_part_private_key.pem',
+        '/etc/ssl/dds/certs/governance_signed.p7s',
+        '/etc/ssl/dds/certs/permissions_subscriber_signed.p7s'
+    ];
+    
+    $missing_publisher = [];
+    $missing_subscriber = [];
+    
+    foreach ($publisher_certs as $cert) {
+        if (!file_exists($cert)) {
+            $missing_publisher[] = basename($cert);
+        }
+    }
+    
+    foreach ($subscriber_certs as $cert) {
+        if (!file_exists($cert)) {
+            $missing_subscriber[] = basename($cert);
+        }
+    }
+    
+    return [
+        'publisher_missing' => $missing_publisher,
+        'subscriber_missing' => $missing_subscriber,
+        'all_present' => (empty($missing_publisher) && empty($missing_subscriber))
+    ];
+}
+
+// Check security certs status
+$security_certs_status = checkDDSSecurityCerts();
 
 function selected($value, $current) { 
     return $value === $current ? 'selected="selected"' : ''; 
@@ -112,6 +154,36 @@ $checked = ($dds_enable == 1) ? 'checked="checked"' : '';
     margin: 10px 0;
     border-radius: 4px;
 }
+.security-error-box {
+    background: #f8d7da;
+    border-left: 4px solid #dc3545;
+    padding: 15px;
+    margin: 10px 0;
+    border-radius: 4px;
+    color: #721c24;
+}
+.security-success-box {
+    background: #d4edda;
+    border-left: 4px solid #28a745;
+    padding: 15px;
+    margin: 10px 0;
+    border-radius: 4px;
+    color: #155724;
+}
+.cert-check-list {
+    margin: 10px 0 0 20px;
+    padding-left: 0;
+}
+.cert-check-list li {
+    list-style: none;
+    margin: 3px 0;
+}
+.cert-present {
+    color: #28a745;
+}
+.cert-missing {
+    color: #dc3545;
+}
 </style>
 </head>
 <body class="bg-light">
@@ -138,7 +210,7 @@ $checked = ($dds_enable == 1) ? 'checked="checked"' : '';
                 <li>
                     <strong>Using:</strong> DomainParticipant, Topic, Publisher, Subscriber, and all other QoS settings and entity configurations use DDS defaults (e.g., volatile durability, reliable communication, and automatic resource limits).
                 </li>
-                <li><strong>Transport:</strong> RTPS_UDP (default), RTPS_UDP with Secure</li>
+                <li><strong>Transport:</strong> RTPS_UDP (default), RTPS_SECURE (encrypted)</li>
             </ul>
             <button type="button" class="close" data-dismiss="alert" aria-label="Close">
                 <span aria-hidden="true">&times;</span>
@@ -205,14 +277,6 @@ $checked = ($dds_enable == 1) ? 'checked="checked"' : '';
                                         <input type="text" class="form-control" name="sub_participant" value="<?php echo htmlspecialchars($sub_participant); ?>">
                                     </div>
                                 </div>
-                                <!--
-                                <div class="form-group row">
-                                    <label class="col-sm-2 col-form-label">Publish Rate (Hz):</label>
-                                    <div class="col-sm-10">
-                                        <input type="number" class="form-control" name="pub_publish_rate" value="<?php echo $pub_publish_rate; ?>">
-                                    </div>
-                                </div>
-                                -->
                             </div>
                         </div>
 
@@ -224,16 +288,24 @@ $checked = ($dds_enable == 1) ? 'checked="checked"' : '';
                                     <label class="col-sm-2 col-form-label">Protocol:</label>
                                     <div class="col-sm-10">
                                         <select class="form-control default_select" id="transport" name="transport">
-                                            <option value="RTPS_UDP" <?php echo selected('RTPS_UDP', $transport); ?>>RTPS_UDP</option>
-                                            <option value="RTPS_SECURE" <?php echo selected('RTPS_SECURE', $transport); ?>>RTPS_SECURE</option>
+                                            <option value="RTPS_UDP" <?php echo selected('RTPS_UDP', $transport); ?>>RTPS_UDP (Standard - No Encryption)</option>
+                                            <option value="RTPS_SECURE" <?php echo selected('RTPS_SECURE', $transport); ?> <?php echo !$security_certs_status['all_present'] ? 'style="color: #999;"' : ''; ?>>
+                                                RTPS_SECURE (Encrypted) <?php echo !$security_certs_status['all_present'] ? '- Certificates Missing' : ''; ?>
+                                            </option>
                                         </select>
+                                        <?php if (!$security_certs_status['all_present']): ?>
+                                        <small class="form-text text-danger">
+                                            <i class="fas fa-exclamation-circle"></i> RTPS_SECURE requires DDS security certificates. 
+                                            <a href="certificates.php">Configure certificates here</a>
+                                        </small>
+                                        <?php endif; ?>
                                     </div>
                                 </div>
                             </div>
                         </div>
                         
                         <div class="card-footer bg-white">
-                            <button type="submit" name="submit" class="btn btn-primary btn-lg">Save Configuration</button>
+                            <button type="submit" name="submit" class="btn btn-primary btn-lg" id="saveButton">Save Configuration</button>
                         </div>
                         
                         <!-- SECURITY SECTION -->
@@ -241,6 +313,50 @@ $checked = ($dds_enable == 1) ? 'checked="checked"' : '';
                             <div class="mb-3">
                                 <div class="card-header bg-white font-weight-bold">DDS Security Certificates</div>
                                 <div class="card-body">
+                                    
+                                    <!-- Display certificate status when RTPS_SECURE is selected -->
+                                    <?php if ($transport == 'RTPS_SECURE'): ?>
+                                        <?php if ($security_certs_status['all_present']): ?>
+                                            <div class="security-success-box">
+                                                <strong><i class="fas fa-check-circle"></i> All DDS security certificates are present!</strong>
+                                                <p class="mt-2 mb-0">RTPS_SECURE communication is ready to use.</p>
+                                            </div>
+                                        <?php else: ?>
+                                            <div class="security-error-box">
+                                                <strong><i class="fas fa-exclamation-triangle"></i> Missing DDS Security Certificates:</strong>
+                                                <p class="mt-2 mb-0">The following certificates are required for RTPS_SECURE but are missing:</p>
+                                                
+                                                <?php if (!empty($security_certs_status['publisher_missing'])): ?>
+                                                <div class="mt-2">
+                                                    <strong>Publisher Certificates Missing:</strong>
+                                                    <ul class="cert-check-list">
+                                                        <?php foreach ($security_certs_status['publisher_missing'] as $cert): ?>
+                                                        <li class="cert-missing">✗ <?php echo htmlspecialchars($cert); ?></li>
+                                                        <?php endforeach; ?>
+                                                    </ul>
+                                                </div>
+                                                <?php endif; ?>
+                                                
+                                                <?php if (!empty($security_certs_status['subscriber_missing'])): ?>
+                                                <div class="mt-2">
+                                                    <strong>Subscriber Certificates Missing:</strong>
+                                                    <ul class="cert-check-list">
+                                                        <?php foreach ($security_certs_status['subscriber_missing'] as $cert): ?>
+                                                        <li class="cert-missing">✗ <?php echo htmlspecialchars($cert); ?></li>
+                                                        <?php endforeach; ?>
+                                                    </ul>
+                                                </div>
+                                                <?php endif; ?>
+                                                
+                                                <div class="mt-3">
+                                                    <a href="certificates.php" class="btn btn-primary btn-sm">
+                                                        <i class="fas fa-shield-alt"></i> Go to Certificates Management
+                                                    </a>
+                                                </div>
+                                            </div>
+                                        <?php endif; ?>
+                                    <?php endif; ?>
+                                    
                                     <!-- IMPORTANT WARNING MESSAGE -->
                                     <div class="alert alert-warning warning-box">
                                         <strong><i class="fas fa-exclamation-triangle"></i> IMPORTANT:</strong>
@@ -274,12 +390,11 @@ $checked = ($dds_enable == 1) ? 'checked="checked"' : '';
                                         
                                         <p><strong>Subscriber Certificates:</strong></p>
                                         <ul>
-                                            <li><subscriber_part_cert.pem</subscriber_part_cert.pem> - Subscriber identity certificate</li>
+                                            <li><strong>subscriber_part_cert.pem</strong> - Subscriber identity certificate</li>
                                             <li><strong>subscriber_part_private_key.pem</strong> - Subscriber private key</li>
                                             <li><strong>permissions_subscriber_signed.p7s</strong> - Subscriber permissions file</li>
                                         </ul>
                                         
-                                
                                         <p><strong>Common Security Files:</strong></p>
                                         <ul>
                                             <li><strong>governance_signed.p7s</strong> - Governance rules</li>
@@ -319,20 +434,54 @@ const enableCheckbox = document.getElementById('dds_enable');
 const configDiv = document.getElementById('ddsConfig');
 const transportSelect = document.getElementById('transport');
 const securitySection = document.getElementById('securitySection');
+const saveButton = document.getElementById('saveButton');
 
-// All config fields remain visible regardless of checkbox state
-// No hiding/showing based on enable checkbox
+// Security certificates status from PHP
+const securityCertsPresent = <?php echo $security_certs_status['all_present'] ? 'true' : 'false'; ?>;
 
 // Security section update function based on transport selection
 function updateSecuritySection() {
     if (transportSelect.value === 'RTPS_SECURE') {
         securitySection.style.display = 'block';
+        // If trying to use RTPS_SECURE without certificates, show warning
+        if (!securityCertsPresent && enableCheckbox.checked) {
+            saveButton.disabled = true;
+            saveButton.title = 'Cannot save: Missing security certificates';
+        } else {
+            saveButton.disabled = false;
+            saveButton.title = '';
+        }
     } else {
         securitySection.style.display = 'none';
+        saveButton.disabled = false;
     }
 }
 
+// Add form validation
+document.querySelector('form').addEventListener('submit', function(e) {
+    const transport = transportSelect.value;
+    const isEnabled = enableCheckbox.checked;
+    
+    if (transport === 'RTPS_SECURE' && isEnabled && !securityCertsPresent) {
+        e.preventDefault();
+        alert('ERROR: Cannot enable RTPS_SECURE because DDS security certificates are missing!\n\nPlease go to Certificates Management page and generate or upload the required DDS certificates first.');
+        window.location.href = 'certificates.php';
+        return false;
+    }
+    
+    if (transport === 'RTPS_SECURE' && isEnabled && securityCertsPresent) {
+        return confirm('WARNING: You are about to enable RTPS_SECURE (encrypted DDS communication).\n\nMake sure:\n✓ All security certificates are properly configured\n✓ Both publisher and subscriber support RTPS_SECURE\n\nProceed?');
+    }
+    return true;
+});
+
 transportSelect.addEventListener('change', updateSecuritySection);
+enableCheckbox.addEventListener('change', function() {
+    if (this.checked && transportSelect.value === 'RTPS_SECURE' && !securityCertsPresent) {
+        alert('Cannot enable DDS with RTPS_SECURE because security certificates are not configured.\n\nPlease configure certificates in the Certificates Management page first.');
+        this.checked = false;
+    }
+});
 
 // Initial update
 updateSecuritySection();

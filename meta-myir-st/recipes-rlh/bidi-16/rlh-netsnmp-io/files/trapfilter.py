@@ -134,6 +134,43 @@ def fetch_trap_alarms():
             print("Database connection closed.")
     
     return trap_alarms_on, trap_alarms_off
+    
+# NEW FUNCTION: Fetch control field from output table
+def fetch_output_control():
+    """Fetch control field from output table where index starts at 0"""
+    connection = None
+    control_values = []
+    
+    try:
+        print("Fetching control field from output table...")
+        connection = pymysql.connect(
+            db='smart_db', 
+            user='root', 
+            passwd='rlh@admin', 
+            host='localhost', 
+            unix_socket="/var/lib/mysql/mysql.sock"
+        )
+        
+        with connection.cursor() as cursor:
+            # Fetch control field for all output records, ordered by id
+            # Index starts at 0 for the first record
+            cursor.execute("SELECT control FROM output ORDER BY id LIMIT 12;")
+            rows = cursor.fetchall()
+            
+            for idx, row in enumerate(rows):
+                control_value = row[0]  # Get the control field value
+                control_values.append(control_value)
+                print(f"Index {idx}: control = {control_value}")
+            
+            print(f"Fetched {len(control_values)} control values from output table")
+                
+    except pymysql.MySQLError as e:
+        print(f"Error fetching control field: {e}")
+    finally:
+        if connection:
+            connection.close()
+            
+    return control_values    
 
 # Function to set a bit at a given position (0-based index)
 def set_bit(byte, bit_position):
@@ -143,13 +180,16 @@ def set_bit(byte, bit_position):
 def clear_bit(byte, bit_position):
     return byte & ~(1 << bit_position)
     
-def set_gpio_log(turn_on_bit: int, turn_off_bit: int):
+
+# MODIFIED FUNCTION: Only allow changes based on control field
+def set_gpio_log(turn_on_bit: int, turn_off_bit: int, control_values):
+    """Set GPIO states and log changes, but only for channels where control=1"""
     connection = None
-    gpio_pins = ["PE10", "PD14", "PG7", "PE11"]
-    gpio_leds = ["PD12", "PE8", "PI0", "PG12"]
+    gpio_pins = ["PE10", "PD14", "PG7", "PE11", "PE10", "PD14", "PG7", "PE11", "PE10", "PD14", "PG7", "PE11"]
+    gpio_leds = ["PD12", "PE8", "PI0", "PG12", "PD12", "PE8", "PI0", "PG12", "PD12", "PE8", "PI0", "PG12"]
     
     # Create variable to hold the current state of each GPIO pin
-    cur_bit_state = [0] * 4
+    cur_bit_state = [0] * 12
     
     # Read the current state of GPIO pins
     for i, gpio in enumerate(gpio_pins):
@@ -163,24 +203,54 @@ def set_gpio_log(turn_on_bit: int, turn_off_bit: int):
     # Log current state before setting new values
     print(f"Current GPIO state: {cur_bit_state}")
     
+    # Create mask for allowed channels based on control field
+    allowed_mask = 0
+    for i, control in enumerate(control_values):
+        if i < 12:  # Only consider first 4 channels (indices 0-3)
+            if control == 1:
+                allowed_mask = set_bit(allowed_mask, i)
+                print(f"Index {i} is allowed for control (control=1)")
+            else:
+                print(f"Index {i} is NOT allowed for control (control={control})")
+    
+    # Apply mask to only allow changes on channels with control=1
+    original_on_bit = turn_on_bit
+    original_off_bit = turn_off_bit
+    turn_on_bit = turn_on_bit & allowed_mask
+    turn_off_bit = turn_off_bit & allowed_mask
+    
+    print(f"Original Turn On Bit: {bin(original_on_bit)}")
+    print(f"Original Turn Off Bit: {bin(original_off_bit)}")
+    print(f"Allowed Mask: {bin(allowed_mask)}")
+    print(f"Filtered Turn On Bit: {bin(turn_on_bit)}")
+    print(f"Filtered Turn Off Bit: {bin(turn_off_bit)}")
+    
+    # Set GPIO pins for allowed channels only
     for i, gpio in enumerate(gpio_pins):
         if turn_on_bit & (1 << i):  # Check if the bit is set in turn_on_bit
             if cur_bit_state[i] != 1:  # Only set to 1 if it's not already 1
                 os.system(f'echo 1 > /sys/class/gpio/{gpio}/value')
+                print(f"Set GPIO {gpio} to 1 (Index {i})")
         if turn_off_bit & (1 << i):  # Check if the bit is set in turn_off_bit
             if cur_bit_state[i] != 0:  # Only set to 0 if it's not already 0
-                os.system(f'echo 0 > /sys/class/gpio/{gpio}/value')  
+                os.system(f'echo 0 > /sys/class/gpio/{gpio}/value')
+                print(f"Set GPIO {gpio} to 0 (Index {i})")
+                
+    # Set LED pins for allowed channels only
     for i, gpio in enumerate(gpio_leds):
         if turn_on_bit & (1 << i):  # Check if the bit is set in turn_on_bit
             if cur_bit_state[i] != 1:  # Only set to 1 if it's not already 1
                 os.system(f'echo 1 > /sys/class/gpio/{gpio}/value')
+                print(f"Set LED {gpio} to 1 (Index {i})")
         if turn_off_bit & (1 << i):  # Check if the bit is set in turn_off_bit
             if cur_bit_state[i] != 0:  # Only set to 0 if it's not already 0
                 os.system(f'echo 0 > /sys/class/gpio/{gpio}/value')
+                print(f"Set LED {gpio} to 0 (Index {i})")
+                
     # Start to log the state
     try:
         # Establish the database connection
-        print("Connecting to the database...")
+        print("Connecting to the database for logging...")
         connection = pymysql.connect(
             db='smart_db', 
             user='root', 
@@ -192,17 +262,25 @@ def set_gpio_log(turn_on_bit: int, turn_off_bit: int):
 
         with connection.cursor() as cursor:
             print("Logging bit changed status...")
-            for i in range(4): 
-                if turn_on_bit & (1 << i):
-                    if cur_bit_state[i] != 1:  # Only log if it's not already 1                    
-                        log_text = f"Trap Received: Triggered Relay {i+1} to On"
-                        cursor.execute("INSERT INTO event_log (log_text) VALUES (%s);", (log_text,))
-                        cursor.execute(f"UPDATE output SET status=1 WHERE id={i};")
-                if turn_off_bit & (1 << i): 
-                    if cur_bit_state[i] != 0:  # Only log if it's not already 0                 
-                        log_text = f"Trap Received: Triggered Relay {i+1} to Off"
-                        cursor.execute("INSERT INTO event_log (log_text) VALUES (%s);", (log_text,))
-                        cursor.execute(f"UPDATE output SET status=0 WHERE id={i};")
+            for i in range(12):  # Only for first 4 channels
+                # Only process if channel is allowed (control=1)
+                if allowed_mask & (1 << i):
+                    if turn_on_bit & (1 << i):
+                        if cur_bit_state[i] != 1:  # Only log if it's not already 1                    
+                            log_text = f"Trap Received: Triggered Relay {i+1} to On"
+                            cursor.execute("INSERT INTO event_log (log_text) VALUES (%s);", (log_text,))
+                            # Update output table where id = i+1 (since index starts at 0, id starts at 1)
+                            cursor.execute(f"UPDATE output SET status=1 WHERE id={i+1} AND control=1;")
+                            print(f"Updated output {i+1} status to 1")
+                    if turn_off_bit & (1 << i): 
+                        if cur_bit_state[i] != 0:  # Only log if it's not already 0                 
+                            log_text = f"Trap Received: Triggered Relay {i+1} to Off"
+                            cursor.execute("INSERT INTO event_log (log_text) VALUES (%s);", (log_text,))
+                            cursor.execute(f"UPDATE output SET status=0 WHERE id={i+1} AND control=1;")
+                            print(f"Updated output {i+1} status to 0")
+                else:
+                    if original_on_bit & (1 << i) or original_off_bit & (1 << i):
+                        print(f"Skipping channel {i+1} (Index {i}) - control={control_values[i] if i < len(control_values) else 'N/A'}")
                     
             cursor.execute(f"UPDATE updated SET status=1;")
             cursor.execute("DELETE FROM event_log WHERE id NOT IN (SELECT id FROM ( SELECT id FROM event_log ORDER BY id DESC LIMIT 150)a);")
@@ -215,13 +293,13 @@ def set_gpio_log(turn_on_bit: int, turn_off_bit: int):
     finally:
         if connection:
             connection.close()
-            print("Database connection closed.")            
+      
 
 # Function to analyze SNMP trap log and trigger alarms
 def analyze_snmp_traps(trap_alarms_on_list, trap_alarms_off_list):
     """Analyze the SNMP trap log and set alarms based on matching conditions."""
-    turn_on_bit = 0b00000000  # Initial byte (8 bits) for turn on
-    turn_off_bit = 0b00000000  # Initial byte (8 bits) for turn off
+    turn_on_bit = 0  # Initialize as 0 (will handle up to 12 bits)
+    turn_off_bit = 0  # Initialize as 0 (will handle up to 12 bits)
     incoming_version = 0;
     
     try:
@@ -380,6 +458,14 @@ def analyze_snmp_traps(trap_alarms_on_list, trap_alarms_off_list):
 def main():
     # Fetch trap alarm configurations from the database
     trap_alarms_on_list, trap_alarms_off_list = fetch_trap_alarms()
+    
+    # Fetch control field from output table (index starts at 0)
+    control_values = fetch_output_control()
+    
+    # If no control values found, exit early
+    if not control_values:
+        print("No control values found in output table. Exiting without making any changes.")
+        return
     
     # Analyze the SNMP traps and get the updated relay control bits
     turn_on_bit, turn_off_bit = analyze_snmp_traps(trap_alarms_on_list, trap_alarms_off_list)

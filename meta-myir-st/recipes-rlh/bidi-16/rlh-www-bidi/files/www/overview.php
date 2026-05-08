@@ -133,8 +133,26 @@ foreach($result_array_out as &$value) {
     .overview-number {
         font-size: 0.8em;
         color: #6c757d;
-        margin-bottom: 6px;
+        margin-bottom: 8px;
         font-weight: 500;
+        letter-spacing: 1px;
+    }
+
+    /* Industrial Channel Strip Indicator */
+    .channel-strip {
+        width: 100%;
+        height: 4px;
+        margin: 8px 0;
+        border-radius: 2px;
+    }
+    
+    .channel-strip.on {
+        background: #28a745;
+        box-shadow: 0 0 4px #28a745;
+    }
+    
+    .channel-strip.off {
+        background: #dc3545;
     }
 
     .status-badge {
@@ -144,6 +162,8 @@ foreach($result_array_out as &$value) {
         font-size: 0.7em;
         font-weight: 600;
         margin: 6px 0;
+        font-family: 'Courier New', monospace;
+        letter-spacing: 1px;
     }
 
     .overview-item.on .status-badge {
@@ -172,19 +192,6 @@ foreach($result_array_out as &$value) {
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
-    }
-
-    .overview-icon {
-        font-size: 1.2em;
-        margin: 4px 0;
-    }
-
-    .overview-item.on .overview-icon {
-        color: #28a745;
-    }
-
-    .overview-item.off .overview-icon {
-        color: #dc3545;
     }
 
     /* Section Header Styles */
@@ -245,7 +252,7 @@ foreach($result_array_out as &$value) {
         margin-bottom: 1.5rem;
     }
 
-    /* Table Styles */
+    /* Table Styles - Industrial Control Theme */
     .table-view .table {
         width: 100%;
         background: white;
@@ -333,6 +340,25 @@ foreach($result_array_out as &$value) {
         color: white;
     }
 
+    /* Industrial LED strip for table */
+    .led-strip {
+        display: inline-block;
+        width: 20px;
+        height: 20px;
+        vertical-align: middle;
+        margin-right: 8px;
+        border-radius: 2px;
+    }
+    
+    .led-strip.on {
+        background: #28a745;
+        box-shadow: 0 0 3px #28a745;
+    }
+    
+    .led-strip.off {
+        background: #dc3545;
+    }
+
     .status-on, .status-off {
         display: inline-flex;
         align-items: center;
@@ -415,6 +441,11 @@ foreach($result_array_out as &$value) {
         .status-on, .status-off {
             padding: 4px 8px;
             font-size: 0.75rem;
+        }
+        
+        .led-strip {
+            width: 14px;
+            height: 14px;
         }
         
         .table-view .table td:nth-child(3),
@@ -533,9 +564,7 @@ foreach($result_array_out as &$value) {
                                 ?>
                                 <a href="<?= $configPage ?>" class="overview-item <?= $statusClass ?>" id="input_<?= $i + 1 ?>">
                                     <div class="overview-number">IN<?= str_pad($i + 1, 2, '0', STR_PAD_LEFT) ?></div>
-                                    <div class="overview-icon">
-                                        <i class="fa <?= $status ? 'fa-toggle-on' : 'fa-toggle-off' ?>"></i>
-                                    </div>
+                                    <div class="channel-strip <?= $statusClass ?>" id="input_strip_<?= $i + 1 ?>"></div>
                                     <div class="status-badge">
                                         <?= $status ? 'ON' : 'OFF' ?>
                                     </div>
@@ -560,9 +589,7 @@ foreach($result_array_out as &$value) {
                                 ?>
                                 <a href="<?= $configPage ?>" class="overview-item <?= $statusClass ?>" id="output_<?= $i + 1 ?>">
                                     <div class="overview-number">OUT<?= str_pad($i + 1, 2, '0', STR_PAD_LEFT) ?></div>
-                                    <div class="overview-icon">
-                                        <i class="fa <?= $status ? 'fa-toggle-on' : 'fa-toggle-off' ?>"></i>
-                                    </div>
+                                    <div class="channel-strip <?= $statusClass ?>" id="output_strip_<?= $i + 1 ?>"></div>
                                     <div class="status-badge">
                                         <?= $status ? 'ON' : 'OFF' ?>
                                     </div>
@@ -602,16 +629,11 @@ foreach($result_array_out as &$value) {
                                                 </a>
                                             </td>
                                             <td id="input_status_<?= $i + 1 ?>">
-                                                <?php if ($status_value): ?>
-                                                    <span class="status-on">
-                                                        <i class="fa fa-check-circle"></i> ON
-                                                    </span>
-                                                <?php else: ?>
-                                                    <span class="status-off">
-                                                        <i class="fa fa-times-circle"></i> OFF
-                                                    </span>
-                                                <?php endif; ?>
-                                            </td>
+                                                <div style="display: flex; align-items: center;">
+                                                    <div class="led-strip <?= $status_value ? 'on' : 'off' ?>" id="input_led_<?= $i + 1 ?>"></div>
+                                                    <span style="font-weight: 600;"><?= $status_value ? 'ON' : 'OFF' ?></span>
+                                                </div>
+                                             </td>
                                             <td id="input_name_<?= $i + 1 ?>" title="<?= $name ?>"><?= $name ?></td>
                                             <td id="input_note_<?= $i + 1 ?>" title="<?= $note ?>"><?= $note ?></td>
                                         </tr>
@@ -645,16 +667,11 @@ foreach($result_array_out as &$value) {
                                                 </a>
                                             </td>
                                             <td id="output_status_<?= $i + 1 ?>">
-                                                <?php if ($status_value): ?>
-                                                    <span class="status-on">
-                                                        <i class="fa fa-check-circle"></i> ON
-                                                    </span>
-                                                <?php else: ?>
-                                                    <span class="status-off">
-                                                        <i class="fa fa-times-circle"></i> OFF
-                                                    </span>
-                                                <?php endif; ?>
-                                            </td>
+                                                <div style="display: flex; align-items: center;">
+                                                    <div class="led-strip <?= $status_value ? 'on' : 'off' ?>" id="output_led_<?= $i + 1 ?>"></div>
+                                                    <span style="font-weight: 600;"><?= $status_value ? 'ON' : 'OFF' ?></span>
+                                                </div>
+                                             </td>
                                             <td id="output_name_<?= $i + 1 ?>" title="<?= $name ?>"><?= $name ?></td>
                                             <td id="output_note_<?= $i + 1 ?>" title="<?= $note ?>"><?= $note ?></td>
                                         </tr>
@@ -697,7 +714,7 @@ foreach($result_array_out as &$value) {
                                             echo '<tr><td>' . htmlspecialchars($row['date_time']) . '</td><td>' . htmlspecialchars($row['log_text']) . '</td></tr>';
                                         }
                                     } else {
-                                        echo '<tr><td colspan="2">No event log data available.<\/td><\/tr>';
+                                        echo '<tr><td colspan="2">No event log data available.</td></tr>';
                                     }
                                 } catch (Throwable $e) {
                                     try {
@@ -705,10 +722,10 @@ foreach($result_array_out as &$value) {
                                         $results = mysqli_query($con, $sql);
                                         if ($results && mysqli_num_rows($results) > 0) {
                                             while ($row = mysqli_fetch_assoc($results)) {
-                                                echo '<tr><td>' . htmlspecialchars($row['date_time']) . 'NonNull<br>' . htmlspecialchars($row['log_text']) . 'NonNull<br>';
+                                                echo '<tr><td>' . htmlspecialchars($row['date_time']) . '</td><td>' . htmlspecialchars($row['log_text']) . '</td></tr>';
                                             }
                                         } else {
-                                            echo '<tr><td colspan="2">No event log data after repair.<\/td><\/tr>';
+                                            echo '<tr><td colspan="2">No event log data after repair.</td></tr>';
                                         }
                                     } catch (Throwable $repairException) {
                                         echo "<script>console.error('Repair failed: " . addslashes($repairException->getMessage()) . "');</script>";
@@ -718,7 +735,7 @@ foreach($result_array_out as &$value) {
                                 }
                                 ?>
                             </tbody>
-                         </div>
+                        </table>
                     </div>
                 </div>
             </div>
@@ -760,11 +777,23 @@ foreach($result_array_out as &$value) {
                 if (inputData && inputData.length > 0) {
                     inputData.forEach((input, index) => {
                         const inputNumber = index + 1;
+                        const isOn = input.status == 1;
                         
-                        // Update card view
+                        // Update card view - strip
+                        const inputStrip = document.getElementById(`input_strip_${inputNumber}`);
+                        if (inputStrip) {
+                            if (isOn) {
+                                inputStrip.classList.remove('off');
+                                inputStrip.classList.add('on');
+                            } else {
+                                inputStrip.classList.remove('on');
+                                inputStrip.classList.add('off');
+                            }
+                        }
+                        
                         const inputItem = document.getElementById(`input_${inputNumber}`);
                         if (inputItem) {
-                            if (input.status == 0) {
+                            if (!isOn) {
                                 inputItem.classList.remove('on');
                                 inputItem.classList.add('off');
                             } else {
@@ -774,12 +803,7 @@ foreach($result_array_out as &$value) {
                             
                             const statusBadge = inputItem.querySelector('.status-badge');
                             if (statusBadge) {
-                                statusBadge.textContent = input.status == 0 ? 'OFF' : 'ON';
-                            }
-                            
-                            const icon = inputItem.querySelector('.overview-icon i');
-                            if (icon) {
-                                icon.className = input.status == 0 ? 'fa fa-toggle-off' : 'fa fa-toggle-on';
+                                statusBadge.textContent = !isOn ? 'OFF' : 'ON';
                             }
                             
                             const nameDiv = inputItem.querySelector('.overview-name');
@@ -794,13 +818,23 @@ foreach($result_array_out as &$value) {
                             }
                         }
                         
-                        // Update table view
+                        // Update table view - LED strip
+                        const inputLed = document.getElementById(`input_led_${inputNumber}`);
+                        if (inputLed) {
+                            if (isOn) {
+                                inputLed.classList.remove('off');
+                                inputLed.classList.add('on');
+                            } else {
+                                inputLed.classList.remove('on');
+                                inputLed.classList.add('off');
+                            }
+                        }
+                        
                         const statusCell = document.getElementById(`input_status_${inputNumber}`);
                         if (statusCell) {
-                            if (input.status == 0) {
-                                statusCell.innerHTML = '<span class="status-off"><i class="fa fa-times-circle"></i> OFF</span>';
-                            } else {
-                                statusCell.innerHTML = '<span class="status-on"><i class="fa fa-check-circle"></i> ON</span>';
+                            const statusSpan = statusCell.querySelector('span');
+                            if (statusSpan) {
+                                statusSpan.textContent = !isOn ? 'OFF' : 'ON';
                             }
                         }
                         
@@ -828,11 +862,23 @@ foreach($result_array_out as &$value) {
                 if (outputData && outputData.length > 0) {
                     outputData.forEach((output, index) => {
                         const outputNumber = index + 1;
+                        const isOn = output.status == 1;
                         
                         // Update card view
+                        const outputStrip = document.getElementById(`output_strip_${outputNumber}`);
+                        if (outputStrip) {
+                            if (isOn) {
+                                outputStrip.classList.remove('off');
+                                outputStrip.classList.add('on');
+                            } else {
+                                outputStrip.classList.remove('on');
+                                outputStrip.classList.add('off');
+                            }
+                        }
+                        
                         const outputItem = document.getElementById(`output_${outputNumber}`);
                         if (outputItem) {
-                            if (output.status == 0) {
+                            if (!isOn) {
                                 outputItem.classList.remove('on');
                                 outputItem.classList.add('off');
                             } else {
@@ -842,12 +888,7 @@ foreach($result_array_out as &$value) {
                             
                             const statusBadge = outputItem.querySelector('.status-badge');
                             if (statusBadge) {
-                                statusBadge.textContent = output.status == 0 ? 'OFF' : 'ON';
-                            }
-                            
-                            const icon = outputItem.querySelector('.overview-icon i');
-                            if (icon) {
-                                icon.className = output.status == 0 ? 'fa fa-toggle-off' : 'fa fa-toggle-on';
+                                statusBadge.textContent = !isOn ? 'OFF' : 'ON';
                             }
                             
                             const nameDiv = outputItem.querySelector('.overview-name');
@@ -863,12 +904,22 @@ foreach($result_array_out as &$value) {
                         }
                         
                         // Update table view
+                        const outputLed = document.getElementById(`output_led_${outputNumber}`);
+                        if (outputLed) {
+                            if (isOn) {
+                                outputLed.classList.remove('off');
+                                outputLed.classList.add('on');
+                            } else {
+                                outputLed.classList.remove('on');
+                                outputLed.classList.add('off');
+                            }
+                        }
+                        
                         const statusCell = document.getElementById(`output_status_${outputNumber}`);
                         if (statusCell) {
-                            if (output.status == 0) {
-                                statusCell.innerHTML = '<span class="status-off"><i class="fa fa-times-circle"></i> OFF</span>';
-                            } else {
-                                statusCell.innerHTML = '<span class="status-on"><i class="fa fa-check-circle"></i> ON</span>';
+                            const statusSpan = statusCell.querySelector('span');
+                            if (statusSpan) {
+                                statusSpan.textContent = !isOn ? 'OFF' : 'ON';
                             }
                         }
                         

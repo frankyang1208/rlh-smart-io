@@ -4276,7 +4276,7 @@ void thread_mysql_monitor(void) {
     int        port0_cur_state = 1;
     int        port1_pre_state = 1;
     int        port1_cur_state = 1;
-    
+    exe_shell_cmd("rm -rf /usr/local/update/*");
     //config_mac_address();
     config_network_eth0(0);
     config_network_eth1(0);

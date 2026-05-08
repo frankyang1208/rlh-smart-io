@@ -1948,10 +1948,10 @@ void config_mqtt_subscriber(void)
     mysql_query(&mysql, "TRUNCATE TABLE mqtt_publisher_status;");
     mysql_close(&mysql);  //close mysql connection
     if (enable_mqtt_sub == 1) {
-        exe_shell_cmd("systemctl restart rlh-mqtt-subcriber.service");    
+        exe_shell_cmd("systemctl restart rlh-mqtt-subscriber.service");    
     }
     else {
-        exe_shell_cmd("systemctl stop rlh-mqtt-subcriber.service");     
+        exe_shell_cmd("systemctl stop rlh-mqtt-subscriber.service");     
     }
 }
 
@@ -4898,6 +4898,7 @@ void thread_mysql_monitor(void) {
     int        port1_pre_state = 1;
     int        port1_cur_state = 1;
     
+    exe_shell_cmd("rm -rf /usr/local/update/*");
     //exe_shell_cmd("systemctl restart mysqld.service");
     //config_mac_address();
     config_network_eth0(0);

@@ -1,0 +1,4 @@
+# .htaccess file
+RewriteEngine On
+RewriteRule ^download-certs$ _assets/admin/admin-download-certs.php [L]
+RewriteRule ^download-certs/([a-zA-Z0-9_.-]+)$ _assets/admin/admin-download-certs.php?file=$1 [L,QSA]

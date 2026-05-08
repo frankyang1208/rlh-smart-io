@@ -125,7 +125,7 @@ do_install (){
         install -d ${D}/var/www
 
         cp --preserve=mode,timestamps -R ${S}/www/* ${D}/var/www
-
+        
         install -d ${D}/etc/php/apache2-php8
         install -m 0644 ${S}/php.ini ${D}/etc/php/apache2-php8/
         

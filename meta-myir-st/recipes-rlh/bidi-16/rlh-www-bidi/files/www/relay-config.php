@@ -575,7 +575,7 @@ $checked8 = ($enable_off == 1) ? 'checked="checked"' : '';
                                         <div class="col-sm-10">
                                             <!-- Protocol-specific messages -->
                                             <div id="msg_protocol_tcp" class="protocol-message" style="display: none; max-width: 400px;">
-                                                🔌 TCP/TLS Protocol selected. <a href="system-pairing.php" target="_blank">Click here for Configuration →</a>
+                                                🔌 TCP/TLS Protocol selected. <a href="tunnel-system-pairing.php" target="_blank">Click here for Configuration →</a>
                                             </div>
                                             <div id="msg_protocol_mqtt" class="protocol-message" style="display: none; max-width: 400px;">
                                                 📡 MQTT Protocol selected. <a href="mqtt-sub.php" target="_blank">Click here for Configuration →</a>
@@ -598,7 +598,7 @@ $checked8 = ($enable_off == 1) ? 'checked="checked"' : '';
                                         <div class="col-sm-10">
                                             <select name="selected_input_advanced" class="form-control default_select">
                                                 <?php
-                                                for ($i = 0; $i <= 23; $i++) {
+                                                for ($i = 0; $i <= 11; $i++) {
                                                     $display_num = $i + 1;
                                                     $selected = ($selected_input == $i) ? 'selected' : '';
                                                     echo "<option value=\"$i\" $selected>Input $display_num</option>";
@@ -620,7 +620,6 @@ $checked8 = ($enable_off == 1) ? 'checked="checked"' : '';
                                     <div class="form-group row">
                                         <div class="col-sm-2"></div>
                                         <div class="col-sm-10">
-                                            <div class="small text-secondary">MQTT/DDS topics auto-subscribe: relay/<?= $channel_display ?>/command</div>
                                             <div class="small text-success">Rule enforced: each relay port maps to exactly ONE input device port</div>
                                         </div>
                                     </div>
@@ -677,6 +676,7 @@ $checked8 = ($enable_off == 1) ? 'checked="checked"' : '';
         const inputDeviceLabel = document.getElementById('input_device_label');
         const inputDeviceHelp = document.getElementById('input_device_help');
         const inputDeviceValue = document.getElementById('input_device_value');
+        const inputDeviceContainer = document.getElementById('input_device_field_container');
         
         const allMessages = [msgControl0, msgControl1, msgControl2, msgControl3, msgControl4, msgControl5, msgControl6, msgControl7];
         
@@ -715,16 +715,24 @@ $checked8 = ($enable_off == 1) ? 'checked="checked"' : '';
         }
         
         function updateInputDeviceField() {
-            if (protocolSelect && inputDeviceLabel && inputDeviceHelp && inputDeviceValue) {
+            if (protocolSelect && inputDeviceLabel && inputDeviceHelp && inputDeviceValue && inputDeviceContainer) {
                 const selectedValue = protocolSelect.value;
-                if (selectedValue === 'dds') {
-                    inputDeviceLabel.textContent = 'Input Participant Name:';
-                    inputDeviceHelp.textContent = 'Enter the DDS participant name of the target input device. Leave blank to match any device.';
-                    inputDeviceValue.placeholder = 'Enter participant name (e.g., InputParticipant1)';
+                
+                // Hide the container if TCP is selected, show for MQTT or DDS
+                if (selectedValue === 'tcp') {
+                    inputDeviceContainer.style.display = 'none';
                 } else {
-                    inputDeviceLabel.textContent = 'Input Device IP Address:';
-                    inputDeviceHelp.textContent = 'Enter the IP address of the target input device. Leave blank or set to 0.0.0.0 to match any device.';
-                    inputDeviceValue.placeholder = '';
+                    inputDeviceContainer.style.display = 'flex';
+                    
+                    if (selectedValue === 'dds') {
+                        inputDeviceLabel.textContent = 'Input Participant Name:';
+                        inputDeviceHelp.textContent = 'Enter the DDS participant name of the target input device. Leave blank to match any device.';
+                        inputDeviceValue.placeholder = 'Enter participant name (e.g., InputParticipant1)';
+                    } else if (selectedValue === 'mqtt') {
+                        inputDeviceLabel.textContent = 'Input Device IP Address:';
+                        inputDeviceHelp.textContent = 'Enter the IP address of the target input device. Leave blank or set to 0.0.0.0 to match any device.';
+                        inputDeviceValue.placeholder = '';
+                    }
                 }
             }
         }

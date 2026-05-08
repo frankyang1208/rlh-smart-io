@@ -126,6 +126,35 @@ INSERT INTO `certificate` VALUES
 UNLOCK TABLES;
 
 --
+-- Table structure for table `connection_status`
+--
+
+DROP TABLE IF EXISTS `connection_status`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `connection_status` (
+  `id` int(11) NOT NULL DEFAULT 1,
+  `tcp_bitmask` int(10) unsigned DEFAULT 0,
+  `mqtt_bitmask` int(10) unsigned DEFAULT 0,
+  `dds_bitmask` int(10) unsigned DEFAULT 0,
+  `overall_bitmask` int(10) unsigned DEFAULT 0,
+  `last_update` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  PRIMARY KEY (`id`)
+) ENGINE=MyISAM DEFAULT CHARSET=latin1;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `connection_status`
+--
+
+LOCK TABLES `connection_status` WRITE;
+/*!40000 ALTER TABLE `connection_status` DISABLE KEYS */;
+INSERT INTO `connection_status` VALUES
+(1,0,0,0,0,'2026-05-04 15:58:21');
+/*!40000 ALTER TABLE `connection_status` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
 -- Table structure for table `date_time`
 --
 
@@ -172,6 +201,7 @@ CREATE TABLE `dds_config` (
   `pub_default_payload` varchar(255) DEFAULT NULL,
   `pub_publish_rate` int(11) DEFAULT 1000,
   `transport` varchar(20) NOT NULL DEFAULT 'RTPS_UDP',
+  `legacy_alarm` tinyint(1) DEFAULT 0,
   PRIMARY KEY (`id`)
 ) ENGINE=MyISAM DEFAULT CHARSET=latin1;
 /*!40101 SET character_set_client = @saved_cs_client */;
@@ -183,7 +213,7 @@ CREATE TABLE `dds_config` (
 LOCK TABLES `dds_config` WRITE;
 /*!40000 ALTER TABLE `dds_config` DISABLE KEYS */;
 INSERT INTO `dds_config` VALUES
-(1,0,42,'device/relay/1/state123','int','RELIABLE','TRANSIENT_LOCAL',100,'Publisher','Subscriber','1237',1,'RTPS_SECURE');
+(1,0,42,'device/relay/1/state123','int','RELIABLE','TRANSIENT_LOCAL',100,'Publisher','Subscriber','1237',1,'RTPS_SECURE',0);
 /*!40000 ALTER TABLE `dds_config` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -327,7 +357,7 @@ CREATE TABLE `email_content` (
   `email_subject` varchar(160) DEFAULT NULL,
   `body` varchar(900) DEFAULT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=MyISAM AUTO_INCREMENT=16 DEFAULT CHARSET=utf8mb3;
+) ENGINE=MyISAM AUTO_INCREMENT=17 DEFAULT CHARSET=utf8mb3;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -336,6 +366,8 @@ CREATE TABLE `email_content` (
 
 LOCK TABLES `email_content` WRITE;
 /*!40000 ALTER TABLE `email_content` DISABLE KEYS */;
+INSERT INTO `email_content` VALUES
+(16,NULL,'2026-05-04 22:41:34','Connection Issue Detected','Connection issues detected on the following channels:\n\n  - Input 2\n  - Input 3\n  - Input 4\n  - Input 5\n  - Input 6\n  - Input 7\n  - Input 8\n  - Input 9\n  - Input 10\n  - Input 11\n  - Input 12\n  - Output 1\n  - Output 2\n  - Output 3\n  - Output 4\n  - Output 5\n  - Output 6\n  - Output 7\n  - Output 8\n  - O');
 /*!40000 ALTER TABLE `email_content` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -361,7 +393,7 @@ CREATE TABLE `event_log` (
 LOCK TABLES `event_log` WRITE;
 /*!40000 ALTER TABLE `event_log` DISABLE KEYS */;
 INSERT INTO `event_log` VALUES
-(1,'2026-04-27 16:46:20','System: The event log was cleared');
+(1,'2026-05-05 16:02:30','System: The event log was cleared');
 /*!40000 ALTER TABLE `event_log` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -393,15 +425,15 @@ CREATE TABLE `input` (
 LOCK TABLES `input` WRITE;
 /*!40000 ALTER TABLE `input` DISABLE KEYS */;
 INSERT INTO `input` VALUES
-(0,0,0,'','',0,1,0,'2026-03-30 18:41:28'),
+(0,0,0,'','',0,1,1,'2026-03-30 18:41:28'),
 (1,0,0,'','',0,1,0,'2026-03-30 18:41:28'),
 (2,0,0,'','',0,1,0,'2026-03-30 18:41:28'),
 (3,0,0,'','',0,1,1,'2026-03-30 18:41:28'),
-(4,0,0,'','',0,1,0,'2026-03-30 18:41:28'),
+(4,0,0,'','',0,1,1,'2026-03-30 18:41:28'),
 (5,0,0,'','',0,1,0,'2026-03-30 18:41:28'),
 (6,0,0,'','',0,1,0,'2026-03-30 18:41:28'),
 (7,0,0,'','',0,1,1,'2026-03-30 18:41:28'),
-(8,0,0,'','',0,1,0,'2026-03-30 18:41:28'),
+(8,0,0,'','',0,1,1,'2026-03-30 18:41:28'),
 (9,0,0,'','',0,1,0,'2026-03-30 18:41:28'),
 (10,0,0,'','',0,1,0,'2026-03-30 18:41:28'),
 (11,0,0,'','',0,1,1,'2026-03-30 18:41:28'),
@@ -475,7 +507,7 @@ CREATE TABLE `login_failures` (
 LOCK TABLES `login_failures` WRITE;
 /*!40000 ALTER TABLE `login_failures` DISABLE KEYS */;
 INSERT INTO `login_failures` VALUES
-(1,0,'2026-04-27 08:46:15');
+(1,0,'2026-05-05 07:39:28');
 /*!40000 ALTER TABLE `login_failures` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -499,7 +531,7 @@ CREATE TABLE `modbus_conf` (
 LOCK TABLES `modbus_conf` WRITE;
 /*!40000 ALTER TABLE `modbus_conf` DISABLE KEYS */;
 INSERT INTO `modbus_conf` VALUES
-(1,502);
+(0,502);
 /*!40000 ALTER TABLE `modbus_conf` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -671,7 +703,7 @@ CREATE TABLE `mqtt_pub_conf` (
 LOCK TABLES `mqtt_pub_conf` WRITE;
 /*!40000 ALTER TABLE `mqtt_pub_conf` DISABLE KEYS */;
 INSERT INTO `mqtt_pub_conf` VALUES
-(0,NULL,8883,NULL,0,NULL,NULL,0,0,'input/status',0,0);
+(0,NULL,1883,NULL,1,NULL,NULL,1,0,'input/status',0,0);
 /*!40000 ALTER TABLE `mqtt_pub_conf` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -731,7 +763,8 @@ CREATE TABLE `mqtt_sub_conf` (
   `qos` tinyint(4) DEFAULT NULL,
   `topic` varchar(100) DEFAULT NULL,
   `msg` tinyint(4) DEFAULT NULL,
-  `connection` tinyint(4) DEFAULT NULL
+  `connection` tinyint(4) DEFAULT NULL,
+  `legacy_alarm` tinyint(1) DEFAULT 0
 ) ENGINE=MyISAM DEFAULT CHARSET=latin1;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -742,7 +775,7 @@ CREATE TABLE `mqtt_sub_conf` (
 LOCK TABLES `mqtt_sub_conf` WRITE;
 /*!40000 ALTER TABLE `mqtt_sub_conf` DISABLE KEYS */;
 INSERT INTO `mqtt_sub_conf` VALUES
-(1,'192.168.1.238',1883,NULL,0,NULL,NULL,1,0,'input/status',0,1);
+(0,'192.168.1.238',8883,'subscriber_1',1,'myuser','ykhmail',1,0,'input/status',0,1,0);
 /*!40000 ALTER TABLE `mqtt_sub_conf` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -853,18 +886,18 @@ CREATE TABLE `output` (
 LOCK TABLES `output` WRITE;
 /*!40000 ALTER TABLE `output` DISABLE KEYS */;
 INSERT INTO `output` VALUES
-(0,0,0,3,'','',1,0,'2026-04-24 19:40:33',0,1,''),
-(1,0,0,7,'','',0,0,'2026-04-24 15:30:56',1,1,''),
-(2,0,0,7,'','',0,0,'2026-04-24 15:31:01',2,1,''),
-(3,0,0,7,'','',0,0,'2026-04-24 15:31:06',3,1,''),
-(4,0,0,7,'','',0,0,'2026-04-24 15:31:12',4,1,''),
-(5,0,0,7,'','',0,0,'2026-04-24 15:31:16',5,1,''),
-(6,0,0,7,'','',0,0,'2026-03-31 02:41:28',6,1,'0.0.0.0'),
-(7,0,0,7,'','',0,0,'2026-03-31 02:41:28',7,1,'0.0.0.0'),
-(8,0,0,7,'','',0,0,'2026-03-31 02:41:28',8,1,'0.0.0.0'),
-(9,0,0,7,'','',0,0,'2026-03-31 02:41:28',9,1,'0.0.0.0'),
-(10,0,0,7,'','',0,0,'2026-03-31 02:41:28',10,1,'0.0.0.0'),
-(11,0,0,7,'','',0,0,'2026-04-06 21:40:40',11,1,'0.0.0.0'),
+(0,0,0,7,'','',0,0,'2026-05-01 17:32:52',0,1,''),
+(1,0,0,7,'','',0,0,'2026-05-01 17:33:01',1,1,'192.168.1.204'),
+(2,0,0,7,'','',0,0,'2026-05-01 17:33:06',2,1,'192.168.1.204'),
+(3,0,0,7,'','',0,0,'2026-05-01 21:55:20',3,1,'192.168.1.204'),
+(4,0,0,7,'','',0,0,'2026-04-30 19:01:25',4,1,''),
+(5,0,0,7,'','',0,0,'2026-04-30 19:01:25',5,1,''),
+(6,0,0,7,'','',0,0,'2026-04-30 19:01:25',6,1,'0.0.0.0'),
+(7,0,0,7,'','',0,0,'2026-04-30 19:01:25',7,1,'0.0.0.0'),
+(8,0,0,7,'','',0,0,'2026-04-30 19:01:25',8,1,'0.0.0.0'),
+(9,0,0,7,'','',0,0,'2026-04-30 19:01:25',9,1,'0.0.0.0'),
+(10,0,0,7,'','',0,0,'2026-04-30 19:01:25',10,1,'0.0.0.0'),
+(11,0,0,7,'','',0,0,'2026-05-01 21:55:29',11,1,'0.0.0.0'),
 (12,0,0,7,'','',0,0,'2026-03-31 02:41:28',12,1,'0.0.0.0'),
 (13,0,0,7,'','',0,0,'2026-03-31 02:41:28',13,1,'0.0.0.0'),
 (14,0,0,7,'','',0,0,'2026-03-31 02:41:28',14,1,'0.0.0.0'),
@@ -902,7 +935,8 @@ CREATE TABLE `pair_io` (
   `port` int(11) DEFAULT NULL,
   `crypto` tinyint(4) DEFAULT NULL,
   `alarm` tinyint(4) DEFAULT NULL,
-  `connection` int(10) unsigned NOT NULL DEFAULT 0
+  `connection` int(10) unsigned NOT NULL DEFAULT 0,
+  `legacy_alarm` tinyint(1) DEFAULT 0
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8mb3;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -913,7 +947,7 @@ CREATE TABLE `pair_io` (
 LOCK TABLES `pair_io` WRITE;
 /*!40000 ALTER TABLE `pair_io` DISABLE KEYS */;
 INSERT INTO `pair_io` VALUES
-(1,0,'192.168.1.204',6402,1,0,0);
+(0,0,'192.168.1.204',6402,1,0,0,0);
 /*!40000 ALTER TABLE `pair_io` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -928,7 +962,7 @@ CREATE TABLE `pub_allowed_ip` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `ip` varchar(20) DEFAULT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=MyISAM AUTO_INCREMENT=4 DEFAULT CHARSET=latin1;
+) ENGINE=MyISAM AUTO_INCREMENT=5 DEFAULT CHARSET=latin1;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -990,7 +1024,7 @@ CREATE TABLE `snmp` (
 LOCK TABLES `snmp` WRITE;
 /*!40000 ALTER TABLE `snmp` DISABLE KEYS */;
 INSERT INTO `snmp` VALUES
-(1,0,161);
+(0,0,161);
 /*!40000 ALTER TABLE `snmp` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -1103,6 +1137,68 @@ LOCK TABLES `sub_allowed_ip` WRITE;
 UNLOCK TABLES;
 
 --
+-- Table structure for table `system_alarm_config`
+--
+
+DROP TABLE IF EXISTS `system_alarm_config`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `system_alarm_config` (
+  `id` int(11) NOT NULL DEFAULT 1,
+  `enable_alarm` tinyint(1) DEFAULT 0,
+  `monitor_tcp` tinyint(1) DEFAULT 1,
+  `monitor_mqtt` tinyint(1) DEFAULT 1,
+  `monitor_dds` tinyint(1) DEFAULT 1,
+  `notification_email` varchar(255) DEFAULT NULL,
+  `email_notifications` tinyint(1) DEFAULT 0,
+  `snmp_trap_notifications` tinyint(1) DEFAULT 0,
+  `alarm_cooldown_minutes` int(11) DEFAULT 5,
+  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  PRIMARY KEY (`id`)
+) ENGINE=MyISAM DEFAULT CHARSET=latin1;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `system_alarm_config`
+--
+
+LOCK TABLES `system_alarm_config` WRITE;
+/*!40000 ALTER TABLE `system_alarm_config` DISABLE KEYS */;
+INSERT INTO `system_alarm_config` VALUES
+(1,0,0,0,0,NULL,0,0,5,'2026-05-05 15:56:51');
+/*!40000 ALTER TABLE `system_alarm_config` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `system_alarm_status`
+--
+
+DROP TABLE IF EXISTS `system_alarm_status`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `system_alarm_status` (
+  `id` int(11) NOT NULL DEFAULT 1,
+  `alarm_active` tinyint(1) DEFAULT 0,
+  `triggered_protocols` varchar(255) DEFAULT NULL,
+  `last_trigger_time` datetime DEFAULT NULL,
+  `last_clear_time` datetime DEFAULT NULL,
+  `last_notification_time` datetime DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=MyISAM DEFAULT CHARSET=latin1;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `system_alarm_status`
+--
+
+LOCK TABLES `system_alarm_status` WRITE;
+/*!40000 ALTER TABLE `system_alarm_status` DISABLE KEYS */;
+INSERT INTO `system_alarm_status` VALUES
+(1,0,'',NULL,NULL,NULL);
+/*!40000 ALTER TABLE `system_alarm_status` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
 -- Table structure for table `trap`
 --
 
@@ -1137,7 +1233,7 @@ CREATE TABLE `trap` (
 LOCK TABLES `trap` WRITE;
 /*!40000 ALTER TABLE `trap` DISABLE KEYS */;
 INSERT INTO `trap` VALUES
-(1,0,'192.168.1.238',162,NULL,NULL,'public',NULL,'',0,0,'',0,'','',162,'');
+(0,0,'',NULL,'',NULL,'','','',0,0,'',0,'','',162,'');
 /*!40000 ALTER TABLE `trap` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -1427,4 +1523,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-04-27  9:46:58
+-- Dump completed on 2026-05-05  9:02:59

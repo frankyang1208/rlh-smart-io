@@ -8,7 +8,7 @@ Type=simple
 
 # 👇 change config file here
 Environment=CONFIG_FILE=rtps.ini
-
+WorkingDirectory=/usr/bin/rlh-opendds-bidi-16
 ExecStart=/usr/bin/rlh-opendds-bidi-16/subscriber -DCPSConfigFile ${CONFIG_FILE}
 
 Restart=always

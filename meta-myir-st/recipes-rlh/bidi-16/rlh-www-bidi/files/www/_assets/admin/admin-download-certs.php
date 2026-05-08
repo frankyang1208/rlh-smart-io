@@ -5,13 +5,18 @@ session_start();
 $files = [];
 
 // Add DDS publisher certificates
-$dds_pub_dir = '/etc/ssl/dds/certs/default/publisher/';
+// Add DDS publisher certificates (excluding default subdirectory and .csr files)
+$dds_pub_dir = '/etc/ssl/dds/certs/';
 if (is_dir($dds_pub_dir) && is_readable($dds_pub_dir)) {
     $dir_handle = opendir($dds_pub_dir);
     if ($dir_handle) {
         while (($file = readdir($dir_handle)) !== false) {
-            if ($file != '.' && $file != '..') {
-                $files['publisher_' . $file] = $dds_pub_dir . $file;
+            // Skip . and .., skip the 'default' subdirectory, and skip .csr files
+            if ($file != '.' && $file != '..' && $file != 'default' && !is_dir($dds_pub_dir . $file)) {
+                // Skip files with .csr extension
+                if (pathinfo($file, PATHINFO_EXTENSION) !== 'csr') {
+                    $files['publisher_' . $file] = $dds_pub_dir . $file;
+                }
             }
         }
         closedir($dir_handle);
@@ -19,18 +24,18 @@ if (is_dir($dds_pub_dir) && is_readable($dds_pub_dir)) {
 }
 
 // Add DDS subscriber certificates
-$dds_sub_dir = '/etc/ssl/dds/certs/default/subscriber/';
-if (is_dir($dds_sub_dir) && is_readable($dds_sub_dir)) {
-    $dir_handle = opendir($dds_sub_dir);
-    if ($dir_handle) {
-        while (($file = readdir($dir_handle)) !== false) {
-            if ($file != '.' && $file != '..') {
-                $files['subscriber_' . $file] = $dds_sub_dir . $file;
-            }
-        }
-        closedir($dir_handle);
-    }
-}
+// $dds_sub_dir = '/etc/ssl/dds/certs/default/subscriber/';
+// if (is_dir($dds_sub_dir) && is_readable($dds_sub_dir)) {
+//     $dir_handle = opendir($dds_sub_dir);
+//     if ($dir_handle) {
+//         while (($file = readdir($dir_handle)) !== false) {
+//             if ($file != '.' && $file != '..') {
+//                 $files['subscriber_' . $file] = $dds_sub_dir . $file;
+//             }
+//         }
+//         closedir($dir_handle);
+//     }
+// }
 
 // Add standard SSL certificates and SNMP MIB file
 $standard_files = [
@@ -243,7 +248,7 @@ if (isset($_GET['file'])) {
         // Display DDS Publisher Certificates
         if (!empty($publisher_files)) {
             echo "<div class='category'>
-                    <h4>🔐 DDS Publisher Certificates</h4>
+                    <h4>🔐 DDS Security Artifacts</h4>
                     <ul class='file-list'>";
             foreach ($publisher_files as $name => $path) {
                 $display_name = str_replace('publisher_', '', $name);

@@ -251,6 +251,7 @@ const char *gpio_io_s[24] = {INPUT_1S,INPUT_2S,INPUT_3S,INPUT_4S,INPUT_5S,INPUT_
 const char *gpio_led_s[24] = {LED_IN1S,LED_IN2S,LED_IN3S,LED_IN4S,LED_IN5S,LED_IN6S,LED_IN7S,LED_IN8S,LED_IN9S,LED_IN10S,LED_IN11S,LED_IN12S,
                             LED_OUT1S,LED_OUT2S,LED_OUT3S,LED_OUT4S,LED_OUT5S,LED_OUT6S,LED_OUT7S,LED_OUT8S,LED_OUT9S,LED_OUT10S,LED_OUT11S,LED_OUT12S};
 
+#define METHOD_DNP   5
 
 struct State
 {
@@ -269,9 +270,10 @@ int           gpio_get_level(const char *port, char *level);
 uint32_t      get_io_status(void);
 int           gpio_set_level(const char *port, int level);
 //void          AddUpdates(UpdateBuilder& builder, State& state);
-void          fetch_input_invert(void);
+void          fetch_input_invert_output_control(void);
 
 int input_invert[12]        = {0}; // Initialize all to 0
+int output_control[12]        = {-1}; // Initialize all to -1 (invalid)
 
 struct DNPParameters
 {
@@ -598,7 +600,7 @@ DNPParameters get_dnp_params(void)
 }
 
 
-void fetch_input_invert(void) 
+void fetch_input_invert_output_control(void) 
 {
     MYSQL     mysql;
 	MYSQL_RES *res;
@@ -608,12 +610,12 @@ void fetch_input_invert(void)
     if (time(NULL) - checkstart > 3)
     {        
         mysql_init(&mysql);  //Before connect mysql, initialize the handler first
-	    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL, 0))
+	    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", "smart_db", 3306, NULL, 0))
 	    {
 	       mysql_close(&mysql);  //close mysql connection
+           return;
 	    }
          
-	    mysql_query(&mysql, "use smart_db;"); 
         if (mysql_query(&mysql, "SELECT invert FROM input LIMIT 12;") == 0) { // Success
             res = mysql_store_result(&mysql);
             if (res) {
@@ -627,6 +629,20 @@ void fetch_input_invert(void)
                 mysql_free_result(res);
             }
         } 
+        
+        if (mysql_query(&mysql, "SELECT control FROM output LIMIT 12;") == 0) { // Success
+            res = mysql_store_result(&mysql);
+            if (res) {
+                int i=0;
+                while ((row = mysql_fetch_row(res))) { 
+                    output_control[i] = (row[0] != NULL) ? atoi(row[0]) : 0; 
+                    i++;
+                    if (i > 11)
+                        break;
+                }
+                mysql_free_result(res);
+            }
+        }
         
         mysql_close(&mysql);  //close mysql connection
         checkstart = time(NULL); 
@@ -664,7 +680,12 @@ public:
         {
             return CommandStatus::OUT_OF_RANGE; // Index out of range
         }
-
+        
+        if (output_control[index] != METHOD_DNP)
+        {
+            return CommandStatus::NOT_SUPPORTED; // Unsupported command
+        }
+        
         // Lock the mutex to ensure thread-safe access to binary_outputs
         std::lock_guard<std::mutex> lock(mutex);
         
@@ -920,7 +941,7 @@ int main()
         while (true)
         {
             auto loop_start = Clock::now();
-            fetch_input_invert();
+            fetch_input_invert_output_control();
             cur_io_status = get_io_status();
             if (cur_io_status != pre_io_status) {
                 UpdateBuilder builder;

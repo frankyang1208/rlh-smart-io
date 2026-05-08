@@ -107,7 +107,7 @@ else if ($page == '/output-11.php' || $page == '/relay-11.php') {
 else if ($page == '/output-12.php' || $page == '/relay-12.php') {
     $current_page = 24;
 }
-else if ($page == '/system-pairing.php') {
+else if ($page == '/tunnel-system-pairing.php') {
     $current_page = 25;
 }
 else if ($page == '/network-eth0.php') {
@@ -191,6 +191,9 @@ else if ($page == '/mqtt-pub.php') {
 else if ($page == '/mqtt-sub.php') {
     $current_page = 52;
 }
+else if ($page == '/connection-alarm-config.php') {
+    $current_page = 53;
+}
 ?>
 
 <div id="accordion" class="sidebar sidebar-dark bg-dark">
@@ -199,7 +202,7 @@ else if ($page == '/mqtt-sub.php') {
         
         <?php if ( $current_user == 1 ): // we only want this block to show for the admin ?>
         
-        <!-- Configuration Section with Grouped Inputs and Outputs -->
+        <!-- Configuration Section with Grouped Inputs, Outputs, Mapping, and Connection Alarm -->
         <li>
             <a href="#rlh_config" data-toggle="collapse">
                 <i class="fa fa-fw fa-cog"></i> Configuration
@@ -285,6 +288,52 @@ else if ($page == '/mqtt-sub.php') {
                         <?php endfor; ?>
                     </ul>
                 </li>
+                
+                <!-- Separator line -->
+                <li><hr style="margin: 8px 0; border-color: #444;"></li>
+                
+                <!-- Mapping Input(s) Section -->
+                <li>
+                    <a href="#mapping_config" data-toggle="collapse">
+                        <i class="fa fa-fw fa-link"></i> Mapping Input(s)
+                    </a>
+                    <ul id="mapping_config" class="list-unstyled collapse <?php echo (in_array($current_page, [25, 50, 52])) ? 'show' : ''; ?>" style="padding-left: 20px;">
+                        <li>
+                            <a href="tunnel-system-pairing.php">
+                                <i class="fa fa-fw fa-network-wired"></i> TCP/TLS
+                                <?php if ($current_page == 25): ?>
+                                    <i class="fa fa-fw fa-check"></i>
+                                <?php endif; ?>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="mqtt-sub.php">
+                                <i class="fa fa-fw fa-comment-dots"></i> MQTT
+                                <?php if ($current_page == 52): ?>
+                                    <i class="fa fa-fw fa-check"></i>
+                                <?php endif; ?>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="dds-config.php">
+                                <i class="fa fa-fw fa-share-alt"></i> DDS
+                                <?php if ($current_page == 50): ?>
+                                    <i class="fa fa-fw fa-check"></i>
+                                <?php endif; ?>
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+                
+                <!-- Connection Alarm - Same level as Mapping Input(s) -->
+                <li>
+                    <a href="connection-alarm-config.php">
+                        <i class="fa fa-fw fa-bell"></i> Connection Alarm
+                        <?php if ($current_page == 53): ?>
+                            <i class="fa fa-fw fa-check"></i>
+                        <?php endif; ?>
+                    </a>
+                </li>
             </ul>
         </li>
         
@@ -297,52 +346,11 @@ else if ($page == '/mqtt-sub.php') {
             <ul id="rlh_admin" class="list-unstyled collapse
                                       <?php
                                             // Keep Admin open for all pages > 24 (Configuration pages) and page 50 (DDS)
-                                            if ($current_page > 24 || $current_page == 50) {
+                                            if ($current_page > 24 && $current_page != 25 && $current_page != 50 && $current_page != 52 && $current_page != 53) {
                                                 echo 'show';
                                             }
                                        ?>
                                       " data-parent="#accordion">
-                
-                <!-- Mapping Input Section -->
-                <li>
-                    <a href="#mapping_config" data-toggle="collapse">
-                        <i class="fa fa-fw fa-link"></i> Mapping Input(s)
-                    </a>
-                    <ul id="mapping_config" class="list-unstyled collapse
-                        <?php
-                            if (in_array($current_page, [25, 50, 52])) {
-                                echo 'show'; // Keep Network sub-menu open
-                            }
-                        ?>
-                    " data-parent="#rlh_admin">
-                    
-                        <li><a href="system-pairing.php">&nbsp;&nbsp;&nbsp;- TCP/TLS
-                            <?php
-                                if ($current_page == 25) {
-                                    echo ' <i class="fa fa-fw fa-check"></i>';
-                                }
-                            ?>
-                        </a></li>
-                    
-                        <li><a href="mqtt-sub.php">&nbsp;&nbsp;&nbsp;- MQTT Subscriber
-                            <?php
-                                if ($current_page == 52) {
-                                    echo ' <i class="fa fa-fw fa-check"></i>';
-                                }
-                            ?>
-                        </a></li>
-                    
-                        <li><a href="dds-config.php">&nbsp;&nbsp;&nbsp;- DDS
-                            <?php
-                                if ($current_page == 50) {
-                                    echo ' <i class="fa fa-fw fa-check"></i>';
-                                }
-                            ?>
-                        </a></li>
-                    </ul>
-                </li>
-                    
-                </li>
                 
                 <li>
                     <a href="#network_config" data-toggle="collapse">
@@ -465,6 +473,7 @@ else if ($page == '/mqtt-sub.php') {
                     ?>
                     </a>
                 </li>
+                
                 <!-- MQTT Collapsible Section Start -->
                 <li>
                     <a href="#mqtt_config" data-toggle="collapse">
@@ -557,7 +566,7 @@ else if ($page == '/mqtt-sub.php') {
                     </ul>
                 </li>
 
-                <li><a href="certificates.php"><i class="fa fa-fw fa-certificate"></i>Certificates
+                <li><a href="certificates.php"><i class="fa fa-fw fa-certificate"></i> Certificates
                     <?php
                         if ($current_page == 44) {
                             echo ' <i class="fa fa-fw fa-check"></i>';}
@@ -644,9 +653,9 @@ else if ($page == '/mqtt-sub.php') {
     margin-left: 5px;
 }
 
-/* Indentation for Mapping Input section */
-#mapping_input_config > li > ul {
-    border-left: 1px dashed #444;
-    margin-left: 5px;
+/* Separator line styling */
+#rlh_config hr {
+    margin: 8px 0;
+    border-color: #444;
 }
 </style>
