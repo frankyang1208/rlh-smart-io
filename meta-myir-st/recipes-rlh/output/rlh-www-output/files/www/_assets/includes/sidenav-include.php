@@ -145,6 +145,9 @@ else if ($page == '/connection-alarm-config.php') {
 else if ($page == '/protocol-status.php') {
     $current_page = 54;   
 }
+else if ($page == '/opcua_client_dynamic_rules.html') {
+    $current_page = 55;   
+}
 ?>
 
 <div id="accordion" class="sidebar sidebar-dark bg-dark">
@@ -231,6 +234,14 @@ else if ($page == '/protocol-status.php') {
                             <a href="dds-config.php">
                                 <i class="fa fa-fw fa-share-alt"></i> DDS Sub
                                 <?php if ($current_page == 50): ?>
+                                    <i class="fa fa-fw fa-check"></i>
+                                <?php endif; ?>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="opcua_client_dynamic_rules.html">
+                                <i class="fa fa-fw fa-share-alt"></i> OPC-UA
+                                <?php if ($current_page == 55): ?>
                                     <i class="fa fa-fw fa-check"></i>
                                 <?php endif; ?>
                             </a>
