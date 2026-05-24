@@ -7,7 +7,7 @@ DESCRIPTION = "RLH Output Connection Application, it will connect to the Input d
 LICENSE = "CLOSED"
 
 SRC_URI = " \
-            file://rlh-pairing-output.c \
+            file://rlh-pairing-output.cpp \
             file://rlh-pairing-output.h \
             file://rlh-pairing-output.service \
           "
@@ -26,7 +26,7 @@ do_compile() {
    MYSQL_LIBS=`mysql_config --libs`
    
    #Compile the application
-   ${CXX} ${CXXFLAGS} ${MYSQL_CFLAGS} -c -o rlh-pairing-output.o ${S}/rlh-pairing-output.c
+   ${CXX} ${CXXFLAGS} ${MYSQL_CFLAGS} -c -o rlh-pairing-output.o ${S}/rlh-pairing-output.cpp
    ${CXX} ${LDFLAGS} -o rlh-pairing-output rlh-pairing-output.o ${MYSQL_LIBS}
 
 }

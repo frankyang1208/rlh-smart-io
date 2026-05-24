@@ -1,0 +1,4107 @@
+#include "rlh-pairing-output.h"
+
+#define CLIENT 0
+#define SERVER 1
+
+/**
+ * @brief Converts a 32-bit bitmask to a human-readable binary string
+ * 
+ * This helper function takes a 32-bit unsigned integer and converts it to
+ * a string of '0' and '1' characters representing the binary value,
+ * formatted with spaces every 4 bits for readability.
+ * 
+ * Example: 0x0F (15 decimal) -> "0000 1111"
+ * 
+ * @param mask  32-bit bitmask value to convert
+ * @return      std::string containing formatted binary representation
+ * 
+ * @note The returned string always contains 35 characters: 32 bits + 3 spaces
+ * @note Spaces are inserted after every 4th bit (positions 3, 7, 11, 15, 19, 23, 27)
+ * 
+ * @code
+ * uint32_t value = 0x12345678;
+ * std::string binary = bits_to_string(value);
+ * // Result: "0001 0010 0011 0100 0101 0110 0111 1000"
+ * @endcode
+ */
+std::string bits_to_string(uint32_t value)
+{
+    std::string s;
+    s.reserve(32);
+    for (int i = 31; i >= 0; --i) {
+        s += (value & (1 << i)) ? '1' : '0';
+    }
+    return s;
+}
+
+/**
+ * @brief Clear all connectors when configuration changes
+ * Delete all entries from tcp_connector_status table
+ * and clear the local tracking maps
+ */
+void clear_all_connectors(void)
+{
+    MYSQL *conn = mysql_init(nullptr);
+    if (!conn) return;
+
+    if (!mysql_real_connect(conn, "localhost", "root", "rlh@admin", "smart_db", 3306, nullptr, 0)) {
+        mysql_close(conn);
+        return;
+    }
+
+    // Delete all entries from the table
+    if (mysql_query(conn, "DELETE FROM tcp_connector_status")) {
+        dbg_printf("Failed to delete connectors from DB: %s\n", mysql_error(conn));
+    } else {
+        dbg_printf("Deleted all connectors from database\n");
+    }
+    
+    mysql_close(conn);
+    
+    // Clear local tracking
+    std::lock_guard<std::mutex> lock(connector_mutex);
+    discovered_connectors.clear();
+    connector_last_seen.clear();
+    
+    dbg_printf("Cleared all connectors from tracking (Total: 0)\n");
+}
+
+
+/**
+ * @brief Updates or inserts connector status information into the database with caching optimization
+ * 
+ * This function records the status of a discovered connector (e.g., TCP client) in the 
+ * `tcp_connector_status` table. It uses a caching mechanism to minimize unnecessary 
+ * database operations.
+ * 
+ * The function performs the following steps:
+ * 1. **Cache Check**: Determines if a database update is needed based on:
+ *    - New connector (always update)
+ *    - Status changed (update immediately)
+ *    - Port status or mapping mask changed (update immediately)
+ *    - Time-based refresh (update every 30 seconds even if unchanged)
+ * 
+ * 2. **Memory Tracking**: Updates in-memory structures for active connector tracking:
+ *    - Updates `connector_last_seen` map with current timestamp
+ *    - Adds to `discovered_connectors` set if new
+ * 
+ * 3. **Database Operation**: If update needed, performs either:
+ *    - INSERT for new connectors (stores first_seen and last_seen timestamps)
+ *    - UPDATE for existing connectors (updates last_seen only)
+ * 
+ * **Key Features**:
+ * - Uses IP address as the unique identifier (not IP:port) - multiple entries with same IP
+ *   but different ports will overwrite each other
+ * - Converts bitmask values to binary string representation for better readability in DB
+ * - Implements debouncing to prevent database flooding from frequent updates
+ * - Escapes all string inputs to prevent SQL injection
+ * 
+ * **Cache Structure**:
+ * - `connector_cache`: Maps IP -> ConnectorCache containing status, port_status, 
+ *   mapping_mask, and last_db_update timestamp
+ * - `cache_mutex`: Protects access to connector_cache
+ * 
+ * **Database Table** (`tcp_connector_status`):
+ * - `connector_ip` (PRIMARY KEY): Connector's IP address
+ * - `connector_port`: Port number (most recent if multiple)
+ * - `role`: Connector role (e.g., "master", "slave")
+ * - `connection_type`: Type of connection ("tcp", "tls", etc.)
+ * - `status`: Current status ("active", "stale", "offline")
+ * - `first_seen`: Timestamp when connector was first discovered
+ * - `last_seen`: Timestamp of most recent heartbeat
+ * - `last_status_bin`: Binary string representation of port_status
+ * - `last_mapping_mask_bin`: Binary string representation of mapping_mask
+ * 
+ * @param connector_ip     IP address of the connector (used as unique key)
+ * @param connector_port   Port number the connector is using
+ * @param role             Connector's functional role (e.g., "relay_controller")
+ * @param connection_type  Protocol type ("TCP", "TLS", "MQTT", "DDS")
+ * @param status           Current state ("active", "stale", "offline")
+ * @param port_status      Bitmask representing which ports/channels are active
+ * @param mapping_mask     Bitmask for output mapping configuration
+ * 
+ * @note Uses global mutexes: cache_mutex (for connector_cache) and connector_mutex 
+ *       (for connector_last_seen/discovered_connectors)
+ * @note Database updates are rate-limited to max once per 30 seconds for unchanged data
+ * @note MySQL connection errors are silently ignored (errors logged but function continues)
+ * @note Binary string conversion uses bits_to_string() helper function
+ * 
+ * @global connector_cache       Map caching connector data to reduce DB writes
+ * @global connector_last_seen   Map tracking last heartbeat time per connector
+ * @global discovered_connectors Set of currently active connector IPs
+ * 
+ * @sideeffects Updates or inserts record in tcp_connector_status table
+ * @sideeffects Updates in-memory connector tracking structures
+ * 
+ * @warning Multiple connectors on same IP but different ports will overwrite each other
+ *          since only IP is used as key
+ */
+void update_connector_status_in_db(const std::string& connector_ip, 
+                                   int connector_port, 
+                                   const std::string& role, 
+                                   const std::string& connection_type,
+                                   const std::string& status,
+                                   uint32_t port_status,
+                                   uint32_t mapping_mask)
+{
+    // Use only IP as the key (not port)
+    std::string key = connector_ip;
+    auto now = std::chrono::steady_clock::now();
+    
+    // Check if we need to update the database
+    bool need_db_update = false;
+    bool is_new_connector = false;
+    
+    {
+        std::lock_guard<std::mutex> lock(cache_mutex);
+        
+        auto it = connector_cache.find(key);
+        if (it == connector_cache.end()) {
+            // New connector - always update DB
+            need_db_update = true;
+            is_new_connector = true;
+            
+            ConnectorCache cache;
+            cache.status = status;
+            cache.port_status = port_status;
+            cache.mapping_mask = mapping_mask;
+            cache.last_db_update = now;
+            connector_cache[key] = cache;
+            dbg_printf("DEBUG: New connector discovered (IP: %s)\n", connector_ip.c_str());
+        } else {
+            ConnectorCache& cache = it->second;
+            
+            // Check if status or values changed significantly
+            bool status_changed = (cache.status != status);
+            bool values_changed = (cache.port_status != port_status || 
+                                   cache.mapping_mask != mapping_mask);
+            
+            // Check if last DB update was more than 30 seconds ago
+            auto time_since_last_update = std::chrono::duration_cast<std::chrono::seconds>(
+                now - cache.last_db_update);
+            
+            // Update DB if: status changed, values changed, or 30 seconds passed
+            if (status_changed || values_changed || time_since_last_update.count() >= 30) {
+                need_db_update = true;
+                cache.status = status;
+                cache.port_status = port_status;
+                cache.mapping_mask = mapping_mask;
+                cache.last_db_update = now;
+                //dbg_printf("DEBUG: Existing connector needs DB update (IP: %s)\n", connector_ip.c_str());
+            } else {
+                //dbg_printf("DEBUG: Existing connector unchanged, skipping DB update (IP: %s)\n", connector_ip.c_str());
+            }
+        }
+    }
+    
+    // Update in-memory tracking (use IP as key)
+    {
+        std::lock_guard<std::mutex> lock(connector_mutex);
+        connector_last_seen[key] = now;
+        
+        if (discovered_connectors.find(key) == discovered_connectors.end()) {
+            discovered_connectors.insert(key);
+            dbg_printf("🔍 NEW CONNECTOR DISCOVERED: %s (Total: %zu)\n", 
+                       connector_ip.c_str(), discovered_connectors.size());
+        }
+    }
+    
+    // Only update database if needed
+    if (need_db_update) {
+        MYSQL *conn = mysql_init(nullptr);
+        if (!conn) return;
+
+        if (!mysql_real_connect(conn, "localhost", "root", "rlh@admin", "smart_db", 3306, nullptr, 0)) {
+            //dbg_printf("ERROR: MySQL connection failed in update_connector_status_in_db\n");
+            mysql_close(conn);
+            return;
+        }
+
+        // Get current timestamp
+        auto now_sys = std::chrono::system_clock::now();
+        std::time_t now_time = std::chrono::system_clock::to_time_t(now_sys);
+        struct tm* local_time = std::localtime(&now_time);
+        
+        char time_buffer[64];
+        strftime(time_buffer, sizeof(time_buffer), "%Y-%m-%d %H:%M:%S", local_time);
+        
+        // Convert to binary string for display
+        std::string status_bin = bits_to_string(port_status);
+        std::string mask_bin = bits_to_string(mapping_mask);
+        
+        // Escape strings for SQL
+        char escaped_ip[64];
+        char escaped_role[16];
+        char escaped_type[16];
+        char escaped_status[32];
+        char escaped_time[64];
+        char escaped_status_bin[128];
+        char escaped_mask_bin[128];
+        
+        mysql_real_escape_string(conn, escaped_ip, connector_ip.c_str(), connector_ip.length());
+        mysql_real_escape_string(conn, escaped_role, role.c_str(), role.length());
+        mysql_real_escape_string(conn, escaped_type, connection_type.c_str(), connection_type.length());
+        mysql_real_escape_string(conn, escaped_status, status.c_str(), status.length());
+        mysql_real_escape_string(conn, escaped_time, time_buffer, strlen(time_buffer));
+        mysql_real_escape_string(conn, escaped_status_bin, status_bin.c_str(), status_bin.length());
+        mysql_real_escape_string(conn, escaped_mask_bin, mask_bin.c_str(), mask_bin.length());
+        
+        char query[2048];
+        
+        // First check if entry exists by IP only
+        char check_query[256];
+        snprintf(check_query, sizeof(check_query),
+                "SELECT connector_ip FROM tcp_connector_status WHERE connector_ip = '%s'",
+                escaped_ip);
+        
+        int exists = false;
+        if (mysql_query(conn, check_query)) {
+            dbg_printf("ERROR: Failed to check existing entry: %s\n", mysql_error(conn));
+        } else {
+            MYSQL_RES *result = mysql_store_result(conn);
+            if (result) {
+                exists = (mysql_num_rows(result) > 0);
+                mysql_free_result(result);
+            }
+        }
+        
+        if (exists) {
+            // UPDATE existing entry by IP only (ignore port)
+            snprintf(query, sizeof(query),
+                "UPDATE tcp_connector_status SET "
+                "connector_port = %d, role = '%s', connection_type = '%s', "
+                "status = '%s', last_seen = '%s', "
+                "last_status_bin = '%s', last_mapping_mask_bin = '%s' "
+                "WHERE connector_ip = '%s'",
+                connector_port, escaped_role, escaped_type, 
+                escaped_status, escaped_time, escaped_status_bin, escaped_mask_bin,
+                escaped_ip);
+            
+            //dbg_printf("DEBUG: Updating existing connector for IP: %s (port: %d)\n", 
+            //           connector_ip.c_str(), connector_port);
+        } else {
+            // INSERT new entry
+            snprintf(query, sizeof(query),
+                "INSERT INTO tcp_connector_status "
+                "(connector_ip, connector_port, role, connection_type, status, "
+                "first_seen, last_seen, last_status_bin, last_mapping_mask_bin) "
+                "VALUES ('%s', %d, '%s', '%s', '%s', '%s', '%s', '%s', '%s')",
+                escaped_ip, connector_port, escaped_role, escaped_type, 
+                escaped_status, escaped_time, escaped_time, escaped_status_bin, escaped_mask_bin);
+            
+            //dbg_printf("DEBUG: Inserting new connector for IP: %s (port: %d)\n", 
+            //           connector_ip.c_str(), connector_port);
+        }
+        
+        if (mysql_query(conn, query)) {
+            //dbg_printf("ERROR: Failed to update connector status: %s\n", mysql_error(conn));
+            //dbg_printf("DEBUG: Failed query: %s\n", query);
+        } else {
+            //dbg_printf("SUCCESS: %s connector %s (port_status=0x%08X, mask=0x%08X)\n", 
+            //           exists ? "Updated" : "Inserted",
+            //           connector_ip.c_str(), port_status, mapping_mask);
+        }
+        
+        mysql_close(conn);
+    }
+}
+
+/**
+ * @brief Clean up old cache entries (call periodically)
+ */
+void cleanup_connector_cache(void)
+{
+    auto now = std::chrono::steady_clock::now();
+    auto cache_timeout = std::chrono::seconds(300); // 5 minutes
+    
+    std::lock_guard<std::mutex> lock(cache_mutex);
+    
+    auto it = connector_cache.begin();
+    while (it != connector_cache.end()) {
+        auto time_since_update = std::chrono::duration_cast<std::chrono::seconds>(
+            now - it->second.last_db_update);
+        
+        if (time_since_update.count() > 300) { // Remove if inactive for 5 minutes
+            it = connector_cache.erase(it);
+        } else {
+            ++it;
+        }
+    }
+}
+
+/**
+ * @brief Checks for stale/offline connectors and updates TCP bitmask accordingly
+ * 
+ * This function performs two main tasks:
+ * 1. Identifies connectors that have not sent heartbeats within the timeout period
+ *    and marks them as stale in the database.
+ * 2. Updates the TCP bitmask in the connection_status table based on currently
+ *    active connectors and their mapping configuration.
+ * 
+ * The function uses a connector_last_seen map to track the last heartbeat time
+ * for each connector (identified by "IP:PORT"). Connectors not seen within
+ * 2 seconds are considered stale and are removed from active tracking.
+ * 
+ * For bitmask updates, the function examines each GPIO output that is configured
+ * for TCP/TLS protocol and determines whether its corresponding bit should be
+ * set or cleared based on:
+ * - Wildcard mapping (empty or "0.0.0.0"): Bit set if ANY connector is active
+ * - Specific mapping: Bit set only if that specific IP:PORT connector is active
+ * 
+ * The function then updates tcp_bitmask and overall_bitmask (TCP | DDS | MQTT)
+ * in the connection_status table.
+ * 
+ * @note This function should be called periodically (e.g., every 1-2 seconds)
+ * @note Global mutex connector_mutex protects connector_last_seen and discovered_connectors
+ * 
+ * @global connector_mutex          Mutex protecting connector data structures
+ * @global connector_last_seen      Map of connector_key -> last_heartbeat_time
+ * @global discovered_connectors    Set of currently active connector keys
+ * @global relaycfg                 Global relay configuration structure
+ * 
+ * @sideeffects May update connection_status table in database
+ * @sideeffects Removes stale entries from discovered_connectors and connector_last_seen
+ */
+void check_stale_connectors(void)
+{
+    //dbg_printf("===== check_stale_connectors START =====\n");
+    
+    auto now = std::chrono::steady_clock::now();
+    std::vector<std::string> stale_connectors;
+    
+    //dbg_printf("DEBUG: Acquiring connector_mutex lock...\n");
+    std::lock_guard<std::mutex> lock(connector_mutex);
+    //dbg_printf("DEBUG: connector_mutex lock acquired\n");
+    
+    // Identify connectors that haven't been seen in 2 seconds
+    //dbg_printf("DEBUG: Checking for stale connectors (timeout: 2 seconds)\n");
+    //dbg_printf("DEBUG: Total connectors in last_seen map: %zu\n", connector_last_seen.size());
+    
+    for (const auto& pair : connector_last_seen) {
+        auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(now - pair.second).count();
+        //dbg_printf("DEBUG: Connector %s - last seen: %ld ms ago\n", pair.first.c_str(), elapsed);
+        
+        if (elapsed > 2000) {  // 2 seconds timeout
+            stale_connectors.push_back(pair.first);
+            //dbg_printf("DEBUG: Connector %s marked as STALE (elapsed: %ld ms > 2000 ms)\n", pair.first.c_str(), elapsed);
+        } 
+        //else {
+        //    dbg_printf("DEBUG: Connector %s is still ACTIVE (elapsed: %ld ms)\n", pair.first.c_str(), elapsed);
+        //}
+    }
+    
+    //dbg_printf("DEBUG: Total stale connectors found: %zu\n", stale_connectors.size());
+    
+    // Process each stale connector
+    if (!stale_connectors.empty()) {
+        for (const auto& stale_ip : stale_connectors) {
+            // Key is now just IP (no port)
+            std::string ip = stale_ip;
+            int port = 0;  // Port is no longer tracked in this map
+            
+            // Mark as stale in database (port set to 0 since not available)
+            update_connector_status_in_db(ip, port, "", "", "stale", 0, 0);
+            
+            // Remove from discovered sets
+            discovered_connectors.erase(stale_ip);
+            connector_last_seen.erase(stale_ip);
+        }
+    }
+    
+   // dbg_printf("DEBUG: Current active connectors count: %zu\n", discovered_connectors.size());
+    
+    // Read current tcp_bitmask from database (if not cached or periodically refresh)
+    static uint32_t current_tcp_bitmask = 0;
+    static time_t last_cache_refresh = 0;
+    time_t now_sec = time(NULL);
+    
+    //dbg_printf("DEBUG: current_tcp_bitmask = %u (0x%08X), last_cache_refresh = %ld, now_sec = %ld\n", 
+    //           current_tcp_bitmask, current_tcp_bitmask, last_cache_refresh, now_sec);
+    
+    // Refresh cache if current_tcp_bitmask is 0
+    if (current_tcp_bitmask == 0) {
+        //dbg_printf("DEBUG: current_tcp_bitmask is 0, refreshing from database...\n");
+        
+        MYSQL mysql;
+        mysql_init(&mysql);
+        //dbg_printf("DEBUG: MySQL initialized\n");
+        
+        //dbg_printf("DEBUG: Attempting MySQL connection to localhost/root@smart_db:3306\n");
+        if (mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0)) {
+            //dbg_printf("DEBUG: MySQL connection SUCCESSFUL\n");
+            
+            const char* select_query = "SELECT tcp_bitmask FROM connection_status WHERE id = 1";
+            //dbg_printf("DEBUG: Executing query: %s\n", select_query);
+            
+            if (mysql_query(&mysql, select_query) == 0) {
+               // dbg_printf("DEBUG: Query executed successfully\n");
+                
+                MYSQL_RES* result = mysql_store_result(&mysql);
+                if (result) {
+                    //dbg_printf("DEBUG: Result stored, rows returned: %lu\n", mysql_num_rows(result));
+                    
+                    MYSQL_ROW row = mysql_fetch_row(result);
+                    if (row && row[0]) {
+                        uint32_t old_value = current_tcp_bitmask;
+                        current_tcp_bitmask = (uint32_t)atoi(row[0]);
+                        last_cache_refresh = now_sec;
+                        
+                        //dbg_printf("DEBUG: Fetched tcp_bitmask from database: %s (0x%08X)\n", row[0], current_tcp_bitmask);
+                        //dbg_printf("DEBUG: current_tcp_bitmask updated from %u (0x%08X) to %u (0x%08X)\n", 
+                        //           old_value, old_value, current_tcp_bitmask, current_tcp_bitmask);
+                        //dbg_printf("DEBUG: last_cache_refresh updated to timestamp: %ld\n", last_cache_refresh);
+                    } else {
+                        //dbg_printf("WARNING: No row found or row[0] is NULL for id=1 in connection_status table\n");
+                    }
+                    mysql_free_result(result);
+                    //dbg_printf("DEBUG: Result freed\n");
+                } else {
+                    //dbg_printf("ERROR: mysql_store_result failed: %s\n", mysql_error(&mysql));
+                }
+            } else {
+                //dbg_printf("ERROR: Query execution FAILED: %s\n", mysql_error(&mysql));
+                //dbg_printf("DEBUG: Failed query: %s\n", select_query);
+            }
+            mysql_close(&mysql);
+            //dbg_printf("DEBUG: MySQL connection closed\n");
+        } else {
+            //dbg_printf("ERROR: MySQL connection FAILED: %s\n", mysql_error(&mysql));
+            mysql_close(&mysql);
+        }
+    } else {
+        //dbg_printf("DEBUG: current_tcp_bitmask is NOT zero (value=%u, 0x%08X), using cached value\n", 
+        //           current_tcp_bitmask, current_tcp_bitmask);
+    }
+    
+    //dbg_printf("DEBUG: Final current_tcp_bitmask = %u (0x%08X)\n", current_tcp_bitmask, current_tcp_bitmask);
+    
+    uint32_t bits_to_set = 0;
+    uint32_t bits_to_clear = 0;
+    
+    //dbg_printf("DEBUG: Starting TCP bitmask calculation based on active connectors\n");
+    //dbg_printf("DEBUG: GPIO_MAXNUM_OUTPUT = %d\n", GPIO_MAXNUM_OUTPUT);
+    //dbg_printf("DEBUG: METHOD_MAPPING = %d, METHOD_MAPPING_TCP = %d\n", METHOD_MAPPING, METHOD_MAPPING_TCP);
+    
+    // Determine which output bits need to be set or cleared based on connector status
+    for (int i = 0; i < GPIO_MAXNUM_OUTPUT; i++) {
+        //dbg_printf("DEBUG: --- Processing output %d ---\n", i);
+        
+        // Only consider relays mapped via TCP/TLS
+        if (!(relaycfg.control[i] == METHOD_MAPPING && relaycfg.mapping_protocol[i] == METHOD_MAPPING_TCP)) {
+            //dbg_printf("DEBUG: Output %d: control=%d, protocol=%d - NOT TCP/TLS mapped, skipping\n", 
+            //           i, relaycfg.control[i], relaycfg.mapping_protocol[i]);
+            continue;
+        }
+        //dbg_printf("DEBUG: Output %d: control=%d, protocol=%d - IS TCP/TLS mapped\n", 
+        //           i, relaycfg.control[i], relaycfg.mapping_protocol[i]);
+        
+        // Check if this output is mapped to a specific connector
+        std::string mapping_device = relaycfg.mapping_device[i];
+        //dbg_printf("DEBUG: Output %d mapping_device = '%s'\n", i, mapping_device.c_str());
+        
+        // Determine if this is a wildcard mapping (empty string OR "0.0.0.0")
+        bool is_wildcard = (mapping_device.empty() || mapping_device == "0.0.0.0");
+        
+        if (is_wildcard) {
+            // Wildcard mapping: set bit if there are ANY active connectors
+            //dbg_printf("DEBUG: Output %d has WILDCARD mapping (mapping_device='%s')\n", i, mapping_device.c_str());
+            //dbg_printf("DEBUG: Active connectors count: %zu\n", discovered_connectors.size());
+            
+            if (!discovered_connectors.empty()) {
+                if (!(current_tcp_bitmask & (1 << i))) {
+                    bits_to_set |= (1 << i);
+                    //dbg_printf("✅ TCP Output %d (wildcard): Active connectors exist (%zu), will SET bit %d\n", 
+                    //           i, discovered_connectors.size(), i);
+                } else {
+                    //dbg_printf("DEBUG: TCP Output %d (wildcard): Bit already SET, no action needed\n", i);
+                }
+            } else {
+                if (current_tcp_bitmask & (1 << i)) {
+                    bits_to_clear |= (1 << i);
+                    //dbg_printf("❌ TCP Output %d (wildcard): No active connectors, will CLEAR bit %d\n", i, i);
+                } else {
+                    //dbg_printf("DEBUG: TCP Output %d (wildcard): Bit already CLEAR, no action needed\n", i);
+                }
+            }
+        } else {
+            // Specific connector mapping - check if this specific IP:PORT is active
+            //dbg_printf("DEBUG: Output %d has SPECIFIC mapping to: %s\n", i, mapping_device.c_str());
+            
+            bool is_connector_active = false;
+            
+            // Check if the specific connector key exists in connector_last_seen
+            if (connector_last_seen.find(mapping_device) != connector_last_seen.end()) {
+                is_connector_active = true;
+                //dbg_printf("DEBUG: Connector %s FOUND in connector_last_seen (ACTIVE)\n", mapping_device.c_str());
+            } else {
+                //dbg_printf("DEBUG: Connector %s NOT FOUND in connector_last_seen (INACTIVE)\n", mapping_device.c_str());
+            }
+            
+            if (is_connector_active) {
+                if (!(current_tcp_bitmask & (1 << i))) {
+                    bits_to_set |= (1 << i);
+                    //dbg_printf("✅ TCP Output %d (mapped to %s): Connector is active, will SET bit %d\n", 
+                    //           i, mapping_device.c_str(), i);
+                } else {
+                    //dbg_printf("DEBUG: TCP Output %d (mapped to %s): Bit already SET, no action needed\n", 
+                    //           i, mapping_device.c_str());
+                }
+            } else {
+                if (current_tcp_bitmask & (1 << i)) {
+                    bits_to_clear |= (1 << i);
+                    //dbg_printf("❌ TCP Output %d (mapped to %s): Connector is not active, will CLEAR bit %d\n", 
+                    //           i, mapping_device.c_str(), i);
+                } else {
+                    //dbg_printf("DEBUG: TCP Output %d (mapped to %s): Bit already CLEAR, no action needed\n", 
+                    //           i, mapping_device.c_str());
+                }
+            }
+        }
+    }
+    
+    //dbg_printf("DEBUG: Final bits_to_set = 0x%08X (binary: ", bits_to_set);
+    //for (int bit = 31; bit >= 0; bit--) {
+    //   // dbg_printf("%d", (bits_to_set >> bit) & 1);
+    //    if (bit % 4 == 0 && bit != 0) dbg_printf(" ");
+    //}
+    //dbg_printf(")\n");
+    //
+    //dbg_printf("DEBUG: Final bits_to_clear = 0x%08X (binary: ", bits_to_clear);
+    //for (int bit = 31; bit >= 0; bit--) {
+    //    dbg_printf("%d", (bits_to_clear >> bit) & 1);
+    //    if (bit % 4 == 0 && bit != 0) dbg_printf(" ");
+    //}
+    //dbg_printf(")\n");
+    
+    // Update the tcp_bitmask if there are changes
+    if ((bits_to_set != 0) || (bits_to_clear != 0)) {
+        //dbg_printf("DEBUG: Changes detected! Updating tcp_bitmask...\n");
+        
+        // Calculate new tcp_bitmask
+        uint32_t new_tcp_bitmask = current_tcp_bitmask;
+        uint32_t old_tcp_bitmask = current_tcp_bitmask;
+        
+        new_tcp_bitmask &= ~bits_to_clear;  // Clear the specified bits
+        new_tcp_bitmask |= bits_to_set;      // Set the specified bits
+        
+        //dbg_printf("DEBUG: Updating TCP bitmask: 0x%08X (old) -> 0x%08X (new)\n", 
+        //           old_tcp_bitmask, new_tcp_bitmask);
+        //dbg_printf("DEBUG: Bits to clear: 0x%08X, Bits to set: 0x%08X\n", bits_to_clear, bits_to_set);
+        
+        MYSQL mysql;
+        mysql_init(&mysql);
+        //dbg_printf("DEBUG: MySQL initialized for update\n");
+        
+        //dbg_printf("DEBUG: Attempting MySQL connection for update...\n");
+        if (mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0)) {
+            //dbg_printf("DEBUG: MySQL connection SUCCESSFUL for update\n");
+            
+            // Get current DDS and MQTT bitmasks
+            uint32_t dds_bitmask = 0;
+            uint32_t mqtt_bitmask = 0;
+            const char* read_query = "SELECT dds_bitmask, mqtt_bitmask FROM connection_status WHERE id = 1";
+            //dbg_printf("DEBUG: Reading DDS and MQTT bitmasks: %s\n", read_query);
+            
+            if (mysql_query(&mysql, read_query) == 0) {
+                //dbg_printf("DEBUG: Read query executed successfully\n");
+                
+                MYSQL_RES* result = mysql_store_result(&mysql);
+                if (result) {
+                    //dbg_printf("DEBUG: Result stored for DDS/MQTT read\n");
+                    
+                    MYSQL_ROW row = mysql_fetch_row(result);
+                    if (row) {
+                        if (row[0]) {
+                            dds_bitmask = (uint32_t)atoi(row[0]);
+                            //dbg_printf("DEBUG: dds_bitmask = %u (0x%08X)\n", dds_bitmask, dds_bitmask);
+                        }
+                        if (row[1]) {
+                            mqtt_bitmask = (uint32_t)atoi(row[1]);
+                            //dbg_printf("DEBUG: mqtt_bitmask = %u (0x%08X)\n", mqtt_bitmask, mqtt_bitmask);
+                        }
+                    } else {
+                        //dbg_printf("WARNING: No row returned for DDS/MQTT query\n");
+                    }
+                    mysql_free_result(result);
+                    //dbg_printf("DEBUG: Result freed\n");
+                } else {
+                   // dbg_printf("ERROR: mysql_store_result failed for DDS/MQTT read\n");
+                }
+            } else {
+               // dbg_printf("ERROR: Read query FAILED: %s\n", mysql_error(&mysql));
+            }
+            
+            // Calculate overall_bitmask as OR of all three
+            uint32_t overall_bitmask = new_tcp_bitmask | dds_bitmask | mqtt_bitmask;
+           // dbg_printf("DEBUG: Calculated overall_bitmask = 0x%08X (TCP|DDS|MQTT)\n", overall_bitmask);
+            
+            // Update the database
+            char update_query[512];
+            snprintf(update_query, sizeof(update_query), 
+                     "UPDATE connection_status SET tcp_bitmask = %u, overall_bitmask = %u WHERE id = 1", 
+                     new_tcp_bitmask, overall_bitmask);
+            //dbg_printf("DEBUG: Executing update query: %s\n", update_query);
+            
+            if (mysql_query(&mysql, update_query) == 0) {
+                current_tcp_bitmask = new_tcp_bitmask;
+                //dbg_printf("✅ Successfully updated tcp_bitmask in connection_status table\n");
+                //dbg_printf("DEBUG: current_tcp_bitmask cached value updated to %u (0x%08X)\n", 
+                //           current_tcp_bitmask, current_tcp_bitmask);
+            } else {
+                //dbg_printf("❌ Failed to update tcp_bitmask: %s\n", mysql_error(&mysql));
+            }
+            mysql_close(&mysql);
+            //dbg_printf("DEBUG: MySQL connection closed after update\n");
+        } else {
+            //dbg_printf("ERROR: MySQL connection FAILED for update: %s\n", mysql_error(&mysql));
+            mysql_close(&mysql);
+        }
+    } else {
+        //dbg_printf("DEBUG: No TCP bitmask changes needed (bits_to_set=0, bits_to_clear=0)\n");
+    }
+    
+    //dbg_printf("===== check_stale_connectors END =====\n");
+}
+
+
+
+/**
+ * @brief Monitor connection status and trigger alarms, LED updates, and output clearing
+ *
+ * This comprehensive function manages the entire connection alarm system including:
+ * - Reading alarm configuration from system_alarm_config table
+ * - Calculating expected vs actual connection bitmasks
+ * - Updating system LED based on connection health
+ * - Clearing output states for disconnected channels where retain=0
+ * - Triggering audible/visual alarms when connections are missing
+ * - Queueing email notifications for connection issues and restoration
+ * - Logging all connection state changes to event_log
+ *
+ * The function implements cooldown logic to prevent alarm flooding and tracks
+ * connection state changes to only trigger actions when transitions occur.
+ *
+ * @param none
+ * 
+ * @return void
+ *
+ * @pre Database connection must be available
+ * @pre inputcfg.pair[] and relaycfg.control[] arrays must be initialized
+ * @pre GPIO configurations must be set up for system LED and alarm outputs
+ *
+ * @post System LED reflects overall connection status
+ * @post Alarm GPIO is set/cleared based on missing connections
+ * @post Database logs and email notifications are generated as needed
+ * @post Output states are cleared for disconnected non-retained channels
+ *
+ * @note This function is called periodically (typically every 500ms) to monitor
+ *       connection status and should not block for extended periods.
+ */
+void handle_connection_alarm(void)
+{
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+    
+    char s[500];
+    char body[300];
+    char subject[100];
+    
+    unsigned char email_notification_on = 0;
+    unsigned char alarm_enabled = 0;
+    unsigned char monitor_tcp = 1;
+    unsigned char monitor_mqtt = 1;
+    unsigned char monitor_dds = 1;
+    // int alarm_cooldown_minutes = 5;
+    
+    static time_t last_alarm_time = 0;
+    static unsigned char alarm_active = 0;
+    static unsigned char previous_all_connected = 0;
+    static uint32_t previous_overall_bitmask = 0xFF;
+    static uint32_t last_reported_missing_bits = 0;  // Track last reported missing bits
+    
+    uint32_t overall_bitmask = 0;
+    uint32_t expected_bitmask = 0;
+    uint32_t missing_bits = 0;
+    unsigned char all_connected = 0;
+    
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        mysql_close(&mysql);
+        return;
+    }
+    
+    // Step 1: Read system_alarm_config
+    if (mysql_query(&mysql, "SELECT enable_alarm, "
+                            "monitor_tcp, "
+                            "monitor_mqtt, "
+                            "monitor_dds, "
+                            "email_notifications "
+                            "FROM system_alarm_config "
+                            "WHERE id = 1;") == 0)
+    {
+        res = mysql_store_result(&mysql);
+        if (res && (row = mysql_fetch_row(res)))
+        {
+            alarm_enabled = row[0] ? (unsigned char)atoi(row[0]) : 0;
+            monitor_tcp = row[1] ? (unsigned char)atoi(row[1]) : 1;
+            monitor_mqtt = row[2] ? (unsigned char)atoi(row[2]) : 1;
+            monitor_dds = row[3] ? (unsigned char)atoi(row[3]) : 1;
+            email_notification_on = row[4] ? (unsigned char)atoi(row[4]) : 0;
+            //alarm_cooldown_minutes = row[5] ? atoi(row[5]) : 5;
+        }
+        mysql_free_result(res);
+    }
+    
+    if (!alarm_enabled) 
+    {
+        // ============================================================
+        // UPDATE system_alarm_status TABLE - ALARM CLEARED
+        // ============================================================
+        snprintf(s, sizeof(s), 
+                 "UPDATE system_alarm_status SET "
+                 "alarm_active = 0, "
+                 "last_clear_time = NOW() "
+                 "WHERE id = 1;");
+        mysql_query(&mysql, s);
+        last_reported_missing_bits = 0;
+    }
+    
+    // Step 2: Get current overall_bitmask from connection_status
+    if (mysql_query(&mysql, "SELECT overall_bitmask FROM connection_status WHERE id = 1;") == 0)
+    {
+        res = mysql_store_result(&mysql);
+        if (res && (row = mysql_fetch_row(res)))
+        {
+            overall_bitmask = row[0] ? (uint32_t)strtoul(row[0], NULL, 10) : 0;
+        }
+        mysql_free_result(res);
+    }
+    
+    // Step 3: Build expected_bitmask using existing in-memory arrays (NO DB QUERY)
+    // Check relaycfg.control[] array for control=7 (paired outputs that need connection)
+    for (int i = 0; i < GPIO_MAXNUM_OUTPUT; i++)
+    {
+        if (relaycfg.control[i] == METHOD_MAPPING)  // control=7 means paired output needs connection
+        {
+            expected_bitmask |= (1UL << i);   // Output channels use bits 0-7
+            // dbg_printf("Expected OUTPUT channel %d (bit %d) to be connected\n", i, i);
+        }
+    }
+    
+    // Step 4: Calculate missing bits and determine if all connections are established
+    missing_bits = expected_bitmask & ~overall_bitmask;
+    
+    int missing_bits_changed = (missing_bits != last_reported_missing_bits); 
+    all_connected = (missing_bits == 0);
+    
+    // Step 5: Update system LED based on connection status
+    gpio_set_level(gpio_sysled_s[0], all_connected);
+    
+    // Step 6: Handle output state clearing when disconnected
+    if (missing_bits_changed) 
+    {
+        for (int i = 0; i < GPIO_MAXNUM_OUTPUT; i++)
+        {
+            // Check if this output channel is currently missing (disconnected)
+            if (missing_bits & (1UL << i))
+            {
+                // Check if this output was previously connected
+                //if (previous_overall_bitmask & (1UL << i))
+                {
+                    // This output just got disconnected
+                    dbg_printf("Output channel %d disconnected\n", i + 1);
+                    
+                    // Check relaycfg.retain array for this output
+                    if (relaycfg.retain[i] == 0)
+                    {
+                        // Clear the output state
+                        char update_query[300];
+                        snprintf(update_query, sizeof(update_query),
+                                 "UPDATE output SET status = 0 WHERE id = %d;", i);
+                        
+                        if (mysql_query(&mysql, update_query) == 0)
+                        {
+                            dbg_printf("Output channel %d: retain=0 - State cleared\n", i + 1);
+                            // Update GPIOs
+                            gpio_set_level(gpio_led_s[i], 0);
+                            gpio_set_level(gpio_out_s[i], 0);
+                            
+                            // Log the action
+                            snprintf(s, sizeof(s), 
+                                     "INSERT INTO `event_log`(`log_text`) VALUES('Output %d disconnected (retain=0) - State cleared');",
+                                     i + 1);
+                            mysql_query(&mysql, s);
+                            mysql_query(&mysql, "DELETE FROM event_log WHERE id NOT IN (SELECT id FROM ( SELECT id FROM event_log ORDER BY id DESC LIMIT 150)a);");
+                        }
+                    }
+                    else
+                    {
+                        dbg_printf("Output channel %d: retain=1 - State preserved\n", i + 1);
+                        
+                        // Log retain=1 case
+                        snprintf(s, sizeof(s), 
+                                 "INSERT INTO `event_log`(`log_text`) VALUES('Output %d disconnected (retain=1) - State preserved');",
+                                 i + 1);
+                        mysql_query(&mysql, s);
+                        mysql_query(&mysql, "DELETE FROM event_log WHERE id NOT IN (SELECT id FROM ( SELECT id FROM event_log ORDER BY id DESC LIMIT 150)a);");
+                    }
+                }
+            }
+        }
+    }
+    
+    // Step 7: Check if connection status changed (for logging and alarm trigger)
+    if (previous_all_connected != all_connected)
+    {
+        previous_all_connected = all_connected;
+        
+        if (all_connected)
+        {
+            dbg_printf("All connections established! System Link LED ON\n");
+            snprintf(s, sizeof(s), "INSERT INTO `event_log`(`log_text`) VALUES('All connections established, and System Link LED ON');");
+            mysql_query(&mysql, s);
+            mysql_query(&mysql, "DELETE FROM event_log WHERE id NOT IN (SELECT id FROM ( SELECT id FROM event_log ORDER BY id DESC LIMIT 150)a);");
+        }
+    }
+    
+    // Step 8: Handle alarm based on missing bits
+    int has_connection_issue = (missing_bits != 0);
+    
+    if (has_connection_issue)
+    {
+        if (alarm_enabled)
+        {
+            // Check if missing_bits changed since last report
+            //int missing_bits_changed = (missing_bits != last_reported_missing_bits);
+            
+            //if (alarm_active == 0 && time_since_last_alarm >= alarm_cooldown_minutes)
+            if (missing_bits_changed) 
+            {                
+                // last_reported_missing_bits = missing_bits;  // Store current missing bits
+                if (alarm_active == 0)
+                {
+                    gpio_set_level(gpio_alarm_s[0], 1);
+                    alarm_active = 1;
+                    
+                    dbg_printf("Output connection issue detected - Alarm triggered\n");
+                    
+                    snprintf(s, sizeof(s), "INSERT INTO `event_log`(`log_text`) VALUES('Output connection issue detected: Missing connections');");
+                    mysql_query(&mysql, s);
+                    mysql_query(&mysql, "DELETE FROM event_log WHERE id NOT IN (SELECT id FROM ( SELECT id FROM event_log ORDER BY id DESC LIMIT 150)a);");
+                }
+                    
+                // ============================================================
+                // UPDATE system_alarm_status TABLE - ALARM ACTIVE
+                // ============================================================
+                // Build comma-separated list of channels that are in alarm state
+                char triggered_channels[256] = {0};
+                char temp[64];
+                
+                // Iterate through each bit in missing_bits to find which channels are alarming
+                for (int channel_id = 0; channel_id < GPIO_MAXNUM_OUTPUT; channel_id++)
+                {
+                    if (missing_bits & (1 << channel_id))  // Check if this channel's bit is set
+                    {
+                        if (strlen(triggered_channels) > 0) strcat(triggered_channels, ",");
+                        snprintf(temp, sizeof(temp), "CH%d", channel_id + 1);
+                        strcat(triggered_channels, temp);
+                    }
+                }
+                
+                if (strlen(triggered_channels) == 0)
+                {
+                    strcpy(triggered_channels, "None");
+                }
+                
+                snprintf(s, sizeof(s), 
+                         "UPDATE system_alarm_status SET "
+                         "alarm_active = 1, "
+                         "triggered_protocols = '%s', "
+                         "last_trigger_time = NOW() "
+                         "WHERE id = 1;",
+                         triggered_channels);
+                mysql_query(&mysql, s);
+                // If no row exists, insert it
+                if (mysql_affected_rows(&mysql) == 0)
+                {
+                    snprintf(s, sizeof(s), 
+                             "INSERT INTO system_alarm_status (id, alarm_active, triggered_protocols, last_trigger_time) "
+                             "VALUES (1, 1, '%s', NOW());",
+                             triggered_channels);
+                    mysql_query(&mysql, s);
+                }
+                
+                if (email_notification_on)
+                {
+                    // Build missing output details
+                    char missing_details[1024] = {0};
+                    char temp[64];
+                    
+                    for (int i = 0; i < GPIO_MAXNUM_OUTPUT; i++)
+                    {
+                        if (missing_bits_changed & (1UL << i))
+                        {
+                            if (strlen(missing_details) == 0)
+                            {
+                                snprintf(missing_details, sizeof(missing_details), "CH");
+                            }
+                            else
+                            {
+                                strncat(missing_details, ", ", sizeof(missing_details) - strlen(missing_details) - 1);
+                            }
+                            snprintf(temp, sizeof(temp), "%d", i + 1);
+                            strncat(missing_details, temp, sizeof(missing_details) - strlen(missing_details) - 1);
+                        }
+                    }
+                    
+                    if (strlen(missing_details) == 0)
+                    {
+                        snprintf(missing_details, sizeof(missing_details), "Unknown outputs");
+                    }
+                    
+                    snprintf(s, sizeof(s), "SELECT COUNT(*) FROM email_content;");
+                    mysql_query(&mysql, s);
+                    MYSQL_RES *result = mysql_store_result(&mysql);
+                    if (result)
+                    {
+                        row = mysql_fetch_row(result);
+                        int row_count = (row && row[0]) ? atoi(row[0]) : 0;
+                        mysql_free_result(result);
+                        
+                        if (row_count >= 30) {
+                            snprintf(s, sizeof(s), "DELETE FROM email_content ORDER BY id ASC LIMIT %d;", row_count - 29);
+                            mysql_query(&mysql, s);
+                        }
+                        
+                        snprintf(subject, sizeof(subject), "Output Connection Issue Detected");
+                        snprintf(body, sizeof(body), 
+                                 "Output connection issues detected on the following channels:\n\n%s\n"
+                                 "Please check the network connection for these channels.\n\n"
+                                 "RLH Industries Smart Relay Device",
+                                 missing_details);
+                         
+                        snprintf(s, sizeof(s), "INSERT INTO email_content(email_subject, body) VALUES('%s', '%s');", subject, body);
+                        mysql_query(&mysql, s);
+                        dbg_printf("Email notification queued for output connection issue\n");
+                    }
+                }
+            }
+        }
+    }
+    else
+    {
+        if (alarm_active)
+        {
+            gpio_set_level(gpio_alarm_s[0], 0);
+            alarm_active = 0;
+            //last_alarm_time = 0;
+            dbg_printf("All output connections restored - Alarm cleared\n");
+            
+            snprintf(s, sizeof(s), "INSERT INTO `event_log`(`log_text`) VALUES('All output connections restored - Alarm cleared');");
+            mysql_query(&mysql, s);
+            mysql_query(&mysql, "DELETE FROM event_log WHERE id NOT IN (SELECT id FROM ( SELECT id FROM event_log ORDER BY id DESC LIMIT 150)a);");
+            
+            // ============================================================
+            // UPDATE system_alarm_status TABLE - ALARM CLEARED
+            // ============================================================
+            snprintf(s, sizeof(s), 
+                     "UPDATE system_alarm_status SET "
+                     "alarm_active = 0, "
+                     "last_clear_time = NOW() "
+                     "WHERE id = 1;");
+            mysql_query(&mysql, s);
+            // ============================================================
+            
+            if (email_notification_on)
+            {
+                snprintf(s, sizeof(s), "SELECT COUNT(*) FROM email_content;");
+                mysql_query(&mysql, s);
+                MYSQL_RES *result = mysql_store_result(&mysql);
+                if (result)
+                {
+                    row = mysql_fetch_row(result);
+                    int row_count = (row && row[0]) ? atoi(row[0]) : 0;
+                    mysql_free_result(result);
+                    
+                    if (row_count >= 30) {
+                        snprintf(s, sizeof(s), "DELETE FROM email_content ORDER BY id ASC LIMIT %d;", row_count - 29);
+                        mysql_query(&mysql, s);
+                    }
+                    
+                    snprintf(subject, sizeof(subject), "All Output Connections Restored");
+                    snprintf(body, sizeof(body), 
+                             "All output connections have been restored.\n\nRLH Industries Smart Relay Device");
+                    snprintf(s, sizeof(s), "INSERT INTO email_content(email_subject, body) VALUES('%s', '%s');", subject, body);
+                    mysql_query(&mysql, s);
+                    dbg_printf("Email notification queued for connection restoration\n");
+                }
+            }
+        }
+    }
+    
+    last_reported_missing_bits = missing_bits;  // Store current missing bits
+    // Store current bitmask for next iteration
+    previous_overall_bitmask = overall_bitmask;
+    
+    // Clean up
+    mysql_next_result(&mysql);
+    mysql_close(&mysql);
+    
+    dbg_printf("Connection status: expected=0x%08X, overall=0x%08X, missing=0x%08X, all_connected=%d\n",
+               expected_bitmask, overall_bitmask, missing_bits, all_connected);
+}
+
+
+//****************************************************************************
+//  Function:
+//      int    gpio_set_level
+// 
+//  Summary:    set the gpio level         
+//  Input:          number        --  gpio number integer value. eg.gpio3_7 = 3*32+7
+//                  level         --  set gpio level. 1: high; 0: low. 
+//  Output:          
+//  Return:         int           --  return the result
+//  Others:         NONE
+// *************************************************************************
+int  gpio_set_level(const char *port, int level)
+{
+    int  ret = 0;
+    int  fd;
+    char value_path[MAX_OUTPUT] = { '\0' };
+    char value;
+    char value_verify;
+    //dbg_printf("gpio_set_level\n");
+    snprintf(value_path, sizeof(value_path), "/sys/class/gpio/%s/value", port);
+    fd = open(value_path, O_RDWR);
+    if (fd < 0) {
+        dbg_perror("open gpio value");
+        return -1;
+    }
+    if(level == 1){
+        value = '1';
+    }
+    else if(level == 0){
+        value = '0';
+    }
+
+    write(fd, &value, 1);
+    if (ret < 0) {
+        dbg_perror("write gpio level");
+        return -1;
+    }
+
+    close(fd);
+    fd = open(value_path, O_RDWR);
+    if (fd < 0) {
+        dbg_perror("open gpio value");
+        return -1;
+    }
+
+    if (read(fd, &value_verify, 1) < 1) {
+        dbg_perror("read value back");
+        close(fd);
+        return -1;
+    }
+
+    //if ((value - value_verify)!=0) {
+    //    dbg_printf("set value failed\n");
+    //    close(fd);
+    //    return -1;
+    //}
+
+    close(fd);
+    return 0;
+}
+
+//******************************************************************************
+//  Function:       gpio_get_level
+//  Description:    get the gpio level
+//  Input:          number --  gpio number integer value. eg. gpio3_7 = 3*32+7
+//                  level  --  1: high; 0: low. 
+//  Output:          
+//  Return:         int    --  return the result
+//  Others:         NONE
+//*******************************************************************************
+int gpio_get_level(const char *port, char *level)
+{
+    int  ret = 0;
+    int  fd;
+    char value_path[MAX_OUTPUT] = { '\0' };
+    //dbg_printf("gpio_get_level\n");
+    snprintf(value_path, sizeof(value_path), "/sys/class/gpio/%s/value", port);
+    fd = open(value_path, O_RDWR);
+    if (fd < 0) {
+        dbg_perror("open gpio value");
+        return -1;
+    }
+
+    ret = read(fd, level, 1);
+    if ( ret < 1) {
+        dbg_perror("read value back");
+        close(fd);
+        return -1;
+    }
+    close(fd);
+    return ret;
+}
+
+
+//******************************************************************************
+//  Function:       gpio_set_edge
+//  Description:    set the gpio edge to "both"
+//  Input:          number  --  gpio number integer value. eg. gpio3_7 = 3*32+7
+//  Output:          
+//  Return:         int            --  return the result
+//  Others:         NONE
+//*******************************************************************************
+int gpio_set_edge(const char *port)
+{
+    int  ret = 0;
+    int  fd = -1;
+    char dir_path[MAX_OUTPUT] = {'\0'};
+    char dir_write[5] = {'\0'};
+    
+    snprintf(dir_path, sizeof(dir_path), "/sys/class/gpio/%s/edge", port);
+    fd = open(dir_path, O_RDWR);
+    if (fd < 0) {
+        dbg_perror("open gpio edge");
+        return -1;
+    }
+
+  strcpy(dir_write, "both");
+
+    ret = write(fd, dir_write, strlen(dir_write));
+    if (ret < 0) {
+        dbg_perror("write gpio edge");
+        close(fd);
+      return -1;
+    }
+    
+    close(fd);
+    return 0;
+}
+
+//******************************************************************************
+//  Function:       void get_output_status(void)
+//  Description:    Get output status by reading the GPIOs
+//  Input:          None
+//  Output:         None
+//  Return:         none
+//  Others:         NONE
+//******************************************************************************
+unsigned char get_output_status(void)
+{
+    int  i;
+    int  ret;
+    unsigned char currentvalue = 0;
+    
+    // read back level '0': low; '1': high
+    char clevel = 0;
+  
+    currentvalue = 0;
+    for (i=0; i<8; i++) 
+    {
+        clevel = '0';
+        ret = gpio_get_level(gpio_out_s[i], &clevel);
+        if (ret < 0) {
+            continue;
+        }
+        if(clevel == '1')  // physical ON
+        {
+            set_bit(&currentvalue, i);
+        }
+        else if (clevel == '0') //physical OFF
+        {
+            clear_bit(&currentvalue, i);
+        }
+    }
+    return currentvalue;
+}
+
+
+//******************************************************************************
+//  Function:       void email_notification(void )
+//  Description:    Store email notifications to the database.
+//  Input:          None
+//  Output:         None
+//  Return:         none
+//  Others:        
+//*******************************************************************************
+void email_notification(void)
+{
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+    
+    char s[800];
+    char body[600];
+    char subject[100];
+    char name[100];
+    char relaystatus[4];
+    
+    static unsigned char pre_output_status =0xff;
+    unsigned char cur_output_status = 0x00;
+    unsigned char email_notification_on = 0;
+    unsigned char diff_bit;
+    
+    
+    
+    static struct timespec checktime = {0};
+    struct timespec now;
+    clock_gettime(CLOCK_MONOTONIC, &now);  // Get the current time
+
+    long diff_ms = (now.tv_sec - checktime.tv_sec) * 1000 + 
+                   (now.tv_nsec - checktime.tv_nsec) / 1000000;
+
+    if (diff_ms < 200)  // Check if less than 100 milliseconds
+        return;
+    checktime = now;  // Update the last check time
+    
+    cur_output_status = get_output_status();
+    
+    if ((cur_output_status ^ pre_output_status) == 0)
+        return;
+    
+    diff_bit = cur_output_status ^ pre_output_status;
+    pre_output_status = cur_output_status;
+    
+    dbg_printf("Status Changed! cur_output_status = %d\n", cur_output_status);
+    
+    mysql_init(&mysql);  
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
+    {
+       mysql_close(&mysql);  //close mysql connection
+       return;
+    }
+    mysql_query(&mysql, "use smart_db;");
+      
+    if (mysql_query(&mysql, "select email from email_cnf;") == 0)  
+    {
+        res = mysql_store_result(&mysql);
+        if (res != NULL) 
+        {
+            row = mysql_fetch_row(res);
+            if (row[0] != NULL) 
+                email_notification_on = atoi(row[0]);
+            else 
+                email_notification_on = 0;
+        }
+        mysql_free_result(res);
+    }
+    
+    if (!email_notification_on) {
+        mysql_close(&mysql);  //close mysql connection
+        return;
+    }
+    
+    for (int i = 0; i < GPIO_MAXNUM_OUTPUT; i++) 
+    {
+        if (is_set(diff_bit, i)) 
+        {
+            if (is_set(cur_output_status, i)) 
+                strcpy(relaystatus, "Off");
+            else 
+                strcpy(relaystatus, "On");
+            
+            // Use .c_str() to convert std::string to const char*
+            if (!relaycfg.name[i].empty()) 
+                strcpy(name, relaycfg.name[i].c_str());
+            else 
+                snprintf(name, sizeof(name), "Relay_%d", i+1);
+            
+            if (relaycfg.email[i]) 
+            {
+                // Step 1: Check the number of rows
+                snprintf(s, sizeof(s), "SELECT COUNT(*) FROM email_content;");
+                mysql_query(&mysql, s);
+                MYSQL_RES *result = mysql_store_result(&mysql);
+                if (result) {
+                    row = mysql_fetch_row(result);
+                    int row_count = row ? atoi(row[0]) : 0;
+                    mysql_free_result(result);
+                    
+                    // Step 2: If more than 30 rows, delete the oldest ones
+                    if (row_count >= 30) {
+                        snprintf(s, sizeof(s), "DELETE FROM email_content ORDER BY id ASC LIMIT %d;", row_count - 29);
+                        mysql_query(&mysql, s);
+                    }
+                }
+                
+                // Step 3: Insert the new row
+                // Use .c_str() for note as well
+                snprintf(body, sizeof(body), "%s status was changed to %s. \\n\\nDescription: \\n  %s\\n\\nRLH Industries Smart Relay Device", 
+                         name, relaystatus, relaycfg.note[i].c_str());	
+                snprintf(subject, sizeof(subject), "%s status was changed", name);
+                snprintf(s, sizeof(s), "INSERT INTO `email_content`(`email_subject`,`body`) VALUES ('%s','%s');", subject, body);
+                mysql_query(&mysql, s); 
+            }
+        }
+    }
+    
+    mysql_close(&mysql);
+}
+
+
+//****************************************************************************
+//  Function:
+//      void execute_shell_cmd(const char *cmd) 
+// 
+//  Summary:    Execute a shell command    
+//             
+//  Description:        
+//        Returns after the command has been completed.
+//  PreCondition: None
+//     
+//  parameters: The shell command.
+//      
+//  Remarks:
+//     None.
+// *************************************************************************
+void execute_shell_cmd(const char *cmd)   
+{   
+    char ps[1024] = {0};   
+    FILE *ptr;   
+    strcpy(ps, cmd);   
+    if((ptr=popen(ps, "r"))!=NULL)   
+    {   
+        pclose(ptr);   
+        ptr = NULL;   
+    }   
+}
+
+
+//****************************************************************************
+//  Function:
+//       void initapp(void)
+// 
+//  Summary:
+//  Description:        
+//  PreCondition: None
+//  parameters: None
+//  Remarks:
+//     None.
+// ************************************************************************* 
+void init_app(void)
+{
+    MYSQL       mysql;
+    MYSQL_RES   *res;
+    MYSQL_ROW   row;
+    int         i;
+
+    get_pair_conf();
+    get_relay_cfg();
+
+    /* Clear relay names and notes */
+    for (i = 0; i < GPIO_MAXNUM_OUTPUT; i++)
+    {
+        relaycfg.name[i][0] = '\0';
+        relaycfg.note[i][0] = '\0';
+    }
+
+    pairo.connection = 0;
+    gpio_set_level(gpio_alarm_s[0], 0);
+
+    database_status_byte = 0;
+
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin",
+                            "smart_db", 3306, NULL, 0))
+    {
+        mysql_close(&mysql);
+        return;
+    }
+
+    /* Query current output states */
+    if (mysql_query(&mysql, "SELECT control FROM output LIMIT 8;") == 0)
+    {
+        res = mysql_store_result(&mysql);
+        i = 0;
+
+        while ((row = mysql_fetch_row(res)) && i < 8)
+        {
+            int control = (row[0] ? atoi(row[0]) : 0);
+
+            char sql_update[128];
+
+            switch (control)
+            {
+                case 0:     /* OFF */
+                case 2:     /* Also OFF according to new rule */
+                    /* Update DB: status = 0 */
+                    snprintf(sql_update, sizeof(sql_update),
+                             "UPDATE output SET status = 0 WHERE id = %d;", i);
+                    mysql_query(&mysql, sql_update);
+
+                    /* Hardware OFF */
+                    //clear_bit(&database_status_byte, i);
+                    gpio_set_level(gpio_led_s[i], 0);
+                    gpio_set_level(gpio_out_s[i], 0);
+                    break;
+
+                case 1:     /* ON */
+                    /* Update DB: status = 1 */
+                    snprintf(sql_update, sizeof(sql_update),
+                             "UPDATE output SET status = 1 WHERE id = %d;", i);
+                    mysql_query(&mysql, sql_update);
+
+                    /* Hardware ON */
+                    set_bit(&database_status_byte, i);
+                    gpio_set_level(gpio_led_s[i], 1);
+                    gpio_set_level(gpio_out_s[i], 1);
+                    break;
+
+                default:    /* Any unexpected value → treat as OFF */
+                    snprintf(sql_update, sizeof(sql_update),
+                             "UPDATE output SET status = 0 WHERE id = %d;", i);
+                    mysql_query(&mysql, sql_update);
+
+                    //clear_bit(&database_status_byte, i);
+                    gpio_set_level(gpio_led_s[i], 0);
+                    gpio_set_level(gpio_out_s[i], 0);
+                    break;
+            }
+
+            i++;
+        }
+
+        mysql_free_result(res);
+    }
+
+    mysql_query(&mysql, "UPDATE pair_o SET connection = 0;");
+    mysql_query(&mysql, "UPDATE connection_status SET tcp_bitmask = 0, mqtt_bitmask = 0, dds_bitmask = 0, overall_bitmask = 0 WHERE id = 1;");
+    mysql_close(&mysql);
+}
+
+
+//****************************************************************************
+//  Function:
+//    void set_bit(unsigned char *a, int i)
+//    void clear_bit(unsigned char *a, int i)
+//    char is_set(const unsigned char a, int i)
+//  Summary:    Bitwise operation.
+//  Description:        
+//  PreCondition: None
+//  parameters: None
+//  Remarks:
+//     None.
+// *************************************************************************
+void set_bit(unsigned char *a, int i)
+{
+    *a |= (1<<i);
+}
+
+
+void clear_bit(unsigned char *a, int i)
+{   
+    *a &= (~(1<<i));    
+}
+
+unsigned char is_set(const unsigned char a, int i)
+{
+    if (a & (1<<i)) 
+        return 1;
+    else 
+        return 0;
+}
+
+
+//****************************************************************************
+//  Function:
+//     void pairong_input_status(void)
+//
+//  Summary:Pair to the input sensor and build connection between the input and the relay.
+//  Description:
+//  PreCondition: None
+//  parameters: 
+//  return:  None 
+//  Remarks: None.
+// *************************************************************************
+void pairong_input_status(void)
+{
+    //if (pairo.type == 0) {
+    //    if (pairo.crypto == 0)
+            recv_sensor_status_by_tcp();
+    //    else 
+            recv_sensor_status_by_ssl();
+    //} 
+    //else {
+    //    if (pairo.crypto == 0)
+            manyrelay2singleinput_by_tcp();
+    //    else 
+            manyrelay2singleinput_by_ssl();
+    //} 
+}
+
+static uint64_t get_milliseconds()
+{
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return (uint64_t)ts.tv_sec * 1000 + ts.tv_nsec / 1000000;
+}
+
+
+//****************************************************************************
+//  Function:
+//     void recv_sensor_status_by_tcp(void)
+//
+//  Summary:receive message from input sensor by TCP / Encrypto TCP
+//  Description:
+//  PreCondition: None
+//  parameters: 
+//  return:  None 
+//  Remarks: 
+//*************************************************************************
+void recv_sensor_status_by_tcp(void)
+{
+    static enum _tcpState {
+        SM_SERVER_PREPARE = 0,
+        SM_CHECK_UPDATED,
+        SM_CREATE_SOCK,
+        SM_BIND,
+        SM_LISTEN,
+        SM_ACCEPT,
+        SM_OPERATION,
+        SM_CLOSE_SOCK
+    } tcpstate = SM_SERVER_PREPARE;
+    
+    static struct sockaddr_in server_addr, client_addr;//, parter_addr;
+    static int client_len;
+    
+    static struct sockaddr_in partner_addrs[MAX_SERVER_IPS];  // Array of partner IPs
+    
+    static time_t checktime;
+    static uint64_t last_tx_activity_time = 0;
+    static uint64_t last_rx_activity_time = 0;
+    
+    bool               allowed = false;
+    
+    int wlen;
+    int newsockfd;
+    int rc, on = 1;
+    
+    struct     timeval timeout;  
+    char       rxbuff[50] = {0};
+    static int fd = -1;
+    static fd_set active_fd_set, read_fd_set, write_fd_set;
+    static std::vector<int> open_sockets;  // 🔹 Track active client sockets
+    
+    char tbuffer[10] = {0x30,0x30,0x30,0x30,0x30,0x30,0x30,0x30,0x30,0x30};
+
+    /* Connection validation check */
+    if (!(pairo.pair==1 && pairo.type == SERVER && pairo.crypto == 0)) {
+        if (fd != -1) {
+            tcpstate = SM_CLOSE_SOCK;
+        }
+        else { 
+            return;
+        }
+    }
+    
+    if (pairo_changed) {
+        pairo_changed = false;
+        if (fd != -1)
+        {
+            close(fd);
+            fd = -1;
+            for (int sockfd : open_sockets) {
+                close(sockfd);
+            }
+            open_sockets.clear();
+            dbg_printf("clear open_sockets at pairo_changed\n");
+        }
+        pairo.connection = 0;
+        tcpstate = SM_SERVER_PREPARE;
+        clear_all_connectors();
+    }
+    
+    // If no RX activity in last 10s, assume connection lost
+    uint64_t now_ms = get_milliseconds();
+    
+    if (pairo.connection && (now_ms  - last_rx_activity_time > LOST_CONNECTION_MILLISECONDS)) {
+        dbg_printf("Didn't get message from peer on time\n");
+        clear_all_connectors();
+        tcpstate = SM_CLOSE_SOCK;
+    }
+
+    switch (tcpstate) {
+        case SM_SERVER_PREPARE:
+            if (fd == -1) {
+                tcpstate = SM_CREATE_SOCK;
+            } else {
+                tcpstate = SM_ACCEPT;
+            }
+            break;
+
+        case SM_CREATE_SOCK:
+            if ((fd = socket(AF_INET, SOCK_STREAM, 0)) < 0) {
+                dbg_perror("create tcp socket error");
+                tcpstate = SM_SERVER_PREPARE;
+                break;
+            }
+            
+            setsockopt(fd, SOL_SOCKET, SO_REUSEADDR, &on, sizeof(on));
+            
+            memset(&server_addr, 0, sizeof(server_addr));
+            server_addr.sin_family = AF_INET;
+            server_addr.sin_port = htons(pairo.tcpport);
+            server_addr.sin_addr.s_addr = INADDR_ANY;
+            
+            //memset(&parter_addr, 0, sizeof(parter_addr));
+            //parter_addr.sin_port = htons(pairo.tcpport);
+            //parter_addr.sin_addr.s_addr = inet_addr(pairo.remoteip);
+            for (int i = 0; i < pairo.server_ip_count; i++) {
+                memset(&partner_addrs[i], 0, sizeof(struct sockaddr_in));
+                partner_addrs[i].sin_family = AF_INET;
+                partner_addrs[i].sin_port = htons(pairo.tcpport);
+                
+                // Convert IP string to network address
+                if (strlen(pairo.server_ip_list[i]) > 0) {
+                    partner_addrs[i].sin_addr.s_addr = inet_addr(pairo.server_ip_list[i]);
+                    if (partner_addrs[i].sin_addr.s_addr == INADDR_NONE) {
+                        // Invalid IP address
+                        dbg_printf("Invalid partner IP: %s\n", pairo.server_ip_list[i]);
+                        partner_addrs[i].sin_addr.s_addr = 0;
+                    }
+                } else {
+                    partner_addrs[i].sin_addr.s_addr = 0;
+                }
+            }
+            clear_all_connectors();
+            checktime = time(NULL);
+            tcpstate = SM_BIND;
+            break;
+
+        case SM_BIND:
+            if (bind(fd, (struct sockaddr *)&server_addr, sizeof(server_addr)) < 0) {
+                if (time(NULL) - checktime > 5) {
+                    tcpstate = SM_CLOSE_SOCK;
+                }
+                break;
+            }
+            tcpstate = SM_LISTEN;
+            break;
+
+        case SM_LISTEN:
+            if (listen(fd, FD_SETSIZE) < 0) {
+                if (time(NULL) - checktime > 5) {
+                    tcpstate = SM_CLOSE_SOCK;
+                }
+                break;
+            }
+            open_sockets.clear();
+            dbg_printf("clear open_sockets at SM_LISTEN\n");
+            FD_ZERO(&active_fd_set);
+            FD_SET(fd, &active_fd_set);
+            tcpstate = SM_ACCEPT;
+            break;
+
+        case SM_ACCEPT:
+        case SM_OPERATION:
+            /* Prepare select() parameters */
+            timeout.tv_sec = 1;
+            timeout.tv_usec = 5000;
+            
+            read_fd_set = active_fd_set;
+            write_fd_set = active_fd_set;
+            
+            rc = select(FD_SETSIZE+1, &read_fd_set, &write_fd_set, NULL, &timeout);
+            
+            if (rc < 0) {
+                if (errno == EINTR) {
+                    break;  // Interrupted, try again
+                }
+                dbg_perror("select error");
+                tcpstate = SM_CLOSE_SOCK;
+                break;
+            } else if (rc == 0) {
+                // Timeout, check if connection is still alive
+                if (now_ms - last_rx_activity_time > 20000) {
+                    // No activity for 10s, assume connection is dead
+                    tcpstate = SM_CLOSE_SOCK;
+                }
+                break;
+            }
+            
+            /* Check for incoming connections */
+            if (FD_ISSET(fd, &read_fd_set)) {
+                client_len = sizeof(client_addr);
+                newsockfd = accept(fd, (struct sockaddr *)&client_addr, (socklen_t *)&client_len);
+
+                if (newsockfd >= 0) {
+                    // Check if client IP is in the allowed partner list
+                    allowed = false;
+                    if (partner_addrs[0].sin_addr.s_addr == 0 && pairo.server_ip_count == 1) {
+                        allowed = true;    
+                    } else {
+                        for (int i = 0; i < pairo.server_ip_count; i++) {
+                            if (partner_addrs[i].sin_addr.s_addr == client_addr.sin_addr.s_addr) {
+                                allowed = true;
+                                break;
+                            }
+                        }
+                    }
+
+                    if (allowed) {
+                        FD_SET(newsockfd, &active_fd_set);
+                        open_sockets.push_back(newsockfd);
+                        last_rx_activity_time = now_ms;
+                        pairo.connection = 1;
+                        dbg_printf("Accepted connection from %s\n", inet_ntoa(client_addr.sin_addr));
+                    } else {
+                        dbg_printf("Rejected connection from %s (not in partner list)\n", inet_ntoa(client_addr.sin_addr));
+                        close(newsockfd);
+                        newsockfd = -1;
+                    }
+                }           
+            }
+
+            // Process all tracked sockets
+            for (auto it = open_sockets.begin(); it != open_sockets.end(); ) {
+                int sockfd = *it;
+            
+                bool socket_closed = false;
+            
+                // Check for incoming data (indicates connection is alive)
+                if (FD_ISSET(sockfd, &read_fd_set)) {
+                    wlen = recv(sockfd, rxbuff, sizeof(rxbuff), 0);
+            
+                    if (wlen > 0) {
+                        // Get client IP and port
+                        struct sockaddr_in peer_addr;
+                        socklen_t addr_len = sizeof(peer_addr);
+                        std::string client_ip = "";
+                        int client_port = 0;
+                        
+                        if (getpeername(sockfd, (struct sockaddr*)&peer_addr, &addr_len) == 0) {
+                            client_ip = inet_ntoa(peer_addr.sin_addr);
+                            client_port = ntohs(peer_addr.sin_port);
+                        }
+                        
+                        if (process_income_message(rxbuff, wlen, client_ip, client_port, "Client", "TCP")) {
+                            //dbg_printf("Set pairo.connection = 1 \n");
+                            pairo.connection = 1;
+                            last_rx_activity_time = now_ms;  // Update last activity time
+                        }
+                    } else if (wlen == 0) {
+                        // Connection closed by peer
+                        //dbg_printf("Socket %d closed by peer\n", sockfd);
+                        close(sockfd);
+                        FD_CLR(sockfd, &active_fd_set);
+                        it = open_sockets.erase(it);
+                        socket_closed = true;
+                    } else {
+                        // Error occurred
+                        if (errno != EAGAIN && errno != EWOULDBLOCK) {
+                            //dbg_printf("Error on socket %d: %s\n", sockfd, strerror(errno));
+                            close(sockfd);
+                            FD_CLR(sockfd, &read_fd_set);
+                            FD_CLR(sockfd, &write_fd_set);
+                            FD_CLR(sockfd, &active_fd_set);
+                            it = open_sockets.erase(it);
+                            socket_closed = true;
+                        }
+                    }
+                }
+                
+                if (!socket_closed) {
+                    ++it;
+                }
+            }
+            
+            if (open_sockets.empty()) {
+                dbg_printf("No open sockets, empty was true\n");
+                tcpstate = SM_CLOSE_SOCK;
+                break;
+            } 
+            
+            // Process all tracked sockets
+            if (now_ms - last_tx_activity_time >= 150) {
+                last_tx_activity_time = now_ms;
+                for (auto it = open_sockets.begin(); it != open_sockets.end(); ) {
+                    int sockfd = *it;
+                
+                    bool socket_closed = false;
+                    if (!socket_closed && FD_ISSET(sockfd, &write_fd_set)) {
+                        wlen = send(sockfd, tbuffer, sizeof(tbuffer), MSG_NOSIGNAL);
+                        if (wlen < 0) {
+                            if (errno == EPIPE || errno == ECONNRESET) {
+                                dbg_printf("Connection lost on socket %d: %s\n", sockfd, strerror(errno));
+                                close(sockfd);
+                                FD_CLR(sockfd, &read_fd_set);
+                                FD_CLR(sockfd, &write_fd_set);
+                                FD_CLR(sockfd, &active_fd_set);
+                                it = open_sockets.erase(it);
+                                socket_closed = true;
+                            }
+                        } else {
+                            //dbg_printf("Keepalive sent on socket %d, pairo.connection=%d\n", sockfd, pairo.connection);
+                        }
+                    }
+                
+                    if (!socket_closed) {
+                        ++it;
+                    }
+                }
+                //last_tx_activity_time = time(NULL);  // ✅ only update once per loop
+            }
+            tcpstate = SM_ACCEPT;
+            break;
+
+        case SM_CHECK_UPDATED:
+            tcpstate = SM_ACCEPT;
+            break;
+
+        case SM_CLOSE_SOCK:
+            /* Clean up all sockets */
+            if (fd != -1) {
+                close(fd);
+                fd = -1;
+            }
+            
+            for (int sockfd : open_sockets) {
+                close(sockfd);
+            }
+            open_sockets.clear();
+            
+            FD_ZERO(&active_fd_set);
+            read_fd_set = active_fd_set;
+            write_fd_set = active_fd_set;
+            
+            pairo.connection = 0;
+            dbg_printf("Closed sockets, pairo.connection=%d\n",pairo.connection);
+            tcpstate = SM_SERVER_PREPARE;
+            break;
+
+        default:
+            break;
+    }
+}
+
+//****************************************************************************
+//  Function:
+//     long get_ssl_socket(int fd )
+//
+//  Summary:  Get the SSL socket handler which was attached the accepted socket fd from the map<int,long>
+//  Description:
+//  PreCondition: None
+//  parameters: 
+//  return: SSL socket handle pointer 
+//  Remarks: 
+//*************************************************************************
+long get_ssl_socket(int fd )
+{
+    std::map<int, long>::iterator it = mapSSLSocket.find(fd);
+    if (it != mapSSLSocket.end() )
+        return it->second;
+    return 0;
+}
+
+//****************************************************************************
+//  Function:
+//     void erase_ssl_socket(int fd)
+//
+//  Summary:To erase th SSL socket handler point which was associated with fd from the map<>
+//  Description:
+//  PreCondition: None
+//  parameters: 
+//  return:  None 
+//  Remarks: 
+//*************************************************************************
+void erase_ssl_socket(int fd)
+{
+    std::map<int, long>::iterator key = mapSSLSocket.find(fd);
+    if(key != mapSSLSocket.end())
+    {
+        mapSSLSocket.erase(key);
+    }
+}
+
+
+//****************************************************************************
+//  Function:
+//     void close_ssl_socket(void)
+//
+//  Summary:to close all SSL sockets which stored in the map<>
+//  Description:
+//  PreCondition: None
+//  parameters: 
+//  return:  None 
+//  Remarks: 
+//*************************************************************************
+void close_ssl_socket(void)
+{
+    std::map<int, long>::iterator it;
+    if (mapSSLSocket.empty())
+        return;
+    for(it = mapSSLSocket.begin(); it != mapSSLSocket.end();)
+    {
+        SSL_shutdown((SSL*)it->second);  
+        SSL_free((SSL*)it->second);
+        mapSSLSocket.erase(it++);
+    }
+}
+
+//****************************************************************************
+//  Function:
+//     void recv_sensorstatus_by_ssl(void)
+//
+//  Summary:Receive message from input sensor by SSL
+//  Description:
+//  PreCondition: None
+//  parameters: 
+//  return:  None 
+//  Remarks: 
+// *************************************************************************
+void recv_sensor_status_by_ssl(void)
+{
+    static enum _sslState
+    {
+        SM_SSL_PREPARE = 0,
+        SM_SSL_INIT,
+        SM_SSL_CREATE_SOCK,
+        SM_SSL_BIND,
+        SM_SSL_LISTEN,
+        SM_SSL_ACCEPT,
+        SM_SSL_OPERATION,
+        SM_SSL_CHECK_UPDATED,
+        SM_SSL_CLOSE_SOCK
+    } sslstate = SM_SSL_INIT;
+    
+    static struct sockaddr_in server_addr,client_addr;
+    //static struct sockaddr_in parter_addr;
+    static struct sockaddr_in newparter_addr;
+    static struct sockaddr_in partner_addrs[MAX_SERVER_IPS];  // Array of partner IPs
+    
+    int newsockfd;
+    int client_len;
+    int k, i, max_sd;
+    
+    static time_t   checktime;
+    static uint64_t last_tx_activity_time = 0;
+    static uint64_t last_rx_activity_time = 0;
+    
+    int            rc, on;
+    
+    struct timeval timeout;
+    
+    char           buffer[50];
+    int            wlen;
+    bool           done = false;
+    bool           allowed = false;
+    long           sslptr;
+    
+    SSL            *newsslfd;
+    static SSL     *ssl;    
+    static SSL_CTX *ctx;
+    static int     fd = -1;
+    static fd_set active_fd_set, write_fd_set, read_fd_set;
+    static std::vector<int> open_sockets;
+    
+    char tbuffer[10] = {0x30,0x30,0x30,0x30,0x30,0x30,0x30,0x30,0x30,0x30};
+
+    if (!(pairo.pair == 1 && pairo.type == SERVER && pairo.crypto == 1))
+    {
+        if (ctx != NULL) 
+        {
+            close_ssl_socket();
+            SSL_CTX_free(ctx);
+            ctx = NULL;
+            dbg_printf("Free ctx\n");
+            pairo.connection = 0;
+            sslstate = SM_SSL_PREPARE;
+        }
+        if (fd != -1)  
+        {
+            close(fd);
+            fd = -1;
+            for (int sockfd : open_sockets) 
+                close(sockfd);
+            open_sockets.clear();
+            pairo.connection = 0;
+            sslstate = SM_SSL_PREPARE;
+        }
+        return;
+    } 
+    
+    if (pairo_changed)
+    {
+        pairo_changed = false; 
+        clear_all_connectors();          
+        if (ctx != NULL) 
+        {
+            close_ssl_socket();
+            SSL_CTX_free(ctx);
+            ctx = NULL;
+        }
+        if (fd != -1)  
+        {
+            close(fd);
+            fd = -1;
+            for (int sockfd : open_sockets) 
+                close(sockfd);
+            open_sockets.clear();
+            pairo.connection = 0;
+            sslstate = SM_SSL_PREPARE;
+        }
+        pairo.connection = 0;
+        sslstate = SM_SSL_PREPARE;
+    } 
+
+    // If no RX activity in last 150ms, assume connection lost
+    uint64_t now_ms = get_milliseconds();
+    
+    if (pairo.connection && (now_ms  - last_rx_activity_time > LOST_CONNECTION_MILLISECONDS)) {
+        sslstate = SM_SSL_CLOSE_SOCK;
+        clear_all_connectors();
+    }
+  
+  // dbg_printf("pairo.crypto = %d!\n", pairo.crypto);
+    switch (sslstate)
+    {
+       case SM_SSL_PREPARE:
+           if (fd != -1) 
+               sslstate = SM_SSL_ACCEPT;
+           else 
+               sslstate = SM_SSL_INIT;
+           break;
+       
+       case SM_SSL_INIT:
+            dbg_printf("SM_SSL_INIT\n");
+            SSL_load_error_strings();
+            OpenSSL_add_ssl_algorithms();
+            ctx = SSL_CTX_new( TLS_server_method() );
+            if (NULL == ctx) 
+            {
+                 //sslstate = SM_SSL_PREPARE;
+                 break;
+            }
+            if (SSL_CTX_use_certificate_file(ctx, "/etc/ssl/output/certs/server.crt", SSL_FILETYPE_PEM) <= 0) {
+                ERR_print_errors_fp(stderr);
+                SSL_CTX_free(ctx);
+                ctx = NULL;
+            }
+            if (SSL_CTX_use_PrivateKey_file(ctx, "/etc/ssl/output/certs/server.key", SSL_FILETYPE_PEM) <= 0) {
+                ERR_print_errors_fp(stderr);
+                SSL_CTX_free(ctx);
+                ctx = NULL;
+            }
+            SSL_CTX_set_mode(ctx, SSL_MODE_AUTO_RETRY);
+            sslstate = SM_SSL_CREATE_SOCK;
+            clear_all_connectors();
+            break;
+          
+       case SM_SSL_CREATE_SOCK: //create a normal socket
+            dbg_printf("SM_SSL_CREATE_SOCK\n");
+            
+            if((fd = socket(AF_INET, SOCK_STREAM, 0)) < 0)
+            {
+                printf("Socket creation failed: %s\n", strerror(errno));
+                SSL_CTX_free(ctx);
+                ctx = NULL;
+                fd = -1;
+                sslstate = SM_SSL_PREPARE;
+                break;
+            }
+             dbg_printf("fd=%d, error:%d\n",fd, errno); 
+            //Permits multiple AF_INET or AF_INET6 sockets to be bound to an identical socket address.
+            on = 1;
+            rc = setsockopt(fd, SOL_SOCKET,  SO_REUSEADDR, (char *)&on, sizeof(on));
+            if (rc < 0)
+            {
+                sslstate = SM_SSL_PREPARE;
+                SSL_CTX_free(ctx);
+                ctx = NULL;
+                close(fd);
+                fd = -1;
+                break;
+            } 
+            sslstate = SM_SSL_BIND;
+            checktime = time(NULL);
+            break;
+          
+       case SM_SSL_BIND:
+            dbg_printf("SM_SSL_BIND\n"); 
+            bzero(&server_addr, sizeof(struct sockaddr_in));
+            server_addr.sin_family = AF_INET;
+            server_addr.sin_port = htons(pairo.tcpport);
+            server_addr.sin_addr.s_addr = inet_addr("0.0.0.0");
+            
+            //parter_addr.sin_port = htons(pairo.tcpport);
+            //parter_addr.sin_addr.s_addr = inet_addr(pairo.remoteip);
+            for (int i = 0; i < pairo.server_ip_count; i++) {
+                memset(&partner_addrs[i], 0, sizeof(struct sockaddr_in));
+                partner_addrs[i].sin_family = AF_INET;
+                partner_addrs[i].sin_port = htons(pairo.tcpport);
+                
+                // Convert IP string to network address
+                if (strlen(pairo.server_ip_list[i]) > 0) {
+                    partner_addrs[i].sin_addr.s_addr = inet_addr(pairo.server_ip_list[i]);
+                    if (partner_addrs[i].sin_addr.s_addr == INADDR_NONE) {
+                        // Invalid IP address
+                        dbg_printf("Invalid partner IP: %s\n", pairo.server_ip_list[i]);
+                        partner_addrs[i].sin_addr.s_addr = 0;
+                    }
+                } else {
+                    partner_addrs[i].sin_addr.s_addr = 0;
+                }
+            }
+            
+            rc = bind (fd, (struct sockaddr *) &server_addr, sizeof(struct sockaddr_in));
+            if (rc < 0)   
+            {
+               if (time(NULL) - checktime > 5)
+               {
+                      close(fd);
+                      fd = -1;
+                      SSL_CTX_free(ctx);
+                      ctx = NULL;
+                      sslstate = SM_SSL_PREPARE;
+                      dbg_printf("SM_SSL_BIND failed, fd=%d, value:%d\n",fd, errno); 
+               }
+               break;
+            }
+            sslstate = SM_SSL_LISTEN;
+            checktime = time(NULL);
+            dbg_printf("SM_SSL_BIND done\n"); 
+            break;
+
+       case SM_SSL_LISTEN: 
+            dbg_printf("SM_SSL_LISTEN\n"); 
+            if (listen(fd, FD_SETSIZE) < -1)  // backlog=16
+            {
+                if (time(NULL) - checktime > 5) 
+                {
+                    close(fd);
+                    fd = -1;
+                    SSL_CTX_free(ctx);
+                    ctx = NULL;
+                    sslstate = SM_SSL_PREPARE;
+                }
+                break;
+            }
+            
+            //fcntl(fd, F_SETFL, fcntl(fd, F_GETFL) | O_NONBLOCK);  //Set the fd to no-block
+            FD_ZERO(&active_fd_set);
+            FD_ZERO(&read_fd_set);
+            FD_ZERO(&write_fd_set);
+            FD_SET(fd, &active_fd_set);
+            if (!mapSSLSocket.empty()) 
+            {
+               mapSSLSocket.clear();
+            }
+            open_sockets.clear();
+            sslstate = SM_SSL_ACCEPT;
+            break;
+       case SM_SSL_ACCEPT:
+       case SM_SSL_OPERATION:
+            //dbg_printf("SM_SSL_ACCEPT\n");        
+            timeout.tv_sec = 1;  //every loop, we need assign timeout again
+            timeout.tv_usec = 5000;
+            FD_SET(fd, &active_fd_set);
+            read_fd_set = active_fd_set;  //every loop, we need assign read_fd_set again
+            write_fd_set = active_fd_set; 
+            rc = select (FD_SETSIZE,  &read_fd_set, &write_fd_set, NULL, &timeout);
+            if (rc < 0 && rc != -1)
+            {
+                dbg_perror ("select");
+                close(fd);
+                fd = -1;
+                SSL_CTX_free(ctx);
+                ctx = NULL;
+                sslstate = SM_SSL_CHECK_UPDATED;
+                break;
+            }
+            else if (rc == -1 && errno != EINTR ) //|| ret == 0)  // it is not an error
+            {
+                sslstate = SM_SSL_CHECK_UPDATED;
+                dbg_printf("RUNNING here step 1\n");
+                break;
+            }
+            else if (rc == 0 ) //timeout
+            {
+                usleep(10000); // Sleep 10ms on timeout to prevent spinning
+                dbg_printf("Timeout\n");
+                sslstate = SM_SSL_CHECK_UPDATED;
+                break;
+            }
+            
+            if (FD_ISSET (fd, &read_fd_set)) 
+            {
+                //Connection request on original socket.
+                client_len = sizeof(client_addr);
+                newsockfd = accept(fd, (struct sockaddr *)&client_addr, (socklen_t *)&client_len);
+                if (newsockfd < 0)
+                {
+                    close(newsockfd);
+                    newsockfd = -1;
+                    sslstate = SM_SSL_CLOSE_SOCK;
+                    break;
+                }
+
+                // Check if client IP is in the allowed partner list
+                allowed = false;
+                if (partner_addrs[0].sin_addr.s_addr == 0 && pairo.server_ip_count == 1) {
+                    allowed = true;    
+                } else {
+                    for (i = 0; i < pairo.server_ip_count; i++) {
+                        if (partner_addrs[i].sin_addr.s_addr == client_addr.sin_addr.s_addr) {
+                            allowed = true;
+                            break;
+                        }
+                    }
+                }
+                
+                if (allowed) {
+                    newsslfd = SSL_new (ctx);
+                    SSL_set_fd (newsslfd, newsockfd);
+                    
+                    k = SSL_accept (newsslfd);
+                    if (1 == k)  //The TLS/SSL handshake was successfully completed, a TLS/SSL connection has been established.
+                    {
+                        //fcntl(newsockfd, F_SETFL, fcntl(newsockfd, F_GETFL) | O_NONBLOCK);  //Set the newsockfd to no-block
+                        open_sockets.push_back(newsockfd);  // 🔹 Track it
+                        FD_SET (newsockfd, &active_fd_set);
+                        pairo.connection = 1;
+                        last_rx_activity_time = now_ms;
+                        last_tx_activity_time = now_ms;
+                        mapSSLSocket.insert(std::pair<int, long>(newsockfd, (long)newsslfd));
+                    }  
+                } else {
+                    dbg_printf("Rejected connection from %s (not in partner list)\n", inet_ntoa(client_addr.sin_addr));
+                    close(newsockfd);
+                    newsockfd = -1;
+                }
+            }
+            
+            // Process all tracked sockets
+            for (auto it = open_sockets.begin(); it != open_sockets.end(); ) {
+                int sockfd = *it;
+                bool socket_closed = false;
+                
+                if (FD_ISSET (sockfd, &read_fd_set))
+                {
+                    // Get client IP and port for this socket
+                    struct sockaddr_in peer_addr;
+                    socklen_t addr_len = sizeof(peer_addr);
+                    std::string client_ip = "";
+                    int client_port = 0;
+                    
+                    if (getpeername(sockfd, (struct sockaddr*)&peer_addr, &addr_len) == 0) {
+                        client_ip = inet_ntoa(peer_addr.sin_addr);
+                        client_port = ntohs(peer_addr.sin_port);
+                    }
+                    
+                    dbg_printf("socket %d is ready\n ", sockfd);
+                    sslptr = get_ssl_socket(sockfd);
+                    if (sslptr == 0) //we can not find the SSL pointer in the map
+                    {
+                        close (sockfd);
+                        FD_CLR (sockfd, &active_fd_set);
+                        it = open_sockets.erase(it);
+                        socket_closed = true; 
+                    }
+                    else {
+                        checktime = time(NULL);
+                        while (true) 
+                        {
+                            wlen = SSL_read((SSL*)sslptr, buffer, 18);
+                            if (wlen > 0 || (time(NULL) - checktime > 2)) 
+                                break;
+                            usleep(10000); // Sleep briefly to prevent CPU overuse
+                        }
+                        //dbg_printf("read %d data\n ", wlen);
+                        if (wlen > 0)  
+                        { //The read operation was successful
+#if defined (DEBUG)
+                            for (int c=0;c<wlen;c++)
+                            {
+                               dbg_printf("%x ", buffer[c]);
+      	                       if (buffer[c] == 0x1c) dbg_printf("\n");
+                            }
+#endif                      
+                            // ===== PROCESS MESSAGE WITH CLIENT INFO =====
+                            if (process_income_message(buffer, wlen, client_ip, client_port, "Client", "TLS")) {
+                                //last_rx_activity_time = time(NULL);  // Update last activity time
+                                pairo.connection = 1;
+                                last_rx_activity_time = now_ms;
+                            }
+                        }
+                        else 
+                        {
+                            dbg_printf("This socket can not be reached!\n");
+                            close(sockfd);
+                            SSL_shutdown((SSL*)sslptr);  
+                            SSL_free((SSL*)sslptr);
+                            mapSSLSocket.erase(sockfd);
+                            FD_CLR (sockfd, &read_fd_set);
+                            FD_CLR (sockfd, &write_fd_set);
+                            FD_CLR (sockfd, &active_fd_set);
+                            it = open_sockets.erase(it);
+                            socket_closed = true; 
+                        } 
+                    }
+                }
+                if (!socket_closed) {
+                    ++it;
+                }
+            }
+            
+            if (open_sockets.empty()) {
+                dbg_printf("No open sockets\n");
+                sslstate = SM_SSL_CLOSE_SOCK;
+                break;
+            }
+            
+            if (now_ms - last_tx_activity_time > 150) {
+                last_tx_activity_time = now_ms;  // ✅ only update for last socket
+                // Process all tracked sockets
+                for (auto it = open_sockets.begin(); it != open_sockets.end(); ) {
+                    int sockfd = *it;
+                    bool socket_closed = false;            
+                    if (!socket_closed && FD_ISSET(sockfd, &write_fd_set)) {
+                        sslptr = get_ssl_socket(sockfd);
+                        if (!sslptr) {
+                            close(sockfd);
+                            FD_CLR (sockfd, &read_fd_set);
+                            FD_CLR (sockfd, &write_fd_set);
+                            FD_CLR (sockfd, &active_fd_set);
+                            it = open_sockets.erase(it);
+                            socket_closed = true;
+                        }
+                        else {
+                            wlen = SSL_write((SSL*)sslptr, tbuffer, 10);
+                            if (wlen >= 0) 
+                            { 
+                               dbg_printf("Sent out 10 dummy bytes\n");
+                            }
+                            else 
+                            {
+                                close(sockfd);
+                                mapSSLSocket.erase(sockfd);
+                                SSL_shutdown((SSL*)sslptr);  
+                                SSL_free((SSL*)sslptr);
+                                FD_CLR (sockfd, &read_fd_set);
+                                FD_CLR (sockfd, &write_fd_set);
+                                FD_CLR (sockfd, &active_fd_set);
+                                it = open_sockets.erase(it);
+                                socket_closed = true;
+                            }
+                        }
+                    }
+                    
+                    if (!socket_closed) {
+                        ++it;
+                    }
+                }
+                //last_tx_activity_time = time(NULL);  // ✅ only update for last socket
+            }
+            sslstate = SM_SSL_PREPARE;
+            break;
+            
+       case SM_SSL_CHECK_UPDATED:
+            sslstate = SM_SSL_PREPARE;
+            break;
+          
+      case SM_SSL_CLOSE_SOCK:
+           close_ssl_socket();
+           if (ctx != NULL) 
+           {
+              SSL_CTX_free(ctx);
+           }
+           if (fd != -1)  
+           {
+               close(fd);
+               fd = -1;
+               for (int sockfd : open_sockets) 
+                   close(sockfd);
+               open_sockets.clear();
+           }
+           sslstate = SM_SSL_PREPARE;
+           pairo.connection = 0;
+           break;
+       default: 
+           sslstate = SM_SSL_CLOSE_SOCK;
+           break;
+    }
+}
+
+//****************************************************************************
+//  Function:
+//     void ShowCerts(SSL* ssl) 
+//
+//  Summary:	 show the certificates (if available) 
+//  Description:		
+//  PreCondition: None
+//  parameters: 
+//  return:  None 
+//  Remarks: 
+// *************************************************************************
+void ShowCerts(SSL* ssl)                                                            
+{   
+	  
+	  X509 *cert;                                                                     
+    char *line;                                                                     
+                                                                                    
+    cert = SSL_get_peer_certificate(ssl);	/* Get certificates (if available) */     
+    if ( cert != NULL )                                                             
+    {                                                                               
+        dbg_printf("Server certificates:\n");                                           
+        line = X509_NAME_oneline(X509_get_subject_name(cert), 0, 0);                
+        dbg_printf("Subject: %s\n", line);                                              
+        free(line);                                                                 
+        line = X509_NAME_oneline(X509_get_issuer_name(cert), 0, 0);                 
+        dbg_printf("Issuer: %s\n", line);                                               
+        free(line);                                                                 
+        X509_free(cert);                                                            
+    }                                                                               
+    else                                                                            
+        dbg_printf("No certificates.\n");                                               
+}   
+
+
+
+
+/****************************************************************************
+  Function:
+     void manyrelay2singleinput_by_tcp(void)
+
+  Summary:many (up to 8) relay(acts as client) receive message from single input sensor (acts as server)
+  Description:
+  PreCondition: None
+  parameters: 
+  return:  None 
+  Remarks: 
+ *************************************************************************/
+void manyrelay2singleinput_by_tcp(void)
+{
+    static enum _tcpState
+    {
+        SM_TCP_PREPARE = 0,
+        SM_CREATE_SOCK,
+        SM_CONNECT,
+        SM_CHECK_UPDATED,
+        SM_RECEIVE_DATA,
+        SM_CLOSE_SOCK
+    } tcpstate = SM_TCP_PREPARE;
+    
+    static struct sockaddr_in server_addr;
+    struct sockaddr_in new_server_addr;
+    static char buffer[20] = "0x30";
+    static int fd = -1;
+    static bool buildconnection = false;
+    
+    int i, wlen, rc, on=1;
+    
+    int error;
+    bool ret;
+    
+    struct timeval timeout; 
+    
+    static time_t checktime;
+    static uint64_t last_tx_activity_time = 0;
+    static uint64_t last_rx_activity_time = 0;
+    
+    static int  count_fd_not_in_write_fd_set = 0;
+    
+    static fd_set active_fd_set, write_fd_set, read_fd_set;
+    char          tbuffer[10] = {0x30,0x30,0x30,0x30,0x30,0x30,0x30,0x30,0x30,0x30};
+    
+    if (!(pairo.pair == 1 && pairo.type == CLIENT && pairo.crypto == 0))
+    {
+        if (fd != -1) 
+        {
+            close(fd);
+            fd = -1; 
+            buildconnection = false;
+            pairo.connection = 0;
+        }
+        tcpstate = SM_TCP_PREPARE;
+        return;
+    } 
+    
+    if (pairo_changed)
+    {
+        pairo_changed = false;
+        clear_all_connectors();
+        if (fd != -1) 
+        {
+            close(fd);
+            fd = -1; 
+            buildconnection = false;
+            pairo.connection = 0;
+        }
+        tcpstate = SM_TCP_PREPARE;
+    } 
+    
+    // If no RX activity in last 150ms, assume connection lost
+    uint64_t now_ms = get_milliseconds();
+    
+    if (pairo.connection && (now_ms  - last_rx_activity_time > LOST_CONNECTION_MILLISECONDS)) {
+        tcpstate = SM_CLOSE_SOCK;
+        clear_all_connectors();
+    }
+    
+    switch (tcpstate)
+    {
+        case SM_TCP_PREPARE:
+            if (fd == -1) 
+            {
+                tcpstate = SM_CREATE_SOCK;
+                buildconnection = false;
+                dbg_printf("Goto create socket\n");
+            }
+            else 
+            {
+                //tcpstate = SM_CONNECT;
+                if (buildconnection)
+                   tcpstate = SM_RECEIVE_DATA;
+                else 
+                 tcpstate = SM_CONNECT;
+            }
+            break;
+        case SM_CREATE_SOCK:
+       	    if((fd = socket(AF_INET, SOCK_STREAM, 0)) == -1)
+            {
+                dbg_perror("create tcp socket error!\n"); 
+                tcpstate = SM_TCP_PREPARE;
+                break;
+            }
+            rc = setsockopt(fd, SOL_SOCKET,  SO_REUSEADDR, (char *)&on, sizeof(on));
+            if (rc < 0)
+            {
+                dbg_perror("setsockopt() failed");
+                close(fd);
+                break;
+            } 
+            dbg_printf("Created a socket\n");
+            bzero(&server_addr, sizeof(struct sockaddr_in));
+            server_addr.sin_family = AF_INET;
+            server_addr.sin_port = htons(pairo.tcpport);
+            server_addr.sin_addr.s_addr = inet_addr(pairo.remoteip);
+            pairo.connection = 0;
+            
+            //fcntl(fd, F_SETFL, fcntl(fd, F_GETFL) | O_NONBLOCK);  //Set the fd to no-block
+            tcpstate = SM_CONNECT;
+            checktime = time(NULL);
+            clear_all_connectors();
+            break;
+            
+        case SM_CONNECT:
+        {
+            dbg_printf("Attempting to connect to the server\n");
+            // Record connection attempt
+            // update_connector_status_in_db(pairo.remoteip, pairo.tcpport, "client", "TCP", "connecting", 0, 0);
+            
+            // Set the socket to non-blocking
+            int flags = fcntl(fd, F_GETFL, 0);
+            fcntl(fd, F_SETFL, flags | O_NONBLOCK);
+        
+            // Attempt non-blocking connect
+            int result = connect(fd, (struct sockaddr*)&server_addr, sizeof(server_addr));
+            if (result == -1 && errno != EINPROGRESS)
+            {
+                dbg_perror("connect");
+                std::this_thread::sleep_for(std::chrono::milliseconds(1000)); // Add delay on immediate failure
+                if (time(NULL) - checktime > 10)
+                    tcpstate = SM_CLOSE_SOCK;
+                break;
+            }
+        
+            // Use select() to wait until socket is writable (i.e., connection success or failure)
+            FD_ZERO(&write_fd_set);
+            FD_SET(fd, &write_fd_set);
+            timeout.tv_sec = 1;
+            timeout.tv_usec = 5000;
+        
+            ret = false;
+            if (select(fd + 1, NULL, &write_fd_set, NULL, &timeout) > 0)
+            {
+                wlen = sizeof(int);
+                getsockopt(fd, SOL_SOCKET, SO_ERROR, &error, (socklen_t*)&wlen);
+                if (error == 0)
+                {
+                    dbg_printf("The TCP handshake was successful\n");
+                    ret = true;
+                }
+                else
+                {
+                    dbg_perror("getsockopt after select");
+                    std::this_thread::sleep_for(std::chrono::milliseconds(1000)); // Delay on failed connect
+                }
+            }
+            else
+            {
+                dbg_perror("select timeout or error");
+                std::this_thread::sleep_for(std::chrono::milliseconds(1000)); // Delay on select timeout
+            }
+        
+            if (!ret)
+            {
+                if (time(NULL) - checktime > 10)
+                    tcpstate = SM_CLOSE_SOCK;
+                break;
+            }
+        
+            // Connection is now established
+            buildconnection = true;
+            FD_ZERO(&read_fd_set);
+            FD_ZERO(&write_fd_set);
+            FD_SET(fd, &active_fd_set);
+            pairo.connection = 1;
+            last_rx_activity_time = now_ms;
+            // Record successful connection
+            // update_connector_status_in_db(pairo.remoteip, pairo.tcpport, "client", "TCP", "online", 0, 0);
+            
+            tcpstate = SM_RECEIVE_DATA;
+            checktime = time(NULL);
+            break;
+        }
+   
+        case SM_RECEIVE_DATA:
+        {
+            // Set timeout for select()
+            timeout.tv_sec = 1;
+            timeout.tv_usec = 5000;
+        
+            // Reset read/write fd sets each loop
+            read_fd_set = active_fd_set;
+            write_fd_set = active_fd_set;
+        
+            rc = select(fd + 1, &read_fd_set, &write_fd_set, NULL, &timeout);
+        
+            if (rc < 0 && rc != -1) {
+                dbg_perror("select");
+                close(fd);
+                fd = -1;
+                tcpstate = SM_CHECK_UPDATED;
+                break;
+            }
+            else if (rc == -1 && errno != EINTR) {
+                dbg_printf("errno = %d, fd = %d\n", errno, fd);
+                tcpstate = SM_CHECK_UPDATED;
+                break;
+            }
+            else if (rc == 0) {
+                // Timeout occurred
+                usleep(10000);  // Sleep 10ms to prevent tight loop
+                dbg_printf("Timeout\n");
+                tcpstate = SM_CHECK_UPDATED;
+                break;
+            }
+        
+            // Data is available or socket is writable
+            if (FD_ISSET(fd, &read_fd_set)) {
+                wlen = recv(fd, buffer, MSGLENGTH, 0);
+                if (wlen > 0) {
+                    if (process_income_message(buffer, wlen, pairo.remoteip, pairo.tcpport, "Server", "TCP")) {
+#ifdef DEBUG
+                        for (i = 0; i < wlen; ++i) {
+                            dbg_printf("%02x ", buffer[i]);
+                            if (buffer[i] == 0x1c)
+                                dbg_printf("\n");
+                        }
+#endif
+                        
+                        pairo.connection = 1;
+                        last_rx_activity_time = now_ms; 
+                    }
+                    tcpstate = SM_CHECK_UPDATED;
+                }
+                else if (wlen == 0) {
+                    // Connection closed by peer
+                    dbg_printf("Connection closed by peer.\n");
+                    // update_connector_status_in_db(pairo.remoteip, pairo.tcpport, "client", "TCP", "offline", 0, 0);
+                    close(fd);
+                    FD_CLR(fd, &read_fd_set);
+                    FD_CLR(fd, &write_fd_set);
+                    FD_CLR(fd, &active_fd_set);
+                    tcpstate = SM_CLOSE_SOCK;
+                    break;
+                }
+                else {  // wlen < 0
+                    if (errno == EAGAIN || errno == EWOULDBLOCK) {
+                        dbg_printf("No data available yet, will try again.\n");
+                    } else {
+                        dbg_printf("recv() error: %s\n", strerror(errno));
+                         // update_connector_status_in_db(pairo.remoteip, pairo.tcpport, "client", "TCP", "offline", 0, 0);
+                        close(fd);
+                        FD_CLR(fd, &read_fd_set);
+                        FD_CLR(fd, &write_fd_set);
+                        FD_CLR(fd, &active_fd_set);
+                    }
+                    tcpstate = SM_CLOSE_SOCK;
+                    break;
+                }
+            }
+        
+            // keepalive check — send dummy packet every 150ms
+            if (now_ms - last_tx_activity_time > 150) {
+                if (FD_ISSET(fd, &write_fd_set)) {
+                    wlen = send(fd, tbuffer, 10, 0);
+                    dbg_printf("Sent out 10 bytes dummy\n");
+        
+                    if (wlen <= 0) {
+                        tcpstate = SM_CLOSE_SOCK;
+                        break;
+                    } else {
+                        //last_tx_activity_time = time(NULL);
+                        last_tx_activity_time = now_ms;
+                    }
+        
+                    count_fd_not_in_write_fd_set = 0;
+                } else {
+                    count_fd_not_in_write_fd_set++;
+                    if (count_fd_not_in_write_fd_set > 2) {
+                        close(fd);
+                        FD_CLR(fd, &read_fd_set);
+                        FD_CLR(fd, &write_fd_set);
+                        FD_CLR(fd, &active_fd_set);
+                        tcpstate = SM_CLOSE_SOCK;
+                        break;
+                    }
+                }
+            }
+        
+            tcpstate = SM_CHECK_UPDATED;
+            break;
+        }
+
+       
+       
+        case SM_CHECK_UPDATED:
+            tcpstate = SM_TCP_PREPARE;
+            break;
+    
+        case SM_CLOSE_SOCK:
+           dbg_printf("pairo.connection = %d, Closing the socket!\n", pairo.connection);
+           close(fd);
+           fd = -1;
+           pairo.connection = 0;
+           buildconnection = false;
+           tcpstate = SM_TCP_PREPARE;
+           break;
+          
+        default:
+           break;
+    }
+}
+
+
+//****************************************************************************
+//  Function:
+//     void manyrelaytosingleinput__by_ssl(void)
+//
+//  Summary:many (up to 1024) relay(acts as client) receive message from single input 
+//            sensor (acts as server) by ssl.
+//  Description:
+//  PreCondition: None
+//  parameters: 
+//  return:  None 
+//  Remarks: 
+// *************************************************************************
+void manyrelay2singleinput_by_ssl(void)
+{
+    static enum _tcpState
+    {
+        SM_SSL_PREPARE = 0,
+        SM_SSL_INIT,
+        SM_CREATE_SOCK,
+        SM_SSL_CREATE_SOCK,
+        SM_CONNECT,
+        SM_SSL_CONNECT,
+        SM_SSL_CHECK_UPDATED,
+        SM_SSL_OPERATION,
+        SM_SSL_CLOSE_SOCK
+    } sslstate = SM_SSL_PREPARE;
+    
+    static struct sockaddr_in server_addr;
+    struct sockaddr_in new_server_addr;
+    static char buffer[20] = "0x30";
+    
+    int i, wlen;
+    
+    int error = -1;
+    bool ret = false;
+    int retconnect;
+    int rc, on = 1, err;
+
+    struct timeval timeout;  
+    static int fd = -1;
+    static SSL *ssl2 = NULL;
+    static SSL_CTX *ctx2 = NULL;
+
+    static time_t checktime;
+    static uint64_t last_tx_activity_time = 0;
+    static uint64_t last_rx_activity_time = 0;
+
+    static fd_set active_fd_set, write_fd_set, read_fd_set;
+    char   tbuffer[10] = {0x30,0x30,0x30,0x30,0x30,0x30,0x30,0x30,0x30,0x30};
+
+    if (!(pairo.pair == 1 && pairo.type == CLIENT && pairo.crypto == 1))
+    {
+        if (ssl2 != NULL)
+        {
+            SSL_shutdown(ssl2);  
+            SSL_free(ssl2);
+            ssl2 = NULL;
+            SSL_CTX_free(ctx2);
+            ctx2 = NULL;
+            pairo.connection = 0;
+        }   
+        if (fd != -1) 
+        {
+           close(fd);
+           fd = -1;
+           pairo.connection = 0;
+        }
+        sslstate = SM_SSL_PREPARE;
+        return;
+    }
+    
+    if (pairo_changed)
+    {
+        pairo_changed = false;
+        
+        clear_all_connectors();
+        
+        if (ssl2 != NULL)
+        {
+            SSL_shutdown(ssl2);  
+            SSL_free(ssl2);
+            ssl2 = NULL;
+            SSL_CTX_free(ctx2);
+            ctx2 = NULL;
+        }   
+        if (fd != -1) 
+        {
+           close(fd);
+           fd = -1;
+        }
+        pairo.connection = 0;
+        sslstate = SM_SSL_PREPARE;
+    }
+    
+     // If no RX activity in last 150ms, assume connection lost
+    uint64_t now_ms = get_milliseconds();
+    
+    if (pairo.connection && (now_ms  - last_rx_activity_time > LOST_CONNECTION_MILLISECONDS)) {
+        sslstate = SM_SSL_CLOSE_SOCK;
+        clear_all_connectors();
+    }
+    
+    //// If no RX activity in last 10s, assume connection lost
+    //if (pairo.connection && (time(NULL) - last_rx_activity_time > 10)) {
+    //    sslstate = SM_SSL_CLOSE_SOCK;
+    //}
+    
+    switch (sslstate)
+    {
+       case SM_SSL_PREPARE:
+           if (ssl2 != NULL) 
+               sslstate = SM_SSL_OPERATION;
+           else 
+               sslstate = SM_SSL_INIT;
+           break;
+       case SM_SSL_INIT:
+           dbg_printf("SM_SSL_INIT\n");
+           OpenSSL_add_ssl_algorithms (); //Load the algorithms library    // OpenSSL_add_all_algorithms();
+           SSL_load_error_strings ();  //load error message 
+           ctx2 = SSL_CTX_new( TLS_client_method() );
+           if (NULL == ctx2) 
+                break;
+            
+           // Load CA certificate to verify server
+           if (!SSL_CTX_load_verify_locations(ctx2, "/etc/ssl/output/certs/ca.crt", NULL)) {
+               ERR_print_errors_fp(stderr);
+               SSL_CTX_free(ctx2);
+               ctx2 = NULL;
+               break;
+           }
+           
+           // Load client certificate and private key
+           if (SSL_CTX_use_certificate_file(ctx2, "/etc/ssl/output/certs/server.crt", SSL_FILETYPE_PEM) <= 0) {
+               ERR_print_errors_fp(stderr);
+               SSL_CTX_free(ctx2);
+               ctx2 = NULL;
+               break;
+           }
+           if (SSL_CTX_use_PrivateKey_file(ctx2, "/etc/ssl/output/certs/server.key", SSL_FILETYPE_PEM) <= 0) {
+               ERR_print_errors_fp(stderr);
+               SSL_CTX_free(ctx2);
+               ctx2 = NULL;
+               break;
+           }
+           sslstate = SM_CREATE_SOCK;
+       case SM_CREATE_SOCK: //create a normal socket
+           if((fd = socket(AF_INET, SOCK_STREAM, 0)) == -1)
+           {
+               sslstate = SM_SSL_PREPARE;
+           }
+           
+           rc = setsockopt(fd, SOL_SOCKET,  SO_REUSEADDR, (char *)&on, sizeof(on));
+           if (rc < 0)
+           {
+                dbg_perror("setsockopt() failed");
+                sslstate = SM_SSL_PREPARE;
+                SSL_CTX_free(ctx2);
+                ctx2 = NULL;
+                close(fd);
+                fd = -1;
+                break;
+            } 
+           
+            //Enable TCP Keep-Alive
+            rc = setsockopt(fd, SOL_SOCKET, SO_KEEPALIVE, (char *)&on, sizeof(on)); 
+            if (rc < 0)
+            {  
+                dbg_perror("setsockopt() failed");
+                sslstate = SM_SSL_PREPARE;
+                SSL_CTX_free(ctx2);
+                ctx2 = NULL;
+                close(fd);
+                fd = -1;
+                break;
+            }
+    
+           bzero(&server_addr, sizeof(struct sockaddr_in));
+           server_addr.sin_family = AF_INET;
+           server_addr.sin_port = htons(pairo.tcpport);
+           server_addr.sin_addr.s_addr = inet_addr(pairo.remoteip);
+           sslstate = SM_SSL_CREATE_SOCK;
+           clear_all_connectors();
+           break;
+            
+       case SM_SSL_CREATE_SOCK:
+           dbg_printf("SSL create socket\n");
+           ssl2 = SSL_new(ctx2);    // create a ssl socket
+           if (NULL == ssl2) 
+              break;
+           if (0 >= SSL_set_fd (ssl2, fd))  //apply a ssl socket 
+           {    
+               dbg_perror("Attach to Line fail!\n");
+               break;
+           }
+           sslstate = SM_CONNECT;
+           checktime = time(NULL);
+           
+
+        case SM_CONNECT:  // Normal connect using non-blocking socket
+        {
+            dbg_printf("Attempting TCP connection...\n");
+        
+            // Attempt to connect
+            int rc = connect(fd, (struct sockaddr*)(&server_addr), sizeof(struct sockaddr));
+            ret = false;
+        
+            if (rc == 0) {
+                // Immediate success (rare, but possible)
+                dbg_printf("The TCP handshake was successful (immediate)\n");
+                sslstate = SM_SSL_CONNECT;
+                checktime = time(NULL);
+                break;
+            } else if (errno != EINPROGRESS) {
+                // Immediate failure
+                dbg_perror("connect");
+                sslstate = SM_SSL_CLOSE_SOCK;
+                std::this_thread::sleep_for(std::chrono::milliseconds(1000));
+                break;
+            }
+        
+            // Connection in progress, wait for writability
+            FD_ZERO(&write_fd_set);
+            FD_SET(fd, &write_fd_set);
+            timeout.tv_sec = 1;
+            timeout.tv_usec = 5000;  // 5 ms
+        
+            if (select(fd + 1, NULL, &write_fd_set, NULL, &timeout) > 0) {
+                socklen_t wlen = sizeof(error);
+                if (getsockopt(fd, SOL_SOCKET, SO_ERROR, &error, &wlen) == 0 && error == 0) {
+                    // Connection established
+                    dbg_printf("The TCP handshake was successful\n");
+                    sslstate = SM_SSL_CONNECT;
+                    checktime = time(NULL);
+                    ret = true;
+                } else {
+                    dbg_printf("Connection failed after select: %s\n", strerror(error));
+                }
+            } else {
+                dbg_perror("select timeout or error");
+            }
+        
+            if (!ret) {
+                sslstate = SM_SSL_CLOSE_SOCK;
+                std::this_thread::sleep_for(std::chrono::milliseconds(1000));  // Optional delay
+            }
+        
+            break;
+        }
+
+        case SM_SSL_CONNECT:
+           FD_ZERO(&write_fd_set);
+           FD_SET(fd, &write_fd_set);
+           timeout.tv_sec = 1;  //every loop, we need assign timeout again
+           timeout.tv_usec = 5000;
+           if(select(fd+1, NULL, &write_fd_set, NULL, &timeout) > 0) 
+           {
+               wlen = sizeof(int);
+               getsockopt(fd, SOL_SOCKET, SO_ERROR, &error, (socklen_t *)&wlen);
+               if(error == 0)  ret = true;
+               else ret = false;
+           }
+           else ret = false;
+           
+           if(!ret) {
+              dbg_perror("select SM_SSL_CONNECT");
+              if (time(NULL)- checktime > 6)
+                  sslstate = SM_SSL_CLOSE_SOCK;
+              break;
+           }
+           retconnect = SSL_connect(ssl2);
+           if (retconnect <=0) 
+           {
+               //if (time(NULL)- checktime > 10)
+               //{
+                   sslstate = SM_SSL_CLOSE_SOCK;
+               //}
+               std::this_thread::sleep_for(std::chrono::milliseconds(1500));  // Optional delay
+               break;
+           }
+           sslstate = SM_SSL_OPERATION;
+           //pairo.connection = 1;
+           last_rx_activity_time = now_ms;
+           //break;
+       case SM_SSL_OPERATION:
+           FD_ZERO(&read_fd_set);
+           FD_ZERO(&write_fd_set);
+           FD_SET(fd, &write_fd_set);
+           FD_SET(fd, &read_fd_set);
+           timeout.tv_sec = 1;  //every loop, we need assign timeout again
+           timeout.tv_usec = 5000;
+           rc = select(fd+1, &read_fd_set, &write_fd_set,  NULL, &timeout);
+           if (rc < 0 && rc != -1)
+           {
+               dbg_perror ("select");
+               sslstate = SM_SSL_CLOSE_SOCK;
+               dbg_printf("It is here, step 7\n");
+               break;
+           }
+           else if (rc == -1 && errno != EINTR ) //|| ret == 0)  // it is not an error
+           {
+               dbg_printf("errno = %d, fd = %d\n",errno, fd);
+               sslstate = SM_SSL_CHECK_UPDATED;
+               break;
+           }
+           else if (rc == 0 ) //timeout
+           {
+                dbg_printf("Timeout\n");
+                sslstate = SM_SSL_CHECK_UPDATED;
+                break;
+           }
+           else if (rc > 0) 
+           {
+                if (FD_ISSET (fd, &read_fd_set)) 
+                {
+                    checktime = time(NULL);
+                    while (true) 
+                    {
+                        wlen = SSL_read(ssl2, buffer, 18);
+                        if (wlen > 0 || (time(NULL) - checktime > 3)) 
+                            break;
+                        usleep(10000); // Prevent CPU overuse
+                    }
+                    
+                    dbg_printf("SSL_read wlen = %d\n",wlen);
+                    if (wlen > 0) 
+                    {
+                        if (process_income_message(buffer, wlen, pairo.remoteip, pairo.tcpport, "Server", "TLS")) {
+#ifdef DEBUG      	   
+                            for (i=0;i<wlen;i++)
+                            {
+                               dbg_printf("%x ", buffer[i]);
+                               if (buffer[i] == 0x1c) dbg_printf("\n");
+                            }
+#endif	
+                            pairo.connection = 1;
+                            last_rx_activity_time = now_ms;
+                        }
+                    }
+                    else if (wlen <= 0)  
+                    {// ==0 the parter quit; if (length < 0) ,something is wrong
+                        sslstate = SM_SSL_CLOSE_SOCK;
+                        break;
+                    }
+                }
+                
+                if (now_ms - last_tx_activity_time > 150) //using this to judge if the socket is alive.
+                {
+                    if (FD_ISSET (fd, &write_fd_set))
+                    {
+                        wlen = SSL_write( ssl2, tbuffer, 10);
+                        dbg_printf("Sent out 10 bytes dummy\n");
+                        if (wlen <= 0) // ==0 client quit; if (length < 0) ,then something is wrong  
+                        {
+                            sslstate = SM_SSL_CLOSE_SOCK; 
+                            break;
+                        }
+                    }
+                    last_tx_activity_time = now_ms;
+                }
+           }
+           sslstate = SM_SSL_CHECK_UPDATED; 
+           break;
+       case SM_SSL_CHECK_UPDATED:
+           sslstate = SM_SSL_PREPARE;
+           break; 
+          
+       case SM_SSL_CLOSE_SOCK:
+           dbg_printf("Shut down SSL\n");
+           SSL_shutdown(ssl2);  
+           SSL_free(ssl2);
+           SSL_CTX_free(ctx2);
+           ctx2 = NULL;
+           ssl2 = NULL;
+           close(fd);
+           fd = -1;
+           sslstate = SM_SSL_PREPARE;
+           pairo.connection = 0;
+           break;
+       default:
+           break;
+    }
+}
+
+/**
+ * @brief Parse port status and mapping mask from incoming TCP/TLS message
+ * 
+ * This function parses a binary message containing channel pair data and extracts
+ * two 32-bit bitmasks: mapping_mask and port_status.
+ * 
+ * @details Message Format:
+ * The message follows this structure:
+ * ┌────────┬────────────────────────────┬────────┐
+ * │ Header │ Channel Data (pairs)       │ Footer │
+ * ├────────┼────────────────────────────┼────────┤
+ * │  0x1A  │ M1 S1 M2 S2 ... Mn Sn      │  0x1C  │
+ * └────────┴────────────────────────────┴────────┘
+ * 
+ * - Header (1 byte): 0x1A - Marks the beginning of the message
+ * - Footer (1 byte): 0x1C - Marks the end of the message
+ * - Channel Data: Each channel is represented by 2 bytes:
+ *   * Mark byte (Mx): First byte of the pair - Builds the mapping_mask
+ *   * Status byte (Sx): Second byte of the pair - Builds the port_status
+ * 
+ * @note Valid byte values are only 0x30 ('0') and 0x31 ('1')
+ *       - 0x30 represents OFF/CLEAR
+ *       - 0x31 represents ON/SET
+ * 
+ * @param buffer        Pointer to the received message buffer
+ * @param buffer_len    Length of the buffer in bytes
+ * @param port_status   [OUT] 32-bit bitmask where each bit represents channel status
+ *                      Bit n = 1 -> Channel n is ON
+ *                      Bit n = 0 -> Channel n is OFF
+ * @param mapping_mask  [OUT] 32-bit bitmask where each bit represents channel validity
+ *                      Bit n = 1 -> Channel n has valid mark byte (0x30 or 0x31)
+ *                      Bit n = 0 -> Channel n has invalid mark byte or doesn't exist
+ * 
+ * @return void (Results are returned via reference parameters)
+ * 
+ * @warning Maximum supported channels is 32 (due to uint32_t limit)
+ * @warning Buffer must contain at least 4 bytes (header + 1 pair + footer)
+ * 
+ * @example
+ * Example message for 8 channels:
+ * Buffer: [0x1A] [0x30] [0x31] [0x30] [0x31] [0x30] [0x31] [0x30] [0x31] [0x30] [0x31] [0x31] [0x31] [0x31] [0x31] [0x31] [0x31] [0x1C]
+ *         Header  Ch1    Ch2    Ch3    Ch4    Ch5    Ch6    Ch7    Ch8            Footer
+ *                 M  S   M  S   M  S   M  S   M  S   M  S   M  S   M  S
+ * 
+ * Result:
+ * - mapping_mask: Bits 0-4 = 0, Bits 5-7 = 1
+ * - port_status:  Bits 0-7 = 1 (all channels ON)
+ */
+void parse_port_status_and_mapping_mask(const char *buffer, size_t buffer_len, 
+                                         uint32_t &port_status, uint32_t &mapping_mask)
+{
+    port_status = 0;
+    mapping_mask = 0;
+    
+    //dbg_printf("DEBUG: parse_port_status_and_mapping_mask - buffer length: %zu bytes\n", buffer_len);
+    
+    // Print entire buffer content in hex
+    //dbg_printf("DEBUG: Buffer content (hex): ");
+    //for (size_t i = 0; i < buffer_len; i++) {
+    //    dbg_printf("%02X ", (unsigned char)buffer[i]);
+    //}
+    //dbg_printf("\n");
+    
+    // Print buffer content as characters
+    // dbg_printf("DEBUG: Buffer content (char): ");
+    // for (size_t i = 0; i < buffer_len; i++) {
+    //     if (buffer[i] >= 0x20 && buffer[i] <= 0x7E) {
+    //         dbg_printf("'%c' ", buffer[i]);
+    //     } else {
+    //         dbg_printf("[%02X] ", (unsigned char)buffer[i]);
+    //     }
+    // }
+    // dbg_printf("\n");
+    
+    // Validate minimum message length (header + at least 1 pair + footer = 1 + 2 + 1 = 4 bytes)
+    if (buffer_len < 4) {
+        //dbg_printf("ERROR: Message too short! Length: %zu bytes (minimum 4 bytes)\n", buffer_len);
+        return;
+    }
+    
+    // Check header and footer
+    if ((unsigned char)buffer[0] != 0x1a) {
+        //dbg_printf("ERROR: Invalid header! Expected 0x1A, got 0x%02X\n", (unsigned char)buffer[0]);
+        return;
+    }
+    // dbg_printf("DEBUG: Header validation PASSED - buffer[0]=0x1A\n");
+    
+    if ((unsigned char)buffer[buffer_len - 1] != 0x1c) {
+        //dbg_printf("ERROR: Invalid footer! Expected 0x1C at position %zu, got 0x%02X\n", 
+        //           buffer_len - 1, (unsigned char)buffer[buffer_len - 1]);
+        return;
+    }
+    //dbg_printf("DEBUG: Footer validation PASSED - buffer[%zu]=0x1C\n", buffer_len - 1);
+    
+    // Calculate number of channels:
+    // Total length - header(1) - footer(1) = data bytes (each channel uses 2 bytes)
+    // Then divide by 2 to get channel count
+    int data_bytes = buffer_len - 2;  // Subtract header and footer
+    int total_channels = data_bytes / 2;  // Each channel uses 2 bytes
+    
+    //dbg_printf("DEBUG: Message analysis - buffer_len=%zu, data_bytes=%d, total_channels=%d (each channel = 2 bytes)\n", 
+    //           buffer_len, data_bytes, total_channels);
+    
+    // Maximum 32 channels
+    if (total_channels > 32) {
+        //dbg_printf("WARNING: Total channels (%d) exceeds maximum 32, limiting to 32 channels\n", total_channels);
+        total_channels = 32;
+    }
+    
+    //dbg_printf("DEBUG: Processing %d channels (max 32)\n", total_channels);
+    
+    for (int channel = 0; channel < total_channels; channel++) {
+        int mark_pos = 1 + (channel * 2);      // Position of mark byte (first byte of the pair)
+        int status_pos = 2 + (channel * 2);    // Position of status byte (second byte of the pair)
+        
+        // dbg_printf("DEBUG: --- Channel %d ---\n", channel + 1);
+        // dbg_printf("DEBUG: mark_pos=%d, status_pos=%d\n", mark_pos, status_pos);
+        
+        // Ensure we don't read beyond buffer
+        if (status_pos >= (int)buffer_len - 1) {
+            //dbg_printf("WARNING: Channel %d - buffer overflow protection triggered\n", channel + 1);
+            break;
+        }
+        
+        unsigned char mark_byte = (unsigned char)buffer[mark_pos];
+        unsigned char status_byte = (unsigned char)buffer[status_pos];
+        
+        //dbg_printf("DEBUG: mark_byte=0x%02X ('%c'), status_byte=0x%02X ('%c')\n", 
+        //           mark_byte, (mark_byte >= 0x20 && mark_byte <= 0x7E) ? mark_byte : '?',
+        //           status_byte, (status_byte >= 0x20 && status_byte <= 0x7E) ? status_byte : '?');
+        
+        // Process mark byte for mapping_mask (first byte of the pair)
+        if (mark_byte == 0x31) {
+            mapping_mask |= (1UL << channel);  // Set bit in mapping_mask
+            //dbg_printf("DEBUG: Channel %d mark byte = 0x31 - setting mapping_mask bit %d (now 0x%08X)\n", 
+            //           channel + 1, channel, mapping_mask);
+        } else if (mark_byte == 0x30) {
+            mapping_mask &= ~(1UL << channel);  // Clear bit in mapping_mask
+            //dbg_printf("DEBUG: Channel %d mark byte = 0x30 - clearing mapping_mask bit %d (now 0x%08X)\n", 
+            //           channel + 1, channel, mapping_mask);
+        } else {
+            //dbg_printf("WARNING: Channel %d has invalid mark byte: 0x%02X (expected 0x30 or 0x31)\n", 
+            //           channel + 1, mark_byte);
+        }
+        
+        // Process status byte for port_status (second byte of the pair)
+        if (status_byte == 0x31) {
+            port_status |= (1UL << channel);  // Set bit in port_status (ON)
+            //dbg_printf("DEBUG: Channel %d status byte = 0x31 - setting port_status bit %d (now 0x%08X)\n", 
+            //           channel + 1, channel, port_status);
+        } else if (status_byte == 0x30) {
+            port_status &= ~(1UL << channel);  // Clear bit in port_status (OFF)
+            //dbg_printf("DEBUG: Channel %d status byte = 0x30 - clearing port_status bit %d (now 0x%08X)\n", 
+            //           channel + 1, channel, port_status);
+        } else {
+            //dbg_printf("WARNING: Channel %d has invalid status byte: 0x%02X (expected 0x30 or 0x31)\n", 
+            //           channel + 1, status_byte);
+        }
+    }
+    
+    //dbg_printf("DEBUG: ===== FINAL RESULTS =====\n");
+    //dbg_printf("DEBUG: Total channels processed: %d\n", total_channels);
+    //dbg_printf("DEBUG: mapping_mask = 0x%08X (binary: ", mapping_mask);
+    // for (int bit = 31; bit >= 0; bit--) {
+    //     //dbg_printf("%d", (mapping_mask >> bit) & 1);
+    //     if (bit % 4 == 0 && bit != 0) dbg_printf(" ");
+    // }
+    //dbg_printf(")\n");
+    
+    //dbg_printf("DEBUG: port_status = 0x%08X (binary: ", port_status);
+    //for (int bit = 31; bit >= 0; bit--) {
+    //    dbg_printf("%d", (port_status >> bit) & 1);
+    //    if (bit % 4 == 0 && bit != 0) dbg_printf(" ");
+    //}
+    //dbg_printf(")\n");
+    //
+    //dbg_printf("DEBUG: parse_port_status_and_mapping_mask COMPLETE\n");
+}
+
+/**
+ * @brief Process incoming TCP/TLS message containing relay control data
+ * 
+ * This function is the main entry point for processing incoming messages from
+ * TCP/TLS clients. It parses the message, updates relay states, and synchronizes
+ * status with the database.
+ * 
+ * @details Message Processing Flow:
+ * 1. Validates message header (0x1A)
+ * 2. Parses port_status and mapping_mask from message
+ * 3. Updates GPIO relays and LEDs based on channel mapping
+ * 4. Updates connector status in database
+ * 5. If relay states changed, updates output table and event log
+ * 
+ * @param buffer        Pointer to the received message buffer
+ * @param buffer_len    Length of the buffer in bytes
+ * @param client_ip     IP address of the connected client (e.g., "192.168.1.100")
+ * @param client_port   Port number of the connected client (e.g., 57448)
+ * @param role          Role of the connection ("server" or "client")
+ * @param crypto        Encryption type ("TCP" for plain TCP, "TLS" for TLS/SSL)
+ * 
+ * @return true  - Message processed successfully
+ * @return false - Message processing failed (invalid header, DB error, etc.)
+ * 
+ * @note The message format expected:
+ *       - Header: 0x1A at buffer[0]
+ *       - Channel data: Pairs of bytes (mark_byte, status_byte) for each channel
+ *       - Footer: 0x1C at buffer[buffer_len - 1]
+ * 
+ * @note GPIO_MAXNUM_OUTPUT defines the number of physical relays/LEDs
+ * @note relaycfg structure contains mapping configuration for each relay
+ * 
+ * @warning This function modifies GPIO pins directly (gpio_set_level)
+ * @warning Database operations are performed only when status changes
+ * 
+ * @see parse_port_status_and_mapping_mask()
+ * @see update_connector_status_in_db()
+ */
+bool process_income_message(char *buffer, size_t buffer_len, const std::string& client_ip, 
+                            int client_port, const std::string& role, const std::string& crypto)
+{
+    char            s[150]; 
+    unsigned char   current_relay_status = 0xff;
+    unsigned char   bitchanged = 0x00;
+    int             pair, value;
+    uint32_t        port_status = 0;
+    uint32_t        mapping_mask = 0;
+    int             mapping_index = 0;
+    
+    MYSQL mysql;
+
+    // Validate message header (quick check)
+    if (buffer_len < 3 || buffer[0] != 0x1a)
+    {
+        return false;
+    }
+    
+    // ===== PARSE port_status AND mapping_mask FROM THE RECEIVED MESSAGE =====
+    parse_port_status_and_mapping_mask(buffer, buffer_len, port_status, mapping_mask);
+
+    int max_possible_channels = (buffer_len - 2) / 2;  // Total channels in the message
+    
+    current_relay_status = 0;
+    
+    for (int i = 0; i < GPIO_MAXNUM_OUTPUT; i++) {
+        //dbg_printf("DEBUG: --- Processing relay index %d ---\n", i);
+        
+        mapping_index = relaycfg.selected_input[i];
+        //dbg_printf("DEBUG: relaycfg.selected_input[%d] = %d\n", i, mapping_index);
+        
+        if (mapping_index >= 0 && mapping_index < max_possible_channels) {
+            pair  = buffer[1 + (mapping_index * 2)] - 0x30;
+            value = buffer[2 + (mapping_index * 2)] - 0x30;
+        }
+        else {
+            value = 0;
+            pair = 0;
+        }
+        
+        // Check if mapping_device matches client_ip or should be skipped
+        bool device_match = false;
+        
+        // Check if mapping_device is empty or "0.0.0.0" - skip compare
+        if (relaycfg.mapping_device[i].empty() || 
+            relaycfg.mapping_device[i] == "0.0.0.0") {
+            device_match = true;  // Skip the comparison
+        } else {
+            // Compare mapping_device with client_ip
+            device_match = (relaycfg.mapping_device[i] == client_ip);
+        }
+        
+        if (device_match && pair == 1 && relaycfg.control[i] == 7 && relaycfg.mapping_protocol[i] == 1)  //paired
+        {
+            gpio_set_level(gpio_led_s[i], value);  //setup Channel LED
+            gpio_set_level(gpio_out_s[i], value);  //setup Relay
+            
+            if (value == 1)
+            {
+                set_bit(&current_relay_status, i);
+            }
+        }
+    }
+    
+    // ===== UPDATE CONNECTOR STATUS IN DATABASE =====
+    //dbg_printf("DEBUG: Checking if connector status update needed (client_ip empty? %s, client_port>0? %s)\n", 
+    //           client_ip.empty() ? "YES" : "NO", 
+    //           client_port > 0 ? "YES" : "NO");
+    //
+    if (!client_ip.empty() && client_port > 0) {
+        update_connector_status_in_db(client_ip, client_port, role, crypto, "online", port_status, mapping_mask);
+    } 
+    
+    if (current_relay_status != database_status_byte) {
+        mysql_init(&mysql);  
+        
+        //dbg_printf("DEBUG: Attempting MySQL connection to localhost/root@smart_db:3306\n");
+        if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+        {
+            mysql_close(&mysql);
+            return false;
+        }
+        
+        bitchanged = current_relay_status ^ database_status_byte;
+        
+        int update_count = 0;
+        for (int i = 0; i < GPIO_MAXNUM_OUTPUT; i++) 
+        {
+            if (is_set(bitchanged, i)) {
+                
+                if (is_set(current_relay_status, i)) {
+                    snprintf(s, sizeof(s), "UPDATE output SET status=1 WHERE id=%d;", i);
+                } else {
+                    snprintf(s, sizeof(s), "UPDATE output SET status=0 WHERE id=%d;", i);
+                }
+                
+                mysql_query(&mysql, s);
+                snprintf(s, sizeof(s), "INSERT INTO `event_log`(`log_text`) VALUES('Relay %d status changed by Input mapping via TCP/TLS Tunnel.');", i+1);
+                mysql_query(&mysql, s);
+                mysql_query(&mysql, "DELETE FROM event_log WHERE id NOT IN (SELECT id FROM ( SELECT id FROM event_log ORDER BY id DESC LIMIT 150)a);");
+            } 
+        }
+        
+        mysql_query(&mysql, "UPDATE updated SET status=1;");
+        mysql_close(&mysql);
+        database_status_byte = current_relay_status;
+        
+    } 
+    return true;
+}
+
+#if 0
+void set_timer()
+{
+    static struct itimerval oldtv;
+    struct itimerval itv;
+    itv.it_interval.tv_sec = 0;
+    itv.it_interval.tv_usec = 500000; 
+    itv.it_value.tv_sec = 0;
+    itv.it_value.tv_usec = 50000;  
+    setitimer(ITIMER_REAL, &itv, &oldtv); 
+}
+#endif
+
+//void signal_handler(int m)
+//{
+//    static bool WORKING_LED_STATUS = 1;
+   // WORKING_LED_STATUS = WORKING_LED_STATUS ^ 1;
+   // gpio_set_level(SYSTEM_LEDS, WORKING_LED_STATUS) ;  //setup SYSTEM LED ON
+//}
+
+// Helper function to check the link status of a network interface
+int get_link_status(const char *interface) {
+    FILE *fp;
+    char state[16];
+
+    // Open the operstate file
+    fp = fopen(interface, "r");
+    if (fp == NULL) {
+        perror("Error opening file");
+        return 0;
+    }
+
+    // Read the state
+    if (fgets(state, sizeof(state), fp) != NULL) {
+        // Remove the trailing newline character
+        state[strcspn(state, "\n")] = '\0';
+        //dbg_printf("Interface %s is %s\n", interface, state);
+    } else {
+        dbg_perror("Error reading file");
+        fclose(fp);
+        return 0;
+    }
+
+    fclose(fp);
+
+    // Return 1 if the interface is up, otherwise 0
+    return (strcmp("up", state) == 0) ? 1 : 0;
+}
+
+int cable_is_pluged(void) {
+    int link0 = get_link_status("/sys/class/net/eth0/operstate");
+    int link1 = get_link_status("/sys/class/net/eth1/operstate");
+
+    // Return 1 if either eth0 or eth1 is up
+    return link0 || link1;
+}
+
+/**
+ * @brief  Retrieve pairong parameters from the MySQL database and update the global 'pairo' structure.
+ * 
+ *         This function connects to the 'smart_db' database, queries the 'pair_o' table, and updates
+ *         the global `pairo` struct with the retrieved values. Before updating, it saves a copy of
+ *         the current `pairo` and compares each field to determine if any value has changed.
+ * 
+ * @return true  If any field in `pairo` has been changed compared to the previous values.
+ * @return false If all fields remain the same or if the database connection/query fails.
+ */
+#if 0
+bool get_pair_conf(void)
+{
+    MYSQL       mysql;
+    MYSQL_RES   *res;
+    MYSQL_ROW   row;
+    bool        changed = false;
+
+    // Backup current values
+    t_pairo old = pairo;
+
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", NULL, 3306, NULL, 0)) {
+        mysql_close(&mysql);
+        return false;
+    }
+
+    mysql_query(&mysql, "USE smart_db;");
+
+    if (mysql_query(&mysql, "SELECT * FROM pair_o;") == 0) {
+        res = mysql_store_result(&mysql);
+        if (res != NULL) {
+            row = mysql_fetch_row(res);
+            if (row) {
+                // Assign with null checks and defaults
+                pairo.pair      = (row[0] != NULL) ? (unsigned char)atoi(row[0]) : 0;
+                pairo.type      = (row[1] != NULL) ? (unsigned char)atoi(row[1]) : 0;
+                strcpy(pairo.remoteip, (row[2] != NULL) ? row[2] : "127.0.0.1");
+                pairo.tcpport   = (row[3] != NULL) ? atoi(row[3]) : 12765;
+                pairo.crypto    = (row[4] != NULL) ? (unsigned char)atoi(row[4]) : 0;
+                pairo.alarm     = (row[5] != NULL) ? (unsigned char)atoi(row[5]) : 0;
+
+                // Optional fields: retain/connection, if exist in your table (add safety checks)
+                if (row[7] != NULL)
+                    pairo.retain = (unsigned char)atoi(row[7]);
+
+                // Compare with old values
+                if (pairo.pair        != old.pair        ||
+                    pairo.type        != old.type        ||
+                    pairo.crypto      != old.crypto      ||
+                    strcmp(pairo.remoteip, old.remoteip) != 0 ||
+                    pairo.tcpport     != old.tcpport)
+                {
+                    changed = true;
+                }
+            }
+            mysql_free_result(res);
+        }
+    }
+
+    mysql_close(&mysql);
+    return changed;
+}
+#endif
+
+/**
+ * @brief Fetches pairing configuration from the database and updates the global `pairo` structure.
+ *
+ *        This function connects to a MySQL database and retrieves pairing configuration
+ *        from the following tables:
+ *
+ *        1. `pair_o`
+ *           - Pairing enable flag
+ *           - Operating type (0 = server, 1 = client)
+ *           - Remote IP (used in client mode)
+ *           - TCP port
+ *           - Crypto enable flag
+ *           - Alarm enable flag
+ *
+ *        2. `server_listen_ips` (used only when type = server)
+ *           - List of IP addresses the server is allowed to listen on
+ *
+ *        The newly fetched configuration is compared against the previous state
+ *        stored in the global `pairo` structure to detect changes.
+ *
+ *        Change detection rules:
+ *        - If the pairing type changes (server ↔ client), configuration is considered changed
+ *        - In server mode (type = 0):
+ *          - The number of server IPs is compared
+ *          - The IP list contents are compared in an order-independent manner
+ *          - If the wildcard IP "0.0.0.0" exists, all other IPs are ignored
+ *        - In client mode (type = 1):
+ *          - Only the remote IP address is compared
+ *        - The following fields are always checked regardless of type:
+ *          - pair
+ *          - crypto
+ *          - tcpport
+ *
+ *        If any difference is detected, the function returns true so the caller
+ *        can trigger reconfiguration actions.
+ *
+ * @note Database connection uses hardcoded credentials:
+ *       host = localhost, port = 3306, user = "root",
+ *       password = "rlh@admin", database = "smart_db"
+ *
+ * @note A maximum of MAX_SERVER_IPS server IP addresses are supported
+ * @note IP strings are stored in fixed-length buffers of IP_ADDR_LENGTH
+ * @note Server IP comparison is order-independent (lists are sorted before comparison)
+ *
+ * @return true  Configuration has changed compared to the previous state
+ * @return false No configuration change detected or database connection failed
+ *
+ * @global pairo Global pairing configuration structure updated by this function
+ *
+ * @see t_pairo
+ * @see MAX_SERVER_IPS
+ * @see IP_ADDR_LENGTH
+ */
+bool get_pair_conf(void)
+{
+    MYSQL mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+    bool changed = false;
+
+    // Backup the current values
+    t_pairo old = pairo;
+
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0)) {
+        mysql_close(&mysql);
+        return false;
+    }
+
+    if (mysql_query(&mysql, "SELECT * FROM pair_o") == 0)
+    {
+        res = mysql_store_result(&mysql);
+        if (res != NULL)
+        {
+            row = mysql_fetch_row(res);
+            if (row)
+            {
+                pairo.pair     = (row[0] != NULL) ? (unsigned char)atoi(row[0]) : 0;
+                pairo.type     = (row[1] != NULL) ? (unsigned char)atoi(row[1]) : 0;
+                strcpy(pairo.remoteip, (row[2] != NULL) ? row[2] : "127.0.0.1");
+                pairo.tcpport  = (row[3] != NULL) ? atoi(row[3]) : 6402;
+                pairo.crypto   = (row[4] != NULL) ? (unsigned char)atoi(row[4]) : 0;
+                pairo.alarm    = (row[5] != NULL) ? (unsigned char)atoi(row[5]) : 0;
+            }
+            mysql_free_result(res);
+        }
+    }
+    
+    if (pairo.type == SERVER)  // act as server
+    {
+        if (mysql_query(&mysql, "SELECT ip_address FROM server_listen_ips ORDER BY id") == 0)
+        {
+            res = mysql_store_result(&mysql);
+            if (res != NULL)
+            {
+                int row_count = mysql_num_rows(res);
+                
+                // First pass: Check if 0.0.0.0 exists
+                bool has_wildcard = false;
+                MYSQL_ROW temp_row;
+                
+                // Store all rows temporarily to check for wildcard
+                char temp_ip_list[MAX_SERVER_IPS][IP_ADDR_LENGTH];
+                int temp_count = 0;
+                
+                while ((temp_row = mysql_fetch_row(res)) && temp_count < MAX_SERVER_IPS)
+                {
+                    if (temp_row && temp_row[0] != NULL)
+                    {
+                        strncpy(temp_ip_list[temp_count], temp_row[0], IP_ADDR_LENGTH - 1);
+                        temp_ip_list[temp_count][IP_ADDR_LENGTH - 1] = '\0';
+                        
+                        // Check if this is the wildcard IP
+                        if (strcmp(temp_ip_list[temp_count], "0.0.0.0") == 0)
+                        {
+                            has_wildcard = true;
+                        }
+                        
+                        temp_count++;
+                    }
+                }
+                
+                // Reset result pointer to beginning
+                mysql_data_seek(res, 0);
+                
+                // Clear all IP slots first
+                for (int i = 0; i < MAX_SERVER_IPS; i++)
+                {
+                    memset(pairo.server_ip_list[i], 0, IP_ADDR_LENGTH);
+                }
+                
+                if (has_wildcard)
+                {
+                    // Only keep 0.0.0.0, ignore all other IPs
+                    strncpy(pairo.server_ip_list[0], "0.0.0.0", IP_ADDR_LENGTH - 1);
+                    pairo.server_ip_list[0][IP_ADDR_LENGTH - 1] = '\0';
+                    pairo.server_ip_count = 1;
+                    
+                    //dbg_printf("Wildcard IP 0.0.0.0 found. Using only wildcard, ignoring %d other IPs\n", temp_count - 1);
+                }
+                else
+                {
+                    // No wildcard, load all IPs up to MAX_SERVER_IPS
+                    pairo.server_ip_count = (temp_count > MAX_SERVER_IPS) ? MAX_SERVER_IPS : temp_count;
+                    
+                    for (int i = 0; i < pairo.server_ip_count; i++)
+                    {
+                        row = mysql_fetch_row(res);
+                        if (row && row[0] != NULL)
+                        {
+                            strncpy(pairo.server_ip_list[i], row[0], IP_ADDR_LENGTH - 1);
+                            pairo.server_ip_list[i][IP_ADDR_LENGTH - 1] = '\0';
+                        }
+                        else
+                        {
+                            memset(pairo.server_ip_list[i], 0, IP_ADDR_LENGTH);
+                        }
+                    }
+                }
+                
+                mysql_free_result(res);
+            }
+            else {
+                pairo.server_ip_count = 0;    
+            }
+        }
+    }
+    
+    // Check if type changed
+    if (pairo.type != old.type)
+    {
+        changed = true;
+    }
+    else
+    {
+        // Type is the same, check based on type
+        if (pairo.type == SERVER)
+        {
+            // Server mode: check IP count and list
+            if (pairo.server_ip_count != old.server_ip_count)
+            {
+                changed = true;
+            }
+            else if (pairo.server_ip_count > 0)
+            {
+                // Count is same, check if IP sets are identical
+                // Create a copy and sort both lists for comparison
+                char sorted_old[MAX_SERVER_IPS][IP_ADDR_LENGTH];
+                char sorted_new[MAX_SERVER_IPS][IP_ADDR_LENGTH];
+                
+                // Copy IPs
+                for (int i = 0; i < pairo.server_ip_count; i++)
+                {
+                    strcpy(sorted_old[i], old.server_ip_list[i]);
+                    strcpy(sorted_new[i], pairo.server_ip_list[i]);
+                }
+                
+                // Sort both lists
+                qsort(sorted_old, pairo.server_ip_count, IP_ADDR_LENGTH, (int(*)(const void*, const void*))strcmp);
+                qsort(sorted_new, pairo.server_ip_count, IP_ADDR_LENGTH, (int(*)(const void*, const void*))strcmp);
+                
+                // Compare sorted lists
+                for (int i = 0; i < pairo.server_ip_count; i++)
+                {
+                    if (strcmp(sorted_old[i], sorted_new[i]) != 0)
+                    {
+                        changed = true;
+                        break;
+                    }
+                }
+            }
+        }
+        else if (pairo.type == CLIENT)
+        {
+            // Client mode: only check remoteip
+            if (strcmp(pairo.remoteip, old.remoteip) != 0)
+            {
+                changed = true;
+            }
+        }
+    }
+    
+    // ALWAYS check these basic fields
+    if (pairo.pair != old.pair ||
+        pairo.crypto != old.crypto ||
+        pairo.tcpport != old.tcpport)
+    {
+        changed = true;
+    }
+
+    mysql_close(&mysql);
+    return changed;
+}
+
+//****************************************************************************
+//  Function:
+//      void get_relay_cfg(void)
+//
+//  Summary:Get relay parameters from Mysql database.
+//  Description:
+//  PreCondition: None
+//  parameters: 
+//  return: return the value to the structure of t_relaycfg. 
+//  Remarks:
+//     None.
+// *************************************************************************
+void get_relay_cfg(void)
+{
+    MYSQL     mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+    char s[200];  // Increased buffer size for longer query
+    unsigned char i;
+    
+    mysql_init(&mysql);  //Before connect mysql, initialize the handler first
+    if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        mysql_close(&mysql);  //close mysql connection
+        return;
+    }
+    
+    for (i = 0; i < GPIO_MAXNUM_OUTPUT; i++) {
+        snprintf(s, sizeof(s), "SELECT email, trap, control, name, note, retain, selected_input, mapping_protocol, mapping_device FROM output WHERE id = %d;", i);
+        if (mysql_query(&mysql, s) == 0) {
+            res = mysql_store_result(&mysql);
+            if (res && (row = mysql_fetch_row(res))) {
+                relaycfg.email[i]   = row[0] ? atoi(row[0]) : 0;
+                relaycfg.trap[i]    = row[1] ? atoi(row[1]) : 0;
+                relaycfg.control[i] = row[2] ? atoi(row[2]) : 0;
+                
+                // Use std::string assignment instead of strcpy
+                relaycfg.name[i] = (row[3] && row[3][0] != '\0') ? row[3] : "";
+                relaycfg.note[i] = (row[4] && row[4][0] != '\0') ? row[4] : "";
+                
+                relaycfg.retain[i]  = row[5] ? atoi(row[5]) : 0;
+                relaycfg.selected_input[i] = row[6] ? atoi(row[6]) : 0;
+                relaycfg.mapping_protocol[i] = row[7] ? atoi(row[7]) : 0;
+                relaycfg.mapping_device[i] = (row[8] && row[8][0] != '\0') ? row[8] : "";
+            }
+            mysql_free_result(res);
+        }
+    }
+    mysql_close(&mysql);  //close mysql connection
+}
+
+/**
+ * scan_and_update_speeds - Checks eth0 & eth1 speeds, updates DB only if changed
+ *
+ * Keeps previous speed values in static array:
+ *   prev_values[0] -> eth0
+ *   prev_values[1] -> eth1
+ *
+ * On first run: just store initial speeds, update DB once.
+ * On later runs: update DB only if new value != previous value.
+ */
+void scan_and_update_speeds(void)
+{
+    const char *interfaces[] = {"eth0", "eth1"};
+    const int ids[] = {1, 2};
+    static int prev_values[2] = {-1, -1};
+    
+    MYSQL       mysql;
+    MYSQL_RES   *res;
+    MYSQL_ROW   row;
+    
+    mysql_init(&mysql);  //Before connect mysql, initialize the handler first
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        mysql_close(&mysql);  //close mysql connection
+        return;
+    }
+    
+    for (int i = 0; i < 2; i++) {
+        const char *ifname = interfaces[i];
+        int id = ids[i];
+
+        //dbg_printf("[DEBUG] Scanning interface: %s (DB id=%d)\n", ifname, id);
+
+        int sock = socket(AF_INET, SOCK_DGRAM, 0);
+        if (sock < 0) {
+            //perror("[ERROR] socket creation failed");
+            continue;
+        }
+
+        struct ifreq ifr;
+        memset(&ifr, 0, sizeof(ifr));
+        strncpy(ifr.ifr_name, ifname, sizeof(ifr.ifr_name) - 1);
+
+        struct ethtool_cmd edata;
+        edata.cmd = ETHTOOL_GSET;
+        ifr.ifr_data = (caddr_t)&edata;
+
+        if (ioctl(sock, SIOCETHTOOL, &ifr) == -1) {
+            perror("[ERROR] ioctl failed");
+            close(sock);
+            continue;
+        }
+        close(sock);
+
+        int speed = ethtool_cmd_speed(&edata);
+        int duplex = edata.duplex;
+
+        //dbg_printf("[DEBUG] Raw speed = %d Mbps, duplex = %s\n",
+        //       speed, (duplex == DUPLEX_FULL ? "FULL" : "HALF"));
+
+        //if (speed == SPEED_UNKNOWN) {
+        //    printf("[DEBUG] %s speed unknown, skipping update\n", ifname);
+        //    continue;
+        //}
+
+        int value = 0;
+        if (speed == 1000 && duplex == DUPLEX_FULL) value = 5;
+        else if (speed == 100 && duplex == DUPLEX_FULL) value = 4;
+        else if (speed == 100 && duplex == DUPLEX_HALF) value = 3;
+        else if (speed == 10 && duplex == DUPLEX_FULL) value = 2;
+        else if (speed == 10 && duplex == DUPLEX_HALF) value = 1;
+        else if (speed == SPEED_UNKNOWN) value = 6;
+
+        //dbg_printf("[DEBUG] Mapped speed value = %d, previous value = %d\n",
+        //       value, prev_values[i]);
+
+        if (prev_values[i] != value) {
+            char query[256];
+            snprintf(query, sizeof(query),
+                     "UPDATE network SET speed=%d WHERE id=%d", value, id);
+
+            if (mysql_query(&mysql, query)) {
+                //dbg_printf(stderr, "[ERROR] MySQL query failed: %s\n", mysql_error(&mysql));
+            } else {
+                //dbg_printf("[INFO] Updated DB for %s (id=%d) to %d\n", ifname, id, value);
+            }
+
+            prev_values[i] = value;
+        } else {
+            //dbg_printf("[DEBUG] No change in speed for %s, DB not updated\n", ifname);
+        }
+
+        //dbg_printf("--------------------------------------------------\n");
+    }
+    mysql_close(&mysql);
+    return;
+}
+
+
+std::atomic<bool> running(true);
+
+// This thread only handles incoming TCP messages (blocking)
+void mapping_input_status_thread()
+{
+    while (running)
+    {
+        pairong_input_status();  // blocking call
+        //if (pairo.pair == 1) {
+        //    usleep(10000); // sleep 10 ms
+        //}
+        //else {
+        //    pairo.connection = 0;
+        //    sleep(3);
+        //}
+    }
+}
+
+/**
+ * @brief Background thread that performs periodic system updates every 1.5 seconds.
+ * 
+ *        This thread continuously:
+ *        - Checks for updates in the pairong configuration via `get_pair_conf()`
+ *        - Reads relay configurations
+ *        - Handles email notifications and alarms
+ *        - Manages relay state based on connection status
+ * 
+ *        Additionally, if the pairong parameters change or the system becomes non-connectable,
+ *        it sets `pairo.connection = 0` to reflect the disconnection.
+ */
+void update_thread()
+{
+    static time_t last_cache_cleanup = 0;
+    static int stale_check_counter = 0;
+    static int speed_check_counter = 0;
+    static int loop_counter = 0;
+    
+    while (running)
+    {
+        bool updated = get_pair_conf();
+        isconnectable = cable_is_pluged();
+        if (updated || !isconnectable) {
+            pairo.connection = 0;
+            pairo_changed = true;  // notify other threads
+        }
+
+        get_relay_cfg();
+        
+        email_notification();
+        
+        // Check for stale connectors every 2 seconds (4 loops * 500ms = 2 seconds)
+        stale_check_counter++;
+        if (stale_check_counter >= 4) {
+            stale_check_counter = 0;
+            check_stale_connectors();
+            handle_connection_alarm();
+        }
+        
+        
+        // Check for port speed every 50 seconds (100 loops * 500ms = 50 seconds)
+        speed_check_counter++;
+        if (speed_check_counter >= 100) {
+            speed_check_counter = 0;
+            scan_and_update_speeds();
+        }
+        
+        // Clean up connector cache every 5 minutes (600 loops * 0.5 seconds = 300 seconds)
+        loop_counter++;
+        if (loop_counter >= 600) {  // 600 * 0.5 seconds = 300 seconds (5 minutes)
+            loop_counter = 0;
+            cleanup_connector_cache();
+        }
+        
+        std::this_thread::sleep_for(std::chrono::milliseconds(500));
+    }
+}
+
+
+
+
+int main()
+{
+    init_app();
+    get_pair_conf();
+    
+    pairo.connection = 0;
+    
+    std::thread t1(mapping_input_status_thread);
+    std::thread t2(update_thread);
+
+    t1.join();
+    t2.join();
+
+    return 0;
+}
+
+
+  
+

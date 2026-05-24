@@ -21,8 +21,10 @@
 #include <unistd.h>
 #include <string.h>
 
-#define NUM_OUTPUTS    4
-#define NUM_INPUTS     4
+#include <chrono>
+#include <thread>
+#include <atomic>
+
 #define MAX_CONNECTIONS 10
 #define MODBUS_TCP_MAX_ADU_LENGTH 260
 
@@ -655,7 +657,7 @@ void get_output_config_thread()
     while (running)
     {
         get_output_config();
-        sleep(3);
+        sleep(1);
     }
 }
 

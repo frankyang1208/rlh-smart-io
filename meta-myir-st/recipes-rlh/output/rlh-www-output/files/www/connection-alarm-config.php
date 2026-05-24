@@ -60,7 +60,7 @@ $monitor_mqtt = $config['monitor_mqtt'] ?? 1;
 $monitor_dds = $config['monitor_dds'] ?? 1;
 $email_notifications = $config['email_notifications'] ?? 0;
 $snmp_notifications = $config['snmp_trap_notifications'] ?? 0;
-$alarm_cooldown = $config['alarm_cooldown_minutes'] ?? 5;
+// $alarm_cooldown = $config['alarm_cooldown_minutes'] ?? 5;
 
 $alarm_active = $status['alarm_active'] ?? 0;
 $triggered_protocols = $status['triggered_protocols'] ?? '';
@@ -144,8 +144,8 @@ require '_assets/includes/head-include.php';
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        min-width: 28px;
-        height: 28px;
+        min-width: 38px;
+        height: 32px;
         border-radius: 4px;
         font-size: 11px;
         font-weight: bold;
@@ -295,7 +295,7 @@ require '_assets/includes/head-include.php';
                                 <label class="form-check-label">
                                     TCP/TLS Tunnel
                                 </label>
-                                <div class="small-help">Monitor connection to paired input device</div>
+                                <div class="small-help">Monitor output channel connections via TCP/TLS</div>
                             </div>
                         </div>
                     </div>
@@ -309,7 +309,7 @@ require '_assets/includes/head-include.php';
                                 <label class="form-check-label">
                                     MQTT Communication
                                 </label>
-                                <div class="small-help">Monitor MQTT connection</div>
+                                <div class="small-help">Monitor MQTT subscriber connection to broker and output channels</div>
                             </div>
                         </div>
                     </div>
@@ -323,7 +323,7 @@ require '_assets/includes/head-include.php';
                                 <label class="form-check-label">
                                     DDS Communication
                                 </label>
-                                <div class="small-help">Monitor DDS participant communication</div>
+                                <div class="small-help">Monitor output channel connections via DDS</div>
                             </div>
                         </div>
                     </div>
@@ -345,23 +345,11 @@ require '_assets/includes/head-include.php';
                             </div>
                         </div>
                     </div>
-                    <!--
-                    <div class="form-group row mb-0">
-                        <div class="col-sm-2"></div>
-                        <div class="col-sm-10">
-                            <div class="form-check">
-                                <input class="form-check-input" type="checkbox" id="snmp_notifications" 
-                                       name="snmp_notifications" <?php echo $checked_snmp; ?>>
-                                <label class="form-check-label">
-                                    Send SNMP Traps
-                                </label>
-                            </div>
-                        </div>
-                    </div>
-                    -->
+                    
                     <hr>
                     
                     <!-- Advanced Settings -->
+                    <!--
                     <div class="form-group row">
                         <label class="col-sm-2 col-form-label">Alarm Cooldown:</label>
                         <div class="col-sm-10">
@@ -375,16 +363,17 @@ require '_assets/includes/head-include.php';
                             <div class="small-help">Minimum time between alarm triggers (prevents notification flooding)</div>
                         </div>
                     </div>
-                    
+                    -->
                     <!-- Info Message -->
                     <div class="info-message">
                         <i class="fas fa-info-circle"></i>
                         <strong>How It Works:</strong>
                         <ul class="mt-2 mb-0">
+                            <li>Each protocol provides connections for output channels (1-8)</li>
+                            <li>MQTT also monitors the publisher connection to the broker</li>
                             <li>The physical alarm activates when ANY monitored protocol loses connection</li>
                             <li>The alarm automatically clears when ALL monitored connections are restored</li>
                             <li>Email notifications are sent only when the alarm state changes</li>
-                            <li>Cooldown period prevents repeated notifications during flapping connections</li>
                         </ul>
                     </div>
                     
@@ -397,10 +386,10 @@ require '_assets/includes/head-include.php';
             </div>
         </div>
         
-        <!-- Protocol Connection Status with Bitmask per Protocol - Enhanced Version showing Outputs & Inputs -->
+        <!-- Protocol Connection Status - Only Output Channels (1-8) -->
         <div class="card">
             <div class="card-header bg-white font-weight-bold py-2">
-                <i class="fas fa-microchip"></i> Protocol Connection Status
+                <i class="fas fa-microchip"></i> Protocol Connection Status (Output Channels 1-8)
                 <span class="small text-muted float-right" id="updateTimestamp">Waiting...</span>
             </div>
             <div class="card-body p-3">
@@ -421,22 +410,12 @@ require '_assets/includes/head-include.php';
                             </div>
                             <div id="tcp_details" class="small text-muted">Loading...</div>
                             
-                            <!-- Output Channels -->
+                            <!-- Output Channels 1-8 -->
                             <div class="channel-section mt-2">
                                 <div class="channel-section-title" id="tcp_output_title">
-                                    <i class="fas fa-arrow-up"></i> Outputs
+                                    <i class="fas fa-arrow-up"></i> Output Channels (1-8)
                                 </div>
                                 <div id="tcp_output_bits" class="channel-bits">
-                                    <div class="text-muted small">Loading...</div>
-                                </div>
-                            </div>
-                            
-                            <!-- Input Channels -->
-                            <div class="channel-section mt-2">
-                                <div class="channel-section-title" id="tcp_input_title">
-                                    <i class="fas fa-arrow-down"></i> Inputs
-                                </div>
-                                <div id="tcp_input_bits" class="channel-bits">
                                     <div class="text-muted small">Loading...</div>
                                 </div>
                             </div>
@@ -459,22 +438,12 @@ require '_assets/includes/head-include.php';
                             </div>
                             <div id="mqtt_details" class="small text-muted">Loading...</div>
                             
-                            <!-- Output Channels -->
+                            <!-- Output Channels 1-8 -->
                             <div class="channel-section mt-2">
                                 <div class="channel-section-title" id="mqtt_output_title">
-                                    <i class="fas fa-arrow-up"></i> Outputs
+                                    <i class="fas fa-arrow-up"></i> Output Channels (1-8)
                                 </div>
                                 <div id="mqtt_output_bits" class="channel-bits">
-                                    <div class="text-muted small">Loading...</div>
-                                </div>
-                            </div>
-                            
-                            <!-- Input Channels -->
-                            <div class="channel-section mt-2">
-                                <div class="channel-section-title" id="mqtt_input_title">
-                                    <i class="fas fa-arrow-down"></i> Inputs
-                                </div>
-                                <div id="mqtt_input_bits" class="channel-bits">
                                     <div class="text-muted small">Loading...</div>
                                 </div>
                             </div>
@@ -497,22 +466,12 @@ require '_assets/includes/head-include.php';
                             </div>
                             <div id="dds_details" class="small text-muted">Loading...</div>
                             
-                            <!-- Output Channels -->
+                            <!-- Output Channels 1-8 -->
                             <div class="channel-section mt-2">
                                 <div class="channel-section-title" id="dds_output_title">
-                                    <i class="fas fa-arrow-up"></i> Outputs
+                                    <i class="fas fa-arrow-up"></i> Output Channels (1-8)
                                 </div>
                                 <div id="dds_output_bits" class="channel-bits">
-                                    <div class="text-muted small">Loading...</div>
-                                </div>
-                            </div>
-                            
-                            <!-- Input Channels -->
-                            <div class="channel-section mt-2">
-                                <div class="channel-section-title" id="dds_input_title">
-                                    <i class="fas fa-arrow-down"></i> Inputs
-                                </div>
-                                <div id="dds_input_bits" class="channel-bits">
                                     <div class="text-muted small">Loading...</div>
                                 </div>
                             </div>
@@ -536,7 +495,7 @@ const monitorSettings = {
 let lastUpdateTime = null;
 let pollingInterval = null;
 
-function updateBitmaskSection(containerId, configuredChannels, bitmask, isOutput, isMonitored) {
+function updateBitmaskSection(containerId, configuredChannels, bitmask, isMonitored) {
     const container = document.getElementById(containerId);
     if (!container) return;
     
@@ -565,16 +524,8 @@ function updateBitmaskSection(containerId, configuredChannels, bitmask, isOutput
     
     for (const channel of sortedChannels) {
         const channelId = channel - 1;
-        let isConnected = false;
-        
-        if (isOutput) {
-            // Output bits are in positions 12-23
-            isConnected = (bitmask >> (channelId + 12)) & 1;
-        } else {
-            // Input bits are in positions 0-11
-            isConnected = (bitmask >> channelId) & 1;
-        }
-        
+        // Output bits are in positions 0-7 (for channels 0-7)
+        const isConnected = (bitmask >> channelId) & 1;
         const statusClass = isConnected ? 'bit-connected' : 'bit-disconnected';
         html += `<div class="bit ${statusClass}">CH${channel}</div>`;
     }
@@ -598,14 +549,9 @@ function updateProtocolMonitorUI(protocol, isMonitored) {
     
     // Update titles style
     const outputTitle = document.getElementById(`${protocol}_output_title`);
-    const inputTitle = document.getElementById(`${protocol}_input_title`);
     if (outputTitle) {
         if (!isMonitored) outputTitle.classList.add('disabled-text');
         else outputTitle.classList.remove('disabled-text');
-    }
-    if (inputTitle) {
-        if (!isMonitored) inputTitle.classList.add('disabled-text');
-        else inputTitle.classList.remove('disabled-text');
     }
     
     // Update the protocol display immediately
@@ -622,8 +568,7 @@ function updateProtocolMonitorUI(protocol, isMonitored) {
         if (detailsDiv) detailsDiv.innerHTML = `<span class="text-muted">Monitoring disabled</span>`;
         
         // Show disabled channel boxes
-        updateBitmaskSection(`${protocol}_output_bits`, [], 0, true, false);
-        updateBitmaskSection(`${protocol}_input_bits`, [], 0, false, false);
+        updateBitmaskSection(`${protocol}_output_bits`, [], 0, false);
     } else {
         if (statusDiv) {
             statusDiv.classList.remove('status-disabled');
@@ -648,9 +593,8 @@ function updateProtocolWithMonitoring(protocol, protocolData) {
         indicatorDiv.innerHTML = ``;
         detailsDiv.innerHTML = `<span class="text-muted">Monitoring disabled</span>`;
         
-        // Show disabled state for all sections
-        updateBitmaskSection(`${protocol}_output_bits`, [], 0, true, false);
-        updateBitmaskSection(`${protocol}_input_bits`, [], 0, false, false);
+        // Show disabled state for output sections
+        updateBitmaskSection(`${protocol}_output_bits`, [], 0, false);
         return;
     }
     
@@ -661,42 +605,26 @@ function updateProtocolWithMonitoring(protocol, protocolData) {
         indicatorDiv.innerHTML = ``;
         detailsDiv.innerHTML = `<span class="text-warning">Waiting for data...</span>`;
         
-        // Clear the bit sections
-        updateBitmaskSection(`${protocol}_output_bits`, [], 0, true, isMonitored);
-        updateBitmaskSection(`${protocol}_input_bits`, [], 0, false, isMonitored);
+        // Clear the output sections
+        updateBitmaskSection(`${protocol}_output_bits`, [], 0, isMonitored);
         return;
     }
     
     // Extract data safely
     const bitmask = protocolData.bitmask !== undefined ? protocolData.bitmask : 0;
+    const isProtocolConnected = protocolData.connected === true;
     
-    // Get output channels - handle if outputs object exists
+    // Get output channels (1-8 only)
     let outputChannels = [];
     if (protocolData.outputs && protocolData.outputs.configured_channels) {
-        outputChannels = protocolData.outputs.configured_channels;
-    } else if (protocolData.configured_channels) {
-        outputChannels = protocolData.configured_channels;
+        outputChannels = protocolData.outputs.configured_channels.filter(ch => ch >= 1 && ch <= 8);
     }
     
-    // Get input channels
-    let inputChannels = [];
-    if (protocolData.inputs && protocolData.inputs.configured_channels) {
-        inputChannels = protocolData.inputs.configured_channels;
-    }
-    
-    const totalConfigured = outputChannels.length + inputChannels.length;
+    const totalConfigured = outputChannels.length;
     let connectedCount = 0;
     
-    // Count connected outputs (bits 12-23)
+    // Count connected outputs (bits 12-19 for channels 0-7)
     for (const channel of outputChannels) {
-        const channelId = channel - 1;
-        if ((bitmask >> (channelId + 12)) & 1) {
-            connectedCount++;
-        }
-    }
-    
-    // Count connected inputs (bits 0-11)
-    for (const channel of inputChannels) {
         const channelId = channel - 1;
         if ((bitmask >> channelId) & 1) {
             connectedCount++;
@@ -706,28 +634,51 @@ function updateProtocolWithMonitoring(protocol, protocolData) {
     // Remove existing classes
     statusDiv.classList.remove('status-connected', 'status-disconnected', 'status-error', 'status-disabled');
     
-    // Determine status message
-    if (totalConfigured === 0) {
-        statusDiv.classList.add('status-error');
-        indicatorDiv.innerHTML = ``;
-        detailsDiv.innerHTML = `<span class="text-warning">No channels configured for ${protocol.toUpperCase()}</span>`;
-    } else if (connectedCount === totalConfigured) {
-        statusDiv.classList.add('status-connected');
-        indicatorDiv.innerHTML = ``;
-        detailsDiv.innerHTML = `<span class="text-success">✓ All connected (${connectedCount}/${totalConfigured})</span>`;
-    } else if (connectedCount > 0) {
-        statusDiv.classList.add('status-disconnected');
-        indicatorDiv.innerHTML = ``;
-        detailsDiv.innerHTML = `<span class="text-warning">⚠ Partial connection (${connectedCount}/${totalConfigured})</span>`;
+    // Build the details HTML based on protocol type
+    let detailsHtml = '';
+    
+    if (protocol === 'mqtt') {
+        // For MQTT: Show broker connection status first
+        if (isProtocolConnected) {
+            statusDiv.classList.add('status-connected');
+            detailsHtml = `<div class="mb-1"><strong class="text-success">✓ MQTT Subscriber Connected to Broker</strong></div>`;
+        } else {
+            statusDiv.classList.add('status-disconnected');
+            detailsHtml = `<div class="mb-1"><strong class="text-danger">✗ MQTT Subscriber NOT Connected to Broker</strong></div>`;
+        }
+        
+        // Then show output channel status
+        if (totalConfigured === 0) {
+            detailsHtml += `<div class="small text-warning mt-1">⚠ No output channels configured for MQTT</div>`;
+        } else if (connectedCount === totalConfigured) {
+            detailsHtml += `<div class="small text-success mt-1">✓ All ${totalConfigured} output channel(s) active</div>`;
+        } else if (connectedCount > 0) {
+            detailsHtml += `<div class="small text-warning mt-1">⚠ ${connectedCount}/${totalConfigured} output channels active</div>`;
+        } else {
+            detailsHtml += `<div class="small text-danger mt-1">✗ No output channels active (0/${totalConfigured})</div>`;
+        }
     } else {
-        statusDiv.classList.add('status-disconnected');
-        indicatorDiv.innerHTML = ``;
-        detailsDiv.innerHTML = `<span class="text-danger">✗ No connections (0/${totalConfigured})</span>`;
+        // For TCP/TLS and DDS: Only show output channel status
+        if (totalConfigured === 0) {
+            statusDiv.classList.add('status-error');
+            detailsHtml = `<span class="text-warning">No output channels configured for ${protocol.toUpperCase()}</span>`;
+        } else if (connectedCount === totalConfigured) {
+            statusDiv.classList.add('status-connected');
+            detailsHtml = `<span class="text-success">✓ All ${totalConfigured} output channel(s) connected</span>`;
+        } else if (connectedCount > 0) {
+            statusDiv.classList.add('status-disconnected');
+            detailsHtml = `<span class="text-warning">⚠ Partial connection (${connectedCount}/${totalConfigured})</span>`;
+        } else {
+            statusDiv.classList.add('status-disconnected');
+            detailsHtml = `<span class="text-danger">✗ No connections (0/${totalConfigured})</span>`;
+        }
     }
     
-    // Update output and input bit sections
-    updateBitmaskSection(`${protocol}_output_bits`, outputChannels, bitmask, true, isMonitored);
-    updateBitmaskSection(`${protocol}_input_bits`, inputChannels, bitmask, false, isMonitored);
+    detailsDiv.innerHTML = detailsHtml;
+    indicatorDiv.innerHTML = ``;
+    
+    // Update output bit sections
+    updateBitmaskSection(`${protocol}_output_bits`, outputChannels, bitmask, isMonitored);
 }
 
 function updateAlarmStatus(alarm) {
@@ -860,21 +811,13 @@ function showError() {
             }
         }
         
-        // Show disabled or error in bit sections
+        // Show disabled or error in output sections
         const outputBits = document.getElementById(`${protocol}_output_bits`);
-        const inputBits = document.getElementById(`${protocol}_input_bits`);
         if (outputBits) {
             if (!isMonitored) {
                 outputBits.innerHTML = '<span class="text-muted small">Monitoring disabled</span>';
             } else {
                 outputBits.innerHTML = '<div class="text-muted small">Connection error</div>';
-            }
-        }
-        if (inputBits) {
-            if (!isMonitored) {
-                inputBits.innerHTML = '<span class="text-muted small">Monitoring disabled</span>';
-            } else {
-                inputBits.innerHTML = '<div class="text-muted small">Connection error</div>';
             }
         }
     });

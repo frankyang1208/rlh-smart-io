@@ -150,7 +150,7 @@ CREATE TABLE `connection_status` (
 LOCK TABLES `connection_status` WRITE;
 /*!40000 ALTER TABLE `connection_status` DISABLE KEYS */;
 INSERT INTO `connection_status` VALUES
-(1,0,0,0,0,'2026-05-04 23:58:21');
+(1,0,0,0,0,'2026-05-19 20:44:58');
 /*!40000 ALTER TABLE `connection_status` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -213,7 +213,7 @@ CREATE TABLE `dds_config` (
 LOCK TABLES `dds_config` WRITE;
 /*!40000 ALTER TABLE `dds_config` DISABLE KEYS */;
 INSERT INTO `dds_config` VALUES
-(1,0,42,'device/relay/1/state123','int','RELIABLE','TRANSIENT_LOCAL',100,'Publisher','Subscriber','1237',1,'RTPS_SECURE',0);
+(1,0,42,'device/relay/1/state','int','RELIABLE','TRANSIENT_LOCAL',100,'Publisher1','Subscriber456','1237',1,'RTPS_UDP',0);
 /*!40000 ALTER TABLE `dds_config` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -237,6 +237,7 @@ CREATE TABLE `dds_publisher_status` (
   `messages_received` int(11) DEFAULT 0,
   `last_port_status_bin` varchar(32) DEFAULT NULL,
   `last_mapping_mask_bin` varchar(32) DEFAULT NULL,
+  `channel_count` int(11) DEFAULT 0,
   PRIMARY KEY (`id`),
   UNIQUE KEY `publisher_name` (`publisher_name`),
   KEY `idx_status` (`status`),
@@ -357,7 +358,7 @@ CREATE TABLE `email_content` (
   `email_subject` varchar(160) DEFAULT NULL,
   `body` varchar(900) DEFAULT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=MyISAM AUTO_INCREMENT=28 DEFAULT CHARSET=utf8mb3;
+) ENGINE=MyISAM AUTO_INCREMENT=143 DEFAULT CHARSET=utf8mb3;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -366,6 +367,37 @@ CREATE TABLE `email_content` (
 
 LOCK TABLES `email_content` WRITE;
 /*!40000 ALTER TABLE `email_content` DISABLE KEYS */;
+INSERT INTO `email_content` VALUES
+(118,NULL,'2026-05-19 18:49:59','Output Connection Issue Detected','Output connection issues detected on the following channels:\n\nCH1, 2\nPlease check the network connection for these channels.\n\nRLH Industries Smart Relay Device'),
+(119,NULL,'2026-05-19 18:54:25','Output Connection Issue Detected','Output connection issues detected on the following channels:\n\nCH1, 2\nPlease check the network connection for these channels.\n\nRLH Industries Smart Relay Device'),
+(115,NULL,'2026-05-19 18:29:56','Output Connection Issue Detected','Output connection issues detected on the following channels:\n\nCH1\nPlease check the network connection for these channels.\n\nRLH Industries Smart Relay Device'),
+(142,NULL,'2026-05-19 20:44:58','Output Connection Issue Detected','Output connection issues detected on the following channels:\n\nCH1\nPlease check the network connection for these channels.\n\nRLH Industries Smart Relay Device'),
+(113,NULL,'2026-05-19 18:26:59','All Output Connections Restored','All output connections have been restored.\n\nRLH Industries Smart Relay Device'),
+(114,NULL,'2026-05-19 18:29:44','Output Connection Issue Detected','Output connection issues detected on the following channels:\n\nCH1\nPlease check the network connection for these channels.\n\nRLH Industries Smart Relay Device'),
+(141,NULL,'2026-05-19 20:43:57','All Output Connections Restored','All output connections have been restored.\n\nRLH Industries Smart Relay Device'),
+(134,NULL,'2026-05-19 20:21:05','Output Connection Issue Detected','Output connection issues detected on the following channels:\n\nCH1, 2\nPlease check the network connection for these channels.\n\nRLH Industries Smart Relay Device'),
+(140,NULL,'2026-05-19 20:41:58','Output Connection Issue Detected','Output connection issues detected on the following channels:\n\nCH1\nPlease check the network connection for these channels.\n\nRLH Industries Smart Relay Device'),
+(133,NULL,'2026-05-19 20:19:37','Output Connection Issue Detected','Output connection issues detected on the following channels:\n\nCH1\nPlease check the network connection for these channels.\n\nRLH Industries Smart Relay Device'),
+(121,NULL,'2026-05-19 18:55:57','Output Connection Issue Detected','Output connection issues detected on the following channels:\n\nCH1, 2\nPlease check the network connection for these channels.\n\nRLH Industries Smart Relay Device'),
+(120,NULL,'2026-05-19 18:55:46','Output Connection Issue Detected','Output connection issues detected on the following channels:\n\nCH2\nPlease check the network connection for these channels.\n\nRLH Industries Smart Relay Device'),
+(123,NULL,'2026-05-19 19:03:39','Output Connection Issue Detected','Output connection issues detected on the following channels:\n\nCH1, 2\nPlease check the network connection for these channels.\n\nRLH Industries Smart Relay Device'),
+(122,NULL,'2026-05-19 19:03:24','Output Connection Issue Detected','Output connection issues detected on the following channels:\n\nCH1, 2\nPlease check the network connection for these channels.\n\nRLH Industries Smart Relay Device'),
+(125,NULL,'2026-05-19 19:08:40','Output Connection Issue Detected','Output connection issues detected on the following channels:\n\nCH1, 2\nPlease check the network connection for these channels.\n\nRLH Industries Smart Relay Device'),
+(124,NULL,'2026-05-19 19:06:40','Output Connection Issue Detected','Output connection issues detected on the following channels:\n\nCH1, 2\nPlease check the network connection for these channels.\n\nRLH Industries Smart Relay Device'),
+(127,NULL,'2026-05-19 19:39:37','Output Connection Issue Detected','Output connection issues detected on the following channels:\n\nCH2\nPlease check the network connection for these channels.\n\nRLH Industries Smart Relay Device'),
+(132,NULL,'2026-05-19 20:19:22','Output Connection Issue Detected','Output connection issues detected on the following channels:\n\nCH1\nPlease check the network connection for these channels.\n\nRLH Industries Smart Relay Device'),
+(126,NULL,'2026-05-19 19:20:37','Output Connection Issue Detected','Output connection issues detected on the following channels:\n\nCH1, 2\nPlease check the network connection for these channels.\n\nRLH Industries Smart Relay Device'),
+(129,NULL,'2026-05-19 20:15:48','Output Connection Issue Detected','Output connection issues detected on the following channels:\n\nCH1, 2\nPlease check the network connection for these channels.\n\nRLH Industries Smart Relay Device'),
+(128,NULL,'2026-05-19 19:40:35','Output Connection Issue Detected','Output connection issues detected on the following channels:\n\nCH1, 2\nPlease check the network connection for these channels.\n\nRLH Industries Smart Relay Device'),
+(131,NULL,'2026-05-19 20:17:33','Output Connection Issue Detected','Output connection issues detected on the following channels:\n\nCH1\nPlease check the network connection for these channels.\n\nRLH Industries Smart Relay Device'),
+(130,NULL,'2026-05-19 20:16:59','Output Connection Issue Detected','Output connection issues detected on the following channels:\n\nCH1\nPlease check the network connection for these channels.\n\nRLH Industries Smart Relay Device'),
+(139,NULL,'2026-05-19 20:40:06','Output Connection Issue Detected','Output connection issues detected on the following channels:\n\nCH1\nPlease check the network connection for these channels.\n\nRLH Industries Smart Relay Device'),
+(138,NULL,'2026-05-19 20:39:51','Output Connection Issue Detected','Output connection issues detected on the following channels:\n\nCH1\nPlease check the network connection for these channels.\n\nRLH Industries Smart Relay Device'),
+(137,NULL,'2026-05-19 20:39:17','Output Connection Issue Detected','Output connection issues detected on the following channels:\n\nCH1\nPlease check the network connection for these channels.\n\nRLH Industries Smart Relay Device'),
+(136,NULL,'2026-05-19 20:38:22','Output Connection Issue Detected','Output connection issues detected on the following channels:\n\nCH1\nPlease check the network connection for these channels.\n\nRLH Industries Smart Relay Device'),
+(135,NULL,'2026-05-19 20:35:48','Output Connection Issue Detected','Output connection issues detected on the following channels:\n\nCH1\nPlease check the network connection for these channels.\n\nRLH Industries Smart Relay Device'),
+(116,NULL,'2026-05-19 18:45:18','Output Connection Issue Detected','Output connection issues detected on the following channels:\n\nCH1\nPlease check the network connection for these channels.\n\nRLH Industries Smart Relay Device'),
+(117,NULL,'2026-05-19 18:45:42','Output Connection Issue Detected','Output connection issues detected on the following channels:\n\nCH1, 2\nPlease check the network connection for these channels.\n\nRLH Industries Smart Relay Device');
 /*!40000 ALTER TABLE `email_content` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -381,7 +413,7 @@ CREATE TABLE `event_log` (
   `date_time` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
   `log_text` text NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=MyISAM AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb3;
+) ENGINE=MyISAM AUTO_INCREMENT=34 DEFAULT CHARSET=utf8mb3;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -391,7 +423,39 @@ CREATE TABLE `event_log` (
 LOCK TABLES `event_log` WRITE;
 /*!40000 ALTER TABLE `event_log` DISABLE KEYS */;
 INSERT INTO `event_log` VALUES
-(1,'2026-05-08 22:02:48','System: The event log was cleared');
+(1,'2026-05-19 20:46:28','System: The event log was cleared'),
+(2,'2026-05-19 20:46:28','Output 1 disconnected (retain=0) - State cleared'),
+(3,'2026-05-19 20:46:28','Output 2 disconnected (retain=0) - State cleared'),
+(4,'2026-05-19 20:46:28','Output 3 disconnected (retain=0) - State cleared'),
+(5,'2026-05-19 20:46:28','Output 4 disconnected (retain=0) - State cleared'),
+(6,'2026-05-19 20:46:28','Output 5 disconnected (retain=0) - State cleared'),
+(7,'2026-05-19 20:46:28','Output 6 disconnected (retain=0) - State cleared'),
+(8,'2026-05-19 20:46:28','Output 7 disconnected (retain=0) - State cleared'),
+(9,'2026-05-19 20:46:28','Output 8 disconnected (retain=0) - State cleared'),
+(10,'2026-05-19 20:46:31','Output 1 disconnected (retain=0) - State cleared'),
+(11,'2026-05-19 20:46:31','Output 2 disconnected (retain=0) - State cleared'),
+(12,'2026-05-19 20:46:31','Output 3 disconnected (retain=0) - State cleared'),
+(13,'2026-05-19 20:46:31','Output 4 disconnected (retain=0) - State cleared'),
+(14,'2026-05-19 20:46:31','Output 5 disconnected (retain=0) - State cleared'),
+(15,'2026-05-19 20:46:31','Output 6 disconnected (retain=0) - State cleared'),
+(16,'2026-05-19 20:46:31','Output 7 disconnected (retain=0) - State cleared'),
+(17,'2026-05-19 20:46:31','Output 8 disconnected (retain=0) - State cleared'),
+(18,'2026-05-19 20:46:33','Output 1 disconnected (retain=0) - State cleared'),
+(19,'2026-05-19 20:46:33','Output 2 disconnected (retain=0) - State cleared'),
+(20,'2026-05-19 20:46:33','Output 3 disconnected (retain=0) - State cleared'),
+(21,'2026-05-19 20:46:33','Output 4 disconnected (retain=0) - State cleared'),
+(22,'2026-05-19 20:46:33','Output 5 disconnected (retain=0) - State cleared'),
+(23,'2026-05-19 20:46:33','Output 6 disconnected (retain=0) - State cleared'),
+(24,'2026-05-19 20:46:33','Output 7 disconnected (retain=0) - State cleared'),
+(25,'2026-05-19 20:46:33','Output 8 disconnected (retain=0) - State cleared'),
+(26,'2026-05-19 20:46:35','Output 1 disconnected (retain=0) - State cleared'),
+(27,'2026-05-19 20:46:35','Output 2 disconnected (retain=0) - State cleared'),
+(28,'2026-05-19 20:46:35','Output 3 disconnected (retain=0) - State cleared'),
+(29,'2026-05-19 20:46:35','Output 4 disconnected (retain=0) - State cleared'),
+(30,'2026-05-19 20:46:35','Output 5 disconnected (retain=0) - State cleared'),
+(31,'2026-05-19 20:46:35','Output 6 disconnected (retain=0) - State cleared'),
+(32,'2026-05-19 20:46:35','Output 7 disconnected (retain=0) - State cleared'),
+(33,'2026-05-19 20:46:35','Output 8 disconnected (retain=0) - State cleared');
 /*!40000 ALTER TABLE `event_log` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -518,7 +582,7 @@ CREATE TABLE `login_failures` (
 LOCK TABLES `login_failures` WRITE;
 /*!40000 ALTER TABLE `login_failures` DISABLE KEYS */;
 INSERT INTO `login_failures` VALUES
-(1,0,'2026-05-08 14:02:44');
+(1,0,'2026-05-19 12:39:02');
 /*!40000 ALTER TABLE `login_failures` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -670,6 +734,7 @@ CREATE TABLE `mqtt_publisher_status` (
   `messages_received` int(11) DEFAULT 0,
   `last_port_status_bin` varchar(32) DEFAULT NULL,
   `last_mapping_mask_bin` varchar(32) DEFAULT NULL,
+  `channel_count` int(11) DEFAULT 0,
   PRIMARY KEY (`id`),
   UNIQUE KEY `publisher_name` (`publisher_name`),
   KEY `idx_status` (`status`),
@@ -717,7 +782,7 @@ CREATE TABLE `mqtt_sub_conf` (
 LOCK TABLES `mqtt_sub_conf` WRITE;
 /*!40000 ALTER TABLE `mqtt_sub_conf` DISABLE KEYS */;
 INSERT INTO `mqtt_sub_conf` VALUES
-(0,NULL,1883,NULL,0,NULL,NULL,0,0,'input/status',0,1);
+(0,NULL,8883,'subscriber_1',1,NULL,NULL,1,0,'input/status',0,1);
 /*!40000 ALTER TABLE `mqtt_sub_conf` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -828,14 +893,14 @@ CREATE TABLE `output` (
 LOCK TABLES `output` WRITE;
 /*!40000 ALTER TABLE `output` DISABLE KEYS */;
 INSERT INTO `output` VALUES
-(0,0,0,0,'relay_1_name','intervalId = setInterval(refreshAllStatus, interval);',0,0,'2026-05-08 17:47:44',0,1,''),
-(1,0,0,0,'','',0,0,'2026-05-08 17:47:53',1,1,'192.168.1.204'),
-(2,0,0,0,'','',0,0,'2026-05-08 17:48:00',2,1,'192.168.1.204'),
-(3,0,0,7,'','',0,0,'2026-05-02 05:55:20',3,1,'192.168.1.204'),
-(4,0,0,7,'','',0,0,'2026-05-01 03:01:25',4,1,''),
-(5,0,0,7,'','',0,0,'2026-05-01 03:01:25',5,1,''),
-(6,0,0,7,'','',0,0,'2026-05-01 03:01:25',6,1,'0.0.0.0'),
-(7,0,0,7,'','',0,0,'2026-05-01 03:01:25',7,1,'0.0.0.0'),
+(0,0,0,7,'relay_1_name','intervalId = setInterval(refreshAllStatus, interval);',0,0,'2026-05-19 20:43:46',0,1,'0.0.0.0'),
+(1,0,0,7,'','',0,0,'2026-05-19 20:44:58',1,1,'0.0.0.0'),
+(2,0,0,7,'','',0,0,'2026-05-19 20:44:06',2,1,'0.0.0.0'),
+(3,0,0,7,'','',0,0,'2026-05-19 20:44:16',3,1,'0.0.0.0'),
+(4,0,0,7,'','',0,0,'2026-05-19 20:44:26',4,1,'0.0.0.0'),
+(5,0,0,7,'','',0,0,'2026-05-19 20:44:36',5,1,'0.0.0.0'),
+(6,0,0,7,'','',0,0,'2026-05-18 20:40:12',6,1,'0.0.0.0'),
+(7,0,0,7,'','',0,0,'2026-05-19 20:44:58',7,1,'0.0.0.0'),
 (8,0,0,7,'','',0,0,'2026-05-01 03:01:25',8,1,'0.0.0.0'),
 (9,0,0,7,'','',0,0,'2026-05-01 03:01:25',9,1,'0.0.0.0'),
 (10,0,0,7,'','',0,0,'2026-05-01 03:01:25',10,1,'0.0.0.0'),
@@ -973,7 +1038,7 @@ CREATE TABLE `pair_o` (
 LOCK TABLES `pair_o` WRITE;
 /*!40000 ALTER TABLE `pair_o` DISABLE KEYS */;
 INSERT INTO `pair_o` VALUES
-(1,1,'192.168.1.251',6402,1,0,0);
+(0,1,'192.168.1.251',6402,0,0,0);
 /*!40000 ALTER TABLE `pair_o` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -1040,7 +1105,7 @@ CREATE TABLE `server_listen_ips` (
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   PRIMARY KEY (`id`),
   UNIQUE KEY `uniq_ip_address` (`ip_address`)
-) ENGINE=MyISAM AUTO_INCREMENT=10 DEFAULT CHARSET=latin1;
+) ENGINE=MyISAM AUTO_INCREMENT=12 DEFAULT CHARSET=latin1;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1050,8 +1115,7 @@ CREATE TABLE `server_listen_ips` (
 LOCK TABLES `server_listen_ips` WRITE;
 /*!40000 ALTER TABLE `server_listen_ips` DISABLE KEYS */;
 INSERT INTO `server_listen_ips` VALUES
-(8,'192.168.1.203','2026-05-08 18:11:48'),
-(9,'192.168.1.205','2026-05-08 18:11:52');
+(11,'0.0.0.0','2026-05-15 16:39:16');
 /*!40000 ALTER TABLE `server_listen_ips` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -1215,7 +1279,7 @@ CREATE TABLE `system_alarm_config` (
 LOCK TABLES `system_alarm_config` WRITE;
 /*!40000 ALTER TABLE `system_alarm_config` DISABLE KEYS */;
 INSERT INTO `system_alarm_config` VALUES
-(1,0,0,0,0,NULL,0,0,5,'2026-05-05 23:56:51');
+(1,0,0,0,0,NULL,0,0,5,'2026-05-19 20:45:56');
 /*!40000 ALTER TABLE `system_alarm_config` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -1244,8 +1308,43 @@ CREATE TABLE `system_alarm_status` (
 LOCK TABLES `system_alarm_status` WRITE;
 /*!40000 ALTER TABLE `system_alarm_status` DISABLE KEYS */;
 INSERT INTO `system_alarm_status` VALUES
-(1,0,'',NULL,NULL,NULL);
+(1,0,'CH1,CH2,CH3,CH4,CH5,CH6,CH7,CH8','2026-05-19 12:44:58','2026-05-19 12:46:35',NULL);
 /*!40000 ALTER TABLE `system_alarm_status` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `tcp_connector_status`
+--
+
+DROP TABLE IF EXISTS `tcp_connector_status`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `tcp_connector_status` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `connector_ip` varchar(45) NOT NULL,
+  `connector_port` int(11) NOT NULL,
+  `role` enum('server','client') NOT NULL,
+  `connection_type` enum('TCP','TLS') NOT NULL,
+  `status` enum('online','offline','stale','connecting','failed') DEFAULT 'offline',
+  `first_seen` datetime NOT NULL,
+  `last_seen` datetime NOT NULL,
+  `last_status_bin` varchar(32) DEFAULT NULL,
+  `last_mapping_mask_bin` varchar(32) DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `unique_connector` (`connector_ip`,`connector_port`,`role`),
+  KEY `idx_status` (`status`),
+  KEY `idx_last_seen` (`last_seen`),
+  KEY `idx_role` (`role`)
+) ENGINE=MyISAM AUTO_INCREMENT=89 DEFAULT CHARSET=latin1;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `tcp_connector_status`
+--
+
+LOCK TABLES `tcp_connector_status` WRITE;
+/*!40000 ALTER TABLE `tcp_connector_status` DISABLE KEYS */;
+/*!40000 ALTER TABLE `tcp_connector_status` ENABLE KEYS */;
 UNLOCK TABLES;
 
 --
@@ -1527,4 +1626,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-05-08 15:03:17
+-- Dump completed on 2026-05-19 13:47:01

@@ -718,21 +718,16 @@ $checked8 = ($enable_off == 1) ? 'checked="checked"' : '';
             if (protocolSelect && inputDeviceLabel && inputDeviceHelp && inputDeviceValue && inputDeviceContainer) {
                 const selectedValue = protocolSelect.value;
                 
-                // Hide the container if TCP is selected, show for MQTT or DDS
-                if (selectedValue === 'tcp') {
-                    inputDeviceContainer.style.display = 'none';
+                inputDeviceContainer.style.display = 'flex';
+                
+                if (selectedValue === 'dds') {
+                    inputDeviceLabel.textContent = 'Input Participant Name:';
+                    inputDeviceHelp.textContent = 'Enter the DDS participant name of the target input device. Leave blank to match any device.';
+                    inputDeviceValue.placeholder = 'Enter participant name (e.g., InputParticipant1)';
                 } else {
-                    inputDeviceContainer.style.display = 'flex';
-                    
-                    if (selectedValue === 'dds') {
-                        inputDeviceLabel.textContent = 'Input Participant Name:';
-                        inputDeviceHelp.textContent = 'Enter the DDS participant name of the target input device. Leave blank to match any device.';
-                        inputDeviceValue.placeholder = 'Enter participant name (e.g., InputParticipant1)';
-                    } else if (selectedValue === 'mqtt') {
-                        inputDeviceLabel.textContent = 'Input Device IP Address:';
-                        inputDeviceHelp.textContent = 'Enter the IP address of the target input device. Leave blank or set to 0.0.0.0 to match any device.';
-                        inputDeviceValue.placeholder = '';
-                    }
+                    inputDeviceLabel.textContent = 'Input Device IP Address:';
+                    inputDeviceHelp.textContent = 'Enter the IP address of the target input device. Leave blank or set to 0.0.0.0 to match any device.';
+                    inputDeviceValue.placeholder = '';
                 }
             }
         }

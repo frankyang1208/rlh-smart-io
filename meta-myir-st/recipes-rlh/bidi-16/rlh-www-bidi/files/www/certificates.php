@@ -117,6 +117,45 @@ if ($_SESSION['id'] == 2) { // user is the guest and can only view the overview 
             xhr.send(formData);
             return false; // Prevent form from submitting the default way
         }
+        
+        // Function to show/hide MQTT note in Generate section
+        function checkMqttGenerate() {
+            var mqttGenerate = document.getElementById('mqtt');
+            var brokerGenerate = document.getElementById('broker');
+            var mqttNoteGenerate = document.getElementById('mqttNoteGenerate');
+            
+            if ((mqttGenerate && mqttGenerate.checked) || (brokerGenerate && brokerGenerate.checked)) {
+                mqttNoteGenerate.style.display = 'block';
+            } else {
+                mqttNoteGenerate.style.display = 'none';
+            }
+        }
+        
+        // Function to show/hide MQTT note in Upload section
+        function checkMqttUpload() {
+            var mqttUpload = document.getElementById('mqtt1');
+            var brokerUpload = document.getElementById('broker1');
+            var mqttNoteUpload = document.getElementById('mqttNoteUpload');
+            
+            if ((mqttUpload && mqttUpload.checked) || (brokerUpload && brokerUpload.checked)) {
+                mqttNoteUpload.style.display = 'block';
+            } else {
+                mqttNoteUpload.style.display = 'none';
+            }
+        }
+        
+        // Function to show/hide MQTT note in Delete section
+        function checkMqttDelete() {
+            var mqttDelete = document.getElementById('mqtt2');
+            var brokerDelete = document.getElementById('broker2');
+            var mqttNoteDelete = document.getElementById('mqttNoteDelete');
+            
+            if ((mqttDelete && mqttDelete.checked) || (brokerDelete && brokerDelete.checked)) {
+                mqttNoteDelete.style.display = 'block';
+            } else {
+                mqttNoteDelete.style.display = 'none';
+            }
+        }
     </script>    
         
     <script>
@@ -132,6 +171,27 @@ if ($_SESSION['id'] == 2) { // user is the guest and can only view the overview 
                     fileList.appendChild(fileItem);
                 });
             });
+            
+            // Generate section event listeners
+            var mqttGenerate = document.getElementById('mqtt');
+            var brokerGenerate = document.getElementById('broker');
+            if (mqttGenerate) mqttGenerate.addEventListener('change', checkMqttGenerate);
+            if (brokerGenerate) brokerGenerate.addEventListener('change', checkMqttGenerate);
+            checkMqttGenerate();
+            
+            // Upload section event listeners
+            var mqttUpload = document.getElementById('mqtt1');
+            var brokerUpload = document.getElementById('broker1');
+            if (mqttUpload) mqttUpload.addEventListener('change', checkMqttUpload);
+            if (brokerUpload) brokerUpload.addEventListener('change', checkMqttUpload);
+            checkMqttUpload();
+            
+            // Delete section event listeners
+            var mqttDelete = document.getElementById('mqtt2');
+            var brokerDelete = document.getElementById('broker2');
+            if (mqttDelete) mqttDelete.addEventListener('change', checkMqttDelete);
+            if (brokerDelete) brokerDelete.addEventListener('change', checkMqttDelete);
+            checkMqttDelete();
         });
     </script>
         
@@ -324,15 +384,16 @@ $dds_subscriber_presence = checkCertificates(
                                 DDS Publisher & Subscriber
                             </label>
                         </div>
-                        <!--
-                        <div class="col-sm-10">
-                            <input type="checkbox" id="dds_sub" name="dds_sub" >
-                            <label class="form-check-label" for="dds_sub">
-                                DDS Subscriber
-                            </label>
-                        </div>
-                        -->
                         <br>
+                        <!-- MQTT Note for Generate section -->
+                        <div id="mqttNoteGenerate" class="alert alert-info alert-dismissible" style="max-width: 800px; display: none;">
+                            <strong><i class="fas fa-info-circle"></i> MQTT Note:</strong> 
+                            The MQTT Publisher/Subscriber (ca.crt) and MQTT Broker (ca.crt) share the same CA certificate file. 
+                            Generating the CA certificate for one will update it for both services.
+                            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                <span aria-hidden="true">×</span>
+                            </button>
+                        </div>
                         <div class="alert alert-warning alert-dismissible " style="max-width: 800px;">
                             Generate a new set of self-signed certificates and will replace the previous ones, it will take a few seconds.
                             <button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">×</span></button>
@@ -394,22 +455,22 @@ $dds_subscriber_presence = checkCertificates(
                             </label>
                         </div>
                         <!-- DDS Upload options -->
-                        
                         <div class="col-sm-10">
                             <input type="checkbox" id="dds_pub1" name="dds_pub1">
                             <label class="form-check-label" for="dds_pub1">
                                 DDS Publisher & Subscriber
                             </label>
                         </div>
-                        <!--
-                        <div class="col-sm-10">
-                            <input type="checkbox" id="dds_sub1" name="dds_sub1">
-                            <label class="form-check-label" for="dds_sub1">
-                                DDS Subscriber
-                            </label>
-                        </div>
-                        -->
                         <br>
+                        <!-- MQTT Note for Upload section -->
+                        <div id="mqttNoteUpload" class="alert alert-info alert-dismissible" style="max-width: 800px; display: none;">
+                            <strong><i class="fas fa-info-circle"></i> MQTT Note:</strong> 
+                            The MQTT Publisher/Subscriber (ca.crt) and MQTT Broker (ca.crt) share the same CA certificate file. 
+                            Uploading a ca.crt to either location will affect both services.
+                            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                <span aria-hidden="true">×</span>
+                            </button>
+                        </div>
                         <div class="alert alert-warning alert-dismissible" style="max-width: 800px;">
                             <strong>Allowed file names:</strong>
                             <ul class="mb-0 mt-2">
@@ -493,15 +554,16 @@ $dds_subscriber_presence = checkCertificates(
                                 DDS Publisher & Subscriber
                             </label>
                         </div>
-                        <!--
-                        <div class="col-sm-10">
-                            <input type="checkbox" id="dds_sub2" name="dds_sub2">
-                            <label class="form-check-label" for="dds_sub2">
-                                DDS Subscriber Certificates
-                            </label>
-                        </div>
-                        -->
                         <br>
+                        <!-- MQTT Note for Delete section -->
+                        <div id="mqttNoteDelete" class="alert alert-info alert-dismissible" style="max-width: 800px; display: none;">
+                            <strong><i class="fas fa-info-circle"></i> MQTT Note:</strong> 
+                            The MQTT Publisher/Subscriber (ca.crt) and MQTT Broker (ca.crt) share the same CA certificate file. 
+                            Deleting the CA certificate for one will remove it for both services, breaking both.
+                            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                <span aria-hidden="true">×</span>
+                            </button>
+                        </div>
                     </form>
                 </div>
             </div>

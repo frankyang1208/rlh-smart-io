@@ -42,7 +42,7 @@
 #include <sys/stat.h>
 #include <ctime>
 
-#include <sys/socket.h>
+#include <sys/socket.h> 
 #include <netinet/in.h>
 #include <arpa/inet.h>
 #include <cstring>
@@ -54,6 +54,8 @@
 #include <mqtt/message.h>
 #include <mqtt/topic.h>
 
+#include <mqtt/ssl_options.h> 
+
 // MySQL C API
 #include <mysql/mysql.h>
 
@@ -64,7 +66,7 @@
 // DEBUG MACROS
 // ============================================================================
 
-//#define DEBUG
+// #define DEBUG
 
 #ifdef DEBUG
 #define dbg_printf(fmt, args...) printf(fmt, ##args)
@@ -103,14 +105,14 @@
 // ============================================================================
 
 #define MAX_OUTPUT_PORT 8
+#define MAX_INPUT_CHANNELS 32  // Support up to 32 input channels
 
 #define METHOD_MAPPING 7
 #define METHOD_MAPPING_MQTT 2
 
 // Bit position definitions for MQTT bitmask
-// Output bits: bits 23-12 (Channel 1 = bit 12, Channel 12 = bit 23)
-#define MQTT_OUTPUT_BIT_START 12   // Output channel 0 starts at bit 12
-#define MQTT_OUTPUT_BIT_END 23     // Output channel 11 ends at bit 23
+#define MQTT_OUTPUT_BIT_START 0   // Output channel 0 starts at bit 0
+#define MQTT_OUTPUT_BIT_END 7     // Output channel 7 ends at bit 7
 #define MQTT_INPUT_BIT_START 0     // Input bits start at bit 0 (preserved)
 
 const char *gpio_relays[MAX_OUTPUT_PORT] = {
@@ -118,8 +120,7 @@ const char *gpio_relays[MAX_OUTPUT_PORT] = {
     OUTPUT_5S, OUTPUT_6S, OUTPUT_7S, OUTPUT_8S};
 
 const char *gpio_leds[MAX_OUTPUT_PORT] = {
-    LED_OUT1S, LED_OUT2S, LED_OUT3S, LED_OUT4S, 
-    LED_OUT5S, LED_OUT6S, LED_OUT7S, LED_OUT8S};
+    LED_1S, LED_2S, LED_3S, LED_4S, LED_5S, LED_6S, LED_7S, LED_8S};
 
 const int MAX_RELAYS = 8;
 const int MASK_8BIT = 0xFF;
@@ -173,9 +174,20 @@ struct RelayConfig {
 RelayConfig g_relayConfig;
 uint32_t g_currentState = 0;
 
-// ============================================================================
-// BIT OPERATIONS
-// ============================================================================
+/* ============================================================
+ *  Utility Functions
+ * ============================================================ */
+
+/**
+ * @brief Check if a file exists at the specified path
+ * @param path Filesystem path to check
+ * @return true if file exists and is readable, false otherwise
+ * @note Used for TLS certificate validation
+ */
+bool file_exists(const std::string& path) {
+    std::ifstream f(path.c_str());
+    return f.good();
+}
 
 /**
  * @brief Set a specific bit in a 32-bit unsigned integer
@@ -208,25 +220,25 @@ bool is_bit_set(uint32_t number, int bit_position) {
 }
 
 /**
- * @brief Set a bit in a 32-bit value and return the new value
+ * @brief Set a bit in a 32-bit value and return the new value (supports up to 32 bits)
  * @param value Original value
- * @param bitPosition Bit position to set (0-11 for relays)
+ * @param bitPosition Bit position to set (0-31)
  * @return New value with bit set
  */
 uint32_t set_bit_int(uint32_t value, int bitPosition) {
-    if (bitPosition < 0 || bitPosition >= MAX_RELAYS) return value;
-    return (value | (1UL << bitPosition)) & MASK_24BIT;
+    if (bitPosition < 0 || bitPosition >= 32) return value;
+    return value | (1UL << bitPosition);
 }
 
 /**
- * @brief Clear a bit in a 32-bit value and return the new value
+ * @brief Clear a bit in a 32-bit value and return the new value (supports up to 32 bits)
  * @param value Original value
- * @param bitPosition Bit position to clear (0-11 for relays)
+ * @param bitPosition Bit position to clear (0-31)
  * @return New value with bit cleared
  */
 uint32_t clear_bit_int(uint32_t value, int bitPosition) {
-    if (bitPosition < 0 || bitPosition >= MAX_RELAYS) return value;
-    return (value & ~(1UL << bitPosition)) & MASK_24BIT;
+    if (bitPosition < 0 || bitPosition >= 32) return value;
+    return value & ~(1UL << bitPosition);
 }
 
 // ============================================================================
@@ -300,38 +312,53 @@ void init_gpio_states() {
 /**
  * @brief Convert integer to binary string representation
  * @param value Integer value to convert
- * @param bits Number of bits to display
+ * @param bits Number of bits to display (defaults to 32)
  * @return Binary string (MSB first)
  */
-std::string bits_to_string(int value, int bits = MAX_RELAYS) {
+std::string bits_to_string(uint32_t value, int bits = 32) {
     std::string result;
     for (int i = bits - 1; i >= 0; --i) {
-        result += (value & (1 << i)) ? '1' : '0';
+        result += (value & (1UL << i)) ? '1' : '0';
     }
     return result;
 }
 
 /**
- * @brief Convert integer to 6-digit hexadecimal string
+ * @brief Convert integer to hexadecimal string
  * @param value Integer value to convert
- * @return Hexadecimal string (6 digits, uppercase)
+ * @return Hexadecimal string (uppercase)
  */
-std::string int_to_hex(int value) {
+std::string int_to_hex(uint32_t value) {
     char buffer[16];
-    sprintf(buffer, "%06X", value);
+    sprintf(buffer, "%X", value);
     return std::string(buffer);
 }
 
 /**
- * @brief Calculate mapping mask and port status from input data
+ * @brief Count the number of INPUT fields present in a parsed message
+ * @param inputData Vector of input values (-1 = not present, 0/1 = value)
+ * @return Number of INPUT fields present
+ */
+int countInputChannels(const std::vector<int>& inputData) {
+    int count = 0;
+    for (size_t i = 0; i < inputData.size(); ++i) {
+        if (inputData[i] != -1) {
+            count++;
+        }
+    }
+    return count;
+}
+
+/**
+ * @brief Calculate mapping mask and port status from input data (supports up to 32 channels)
  * @param inputData Vector of input values (-1 = not present, 0/1 = value)
  * @return Pair of (mappingMask, portStatus)
  */
-std::pair<int, int> calculateMaskAndStatus(const std::vector<int>& inputData) {
+std::pair<uint32_t, uint32_t> calculateMaskAndStatus(const std::vector<int>& inputData) {
     uint32_t mappingMask = 0;
     uint32_t portStatus = 0;
     
-    for (size_t i = 0; i < inputData.size(); ++i) {
+    for (size_t i = 0; i < inputData.size() && i < MAX_INPUT_CHANNELS; ++i) {
         if (inputData[i] != -1) {
             mappingMask = set_bit_int(mappingMask, i);
             if (inputData[i] == 1) {
@@ -488,7 +515,7 @@ public:
         mysql_close(conn);
     }
     
-     /**
+    /**
      * @brief Update MQTT output bitmask in connection_status table
      * @param outputBitmask 8-bit value for output connection status
      * @return true on success, false on failure
@@ -546,9 +573,12 @@ public:
      * @param portStatus Current port status bitmask
      * @param mappingMask Mapping mask from message
      * @param topic MQTT topic
+     * 
+     * This function now dynamically handles publishers with variable numbers of channels.
+     * It calculates the actual channel count from the mapping mask (highest set bit + 1)
      */
-    void updatePublisherStatus(const std::string& publisherName, int portStatus, 
-                                int mappingMask, const std::string& topic) {
+    void updatePublisherStatus(const std::string& publisherName, uint32_t portStatus, 
+                                uint32_t mappingMask, const std::string& topic) {
         MYSQL* conn = connect();
         if (!conn) return;
         
@@ -559,13 +589,42 @@ public:
         char time_buffer[64];
         strftime(time_buffer, sizeof(time_buffer), "%Y-%m-%d %H:%M:%S", local_time);
         
-        std::string portStatusBin = bits_to_string(portStatus, MAX_RELAYS);
-        std::string mappingMaskBin = bits_to_string(mappingMask, MAX_RELAYS);
+        // Calculate the actual number of channels this publisher has
+        // Find the highest set bit in mappingMask (0-31)
+        int max_channel = -1;
+        for (int i = 0; i < 32; i++) {
+            if (mappingMask & (1UL << i)) {
+                max_channel = i;
+            }
+        }
+        
+        // Number of channels = highest channel index + 1
+        int channel_count = (max_channel >= 0) ? (max_channel + 1) : 0;
+        
+        // Create binary string representations based on actual channel count
+        std::string portStatusBin;
+        std::string mappingMaskBin;
+        
+        if (channel_count > 0) {
+            portStatusBin = bits_to_string(portStatus, channel_count);
+            mappingMaskBin = bits_to_string(mappingMask, channel_count);
+        } else {
+            portStatusBin = "0";
+            mappingMaskBin = "0";
+        }
+        
+        // Debug output
+        dbg_printf("=== Publisher Status Update ===\n");
+        dbg_printf("Publisher: %s\n", publisherName.c_str());
+        dbg_printf("Channel count: %d (max_bit: %d)\n", channel_count, max_channel);
+        dbg_printf("Mapping Mask: 0x%X -> binary(%d): %s\n", mappingMask, channel_count, mappingMaskBin.c_str());
+        dbg_printf("Port Status: 0x%X -> binary(%d): %s\n", portStatus, channel_count, portStatusBin.c_str());
+        dbg_printf("================================\n");
         
         char escaped_publisher[255];
         char escaped_topic[255];
-        char escaped_port_bin[64];
-        char escaped_mask_bin[64];
+        char escaped_port_bin[1024];
+        char escaped_mask_bin[1024];
         char escaped_time[64];
         
         mysql_real_escape_string(conn, escaped_publisher, publisherName.c_str(), publisherName.length());
@@ -574,14 +633,17 @@ public:
         mysql_real_escape_string(conn, escaped_mask_bin, mappingMaskBin.c_str(), mappingMaskBin.length());
         mysql_real_escape_string(conn, escaped_time, time_buffer, strlen(time_buffer));
         
+        // Add channel_count to the update query
         std::string query = "INSERT INTO mqtt_publisher_status "
                             "(publisher_name, topic, port_status, mapping_mask, status, "
-                            "last_seen, messages_received, last_port_status_bin, last_mapping_mask_bin, first_seen) "
-                            "VALUES ('" + std::string(escaped_publisher) + "', '" + std::string(escaped_topic) + "', " +
+                            "last_seen, messages_received, last_port_status_bin, "
+                            "last_mapping_mask_bin, first_seen, channel_count) "
+                            "VALUES ('" + std::string(escaped_publisher) + "', '" + 
+                            std::string(escaped_topic) + "', " +
                             std::to_string(portStatus) + ", " + std::to_string(mappingMask) +
                             ", 'online', '" + std::string(escaped_time) + "', 1, '" + 
-                            std::string(escaped_port_bin) + "', '" + std::string(escaped_mask_bin) + "', '" + 
-                            std::string(escaped_time) + "') "
+                            std::string(escaped_port_bin) + "', '" + std::string(escaped_mask_bin) + 
+                            "', '" + std::string(escaped_time) + "', " + std::to_string(channel_count) + ") "
                             "ON DUPLICATE KEY UPDATE "
                             "port_status = " + std::to_string(portStatus) +
                             ", mapping_mask = " + std::to_string(mappingMask) +
@@ -589,12 +651,14 @@ public:
                             "last_seen = '" + std::string(escaped_time) + "', "
                             "messages_received = messages_received + 1, "
                             "last_port_status_bin = '" + std::string(escaped_port_bin) +
-                            "', last_mapping_mask_bin = '" + std::string(escaped_mask_bin) + "'";
+                            "', last_mapping_mask_bin = '" + std::string(escaped_mask_bin) +
+                            "', channel_count = " + std::to_string(channel_count);
         
         if (mysql_query(conn, query.c_str())) {
             err_printf("updatePublisherStatus failed: %s\n", mysql_error(conn));
         } else {
-            dbg_printf("✓ Updated publisher status for %s at %s\n", publisherName.c_str(), time_buffer);
+            dbg_printf("✓ Updated publisher status for %s (channels: %d, binary length: %zu)\n", 
+                       publisherName.c_str(), channel_count, portStatusBin.length());
         }
         
         mysql_close(conn);
@@ -727,13 +791,13 @@ void apply_gpio_changes_filtered(const std::vector<int>& inputData,
         
         int inputBit = g_relayConfig.selected_input[outputIdx];
         
-        if (inputBit < 0 || inputBit >= MAX_RELAYS) {
+        if (inputBit < 0 || inputBit >= MAX_INPUT_CHANNELS) {
             dbg_printf("  Relay %d: SKIPPED - invalid selected_input=%d\n", outputIdx + 1, inputBit);
             changesSkipped++;
             continue;
         }
         
-        if (inputData[inputBit] == -1) {
+        if (inputBit >= (int)inputData.size() || inputData[inputBit] == -1) {
             dbg_printf("  Relay %d (mapped to INPUT%d): No data in message for this input\n", 
                       outputIdx + 1, inputBit);
             continue;
@@ -792,7 +856,7 @@ public:
      */
     static ParsedMessage parse(const std::string& payload) {
         ParsedMessage result;
-        result.inputData.assign(MAX_RELAYS, -1);
+        result.inputData.assign(MAX_INPUT_CHANNELS, -1);
         
         std::string trimmed = payload;
         trimmed.erase(0, trimmed.find_first_not_of(" \t\n\r"));
@@ -807,7 +871,7 @@ public:
 private:
     static ParsedMessage parseJSON(const std::string& payload) {
         ParsedMessage result;
-        result.inputData.assign(MAX_RELAYS, -1);
+        result.inputData.assign(MAX_INPUT_CHANNELS, -1);
         result.format = "json";
         
         Json::Value root;
@@ -841,7 +905,7 @@ private:
                 if (key.find("INPUT") == 0 && key.length() > 5) {
                     try {
                         int channel = std::stoi(key.substr(5));
-                        if (channel >= 1 && channel <= MAX_RELAYS) {
+                        if (channel >= 1 && channel <= MAX_INPUT_CHANNELS) {
                             result.inputData[channel - 1] = root[key].asInt();
                         }
                     } catch (...) {}
@@ -854,7 +918,7 @@ private:
     
     static ParsedMessage parseText(const std::string& payload) {
         ParsedMessage result;
-        result.inputData.assign(MAX_RELAYS, -1);
+        result.inputData.assign(MAX_INPUT_CHANNELS, -1);
         result.format = "text";
         
         std::string normalized = payload;
@@ -898,7 +962,7 @@ private:
             try {
                 int channel = std::stoi((*iter)[1].str());
                 int value = std::stoi((*iter)[2].str());
-                if (channel >= 1 && channel <= MAX_RELAYS && (value == 0 || value == 1)) {
+                if (channel >= 1 && channel <= MAX_INPUT_CHANNELS && (value == 0 || value == 1)) {
                     result.inputData[channel - 1] = value;
                 }
             } catch (...) {}
@@ -915,14 +979,6 @@ private:
 /**
  * @class PublisherTracker
  * @brief Tracks discovered publishers and updates connection status in database
- * 
- * This class maintains a list of active publishers and updates the mqtt_bitmask
- * in the connection_status table based on publisher activity.
- * 
- * Bit assignment for output bits (bits 23-12 in mqtt_bitmask):
- * - For wildcard mapping: Sets bits for all MQTT-controlled relays when ANY publisher is active
- * - For specific mapping: Sets bit only for the relay mapped to that specific publisher
- * - Clears bits when publishers become stale (no messages for 30 seconds)
  */
 class PublisherTracker {
 private:
@@ -1002,17 +1058,6 @@ public:
     
     /**
      * @brief Check for stale publishers and update connection bitmask in database
-     * 
-     * This function:
-     * 1. Identifies publishers that haven't sent messages within STALE_THRESHOLD_SECONDS
-     * 2. Marks stale publishers as offline in the database
-     * 3. Removes stale publishers from tracking
-     * 4. Calculates which output bits should be set based on active publishers
-     * 5. Updates mqtt_bitmask in connection_status table (bits 23-12 only)
-     * 
-     * The bitmask is updated in the connection_status table, not pair_io.connection.
-     * Output bits (bits 23-12) represent which output channels have active connections.
-     * Input bits (bits 11-0) are preserved unchanged.
      */
     void checkStalePublishers() {
         std::lock_guard<std::mutex> lock(trackerMutex);
@@ -1042,8 +1087,8 @@ public:
         
         // Update the mqtt_bitmask in connection_status table
         if (db.updateMQTTConnectionBitmask(output_bitmask)) {
-            dbg_printf("✅ Updated MQTT connection bitmask: output bits 0x%03X\n", 
-                       (output_bitmask >> 12) & 0xFFF);
+            dbg_printf("✅ Updated MQTT connection bitmask: output bits 0x%02X\n", 
+                       output_bitmask & 0xFF);
         }
         
         printStatus();
@@ -1058,10 +1103,6 @@ public:
         } else {
             dbg_printf("\n%s\n", std::string(60, '=').c_str());
             dbg_printf("📡 DISCOVERY STATUS - Connected to %zu publisher(s):\n", discoveredPublishers.size());
-            int idx = 1;
-            for (const auto& pub : discoveredPublishers) {
-                dbg_printf("  %d. %s\n", idx++, pub.c_str());
-            }
             dbg_printf("%s\n", std::string(60, '=').c_str());
         }
     }
@@ -1176,13 +1217,14 @@ public:
                 return;
             }
             
-            std::pair<int, int> maskAndStatus = calculateMaskAndStatus(parsed.inputData);
-            int mappingMask = maskAndStatus.first;
-            int portStatus = maskAndStatus.second;
+            int activeChannels = countInputChannels(parsed.inputData);
+            dbg_printf("  Active channels in message: %d\n", activeChannels);
+            
+            auto [mappingMask, portStatus] = calculateMaskAndStatus(parsed.inputData);
             
             dbg_printf("\n  📊 INPUT PARSING RESULTS:\n");
             bool hasInputs = false;
-            for (int i = 0; i < MAX_RELAYS; ++i) {
+            for (int i = 0; i < MAX_INPUT_CHANNELS; ++i) {
                 if (parsed.inputData[i] != -1) {
                     if (!hasInputs) {
                         hasInputs = true;
@@ -1196,8 +1238,8 @@ public:
             }
             
             dbg_printf("\n  🎯 CALCULATED VALUES:\n");
-            dbg_printf("    Mapping Mask: 0x%s = %s\n",  int_to_hex(mappingMask).c_str(), bits_to_string(mappingMask, MAX_RELAYS).c_str());
-            dbg_printf("    Port Status: 0x%s = %s\n", int_to_hex(portStatus).c_str(), bits_to_string(portStatus, MAX_RELAYS).c_str());
+            dbg_printf("    Mapping Mask: 0x%X\n", mappingMask);
+            dbg_printf("    Port Status: 0x%X\n", portStatus);
             
             tracker.updatePublisher(parsed.source);
             
@@ -1223,11 +1265,6 @@ public:
                 dbg_printf("\n  ✗ Message validation FAILED - Message ignored\n");
                 dbg_printf("    Local IP %s not in destination list\n", localIP.c_str());
             }
-            
-            auto endTime = std::chrono::steady_clock::now();
-            auto processingTime = std::chrono::duration_cast<std::chrono::milliseconds>(endTime - startTime).count();
-            dbg_printf("\n  ⏱️ Processing time: %lldms\n", processingTime);
-            dbg_printf("%s\n", std::string(60, '-').c_str());
             
         } catch (const std::exception& e) {
             dbg_printf("\n  ✗ ERROR processing message: %s\n", e.what());
@@ -1258,7 +1295,7 @@ void stalePublisherCheckerLoop(PublisherTracker& tracker, std::atomic<bool>& run
 // ============================================================================
 // MAIN FUNCTION
 // ============================================================================
-
+#if 0
 int main() {
     dbg_printf("%s\n", std::string(60, '=').c_str());
     dbg_printf("MQTT SUBSCRIBER STARTING (C++ Version)\n");
@@ -1329,12 +1366,178 @@ int main() {
     std::thread checkerThread(stalePublisherCheckerLoop, std::ref(tracker), std::ref(running));
     
     dbg_printf("\n🔌 Connecting to MQTT broker...\n");
-    try {
-        mqtt::token_ptr conntok = client.connect(connOpts);
-        conntok->wait();
-        dbg_printf("✓ Connected to broker successfully\n");
-    } catch (const mqtt::exception& e) {
-        err_printf("✗ Connection failed: %s\n", e.what());
+    bool connected = false;
+    int retry_count = 0;
+    const int MAX_RETRIES = 3;
+    
+    while (!connected && retry_count < MAX_RETRIES) {
+        try {
+            mqtt::token_ptr conntok = client.connect(connOpts);
+            conntok->wait();
+            connected = true;
+            dbg_printf("✓ Connected to broker successfully\n");
+        } catch (const mqtt::exception& e) {
+            err_printf("✗ Connection attempt %d/%d failed: %s\n", 
+                       retry_count + 1, MAX_RETRIES, e.what());
+            retry_count++;
+            if (retry_count < MAX_RETRIES) {
+                dbg_printf("  Retrying in 5 seconds...\n");
+                std::this_thread::sleep_for(std::chrono::seconds(5));
+            }
+        }
+    }
+    
+    if (!connected) {
+        err_printf("✗ Failed to connect after %d attempts\n", MAX_RETRIES);
+        running = false;
+        checkerThread.join();
+        return 1;
+    }
+    
+    dbg_printf("\n%s\n", std::string(60, '=').c_str());
+    dbg_printf("MQTT SUBSCRIBER RUNNING\n");
+    dbg_printf("Press Ctrl+C to stop\n");
+    dbg_printf("%s\n", std::string(60, '=').c_str());
+    
+    client.start_consuming();
+    
+    //int config_reload_counter = 0;
+    //const int CONFIG_RELOAD_INTERVAL_SEC = 10;
+    
+    while (running) {
+        std::this_thread::sleep_for(std::chrono::seconds(1));
+        
+        //config_reload_counter++;
+        //if (config_reload_counter >= CONFIG_RELOAD_INTERVAL_SEC) {
+            db_manager.reloadRelayConfig(g_relayConfig);
+        //    config_reload_counter = 0;
+        //    dbg_printf("🔄 Relay configuration reloaded\n");
+        //}
+    }
+    
+    dbg_printf("\nDisconnecting...\n");
+    client.disconnect()->wait();
+    checkerThread.join();
+    
+    dbg_printf("MQTT SUBSCRIBER STOPPED\n");
+    return 0;
+}
+#endif
+
+// ============================================================================
+// MAIN FUNCTION
+// ============================================================================
+
+int main() {
+    dbg_printf("%s\n", std::string(60, '=').c_str());
+    dbg_printf("MQTT SUBSCRIBER STARTING (C++ Version)\n");
+    dbg_printf("%s\n", std::string(60, '=').c_str());
+    
+    DatabaseManager db_manager;
+    
+    db_manager.clearPublisherStatusTable();
+    db_manager.reloadRelayConfig(g_relayConfig);
+    
+    MQTTConfig config = db_manager.fetchMQTTConfig();
+    if (config.enable != 1) {
+        dbg_printf("MQTT subscriber is disabled in configuration\n");
+        return 0;
+    }
+    
+    dbg_printf("\n📋 CONFIGURATION:\n");
+    dbg_printf("  Broker: %s:%d\n", config.broker.c_str(), config.port);
+    dbg_printf("  Topic: %s\n", config.topic.c_str());
+    dbg_printf("  QoS: %d\n", config.qos);
+    dbg_printf("  Client ID: %s\n", config.client_id.c_str());
+    dbg_printf("  Authentication: %s\n", config.login ? "Enabled" : "Disabled");
+    dbg_printf("  TLS: %s\n", config.tls ? "Enabled" : "Disabled");
+    
+    dbg_printf("\n📋 RELAY CONFIGURATION:\n");
+    int mqtt_relays = 0;
+    for (int i = 0; i < MAX_RELAYS; i++) {
+        if (g_relayConfig.control[i] == METHOD_MAPPING && 
+            g_relayConfig.mapping_protocol[i] == METHOD_MAPPING_MQTT) {
+            mqtt_relays++;
+            std::string device = g_relayConfig.mapping_device[i].empty() ? 
+                                "any" : g_relayConfig.mapping_device[i];
+            dbg_printf("  Relay %2d: device='%s', input_bit=%d\n", 
+                       i+1, device.c_str(), g_relayConfig.selected_input[i]);
+        }
+    }
+    dbg_printf("  Total MQTT-controlled relays: %d/%d\n", mqtt_relays, MAX_RELAYS);
+    
+    PublisherTracker tracker(db_manager);
+    
+    // Setup MQTT connection options FIRST
+    mqtt::connect_options connOpts;
+    connOpts.set_keep_alive_interval(60);
+    connOpts.set_clean_session(true);
+    connOpts.set_automatic_reconnect(true);
+    
+    if (config.login == 1 && !config.username.empty()) {
+        connOpts.set_user_name(config.username);
+        connOpts.set_password(config.password);
+        dbg_printf("  Using username: %s\n", config.username.c_str());
+    }
+    
+    // Build server URI and configure TLS (MATCHES YOUR WORKING PUBLISHER)
+    std::string serverURI;
+    if (config.tls == 1) {
+        const char* MQTT_TLS_CA = "/etc/ssl/mqtt/certs/ca.crt";
+        
+        if (file_exists(MQTT_TLS_CA)) {
+            dbg_printf("Enabling TLS using CA: %s\n", MQTT_TLS_CA);
+            
+            mqtt::ssl_options ssl_opts;
+            ssl_opts.set_trust_store(MQTT_TLS_CA);
+            ssl_opts.set_verify(true);
+            connOpts.set_ssl(ssl_opts);
+            
+            serverURI = "ssl://" + config.broker + ":" + std::to_string(config.port);
+            dbg_printf("TLS enabled successfully\n");
+        } else {
+            err_printf("TLS is enabled but CA file '%s' not found!\n", MQTT_TLS_CA);
+            return 1;
+        }
+    } else {
+        serverURI = "tcp://" + config.broker + ":" + std::to_string(config.port);
+    }
+    
+    dbg_printf("Server URI: %s\n", serverURI.c_str());
+    
+    // Create MQTT client AFTER serverURI is built
+    mqtt::async_client client(serverURI, config.client_id);
+    
+    MQTTCallbackHandler cb(client, config, db_manager, tracker);
+    client.set_callback(cb);
+    
+    std::atomic<bool> running(true);
+    std::thread checkerThread(stalePublisherCheckerLoop, std::ref(tracker), std::ref(running));
+    
+    dbg_printf("\n🔌 Connecting to MQTT broker...\n");
+    bool connected = false;
+    int retry_count = 0;
+    const int MAX_RETRIES = 3;
+    
+    while (!connected && retry_count < MAX_RETRIES) {
+        try {
+            mqtt::token_ptr conntok = client.connect(connOpts);
+            conntok->wait();
+            connected = true;
+            dbg_printf("✓ Connected to broker successfully\n");
+        } catch (const mqtt::exception& e) {
+            err_printf("✗ Connection attempt %d/%d failed: %s\n", 
+                       retry_count + 1, MAX_RETRIES, e.what());
+            retry_count++;
+            if (retry_count < MAX_RETRIES) {
+                dbg_printf("  Retrying in 5 seconds...\n");
+                std::this_thread::sleep_for(std::chrono::seconds(5));
+            }
+        }
+    }
+    
+    if (!connected) {
+        err_printf("✗ Failed to connect after %d attempts\n", MAX_RETRIES);
         running = false;
         checkerThread.join();
         return 1;

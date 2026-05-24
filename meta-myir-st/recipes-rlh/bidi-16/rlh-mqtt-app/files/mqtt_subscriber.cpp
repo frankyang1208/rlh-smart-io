@@ -114,6 +114,7 @@
 #define MAX_INPUT_PORT 12
 #define MAX_OUTPUT_PORT 12
 #define MAX_INPUT_OUTPUT 24
+#define MAX_INPUT_CHANNELS 32  // Support up to 32 input channels
 
 #define METHOD_MAPPING 7
 #define METHOD_MAPPING_MQTT 2
@@ -219,25 +220,25 @@ bool is_bit_set(uint32_t number, int bit_position) {
 }
 
 /**
- * @brief Set a bit in a 32-bit value and return the new value
+ * @brief Set a bit in a 32-bit value and return the new value (supports up to 32 bits)
  * @param value Original value
- * @param bitPosition Bit position to set (0-11 for relays)
+ * @param bitPosition Bit position to set (0-31)
  * @return New value with bit set
  */
 uint32_t set_bit_int(uint32_t value, int bitPosition) {
-    if (bitPosition < 0 || bitPosition >= MAX_RELAYS) return value;
-    return (value | (1UL << bitPosition)) & MASK_24BIT;
+    if (bitPosition < 0 || bitPosition >= MAX_INPUT_CHANNELS) return value;
+    return value | (1UL << bitPosition);
 }
 
 /**
- * @brief Clear a bit in a 32-bit value and return the new value
+ * @brief Clear a bit in a 32-bit value and return the new value (supports up to 32 bits)
  * @param value Original value
- * @param bitPosition Bit position to clear (0-11 for relays)
+ * @param bitPosition Bit position to clear (0-31)
  * @return New value with bit cleared
  */
 uint32_t clear_bit_int(uint32_t value, int bitPosition) {
-    if (bitPosition < 0 || bitPosition >= MAX_RELAYS) return value;
-    return (value & ~(1UL << bitPosition)) & MASK_24BIT;
+    if (bitPosition < 0 || bitPosition >= MAX_INPUT_CHANNELS) return value;
+    return value & ~(1UL << bitPosition);
 }
 
 // ============================================================================
@@ -311,13 +312,13 @@ void init_gpio_states() {
 /**
  * @brief Convert integer to binary string representation
  * @param value Integer value to convert
- * @param bits Number of bits to display
+ * @param bits Number of bits to display (defaults to 32)
  * @return Binary string (MSB first)
  */
-std::string bits_to_string(int value, int bits = MAX_RELAYS) {
+std::string bits_to_string(uint32_t value, int bits = 32) {
     std::string result;
     for (int i = bits - 1; i >= 0; --i) {
-        result += (value & (1 << i)) ? '1' : '0';
+        result += (value & (1UL << i)) ? '1' : '0';
     }
     return result;
 }
@@ -327,22 +328,37 @@ std::string bits_to_string(int value, int bits = MAX_RELAYS) {
  * @param value Integer value to convert
  * @return Hexadecimal string (6 digits, uppercase)
  */
-std::string int_to_hex(int value) {
+std::string int_to_hex(uint32_t value) {
     char buffer[16];
     sprintf(buffer, "%06X", value);
     return std::string(buffer);
 }
 
 /**
- * @brief Calculate mapping mask and port status from input data
+ * @brief Count the number of INPUT fields present in a parsed message
+ * @param inputData Vector of input values (-1 = not present, 0/1 = value)
+ * @return Number of INPUT fields present
+ */
+int countInputChannels(const std::vector<int>& inputData) {
+    int count = 0;
+    for (size_t i = 0; i < inputData.size(); ++i) {
+        if (inputData[i] != -1) {
+            count++;
+        }
+    }
+    return count;
+}
+
+/**
+ * @brief Calculate mapping mask and port status from input data (supports up to 32 channels)
  * @param inputData Vector of input values (-1 = not present, 0/1 = value)
  * @return Pair of (mappingMask, portStatus)
  */
-std::pair<int, int> calculateMaskAndStatus(const std::vector<int>& inputData) {
+std::pair<uint32_t, uint32_t> calculateMaskAndStatus(const std::vector<int>& inputData) {
     uint32_t mappingMask = 0;
     uint32_t portStatus = 0;
     
-    for (size_t i = 0; i < inputData.size(); ++i) {
+    for (size_t i = 0; i < inputData.size() && i < MAX_INPUT_CHANNELS; ++i) {
         if (inputData[i] != -1) {
             mappingMask = set_bit_int(mappingMask, i);
             if (inputData[i] == 1) {
@@ -586,9 +602,12 @@ public:
      * @param portStatus Current port status bitmask
      * @param mappingMask Mapping mask from message
      * @param topic MQTT topic
+     * 
+     * This function now dynamically handles publishers with variable numbers of channels.
+     * It calculates the actual channel count from the mapping mask (highest set bit + 1)
      */
-    void updatePublisherStatus(const std::string& publisherName, int portStatus, 
-                                int mappingMask, const std::string& topic) {
+    void updatePublisherStatus(const std::string& publisherName, uint32_t portStatus, 
+                                uint32_t mappingMask, const std::string& topic) {
         MYSQL* conn = connect();
         if (!conn) return;
         
@@ -599,13 +618,42 @@ public:
         char time_buffer[64];
         strftime(time_buffer, sizeof(time_buffer), "%Y-%m-%d %H:%M:%S", local_time);
         
-        std::string portStatusBin = bits_to_string(portStatus, MAX_RELAYS);
-        std::string mappingMaskBin = bits_to_string(mappingMask, MAX_RELAYS);
+        // Calculate the actual number of channels this publisher has
+        // Find the highest set bit in mappingMask (0-31)
+        int max_channel = -1;
+        for (int i = 0; i < 32; i++) {
+            if (mappingMask & (1UL << i)) {
+                max_channel = i;
+            }
+        }
+        
+        // Number of channels = highest channel index + 1
+        int channel_count = (max_channel >= 0) ? (max_channel + 1) : 0;
+        
+        // Create binary string representations based on actual channel count
+        std::string portStatusBin;
+        std::string mappingMaskBin;
+        
+        if (channel_count > 0) {
+            portStatusBin = bits_to_string(portStatus, channel_count);
+            mappingMaskBin = bits_to_string(mappingMask, channel_count);
+        } else {
+            portStatusBin = "0";
+            mappingMaskBin = "0";
+        }
+        
+        // Debug output
+        dbg_printf("=== MQTT Publisher Status Update ===\n");
+        dbg_printf("Publisher: %s\n", publisherName.c_str());
+        dbg_printf("Channel count: %d (max_bit: %d)\n", channel_count, max_channel);
+        dbg_printf("Mapping Mask: 0x%X -> binary(%d): %s\n", mappingMask, channel_count, mappingMaskBin.c_str());
+        dbg_printf("Port Status: 0x%X -> binary(%d): %s\n", portStatus, channel_count, portStatusBin.c_str());
+        dbg_printf("=====================================\n");
         
         char escaped_publisher[255];
         char escaped_topic[255];
-        char escaped_port_bin[64];
-        char escaped_mask_bin[64];
+        char escaped_port_bin[1024];
+        char escaped_mask_bin[1024];
         char escaped_time[64];
         
         mysql_real_escape_string(conn, escaped_publisher, publisherName.c_str(), publisherName.length());
@@ -614,14 +662,17 @@ public:
         mysql_real_escape_string(conn, escaped_mask_bin, mappingMaskBin.c_str(), mappingMaskBin.length());
         mysql_real_escape_string(conn, escaped_time, time_buffer, strlen(time_buffer));
         
+        // Add channel_count to the update query
         std::string query = "INSERT INTO mqtt_publisher_status "
                             "(publisher_name, topic, port_status, mapping_mask, status, "
-                            "last_seen, messages_received, last_port_status_bin, last_mapping_mask_bin, first_seen) "
-                            "VALUES ('" + std::string(escaped_publisher) + "', '" + std::string(escaped_topic) + "', " +
+                            "last_seen, messages_received, last_port_status_bin, "
+                            "last_mapping_mask_bin, first_seen, channel_count) "
+                            "VALUES ('" + std::string(escaped_publisher) + "', '" + 
+                            std::string(escaped_topic) + "', " +
                             std::to_string(portStatus) + ", " + std::to_string(mappingMask) +
                             ", 'online', '" + std::string(escaped_time) + "', 1, '" + 
-                            std::string(escaped_port_bin) + "', '" + std::string(escaped_mask_bin) + "', '" + 
-                            std::string(escaped_time) + "') "
+                            std::string(escaped_port_bin) + "', '" + std::string(escaped_mask_bin) + 
+                            "', '" + std::string(escaped_time) + "', " + std::to_string(channel_count) + ") "
                             "ON DUPLICATE KEY UPDATE "
                             "port_status = " + std::to_string(portStatus) +
                             ", mapping_mask = " + std::to_string(mappingMask) +
@@ -629,12 +680,14 @@ public:
                             "last_seen = '" + std::string(escaped_time) + "', "
                             "messages_received = messages_received + 1, "
                             "last_port_status_bin = '" + std::string(escaped_port_bin) +
-                            "', last_mapping_mask_bin = '" + std::string(escaped_mask_bin) + "'";
+                            "', last_mapping_mask_bin = '" + std::string(escaped_mask_bin) +
+                            "', channel_count = " + std::to_string(channel_count);
         
         if (mysql_query(conn, query.c_str())) {
             err_printf("updatePublisherStatus failed: %s\n", mysql_error(conn));
         } else {
-            dbg_printf("✓ Updated publisher status for %s at %s\n", publisherName.c_str(), time_buffer);
+            dbg_printf("✓ Updated publisher status for %s (channels: %d, binary length: %zu)\n", 
+                       publisherName.c_str(), channel_count, portStatusBin.length());
         }
         
         mysql_close(conn);
@@ -767,13 +820,13 @@ void apply_gpio_changes_filtered(const std::vector<int>& inputData,
         
         int inputBit = g_relayConfig.selected_input[outputIdx];
         
-        if (inputBit < 0 || inputBit >= MAX_RELAYS) {
+        if (inputBit < 0 || inputBit >= MAX_INPUT_CHANNELS) {
             dbg_printf("  Relay %d: SKIPPED - invalid selected_input=%d\n", outputIdx + 1, inputBit);
             changesSkipped++;
             continue;
         }
         
-        if (inputData[inputBit] == -1) {
+        if (inputBit >= (int)inputData.size() || inputData[inputBit] == -1) {
             dbg_printf("  Relay %d (mapped to INPUT%d): No data in message for this input\n", 
                       outputIdx + 1, inputBit);
             continue;
@@ -832,7 +885,7 @@ public:
      */
     static ParsedMessage parse(const std::string& payload) {
         ParsedMessage result;
-        result.inputData.assign(MAX_RELAYS, -1);
+        result.inputData.assign(MAX_INPUT_CHANNELS, -1);
         
         std::string trimmed = payload;
         trimmed.erase(0, trimmed.find_first_not_of(" \t\n\r"));
@@ -847,7 +900,7 @@ public:
 private:
     static ParsedMessage parseJSON(const std::string& payload) {
         ParsedMessage result;
-        result.inputData.assign(MAX_RELAYS, -1);
+        result.inputData.assign(MAX_INPUT_CHANNELS, -1);
         result.format = "json";
         
         Json::Value root;
@@ -881,7 +934,7 @@ private:
                 if (key.find("INPUT") == 0 && key.length() > 5) {
                     try {
                         int channel = std::stoi(key.substr(5));
-                        if (channel >= 1 && channel <= MAX_RELAYS) {
+                        if (channel >= 1 && channel <= MAX_INPUT_CHANNELS) {
                             result.inputData[channel - 1] = root[key].asInt();
                         }
                     } catch (...) {}
@@ -894,7 +947,7 @@ private:
     
     static ParsedMessage parseText(const std::string& payload) {
         ParsedMessage result;
-        result.inputData.assign(MAX_RELAYS, -1);
+        result.inputData.assign(MAX_INPUT_CHANNELS, -1);
         result.format = "text";
         
         std::string normalized = payload;
@@ -938,7 +991,7 @@ private:
             try {
                 int channel = std::stoi((*iter)[1].str());
                 int value = std::stoi((*iter)[2].str());
-                if (channel >= 1 && channel <= MAX_RELAYS && (value == 0 || value == 1)) {
+                if (channel >= 1 && channel <= MAX_INPUT_CHANNELS && (value == 0 || value == 1)) {
                     result.inputData[channel - 1] = value;
                 }
             } catch (...) {}
@@ -1216,13 +1269,14 @@ public:
                 return;
             }
             
-            std::pair<int, int> maskAndStatus = calculateMaskAndStatus(parsed.inputData);
-            int mappingMask = maskAndStatus.first;
-            int portStatus = maskAndStatus.second;
+            int activeChannels = countInputChannels(parsed.inputData);
+            dbg_printf("  Active channels in message: %d\n", activeChannels);
+            
+            auto [mappingMask, portStatus] = calculateMaskAndStatus(parsed.inputData);
             
             dbg_printf("\n  📊 INPUT PARSING RESULTS:\n");
             bool hasInputs = false;
-            for (int i = 0; i < MAX_RELAYS; ++i) {
+            for (int i = 0; i < MAX_INPUT_CHANNELS; ++i) {
                 if (parsed.inputData[i] != -1) {
                     if (!hasInputs) {
                         hasInputs = true;
@@ -1236,8 +1290,8 @@ public:
             }
             
             dbg_printf("\n  🎯 CALCULATED VALUES:\n");
-            dbg_printf("    Mapping Mask: 0x%s = %s\n",  int_to_hex(mappingMask).c_str(), bits_to_string(mappingMask, MAX_RELAYS).c_str());
-            dbg_printf("    Port Status: 0x%s = %s\n", int_to_hex(portStatus).c_str(), bits_to_string(portStatus, MAX_RELAYS).c_str());
+            dbg_printf("    Mapping Mask: 0x%X\n", mappingMask);
+            dbg_printf("    Port Status: 0x%X\n", portStatus);
             
             tracker.updatePublisher(parsed.source);
             

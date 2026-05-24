@@ -133,14 +133,17 @@ else if ($page == '/mqtt-pub-sub.php') {
 else if ($page == '/dds-config.php') {
     $current_page = 50;
 }
-else if ($page == '/mqtt-pub.php') {
-    $current_page = 51;
-}
+//else if ($page == '/mqtt-pub.php') {
+//    $current_page = 51;
+//}
 else if ($page == '/mqtt-sub.php') {
     $current_page = 52;
 }
 else if ($page == '/connection-alarm-config.php') {
     $current_page = 53;
+}
+else if ($page == '/protocol-status.php') {
+    $current_page = 54;   
 }
 ?>
 
@@ -210,7 +213,7 @@ else if ($page == '/connection-alarm-config.php') {
                     <ul id="mapping_config" class="list-unstyled collapse <?php echo (in_array($current_page, [25, 50, 52])) ? 'show' : ''; ?>" style="padding-left: 20px;">
                         <li>
                             <a href="tunnel-system-pairing.php">
-                                <i class="fa fa-fw fa-network-wired"></i> TCP/TLS
+                                <i class="fa fa-fw fa-network-wired"></i> TCP/TLS Tunnel
                                 <?php if ($current_page == 25): ?>
                                     <i class="fa fa-fw fa-check"></i>
                                 <?php endif; ?>
@@ -218,7 +221,7 @@ else if ($page == '/connection-alarm-config.php') {
                         </li>
                         <li>
                             <a href="mqtt-sub.php">
-                                <i class="fa fa-fw fa-comment-dots"></i> MQTT
+                                <i class="fa fa-fw fa-comment-dots"></i> MQTT Sub
                                 <?php if ($current_page == 52): ?>
                                     <i class="fa fa-fw fa-check"></i>
                                 <?php endif; ?>
@@ -226,7 +229,7 @@ else if ($page == '/connection-alarm-config.php') {
                         </li>
                         <li>
                             <a href="dds-config.php">
-                                <i class="fa fa-fw fa-share-alt"></i> DDS
+                                <i class="fa fa-fw fa-share-alt"></i> DDS Sub
                                 <?php if ($current_page == 50): ?>
                                     <i class="fa fa-fw fa-check"></i>
                                 <?php endif; ?>
@@ -240,6 +243,16 @@ else if ($page == '/connection-alarm-config.php') {
                     <a href="connection-alarm-config.php">
                         <i class="fa fa-fw fa-bell"></i> Connection Alarm
                         <?php if ($current_page == 53): ?>
+                            <i class="fa fa-fw fa-check"></i>
+                        <?php endif; ?>
+                    </a>
+                </li>
+                
+                <!-- Protocol Monitor -->
+                <li>
+                    <a href="protocol-status.php">
+                        <i class="fa fa-fw fa-bell"></i> Protocol Status
+                        <?php if ($current_page == 54): ?>
                             <i class="fa fa-fw fa-check"></i>
                         <?php endif; ?>
                     </a>
@@ -403,7 +416,7 @@ else if ($page == '/connection-alarm-config.php') {
                                 }
                             ?>
                         </a></li>
-                
+                        <!--
                         <li><a href="mqtt-pub.php"> &nbsp;&nbsp;&nbsp;- Publisher
                             <?php
                                 if ($current_page == 51) {
@@ -411,6 +424,7 @@ else if ($page == '/connection-alarm-config.php') {
                                 }
                             ?>
                         </a></li>
+                        -->
                         
                         <li><a href="mqtt-sub.php"> &nbsp;&nbsp;&nbsp;- Subscriber
                             <?php

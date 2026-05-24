@@ -59,13 +59,6 @@ SYSTEMD_AUTO_ENABLE:${PN} = "disable"
 
 INSANE_SKIP:${PN}-src += "buildpaths"
 
-# FILES:${PN} += " \
-#     ${bindir}/${BPN}/publisher \
-#     ${bindir}/${BPN}/subscriber \
-#     ${bindir}/${BPN}/build_default_dds_certs.sh \
-#     ${systemd_system_unitdir}/rlh-dds-publisher.service \
-#     ${systemd_system_unitdir}/rlh-dds-subscriber.service \
-# "
 
 FILES:${PN} += " \
     ${bindir}/${BPN}/subscriber \

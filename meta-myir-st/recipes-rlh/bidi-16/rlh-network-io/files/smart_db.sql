@@ -150,7 +150,7 @@ CREATE TABLE `connection_status` (
 LOCK TABLES `connection_status` WRITE;
 /*!40000 ALTER TABLE `connection_status` DISABLE KEYS */;
 INSERT INTO `connection_status` VALUES
-(1,0,0,0,0,'2026-05-04 15:58:21');
+(1,0,4095,4095,4095,'2026-05-12 18:44:59');
 /*!40000 ALTER TABLE `connection_status` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -213,7 +213,7 @@ CREATE TABLE `dds_config` (
 LOCK TABLES `dds_config` WRITE;
 /*!40000 ALTER TABLE `dds_config` DISABLE KEYS */;
 INSERT INTO `dds_config` VALUES
-(1,0,42,'device/relay/1/state123','int','RELIABLE','TRANSIENT_LOCAL',100,'Publisher','Subscriber','1237',1,'RTPS_SECURE',0);
+(1,0,42,'device/relay/1/state123','int','RELIABLE','TRANSIENT_LOCAL',100,'Publisher1','Subscriber1','1237',1,'RTPS_UDP',0);
 /*!40000 ALTER TABLE `dds_config` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -237,6 +237,7 @@ CREATE TABLE `dds_publisher_status` (
   `messages_received` int(11) DEFAULT 0,
   `last_port_status_bin` varchar(32) DEFAULT NULL,
   `last_mapping_mask_bin` varchar(32) DEFAULT NULL,
+  `channel_count` int(11) DEFAULT 0,
   PRIMARY KEY (`id`),
   UNIQUE KEY `publisher_name` (`publisher_name`),
   KEY `idx_status` (`status`),
@@ -357,7 +358,7 @@ CREATE TABLE `email_content` (
   `email_subject` varchar(160) DEFAULT NULL,
   `body` varchar(900) DEFAULT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=MyISAM AUTO_INCREMENT=17 DEFAULT CHARSET=utf8mb3;
+) ENGINE=MyISAM AUTO_INCREMENT=28 DEFAULT CHARSET=utf8mb3;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -367,7 +368,18 @@ CREATE TABLE `email_content` (
 LOCK TABLES `email_content` WRITE;
 /*!40000 ALTER TABLE `email_content` DISABLE KEYS */;
 INSERT INTO `email_content` VALUES
-(16,NULL,'2026-05-04 22:41:34','Connection Issue Detected','Connection issues detected on the following channels:\n\n  - Input 2\n  - Input 3\n  - Input 4\n  - Input 5\n  - Input 6\n  - Input 7\n  - Input 8\n  - Input 9\n  - Input 10\n  - Input 11\n  - Input 12\n  - Output 1\n  - Output 2\n  - Output 3\n  - Output 4\n  - Output 5\n  - Output 6\n  - Output 7\n  - Output 8\n  - O');
+(16,NULL,'2026-05-04 22:41:34','Connection Issue Detected','Connection issues detected on the following channels:\n\n  - Input 2\n  - Input 3\n  - Input 4\n  - Input 5\n  - Input 6\n  - Input 7\n  - Input 8\n  - Input 9\n  - Input 10\n  - Input 11\n  - Input 12\n  - Output 1\n  - Output 2\n  - Output 3\n  - Output 4\n  - Output 5\n  - Output 6\n  - Output 7\n  - Output 8\n  - O'),
+(17,NULL,'2026-05-06 15:47:36','All Connections Restored','All connections have been restored.\n\nRLH Industries Smart Bidi Device'),
+(18,NULL,'2026-05-06 15:53:34','All Connections Restored','All connections have been restored.\n\nRLH Industries Smart Bidi Device'),
+(19,NULL,'2026-05-06 20:06:22','All Connections Restored','All connections have been restored.\n\nRLH Industries Smart Bidi Device'),
+(20,NULL,'2026-05-06 20:07:58','All Connections Restored','All connections have been restored.\n\nRLH Industries Smart Bidi Device'),
+(21,NULL,'2026-05-06 21:26:15','All Connections Restored','All connections have been restored.\n\nRLH Industries Smart Bidi Device'),
+(22,NULL,'2026-05-06 22:05:29','All Connections Restored','All connections have been restored.\n\nRLH Industries Smart Bidi Device'),
+(23,NULL,'2026-05-06 22:44:37','All Connections Restored','All connections have been restored.\n\nRLH Industries Smart Bidi Device'),
+(24,NULL,'2026-05-07 18:17:12','All Connections Restored','All connections have been restored.\n\nRLH Industries Smart Bidi Device'),
+(25,NULL,'2026-05-08 15:37:26','All Connections Restored','All connections have been restored.\n\nRLH Industries Smart Bidi Device'),
+(26,NULL,'2026-05-08 15:47:39','All Connections Restored','All connections have been restored.\n\nRLH Industries Smart Bidi Device'),
+(27,NULL,'2026-05-08 15:47:43','All Connections Restored','All connections have been restored.\n\nRLH Industries Smart Bidi Device');
 /*!40000 ALTER TABLE `email_content` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -393,7 +405,7 @@ CREATE TABLE `event_log` (
 LOCK TABLES `event_log` WRITE;
 /*!40000 ALTER TABLE `event_log` DISABLE KEYS */;
 INSERT INTO `event_log` VALUES
-(1,'2026-05-05 16:02:30','System: The event log was cleared');
+(1,'2026-05-12 19:28:13','System: The event log was cleared');
 /*!40000 ALTER TABLE `event_log` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -425,17 +437,17 @@ CREATE TABLE `input` (
 LOCK TABLES `input` WRITE;
 /*!40000 ALTER TABLE `input` DISABLE KEYS */;
 INSERT INTO `input` VALUES
-(0,0,0,'','',0,1,1,'2026-03-30 18:41:28'),
-(1,0,0,'','',0,1,0,'2026-03-30 18:41:28'),
-(2,0,0,'','',0,1,0,'2026-03-30 18:41:28'),
+(0,0,0,'','',0,1,0,'2026-03-30 18:41:28'),
+(1,0,0,'','',0,1,1,'2026-03-30 18:41:28'),
+(2,0,0,'','',0,1,1,'2026-03-30 18:41:28'),
 (3,0,0,'','',0,1,1,'2026-03-30 18:41:28'),
-(4,0,0,'','',0,1,1,'2026-03-30 18:41:28'),
-(5,0,0,'','',0,1,0,'2026-03-30 18:41:28'),
-(6,0,0,'','',0,1,0,'2026-03-30 18:41:28'),
+(4,0,0,'','',0,1,0,'2026-03-30 18:41:28'),
+(5,0,0,'','',0,1,1,'2026-03-30 18:41:28'),
+(6,0,0,'','',0,1,1,'2026-03-30 18:41:28'),
 (7,0,0,'','',0,1,1,'2026-03-30 18:41:28'),
-(8,0,0,'','',0,1,1,'2026-03-30 18:41:28'),
-(9,0,0,'','',0,1,0,'2026-03-30 18:41:28'),
-(10,0,0,'','',0,1,0,'2026-03-30 18:41:28'),
+(8,0,0,'','',0,1,0,'2026-03-30 18:41:28'),
+(9,0,0,'','',0,1,1,'2026-03-30 18:41:28'),
+(10,0,0,'','',0,1,1,'2026-03-30 18:41:28'),
 (11,0,0,'','',0,1,1,'2026-03-30 18:41:28'),
 (12,0,0,'','',0,1,0,'2026-03-30 18:41:28'),
 (13,0,0,'','',0,1,0,'2026-03-30 18:41:28'),
@@ -507,7 +519,7 @@ CREATE TABLE `login_failures` (
 LOCK TABLES `login_failures` WRITE;
 /*!40000 ALTER TABLE `login_failures` DISABLE KEYS */;
 INSERT INTO `login_failures` VALUES
-(1,0,'2026-05-05 07:39:28');
+(1,0,'2026-05-12 11:25:42');
 /*!40000 ALTER TABLE `login_failures` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -703,7 +715,7 @@ CREATE TABLE `mqtt_pub_conf` (
 LOCK TABLES `mqtt_pub_conf` WRITE;
 /*!40000 ALTER TABLE `mqtt_pub_conf` DISABLE KEYS */;
 INSERT INTO `mqtt_pub_conf` VALUES
-(0,NULL,1883,NULL,1,NULL,NULL,1,0,'input/status',0,0);
+(0,'192.168.1.238',8883,'publisher_123123',1,'myuser','ykhmail',1,0,'input/status',0,0);
 /*!40000 ALTER TABLE `mqtt_pub_conf` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -727,6 +739,7 @@ CREATE TABLE `mqtt_publisher_status` (
   `messages_received` int(11) DEFAULT 0,
   `last_port_status_bin` varchar(32) DEFAULT NULL,
   `last_mapping_mask_bin` varchar(32) DEFAULT NULL,
+  `channel_count` int(11) DEFAULT 0,
   PRIMARY KEY (`id`),
   UNIQUE KEY `publisher_name` (`publisher_name`),
   KEY `idx_status` (`status`),
@@ -886,18 +899,18 @@ CREATE TABLE `output` (
 LOCK TABLES `output` WRITE;
 /*!40000 ALTER TABLE `output` DISABLE KEYS */;
 INSERT INTO `output` VALUES
-(0,0,0,7,'','',0,0,'2026-05-01 17:32:52',0,1,''),
-(1,0,0,7,'','',0,0,'2026-05-01 17:33:01',1,1,'192.168.1.204'),
-(2,0,0,7,'','',0,0,'2026-05-01 17:33:06',2,1,'192.168.1.204'),
-(3,0,0,7,'','',0,0,'2026-05-01 21:55:20',3,1,'192.168.1.204'),
-(4,0,0,7,'','',0,0,'2026-04-30 19:01:25',4,1,''),
-(5,0,0,7,'','',0,0,'2026-04-30 19:01:25',5,1,''),
-(6,0,0,7,'','',0,0,'2026-04-30 19:01:25',6,1,'0.0.0.0'),
-(7,0,0,7,'','',0,0,'2026-04-30 19:01:25',7,1,'0.0.0.0'),
-(8,0,0,7,'','',0,0,'2026-04-30 19:01:25',8,1,'0.0.0.0'),
-(9,0,0,7,'','',0,0,'2026-04-30 19:01:25',9,1,'0.0.0.0'),
-(10,0,0,7,'','',0,0,'2026-04-30 19:01:25',10,1,'0.0.0.0'),
-(11,0,0,7,'','',0,0,'2026-05-01 21:55:29',11,1,'0.0.0.0'),
+(0,0,0,7,'','',0,0,'2026-05-12 18:44:38',0,1,'192.168.1.203'),
+(1,0,0,7,'','',0,0,'2026-05-12 19:26:04',1,1,'192.168.1.203'),
+(2,0,0,7,'','',0,0,'2026-05-12 18:44:48',2,1,'192.168.1.203'),
+(3,0,0,7,'','',0,0,'2026-05-06 21:28:33',3,1,'192.168.1.204'),
+(4,0,0,7,'','',0,0,'2026-05-12 19:26:14',4,1,''),
+(5,0,0,7,'','',0,0,'2026-05-12 19:26:19',5,1,''),
+(6,0,0,7,'','',0,0,'2026-05-12 19:26:26',6,1,'0.0.0.0'),
+(7,0,0,7,'','',0,0,'2026-05-12 19:26:31',7,1,'0.0.0.0'),
+(8,0,0,7,'','',0,0,'2026-05-12 19:26:35',8,1,'0.0.0.0'),
+(9,0,0,7,'','',0,0,'2026-05-12 19:26:41',9,1,'0.0.0.0'),
+(10,0,0,7,'','',0,0,'2026-05-12 19:26:45',10,1,'0.0.0.0'),
+(11,0,0,7,'','',0,0,'2026-05-12 19:26:52',11,1,'0.0.0.0'),
 (12,0,0,7,'','',0,0,'2026-03-31 02:41:28',12,1,'0.0.0.0'),
 (13,0,0,7,'','',0,0,'2026-03-31 02:41:28',13,1,'0.0.0.0'),
 (14,0,0,7,'','',0,0,'2026-03-31 02:41:28',14,1,'0.0.0.0'),
@@ -962,7 +975,7 @@ CREATE TABLE `pub_allowed_ip` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `ip` varchar(20) DEFAULT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=MyISAM AUTO_INCREMENT=5 DEFAULT CHARSET=latin1;
+) ENGINE=MyISAM AUTO_INCREMENT=8 DEFAULT CHARSET=latin1;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1165,7 +1178,7 @@ CREATE TABLE `system_alarm_config` (
 LOCK TABLES `system_alarm_config` WRITE;
 /*!40000 ALTER TABLE `system_alarm_config` DISABLE KEYS */;
 INSERT INTO `system_alarm_config` VALUES
-(1,0,0,0,0,NULL,0,0,5,'2026-05-05 15:56:51');
+(1,0,0,0,0,NULL,0,0,5,'2026-05-12 19:27:19');
 /*!40000 ALTER TABLE `system_alarm_config` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -1523,4 +1536,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-05-05  9:02:59
+-- Dump completed on 2026-05-12 12:28:40

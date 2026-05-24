@@ -78,85 +78,85 @@ if ( isset($_POST['submit']) ) {
     // GPIO control based on display channel (only for manual ON/OFF)
     if ($control_radio != 1) {
         // Turn off relay
-        switch($channel_display) {
-            case 1:
-                $result = exec('sudo /usr/bin/gpio_write.sh PE0 0');
-                $result = exec('sudo /usr/bin/gpio_write.sh PH4 0');
-                break;
-            case 2:
-                $result = exec('sudo /usr/bin/gpio_write.sh PD15 0');
-                $result = exec('sudo /usr/bin/gpio_write.sh PD2  0');
-                break;
-            case 3:
-                $result = exec('sudo /usr/bin/gpio_write.sh PI2  0');
-                $result = exec('sudo /usr/bin/gpio_write.sh PD12 0');
-                break;
-            case 4:
-                $result = exec('sudo /usr/bin/gpio_write.sh PC13 0');
-                $result = exec('sudo /usr/bin/gpio_write.sh PI0  0');
-                break;
-            case 5:
-                $result = exec('sudo /usr/bin/gpio_write.sh PE10 0');
-                $result = exec('sudo /usr/bin/gpio_write.sh PI7  0');
-                break;
-            case 6:
-                $result = exec('sudo /usr/bin/gpio_write.sh PD14 0');
-                $result = exec('sudo /usr/bin/gpio_write.sh PC8  0');
-                break;
-            case 7:
-                $result = exec('sudo /usr/bin/gpio_write.sh PG7 0');
-                $result = exec('sudo /usr/bin/gpio_write.sh PE8 0');
-                break;
-            case 8:
-                $result = exec('sudo /usr/bin/gpio_write.sh PE11 0');
-                $result = exec('sudo /usr/bin/gpio_write.sh PG12 0');
-                break;
-            default:
-                // Default GPIO mapping
-                break;
-        }
+        // switch($channel_display) {
+        //     case 1:
+        //         $result = exec('sudo /usr/bin/gpio_write.sh PE0 0');
+        //         $result = exec('sudo /usr/bin/gpio_write.sh PH4 0');
+        //         break;
+        //     case 2:
+        //         $result = exec('sudo /usr/bin/gpio_write.sh PD15 0');
+        //         $result = exec('sudo /usr/bin/gpio_write.sh PD2  0');
+        //         break;
+        //     case 3:
+        //         $result = exec('sudo /usr/bin/gpio_write.sh PI2  0');
+        //         $result = exec('sudo /usr/bin/gpio_write.sh PD12 0');
+        //         break;
+        //     case 4:
+        //         $result = exec('sudo /usr/bin/gpio_write.sh PC13 0');
+        //         $result = exec('sudo /usr/bin/gpio_write.sh PI0  0');
+        //         break;
+        //     case 5:
+        //         $result = exec('sudo /usr/bin/gpio_write.sh PE10 0');
+        //         $result = exec('sudo /usr/bin/gpio_write.sh PI7  0');
+        //         break;
+        //     case 6:
+        //         $result = exec('sudo /usr/bin/gpio_write.sh PD14 0');
+        //         $result = exec('sudo /usr/bin/gpio_write.sh PC8  0');
+        //         break;
+        //     case 7:
+        //         $result = exec('sudo /usr/bin/gpio_write.sh PG7 0');
+        //         $result = exec('sudo /usr/bin/gpio_write.sh PE8 0');
+        //         break;
+        //     case 8:
+        //         $result = exec('sudo /usr/bin/gpio_write.sh PE11 0');
+        //         $result = exec('sudo /usr/bin/gpio_write.sh PG12 0');
+        //         break;
+        //     default:
+        //         // Default GPIO mapping
+        //         break;
+        // }
         $status_log = 'off';
         $status = 0;
     }
     else if ($control_radio == 1) {
         // Turn on relay
-        switch($channel_display) {
-            case 1:
-                $result = exec('sudo /usr/bin/gpio_write.sh PE0 1');
-                $result = exec('sudo /usr/bin/gpio_write.sh PH4 1');
-                break;
-            case 2:
-                $result = exec('sudo /usr/bin/gpio_write.sh PD15 1');
-                $result = exec('sudo /usr/bin/gpio_write.sh PD2  1');
-                break;
-            case 3:
-                $result = exec('sudo /usr/bin/gpio_write.sh PI2  1');
-                $result = exec('sudo /usr/bin/gpio_write.sh PD12 1');
-                break;
-            case 4:
-                $result = exec('sudo /usr/bin/gpio_write.sh PC13 1');
-                $result = exec('sudo /usr/bin/gpio_write.sh PI0  1');
-                break;
-            case 5:
-                $result = exec('sudo /usr/bin/gpio_write.sh PE10 1');
-                $result = exec('sudo /usr/bin/gpio_write.sh PI7  1');
-                break;
-            case 6:
-                $result = exec('sudo /usr/bin/gpio_write.sh PD14 1');
-                $result = exec('sudo /usr/bin/gpio_write.sh PC8  1');
-                break;
-            case 7:
-                $result = exec('sudo /usr/bin/gpio_write.sh PG7 1');
-                $result = exec('sudo /usr/bin/gpio_write.sh PE8 1');
-                break;
-            case 8:
-                $result = exec('sudo /usr/bin/gpio_write.sh PE11 1');
-                $result = exec('sudo /usr/bin/gpio_write.sh PG12 1');
-                break;
-            default:
-                // Default GPIO mapping
-                break;
-        }
+        // switch($channel_display) {
+        //     case 1:
+        //         $result = exec('sudo /usr/bin/gpio_write.sh PE0 1');
+        //         $result = exec('sudo /usr/bin/gpio_write.sh PH4 1');
+        //         break;
+        //     case 2:
+        //         $result = exec('sudo /usr/bin/gpio_write.sh PD15 1');
+        //         $result = exec('sudo /usr/bin/gpio_write.sh PD2  1');
+        //         break;
+        //     case 3:
+        //         $result = exec('sudo /usr/bin/gpio_write.sh PI2  1');
+        //         $result = exec('sudo /usr/bin/gpio_write.sh PD12 1');
+        //         break;
+        //     case 4:
+        //         $result = exec('sudo /usr/bin/gpio_write.sh PC13 1');
+        //         $result = exec('sudo /usr/bin/gpio_write.sh PI0  1');
+        //         break;
+        //     case 5:
+        //         $result = exec('sudo /usr/bin/gpio_write.sh PE10 1');
+        //         $result = exec('sudo /usr/bin/gpio_write.sh PI7  1');
+        //         break;
+        //     case 6:
+        //         $result = exec('sudo /usr/bin/gpio_write.sh PD14 1');
+        //         $result = exec('sudo /usr/bin/gpio_write.sh PC8  1');
+        //         break;
+        //     case 7:
+        //         $result = exec('sudo /usr/bin/gpio_write.sh PG7 1');
+        //         $result = exec('sudo /usr/bin/gpio_write.sh PE8 1');
+        //         break;
+        //     case 8:
+        //         $result = exec('sudo /usr/bin/gpio_write.sh PE11 1');
+        //         $result = exec('sudo /usr/bin/gpio_write.sh PG12 1');
+        //         break;
+        //     default:
+        //         // Default GPIO mapping
+        //         break;
+        // }
         $status_log = 'on';
         $status = 1;
     } else {
@@ -304,6 +304,98 @@ if ( isset($_POST['submit']) ) {
     }
     
     mysqli_close($con);
+    
+    // GPIO control based on display channel (only for manual ON/OFF)
+    if ($control_radio != 1) {
+        // Turn off relay
+        switch($channel_display) {
+            case 1:
+                $result = exec('sleep 2 && sudo /usr/bin/gpio_write.sh PE0 0');
+                $result = exec('sleep 2 && sudo /usr/bin/gpio_write.sh PH4 0');
+                break;
+            case 2:
+                $result = exec('sleep 2 && sudo /usr/bin/gpio_write.sh PD15 0');
+                $result = exec('sleep 2 && sudo /usr/bin/gpio_write.sh PD2  0');
+                break;
+            case 3:
+                $result = exec('sleep 2 && sudo /usr/bin/gpio_write.sh PI2  0');
+                $result = exec('sleep 2 && sudo /usr/bin/gpio_write.sh PD12 0');
+                break;
+            case 4:
+                $result = exec('sleep 2 && sudo /usr/bin/gpio_write.sh PC13 0');
+                $result = exec('sleep 2 && sudo /usr/bin/gpio_write.sh PI0  0');
+                break;
+            case 5:
+                $result = exec('sleep 2 && sudo /usr/bin/gpio_write.sh PE10 0');
+                $result = exec('sleep 2 && sudo /usr/bin/gpio_write.sh PI7  0');
+                break;
+            case 6:
+                $result = exec('sleep 2 && sudo /usr/bin/gpio_write.sh PD14 0');
+                $result = exec('sleep 2 && sudo /usr/bin/gpio_write.sh PC8  0');
+                break;
+            case 7:
+                $result = exec('sleep 2 && sudo /usr/bin/gpio_write.sh PG7 0');
+                $result = exec('sleep 2 && sudo /usr/bin/gpio_write.sh PE8 0');
+                break;
+            case 8:
+                $result = exec('sleep 2 && sudo /usr/bin/gpio_write.sh PE11 0');
+                $result = exec('sleep 2 && sudo /usr/bin/gpio_write.sh PG12 0');
+                break;
+            default:
+                // Default GPIO mapping
+                break;
+        }
+        $status_log = 'off';
+        $status = 0;
+    }
+    else if ($control_radio == 1) {
+        // Turn on relay
+        switch($channel_display) {
+            case 1:
+                $result = exec('sleep 2 && sudo /usr/bin/gpio_write.sh PE0 1');
+                $result = exec('sleep 2 && sudo /usr/bin/gpio_write.sh PH4 1');
+                break;
+            case 2:
+                $result = exec('sleep 2 && sudo /usr/bin/gpio_write.sh PD15 1');
+                $result = exec('sleep 2 && sudo /usr/bin/gpio_write.sh PD2  1');
+                break;
+            case 3:
+                $result = exec('sleep 2 && sudo /usr/bin/gpio_write.sh PI2  1');
+                $result = exec('sleep 2 && sudo /usr/bin/gpio_write.sh PD12 1');
+                break;
+            case 4:
+                $result = exec('sleep 2 && sudo /usr/bin/gpio_write.sh PC13 1');
+                $result = exec('sleep 2 && sudo /usr/bin/gpio_write.sh PI0  1');
+                break;
+            case 5:
+                $result = exec('sleep 2 && sudo /usr/bin/gpio_write.sh PE10 1');
+                $result = exec('sleep 2 && sudo /usr/bin/gpio_write.sh PI7  1');
+                break;
+            case 6:
+                $result = exec('sleep 2 && sudo /usr/bin/gpio_write.sh PD14 1');
+                $result = exec('sleep 2 && sudo /usr/bin/gpio_write.sh PC8  1');
+                break;
+            case 7:
+                $result = exec('sleep 2 && sudo /usr/bin/gpio_write.sh PG7 1');
+                $result = exec('sleep 2 && sudo /usr/bin/gpio_write.sh PE8 1');
+                break;
+            case 8:
+                $result = exec('sleep 2 && sudo /usr/bin/gpio_write.sh PE11 1');
+                $result = exec('sleep 2 && sudo /usr/bin/gpio_write.sh PG12 1');
+                break;
+            default:
+                // Default GPIO mapping
+                break;
+        }
+        $status_log = 'on';
+        $status = 1;
+    } else {
+        // For control_radio values 2-7 (REST API, Modbus, SNMP Set, DNP3, Trap Receiver, Mapping to Input)
+        // Do not change GPIO state - keep current status
+        $status = $status_pre;
+    }
+    
+    
     
     // Redirect back using display channel
     header('Location: ../../relay-config.php?ch=' . $channel_display);

@@ -1205,6 +1205,7 @@ void init_app(void)
     }
     recent_input_status.currentvalue = current_input_value;
     mysql_query(&mysql, "UPDATE pair_io SET connection = 0;");
+    mysql_query(&mysql, "UPDATE connection_status SET tcp_bitmask = 0, mqtt_bitmask = 0, dds_bitmask = 0, overall_bitmask = 0 WHERE id = 1;");
     mysql_close(&mysql);  //close mysql connection
 }
 

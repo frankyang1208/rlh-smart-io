@@ -1946,6 +1946,7 @@ void config_mqtt_subscriber(void)
        enable_mqtt_sub = 0;
     mysql_free_result(res);
     mysql_query(&mysql, "TRUNCATE TABLE mqtt_publisher_status;");
+    mysql_query(&mysql, "UPDATE connection_status SET mqtt_bitmask = 0;");
     mysql_close(&mysql);  //close mysql connection
     if (enable_mqtt_sub == 1) {
         exe_shell_cmd("systemctl restart rlh-mqtt-subscriber.service");    
@@ -2046,6 +2047,8 @@ void config_dds(void)
     mysql_free_result(res);
     
     mysql_query(&mysql, "TRUNCATE TABLE dds_publisher_status;");
+    
+    mysql_query(&mysql, "UPDATE connection_status SET dds_bitmask = 0;");
     
     mysql_close(&mysql);
     
@@ -3909,8 +3912,8 @@ void config_self_certs(void)
     MYSQL_ROW  row;
     char       s[512];
     
-    char       *pub_participant = NULL;
-    char       *sub_participant = NULL;
+    char       pub_participant[256] = {0};  // ✅ Fixed: Use array instead of pointer
+    char       sub_participant[256] = {0};  // ✅ Fixed: Use array instead of pointer
     int        domain_id = 0;
     
     
@@ -4055,21 +4058,30 @@ void config_self_certs(void)
         // Get first row
         if ((row = mysql_fetch_row(res)) != NULL) {
             if (row[0] != NULL) domain_id = atoi(row[0]);
-            if (row[1] != NULL) pub_participant = row[1];
-            if (row[2] != NULL) sub_participant = row[2];
+            // ✅ Fixed: Copy strings to allocated buffers
+            if (row[1] != NULL) {
+                strncpy(pub_participant, row[1], sizeof(pub_participant) - 1);
+                pub_participant[sizeof(pub_participant) - 1] = '\0';
+            }
+            if (row[2] != NULL) {
+                strncpy(sub_participant, row[2], sizeof(sub_participant) - 1);
+                sub_participant[sizeof(sub_participant) - 1] = '\0';
+            }
         }
         
         // Validate participant names
-        if (pub_participant == NULL || strlen(pub_participant) == 0)
+        if (strlen(pub_participant) == 0)
         {
             //fprintf(stderr, "ERROR: Publisher participant name is missing in dds_config\n");
+            mysql_free_result(res);
             mysql_close(&mysql);
             return;
         }
         
-        if (sub_participant == NULL || strlen(sub_participant) == 0)
+        if (strlen(sub_participant) == 0)
         {
             //fprintf(stderr, "ERROR: Subscriber participant name is missing in dds_config\n");
+            mysql_free_result(res);
             mysql_close(&mysql);
             return;
         }
@@ -4079,6 +4091,7 @@ void config_self_certs(void)
         {
             //fprintf(stderr, "ERROR: Publisher and subscriber cannot share the same name: %s\n", pub_participant);
             //fprintf(stderr, "Please use different names in dds_config table\n");
+            mysql_free_result(res);
             mysql_close(&mysql);
             return;
         }
@@ -4095,7 +4108,7 @@ void config_self_certs(void)
     }
     
     mysql_close(&mysql);  //close mysql connection
-} 
+}
 
 /**
  * @brief Upload SSL/TLS certificates to the appropriate system directories.

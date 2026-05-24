@@ -24,20 +24,15 @@ if (mysqli_connect_errno()) {
     exit();
 }
 
-// Helper function to check if a channel is connected
-// For outputs: channel_id from 0-11, bit position is channel_id + 12 (bits 12-23)
-// For inputs: channel_id from 0-11, bit position is channel_id (bits 0-11)
+// Helper function to check if an output channel is connected
+// For outputs: channel_id from 0-7, bit position is channel_id + 12 (bits 12-19)
 function isOutputChannelConnected($bitmask, $channel_id) {
-    return ($bitmask >> ($channel_id + 12)) & 1;
-}
-
-function isInputChannelConnected($bitmask, $channel_id) {
     return ($bitmask >> $channel_id) & 1;
 }
 
 // Get all configured outputs (control == 7 means enabled output channel)
-// id is from 0 to 11
-$outputs_query = "SELECT id, mapping_protocol FROM output WHERE control = 7 AND id BETWEEN 0 AND 11 ORDER BY id";
+// id is from 0 to 7 (8 channels only)
+$outputs_query = "SELECT id, mapping_protocol FROM output WHERE control = 7 AND id BETWEEN 0 AND 7 ORDER BY id";
 $outputs_result = mysqli_query($con, $outputs_query);
 
 if (!$outputs_result) {
@@ -49,11 +44,11 @@ $tcp_outputs = [];
 $mqtt_outputs = [];
 $dds_outputs = [];
 
-// Process outputs only (inputs don't have protocol mapping)
+// Process outputs only
 while ($row = mysqli_fetch_assoc($outputs_result)) {
-    $channel_id = $row['id'];  // 0 to 11
+    $channel_id = $row['id'];  // 0 to 7
     $protocol = $row['mapping_protocol'];
-    $channel_number = $channel_id + 1; // Human-readable channel number (1-12)
+    $channel_number = $channel_id + 1; // Human-readable channel number (1-8)
     
     if ($protocol == 1) {
         $tcp_outputs[] = $channel_number;
@@ -62,23 +57,6 @@ while ($row = mysqli_fetch_assoc($outputs_result)) {
     } elseif ($protocol == 3) {
         $dds_outputs[] = $channel_number;
     }
-}
-
-// Get all enabled inputs (pair = 1 means input channel is enabled to send status)
-// id is from 0 to 11
-$inputs_query = "SELECT id FROM input WHERE pair = 1 AND id BETWEEN 0 AND 11 ORDER BY id";
-$inputs_result = mysqli_query($con, $inputs_query);
-
-if (!$inputs_result) {
-    echo json_encode(['error' => 'Query failed: ' . mysqli_error($con)]);
-    exit();
-}
-
-$enabled_inputs = [];
-while ($row = mysqli_fetch_assoc($inputs_result)) {
-    $channel_id = $row['id'];
-    $channel_number = $channel_id + 1;
-    $enabled_inputs[] = $channel_number;
 }
 
 // Get current connection status from connection_status table
@@ -106,10 +84,10 @@ $alarm_query = "SELECT alarm_active, triggered_protocols, last_trigger_time FROM
 $alarm_result = mysqli_query($con, $alarm_query);
 $alarm = mysqli_fetch_assoc($alarm_result);
 
-// Build response
+// Build response (only outputs, no inputs)
 $response = [
     'last_update' => $last_update,
-    'max_channels' => 12,
+    'max_channels' => 8,
     'alarm' => [
         'active' => isset($alarm['alarm_active']) ? (bool)$alarm['alarm_active'] : false,
         'triggered_protocols' => isset($alarm['triggered_protocols']) ? $alarm['triggered_protocols'] : '',
@@ -124,11 +102,6 @@ $response = [
                 'configured_channels' => $tcp_outputs,
                 'connected_channels' => [],
                 'disconnected_channels' => []
-            ],
-            'inputs' => [
-                'configured_channels' => $enabled_inputs, // Only channels with pair = 1
-                'connected_channels' => [],
-                'disconnected_channels' => []
             ]
         ],
         'mqtt' => [
@@ -137,11 +110,6 @@ $response = [
             'connected' => ($mqtt_mask > 0),
             'outputs' => [
                 'configured_channels' => $mqtt_outputs,
-                'connected_channels' => [],
-                'disconnected_channels' => []
-            ],
-            'inputs' => [
-                'configured_channels' => $enabled_inputs, // Only channels with pair = 1
                 'connected_channels' => [],
                 'disconnected_channels' => []
             ]
@@ -154,17 +122,12 @@ $response = [
                 'configured_channels' => $dds_outputs,
                 'connected_channels' => [],
                 'disconnected_channels' => []
-            ],
-            'inputs' => [
-                'configured_channels' => $enabled_inputs, // Only channels with pair = 1
-                'connected_channels' => [],
-                'disconnected_channels' => []
             ]
         ]
     ]
 ];
 
-// Calculate connected/disconnected channels for each protocol (Outputs)
+// Calculate connected/disconnected channels for each protocol (Outputs only)
 foreach ($tcp_outputs as $channel_number) {
     $channel_id = $channel_number - 1;
     if (isOutputChannelConnected($tcp_mask, $channel_id)) {
@@ -189,33 +152,6 @@ foreach ($dds_outputs as $channel_number) {
         $response['protocols']['dds']['outputs']['connected_channels'][] = $channel_number;
     } else {
         $response['protocols']['dds']['outputs']['disconnected_channels'][] = $channel_number;
-    }
-}
-
-// Calculate connected/disconnected channels for inputs (only enabled channels)
-// Input bits are in positions 0-11
-foreach ($enabled_inputs as $channel_number) {
-    $channel_id = $channel_number - 1;
-    
-    // TCP inputs
-    if (isInputChannelConnected($tcp_mask, $channel_id)) {
-        $response['protocols']['tcp']['inputs']['connected_channels'][] = $channel_number;
-    } else {
-        $response['protocols']['tcp']['inputs']['disconnected_channels'][] = $channel_number;
-    }
-    
-    // MQTT inputs
-    if (isInputChannelConnected($mqtt_mask, $channel_id)) {
-        $response['protocols']['mqtt']['inputs']['connected_channels'][] = $channel_number;
-    } else {
-        $response['protocols']['mqtt']['inputs']['disconnected_channels'][] = $channel_number;
-    }
-    
-    // DDS inputs
-    if (isInputChannelConnected($dds_mask, $channel_id)) {
-        $response['protocols']['dds']['inputs']['connected_channels'][] = $channel_number;
-    } else {
-        $response['protocols']['dds']['inputs']['disconnected_channels'][] = $channel_number;
     }
 }
 

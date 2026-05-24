@@ -32,7 +32,7 @@ $standard_files = [
     'server.crt' => '/etc/ssl/certs/server.crt',
     'server.key' => '/etc/ssl/certs/server.key',
     'broker-server.cnf' => '/etc/ssl/certs/broker-server.cnf',
-    'RLH-IO.mib' => '/etc/snmp/RLH-IO.txt',
+    'RLH-OUTPUT.mib' => '/etc/snmp/RLH-OUTPUT.txt',
 ];
 
 // Merge standard files with DDS files

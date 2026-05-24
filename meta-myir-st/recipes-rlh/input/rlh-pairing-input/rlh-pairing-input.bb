@@ -8,7 +8,7 @@ LICENSE = "CLOSED"
 
 
 SRC_URI = " \
-            file://rlh-pairing-input.c \
+            file://rlh-pairing-input.cpp \
             file://rlh-pairing-input.h \
             file://rlh-pairing-input.service \
           "
@@ -27,7 +27,7 @@ do_compile() {
    MYSQL_LIBS=`mysql_config --libs`
    
    #Compile the application
-   ${CXX} ${CXXFLAGS} -O3 ${MYSQL_CFLAGS} -c -o rlh-pairing-input.o ${S}/rlh-pairing-input.c
+   ${CXX} ${CXXFLAGS} -O3 ${MYSQL_CFLAGS} -c -o rlh-pairing-input.o ${S}/rlh-pairing-input.cpp
    ${CXX} ${LDFLAGS} -o rlh-pairing-input rlh-pairing-input.o ${MYSQL_LIBS}
 
 }
@@ -52,7 +52,7 @@ FILES:${PN} += " \
 RDEPENDS:${PN} = ""
 
 
-#do_install (){
-#
-#}
+# do_install (){
+# 
+# }
 

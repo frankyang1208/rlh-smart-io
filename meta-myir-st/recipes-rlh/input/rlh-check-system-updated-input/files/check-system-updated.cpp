@@ -1735,12 +1735,121 @@ void config_mqtt_publisher(void)
     else 
        enable_mqtt_pub = 0;
     mysql_free_result(res);
+    
+    mysql_query(&mysql, "UPDATE connection_status SET mqtt_bitmask = 0;");
+    
     mysql_close(&mysql);  //close mysql connection
     if (enable_mqtt_pub == 1) {
         exe_shell_cmd("systemctl restart rlh-mqtt-publisher.service"); 
     }
     else {
         exe_shell_cmd("systemctl stop rlh-mqtt-publisher.service");     
+    }
+}
+
+
+/**
+ * @brief Configure DDS (Data Distribution Service) based on database enable flag
+ * 
+ * This function reads DDS configuration from the MySQL database table 'dds_config',
+ * which contains the 'enable' flag. Based on this value, it stops all running DDS 
+ * services and restarts them if DDS is enabled.
+ * 
+ * @details
+ * **Database Schema Expected:**
+ * - Table: dds_config
+ * - Fields: enable (INT)
+ * - Value meaning: 0 = disabled, 1 = enabled
+ * 
+ * **Service Management:**
+ * The function manages two systemd services:
+ * - rlh-dds-publisher.service
+ * 
+ * **Execution Flow:**
+ * 1. Connects to MySQL database 'smart_db' on localhost
+ * 2. Queries the 'enable' field from 'dds_config' table
+ * 3. Parses the retrieved value (uses default if query fails or no data)
+ * 4. Stops both DDS services to ensure a clean state
+ * 5. If DDS is enabled (enable = 1):
+ *    - Restarts both subscriber and publisher services
+ * 6. If DDS is disabled (enable = 0), no services are started
+ * 
+ * **Default Behavior:**
+ * - enable_dds defaults to 0 (disabled) if no configuration is found
+ * 
+ * **Return Value:**
+ * - None (void function)
+ * - Exits early without modifying services if database connection or query fails
+ * 
+ * **Error Handling:**
+ * - Returns immediately if MySQL connection fails
+ * - Returns immediately if SQL query fails
+ * - Returns immediately if result set is NULL
+ * - Uses default value (disabled) if row is NULL or enable field is NULL
+ * 
+ * **Notes:**
+ * - All service commands use 'systemctl stop/restart'
+ * - Services are unconditionally stopped before starting new ones
+ * - Transport type is no longer configurable via database (uses default/system configuration)
+ * 
+ * @warning Database credentials are hardcoded (root/rlh@admin) - consider using config file
+ * @warning Assumes MySQL server is running on localhost:3306
+ * 
+ * @see exe_shell_cmd() External function that executes system commands
+ */
+void config_dds(void)
+{
+    MYSQL     mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+    
+    int enable_dds = 0;
+    
+    mysql_init(&mysql);  // Initialize MySQL handler before connecting
+    if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        return;  // Connection failed
+    }
+
+    if (mysql_query(&mysql, "SELECT enable FROM dds_config;") != 0)  // Success returns 0
+    {
+        mysql_close(&mysql);
+        return;  // Query failed
+    }
+    
+    res = mysql_store_result(&mysql);
+    if (res == NULL)
+    {
+        mysql_close(&mysql);
+        return;  // No result set
+    }
+    
+    row = mysql_fetch_row(res);
+    if (row != NULL)
+    {
+        // Parse 'enable' field (0 = disabled, 1 = enabled)
+        enable_dds = (row[0] != NULL) ? atoi(row[0]) : 0;
+    }
+    else
+    {
+        enable_dds = 0;
+    }
+    
+    mysql_free_result(res);
+    
+    mysql_query(&mysql, "TRUNCATE TABLE dds_publisher_status;");
+    
+    mysql_query(&mysql, "UPDATE connection_status SET dds_bitmask = 0;");
+    
+    mysql_close(&mysql);
+    
+    // Stop all DDS services first to ensure clean state
+    exe_shell_cmd("systemctl stop rlh-dds-publisher.service");
+    
+    // Start appropriate services based on configuration
+    if (enable_dds == 1)
+    {
+        exe_shell_cmd("systemctl restart rlh-dds-publisher.service");
     }
 }
 
@@ -3590,7 +3699,7 @@ void config_mac_address(void)
  *
  * This function connects to the local MySQL database "smart_db" and reads
  * certificate enable flags from the "certificate" table (http, input, dnp,
- * radius, wpa, mqtt, broker) and IP addresses from the "network" table.
+ * radius, wpa, mqtt, broker, dds_pub) and IP addresses from the "network" table.
  *
  * Based on the retrieved flags, it performs the following actions:
  *   - Generates CA, server, and client certificates (commands commented out,
@@ -3605,6 +3714,7 @@ void config_mac_address(void)
  *       - RADIUS (/etc/ssl/radius/certs/)
  *       - WPA supplicant (/etc/ssl/supplicant/certs/)
  *       - MQTT (/etc/ssl/mqtt/certs/)
+ *   - Generates DDS security certificates using build_dds_security.sh script
  *
  * Any errors during MySQL connection or queries are printed to stderr.
  *
@@ -3614,6 +3724,7 @@ void config_mac_address(void)
  *
  * @pre  MySQL server must be running and accessible.
  * @pre  Required directories for certificates must exist.
+ * @pre  build_dds_security.sh script must exist in /usr/bin/rlh-opendds-bidi-16/
  *
  * @return void
  ***************************************************************************/
@@ -3622,21 +3733,26 @@ void config_self_certs(void)
     MYSQL      mysql;
     MYSQL_RES  *res;
     MYSQL_ROW  row;
-    char       s[250];
+    char       s[512];
+    
+    char       pub_participant[256] = {0};  // ✅ Fixed: Use array instead of pointer
+    char       sub_participant[256] = {0};  // ✅ Fixed: Use array instead of pointer
+    int        domain_id = 0;
+    
+    
     char       ip[2][20];
-    int        http=0,input=0,dnp=0, radius=0, wpa=0, mqtt=0, broker=0;
+    int        http=0,input=0,dnp=0, radius=0, wpa=0, mqtt=0, broker=0, dds_pub=0;
     
     mysql_init(&mysql);  //Before connect mysql, initialize the handler first
     if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
     {
-        fprintf(stderr, " %s\n", mysql_error(&mysql));
         return;
     }
     mysql_query(&mysql, "use smart_db;");
 
-    if (mysql_query(&mysql, "select http,input,dnp,radius,wpa,mqtt,broker from certificate;") != 0)  //sucess return 0
+    //dds pub and sub share the same marker
+    if (mysql_query(&mysql, "select http,input,dnp,radius,wpa, mqtt, broker, dds_pub from certificate;") != 0)  //sucess return 0
     {
-        fprintf(stderr, "fail to query network!\n");
         return;
     }
     res = mysql_store_result(&mysql);
@@ -3649,26 +3765,10 @@ void config_self_certs(void)
     wpa    = (row[4] != NULL) ? atoi(row[4]) : 0;
     mqtt   = (row[5] != NULL) ? atoi(row[5]) : 0;
     broker = (row[6] != NULL) ? atoi(row[6]) : 0;
+    dds_pub = (row[7] != NULL) ? atoi(row[7]) : 0;
+    //dds_sub = (row[8] != NULL) ? atoi(row[8]) : 0;
     
     mysql_free_result(res);
-    
-    if (mysql_query(&mysql, "select ip from network;") != 0)  //sucess return 0
-    {
-        fprintf(stderr, "fail to query network!\n");
-        return;
-    }
-    res = mysql_store_result(&mysql);
-    
-    int i = 0;
-    while ((row = mysql_fetch_row(res)) && i < 2) {
-        if (row[0]) {
-            strncpy(ip[i], row[0], sizeof(ip[i]) - 1);
-            ip[i][sizeof(ip[i]) - 1] = '\0'; // Null-terminate
-            i++;
-        }
-    }
-    mysql_free_result(res);
-    mysql_close(&mysql);  //close mysql connection
     
     //生成CA 证书
     //openssl genrsa -out ca.key 2048
@@ -3684,29 +3784,37 @@ void config_self_certs(void)
     //openssl genrsa -out client.key 2048
     //openssl req -new -sha256 -key client.key -out client.csr -subj "/C=US/ST=CA/L=ORANGE/O=RLH/OU=ENGINEERING/CN=CLIENT/emailAddress=admin@fiberoptic.com"
     //openssl x509 -req -days 36500 -sha256 -extensions v3_req -CA ca.cer -CAkey ca.key -CAserial ca.srl -CAcreateserial -in client.csr -out client.cer
-    
 
     //exe_shell_cmd("sudo -n /usr/bin/openssl genrsa -out /etc/ssl/certs/ca.key 2048");
-    //exe_shell_cmd("sudo -n /usr/bin/openssl req -new -sha256 "
-    //              "-key /etc/ssl/certs/ca.key "
-    //              "-out /etc/ssl/certs/ca.csr "
-    //              "-subj '/C=US/ST=CA/L=ORANGE/O=RLH/OU=ENGINEERING/CN=CA/emailAddress=admin@fiberoptic.com'");
-    //exe_shell_cmd("sudo -n /usr/bin/openssl x509 -req -days 36500 -sha256 "
-    //              "-extensions v3_ca -signkey /etc/ssl/certs/ca.key "
-    //              "-in /etc/ssl/certs/ca.csr -out /etc/ssl/certs/ca.crt");
-    
-    //exe_shell_cmd("sudo -n /usr/bin/openssl genrsa -out /etc/ssl/certs/server.key 2048");
+    //exe_shell_cmd("sudo -n /usr/bin/openssl req -new -sha256 -key /etc/ssl/certs/ca.key -out /etc/ssl/certs/ca.csr -subj '/C=US/ST=CA/L=ORANGE/O=RLH/OU=ENGINEERING/CN=CA/emailAddress=admin@fiberoptic.com'");
+    //exe_shell_cmd("sudo -n /usr/bin/openssl x509 -req -days 36500 -sha256 -extensions v3_ca -signkey /etc/ssl/certs/ca.key -in /etc/ssl/certs/ca.csr -out /etc/ssl/certs/ca.crt");
 
-    //exe_shell_cmd("sudo -n /usr/bin/openssl req -new -sha256 -key /etc/ssl/certs/server.key "
-    //              "-out /etc/ssl/certs/server.csr "
-    //              "-subj '/C=US/ST=CA/L=ORANGE/O=RLH/OU=ENGINEERING/CN=SERVER/emailAddress=admin@fiberoptic.com'");
-    //exe_shell_cmd("sudo -n /usr/bin/openssl x509 -req -days 36500 -sha256 "
-    //              "-extensions v3_req -CA /etc/ssl/certs/ca.crt "
-    //              "-CAkey /etc/ssl/certs/ca.key "
-    //              "-CAserial /etc/ssl/certs/ca.srl "
-    //              "-CAcreateserial -in /etc/ssl/certs/server.csr -out /etc/ssl/certs/server.crt");
-                  
+    //exe_shell_cmd("sudo -n /usr/bin/openssl genrsa -out /etc/ssl/certs/server.key 2048");
+    //exe_shell_cmd("sudo -n /usr/bin/openssl req -new -sha256 -key /etc/ssl/certs/server.key -out /etc/ssl/certs/server.csr -subj '/C=US/ST=CA/L=ORANGE/O=RLH/OU=ENGINEERING/CN=SERVER/emailAddress=admin@fiberoptic.com'");
+    //exe_shell_cmd("sudo -n /usr/bin/openssl x509 -req -days 36500 -sha256 -extensions v3_req -CA /etc/ssl/certs/ca.crt -CAkey /etc/ssl/certs/ca.key -CAserial /etc/ssl/certs/ca.srl -CAcreateserial -in /etc/ssl/certs/server.csr -out /etc/ssl/certs/server.crt");
+        
+    //exe_shell_cmd("sudo -n /usr/bin/openssl genrsa -out /etc/ssl/certs/client.key 2048");
+    //exe_shell_cmd("sudo -n /usr/bin/openssl req -new -sha256 -key /etc/ssl/certs/client.key -out /etc/ssl/certs/client.csr -subj '/C=US/ST=CA/L=ORANGE/O=RLH/OU=ENGINEERING/CN=SERVER/emailAddress=admin@fiberoptic.com'");
+    //exe_shell_cmd("sudo -n /usr/bin/openssl x509 -req -days 36500 -sha256 -extensions v3_req -CA /etc/ssl/certs/ca.crt -CAkey /etc/ssl/certs/ca.key -CAserial /etc/ssl/certs/ca.srl -CAcreateserial -in /etc/ssl/certs/client.csr -out /etc/ssl/certs/client.crt");
+    
     if (broker == 1) {
+        if (mysql_query(&mysql, "select ip from network;") != 0)  //sucess return 0
+        {
+            fprintf(stderr, "fail to query network!\n");
+            mysql_close(&mysql);  //close mysql connection
+            return;
+        }
+        res = mysql_store_result(&mysql);
+        
+        int i = 0;
+        while ((row = mysql_fetch_row(res)) && i < 2) {
+            if (row[0]) {
+                strncpy(ip[i], row[0], sizeof(ip[i]) - 1);
+                ip[i][sizeof(ip[i]) - 1] = '\0'; // Null-terminate
+                i++;
+            }
+        }
+        mysql_free_result(res);
         snprintf(s, sizeof(s), "CN = %s", ip[1]);
         modify_line_in_file("/etc/mosquitto/broker-server.cnf", 14, s);
         
@@ -3728,13 +3836,9 @@ void config_self_certs(void)
                      "-extensions req_ext -extfile /etc/mosquitto/broker-server.cnf");
         
         exe_shell_cmd("cp /etc/ssl/certs/broker-server.crt /etc/ssl/certs/server.key /etc/ssl/mqtt/certs/");
-        
     }
-        
-    //exe_shell_cmd("sudo -n /usr/bin/openssl genrsa -out /etc/ssl/certs/client.key 2048");
-    //exe_shell_cmd("sudo -n /usr/bin/openssl req -new -sha256 -key /etc/ssl/certs/client.key -out /etc/ssl/certs/client.csr -subj '/C=US/ST=CA/L=ORANGE/O=RLH/OU=ENGINEERING/CN=SERVER/emailAddress=admin@fiberoptic.com'");
-    //exe_shell_cmd("sudo -n /usr/bin/openssl x509 -req -days 36500 -sha256 -extensions v3_req -CA /etc/ssl/certs/ca.crt -CAkey /etc/ssl/certs/ca.key -CAserial /etc/ssl/certs/ca.srl -CAcreateserial -in /etc/ssl/certs/client.csr -out /etc/ssl/certs/client.crt");
     
+    // ========== Copy Certificates to Services ==========
     if (http == 1) {
         exe_shell_cmd("cp /etc/ssl/certs/server.* /etc/ssl/certs/ca.* /etc/nginx/certs/");   
     }
@@ -3759,7 +3863,52 @@ void config_self_certs(void)
         exe_shell_cmd("cp /etc/ssl/certs/ca.crt /etc/ssl/mqtt/certs/");    
     }
     
-} 
+    // ========== DDS Security Certificate Generation ==========
+    if (dds_pub == 1) {
+        if (mysql_query(&mysql, "select domain_id, pub_participant from dds_config;") != 0)  //sucess return 0
+        {
+            //fprintf(stderr, "fail to query dds_config!\n");
+            mysql_close(&mysql);  //close mysql connection
+            return;
+        }
+        res = mysql_store_result(&mysql);
+        if (res == NULL) {
+            mysql_close(&mysql);
+            return;
+        }
+        
+        // Get first row
+        if ((row = mysql_fetch_row(res)) != NULL) {
+            if (row[0] != NULL) domain_id = atoi(row[0]);
+            // ✅ Fixed: Copy strings to allocated buffers
+            if (row[1] != NULL) {
+                strncpy(pub_participant, row[1], sizeof(pub_participant) - 1);
+                pub_participant[sizeof(pub_participant) - 1] = '\0';
+            }
+        }
+        
+        // Validate participant names
+        if (strlen(pub_participant) == 0)
+        {
+            //fprintf(stderr, "ERROR: Publisher participant name is missing in dds_config\n");
+            mysql_free_result(res);
+            mysql_close(&mysql);
+            return;
+        }
+        
+        mysql_free_result(res);
+        res = NULL;
+        
+        // Build and execute DDS certificate generation command
+        snprintf(s, sizeof(s), 
+                 "cd /usr/bin/rlh-opendds-input && ./build_default_dds_certs.sh -d %d --pub-name %s",
+                 domain_id, pub_participant);
+                 
+        exe_shell_cmd(s);   
+    }
+    
+    mysql_close(&mysql);  //close mysql connection
+}
 
 /**
  * @brief Upload SSL/TLS certificates to the appropriate system directories.
@@ -3778,184 +3927,247 @@ void config_self_certs(void)
  *       - wpa1: WPA supplicant SSL
  *       - mqtt1: MQTT client SSL
  *       - broker1: MQTT broker SSL
- *   - For each enabled service, checks for matching certificate files using glob patterns:
- *       - `server.*` for server certificates
- *       - `client.*` for client certificates
- *       - `ca.*` for CA certificates
- *   - Copies the files to their respective target directories if they exist.
- *       - Example: `/etc/nginx/certs/` for HTTP server certificates.
+ *       - dds_pub1: DDS Publisher SSL
+ *       - dds_sub1: DDS Subscriber SSL
+ *   - For each enabled service, checks for matching certificate files:
+ *       - server.pem for server certificates
+ *       - client.pem for client certificates
+ *       - ca.pem for CA certificates
+ *   - Extracts certificates and keys from PEM files and copies them to respective directories
  *
  * @note Requires root permissions to copy files into system directories.
  * @note Uses `exe_shell_cmd()` to execute system copy commands.
- * @note The function uses `glob()` to detect files matching patterns before copying.
  */
 void config_upload_certs(void)
 {
     MYSQL      mysql;
     MYSQL_RES  *res;
     MYSQL_ROW  row;
-    char       s[250];
-    int        http1=0,input1=0,dnp1=0, radius1=0, wpa1=0, mqtt1=0, broker1=0;
+    int        http1 = 0;
+    int        input1 = 0;
+    int        dnp1 = 0;
+    int        radius1 = 0;
+    int        wpa1 = 0;
+    int        mqtt1 = 0;
+    int        broker1 = 0;
+    int        dds_pub1 = 0;
+    int        dds_sub1 = 0;
     
     mysql_init(&mysql);  //Before connect mysql, initialize the handler first
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", "smart_db", 3306, NULL,   0))
     {
-        fprintf(stderr, " %s\n", mysql_error(&mysql));
         return;
     }
-    mysql_query(&mysql, "use smart_db;");
 
-    if (mysql_query(&mysql, "select http1,input1,dnp1,radius1, wpa1, mqtt1, broker1 from certificate;") != 0)  //sucess return 0
+    if (mysql_query(&mysql, "select http1,input1,dnp1,radius1, wpa1, mqtt1, broker1, dds_pub1 from certificate;") != 0)  //sucess return 0
     {
-        fprintf(stderr, "fail to query network!\n");
         return;
     }
     res = mysql_store_result(&mysql);
     row = mysql_fetch_row(res);
     
-    http1   = (row[0] != NULL) ? atoi(row[0]) : 0;
-    input1  = (row[1] != NULL) ? atoi(row[1]) : 0;
-    dnp1    = (row[2] != NULL) ? atoi(row[2]) : 0;
-    radius1 = (row[3] != NULL) ? atoi(row[3]) : 0;
-    wpa1    = (row[4] != NULL) ? atoi(row[4]) : 0;
-    mqtt1   = (row[5] != NULL) ? atoi(row[5]) : 0;
-    broker1 = (row[6] != NULL) ? atoi(row[6]) : 0;
+    http1    = (row[0] != NULL) ? atoi(row[0]) : 0;
+    input1   = (row[1] != NULL) ? atoi(row[1]) : 0;
+    dnp1     = (row[2] != NULL) ? atoi(row[2]) : 0;
+    radius1  = (row[3] != NULL) ? atoi(row[3]) : 0;
+    wpa1     = (row[4] != NULL) ? atoi(row[4]) : 0;
+    mqtt1    = (row[5] != NULL) ? atoi(row[5]) : 0;
+    broker1  = (row[6] != NULL) ? atoi(row[6]) : 0;
+    dds_pub1 = (row[7] != NULL) ? atoi(row[7]) : 0;
     
     mysql_free_result(res);
     mysql_close(&mysql);  //close mysql connection
     
-    const char *pattern_server = "/var/www/upload/server.*";
-    const char *pattern_client = "/var/www/upload/client.*";
-    const char *pattern_ca     = "/var/www/upload/ca.*";
-    glob_t glob_result;
+    // Check if any PEM files exist
+    int has_server_pem = 0, has_client_pem = 0, has_ca_pem = 0;
+    char check_cmd[256];
     
+    snprintf(check_cmd, sizeof(check_cmd), "test -f /var/www/upload/server.pem");
+    has_server_pem = (system(check_cmd) == 0);
+    
+    snprintf(check_cmd, sizeof(check_cmd), "test -f /var/www/upload/client.pem");
+    has_client_pem = (system(check_cmd) == 0);
+    
+    snprintf(check_cmd, sizeof(check_cmd), "test -f /var/www/upload/ca.pem");
+    has_ca_pem = (system(check_cmd) == 0);
+    
+        // Extract certificates and keys from PEM files
+    // Handle server.pem
+    if (has_server_pem) {
+        // Extract certificate from server.pem
+        exe_shell_cmd("openssl x509 -in /var/www/upload/server.pem -out /var/www/upload/server.crt 2>/dev/null && echo 'Extracted server certificate' || echo 'No certificate in server.pem'");
+        
+        // Extract private key from server.pem (handles both RSA and EC)
+        exe_shell_cmd("openssl rsa -in /var/www/upload/server.pem -out /var/www/upload/server.key 2>/dev/null || openssl ec -in /var/www/upload/server.pem -out /var/www/upload/server.key 2>/dev/null && echo 'Extracted server key' || echo 'No private key in server.pem'");
+        exe_shell_cmd("rm /var/www/upload/server.pem");        
+    }
+    
+    // Handle client.pem
+    if (has_client_pem) {
+        // Extract certificate from client.pem
+        exe_shell_cmd("openssl x509 -in /var/www/upload/client.pem -out /var/www/upload/client.crt 2>/dev/null && echo 'Extracted client certificate' || echo 'No certificate in client.pem'");
+        
+        // Extract private key from client.pem
+        exe_shell_cmd("openssl rsa -in /var/www/upload/client.pem -out /var/www/upload/client.key 2>/dev/null || openssl ec -in /var/www/upload/client.pem -out /var/www/upload/client.key 2>/dev/null && echo 'Extracted client key' || echo 'No private key in client.pem'");
+        exe_shell_cmd("rm /var/www/upload/client.pem");         
+    }
+    
+    // Handle ca.pem
+    if (has_ca_pem) {
+        // Extract certificate from ca.pem
+        exe_shell_cmd("openssl x509 -in /var/www/upload/ca.pem -out /var/www/upload/ca.crt 2>/dev/null && echo 'Extracted CA certificate' || echo 'No certificate in ca.pem'");
+        
+        // Extract private key from ca.pem (if present - CA may not have private key)
+        exe_shell_cmd("openssl rsa -in /var/www/upload/ca.pem -out /var/www/upload/ca.key 2>/dev/null || openssl ec -in /var/www/upload/ca.pem -out /var/www/upload/ca.key 2>/dev/null && echo 'Extracted CA key' || echo 'No private key in ca.pem'");
+        exe_shell_cmd("rm /var/www/upload/ca.pem"); 
+    }
+    
+    // Handle HTTP server (nginx)
     if (http1 == 1) {
-        // Check if any file matches the pattern
-        if (glob(pattern_server, 0, NULL, &glob_result) == 0) {
-            if (glob_result.gl_pathc > 0) {
-                // If matches are found, execute the copy command
-                exe_shell_cmd("cp /var/www/upload/server.* /etc/nginx/certs/");
-            } 
+        if (has_server_pem) {
+            // Copy extracted server.crt and server.key
+            exe_shell_cmd("cp /var/www/upload/server.crt /etc/nginx/certs/ 2>/dev/null");
+            exe_shell_cmd("cp /var/www/upload/server.key /etc/nginx/certs/ 2>/dev/null");
+        } else {
+            // Fallback to original behavior
+            exe_shell_cmd("cp /var/www/upload/server.* /etc/nginx/certs/ 2>/dev/null");
         }
         
-        if (glob(pattern_ca, 0, NULL, &glob_result) == 0) {
-            if (glob_result.gl_pathc > 0) {
-                // If matches are found, execute the copy command
-                exe_shell_cmd("cp /var/www/upload/ca.* /etc/nginx/certs/");
-            } 
+        if (has_ca_pem) {
+            exe_shell_cmd("cp /var/www/upload/ca.crt /etc/nginx/certs/ 2>/dev/null");
+            exe_shell_cmd("cp /var/www/upload/ca.key /etc/nginx/certs/ 2>/dev/null");
+        } else {
+            exe_shell_cmd("cp /var/www/upload/ca.* /etc/nginx/certs/ 2>/dev/null");
         }
     }
-    globfree(&glob_result);
     
+    // Handle Input/Output module
     if (input1 == 1) {
-        // Check if any file matches the pattern
-        if (glob(pattern_client, 0, NULL, &glob_result) == 0) {
-            if (glob_result.gl_pathc > 0) {
-                // If matches are found, execute the copy command
-                exe_shell_cmd("cp /var/www/upload/client.* /etc/ssl/input/certs/");
-            } 
+        if (has_client_pem) {
+            // Client certificates for input
+            exe_shell_cmd("cp /var/www/upload/client.crt /etc/ssl/input/certs/ 2>/dev/null");
+            exe_shell_cmd("cp /var/www/upload/client.key /etc/ssl/input/certs/ 2>/dev/null");
+        } else {
+            exe_shell_cmd("cp /var/www/upload/client.* /etc/ssl/input/certs/ 2>/dev/null");
         }
         
-        if (glob(pattern_ca, 0, NULL, &glob_result) == 0) {
-            if (glob_result.gl_pathc > 0) {
-                // If matches are found, execute the copy command
-                exe_shell_cmd("cp /var/www/upload/ca.* /etc/ssl/input/certs/");
-            } 
-        }    
+        if (has_server_pem) {
+            // Server certificates for output
+            exe_shell_cmd("cp /var/www/upload/server.crt /etc/ssl/output/certs/ 2>/dev/null");
+            exe_shell_cmd("cp /var/www/upload/server.key /etc/ssl/output/certs/ 2>/dev/null");
+        } else {
+            exe_shell_cmd("cp /var/www/upload/server.* /etc/ssl/output/certs/ 2>/dev/null");
+        }
+        
+        if (has_ca_pem) {
+            exe_shell_cmd("cp /var/www/upload/ca.crt /etc/ssl/input/certs/ 2>/dev/null");
+            exe_shell_cmd("cp /var/www/upload/ca.crt /etc/ssl/output/certs/ 2>/dev/null");
+            exe_shell_cmd("cp /var/www/upload/ca.key /etc/ssl/input/certs/ 2>/dev/null");
+            exe_shell_cmd("cp /var/www/upload/ca.key /etc/ssl/output/certs/ 2>/dev/null");
+        } else {
+            exe_shell_cmd("cp /var/www/upload/ca.* /etc/ssl/input/certs/ 2>/dev/null");
+            exe_shell_cmd("cp /var/www/upload/ca.* /etc/ssl/output/certs/ 2>/dev/null");
+        }
     }
-    globfree(&glob_result);
     
+    // Handle DNP3 module
     if (dnp1 == 1) {
-        // Check if any file matches the pattern
-        if (glob(pattern_server, 0, NULL, &glob_result) == 0) {
-            if (glob_result.gl_pathc > 0) {
-                // If matches are found, execute the copy command
-                exe_shell_cmd("cp /var/www/upload/server.* /etc/ssl/dnp/certs/");
-            } 
+        if (has_server_pem) {
+            exe_shell_cmd("cp /var/www/upload/server.crt /etc/ssl/dnp/certs/ 2>/dev/null");
+            exe_shell_cmd("cp /var/www/upload/server.key /etc/ssl/dnp/certs/ 2>/dev/null");
+        } else {
+            exe_shell_cmd("cp /var/www/upload/server.* /etc/ssl/dnp/certs/ 2>/dev/null");
         }
         
-        if (glob(pattern_ca, 0, NULL, &glob_result) == 0) {
-            if (glob_result.gl_pathc > 0) {
-                // If matches are found, execute the copy command
-                exe_shell_cmd("cp /var/www/upload/ca.* /etc/ssl/dnp/certs/");
-            } 
-        }    
+        if (has_ca_pem) {
+            exe_shell_cmd("cp /var/www/upload/ca.crt /etc/ssl/dnp/certs/ 2>/dev/null");
+            exe_shell_cmd("cp /var/www/upload/ca.key /etc/ssl/dnp/certs/ 2>/dev/null");
+        } else {
+            exe_shell_cmd("cp /var/www/upload/ca.* /etc/ssl/dnp/certs/ 2>/dev/null");
+        }
     }
-    globfree(&glob_result);
     
+    // Handle RADIUS module
     if (radius1 == 1) {
-        // Check if any file matches the pattern
-        if (glob(pattern_client, 0, NULL, &glob_result) == 0) {
-            if (glob_result.gl_pathc > 0) {
-                // If matches are found, execute the copy command
-                exe_shell_cmd("cp /var/www/upload/client.* /etc/ssl/radius/certs/");
-            } 
+        if (has_client_pem) {
+            exe_shell_cmd("cp /var/www/upload/client.crt /etc/ssl/radius/certs/ 2>/dev/null");
+            exe_shell_cmd("cp /var/www/upload/client.key /etc/ssl/radius/certs/ 2>/dev/null");
+        } else {
+            exe_shell_cmd("cp /var/www/upload/client.* /etc/ssl/radius/certs/ 2>/dev/null");
         }
         
-        if (glob(pattern_ca, 0, NULL, &glob_result) == 0) {
-            if (glob_result.gl_pathc > 0) {
-                // If matches are found, execute the copy command
-                exe_shell_cmd("cp /var/www/upload/ca.* /etc/ssl/radius/certs/");
-            } 
-        }    
+        if (has_ca_pem) {
+            exe_shell_cmd("cp /var/www/upload/ca.crt /etc/ssl/radius/certs/ 2>/dev/null");
+            exe_shell_cmd("cp /var/www/upload/ca.key /etc/ssl/radius/certs/ 2>/dev/null");
+        } else {
+            exe_shell_cmd("cp /var/www/upload/ca.* /etc/ssl/radius/certs/ 2>/dev/null");
+        }
     }
-    globfree(&glob_result);
     
+    // Handle WPA supplicant
     if (wpa1 == 1) {
-        // Check if any file matches the pattern
-        if (glob(pattern_client, 0, NULL, &glob_result) == 0) {
-            if (glob_result.gl_pathc > 0) {
-                // If matches are found, execute the copy command
-                exe_shell_cmd("cp /var/www/upload/client.* /etc/ssl/supplicant/certs/");
-            } 
+        if (has_client_pem) {
+            exe_shell_cmd("cp /var/www/upload/client.crt /etc/ssl/supplicant/certs/ 2>/dev/null");
+            exe_shell_cmd("cp /var/www/upload/client.key /etc/ssl/supplicant/certs/ 2>/dev/null");
+        } else {
+            exe_shell_cmd("cp /var/www/upload/client.* /etc/ssl/supplicant/certs/ 2>/dev/null");
         }
         
-        if (glob(pattern_ca, 0, NULL, &glob_result) == 0) {
-            if (glob_result.gl_pathc > 0) {
-                // If matches are found, execute the copy command
-                exe_shell_cmd("cp /var/www/upload/ca.* /etc/ssl/supplicant/certs/");
-            } 
-        }    
+        if (has_ca_pem) {
+            exe_shell_cmd("cp /var/www/upload/ca.crt /etc/ssl/supplicant/certs/ 2>/dev/null");
+            exe_shell_cmd("cp /var/www/upload/ca.key /etc/ssl/supplicant/certs/ 2>/dev/null");
+        } else {
+            exe_shell_cmd("cp /var/www/upload/ca.* /etc/ssl/supplicant/certs/ 2>/dev/null");
+        }
     }
-    globfree(&glob_result);
     
+    // Handle MQTT client
     if (mqtt1 == 1) {
-        // Check if any file matches the pattern
-        if (glob(pattern_client, 0, NULL, &glob_result) == 0) {
-            if (glob_result.gl_pathc > 0) {
-                // If matches are found, execute the copy command
-                exe_shell_cmd("cp /var/www/upload/client.* /etc/ssl/mqtt/certs/");
-            } 
+        if (has_client_pem) {
+            exe_shell_cmd("cp /var/www/upload/client.crt /etc/ssl/mqtt/certs/ 2>/dev/null");
+            exe_shell_cmd("cp /var/www/upload/client.key /etc/ssl/mqtt/certs/ 2>/dev/null");
+        } else {
+            exe_shell_cmd("cp /var/www/upload/client.* /etc/ssl/mqtt/certs/ 2>/dev/null");
         }
         
-        if (glob(pattern_ca, 0, NULL, &glob_result) == 0) {
-            if (glob_result.gl_pathc > 0) {
-                // If matches are found, execute the copy command
-                exe_shell_cmd("cp /var/www/upload/ca.* /etc/ssl/mqtt/certs/");
-            } 
-        }    
+        if (has_ca_pem) {
+            exe_shell_cmd("cp /var/www/upload/ca.crt /etc/ssl/mqtt/certs/ 2>/dev/null");
+            exe_shell_cmd("cp /var/www/upload/ca.key /etc/ssl/mqtt/certs/ 2>/dev/null");
+        } else {
+            exe_shell_cmd("cp /var/www/upload/ca.* /etc/ssl/mqtt/certs/ 2>/dev/null");
+        }
     }
-    globfree(&glob_result);
     
+    // Handle MQTT broker
     if (broker1 == 1) {
-        // Check if any file matches the pattern
-        if (glob(pattern_server, 0, NULL, &glob_result) == 0) {
-            if (glob_result.gl_pathc > 0) {
-                // If matches are found, execute the copy command
-                exe_shell_cmd("cp /var/www/upload/server.crt /etc/ssl/mqtt/certs/broker-server.crt");
-                exe_shell_cmd("cp /var/www/upload/server.key /etc/ssl/mqtt/certs/server.key");
-            } 
+        if (has_server_pem) {
+            exe_shell_cmd("cp /var/www/upload/server.crt /etc/ssl/mqtt/certs/broker-server.crt 2>/dev/null");
+            exe_shell_cmd("cp /var/www/upload/server.key /etc/ssl/mqtt/certs/broker-server.key 2>/dev/null");
+        } else {
+            exe_shell_cmd("cp /var/www/upload/server.crt /etc/ssl/mqtt/certs/broker-server.crt 2>/dev/null");
         }
         
-        if (glob(pattern_ca, 0, NULL, &glob_result) == 0) {
-            if (glob_result.gl_pathc > 0) {
-                // If matches are found, execute the copy command
-                exe_shell_cmd("cp /var/www/upload/ca.* /etc/ssl/mqtt/certs/");
-            } 
-        }    
+        if (has_ca_pem) {
+            exe_shell_cmd("cp /var/www/upload/ca.crt /etc/ssl/mqtt/certs/ 2>/dev/null");
+            exe_shell_cmd("cp /var/www/upload/ca.key /etc/ssl/mqtt/certs/ 2>/dev/null");
+        } else {
+            exe_shell_cmd("cp /var/www/upload/ca.* /etc/ssl/mqtt/certs/ 2>/dev/null");
+        }
     }
-    globfree(&glob_result);
-}  
+    
+        // Handle DDS Publisher certificates (specific files)
+    if (dds_pub1 == 1) {
+        exe_shell_cmd("cp /var/www/upload/*.*  /etc/ssl/dds/certs/ 2>/dev/null");
+        exe_shell_cmd("rm -f /var/www/upload/*.* 2>/dev/null");
+    }
+    
+    // Clean up extracted certificate and key files
+    if (has_server_pem || has_client_pem || has_ca_pem) {
+        exe_shell_cmd("rm -f /var/www/upload/server.crt /var/www/upload/server.key "
+                      "/var/www/upload/client.crt /var/www/upload/client.key "
+                      "/var/www/upload/ca.crt /var/www/upload/ca.key 2>/dev/null");
+    }
+}
 
 /**
  * @brief Delete SSL/TLS certificates from system directories based on database flags.
@@ -3984,70 +4196,76 @@ void config_upload_certs(void)
  */
 void config_delete_certs(void)
 {
-    MYSQL mysql;
-    MYSQL_RES *res;
-    MYSQL_ROW row;
-
-    int http2 = 0, input2 = 0, dnp2 = 0, radius2 = 0, wpa2 = 0, mqtt2 = 0, broker2 = 0;
-
-    mysql_init(&mysql);
-
-    if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", NULL, 3306, NULL, 0)) {
-        fprintf(stderr, "MySQL connection failed: %s\n", mysql_error(&mysql));
+    MYSQL      mysql;
+    MYSQL_RES  *res;
+    MYSQL_ROW  row;
+    char       s[250];
+    int        http2 = 0;
+    int        input2 = 0;
+    int        dnp2 = 0;
+    int        radius2 = 0;
+    int        wpa2 = 0;
+    int        mqtt2 = 0;
+    int        broker2 = 0;
+    int        dds_pub2 = 0;
+    
+    mysql_init(&mysql);  //Before connect mysql, initialize the handler first
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", "smart_db", 3306, NULL,   0))
+    {
+        fprintf(stderr, " %s\n", mysql_error(&mysql));
         return;
     }
 
-    if (mysql_query(&mysql, "USE smart_db;") != 0) {
-        fprintf(stderr, "Failed to select database: %s\n", mysql_error(&mysql));
-        mysql_close(&mysql);
+    if (mysql_query(&mysql, "select http2, input2, dnp2, radius2, wpa2, mqtt2, broker2, dds_pub2 from certificate;") != 0)  //sucess return 0
+    {
+        fprintf(stderr, "fail to query network!\n");
         return;
     }
-
-    if (mysql_query(&mysql, "SELECT http2, input2, dnp2, radius2, wpa2, mqtt2, broker2 FROM certificate;") != 0) {
-        fprintf(stderr, "Failed to query certificate table: %s\n", mysql_error(&mysql));
-        mysql_close(&mysql);
-        return;
-    }
-
     res = mysql_store_result(&mysql);
-    if (res == NULL) {
-        fprintf(stderr, "Failed to store result: %s\n", mysql_error(&mysql));
-        mysql_close(&mysql);
-        return;
-    }
-
     row = mysql_fetch_row(res);
-    if (row) {
-        http2   = row[0] ? atoi(row[0]) : 0;
-        input2  = row[1] ? atoi(row[1]) : 0;
-        dnp2    = row[2] ? atoi(row[2]) : 0;
-        radius2 = row[3] ? atoi(row[3]) : 0;
-        wpa2    = row[4] ? atoi(row[4]) : 0;
-        mqtt2   = row[5] ? atoi(row[5]) : 0;
-        broker2 = row[6] ? atoi(row[6]) : 0;
-    }
-
+    
+    http2    = (row[0] != NULL) ? atoi(row[0]) : 0;
+    input2   = (row[1] != NULL) ? atoi(row[1]) : 0;
+    dnp2     = (row[2] != NULL) ? atoi(row[2]) : 0;
+    radius2  = (row[3] != NULL) ? atoi(row[3]) : 0;
+    wpa2     = (row[4] != NULL) ? atoi(row[4]) : 0;
+    mqtt2    = (row[5] != NULL) ? atoi(row[5]) : 0;
+    broker2  = (row[6] != NULL) ? atoi(row[6]) : 0;
+    dds_pub2 = (row[7] != NULL) ? atoi(row[7]) : 0;
+    
     mysql_free_result(res);
-
-    // Clear values in certificate table
-    if (mysql_query(&mysql, "UPDATE certificate SET http2=0, input2=0, dnp2=0, radius2=0, wpa2=0, mqtt2=0, broker2=0;") != 0) {
-        fprintf(stderr, "Failed to clear certificate table: %s\n", mysql_error(&mysql));
+    mysql_close(&mysql);  //close mysql connection
+    
+    if (http2 == 1) {
+        exe_shell_cmd("rm -f /etc/nginx/certs/*.*");   
     }
-
-    mysql_close(&mysql);
-
-    // Delete certificate files based on flags
-    if (http2)   exe_shell_cmd("rm -f /etc/nginx/certs/*.*");
-    if (input2)  exe_shell_cmd("rm -f /etc/ssl/input/certs/*.*");
-    if (dnp2)    exe_shell_cmd("rm -f /etc/ssl/dnp/certs/*.*");
-    if (radius2) exe_shell_cmd("rm -f /etc/ssl/radius/certs/*.*");
-    if (wpa2)    exe_shell_cmd("rm -f /etc/ssl/supplicant/certs/*.*");
-
-    // Only run once even if both are set
-    if (mqtt2 || broker2) {
-        exe_shell_cmd("rm -f /etc/ssl/mqtt/certs/*.*");
+    
+    if (input2 == 1) {
+        exe_shell_cmd("rm -f /etc/ssl/input/certs/*.*");  
+        exe_shell_cmd("rm -f /etc/ssl/output/certs/*.*");        
     }
-}
+    
+    if (dnp2 == 1) {
+        exe_shell_cmd("rm -f /etc/ssl/dnp/certs/*.*");    
+    }
+    
+    if (radius2 == 1) {
+        exe_shell_cmd("rm -f /etc/ssl/radius/certs/*.*");    
+    }
+    
+    if (wpa2 == 1) {
+        exe_shell_cmd("rm -f /etc/ssl/supplicant/certs/*.*");    
+    }
+    
+    if (mqtt2 == 1) {
+        exe_shell_cmd("rm -f /etc/ssl/mqtt/certs/*.*");    
+    }
+    
+    if (dds_pub2 == 1) {
+        exe_shell_cmd("rm -f /etc/ssl/dds/certs/*.*");    
+    }
+    
+}  
 
 /**
  * @brief Restore the system database to its factory default state.
@@ -4276,8 +4494,9 @@ void thread_mysql_monitor(void) {
     int        port0_cur_state = 1;
     int        port1_pre_state = 1;
     int        port1_cur_state = 1;
+    
     exe_shell_cmd("rm -rf /usr/local/update/*");
-    //config_mac_address();
+
     config_network_eth0(0);
     config_network_eth1(0);
     config_ntp();
@@ -4290,6 +4509,7 @@ void thread_mysql_monitor(void) {
     config_modbus();
     config_dnp();
     config_hostname();
+    config_dds();
     //return 0;   
     while (1)
     {
@@ -4482,8 +4702,16 @@ void thread_mysql_monitor(void) {
                     }
                 }
                 
-                if (row[27] != NULL) {  //MQTT publisher
-                    if (strcmp(row[27], "1") == 0) { 
+                if (row[27] != NULL) {  //DDS
+                    if (atoi(row[27]) == 1) { 
+                        if (mysql_query(&mysql,"UPDATE updated SET dds=0") == 0) { //sucess return 0
+                            config_dds();
+                        }
+                    }
+                }
+                
+                if (row[28] != NULL) {  //MQTT publisher
+                    if (strcmp(row[28], "1") == 0) { 
                         if (mysql_query(&mysql,"UPDATE updated SET mqtt_pub=0") == 0) { //sucess return 0
                             config_mqtt_publisher();
                         }

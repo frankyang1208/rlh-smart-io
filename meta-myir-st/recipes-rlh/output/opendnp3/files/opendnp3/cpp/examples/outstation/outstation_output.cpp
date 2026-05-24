@@ -472,6 +472,7 @@ public:
         std::lock_guard<std::mutex> lock(mutex);
         
         MYSQL     mysql;
+        MYSQL_RES *res;
         mysql_init(&mysql); 
 	    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", "smart_db", 3306, NULL, 0))
 	    {

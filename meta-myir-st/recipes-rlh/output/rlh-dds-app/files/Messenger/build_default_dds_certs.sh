@@ -13,7 +13,6 @@ SCRIPT_DIR="/etc/ssl/dds/certs/default"
 YEARS_VALID=10
 OUTPUT_DIR="/etc/ssl/dds/certs"
 DOMAIN_ID="42"
-PUB_DEVICE_NAME=""
 SUB_DEVICE_NAME=""
 
 # Parse command line arguments
@@ -21,10 +20,6 @@ while [[ $# -gt 0 ]]; do
     case $1 in
         -d|--domain)
             DOMAIN_ID="$2"
-            shift 2
-            ;;
-        --pub-name)
-            PUB_DEVICE_NAME="$2"
             shift 2
             ;;
         --sub-name)
@@ -35,15 +30,12 @@ while [[ $# -gt 0 ]]; do
             echo "Usage: $0 [OPTIONS]"
             echo "Options:"
             echo "  -d, --domain DOMAIN_ID       DDS domain ID (default: 42)"
-            echo "  --pub-name NAME              Publisher device participant name (required)"
             echo "  --sub-name NAME              Subscriber device participant name (required)"
             echo "  -h, --help                   Show this help"
             echo ""
-            echo "Note: Publisher and subscriber cannot share the same DEVICE_NAME"
-            echo ""
-            echo "Examples:"
-            echo "  ./generate_device_certs.sh --pub-name publisher_arm --sub-name subscriber_arm"
-            echo "  ./generate_device_certs.sh -d 100 --pub-name pub_device --sub-name sub_device"
+            echo "Example:"
+            echo "  ./generate_subscriber_certs.sh --sub-name subscriber_arm"
+            echo "  ./generate_subscriber_certs.sh -d 100 --sub-name sub_device"
             exit 0
             ;;
         *)
@@ -54,38 +46,24 @@ while [[ $# -gt 0 ]]; do
     esac
 done
 
-# Check if both device names are provided
-if [ -z "$PUB_DEVICE_NAME" ]; then
-    echo "ERROR: Publisher device name is required (--pub-name)"
-    echo "Usage: $0 --pub-name <publisher_name> --sub-name <subscriber_name>"
-    exit 1
-fi
-
+# Check if subscriber name is provided
 if [ -z "$SUB_DEVICE_NAME" ]; then
     echo "ERROR: Subscriber device name is required (--sub-name)"
-    echo "Usage: $0 --pub-name <publisher_name> --sub-name <subscriber_name>"
+    echo "Usage: $0 --sub-name <subscriber_name>"
     exit 1
 fi
 
-# Verify publisher and subscriber have different names
-if [ "$PUB_DEVICE_NAME" = "$SUB_DEVICE_NAME" ]; then
-    echo "ERROR: Publisher and subscriber cannot share the same device name: $PUB_DEVICE_NAME"
-    echo "Please use different names for publisher and subscriber"
-    exit 1
-fi
-
-
-# Paths to shared CA certificates
+# Paths to source CA certificates
 CA_DIR=$SCRIPT_DIR
 IDENTITY_CA="${CA_DIR}/identity_ca_cert.pem"
 IDENTITY_CA_KEY="${CA_DIR}/identity_ca_private_key.pem"
 PERMISSIONS_CA="${CA_DIR}/permissions_ca_cert.pem"
 PERMISSIONS_CA_KEY="${CA_DIR}/permissions_ca_private_key.pem"
 
-# Check if CA certificates exist
+# Check if source CA certificates exist (these are required and should not be deleted)
 if [ ! -f "$IDENTITY_CA" ]; then
     echo "ERROR: Identity CA certificate not found at $IDENTITY_CA"
-    echo "Please ensure the shared CA certificates exist in certs/ca/"
+    echo "Please ensure the shared CA certificates exist in certs/default/"
     exit 1
 fi
 
@@ -115,17 +93,9 @@ if [ $? -ne 0 ]; then
     NOT_AFTER=$(date -u -d "@${FUTURE_EPOCH}" +"%Y-%m-%dT%H:%M:%S" 2>/dev/null)
 fi
 
-# Ensure NOT_AFTER is before 2038 for 32-bit systems
-# MAX_EPOCH=2147483647
-# FUTURE_EPOCH=$(date -u -d "${NOT_AFTER}" +%s 2>/dev/null)
-# if [ $FUTURE_EPOCH -gt $MAX_EPOCH ]; then
-#     NOT_AFTER="2037-12-31T23:59:59"
-# fi
-
 echo "================================================="
-echo "Generating Device Certificates"
+echo "Generating Subscriber Certificates"
 echo "================================================="
-echo "Publisher Device Name: ${PUB_DEVICE_NAME}"
 echo "Subscriber Device Name: ${SUB_DEVICE_NAME}"
 echo "Domain ID: ${DOMAIN_ID}"
 echo "Validity: ${YEARS_VALID} years (until ${NOT_AFTER})"
@@ -137,53 +107,29 @@ mkdir -p "$OUTPUT_DIR"
 cd "$OUTPUT_DIR"
 
 ####################################################
-# 1. Copy shared CA certificates (if not already there)
+# 0. Clean up all files in OUTPUT_DIR but preserve default/ subdirectory
 ####################################################
-echo "[1/6] Setting up shared CA certificates..."
+echo "[0/5] Cleaning up old certificate files (preserving default/ subdirectory)..."
 
-if [ ! -f "identity_ca_cert.pem" ]; then
-    cp "$IDENTITY_CA" identity_ca_cert.pem
-    echo "✓ Copied identity_ca_cert.pem"
-else
-    echo "✓ identity_ca_cert.pem already exists"
-fi
-
-if [ ! -f "permissions_ca_cert.pem" ]; then
-    cp "$PERMISSIONS_CA" permissions_ca_cert.pem
-    echo "✓ Copied permissions_ca_cert.pem"
-else
-    echo "✓ permissions_ca_cert.pem already exists"
-fi
+# Delete all files in OUTPUT_DIR (top level only) - preserve default/ subdirectory
+find "$OUTPUT_DIR" -maxdepth 1 -type f -delete 2>/dev/null || true
+echo "✓ Cleaned up old certificate files in ${OUTPUT_DIR}"
 
 ####################################################
-# 2. Generate publisher certificate
+# 1. Copy fresh CA certificates
 ####################################################
-echo "[2/6] Publisher cert for device: ${PUB_DEVICE_NAME}..."
+echo "[1/5] Copying fresh CA certificates..."
 
-$OPENSSL_CMD genrsa -out publisher_part_private_key.pem 2048
+cp "$IDENTITY_CA" identity_ca_cert.pem
+echo "✓ Copied identity_ca_cert.pem"
 
-$OPENSSL_CMD req -new \
-    -key publisher_part_private_key.pem \
-    -out publisher_part.csr \
-    -subj "/C=US/ST=California/L=Orange/O=RLH/OU=Security PKI/CN=${PUB_DEVICE_NAME}/emailAddress=security@fiberopticlink.com"
-
-$OPENSSL_CMD x509 -req \
-    -in publisher_part.csr \
-    -CA identity_ca_cert.pem \
-    -CAkey "$IDENTITY_CA_KEY" \
-    -CAcreateserial \
-    -out publisher_part_cert.pem \
-    -days $((YEARS_VALID * 365)) \
-    -sha256
-
-# Extract the exact subject name
-PUBLISHER_SUBJECT=$($OPENSSL_CMD x509 -in publisher_part_cert.pem -noout -subject | sed 's/^subject=//')
-echo "✓ Publisher subject: ${PUBLISHER_SUBJECT}"
+cp "$PERMISSIONS_CA" permissions_ca_cert.pem
+echo "✓ Copied permissions_ca_cert.pem"
 
 ####################################################
-# 3. Generate subscriber certificate
+# 2. Generate subscriber certificate
 ####################################################
-echo "[3/6] Subscriber cert for device: ${SUB_DEVICE_NAME}..."
+echo "[2/5] Subscriber cert for device: ${SUB_DEVICE_NAME}..."
 
 $OPENSSL_CMD genrsa -out subscriber_part_private_key.pem 2048
 
@@ -206,12 +152,11 @@ SUBSCRIBER_SUBJECT=$($OPENSSL_CMD x509 -in subscriber_part_cert.pem -noout -subj
 echo "✓ Subscriber subject: ${SUBSCRIBER_SUBJECT}"
 
 ####################################################
-# 4. Generate Governance XML (if not exists)
+# 3. Generate Governance XML
 ####################################################
-echo "[4/6] Generating Governance XML for domain ${DOMAIN_ID}..."
+echo "[3/5] Generating Governance XML for domain ${DOMAIN_ID}..."
 
-if [ ! -f "governance.xml" ]; then
-    cat > governance.xml <<EOF
+cat > governance.xml <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
 <dds xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
      xsi:noNamespaceSchemaLocation="http://www.omg.org/spec/DDS-SECURITY/20170901/omg_shared_ca_permissions.xsd">
@@ -240,72 +185,25 @@ if [ ! -f "governance.xml" ]; then
   </domain_access_rules>
 </dds>
 EOF
-    echo "✓ governance.xml created"
-else
-    echo "✓ governance.xml already exists"
-fi
+echo "✓ governance.xml created"
 
 ####################################################
-# 5. Sign Governance (if not already signed)
+# 4. Sign Governance
 ####################################################
-echo "[5/6] Signing governance with Permissions CA..."
-
-if [ ! -f "governance_signed.p7s" ]; then
-    $OPENSSL_CMD smime -sign \
-        -in governance.xml \
-        -text -out governance_signed.p7s \
-        -signer permissions_ca_cert.pem \
-        -inkey "$PERMISSIONS_CA_KEY"
-    echo "✓ governance_signed.p7s created"
-else
-    echo "✓ governance_signed.p7s already exists"
-fi
-
-####################################################
-# 6. Generate and sign permissions
-####################################################
-echo "[6/6] Generating and signing permissions..."
-
-# Publisher permissions
-cat > permissions_publisher.xml <<EOF
-<?xml version="1.0" encoding="UTF-8"?>
-<dds xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-     xsi:noNamespaceSchemaLocation="http://www.omg.org/spec/DDS-SECURITY/20170901/omg_shared_ca_permissions.xsd">
-  <permissions>
-    <grant name="PublisherGrant">
-      <subject_name>${PUBLISHER_SUBJECT}</subject_name>
-      <validity>
-        <not_before>${NOT_BEFORE}</not_before>
-        <not_after>${NOT_AFTER}</not_after>
-      </validity>
-      <allow_rule>
-        <domains>
-          <id>${DOMAIN_ID}</id>
-        </domains>
-        <publish>
-          <topics>
-            <topic>*</topic>
-          </topics>
-        </publish>
-        <subscribe>
-          <topics>
-            <topic>*</topic>
-          </topics>
-        </subscribe>
-      </allow_rule>
-      <default>DENY</default>
-    </grant>
-  </permissions>
-</dds>
-EOF
+echo "[4/5] Signing governance with Permissions CA..."
 
 $OPENSSL_CMD smime -sign \
-    -in permissions_publisher.xml \
-    -text -out permissions_publisher_signed.p7s \
+    -in governance.xml \
+    -text -out governance_signed.p7s \
     -signer permissions_ca_cert.pem \
     -inkey "$PERMISSIONS_CA_KEY"
+echo "✓ governance_signed.p7s created"
 
-# Subscriber permissions
+####################################################
+# 5. Generate and sign subscriber permissions
+####################################################
+echo "[5/5] Generating and signing subscriber permissions..."
+
 cat > permissions_subscriber.xml <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
 <dds xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
@@ -344,16 +242,16 @@ $OPENSSL_CMD smime -sign \
     -signer permissions_ca_cert.pem \
     -inkey "$PERMISSIONS_CA_KEY"
 
-echo "✓ Permissions signed"
+echo "✓ Subscriber permissions signed"
+echo "✓ permissions_subscriber.xml saved for reference"
 
 ####################################################
-# Verify
+# Verify signatures
 ####################################################
 echo ""
 echo "Verifying signatures..."
 
 $OPENSSL_CMD smime -verify -in governance_signed.p7s -signer permissions_ca_cert.pem -out /dev/null 2>&1 && echo "✓ Governance signature verified" || echo "✗ Governance signature verification failed"
-$OPENSSL_CMD smime -verify -in permissions_publisher_signed.p7s -signer permissions_ca_cert.pem -out /dev/null 2>&1 && echo "✓ Publisher permissions signature verified" || echo "✗ Publisher permissions signature verification failed"
 $OPENSSL_CMD smime -verify -in permissions_subscriber_signed.p7s -signer permissions_ca_cert.pem -out /dev/null 2>&1 && echo "✓ Subscriber permissions signature verified" || echo "✗ Subscriber permissions signature verification failed"
 
 ####################################################
@@ -366,28 +264,35 @@ chmod 755 ${OUTPUT_DIR}
 echo "✓ Permissions set (files: 644, directory: 755)"
 
 ####################################################
+# Clean up temporary CSR files only (keep XML files)
+####################################################
+echo ""
+echo "Cleaning up temporary files..."
+rm -f subscriber_part.csr 2>/dev/null || true
+echo "✓ Temporary CSR files removed"
+echo "✓ XML files (governance.xml, permissions_subscriber.xml) kept for reference"
+
+####################################################
 # DONE
 ####################################################
 echo ""
 echo "================================================="
-echo "Certificates Generated Successfully"
+echo "Subscriber Certificates Generated Successfully"
 echo "================================================="
 echo "Output directory: ${OUTPUT_DIR}/"
 echo ""
-echo "Publisher Subject (${PUB_DEVICE_NAME}): ${PUBLISHER_SUBJECT}"
 echo "Subscriber Subject (${SUB_DEVICE_NAME}): ${SUBSCRIBER_SUBJECT}"
 echo ""
-echo "Files generated:"
-echo "  - publisher_part_cert.pem (for ${PUB_DEVICE_NAME})"
-echo "  - publisher_part_private_key.pem (for ${PUB_DEVICE_NAME})"
-echo "  - permissions_publisher_signed.p7s (for ${PUB_DEVICE_NAME})"
-echo "  - subscriber_part_cert.pem (for ${SUB_DEVICE_NAME})"
-echo "  - subscriber_part_private_key.pem (for ${SUB_DEVICE_NAME})"
-echo "  - permissions_subscriber_signed.p7s (for ${SUB_DEVICE_NAME})"
+echo "Files generated for subscriber:"
+echo "  - subscriber_part_cert.pem"
+echo "  - subscriber_part_private_key.pem"
+echo "  - permissions_subscriber_signed.p7s"
+echo "  - permissions_subscriber.xml (kept for reference)"
 echo ""
 echo "Shared files:"
 echo "  - identity_ca_cert.pem"
 echo "  - permissions_ca_cert.pem"
 echo "  - governance_signed.p7s"
+echo "  - governance.xml (kept for reference)"
 echo ""
 echo "================================================="

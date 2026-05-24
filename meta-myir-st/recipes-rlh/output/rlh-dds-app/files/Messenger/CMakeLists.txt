@@ -84,15 +84,15 @@ set(COMMON_INCLUDE_DIR ${CMAKE_CURRENT_SOURCE_DIR})
 # )
 
 # Add OpenSSL and Xerces-C for security if enabled
-if (OPEN_DDS_SECURITY_ENABLED)
-    find_package(OpenSSL REQUIRED)
-    find_package(XercesC REQUIRED)
-    target_link_libraries(publisher
-        OpenSSL::SSL
-        OpenSSL::Crypto
-        XercesC::XercesC
-    )
-endif()
+# if (OPEN_DDS_SECURITY_ENABLED)
+#     find_package(OpenSSL REQUIRED)
+#     find_package(XercesC REQUIRED)
+#     target_link_libraries(publisher
+#         OpenSSL::SSL
+#         OpenSSL::Crypto
+#         XercesC::XercesC
+#     )
+# endif()
 
 # ------------------------------------------------------------
 # Subscriber

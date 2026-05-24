@@ -113,20 +113,17 @@ switch ($msg) {
     <div class="d-flex">
         <?php require '_assets/includes/sidenav-include.php'; ?>
         <div class="content p-4">
-            <h2 class="mb-4">MQTT Publisher </h2>
-            <!--
-            <div id="connect_status" style="display: none;">
-                <?php 
-                    if ($connection == 1) {
-                        echo '<span style="color: green;">Broker is connected.</span>';
-                    } else {
-                        echo '<span style="color: red;">Broker is disconnected.</span>';
-                    }
-                ?>
+            <h2 class="mb-4">MQTT Publisher</h2>
+            
+            <!-- Feature Description Box -->
+            <div class="alert alert-info mb-4" role="alert" style="border-left: 4px solid #17a2b8;">
+                <!--
+                <h5 class="alert-heading"><i class="fas fa-info-circle"></i> About MQTT Publisher</h5>
+                -->
+                <p class="mb-2">This service reads the device's input states (GPIO pins) and publishes them to the MQTT network with the specified topic. Subscribers on the network can receive real-time status updates of the device's inputs.</p>
+                <p class="mb-0 mt-2"><small class="text-muted">Messages are published periodically and immediately when input states change.</small></p>
             </div>
-            -->
-            <div id="app_log" class="success_message" style="display: none;">
-            </div>
+            
             <div id="error_message_mqtt_pub" class="error_message">
                 <p>
                     <?php 
@@ -178,9 +175,9 @@ switch ($msg) {
 		                </div>
                         
                         <div class="form-group row">
-		                    <label class="col-sm-2 col-form-label">Client Unique ID:</label>
+		                    <label class="col-sm-2 col-form-label">Publisher Unique ID:</label>
 		                    <div class="col-sm-10">
-		                        <input type="text" class="form-control" id="client_id" name="client_id" maxlength="50" value="<?php echo $client_id; ?>" placeholder="Enter Client Unique ID">
+		                        <input type="text" class="form-control" id="client_id" name="client_id" maxlength="50" value="<?php echo $client_id; ?>" placeholder="Enter publisher unique ID">
 		                    </div>
 		                </div>
                         <hr>                        
@@ -260,7 +257,7 @@ switch ($msg) {
 		                <div class="form-group row">
 		                    <label class="col-sm-2 col-form-label">Topic:</label>
 		                    <div class="col-sm-10">
-		                        <input type="text" class="form-control" id="mqtt_topic" name="mqtt_topic" maxlength="90" value="<?php echo $topic; ?>" placeholder="Enter topic to subscribe">
+		                        <input type="text" class="form-control" id="mqtt_topic" name="mqtt_topic" maxlength="90" value="<?php echo $topic; ?>" placeholder="Enter topic to publish">
 		                    </div>
 		                </div>
                         
@@ -322,30 +319,6 @@ switch ($msg) {
 	    	<!-- end form -->
         </div>
     </div>
-    
-<script>
-    async function fetchLogData() {
-        try {
-            const response = await fetch('check-mqtt-log.php');
-            const data = await response.json();
-
-            if (data.error) {
-                document.getElementById("app_log").innerHTML = `<span style="color: red;">${data.error}</span>`;
-            } else {
-                document.getElementById("app_log").innerHTML = `<pre style="max-width:800px; white-space:pre-wrap; word-wrap:break-word;">${data.log}</pre>`; 
-            }
-        } catch (error) {
-            console.error("Error fetching data:", error);
-            document.getElementById("app_log").innerHTML = `<span style="color: red;">Error loading log data</span>`;
-        }
-    }
-    // Fetch data every 1 second
-    setInterval(fetchLogData, 1000);
-
-    // Initial fetch when the page loads
-    fetchLogData();
-</script>
- 
     
 <script>
     document.getElementById('broker_address').addEventListener('input', function() {
@@ -451,9 +424,6 @@ document.addEventListener("DOMContentLoaded", function () {
         const qoslevel              = document.getElementById('qos_level');
         const mqtttopic             = document.getElementById('mqtt_topic');
         const ipInput               = document.getElementById('ipInput');
-        //const messageformat         = document.getElementById('message_format');
-        //var   connection            = document.getElementById('connect_status');
-        var   applog                = document.getElementById('app_log');
         
         function toggleSelect() {
             mqttbrokeraddress.disabled   = !mqttSubEnable.checked;
@@ -466,15 +436,6 @@ document.addEventListener("DOMContentLoaded", function () {
             qoslevel.disabled      = !mqttSubEnable.checked;
             mqtttopic.disabled     = !mqttSubEnable.checked;
             ipInput.disabled       = !mqttSubEnable.checked;
-            //messageformat.disabled = !mqttSubEnable.checked; 
-            if (mqttSubEnable.checked) {       
-               // connection.style.display = "block"; 
-                applog.style.display = "block";                 
-            }
-            else {
-               // connection.style.display = "none";
-                applog.style.display = "none";
-            }
         }
         
         // Add event listeners to all radio buttons
@@ -485,9 +446,6 @@ document.addEventListener("DOMContentLoaded", function () {
             toggleSelect();
         });
 </script>
-
-
-
 
 <script>
 document.getElementById("ipInput").addEventListener("keypress", function(event) {

@@ -193,13 +193,6 @@ $checked = ($dds_enable == 1) ? 'checked="checked"' : '';
     <div class="content p-4">
         <div class="d-flex justify-content-between align-items-center mb-4">
             <h2 class="mb-0">DDS (Data Distribution Service) Configuration</h2>
-            <!-- Link to Publisher Status Page -->
-            <a href="dds-publisher-status.php" class="btn btn-info btn-lg">
-                <i class="fas fa-chart-line"></i> Publisher Status 
-                <?php if ($publisher_count > 0): ?>
-                    <span class="badge badge-light"><?php echo $publisher_count; ?> online</span>
-                <?php endif; ?>
-            </a>
         </div>
         
         <!-- Add this near the top of your page, after the <h2> tag -->
@@ -289,16 +282,17 @@ $checked = ($dds_enable == 1) ? 'checked="checked"' : '';
                                     <div class="col-sm-10">
                                         <select class="form-control default_select" id="transport" name="transport">
                                             <option value="RTPS_UDP" <?php echo selected('RTPS_UDP', $transport); ?>>RTPS_UDP (Standard - No Encryption)</option>
-                                            <option value="RTPS_SECURE" <?php echo selected('RTPS_SECURE', $transport); ?> <?php echo !$security_certs_status['all_present'] ? 'style="color: #999;"' : ''; ?>>
-                                                RTPS_SECURE (Encrypted) <?php echo !$security_certs_status['all_present'] ? '- Certificates Missing' : ''; ?>
+                                            <option value="RTPS_SECURE" <?php echo selected('RTPS_SECURE', $transport); ?>>
+                                                RTPS_SECURE (Encrypted)
                                             </option>
                                         </select>
-                                        <?php if (!$security_certs_status['all_present']): ?>
-                                        <small class="form-text text-danger">
-                                            <i class="fas fa-exclamation-circle"></i> RTPS_SECURE requires DDS security certificates. 
-                                            <a href="certificates.php">Configure certificates here</a>
-                                        </small>
-                                        <?php endif; ?>
+                                        <!-- Warning only shows when RTPS_SECURE is selected AND certificates are missing -->
+                                        <div id="certWarning" style="display: <?php echo ($transport == 'RTPS_SECURE' && !$security_certs_status['all_present']) ? 'block' : 'none'; ?>;">
+                                            <small class="form-text text-danger">
+                                                <i class="fas fa-exclamation-circle"></i> RTPS_SECURE requires DDS security certificates. 
+                                                <a href="certificates.php">Configure certificates here</a>
+                                            </small>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -434,6 +428,7 @@ const enableCheckbox = document.getElementById('dds_enable');
 const configDiv = document.getElementById('ddsConfig');
 const transportSelect = document.getElementById('transport');
 const securitySection = document.getElementById('securitySection');
+const certWarning = document.getElementById('certWarning');
 const saveButton = document.getElementById('saveButton');
 
 // Security certificates status from PHP
@@ -443,17 +438,27 @@ const securityCertsPresent = <?php echo $security_certs_status['all_present'] ? 
 function updateSecuritySection() {
     if (transportSelect.value === 'RTPS_SECURE') {
         securitySection.style.display = 'block';
-        // If trying to use RTPS_SECURE without certificates, show warning
-        if (!securityCertsPresent && enableCheckbox.checked) {
-            saveButton.disabled = true;
-            saveButton.title = 'Cannot save: Missing security certificates';
+        // Show certificate warning only if certificates are missing
+        if (!securityCertsPresent) {
+            if (certWarning) certWarning.style.display = 'block';
+            // Disable save button if trying to use RTPS_SECURE without certificates and DDS is enabled
+            if (enableCheckbox.checked) {
+                saveButton.disabled = true;
+                saveButton.title = 'Cannot save: Missing security certificates';
+            } else {
+                saveButton.disabled = false;
+                saveButton.title = '';
+            }
         } else {
+            if (certWarning) certWarning.style.display = 'none';
             saveButton.disabled = false;
             saveButton.title = '';
         }
     } else {
         securitySection.style.display = 'none';
+        if (certWarning) certWarning.style.display = 'none';
         saveButton.disabled = false;
+        saveButton.title = '';
     }
 }
 
@@ -481,6 +486,7 @@ enableCheckbox.addEventListener('change', function() {
         alert('Cannot enable DDS with RTPS_SECURE because security certificates are not configured.\n\nPlease configure certificates in the Certificates Management page first.');
         this.checked = false;
     }
+    updateSecuritySection();
 });
 
 // Initial update

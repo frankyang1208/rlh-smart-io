@@ -3,7 +3,7 @@
 
 #include <string>
 
-#define MAX_OUTPUT_PORT 12
+#define MAX_OUTPUT_PORT 8
 // Add this structure definition BEFORE init_security_config declaration
 struct SecurityConfig
 {

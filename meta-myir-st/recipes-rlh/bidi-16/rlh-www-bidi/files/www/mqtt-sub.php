@@ -121,12 +121,14 @@ switch ($qos) {
         <div class="content p-4">
             <div class="d-flex justify-content-between align-items-center mb-4">
                 <h2 class="mb-0">MQTT Subscriber</h2>
+                <!--
                 <a href="mqtt-publisher-status.php" class="btn btn-info btn-lg">
                     <i class="fas fa-chart-line"></i> Publisher Status
                     <?php if ($subscriber_count > 0): ?>
                         <span class="badge badge-light"><?php echo $subscriber_count; ?> online</span>
                     <?php endif; ?>
                 </a>
+                -->
             </div>
             <!--
             <div id="connect_status" style="display: none;">

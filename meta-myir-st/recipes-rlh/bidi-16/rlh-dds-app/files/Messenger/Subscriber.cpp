@@ -142,10 +142,10 @@ module Messenger {
 *********************/
 
 // Comment out ACE_DEBUG - uncomment the following line to disable
-#ifdef ACE_DEBUG
-#undef ACE_DEBUG
-#endif
-#define ACE_DEBUG(x) ((void)0)
+// #ifdef ACE_DEBUG
+// #undef ACE_DEBUG
+// #endif
+// #define ACE_DEBUG(x) ((void)0)
 
 const char auth_ca_file[] = "file:///etc/ssl/dds/certs/identity_ca_cert.pem";
 const char perm_ca_file[] = "file:///etc/ssl/dds/certs/permissions_ca_cert.pem";
@@ -196,6 +196,7 @@ using OpenDDS::DCPS::String;
 #define MAX_INPUT_PORT 12
 #define MAX_OUTPUT_PORT 12
 #define MAX_INPUT_OUTPUT 24
+#define MAX_INPUT_CHANNELS 32  // Support up to 32 input channels
 
 #define METHOD_MAPPING 7
 #define METHOD_MAPPING_DDS 3
@@ -221,7 +222,7 @@ int gpio_set_level(const char *port, bool level);
 
 // String/Binary conversion functions
 uint32_t binaryStringToUint32(const std::string &bin);
-std::string bits_to_string(uint32_t value);
+std::string bits_to_string(uint32_t value, int bits = 32);
 bool parseTextToMaskValue(const std::string &text, uint32_t &value, uint32_t &mask);
 
 // DDS message processing
@@ -264,14 +265,14 @@ std::map<std::string, std::chrono::steady_clock::time_point> publisher_last_seen
 // *************************************************************************
 void set_bit(uint32_t *a, int i)
 {
-    if (i < 0 || i >= 24)
+    if (i < 0 || i >= 32)  // Support up to 32 bits
         return; // protect range
     *a |= (1UL << i);
 }
 
 void clear_bit(uint32_t *a, int i)
 {
-    if (i < 0 || i >= 24)
+    if (i < 0 || i >= 32)  // Support up to 32 bits
         return;
     *a &= ~(1UL << i);
 }
@@ -445,7 +446,7 @@ void initConnectionCache(void) {
  * 2. Parses the incoming text payload into a bitmask (`value`) and a validity mask (`mask`).
  *    Invalid messages are ignored.
  *
- * 3. Updates the publisher’s status in the database for monitoring and diagnostics.
+ * 3. Updates the publisher's status in the database for monitoring and diagnostics.
  *
  * 4. Iterates through all configured output channels and applies mapping rules:
  *    - Only channels configured for DDS mapping are processed
@@ -519,12 +520,21 @@ void parseIncomingMessage(const std::string &from,
         return;
     }
     
+    // Calculate channel count from mask (highest set bit + 1)
+    int max_channel = -1;
+    for (int i = 0; i < 32; i++) {
+        if (mask & (1UL << i)) {
+            max_channel = i;
+        }
+    }
+    int channel_count = (max_channel >= 0) ? (max_channel + 1) : 0;
+    
+    ACE_DEBUG((LM_DEBUG,
+               "[DDS] Parsed value=0x%X mask=0x%X from=%C channels=%d\n",
+               value, mask, from.c_str(), channel_count));
+    
     // ===== UPDATE DATABASE WITH PUBLISHER STATUS =====
     updatePublisherStatusInDB(from, value, mask);
-
-    ACE_DEBUG((LM_DEBUG,
-               "[DDS] Parsed value=0x%X mask=0x%X from=%C\n",
-               value, mask, from.c_str()));
 
     // Loop each output i
     current_relay_status = pre_relay_status; // Start with current state
@@ -532,10 +542,6 @@ void parseIncomingMessage(const std::string &from,
     for (int i = 0; i < MAX_OUTPUT_PORT; i++)
     {
         // (2) Check control + protocol
-        ACE_DEBUG((LM_DEBUG,
-               "[CONFIG] config.control[%d] = %d, config.mapping_protocol[%d] = %d, config.retain[%d] = %d\n", 
-               i, config.control[i], i, config.mapping_protocol[i], i, config.retain[i]));
-               
         if (!(config.control[i] == METHOD_MAPPING && config.mapping_protocol[i] == METHOD_MAPPING_DDS))
         {
             continue;
@@ -551,7 +557,7 @@ void parseIncomingMessage(const std::string &from,
         // (4) Get selected input bit
         int input_bit = config.selected_input[i];
 
-        if (input_bit < 0 || input_bit >= 32)
+        if (input_bit < 0 || input_bit >= MAX_INPUT_CHANNELS)
         {
             continue;
         }
@@ -601,14 +607,17 @@ void parseIncomingMessage(const std::string &from,
             {
                 if (is_bit_set(current_relay_status, i)) {
                     snprintf(s, sizeof(s), "UPDATE output SET status=1 WHERE id=%d;", i);
+                    mysql_query(&mysql, s);
                     snprintf(s, sizeof(s), "INSERT INTO `event_log`(`log_text`) VALUES ('Relay %d status changed to ON via DDS from publisher %s.');", 
                              i + 1, from.c_str());
+                    mysql_query(&mysql, s);
                 } else {
                     snprintf(s, sizeof(s), "UPDATE output SET status=0 WHERE id=%d;", i);
+                    mysql_query(&mysql, s);
                     snprintf(s, sizeof(s), "INSERT INTO `event_log`(`log_text`) VALUES ('Relay %d status changed to OFF via DDS from publisher %s.');", 
                              i + 1, from.c_str());
+                    mysql_query(&mysql, s);
                 }
-                mysql_query(&mysql, s);
                 mysql_query(&mysql, "DELETE FROM event_log WHERE id NOT IN (SELECT id FROM ( SELECT id FROM event_log ORDER BY id DESC LIMIT 150)a);");
             }
         }
@@ -739,209 +748,6 @@ void printDiscoveryStatus(int current_count, const std::set<std::string>& publis
         }
     }
 }
-
-#if 0
-/**
- * @brief Monitor publisher activity, detect stale publishers, and update connection bitmask.
- *
- * This function periodically checks all discovered DDS publishers and determines whether
- * they are still active based on a fixed timeout threshold (30 seconds). Publishers that
- * have not sent updates within this interval are marked as stale, removed from internal
- * tracking structures, and flagged as offline in the database.
- *
- * Based on the current publisher activity and the provided DDS mapping configuration,
- * the function computes a 32-bit connection bitmask where each bit represents the
- * connection state of a corresponding relay/output channel:
- *
- * - Bit = 1 → Channel is connected (active publisher present)
- * - Bit = 0 → Channel is disconnected (no active publisher)
- *
- * Two mapping modes are supported:
- * - Wildcard mapping: Channel is considered connected if any publisher is active
- * - Specific mapping: Channel is connected only if the mapped publisher is active
- *
- * The function minimizes database writes by:
- * - Caching the current connection value (read once from the database)
- * - Computing only the required bit changes (set/clear)
- * - Updating the database only if changes are detected
- *
- * The updated connection bitmask is stored in the `pair_io.connection` column
- * (INT UNSIGNED), where each bit corresponds to one output channel.
- *
- * @param config DDS configuration structure containing channel-to-publisher mappings
- *
- * @note
- * - Uses a fixed stale timeout of 30 seconds
- * - Assumes MAX_OUTPUT_PORT ≤ 32 (fits in uint32_t)
- * - Bit operations use LSB (bit 0) as channel 0
- * - Database access is performed via MySQL C API
- *
- * @warning
- * - The connection value is cached statically and only initialized once; external
- *   database changes will not be reflected unless the process restarts
- * - Not thread-safe if called concurrently without external synchronization
- * - Uses plain text database credentials (security risk in production)
- *
- * @see markPublisherOffline()
- */
-void checkStalePublishers(const DDSConfig& config)
-{
-    auto now = std::chrono::steady_clock::now();
-    auto stale_threshold = std::chrono::seconds(30);
-    std::vector<std::string> stale_publishers;
-    
-    // First identify stale publishers
-    for (const auto& pair : publisher_last_seen) {
-        if (now - pair.second > stale_threshold) {
-            stale_publishers.push_back(pair.first);
-        }
-    }
-    
-    // Process each stale publisher
-    if (!stale_publishers.empty()) {
-        for (const auto& stale : stale_publishers) {
-            // Mark as stale/offline in database first
-            markPublisherOffline(stale, "stale");
-            
-            // Remove from discovered sets
-            discovered_publishers.erase(stale);
-            publisher_last_seen.erase(stale);
-            
-            ACE_DEBUG((LM_DEBUG, "⚠️ Publisher %s marked as stale\n", stale.c_str()));
-        }
-    }
-    
-    uint32_t bits_to_set = 0;
-    uint32_t bits_to_clear = 0;
-    
-    static bool connection_cache_initialized = false;
-    static uint32_t current_connection = 0;
-    
-    if (!connection_cache_initialized) {
-        // Read current connection value from database
-        connection_cache_initialized = true;
-        
-        MYSQL mysql;
-        mysql_init(&mysql);
-        
-        if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0)) {
-            mysql_close(&mysql);
-            return;
-        }
-    
-        const char* select_query = "SELECT connection FROM pair_io LIMIT 1";
-        if (mysql_query(&mysql, select_query) == 0) {
-            MYSQL_RES* result = mysql_store_result(&mysql);
-            if (result) {
-                MYSQL_ROW row = mysql_fetch_row(result);
-                if (row && row[0]) {
-                    current_connection = atoi(row[0]);
-                }
-                mysql_free_result(result);
-            }
-        } else {
-            ACE_DEBUG((LM_ERROR, "Failed to read connection from pair_io table\n"));
-            mysql_close(&mysql);
-            return;
-        }
-        mysql_close(&mysql);
-    }
-    
-    ACE_DEBUG((LM_DEBUG, "Current connection value: 0x%08X (%u)\n", current_connection, current_connection));
-    
-    // Determine which bits need to be set or cleared based on publisher status
-    for (int i = 0; i < MAX_OUTPUT_PORT; i++) {
-        // Only consider relays mapped via DDS
-        if (!(config.control[i] == METHOD_MAPPING && config.mapping_protocol[i] == METHOD_MAPPING_DDS)) {
-            continue;
-        }
-        
-        if (config.mapping_device[i].empty()) {
-            // Wildcard mapping: set bit if there are ANY active publishers, clear if NONE
-            if (!discovered_publishers.empty()) {
-                // At least one active publisher exists
-                if (!(current_connection & (1 << i))) {
-                    set_bit(&bits_to_set, i);
-                    ACE_DEBUG((LM_DEBUG, "Relay %d (wildcard): Active publishers exist, will SET bit %d\n", i, i));
-                }
-            } else {
-                // No active publishers
-                if (current_connection & (1 << i)) {
-                    set_bit(&bits_to_clear, i);
-                    ACE_DEBUG((LM_DEBUG, "Relay %d (wildcard): No active publishers, will CLEAR bit %d\n", i, i));
-                }
-            }
-        } else {
-            // Specific publisher mapping
-            std::string publisher_name = config.mapping_device[i];
-            
-            // Check if this specific publisher is still active (in publisher_last_seen and not stale)
-            bool is_publisher_active = false;
-            
-            auto it = publisher_last_seen.find(publisher_name);
-            if (it != publisher_last_seen.end()) {
-                // Publisher exists in last_seen map, check if it's not stale
-                if (now - it->second <= stale_threshold) {
-                    is_publisher_active = true;
-                }
-            }
-            
-            if (is_publisher_active) {
-                // Publisher is active, set the bit
-                if (!(current_connection & (1 << i))) {
-                    set_bit(&bits_to_set, i);
-                    ACE_DEBUG((LM_DEBUG, "Relay %d (mapped to %s): Publisher is active, will SET bit %d\n", 
-                               i, publisher_name.c_str(), i));
-                }
-            } else {
-                // Publisher is not active (stale or never seen), clear the bit
-                if (current_connection & (1 << i)) {
-                    set_bit(&bits_to_clear, i);
-                    ACE_DEBUG((LM_DEBUG, "Relay %d (mapped to %s): Publisher is not active, will CLEAR bit %d\n", 
-                               i, publisher_name.c_str(), i));
-                }
-            }
-        }
-    }
-    
-    // Update the connection value if there are changes
-    if ((bits_to_set != 0) || (bits_to_clear != 0)) {
-        // Calculate new connection value: first clear the bits, then set the new bits
-        uint32_t new_connection = current_connection;
-        new_connection &= ~bits_to_clear;  // Clear the specified bits
-        new_connection |= bits_to_set;      // Set the specified bits
-        
-        ACE_DEBUG((LM_DEBUG, "Updating connection: 0x%08X -> 0x%08X (clearing bits: 0x%08X, setting bits: 0x%08X)\n", 
-                   current_connection, new_connection, bits_to_clear, bits_to_set));
-                   
-        MYSQL mysql;
-        mysql_init(&mysql);
-        
-        if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0)) {
-            mysql_close(&mysql);
-            return;
-        }           
-        
-        // Update the database with the new connection value
-        char update_query[256];
-        snprintf(update_query, sizeof(update_query), 
-                 "UPDATE pair_io SET connection = %u WHERE 1=1 LIMIT 1;", 
-                 new_connection);
-        
-        if (mysql_query(&mysql, update_query) == 0) {
-            ACE_DEBUG((LM_DEBUG, "Successfully updated connection in pair_io table to %u\n", new_connection));
-        } else {
-            ACE_DEBUG((LM_ERROR, "Failed to update connection in pair_io table: %s\n", mysql_error(&mysql)));
-        }
-        mysql_close(&mysql);
-        
-    } else {
-        ACE_DEBUG((LM_DEBUG, "No connection bits need to be changed\n"));
-    }
-    
-}
-#endif
-
 
 /**
  * @brief Monitor publisher activity, detect stale publishers, and update DDS output bitmask.
@@ -1271,14 +1077,7 @@ DDSConfig loadConfigFromDB()
         config.enable = (atoi(row[1]) != 0);
         config.domain_id = atoi(row[2]);
         config.topic = row[3] ? row[3] : "default_topic";
-        //config.data_type = row[4] ? row[4] : "int";
-        //config.reliability = row[5] ? row[5] : "RELIABLE";
-        //config.durability = row[6] ? row[6] : "TRANSIENT_LOCAL";
-        //config.deadline = atoi(row[7]);
         config.sub_participant = row[9] ? row[9] : "SubscriberParticipant";
-        config.transport = row[12] ? row[12] : "RTPS_UDP";
-        
-        // In loadConfigFromDB() - after loading config.transport
         config.transport = row[12] ? row[12] : "RTPS_UDP";
         
         ACE_DEBUG((LM_DEBUG, "Loaded config: ID=%d, Topic=%s, Participant=%s, Transport=%s, Security=%s\n",
@@ -1299,12 +1098,40 @@ DDSConfig loadConfigFromDB()
     return config;
 }
 
-std::string bits_to_string(uint32_t value)
+/**
+ * @brief Convert a 32-bit unsigned integer to a binary string.
+ *
+ * This function converts a 32-bit unsigned integer into a binary string
+ * representation, with the most significant bit (MSB) first.
+ * The number of bits can be specified to generate strings of varying lengths.
+ *
+ * Example:
+ * - bits_to_string(5, 4) → "0101"
+ * - bits_to_string(5, 8) → "00000101"
+ * - bits_to_string(5)    → "00000000000000000000000000000101" (32 bits)
+ *
+ * @param value 32-bit unsigned integer to convert
+ * @param bits  Number of bits to include in the output string (default = 32)
+ *
+ * @return std::string Binary representation of the input value
+ *
+ * @note
+ * - Leading zeros are included to reach the specified bit length
+ * - If bits > 32, the string will include leading zeros beyond 32 bits
+ * - Output uses characters '0' and '1' only
+ *
+ * @warning
+ * - No range validation is performed on the `bits` parameter
+ * - Very large `bits` values may cause performance overhead
+ *
+ * @see updatePublisherStatusInDB()
+ */
+std::string bits_to_string(uint32_t value, int bits)
 {
     std::string s;
-    s.reserve(32);
-    for (int i = 31; i >= 0; --i) {
-        s += (value & (1 << i)) ? '1' : '0';
+    s.reserve(bits);
+    for (int i = bits - 1; i >= 0; --i) {
+        s += (value & (1UL << i)) ? '1' : '0';
     }
     return s;
 }
@@ -1324,12 +1151,15 @@ std::string bits_to_string(uint32_t value)
  * 2. Generates a local timestamp (with DST handling) to represent the
  *    publisher's last activity time.
  *
- * 3. Converts the publisher's port status and mapping mask into binary
- *    string format for easier debugging and logging.
+ * 3. Calculates the channel count from the mapping mask (highest set bit + 1)
  *
- * 4. Escapes all string inputs to prevent SQL injection.
+ * 4. Converts the publisher's port status and mapping mask into binary
+ *    string format for easier debugging and logging, using the actual
+ *    channel count for the string length.
  *
- * 5. Executes an UPSERT query that:
+ * 5. Escapes all string inputs to prevent SQL injection.
+ *
+ * 6. Executes an UPSERT query that:
  *    - Inserts a new publisher record if it does not exist
  *    - Otherwise updates the existing record:
  *        - port_status and mapping_mask (numeric bitmasks)
@@ -1337,6 +1167,7 @@ std::string bits_to_string(uint32_t value)
  *        - status set to "online"
  *        - increments messages_received counter
  *        - updates binary string representations
+ *        - updates channel_count
  *
  * This ensures that publisher activity is continuously tracked and
  * reflected in the database with minimal query overhead.
@@ -1350,6 +1181,7 @@ std::string bits_to_string(uint32_t value)
  * - Assumes a UNIQUE or PRIMARY KEY exists on `publisher_name` for UPSERT
  * - Binary string fields (`last_port_status_bin`, `last_mapping_mask_bin`)
  *   are intended for debugging/visibility only
+ * - Channel count is dynamically calculated from the mapping mask
  *
  * @warning
  * - `g_config.topic` is not escaped before use (potential SQL injection risk)
@@ -1385,14 +1217,37 @@ void updatePublisherStatusInDB(const std::string& publisher_name,
     char time_buffer[64];
     strftime(time_buffer, sizeof(time_buffer), "%Y-%m-%d %H:%M:%S", local_time);
     
-    // Convert to binary string for display
-    std::string port_status_bin = bits_to_string(port_status);
-    std::string mapping_mask_bin = bits_to_string(mapping_mask);
+    // Calculate channel count from mapping mask (highest set bit + 1)
+    int max_channel = -1;
+    for (int i = 0; i < 32; i++) {
+        if (mapping_mask & (1UL << i)) {
+            max_channel = i;
+        }
+    }
+    int channel_count = (max_channel >= 0) ? (max_channel + 1) : 0;
+    
+    // Convert to binary string using actual channel count for display
+    std::string port_status_bin;
+    std::string mapping_mask_bin;
+    
+    if (channel_count > 0) {
+        port_status_bin = bits_to_string(port_status, channel_count);
+        mapping_mask_bin = bits_to_string(mapping_mask, channel_count);
+    } else {
+        port_status_bin = "0";
+        mapping_mask_bin = "0";
+    }
+    
+    ACE_DEBUG((LM_DEBUG, "DDS Publisher Status Update:\n"));
+    ACE_DEBUG((LM_DEBUG, "  Publisher: %s\n", publisher_name.c_str()));
+    ACE_DEBUG((LM_DEBUG, "  Channel count: %d (max_bit: %d)\n", channel_count, max_channel));
+    ACE_DEBUG((LM_DEBUG, "  Mapping Mask: 0x%X -> binary(%d): %s\n", mapping_mask, channel_count, mapping_mask_bin.c_str()));
+    ACE_DEBUG((LM_DEBUG, "  Port Status: 0x%X -> binary(%d): %s\n", port_status, channel_count, port_status_bin.c_str()));
     
     // Escape strings for SQL
     char escaped_publisher[255];
-    char escaped_port_bin[64];
-    char escaped_mask_bin[64];
+    char escaped_port_bin[1024];
+    char escaped_mask_bin[1024];
     char escaped_time[64];
     
     mysql_real_escape_string(conn, escaped_publisher, publisher_name.c_str(), publisher_name.length());
@@ -1401,11 +1256,12 @@ void updatePublisherStatusInDB(const std::string& publisher_name,
     mysql_real_escape_string(conn, escaped_time, time_buffer, strlen(time_buffer));
     
     // UPSERT - Insert or update using local time instead of NOW()
-    char query[1024];
+    char query[2048];
     snprintf(query, sizeof(query),
         "INSERT INTO dds_publisher_status "
-        "(publisher_name, domain_id, topic, port_status, mapping_mask, status, last_seen, messages_received, last_port_status_bin, last_mapping_mask_bin) "
-        "VALUES ('%s', %d, '%s', %u, %u, 'online', '%s', 1, '%s', '%s') "
+        "(publisher_name, domain_id, topic, port_status, mapping_mask, status, last_seen, messages_received, "
+        "last_port_status_bin, last_mapping_mask_bin, channel_count) "
+        "VALUES ('%s', %d, '%s', %u, %u, 'online', '%s', 1, '%s', '%s', %d) "
         "ON DUPLICATE KEY UPDATE "
         "port_status = %u, "
         "mapping_mask = %u, "
@@ -1413,13 +1269,17 @@ void updatePublisherStatusInDB(const std::string& publisher_name,
         "last_seen = '%s', "
         "messages_received = messages_received + 1, "
         "last_port_status_bin = '%s', "
-        "last_mapping_mask_bin = '%s'",
+        "last_mapping_mask_bin = '%s', "
+        "channel_count = %d",
         escaped_publisher, g_config.domain_id, g_config.topic.c_str(),
-        port_status, mapping_mask, escaped_time, escaped_port_bin, escaped_mask_bin,
-        port_status, mapping_mask, escaped_time, escaped_port_bin, escaped_mask_bin);
+        port_status, mapping_mask, escaped_time, escaped_port_bin, escaped_mask_bin, channel_count,
+        port_status, mapping_mask, escaped_time, escaped_port_bin, escaped_mask_bin, channel_count);
     
     if (mysql_query(conn, query)) {
         ACE_ERROR((LM_ERROR, "Failed to update publisher status: %s\n", mysql_error(conn)));
+    } else {
+        ACE_DEBUG((LM_DEBUG, "✓ Updated DDS publisher status for %s (channels: %d)\n", 
+                   publisher_name.c_str(), channel_count));
     }
     
     mysql_close(conn);
@@ -1473,7 +1333,12 @@ void markPublisherOffline(const std::string& publisher_name, const std::string& 
         "WHERE publisher_name = '%s'",
         status.c_str(), escaped_publisher);
     
-    mysql_query(conn, query);
+    if (mysql_query(conn, query)) {
+        ACE_ERROR((LM_ERROR, "Failed to mark publisher offline: %s\n", mysql_error(conn)));
+    } else {
+        ACE_DEBUG((LM_DEBUG, "✓ Marked publisher %s as %s\n", publisher_name.c_str(), status.c_str()));
+    }
+    
     mysql_close(conn);
 }
 
