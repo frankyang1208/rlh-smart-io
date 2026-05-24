@@ -148,6 +148,9 @@ else if ($page == '/protocol-status.php') {
 else if ($page == '/opcua_client_dynamic_rules.html') {
     $current_page = 55;   
 }
+else if ($page == '/mqtt-rules-config.php') {
+    $current_page = 56;   
+}
 ?>
 
 <div id="accordion" class="sidebar sidebar-dark bg-dark">
@@ -213,7 +216,7 @@ else if ($page == '/opcua_client_dynamic_rules.html') {
                     <a href="#mapping_config" data-toggle="collapse">
                         <i class="fa fa-fw fa-link"></i> Mapping Input(s)
                     </a>
-                    <ul id="mapping_config" class="list-unstyled collapse <?php echo (in_array($current_page, [25, 50, 52])) ? 'show' : ''; ?>" style="padding-left: 20px;">
+                    <ul id="mapping_config" class="list-unstyled collapse <?php echo (in_array($current_page, [25, 50, 52, 55, 56])) ? 'show' : ''; ?>" style="padding-left: 20px;">
                         <li>
                             <a href="tunnel-system-pairing.php">
                                 <i class="fa fa-fw fa-network-wired"></i> TCP/TLS Tunnel
@@ -242,6 +245,15 @@ else if ($page == '/opcua_client_dynamic_rules.html') {
                             <a href="opcua_client_dynamic_rules.html">
                                 <i class="fa fa-fw fa-share-alt"></i> OPC-UA
                                 <?php if ($current_page == 55): ?>
+                                    <i class="fa fa-fw fa-check"></i>
+                                <?php endif; ?>
+                            </a>
+                        </li>
+                        
+                        <li>
+                            <a href="mqtt-rules-config.php">
+                                <i class="fa fa-fw fa-share-alt"></i> Conditional Logic Engine
+                                <?php if ($current_page == 56): ?>
                                     <i class="fa fa-fw fa-check"></i>
                                 <?php endif; ?>
                             </a>

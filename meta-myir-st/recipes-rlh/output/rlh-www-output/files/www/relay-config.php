@@ -87,10 +87,10 @@ $input_device_ip = $row['mapping_device'] ?? '192.168.1.100';
 $checked1 = ($email == 1) ? 'checked="checked"' : '';
 $checked2 = ($trap == 1) ? 'checked="checked"' : '';
 
-// Set checked states for control radio buttons (0-7)
-$checked = ['', '', '', '', '', '', '', ''];
+// Set checked states for control radio buttons (0-8)
+$checked = ['', '', '', '', '', '', '', '', ''];
 $checked[$control] = 'checked="checked"';
-list($checked0, $checked1_val, $checked2_val, $checked3_val, $checked4_val, $checked5_val, $checked6_val, $checked7_val) = $checked;
+list($checked0, $checked1_val, $checked2_val, $checked3_val, $checked4_val, $checked5_val, $checked6_val, $checked7_val, $checked8_val) = $checked;
 $checked4 = ($retain == 1) ? 'checked="checked"' : '';
 
 // Get trap alarm ON values using trap_id (1-12)
@@ -627,6 +627,21 @@ $checked8 = ($enable_off == 1) ? 'checked="checked"' : '';
                             </div>
                         </div>
                         
+                        <!-- Conditional Logic Engine (CLE) Method -->
+                        <div class="form-group row mb-0">
+                            <div class="col-sm-2"></div>
+                            <div class="col-sm-10">
+                                <div class="form-check">
+                                    <input id="control_radio8" class="form-check-relay" type="radio" name="control_radio" value="8" <?= $checked8_val ?>>
+                                    <label class="form-check-label">Conditional Logic Engine (CLE)</label>
+                                    <div id="msg_control_8" class="control-message">
+                                        🎯 Relay controlled by Conditional Logic Engine. 
+                                        <a href="mqtt-rules-config.php" target="_blank">Click here to configure complex rules →</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
                         <div class="card-footer bg-white">
                             <button type="submit" id="save_button" class="btn btn-primary btn-lg" name="submit">Save</button>
                         </div>
@@ -652,6 +667,7 @@ $checked8 = ($enable_off == 1) ? 'checked="checked"' : '';
         const controlRadio5 = document.getElementById('control_radio5');
         const controlRadio6 = document.getElementById('control_radio6');
         const controlRadio7 = document.getElementById('control_radio7');
+        const controlRadio8 = document.getElementById('control_radio8');
         
         const mappingConfig = document.getElementById('mappingProtocolConfig');
         const trapAlarmContainer = document.getElementById('trapAlarmContainer');
@@ -665,6 +681,7 @@ $checked8 = ($enable_off == 1) ? 'checked="checked"' : '';
         const msgControl5 = document.getElementById('msg_control_5');
         const msgControl6 = document.getElementById('msg_control_6');
         const msgControl7 = document.getElementById('msg_control_7');
+        const msgControl8 = document.getElementById('msg_control_8');
         
         // Protocol message elements
         const protocolSelect = document.getElementById('mapping_protocol_select');
@@ -678,7 +695,7 @@ $checked8 = ($enable_off == 1) ? 'checked="checked"' : '';
         const inputDeviceValue = document.getElementById('input_device_value');
         const inputDeviceContainer = document.getElementById('input_device_field_container');
         
-        const allMessages = [msgControl0, msgControl1, msgControl2, msgControl3, msgControl4, msgControl5, msgControl6, msgControl7];
+        const allMessages = [msgControl0, msgControl1, msgControl2, msgControl3, msgControl4, msgControl5, msgControl6, msgControl7, msgControl8];
         
         function hideAllMessages() {
             allMessages.forEach(msg => {
@@ -705,6 +722,8 @@ $checked8 = ($enable_off == 1) ? 'checked="checked"' : '';
                 msgControl6.style.display = 'block';
             } else if (controlRadio7 && controlRadio7.checked && msgControl7) {
                 msgControl7.style.display = 'block';
+            } else if (controlRadio8 && controlRadio8.checked && msgControl8) {
+                msgControl8.style.display = 'block';
             }
         }
         
@@ -771,7 +790,7 @@ $checked8 = ($enable_off == 1) ? 'checked="checked"' : '';
         }
         
         // Add event listeners to all radio buttons
-        const allRadios = [controlRadio0, controlRadio1, controlRadio2, controlRadio3, controlRadio4, controlRadio5, controlRadio6, controlRadio7];
+        const allRadios = [controlRadio0, controlRadio1, controlRadio2, controlRadio3, controlRadio4, controlRadio5, controlRadio6, controlRadio7, controlRadio8];
         allRadios.forEach(radio => {
             if (radio) {
                 radio.addEventListener('change', updateVisibility);
