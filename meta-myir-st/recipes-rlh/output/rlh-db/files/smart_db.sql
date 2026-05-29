@@ -126,6 +126,167 @@ INSERT INTO `certificate` VALUES
 UNLOCK TABLES;
 
 --
+-- Table structure for table `cle_conditions`
+--
+
+DROP TABLE IF EXISTS `cle_conditions`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `cle_conditions` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `rule_id` int(10) unsigned NOT NULL,
+  `protocol` enum('mqtt','dds','opcua') NOT NULL,
+  `field_path` varchar(255) NOT NULL COMMENT 'JSON path like "temperature" or "sensor.temp"',
+  `operator` enum('>','>=','<','<=','==','!=','contains','starts_with','ends_with','changed') NOT NULL,
+  `value` text DEFAULT NULL COMMENT 'Value to compare against',
+  `data_type` enum('number','string','boolean') NOT NULL DEFAULT 'number',
+  PRIMARY KEY (`id`),
+  KEY `idx_rule_id` (`rule_id`),
+  KEY `idx_protocol_field` (`protocol`,`field_path`(100))
+) ENGINE=MyISAM AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb4 COMMENT='Conditions for each rule';
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `cle_conditions`
+--
+
+LOCK TABLES `cle_conditions` WRITE;
+/*!40000 ALTER TABLE `cle_conditions` DISABLE KEYS */;
+INSERT INTO `cle_conditions` VALUES
+(2,2,'mqtt','temperature','<','20','number'),
+(3,3,'mqtt','motion_detected','==','true','boolean'),
+(4,4,'dds','vibration','>','5.0','number'),
+(5,5,'opcua','value','>','800','number');
+/*!40000 ALTER TABLE `cle_conditions` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `cle_incoming_messages`
+--
+
+DROP TABLE IF EXISTS `cle_incoming_messages`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `cle_incoming_messages` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `protocol` enum('mqtt','dds','opcua') NOT NULL COMMENT 'Source protocol',
+  `payload` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL COMMENT 'Complete message payload with all fields' CHECK (json_valid(`payload`)),
+  `processed` tinyint(1) NOT NULL DEFAULT 0 COMMENT '0=Not processed, 1=Processed by CLE',
+  `received_at` timestamp NOT NULL DEFAULT current_timestamp() COMMENT 'When message was received',
+  PRIMARY KEY (`id`),
+  KEY `idx_protocol_processed` (`protocol`,`processed`,`received_at`),
+  KEY `idx_processed_received` (`processed`,`received_at`),
+  KEY `idx_received_at` (`received_at`)
+) ENGINE=MyISAM AUTO_INCREMENT=33 DEFAULT CHARSET=latin1 COMMENT='All incoming messages from MQTT/DDS/OPC-UA subscribers';
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `cle_incoming_messages`
+--
+
+LOCK TABLES `cle_incoming_messages` WRITE;
+/*!40000 ALTER TABLE `cle_incoming_messages` DISABLE KEYS */;
+INSERT INTO `cle_incoming_messages` VALUES
+(1,'mqtt','{\"temperature\": 25.5, \"unit\": \"celsius\", \"sensor_id\": \"sensor_001\"}',0,'2022-04-28 20:06:42'),
+(2,'mqtt','{\"temperature\": 22.3, \"humidity\": 65, \"pressure\": 1013.25, \"battery\": 85, \"sensor_id\": \"sensor_002\"}',0,'2022-04-28 20:06:42'),
+(3,'mqtt','{\"device_id\": \"plc_001\", \"status\": \"running\", \"alarms\": {\"overheat\": false, \"low_pressure\": true, \"motor_fault\": false}, \"uptime\": 3600}',0,'2022-04-28 20:06:42'),
+(4,'mqtt','{\"device\": \"vibration_sensor\", \"readings\": [12.5, 13.1, 11.8, 14.2, 12.9], \"unit\": \"mm/s\"}',0,'2022-04-28 20:06:42'),
+(5,'mqtt','{\"sensor\": \"pir_001\", \"motion_detected\": true, \"zone\": \"entrance\"}',0,'2022-04-28 20:06:42'),
+(6,'mqtt','{\"command\": \"start\", \"motor_id\": \"motor_01\", \"response\": \"success\", \"current_rpm\": 1450, \"power_consumption\": 2.5}',0,'2022-04-28 20:06:42'),
+(7,'mqtt','\"emergency_stop_activated\"',0,'2022-04-28 20:06:42'),
+(8,'mqtt','85',0,'2022-04-28 20:06:42'),
+(9,'dds','{\"robot_id\": \"robot_01\", \"position\": {\"x\": 100.5, \"y\": 200.3, \"z\": 50.0}, \"orientation\": {\"roll\": 0.1, \"pitch\": 0.2, \"yaw\": 45.5}, \"speed\": 1.2}',0,'2022-04-28 20:06:42'),
+(10,'dds','{\"fusion_id\": \"sensor_fusion_01\", \"imu_accel\": [0.01, -0.02, 9.81], \"imu_gyro\": [0.001, 0.002, 0.001], \"magnetometer\": [12.3, -5.6, 45.2]}',0,'2022-04-28 20:06:42'),
+(11,'dds','{\"vehicle_id\": \"car_001\", \"speed\": 65.5, \"rpm\": 2500, \"fuel_level\": 45, \"engine_temp\": 95, \"gps\": {\"lat\": 37.7749, \"lng\": -122.4194}}',0,'2022-04-28 20:06:42'),
+(12,'dds','{\"production_line\": \"line_a\", \"units_produced\": 1250, \"defects\": 12, \"efficiency\": 96.5, \"temperature\": 28.3}',0,'2022-04-28 20:06:42'),
+(13,'opcua','{\"node_id\": \"ns=2;s=Valve_001\", \"value\": 75.5, \"unit\": \"%\", \"quality\": \"Good\"}',0,'2022-04-28 20:06:42'),
+(14,'opcua','{\"node_id\": \"ns=3;s=Tank_Level\", \"value\": 2.45, \"unit\": \"meters\", \"alarm\": false, \"timestamp\": \"2024-01-15T10:30:00\"}',0,'2022-04-28 20:06:42'),
+(15,'opcua','{\"node_id\": \"ns=2;s=Motor_Status\", \"value\": true, \"running_hours\": 1234.5}',0,'2022-04-28 20:06:42'),
+(16,'opcua','{\"node_id\": \"ns=4;s=Production_Count\", \"value\": 15250, \"reset_counter\": 0, \"shift\": \"day\"}',0,'2022-04-28 20:06:42'),
+(17,'opcua','{\"node_id\": \"ns=2;s=Furnace_Temp\", \"value\": 850.5, \"setpoint\": 850.0, \"deviation\": 0.5, \"unit\": \"celsius\", \"alarm\": false, \"quality\": \"Good\"}',0,'2022-04-28 20:06:42'),
+(18,'opcua','{\"node_id\": \"ns=5;s=Pipeline_Pressure\", \"current\": 520.3, \"min\": 510.2, \"max\": 530.1, \"average\": 520.8, \"unit\": \"psi\", \"trend\": \"stable\"}',0,'2022-04-28 20:06:42'),
+(19,'mqtt','{\"factory\": {\"line\": {\"station\": {\"machine\": {\"temperature\": 75.2, \"vibration\": 0.12, \"status\": \"operational\"}}}}}',0,'2022-04-28 20:06:42'),
+(20,'dds','{\"batch_id\": \"batch_001\", \"products\": [{\"id\": 1, \"temp\": 22.1, \"passed\": true}, {\"id\": 2, \"temp\": 23.4, \"passed\": true}, {\"id\": 3, \"temp\": 25.8, \"passed\": false}]}',0,'2022-04-28 20:06:42'),
+(21,'opcua','{\"node_id\": \"ns=2;s=Mixed_Data\", \"string_value\": \"active\", \"numeric_value\": 42, \"boolean_value\": true, \"null_value\": null, \"array_value\": [1, 2, 3]}',0,'2022-04-28 20:06:42'),
+(22,'mqtt','{\"sensor_id\": \"temp_01\", \"temperature\": 22.1}',0,'2022-04-28 20:01:42'),
+(23,'mqtt','{\"sensor_id\": \"temp_01\", \"temperature\": 22.4}',0,'2022-04-28 20:02:42'),
+(24,'mqtt','{\"sensor_id\": \"temp_01\", \"temperature\": 23.2}',0,'2022-04-28 20:03:42'),
+(25,'mqtt','{\"sensor_id\": \"temp_01\", \"temperature\": 24.5}',0,'2022-04-28 20:04:42'),
+(26,'mqtt','{\"sensor_id\": \"temp_01\", \"temperature\": 25.8}',0,'2022-04-28 20:05:42'),
+(27,'mqtt','{\"sensor_id\": \"temp_01\", \"temperature\": 26.1}',0,'2022-04-28 20:06:42'),
+(28,'dds','{\"sensor\": \"vib_01\", \"vibration\": 2.1, \"frequency\": 60}',0,'2022-04-28 19:56:42'),
+(29,'dds','{\"sensor\": \"vib_01\", \"vibration\": 3.2, \"frequency\": 60}',0,'2022-04-28 19:58:42'),
+(30,'dds','{\"sensor\": \"vib_01\", \"vibration\": 4.5, \"frequency\": 60}',0,'2022-04-28 20:00:42'),
+(31,'dds','{\"sensor\": \"vib_01\", \"vibration\": 5.8, \"frequency\": 60, \"alarm\": true}',0,'2022-04-28 20:02:42'),
+(32,'dds','{\"sensor\": \"vib_01\", \"vibration\": 6.2, \"frequency\": 60, \"alarm\": true}',0,'2022-04-28 20:04:42');
+/*!40000 ALTER TABLE `cle_incoming_messages` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `cle_rules`
+--
+
+DROP TABLE IF EXISTS `cle_rules`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `cle_rules` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `output_id` int(11) NOT NULL COMMENT 'References output.id (relay)',
+  `source_protocol` enum('mqtt','dds','opcua','any') NOT NULL DEFAULT 'any',
+  `logic_operator` enum('AND','OR','XOR') NOT NULL DEFAULT 'AND',
+  `action` enum('set_on','set_off','toggle','pulse') NOT NULL DEFAULT 'set_on',
+  `action_value` varchar(50) DEFAULT NULL COMMENT 'For pulse duration in seconds',
+  `priority` int(11) NOT NULL DEFAULT 0 COMMENT 'Higher = executes first',
+  `is_enabled` tinyint(1) NOT NULL DEFAULT 1,
+  `cooldown_seconds` int(11) NOT NULL DEFAULT 0 COMMENT 'Min seconds between triggers',
+  `last_triggered_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `idx_output_id` (`output_id`),
+  KEY `idx_enabled` (`is_enabled`),
+  KEY `idx_priority` (`priority`),
+  KEY `idx_protocol` (`source_protocol`)
+) ENGINE=MyISAM AUTO_INCREMENT=12 DEFAULT CHARSET=utf8mb4 COMMENT='CLE Rules';
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `cle_rules`
+--
+
+LOCK TABLES `cle_rules` WRITE;
+/*!40000 ALTER TABLE `cle_rules` DISABLE KEYS */;
+INSERT INTO `cle_rules` VALUES
+(2,1,'mqtt','AND','set_off',NULL,1,1,0,NULL),
+(3,2,'mqtt','AND','toggle',NULL,2,1,0,NULL),
+(4,3,'dds','AND','set_off',NULL,10,1,0,NULL),
+(5,4,'opcua','AND','set_on',NULL,5,1,0,NULL);
+/*!40000 ALTER TABLE `cle_rules` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Temporary table structure for view `cle_rules_full_view`
+--
+
+DROP TABLE IF EXISTS `cle_rules_full_view`;
+/*!50001 DROP VIEW IF EXISTS `cle_rules_full_view`*/;
+SET @saved_cs_client     = @@character_set_client;
+SET character_set_client = utf8;
+/*!50001 CREATE TABLE `cle_rules_full_view` (
+  `id` tinyint NOT NULL,
+  `output_id` tinyint NOT NULL,
+  `relay_name` tinyint NOT NULL,
+  `current_status` tinyint NOT NULL,
+  `source_protocol` tinyint NOT NULL,
+  `logic_operator` tinyint NOT NULL,
+  `action` tinyint NOT NULL,
+  `action_value` tinyint NOT NULL,
+  `priority` tinyint NOT NULL,
+  `is_enabled` tinyint NOT NULL,
+  `cooldown_seconds` tinyint NOT NULL,
+  `last_triggered_at` tinyint NOT NULL
+) ENGINE=MyISAM */;
+SET character_set_client = @saved_cs_client;
+
+--
 -- Table structure for table `connection_status`
 --
 
@@ -413,7 +574,7 @@ CREATE TABLE `event_log` (
   `date_time` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
   `log_text` text NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=MyISAM AUTO_INCREMENT=34 DEFAULT CHARSET=utf8mb3;
+) ENGINE=MyISAM AUTO_INCREMENT=78832 DEFAULT CHARSET=utf8mb3;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -423,39 +584,156 @@ CREATE TABLE `event_log` (
 LOCK TABLES `event_log` WRITE;
 /*!40000 ALTER TABLE `event_log` DISABLE KEYS */;
 INSERT INTO `event_log` VALUES
-(1,'2026-05-19 20:46:28','System: The event log was cleared'),
-(2,'2026-05-19 20:46:28','Output 1 disconnected (retain=0) - State cleared'),
-(3,'2026-05-19 20:46:28','Output 2 disconnected (retain=0) - State cleared'),
-(4,'2026-05-19 20:46:28','Output 3 disconnected (retain=0) - State cleared'),
-(5,'2026-05-19 20:46:28','Output 4 disconnected (retain=0) - State cleared'),
-(6,'2026-05-19 20:46:28','Output 5 disconnected (retain=0) - State cleared'),
-(7,'2026-05-19 20:46:28','Output 6 disconnected (retain=0) - State cleared'),
-(8,'2026-05-19 20:46:28','Output 7 disconnected (retain=0) - State cleared'),
-(9,'2026-05-19 20:46:28','Output 8 disconnected (retain=0) - State cleared'),
-(10,'2026-05-19 20:46:31','Output 1 disconnected (retain=0) - State cleared'),
-(11,'2026-05-19 20:46:31','Output 2 disconnected (retain=0) - State cleared'),
-(12,'2026-05-19 20:46:31','Output 3 disconnected (retain=0) - State cleared'),
-(13,'2026-05-19 20:46:31','Output 4 disconnected (retain=0) - State cleared'),
-(14,'2026-05-19 20:46:31','Output 5 disconnected (retain=0) - State cleared'),
-(15,'2026-05-19 20:46:31','Output 6 disconnected (retain=0) - State cleared'),
-(16,'2026-05-19 20:46:31','Output 7 disconnected (retain=0) - State cleared'),
-(17,'2026-05-19 20:46:31','Output 8 disconnected (retain=0) - State cleared'),
-(18,'2026-05-19 20:46:33','Output 1 disconnected (retain=0) - State cleared'),
-(19,'2026-05-19 20:46:33','Output 2 disconnected (retain=0) - State cleared'),
-(20,'2026-05-19 20:46:33','Output 3 disconnected (retain=0) - State cleared'),
-(21,'2026-05-19 20:46:33','Output 4 disconnected (retain=0) - State cleared'),
-(22,'2026-05-19 20:46:33','Output 5 disconnected (retain=0) - State cleared'),
-(23,'2026-05-19 20:46:33','Output 6 disconnected (retain=0) - State cleared'),
-(24,'2026-05-19 20:46:33','Output 7 disconnected (retain=0) - State cleared'),
-(25,'2026-05-19 20:46:33','Output 8 disconnected (retain=0) - State cleared'),
-(26,'2026-05-19 20:46:35','Output 1 disconnected (retain=0) - State cleared'),
-(27,'2026-05-19 20:46:35','Output 2 disconnected (retain=0) - State cleared'),
-(28,'2026-05-19 20:46:35','Output 3 disconnected (retain=0) - State cleared'),
-(29,'2026-05-19 20:46:35','Output 4 disconnected (retain=0) - State cleared'),
-(30,'2026-05-19 20:46:35','Output 5 disconnected (retain=0) - State cleared'),
-(31,'2026-05-19 20:46:35','Output 6 disconnected (retain=0) - State cleared'),
-(32,'2026-05-19 20:46:35','Output 7 disconnected (retain=0) - State cleared'),
-(33,'2026-05-19 20:46:35','Output 8 disconnected (retain=0) - State cleared');
+(78829,'2026-05-26 19:50:22','Output 3 disconnected (retain=0) - State cleared'),
+(78830,'2026-05-26 19:50:23','Output 4 disconnected (retain=0) - State cleared'),
+(78831,'2026-05-26 19:50:23','Output 5 disconnected (retain=0) - State cleared'),
+(78682,'2026-05-26 19:49:19','Output 1 disconnected (retain=0) - State cleared'),
+(78683,'2026-05-26 19:49:19','Output 2 disconnected (retain=0) - State cleared'),
+(78684,'2026-05-26 19:49:19','Output 3 disconnected (retain=0) - State cleared'),
+(78685,'2026-05-26 19:49:19','Output 4 disconnected (retain=0) - State cleared'),
+(78686,'2026-05-26 19:49:19','Output 5 disconnected (retain=0) - State cleared'),
+(78687,'2026-05-26 19:49:21','Output 1 disconnected (retain=0) - State cleared'),
+(78688,'2026-05-26 19:49:21','Output 2 disconnected (retain=0) - State cleared'),
+(78689,'2026-05-26 19:49:21','Output 3 disconnected (retain=0) - State cleared'),
+(78690,'2026-05-26 19:49:21','Output 4 disconnected (retain=0) - State cleared'),
+(78691,'2026-05-26 19:49:21','Output 5 disconnected (retain=0) - State cleared'),
+(78692,'2026-05-26 19:49:23','Output 1 disconnected (retain=0) - State cleared'),
+(78693,'2026-05-26 19:49:24','Output 2 disconnected (retain=0) - State cleared'),
+(78695,'2026-05-26 19:49:24','Output 4 disconnected (retain=0) - State cleared'),
+(78696,'2026-05-26 19:49:24','Output 5 disconnected (retain=0) - State cleared'),
+(78697,'2026-05-26 19:49:26','Output 1 disconnected (retain=0) - State cleared'),
+(78698,'2026-05-26 19:49:26','Output 2 disconnected (retain=0) - State cleared'),
+(78699,'2026-05-26 19:49:26','Output 3 disconnected (retain=0) - State cleared'),
+(78700,'2026-05-26 19:49:26','Output 4 disconnected (retain=0) - State cleared'),
+(78701,'2026-05-26 19:49:26','Output 5 disconnected (retain=0) - State cleared'),
+(78702,'2026-05-26 19:49:28','Output 1 disconnected (retain=0) - State cleared'),
+(78703,'2026-05-26 19:49:28','Output 2 disconnected (retain=0) - State cleared'),
+(78704,'2026-05-26 19:49:28','Output 3 disconnected (retain=0) - State cleared'),
+(78705,'2026-05-26 19:49:28','Output 4 disconnected (retain=0) - State cleared'),
+(78706,'2026-05-26 19:49:28','Output 5 disconnected (retain=0) - State cleared'),
+(78707,'2026-05-26 19:49:30','Output 1 disconnected (retain=0) - State cleared'),
+(78708,'2026-05-26 19:49:30','Output 2 disconnected (retain=0) - State cleared'),
+(78709,'2026-05-26 19:49:30','Output 3 disconnected (retain=0) - State cleared'),
+(78710,'2026-05-26 19:49:30','Output 4 disconnected (retain=0) - State cleared'),
+(78711,'2026-05-26 19:49:30','Output 5 disconnected (retain=0) - State cleared'),
+(78712,'2026-05-26 19:49:32','Output 1 disconnected (retain=0) - State cleared'),
+(78713,'2026-05-26 19:49:32','Output 2 disconnected (retain=0) - State cleared'),
+(78714,'2026-05-26 19:49:32','Output 3 disconnected (retain=0) - State cleared'),
+(78716,'2026-05-26 19:49:32','Output 5 disconnected (retain=0) - State cleared'),
+(78717,'2026-05-26 19:49:34','Output 1 disconnected (retain=0) - State cleared'),
+(78718,'2026-05-26 19:49:34','Output 2 disconnected (retain=0) - State cleared'),
+(78719,'2026-05-26 19:49:34','Output 3 disconnected (retain=0) - State cleared'),
+(78720,'2026-05-26 19:49:34','Output 4 disconnected (retain=0) - State cleared'),
+(78721,'2026-05-26 19:49:34','Output 5 disconnected (retain=0) - State cleared'),
+(78722,'2026-05-26 19:49:37','Output 1 disconnected (retain=0) - State cleared'),
+(78723,'2026-05-26 19:49:37','Output 2 disconnected (retain=0) - State cleared'),
+(78724,'2026-05-26 19:49:37','Output 3 disconnected (retain=0) - State cleared'),
+(78725,'2026-05-26 19:49:37','Output 4 disconnected (retain=0) - State cleared'),
+(78726,'2026-05-26 19:49:37','Output 5 disconnected (retain=0) - State cleared'),
+(78727,'2026-05-26 19:49:39','Output 1 disconnected (retain=0) - State cleared'),
+(78728,'2026-05-26 19:49:39','Output 2 disconnected (retain=0) - State cleared'),
+(78730,'2026-05-26 19:49:39','Output 4 disconnected (retain=0) - State cleared'),
+(78731,'2026-05-26 19:49:39','Output 5 disconnected (retain=0) - State cleared'),
+(78732,'2026-05-26 19:49:41','Output 1 disconnected (retain=0) - State cleared'),
+(78733,'2026-05-26 19:49:41','Output 2 disconnected (retain=0) - State cleared'),
+(78734,'2026-05-26 19:49:41','Output 3 disconnected (retain=0) - State cleared'),
+(78735,'2026-05-26 19:49:41','Output 4 disconnected (retain=0) - State cleared'),
+(78736,'2026-05-26 19:49:41','Output 5 disconnected (retain=0) - State cleared'),
+(78737,'2026-05-26 19:49:43','Output 1 disconnected (retain=0) - State cleared'),
+(78738,'2026-05-26 19:49:43','Output 2 disconnected (retain=0) - State cleared'),
+(78739,'2026-05-26 19:49:43','Output 3 disconnected (retain=0) - State cleared'),
+(78740,'2026-05-26 19:49:43','Output 4 disconnected (retain=0) - State cleared'),
+(78741,'2026-05-26 19:49:43','Output 5 disconnected (retain=0) - State cleared'),
+(78742,'2026-05-26 19:49:45','Output 1 disconnected (retain=0) - State cleared'),
+(78743,'2026-05-26 19:49:45','Output 2 disconnected (retain=0) - State cleared'),
+(78744,'2026-05-26 19:49:45','Output 3 disconnected (retain=0) - State cleared'),
+(78745,'2026-05-26 19:49:45','Output 4 disconnected (retain=0) - State cleared'),
+(78746,'2026-05-26 19:49:45','Output 5 disconnected (retain=0) - State cleared'),
+(78747,'2026-05-26 19:49:47','Output 1 disconnected (retain=0) - State cleared'),
+(78694,'2026-05-26 19:49:24','Output 3 disconnected (retain=0) - State cleared'),
+(78749,'2026-05-26 19:49:47','Output 3 disconnected (retain=0) - State cleared'),
+(78751,'2026-05-26 19:49:47','Output 5 disconnected (retain=0) - State cleared'),
+(78752,'2026-05-26 19:49:50','Output 1 disconnected (retain=0) - State cleared'),
+(78753,'2026-05-26 19:49:50','Output 2 disconnected (retain=0) - State cleared'),
+(78754,'2026-05-26 19:49:50','Output 3 disconnected (retain=0) - State cleared'),
+(78755,'2026-05-26 19:49:50','Output 4 disconnected (retain=0) - State cleared'),
+(78756,'2026-05-26 19:49:50','Output 5 disconnected (retain=0) - State cleared'),
+(78757,'2026-05-26 19:49:52','Output 1 disconnected (retain=0) - State cleared'),
+(78758,'2026-05-26 19:49:52','Output 2 disconnected (retain=0) - State cleared'),
+(78759,'2026-05-26 19:49:52','Output 3 disconnected (retain=0) - State cleared'),
+(78760,'2026-05-26 19:49:52','Output 4 disconnected (retain=0) - State cleared'),
+(78715,'2026-05-26 19:49:32','Output 4 disconnected (retain=0) - State cleared'),
+(78763,'2026-05-26 19:49:54','Output 2 disconnected (retain=0) - State cleared'),
+(78764,'2026-05-26 19:49:54','Output 3 disconnected (retain=0) - State cleared'),
+(78765,'2026-05-26 19:49:54','Output 4 disconnected (retain=0) - State cleared'),
+(78766,'2026-05-26 19:49:54','Output 5 disconnected (retain=0) - State cleared'),
+(78768,'2026-05-26 19:49:56','Output 2 disconnected (retain=0) - State cleared'),
+(78769,'2026-05-26 19:49:56','Output 3 disconnected (retain=0) - State cleared'),
+(78770,'2026-05-26 19:49:56','Output 4 disconnected (retain=0) - State cleared'),
+(78771,'2026-05-26 19:49:56','Output 5 disconnected (retain=0) - State cleared'),
+(78772,'2026-05-26 19:49:58','Output 1 disconnected (retain=0) - State cleared'),
+(78773,'2026-05-26 19:49:58','Output 2 disconnected (retain=0) - State cleared'),
+(78774,'2026-05-26 19:49:58','Output 3 disconnected (retain=0) - State cleared'),
+(78775,'2026-05-26 19:49:58','Output 4 disconnected (retain=0) - State cleared'),
+(78776,'2026-05-26 19:49:58','Output 5 disconnected (retain=0) - State cleared'),
+(78777,'2026-05-26 19:50:01','Output 1 disconnected (retain=0) - State cleared'),
+(78778,'2026-05-26 19:50:01','Output 2 disconnected (retain=0) - State cleared'),
+(78779,'2026-05-26 19:50:01','Output 3 disconnected (retain=0) - State cleared'),
+(78780,'2026-05-26 19:50:01','Output 4 disconnected (retain=0) - State cleared'),
+(78781,'2026-05-26 19:50:01','Output 5 disconnected (retain=0) - State cleared'),
+(78782,'2026-05-26 19:50:03','Output 1 disconnected (retain=0) - State cleared'),
+(78783,'2026-05-26 19:50:03','Output 2 disconnected (retain=0) - State cleared'),
+(78784,'2026-05-26 19:50:03','Output 3 disconnected (retain=0) - State cleared'),
+(78785,'2026-05-26 19:50:03','Output 4 disconnected (retain=0) - State cleared'),
+(78786,'2026-05-26 19:50:03','Output 5 disconnected (retain=0) - State cleared'),
+(78788,'2026-05-26 19:50:05','Output 2 disconnected (retain=0) - State cleared'),
+(78789,'2026-05-26 19:50:05','Output 3 disconnected (retain=0) - State cleared'),
+(78790,'2026-05-26 19:50:05','Output 4 disconnected (retain=0) - State cleared'),
+(78791,'2026-05-26 19:50:05','Output 5 disconnected (retain=0) - State cleared'),
+(78792,'2026-05-26 19:50:07','Output 1 disconnected (retain=0) - State cleared'),
+(78793,'2026-05-26 19:50:07','Output 2 disconnected (retain=0) - State cleared'),
+(78795,'2026-05-26 19:50:07','Output 4 disconnected (retain=0) - State cleared'),
+(78796,'2026-05-26 19:50:07','Output 5 disconnected (retain=0) - State cleared'),
+(78797,'2026-05-26 19:50:09','Output 1 disconnected (retain=0) - State cleared'),
+(78798,'2026-05-26 19:50:09','Output 2 disconnected (retain=0) - State cleared'),
+(78799,'2026-05-26 19:50:09','Output 3 disconnected (retain=0) - State cleared'),
+(78800,'2026-05-26 19:50:09','Output 4 disconnected (retain=0) - State cleared'),
+(78801,'2026-05-26 19:50:09','Output 5 disconnected (retain=0) - State cleared'),
+(78802,'2026-05-26 19:50:12','Output 1 disconnected (retain=0) - State cleared'),
+(78803,'2026-05-26 19:50:12','Output 2 disconnected (retain=0) - State cleared'),
+(78804,'2026-05-26 19:50:12','Output 3 disconnected (retain=0) - State cleared'),
+(78805,'2026-05-26 19:50:12','Output 4 disconnected (retain=0) - State cleared'),
+(78806,'2026-05-26 19:50:12','Output 5 disconnected (retain=0) - State cleared'),
+(78807,'2026-05-26 19:50:14','Output 1 disconnected (retain=0) - State cleared'),
+(78808,'2026-05-26 19:50:14','Output 2 disconnected (retain=0) - State cleared'),
+(78809,'2026-05-26 19:50:14','Output 3 disconnected (retain=0) - State cleared'),
+(78810,'2026-05-26 19:50:14','Output 4 disconnected (retain=0) - State cleared'),
+(78812,'2026-05-26 19:50:16','Output 1 disconnected (retain=0) - State cleared'),
+(78813,'2026-05-26 19:50:16','Output 2 disconnected (retain=0) - State cleared'),
+(78814,'2026-05-26 19:50:16','Output 3 disconnected (retain=0) - State cleared'),
+(78815,'2026-05-26 19:50:16','Output 4 disconnected (retain=0) - State cleared'),
+(78816,'2026-05-26 19:50:16','Output 5 disconnected (retain=0) - State cleared'),
+(78817,'2026-05-26 19:50:18','Output 1 disconnected (retain=0) - State cleared'),
+(78818,'2026-05-26 19:50:18','Output 2 disconnected (retain=0) - State cleared'),
+(78819,'2026-05-26 19:50:18','Output 3 disconnected (retain=0) - State cleared'),
+(78820,'2026-05-26 19:50:18','Output 4 disconnected (retain=0) - State cleared'),
+(78822,'2026-05-26 19:50:20','Output 1 disconnected (retain=0) - State cleared'),
+(78823,'2026-05-26 19:50:20','Output 2 disconnected (retain=0) - State cleared'),
+(78824,'2026-05-26 19:50:20','Output 3 disconnected (retain=0) - State cleared'),
+(78825,'2026-05-26 19:50:20','Output 4 disconnected (retain=0) - State cleared'),
+(78826,'2026-05-26 19:50:20','Output 5 disconnected (retain=0) - State cleared'),
+(78827,'2026-05-26 19:50:22','Output 1 disconnected (retain=0) - State cleared'),
+(78828,'2026-05-26 19:50:22','Output 2 disconnected (retain=0) - State cleared'),
+(78748,'2026-05-26 19:49:47','Output 2 disconnected (retain=0) - State cleared'),
+(78821,'2026-05-26 19:50:18','Output 5 disconnected (retain=0) - State cleared'),
+(78787,'2026-05-26 19:50:05','Output 1 disconnected (retain=0) - State cleared'),
+(78811,'2026-05-26 19:50:14','Output 5 disconnected (retain=0) - State cleared'),
+(78767,'2026-05-26 19:49:56','Output 1 disconnected (retain=0) - State cleared'),
+(78762,'2026-05-26 19:49:54','Output 1 disconnected (retain=0) - State cleared'),
+(78729,'2026-05-26 19:49:39','Output 3 disconnected (retain=0) - State cleared'),
+(78750,'2026-05-26 19:49:47','Output 4 disconnected (retain=0) - State cleared'),
+(78761,'2026-05-26 19:49:52','Output 5 disconnected (retain=0) - State cleared'),
+(78794,'2026-05-26 19:50:07','Output 3 disconnected (retain=0) - State cleared');
 /*!40000 ALTER TABLE `event_log` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -582,7 +860,7 @@ CREATE TABLE `login_failures` (
 LOCK TABLES `login_failures` WRITE;
 /*!40000 ALTER TABLE `login_failures` DISABLE KEYS */;
 INSERT INTO `login_failures` VALUES
-(1,0,'2026-05-19 12:39:02');
+(1,0,'2026-05-26 09:28:05');
 /*!40000 ALTER TABLE `login_failures` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -898,9 +1176,9 @@ INSERT INTO `output` VALUES
 (2,0,0,7,'','',0,0,'2026-05-19 20:44:06',2,1,'0.0.0.0'),
 (3,0,0,7,'','',0,0,'2026-05-19 20:44:16',3,1,'0.0.0.0'),
 (4,0,0,7,'','',0,0,'2026-05-19 20:44:26',4,1,'0.0.0.0'),
-(5,0,0,7,'','',0,0,'2026-05-19 20:44:36',5,1,'0.0.0.0'),
-(6,0,0,7,'','',0,0,'2026-05-18 20:40:12',6,1,'0.0.0.0'),
-(7,0,0,7,'','',0,0,'2026-05-19 20:44:58',7,1,'0.0.0.0'),
+(5,0,0,8,'','',0,0,'2026-05-26 15:51:03',5,1,'0.0.0.0'),
+(6,0,0,8,'','',0,0,'2026-05-26 15:51:15',6,1,'0.0.0.0'),
+(7,0,0,8,'','',0,0,'2026-05-26 15:51:31',7,1,'0.0.0.0'),
 (8,0,0,7,'','',0,0,'2026-05-01 03:01:25',8,1,'0.0.0.0'),
 (9,0,0,7,'','',0,0,'2026-05-01 03:01:25',9,1,'0.0.0.0'),
 (10,0,0,7,'','',0,0,'2026-05-01 03:01:25',10,1,'0.0.0.0'),
@@ -1308,7 +1586,7 @@ CREATE TABLE `system_alarm_status` (
 LOCK TABLES `system_alarm_status` WRITE;
 /*!40000 ALTER TABLE `system_alarm_status` DISABLE KEYS */;
 INSERT INTO `system_alarm_status` VALUES
-(1,0,'CH1,CH2,CH3,CH4,CH5,CH6,CH7,CH8','2026-05-19 12:44:58','2026-05-19 12:46:35',NULL);
+(1,0,'CH1,CH2,CH3,CH4,CH5,CH6,CH7,CH8','2026-05-19 12:44:58','2026-05-26 11:50:22',NULL);
 /*!40000 ALTER TABLE `system_alarm_status` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -1616,6 +1894,25 @@ INSERT INTO `web` VALUES
 (1,1,1,443,80,0,'rlh-output.com','0a608363a2d2f6fc625806b97209590d');
 /*!40000 ALTER TABLE `web` ENABLE KEYS */;
 UNLOCK TABLES;
+
+--
+-- Final view structure for view `cle_rules_full_view`
+--
+
+/*!50001 DROP TABLE IF EXISTS `cle_rules_full_view`*/;
+/*!50001 DROP VIEW IF EXISTS `cle_rules_full_view`*/;
+/*!50001 SET @saved_cs_client          = @@character_set_client */;
+/*!50001 SET @saved_cs_results         = @@character_set_results */;
+/*!50001 SET @saved_col_connection     = @@collation_connection */;
+/*!50001 SET character_set_client      = latin1 */;
+/*!50001 SET character_set_results     = latin1 */;
+/*!50001 SET collation_connection      = latin1_swedish_ci */;
+/*!50001 CREATE ALGORITHM=UNDEFINED */
+/*!50013 DEFINER=`root`@`localhost` SQL SECURITY DEFINER */
+/*!50001 VIEW `cle_rules_full_view` AS select `r`.`id` AS `id`,`r`.`output_id` AS `output_id`,`o`.`name` AS `relay_name`,`o`.`status` AS `current_status`,`r`.`source_protocol` AS `source_protocol`,`r`.`logic_operator` AS `logic_operator`,`r`.`action` AS `action`,`r`.`action_value` AS `action_value`,`r`.`priority` AS `priority`,`r`.`is_enabled` AS `is_enabled`,`r`.`cooldown_seconds` AS `cooldown_seconds`,`r`.`last_triggered_at` AS `last_triggered_at` from (`cle_rules` `r` join `output` `o` on(`r`.`output_id` = `o`.`id`)) order by `r`.`priority` desc */;
+/*!50001 SET character_set_client      = @saved_cs_client */;
+/*!50001 SET character_set_results     = @saved_cs_results */;
+/*!50001 SET collation_connection      = @saved_col_connection */;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
 
 /*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
@@ -1626,4 +1923,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-05-19 13:47:01
+-- Dump completed on 2026-05-26 12:50:25

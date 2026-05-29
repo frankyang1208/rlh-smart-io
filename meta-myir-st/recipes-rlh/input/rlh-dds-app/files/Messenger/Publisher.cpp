@@ -111,10 +111,10 @@
 #define MAX_INPUT_PORT 8
 
 // Comment out ACE_DEBUG to disable debug output
-// #ifdef ACE_DEBUG
-// #undef ACE_DEBUG
-// #endif
-// #define ACE_DEBUG(x) ((void)0)
+#ifdef ACE_DEBUG
+#undef ACE_DEBUG
+#endif
+#define ACE_DEBUG(x) ((void)0)
 
 // ============================================================================
 // DDS Security Configuration
@@ -1371,9 +1371,9 @@ int ACE_TMAIN(int argc, ACE_TCHAR* argv[])
         
         // ===== STEP 9: Initialize Publishing Variables =====
         Messenger::Message message;
-        message.from = CORBA::string_dup(config.pub_participant.c_str());
-        message.subject = CORBA::string_dup(config.topic.c_str());
-        message.count = 0;
+        // message.from = CORBA::string_dup(config.pub_participant.c_str());
+        // message.subject = CORBA::string_dup(config.topic.c_str());
+        // message.count = 0;
         
         // Calculate timing intervals based on configuration
         const int INPUT_STATE_CHECK_INTERVAL_US = 5000;     // 5ms = 5000 microseconds (200Hz)
@@ -1394,7 +1394,6 @@ int ACE_TMAIN(int argc, ACE_TCHAR* argv[])
         
         uint32_t current_status = 0;                   // Current GPIO status
         uint32_t last_published_status = 0;            // Last status that was published
-        int message_count = 0;                         // Total messages published counter
         bool just_published = false;                   // Prevent multiple publishes on same state change
         
         gettimeofday(&last_state_check, NULL);
@@ -1473,12 +1472,18 @@ int ACE_TMAIN(int argc, ACE_TCHAR* argv[])
                 // Check if there are any subscribers before publishing
                 if (tracking_listener->has_subscriber()) {
                     // Prepare the message
-                    message.subject_id = current_status;
                     std::string state_str = bits_to_string(current_status);
                     std::string mask_str = bits_to_string(config.mapping_mask);
-                    std::string combined = state_str + "|" + mask_str;
-                    message.text = CORBA::string_dup(combined.c_str());
-                    message.count = message_count;  // Add sequence number
+                    
+                    // Create JSON object with only the three required fields
+                    std::string json_message = "{"
+                        "\"from\":\"" + std::string(config.pub_participant) + "\","
+                        "\"status\":\"" + state_str + "\","
+                        "\"mask\":\"" + mask_str + "\""
+                    + "}";
+                    
+                    // Put JSON in the 'text' field
+                    message.text = CORBA::string_dup(json_message.c_str());
                     
                     // Publish the message to all subscribed readers
                     DDS::ReturnCode_t error = message_writer->write(message, DDS::HANDLE_NIL);
@@ -1489,7 +1494,6 @@ int ACE_TMAIN(int argc, ACE_TCHAR* argv[])
                                    bits_to_string(current_status).c_str(), publish_reason,
                                    tracking_listener->get_subscriber_count()));
                         last_published_status = current_status;
-                        message_count++;
                     } else {
                         ACE_ERROR((LM_ERROR, "Write failed with error: %d\n", error));
                     }

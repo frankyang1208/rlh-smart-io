@@ -41,19 +41,6 @@ if (mysqli_connect_errno()) {
 	die ('Failed to connect to MySQL: ' . mysqli_connect_error());
 }
 
-// Fetch all allowed IPs from the database
-$query = "SELECT ip FROM pub_allowed_ip";
-$result = mysqli_query($con, $query);
-$allowed_ips = [];
-if ($result) {
-    while ($row = mysqli_fetch_assoc($result)) {
-        $allowed_ips[] = $row['ip'];
-    }
-} else {
-    // Debugging: Check if query executed successfully
-    echo "Error fetching data from allowed_ip table: " . mysqli_error($con);
-}
-
 $query1 = "SELECT * FROM mqtt_pub_conf";
 $results1 = mysqli_query($con, $query1);
 $row1 = mysqli_fetch_assoc($results1);
@@ -68,8 +55,6 @@ $password  = $row1['password'];
 $tls       = $row1['tls'];
 $qos       = $row1['qos'];
 $topic     = $row1['topic'];
-$msg       = $row1['msg'];
-$connection= $row1['connection'];
 
 $checked1 = ($enable == 1) ? 'checked="checked"' : '';
 $checked2 = ($login == 1) ? 'checked="checked"' : '';
@@ -80,12 +65,6 @@ switch ($qos) {
     case 0:  $chosen4 = 'selected="selected"'; break;
     case 1:  $chosen5 = 'selected="selected"'; break;
     case 2:  $chosen6 = 'selected="selected"'; break;
-}
-
-$chosen7 = $chosen8 = '';
-switch ($msg) {
-    case 0:  $chosen7 = 'selected="selected"'; break;
-    case 1:  $chosen8 = 'selected="selected"'; break;
 }
 
 ?>
@@ -100,8 +79,6 @@ switch ($msg) {
     }
     
     $ca_crt_presence = statusMessage('/etc/ssl/mqtt/certs/ca.crt', 'CA certificate');
-    //$client_certs_presence = statusMessage('/etc/ssl/mqtt/certs/client.crt', 'Client certificate');
-    //$client_key_presence = statusMessage('/etc/ssl/mqtt/certs/client.key', 'Client key');
 ?>
 
 <?php require '_assets/includes/head-include.php'; ?>
@@ -117,9 +94,6 @@ switch ($msg) {
             
             <!-- Feature Description Box -->
             <div class="alert alert-info mb-4" role="alert" style="border-left: 4px solid #17a2b8;">
-                <!--
-                <h5 class="alert-heading"><i class="fas fa-info-circle"></i> About MQTT Publisher</h5>
-                -->
                 <p class="mb-2">This service reads the device's input states (GPIO pins) and publishes them to the MQTT network with the specified topic. Subscribers on the network can receive real-time status updates of the device's inputs.</p>
                 <p class="mb-0 mt-2"><small class="text-muted">Messages are published periodically and immediately when input states change.</small></p>
             </div>
@@ -262,52 +236,25 @@ switch ($msg) {
 		                </div>
                         
                         <div class="form-group row">
-		                    <label class="col-sm-2 col-form-label">Destination IP Filter:</label>
-		                    <div class="col-sm-10 d-flex">
-                                <div class="d-flex">
-		                           <input type="text" class="form-control me-2" id="ipInput" placeholder="Enter IP Address">
-                                   <button type="button" class="btn btn-primary" onclick="addIp()">Add</button>
-                                </div>
-                                
+		                    <label class="col-sm-2 col-form-label">Message Format:</label>
+                            <div class="col-sm-10">
+                                <input type="text" class="form-control" value="JSON (Fixed Format)" readonly disabled>
+                                <small class="form-text text-muted">Messages are published in JSON format with 'from', 'status', and 'mask' fields</small>
 		                    </div>
 		                </div>
                         
                         <div class="form-group row">
                             <label class="col-sm-2"></label>
-                            <div class="col-sm-10">
-                                <ul id="ipList" class="mt-2 list-unstyled">
-                                    <?php 
-                                    if (!empty($allowed_ips)) {
-                                        foreach ($allowed_ips as $ip) {
-                                            echo '<li id="ip-' . $ip . '" class="d-flex align-items-center mt-2">
-                                                    <span style="margin-right: 15px; width: 150px; display: inline-block; overflow: hidden; text-overflow: ellipsis;">' . $ip . '</span>
-                                                    <button type="button" class="btn btn-danger btn-sm" onclick="deleteIp(\'' . $ip . '\')">Delete</button>
-                                                  </li>';
-                                        }
-                                    } else {
-                                        echo '<li>No IPs available.</li>';
-                                    }
-                                    ?>
-                                </ul>
-                            </div>
-                        </div>
-                        
-                        <div class="form-group row">
-		                    <label class="col-sm-2 col-form-label">Publish Message Format:</label>
-                            <div class="col-sm-10">
-                                <select class="form-control default_select" id="message_format" name="message_format">
-                                    <option id="data_format_0" value="0" <?php echo $chosen7; ?>>JSON</option>
-                                    <option id="data_format_1" value="1" <?php echo $chosen8; ?>>Plain Text </option>
-                                </select>                               
-		                    </div>
-                            
-                            <label class="col-sm-2"></label>
-                            <label class="col-sm-10 col-form-label">The field destination may have 1 or more IPs </label>
-                            <label class="col-sm-2 col-form-label"></label>
 		                    <div class="col-sm-10" style="max-width: 800px;">
-                               <pre id="formatExample" style="border: 1px solid #ccc; padding: 10px; background: #f9f9f9;"></pre>
+                                <label>Example Format:</label>
+                                <pre id="formatExample" style="border: 1px solid #ccc; padding: 10px; background: #f9f9f9;">{
+  "from": "192.168.1.212",
+  "status": "10101010001",
+  "mask": "10101111111"
+}</pre>
 		                    </div>
 		                </div>
+		                
 		                <div class="card-footer bg-white">
                             <button type="submit" id="save_button" class="btn btn-primary btn-lg" name="submit">Save</button>
                         </div>
@@ -336,37 +283,6 @@ switch ($msg) {
         }
     });
 </script>    
-
-<script>
-    // Set the format example based on the initial value of the message format input
-    document.addEventListener("DOMContentLoaded", function() {
-        const format = document.getElementById("message_format").value;
-        let example = "";
-        
-        if (format == 0) {
-            example = '{\n "destination":["192.168.1.201", "192.168.1.202", "192.168.1.203"],\n  "source": "192.168.1.212",\n  "INPUT1": 1,\n  "INPUT2":0,\n ...\n}';
-        } else {
-            example = "destination:192.168.1.201,192.168.1.202,192.168.1.203\nsource:192.168.2.1\nINPUT1:1\nINPUT2:0\n...\n";
-        }
-        
-        // Set the initial example text
-        document.getElementById("formatExample").textContent = example;
-    });
-
-    // Update the format example when the format is changed
-    document.getElementById("message_format").addEventListener("change", function() {
-        const format = this.value;
-        let example = "";
-        
-        if (format == 0) {
-            example = '{\n "destination":["192.168.1.201", "192.168.1.202", "192.168.1.203"],\n  "source": "192.168.1.212",\n  "INPUT1": 1,\n  "INPUT2":0,\n ...\n}';
-        } else {
-            example = "destination: 192.168.1.201, 192.168.1.202, 192.168.1.203\nsource: 192.168.2.1\nINPUT1:1\nINPUT2:0\n...\n";
-        }
-
-        document.getElementById("formatExample").textContent = example;
-    });
-</script>
 
 <script>
 document.addEventListener("DOMContentLoaded", function () {
@@ -413,7 +329,7 @@ document.addEventListener("DOMContentLoaded", function () {
 </script>
 
 <script>
-        const mqttSubEnable         = document.getElementById('mqtt_pub_enable');
+        const mqttPubEnable         = document.getElementById('mqtt_pub_enable');
         const mqttbrokeraddress     = document.getElementById('broker_address');
         const mqttsubport           = document.getElementById('mqtt_pub_port');
         const mqttlogin             = document.getElementById('mqtt_login');
@@ -423,143 +339,26 @@ document.addEventListener("DOMContentLoaded", function () {
         const mqtttlsenable         = document.getElementById('mqtt_tls_enable');
         const qoslevel              = document.getElementById('qos_level');
         const mqtttopic             = document.getElementById('mqtt_topic');
-        const ipInput               = document.getElementById('ipInput');
         
         function toggleSelect() {
-            mqttbrokeraddress.disabled   = !mqttSubEnable.checked;
-            mqttsubport.disabled   = !mqttSubEnable.checked;
-            mqttlogin.disabled     = !mqttSubEnable.checked;
-            loginusername.disabled = !mqttSubEnable.checked;
-            loginpassword.disabled = !mqttSubEnable.checked;
-            clientid.disabled      = !mqttSubEnable.checked;
-            mqtttlsenable.disabled = !mqttSubEnable.checked; 
-            qoslevel.disabled      = !mqttSubEnable.checked;
-            mqtttopic.disabled     = !mqttSubEnable.checked;
-            ipInput.disabled       = !mqttSubEnable.checked;
+            mqttbrokeraddress.disabled   = !mqttPubEnable.checked;
+            mqttsubport.disabled   = !mqttPubEnable.checked;
+            mqttlogin.disabled     = !mqttPubEnable.checked;
+            loginusername.disabled = !mqttPubEnable.checked;
+            loginpassword.disabled = !mqttPubEnable.checked;
+            clientid.disabled      = !mqttPubEnable.checked;
+            mqtttlsenable.disabled = !mqttPubEnable.checked; 
+            qoslevel.disabled      = !mqttPubEnable.checked;
+            mqtttopic.disabled     = !mqttPubEnable.checked;
         }
         
         // Add event listeners to all radio buttons
-        mqttSubEnable.addEventListener('change', toggleSelect);
+        mqttPubEnable.addEventListener('change', toggleSelect);
        
         // Initialize the state on page load
         document.addEventListener('DOMContentLoaded', () => {
             toggleSelect();
         });
-</script>
-
-<script>
-document.getElementById("ipInput").addEventListener("keypress", function(event) {
-        if (event.key === "Enter") {
-            event.preventDefault(); // Prevent form submission if inside a form
-            addIp(); // Call the function that is triggered by the button
-        }
-    });
-
-function isValidIp(ip) {
-    // Regular expression to check for a valid IPv4 address
-    var pattern = /^(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$/;
-    return pattern.test(ip);
-}
-
-function addIp() {
-    var ipInput = document.getElementById("ipInput");
-    var ipValue = ipInput.value.trim();
-    
-    if (ipValue === "") {
-        return; // Prevent adding empty IPs
-    }
-    
-    // Validate the IP format
-    if (!isValidIp(ipValue)) {
-        alert("Error: Invalid IP address format.");
-        return; // Prevent adding invalid IP
-    }
-    
-    var ipList = document.getElementById("ipList");
-    var existingIps = ipList.getElementsByTagName("li");
-    
-    // Limit to max 10 IPs
-    if (existingIps.length >= 10) {
-        alert("Error: Maximum of 10 IP addresses allowed.");
-        return;
-    }
-    
-    var noIpMessage = ipList.querySelector("li");
-    if (noIpMessage && noIpMessage.textContent === "No IPs available.") {
-        ipList.removeChild(noIpMessage); // Remove the "No IPs available" message
-    }
-    
-    // Check if the ip already exists in the list
-    var existingIps = ipList.getElementsByTagName("li");
-    for (var i = 0; i < existingIps.length; i++) {
-        var listItem = existingIps[i];
-        if (listItem.id === "ip-" + ipValue) {
-            alert("Error: IP '" + ipValue + "' already exists.");
-            return; // Prevent adding duplicate ip
-        }
-    }
-
-    var listItem = document.createElement("li");
-    listItem.classList.add("d-flex", "align-items-center", "mt-2");
-    listItem.id = "ip-" + ipValue; // Set the ID as "ip-[ip]"
-    
-    
-
-    var ipSpan = document.createElement("span");
-    ipSpan.textContent = ipValue;
-    ipSpan.style.marginRight = "15px"; // Increased spacing between IP and Delete button
-    ipSpan.style.width = "150px"; // Set width to 150px
-    ipSpan.style.display = "inline-block"; // Use inline-block for the element
-    ipSpan.style.overflow = "hidden"; // Hide any overflowed content
-    ipSpan.style.textOverflow = "ellipsis"; // Add ellipsis if content overflows
-
-    var deleteButton = document.createElement("button");
-    deleteButton.textContent = "Delete";
-    deleteButton.type = "button"; // Ensure the button is not of type "submit"
-    deleteButton.classList.add("btn", "btn-danger", "btn-sm");
-    deleteButton.onclick = function () {
-        deleteIp(ipValue); // Pass the IP and list item to delete it from the table
-    };
-
-    listItem.appendChild(ipSpan);
-    listItem.appendChild(deleteButton);
-    ipList.appendChild(listItem);
-
-    ipInput.value = ""; // Clear input field after adding
-
-    // Send the IP to the database via AJAX
-    var xhr = new XMLHttpRequest();
-    xhr.open("POST", "add_ip.php", true);
-    xhr.setRequestHeader("Content-Type", "application/x-www-form-urlencoded");
-    xhr.send("ip=" + encodeURIComponent(ipValue));
-}
-
-function deleteIp(ip) {
-    // Find the list item (li) for the IP
-    var listItem = document.getElementById("ip-" + ip);
-    
-    // Send the IP to be deleted from the database via AJAX
-    var xhr = new XMLHttpRequest();
-    xhr.open("POST", "delete_ip.php", true);
-    xhr.setRequestHeader("Content-Type", "application/x-www-form-urlencoded");
-    xhr.onreadystatechange = function() {
-        if (xhr.readyState == 4 && xhr.status == 200) {
-            // If the IP is successfully deleted from the database, remove the list item
-            if (listItem) {
-                listItem.parentNode.removeChild(listItem);
-            }
-
-            // If the list is now empty, add the "No IPs available." message
-            if (ipList.children.length === 0) {
-                var noIpMessage = document.createElement("li");
-                noIpMessage.textContent = "No IPs available.";
-                ipList.appendChild(noIpMessage);
-            }
-        }
-    };
-    xhr.send("ip=" + encodeURIComponent(ip));
-}
-
 </script>
 
 <?php $con->close(); ?>    

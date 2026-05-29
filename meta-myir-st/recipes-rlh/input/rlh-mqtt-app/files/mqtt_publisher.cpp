@@ -375,6 +375,7 @@ std::vector<std::string> get_all_local_ips() {
  * 
  * @note Only paired channels (pair=1) are included in the message
  */
+#if 0 
 std::string generate_mqtt_message(
     const std::vector<std::string>& pub_allowed_ip,
     const InputConfig& config,
@@ -443,7 +444,80 @@ std::string generate_mqtt_message(
         return message.dump(2);
     }
 }
+#endif 
 
+/**
+ * @brief Generate MQTT message (JSON format) with input status for GPIO control
+ * @param pub_allowed_ip List of allowed destination IPs (not used in current format)
+ * @param config Input configuration (invert, pair settings)
+ * @param changed_bits_mask Bitmask of changed input bits (for delta updates)
+ * @param current_status Current input status bitmask
+ * @param mqtt_msg_type Message type: 0=JSON (GPIO control), 1=Plain text (deprecated, treated as JSON)
+ * @return Formatted JSON message string ready for publishing
+ * 
+ * Message Format:
+ * {
+ *   "from": "192.168.1.50",
+ *   "status": "10101010001...",
+ *   "mask": "101011111..."
+ * }
+ * 
+ * @note Only paired channels (pair=1) are included in the status and mask strings
+ */
+std::string generate_mqtt_message(
+    const InputConfig& config,
+    uint32_t current_status) {
+    
+    // Get IPs once and reuse
+    std::vector<std::string> source_ips = get_all_local_ips();
+    
+    // Build source string (use first IP or comma-separated if multiple)
+    std::string source;
+    if (source_ips.empty()) {
+        source = "Unknown";
+    } else {
+        source = source_ips[0];
+    } else {
+        for (size_t i = 0; i < source_ips.size(); i++) {
+            if (i > 0) source += ",";
+            source += source_ips[i];
+        }
+    }
+    
+    // Build status and mask strings for paired channels
+    std::string status_bits;
+    std::string mask_bits;
+    
+    for (int i = 0; i < MAX_INPUT_PORT; i++) {
+        if (config.pair[i] == 1) {
+            // Status bit (current state of input)
+            int bit_value = is_bit_set(current_status, i) ? 1 : 0;
+            status_bits += std::to_string(bit_value);
+            
+            // Mask bit (1 = this input is active/present)
+            mask_bits += "1";
+        }
+    }
+    
+    // If no paired channels, send empty strings
+    if (status_bits.empty()) {
+        status_bits = "0";
+        mask_bits = "0";
+    }
+    
+    // Create JSON message
+    Json::Value root;
+    root["from"] = source;
+    root["status"] = status_bits;
+    root["mask"] = mask_bits;
+    
+    // Convert to JSON string (compact format)
+    Json::StreamWriterBuilder writer;
+    writer["indentation"] = "";  // Compact format (no spaces)
+    std::string message = Json::writeString(writer, root);
+    
+    return message;
+}
 
 /* ============================================================
  *  Database Bitmask Management
@@ -1103,9 +1177,7 @@ int main() {
             if (should_publish) {
                 uint32_t changed_mask = (state_changed) ? (last_published_status ^ current_status) : 0;
                 
-                std::string message = generate_mqtt_message(allowed_ips, input_conf, 
-                                                             changed_mask, current_status, 
-                                                             mqtt_conf.msg_type);
+                std::string message = generate_mqtt_message(input_conf, current_status);
                 
                 dbg_printf("Publishing message (reason=%s): %s\n", publish_reason, message.c_str());
                 

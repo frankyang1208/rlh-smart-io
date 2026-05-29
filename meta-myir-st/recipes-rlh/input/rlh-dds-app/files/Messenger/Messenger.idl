@@ -2,7 +2,7 @@
  * Distributed under the OpenDDS License.
  * See: http://www.opendds.org/license.html
  */
-
+/**
 module Messenger {
 
   @topic
@@ -12,5 +12,14 @@ module Messenger {
     @key long subject_id;
     string text;
     long count;
+  };
+};
+**/
+
+module Messenger {
+
+  @topic
+  struct Message {
+    string text;  // This will contain the JSON message
   };
 };

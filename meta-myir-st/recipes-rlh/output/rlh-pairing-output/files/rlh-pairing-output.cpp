@@ -764,7 +764,7 @@ void handle_connection_alarm(void)
                  "last_clear_time = NOW() "
                  "WHERE id = 1;");
         mysql_query(&mysql, s);
-        last_reported_missing_bits = 0;
+        // last_reported_missing_bits = 0;
     }
     
     // Step 2: Get current overall_bitmask from connection_status
@@ -993,8 +993,8 @@ void handle_connection_alarm(void)
     {
         if (alarm_active)
         {
-            gpio_set_level(gpio_alarm_s[0], 0);
-            alarm_active = 0;
+            // gpio_set_level(gpio_alarm_s[0], 0);
+            // alarm_active = 0;
             //last_alarm_time = 0;
             dbg_printf("All output connections restored - Alarm cleared\n");
             
@@ -1038,6 +1038,8 @@ void handle_connection_alarm(void)
                 }
             }
         }
+        gpio_set_level(gpio_alarm_s[0], 0);
+        alarm_active = 0;
     }
     
     last_reported_missing_bits = missing_bits;  // Store current missing bits

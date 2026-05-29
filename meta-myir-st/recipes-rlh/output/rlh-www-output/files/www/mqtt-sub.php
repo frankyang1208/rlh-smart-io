@@ -34,7 +34,6 @@ if ($_SESSION['id'] == 2) { // user is the guest and can only view the overview 
     exit();
 }
 
-
 // Try and connect using the info above.
 $con = mysqli_connect($DATABASE_HOST, $DATABASE_USER, $DATABASE_PASS, $DATABASE_NAME);
 if (mysqli_connect_errno()) {
@@ -46,19 +45,6 @@ if (mysqli_connect_errno()) {
 $subscriber_count_query = "SELECT COUNT(*) as count FROM mqtt_publisher_status WHERE status = 'online'";
 $subscriber_count_result = mysqli_query($con, $subscriber_count_query);
 $subscriber_count = mysqli_fetch_assoc($subscriber_count_result)['count'] ?? 0;
-
-// Fetch all allowed IPs from the database
-$query = "SELECT ip FROM sub_allowed_ip";
-$result = mysqli_query($con, $query);
-$allowed_ips = [];
-if ($result) {
-    while ($row = mysqli_fetch_assoc($result)) {
-        $allowed_ips[] = $row['ip'];
-    }
-} else {
-    // Debugging: Check if query executed successfully
-    echo "Error fetching data from allowed_ip table: " . mysqli_error($con);
-}
 
 $query1 = "SELECT * FROM mqtt_sub_conf";
 $results1 = mysqli_query($con, $query1);
@@ -74,7 +60,6 @@ $password  = $row1['password'];
 $tls       = $row1['tls'];
 $qos       = $row1['qos'];
 $topic     = $row1['topic'];
-//$msg       = $row1['msg'];
 $connection= $row1['connection'];
 
 $checked1 = ($enable == 1) ? 'checked="checked"' : '';
@@ -88,12 +73,6 @@ switch ($qos) {
     case 2:  $chosen6 = 'selected="selected"'; break;
 }
 
-//$chosen7 = $chosen8 = '';
-//switch ($msg) {
-//    case 0:  $chosen7 = 'selected="selected"'; break;
-//    case 1:  $chosen8 = 'selected="selected"'; break;
-//}
-
 ?>
 
 <?php
@@ -106,8 +85,6 @@ switch ($qos) {
     }
     
     $ca_crt_presence = statusMessage('/etc/ssl/mqtt/certs/ca.crt', 'CA certificate');
-    //$client_certs_presence = statusMessage('/etc/ssl/mqtt/certs/client.crt', 'Client certificate');
-    //$client_key_presence = statusMessage('/etc/ssl/mqtt/certs/client.key', 'Client key');
 ?>
 
 <?php require '_assets/includes/head-include.php'; ?>
@@ -121,26 +98,8 @@ switch ($qos) {
         <div class="content p-4">
             <div class="d-flex justify-content-between align-items-center mb-4">
                 <h2 class="mb-0">MQTT Subscriber</h2>
-                <!--
-                <a href="mqtt-publisher-status.php" class="btn btn-info btn-lg">
-                    <i class="fas fa-chart-line"></i> Publisher Status
-                    <?php if ($subscriber_count > 0): ?>
-                        <span class="badge badge-light"><?php echo $subscriber_count; ?> online</span>
-                    <?php endif; ?>
-                </a>
-                -->
             </div>
-            <!--
-            <div id="connect_status" style="display: none;">
-                <?php 
-                    if ($connection == 1) {
-                        echo '<span style="color: green;">Broker is connected.</span>';
-                    } else {
-                        echo '<span style="color: red;">Broker is disconnected.</span>';
-                    }
-                ?>
-            </div>
-            -->
+            
             <div id="app_log" class="success_message" style="display: none;">
             </div>
             <div id="error_message_mqtt_sub" class="error_message">
@@ -164,7 +123,7 @@ switch ($qos) {
             <!-- form -->
             <div class="card mb-4">
                 <div class="card-body">
-                    <form action="_assets/admin/admin-mqtt-sub.php"  method="post">
+                    <form action="_assets/admin/admin-mqtt-sub.php" method="post">
                         <!-- first section -->
                         <div class="form-group row mb-0">
                             <div class="col-sm-2"></div>
@@ -280,38 +239,68 @@ switch ($qos) {
                             </div>
                         </div>
                         
-                        <!-- Format Examples Section - Fixed Alignment -->
+                        <!-- Accepted Format Section - Collapsible -->
                         <div class="form-group row">
-                            <label class="col-sm-2 col-form-label">Accept Format</label>
+                            <label class="col-sm-2 col-form-label">Accepted Format</label>
                             <div class="col-sm-10">
-                                <label class="col-form-label">JSON or Plain Text</label>
-                            </div>
-                        </div>
-                        
-                        <div class="form-group row">
-                            <label class="col-sm-2 col-form-label"></label>
-                            <div class="col-sm-10">
-                                <pre style="border: 1px solid #ccc; padding: 10px; background: #f9f9f9; max-width: 800px; margin-top: 5px;">JSON Format Example：
+                                <div class="json-note">
+                                    <div class="format-header" style="cursor: pointer;" onclick="toggleFormatDetails()">
+                                        <strong><i class="fas fa-file-code"></i> JSON Message Format</strong>
+                                        <span class="size-limit-badge"><i class="fas fa-weight-hanging"></i> Max Size: 1 KB (1024 bytes)</span>
+                                        <span id="toggleIcon" style="float: right; color: #007bff;">
+                                            <i class="fas fa-chevron-down"></i> <span id="toggleText">Show details</span>
+                                        </span>
+                                    </div>
+                                    
+                                    <div id="formatDetails" style="display: none; margin-top: 15px;">
+                                        <p class="mt-2 mb-2">The system accepts <strong>any JSON format</strong> (not restricted to a specific schema).</p>
+                                        
+                                        <div class="alert alert-warning mb-2" style="border-left: 4px solid #ffc107;">
+                                            <strong><i class="fas fa-exclamation-triangle"></i> Size Limit:</strong>
+                                            <p class="mb-0 mt-1">All JSON messages <strong>MUST NOT exceed 1 KB (1024 bytes)</strong>. Messages larger than this limit will be rejected.</p>
+                                        </div>
+                                        
+                                        <p class="example-title"><strong>Example - GPIO Control Message (with from, status, mask):</strong></p>
+                                        <pre>
 {
-    "destination": ["192.168.1.201", "192.168.1.202", "192.168.1.203"],
-    "source": "192.168.1.212",
-    "INPUT1": 1,
-    "INPUT2": 0,
-    ...
+  "from": "192.168.1.100",
+  "status": "101010101010",
+  "mask": "111111111111"
 }</pre>
-                            </div>
-                        </div>
-                        
-                        <div class="form-group row">
-                            <label class="col-sm-2 col-form-label"></label>
-                            <div class="col-sm-10">
-                                <pre style="border: 1px solid #ccc; padding: 10px; background: #f9f9f9; max-width: 800px; margin-top: 5px;">Plain Text Example：
-destination: 192.168.1.201, 192.168.1.202, 192.168.1.203
-source: 192.168.2.1
-INPUT1: 1
-INPUT2: 0
-...</pre>
-                                <small class="text-muted">The field "destination" may have 1 or more IPs</small>
+                                        
+                                        <p class="example-title"><strong>Example - Sensor Data Message (any other format):</strong></p>
+                                        <pre>
+{
+  "temperature": 25.5,
+  "humidity": 65,
+  "sensor_id": "sensor_001",
+  "unit": "celsius"
+}</pre>
+                                        
+                                        <p class="example-title"><strong>Example - Heartbeat Message:</strong></p>
+                                        <pre>
+{
+  "type": "heartbeat",
+  "timestamp": 1234567890,
+  "status": "online"
+}</pre>
+                                        
+                                        <ul class="mt-3 mb-0">
+                                            <li><strong>GPIO Control:</strong> If the JSON contains <code>from</code>, <code>status</code>, and <code>mask</code> fields, it will be processed for relay control</li>
+                                            <li><strong>Other JSON:</strong> Any other JSON format is accepted, saved to database, and can be processed by the Conditional Logic Engine (CLE)</li>
+                                            <li><strong>Size Limit:</strong> All JSON messages must be ≤ 1 KB (1024 bytes) - larger messages are rejected</li>
+                                        </ul>
+                                        
+                                        <div class="info-box" style="margin-top: 15px;">
+                                            <strong><i class="fas fa-external-link-alt"></i> For External Developers:</strong>
+                                            <p class="mt-2 mb-0">
+                                                If an external device or application connects to this MQTT system, please use the JSON format described above.
+                                                <strong>Any valid JSON format is accepted</strong> as long as the total message size does not exceed <strong>1 KB (1024 bytes)</strong>.
+                                                GPIO control messages must include the <code>from</code>, <code>status</code>, and <code>mask</code> fields as shown in the example.
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                         
@@ -325,6 +314,70 @@ INPUT2: 0
         </div>
     </div>
     
+    <style>
+        .json-note {
+            background: #f8f9fa;
+            padding: 15px;
+            margin-top: 15px;
+            border-radius: 4px;
+        }
+        .size-limit-badge {
+            background: #dc3545;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            margin-left: 10px;
+            font-weight: normal;
+        }
+        .info-box {
+            background: #e7f3ff;
+            padding: 15px;
+            border-radius: 4px;
+        }
+        pre {
+            background: #fff;
+            padding: 10px;
+            border-radius: 4px;
+            border: 1px solid #ddd;
+            font-family: monospace;
+            font-size: 13px;
+            overflow-x: auto;
+        }
+        .example-title {
+            font-weight: 600;
+            margin-top: 10px;
+            margin-bottom: 5px;
+            color: #495057;
+        }
+        .format-header {
+            user-select: none;
+            transition: background-color 0.2s;
+        }
+        .format-header:hover {
+            background-color: rgba(0, 123, 255, 0.05);
+            margin: -5px;
+            padding: 5px;
+            border-radius: 4px;
+        }
+    </style>
+    
+<script>
+    function toggleFormatDetails() {
+        var details = document.getElementById("formatDetails");
+        var icon = document.getElementById("toggleIcon");
+        var toggleText = document.getElementById("toggleText");
+        
+        if (details.style.display === "none" || details.style.display === "") {
+            details.style.display = "block";
+            icon.innerHTML = '<i class="fas fa-chevron-up"></i> <span id="toggleText">Show less</span>';
+        } else {
+            details.style.display = "none";
+            icon.innerHTML = '<i class="fas fa-chevron-down"></i> <span id="toggleText">Show details</span>';
+        }
+    }
+</script>
+
 <script>
     async function fetchLogData() {
         try {
@@ -420,9 +473,6 @@ document.addEventListener("DOMContentLoaded", function () {
         const mqtttlsenable         = document.getElementById('mqtt_tls_enable');
         const qoslevel              = document.getElementById('qos_level');
         const mqtttopic             = document.getElementById('mqtt_topic');
-        const ipInput               = document.getElementById('ipInput');
-        //const messageformat         = document.getElementById('message_format');
-        //var   connection            = document.getElementById('connect_status');
         var   applog                = document.getElementById('app_log');
         
         function toggleSelect() {
@@ -435,14 +485,10 @@ document.addEventListener("DOMContentLoaded", function () {
             mqtttlsenable.disabled = !mqttSubEnable.checked; 
             qoslevel.disabled      = !mqttSubEnable.checked;
             mqtttopic.disabled     = !mqttSubEnable.checked;
-            ipInput.disabled       = !mqttSubEnable.checked;
-            //messageformat.disabled = !mqttSubEnable.checked; 
             if (mqttSubEnable.checked) {       
-                //connection.style.display = "block"; 
                 applog.style.display = "block";                 
             }
             else {
-                //connection.style.display = "none";
                 applog.style.display = "none";
             }
         }

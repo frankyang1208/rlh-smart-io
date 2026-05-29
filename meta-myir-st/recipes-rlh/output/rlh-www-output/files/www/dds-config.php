@@ -93,7 +93,6 @@ $checked = ($dds_enable == 1) ? 'checked="checked"' : '';
 <style>
 .info-box {
     background: #e7f3ff;
-    border-left: 4px solid #2196F3;
     padding: 15px;
     margin-bottom: 20px;
     border-radius: 4px;
@@ -168,6 +167,104 @@ $checked = ($dds_enable == 1) ? 'checked="checked"' : '';
 .cert-missing {
     color: #dc3545;
 }
+/* IDL Section Styles */
+.idl-section {
+    background: #2d2d2d;
+    border-radius: 8px;
+    margin: 20px 0;
+    overflow: hidden;
+}
+.idl-header {
+    background: #1e1e1e;
+    padding: 12px 15px;
+    border-bottom: 1px solid #3d3d3d;
+}
+.idl-header h6 {
+    margin: 0;
+    color: #e0e0e0;
+    font-family: monospace;
+    font-size: 14px;
+}
+.idl-content {
+    padding: 15px;
+    background: #2d2d2d;
+}
+.idl-content pre {
+    margin: 0;
+    background: #1e1e1e;
+    color: #d4d4d4;
+    padding: 15px;
+    border-radius: 6px;
+    font-size: 13px;
+    overflow-x: auto;
+    font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+}
+.json-note {
+    background: #e8f4f8;
+    padding: 15px;
+    margin: 15px 0;
+    border-radius: 4px;
+}
+.json-note code {
+    background: #fff;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-family: monospace;
+}
+.size-limit-badge {
+    display: inline-block;
+    background: #ffc107;
+    color: #856404;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: bold;
+    margin-left: 10px;
+}
+/* Collapsible Section Styles */
+.collapsible {
+    cursor: pointer;
+    user-select: none;
+}
+.collapsible:hover {
+    opacity: 0.8;
+}
+.collapsible i {
+    transition: transform 0.2s;
+}
+.collapsible.active i {
+    transform: rotate(90deg);
+}
+.collapsible-content {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease-out;
+}
+.collapsible-content.show {
+    max-height: 2000px;
+    transition: max-height 0.5s ease-in;
+}
+.summary-box {
+    background: #f8f9fa;
+    border-radius: 8px;
+    padding: 12px 15px;
+    margin-bottom: 10px;
+    border: 1px solid #dee2e6;
+}
+.summary-box:hover {
+    background: #e9ecef;
+}
+.dds-implementation-box {
+    background: #f0f7ff;
+    border: 1px solid #cce5ff;
+    border-radius: 8px;
+    padding: 12px 15px;
+    margin-top: 20px;
+    color: #004085;
+}
+.dds-implementation-box i {
+    color: #007bff;
+}
 </style>
 </head>
 <body class="bg-light">
@@ -177,21 +274,6 @@ $checked = ($dds_enable == 1) ? 'checked="checked"' : '';
     <div class="content p-4">
         <div class="d-flex justify-content-between align-items-center mb-4">
             <h2 class="mb-0">DDS (Data Distribution Service) Configuration</h2>
-        </div>
-        
-        <!-- Add this near the top of your page, after the <h2> tag -->
-        <div class="alert alert-info alert-dismissible fade show" role="alert" style="border-left: 4px solid #17a2b8;">
-            <strong><i class="fas fa-info-circle"></i> DDS Implementation:</strong> 
-            This system uses <strong>OpenDDS DCPS (Data-Centric Publish-Subscribe)</strong> only.
-            <ul class="mb-0 mt-2">
-                <li>
-                    <strong>Using:</strong> DomainParticipant, Topic, Publisher, Subscriber, and all other QoS settings and entity configurations use DDS defaults (e.g., volatile durability, reliable communication, and automatic resource limits).
-                </li>
-                <li><strong>Transport:</strong> RTPS_UDP (default), RTPS_SECURE (encrypted)</li>
-            </ul>
-            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-                <span aria-hidden="true">&times;</span>
-            </button>
         </div>
         
         <div id="error_message_dds" class="error_message">
@@ -205,7 +287,7 @@ $checked = ($dds_enable == 1) ? 'checked="checked"' : '';
             <div class="card-body">
                 <form action="_assets/admin/admin-dds.php" method="post">
                     
-                    <!-- Enable Toggle - KEPT VISIBLE -->
+                    <!-- Enable Toggle -->
                     <div class="form-group row mb-3">
                         <div class="col-sm-2"></div>
                         <div class="col-sm-10">
@@ -216,7 +298,7 @@ $checked = ($dds_enable == 1) ? 'checked="checked"' : '';
                         </div>
                     </div>
 
-                    <!-- All config fields are always visible and can be submitted regardless of checkbox state -->
+                    <!-- All config fields -->
                     <div id="ddsConfig">
                         <!-- Core Settings -->
                         <div class="mb-3">
@@ -263,7 +345,6 @@ $checked = ($dds_enable == 1) ? 'checked="checked"' : '';
                                                 RTPS_SECURE (Encrypted)
                                             </option>
                                         </select>
-                                        <!-- Warning only shows when RTPS_SECURE is selected AND certificates are missing -->
                                         <div id="certWarning" style="display: <?php echo ($transport == 'RTPS_SECURE' && !$security_certs_status['all_present']) ? 'block' : 'none'; ?>;">
                                             <small class="form-text text-danger">
                                                 <i class="fas fa-exclamation-circle"></i> RTPS_SECURE requires DDS security certificates. 
@@ -281,11 +362,10 @@ $checked = ($dds_enable == 1) ? 'checked="checked"' : '';
                         
                         <!-- SECURITY SECTION -->
                         <div id="securitySection" style="display: <?php echo ($transport == 'RTPS_SECURE') ? 'block' : 'none'; ?>;">
-                            <div class="mb-3">
+                            <div class="mb-3 mt-3">
                                 <div class="card-header bg-white font-weight-bold">DDS Security Certificates</div>
                                 <div class="card-body">
                                     
-                                    <!-- Display certificate status when RTPS_SECURE is selected -->
                                     <?php if ($transport == 'RTPS_SECURE'): ?>
                                         <?php if ($security_certs_status['all_present']): ?>
                                             <div class="security-success-box">
@@ -296,17 +376,6 @@ $checked = ($dds_enable == 1) ? 'checked="checked"' : '';
                                             <div class="security-error-box">
                                                 <strong><i class="fas fa-exclamation-triangle"></i> Missing DDS Security Certificates:</strong>
                                                 <p class="mt-2 mb-0">The following certificates are required for RTPS_SECURE but are missing:</p>
-                                                
-                                                <?php if (!empty($security_certs_status['publisher_missing'])): ?>
-                                                <div class="mt-2">
-                                                    <strong>Publisher Certificates Missing:</strong>
-                                                    <ul class="cert-check-list">
-                                                        <?php foreach ($security_certs_status['publisher_missing'] as $cert): ?>
-                                                        <li class="cert-missing">✗ <?php echo htmlspecialchars($cert); ?></li>
-                                                        <?php endforeach; ?>
-                                                    </ul>
-                                                </div>
-                                                <?php endif; ?>
                                                 
                                                 <?php if (!empty($security_certs_status['subscriber_missing'])): ?>
                                                 <div class="mt-2">
@@ -328,7 +397,6 @@ $checked = ($dds_enable == 1) ? 'checked="checked"' : '';
                                         <?php endif; ?>
                                     <?php endif; ?>
                                     
-                                    <!-- IMPORTANT WARNING MESSAGE -->
                                     <div class="alert alert-warning warning-box">
                                         <strong><i class="fas fa-exclamation-triangle"></i> IMPORTANT:</strong>
                                         <p class="mt-2 mb-0">
@@ -381,10 +449,113 @@ $checked = ($dds_enable == 1) ? 'checked="checked"' : '';
                 </form>
             </div>
         </div>
+        
+                <!-- ==================== EXTERNAL DEVELOPER DOCUMENTATION ==================== -->
+        
+        <!-- DDS Implementation Box -->
+        <div class="dds-implementation-box">
+            <strong><i class="fas fa-cube"></i> DDS Implementation:</strong> 
+            This system uses <strong>OpenDDS DCPS (Data-Centric Publish-Subscribe)</strong>.
+        </div>
+        
+        <!-- Collapsible DDS IDL & JSON Format Section -->
+        <div class="summary-box collapsible" id="ddsInfoSummary">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <strong>External Developer: DDS Message Format Specification</strong>
+                </div>
+                <div>
+                    <span class="badge badge-info">Click to expand/collapse</span>
+                    <i class="fas fa-chevron-right ml-2"></i>
+                </div>
+            </div>
+        </div>
+        
+        <div id="ddsInfoContent" class="collapsible-content">
+            <div class="idl-section">
+                <div class="idl-header">
+                    <h6><i class="fas fa-code"></i> IDL Specification (Messenger.idl)</h6>
+                </div>
+                <div class="idl-content">
+                    <pre>
+module Messenger {
+
+  @topic
+  struct Message {
+    string text;  // Contains JSON message (max 1024 bytes)
+  };
+};</pre>
+                </div>
+            </div>
+            
+            <div class="json-note">
+                <strong>JSON Message Format <span class="size-limit-badge">Max Size: 1 KB (1024 bytes)</span></strong>
+                <p class="mt-2 mb-2">The <code>text</code> field must contain a valid JSON string. The system accepts <strong>any JSON format</strong> (not restricted to a specific schema).</p>
+                
+                <div class="alert alert-warning mb-2" style="border-left: 4px solid #ffc107;">
+                    <strong><i class="fas fa-exclamation-triangle"></i> Size Limit:</strong>
+                    <p class="mb-0 mt-1">All JSON messages <strong>MUST NOT exceed 1 KB (1024 bytes)</strong>. Messages larger than this limit will be rejected.</p>
+                </div>
+                
+                <p class="mb-2"><strong>Example - GPIO Control Message (with from, status, mask):</strong></p>
+                <pre style="background: #fff; padding: 10px; border-radius: 4px; margin: 5px 0 10px 0; font-family: monospace; font-size: 13px;">
+{
+  "from": "PublisherParticipant",
+  "status": "101010101010",
+  "mask": "111111111111"
+}</pre>
+                
+                <p class="mb-2"><strong>Example - Sensor Data Message (any other format):</strong></p>
+                <pre style="background: #fff; padding: 10px; border-radius: 4px; margin: 5px 0 10px 0; font-family: monospace; font-size: 13px;">
+{
+  "temperature": 25.5,
+  "humidity": 65,
+  "sensor_id": "sensor_001",
+  "unit": "celsius"
+}</pre>
+                
+                <p class="mb-2"><strong>Example - Heartbeat Message:</strong></p>
+                <pre style="background: #fff; padding: 10px; border-radius: 4px; margin: 5px 0 0 0; font-family: monospace; font-size: 13px;">
+{
+  "type": "heartbeat",
+  "timestamp": 1234567890,
+  "status": "online"
+}</pre>
+                
+                <ul class="mt-3 mb-0">
+                    <li><strong>GPIO Control:</strong> If JSON contains <code>from</code>, <code>status</code>, and <code>mask</code> fields → processed for relay control</li>
+                    <li><strong>Other JSON:</strong> Any other JSON format → saved to database and processed by Conditional Logic Engine (CLE)</li>
+                    <li><strong>Size Limit:</strong> All JSON messages must be ≤ 1 KB (1024 bytes)</li>
+                </ul>
+            </div>
+            
+            <div class="info-box">
+                <strong><i class="fas fa-external-link-alt"></i> For External Developers:</strong>
+                <p class="mt-2 mb-0">
+                    When connecting an external device or application to this DDS system, use the IDL specification above.
+                    The message structure contains only a JSON string in the <code>text</code> field.
+                    <strong>Any valid JSON format is accepted</strong> as long as the total message size does not exceed <strong>1 KB (1024 bytes)</strong>.
+                    GPIO control messages must include the <code>from</code>, <code>status</code>, and <code>mask</code> fields as shown in the example.
+                </p>
+            </div>
+        </div>
+        
+        <!-- ==================== END EXTERNAL DEVELOPER DOCUMENTATION ==================== -->
+        
     </div>
 </div>
 
 <script>
+// Collapsible section JavaScript
+const summaryBox = document.getElementById('ddsInfoSummary');
+const content = document.getElementById('ddsInfoContent');
+
+summaryBox.addEventListener('click', function() {
+    this.classList.toggle('active');
+    content.classList.toggle('show');
+});
+
+// Existing scripts
 const enableCheckbox = document.getElementById('dds_enable');
 const configDiv = document.getElementById('ddsConfig');
 const transportSelect = document.getElementById('transport');

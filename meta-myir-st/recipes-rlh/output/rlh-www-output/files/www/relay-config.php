@@ -193,7 +193,7 @@ $checked8 = ($enable_off == 1) ? 'checked="checked"' : '';
                 <p>
                     <?php 
                         $error_message_relay = $_SESSION['error_message_relay'] ?? '';
-                        echo $error_message_relay;
+                        echo htmlspecialchars($error_message_relay);
                         unset($_SESSION['error_message_relay']);
                     ?>
                 </p>
@@ -202,7 +202,7 @@ $checked8 = ($enable_off == 1) ? 'checked="checked"' : '';
                 <p>
                     <?php 
                         $success_message_relay = $_SESSION['success_message_relay'] ?? '';
-                        echo $success_message_relay;
+                        echo htmlspecialchars($success_message_relay);
                         unset($_SESSION['success_message_relay']);
                     ?>
                 </p>
@@ -284,7 +284,7 @@ $checked8 = ($enable_off == 1) ? 'checked="checked"' : '';
                                 <div class="form-check">
                                     <input id="control_radio2" class="form-check-relay" type="radio" name="control_radio" value="2" <?= $checked2_val ?>>
                                     <label class="form-check-label">REST API</label>
-                                    <div id="msg_control_2" class="control-message"style="max-width: 600px;">🌐 Relay controlled via REST API. Endpoints: GET /relays/<?= $channel_display ?>, PUT /relays/<?= $channel_display ?> with Bearer token authentication. <a href="web.php" target="_blank">Click here for REST API Configuration →</a></div>
+                                    <div id="msg_control_2" class="control-message" style="max-width: 600px;">🌐 Relay controlled via REST API. Endpoints: GET /relays/<?= $channel_display ?>, PUT /relays/<?= $channel_display ?> with Bearer token authentication. <a href="web.php" target="_blank">Click here for REST API Configuration →</a></div>
                                 </div>
                             </div>
                         </div> 
@@ -370,7 +370,7 @@ $checked8 = ($enable_off == 1) ? 'checked="checked"' : '';
                                         <div class="form-group row">
                                             <label class="col-sm-2 col-form-label">Source IP:</label>
                                             <div class="col-sm-10">
-                                                <input type="text" class="form-control" name="source_ip_on" placeholder="Enter source ip address" value="<?php echo $source_ip_on; ?>">
+                                                <input type="text" class="form-control" name="source_ip_on" placeholder="Enter source ip address" value="<?php echo htmlspecialchars($source_ip_on); ?>">
                                                 <div class="small-help">Leave empty to accept traps from any IP address</div>
                                             </div>
                                         </div>
@@ -394,7 +394,7 @@ $checked8 = ($enable_off == 1) ? 'checked="checked"' : '';
                                             <div class="form-group row">
                                                 <label class="col-sm-2 col-form-label">Specific:</label>
                                                 <div class="col-sm-10">
-                                                    <input type="text" class="form-control" name="specific_on" placeholder="Enter Specific Value" value="<?php echo $specific_on; ?>">
+                                                    <input type="text" class="form-control" name="specific_on" placeholder="Enter Specific Value" value="<?php echo htmlspecialchars($specific_on); ?>">
                                                     <div class="small-help">Required for Enterprise Specific traps (0-2147483647)</div>
                                                 </div>
                                             </div>
@@ -402,7 +402,7 @@ $checked8 = ($enable_off == 1) ? 'checked="checked"' : '';
                                             <div class="form-group row">
                                                 <label class="col-sm-2 col-form-label">Enterprise OID:</label>
                                                 <div class="col-sm-10">
-                                                    <input type="text" class="form-control" name="enterprise_oid_v1_on" placeholder="Enter Enterprise OID" value="<?php echo $enterprise_oid_on; ?>">
+                                                    <input type="text" class="form-control" name="enterprise_oid_v1_on" placeholder="Enter Enterprise OID" value="<?php echo htmlspecialchars($enterprise_oid_on); ?>">
                                                     <div class="small-help">Enterprise OID (e.g., .1.3.6.1.4.1.xxxx)</div>
                                                 </div>
                                             </div>
@@ -410,7 +410,7 @@ $checked8 = ($enable_off == 1) ? 'checked="checked"' : '';
                                             <div class="form-group row">
                                                 <label class="col-sm-2 col-form-label">Agent Address:</label>
                                                 <div class="col-sm-10">
-                                                    <input type="text" class="form-control" name="agent_address_on" placeholder="Enter Agent Address" value="<?php echo $agent_address_on; ?>">
+                                                    <input type="text" class="form-control" name="agent_address_on" placeholder="Enter Agent Address" value="<?php echo htmlspecialchars($agent_address_on); ?>">
                                                     <div class="small-help">Agent IP address or hostname</div>
                                                 </div>
                                             </div>
@@ -420,7 +420,7 @@ $checked8 = ($enable_off == 1) ? 'checked="checked"' : '';
                                             <div class="form-group row">
                                                 <label class="col-sm-2 col-form-label">Special OID:</label>
                                                 <div class="col-sm-10">
-                                                    <input type="text" class="form-control" name="enterprise_oid_v2_on" placeholder="Enter Special OID" value="<?php echo $enterprise_oid_on; ?>">
+                                                    <input type="text" class="form-control" name="enterprise_oid_v2_on" placeholder="Enter Special OID" value="<?php echo htmlspecialchars($enterprise_oid_on); ?>">
                                                     <div class="small-help">SNMPv2 trap OID (e.g., .1.3.6.1.6.3.1.1.5.1)</div>
                                                 </div>
                                             </div>
@@ -429,7 +429,7 @@ $checked8 = ($enable_off == 1) ? 'checked="checked"' : '';
                                         <div class="form-group row">
                                             <label class="col-sm-2 col-form-label">Trap OID:</label>
                                             <div class="col-sm-10">
-                                                <input type="text" class="form-control" name="trap_oid_on" placeholder="Enter Trap OID (optional)" value="<?php echo $trap_oid_on; ?>">
+                                                <input type="text" class="form-control" name="trap_oid_on" placeholder="Enter Trap OID (optional)" value="<?php echo htmlspecialchars($trap_oid_on); ?>">
                                                 <div class="small-help">Optional: Specific OID to match within the trap</div>
                                             </div>
                                         </div>
@@ -437,7 +437,7 @@ $checked8 = ($enable_off == 1) ? 'checked="checked"' : '';
                                         <div class="form-group row">
                                             <label class="col-sm-2 col-form-label">Trap Value:</label>
                                             <div class="col-sm-10">
-                                                <input type="text" class="form-control" name="trap_value_on" rows="2" maxlength="100" placeholder="Enter trap values or varbinds (optional)" value="<?php echo $trap_value_on; ?>">
+                                                <input type="text" class="form-control" name="trap_value_on" rows="2" maxlength="100" placeholder="Enter trap values or varbinds (optional)" value="<?php echo htmlspecialchars($trap_value_on); ?>">
                                                 <div class="small-help">Optional: Expected value(s) to match (comma-separated for multiple)</div>
                                             </div>
                                         </div>
@@ -471,7 +471,7 @@ $checked8 = ($enable_off == 1) ? 'checked="checked"' : '';
                                         <div class="form-group row">
                                             <label class="col-sm-2 col-form-label">Source IP:</label>
                                             <div class="col-sm-10">
-                                                <input type="text" class="form-control" name="source_ip_off" placeholder="Enter source ip address" value="<?php echo $source_ip_off; ?>">
+                                                <input type="text" class="form-control" name="source_ip_off" placeholder="Enter source ip address" value="<?php echo htmlspecialchars($source_ip_off); ?>">
                                                 <div class="small-help">Leave empty to accept traps from any IP address</div>
                                             </div>
                                         </div>
@@ -495,14 +495,14 @@ $checked8 = ($enable_off == 1) ? 'checked="checked"' : '';
                                             <div class="form-group row">
                                                 <label class="col-sm-2 col-form-label">Specific:</label>
                                                 <div class="col-sm-10">
-                                                    <input type="text" class="form-control" name="specific_off" placeholder="Enter Specific Value" value="<?php echo $specific_off; ?>">
+                                                    <input type="text" class="form-control" name="specific_off" placeholder="Enter Specific Value" value="<?php echo htmlspecialchars($specific_off); ?>">
                                                     <div class="small-help">Required for Enterprise Specific traps (0-2147483647)</div>
                                                 </div>
                                             </div>                            
                                             <div class="form-group row">
                                                 <label class="col-sm-2 col-form-label">Enterprise OID:</label>
                                                 <div class="col-sm-10">
-                                                    <input type="text" class="form-control" name="enterprise_oid_v1_off" placeholder="Enter Enterprise OID" value="<?php echo $enterprise_oid_off; ?>">
+                                                    <input type="text" class="form-control" name="enterprise_oid_v1_off" placeholder="Enter Enterprise OID" value="<?php echo htmlspecialchars($enterprise_oid_off); ?>">
                                                     <div class="small-help">Enterprise OID (e.g., .1.3.6.1.4.1.xxxx)</div>
                                                 </div>
                                             </div>
@@ -510,7 +510,7 @@ $checked8 = ($enable_off == 1) ? 'checked="checked"' : '';
                                             <div class="form-group row">
                                                 <label class="col-sm-2 col-form-label">Agent Address:</label>
                                                 <div class="col-sm-10">
-                                                    <input type="text" class="form-control" name="agent_address_off" placeholder="Enter Agent Address" value="<?php echo $agent_address_off; ?>">
+                                                    <input type="text" class="form-control" name="agent_address_off" placeholder="Enter Agent Address" value="<?php echo htmlspecialchars($agent_address_off); ?>">
                                                     <div class="small-help">Agent IP address or hostname</div>
                                                 </div>
                                             </div>
@@ -520,7 +520,7 @@ $checked8 = ($enable_off == 1) ? 'checked="checked"' : '';
                                             <div class="form-group row">
                                                 <label class="col-sm-2 col-form-label">Special OID:</label>
                                                 <div class="col-sm-10">
-                                                    <input type="text" class="form-control" name="enterprise_oid_v2_off" placeholder="Enter Special OID" value="<?php echo $enterprise_oid_off; ?>">
+                                                    <input type="text" class="form-control" name="enterprise_oid_v2_off" placeholder="Enter Special OID" value="<?php echo htmlspecialchars($enterprise_oid_off); ?>">
                                                     <div class="small-help">SNMPv2 trap OID (e.g., .1.3.6.1.6.3.1.1.5.1)</div>
                                                 </div>
                                             </div>
@@ -529,7 +529,7 @@ $checked8 = ($enable_off == 1) ? 'checked="checked"' : '';
                                         <div class="form-group row">
                                             <label class="col-sm-2 col-form-label">Trap OID:</label>
                                             <div class="col-sm-10">
-                                                <input type="text" class="form-control" name="trap_oid_off" placeholder="Enter Trap OID (optional)" value="<?php echo $trap_oid_off; ?>">
+                                                <input type="text" class="form-control" name="trap_oid_off" placeholder="Enter Trap OID (optional)" value="<?php echo htmlspecialchars($trap_oid_off); ?>">
                                                 <div class="small-help">Optional: Specific OID to match within the trap</div>
                                             </div>
                                         </div>
@@ -537,7 +537,7 @@ $checked8 = ($enable_off == 1) ? 'checked="checked"' : '';
                                         <div class="form-group row">
                                             <label class="col-sm-2 col-form-label">Trap Value:</label>
                                             <div class="col-sm-10">
-                                                <input type="text" class="form-control" name="trap_value_off" rows="2" maxlength="100" placeholder="Enter trap values or varbinds (optional)" value="<?php echo $trap_value_off; ?>">
+                                                <input type="text" class="form-control" name="trap_value_off" rows="2" maxlength="100" placeholder="Enter trap values or varbinds (optional)" value="<?php echo htmlspecialchars($trap_value_off); ?>">
                                                 <div class="small-help">Optional: Expected value(s) to match (comma-separated for multiple)</div>
                                             </div>
                                         </div>
@@ -617,26 +617,21 @@ $checked8 = ($enable_off == 1) ? 'checked="checked"' : '';
                                             </div>
                                         </div>
                                     </div>
-                                    <div class="form-group row">
-                                        <div class="col-sm-2"></div>
-                                        <div class="col-sm-10">
-                                            <div class="small text-success">Rule enforced: each relay port maps to exactly ONE input device port</div>
-                                        </div>
-                                    </div>
+                                    <hr>
                                 </div>
                             </div>
                         </div>
                         
-                        <!-- Conditional Logic Engine (CLE) Method -->
+                        <!-- Conditional Logic Engine (Method 8) -->
                         <div class="form-group row mb-0">
                             <div class="col-sm-2"></div>
                             <div class="col-sm-10">
                                 <div class="form-check">
                                     <input id="control_radio8" class="form-check-relay" type="radio" name="control_radio" value="8" <?= $checked8_val ?>>
-                                    <label class="form-check-label">Conditional Logic Engine (CLE)</label>
-                                    <div id="msg_control_8" class="control-message">
-                                        🎯 Relay controlled by Conditional Logic Engine. 
-                                        <a href="mqtt-rules-config.php" target="_blank">Click here to configure complex rules →</a>
+                                    <label class="form-check-label">Conditional Logic Engine</label>
+                                    <div id="msg_control_8" class="control-message" style="max-width: 600px;">
+                                        🔗 Relay state determined by configurable logic rules using received MQTT/DDS/OPC-UA data variables. 
+                                        <a href="conditional-logic-engine-config.php" target="_blank">Click here for Conditional Logic Engine Configuration →</a>
                                     </div>
                                 </div>
                             </div>
@@ -780,7 +775,7 @@ $checked8 = ($enable_off == 1) ? 'checked="checked"' : '';
                 mappingConfig.style.display = 'none';
                 trapAlarmContainer.style.display = 'block';
             } else {
-                // Any other selection - hide both
+                // Any other selection (including method 8) - hide both
                 mappingConfig.style.display = 'none';
                 trapAlarmContainer.style.display = 'none';
             }
@@ -789,7 +784,7 @@ $checked8 = ($enable_off == 1) ? 'checked="checked"' : '';
             showMessageForSelected();
         }
         
-        // Add event listeners to all radio buttons
+        // Add event listeners to all radio buttons (including method 8)
         const allRadios = [controlRadio0, controlRadio1, controlRadio2, controlRadio3, controlRadio4, controlRadio5, controlRadio6, controlRadio7, controlRadio8];
         allRadios.forEach(radio => {
             if (radio) {

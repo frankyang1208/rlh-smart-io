@@ -115,6 +115,9 @@
 #define MQTT_OUTPUT_BIT_END 7     // Output channel 7 ends at bit 7
 #define MQTT_INPUT_BIT_START 0     // Input bits start at bit 0 (preserved)
 
+// Maximum payload size: 1 KB
+#define MAX_PAYLOAD_SIZE 1024
+
 const char *gpio_relays[MAX_OUTPUT_PORT] = {
     OUTPUT_1S, OUTPUT_2S, OUTPUT_3S, OUTPUT_4S, 
     OUTPUT_5S, OUTPUT_6S, OUTPUT_7S, OUTPUT_8S};
@@ -374,7 +377,6 @@ std::pair<uint32_t, uint32_t> calculateMaskAndStatus(const std::vector<int>& inp
 // ============================================================================
 // DATABASE MANAGER CLASS (MySQL C API)
 // ============================================================================
-
 /**
  * @class DatabaseManager
  * @brief Manages MySQL database operations for configuration and status tracking
@@ -408,6 +410,89 @@ public:
     ~DatabaseManager() {
         mysql_library_end();
     }
+    
+    /**
+     * @brief Save incoming message to database
+     * @param protocol Protocol type (e.g., "MQTT", "DDS")
+     * @param payload Message payload to save
+     * @return true if saved successfully, false otherwise
+     */
+    bool save_incoming_message(const std::string& protocol, const std::string& payload) {
+        // Reject payloads that are too large
+        if (payload.length() > MAX_PAYLOAD_SIZE) {
+            dbg_printf("Payload too large (%zu bytes), rejecting\n", payload.length());
+            return false;
+        }
+        
+        MYSQL* conn = connect();
+        if (!conn) return false;
+        
+        char* escaped_payload = new char[payload.length() * 2 + 1];
+        mysql_real_escape_string(conn, escaped_payload, payload.c_str(), payload.length());
+        
+        std::string check_query = "SELECT id FROM cle_incoming_messages WHERE protocol = '" + 
+                                  protocol + "' AND payload = '" + escaped_payload + "'";
+        
+        bool exists = false;
+        unsigned long existing_id = 0;
+        
+        if (mysql_query(conn, check_query.c_str())) {
+            delete[] escaped_payload;
+            mysql_close(conn);
+            return false;
+        }
+        
+        MYSQL_RES *result = mysql_store_result(conn);
+        if (result) {
+            if (mysql_num_rows(result) > 0) {
+                exists = true;
+                MYSQL_ROW row = mysql_fetch_row(result);
+                if (row && row[0]) {
+                    existing_id = strtoul(row[0], NULL, 10);
+                }
+            }
+            mysql_free_result(result);
+        }
+        
+        bool success = true;
+        if (exists) {
+            std::string update_query = "UPDATE cle_incoming_messages SET received_at = NOW() WHERE id = " + 
+                                       std::to_string(existing_id);
+            if (mysql_query(conn, update_query.c_str())) {
+                err_printf("Failed to update existing message: %s\n", mysql_error(conn));
+                success = false;
+            } else {
+                dbg_printf("✓ Updated existing message (id=%lu)\n", existing_id);
+            }
+        } else {
+            std::string insert_query = "INSERT INTO cle_incoming_messages (protocol, payload, processed, received_at) "
+                                       "VALUES ('" + protocol + "', '" + escaped_payload + "', 0, NOW())";
+            if (mysql_query(conn, insert_query.c_str())) {
+                err_printf("Failed to insert message: %s\n", mysql_error(conn));
+                success = false;
+            } else {
+                dbg_printf("✓ Inserted new message\n");
+            }
+            
+            // Keep only the last 30 messages
+            std::string delete_old_query = 
+                "DELETE FROM cle_incoming_messages "
+                "WHERE id NOT IN ("
+                "  SELECT id FROM ("
+                "    SELECT id FROM cle_incoming_messages "
+                "    ORDER BY received_at DESC "
+                "    LIMIT 30"
+                "  ) AS temp"
+                ")";
+            mysql_query(conn, delete_old_query.c_str());
+        }
+        
+        delete[] escaped_payload;
+        mysql_close(conn);
+        return success;
+    }
+    
+    
     
     /**
      * @brief Clear all records from mqtt_publisher_status table
@@ -520,7 +605,7 @@ public:
      * @param outputBitmask 8-bit value for output connection status
      * @return true on success, false on failure
      */
-    bool updateMQTTConnectionBitmask(uint32_t outputBitmask) {
+    bool update_mqtt_connection_bitmask(uint32_t outputBitmask) {
         MYSQL* conn = connect();
         if (!conn) return false;
         
@@ -570,15 +655,17 @@ public:
     /**
      * @brief Update or insert publisher status in database
      * @param publisherName Name/IP of the publisher
-     * @param portStatus Current port status bitmask
-     * @param mappingMask Mapping mask from message
+     * @param portStatusBin Binary string of port status (e.g., "10101010001...")
+     * @param mappingMaskBin Binary string of mapping mask (e.g., "101011111...")
      * @param topic MQTT topic
      * 
      * This function now dynamically handles publishers with variable numbers of channels.
-     * It calculates the actual channel count from the mapping mask (highest set bit + 1)
+     * It calculates the actual channel count from the mapping mask string (length)
      */
-    void updatePublisherStatus(const std::string& publisherName, uint32_t portStatus, 
-                                uint32_t mappingMask, const std::string& topic) {
+    void update_publisher_status(const std::string& publisherName, 
+                           const std::string& portStatusBin,
+                           const std::string& mappingMaskBin, 
+                           const std::string& topic) {
         MYSQL* conn = connect();
         if (!conn) return;
         
@@ -589,36 +676,24 @@ public:
         char time_buffer[64];
         strftime(time_buffer, sizeof(time_buffer), "%Y-%m-%d %H:%M:%S", local_time);
         
-        // Calculate the actual number of channels this publisher has
-        // Find the highest set bit in mappingMask (0-31)
-        int max_channel = -1;
-        for (int i = 0; i < 32; i++) {
-            if (mappingMask & (1UL << i)) {
-                max_channel = i;
-            }
-        }
+        // Calculate the actual number of channels from the mask string length
+        int channel_count = mappingMaskBin.length();
         
-        // Number of channels = highest channel index + 1
-        int channel_count = (max_channel >= 0) ? (max_channel + 1) : 0;
+        // Convert binary strings to uint32_t for backward compatibility with existing columns
+        uint32_t portStatus = 0;
+        uint32_t mappingMask = 0;
         
-        // Create binary string representations based on actual channel count
-        std::string portStatusBin;
-        std::string mappingMaskBin;
-        
-        if (channel_count > 0) {
-            portStatusBin = bits_to_string(portStatus, channel_count);
-            mappingMaskBin = bits_to_string(mappingMask, channel_count);
-        } else {
-            portStatusBin = "0";
-            mappingMaskBin = "0";
+        if (channel_count > 0 && channel_count <= 32) {
+            portStatus = std::stoul(portStatusBin, nullptr, 2);
+            mappingMask = std::stoul(mappingMaskBin, nullptr, 2);
         }
         
         // Debug output
         dbg_printf("=== Publisher Status Update ===\n");
         dbg_printf("Publisher: %s\n", publisherName.c_str());
-        dbg_printf("Channel count: %d (max_bit: %d)\n", channel_count, max_channel);
-        dbg_printf("Mapping Mask: 0x%X -> binary(%d): %s\n", mappingMask, channel_count, mappingMaskBin.c_str());
-        dbg_printf("Port Status: 0x%X -> binary(%d): %s\n", portStatus, channel_count, portStatusBin.c_str());
+        dbg_printf("Channel count: %d\n", channel_count);
+        dbg_printf("Mapping Mask (bin): %s\n", mappingMaskBin.c_str());
+        dbg_printf("Port Status (bin): %s\n", portStatusBin.c_str());
         dbg_printf("================================\n");
         
         char escaped_publisher[255];
@@ -634,6 +709,7 @@ public:
         mysql_real_escape_string(conn, escaped_time, time_buffer, strlen(time_buffer));
         
         // Add channel_count to the update query
+        // insert a new MQTT publisher status record, If the record already exists, update it instead
         std::string query = "INSERT INTO mqtt_publisher_status "
                             "(publisher_name, topic, port_status, mapping_mask, status, "
                             "last_seen, messages_received, last_port_status_bin, "
@@ -655,7 +731,7 @@ public:
                             "', channel_count = " + std::to_string(channel_count);
         
         if (mysql_query(conn, query.c_str())) {
-            err_printf("updatePublisherStatus failed: %s\n", mysql_error(conn));
+            err_printf("update_publisher_status failed: %s\n", mysql_error(conn));
         } else {
             dbg_printf("✓ Updated publisher status for %s (channels: %d, binary length: %zu)\n", 
                        publisherName.c_str(), channel_count, portStatusBin.length());
@@ -740,9 +816,12 @@ public:
  * @brief Check if a relay should be controlled by MQTT from a specific source
  * @param relayIdx Relay index (0-11)
  * @param source Source IP/name from the message
+ * @param mask Binary mask string (e.g., "101011111...") where '1' means control allowed, '0' means skip
+ * @param status Binary status string (e.g., "10101010001...") where '1' means ON, '0' means OFF
  * @return true if this relay should be controlled, false otherwise
  */
-bool shouldControlRelayMQTT(int relayIdx, const std::string& source) {
+bool should_control_relay_mqtt(int relayIdx, const std::string& source, 
+                                const std::string& mask, const std::string& status) {
     if (relayIdx < 0 || relayIdx >= MAX_RELAYS) return false;
     
     dbg_printf("  Checking Relay %d: control=%d, protocol=%d, device='%s', source='%s'\n", 
@@ -760,6 +839,34 @@ bool shouldControlRelayMQTT(int relayIdx, const std::string& source) {
         return false;
     }
     
+    // Check selected_input validity
+    int inputBit = g_relayConfig.selected_input[relayIdx];
+    
+    if (inputBit < 0 || inputBit >= 32) {
+        dbg_printf("  Relay %d: SKIPPED - invalid selected_input=%d\n", relayIdx + 1, inputBit);
+        return false;
+    }
+    
+    // Check mask and status availability
+    if (inputBit >= (int)mask.size() || mask[inputBit] == '0') {
+        dbg_printf("  Relay %d (mapped to INPUT%d): SKIPPED - mask bit is 0 or out of range (mask[%d]='%c')\n", 
+                  relayIdx + 1, inputBit + 1, inputBit, 
+                  inputBit < (int)mask.size() ? mask[inputBit] : '?');
+        return false;
+    }
+    
+    if (inputBit >= (int)status.size()) {
+        dbg_printf("  Relay %d (mapped to INPUT%d): SKIPPED - no status bit available at position %d (status length=%d)\n", 
+                  relayIdx + 1, inputBit + 1, inputBit, (int)status.size());
+        return false;
+    }
+    
+    if (status[inputBit] != '0' && status[inputBit] != '1') {
+        dbg_printf("  Relay %d (mapped to INPUT%d): SKIPPED - invalid status bit '%c' at position %d\n", 
+                  relayIdx + 1, inputBit + 1, status[inputBit], inputBit);
+        return false;
+    }
+    
     std::string mappingDevice = g_relayConfig.mapping_device[relayIdx];
     
     if (mappingDevice == "0.0.0.0" || mappingDevice.empty()) {
@@ -771,39 +878,26 @@ bool shouldControlRelayMQTT(int relayIdx, const std::string& source) {
 
 /**
  * @brief Apply GPIO changes based on parsed input data with configuration filtering
- * @param inputData Vector of input values (-1=not present, 0/1=value)
+ * @param mask Binary mask string (e.g., "101011111...") where '1' means control allowed, '0' means skip
+ * @param status Binary status string (e.g., "10101010001...") where '1' means ON, '0' means OFF
  * @param source Source IP/name of the publisher
  * @param db DatabaseManager reference for logging
  */
-void apply_gpio_changes_filtered(const std::vector<int>& inputData, 
-                                   const std::string& source, 
-                                   DatabaseManager& db) {
+void apply_gpio_changes_filtered(const std::string& source, 
+                                 const std::string& status, 
+                                 const std::string& mask,                                 
+                                 DatabaseManager& db) {
     dbg_printf("\n  🔧 Processing GPIO control with configuration filtering...\n");
     
-    int changesApplied = 0;
-    int changesSkipped = 0;
-    
     for (int outputIdx = 0; outputIdx < MAX_RELAYS; ++outputIdx) {
-        if (!shouldControlRelayMQTT(outputIdx, source)) {
-            changesSkipped++;
+        // Check if this relay should be controlled by MQTT from this source
+        if (!should_control_relay_mqtt(outputIdx, source, mask, status)) {
             continue;
         }
         
         int inputBit = g_relayConfig.selected_input[outputIdx];
         
-        if (inputBit < 0 || inputBit >= MAX_INPUT_CHANNELS) {
-            dbg_printf("  Relay %d: SKIPPED - invalid selected_input=%d\n", outputIdx + 1, inputBit);
-            changesSkipped++;
-            continue;
-        }
-        
-        if (inputBit >= (int)inputData.size() || inputData[inputBit] == -1) {
-            dbg_printf("  Relay %d (mapped to INPUT%d): No data in message for this input\n", 
-                      outputIdx + 1, inputBit);
-            continue;
-        }
-        
-        bool newState = (inputData[inputBit] == 1);
+        bool newState = (status[inputBit] == 1);
         bool currentState = is_bit_set(g_currentState, outputIdx);
         
         dbg_printf("  Relay %d (mapped to INPUT%d): current=%d, new=%d\n", 
@@ -820,16 +914,8 @@ void apply_gpio_changes_filtered(const std::vector<int>& inputData,
             }
             
             db.logEvent(outputIdx, newState ? 1 : 0, source, "MQTT");
-            dbg_printf("    ✅ Relay %d: CHANGED from %d to %d (triggered by INPUT%d)\n", 
-                      outputIdx + 1, currentState ? 1 : 0, newState ? 1 : 0, inputBit + 1);
-            changesApplied++;
-        } else {
-            dbg_printf("    Relay %d: NO CHANGE (already %d)\n", outputIdx + 1, newState ? 1 : 0);
-        }
+        } 
     }
-    
-    dbg_printf("  📊 Summary: %d changes applied, %d changes skipped\n", 
-               changesApplied, changesSkipped);
 }
 
 // ============================================================================
@@ -837,138 +923,218 @@ void apply_gpio_changes_filtered(const std::vector<int>& inputData,
 // ============================================================================
 
 /**
+ * @brief Simple JSON validation
+ * @param str String to validate as JSON
+ * @return true if valid JSON, false otherwise
+ */
+bool isValidJSON(const std::string& str) {
+    size_t start = str.find_first_not_of(" \t\n\r");
+    if (start == std::string::npos) return false;
+    
+    size_t end = str.find_last_not_of(" \t\n\r");
+    std::string trimmed = str.substr(start, end - start + 1);
+    
+    if ((trimmed[0] == '{' && trimmed[trimmed.length() - 1] == '}') ||
+        (trimmed[0] == '[' && trimmed[trimmed.length() - 1] == ']')) {
+        
+        int brace_count = 0;
+        int bracket_count = 0;
+        bool in_string = false;
+        bool escape = false;
+        
+        for (size_t i = 0; i < trimmed.length(); i++) {
+            char c = trimmed[i];
+            
+            if (escape) {
+                escape = false;
+                continue;
+            }
+            
+            if (c == '\\') {
+                escape = true;
+                continue;
+            }
+            
+            if (c == '"' && !escape) {
+                in_string = !in_string;
+                continue;
+            }
+            
+            if (!in_string) {
+                if (c == '{') brace_count++;
+                else if (c == '}') brace_count--;
+                else if (c == '[') bracket_count++;
+                else if (c == ']') bracket_count--;
+                
+                if (brace_count < 0 || bracket_count < 0) return false;
+            }
+        }
+        
+        return (brace_count == 0 && bracket_count == 0);
+    }
+    
+    return false;
+}
+
+/**
+ * @brief Save incoming message to database
+ * @param protocol Protocol type (e.g., "MQTT", "DDS")
+ * @param payload Message payload to save
+ * @return true if saved successfully, false otherwise
+ */
+bool save_incoming_message_to_db(const std::string& protocol, const std::string& payload) {
+    // Reject payloads that are too large
+    if (payload.length() > MAX_PAYLOAD_SIZE) {
+        return false;
+    }
+    
+    MYSQL *conn = mysql_init(nullptr);
+    if (!conn) {
+        return false;
+    }
+
+    if (!mysql_real_connect(conn, "localhost", "root", "rlh@admin", "smart_db", 3306, nullptr, 0)) {
+        mysql_close(conn);
+        return false;
+    }
+
+    char* escaped_payload = new char[payload.length() * 2 + 1];
+    mysql_real_escape_string(conn, escaped_payload, payload.c_str(), payload.length());
+    
+    std::string check_query = "SELECT id FROM cle_incoming_messages WHERE protocol = '" + 
+                              protocol + "' AND payload = '" + escaped_payload + "'";
+    
+    bool exists = false;
+    unsigned long existing_id = 0;
+    
+    if (mysql_query(conn, check_query.c_str())) {
+        delete[] escaped_payload;
+        mysql_close(conn);
+        return false;
+    }
+    
+    MYSQL_RES *result = mysql_store_result(conn);
+    if (result) {
+        if (mysql_num_rows(result) > 0) {
+            exists = true;
+            MYSQL_ROW row = mysql_fetch_row(result);
+            if (row && row[0]) {
+                existing_id = strtoul(row[0], NULL, 10);
+            }
+        }
+        mysql_free_result(result);
+    }
+    
+    if (exists) {
+        std::string update_query = "UPDATE cle_incoming_messages SET received_at = NOW() WHERE id = " + 
+                                   std::to_string(existing_id);
+        mysql_query(conn, update_query.c_str());
+    } else {
+        std::string insert_query = "INSERT INTO cle_incoming_messages (protocol, payload, processed, received_at) "
+                                   "VALUES ('" + protocol + "', '" + escaped_payload + "', 0, NOW())";
+        mysql_query(conn, insert_query.c_str());
+        
+        std::string delete_old_query = 
+            "DELETE FROM cle_incoming_messages "
+            "WHERE id NOT IN ("
+            "  SELECT id FROM ("
+            "    SELECT id FROM cle_incoming_messages "
+            "    ORDER BY received_at DESC "
+            "    LIMIT 30"
+            "  ) AS temp"
+            ")";
+        mysql_query(conn, delete_old_query.c_str());
+    }
+    
+    delete[] escaped_payload;
+    mysql_close(conn);
+    return true;
+}
+
+// ============================================================================
+// MESSAGE PARSER CLASS
+// ============================================================================
+
+/**
  * @class MessageParser
- * @brief Parses MQTT messages in JSON or plain text format
+ * @brief Parses MQTT messages in JSON format
  */
 class MessageParser {
 public:
     struct ParsedMessage {
-        std::vector<std::string> destination;
-        std::string source;
-        std::vector<int> inputData;
-        std::string format;
+        std::string from;           // Source identifier (for GPIO control)
+        std::string status;         // Status string (for GPIO control)
+        std::string mask;           // Mask string (for GPIO control)
+        Json::Value rawData;        // For storing arbitrary JSON data (like DDS)
+        std::string messageType;
+        bool isGPIOControl;
     };
     
     /**
-     * @brief Parse an MQTT message payload
-     * @param payload Raw message payload string
+     * @brief Parse an MQTT message payload in JSON format
+     * @param payload Raw message payload string (must be JSON)
      * @return ParsedMessage structure with extracted data
      */
     static ParsedMessage parse(const std::string& payload) {
         ParsedMessage result;
-        result.inputData.assign(MAX_INPUT_CHANNELS, -1);
+        result.isGPIOControl = false;
         
-        std::string trimmed = payload;
-        trimmed.erase(0, trimmed.find_first_not_of(" \t\n\r"));
-        
-        if (!trimmed.empty() && (trimmed[0] == '{' || trimmed[0] == '[')) {
-            return parseJSON(payload);
-        } else {
-            return parseText(payload);
+        // Validate JSON before parsing
+        if (!isValidJSON(payload)) {
+            result.messageType = "invalid_json";
+            return result;
         }
-    }
-    
-private:
-    static ParsedMessage parseJSON(const std::string& payload) {
-        ParsedMessage result;
-        result.inputData.assign(MAX_INPUT_CHANNELS, -1);
-        result.format = "json";
         
+        // Parse JSON
         Json::Value root;
         Json::CharReaderBuilder builder;
         std::string errors;
         std::istringstream iss(payload);
         
         if (Json::parseFromStream(builder, iss, &root, &errors)) {
-            if (root.isMember("destination")) {
-                if (root["destination"].isArray()) {
-                    for (const auto& dest : root["destination"]) {
-                        result.destination.push_back(dest.asString());
-                    }
-                } else if (root["destination"].isString()) {
-                    result.destination.push_back(root["destination"].asString());
-                }
+            // Check if this is a GPIO control message
+            if (root.isMember("from") && root.isMember("status") && root.isMember("mask")) {
+                result.from = root["from"].asString();
+                result.status = root["status"].asString();
+                result.mask = root["mask"].asString();
+                result.isGPIOControl = true;
+                result.messageType = "gpio_control";
             }
             
-            if (root.isMember("source")) {
-                if (root["source"].isArray()) {
-                    for (const auto& src : root["source"]) {
-                        result.source = src.asString();
-                        break;
-                    }
-                } else {
-                    result.source = root["source"].asString();
-                }
-            }
+            // Store the raw JSON data for DDS-like handling
+            result.rawData = root;
             
-            for (const auto& key : root.getMemberNames()) {
-                if (key.find("INPUT") == 0 && key.length() > 5) {
-                    try {
-                        int channel = std::stoi(key.substr(5));
-                        if (channel >= 1 && channel <= MAX_INPUT_CHANNELS) {
-                            result.inputData[channel - 1] = root[key].asInt();
-                        }
-                    } catch (...) {}
-                }
+            // Determine message type if not already set
+            if (!result.isGPIOControl) {
+                // if (root.isMember("type")) {
+                //     result.messageType = root["type"].asString();
+                // } else if (root.isMember("temperature") && root.isMember("humidity")) {
+                //     result.messageType = "sensor_data";
+                // } else {
+                //     result.messageType = "generic_json";
+                // }
+                result.messageType = "generic_json";
             }
+        } else {
+            result.messageType = "parse_error";
         }
         
         return result;
     }
     
-    static ParsedMessage parseText(const std::string& payload) {
-        ParsedMessage result;
-        result.inputData.assign(MAX_INPUT_CHANNELS, -1);
-        result.format = "text";
+     /**
+     * @brief Parse and save message to database using provided DatabaseManager
+     * @param db DatabaseManager reference for saving messages
+     * @param protocol Protocol type (e.g., "MQTT", "DDS")
+     * @param payload Raw message payload string
+     * @return ParsedMessage structure with extracted data
+     */
+    static ParsedMessage parseAndSave(DatabaseManager& db, const std::string& protocol, const std::string& payload) {
+        // Save to database first
+        db.save_incoming_message(protocol, payload);
         
-        std::string normalized = payload;
-        std::replace(normalized.begin(), normalized.end(), '\n', ' ');
-        std::replace(normalized.begin(), normalized.end(), '\r', ' ');
-        
-        std::regex destRegex(R"(destination:\s*([\d.,\s]+))", std::regex::icase);
-        std::regex sourceRegex(R"(source:\s*([\d.,\s]+))", std::regex::icase);
-        std::regex inputRegex(R"(INPUT\s*(\d+)\s*:\s*(\d+))", std::regex::icase);
-        
-        std::smatch match;
-        
-        if (std::regex_search(normalized, match, destRegex) && match.size() > 1) {
-            std::string destStr = match[1].str();
-            std::stringstream ss(destStr);
-            std::string ip;
-            while (std::getline(ss, ip, ',')) {
-                ip.erase(0, ip.find_first_not_of(" \t"));
-                ip.erase(ip.find_last_not_of(" \t") + 1);
-                if (!ip.empty()) result.destination.push_back(ip);
-            }
-        }
-        
-        if (std::regex_search(normalized, match, sourceRegex) && match.size() > 1) {
-            std::string sourceStr = match[1].str();
-            std::stringstream ss(sourceStr);
-            std::string ip;
-            while (std::getline(ss, ip, ',')) {
-                ip.erase(0, ip.find_first_not_of(" \t"));
-                ip.erase(ip.find_last_not_of(" \t") + 1);
-                if (!ip.empty()) {
-                    result.source = ip;
-                    break;
-                }
-            }
-        }
-        
-        std::sregex_iterator iter(normalized.begin(), normalized.end(), inputRegex);
-        std::sregex_iterator end;
-        for (; iter != end; ++iter) {
-            try {
-                int channel = std::stoi((*iter)[1].str());
-                int value = std::stoi((*iter)[2].str());
-                if (channel >= 1 && channel <= MAX_INPUT_CHANNELS && (value == 0 || value == 1)) {
-                    result.inputData[channel - 1] = value;
-                }
-            } catch (...) {}
-        }
-        
-        return result;
+        // Then parse and return
+        return parse(payload);
     }
 };
 
@@ -1086,12 +1252,12 @@ public:
         uint32_t output_bitmask = calculateOutputBitmask(now);
         
         // Update the mqtt_bitmask in connection_status table
-        if (db.updateMQTTConnectionBitmask(output_bitmask)) {
+        if (db.update_mqtt_connection_bitmask(output_bitmask)) {
             dbg_printf("✅ Updated MQTT connection bitmask: output bits 0x%02X\n", 
                        output_bitmask & 0xFF);
         }
         
-        printStatus();
+        // printStatus();
     }
     
     /**
@@ -1132,42 +1298,11 @@ private:
     MQTTConfig& config;
     DatabaseManager& db;
     PublisherTracker& tracker;
-    std::string localIP;
-    
-    std::string get_local_ip() {
-        std::string localIP = "127.0.0.1";
-        
-        int sock = socket(AF_INET, SOCK_DGRAM, 0);
-        if (sock < 0) {
-            return localIP;
-        }
-        
-        struct sockaddr_in dest;
-        memset(&dest, 0, sizeof(dest));
-        dest.sin_family = AF_INET;
-        dest.sin_port = htons(80);
-        inet_pton(AF_INET, "8.8.8.8", &dest.sin_addr);
-        
-        if (connect(sock, (struct sockaddr*)&dest, sizeof(dest)) == 0) {
-            struct sockaddr_in local_addr;
-            socklen_t addr_len = sizeof(local_addr);
-            
-            if (getsockname(sock, (struct sockaddr*)&local_addr, &addr_len) == 0) {
-                char ip_str[INET_ADDRSTRLEN];
-                inet_ntop(AF_INET, &local_addr.sin_addr, ip_str, sizeof(ip_str));
-                localIP = ip_str;
-            }
-        }
-        
-        close(sock);
-        return localIP;
-    }
     
 public:
     MQTTCallbackHandler(mqtt::async_client& cl, MQTTConfig& cfg,
                         DatabaseManager& database, PublisherTracker& pubTracker)
         : client(cl), config(cfg), db(database), tracker(pubTracker) {
-        localIP = get_local_ip();
         init_gpio_states();
     }
     
@@ -1186,7 +1321,7 @@ public:
         
         std::string payload = msg->get_payload_str();
         std::string topic = msg->get_topic();
-        int qos = msg->get_qos();
+        // int qos = msg->get_qos();
         
         dbg_printf("\n%s\n", std::string(60, '-').c_str());
         dbg_printf("📨 MESSAGE RECEIVED\n");
@@ -1195,76 +1330,27 @@ public:
         dbg_printf("  Payload: %.200s%s\n", payload.c_str(), payload.length() > 200 ? "..." : "");
         
         try {
-            MessageParser::ParsedMessage parsed = MessageParser::parse(payload);
+            // Parse and save to database
+            MessageParser::ParsedMessage parsed = MessageParser::parseAndSave(db, "MQTT", payload);
             
-            dbg_printf("  Format: %s\n", parsed.format.c_str());
-            dbg_printf("  Source: %s\n", parsed.source.c_str());
+            tracker.updatePublisher(parsed.from); 
             
-            std::string destStr;
-            for (const auto& d : parsed.destination) {
-                if (!destStr.empty()) destStr += ", ";
-                destStr += d;
-            }
-            dbg_printf("  Destination: [%s]\n", destStr.c_str());
+            dbg_printf("  Message Type: %s\n", parsed.messageType.c_str());
+            dbg_printf("  Is GPIO Control: %s\n", parsed.isGPIOControl ? "Yes" : "No");
             
-            if (parsed.source.empty()) {
-                dbg_printf("✗ Message ignored: Missing source field\n");
-                return;
-            }
-            
-            if (parsed.destination.empty()) {
-                dbg_printf("✗ Message ignored: Missing destination field\n");
-                return;
-            }
-            
-            int activeChannels = countInputChannels(parsed.inputData);
-            dbg_printf("  Active channels in message: %d\n", activeChannels);
-            
-            auto [mappingMask, portStatus] = calculateMaskAndStatus(parsed.inputData);
-            
-            dbg_printf("\n  📊 INPUT PARSING RESULTS:\n");
-            bool hasInputs = false;
-            for (int i = 0; i < MAX_INPUT_CHANNELS; ++i) {
-                if (parsed.inputData[i] != -1) {
-                    if (!hasInputs) {
-                        hasInputs = true;
-                        dbg_printf("    INPUTs present:\n");
-                    }
-                    dbg_printf("      INPUT%d: %d\n", i + 1, parsed.inputData[i]);
-                }
-            }
-            if (!hasInputs) {
-                dbg_printf("    No INPUT fields found in message\n");
-            }
-            
-            dbg_printf("\n  🎯 CALCULATED VALUES:\n");
-            dbg_printf("    Mapping Mask: 0x%X\n", mappingMask);
-            dbg_printf("    Port Status: 0x%X\n", portStatus);
-            
-            tracker.updatePublisher(parsed.source);
-            
-            bool destinationMatch = false;
-            for (const auto& dest : parsed.destination) {
-                if (dest == localIP) {
-                    destinationMatch = true;
-                    break;
-                }
-            }
-            
-            if (destinationMatch) {
-                dbg_printf("\n  ✓ Message validation PASSED\n");
-                dbg_printf("    Local IP %s is in destination\n", localIP.c_str());
+            if (parsed.isGPIOControl) {
+                dbg_printf("  From: %s\n", parsed.from.c_str());
+                dbg_printf("  Status: %s\n", parsed.status.c_str());
+                dbg_printf("  Mask: %s\n", parsed.mask.c_str());
+                
                 dbg_printf("\n  🔧 Processing GPIO control...\n");
                 
-                apply_gpio_changes_filtered(parsed.inputData, parsed.source, db);
+                apply_gpio_changes_filtered(parsed.from, parsed.status, parsed.mask, db);
                 
-                db.updatePublisherStatus(parsed.source, portStatus, mappingMask, topic);
+                db.update_publisher_status(parsed.from, parsed.status, parsed.mask, topic);
                 
                 dbg_printf("  ✓ GPIO control completed successfully\n");
-            } else {
-                dbg_printf("\n  ✗ Message validation FAILED - Message ignored\n");
-                dbg_printf("    Local IP %s not in destination list\n", localIP.c_str());
-            }
+            } 
             
         } catch (const std::exception& e) {
             dbg_printf("\n  ✗ ERROR processing message: %s\n", e.what());
@@ -1275,6 +1361,10 @@ public:
     void on_failure(const mqtt::token& /*tok*/) override { dbg_printf("Connection attempt failed\n"); }
     void on_success(const mqtt::token& /*tok*/) override { dbg_printf("Connection attempt successful\n"); }
 };
+
+
+
+
 
 // ============================================================================
 // STALE PUBLISHER CHECKER THREAD
@@ -1291,138 +1381,6 @@ void stalePublisherCheckerLoop(PublisherTracker& tracker, std::atomic<bool>& run
         tracker.checkStalePublishers();
     }
 }
-
-// ============================================================================
-// MAIN FUNCTION
-// ============================================================================
-#if 0
-int main() {
-    dbg_printf("%s\n", std::string(60, '=').c_str());
-    dbg_printf("MQTT SUBSCRIBER STARTING (C++ Version)\n");
-    dbg_printf("%s\n", std::string(60, '=').c_str());
-    
-    DatabaseManager db_manager;
-    
-    db_manager.clearPublisherStatusTable();
-    db_manager.reloadRelayConfig(g_relayConfig);
-    
-    MQTTConfig config = db_manager.fetchMQTTConfig();
-    if (config.enable != 1) {
-        dbg_printf("MQTT subscriber is disabled in configuration\n");
-        return 0;
-    }
-    
-    dbg_printf("\n📋 CONFIGURATION:\n");
-    dbg_printf("  Broker: %s:%d\n", config.broker.c_str(), config.port);
-    dbg_printf("  Topic: %s\n", config.topic.c_str());
-    dbg_printf("  QoS: %d\n", config.qos);
-    dbg_printf("  Client ID: %s\n", config.client_id.c_str());
-    dbg_printf("  Authentication: %s\n", config.login ? "Enabled" : "Disabled");
-    dbg_printf("  TLS: %s\n", config.tls ? "Enabled" : "Disabled");
-    
-    dbg_printf("\n📋 RELAY CONFIGURATION:\n");
-    int mqtt_relays = 0;
-    for (int i = 0; i < MAX_RELAYS; i++) {
-        if (g_relayConfig.control[i] == METHOD_MAPPING && 
-            g_relayConfig.mapping_protocol[i] == METHOD_MAPPING_MQTT) {
-            mqtt_relays++;
-            std::string device = g_relayConfig.mapping_device[i].empty() ? 
-                                "any" : g_relayConfig.mapping_device[i];
-            dbg_printf("  Relay %2d: device='%s', input_bit=%d\n", 
-                       i+1, device.c_str(), g_relayConfig.selected_input[i]);
-        }
-    }
-    dbg_printf("  Total MQTT-controlled relays: %d/%d\n", mqtt_relays, MAX_RELAYS);
-    
-    PublisherTracker tracker(db_manager);
-    
-    std::string protocol = config.tls ? "ssl" : "tcp";
-    std::string serverURI = protocol + "://" + config.broker + ":" + std::to_string(config.port);
-    mqtt::async_client client(serverURI, config.client_id);
-    
-    mqtt::connect_options connOpts;
-    connOpts.set_keep_alive_interval(60);
-    connOpts.set_clean_session(true);
-    connOpts.set_automatic_reconnect(true);
-    
-    if (config.login == 1 && !config.username.empty()) {
-        connOpts.set_user_name(config.username);
-        connOpts.set_password(config.password);
-        dbg_printf("  Using username: %s\n", config.username.c_str());
-    }
-    
-    if (config.tls == 1) {
-        dbg_printf("  TLS enabled, using CA: /etc/ssl/mqtt/certs/ca.crt\n");
-        mqtt::ssl_options ssl_opts;
-        ssl_opts.set_trust_store("/etc/ssl/mqtt/certs/ca.crt");
-        ssl_opts.set_verify(true);
-        connOpts.set_ssl(ssl_opts);
-    }
-    
-    MQTTCallbackHandler cb(client, config, db_manager, tracker);
-    client.set_callback(cb);
-    
-    std::atomic<bool> running(true);
-    std::thread checkerThread(stalePublisherCheckerLoop, std::ref(tracker), std::ref(running));
-    
-    dbg_printf("\n🔌 Connecting to MQTT broker...\n");
-    bool connected = false;
-    int retry_count = 0;
-    const int MAX_RETRIES = 3;
-    
-    while (!connected && retry_count < MAX_RETRIES) {
-        try {
-            mqtt::token_ptr conntok = client.connect(connOpts);
-            conntok->wait();
-            connected = true;
-            dbg_printf("✓ Connected to broker successfully\n");
-        } catch (const mqtt::exception& e) {
-            err_printf("✗ Connection attempt %d/%d failed: %s\n", 
-                       retry_count + 1, MAX_RETRIES, e.what());
-            retry_count++;
-            if (retry_count < MAX_RETRIES) {
-                dbg_printf("  Retrying in 5 seconds...\n");
-                std::this_thread::sleep_for(std::chrono::seconds(5));
-            }
-        }
-    }
-    
-    if (!connected) {
-        err_printf("✗ Failed to connect after %d attempts\n", MAX_RETRIES);
-        running = false;
-        checkerThread.join();
-        return 1;
-    }
-    
-    dbg_printf("\n%s\n", std::string(60, '=').c_str());
-    dbg_printf("MQTT SUBSCRIBER RUNNING\n");
-    dbg_printf("Press Ctrl+C to stop\n");
-    dbg_printf("%s\n", std::string(60, '=').c_str());
-    
-    client.start_consuming();
-    
-    //int config_reload_counter = 0;
-    //const int CONFIG_RELOAD_INTERVAL_SEC = 10;
-    
-    while (running) {
-        std::this_thread::sleep_for(std::chrono::seconds(1));
-        
-        //config_reload_counter++;
-        //if (config_reload_counter >= CONFIG_RELOAD_INTERVAL_SEC) {
-            db_manager.reloadRelayConfig(g_relayConfig);
-        //    config_reload_counter = 0;
-        //    dbg_printf("🔄 Relay configuration reloaded\n");
-        //}
-    }
-    
-    dbg_printf("\nDisconnecting...\n");
-    client.disconnect()->wait();
-    checkerThread.join();
-    
-    dbg_printf("MQTT SUBSCRIBER STOPPED\n");
-    return 0;
-}
-#endif
 
 // ============================================================================
 // MAIN FUNCTION
