@@ -12,7 +12,7 @@ SRC_URI = " \
             file://rlh-pairing-output.service \
           "
 
-DEPENDS += " mariadb openssl"
+DEPENDS += " mariadb openssl nlohmann-json"
 
 S = "${WORKDIR}"
 
@@ -25,12 +25,14 @@ do_compile() {
    MYSQL_CFLAGS=`mysql_config --cflags`
    MYSQL_LIBS=`mysql_config --libs`
    
+   # Get nlohmann-json include path
+   JSON_CFLAGS=`pkg-config --cflags nlohmann_json 2>/dev/null || echo "-I/usr/include/nlohmann"`
+   
    #Compile the application
-   ${CXX} ${CXXFLAGS} ${MYSQL_CFLAGS} -c -o rlh-pairing-output.o ${S}/rlh-pairing-output.cpp
+   ${CXX} ${CXXFLAGS} ${MYSQL_CFLAGS} ${JSON_CFLAGS} -c -o rlh-pairing-output.o ${S}/rlh-pairing-output.cpp
    ${CXX} ${LDFLAGS} -o rlh-pairing-output rlh-pairing-output.o ${MYSQL_LIBS}
 
 }
-
 
 do_install (){
         install -d ${D}${bindir}

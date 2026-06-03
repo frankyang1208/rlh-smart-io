@@ -25,7 +25,7 @@ if (isset($_POST['submit'])) {
         $qos_level = $_POST['qos_level'];
         $mqtt_topic = empty($_POST['mqtt_topic']) ? NULL : $_POST['mqtt_topic'];
 
-        $message_format = $_POST['message_format'];    
+        // $message_format = $_POST['message_format'];    
     
         $sql = "UPDATE mqtt_pub_conf SET 
                     enable = 1, 
@@ -37,8 +37,7 @@ if (isset($_POST['submit'])) {
                     password = " . (is_null($login_password) ? 'NULL' : "'$login_password'") . ",
                     tls = $mqtt_tls_enable, 
                     qos = $qos_level, 
-                    topic = " . (is_null($mqtt_topic) ? 'NULL' : "'$mqtt_topic'") . ",
-                    msg = $message_format 
+                    topic = " . (is_null($mqtt_topic) ? 'NULL' : "'$mqtt_topic'") . "
                     "; 
       $sql2 = "UPDATE updated SET mqtt_pub = 1"; // *** table, column to update
       if ( mysqli_query($con, $sql) && mysqli_query($con, $sql2) ) {

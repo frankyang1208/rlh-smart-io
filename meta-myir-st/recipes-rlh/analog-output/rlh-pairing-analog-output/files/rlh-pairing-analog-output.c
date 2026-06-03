@@ -2259,7 +2259,7 @@ void process_analog_sources_and_update_outputs(void)
     static std::array<unsigned char, 4> prev_isPaired = {0};
     static bool first_time = true;
 
-    std::array<float, 4> input_analog_value = {0.0f};
+    static std::array<float, 4> input_analog_value = {0.0f};
     std::array<float, 4> set_value = {0.0f};
     std::array<unsigned char, 4> isPaired = {0};
 
@@ -2318,14 +2318,20 @@ void process_analog_sources_and_update_outputs(void)
         // Determine the value
         if (conf->src_cfg.source == 0) {
             if (pairo.connection) {
-                if (isPaired[i]) {
-                    value = input_analog_value[conf->src_cfg.mapping_input-1];
-                } else {
-                    value = 0.0;
-                }
+                //if (isPaired[i]) {
+                    if (conf->src_cfg.mapping_input < MAXNUM_ANALOG_OUTPUT + 1) 
+                        value = input_analog_value[conf->src_cfg.mapping_input-1];    
+                    else 
+                        value = 0.0;
+                //} else {
+                //    value = 0.0;
+                //}
             } else {
                 if (conf->enable_retain) {
-                    value = input_analog_value[conf->src_cfg.mapping_input-1];    
+                    if (conf->src_cfg.mapping_input < MAXNUM_ANALOG_OUTPUT + 1) 
+                        value = prev_input_value[conf->src_cfg.mapping_input-1];    
+                    else 
+                        value = 0.0;
                 } else {
                     value = 0.0;                  
                 }
@@ -2402,7 +2408,7 @@ void process_analog_sources_and_update_outputs(void)
         
         hexVec.push_back(static_cast<uint8_t>(hexValue & 0xFF));
         hexVec.push_back(static_cast<uint8_t>((hexValue >> 8) & 0xFF));
-
+        
         std::ostringstream oss;
         if (conf->src_cfg.source == 0) {
             oss << "UPDATE analog_output SET hex_value=" << hexValue
@@ -3218,7 +3224,7 @@ void uart_transmitter_thread()
     configure_serial_port_8mbps(fd);
 
     // Initialize last_frame with a default frame: start(0x1A), 8 bytes of 0x00, end(0x1C)
-    std::array<uint8_t, 10> last_frame = {0x1A, 0xFF, 0x0F, 0xFF, 0x1F, 0xFF, 0x3F, 0xFF, 0x7F, 0x1C};
+    static std::array<uint8_t, 10> last_frame = {0x1A, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x1C};
 
 
     while (running) {
@@ -3251,7 +3257,7 @@ void uart_transmitter_thread()
                 std::cerr << "[UART] Resent last frame (" << bytes_written << " bytes)" << std::endl;
             }
 #endif
-            std::this_thread::sleep_for(std::chrono::milliseconds(2000));
+            std::this_thread::sleep_for(std::chrono::milliseconds(50));
         }
     }
 

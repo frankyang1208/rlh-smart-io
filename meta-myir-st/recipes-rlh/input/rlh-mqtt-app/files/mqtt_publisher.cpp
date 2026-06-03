@@ -444,7 +444,7 @@ std::string generate_mqtt_message(
         return message.dump(2);
     }
 }
-#endif 
+
 
 /**
  * @brief Generate MQTT message (JSON format) with input status for GPIO control
@@ -475,8 +475,6 @@ std::string generate_mqtt_message(
     std::string source;
     if (source_ips.empty()) {
         source = "Unknown";
-    } else {
-        source = source_ips[0];
     } else {
         for (size_t i = 0; i < source_ips.size(); i++) {
             if (i > 0) source += ",";
@@ -515,6 +513,74 @@ std::string generate_mqtt_message(
     Json::StreamWriterBuilder writer;
     writer["indentation"] = "";  // Compact format (no spaces)
     std::string message = Json::writeString(writer, root);
+    
+    return message;
+}
+#endif 
+
+std::string generate_mqtt_message(
+    const InputConfig& config,
+    uint32_t current_status) {
+    
+    // Get IPs once and reuse
+    std::vector<std::string> source_ips = get_all_local_ips();
+    
+    // Build source string (use first IP or comma-separated if multiple)
+    std::string source;
+    if (source_ips.empty()) {
+        source = "Unknown";
+    } else {
+        for (size_t i = 0; i < source_ips.size(); i++) {
+            if (i > 0) source += ",";
+            source += source_ips[i];
+        }
+    }
+    
+    // Build status and mask strings for paired channels
+    std::string status_bits;
+    std::string mask_bits;
+    
+    for (int i = 0; i < MAX_INPUT_PORT; i++) {
+        if (config.pair[i] == 1) {
+            // Status bit (current state of input)
+            int bit_value = is_bit_set(current_status, i) ? 1 : 0;
+            status_bits += std::to_string(bit_value);
+            
+            // Mask bit (1 = this input is active/present)
+            mask_bits += "1";
+        }
+    }
+    
+    // If no paired channels, send empty strings
+    if (status_bits.empty()) {
+        status_bits = "0";
+        mask_bits = "0";
+    }
+    
+    // Escape JSON strings (handle quotes and backslashes)
+    auto escape_json = [](const std::string& s) -> std::string {
+        std::string output;
+        for (char c : s) {
+            switch (c) {
+                case '"': output += "\\\""; break;
+                case '\\': output += "\\\\"; break;
+                case '\b': output += "\\b"; break;
+                case '\f': output += "\\f"; break;
+                case '\n': output += "\\n"; break;
+                case '\r': output += "\\r"; break;
+                case '\t': output += "\\t"; break;
+                default: output += c; break;
+            }
+        }
+        return output;
+    };
+    
+    // Manually construct JSON string
+    std::string message = "{"
+        "\"from\":\"" + escape_json(source) + "\","
+        "\"status\":\"" + escape_json(status_bits) + "\","
+        "\"mask\":\"" + escape_json(mask_bits) + "\""
+    "}";
     
     return message;
 }

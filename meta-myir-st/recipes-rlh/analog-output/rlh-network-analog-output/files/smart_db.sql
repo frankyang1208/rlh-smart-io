@@ -820,6 +820,8 @@ CREATE TABLE `server_listen_ips` (
 
 LOCK TABLES `server_listen_ips` WRITE;
 /*!40000 ALTER TABLE `server_listen_ips` DISABLE KEYS */;
+INSERT INTO `server_listen_ips` VALUES
+(11,'0.0.0.0','2026-05-15 16:39:16');
 /*!40000 ALTER TABLE `server_listen_ips` ENABLE KEYS */;
 UNLOCK TABLES;
 

@@ -820,6 +820,7 @@ public:
  * @param status Binary status string (e.g., "10101010001...") where '1' means ON, '0' means OFF
  * @return true if this relay should be controlled, false otherwise
  */
+#if 0 
 bool should_control_relay_mqtt(int relayIdx, const std::string& source, 
                                 const std::string& mask, const std::string& status) {
     if (relayIdx < 0 || relayIdx >= MAX_RELAYS) return false;
@@ -875,6 +876,118 @@ bool should_control_relay_mqtt(int relayIdx, const std::string& source,
     
     return (source == mappingDevice);
 }
+#endif
+
+bool should_control_relay_mqtt(int relayIdx, const std::string& source, 
+                                const std::string& mask, const std::string& status) {
+    // Add entry debug
+    dbg_printf("\n  [ENTRY] should_control_relay_mqtt(relayIdx=%d, source='%s')\n", relayIdx, source.c_str());
+    
+    if (relayIdx < 0 || relayIdx >= MAX_RELAYS) {
+        dbg_printf("  [DEBUG] Relay index out of bounds: %d (max=%d)\n", relayIdx, MAX_RELAYS-1);
+        return false;
+    }
+    
+    // Add debug for input parameters
+    dbg_printf("  [DEBUG] mask='%s', len=%zu\n", mask.c_str(), mask.length());
+    dbg_printf("  [DEBUG] status='%s', len=%zu\n", status.c_str(), status.length());
+    
+    dbg_printf("  Checking Relay %d: control=%d, protocol=%d, device='%s', source='%s'\n", 
+               relayIdx + 1, 
+               g_relayConfig.control[relayIdx], 
+               g_relayConfig.mapping_protocol[relayIdx],
+               g_relayConfig.mapping_device[relayIdx].c_str(),
+               source.c_str());
+    
+    // Add debug for control method check
+    dbg_printf("  [DEBUG] Checking control method: expected=%d, actual=%d\n", 
+               METHOD_MAPPING, g_relayConfig.control[relayIdx]);
+    
+    if (g_relayConfig.control[relayIdx] != METHOD_MAPPING) {
+        dbg_printf("  [DEBUG] Relay %d rejected: control method mismatch\n", relayIdx + 1);
+        return false;
+    }
+    
+    // Add debug for protocol check
+    dbg_printf("  [DEBUG] Checking protocol: expected=%d, actual=%d\n", 
+               METHOD_MAPPING_MQTT, g_relayConfig.mapping_protocol[relayIdx]);
+    
+    if (g_relayConfig.mapping_protocol[relayIdx] != METHOD_MAPPING_MQTT) {
+        dbg_printf("  [DEBUG] Relay %d rejected: protocol mismatch\n", relayIdx + 1);
+        return false;
+    }
+    
+    // Check selected_input validity
+    int inputBit = g_relayConfig.selected_input[relayIdx];
+    dbg_printf("  [DEBUG] selected_input=%d (INPUT%d)\n", inputBit, inputBit + 1);
+    
+    if (inputBit < 0 || inputBit >= 32) {
+        dbg_printf("  Relay %d: SKIPPED - invalid selected_input=%d\n", relayIdx + 1, inputBit);
+        dbg_printf("  [DEBUG] Relay %d rejected: inputBit out of range (0-31)\n", relayIdx + 1);
+        return false;
+    }
+    
+    // Add detailed mask debugging
+    dbg_printf("  [DEBUG] Mask check - inputBit=%d, mask.size()=%zu\n", inputBit, mask.size());
+    if (inputBit < (int)mask.size()) {
+        dbg_printf("  [DEBUG] mask[%d]='%c' (ASCII: %d)\n", inputBit, mask[inputBit], (int)mask[inputBit]);
+    } else {
+        dbg_printf("  [DEBUG] inputBit %d >= mask.size() %zu\n", inputBit, mask.size());
+    }
+    
+    // Check mask and status availability
+    if (inputBit >= (int)mask.size() || mask[inputBit] == '0') {
+        dbg_printf("  Relay %d (mapped to INPUT%d): SKIPPED - mask bit is 0 or out of range (mask[%d]='%c')\n", 
+                  relayIdx + 1, inputBit + 1, inputBit, 
+                  inputBit < (int)mask.size() ? mask[inputBit] : '?');
+        dbg_printf("  [DEBUG] Relay %d rejected: mask condition failed\n", relayIdx + 1);
+        return false;
+    }
+    
+    // Add detailed status debugging
+    dbg_printf("  [DEBUG] Status check - inputBit=%d, status.size()=%zu\n", inputBit, status.size());
+    if (inputBit < (int)status.size()) {
+        dbg_printf("  [DEBUG] status[%d]='%c' (ASCII: %d)\n", inputBit, status[inputBit], (int)status[inputBit]);
+    } else {
+        dbg_printf("  [DEBUG] inputBit %d >= status.size() %zu\n", inputBit, status.size());
+    }
+    
+    if (inputBit >= (int)status.size()) {
+        dbg_printf("  Relay %d (mapped to INPUT%d): SKIPPED - no status bit available at position %d (status length=%d)\n", 
+                  relayIdx + 1, inputBit + 1, inputBit, (int)status.size());
+        dbg_printf("  [DEBUG] Relay %d rejected: status bit out of range\n", relayIdx + 1);
+        return false;
+    }
+    
+    if (status[inputBit] != '0' && status[inputBit] != '1') {
+        dbg_printf("  Relay %d (mapped to INPUT%d): SKIPPED - invalid status bit '%c' at position %d\n", 
+                  relayIdx + 1, inputBit + 1, status[inputBit], inputBit);
+        dbg_printf("  [DEBUG] Relay %d rejected: invalid status character (not '0' or '1')\n", relayIdx + 1);
+        return false;
+    }
+    
+    std::string mappingDevice = g_relayConfig.mapping_device[relayIdx];
+    dbg_printf("  [DEBUG] Device matching: mappingDevice='%s', source='%s'\n", 
+               mappingDevice.c_str(), source.c_str());
+    
+    if (mappingDevice == "0.0.0.0" || mappingDevice.empty()) {
+        dbg_printf("  [DEBUG] Device is wildcard ('%s'), allowing any source\n", 
+                   mappingDevice.empty() ? "empty" : "0.0.0.0");
+        dbg_printf("  [DEBUG] Relay %d accepted (wildcard device)\n", relayIdx + 1);
+        return true;
+    }
+    
+    bool sourceMatches = (source == mappingDevice);
+    dbg_printf("  [DEBUG] Source match result: %s\n", sourceMatches ? "TRUE" : "FALSE");
+    
+    if (sourceMatches) {
+        dbg_printf("  [DEBUG] Relay %d accepted (source matches device)\n", relayIdx + 1);
+    } else {
+        dbg_printf("  [DEBUG] Relay %d rejected: source does not match device\n", relayIdx + 1);
+    }
+    
+    return (source == mappingDevice);
+}
 
 /**
  * @brief Apply GPIO changes based on parsed input data with configuration filtering
@@ -892,12 +1005,13 @@ void apply_gpio_changes_filtered(const std::string& source,
     for (int outputIdx = 0; outputIdx < MAX_RELAYS; ++outputIdx) {
         // Check if this relay should be controlled by MQTT from this source
         if (!should_control_relay_mqtt(outputIdx, source, mask, status)) {
+            dbg_printf("     ⏭️  SKIPPING Relay %d (should_control_relay_mqtt returned false)\n", outputIdx + 1);
             continue;
         }
         
         int inputBit = g_relayConfig.selected_input[outputIdx];
         
-        bool newState = (status[inputBit] == 1);
+        bool newState = (status[inputBit] == '1');
         bool currentState = is_bit_set(g_currentState, outputIdx);
         
         dbg_printf("  Relay %d (mapped to INPUT%d): current=%d, new=%d\n", 
@@ -1321,7 +1435,7 @@ public:
         
         std::string payload = msg->get_payload_str();
         std::string topic = msg->get_topic();
-        // int qos = msg->get_qos();
+        int qos = msg->get_qos();
         
         dbg_printf("\n%s\n", std::string(60, '-').c_str());
         dbg_printf("📨 MESSAGE RECEIVED\n");

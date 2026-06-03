@@ -265,6 +265,10 @@ $checked = ($dds_enable == 1) ? 'checked="checked"' : '';
 .dds-implementation-box i {
     color: #007bff;
 }
+.detail-toggle-text {
+    font-size: 0.9rem;
+    font-weight: normal;
+}
 </style>
 </head>
 <body class="bg-light">
@@ -465,7 +469,7 @@ $checked = ($dds_enable == 1) ? 'checked="checked"' : '';
                     <strong>External Developer: DDS Message Format Specification</strong>
                 </div>
                 <div>
-                    <span class="badge badge-info">Click to expand/collapse</span>
+                    <span class="badge badge-info detail-toggle-text" id="toggleText">Show detail</span>
                     <i class="fas fa-chevron-right ml-2"></i>
                 </div>
             </div>
@@ -546,13 +550,21 @@ module Messenger {
 </div>
 
 <script>
-// Collapsible section JavaScript
+// Collapsible section JavaScript with "Show detail / Hide detail" text
 const summaryBox = document.getElementById('ddsInfoSummary');
 const content = document.getElementById('ddsInfoContent');
+const toggleTextSpan = document.getElementById('toggleText');
 
 summaryBox.addEventListener('click', function() {
     this.classList.toggle('active');
     content.classList.toggle('show');
+    
+    // Update the toggle text
+    if (content.classList.contains('show')) {
+        toggleTextSpan.textContent = 'Hide detail';
+    } else {
+        toggleTextSpan.textContent = 'Show detail';
+    }
 });
 
 // Existing scripts

@@ -13,6 +13,10 @@ DEPENDS = "\
 
 DEPENDS += "xerces-c openssl"
 
+# Add nlohmann-json to DEPENDS
+DEPENDS += " nlohmann-json"
+
+
 # No Git anymore; using local files
 SRC_URI = "\
     file://Messenger \
@@ -31,22 +35,18 @@ EXTRA_OECMAKE += "\
     -DCMAKE_BUILD_TYPE=Release \
     -DOPENDDS_SECURITY=ON \
     -DOPENDDS_RTPS=ON \
+    -Dnlohmann_json_DIR=${STAGING_DATADIR}/cmake/nlohmann_json \
 "
 
 do_install() {
     install -d ${D}${bindir}/${BPN}
-#    install -m 0755 publisher ${D}${bindir}/${BPN}
     install -m 0755 subscriber ${D}${bindir}/${BPN}
     install -m 0755 ${WORKDIR}/build_default_dds_certs.sh ${D}${bindir}/${BPN}
     install -m 0644 ${S}/rtps.ini ${D}${bindir}/${BPN}
     
     install -d ${D}${systemd_system_unitdir}
-#    install -m 0644 ${S}/rlh-dds-publisher.service  ${D}${systemd_system_unitdir}
     install -m 0644 ${S}/rlh-dds-subscriber.service  ${D}${systemd_system_unitdir}
     
-#    install -d ${D}/etc/ssl/dds/certs/
-#    cp --preserve=mode,timestamps -R ${CERTS}/ca/* ${D}/etc/ssl/dds/certs/
-       
     install -d ${D}/etc/ssl/dds/certs/default/
     cp --preserve=mode,timestamps -R ${CERTS}/ca/* ${D}/etc/ssl/dds/certs/default/
 }

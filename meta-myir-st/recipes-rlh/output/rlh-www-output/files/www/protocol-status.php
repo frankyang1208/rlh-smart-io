@@ -463,6 +463,7 @@ if (!$tcp_stats) {
                                 $active_inputs = [];
                                 if ($channel_count > 0 && !empty($mask_bin) && !empty($port_bin)) {
                                     $bits_to_show = min($channel_count, strlen($mask_bin), strlen($port_bin));
+                                    // MQTT: Left to right (1 to n) - ascending order
                                     for ($i = 0; $i < $bits_to_show; $i++) {
                                         if ($mask_bin[$i] == '1') {
                                             $active_inputs[] = ['num' => $i + 1, 'value' => $port_bin[$i]];
@@ -516,12 +517,17 @@ if (!$tcp_stats) {
                                 $port_bin = $row['last_port_status_bin'] ?? '';
                                 $mask_bin = $row['last_mapping_mask_bin'] ?? '';
                                 
+                                // In DDS section, add these lines after getting $port_bin and $mask_bin:
+                                $port_bin_reversed = strrev($port_bin);
+                                $mask_bin_reversed = strrev($mask_bin);
                                 $active_inputs = [];
-                                if ($channel_count > 0 && !empty($mask_bin) && !empty($port_bin)) {
-                                    $bits_to_show = min($channel_count, strlen($mask_bin), strlen($port_bin));
+                                // Then use $port_bin_reversed and $mask_bin_reversed in the loop:
+                                if ($channel_count > 0 && !empty($mask_bin_reversed) && !empty($port_bin_reversed)) {
+                                    $bits_to_show = min($channel_count, strlen($mask_bin_reversed), strlen($port_bin_reversed));
+                                    // DDS: Left to right (1 to n) - ascending order
                                     for ($i = 0; $i < $bits_to_show; $i++) {
-                                        if ($mask_bin[$i] == '1') {
-                                            $active_inputs[] = ['num' => $bits_to_show - $i, 'value' => $port_bin[$i]];
+                                        if ($mask_bin_reversed[$i] == '1') {
+                                            $active_inputs[] = ['num' => $i + 1, 'value' => $port_bin_reversed[$i]];
                                         }
                                     }
                                 }
@@ -569,8 +575,8 @@ if (!$tcp_stats) {
                             <th>ROLE</th>
                             <th>TYPE</th>
                             <th>STATUS</th>
-                            <th>LAST STATUS</th>
-                            <th>MASK</th>
+                            <th>CHANNELS</th>
+                            <th>ACTIVE INPUTS</th>
                             <th>LAST SEEN</th>
                             <th>FIRST SEEN</th>
                         </tr>
@@ -581,21 +587,37 @@ if (!$tcp_stats) {
                             while ($row = mysqli_fetch_assoc($tcp_result)): 
                                 $status_bin = $row['last_status_bin'] ?? '';
                                 $mask_bin = $row['last_mapping_mask_bin'] ?? '';
+                                
+                                // Reverse the binary strings back to original order (since they were reversed before DB storage)
+                                $status_bin_reversed = strrev($status_bin);
+                                $mask_bin_reversed = strrev($mask_bin);
+                                
                                 $role_class = ($row['role'] == 'server') ? 'connector-server' : 'connector-client';
                                 $role_icon = ($row['role'] == 'server') ? '🖥️' : '💻';
                                 $type_class = ($row['connection_type'] == 'TLS') ? 'conn-tls' : 'conn-tcp';
                                 $type_icon = ($row['connection_type'] == 'TLS') ? '🔒' : '🔓';
                                 
-                                // Parse binary strings to show active bits
-                                $active_bits = [];
-                                if (!empty($mask_bin) && !empty($status_bin)) {
-                                    $bits_to_show = min(strlen($mask_bin), strlen($status_bin));
+                                // Calculate channel count (total bits where mask is '1')
+                                $channel_count = 0;
+                                $active_count = 0;
+                                $active_inputs = [];
+                                
+                                if (!empty($mask_bin_reversed) && !empty($status_bin_reversed)) {
+                                    $bits_to_show = min(strlen($mask_bin_reversed), strlen($status_bin_reversed));
+                                    // TCP/TLS: Left to right (1 to n) - ascending order
                                     for ($i = 0; $i < $bits_to_show; $i++) {
-                                        if ($mask_bin[$i] == '1') {
-                                            $active_bits[] = ['bit' => $bits_to_show - $i, 'value' => $status_bin[$i]];
+                                        if ($mask_bin_reversed[$i] == '1') {
+                                            $channel_count++;
+                                            if ($status_bin_reversed[$i] == '1') {
+                                                $active_count++;
+                                            }
+                                            $active_inputs[] = ['num' => $i + 1, 'value' => $status_bin_reversed[$i]];
                                         }
                                     }
                                 }
+                                
+                                // Calculate percentage for visual indicator
+                                $active_percentage = ($channel_count > 0) ? round(($active_count / $channel_count) * 100) : 0;
                         ?>
                         <tr>
                             <td><strong style="font-family: monospace;"><?php echo htmlspecialchars($row['connector_ip']); ?></strong></td>
@@ -604,22 +626,27 @@ if (!$tcp_stats) {
                             <td><span class="connection-type <?php echo $type_class; ?>"><?php echo $type_icon; ?> <?php echo $row['connection_type']; ?></span></td>
                             <td><div class="status-badge status-online"><span class="led led-online"></span>ONLINE</div></td>
                             <td>
-                                <?php if (empty($active_bits)): ?>
-                                    <span style="color: var(--industrial-text-dim); font-size: 11px;">—</span>
+                                <div class="channel-details">
+                                    <span class="channel-badge">🔢 <?php echo $channel_count; ?> CH</span>
+                                    <?php if ($channel_count > 0): ?>
+                                        <div class="channel-progress">
+                                            <div class="channel-fill" style="width: <?php echo $active_percentage; ?>%;"></div>
+                                        </div>
+                                        <span style="font-size: 10px;"><?php echo $active_count; ?>/<?php echo $channel_count; ?></span>
+                                    <?php endif; ?>
+                                </div>
+                            </td>
+                            <td>
+                                <?php if (empty($active_inputs)): ?>
+                                    <span style="color: var(--industrial-text-dim);">—</span>
                                 <?php else: ?>
                                     <div style="display: flex; flex-wrap: wrap; gap: 5px;">
-                                        <?php foreach ($active_bits as $bit): ?>
+                                        <?php foreach ($active_inputs as $input): ?>
                                             <div style="display: inline-flex; flex-direction: column; align-items: center;">
-                                                <div style="font-size: 20px; line-height: 1;">
-                                                    <?php if ($bit['value'] == '1'): ?>
-                                                        <span style="color: var(--industrial-success); text-shadow: 0 0 5px var(--industrial-success);">●</span>
-                                                    <?php else: ?>
-                                                        <span style="color: var(--industrial-danger); opacity: 0.6;">●</span>
-                                                    <?php endif; ?>
+                                                <div style="font-size: 20px;">
+                                                    <?php echo ($input['value'] == '1') ? '<span style="color: var(--industrial-success);">●</span>' : '<span style="color: var(--industrial-danger); opacity: 0.6;">●</span>'; ?>
                                                 </div>
-                                                <span style="font-family: monospace; font-size: 8px; color: var(--industrial-text-dim); margin-top: 2px;">
-                                                    <?php echo str_pad($bit['bit'], 2, '0', STR_PAD_LEFT); ?>
-                                                </span>
+                                                <span style="font-family: monospace; font-size: 8px;"><?php echo str_pad($input['num'], 2, '0', STR_PAD_LEFT); ?></span>
                                             </div>
                                         <?php endforeach; ?>
                                     </div>
@@ -627,7 +654,7 @@ if (!$tcp_stats) {
                             </td>
                             <td class="timestamp"><?php echo date('H:i:s', strtotime($row['last_seen'])); ?><br><small><?php echo date('Y-m-d', strtotime($row['last_seen'])); ?></small></td>
                             <td class="timestamp"><?php echo date('H:i:s', strtotime($row['first_seen'])); ?><br><small><?php echo date('Y-m-d', strtotime($row['first_seen'])); ?></small></td>
-                        </tr>
+                        </table>
                         <?php endwhile; else: ?>
                         <tr><td colspan="9" style="text-align: center; padding: 40px;"> No TCP/TLS tunnels connected<br><small>Waiting for tunnels to connect...</small></td></tr>
                         <?php endif; ?>

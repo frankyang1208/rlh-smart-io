@@ -506,29 +506,30 @@ uint32_t get_input_status(const DDSConfig &config)
 // ============================================================================
 
 /**
- * @brief Convert a 32-bit value to a binary string representation
+ * @brief Convert a value to a binary string representation with specified bit length
  * 
- * This function converts a 32-bit unsigned integer into a string of 32
- * characters, each being '0' or '1', representing the binary value from
- * most significant bit (bit 31) to least significant bit (bit 0).
+ * This function converts an unsigned integer into a string of characters,
+ * each being '0' or '1', representing the binary value from most significant
+ * bit to least significant bit.
  * 
- * @param value The 32-bit integer to convert
- * @return std::string Binary string of length 32 (e.g., "0000...1111")
+ * @param value The integer to convert
+ * @param bits Number of bits to display (default: 32, can be 8, 16, 32, etc.)
+ * @return std::string Binary string of specified length (e.g., "00001111" for 8 bits)
  * 
  * Example:
- * - Input: 0x0000000F
- * - Output: "00000000000000000000000000001111"
+ * - Input: 0x0F, 8 bits -> Output: "00001111"
+ * - Input: 0x0F, 32 bits -> Output: "00000000000000000000000000001111"
  * 
- * @note The string is always 32 characters long, with leading zeros preserved.
+ * @note The string is always 'bits' characters long, with leading zeros preserved.
  * 
  * @see get_input_status()
  * @see ACE_DEBUG macro
  */
-std::string bits_to_string(uint32_t value)
+std::string bits_to_string(uint32_t value, int bits = 32)
 {
     std::string s;
-    s.reserve(32);
-    for (int i = 31; i >= 0; --i) {
+    s.reserve(bits);
+    for (int i = bits - 1; i >= 0; --i) {
         s += (value & (1 << i)) ? '1' : '0';
     }
     return s;
@@ -1472,8 +1473,14 @@ int ACE_TMAIN(int argc, ACE_TCHAR* argv[])
                 // Check if there are any subscribers before publishing
                 if (tracking_listener->has_subscriber()) {
                     // Prepare the message
-                    std::string state_str = bits_to_string(current_status);
-                    std::string mask_str = bits_to_string(config.mapping_mask);
+                    // std::string state_str = bits_to_string(current_status);
+                    // std::string mask_str = bits_to_string(config.mapping_mask);
+                    
+                    std::string state_str = bits_to_string(current_status & 0xFF, 8);
+                    std::reverse(state_str.begin(), state_str.end());
+                    
+                    std::string mask_str = bits_to_string(config.mapping_mask & 0xFF, 8);
+                    std::reverse(mask_str.begin(), mask_str.end());
                     
                     // Create JSON object with only the three required fields
                     std::string json_message = "{"
@@ -1491,7 +1498,7 @@ int ACE_TMAIN(int argc, ACE_TCHAR* argv[])
                     if (error == DDS::RETCODE_OK) {
                         ACE_DEBUG((LM_DEBUG, "Published #%d: status=0x%X (%s), reason=%s, subscribers=%d\n", 
                                    message_count, current_status, 
-                                   bits_to_string(current_status).c_str(), publish_reason,
+                                   bits_to_string(current_status, 8).c_str(), publish_reason,
                                    tracking_listener->get_subscriber_count()));
                         last_published_status = current_status;
                     } else {

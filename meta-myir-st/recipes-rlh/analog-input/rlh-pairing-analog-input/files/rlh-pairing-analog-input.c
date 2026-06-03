@@ -1210,13 +1210,13 @@ void receive_data(int serial_port_fd) {
     constexpr uint8_t START_BYTE = 0x1A;
     constexpr uint8_t END_BYTE = 0x1C;
     constexpr size_t FRAME_SIZE = 10;
-    const int CHANGE_THRESHOLD = 160;
+    const int CHANGE_THRESHOLD = 30;
     //static bool first_time_receive = true;
     
     static time_t last_db_save_time = 0;
-    const int DB_SAVE_INTERVAL_SEC = 120;
+    const int DB_SAVE_INTERVAL_SEC = 10;
 
-    uint16_t prev[4] = {0}; // d1a, d2a, d3a, d4a
+    static uint16_t prev[4] = {0}; // d1a, d2a, d3a, d4a
     uint8_t read_buffer[10];
 
     bool receiving = false;
@@ -1321,37 +1321,41 @@ void receive_data(int serial_port_fd) {
                         }
                         
                         if (need_db) {
-                            last_db_save_time = now;
                             dbg_printf("value[0] = %f,  value[1] = %f, value[2] = %f, value[3] = %f\n", value[0], value[1], value[2], value[3]);
                             std::vector<uint8_t> formatted = format_values_as_fixed_vector(value);
-#ifdef DEBUG
-                            std::cout << "Formatted values pushed to FPGA DAC queue." << std::endl;
-                            for (int i = 0; i < 4; ++i) {
-                                std::string str(formatted.begin() + i * 6, formatted.begin() + (i + 1) * 6);
-                                std::cout << "  [ch" << (i + 1) << "] " << str << "\n";
-                            }
-#endif
+                            
                             fpgaToDacQueue.push(formatted);
+                            
                             MYSQL *conn = mysql_init(NULL);
+                            bool db_success = false;
+                            
                             if (conn && mysql_real_connect(conn, "localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0)) {
-#ifdef DEBUG
-                                //std::cout << "Connected to database." << std::endl;
-#endif
+                                bool all_queries_success = true;
                                 for (const auto& query : sql_query) {
                                     if (!query.empty()) {
                                         if (mysql_query(conn, query.c_str()) != 0) {
-#ifdef DEBUG                              
+                                            all_queries_success = false;
+                        #ifdef DEBUG                              
                                             std::cerr << "MySQL Error: " << mysql_error(conn) << std::endl;
-#endif                                            
+                        #endif                                            
                                         }
                                     }
                                 }
                                 mysql_close(conn);
+                                
+                                if (all_queries_success) {
+                                    db_success = true;
+                                }
                             } else {
-#ifdef DEBUG                                 
+                        #ifdef DEBUG                                 
                                 std::cerr << "Failed to connect to database: " << mysql_error(conn) << std::endl;
-#endif                                
+                        #endif                                
                                 if (conn) mysql_close(conn);
+                            }
+                            
+                            // ONLY update last_db_save_time if database save was successful
+                            if (db_success) {
+                                last_db_save_time = now;
                             }
                         }
                     } else {

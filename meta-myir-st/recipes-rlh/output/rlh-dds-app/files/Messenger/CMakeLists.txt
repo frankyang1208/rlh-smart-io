@@ -7,6 +7,31 @@ find_package(OpenDDS REQUIRED)
 include(opendds_testing)
 
 # ------------------------------------------------------------
+# Find nlohmann-json
+# ------------------------------------------------------------
+find_package(nlohmann_json QUIET)
+
+if(NOT nlohmann_json_FOUND)
+    # If not found via package, try to find it manually
+    find_path(NLOHMANN_INCLUDE_DIR
+        NAMES nlohmann/json.hpp json.hpp
+        PATHS 
+            ${STAGING_INCDIR}
+            /usr/include
+            /usr/local/include
+    )
+    
+    if(NLOHMANN_INCLUDE_DIR)
+        message(STATUS "nlohmann-json found manually at: ${NLOHMANH_INCLUDE_DIR}")
+        set(NLOHMANN_INCLUDE_DIRS ${NLOHMANN_INCLUDE_DIR})
+    else()
+        message(FATAL_ERROR "nlohmann-json not found! Please install nlohmann-json")
+    endif()
+else()
+    message(STATUS "nlohmann-json found via find_package")
+endif()
+
+# ------------------------------------------------------------
 # IDL TypeSupport Library
 # ------------------------------------------------------------
 add_library(messenger_idl)

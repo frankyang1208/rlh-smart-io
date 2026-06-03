@@ -3,6 +3,8 @@
 #define CLIENT 0
 #define SERVER 1
 
+using json = nlohmann::json;
+
 /**
  * @brief Converts a 32-bit bitmask to a human-readable binary string
  * 
@@ -1510,7 +1512,7 @@ unsigned char is_set(const unsigned char a, int i)
 
 //****************************************************************************
 //  Function:
-//     void pairong_input_status(void)
+//     void pairing_input_status(void)
 //
 //  Summary:Pair to the input sensor and build connection between the input and the relay.
 //  Description:
@@ -1519,7 +1521,7 @@ unsigned char is_set(const unsigned char a, int i)
 //  return:  None 
 //  Remarks: None.
 // *************************************************************************
-void pairong_input_status(void)
+void pairing_input_status(void)
 {
     //if (pairo.type == 0) {
     //    if (pairo.crypto == 0)
@@ -1720,6 +1722,7 @@ void recv_sensor_status_by_tcp(void)
                 // Timeout, check if connection is still alive
                 if (now_ms - last_rx_activity_time > 20000) {
                     // No activity for 10s, assume connection is dead
+                    dbg_printf("No activity for 10s, assume connection is dead\n");
                     tcpstate = SM_CLOSE_SOCK;
                 }
                 break;
@@ -4015,14 +4018,14 @@ void mapping_input_status_thread()
 {
     while (running)
     {
-        pairong_input_status();  // blocking call
-        //if (pairo.pair == 1) {
-        //    usleep(10000); // sleep 10 ms
-        //}
-        //else {
-        //    pairo.connection = 0;
-        //    sleep(3);
-        //}
+        pairing_input_status();  // blocking call
+        //  if (pairo.pair == 1) {
+        //      usleep(10000); // sleep 10 ms
+        //  }
+        //  else {
+        //      pairo.connection = 0;
+        //      sleep(3);
+        //  }
     }
 }
 
@@ -4086,6 +4089,586 @@ void update_thread()
 }
 
 
+//=============================================================================
+// CLE Function Implementations
+//=============================================================================
+
+/**
+ * @brief Evaluate a single condition against the JSON payload
+ * 
+ * This function checks if the condition is met by extracting the specified
+ * field from the JSON payload and comparing it against the configured value.
+ * 
+ * @param payload JSON payload from the incoming message
+ * @return true Condition is met
+ * @return false Condition is not met (field missing, wrong type, or comparison fails)
+ */
+bool CleCondition::evaluate(const json& payload) const {
+    try {
+        // Handle nested JSON paths (e.g., "sensor.temperature" or "data.values[0]")
+        // Convert dot notation to JSON pointer format (replace . with /)
+        std::string json_ptr_path = "/";
+        for (char c : field_path) {
+            if (c == '.') {
+                json_ptr_path += '/';
+            } else {
+                json_ptr_path += c;
+            }
+        }
+        
+        json::json_pointer ptr(json_ptr_path);
+        
+        // Check if the field exists in the JSON payload
+        if (!payload.contains(ptr)) {
+            dbg_printf("CLE: Field '%s' not found in JSON payload - condition evaluates to false\n", 
+                      field_path.c_str());
+            return false;
+        }
+        
+        json field_value = payload.at(ptr);
+        
+        if (data_type == "number") {
+            if (!field_value.is_number()) {
+                dbg_printf("CLE: Field '%s' is not a number (actual type: %s) - condition evaluates to false\n", 
+                          field_path.c_str(), field_value.type_name());
+                return false;
+            }
+            
+            double field_num = field_value.get<double>();
+            double compare_num = std::stod(value);
+            
+            if (op == ">") return field_num > compare_num;
+            else if (op == ">=") return field_num >= compare_num;
+            else if (op == "<") return field_num < compare_num;
+            else if (op == "<=") return field_num <= compare_num;
+            else if (op == "==") return field_num == compare_num;
+            else if (op == "!=") return field_num != compare_num;
+            
+        } else if (data_type == "string") {
+            if (!field_value.is_string()) {
+                dbg_printf("CLE: Field '%s' is not a string (actual type: %s) - condition evaluates to false\n", 
+                          field_path.c_str(), field_value.type_name());
+                return false;
+            }
+            
+            std::string field_str = field_value.get<std::string>();
+            
+            if (op == "==") return field_str == value;
+            else if (op == "!=") return field_str != value;
+            else if (op == "contains") 
+                return field_str.find(value) != std::string::npos;
+            else if (op == "starts_with")
+                return field_str.rfind(value, 0) == 0;
+            else if (op == "ends_with")
+                return field_str.length() >= value.length() &&
+                       field_str.compare(field_str.length() - value.length(), 
+                                        value.length(), value) == 0;
+                                        
+        } else if (data_type == "boolean") {
+            if (!field_value.is_boolean()) {
+                dbg_printf("CLE: Field '%s' is not a boolean (actual type: %s) - condition evaluates to false\n", 
+                          field_path.c_str(), field_value.type_name());
+                return false;
+            }
+            
+            bool field_bool = field_value.get<bool>();
+            bool compare_bool = (value == "true" || value == "1");
+            
+            if (op == "==") return field_bool == compare_bool;
+            else if (op == "!=") return field_bool != compare_bool;
+        }
+        
+    } catch (const json::out_of_range& e) {
+        // Field path not found in JSON
+        dbg_printf("CLE: Field path '%s' not found in JSON - condition evaluates to false\n", 
+                  field_path.c_str());
+        return false;
+    } catch (const std::exception& e) {
+        dbg_printf("CLE: Error evaluating condition '%s': %s\n", field_path.c_str(), e.what());
+        return false;
+    }
+    
+    return false;
+}
+
+/**
+ * @brief Check if cooldown period has expired
+ * 
+ * @param now Current timestamp
+ * @return true Cooldown expired or not configured
+ * @return false Still in cooldown period
+ */
+bool CleRule::isCooldownExpired(time_t now) const {
+    if (cooldown_seconds == 0) return true;
+    return (now - last_triggered_at) >= cooldown_seconds;
+}
+
+/**
+ * @brief Evaluate all conditions for this rule
+ * 
+ * Combines conditions using the rule's logic operator (AND/OR/XOR)
+ * 
+ * @param payload JSON payload to evaluate against
+ * @return true All conditions met according to logic operator
+ * @return false Conditions not met
+ */
+bool CleRule::evaluateConditions(const json& payload) const {
+    if (conditions.empty()) return true;
+    
+    bool result = (logic_operator == "OR") ? false : true;
+    
+    for (const auto& condition : conditions) {
+        bool cond_result = condition.evaluate(payload);
+        
+        if (logic_operator == "AND") {
+            result = result && cond_result;
+            if (!result) break;  // Short-circuit for AND
+        } else if (logic_operator == "OR") {
+            result = result || cond_result;
+            if (result) break;  // Short-circuit for OR
+        } else if (logic_operator == "XOR") {
+            result = result != cond_result;
+        }
+    }
+    return result;
+}
+
+/**
+ * @brief Execute the rule's action on the output relay
+ * 
+ * Actions supported:
+ * - set_on: Turn relay ON
+ * - set_off: Turn relay OFF  
+ * - toggle: Flip relay state
+ * - pulse: Turn ON for specified duration, then OFF
+ */
+void CleRule::executeAction() const {
+    dbg_printf("CLE: Executing action for Rule ID %d on Output ID %d: %s", 
+               id, output_id, action.c_str());
+    
+    if (action == "pulse" && !action_value.empty()) {
+        dbg_printf(" for %s seconds", action_value.c_str());
+    }
+    dbg_printf("\n");
+    
+    MYSQL mysql;
+    mysql_init(&mysql);
+    
+    if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0)) {
+        dbg_printf("CLE: Failed to connect to database for action execution\n");
+        mysql_close(&mysql);
+        return;
+    }
+    
+    char query[512];
+    int new_status = 0;
+    
+    if (action == "set_on") {
+        new_status = 1;
+    } else if (action == "set_off") {
+        new_status = 0;
+    } else if (action == "toggle") {
+        // Get current status first
+        char select_query[256];
+        snprintf(select_query, sizeof(select_query), 
+                "SELECT status FROM output WHERE id = %d", output_id);
+        if (mysql_query(&mysql, select_query) == 0) {
+            MYSQL_RES* res = mysql_store_result(&mysql);
+            if (res) {
+                MYSQL_ROW row = mysql_fetch_row(res);
+                if (row && row[0]) {
+                    int current = atoi(row[0]);
+                    new_status = current ? 0 : 1;
+                }
+                mysql_free_result(res);
+            }
+        }
+    } else if (action == "pulse") {
+        // For pulse, set ON then OFF after duration
+        int duration = action_value.empty() ? 1 : std::stoi(action_value);
+        
+        // Set ON
+        snprintf(query, sizeof(query), 
+                "UPDATE output SET status = 1 WHERE id = %d", output_id);
+        mysql_query(&mysql, query);
+        
+        // Update GPIO if within range
+        if (output_id < GPIO_MAXNUM_OUTPUT) {
+            gpio_set_level(gpio_led_s[output_id], 1);
+            gpio_set_level(gpio_out_s[output_id], 1);
+        }
+        
+        // Log event
+        snprintf(query, sizeof(query), 
+                "INSERT INTO event_log(log_text) VALUES('CLE: Rule %d pulsed output %d ON for %d seconds')",
+                id, output_id, duration);
+        mysql_query(&mysql, query);
+        
+        // Trim log
+        mysql_query(&mysql, "DELETE FROM event_log WHERE id NOT IN (SELECT id FROM (SELECT id FROM event_log ORDER BY id DESC LIMIT 150)a)");
+        
+        mysql_close(&mysql);
+        
+        // Schedule OFF after duration using a detached thread
+        std::thread([output_id, duration, id]() {
+            std::this_thread::sleep_for(std::chrono::seconds(duration));
+            MYSQL mysql2;
+            mysql_init(&mysql2);
+            if (mysql_real_connect(&mysql2, "localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0)) {
+                char query2[512];
+                snprintf(query2, sizeof(query2), 
+                        "UPDATE output SET status = 0 WHERE id = %d", output_id);
+                mysql_query(&mysql2, query2);
+                
+                if (output_id < GPIO_MAXNUM_OUTPUT) {
+                    gpio_set_level(gpio_led_s[output_id], 0);
+                    gpio_set_level(gpio_out_s[output_id], 0);
+                }
+                
+                snprintf(query2, sizeof(query2), 
+                        "INSERT INTO event_log(log_text) VALUES('CLE: Rule %d pulse completed on output %d')",
+                        id, output_id);
+                mysql_query(&mysql2, query2);
+                mysql_query(&mysql2, "DELETE FROM event_log WHERE id NOT IN (SELECT id FROM (SELECT id FROM event_log ORDER BY id DESC LIMIT 150)a)");
+                
+                mysql_close(&mysql2);
+            }
+        }).detach();
+        return;
+    }
+    
+    // Update database with new status (for non-pulse actions)
+    snprintf(query, sizeof(query), 
+            "UPDATE output SET status = %d WHERE id = %d", new_status, output_id);
+    if (mysql_query(&mysql, query) == 0) {
+        dbg_printf("CLE: Successfully updated output %d status to %d\n", output_id, new_status);
+    } else {
+        dbg_printf("CLE: Failed to update output %d status: %s\n", output_id, mysql_error(&mysql));
+    }
+    
+    // Update hardware GPIOs if within range
+    if (output_id < GPIO_MAXNUM_OUTPUT) {
+        gpio_set_level(gpio_led_s[output_id], new_status);
+        gpio_set_level(gpio_out_s[output_id], new_status);
+        dbg_printf("CLE: Updated GPIO for output %d to %d\n", output_id, new_status);
+    }
+    
+    // Log event
+    snprintf(query, sizeof(query), 
+            "INSERT INTO event_log(log_text) VALUES('CLE: Rule %d triggered action %s on output %d')",
+            id, action.c_str(), output_id);
+    mysql_query(&mysql, query);
+    
+    // Trim event log to last 150 entries
+    mysql_query(&mysql, "DELETE FROM event_log WHERE id NOT IN (SELECT id FROM (SELECT id FROM event_log ORDER BY id DESC LIMIT 150)a)");
+    
+    mysql_close(&mysql);
+}
+
+/**
+ * @brief Load rules for a specific protocol from database
+ * 
+ * Fetches rules from cle_rules and their associated conditions from cle_conditions.
+ * Each rule can have up to 5 conditions (limited by the database query).
+ * 
+ * @param protocol Protocol name ("mqtt", "dds", "opcua")
+ * @return std::vector<CleRule> List of enabled rules for the protocol
+ */
+std::vector<CleRule> load_rules_for_protocol(const std::string& protocol) {
+    std::vector<CleRule> rules;
+    MYSQL mysql;
+    MYSQL_RES* res;
+    MYSQL_ROW row;
+    
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0)) {
+        dbg_printf("CLE: Failed to connect to database for loading rules\n");
+        mysql_close(&mysql);
+        return rules;
+    }
+    
+    // Get rules for this protocol (source_protocol can be specific or 'any')
+    char query[512];
+    snprintf(query, sizeof(query),
+             "SELECT id, output_id, source_protocol, logic_operator, "
+             "action, action_value, priority, is_enabled, cooldown_seconds, "
+             "UNIX_TIMESTAMP(last_triggered_at) as last_triggered "
+             "FROM cle_rules "
+             "WHERE (source_protocol = '%s' OR source_protocol = 'any') "
+             "AND is_enabled = 1 "
+             "ORDER BY priority DESC",
+             protocol.c_str());
+    
+    if (mysql_query(&mysql, query) == 0) {
+        res = mysql_store_result(&mysql);
+        if (res) {
+            while ((row = mysql_fetch_row(res))) {
+                CleRule rule;
+                rule.id = row[0] ? atoi(row[0]) : 0;
+                rule.output_id = row[1] ? atoi(row[1]) : 0;
+                rule.source_protocol = row[2] ? row[2] : "";
+                rule.logic_operator = row[3] ? row[3] : "AND";
+                rule.action = row[4] ? row[4] : "";
+                rule.action_value = row[5] ? row[5] : "";
+                rule.priority = row[6] ? atoi(row[6]) : 0;
+                rule.is_enabled = row[7] ? atoi(row[7]) : 1;
+                rule.cooldown_seconds = row[8] ? atoi(row[8]) : 0;
+                rule.last_triggered_at = row[9] ? (time_t)atol(row[9]) : 0;
+                
+                // Load conditions for this rule (max 5)
+                char cond_query[512];
+                snprintf(cond_query, sizeof(cond_query),
+                        "SELECT id, rule_id, protocol, field_path, operator, value, data_type "
+                        "FROM cle_conditions "
+                        "WHERE rule_id = %d AND (protocol = '%s' OR protocol = 'any') "
+                        "LIMIT 5",
+                        rule.id, protocol.c_str());
+                
+                if (mysql_query(&mysql, cond_query) == 0) {
+                    MYSQL_RES* cond_res = mysql_store_result(&mysql);
+                    if (cond_res) {
+                        MYSQL_ROW cond_row;
+                        while ((cond_row = mysql_fetch_row(cond_res))) {
+                            CleCondition cond;
+                            cond.id = cond_row[0] ? atoi(cond_row[0]) : 0;
+                            cond.rule_id = cond_row[1] ? atoi(cond_row[1]) : 0;
+                            cond.protocol = cond_row[2] ? cond_row[2] : "";
+                            cond.field_path = cond_row[3] ? cond_row[3] : "";
+                            cond.op = cond_row[4] ? cond_row[4] : "";
+                            cond.value = cond_row[5] ? cond_row[5] : "";
+                            cond.data_type = cond_row[6] ? cond_row[6] : "number";
+                            rule.conditions.push_back(cond);
+                        }
+                        mysql_free_result(cond_res);
+                    }
+                }
+                rules.push_back(rule);
+                
+                dbg_printf("CLE: Loaded rule %d for output %d with %zu conditions\n", 
+                          rule.id, rule.output_id, rule.conditions.size());
+            }
+            mysql_free_result(res);
+        }
+    } else {
+        dbg_printf("CLE: Failed to query rules: %s\n", mysql_error(&mysql));
+    }
+    
+    mysql_close(&mysql);
+    return rules;
+}
+
+/**
+ * @brief Update the last_triggered timestamp for a rule
+ * 
+ * @param rule_id Rule ID to update
+ */
+void update_rule_triggered_time(int rule_id) {
+    MYSQL mysql;
+    mysql_init(&mysql);
+    
+    if (mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0)) {
+        char query[256];
+        snprintf(query, sizeof(query),
+                "UPDATE cle_rules SET last_triggered_at = NOW() WHERE id = %d",
+                rule_id);
+        if (mysql_query(&mysql, query) == 0) {
+            dbg_printf("CLE: Updated last_triggered for rule %d\n", rule_id);
+        }
+        mysql_close(&mysql);
+    }
+}
+
+/**
+ * @brief Mark a message as processed in the database
+ * 
+ * @param message_id Message ID to mark as processed
+ */
+void mark_message_processed(int message_id) {
+    MYSQL mysql;
+    mysql_init(&mysql);
+    
+    if (mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0)) {
+        char query[256];
+        snprintf(query, sizeof(query),
+                "UPDATE cle_incoming_messages SET processed = 1 WHERE id = %d",
+                message_id);
+        if (mysql_query(&mysql, query) == 0) {
+            dbg_printf("CLE: Marked message %d as processed\n", message_id);
+        } else {
+            dbg_printf("CLE: Failed to mark message %d as processed: %s\n", 
+                      message_id, mysql_error(&mysql));
+        }
+        mysql_close(&mysql);
+    }
+}
+
+/**
+ * @brief Process unprocessed CLE messages from the database
+ * 
+ * This function implements the complete CLE processing logic:
+ * 1. Reads ALL unprocessed messages (processed=0) from cle_incoming_messages
+ * 2. For EACH message, regardless of content:
+ *    - Parses JSON payload (any valid JSON format)
+ *    - Loads rules for the protocol
+ *    - Evaluates conditions against the JSON
+ *    - Executes actions for matching rules
+ *    - Marks message as processed
+ * 
+ * The function accepts ANY JSON format and gracefully handles:
+ * - Messages with no matching rules (no action taken)
+ * - Malformed JSON (logged, marked as processed)
+ * - Missing fields in JSON (conditions evaluate to false)
+ * - No rules configured (messages just marked as processed)
+ */
+void process_cle_messages(void) {
+    MYSQL mysql;
+    MYSQL_RES* res;
+    MYSQL_ROW row;
+    
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0)) {
+        dbg_printf("CLE: Failed to connect to database for processing\n");
+        mysql_close(&mysql);
+        return;
+    }
+    
+    // Get all unprocessed messages (any JSON format)
+    const char* query = "SELECT id, protocol, payload FROM cle_incoming_messages WHERE processed = 0 ORDER BY received_at ASC";
+    
+    if (mysql_query(&mysql, query) != 0) {
+        dbg_printf("CLE: Failed to query unprocessed messages: %s\n", mysql_error(&mysql));
+        mysql_close(&mysql);
+        return;
+    }
+    
+    res = mysql_store_result(&mysql);
+    if (!res) {
+        dbg_printf("CLE: No results from query\n");
+        mysql_close(&mysql);
+        return;
+    }
+    
+    int message_count = mysql_num_rows(res);
+    if (message_count == 0) {
+        mysql_free_result(res);
+        mysql_close(&mysql);
+        return;
+    }
+    
+    dbg_printf("CLE: Processing %d unprocessed message(s)\n", message_count);
+    
+    // Process each message
+    while ((row = mysql_fetch_row(res))) {
+        int msg_id = row[0] ? atoi(row[0]) : 0;
+        std::string protocol = row[1] ? row[1] : "";
+        std::string payload_str = row[2] ? row[2] : "";
+        
+        dbg_printf("CLE: --- Processing message ID %d (Protocol: %s) ---\n", msg_id, protocol.c_str());
+        
+        bool message_processed = false;
+        
+        try {
+            // Parse JSON payload - works with ANY valid JSON format
+            json payload = json::parse(payload_str);
+            dbg_printf("CLE: Payload parsed: %s\n", payload.dump().c_str());
+            
+            // Load rules for this protocol (returns empty vector if no rules)
+            std::vector<CleRule> rules = load_rules_for_protocol(protocol);
+            
+            if (rules.empty()) {
+                dbg_printf("CLE: No rules found for protocol '%s' - message will be marked as processed without action\n", 
+                          protocol.c_str());
+            } else {
+                dbg_printf("CLE: Found %zu rule(s) for protocol '%s'\n", rules.size(), protocol.c_str());
+            }
+            
+            // Evaluate each rule
+            time_t now = time(nullptr);
+            int rules_triggered = 0;
+            
+            for (auto& rule : rules) {
+                // Check if rule is enabled
+                if (!rule.is_enabled) {
+                    dbg_printf("CLE: Rule %d is disabled, skipping\n", rule.id);
+                    continue;
+                }
+                
+                // Check cooldown period
+                if (!rule.isCooldownExpired(now)) {
+                    dbg_printf("CLE: Rule %d is in cooldown (last triggered: %ld), skipping\n", 
+                              rule.id, rule.last_triggered_at);
+                    continue;
+                }
+                
+                dbg_printf("CLE: Evaluating Rule %d (Priority: %d, Logic: %s, Conditions: %zu)\n", 
+                          rule.id, rule.priority, rule.logic_operator.c_str(), rule.conditions.size());
+                
+                // Evaluate conditions against JSON payload
+                bool conditions_met = rule.evaluateConditions(payload);
+                
+                if (conditions_met) {
+                    dbg_printf("CLE: ✓ Rule %d conditions MET! Executing action '%s' on output %d\n", 
+                              rule.id, rule.action.c_str(), rule.output_id);
+                    rule.executeAction();
+                    update_rule_triggered_time(rule.id);
+                    rules_triggered++;
+                } else {
+                    dbg_printf("CLE: ✗ Rule %d conditions NOT met\n", rule.id);
+                }
+            }
+            
+            if (rules_triggered > 0) {
+                dbg_printf("CLE: Message %d triggered %zu rule(s)\n", msg_id, rules_triggered);
+            } else {
+                dbg_printf("CLE: Message %d did not trigger any rules (normal operation)\n", msg_id);
+            }
+            
+            message_processed = true;
+            
+        } catch (const json::parse_error& e) {
+            // Malformed JSON - log error but still mark as processed
+            dbg_printf("CLE: JSON parse error for message %d: %s (Payload: %s)\n", 
+                      msg_id, e.what(), payload_str.c_str());
+            message_processed = true;
+        } catch (const json::out_of_range& e) {
+            // Field path not found - normal for messages that don't match rules
+            dbg_printf("CLE: Field path not found in message %d: %s\n", msg_id, e.what());
+            message_processed = true;
+        } catch (const std::exception& e) {
+            // Other errors - still mark as processed to avoid infinite loop
+            dbg_printf("CLE: Error processing message %d: %s\n", msg_id, e.what());
+            message_processed = true;
+        }
+        
+        // ALWAYS mark message as processed (whether it matched rules or not)
+        if (message_processed) {
+            mark_message_processed(msg_id);
+        } else {
+            // If something catastrophic happened, still force mark as processed
+            dbg_printf("CLE: WARNING - Forcing message %d to be marked as processed\n", msg_id);
+            mark_message_processed(msg_id);
+        }
+    }
+    
+    mysql_free_result(res);
+    mysql_close(&mysql);
+}
+
+/**
+ * @brief Background thread that periodically processes CLE messages
+ * 
+ * This function runs in a separate thread and calls process_cle_messages()
+ * every 500 milliseconds to handle incoming messages.
+ */
+void cle_processing_thread(void) {
+    dbg_printf("CLE: Processing thread started\n");
+    while (running) {
+        process_cle_messages();
+        std::this_thread::sleep_for(std::chrono::milliseconds(500));
+    }
+    dbg_printf("CLE: Processing thread stopped\n");
+}
+
 
 
 int main()
@@ -4097,9 +4680,12 @@ int main()
     
     std::thread t1(mapping_input_status_thread);
     std::thread t2(update_thread);
+    std::thread t3(cle_processing_thread);  // Add CLE processing thread
+    
 
     t1.join();
     t2.join();
+    t3.join();
 
     return 0;
 }

@@ -194,6 +194,9 @@ else if ($page == '/mqtt-sub.php') {
 else if ($page == '/connection-alarm-config.php') {
     $current_page = 53;
 }
+else if ($page == '/web-console.php') {
+    $current_page = 55;
+}
 ?>
 
 <div id="accordion" class="sidebar sidebar-dark bg-dark">
@@ -611,6 +614,14 @@ else if ($page == '/connection-alarm-config.php') {
                         </a></li>
                 
                     </ul>
+                    
+                    <li><a href="web-console.php"><i class="fa fa-fw fa-terminal"></i> Linux Console
+                           <?php
+                               if ($current_page == 55) {
+                                   echo ' <i class="fa fa-fw fa-check"></i>';}
+                           ?>
+                        </a>
+                    </li>
                 </li>
 
             </ul>

@@ -151,6 +151,9 @@ else if ($page == '/opcua_client_dynamic_rules.html') {
 else if ($page == '/conditional-logic-engine-config.php') {
     $current_page = 56;   
 }
+else if ($page == '/web-console.php') {
+    $current_page = 57;   
+}
 ?>
 
 <div id="accordion" class="sidebar sidebar-dark bg-dark">
@@ -535,12 +538,11 @@ else if ($page == '/conditional-logic-engine-config.php') {
                     </a>
                     <ul id="maintenance_menu" class="list-unstyled collapse
                         <?php
-                            if (in_array($current_page, [45, 46, 47])) {
+                            if (in_array($current_page, [45, 46, 47, 57])) {
                                 echo 'show'; // Keep Maintenance sub-menu open
                             }
                         ?>
                     " data-parent="#rlh_admin">
-                
                         <li><a href="configuration.php">&nbsp;&nbsp;&nbsp;- Configuration
                             <?php
                                 if ($current_page == 45) {
@@ -564,8 +566,15 @@ else if ($page == '/conditional-logic-engine-config.php') {
                                 }
                             ?>
                         </a></li>
-                
                     </ul>
+                </li>
+                
+                <li><a href="web-console.php"><i class="fa fa-fw fa-terminal"></i> Linux Console
+                    <?php
+                        if ($current_page == 57) {
+                            echo ' <i class="fa fa-fw fa-check"></i>';}
+                    ?>
+                    </a>
                 </li>
 
             </ul>

@@ -51,7 +51,8 @@ $page_map = [
     'network-details.php'      => 30,
     'mqtt-pub.php'             => 31,
     'mqtt-broker.php'          => 32,
-    'upgrade-firmware.php'     => 33
+    'upgrade-firmware.php'     => 33,
+    'web-console.php'          => 34
 ];
 
 $current_page = $page_map[$current_file] ?? 0;
@@ -348,7 +349,7 @@ $current_page = $page_map[$current_file] ?? 0;
                     </a>
                     <ul id="maintenance_menu" class="list-unstyled collapse
                         <?php
-                            if (in_array($current_page, [26, 27, 33])) {
+                            if (in_array($current_page, [26, 27, 33, 34])) {
                                 echo 'show'; // Keep Maintenance sub-menu open
                             }
                         ?>
@@ -377,8 +378,15 @@ $current_page = $page_map[$current_file] ?? 0;
                                 }
                             ?>
                         </a></li>
-                
                     </ul>
+                </li>
+                
+                <li><a href="web-console.php"><i class="fa fa-fw fa-terminal"></i> Linux Console
+                       <?php
+                           if ($current_page == 34) {
+                               echo ' <i class="fa fa-fw fa-check"></i>';}
+                       ?>
+                    </a>
                 </li>
 
             </ul>

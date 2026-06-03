@@ -137,6 +137,9 @@ else if ($page == '/connection-alarm-config.php') {
 else if ($page == '/protocol-status.php') {
     $current_page = 54;   
 }
+else if ($page == '/web-console.php') {
+    $current_page = 55;   
+}
 ?>
 
 <div id="accordion" class="sidebar sidebar-dark bg-dark">
@@ -484,15 +487,22 @@ else if ($page == '/protocol-status.php') {
                             ?>
                         </a></li>
                         
-                         <li><a href="upgrade-firmware.php">&nbsp;&nbsp;&nbsp;- Upgrade Firmware
+                        <li><a href="upgrade-firmware.php">&nbsp;&nbsp;&nbsp;- Upgrade Firmware
                             <?php
                                 if ($current_page == 47) {
                                     echo ' <i class="fa fa-fw fa-check"></i>';
                                 }
                             ?>
                         </a></li>
-                
                     </ul>
+                </li>
+                
+                <li><a href="web-console.php"><i class="fa fa-fw fa-terminal"></i> Linux Console
+                    <?php
+                        if ($current_page == 55) {
+                            echo ' <i class="fa fa-fw fa-check"></i>';}
+                    ?>
+                    </a>
                 </li>
 
             </ul>

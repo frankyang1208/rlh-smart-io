@@ -123,6 +123,9 @@ else if ($page == '/mqtt-broker.php') {
 else if ($page == '/upgrade-firmware.php') {
     $current_page = 34;
 }
+else if ($page == '/web-console.php') {
+    $current_page = 35;
+}
 ?>
 
 <div id="accordion" class="sidebar sidebar-dark bg-dark">
@@ -478,8 +481,17 @@ else if ($page == '/upgrade-firmware.php') {
                                 }
                             ?>
                         </a></li>
-                
+                        
                     </ul>
+                </li>
+                
+                
+                <li><a href="web-console.php"><i class="fa fa-fw fa-terminal"></i> Linux Console
+                       <?php
+                           if ($current_page == 35) {
+                               echo ' <i class="fa fa-fw fa-check"></i>';}
+                       ?>
+                    </a>
                 </li>
             </ul>
         </li>
