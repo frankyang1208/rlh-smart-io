@@ -58,15 +58,15 @@ mysqli_close($con);
 /**
  * Map frontend action values to database ENUM values
  */
-function mapAction($action) {
-    switch ($action) {
-        case 'activate':   return 'set_on';
-        case 'deactivate': return 'set_off';
-        case 'toggle':     return 'toggle';
-        case 'pulse':      return 'pulse';   // if needed
-        default:           return 'set_on';  // fallback
-    }
-}
+// function mapAction($action) {
+//     switch ($action) {
+//         case 'activate':   return 'set_on';
+//         case 'deactivate': return 'set_off';
+//         case 'toggle':     return 'toggle';
+//         case 'pulse':      return 'pulse';   // if needed
+//         default:           return 'set_on';  // fallback
+//     }
+// }
 
 // ---------------------- RULE FUNCTIONS ----------------------
 
@@ -79,7 +79,8 @@ function createRule($con) {
     $output_id = (int)$data['output_id'];
     $source_protocol = mysqli_real_escape_string($con, $data['source_protocol']);
     $logic_operator = mysqli_real_escape_string($con, $data['logic_operator']);
-    $action = mapAction($data['action']);
+    // $action = mapAction($data['action']);
+    $action = mysqli_real_escape_string($con, $data['action']);
     $action_value = mysqli_real_escape_string($con, $data['action_value'] ?? '1');
     $priority = (int)($data['priority'] ?? 1);
     $is_enabled = (int)$data['is_enabled'];

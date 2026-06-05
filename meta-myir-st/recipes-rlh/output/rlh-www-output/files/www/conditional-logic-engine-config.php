@@ -450,6 +450,31 @@ require '_assets/includes/head-include.php';
         opacity: 0.6;
         cursor: not-allowed;
     }
+    
+    /* Style for action value input */
+    .action-value-group {
+        margin-top: 10px;
+        margin-bottom: 15px;
+        padding: 12px;
+        background: #f8fafc;
+        border-radius: 8px;
+        border-left: 3px solid #4c9f70;
+    }
+    
+    .help-text {
+        font-size: 0.75rem;
+        color: #6c7e94;
+        margin-top: 4px;
+    }
+    
+    .badge-info {
+        background-color: #5c7a8c;
+        color: white;
+        padding: 2px 6px;
+        border-radius: 4px;
+        font-size: 10px;
+        margin-left: 6px;
+    }
 </style>
 </head>
 <body class="bg-light">
@@ -566,10 +591,23 @@ require '_assets/includes/head-include.php';
                                 <option value="activate">Activate Relay</option>
                                 <option value="deactivate">Deactivate Relay</option>
                                 <option value="toggle">Toggle Relay</option>
+                                <option value="pulse_on">Pulse On</option>
+                                <option value="pulse_off">Pulse Off</option>
                             </select>
                         </div>
                     </div>
                 </div>
+                
+                <!-- Action Value Input - Context sensitive -->
+                <div class="form-group action-value-group">
+                    <label><strong id="actionValueLabel">Action Value (seconds)</strong> <small class="text-muted" id="actionValueUnit">- Time value</small></label>
+                    <input type="number" id="rule_action_value" class="form-control" placeholder="Enter value in seconds" step="0.1" min="0">
+                    <div class="help-text">
+                        <i class="fas fa-info-circle"></i> 
+                        <span id="actionValueHelpText">Specify the time value in seconds</span>
+                    </div>
+                </div>
+                
                 <div class="form-group">
                     <label><strong>Status</strong></label>
                     <select id="rule_is_enabled" class="form-control">
@@ -601,6 +639,65 @@ let incomingMessages = [];
 let conditionsList = [];
 const MAX_CONDITIONS = 5;
 const MAX_RULES_PER_RELAY = 5;
+
+// Update UI based on selected action
+document.addEventListener('DOMContentLoaded', function() {
+    const actionSelect = document.getElementById('rule_action');
+    const actionValueLabel = document.getElementById('actionValueLabel');
+    const actionValueUnit = document.getElementById('actionValueUnit');
+    const helpTextSpan = document.getElementById('actionValueHelpText');
+    const actionValueInput = document.getElementById('rule_action_value');
+    
+    if (actionSelect) {
+        // Set initial help text
+        updateActionUI(actionSelect.value, actionValueLabel, actionValueUnit, helpTextSpan, actionValueInput);
+        
+        // Update UI when action changes
+        actionSelect.addEventListener('change', function() {
+            updateActionUI(this.value, actionValueLabel, actionValueUnit, helpTextSpan, actionValueInput);
+        });
+    }
+});
+
+function updateActionUI(action, labelEl, unitEl, helpEl, inputEl) {
+    switch(action) {
+        case 'activate':
+            labelEl.innerHTML = 'Delay before Activate (seconds)';
+            unitEl.innerHTML = '- Wait time';
+            helpEl.innerHTML = 'Wait this many seconds BEFORE activating the relay. Use 0 for immediate activation.';
+            if (inputEl) inputEl.placeholder = 'e.g., 5 (wait 5 seconds then activate)';
+            break;
+        case 'deactivate':
+            labelEl.innerHTML = 'Delay before Deactivate (seconds)';
+            unitEl.innerHTML = '- Wait time';
+            helpEl.innerHTML = 'Wait this many seconds BEFORE deactivating the relay. Use 0 for immediate deactivation.';
+            if (inputEl) inputEl.placeholder = 'e.g., 5 (wait 5 seconds then deactivate)';
+            break;
+        case 'toggle':
+            labelEl.innerHTML = 'Delay before Toggle (seconds)';
+            unitEl.innerHTML = '- Wait time';
+            helpEl.innerHTML = 'Wait this many seconds BEFORE toggling the relay. Use 0 for immediate toggle.';
+            if (inputEl) inputEl.placeholder = 'e.g., 5 (wait 5 seconds then toggle)';
+            break;
+        case 'pulse_on':
+            labelEl.innerHTML = 'Pulse Duration (seconds)';
+            unitEl.innerHTML = '- Pulse length';
+            helpEl.innerHTML = 'Duration of the ON pulse. The relay will turn ON for this many seconds, then OFF automatically.';
+            if (inputEl) inputEl.placeholder = 'e.g., 3 (turn ON for 3 seconds)';
+            break;
+        case 'pulse_off':
+            labelEl.innerHTML = 'Pulse Duration (seconds)';
+            unitEl.innerHTML = '- Pulse length';
+            helpEl.innerHTML = 'Duration of the OFF pulse. The relay will turn OFF for this many seconds, then ON automatically.';
+            if (inputEl) inputEl.placeholder = 'e.g., 3 (turn OFF for 3 seconds)';
+            break;
+        default:
+            labelEl.innerHTML = 'Action Value (seconds)';
+            unitEl.innerHTML = '- Time value';
+            helpEl.innerHTML = 'Specify the time value in seconds for this action.';
+            if (inputEl) inputEl.placeholder = 'Enter value in seconds';
+    }
+}
 
 async function loadRules() {
     try {
@@ -647,12 +744,43 @@ function renderRules(outputs) {
                     });
                 }
                 const enabledBadge = rule.is_enabled ? '<span class="status-badge status-enabled">Enabled</span>' : '<span class="status-badge status-disabled">Disabled</span>';
+                
+                // Format action display with appropriate description
+                let actionDisplay = '';
+                let actionValueDisplay = '';
+                
+                switch(rule.action) {
+                    case 'activate':
+                        actionDisplay = 'Activate Relay';
+                        actionValueDisplay = rule.action_value == 0 ? ' (Immediate)' : ` (After ${rule.action_value}s delay)`;
+                        break;
+                    case 'deactivate':
+                        actionDisplay = 'Deactivate Relay';
+                        actionValueDisplay = rule.action_value == 0 ? ' (Immediate)' : ` (After ${rule.action_value}s delay)`;
+                        break;
+                    case 'toggle':
+                        actionDisplay = 'Toggle Relay';
+                        actionValueDisplay = rule.action_value == 0 ? ' (Immediate)' : ` (After ${rule.action_value}s delay)`;
+                        break;
+                    case 'pulse_on':
+                        actionDisplay = 'Pulse On';
+                        actionValueDisplay = ` (Duration: ${rule.action_value}s)`;
+                        break;
+                    case 'pulse_off':
+                        actionDisplay = 'Pulse Off';
+                        actionValueDisplay = ` (Duration: ${rule.action_value}s)`;
+                        break;
+                    default:
+                        actionDisplay = rule.action;
+                        actionValueDisplay = rule.action_value ? ` (${rule.action_value}s)` : '';
+                }
+                
                 rulesHtml += `<div class="rule-card ${rule.is_enabled ? 'enabled' : 'disabled'}">
                     <div class="rule-header"><div class="rule-name"><strong><i class="fas fa-gavel"></i> Rule #${rule.rule_id}</strong> ${enabledBadge}<span class="protocol-badge"><i class="fas fa-exchange-alt"></i> ${rule.source_protocol.toUpperCase()}</span></div>
                     <div class="rule-actions-buttons"><button class="btn btn-secondary btn-sm" onclick="toggleRuleStatus(${rule.rule_id}, ${rule.is_enabled ? 0 : 1})"><i class="fas ${rule.is_enabled ? 'fa-pause' : 'fa-play'}"></i> ${rule.is_enabled ? 'Disable' : 'Enable'}</button>
                     <button class="btn btn-info btn-sm" onclick="editRule(${rule.rule_id})"><i class="fas fa-edit"></i> Edit</button>
                     <button class="btn btn-danger btn-sm" onclick="deleteRule(${rule.rule_id})"><i class="fas fa-trash"></i> Delete</button></div></div>
-                    <div><span class="rule-action">Action: <strong>${escapeHtml(rule.action)} Relay ${escapeHtml(rule.action_value)}</strong></span></div>
+                    <div><span class="rule-action">Action: <strong>${actionDisplay}${actionValueDisplay}</strong></span></div>
                     <div class="rule-conditions"><strong>📥 Conditions (${escapeHtml(rule.logic_operator)})</strong><div style="margin-top:8px;">${conditionsHtml}</div></div>
                 </div>`;
             });
@@ -679,9 +807,19 @@ function openAddRuleModal(relayId) {
     document.getElementById('rule_logic_operator').value = 'AND';
     document.getElementById('rule_action').value = 'activate';
     document.getElementById('rule_is_enabled').value = '1';
+    document.getElementById('rule_action_value').value = '0';
     conditionsList = [];
     renderConditionsEditor();
     document.getElementById('ruleModalTitle').innerHTML = 'Add New Rule';
+    
+    // Update UI for default action
+    const actionSelect = document.getElementById('rule_action');
+    const actionValueLabel = document.getElementById('actionValueLabel');
+    const actionValueUnit = document.getElementById('actionValueUnit');
+    const helpTextSpan = document.getElementById('actionValueHelpText');
+    const actionValueInput = document.getElementById('rule_action_value');
+    updateActionUI(actionSelect.value, actionValueLabel, actionValueUnit, helpTextSpan, actionValueInput);
+    
     $('#ruleModal').modal('show');
 }
 
@@ -697,6 +835,18 @@ async function editRule(ruleId) {
         document.getElementById('rule_logic_operator').value = rule.logic_operator;
         document.getElementById('rule_action').value = rule.action;
         document.getElementById('rule_is_enabled').value = rule.is_enabled;
+        
+        // Set action value (default to 0 if not set)
+        document.getElementById('rule_action_value').value = rule.action_value || 0;
+        
+        // Update UI for the current action
+        const actionSelect = document.getElementById('rule_action');
+        const actionValueLabel = document.getElementById('actionValueLabel');
+        const actionValueUnit = document.getElementById('actionValueUnit');
+        const helpTextSpan = document.getElementById('actionValueHelpText');
+        const actionValueInput = document.getElementById('rule_action_value');
+        updateActionUI(actionSelect.value, actionValueLabel, actionValueUnit, helpTextSpan, actionValueInput);
+        
         conditionsList = rule.conditions || [];
         renderConditionsEditor();
         document.getElementById('ruleModalTitle').innerHTML = 'Edit Rule';
@@ -706,20 +856,40 @@ async function editRule(ruleId) {
 
 async function saveRule() {
     const ruleId = document.getElementById('edit_rule_id').value;
+    const action = document.getElementById('rule_action').value;
+    let actionValue = document.getElementById('rule_action_value').value;
+    
+    // Validate action value
+    if (actionValue === '' || actionValue === null) {
+        actionValue = 0;
+    }
+    
+    // For pulse actions, ensure value is > 0 (duration must be positive)
+    if ((action === 'pulse_on' || action === 'pulse_off') && (parseFloat(actionValue) <= 0)) {
+        showErrorMessage('For Pulse actions, the duration must be greater than 0 seconds');
+        return;
+    }
+    
+    // For delay actions, value can be 0 or positive
+    if ((action === 'activate' || action === 'deactivate' || action === 'toggle') && (parseFloat(actionValue) < 0)) {
+        showErrorMessage('Delay value cannot be negative');
+        return;
+    }
+    
     const data = {
         output_id: parseInt(document.getElementById('rule_output_id').value),
         source_protocol: document.getElementById('rule_source_protocol').value,
         logic_operator: document.getElementById('rule_logic_operator').value,
-        action: document.getElementById('rule_action').value,
-        action_value: '1',
+        action: action,
+        action_value: parseFloat(actionValue),
         priority: 1,
         is_enabled: parseInt(document.getElementById('rule_is_enabled').value),
         cooldown_seconds: 0
     };
     if (ruleId != 0) data.rule_id = parseInt(ruleId);
     try {
-        const action = (ruleId == 0) ? 'create_rule' : 'update_rule';
-        const response = await fetch(`rule-crud-api.php?action=${action}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+        const action_type = (ruleId == 0) ? 'create_rule' : 'update_rule';
+        const response = await fetch(`rule-crud-api.php?action=${action_type}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
         const result = await response.json();
         if (!result.success) { showErrorMessage(result.error || 'Failed to save rule'); return; }
         if (ruleId != 0) {
@@ -799,6 +969,8 @@ function renderConditionsEditor() {
                         <option value=">=" ${condition.operator === '>=' ? 'selected' : ''}>>= (greater/equal)</option>
                         <option value="<=" ${condition.operator === '<=' ? 'selected' : ''}><= (less/equal)</option>
                         <option value="contains" ${condition.operator === 'contains' ? 'selected' : ''}>contains</option>
+                        <option value="starts_with" ${condition.operator === 'starts_with' ? 'selected' : ''}>starts with</option>
+                        <option value="ends_with" ${condition.operator === 'ends_with' ? 'selected' : ''}>ends with</option>
                     </select>
                 </div>
                 <div class="condition-field">
