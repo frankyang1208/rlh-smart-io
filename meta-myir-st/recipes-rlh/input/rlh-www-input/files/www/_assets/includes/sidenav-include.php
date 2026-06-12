@@ -140,6 +140,9 @@ else if ($page == '/protocol-status.php') {
 else if ($page == '/web-console.php') {
     $current_page = 55;   
 }
+else if ($page == '/opcua-configuration.php') {
+    $current_page = 56;   
+}
 ?>
 
 <div id="accordion" class="sidebar sidebar-dark bg-dark">
@@ -201,7 +204,7 @@ else if ($page == '/web-console.php') {
                     <a href="#mapping_config" data-toggle="collapse">
                         <i class="fa fa-fw fa-link"></i> Mapping Protocols
                     </a>
-                    <ul id="mapping_config" class="list-unstyled collapse <?php echo (in_array($current_page, [25, 50, 51])) ? 'show' : ''; ?>" style="padding-left: 20px;">
+                    <ul id="mapping_config" class="list-unstyled collapse <?php echo (in_array($current_page, [25, 50, 51, 56])) ? 'show' : ''; ?>" style="padding-left: 20px;">
                         <li>
                             <a href="tunnel-system-pairing.php">
                                 <i class="fa fa-fw fa-network-wired"></i> TCP/TLS Tunnel
@@ -222,6 +225,14 @@ else if ($page == '/web-console.php') {
                             <a href="dds-config.php">
                                 <i class="fa fa-fw fa-share-alt"></i> DDS Pub
                                 <?php if ($current_page == 50): ?>
+                                    <i class="fa fa-fw fa-check"></i>
+                                <?php endif; ?>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="opcua-configuration.php">
+                                <i class="fa fa-fw fa-share-alt"></i> OPCUA Server
+                                <?php if ($current_page == 56): ?>
                                     <i class="fa fa-fw fa-check"></i>
                                 <?php endif; ?>
                             </a>
@@ -465,7 +476,7 @@ else if ($page == '/web-console.php') {
                     </a>
                     <ul id="maintenance_menu" class="list-unstyled collapse
                         <?php
-                            if (in_array($current_page, [45, 46, 47])) {
+                            if (in_array($current_page, [45, 46, 47, 55])) {
                                 echo 'show'; // Keep Maintenance sub-menu open
                             }
                         ?>
@@ -494,15 +505,16 @@ else if ($page == '/web-console.php') {
                                 }
                             ?>
                         </a></li>
-                    </ul>
-                </li>
+                        
+                        <li><a href="web-console.php">&nbsp;&nbsp;&nbsp;- Linux Console
+                            <?php
+                                if ($current_page == 55) {
+                                    echo ' <i class="fa fa-fw fa-check"></i>';
+                                }
+                            ?>
+                        </a></li>
                 
-                <li><a href="web-console.php"><i class="fa fa-fw fa-terminal"></i> Linux Console
-                    <?php
-                        if ($current_page == 55) {
-                            echo ' <i class="fa fa-fw fa-check"></i>';}
-                    ?>
-                    </a>
+                    </ul>
                 </li>
 
             </ul>

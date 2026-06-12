@@ -768,4 +768,9 @@ if (!isset($_SESSION['console_cwd'])) {
         console.log('Type "help" to see allowed commands');
     </script>
     
+    
+    
+
+<?php $con->close(); ?>
+
 <?php require '_assets/includes/foot-include.php'; ?>
