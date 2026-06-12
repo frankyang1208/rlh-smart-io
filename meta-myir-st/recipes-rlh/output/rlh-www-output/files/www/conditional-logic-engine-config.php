@@ -263,6 +263,7 @@ require '_assets/includes/head-include.php';
     .protocol-mqtt { background: #e3f2fd; color: #1565c0; }
     .protocol-dds { background: #f3e5f5; color: #6a1b9a; }
     .protocol-opcua { background: #fff3e0; color: #e65100; }
+    .protocol-rest-api { background: #e8f5e9; color: #2e7d32; }
     .message-time {
         font-size: 10px;
         color: #7a8aa0;
@@ -440,6 +441,14 @@ require '_assets/includes/head-include.php';
     .condition-delete button {
         margin-top: 20px;
     }
+    
+    /* Disabled select styling */
+    select.condition-protocol:disabled {
+        background-color: #f0f3f8;
+        cursor: not-allowed;
+        opacity: 0.7;
+    }
+    
     @media (max-width: 768px) {
         .condition-field { min-width: 100%; }
         .condition-delete { width: 100%; justify-content: flex-end; }
@@ -487,13 +496,14 @@ require '_assets/includes/head-include.php';
     <div class="content p-4">
         <div class="container-fluid">
             <h2 class="mb-3" style="font-weight: 500; color: #1e2f3e;">Conditional Logic Engine (CLE)</h2>
-            <p class="mb-3 text-muted" style="color: #6c7e94 !important;">Multi-Protocol Rules Engine supporting MQTT, DDS, and OPC-UA Publishers</p>
+            <p class="mb-3 text-muted" style="color: #6c7e94 !important;">Multi-Protocol Rules Engine supporting MQTT, DDS, OPC-UA, and REST-API Publishers</p>
             
             <div class="protocol-tabs">
                 <div class="protocol-tab active" data-protocol="all"><i class="fas fa-globe"></i> All Protocols</div>
                 <div class="protocol-tab" data-protocol="mqtt"><i class="fas fa-share-alt"></i> MQTT</div>
                 <div class="protocol-tab" data-protocol="dds"><i class="fas fa-project-diagram"></i> DDS</div>
                 <div class="protocol-tab" data-protocol="opcua"><i class="fas fa-industry"></i> OPC-UA</div>
+                <div class="protocol-tab" data-protocol="rest-api"><i class="fas fa-code"></i> REST-API</div>
             </div>
             
             <div id="success_message" class="success_message"><p>✅ Operation completed successfully!</p></div>
@@ -506,7 +516,7 @@ require '_assets/includes/head-include.php';
                     </h5>
                 </div>
                 <div class="card-body">
-                    <div class="info-message"><strong>📡 Real-time Data:</strong> Below are the latest messages received from MQTT, DDS, and OPC-UA publishers.</div>
+                    <div class="info-message"><strong>📡 Real-time Data:</strong> Below are the latest messages received from MQTT, DDS, OPC-UA, and REST-API publishers.</div>
                     <div id="incomingMessagesContainer" class="messages-container"><div class="text-center text-muted py-4"><i class="fas fa-spinner fa-spin"></i> Loading messages...</div></div>
                 </div>
             </div>
@@ -526,8 +536,9 @@ require '_assets/includes/head-include.php';
                         <strong>📌 Structure:</strong><br>
                         • <strong>Relay 1-8</strong> can have multiple Rules (max <strong>5 rules per relay</strong>)<br>
                         • <strong>Each Rule</strong> can have multiple Conditions (max <strong>5 conditions per rule</strong>) combined with AND/OR/XOR logic<br>
-                        • <strong>Each Condition</strong> can use data from MQTT, DDS, or OPC-UA publishers<br>
-                        • All rules run independently when messages arrive from any protocol
+                        • <strong>Each Condition</strong> automatically uses the same protocol as the Rule<br>
+                        • Each rule is tied to a specific protocol (MQTT, DDS, OPC-UA, or REST-API)<br>
+                        • Rules only trigger when a message arrives from their assigned protocol
                     </div>
                     <div id="rulesContainer"></div>
                 </div>
@@ -565,10 +576,10 @@ require '_assets/includes/head-include.php';
                         <div class="form-group">
                             <label><strong>Source Protocol</strong></label>
                             <select id="rule_source_protocol" class="form-control">
-                                <option value="any">Any Protocol</option>
                                 <option value="mqtt">MQTT Only</option>
                                 <option value="dds">DDS Only</option>
                                 <option value="opcua">OPC-UA Only</option>
+                                <option value="rest-api">REST-API Only</option>
                             </select>
                         </div>
                     </div>
@@ -657,6 +668,14 @@ document.addEventListener('DOMContentLoaded', function() {
             updateActionUI(this.value, actionValueLabel, actionValueUnit, helpTextSpan, actionValueInput);
         });
     }
+    
+    // Source protocol change handler to sync condition protocols
+    const sourceProtocolSelect = document.getElementById('rule_source_protocol');
+    if (sourceProtocolSelect) {
+        sourceProtocolSelect.addEventListener('change', function() {
+            syncConditionProtocols();
+        });
+    }
 });
 
 function updateActionUI(action, labelEl, unitEl, helpEl, inputEl) {
@@ -699,6 +718,25 @@ function updateActionUI(action, labelEl, unitEl, helpEl, inputEl) {
     }
 }
 
+// Sync condition protocols with source protocol (always locked now)
+function syncConditionProtocols() {
+    const sourceProtocol = document.getElementById('rule_source_protocol').value;
+    
+    // Get all condition protocol dropdowns
+    const protocolSelects = document.querySelectorAll('.condition-protocol');
+    
+    // Set all condition protocols to match source protocol and disable them
+    protocolSelects.forEach(select => {
+        select.value = sourceProtocol;
+        select.disabled = true;
+        // Update the conditionsList to match
+        const index = select.id.replace('condition-protocol-', '');
+        if (conditionsList[index]) {
+            conditionsList[index].protocol = sourceProtocol;
+        }
+    });
+}
+
 async function loadRules() {
     try {
         let url = 'fetch-rules-api.php';
@@ -739,7 +777,9 @@ function renderRules(outputs) {
                     conditionsHtml = `<div class="text-muted text-center py-2">No conditions (rule always triggers)</div>`;
                 } else {
                     rule.conditions.forEach((condition, idx) => {
-                        conditionsHtml += `<div class="condition-item"><div class="condition-content"><span class="badge badge-primary">${escapeHtml(condition.protocol.toUpperCase())}</span> <strong>${escapeHtml(condition.field_path)}</strong> <span>${escapeHtml(condition.operator)}</span> <code>${escapeHtml(condition.value)}</code> <small>(${escapeHtml(condition.data_type)})</small></div></div>`;
+                        let protocolDisplay = condition.protocol;
+                        if (protocolDisplay === 'rest-api') protocolDisplay = 'REST-API';
+                        conditionsHtml += `<div class="condition-item"><div class="condition-content"><span class="badge badge-primary">${escapeHtml(protocolDisplay.toUpperCase())}</span> <strong>${escapeHtml(condition.field_path)}</strong> <span>${escapeHtml(condition.operator)}</span> <code>${escapeHtml(condition.value)}</code> <small>(${escapeHtml(condition.data_type)})</small></div></div>`;
                         if (idx < rule.conditions.length - 1) conditionsHtml += `<div class="logic-separator">${escapeHtml(rule.logic_operator)}</div>`;
                     });
                 }
@@ -775,8 +815,11 @@ function renderRules(outputs) {
                         actionValueDisplay = rule.action_value ? ` (${rule.action_value}s)` : '';
                 }
                 
+                let sourceProtocolDisplay = rule.source_protocol;
+                if (sourceProtocolDisplay === 'rest-api') sourceProtocolDisplay = 'REST-API';
+                
                 rulesHtml += `<div class="rule-card ${rule.is_enabled ? 'enabled' : 'disabled'}">
-                    <div class="rule-header"><div class="rule-name"><strong><i class="fas fa-gavel"></i> Rule #${rule.rule_id}</strong> ${enabledBadge}<span class="protocol-badge"><i class="fas fa-exchange-alt"></i> ${rule.source_protocol.toUpperCase()}</span></div>
+                    <div class="rule-header"><div class="rule-name"><strong><i class="fas fa-gavel"></i> Rule #${rule.rule_id}</strong> ${enabledBadge}<span class="protocol-badge"><i class="fas fa-exchange-alt"></i> ${escapeHtml(sourceProtocolDisplay)}</span></div>
                     <div class="rule-actions-buttons"><button class="btn btn-secondary btn-sm" onclick="toggleRuleStatus(${rule.rule_id}, ${rule.is_enabled ? 0 : 1})"><i class="fas ${rule.is_enabled ? 'fa-pause' : 'fa-play'}"></i> ${rule.is_enabled ? 'Disable' : 'Enable'}</button>
                     <button class="btn btn-info btn-sm" onclick="editRule(${rule.rule_id})"><i class="fas fa-edit"></i> Edit</button>
                     <button class="btn btn-danger btn-sm" onclick="deleteRule(${rule.rule_id})"><i class="fas fa-trash"></i> Delete</button></div></div>
@@ -803,7 +846,7 @@ function openAddRuleModal(relayId) {
     }
     document.getElementById('edit_rule_id').value = '0';
     document.getElementById('rule_output_id').value = relayId;
-    document.getElementById('rule_source_protocol').value = 'any';
+    document.getElementById('rule_source_protocol').value = 'mqtt'; // Default to MQTT
     document.getElementById('rule_logic_operator').value = 'AND';
     document.getElementById('rule_action').value = 'activate';
     document.getElementById('rule_is_enabled').value = '1';
@@ -811,6 +854,9 @@ function openAddRuleModal(relayId) {
     conditionsList = [];
     renderConditionsEditor();
     document.getElementById('ruleModalTitle').innerHTML = 'Add New Rule';
+    
+    // Sync condition protocols after setting source protocol
+    syncConditionProtocols();
     
     // Update UI for default action
     const actionSelect = document.getElementById('rule_action');
@@ -849,6 +895,10 @@ async function editRule(ruleId) {
         
         conditionsList = rule.conditions || [];
         renderConditionsEditor();
+        
+        // Sync condition protocols after loading conditions
+        syncConditionProtocols();
+        
         document.getElementById('ruleModalTitle').innerHTML = 'Edit Rule';
         $('#ruleModal').modal('show');
     } catch(err) { showErrorMessage('Error loading rule data'); }
@@ -933,7 +983,7 @@ async function toggleRuleStatus(ruleId, enabled) {
     } catch(err) { showErrorMessage('Error toggling rule'); }
 }
 
-// CONDITION EDITOR FUNCTIONS (flexbox version - working)
+// CONDITION EDITOR FUNCTIONS
 function renderConditionsEditor() {
     const container = document.getElementById('conditionsEditorContainer');
     if (!container) return;
@@ -942,17 +992,27 @@ function renderConditionsEditor() {
         updateConditionCounter();
         return;
     }
+    
+    const sourceProtocol = document.getElementById('rule_source_protocol').value;
+    
     let html = '';
     conditionsList.forEach((condition, index) => {
+        // Force condition protocol to match source protocol
+        if (condition.protocol !== sourceProtocol) {
+            condition.protocol = sourceProtocol;
+            conditionsList[index].protocol = sourceProtocol;
+        }
+        
         html += `
         <div class="condition-row" id="condition-row-${index}">
             <div class="condition-fields">
                 <div class="condition-field">
                     <label>Protocol</label>
-                    <select class="form-control condition-protocol" id="condition-protocol-${index}">
-                        <option value="mqtt" ${condition.protocol === 'mqtt' ? 'selected' : ''}>MQTT</option>
-                        <option value="dds" ${condition.protocol === 'dds' ? 'selected' : ''}>DDS</option>
-                        <option value="opcua" ${condition.protocol === 'opcua' ? 'selected' : ''}>OPC-UA</option>
+                    <select class="form-control condition-protocol" id="condition-protocol-${index}" disabled>
+                        <option value="mqtt" ${sourceProtocol === 'mqtt' ? 'selected' : ''}>MQTT</option>
+                        <option value="dds" ${sourceProtocol === 'dds' ? 'selected' : ''}>DDS</option>
+                        <option value="opcua" ${sourceProtocol === 'opcua' ? 'selected' : ''}>OPC-UA</option>
+                        <option value="rest-api" ${sourceProtocol === 'rest-api' ? 'selected' : ''}>REST-API</option>
                     </select>
                 </div>
                 <div class="condition-field">
@@ -1016,9 +1076,23 @@ function addConditionField() {
         showErrorMessage(`Maximum ${MAX_CONDITIONS} conditions allowed per rule.`);
         return;
     }
-    conditionsList.push({ condition_id: 0, protocol: 'mqtt', field_path: '', operator: '==', value: '', data_type: 'string' });
+    
+    const sourceProtocol = document.getElementById('rule_source_protocol').value;
+    
+    conditionsList.push({ 
+        condition_id: 0, 
+        protocol: sourceProtocol, 
+        field_path: '', 
+        operator: '==', 
+        value: '', 
+        data_type: 'string' 
+    });
     renderConditionsEditor();
-    setTimeout(() => { const lastRow = document.getElementById(`condition-row-${conditionsList.length-1}`); if(lastRow) lastRow.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 100);
+    
+    setTimeout(() => { 
+        const lastRow = document.getElementById(`condition-row-${conditionsList.length-1}`); 
+        if(lastRow) lastRow.scrollIntoView({ behavior: 'smooth', block: 'center' }); 
+    }, 100);
 }
 
 function removeConditionField(index) {
@@ -1050,7 +1124,7 @@ function updateConditionCounter() {
     }
 }
 
-// IMPORT/EXPORT/RESET functions remain unchanged
+// IMPORT/EXPORT/RESET functions
 async function exportRules() {
     try {
         const response = await fetch('rule-crud-api.php?action=export_rules');
@@ -1123,11 +1197,29 @@ function renderMessages(messages) {
     if (messages.length === 0) { container.innerHTML = '<div class="text-center text-muted py-4"><i class="fas fa-inbox"></i> No messages received yet</div>'; return; }
     let html = '';
     messages.forEach(msg => {
-        const protocolClass = `protocol-${msg.protocol}`;
-        const protocolIcon = msg.protocol === 'mqtt' ? 'fa-share-alt' : (msg.protocol === 'dds' ? 'fa-project-diagram' : 'fa-industry');
+        let protocolDisplay = msg.protocol;
+        let protocolIcon = '';
+        let protocolClass = `protocol-${msg.protocol}`;
+        
+        if (msg.protocol === 'mqtt') {
+            protocolIcon = 'fa-share-alt';
+            protocolDisplay = 'MQTT';
+        } else if (msg.protocol === 'dds') {
+            protocolIcon = 'fa-project-diagram';
+            protocolDisplay = 'DDS';
+        } else if (msg.protocol === 'opcua') {
+            protocolIcon = 'fa-industry';
+            protocolDisplay = 'OPC-UA';
+        } else if (msg.protocol === 'rest-api') {
+            protocolIcon = 'fa-code';
+            protocolDisplay = 'REST-API';
+        } else {
+            protocolIcon = 'fa-exchange-alt';
+        }
+        
         let formattedPayload = '';
         try { formattedPayload = syntaxHighlightJson(JSON.stringify(msg.payload, null, 2)); } catch(e) { formattedPayload = '{}'; }
-        html += `<div class="message-item"><div class="message-header"><div><span class="message-protocol ${protocolClass}"><i class="fas ${protocolIcon}"></i> ${msg.protocol.toUpperCase()}</span></div><div class="message-time">${escapeHtml(msg.received_at)}</div></div><div class="message-payload"><pre>${formattedPayload}</pre></div></div>`;
+        html += `<div class="message-item"><div class="message-header"><div><span class="message-protocol ${protocolClass}"><i class="fas ${protocolIcon}"></i> ${escapeHtml(protocolDisplay)}</span></div><div class="message-time">${escapeHtml(msg.received_at)}</div></div><div class="message-payload"><pre>${formattedPayload}</pre></div></div>`;
     });
     container.innerHTML = html;
 }

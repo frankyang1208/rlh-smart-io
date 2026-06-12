@@ -5,6 +5,11 @@ server {
 
     root /var/www;
     index index.php;
+    
+    # RESTful API routes - these go to api.php
+    location ~ ^/(relays|inputs|status|analogoutput|analoginput|cle)(/|$) {
+        try_files $uri $uri/ /api.php$is_args$args;
+    }
 
     location / {
         try_files $uri $uri/ /index.php$is_args$args;
@@ -29,6 +34,11 @@ server {
 
     root /var/www;
     index index.php;
+    
+    # RESTful API routes - these go to api.php
+    location ~ ^/(relays|inputs|status|analogoutput|analoginput|cle)(/|$) {
+        try_files $uri $uri/ /api.php$is_args$args;
+    }
 
     ssl_certificate /etc/nginx/certs/server.crt;
     ssl_certificate_key /etc/nginx/certs/server.key;

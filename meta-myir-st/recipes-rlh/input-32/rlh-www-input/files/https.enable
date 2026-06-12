@@ -10,6 +10,11 @@ server {
     ssl_certificate_key /etc/nginx/certs/server.key;
     ssl_protocols TLSv1.2 TLSv1.3;
     ssl_ciphers HIGH:!aNULL:!MD5;
+    
+    # RESTful API routes - these go to api.php
+    location ~ ^/(relays|inputs|status|analogoutput|analoginput|cle)(/|$) {
+        try_files $uri $uri/ /api.php$is_args$args;
+    }
 
     location / {
         try_files $uri $uri/ /index.php$is_args$args;

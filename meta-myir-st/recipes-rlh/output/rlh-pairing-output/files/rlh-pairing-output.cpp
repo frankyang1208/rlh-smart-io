@@ -53,9 +53,9 @@ void clear_all_connectors(void)
 
     // Delete all entries from the table
     if (mysql_query(conn, "DELETE FROM tcp_connector_status")) {
-        dbg_printf("Failed to delete connectors from DB: %s\n", mysql_error(conn));
+        //dbg_printf("Failed to delete connectors from DB: %s\n", mysql_error(conn));
     } else {
-        dbg_printf("Deleted all connectors from database\n");
+        //dbg_printf("Deleted all connectors from database\n");
     }
     
     mysql_close(conn);
@@ -65,7 +65,7 @@ void clear_all_connectors(void)
     discovered_connectors.clear();
     connector_last_seen.clear();
     
-    dbg_printf("Cleared all connectors from tracking (Total: 0)\n");
+    //dbg_printf("Cleared all connectors from tracking (Total: 0)\n");
 }
 
 
@@ -169,7 +169,7 @@ void update_connector_status_in_db(const std::string& connector_ip,
             cache.mapping_mask = mapping_mask;
             cache.last_db_update = now;
             connector_cache[key] = cache;
-            dbg_printf("DEBUG: New connector discovered (IP: %s)\n", connector_ip.c_str());
+            //dbg_printf("DEBUG: New connector discovered (IP: %s)\n", connector_ip.c_str());
         } else {
             ConnectorCache& cache = it->second;
             
@@ -203,8 +203,8 @@ void update_connector_status_in_db(const std::string& connector_ip,
         
         if (discovered_connectors.find(key) == discovered_connectors.end()) {
             discovered_connectors.insert(key);
-            dbg_printf("🔍 NEW CONNECTOR DISCOVERED: %s (Total: %zu)\n", 
-                       connector_ip.c_str(), discovered_connectors.size());
+            //dbg_printf("🔍 NEW CONNECTOR DISCOVERED: %s (Total: %zu)\n", 
+            //           connector_ip.c_str(), discovered_connectors.size());
         }
     }
     
@@ -795,7 +795,7 @@ void handle_connection_alarm(void)
     missing_bits = expected_bitmask & ~overall_bitmask;
     
     int missing_bits_changed = (missing_bits != last_reported_missing_bits); 
-    all_connected = (missing_bits == 0);
+    all_connected = (missing_bits == 0 && expected_bitmask != 0);
     
     // Step 5: Update system LED based on connection status
     gpio_set_level(gpio_sysled_s[0], all_connected);
@@ -812,7 +812,7 @@ void handle_connection_alarm(void)
                 //if (previous_overall_bitmask & (1UL << i))
                 {
                     // This output just got disconnected
-                    dbg_printf("Output channel %d disconnected\n", i + 1);
+                    //dbg_printf("Output channel %d disconnected\n", i + 1);
                     
                     // Check relaycfg.retain array for this output
                     if (relaycfg.retain[i] == 0)
@@ -824,7 +824,7 @@ void handle_connection_alarm(void)
                         
                         if (mysql_query(&mysql, update_query) == 0)
                         {
-                            dbg_printf("Output channel %d: retain=0 - State cleared\n", i + 1);
+                           // dbg_printf("Output channel %d: retain=0 - State cleared\n", i + 1);
                             // Update GPIOs
                             gpio_set_level(gpio_led_s[i], 0);
                             gpio_set_level(gpio_out_s[i], 0);
@@ -839,7 +839,7 @@ void handle_connection_alarm(void)
                     }
                     else
                     {
-                        dbg_printf("Output channel %d: retain=1 - State preserved\n", i + 1);
+                        //dbg_printf("Output channel %d: retain=1 - State preserved\n", i + 1);
                         
                         // Log retain=1 case
                         snprintf(s, sizeof(s), 
@@ -860,7 +860,7 @@ void handle_connection_alarm(void)
         
         if (all_connected)
         {
-            dbg_printf("All connections established! System Link LED ON\n");
+            //dbg_printf("All connections established! System Link LED ON\n");
             snprintf(s, sizeof(s), "INSERT INTO `event_log`(`log_text`) VALUES('All connections established, and System Link LED ON');");
             mysql_query(&mysql, s);
             mysql_query(&mysql, "DELETE FROM event_log WHERE id NOT IN (SELECT id FROM ( SELECT id FROM event_log ORDER BY id DESC LIMIT 150)a);");
@@ -886,7 +886,7 @@ void handle_connection_alarm(void)
                     gpio_set_level(gpio_alarm_s[0], 1);
                     alarm_active = 1;
                     
-                    dbg_printf("Output connection issue detected - Alarm triggered\n");
+                    //dbg_printf("Output connection issue detected - Alarm triggered\n");
                     
                     snprintf(s, sizeof(s), "INSERT INTO `event_log`(`log_text`) VALUES('Output connection issue detected: Missing connections');");
                     mysql_query(&mysql, s);
@@ -985,7 +985,7 @@ void handle_connection_alarm(void)
                          
                         snprintf(s, sizeof(s), "INSERT INTO email_content(email_subject, body) VALUES('%s', '%s');", subject, body);
                         mysql_query(&mysql, s);
-                        dbg_printf("Email notification queued for output connection issue\n");
+                        //dbg_printf("Email notification queued for output connection issue\n");
                     }
                 }
             }
@@ -998,7 +998,7 @@ void handle_connection_alarm(void)
             // gpio_set_level(gpio_alarm_s[0], 0);
             // alarm_active = 0;
             //last_alarm_time = 0;
-            dbg_printf("All output connections restored - Alarm cleared\n");
+            //dbg_printf("All output connections restored - Alarm cleared\n");
             
             snprintf(s, sizeof(s), "INSERT INTO `event_log`(`log_text`) VALUES('All output connections restored - Alarm cleared');");
             mysql_query(&mysql, s);
@@ -1036,7 +1036,7 @@ void handle_connection_alarm(void)
                              "All output connections have been restored.\n\nRLH Industries Smart Relay Device");
                     snprintf(s, sizeof(s), "INSERT INTO email_content(email_subject, body) VALUES('%s', '%s');", subject, body);
                     mysql_query(&mysql, s);
-                    dbg_printf("Email notification queued for connection restoration\n");
+                    //dbg_printf("Email notification queued for connection restoration\n");
                 }
             }
         }
@@ -1052,8 +1052,8 @@ void handle_connection_alarm(void)
     mysql_next_result(&mysql);
     mysql_close(&mysql);
     
-    dbg_printf("Connection status: expected=0x%08X, overall=0x%08X, missing=0x%08X, all_connected=%d\n",
-               expected_bitmask, overall_bitmask, missing_bits, all_connected);
+    //dbg_printf("Connection status: expected=0x%08X, overall=0x%08X, missing=0x%08X, all_connected=%d\n",
+    //           expected_bitmask, overall_bitmask, missing_bits, all_connected);
 }
 
 
@@ -1270,7 +1270,7 @@ void email_notification(void)
     diff_bit = cur_output_status ^ pre_output_status;
     pre_output_status = cur_output_status;
     
-    dbg_printf("Status Changed! cur_output_status = %d\n", cur_output_status);
+    //dbg_printf("Status Changed! cur_output_status = %d\n", cur_output_status);
     
     mysql_init(&mysql);  
     if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
@@ -1612,7 +1612,7 @@ void recv_sensor_status_by_tcp(void)
                 close(sockfd);
             }
             open_sockets.clear();
-            dbg_printf("clear open_sockets at pairo_changed\n");
+           // dbg_printf("clear open_sockets at pairo_changed\n");
         }
         pairo.connection = 0;
         tcpstate = SM_SERVER_PREPARE;
@@ -1623,7 +1623,7 @@ void recv_sensor_status_by_tcp(void)
     uint64_t now_ms = get_milliseconds();
     
     if (pairo.connection && (now_ms  - last_rx_activity_time > LOST_CONNECTION_MILLISECONDS)) {
-        dbg_printf("Didn't get message from peer on time\n");
+        //dbg_printf("Didn't get message from peer on time\n");
         clear_all_connectors();
         tcpstate = SM_CLOSE_SOCK;
     }
@@ -1664,7 +1664,7 @@ void recv_sensor_status_by_tcp(void)
                     partner_addrs[i].sin_addr.s_addr = inet_addr(pairo.server_ip_list[i]);
                     if (partner_addrs[i].sin_addr.s_addr == INADDR_NONE) {
                         // Invalid IP address
-                        dbg_printf("Invalid partner IP: %s\n", pairo.server_ip_list[i]);
+                        //dbg_printf("Invalid partner IP: %s\n", pairo.server_ip_list[i]);
                         partner_addrs[i].sin_addr.s_addr = 0;
                     }
                 } else {
@@ -1694,7 +1694,7 @@ void recv_sensor_status_by_tcp(void)
                 break;
             }
             open_sockets.clear();
-            dbg_printf("clear open_sockets at SM_LISTEN\n");
+            //dbg_printf("clear open_sockets at SM_LISTEN\n");
             FD_ZERO(&active_fd_set);
             FD_SET(fd, &active_fd_set);
             tcpstate = SM_ACCEPT;
@@ -1715,14 +1715,14 @@ void recv_sensor_status_by_tcp(void)
                 if (errno == EINTR) {
                     break;  // Interrupted, try again
                 }
-                dbg_perror("select error");
+                //dbg_perror("select error");
                 tcpstate = SM_CLOSE_SOCK;
                 break;
             } else if (rc == 0) {
                 // Timeout, check if connection is still alive
                 if (now_ms - last_rx_activity_time > 20000) {
                     // No activity for 10s, assume connection is dead
-                    dbg_printf("No activity for 10s, assume connection is dead\n");
+                   // dbg_printf("No activity for 10s, assume connection is dead\n");
                     tcpstate = SM_CLOSE_SOCK;
                 }
                 break;
@@ -1752,9 +1752,9 @@ void recv_sensor_status_by_tcp(void)
                         open_sockets.push_back(newsockfd);
                         last_rx_activity_time = now_ms;
                         pairo.connection = 1;
-                        dbg_printf("Accepted connection from %s\n", inet_ntoa(client_addr.sin_addr));
+                       // dbg_printf("Accepted connection from %s\n", inet_ntoa(client_addr.sin_addr));
                     } else {
-                        dbg_printf("Rejected connection from %s (not in partner list)\n", inet_ntoa(client_addr.sin_addr));
+                       // dbg_printf("Rejected connection from %s (not in partner list)\n", inet_ntoa(client_addr.sin_addr));
                         close(newsockfd);
                         newsockfd = -1;
                     }
@@ -1815,7 +1815,7 @@ void recv_sensor_status_by_tcp(void)
             }
             
             if (open_sockets.empty()) {
-                dbg_printf("No open sockets, empty was true\n");
+                //dbg_printf("No open sockets, empty was true\n");
                 tcpstate = SM_CLOSE_SOCK;
                 break;
             } 
@@ -1831,7 +1831,7 @@ void recv_sensor_status_by_tcp(void)
                         wlen = send(sockfd, tbuffer, sizeof(tbuffer), MSG_NOSIGNAL);
                         if (wlen < 0) {
                             if (errno == EPIPE || errno == ECONNRESET) {
-                                dbg_printf("Connection lost on socket %d: %s\n", sockfd, strerror(errno));
+                                //dbg_printf("Connection lost on socket %d: %s\n", sockfd, strerror(errno));
                                 close(sockfd);
                                 FD_CLR(sockfd, &read_fd_set);
                                 FD_CLR(sockfd, &write_fd_set);
@@ -1874,7 +1874,7 @@ void recv_sensor_status_by_tcp(void)
             write_fd_set = active_fd_set;
             
             pairo.connection = 0;
-            dbg_printf("Closed sockets, pairo.connection=%d\n",pairo.connection);
+            //dbg_printf("Closed sockets, pairo.connection=%d\n",pairo.connection);
             tcpstate = SM_SERVER_PREPARE;
             break;
 
@@ -2012,7 +2012,7 @@ void recv_sensor_status_by_ssl(void)
             close_ssl_socket();
             SSL_CTX_free(ctx);
             ctx = NULL;
-            dbg_printf("Free ctx\n");
+            //dbg_printf("Free ctx\n");
             pairo.connection = 0;
             sslstate = SM_SSL_PREPARE;
         }
@@ -2097,7 +2097,7 @@ void recv_sensor_status_by_ssl(void)
             break;
           
        case SM_SSL_CREATE_SOCK: //create a normal socket
-            dbg_printf("SM_SSL_CREATE_SOCK\n");
+            //dbg_printf("SM_SSL_CREATE_SOCK\n");
             
             if((fd = socket(AF_INET, SOCK_STREAM, 0)) < 0)
             {
@@ -2108,7 +2108,7 @@ void recv_sensor_status_by_ssl(void)
                 sslstate = SM_SSL_PREPARE;
                 break;
             }
-             dbg_printf("fd=%d, error:%d\n",fd, errno); 
+            // dbg_printf("fd=%d, error:%d\n",fd, errno); 
             //Permits multiple AF_INET or AF_INET6 sockets to be bound to an identical socket address.
             on = 1;
             rc = setsockopt(fd, SOL_SOCKET,  SO_REUSEADDR, (char *)&on, sizeof(on));
@@ -2126,7 +2126,7 @@ void recv_sensor_status_by_ssl(void)
             break;
           
        case SM_SSL_BIND:
-            dbg_printf("SM_SSL_BIND\n"); 
+            // dbg_printf("SM_SSL_BIND\n"); 
             bzero(&server_addr, sizeof(struct sockaddr_in));
             server_addr.sin_family = AF_INET;
             server_addr.sin_port = htons(pairo.tcpport);
@@ -2144,7 +2144,7 @@ void recv_sensor_status_by_ssl(void)
                     partner_addrs[i].sin_addr.s_addr = inet_addr(pairo.server_ip_list[i]);
                     if (partner_addrs[i].sin_addr.s_addr == INADDR_NONE) {
                         // Invalid IP address
-                        dbg_printf("Invalid partner IP: %s\n", pairo.server_ip_list[i]);
+                        // dbg_printf("Invalid partner IP: %s\n", pairo.server_ip_list[i]);
                         partner_addrs[i].sin_addr.s_addr = 0;
                     }
                 } else {
@@ -2162,17 +2162,17 @@ void recv_sensor_status_by_ssl(void)
                       SSL_CTX_free(ctx);
                       ctx = NULL;
                       sslstate = SM_SSL_PREPARE;
-                      dbg_printf("SM_SSL_BIND failed, fd=%d, value:%d\n",fd, errno); 
+                      // dbg_printf("SM_SSL_BIND failed, fd=%d, value:%d\n",fd, errno); 
                }
                break;
             }
             sslstate = SM_SSL_LISTEN;
             checktime = time(NULL);
-            dbg_printf("SM_SSL_BIND done\n"); 
+            // dbg_printf("SM_SSL_BIND done\n"); 
             break;
 
        case SM_SSL_LISTEN: 
-            dbg_printf("SM_SSL_LISTEN\n"); 
+            // dbg_printf("SM_SSL_LISTEN\n"); 
             if (listen(fd, FD_SETSIZE) < -1)  // backlog=16
             {
                 if (time(NULL) - checktime > 5) 
@@ -2209,7 +2209,7 @@ void recv_sensor_status_by_ssl(void)
             rc = select (FD_SETSIZE,  &read_fd_set, &write_fd_set, NULL, &timeout);
             if (rc < 0 && rc != -1)
             {
-                dbg_perror ("select");
+                // dbg_perror ("select");
                 close(fd);
                 fd = -1;
                 SSL_CTX_free(ctx);
@@ -2220,13 +2220,13 @@ void recv_sensor_status_by_ssl(void)
             else if (rc == -1 && errno != EINTR ) //|| ret == 0)  // it is not an error
             {
                 sslstate = SM_SSL_CHECK_UPDATED;
-                dbg_printf("RUNNING here step 1\n");
+                // dbg_printf("RUNNING here step 1\n");
                 break;
             }
             else if (rc == 0 ) //timeout
             {
                 usleep(10000); // Sleep 10ms on timeout to prevent spinning
-                dbg_printf("Timeout\n");
+                // dbg_printf("Timeout\n");
                 sslstate = SM_SSL_CHECK_UPDATED;
                 break;
             }
@@ -2273,7 +2273,7 @@ void recv_sensor_status_by_ssl(void)
                         mapSSLSocket.insert(std::pair<int, long>(newsockfd, (long)newsslfd));
                     }  
                 } else {
-                    dbg_printf("Rejected connection from %s (not in partner list)\n", inet_ntoa(client_addr.sin_addr));
+                    // dbg_printf("Rejected connection from %s (not in partner list)\n", inet_ntoa(client_addr.sin_addr));
                     close(newsockfd);
                     newsockfd = -1;
                 }
@@ -2321,7 +2321,7 @@ void recv_sensor_status_by_ssl(void)
 #if defined (DEBUG)
                             for (int c=0;c<wlen;c++)
                             {
-                               dbg_printf("%x ", buffer[c]);
+                               // dbg_printf("%x ", buffer[c]);
       	                       if (buffer[c] == 0x1c) dbg_printf("\n");
                             }
 #endif                      
@@ -2334,7 +2334,7 @@ void recv_sensor_status_by_ssl(void)
                         }
                         else 
                         {
-                            dbg_printf("This socket can not be reached!\n");
+                            // dbg_printf("This socket can not be reached!\n");
                             close(sockfd);
                             SSL_shutdown((SSL*)sslptr);  
                             SSL_free((SSL*)sslptr);
@@ -2353,7 +2353,7 @@ void recv_sensor_status_by_ssl(void)
             }
             
             if (open_sockets.empty()) {
-                dbg_printf("No open sockets\n");
+                // dbg_printf("No open sockets\n");
                 sslstate = SM_SSL_CLOSE_SOCK;
                 break;
             }
@@ -4019,13 +4019,13 @@ void mapping_input_status_thread()
     while (running)
     {
         pairing_input_status();  // blocking call
-        //  if (pairo.pair == 1) {
-        //      usleep(10000); // sleep 10 ms
-        //  }
-        //  else {
-        //      pairo.connection = 0;
-        //      sleep(3);
-        //  }
+        if (pairo.pair == 1) {
+            usleep(5000); // sleep 5 ms
+        }
+        else {
+            pairo.connection = 0;
+            sleep(3);
+        }
     }
 }
 
@@ -4088,32 +4088,22 @@ void update_thread()
     }
 }
 
-
 //=============================================================================
 // CLE Function Implementations
 //=============================================================================
-
-// Global cache for CLE rules with periodic refresh
-static std::vector<CleRule> g_cached_rules;
-static std::mutex g_rules_cache_mutex;
-static time_t g_last_rules_load_time = 0;
-static const int RULES_CACHE_TTL = 60; // Reload rules every 60 seconds
 
 // Track last time we checked which outputs use CLE
 static time_t g_last_output_check_time = 0;
 static std::mutex g_output_check_mutex;
 static const int OUTPUT_CHECK_INTERVAL = 30; // Check every 30 seconds
 
-// Protocol-specific cache (per process_cle_messages call)
-static std::map<std::string, std::vector<CleRule>> g_protocol_rules_cache;
-static std::mutex g_protocol_cache_mutex;
-static time_t g_last_protocol_cache_clear = 0;
-static const int PROTOCOL_CACHE_TTL = 300; // Clear protocol cache every 5 minutes
-
 /**
  * @brief Evaluate a single condition against the JSON payload
  */
 bool CleCondition::evaluate(const json& payload) const {
+    dbg_printf("CLE: Evaluating condition - field='%s', op='%s', value='%s', type='%s'\n", 
+               field_path.c_str(), op.c_str(), value.c_str(), data_type.c_str());
+    
     try {
         // Handle nested JSON paths (e.g., "sensor.temperature" or "data.values[0]")
         std::string json_ptr_path = "/";
@@ -4125,74 +4115,146 @@ bool CleCondition::evaluate(const json& payload) const {
             }
         }
         
+        dbg_printf("CLE: Converted JSON path '%s' -> '%s'\n", 
+                   field_path.c_str(), json_ptr_path.c_str());
+        
         json::json_pointer ptr(json_ptr_path);
         
         if (!payload.contains(ptr)) {
             dbg_printf("CLE: Field '%s' not found in JSON payload\n", field_path.c_str());
+            dbg_printf("CLE: Available JSON fields: ");
+            for (auto& [key, _] : payload.items()) {
+                dbg_printf("%s ", key.c_str());
+            }
+            dbg_printf("\n");
             return false;
         }
         
         json field_value = payload.at(ptr);
+        dbg_printf("CLE: Retrieved field value: %s (type: %s)\n", 
+                   field_value.dump().c_str(), field_value.type_name());
         
         if (data_type == "number") {
             if (!field_value.is_number()) {
-                dbg_printf("CLE: Field '%s' is not a number (actual type: %s)\n", 
-                          field_path.c_str(), field_value.type_name());
+                dbg_printf("CLE: Type mismatch - Field '%s' expected number but got %s (value: %s)\n", 
+                          field_path.c_str(), field_value.type_name(), field_value.dump().c_str());
                 return false;
             }
             
             double field_num = field_value.get<double>();
             double compare_num = std::stod(value);
             
-            if (op == ">") return field_num > compare_num;
-            else if (op == ">=") return field_num >= compare_num;
-            else if (op == "<") return field_num < compare_num;
-            else if (op == "<=") return field_num <= compare_num;
-            else if (op == "==") return field_num == compare_num;
-            else if (op == "!=") return field_num != compare_num;
+            dbg_printf("CLE: Comparing numbers: %.6f %s %.6f\n", 
+                       field_num, op.c_str(), compare_num);
+            
+            bool result = false;
+            if (op == ">") result = field_num > compare_num;
+            else if (op == ">=") result = field_num >= compare_num;
+            else if (op == "<") result = field_num < compare_num;
+            else if (op == "<=") result = field_num <= compare_num;
+            else if (op == "==") result = field_num == compare_num;
+            else if (op == "!=") result = field_num != compare_num;
+            else {
+                dbg_printf("CLE: Unknown numeric operator '%s'\n", op.c_str());
+                return false;
+            }
+            
+            dbg_printf("CLE: Numeric evaluation result: %s\n", result ? "true" : "false");
+            return result;
             
         } else if (data_type == "string") {
             if (!field_value.is_string()) {
-                dbg_printf("CLE: Field '%s' is not a string (actual type: %s)\n", 
-                          field_path.c_str(), field_value.type_name());
+                dbg_printf("CLE: Type mismatch - Field '%s' expected string but got %s (value: %s)\n", 
+                          field_path.c_str(), field_value.type_name(), field_value.dump().c_str());
                 return false;
             }
             
             std::string field_str = field_value.get<std::string>();
+            dbg_printf("CLE: Comparing strings: '%s' %s '%s'\n", 
+                       field_str.c_str(), op.c_str(), value.c_str());
             
-            if (op == "==") return field_str == value;
-            else if (op == "!=") return field_str != value;
-            else if (op == "contains") 
-                return field_str.find(value) != std::string::npos;
-            else if (op == "starts_with")
-                return field_str.rfind(value, 0) == 0;
-            else if (op == "ends_with")
-                return field_str.length() >= value.length() &&
+            bool result = false;
+            if (op == "==") result = field_str == value;
+            else if (op == "!=") result = field_str != value;
+            else if (op == "contains") {
+                result = field_str.find(value) != std::string::npos;
+                dbg_printf("CLE: String contains check - searching for '%s' in '%s': %s\n", 
+                           value.c_str(), field_str.c_str(), result ? "found" : "not found");
+            }
+            else if (op == "starts_with") {
+                result = field_str.rfind(value, 0) == 0;
+                dbg_printf("CLE: String starts_with check - '%s' %s with '%s': %s\n", 
+                           field_str.c_str(), result ? "starts" : "does not start", value.c_str());
+            }
+            else if (op == "ends_with") {
+                result = field_str.length() >= value.length() &&
                        field_str.compare(field_str.length() - value.length(), 
                                         value.length(), value) == 0;
+                dbg_printf("CLE: String ends_with check - '%s' %s with '%s': %s\n", 
+                           field_str.c_str(), result ? "ends" : "does not end", value.c_str());
+            }
+            else {
+                dbg_printf("CLE: Unknown string operator '%s'\n", op.c_str());
+                return false;
+            }
+            
+            dbg_printf("CLE: String evaluation result: %s\n", result ? "true" : "false");
+            return result;
                                         
         } else if (data_type == "boolean") {
             if (!field_value.is_boolean()) {
-                dbg_printf("CLE: Field '%s' is not a boolean (actual type: %s)\n", 
-                          field_path.c_str(), field_value.type_name());
+                dbg_printf("CLE: Type mismatch - Field '%s' expected boolean but got %s (value: %s)\n", 
+                          field_path.c_str(), field_value.type_name(), field_value.dump().c_str());
                 return false;
             }
             
             bool field_bool = field_value.get<bool>();
             bool compare_bool = (value == "true" || value == "1");
             
-            if (op == "==") return field_bool == compare_bool;
-            else if (op == "!=") return field_bool != compare_bool;
+            dbg_printf("CLE: Comparing booleans: %s %s %s\n", 
+                       field_bool ? "true" : "false", 
+                       op.c_str(), 
+                       compare_bool ? "true" : "false");
+            
+            bool result = false;
+            if (op == "==") result = field_bool == compare_bool;
+            else if (op == "!=") result = field_bool != compare_bool;
+            else {
+                dbg_printf("CLE: Unknown boolean operator '%s'\n", op.c_str());
+                return false;
+            }
+            
+            dbg_printf("CLE: Boolean evaluation result: %s\n", result ? "true" : "false");
+            return result;
+        } else {
+            dbg_printf("CLE: Unknown data type '%s' for field '%s'\n", 
+                       data_type.c_str(), field_path.c_str());
         }
         
     } catch (const json::out_of_range& e) {
-        dbg_printf("CLE: Field path '%s' not found in JSON\n", field_path.c_str());
+        dbg_printf("CLE: Path error - Field path '%s' not found in JSON (exception: %s)\n", 
+                   field_path.c_str(), e.what());
+        dbg_printf("CLE: Full JSON payload: %s\n", payload.dump().c_str());
+        return false;
+    } catch (const std::invalid_argument& e) {
+        dbg_printf("CLE: Invalid argument - Failed to convert value '%s' to number for field '%s': %s\n", 
+                   value.c_str(), field_path.c_str(), e.what());
+        return false;
+    } catch (const std::out_of_range& e) {
+        dbg_printf("CLE: Out of range - Numeric value '%s' out of range for field '%s': %s\n", 
+                   value.c_str(), field_path.c_str(), e.what());
+        return false;
+    } catch (const json::parse_error& e) {
+        dbg_printf("CLE: JSON parse error - Failed to parse field '%s': %s\n", 
+                   field_path.c_str(), e.what());
         return false;
     } catch (const std::exception& e) {
-        dbg_printf("CLE: Error evaluating condition '%s': %s\n", field_path.c_str(), e.what());
+        dbg_printf("CLE: Unexpected error evaluating condition field='%s', op='%s', value='%s': %s\n", 
+                   field_path.c_str(), op.c_str(), value.c_str(), e.what());
         return false;
     }
     
+    dbg_printf("CLE: Reached end of evaluation without returning - this should not happen\n");
     return false;
 }
 
@@ -4234,9 +4296,13 @@ bool CleRule::evaluateConditions(const json& payload) const {
 void CleRule::setOutputStatus(MYSQL* mysql, int status) const {
     if (!mysql) return;
     
+    int db_output_id = output_id;  // Convert to 1-based for database
+    dbg_printf("CLE: setOutputStatus - output %d (DB ID: %d) status to %d\n", 
+               output_id + 1, db_output_id  +1, status);
+    
     char query[512];
     snprintf(query, sizeof(query), 
-            "UPDATE output SET status = %d WHERE id = %d", status, output_id); 
+            "UPDATE output SET status = %d WHERE id = %d", status, db_output_id); 
     
     if (mysql_query(mysql, query) == 0) {
         dbg_printf("CLE: Successfully updated output %d status to %d\n", output_id + 1, status);
@@ -4246,7 +4312,7 @@ void CleRule::setOutputStatus(MYSQL* mysql, int status) const {
     }
     
     // Update hardware GPIOs if within range
-    if (output_id < GPIO_MAXNUM_OUTPUT) {
+    if (output_id >= 0 && output_id < GPIO_MAXNUM_OUTPUT) {
         gpio_set_level(gpio_led_s[output_id], status);
         gpio_set_level(gpio_out_s[output_id], status);
         dbg_printf("CLE: Updated GPIO for output %d to %d\n", output_id + 1, status);
@@ -4268,9 +4334,11 @@ void CleRule::setOutputStatus(MYSQL* mysql, int status) const {
 void CleRule::toggleOutput(MYSQL* mysql) const {
     if (!mysql) return;
     
+    int db_output_id = output_id;  // Convert to 1-based for database
+    
     char select_query[256];
     snprintf(select_query, sizeof(select_query), 
-            "SELECT status FROM output WHERE id = %d", output_id + 1);  // +1 for DB
+            "SELECT status FROM output WHERE id = %d", db_output_id);  
     
     int new_status = 0;
     if (mysql_query(mysql, select_query) == 0) {
@@ -4288,7 +4356,7 @@ void CleRule::toggleOutput(MYSQL* mysql) const {
     
     char query[512];
     snprintf(query, sizeof(query), 
-            "UPDATE output SET status = %d WHERE id = %d", new_status, output_id + 1);
+            "UPDATE output SET status = %d WHERE id = %d", new_status, db_output_id);
     
     if (mysql_query(mysql, query) == 0) {
         dbg_printf("CLE: Successfully toggled output %d to %d\n", output_id + 1, new_status);
@@ -4297,7 +4365,7 @@ void CleRule::toggleOutput(MYSQL* mysql) const {
         return;
     }
     
-    if (output_id < GPIO_MAXNUM_OUTPUT) {
+    if (output_id >= 0 && output_id < GPIO_MAXNUM_OUTPUT) {
         gpio_set_level(gpio_led_s[output_id], new_status);
         gpio_set_level(gpio_out_s[output_id], new_status);
         dbg_printf("CLE: Updated GPIO for output %d to %d\n", output_id + 1, new_status);
@@ -4323,7 +4391,19 @@ void CleRule::executeAction() const {
     }
     dbg_printf("\n");
     
-    std::thread([this]() {
+    // Validate output_id
+    if (output_id < 0 || output_id >= GPIO_MAXNUM_OUTPUT) {
+        dbg_printf("CLE: ERROR - Invalid output_id %d for rule %d\n", output_id, id);
+        return;
+    }
+    
+    // Capture all needed data by VALUE (not by reference)
+    int rule_id = this->id;
+    int output_id_copy = this->output_id;
+    std::string action_copy = this->action;
+    std::string action_value_copy = this->action_value;
+    
+    std::thread([rule_id, output_id_copy, action_copy, action_value_copy]() {
         MYSQL mysql;
         mysql_init(&mysql);
         
@@ -4334,43 +4414,127 @@ void CleRule::executeAction() const {
         }
         
         float delaySeconds = 0.0f;
-        if (!action_value.empty()) {
-            delaySeconds = std::stof(action_value);
+        if (!action_value_copy.empty()) {
+            try {
+                delaySeconds = std::stof(action_value_copy);
+            } catch (const std::exception& e) {
+                dbg_printf("CLE: Invalid action value '%s': %s\n", action_value_copy.c_str(), e.what());
+                mysql_close(&mysql);
+                return;
+            }
         }
         
-        if (action == "activate") {
+        int db_output_id = output_id_copy;
+        
+        // Use a mutex to prevent concurrent access to the same output
+        static std::mutex output_mutexes[GPIO_MAXNUM_OUTPUT];
+        std::lock_guard<std::mutex> lock(output_mutexes[output_id_copy]);
+        
+        if (action_copy == "activate") {
             if (delaySeconds > 0) {
-                dbg_printf("CLE: Waiting %.1f seconds before activating output %d\n", delaySeconds, output_id + 1);
+                dbg_printf("CLE: Waiting %.1f seconds before activating output %d\n", delaySeconds, db_output_id);
                 std::this_thread::sleep_for(std::chrono::milliseconds((int)(delaySeconds * 1000)));
             }
-            setOutputStatus(&mysql, 1);
             
-        } else if (action == "deactivate") {
+            char query[512];
+            snprintf(query, sizeof(query), 
+                    "UPDATE output SET status = 1 WHERE id = %d", db_output_id);
+            mysql_query(&mysql, query);
+            
+            if (output_id_copy >= 0 && output_id_copy < GPIO_MAXNUM_OUTPUT) {
+                gpio_set_level(gpio_led_s[output_id_copy], 1);
+                gpio_set_level(gpio_out_s[output_id_copy], 1);
+                dbg_printf("CLE: Activated output %d\n", db_output_id);
+            }
+            
+            snprintf(query, sizeof(query), 
+                    "INSERT INTO event_log(log_text) VALUES('CLE: Rule %d activate on output %d')",
+                    rule_id, db_output_id + 1);
+            mysql_query(&mysql, query);
+            
+        } else if (action_copy == "deactivate") {
             if (delaySeconds > 0) {
-                dbg_printf("CLE: Waiting %.1f seconds before deactivating output %d\n", delaySeconds, output_id + 1);
+                dbg_printf("CLE: Waiting %.1f seconds before deactivating output %d\n", delaySeconds, db_output_id);
                 std::this_thread::sleep_for(std::chrono::milliseconds((int)(delaySeconds * 1000)));
             }
-            setOutputStatus(&mysql, 0);
             
-        } else if (action == "toggle") {
+            char query[512];
+            snprintf(query, sizeof(query), 
+                    "UPDATE output SET status = 0 WHERE id = %d", db_output_id);
+            mysql_query(&mysql, query);
+            
+            if (output_id_copy >= 0 && output_id_copy < GPIO_MAXNUM_OUTPUT) {
+                gpio_set_level(gpio_led_s[output_id_copy], 0);
+                gpio_set_level(gpio_out_s[output_id_copy], 0);
+                dbg_printf("CLE: Deactivated output %d\n", db_output_id);
+            }
+            
+            snprintf(query, sizeof(query), 
+                    "INSERT INTO event_log(log_text) VALUES('CLE: Rule %d deactivate on output %d')",
+                    rule_id, db_output_id + 1);
+            mysql_query(&mysql, query);
+            
+        } else if (action_copy == "toggle") {
             if (delaySeconds > 0) {
-                dbg_printf("CLE: Waiting %.1f seconds before toggling output %d\n", delaySeconds, output_id + 1);
+                dbg_printf("CLE: Waiting %.1f seconds before toggling output %d\n", delaySeconds, db_output_id + 1);
                 std::this_thread::sleep_for(std::chrono::milliseconds((int)(delaySeconds * 1000)));
             }
-            toggleOutput(&mysql);
             
-        } else if (action == "pulse_on") {
+            char select_query[256];
+            snprintf(select_query, sizeof(select_query), 
+                    "SELECT status FROM output WHERE id = %d", db_output_id);
+            
+            int new_status = 0;
+            if (mysql_query(&mysql, select_query) == 0) {
+                MYSQL_RES* res = mysql_store_result(&mysql);
+                if (res) {
+                    MYSQL_ROW row = mysql_fetch_row(res);
+                    if (row && row[0]) {
+                        int current = atoi(row[0]);
+                        new_status = current ? 0 : 1;
+                    }
+                    mysql_free_result(res);
+                }
+            }
+            
+            char query[512];
+            snprintf(query, sizeof(query), 
+                    "UPDATE output SET status = %d WHERE id = %d", new_status, db_output_id);
+            mysql_query(&mysql, query);
+            
+            if (output_id_copy >= 0 && output_id_copy < GPIO_MAXNUM_OUTPUT) {
+                gpio_set_level(gpio_led_s[output_id_copy], new_status);
+                gpio_set_level(gpio_out_s[output_id_copy], new_status);
+                dbg_printf("CLE: Toggled output %d to %d\n", db_output_id + 1, new_status);
+            }
+            
+            snprintf(query, sizeof(query), 
+                    "INSERT INTO event_log(log_text) VALUES('CLE: Rule %d toggle on output %d (new status: %d)')",
+                    rule_id, db_output_id  + 1, new_status);
+            mysql_query(&mysql, query);
+            
+        } else if (action_copy == "pulse_on") {
             if (delaySeconds <= 0) {
-                dbg_printf("CLE: Invalid pulse duration for output %d\n", output_id + 1);
+                dbg_printf("CLE: Invalid pulse duration for output %d\n", db_output_id + 1);
                 mysql_close(&mysql);
                 return;
             }
             
-            dbg_printf("CLE: Pulse ON output %d for %.1f seconds\n", output_id + 1, delaySeconds);
-            setOutputStatus(&mysql, 1);
+            dbg_printf("CLE: Pulse ON output %d for %.1f seconds\n", db_output_id + 1, delaySeconds);
+            
+            char query[512];
+            snprintf(query, sizeof(query), 
+                    "UPDATE output SET status = 1 WHERE id = %d", db_output_id);
+            mysql_query(&mysql, query);
+            
+            if (output_id_copy >= 0 && output_id_copy < GPIO_MAXNUM_OUTPUT) {
+                gpio_set_level(gpio_led_s[output_id_copy], 1);
+                gpio_set_level(gpio_out_s[output_id_copy], 1);
+            }
+            
             mysql_close(&mysql);
             
-            std::thread([output_id = this->output_id, duration = delaySeconds, rule_id = this->id]() {
+            std::thread([output_id_copy, db_output_id, duration = delaySeconds, rule_id]() {
                 std::this_thread::sleep_for(std::chrono::milliseconds((int)(duration * 1000)));
                 
                 MYSQL mysql2;
@@ -4378,38 +4542,48 @@ void CleRule::executeAction() const {
                 if (mysql_real_connect(&mysql2, "localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0)) {
                     char query[512];
                     snprintf(query, sizeof(query), 
-                            "UPDATE output SET status = 0 WHERE id = %d", output_id + 1);
+                            "UPDATE output SET status = 0 WHERE id = %d", db_output_id);
                     mysql_query(&mysql2, query);
                     
-                    if (output_id < GPIO_MAXNUM_OUTPUT) {
-                        gpio_set_level(gpio_led_s[output_id], 0);
-                        gpio_set_level(gpio_out_s[output_id], 0);
+                    if (output_id_copy >= 0 && output_id_copy < GPIO_MAXNUM_OUTPUT) {
+                        gpio_set_level(gpio_led_s[output_id_copy], 0);
+                        gpio_set_level(gpio_out_s[output_id_copy], 0);
                     }
                     
                     snprintf(query, sizeof(query), 
                             "INSERT INTO event_log(log_text) VALUES('CLE: Rule %d pulse_on completed on output %d (duration: %.1fs)')",
-                            rule_id, output_id + 1, duration);
+                            rule_id, db_output_id + 1, duration);
                     mysql_query(&mysql2, query);
                     mysql_query(&mysql2, "DELETE FROM event_log WHERE id NOT IN (SELECT id FROM (SELECT id FROM event_log ORDER BY id DESC LIMIT 150)a)");
                     
-                    dbg_printf("CLE: Pulse_ON completed for output %d\n", output_id + 1);
+                    dbg_printf("CLE: Pulse_ON completed for output %d\n", db_output_id);
                     mysql_close(&mysql2);
                 }
             }).detach();
             return;
             
-        } else if (action == "pulse_off") {
+        } else if (action_copy == "pulse_off") {
             if (delaySeconds <= 0) {
-                dbg_printf("CLE: Invalid pulse duration for output %d\n", output_id + 1);
+                dbg_printf("CLE: Invalid pulse duration for output %d\n", db_output_id + 1);
                 mysql_close(&mysql);
                 return;
             }
             
-            dbg_printf("CLE: Pulse OFF output %d for %.1f seconds\n", output_id + 1, delaySeconds);
-            setOutputStatus(&mysql, 0);
+            dbg_printf("CLE: Pulse OFF output %d for %.1f seconds\n", db_output_id, delaySeconds);
+            
+            char query[512];
+            snprintf(query, sizeof(query), 
+                    "UPDATE output SET status = 0 WHERE id = %d", db_output_id);
+            mysql_query(&mysql, query);
+            
+            if (output_id_copy >= 0 && output_id_copy < GPIO_MAXNUM_OUTPUT) {
+                gpio_set_level(gpio_led_s[output_id_copy], 0);
+                gpio_set_level(gpio_out_s[output_id_copy], 0);
+            }
+            
             mysql_close(&mysql);
             
-            std::thread([output_id = this->output_id, duration = delaySeconds, rule_id = this->id]() {
+            std::thread([output_id_copy, db_output_id, duration = delaySeconds, rule_id]() {
                 std::this_thread::sleep_for(std::chrono::milliseconds((int)(duration * 1000)));
                 
                 MYSQL mysql2;
@@ -4417,27 +4591,28 @@ void CleRule::executeAction() const {
                 if (mysql_real_connect(&mysql2, "localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0)) {
                     char query[512];
                     snprintf(query, sizeof(query), 
-                            "UPDATE output SET status = 1 WHERE id = %d", output_id + 1);
+                            "UPDATE output SET status = 1 WHERE id = %d", db_output_id);
                     mysql_query(&mysql2, query);
                     
-                    if (output_id < GPIO_MAXNUM_OUTPUT) {
-                        gpio_set_level(gpio_led_s[output_id], 1);
-                        gpio_set_level(gpio_out_s[output_id], 1);
+                    if (output_id_copy >= 0 && output_id_copy < GPIO_MAXNUM_OUTPUT) {
+                        gpio_set_level(gpio_led_s[output_id_copy], 1);
+                        gpio_set_level(gpio_out_s[output_id_copy], 1);
                     }
                     
                     snprintf(query, sizeof(query), 
                             "INSERT INTO event_log(log_text) VALUES('CLE: Rule %d pulse_off completed on output %d (duration: %.1fs)')",
-                            rule_id, output_id + 1, duration);
+                            rule_id, db_output_id + 1, duration);
                     mysql_query(&mysql2, query);
                     mysql_query(&mysql2, "DELETE FROM event_log WHERE id NOT IN (SELECT id FROM (SELECT id FROM event_log ORDER BY id DESC LIMIT 150)a)");
                     
-                    dbg_printf("CLE: Pulse_OFF completed for output %d\n", output_id + 1);
+                    dbg_printf("CLE: Pulse_OFF completed for output %d\n", db_output_id + 1);
                     mysql_close(&mysql2);
                 }
             }).detach();
             return;
         }
         
+        mysql_query(&mysql, "DELETE FROM event_log WHERE id NOT IN (SELECT id FROM (SELECT id FROM event_log ORDER BY id DESC LIMIT 150)a)");
         mysql_close(&mysql);
         
     }).detach();
@@ -4466,10 +4641,10 @@ bool isOutputUsingCLE(int output_id) {
 }
 
 /**
- * @brief Load all CLE rules from database (full refresh)
+ * @brief Load all CLE rules from database directly (no cache)
  */
-bool loadAllCleRulesFromDB(void) {
-    std::lock_guard<std::mutex> lock(g_rules_cache_mutex);
+bool loadAllCleRulesFromDB(std::vector<CleRule>& rules) {
+    dbg_printf("CLE: Loading rules from database...\n");
     
     MYSQL mysql;
     mysql_init(&mysql);
@@ -4480,7 +4655,7 @@ bool loadAllCleRulesFromDB(void) {
         return false;
     }
     
-    std::vector<CleRule> new_rules;
+    rules.clear();
     
     const char* query = 
         "SELECT r.id, r.output_id, r.source_protocol, r.logic_operator, "
@@ -4516,7 +4691,7 @@ bool loadAllCleRulesFromDB(void) {
         
         if (rule_id != current_rule_id) {
             if (current_rule) {
-                new_rules.push_back(*current_rule);
+                rules.push_back(*current_rule);
                 delete current_rule;
                 rules_loaded++;
             }
@@ -4541,20 +4716,20 @@ bool loadAllCleRulesFromDB(void) {
         
         if (row[10] && row[10][0] != '\0') {
             CleCondition condition;
-            condition.id = row[10] ? atoi(row[10]) : 0;
-            condition.rule_id = row[11] ? atoi(row[11]) : 0;
-            condition.protocol = row[12] ? row[12] : "";
-            condition.field_path = row[13] ? row[13] : "";
-            condition.op = row[14] ? row[14] : "";
-            condition.value = row[15] ? row[15] : "";
-            condition.data_type = row[16] ? row[16] : "number";
+            condition.id = atoi(row[10]);
+            condition.rule_id = rule_id;
+            condition.protocol = row[11] ? row[11] : "";
+            condition.field_path = row[12] ? row[12] : "";
+            condition.op = row[13] ? row[13] : "";
+            condition.value = row[14] ? row[14] : "";
+            condition.data_type = row[15] ? row[15] : "number";
             
             current_rule->conditions.push_back(condition);
         }
     }
     
     if (current_rule) {
-        new_rules.push_back(*current_rule);
+        rules.push_back(*current_rule);
         delete current_rule;
         rules_loaded++;
     }
@@ -4562,49 +4737,8 @@ bool loadAllCleRulesFromDB(void) {
     mysql_free_result(res);
     mysql_close(&mysql);
     
-    g_cached_rules = std::move(new_rules);
-    g_last_rules_load_time = time(nullptr);
-    
-    dbg_printf("CLE: Loaded %d rules from database (cached)\n", rules_loaded);
-    return true;
-}
-
-/**
- * @brief Load rules for a specific protocol from cache (with periodic refresh)
- */
-std::vector<CleRule> load_rules_for_protocol(const std::string& protocol) {
-    std::lock_guard<std::mutex> lock(g_rules_cache_mutex);
-    std::vector<CleRule> protocol_rules;
-    
-    time_t now = time(nullptr);
-    bool need_refresh = (g_cached_rules.empty() || 
-                        (now - g_last_rules_load_time) >= RULES_CACHE_TTL);
-    
-    if (need_refresh) {
-        dbg_printf("CLE: Cache expired, reloading rules in background\n");
-        std::thread([]() {
-            loadAllCleRulesFromDB();
-        }).detach();
-        
-        if (g_cached_rules.empty()) {
-            dbg_printf("CLE: Rules cache empty, returning empty list\n");
-            return protocol_rules;
-        }
-    }
-    
-    for (const auto& rule : g_cached_rules) {
-        if (!rule.is_enabled) continue;
-        
-        if (protocol == "any" || rule.source_protocol == "any" || 
-            rule.source_protocol == protocol) {
-            protocol_rules.push_back(rule);
-        }
-    }
-    
-    dbg_printf("CLE: Returning %zu rules for protocol '%s' (total cached: %zu)\n", 
-              protocol_rules.size(), protocol.c_str(), g_cached_rules.size());
-    
-    return protocol_rules;
+    dbg_printf("CLE: Loaded %d rules from database\n", rules_loaded);
+    return rules_loaded > 0;
 }
 
 /**
@@ -4652,6 +4786,8 @@ void mark_message_processed(int message_id) {
  * @brief Process unprocessed CLE messages from the database
  */
 void process_cle_messages(void) {
+    dbg_printf("CLE: process_cle_messages() called\n");
+    
     MYSQL mysql;
     MYSQL_RES* res;
     MYSQL_ROW row;
@@ -4660,23 +4796,30 @@ void process_cle_messages(void) {
     static time_t last_cle_check = 0;
     time_t now = time(nullptr);
     
-    // Re-check every 30 seconds
+    // Step 1: Check if there is any output method set to METHOD_CLE
     {
         std::lock_guard<std::mutex> lock(g_output_check_mutex);
         if (now - last_cle_check >= OUTPUT_CHECK_INTERVAL) {
+            dbg_printf("CLE: Checking for CLE outputs (interval elapsed)\n");
             has_cle_outputs = hasAnyCleOutput();
             last_cle_check = now;
+            dbg_printf("CLE: has_cle_outputs = %d\n", has_cle_outputs);
             
             if (!has_cle_outputs) {
                 dbg_printf("CLE: No outputs use CLE control method (control=8), skipping processing\n");
             }
+        } else {
+            dbg_printf("CLE: Using cached has_cle_outputs=%d\n", has_cle_outputs);
         }
     }
     
+    // Step 2: if has_cle_outputs == false, just skip the whole process
     if (!has_cle_outputs) {
+        dbg_printf("CLE: Exiting early - no CLE outputs\n");
         return;
     }
     
+    // Connect to database for messages
     mysql_init(&mysql);
     if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0)) {
         dbg_printf("CLE: Failed to connect to database for processing\n");
@@ -4684,10 +4827,12 @@ void process_cle_messages(void) {
         return;
     }
     
+    // Get unprocessed messages (use processed=0 for production)
     const char* query = "SELECT id, protocol, payload FROM cle_incoming_messages WHERE processed = 0 ORDER BY received_at ASC";
+    dbg_printf("CLE: Executing query: %s\n", query);
     
     if (mysql_query(&mysql, query) != 0) {
-        dbg_printf("CLE: Failed to query unprocessed messages: %s\n", mysql_error(&mysql));
+        dbg_printf("CLE: Failed to query messages: %s\n", mysql_error(&mysql));
         mysql_close(&mysql);
         return;
     }
@@ -4700,28 +4845,72 @@ void process_cle_messages(void) {
     }
     
     int message_count = mysql_num_rows(res);
+    dbg_printf("CLE: Found %d unprocessed message(s)\n", message_count);
+    
     if (message_count == 0) {
+        dbg_printf("CLE: No messages to process\n");
         mysql_free_result(res);
         mysql_close(&mysql);
         return;
     }
     
-    dbg_printf("CLE: Processing %d unprocessed message(s)\n", message_count);
+    dbg_printf("CLE: Processing %d message(s)\n", message_count);
     
-    // Clear protocol cache periodically
-    {
-        std::lock_guard<std::mutex> lock(g_protocol_cache_mutex);
-        if (now - g_last_protocol_cache_clear >= PROTOCOL_CACHE_TTL) {
-            g_protocol_rules_cache.clear();
-            g_last_protocol_cache_clear = now;
-            dbg_printf("CLE: Cleared protocol rules cache\n");
+    // Step 3a: Load ALL rules directly from database (no cache)
+    std::vector<CleRule> all_rules;
+    if (!loadAllCleRulesFromDB(all_rules)) {
+        dbg_printf("CLE: Failed to load rules from database\n");
+        mysql_free_result(res);
+        mysql_close(&mysql);
+        return;
+    }
+    
+    if (all_rules.empty()) {
+        dbg_printf("CLE: No rules found in database\n");
+        mysql_free_result(res);
+        mysql_close(&mysql);
+        return;
+    }
+    
+    dbg_printf("CLE: Loaded %zu total rules from database\n", all_rules.size());
+    
+    // Group rules by output_id and validate which outputs actually use METHOD_CLE
+    std::map<int, std::vector<CleRule>> rules_by_output;
+    for (const auto& rule : all_rules) {
+        if (isOutputUsingCLE(rule.output_id)) {
+            rules_by_output[rule.output_id].push_back(rule);
+            dbg_printf("CLE: Added rule %d for output %d (uses CLE method)\n", 
+                      rule.id, rule.output_id + 1);
+        } else {
+            dbg_printf("CLE: Skipping rule %d for output %d (does NOT use CLE method)\n", 
+                      rule.id, rule.output_id + 1);
         }
     }
     
+    if (rules_by_output.empty()) {
+        dbg_printf("CLE: No rules found for outputs with METHOD_CLE\n");
+        mysql_free_result(res);
+        mysql_close(&mysql);
+        return;
+    }
+    
+    dbg_printf("CLE: Found rules for %zu outputs that use METHOD_CLE\n", rules_by_output.size());
+    
+    int msg_processed_count = 0;
+    
+    // Step 4: Process each incoming message
     while ((row = mysql_fetch_row(res))) {
+        dbg_printf("\nCLE: =========================================\n");
+        dbg_printf("CLE: Processing next message (index %d)\n", msg_processed_count + 1);
+        
         int msg_id = row[0] ? atoi(row[0]) : 0;
         std::string protocol = row[1] ? row[1] : "";
         std::string payload_str = row[2] ? row[2] : "";
+        
+        dbg_printf("CLE: Message ID: %d\n", msg_id);
+        dbg_printf("CLE: Protocol: '%s'\n", protocol.c_str());
+        dbg_printf("CLE: Payload length: %zu bytes\n", payload_str.size());
+        dbg_printf("CLE: Payload: %s\n", payload_str.c_str());
         
         if (protocol.empty()) {
             dbg_printf("CLE: Message %d has empty protocol, marking as processed\n", msg_id);
@@ -4729,85 +4918,97 @@ void process_cle_messages(void) {
             continue;
         }
         
-        dbg_printf("CLE: --- Processing message ID %d (Protocol: %s) ---\n", msg_id, protocol.c_str());
-        
-        std::vector<CleRule> rules;
-        {
-            std::lock_guard<std::mutex> lock(g_protocol_cache_mutex);
-            auto it = g_protocol_rules_cache.find(protocol);
-            if (it == g_protocol_rules_cache.end()) {
-                rules = load_rules_for_protocol(protocol);
-                g_protocol_rules_cache[protocol] = rules;
-                dbg_printf("CLE: Loaded %zu rules for protocol '%s'\n", rules.size(), protocol.c_str());
-            } else {
-                rules = it->second;
-            }
-        }
-        
-        if (rules.empty()) {
-            dbg_printf("CLE: No rules found for protocol '%s' - message will be marked as processed\n", 
-                      protocol.c_str());
-            mark_message_processed(msg_id);
-            continue;
-        }
-        
         bool message_processed = false;
         
         try {
+            dbg_printf("CLE: Parsing JSON payload\n");
             json payload = json::parse(payload_str);
             dbg_printf("CLE: Payload parsed successfully\n");
+            dbg_printf("CLE: Payload content: %s\n", payload.dump().c_str());
             
             time_t now_ts = time(nullptr);
-            int rules_triggered = 0;
+            dbg_printf("CLE: Current timestamp: %ld\n", now_ts);
             
-            for (auto& rule : rules) {
-                if (!isOutputUsingCLE(rule.output_id)) {
-                    dbg_printf("CLE: Output %d no longer uses CLE control method (control=%d), skipping rule %d\n", 
-                              rule.output_id + 1, relaycfg.control[rule.output_id], rule.id);
-                    continue;
+            int total_rules_triggered = 0;
+            std::vector<int> triggered_rule_ids;
+            
+            // Process each output's rules
+            for (auto& [output_id, output_rules] : rules_by_output) {
+                dbg_printf("\nCLE: ----- Checking Output %d (CLE method) -----\n", output_id + 1);
+                dbg_printf("CLE: Output %d has %zu rule(s)\n", output_id + 1, output_rules.size());
+                
+                int output_rules_triggered = 0;
+                
+                for (auto& rule : output_rules) {
+                    dbg_printf("\nCLE:   --- Evaluating Rule ID=%d for Output %d ---\n", rule.id, output_id + 1);
+                    
+                    // Check if rule's source protocol matches
+                    if (rule.source_protocol != "any" && rule.source_protocol != protocol) {
+                        dbg_printf("CLE:   Rule %d source_protocol '%s' doesn't match message protocol '%s', skipping\n", 
+                                  rule.id, rule.source_protocol.c_str(), protocol.c_str());
+                        continue;
+                    }
+                    dbg_printf("CLE:   Rule %d source_protocol '%s' matches\n", rule.id, rule.source_protocol.c_str());
+                    
+                    if (!rule.is_enabled) {
+                        dbg_printf("CLE:   Rule %d is disabled, skipping\n", rule.id);
+                        continue;
+                    }
+                    
+                    if (!rule.isCooldownExpired(now_ts)) {
+                        time_t remaining = rule.cooldown_seconds - (now_ts - rule.last_triggered_at);
+                        dbg_printf("CLE:   Rule %d is in cooldown (remaining: %ld seconds), skipping\n", 
+                                  rule.id, remaining);
+                        continue;
+                    }
+                    
+                    dbg_printf("CLE:   Rule %d - Logic: %s, Conditions: %zu\n", 
+                              rule.id, rule.logic_operator.c_str(), rule.conditions.size());
+                    
+                    for (size_t ci = 0; ci < rule.conditions.size(); ci++) {
+                        dbg_printf("CLE:     Condition %zu: field_path='%s', op='%s', value='%s', data_type='%s'\n",
+                                   ci, rule.conditions[ci].field_path.c_str(),
+                                   rule.conditions[ci].op.c_str(),
+                                   rule.conditions[ci].value.c_str(),
+                                   rule.conditions[ci].data_type.c_str());
+                    }
+                    
+                    bool conditions_met = rule.evaluateConditions(payload);
+                    dbg_printf("CLE:   Rule %d evaluation result: %s\n", rule.id, conditions_met ? "TRUE" : "FALSE");
+                    
+                    if (conditions_met) {
+                        dbg_printf("CLE:   ✓✓✓ Rule %d conditions MET! Executing action '%s' on output %d\n", 
+                                  rule.id, rule.action.c_str(), output_id + 1);
+                        
+                        rule.executeAction();
+                        triggered_rule_ids.push_back(rule.id);
+                        output_rules_triggered++;
+                        total_rules_triggered++;
+                    } else {
+                        dbg_printf("CLE:   ✗ Rule %d conditions NOT met\n", rule.id);
+                    }
                 }
                 
-                if (!rule.is_enabled) {
-                    dbg_printf("CLE: Rule %d is disabled, skipping\n", rule.id);
-                    continue;
-                }
-                
-                // FIXED: Uncommented cooldown check
-                // if (!rule.isCooldownExpired(now_ts)) {
-                //     dbg_printf("CLE: Rule %d is in cooldown (last triggered: %ld), skipping\n", 
-                //               rule.id, rule.last_triggered_at);
-                //     continue;
-                // }
-                
-                dbg_printf("CLE: Evaluating Rule %d (Priority: %d, Logic: %s, Conditions: %zu)\n", 
-                          rule.id, rule.priority, rule.logic_operator.c_str(), rule.conditions.size());
-                
-                bool conditions_met = rule.evaluateConditions(payload);
-                
-                if (conditions_met) {
-                    dbg_printf("CLE: ✓ Rule %d conditions MET! Executing action '%s' on output %d\n", 
-                              rule.id, rule.action.c_str(), rule.output_id + 1);
-                    rule.executeAction();
-                    update_rule_triggered_time(rule.id);
-                    rules_triggered++;
-                } else {
-                    dbg_printf("CLE: ✗ Rule %d conditions NOT met\n", rule.id);
+                if (output_rules_triggered > 0) {
+                    dbg_printf("CLE: Output %d triggered %d rule(s)\n", output_id + 1, output_rules_triggered);
                 }
             }
             
-            if (rules_triggered > 0) {
-                dbg_printf("CLE: Message %d triggered %d rule(s)\n", msg_id, rules_triggered);
+            // Update last_triggered_at for all triggered rules
+            for (int rule_id : triggered_rule_ids) {
+                update_rule_triggered_time(rule_id);
+            }
+            
+            if (total_rules_triggered > 0) {
+                dbg_printf("\nCLE: ✓ Message %d triggered %d rule(s) total\n", msg_id, total_rules_triggered);
             } else {
-                dbg_printf("CLE: Message %d did not trigger any rules\n", msg_id);
+                dbg_printf("\nCLE: Message %d did not trigger any rules\n", msg_id);
             }
             
             message_processed = true;
             
         } catch (const json::parse_error& e) {
             dbg_printf("CLE: JSON parse error for message %d: %s\n", msg_id, e.what());
-            message_processed = true;
-        } catch (const json::out_of_range& e) {
-            dbg_printf("CLE: Field path not found in message %d: %s\n", msg_id, e.what());
             message_processed = true;
         } catch (const std::exception& e) {
             dbg_printf("CLE: Error processing message %d: %s\n", msg_id, e.what());
@@ -4816,29 +5017,23 @@ void process_cle_messages(void) {
         
         if (message_processed) {
             mark_message_processed(msg_id);
+            msg_processed_count++;
         } else {
             dbg_printf("CLE: WARNING - Forcing message %d to be marked as processed\n", msg_id);
             mark_message_processed(msg_id);
+            msg_processed_count++;
         }
+        
+        dbg_printf("CLE: =========================================\n");
     }
+    
+    dbg_printf("\nCLE: ========== PROCESSING SUMMARY ==========\n");
+    dbg_printf("CLE: Total messages processed: %d\n", msg_processed_count);
+    dbg_printf("CLE: ========================================\n");
     
     mysql_free_result(res);
     mysql_close(&mysql);
-}
-
-/**
- * @brief Force immediate reload of rules (useful after configuration changes)
- */
-void forceReloadCleRules(void) {
-    std::thread([]() {
-        dbg_printf("CLE: Force reloading rules from database\n");
-        loadAllCleRulesFromDB();
-        
-        // Clear protocol cache on force reload
-        std::lock_guard<std::mutex> lock(g_protocol_cache_mutex);
-        g_protocol_rules_cache.clear();
-        dbg_printf("CLE: Cleared protocol rules cache due to force reload\n");
-    }).detach();
+    dbg_printf("CLE: process_cle_messages() completed\n");
 }
 
 /**
@@ -4847,22 +5042,9 @@ void forceReloadCleRules(void) {
 void cle_processing_thread(void) {
     dbg_printf("CLE: Processing thread started\n");
     
-    loadAllCleRulesFromDB();
-    
-    time_t last_reload = time(nullptr);
-    const int RELOAD_INTERVAL = 60; // Reload every 60 seconds
-    
     while (running) {
         process_cle_messages();
-        
-        // Periodically reload rules
-        time_t now = time(nullptr);
-        if (now - last_reload >= RELOAD_INTERVAL) {
-            forceReloadCleRules();
-            last_reload = now;
-        }
-        
-        std::this_thread::sleep_for(std::chrono::milliseconds(500));
+        std::this_thread::sleep_for(std::chrono::milliseconds(100));
     }
     dbg_printf("CLE: Processing thread stopped\n");
 }

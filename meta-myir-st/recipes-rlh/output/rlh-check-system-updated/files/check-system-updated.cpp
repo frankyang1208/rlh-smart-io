@@ -2024,6 +2024,72 @@ void config_mqtt_subscriber(void)
     }
 }
 
+
+/**
+ * @brief Configure and control OPC UA client service based on database settings
+ * 
+ * This function reads the OPC UA client configuration from the database and 
+ * starts or stops the OPC UA client service accordingly. It checks the 
+ * 'enabled' flag in the 'opcua_config' table and controls the systemd service
+ * 'rlh-opcua-client.service'.
+ * 
+ * @details The function performs the following steps:
+ *          1. Connects to the MySQL database
+ *          2. Selects the 'smart_db' database
+ *          3. Queries the 'enabled' field from 'opcua_config' table
+ *          4. If enabled=1, restarts the OPC UA client service
+ *          5. If enabled=0, stops the OPC UA client service
+ *          6. Cleans up database connection
+ * 
+ * @note The function uses 'exe_shell_cmd()' to execute systemctl commands
+ * @note Database credentials are hardcoded (localhost, root, rlh@admin)
+ * @note No return value - exits silently on database connection failures
+ * 
+ * @warning Make sure MySQL server is running before calling this function
+ * @warning The OPC UA client service must be properly installed as a systemd service
+ * 
+ * @see exe_shell_cmd() - Function used to execute system commands
+ * @see opcua_config - Database table containing OPC UA configuration
+ */
+void config_opcua(void)
+{
+    MYSQL     mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+    
+    int enable_opcua_client = 0;
+    
+    mysql_init(&mysql);  //Before connect mysql, initialize the handler first
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
+    {
+        return;
+    }
+    mysql_query(&mysql, "use smart_db;"); 
+    if (mysql_query(&mysql, "select enabled from opcua_config;") != 0)  //sucess return 0
+    {
+        return;
+    }
+    
+    res = mysql_store_result(&mysql);
+    row = mysql_fetch_row(res);
+    if (row[0] != NULL)
+       enable_opcua_client = atoi(row[0]);
+    else 
+       enable_opcua_client = 0;
+    mysql_free_result(res);
+    
+    // mysql_query(&mysql, "TRUNCATE TABLE mqtt_publisher_status;");
+    // mysql_query(&mysql, "UPDATE connection_status SET mqtt_bitmask = 0;");
+    
+    mysql_close(&mysql);  //close mysql connection
+    if (enable_opcua_client == 1) {
+        exe_shell_cmd("systemctl restart rlh-opcua-client.service");    
+    }
+    else {
+        exe_shell_cmd("systemctl stop rlh-opcua-client.service");     
+    }
+}
+
 void config_pairing(void)
 {
     MYSQL     mysql;
@@ -2174,9 +2240,9 @@ void config_httpd(void)
 
         // Modify HTTPS block
         snprintf(s, sizeof(s), "    listen %d ssl;", https_port);
-        modify_line_in_file("/etc/nginx/sites-available/default_server", 27, s);
+        modify_line_in_file("/etc/nginx/sites-available/default_server", 32, s);
         snprintf(s, sizeof(s), "    server_name %s;", servername);
-        modify_line_in_file("/etc/nginx/sites-available/default_server", 28, s);
+        modify_line_in_file("/etc/nginx/sites-available/default_server", 33, s);
     }
 
     // Reload nginx to apply changes
@@ -4578,6 +4644,7 @@ void thread_mysql_monitor(void) {
     config_modbus();
     config_dds();
     config_dnp();
+    config_opcua();
     
     while (1)
     {
@@ -4778,7 +4845,7 @@ void thread_mysql_monitor(void) {
                     }
                 }
                 
-                if (row[27] != NULL) {  //DSS
+                if (row[27] != NULL) {  //DDS
                     if (atoi(row[27]) == 1) { 
                         if (mysql_query(&mysql,"UPDATE updated SET dds=0") == 0) { //sucess return 0
                             config_dds();
@@ -4790,6 +4857,14 @@ void thread_mysql_monitor(void) {
                     if (atoi(row[29]) == 1) { 
                         if (mysql_query(&mysql,"UPDATE updated SET mqtt_sub=0") == 0) { //sucess return 0
                             config_mqtt_subscriber();
+                        }
+                    }
+                }
+                
+                if (row[30] != NULL) {  //opcua-client
+                    if (atoi(row[30]) == 1) { 
+                        if (mysql_query(&mysql,"UPDATE updated SET opcua=0") == 0) { //sucess return 0
+                            config_opcua();
                         }
                     }
                 }

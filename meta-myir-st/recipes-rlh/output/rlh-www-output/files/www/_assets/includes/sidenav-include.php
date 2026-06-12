@@ -145,7 +145,7 @@ else if ($page == '/connection-alarm-config.php') {
 else if ($page == '/protocol-status.php') {
     $current_page = 54;   
 }
-else if ($page == '/opcua_client_dynamic_rules.html') {
+else if ($page == '/opcua_configuration.php') {
     $current_page = 55;   
 }
 else if ($page == '/conditional-logic-engine-config.php') {
@@ -245,8 +245,8 @@ else if ($page == '/web-console.php') {
                             </a>
                         </li>
                         <li>
-                            <a href="opcua_client_dynamic_rules.html">
-                                <i class="fa fa-fw fa-share-alt"></i> OPC-UA
+                            <a href="opcua_configuration.php">
+                                <i class="fa fa-fw fa-share-alt"></i> OPCUA Client
                                 <?php if ($current_page == 55): ?>
                                     <i class="fa fa-fw fa-check"></i>
                                 <?php endif; ?>

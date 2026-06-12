@@ -79,7 +79,7 @@ function createRule($con) {
     $output_id = (int)$data['output_id'];
     $source_protocol = mysqli_real_escape_string($con, $data['source_protocol']);
     $logic_operator = mysqli_real_escape_string($con, $data['logic_operator']);
-    // $action = mapAction($data['action']);
+    //$action = mapAction($data['action']);
     $action = mysqli_real_escape_string($con, $data['action']);
     $action_value = mysqli_real_escape_string($con, $data['action_value'] ?? '1');
     $priority = (int)($data['priority'] ?? 1);
@@ -116,19 +116,33 @@ function updateRule($con) {
         return;
     }
     $id = (int)$data['rule_id'];
+    $output_id = (int)$data['output_id'];  // ADD THIS LINE
     $source_protocol = mysqli_real_escape_string($con, $data['source_protocol']);
     $logic_operator = mysqli_real_escape_string($con, $data['logic_operator']);
-    $action = mapAction($data['action']);
-    $action_value = mysqli_real_escape_string($con, $data['action_value'] ?? '1');
+    $action = mysqli_real_escape_string($con, $data['action']);
+    $action_value = mysqli_real_escape_string($con, $data['action_value'] ?? '0');
     $priority = (int)($data['priority'] ?? 1);
     $is_enabled = (int)$data['is_enabled'];
     $cooldown = (int)($data['cooldown_seconds'] ?? 0);
 
-    $sql = "UPDATE cle_rules SET source_protocol='$source_protocol', logic_operator='$logic_operator', action='$action', 
-            action_value='$action_value', priority=$priority, is_enabled=$is_enabled, cooldown_seconds=$cooldown WHERE id=$id";
+    // ADD output_id to the UPDATE query
+    $sql = "UPDATE cle_rules SET 
+            output_id = $output_id,
+            source_protocol='$source_protocol', 
+            logic_operator='$logic_operator', 
+            action='$action', 
+            action_value='$action_value', 
+            priority=$priority, 
+            is_enabled=$is_enabled, 
+            cooldown_seconds=$cooldown 
+            WHERE id=$id";
+    
+    error_log("UPDATE SQL: $sql");
+    
     if (mysqli_query($con, $sql)) {
         echo json_encode(["success" => true]);
     } else {
+        error_log("MySQL error: " . mysqli_error($con));
         echo json_encode(["success" => false, "error" => mysqli_error($con)]);
     }
 }
@@ -265,7 +279,8 @@ function importRules($con) {
         mysqli_query($con, "DELETE FROM cle_conditions");
         mysqli_query($con, "DELETE FROM cle_rules");
         foreach ($data['rules'] as $rule) {
-            $action = mapAction($rule['action']);
+            // $action = mapAction($rule['action']);
+            $action = mysqli_real_escape_string($con, $rule['action']);
             $sql = "INSERT INTO cle_rules (output_id, source_protocol, logic_operator, action, action_value, priority, is_enabled, cooldown_seconds)
                     VALUES ({$rule['output_id']}, '{$rule['source_protocol']}', '{$rule['logic_operator']}', '$action', '{$rule['action_value']}', 
                             {$rule['priority']}, {$rule['is_enabled']}, {$rule['cooldown_seconds']})";
@@ -291,7 +306,7 @@ function resetToDefaults($con) {
     $defaultRules = [
         [
             'output_id' => 1,
-            'source_protocol' => 'any',
+            'source_protocol' => 'mqtt',
             'logic_operator' => 'AND',
             'action' => 'set_on',        // already mapped
             'action_value' => '1',
@@ -304,7 +319,7 @@ function resetToDefaults($con) {
         ],
         [
             'output_id' => 1,
-            'source_protocol' => 'any',
+            'source_protocol' => 'mqtt',
             'logic_operator' => 'AND',
             'action' => 'set_off',
             'action_value' => '1',
@@ -318,6 +333,7 @@ function resetToDefaults($con) {
     ];
     mysqli_begin_transaction($con);
     try {
+        mysqli_query($con, "DELETE FROM cle_incoming_messages");
         mysqli_query($con, "DELETE FROM cle_conditions");
         mysqli_query($con, "DELETE FROM cle_rules");
         foreach ($defaultRules as $rule) {

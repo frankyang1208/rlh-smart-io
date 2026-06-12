@@ -2180,9 +2180,9 @@ void config_httpd(void)
 
         // Modify HTTPS block
         snprintf(s, sizeof(s), "    listen %d ssl;", https_port);
-        modify_line_in_file("/etc/nginx/sites-available/default_server", 27, s);
+        modify_line_in_file("/etc/nginx/sites-available/default_server", 32, s);
         snprintf(s, sizeof(s), "    server_name %s;", servername);
-        modify_line_in_file("/etc/nginx/sites-available/default_server", 28, s);
+        modify_line_in_file("/etc/nginx/sites-available/default_server", 33, s);
     }
 
     // Reload nginx to apply changes

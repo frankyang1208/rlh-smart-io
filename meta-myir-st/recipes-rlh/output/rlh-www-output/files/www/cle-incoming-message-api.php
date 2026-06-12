@@ -84,7 +84,7 @@ function getMessages($con)
             received_at
         FROM cle_incoming_messages
         ORDER BY received_at DESC
-        LIMIT 20
+        LIMIT 30
     ";
 
     $result = mysqli_query($con, $sql);
