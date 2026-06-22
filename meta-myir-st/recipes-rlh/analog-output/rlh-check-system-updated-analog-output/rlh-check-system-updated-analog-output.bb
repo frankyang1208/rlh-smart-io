@@ -47,10 +47,10 @@ FILES:${PN} += " \
              ${systemd_system_unitdir}/check-system-updated.service \
              "              
 
-#do_install () {
-#
-#} 
-
-#FILES:{PN} = ""
+# do_install () {
+# 
+# } 
+# 
+# FILES:{PN} = ""
 
 RDEPENDS:${PN} = ""

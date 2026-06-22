@@ -81,7 +81,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     } else {
         echo json_encode(["message" => "No file uploaded or there was an error uploading the files."]);
     }
-    $sql = "UPDATE certificate SET http1 = $http1, input1 = $input1, dnp1 = $dnp1, radius1 = $radius1, wpa1 = $wpa1, mqtt1 = $mqtt1 , broker1 = $broker1;"; 
+    $sql = "UPDATE certificate SET http1 = $http1, input1 = $input1, dnp1 = $dnp1, radius1 = $radius1, wpa1 = $wpa1, mqtt1 = $mqtt1, broker1 = $broker1;"; 
     $sql2 = "UPDATE updated SET cert_upload=1;";
     if ( mysqli_query($con, $sql) && mysqli_query($con, $sql2)) {
         // nothing

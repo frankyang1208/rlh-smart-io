@@ -307,7 +307,7 @@ void init_app(void)
         analog_output_configs[i].name[0] = 0;
         analog_output_configs[i].note[0] = 0;
     }
-
+    
     pairo.connection = 0;
     gpio_set_level(gpio_alarm_s[0], 0);  
     
@@ -3104,7 +3104,23 @@ void get_analog_output_conf(void)
         mysql_close(&mysql);
         return;
     }
-
+    
+    // Fetch the device_type from the 'device' table (used elsewhere in code)
+    if (mysql_query(&mysql, "SELECT device_type FROM device LIMIT 1") == 0)
+    {
+        res = mysql_store_result(&mysql);
+        if (res != nullptr)
+        {
+            row = mysql_fetch_row(res);
+            if (row)
+            {
+                // Convert the string to unsigned char and store in device_type
+                device_type = static_cast<unsigned char>(atoi(row[0]));
+            }
+        }
+        mysql_free_result(res);  // Free the result set
+    }
+    
     if (mysql_query(&mysql, "SELECT * FROM analog_output ORDER BY id ASC LIMIT 4;") != 0) {
 #ifdef DEBUG
         std::cerr << "[Error] MySQL query failed: " << mysql_error(&mysql) << "\n";

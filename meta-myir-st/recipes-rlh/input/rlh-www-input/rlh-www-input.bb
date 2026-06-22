@@ -113,6 +113,8 @@ do_install (){
         install -m 0644 ${S}/broker-server.cnf ${D}/etc/mosquitto/ 
         install -m 0644 ${S}/passwd ${D}/etc/mosquitto/
         
+        install -d ${D}/etc/ssl/opcua/certs    
+        
         install -d ${D}/etc/ssl/supplicant/certs
         cp --preserve=mode,timestamps -R ${S}/supplicant/* ${D}/etc/ssl/supplicant/certs
         #install -m 0644 ${S}/client.crt ${D}/etc/ssl/supplicant/certs/
@@ -120,7 +122,7 @@ do_install (){
         #install -m 0644 ${S}/ca.crt ${D}/etc/ssl/supplicant/certs/
         #install -m 0644 ${S}/ca.key ${D}/etc/ssl/supplicant/certs/
         
-
+        
         #install -d ${D}/etc/apache2/extra
         #install -m 0644 ${S}/httpd-ssl.conf ${D}/etc/apache2/extra/
 

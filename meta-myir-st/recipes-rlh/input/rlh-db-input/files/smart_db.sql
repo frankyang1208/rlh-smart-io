@@ -110,7 +110,10 @@ CREATE TABLE `certificate` (
   `dds_sub2` tinyint(4) DEFAULT 0,
   `dds_pub` tinyint(4) DEFAULT 0,
   `dds_pub1` tinyint(4) DEFAULT 0,
-  `dds_pub2` tinyint(4) DEFAULT 0
+  `dds_pub2` tinyint(4) DEFAULT 0,
+  `opcua` tinyint(4) DEFAULT 0,
+  `opcua1` tinyint(4) DEFAULT 0,
+  `opcua2` tinyint(4) DEFAULT 0
 ) ENGINE=MyISAM DEFAULT CHARSET=latin1;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -121,7 +124,7 @@ CREATE TABLE `certificate` (
 LOCK TABLES `certificate` WRITE;
 /*!40000 ALTER TABLE `certificate` DISABLE KEYS */;
 INSERT INTO `certificate` VALUES
-(0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1);
+(0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0);
 /*!40000 ALTER TABLE `certificate` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -150,7 +153,7 @@ CREATE TABLE `connection_status` (
 LOCK TABLES `connection_status` WRITE;
 /*!40000 ALTER TABLE `connection_status` DISABLE KEYS */;
 INSERT INTO `connection_status` VALUES
-(1,0,255,0,0,'2026-06-09 20:21:38');
+(1,0,0,0,0,'2026-06-12 20:22:18');
 /*!40000 ALTER TABLE `connection_status` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -381,7 +384,7 @@ CREATE TABLE `event_log` (
   `date_time` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
   `log_text` text NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=MyISAM AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb3;
+) ENGINE=MyISAM AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb3;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -390,6 +393,8 @@ CREATE TABLE `event_log` (
 
 LOCK TABLES `event_log` WRITE;
 /*!40000 ALTER TABLE `event_log` DISABLE KEYS */;
+INSERT INTO `event_log` VALUES
+(1,'2026-06-17 23:09:43','System: The event log was cleared');
 /*!40000 ALTER TABLE `event_log` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -421,14 +426,14 @@ CREATE TABLE `input` (
 LOCK TABLES `input` WRITE;
 /*!40000 ALTER TABLE `input` DISABLE KEYS */;
 INSERT INTO `input` VALUES
-(0,0,0,'','',0,1,1,'2026-03-31 02:41:28'),
-(1,0,0,'','',0,1,1,'2026-03-31 02:41:28'),
+(0,0,0,'','',0,1,0,'2026-03-31 02:41:28'),
+(1,0,0,'','',0,1,0,'2026-03-31 02:41:28'),
 (2,0,0,'','',0,1,0,'2026-03-31 02:41:28'),
 (3,0,0,'','',0,1,0,'2026-03-31 02:41:28'),
-(4,0,0,'','',0,1,1,'2026-03-31 02:41:28'),
+(4,0,0,'','',0,1,0,'2026-03-31 02:41:28'),
 (5,0,0,'','',0,1,0,'2026-03-31 02:41:28'),
 (6,0,0,'','',0,1,0,'2026-03-31 02:41:28'),
-(7,0,0,'','',0,1,1,'2026-03-31 02:41:28'),
+(7,0,0,'','',0,1,0,'2026-03-31 02:41:28'),
 (8,0,0,'','',0,1,0,'2026-03-31 02:41:28'),
 (9,0,0,'','',0,1,1,'2026-03-31 02:41:28'),
 (10,0,0,'','',0,1,1,'2026-03-31 02:41:28'),
@@ -478,7 +483,7 @@ CREATE TABLE `login_failures` (
 LOCK TABLES `login_failures` WRITE;
 /*!40000 ALTER TABLE `login_failures` DISABLE KEYS */;
 INSERT INTO `login_failures` VALUES
-(1,0,'2026-06-12 11:16:24');
+(1,0,'2026-06-17 15:09:39');
 /*!40000 ALTER TABLE `login_failures` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -824,7 +829,7 @@ LOCK TABLES `opcua_server_channels` WRITE;
 /*!40000 ALTER TABLE `opcua_server_channels` DISABLE KEYS */;
 INSERT INTO `opcua_server_channels` VALUES
 (1,1,'Channel 1','ns=2;s=Channel1','Boolean',0,0,'Digital Input Channel 1','2026-06-12 19:16:01','2026-06-12 19:16:01'),
-(2,2,'Channel 2','ns=2;s=Channel2','Boolean',0,0,'Digital Input Channel 2','2026-06-12 19:16:01','2026-06-12 19:16:01'),
+(2,2,'Channel 2','ns=2;s=Channel2','Boolean',0,0,'Digital Input Channel 2','2026-06-12 19:16:01','2026-06-12 20:33:54'),
 (3,3,'Channel 3','ns=2;s=Channel3','Boolean',0,0,'Digital Input Channel 3','2026-06-12 19:16:01','2026-06-12 19:16:01'),
 (4,4,'Channel 4','ns=2;s=Channel4','Boolean',0,0,'Digital Input Channel 4','2026-06-12 19:16:01','2026-06-12 19:16:01'),
 (5,5,'Channel 5','ns=2;s=Channel5','Boolean',0,0,'Digital Input Channel 5','2026-06-12 19:16:01','2026-06-12 19:16:01'),
@@ -965,6 +970,74 @@ INSERT INTO `opcua_variables` VALUES
 (7,7,'ns=2;s=Relay7','Boolean','true','false','Relay 7 control','2026-06-12 19:16:01','2026-06-12 19:16:01'),
 (8,8,'ns=2;s=Relay8','Boolean','true','false','Relay 8 control','2026-06-12 19:16:01','2026-06-12 19:16:01');
 /*!40000 ALTER TABLE `opcua_variables` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `output`
+--
+
+DROP TABLE IF EXISTS `output`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `output` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `email` tinyint(4) DEFAULT NULL,
+  `trap` tinyint(4) DEFAULT NULL,
+  `control` tinyint(4) DEFAULT NULL,
+  `name` varchar(80) DEFAULT NULL,
+  `note` varchar(300) DEFAULT NULL,
+  `retain` tinyint(4) DEFAULT NULL,
+  `status` tinyint(4) DEFAULT NULL,
+  `t` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  `selected_input` tinyint(4) DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=MyISAM AUTO_INCREMENT=16 DEFAULT CHARSET=utf8mb3;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `output`
+--
+
+LOCK TABLES `output` WRITE;
+/*!40000 ALTER TABLE `output` DISABLE KEYS */;
+INSERT INTO `output` VALUES
+(0,0,0,2,'','',0,0,'2025-02-26 22:22:24',0),
+(1,0,0,2,'','',0,0,'2025-02-26 22:22:54',1),
+(2,0,0,2,'','',0,0,'2025-02-26 22:23:13',2),
+(3,0,0,2,'','',0,0,'2025-02-26 22:23:32',3),
+(4,0,0,2,'','',0,0,'2025-02-10 19:55:18',4),
+(5,0,0,2,'','',0,0,'2025-02-10 19:55:22',5),
+(6,0,0,2,'','',0,0,'2025-02-10 19:55:25',6),
+(7,0,0,2,'','',0,0,'2025-02-10 19:55:29',7);
+/*!40000 ALTER TABLE `output` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `overview`
+--
+
+DROP TABLE IF EXISTS `overview`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `overview` (
+  `loadv` smallint(6) DEFAULT NULL,
+  `charge_state` smallint(6) DEFAULT NULL,
+  `running_time` bigint(20) DEFAULT NULL,
+  `dc1` varchar(30) DEFAULT NULL,
+  `dc2` varchar(30) DEFAULT NULL,
+  `load_current` float DEFAULT NULL
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb3;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `overview`
+--
+
+LOCK TABLES `overview` WRITE;
+/*!40000 ALTER TABLE `overview` DISABLE KEYS */;
+INSERT INTO `overview` VALUES
+(0,0,0,'Input power Fault Exists.','Battery Fault Exists.',0);
+/*!40000 ALTER TABLE `overview` ENABLE KEYS */;
 UNLOCK TABLES;
 
 --
@@ -1244,7 +1317,7 @@ CREATE TABLE `system_alarm_status` (
 LOCK TABLES `system_alarm_status` WRITE;
 /*!40000 ALTER TABLE `system_alarm_status` DISABLE KEYS */;
 INSERT INTO `system_alarm_status` VALUES
-(1,1,'',NULL,'2026-06-12 11:59:14',NULL);
+(1,1,'',NULL,'2026-06-17 15:11:51',NULL);
 /*!40000 ALTER TABLE `system_alarm_status` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -1491,7 +1564,7 @@ CREATE TABLE `updated` (
 LOCK TABLES `updated` WRITE;
 /*!40000 ALTER TABLE `updated` DISABLE KEYS */;
 INSERT INTO `updated` VALUES
-(0,0,0,0,0,0,0,0,0,0,1,1,0,1,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0);
+(0,0,0,0,0,0,0,0,0,0,1,1,0,1,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1);
 /*!40000 ALTER TABLE `updated` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -1561,4 +1634,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-06-12 12:59:16
+-- Dump completed on 2026-06-17 16:11:53

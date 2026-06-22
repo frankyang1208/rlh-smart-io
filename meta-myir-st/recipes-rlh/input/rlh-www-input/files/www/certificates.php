@@ -41,9 +41,7 @@ if ($_SESSION['id'] == 2) { // user is the guest and can only view the overview 
         function showPopup(message) {
             alert(message);
         }
-    </script>
-    
-    <script>
+        
         function submitForm(form) {
             var formData = new FormData(form);
             var xhr = new XMLHttpRequest();
@@ -240,6 +238,11 @@ $mqtt_broker_presence = checkCertificates(
     'MQTT Broker certificates'
 );
 
+$opcua_server_presence = checkCertificates(
+    ['/etc/ssl/opcua/certs/server_cert.der', '/etc/ssl/opcua/certs/server_key.der'], 
+    'OPCUA server certificates (server_cert.der/server_key.der)'
+);
+
 // ===============================
 // DDS Security (OpenDDS format)
 // ===============================
@@ -301,6 +304,7 @@ $dds_publisher_presence = checkCertificates(
                     <li><?php echo $mqtt_publisher_presence; ?></li> 
                     <li><?php echo $mqtt_broker_presence; ?></li>
                     <li><?php echo $dds_publisher_presence; ?></li>
+                    <li><?php echo $opcua_server_presence; ?></li>
                 </ul>
             </div>
             
@@ -372,6 +376,15 @@ $dds_publisher_presence = checkCertificates(
                                 DDS Publisher
                             </label>
                         </div>
+                        
+                        <!-- OPCUA Server -->
+                        <div class="col-sm-10">
+                            <input type="checkbox" id="opcua_server" name="opcua_server">
+                            <label class="form-check-label" for="opcua_server">
+                                OPCUA Server (server_cert.der / server_key.der)
+                            </label>
+                        </div>
+                        
                         <br>
                         <!-- MQTT Note for Generate section -->
                         <div id="mqttNoteGenerate" class="alert alert-info alert-dismissible" style="max-width: 800px; display: none;">
@@ -394,7 +407,7 @@ $dds_publisher_presence = checkCertificates(
                 <div><b><h3>Certificate File Upload</h3></b></div>
                 <div class="card-footer bg-white">
                     <form action="_assets/admin/admin-upload-cert.php" method="post" enctype="multipart/form-data" onsubmit="return submitForm(this);">
-                        <input type="file" name="cert_file[]" id="cert_file" accept=".crt,.key,.pem,.smime" multiple>
+                        <input type="file" name="cert_file[]" id="cert_file" accept=".crt,.key,.pem,.smime,.der" multiple>
                         <div id="fileList"></div> <!-- This div will show the file names -->
                         <div class="top_margin">
                             <input type="submit" class="btn btn-primary btn-lg" value="Upload" id="upload_key_button" name="uploadgenerate">
@@ -449,6 +462,13 @@ $dds_publisher_presence = checkCertificates(
                                 DDS Publisher
                             </label>
                         </div>
+                        
+                        <div class="col-sm-10">
+                            <input type="checkbox" id="opcua_server1" name="opcua_server1">
+                            <label class="form-check-label" for="opcua_server1">
+                                OPCUA Server
+                            </label>
+                        </div>
                         <br>
                         <!-- MQTT Note for Upload section -->
                         <div id="mqttNoteUpload" class="alert alert-info alert-dismissible" style="max-width: 800px; display: none;">
@@ -464,6 +484,7 @@ $dds_publisher_presence = checkCertificates(
                             <ul class="mb-0 mt-2">
                                 <li><strong>Certificate/Key files:</strong> ca.key, ca.crt, server.key, server.crt, client.key, client.crt</li>
                                 <li><strong>PEM files:</strong> ca.pem, client.pem, server.pem</li>
+                                <li><strong>DER files:</strong> server_cert.der, server_key.der</li>
                                 <li><strong>DDS files (OpenDDS Security):</strong></li>
                                 <ul>
                                     <li>identity_ca_cert.pem</li>
@@ -537,6 +558,13 @@ $dds_publisher_presence = checkCertificates(
                             <input type="checkbox" id="dds_pub2" name="dds_pub2">
                             <label class="form-check-label" for="dds_pub2">
                                 DDS Publisher
+                            </label>
+                        </div>
+                        
+                        <div class="col-sm-10">
+                            <input type="checkbox" id="opcua_server2" name="opcua_server2">
+                            <label class="form-check-label" for="opcua_server2">
+                                OPCUA Server
                             </label>
                         </div>
                         <br>

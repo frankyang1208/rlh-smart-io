@@ -476,7 +476,7 @@ else if ($page == '/opcua-configuration.php') {
                     </a>
                     <ul id="maintenance_menu" class="list-unstyled collapse
                         <?php
-                            if (in_array($current_page, [45, 46, 47, 55])) {
+                            if (in_array($current_page, [45, 46, 47])) {
                                 echo 'show'; // Keep Maintenance sub-menu open
                             }
                         ?>
@@ -505,16 +505,15 @@ else if ($page == '/opcua-configuration.php') {
                                 }
                             ?>
                         </a></li>
-                        
-                        <li><a href="web-console.php">&nbsp;&nbsp;&nbsp;- Linux Console
-                            <?php
-                                if ($current_page == 55) {
-                                    echo ' <i class="fa fa-fw fa-check"></i>';
-                                }
-                            ?>
-                        </a></li>
-                
                     </ul>
+                </li>
+                
+                <li><a href="web-console.php"><i class="fa fa-fw fa-terminal"></i> Linux Console
+                    <?php
+                        if ($current_page == 55) {
+                            echo ' <i class="fa fa-fw fa-check"></i>';}
+                    ?>
+                    </a>
                 </li>
 
             </ul>

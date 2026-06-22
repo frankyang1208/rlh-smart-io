@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.0...3.12)
-project(opcua_client CXX)
+project(opcua_server CXX)
 
 if(${CMAKE_VERSION} VERSION_LESS 3.12)
     cmake_policy(VERSION ${CMAKE_MAJOR_VERSION}.${CMAKE_MINOR_VERSION})
@@ -36,15 +36,15 @@ endif()
 option(ENABLE_DEBUG "Enable debug output" OFF)
 
 # Add executable
-add_executable(opcua_client opcua_client.cpp)
+add_executable(opcua_server opcua_server.cpp)
 
 # Include directories
-target_include_directories(opcua_client PRIVATE
+target_include_directories(opcua_server PRIVATE
     ${MYSQL_INCLUDE_DIR}
 )
 
 # Link libraries
-target_link_libraries(opcua_client
+target_link_libraries(opcua_server
     open62541::open62541
     ${MYSQL_LIBRARY}
     pthread
@@ -53,15 +53,15 @@ target_link_libraries(opcua_client
 )
 
 # Compiler flags
-target_compile_options(opcua_client PRIVATE
+target_compile_options(opcua_server PRIVATE
     -Wall
     -Wextra
     -O2
 )
 
 if(ENABLE_DEBUG)
-    target_compile_definitions(opcua_client PRIVATE DEBUG)
-    target_compile_options(opcua_client PRIVATE -g -DDEBUG)
+    target_compile_definitions(opcua_server PRIVATE DEBUG)
+    target_compile_options(opcua_server PRIVATE -g -DDEBUG)
 endif()
 
 # Set output directory
@@ -76,5 +76,5 @@ message(STATUS "  MYSQL_LIBRARY: ${MYSQL_LIBRARY}")
 message(STATUS "  ENABLE_DEBUG: ${ENABLE_DEBUG}")
 
 # Install
-install(TARGETS opcua_client
+install(TARGETS opcua_server
         RUNTIME DESTINATION bin)

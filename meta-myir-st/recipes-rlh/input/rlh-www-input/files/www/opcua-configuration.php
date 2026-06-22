@@ -14,7 +14,7 @@ session_set_cookie_params([
 
 session_start();
 
-// Refresh the session cookie to extend expiration
+// Refresh to prevent premature logout during long sessions
 setcookie(session_name(), session_id(), [
     'expires' => time() + $cookie_lifetime,
     'path' => '/',
@@ -23,24 +23,29 @@ setcookie(session_name(), session_id(), [
     'samesite' => 'Lax'
 ]);
 
-// If the user is not logged in redirect to the login page...
 if (!isset($_SESSION['loggedin'])) {
     header('Location: login.php');
     exit();
 }
 
+// Redirect viewers - they shouldn't access admin config
 if ($_SESSION['id'] == 2) {
     header('Location: overview.php');
     exit();
 }
 
-// Try and connect using the info above.
 $con = mysqli_connect($DATABASE_HOST, $DATABASE_USER, $DATABASE_PASS, $DATABASE_NAME);
 if (mysqli_connect_errno()) {
     die ('Failed to connect to MySQL: ' . mysqli_connect_error());
 }
 
-// Create opcua_server_config table if not exists
+// Fixed certificate paths
+$cert_path = '/etc/ssl/opcua/certs/server_cert.der';
+$key_path = '/etc/ssl/opcua/certs/server_key.der';
+
+// Check if certificate files actually exist on disk
+$cert_available = (file_exists($cert_path) && file_exists($key_path)) ? 1 : 0;
+
 $create_server_table = "CREATE TABLE IF NOT EXISTS opcua_server_config (
     id INT PRIMARY KEY DEFAULT 1,
     enabled TINYINT DEFAULT 0,
@@ -53,12 +58,13 @@ $create_server_table = "CREATE TABLE IF NOT EXISTS opcua_server_config (
     username VARCHAR(100) DEFAULT '',
     password VARCHAR(100) DEFAULT '',
     timeout_ms INT DEFAULT 10000,
+    scan_interval_ms INT DEFAULT 1000,
+    cert_available TINYINT DEFAULT 0,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 )";
 mysqli_query($con, $create_server_table);
 
-// Create opcua_server_channels table if not exists
 $create_channels_table = "CREATE TABLE IF NOT EXISTS opcua_server_channels (
     id INT PRIMARY KEY AUTO_INCREMENT,
     channel_number INT NOT NULL UNIQUE,
@@ -71,14 +77,14 @@ $create_channels_table = "CREATE TABLE IF NOT EXISTS opcua_server_channels (
 )";
 mysqli_query($con, $create_channels_table);
 
-// Insert default server config if not exist
+// Ensure exactly one server config row exists (id=1)
 $check_config = mysqli_query($con, "SELECT id FROM opcua_server_config WHERE id = 1");
 if (!$check_config || mysqli_num_rows($check_config) == 0) {
-    mysqli_query($con, "INSERT INTO opcua_server_config (id, enabled, server_endpoint, server_name) 
-                        VALUES (1, 1, 'opc.tcp://0.0.0.0:4840', 'Gateway OPC UA Server')");
+    mysqli_query($con, "INSERT INTO opcua_server_config (id, enabled, server_endpoint, server_name, scan_interval_ms) 
+                        VALUES (1, 1, 'opc.tcp://0.0.0.0:4840', 'Gateway OPC UA Server', 1000)");
 }
 
-// Insert default 8 channels if not exist
+// Pre-populate 8 channels on first run
 for($i = 1; $i <= 8; $i++) {
     $check_channel = mysqli_query($con, "SELECT id FROM opcua_server_channels WHERE channel_number = $i");
     if (!$check_channel || mysqli_num_rows($check_channel) == 0) {
@@ -87,7 +93,6 @@ for($i = 1; $i <= 8; $i++) {
     }
 }
 
-// Get current server configuration
 $sql = "SELECT * FROM opcua_server_config WHERE id = 1";
 $results = mysqli_query($con, $sql);
 
@@ -103,6 +108,7 @@ if ($results && mysqli_num_rows($results) > 0) {
     $server_username = $row['username'] ?? '';
     $server_password = $row['password'] ?? '';
     $timeout_ms = $row['timeout_ms'] ?? 10000;
+    $scan_interval_ms = $row['scan_interval_ms'] ?? 1000;
 } else {
     $enabled = 1;
     $server_endpoint = 'opc.tcp://0.0.0.0:4840';
@@ -114,9 +120,9 @@ if ($results && mysqli_num_rows($results) > 0) {
     $server_username = '';
     $server_password = '';
     $timeout_ms = 10000;
+    $scan_interval_ms = 1000;
 }
 
-// Fetch channel configurations
 $channels_sql = "SELECT * FROM opcua_server_channels ORDER BY channel_number ASC";
 $channels_results = mysqli_query($con, $channels_sql);
 $channels = array();
@@ -126,21 +132,17 @@ if ($channels_results && mysqli_num_rows($channels_results) > 0) {
     }
 }
 
-// Checkbox checked state
 $checked = ($enabled == 1) ? 'checked="checked"' : '';
 
-// Security Policy options
 $security_none = ($security_policy == 'None') ? 'selected="selected"' : '';
 $security_basic128 = ($security_policy == 'Basic128Rsa15') ? 'selected="selected"' : '';
 $security_basic256 = ($security_policy == 'Basic256') ? 'selected="selected"' : '';
 $security_basic256sha256 = ($security_policy == 'Basic256Sha256') ? 'selected="selected"' : '';
 
-// Security Mode options
 $mode_none = ($security_mode == 'None') ? 'selected="selected"' : '';
 $mode_sign = ($security_mode == 'Sign') ? 'selected="selected"' : '';
 $mode_sign_encrypt = ($security_mode == 'SignAndEncrypt') ? 'selected="selected"' : '';
 
-// Authentication options
 $auth_anonymous = ($auth_type == 'Anonymous') ? 'selected="selected"' : '';
 $auth_username = ($auth_type == 'UserName') ? 'selected="selected"' : '';
 ?>
@@ -175,7 +177,6 @@ $auth_username = ($auth_type == 'UserName') ? 'selected="selected"' : '';
         .badge-sign { background: #ffc107; color: #856404; }
         .badge-encrypt { background: #28a745; color: white; }
         
-        /* Channel Configuration Table Styles */
         .channels-table-container {
             background: white;
             border-radius: 8px;
@@ -260,7 +261,48 @@ $auth_username = ($auth_type == 'UserName') ? 'selected="selected"' : '';
             font-weight: 600;
         }
         
-        /* Responsive design */
+        .cert-status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .cert-available {
+            background: #d4edda;
+            color: #155724;
+        }
+        .cert-missing {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .cert-warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .security-warning-box {
+            border-left: 4px solid #ffc107;
+            background: #fff3cd;
+            padding: 12px 15px;
+            border-radius: 4px;
+            margin-top: 10px;
+        }
+        .security-danger-box {
+            border-left: 4px solid #dc3545;
+            background: #f8d7da;
+            padding: 12px 15px;
+            border-radius: 4px;
+            margin-top: 10px;
+        }
+        .security-info-box {
+            border-left: 4px solid #17a2b8;
+            background: #d1ecf1;
+            padding: 12px 15px;
+            border-radius: 4px;
+            margin-top: 10px;
+        }
+        
         @media (max-width: 768px) {
             .channels-table thead th {
                 font-size: 11px;
@@ -271,7 +313,6 @@ $auth_username = ($auth_type == 'UserName') ? 'selected="selected"' : '';
             }
         }
         
-        /* Scrollbar styling */
         .channels-table-container::-webkit-scrollbar {
             height: 8px;
         }
@@ -282,6 +323,34 @@ $auth_username = ($auth_type == 'UserName') ? 'selected="selected"' : '';
         .channels-table-container::-webkit-scrollbar-thumb {
             background: #888;
             border-radius: 10px;
+        }
+        
+        .security-section-header {
+            background: #f8f9fa;
+            padding: 8px 15px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+        }
+        .security-section-header i {
+            color: #667eea;
+        }
+        
+        .fixed-path {
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            background: #f8f9fa;
+            padding: 4px 8px;
+            border-radius: 4px;
+            border: 1px solid #dee2e6;
+        }
+
+        /* Password toggle button style */
+        .input-group .btn-outline-secondary {
+            border-color: #ced4da;
+            border-left: none;
+        }
+        .input-group .btn-outline-secondary:hover {
+            background-color: #f8f9fa;
         }
     </style>
 </head>
@@ -294,7 +363,7 @@ $auth_username = ($auth_type == 'UserName') ? 'selected="selected"' : '';
         <?php require '_assets/includes/sidenav-include.php'; ?>
 
         <div class="content p-4">
-            <h2 class="mb-4">OPC UA Server</h2>
+            <h2 class="mb-4">OPC UA Server Configuration</h2>
             
             <div id="error_message_opcua_server" class="error_message">
                 <p>
@@ -315,14 +384,14 @@ $auth_username = ($auth_type == 'UserName') ? 'selected="selected"' : '';
                 </p>
             </div>
             
-            <!-- Server Configuration Form -->
+            <!-- Server Configuration Card -->
             <div class="card config-card">
                 <form action="_assets/admin/admin-opcua-server.php" method="post">
                     <div class="card-header bg-white">
-                        <h5 class="mb-0"><i class="fas fa-server"></i> Server Configuration</h5>
+                        <h5 class="mb-0">Server Configuration</h5>
                     </div>
                     <div class="card-body">
-                        <!-- Enable OPC UA Server Checkbox -->
+                        <!-- Enable/Disable -->
                         <div class="form-group row mb-0">
                             <div class="col-sm-2"></div>
                             <div class="col-sm-10">
@@ -338,7 +407,6 @@ $auth_username = ($auth_type == 'UserName') ? 'selected="selected"' : '';
                             </div>
                         </div>
                         
-                        <!-- Server Configuration Section -->
                         <div id="server_config_section" style="<?php echo ($enabled == 1) ? 'display: block;' : 'display: none;'; ?>">
                             <hr>
                             
@@ -361,43 +429,66 @@ $auth_username = ($auth_type == 'UserName') ? 'selected="selected"' : '';
                                 </div>
                             </div>
                             <div class="form-group row">
-                                <label for="server_url" class="col-sm-2 col-form-label">Server URI:</label>
+                                <label for="server_url" class="col-sm-2 col-form-label">Application URI:</label>
                                 <div class="col-sm-10">
                                     <input type="text" class="form-control" id="server_url" name="server_url" value="<?php echo htmlspecialchars($server_url); ?>" placeholder="urn:opcua:server">
-                                    <small class="text-muted">Unique identifier for this server instance</small>
+                                    <small class="text-muted">Unique identifier for this server instance (must match certificate if using security)</small>
                                 </div>
                             </div>
                             
                             <!-- Security Settings -->
-                            <div class="form-group row">
+                            <div class="form-group row mt-3">
                                 <label class="col-sm-2 col-form-label"><strong>Security Settings</strong></label>
+                                <div class="col-sm-10">
+                                    <div class="security-section-header">
+                                        <i class="fas fa-info-circle"></i> 
+                                        <small>Security policies require valid certificates.</small>
+                                    </div>
+                                </div>
                             </div>
+                            
+                            <!-- Security Policy -->
                             <div class="form-group row">
                                 <label for="security_policy" class="col-sm-2 col-form-label">Security Policy:</label>
                                 <div class="col-sm-10">
                                     <select class="form-control default_select" id="security_policy" name="security_policy">
                                         <option value="None" <?php echo $security_none; ?>>None (No encryption)</option>
-                                        <option value="Basic128Rsa15" <?php echo $security_basic128; ?>>Basic128Rsa15</option>
-                                        <option value="Basic256" <?php echo $security_basic256; ?>>Basic256</option>
-                                        <option value="Basic256Sha256" <?php echo $security_basic256sha256; ?>>Basic256Sha256 (Recommended)</option>
+                                        <option value="Basic128Rsa15" <?php echo $security_basic128; ?> <?php echo ($cert_available == 0) ? 'disabled' : ''; ?>>Basic128Rsa15 <?php echo ($cert_available == 0) ? '(⚠️ No cert)' : ''; ?></option>
+                                        <option value="Basic256" <?php echo $security_basic256; ?> <?php echo ($cert_available == 0) ? 'disabled' : ''; ?>>Basic256 <?php echo ($cert_available == 0) ? '(⚠️ No cert)' : ''; ?></option>
+                                        <option value="Basic256Sha256" <?php echo $security_basic256sha256; ?> <?php echo ($cert_available == 0) ? 'disabled' : ''; ?>>Basic256Sha256 <?php echo ($cert_available == 0) ? '(⚠️ No cert)' : ''; ?></option>
                                     </select>
                                     <small class="text-muted">Encryption algorithm for secure communication</small>
+                                    <?php if($cert_available == 0): ?>
+                                    <div class="security-warning-box mt-2">
+                                        <i class="fas fa-exclamation-triangle"></i> 
+                                        <strong>Certificates not available.</strong> Only "None" policy is available. 
+                                        <a href="certificates.php" class="alert-link">Manage the certificates first</a>
+                                    </div>
+                                    <?php endif; ?>
                                 </div>
                             </div>
+                            
+                            <!-- Security Mode -->
                             <div class="form-group row">
                                 <label for="security_mode" class="col-sm-2 col-form-label">Security Mode:</label>
                                 <div class="col-sm-10">
                                     <select class="form-control default_select" id="security_mode" name="security_mode">
                                         <option value="None" <?php echo $mode_none; ?>>None <span class="security-badge badge-none">No security</span></option>
-                                        <option value="Sign" <?php echo $mode_sign; ?>>Sign <span class="security-badge badge-sign">Message signing only</span></option>
-                                        <option value="SignAndEncrypt" <?php echo $mode_sign_encrypt; ?>>Sign and Encrypt <span class="security-badge badge-encrypt">Full encryption</span></option>
+                                        <option value="Sign" <?php echo $mode_sign; ?> <?php echo ($cert_available == 0 || $security_policy == 'None') ? 'disabled' : ''; ?>>Sign <span class="security-badge badge-sign">Message signing only</span></option>
+                                        <option value="SignAndEncrypt" <?php echo $mode_sign_encrypt; ?> <?php echo ($cert_available == 0 || $security_policy == 'None') ? 'disabled' : ''; ?>>Sign and Encrypt <span class="security-badge badge-encrypt">Full encryption</span></option>
                                     </select>
                                     <small class="text-muted">Message signing and encryption level</small>
+                                    <?php if($cert_available == 0 && ($security_policy != 'None')): ?>
+                                    <div class="security-danger-box mt-2">
+                                        <i class="fas fa-times-circle"></i> 
+                                        <strong>Security mode disabled.</strong> Certificates must be available to use Sign or SignAndEncrypt.
+                                    </div>
+                                    <?php endif; ?>
                                 </div>
                             </div>
                             
                             <!-- Authentication -->
-                            <div class="form-group row">
+                            <div class="form-group row mt-3">
                                 <label class="col-sm-2 col-form-label"><strong>Authentication</strong></label>
                             </div>
                             <div class="form-group row">
@@ -410,38 +501,194 @@ $auth_username = ($auth_type == 'UserName') ? 'selected="selected"' : '';
                                     <small class="text-muted">Client authentication method</small>
                                 </div>
                             </div>
-                            <div id="username_fields" style="display: none;">
+                            <div id="username_fields" style="<?php echo ($auth_type == 'UserName') ? 'display: block;' : 'display: none;'; ?>">
                                 <div class="form-group row">
                                     <label for="server_username" class="col-sm-2 col-form-label">Username:</label>
                                     <div class="col-sm-10">
-                                        <input type="text" class="form-control" id="server_username" name="server_username" value="<?php echo htmlspecialchars($server_username); ?>" placeholder="Enter username">
+                                        <input type="text" class="form-control" id="server_username" name="server_username" 
+                                               value="<?php echo htmlspecialchars($server_username); ?>" 
+                                               placeholder="Enter username">
                                     </div>
                                 </div>
                                 <div class="form-group row">
                                     <label for="server_password" class="col-sm-2 col-form-label">Password:</label>
                                     <div class="col-sm-10">
-                                        <input type="password" class="form-control" id="server_password" name="server_password" value="<?php echo htmlspecialchars($server_password); ?>" placeholder="Enter password">
+                                        <div class="input-group">
+                                            <input type="password" class="form-control" id="server_password" name="server_password" 
+                                                   value="<?php echo htmlspecialchars($server_password); ?>" 
+                                                   placeholder="Enter password" 
+                                                   autocomplete="new-password">
+                                            <div class="input-group-append">
+                                                <button class="btn btn-outline-secondary" type="button" onclick="togglePasswordVisibility()">
+                                                    <i class="fas fa-eye" id="passwordToggleIcon"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <?php if($auth_type == 'UserName' && $security_policy == 'None'): ?>
+                                        <div class="security-danger-box mt-2">
+                                            <i class="fas fa-exclamation-triangle"></i> 
+                                            <strong>SECURITY WARNING:</strong> Password will be transmitted in <strong>PLAIN TEXT</strong> 
+                                            because no encryption is enabled. This is highly insecure!
+                                        </div>
+                                        <?php endif; ?>
                                     </div>
                                 </div>
                             </div>
                             
-                            <!-- Timeout Settings -->
+                            <!-- Session & Performance -->
+                            <div class="form-group row mt-3">
+                                <label class="col-sm-2 col-form-label"><strong>Session & Performance</strong></label>
+                            </div>
                             <div class="form-group row">
                                 <label for="timeout_ms" class="col-sm-2 col-form-label">Session Timeout (ms):</label>
                                 <div class="col-sm-10">
-                                    <input type="number" class="form-control" id="timeout_ms" name="timeout_ms" value="<?php echo $timeout_ms; ?>" min="1000" max="120000">
-                                    <small class="text-muted">How long to wait before session expires</small>
+                                    <input type="number" class="form-control" id="timeout_ms" name="timeout_ms" value="<?php echo $timeout_ms; ?>" min="1000" max="120000" step="1000">
+                                    <small class="text-muted">How long to wait before session expires (1000 - 120000 ms)</small>
                                 </div>
                             </div>
+                            <div class="form-group row">
+                                <label for="scan_interval_ms" class="col-sm-2 col-form-label">Scan Interval (ms):</label>
+                                <div class="col-sm-10">
+                                    <input type="number" class="form-control" id="scan_interval_ms" name="scan_interval_ms" value="<?php echo $scan_interval_ms; ?>" min="100" max="60000" step="100">
+                                    <small class="text-muted">
+                                        <i class="fas fa-chart-line"></i> 
+                                        How often the server reads and updates channel values. 
+                                        Recommended: 1000ms (1 second) for most applications.
+                                    </small>
+                                </div>
+                            </div>
+                            
+                            <!-- Certificate Status (Combined) -->
+                            <div class="form-group row mt-3">
+                                <label class="col-sm-2 col-form-label"><strong><i class="fas fa-certificate"></i> Certificate Status</strong></label>
+                                <div class="col-sm-10">
+                                    <?php if($cert_available == 1): ?>
+                                    <div class="security-info-box">
+                                        <i class="fas fa-check-circle"></i> 
+                                        <strong>Certificates Available</strong> - All security policies are enabled.
+                                        <br>Certificate file: <code>server_cert.der</code> | Private key: <code>server_key.der</code>
+                                        <div class="mt-2">
+                                            <a href="certificates.php" class="btn btn-outline-primary btn-sm">
+                                                <i class="fas fa-edit"></i> Manage Certificates
+                                            </a>
+                                        </div>
+                                    </div>
+                                    <?php else: ?>
+                                    <div class="security-warning-box">
+                                        <i class="fas fa-exclamation-triangle"></i> 
+                                        <strong>Certificates Not Found</strong> - Only SecurityPolicy=None available.
+                                        <br>Certificate file: <code>server_cert.der</code> | Private key: <code>server_key.der</code>
+                                        <div class="mt-2">
+                                            <a href="certificates.php" class="btn btn-warning btn-sm">
+                                                <i class="fas fa-certificate"></i> <strong>Upload Certificates Now</strong>
+                                            </a>
+                                            <span class="text-muted ml-2">Required for security policies</span>
+                                        </div>
+                                    </div>
+                                    <?php endif; ?>
+                                    
+                                    <!-- Certificate Requirements - Collapsible (Hidden by Default) -->
+                                    <div class="mt-3">
+                                        <div class="cert-requirements-toggle" onclick="toggleCertRequirements()" style="cursor: pointer; color: #007bff; text-decoration: none; user-select: none;">
+                                            <i class="fas fa-chevron-right" id="certChevron"></i> 
+                                            <strong>View Certificate Requirements & Guidelines</strong>
+                                        </div>
+                                        <div id="certRequirementsContent" style="display: none; margin-top: 10px;">
+                                            <div class="p-3 bg-light rounded border">
+                                                <div class="row">
+                                                    <div class="col-md-6">
+                                                        <h6><i class="fas fa-file text-primary"></i> File Requirements:</h6>
+                                                        <ul class="small" style="padding-left: 20px;">
+                                                            <li><strong>Format:</strong> DER (Binary) format accepted</li>
+                                                            <li><strong>Certificate:</strong> <code>server_cert.der</code> (must be valid X.509)</li>
+                                                            <li><strong>Private Key:</strong> <code>server_key.der</code> (PKCS#8 or PKCS#1)</li>
+                                                            <li><strong>Key Length:</strong> RSA 2048-bit or higher recommended</li>
+                                                        </ul>
+                                                    </div>
+                                                    <div class="col-md-6">
+                                                        <h6><i class="fas fa-shield-alt text-success"></i> Certificate Content:</h6>
+                                                        <ul class="small" style="padding-left: 20px;">
+                                                            <li><strong>Subject CN:</strong> Must match Application URI</li>
+                                                            <li><strong>SAN Extension:</strong> Include IP address and hostname</li>
+                                                            <li><strong>Validity:</strong> Certificate must not be expired</li>
+                                                            <li><strong>Key Usage:</strong> Digital Signature, Key Encipherment</li>
+                                                            <li><strong>Extended Key Usage:</strong> Server Authentication</li>
+                                                        </ul>
+                                                    </div>
+                                                </div>
+                                                <div class="mt-2 p-2 bg-white rounded border">
+                                                    <h6><i class="fas fa-code text-warning"></i> Example OpenSSL Command to Generate Test Certificate:</h6>
+                                                    <div class="code-block small" style="background: #1e1e1e; color: #d4d4d4; padding: 8px; border-radius: 4px; font-size: 12px; margin-top: 4px;">
+                                                        <span class="comment"># Generate self-signed certificate for development</span><br>
+                                                        openssl req -x509 -newkey rsa:2048 -keyout server_key.pem -out server_cert.pem \<br>
+                                                        &nbsp;&nbsp;-days 365 -nodes -subj "/CN=urn:opcua:server" \<br>
+                                                        &nbsp;&nbsp;-addext "subjectAltName=IP:192.168.1.100,DNS:gateway.local"<br>
+                                                        <span class="comment"># Convert to DER format</span><br>
+                                                        openssl rsa -in server_key.pem -outform DER -out server_key.der<br>
+                                                        openssl x509 -in server_cert.pem -outform DER -out server_cert.der
+                                                    </div>
+                                                    <small class="text-muted">
+                                                        <i class="fas fa-info-circle"></i> 
+                                                        Replace IP and DNS values with your server's actual address
+                                                    </small>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Security Summary -->
+                            <div class="form-group row mt-3">
+                                <label class="col-sm-2 col-form-label"><strong><i class="fas fa-shield-alt"></i> Security Summary</strong></label>
+                                <div class="col-sm-10">
+                                    <div class="card">
+                                        <div class="card-body">
+                                            <div class="row">
+                                                <div class="col-md-6">
+                                                    <strong>Security Policy:</strong><br>
+                                                    <span class="badge <?php echo ($security_policy == 'None') ? 'badge-secondary' : 'badge-success'; ?>">
+                                                        <?php echo htmlspecialchars($security_policy); ?>
+                                                    </span>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <strong>Security Mode:</strong><br>
+                                                    <span class="badge <?php echo ($security_mode == 'None') ? 'badge-secondary' : (($security_mode == 'Sign') ? 'badge-warning' : 'badge-success'); ?>">
+                                                        <?php echo htmlspecialchars($security_mode); ?>
+                                                    </span>
+                                                </div>
+                                            </div>
+                                            <hr>
+                                            <div class="row">
+                                                <div class="col-md-6">
+                                                    <strong>Authentication:</strong><br>
+                                                    <span class="badge <?php echo ($auth_type == 'Anonymous') ? 'badge-secondary' : 'badge-info'; ?>">
+                                                        <?php echo htmlspecialchars($auth_type); ?>
+                                                    </span>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <strong>Certificate Status:</strong><br>
+                                                    <span class="badge <?php echo ($cert_available == 1) ? 'badge-success' : 'badge-danger'; ?>">
+                                                        <?php echo ($cert_available == 1) ? '✅ Available' : '❌ Missing'; ?>
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
                         </div>
                     </div>
                     <div class="card-footer bg-white">
-                        <button type="submit" class="btn btn-primary" name="submit_server">Save Server Configuration</button>
+                        <button type="submit" class="btn btn-primary" name="submit_server">
+                            <i class="fas fa-save"></i> Save Server Configuration
+                        </button>
                     </div>
                 </form>
             </div>
             
-            <!-- Channel Configuration Table -->
+            <!-- Channel Configuration Card -->
             <div id="channel_config_card" class="card config-card" style="<?php echo ($enabled == 1) ? 'display: block;' : 'display: none;'; ?>">
                 <div class="card-header bg-white">
                     <h5 class="mb-0"><i class="fas fa-sliders-h"></i> Channel Configuration</h5>
@@ -468,7 +715,6 @@ $auth_username = ($auth_type == 'UserName') ? 'selected="selected"' : '';
                                         $data_type = isset($channels[$i]['data_type']) ? $channels[$i]['data_type'] : 'Boolean';
                                         $description = isset($channels[$i]['description']) ? $channels[$i]['description'] : "Digital Input Channel $i";
                                         
-                                        // Get data type badge class
                                         $badge_class = 'badge-integer';
                                         if ($data_type == 'Boolean') $badge_class = 'badge-boolean';
                                         elseif ($data_type == 'String') $badge_class = 'badge-string';
@@ -522,7 +768,7 @@ $auth_username = ($auth_type == 'UserName') ? 'selected="selected"' : '';
                 </div>
             </div>
             
-            <!-- OPC UA Server Information -->
+            <!-- Server Info Card -->
             <div id="server_info_card" class="card config-card" style="<?php echo ($enabled == 1) ? 'display: block;' : 'display: none;'; ?>">
                 <div class="card-header bg-white">
                     <h5 class="mb-0"><i class="fas fa-info-circle"></i> OPC UA Server Information</h5>
@@ -534,15 +780,23 @@ $auth_username = ($auth_type == 'UserName') ? 'selected="selected"' : '';
                             <ul class="list-unstyled">
                                 <li><strong>Endpoint URL:</strong> <code><?php echo htmlspecialchars($server_endpoint); ?></code></li>
                                 <li><strong>Server Name:</strong> <?php echo htmlspecialchars($server_name); ?></li>
-                                <li><strong>Server URI:</strong> <code><?php echo htmlspecialchars($server_url); ?></code></li>
+                                <li><strong>Application URI:</strong> <code><?php echo htmlspecialchars($server_url); ?></code></li>
                                 <li><strong>Available Channels:</strong> 8 Digital Inputs</li>
                                 <li><strong>Supported Data Types:</strong> Boolean, UInt8, UInt16, UInt32, UInt64, String</li>
+                                <li><strong>Scan Interval:</strong> <?php echo number_format($scan_interval_ms); ?> ms (<?php echo round($scan_interval_ms / 1000, 2); ?> seconds)</li>
                             </ul>
                         </div>
                         <div class="col-md-6">
-                            <h6>Connection String for Clients:</h6>
+                            <h6>Security Status:</h6>
+                            <ul class="list-unstyled">
+                                <li><strong>Security Policy:</strong> <?php echo htmlspecialchars($security_policy); ?></li>
+                                <li><strong>Security Mode:</strong> <?php echo htmlspecialchars($security_mode); ?></li>
+                                <li><strong>Authentication:</strong> <?php echo htmlspecialchars($auth_type); ?></li>
+                                <li><strong>Certificates:</strong> <?php echo ($cert_available == 1) ? '✅ Available' : '❌ Missing'; ?></li>
+                            </ul>
+                            <h6 class="mt-3">Connection String for Clients:</h6>
                             <div class="code-block">
-                                <span class="comment">// OPC UA clients can connect using:</span><br>
+                                <span class="comment">// Replace SERVER_IP with actual gateway IP address</span><br>
                                 <span class="string"><?php 
                                     $display_endpoint = str_replace('0.0.0.0', 'SERVER_IP', $server_endpoint);
                                     echo htmlspecialchars($display_endpoint); 
@@ -560,13 +814,15 @@ $auth_username = ($auth_type == 'UserName') ? 'selected="selected"' : '';
     </div>
     
     <script>
-        // Toggle server config visibility
         const enableCheckbox = document.getElementById('enable_opcua_server');
         const serverConfig = document.getElementById('server_config_section');
         const channelConfigCard = document.getElementById('channel_config_card');
         const serverInfoCard = document.getElementById('server_info_card');
         const authType = document.getElementById('auth_type');
         const usernameFields = document.getElementById('username_fields');
+        const securityPolicy = document.getElementById('security_policy');
+        const securityMode = document.getElementById('security_mode');
+        const certAvailable = <?php echo $cert_available; ?>;
         
         function toggleConfig() {
             if (enableCheckbox && enableCheckbox.checked) {
@@ -596,14 +852,45 @@ $auth_username = ($auth_type == 'UserName') ? 'selected="selected"' : '';
             }
         }
         
-        // Update data type info and badge
+        function updateSecurityOptions() {
+            const policy = securityPolicy.value;
+            const isNone = (policy === 'None');
+            
+            // Enable/disable security mode options based on policy
+            const modeOptions = securityMode.querySelectorAll('option');
+            modeOptions.forEach(opt => {
+                if (opt.value === 'None') {
+                    opt.disabled = false;
+                } else {
+                    opt.disabled = (isNone || !certAvailable);
+                }
+            });
+            
+            // If policy is None, force mode to None
+            if (isNone) {
+                securityMode.value = 'None';
+            } else if (securityMode.value === 'None' && certAvailable) {
+                // If policy is not None and mode is None, suggest SignAndEncrypt
+                securityMode.value = 'SignAndEncrypt';
+            }
+            
+            // Show/hide warnings
+            const warningBoxes = document.querySelectorAll('.security-warning-box, .security-danger-box');
+            warningBoxes.forEach(box => {
+                if (!isNone && certAvailable) {
+                    box.style.display = 'none';
+                } else {
+                    box.style.display = 'block';
+                }
+            });
+        }
+        
         function updateDataTypeInfo(select, channel) {
             const dataType = select.value;
             const badge = document.getElementById(`badge_${channel}`);
             
             if (badge) {
                 badge.textContent = dataType;
-                // Update badge class
                 badge.className = 'data-type-badge';
                 if (dataType === 'Boolean') {
                     badge.classList.add('badge-boolean');
@@ -615,7 +902,6 @@ $auth_username = ($auth_type == 'UserName') ? 'selected="selected"' : '';
             }
         }
         
-        // Reset all channels to default values
         function resetChannels() {
             if (confirm('Are you sure you want to reset all channels to default values?')) {
                 for (let i = 1; i <= 8; i++) {
@@ -629,22 +915,57 @@ $auth_username = ($auth_type == 'UserName') ? 'selected="selected"' : '';
                     if (dataTypeSelect) dataTypeSelect.value = 'Boolean';
                     if (descriptionInput) descriptionInput.value = `Digital Input Channel ${i}`;
                     
-                    // Update badge
                     if (dataTypeSelect) updateDataTypeInfo(dataTypeSelect, i);
                 }
             }
         }
         
-        // Initialize on page load
+        // Toggle certificate requirements visibility
+        function toggleCertRequirements() {
+            const content = document.getElementById('certRequirementsContent');
+            const chevron = document.getElementById('certChevron');
+            
+            if (content.style.display === 'none' || content.style.display === '') {
+                content.style.display = 'block';
+                chevron.className = 'fas fa-chevron-down';
+            } else {
+                content.style.display = 'none';
+                chevron.className = 'fas fa-chevron-right';
+            }
+        }
+
+        // Toggle password visibility
+        function togglePasswordVisibility() {
+            const passwordInput = document.getElementById('server_password');
+            const icon = document.getElementById('passwordToggleIcon');
+            
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                icon.className = 'fas fa-eye-slash';
+            } else {
+                passwordInput.type = 'password';
+                icon.className = 'fas fa-eye';
+            }
+        }
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            // Requirements are hidden by default - no auto-expand
+            // User must click to view
+        });
+        
+        
         document.addEventListener('DOMContentLoaded', () => {
             toggleConfig();
             toggleAuthFields();
+            updateSecurityOptions();
         });
         
         if (enableCheckbox) enableCheckbox.addEventListener('change', toggleConfig);
         if (authType) authType.addEventListener('change', toggleAuthFields);
+        if (securityPolicy) securityPolicy.addEventListener('change', updateSecurityOptions);
+        if (securityMode) securityMode.addEventListener('change', updateSecurityOptions);
         
-        // Auto-hide success/error messages after 5 seconds
+        // Auto-hide messages after 5 seconds
         setTimeout(function() {
             const successMsg = document.querySelector('.success_message p');
             const errorMsg = document.querySelector('.error_message p');

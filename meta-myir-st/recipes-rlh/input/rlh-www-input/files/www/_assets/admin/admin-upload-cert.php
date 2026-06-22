@@ -31,7 +31,7 @@ function ensureDirectoryExists($directory) {
 // Allowed filenames for existing services (including DDS files)
 $allowedFilenames = [
     // Existing services
-    'ca.key', 'ca.crt', 'ca.pem', 'server.key', 'server.crt', 'server.pem', 'client.crt', 'client.key', 'client.pem',
+    'ca.key', 'ca.crt', 'ca.pem', 'server.key', 'server.crt', 'server.pem', 'client.crt', 'client.key', 'client.pem','server_cert.der', 'server_key.der',
 
     // ===============================
     // DDS (OpenDDS Security)
@@ -59,9 +59,10 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     
     // DDS options
     $dds_pub1 = isset($_POST['dds_pub1']) ? 1 : 0;
+    $opcua1 = isset($_POST['opcua_server1']) ? 1 : 0;
     // $dds_sub1 = isset($_POST['dds_sub1']) ? 1 : 0;
     
-    if ($http1==0 && $input1==0 && $dnp1==0 && $radius1==0 && $wpa1==0 && $mqtt1==0 && $broker1==0 && $dds_pub1==0) {
+    if ($http1==0 && $input1==0 && $dnp1==0 && $radius1==0 && $wpa1==0 && $mqtt1==0 && $broker1==0 && $dds_pub1==0 && $opcua1==0) {
         echo json_encode(["message" => "No selection made; no certificates will be uploaded!"]);
         exit;
     }
@@ -127,7 +128,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             wpa1 = $wpa1, 
             mqtt1 = $mqtt1, 
             broker1 = $broker1,
-            dds_pub1 = $dds_pub1;"; 
+            dds_pub1 = $dds_pub1,
+            opcua1 = $opcua1;"; 
     
     $sql2 = "UPDATE updated SET cert_upload=1;";
     

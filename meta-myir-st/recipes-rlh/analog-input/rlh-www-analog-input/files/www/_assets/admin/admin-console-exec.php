@@ -283,14 +283,9 @@ $allowed_systemctl_commands = [
 
 // 3. ALLOWED SERVICES (whitelist)
 $allowed_services = [
-    'nginx', 'apache2', 'httpd', 'mariadb', 'mysql', 'postgresql',
-    'redis', 'memcached', 'cron', 'fail2ban', 'ufw', 'networking',
-    'network-manager', 'systemd-journald', 'systemd-logind', 'systemd-timesyncd',
-    'ssh', 'sshd', 'php7.4-fpm', 'php8.0-fpm', 'php8.1-fpm', 'php8.2-fpm', 'php8.3-fpm',
-    'rlh-pairing-analog-input', 'rlh-pairing-analog-output', 'rlh-pairing-io',
-    'rlh-pairing-input', 'rlh-pairing-output', 'opendnp3-outstation',
-    'modbus', 'rlh-dds-publisher', 'rlh-dds-subscriber',
-    'rlh-mqtt-subscriber', 'rlh-mqtt-publisher', 'check-system-updated'
+    'nginx', 'mysqld', 'systemd-journald', 'systemd-logind', 'systemd-timesyncd',
+    'rlh-pairing-analog-input', 'opendnp3-outstation','modbus',
+    'rlh-mqtt-publisher', 'check-system-updated'
 ];
 
 // Function to check if read command is allowed (protect source code)

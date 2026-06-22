@@ -1,8 +1,8 @@
+<?php require '../includes/db-connection-include.php'; ?>
 <?php
 error_reporting(E_ALL);
 ini_set('display_errors', 1);
 
-require '../db-connection-include.php';
 session_start();
 
 $con = mysqli_connect($DATABASE_HOST, $DATABASE_USER, $DATABASE_PASS, $DATABASE_NAME);
@@ -22,6 +22,7 @@ if (isset($_POST['submit_server'])) {
     $username = isset($_POST['server_username']) ? mysqli_real_escape_string($con, $_POST['server_username']) : '';
     $password = isset($_POST['server_password']) ? mysqli_real_escape_string($con, $_POST['server_password']) : '';
     $timeout_ms = isset($_POST['timeout_ms']) ? intval($_POST['timeout_ms']) : 10000;
+    $scan_interval_ms = isset($_POST['scan_interval_ms']) ? intval($_POST['scan_interval_ms']) : 1000;  // ← ADD THIS
     
     // Get current configuration to check if anything changed
     $current_sql = "SELECT * FROM opcua_server_config WHERE id = 1";
@@ -40,10 +41,12 @@ if (isset($_POST['submit_server'])) {
         if ($current_config['username'] != $username) $config_changed = true;
         if ($current_config['password'] != $password) $config_changed = true;
         if ($current_config['timeout_ms'] != $timeout_ms) $config_changed = true;
+        if ($current_config['scan_interval_ms'] != $scan_interval_ms) $config_changed = true;  // ← ADD THIS
     } else {
         $config_changed = true;
     }
     
+    // Build the UPDATE query with all fields including scan_interval_ms
     $sql = "UPDATE opcua_server_config SET 
             enabled = $enabled,
             server_endpoint = '$server_endpoint',
@@ -54,7 +57,8 @@ if (isset($_POST['submit_server'])) {
             auth_type = '$auth_type',
             username = '$username',
             password = '$password',
-            timeout_ms = $timeout_ms
+            timeout_ms = $timeout_ms,
+            scan_interval_ms = $scan_interval_ms  /* ← ADD THIS */
             WHERE id = 1";
     
     if (mysqli_query($con, $sql)) {
@@ -125,7 +129,7 @@ if (isset($_POST['update_channels'])) {
     }
 }
 
-header('Location: ../../opcua_server.php');
+header('Location: ../../opcua-configuration.php');
 mysqli_close($con);
 exit();
 ?>

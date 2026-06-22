@@ -107,6 +107,7 @@ void        config_wpa_supplicant(bool *connected);
 void        config_mac_address(void);
 void        config_self_certs(void);
 void        config_upload_certs(void);
+void        config_opcua_server(void);
 void        get_ip_and_netmask(const char *interface, char *ip, char *netmask);
 int         get_mac(char *mac, int len_limit, char* inf);
 void        get_default_gateway(char *gateway);
@@ -1853,6 +1854,123 @@ void config_dds(void)
     }
 }
 
+/**
+ * =============================================================================
+ * config_opcua_server - Configure and control OPC UA server service
+ * =============================================================================
+ * 
+ * This function reads the OPC UA server enable/disable setting from the
+ * database and controls the systemd service accordingly. It ensures the
+ * OPC UA server service is in the correct state based on the configuration.
+ * 
+ * Function Flow:
+ * 
+ *     1. Connect to MySQL database
+ *     2. Query the 'enabled' field from opcua_server_config table
+ *     3. Parse the value (0 = disabled, 1 = enabled)
+ *     4. Stop the OPC UA server service (to ensure clean state)
+ *     5. If enabled, restart the OPC UA server service
+ *     6. If disabled, leave the service stopped
+ * 
+ * Database Operations:
+ * 
+ *     - Table: opcua_server_config
+ *     - Query: SELECT enabled FROM opcua_server_config
+ *     - Expected: Single row with 'enabled' field (0 or 1)
+ * 
+ * Service Management:
+ * 
+ *     - Service name: rlh-opcua-server.service
+ *     - Uses systemctl commands to control the service
+ *     - Always stops the service first to ensure clean state
+ *     - Only restarts if enabled in configuration
+ * 
+ * Error Handling:
+ * 
+ *     - On database connection failure: Returns without action
+ *     - On query failure: Returns without action
+ *     - On no result set: Defaults to disabled (0)
+ *     - On empty row: Defaults to disabled (0)
+ * 
+ * Thread Safety:
+ * 
+ *     - This function is not thread-safe
+ *     - Should be called from a single thread or with proper synchronization
+ *     - MySQL operations are blocking
+ * 
+ * @note
+ *     This function uses exe_shell_cmd() which executes system commands.
+ *     The caller must have appropriate permissions to manage systemd services.
+ * 
+ * @warning
+ *     This function stops the OPC UA service before restarting. This may
+ *     cause temporary disconnection of OPC UA clients.
+ * 
+ * Example:
+ *     // Called from main initialization or configuration change
+ *     config_opcua_server();
+ * 
+ * Dependencies:
+ *     - MySQL client library (libmysqlclient)
+ *     - systemd (systemctl command)
+ *     - rlh-opcua-server.service (systemd service file)
+ * 
+ * =============================================================================
+ */
+void config_opcua_server(void)
+{
+    MYSQL     mysql;
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+    
+    int enable_opcua_server = 0;
+    
+    mysql_init(&mysql);  // Initialize MySQL handler before connecting
+    if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        mysql_close(&mysql);
+        return;  // Connection failed
+    }
+
+    if (mysql_query(&mysql, "SELECT enabled FROM opcua_server_config;") != 0)  // Success returns 0
+    {
+        mysql_close(&mysql);
+        return;  // Query failed
+    }
+    
+    res = mysql_store_result(&mysql);
+    if (res == NULL)
+    {
+        mysql_close(&mysql);
+        return;  // No result set
+    }
+    
+    row = mysql_fetch_row(res);
+    if (row != NULL)
+    {
+        // Parse 'enable' field (0 = disabled, 1 = enabled)
+        enable_opcua_server = (row[0] != NULL) ? atoi(row[0]) : 0;
+    }
+    else
+    {
+        enable_opcua_server = 0;
+    }
+    
+    mysql_free_result(res);
+    //mysql_query(&mysql, "TRUNCATE TABLE dds_publisher_status;");
+    // mysql_query(&mysql, "UPDATE connection_status SET dds_bitmask = 0;");
+    mysql_close(&mysql);
+    
+    // Stop the OPC UA service first to ensure clean state
+    exe_shell_cmd("systemctl stop rlh-opcua-server.service");
+    
+    // Start appropriate services based on configuration
+    if (enable_opcua_server == 1)
+    {
+        exe_shell_cmd("systemctl restart rlh-opcua-server.service");
+    }
+}
+
 void config_pairing(void)
 {
     MYSQL     mysql;
@@ -2302,7 +2420,7 @@ void config_ntp(void)
     snprintf(mysql_tz_query, sizeof(mysql_tz_query), "SET time_zone = '%s'", timezone_str);
     mysql_query(&mysql, mysql_tz_query);
     
-    mysql_close(&mysql);
+    // mysql_close(&mysql);
 
     exe_shell_cmd("killall ntpd");
 
@@ -2340,23 +2458,23 @@ void config_ntp(void)
         if (manual_date[0] && manual_time[0])
             set_system_date_time(manual_date, manual_time);
         else
-            printf("Manual date/time not set in DB\n");
+            dbg_printf("Manual date/time not set in DB\n");
 
         exe_shell_cmd("killall ntpd");
     }
 
     // Apply new timezone to MySQL without restarting
-    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
-    {
-        fprintf(stderr, "Failed to reconnect MySQL to apply timezone: %s\n", mysql_error(&mysql));
-        return;
-    }
+    // if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    // {
+    //     fprintf(stderr, "Failed to reconnect MySQL to apply timezone: %s\n", mysql_error(&mysql));
+    //     return;
+    // }
 
     if (mysql_query(&mysql, "SET GLOBAL time_zone = 'SYSTEM';") != 0)
-        fprintf(stderr, "Failed to set MySQL GLOBAL timezone: %s\n", mysql_error(&mysql));
+        dbg_printf("Failed to set MySQL GLOBAL timezone: %s\n");
 
     if (mysql_query(&mysql, "SET SESSION time_zone = 'SYSTEM';") != 0)
-        fprintf(stderr, "Failed to set MySQL SESSION timezone: %s\n", mysql_error(&mysql));
+        dbg_printf("Failed to set MySQL SESSION timezone: %s\n");
 
     mysql_close(&mysql);
 }
@@ -3694,6 +3812,397 @@ void config_mac_address(void)
     mysql_close(&mysql);  //close mysql connection
 }
 
+// Function to get IPv4 addresses from eth0 and eth1 only
+void get_eth_ips(char ips[][20], int *count) {
+    struct ifaddrs *ifaddr, *ifa;
+    int n = 0;
+    
+    *count = 0;
+    
+    // Always include localhost
+    strcpy(ips[0], "127.0.0.1");
+    (*count)++;
+    
+    if (getifaddrs(&ifaddr) == -1) {
+        return;
+    }
+    
+    for (ifa = ifaddr; ifa != NULL && n < 10; ifa = ifa->ifa_next) {
+        if (ifa->ifa_addr == NULL) continue;
+        
+        // Only process eth0 and eth1 interfaces
+        if (strcmp(ifa->ifa_name, "eth0") != 0 && 
+            strcmp(ifa->ifa_name, "eth1") != 0) {
+            continue;
+        }
+        
+        // Skip loopback interface
+        if (strcmp(ifa->ifa_name, "lo") == 0) continue;
+        
+        // Only IPv4 addresses
+        if (ifa->ifa_addr->sa_family == AF_INET) {
+            struct sockaddr_in *addr = (struct sockaddr_in *)ifa->ifa_addr;
+            inet_ntop(AF_INET, &addr->sin_addr, ips[n], INET_ADDRSTRLEN);
+            n++;
+            (*count)++;
+        }
+    }
+    
+    freeifaddrs(ifaddr);
+}
+
+// Function to get hostname from database
+void get_hostname_from_db(MYSQL *mysql, char *hostname, size_t size) {
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+    
+    // Initialize with default
+    strncpy(hostname, "SERVER", size - 1);
+    hostname[size - 1] = '\0';
+    
+    if (mysql_query(mysql, "SELECT name FROM device_hosts;") != 0) {
+        fprintf(stderr, "fail to query device_hosts!\n");
+        return;
+    }
+    
+    res = mysql_store_result(mysql);
+    if (res == NULL) {
+        return;
+    }
+    
+    row = mysql_fetch_row(res);
+    if (row != NULL && row[0] != NULL) {
+        strncpy(hostname, row[0], size - 1);
+        hostname[size - 1] = '\0';
+    }
+    
+    mysql_free_result(res);
+}
+
+// Helper to get the Application URI from opcua_server_config
+void get_opcua_application_uri(MYSQL *mysql, char *uri, size_t uri_size) {
+    const char *default_uri = "urn:opcua:server";
+    char query[256];
+    snprintf(query, sizeof(query), "SELECT server_url FROM opcua_server_config WHERE id = 1");
+    
+    if (mysql_query(mysql, query) != 0) {
+        dbg_printf("Failed to query server_url: %s\n", mysql_error(mysql));
+        strncpy(uri, default_uri, uri_size - 1);
+        uri[uri_size - 1] = '\0';
+        return;
+    }
+    
+    MYSQL_RES *res = mysql_store_result(mysql);
+    if (res == NULL) {
+        dbg_printf("No result for server_url\n");
+        strncpy(uri, default_uri, uri_size - 1);
+        uri[uri_size - 1] = '\0';
+        return;
+    }
+    
+    MYSQL_ROW row = mysql_fetch_row(res);
+    if (row && row[0] != NULL && strlen(row[0]) > 0) {
+        strncpy(uri, row[0], uri_size - 1);
+        uri[uri_size - 1] = '\0';
+        dbg_printf("Application URI from database: %s\n", uri);
+    } else {
+        strncpy(uri, default_uri, uri_size - 1);
+        uri[uri_size - 1] = '\0';
+        dbg_printf("Using default Application URI: %s\n", uri);
+    }
+    mysql_free_result(res);
+}
+
+// Function to generate OPCUA server certificates (using existing CA and server certs)
+void generate_opcua_certificates(MYSQL *mysql) {
+    char ips[20][20];
+    int ip_count = 0;
+    char cmd[2048] = {0};
+    char hostname[256] = {0};
+    char sanitized_ips[20][20] = {0};  // Array for valid IPs only
+    char app_uri[256] = {0};  // <-- NEW: for Application URI
+    
+    int valid_ip_count = 0;
+    
+    dbg_printf("=== Starting OPCUA Certificate Generation ===\n");
+    
+    // Get hostname from database
+    dbg_printf("Getting hostname from database...\n");
+    get_hostname_from_db(mysql, hostname, sizeof(hostname));
+    dbg_printf("Got hostname: '%s'\n", hostname);
+    
+    // Get IPv4 addresses from eth0 and eth1 only (using original function)
+    dbg_printf("Getting IP addresses from eth0/eth1...\n");
+    get_eth_ips(ips, &ip_count);
+    dbg_printf("Got %d IP addresses\n", ip_count);
+    
+    // Get the Application URI from the database
+    get_opcua_application_uri(mysql, app_uri, sizeof(app_uri));
+    
+    // Sanitize IP addresses - filter out invalid ones
+    for (int i = 0; i < ip_count; i++) {
+        dbg_printf("  Raw IP[%d]: '%s'\n", i, ips[i]);
+        
+        // Check if IP is valid (contains digits and dots, and is not garbage)
+        bool is_valid = true;
+        int len = strlen(ips[i]);
+        if (len < 7 || len > 15) {  // IP length should be 7-15 chars
+            is_valid = false;
+        } else {
+            // Check each character is digit or dot
+            for (int j = 0; j < len; j++) {
+                if (!isdigit(ips[i][j]) && ips[i][j] != '.') {
+                    is_valid = false;
+                    break;
+                }
+            }
+        }
+        
+        if (is_valid) {
+            strncpy(sanitized_ips[valid_ip_count], ips[i], sizeof(sanitized_ips[valid_ip_count]) - 1);
+            sanitized_ips[valid_ip_count][sizeof(sanitized_ips[valid_ip_count]) - 1] = '\0';
+            dbg_printf("  ✓ Valid IP[%d]: %s\n", valid_ip_count, sanitized_ips[valid_ip_count]);
+            valid_ip_count++;
+        } else {
+            dbg_printf("  ✗ Invalid IP[%d]: '%s' - skipping\n", i, ips[i]);
+        }
+    }
+    
+    dbg_printf("Found %d valid IP addresses\n", valid_ip_count);
+    
+    // Create OPCUA certificate directory
+    dbg_printf("Creating OPCUA certificate directory: /etc/ssl/opcua/certs/\n");
+    exe_shell_cmd("sudo -n mkdir -p /etc/ssl/opcua/certs/");
+    dbg_printf("Directory created\n");
+    
+    // Copy existing CA certificate to OPCUA directory
+    dbg_printf("Copying CA certificates...\n");
+    dbg_printf("  sudo -n cp /etc/ssl/certs/ca.crt /etc/ssl/opcua/certs/ca.crt\n");
+    exe_shell_cmd("sudo -n cp /etc/ssl/certs/ca.crt /etc/ssl/opcua/certs/ca.crt");
+    dbg_printf("  ca.crt copied\n");
+    
+    dbg_printf("  sudo -n cp /etc/ssl/certs/ca.key /etc/ssl/opcua/certs/ca.key\n");
+    exe_shell_cmd("sudo -n cp /etc/ssl/certs/ca.key /etc/ssl/opcua/certs/ca.key");
+    dbg_printf("  ca.key copied\n");
+    
+    if (access("/etc/ssl/certs/ca.srl", F_OK) == 0) {
+        dbg_printf("  ca.srl found, copying...\n");
+        exe_shell_cmd("sudo -n cp /etc/ssl/certs/ca.srl /etc/ssl/opcua/certs/ca.srl");
+        dbg_printf("  ca.srl copied\n");
+    } else {
+        dbg_printf("  ca.srl not found, will be created by openssl\n");
+    }
+    
+    // Copy existing server key to OPCUA directory
+    dbg_printf("Copying server key...\n");
+    dbg_printf("  sudo -n cp /etc/ssl/certs/server.key /etc/ssl/opcua/certs/server.key\n");
+    exe_shell_cmd("sudo -n cp /etc/ssl/certs/server.key /etc/ssl/opcua/certs/server.key");
+    dbg_printf("  server.key copied\n");
+    
+    // Verify server.key was copied
+    if (access("/etc/ssl/opcua/certs/server.key", F_OK) == 0) {
+        dbg_printf("  Verified: server.key exists at destination\n");
+    } else {
+        dbg_printf("  ERROR: server.key NOT found at destination!\n");
+    }
+    
+    // Create OpenSSL config file for OPCUA with SAN and URI
+    dbg_printf("Creating OpenSSL config file: /etc/ssl/opcua/opcua-server.cnf\n");
+    std::ofstream config_file;
+    config_file.open("/etc/ssl/opcua/opcua-server.cnf");
+    if (config_file.is_open()) {
+        dbg_printf("  Config file opened successfully\n");
+        
+        config_file << "[req]\n";
+        config_file << "distinguished_name = req_distinguished_name\n";
+        config_file << "req_extensions = v3_req\n";
+        config_file << "prompt = no\n\n";
+        
+        config_file << "[req_distinguished_name]\n";
+        config_file << "C = US\n";
+        config_file << "ST = CA\n";
+        config_file << "L = ORANGE\n";
+        config_file << "O = RLH\n";
+        config_file << "OU = ENGINEERING\n";
+        config_file << "CN = SERVER\n";
+        config_file << "emailAddress = admin@fiberoptic.com\n\n";
+        
+        config_file << "[v3_req]\n";
+        config_file << "keyUsage = digitalSignature, keyEncipherment\n";
+        config_file << "extendedKeyUsage = serverAuth, clientAuth\n";
+        config_file << "subjectAltName = @alt_names\n\n";
+        
+        config_file << "[alt_names]\n";
+        
+        // Add DNS entries
+        int dns_index = 1;
+        config_file << "DNS." << dns_index++ << " = localhost\n";
+        config_file << "DNS." << dns_index++ << " = SERVER\n";
+        if (strlen(hostname) > 0) {
+            config_file << "DNS." << dns_index++ << " = " << hostname << "\n";
+        }
+        
+        // Add URI (CRITICAL for OPC UA - must match Application URI)
+        // config_file << "URI.1 = urn:opcua:server\n";
+        config_file << "URI.1 = " << app_uri << "\n";
+        
+        dbg_printf("  Added URI.1 = urn:opcua:server\n");
+        
+        // Add ONLY valid IP entries
+        int ip_index = 1;
+        for (int i = 0; i < valid_ip_count; i++) {
+            if (strlen(sanitized_ips[i]) > 0) {
+                config_file << "IP." << ip_index << " = " << sanitized_ips[i] << "\n";
+                dbg_printf("  Added IP.%d = %s\n", ip_index, sanitized_ips[i]);
+                ip_index++;
+            }
+        }
+        
+        // If no valid IPs, add a fallback
+        if (ip_index == 1) {
+            dbg_printf("  WARNING: No valid IP addresses found, adding 127.0.0.1 as fallback\n");
+            config_file << "IP.1 = 127.0.0.1\n";
+        }
+        
+        config_file.close();
+        dbg_printf("  Config file closed\n");
+    } else {
+        dbg_printf("  ERROR: Failed to open config file!\n");
+    }
+    
+    // Verify config file was created
+    if (access("/etc/ssl/opcua/opcua-server.cnf", F_OK) == 0) {
+        dbg_printf("Config file verified: /etc/ssl/opcua/opcua-server.cnf exists\n");
+    } else {
+        dbg_printf("ERROR: Config file NOT found!\n");
+    }
+    
+    // Generate OPCUA server CSR with config file (same as broker approach)
+    dbg_printf("Generating CSR...\n");
+    snprintf(cmd, sizeof(cmd), 
+             "sudo -n /usr/bin/openssl req -new -sha256 "
+             "-key /etc/ssl/opcua/certs/server.key "
+             "-out /etc/ssl/opcua/certs/opcua-server.csr "
+             "-config /etc/ssl/opcua/opcua-server.cnf");
+    dbg_printf("  cmd: %s\n", cmd);
+    exe_shell_cmd(cmd);
+    dbg_printf("  CSR generated\n");
+    
+    // Verify CSR was created
+    if (access("/etc/ssl/opcua/certs/opcua-server.csr", F_OK) == 0) {
+        dbg_printf("  Verified: opcua-server.csr exists\n");
+    } else {
+        dbg_printf("  ERROR: opcua-server.csr NOT found!\n");
+    }
+    
+    // Generate OPCUA server certificate signed by CA (same as broker approach)
+    dbg_printf("Generating certificate signed by CA...\n");
+    snprintf(cmd, sizeof(cmd), 
+             "sudo -n /usr/bin/openssl x509 -req -days 36500 -sha256 "
+             "-CA /etc/ssl/opcua/certs/ca.crt "
+             "-CAkey /etc/ssl/opcua/certs/ca.key "
+             "-CAserial /etc/ssl/opcua/certs/ca.srl "
+             "-CAcreateserial "
+             "-in /etc/ssl/opcua/certs/opcua-server.csr "
+             "-out /etc/ssl/opcua/certs/opcua-server.crt "
+             "-extensions v3_req -extfile /etc/ssl/opcua/opcua-server.cnf");
+    dbg_printf("  cmd: %s\n", cmd);
+    exe_shell_cmd(cmd);
+    dbg_printf("  Certificate generated\n");
+    
+    // Verify certificate was created
+    if (access("/etc/ssl/opcua/certs/opcua-server.crt", F_OK) == 0) {
+        dbg_printf("  Verified: opcua-server.crt exists\n");
+    } else {
+        dbg_printf("  ERROR: opcua-server.crt NOT found!\n");
+    }
+    
+    // Convert to DER format (required by OPCUA) - same as broker pattern
+    dbg_printf("Converting certificate to DER format...\n");
+    exe_shell_cmd("sudo -n /usr/bin/openssl x509 -in /etc/ssl/opcua/certs/opcua-server.crt "
+                  "-outform DER -out /etc/ssl/opcua/certs/server_cert.der");
+    dbg_printf("  server_cert.der created\n");
+    
+    dbg_printf("Converting private key to DER format...\n");
+    exe_shell_cmd("sudo -n /usr/bin/openssl rsa -in /etc/ssl/opcua/certs/server.key "
+                  "-outform DER -out /etc/ssl/opcua/certs/server_key.der");
+    dbg_printf("  server_key.der created\n");
+    
+    // Set proper permissions
+    dbg_printf("Setting file permissions...\n");
+    exe_shell_cmd("sudo -n chmod 644 /etc/ssl/opcua/certs/opcua-server.crt 2>/dev/null");
+    exe_shell_cmd("sudo -n chmod 600 /etc/ssl/opcua/certs/server.key 2>/dev/null");
+    exe_shell_cmd("sudo -n chmod 644 /etc/ssl/opcua/certs/server_cert.der 2>/dev/null");
+    exe_shell_cmd("sudo -n chmod 600 /etc/ssl/opcua/certs/server_key.der 2>/dev/null");
+    dbg_printf("  Permissions set\n");
+    
+    // Verify that both DER files were created successfully
+    dbg_printf("Verifying DER files...\n");
+    bool cert_ok = false;
+    bool key_ok = false;
+    
+    if (access("/etc/ssl/opcua/certs/server_cert.der", F_OK) == 0) {
+        dbg_printf("  ✓ server_cert.der exists\n");
+        cert_ok = true;
+    } else {
+        dbg_printf("  ✗ server_cert.der NOT found!\n");
+    }
+    
+    if (access("/etc/ssl/opcua/certs/server_key.der", F_OK) == 0) {
+        dbg_printf("  ✓ server_key.der exists\n");
+        key_ok = true;
+    } else {
+        dbg_printf("  ✗ server_key.der NOT found!\n");
+    }
+    
+    if (cert_ok && key_ok) {
+        dbg_printf("✓✓✓ OPCUA DER certificates successfully generated at /etc/ssl/opcua/certs/\n");
+        
+        // Log certificate details
+        dbg_printf("Certificate details:\n");
+        exe_shell_cmd("sudo -n /usr/bin/openssl x509 -in /etc/ssl/opcua/certs/opcua-server.crt "
+                      "-text -noout | grep -E '(Version:|Not Before:|Not After:|Subject:|DNS:|IP Address:|URI:)'");
+                      
+        // Remove PEM certificate (we have DER version)
+        if (access("/etc/ssl/opcua/certs/opcua-server.crt", F_OK) == 0) {
+            exe_shell_cmd("sudo -n rm -f /etc/ssl/opcua/certs/opcua-server.crt");
+            dbg_printf("  Removed: opcua-server.crt (PEM format - DER version exists)\n");
+        }
+        
+        // Remove CSR file (no longer needed)
+        if (access("/etc/ssl/opcua/certs/opcua-server.csr", F_OK) == 0) {
+            exe_shell_cmd("sudo -n rm -f /etc/ssl/opcua/certs/opcua-server.csr");
+            dbg_printf("  Removed: opcua-server.csr (no longer needed)\n");
+        }
+        
+        // Remove PEM private key (we have DER version)
+        if (access("/etc/ssl/opcua/certs/server.key", F_OK) == 0) {
+            exe_shell_cmd("sudo -n rm -f /etc/ssl/opcua/certs/server.key");
+            dbg_printf("  Removed: server.key (PEM format - DER version exists)\n");
+        }
+        
+        // Remove config file (no longer needed)
+        if (access("/etc/ssl/opcua/opcua-server.cnf", F_OK) == 0) {
+            exe_shell_cmd("sudo -n rm -f /etc/ssl/opcua/opcua-server.cnf");
+            dbg_printf("  Removed: opcua-server.cnf (config file no longer needed)\n");
+        }
+        
+        // Remove CA serial file (no longer needed for OPC UA)
+        if (access("/etc/ssl/opcua/certs/ca.srl", F_OK) == 0) {
+            exe_shell_cmd("sudo -n rm -f /etc/ssl/opcua/certs/ca.srl");
+            dbg_printf("  Removed: ca.srl (serial file no longer needed)\n");
+        }              
+    } else {
+        dbg_printf("✗✗✗ OPCUA DER certificates missing after generation!\n");
+    }
+    
+    // List directory contents for debugging
+    //dbg_printf("Listing /etc/ssl/opcua/certs/ contents:\n");
+    // exe_shell_cmd("ls -la /etc/ssl/opcua/certs/");
+    
+    // dbg_printf("=== OPCUA Certificate Generation Complete ===\n");
+}
+
 /****************************************************************************
  * @brief  Configure and distribute self-signed SSL/TLS certificates.
  *
@@ -3741,7 +4250,7 @@ void config_self_certs(void)
     
     
     char       ip[2][20];
-    int        http=0,input=0,dnp=0, radius=0, wpa=0, mqtt=0, broker=0, dds_pub=0;
+    int        http=0,input=0,dnp=0, radius=0, wpa=0, mqtt=0, broker=0, dds_pub=0, opcua=0;
     
     mysql_init(&mysql);  //Before connect mysql, initialize the handler first
     if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
@@ -3751,7 +4260,7 @@ void config_self_certs(void)
     mysql_query(&mysql, "use smart_db;");
 
     //dds pub and sub share the same marker
-    if (mysql_query(&mysql, "select http,input,dnp,radius,wpa, mqtt, broker, dds_pub from certificate;") != 0)  //sucess return 0
+    if (mysql_query(&mysql, "select http,input,dnp,radius,wpa, mqtt, broker, dds_pub, opcua from certificate;") != 0)  //sucess return 0
     {
         return;
     }
@@ -3766,6 +4275,7 @@ void config_self_certs(void)
     mqtt   = (row[5] != NULL) ? atoi(row[5]) : 0;
     broker = (row[6] != NULL) ? atoi(row[6]) : 0;
     dds_pub = (row[7] != NULL) ? atoi(row[7]) : 0;
+    opcua = (row[8] != NULL) ? atoi(row[8]) : 0;
     //dds_sub = (row[8] != NULL) ? atoi(row[8]) : 0;
     
     mysql_free_result(res);
@@ -3907,6 +4417,11 @@ void config_self_certs(void)
         exe_shell_cmd(s);   
     }
     
+    // ========== Generate OPCUA Certificates ==========
+    if (opcua == 1) {
+        generate_opcua_certificates(&mysql);
+    }
+    
     mysql_close(&mysql);  //close mysql connection
 }
 
@@ -3952,6 +4467,7 @@ void config_upload_certs(void)
     int        broker1 = 0;
     int        dds_pub1 = 0;
     int        dds_sub1 = 0;
+    int        opcua1 = 0;
     
     mysql_init(&mysql);  //Before connect mysql, initialize the handler first
     if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", "smart_db", 3306, NULL,   0))
@@ -3959,7 +4475,7 @@ void config_upload_certs(void)
         return;
     }
 
-    if (mysql_query(&mysql, "select http1,input1,dnp1,radius1, wpa1, mqtt1, broker1, dds_pub1 from certificate;") != 0)  //sucess return 0
+    if (mysql_query(&mysql, "select http1,input1,dnp1,radius1, wpa1, mqtt1, broker1, dds_pub1, opcua1 from certificate;") != 0)  //sucess return 0
     {
         return;
     }
@@ -3974,12 +4490,15 @@ void config_upload_certs(void)
     mqtt1    = (row[5] != NULL) ? atoi(row[5]) : 0;
     broker1  = (row[6] != NULL) ? atoi(row[6]) : 0;
     dds_pub1 = (row[7] != NULL) ? atoi(row[7]) : 0;
+    opcua1   = (row[8] != NULL) ? atoi(row[8]) : 0;
     
     mysql_free_result(res);
     mysql_close(&mysql);  //close mysql connection
     
     // Check if any PEM files exist
     int has_server_pem = 0, has_client_pem = 0, has_ca_pem = 0;
+    int has_server_cert_der = 0, has_server_key_der = 0; 
+    
     char check_cmd[256];
     
     snprintf(check_cmd, sizeof(check_cmd), "test -f /var/www/upload/server.pem");
@@ -3990,6 +4509,13 @@ void config_upload_certs(void)
     
     snprintf(check_cmd, sizeof(check_cmd), "test -f /var/www/upload/ca.pem");
     has_ca_pem = (system(check_cmd) == 0);
+    
+    // Check for OPCUA DER files
+    snprintf(check_cmd, sizeof(check_cmd), "test -f /var/www/upload/server_cert.der");
+    has_server_cert_der = (system(check_cmd) == 0);
+    
+    snprintf(check_cmd, sizeof(check_cmd), "test -f /var/www/upload/server_key.der");
+    has_server_key_der = (system(check_cmd) == 0);
     
         // Extract certificates and keys from PEM files
     // Handle server.pem
@@ -4161,6 +4687,24 @@ void config_upload_certs(void)
         exe_shell_cmd("rm -f /var/www/upload/*.* 2>/dev/null");
     }
     
+    // ========== Handle OPCUA Server Certificates ==========
+    if (opcua1 == 1) {
+        // Create OPCUA directory if it doesn't exist
+        exe_shell_cmd("mkdir -p /etc/ssl/opcua/certs/");
+        
+        // Check and copy server_cert.der
+        if (has_server_cert_der) {
+            exe_shell_cmd("cp /var/www/upload/server_cert.der /etc/ssl/opcua/certs/server_cert.der 2>/dev/null");
+            exe_shell_cmd("rm -f /var/www/upload/server_cert.der 2>/dev/null");
+        } 
+        
+        // Check and copy server_key.der
+        if (has_server_key_der) {
+            exe_shell_cmd("cp /var/www/upload/server_key.der /etc/ssl/opcua/certs/server_key.der 2>/dev/null");
+            exe_shell_cmd("rm -f /var/www/upload/server_key.der 2>/dev/null");
+        } 
+    }
+    
     // Clean up extracted certificate and key files
     if (has_server_pem || has_client_pem || has_ca_pem) {
         exe_shell_cmd("rm -f /var/www/upload/server.crt /var/www/upload/server.key "
@@ -4208,6 +4752,7 @@ void config_delete_certs(void)
     int        mqtt2 = 0;
     int        broker2 = 0;
     int        dds_pub2 = 0;
+    int        opcua2 = 0;
     
     mysql_init(&mysql);  //Before connect mysql, initialize the handler first
     if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", "smart_db", 3306, NULL,   0))
@@ -4216,7 +4761,7 @@ void config_delete_certs(void)
         return;
     }
 
-    if (mysql_query(&mysql, "select http2, input2, dnp2, radius2, wpa2, mqtt2, broker2, dds_pub2 from certificate;") != 0)  //sucess return 0
+    if (mysql_query(&mysql, "select http2, input2, dnp2, radius2, wpa2, mqtt2, broker2, dds_pub2, opcua2 from certificate;") != 0)  //sucess return 0
     {
         fprintf(stderr, "fail to query network!\n");
         return;
@@ -4232,6 +4777,7 @@ void config_delete_certs(void)
     mqtt2    = (row[5] != NULL) ? atoi(row[5]) : 0;
     broker2  = (row[6] != NULL) ? atoi(row[6]) : 0;
     dds_pub2 = (row[7] != NULL) ? atoi(row[7]) : 0;
+    opcua2   = (row[8] != NULL) ? atoi(row[8]) : 0;
     
     mysql_free_result(res);
     mysql_close(&mysql);  //close mysql connection
@@ -4263,6 +4809,10 @@ void config_delete_certs(void)
     
     if (dds_pub2 == 1) {
         exe_shell_cmd("rm -f /etc/ssl/dds/certs/*.*");    
+    }
+    
+    if (opcua2 == 1) {
+        exe_shell_cmd("rm -f /etc/ssl/opcua/certs/*.*");    
     }
     
 }  
@@ -4371,13 +4921,13 @@ void thread_check_database_table_crash(void) {
 
         mysql_init(&mysql);
         if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0)) {
-            std::cerr << "mysql_real_connect() failed: " << mysql_error(&mysql) << std::endl;
+            //std::cerr << "mysql_real_connect() failed: " << mysql_error(&mysql) << std::endl;
             sleep(3600);  // Wait 1 hour before next retry
             continue;
         }
 
         if (mysql_query(&mysql, "SHOW TABLES")) {
-            std::cerr << "SHOW TABLES failed: " << mysql_error(&mysql) << std::endl;
+            //std::cerr << "SHOW TABLES failed: " << mysql_error(&mysql) << std::endl;
             mysql_close(&mysql);
             sleep(3600);
             continue;
@@ -4385,7 +4935,7 @@ void thread_check_database_table_crash(void) {
 
         res = mysql_store_result(&mysql);
         if (!res) {
-            std::cerr << "mysql_store_result() failed: " << mysql_error(&mysql) << std::endl;
+            //std::cerr << "mysql_store_result() failed: " << mysql_error(&mysql) << std::endl;
             mysql_close(&mysql);
             sleep(3600);
             continue;
@@ -4396,17 +4946,17 @@ void thread_check_database_table_crash(void) {
             std::string check_query = "CHECK TABLE `" + table_name + "`";
 
             if (mysql_query(&mysql, check_query.c_str())) {
-                std::cerr << "CHECK TABLE failed for " << table_name << ": " << mysql_error(&mysql) << std::endl;
+                //std::cerr << "CHECK TABLE failed for " << table_name << ": " << mysql_error(&mysql) << std::endl;
                 continue;
             }
 
             MYSQL_RES* check_res = mysql_store_result(&mysql);
             if (!check_res) {
-                std::cerr << "mysql_store_result() failed: " << mysql_error(&mysql) << std::endl;
+                //std::cerr << "mysql_store_result() failed: " << mysql_error(&mysql) << std::endl;
                 continue;
             }
 
-            std::cout << "Checking table: " << table_name << std::endl;
+            //std::cout << "Checking table: " << table_name << std::endl;
 
             MYSQL_ROW check_row;
             bool needs_repair = false;
@@ -4415,7 +4965,7 @@ void thread_check_database_table_crash(void) {
                 std::string msg_type = check_row[2] ? check_row[2] : "";
                 std::string msg_text = check_row[3] ? check_row[3] : "";
 
-                std::cout << "  Result: " << msg_type << " - " << msg_text << std::endl;
+                //std::cout << "  Result: " << msg_type << " - " << msg_text << std::endl;
 
                 if (msg_type == "error" || msg_text.find("crashed") != std::string::npos) {
                     needs_repair = true;
@@ -4427,15 +4977,15 @@ void thread_check_database_table_crash(void) {
             // Run REPAIR TABLE if needed
             if (needs_repair) {
                 std::string repair_query = "REPAIR TABLE `" + table_name + "`";
-                std::cout << "⚠️ Attempting repair on table: " << table_name << std::endl;
+                //std::cout << "⚠️ Attempting repair on table: " << table_name << std::endl;
 
                 if (mysql_query(&mysql, repair_query.c_str())) {
-                    std::cerr << "REPAIR TABLE failed for " << table_name << ": " << mysql_error(&mysql) << std::endl;
+                    //std::cerr << "REPAIR TABLE failed for " << table_name << ": " << mysql_error(&mysql) << std::endl;
                 } else {
                     MYSQL_RES* repair_res = mysql_store_result(&mysql);
                     if (repair_res) {
                         while ((row = mysql_fetch_row(repair_res))) {
-                            std::cout << "  Repair Result: " << row[2] << " - " << row[3] << std::endl;
+                            //std::cout << "  Repair Result: " << row[2] << " - " << row[3] << std::endl;
                         }
                         mysql_free_result(repair_res);
                     }
@@ -4510,6 +5060,7 @@ void thread_mysql_monitor(void) {
     config_dnp();
     config_hostname();
     config_dds();
+    config_opcua_server();
     //return 0;   
     while (1)
     {
@@ -4544,8 +5095,10 @@ void thread_mysql_monitor(void) {
         {
             port1_pre_state = 0;            
         }
+        
         mysql_init(&mysql);  //Before connect mysql, initialize the handler first
         if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", "smart_db", 3306, NULL,   0)) {
+            mysql_close(&mysql);
             sleep(3);
             continue;
         }
@@ -4593,7 +5146,7 @@ void thread_mysql_monitor(void) {
                 if (row[4] != NULL) { 
                     if (atoi(row[4]) == 1) { //ntp
                         if (mysql_query(&mysql,"UPDATE updated SET ntp=0;") == 0) { //sucess return 0
-                            config_ntp();
+                           config_ntp();
                         }
                     }
                 }
@@ -4714,6 +5267,14 @@ void thread_mysql_monitor(void) {
                     if (strcmp(row[28], "1") == 0) { 
                         if (mysql_query(&mysql,"UPDATE updated SET mqtt_pub=0") == 0) { //sucess return 0
                             config_mqtt_publisher();
+                        }
+                    }
+                }
+                
+                if (row[30] != NULL) {  //OPCUA Server
+                    if (strcmp(row[30], "1") == 0) { 
+                        if (mysql_query(&mysql,"UPDATE updated SET opcua=0") == 0) { //sucess return 0
+                            config_opcua_server();
                         }
                     }
                 }

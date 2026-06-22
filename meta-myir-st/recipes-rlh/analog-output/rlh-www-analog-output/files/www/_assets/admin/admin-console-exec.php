@@ -461,7 +461,7 @@ if ($is_blocked) {
         'error' => 'Security constraint violated: ' . $blocked_reason,
         'stderr' => 'Command blocked for security reasons',
         'cwd' => $_SESSION['console_cwd'],
-        'allowed_commands' => 'ls, pwd, cd, cat (non-PHP files only, relative paths), systemctl status, df, free, ps, top'
+        'allowed_commands' => 'ls, pwd, cd, cat (non-PHP files only, relative paths), df, free, ps, top'
     ]);
     exit();
 }

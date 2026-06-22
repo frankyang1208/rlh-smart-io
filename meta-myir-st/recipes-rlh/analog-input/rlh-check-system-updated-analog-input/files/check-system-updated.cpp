@@ -3323,26 +3323,47 @@ void config_self_certs(void)
 void config_upload_certs(void)
 {
     MYSQL      mysql;
-    MYSQL_RES  *res;
+    MYSQL_RES  *res = NULL;
     MYSQL_ROW  row;
     char       s[250];
-    int        http1=0,input1=0,dnp1=0, radius1=0, wpa1=0, mqtt1=0, broker1=0;
+    int        http1=0, input1=0, dnp1=0, radius1=0, wpa1=0, mqtt1=0, broker1=0;
     
-    mysql_init(&mysql);  //Before connect mysql, initialize the handler first
-    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", NULL, 3306, NULL,   0))
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", NULL, 3306, NULL, 0))
     {
-        fprintf(stderr, " %s\n", mysql_error(&mysql));
+        fprintf(stderr, "MySQL connection failed: %s\n", mysql_error(&mysql));
+        mysql_close(&mysql);
         return;
     }
-    mysql_query(&mysql, "use smart_db;");
+    
+    if (mysql_query(&mysql, "USE smart_db;") != 0)
+    {
+        fprintf(stderr, "Failed to select database: %s\n", mysql_error(&mysql));
+        mysql_close(&mysql);
+        return;
+    }
 
-    if (mysql_query(&mysql, "select http1,input1,dnp1,radius1, wpa1, mqtt1, broker1 from certificate;") != 0)  //sucess return 0
+    if (mysql_query(&mysql, "SELECT http1, input1, dnp1, radius1, wpa1, mqtt1, broker1 FROM certificate;") != 0)
     {
-        fprintf(stderr, "fail to query network!\n");
+        fprintf(stderr, "Failed to query certificate table: %s\n", mysql_error(&mysql));
+        mysql_close(&mysql);
         return;
     }
+    
     res = mysql_store_result(&mysql);
+    if (res == NULL) {
+        fprintf(stderr, "mysql_store_result returned NULL: %s\n", mysql_error(&mysql));
+        mysql_close(&mysql);
+        return;
+    }
+    
     row = mysql_fetch_row(res);
+    if (row == NULL) {
+        fprintf(stderr, "No rows returned from query!\n");
+        mysql_free_result(res);
+        mysql_close(&mysql);
+        return;
+    }
     
     http1   = (row[0] != NULL) ? atoi(row[0]) : 0;
     input1  = (row[1] != NULL) ? atoi(row[1]) : 0;
@@ -3353,140 +3374,148 @@ void config_upload_certs(void)
     broker1 = (row[6] != NULL) ? atoi(row[6]) : 0;
     
     mysql_free_result(res);
-    mysql_close(&mysql);  //close mysql connection
+    mysql_close(&mysql);
     
     const char *pattern_server = "/var/www/upload/server.*";
     const char *pattern_client = "/var/www/upload/client.*";
     const char *pattern_ca     = "/var/www/upload/ca.*";
+    
+    // Initialize glob_result to prevent crash if glob() is never called
     glob_t glob_result;
+    memset(&glob_result, 0, sizeof(glob_t));
     
     if (http1 == 1) {
-        // Check if any file matches the pattern
         if (glob(pattern_server, 0, NULL, &glob_result) == 0) {
             if (glob_result.gl_pathc > 0) {
-                // If matches are found, execute the copy command
                 exe_shell_cmd("cp /var/www/upload/server.* /etc/nginx/certs/");
-            } 
+            }
+            globfree(&glob_result);
+            memset(&glob_result, 0, sizeof(glob_t));
         }
         
         if (glob(pattern_ca, 0, NULL, &glob_result) == 0) {
             if (glob_result.gl_pathc > 0) {
-                // If matches are found, execute the copy command
                 exe_shell_cmd("cp /var/www/upload/ca.* /etc/nginx/certs/");
-            } 
+            }
+            globfree(&glob_result);
+            memset(&glob_result, 0, sizeof(glob_t));
         }
     }
-    globfree(&glob_result);
     
     if (input1 == 1) {
-        // Check if any file matches the pattern
         if (glob(pattern_client, 0, NULL, &glob_result) == 0) {
             if (glob_result.gl_pathc > 0) {
-                // If matches are found, execute the copy command
                 exe_shell_cmd("cp /var/www/upload/client.* /etc/ssl/input/certs/");
-            } 
+            }
+            globfree(&glob_result);
+            memset(&glob_result, 0, sizeof(glob_t));
         }
         
         if (glob(pattern_ca, 0, NULL, &glob_result) == 0) {
             if (glob_result.gl_pathc > 0) {
-                // If matches are found, execute the copy command
                 exe_shell_cmd("cp /var/www/upload/ca.* /etc/ssl/input/certs/");
-            } 
-        }    
+            }
+            globfree(&glob_result);
+            memset(&glob_result, 0, sizeof(glob_t));
+        }
     }
-    globfree(&glob_result);
     
     if (dnp1 == 1) {
-        // Check if any file matches the pattern
         if (glob(pattern_server, 0, NULL, &glob_result) == 0) {
             if (glob_result.gl_pathc > 0) {
-                // If matches are found, execute the copy command
                 exe_shell_cmd("cp /var/www/upload/server.* /etc/ssl/dnp/certs/");
-            } 
+            }
+            globfree(&glob_result);
+            memset(&glob_result, 0, sizeof(glob_t));
         }
         
         if (glob(pattern_ca, 0, NULL, &glob_result) == 0) {
             if (glob_result.gl_pathc > 0) {
-                // If matches are found, execute the copy command
                 exe_shell_cmd("cp /var/www/upload/ca.* /etc/ssl/dnp/certs/");
-            } 
-        }    
+            }
+            globfree(&glob_result);
+            memset(&glob_result, 0, sizeof(glob_t));
+        }
     }
-    globfree(&glob_result);
     
     if (radius1 == 1) {
-        // Check if any file matches the pattern
         if (glob(pattern_client, 0, NULL, &glob_result) == 0) {
             if (glob_result.gl_pathc > 0) {
-                // If matches are found, execute the copy command
                 exe_shell_cmd("cp /var/www/upload/client.* /etc/ssl/radius/certs/");
-            } 
+            }
+            globfree(&glob_result);
+            memset(&glob_result, 0, sizeof(glob_t));
         }
         
         if (glob(pattern_ca, 0, NULL, &glob_result) == 0) {
             if (glob_result.gl_pathc > 0) {
-                // If matches are found, execute the copy command
                 exe_shell_cmd("cp /var/www/upload/ca.* /etc/ssl/radius/certs/");
-            } 
-        }    
+            }
+            globfree(&glob_result);
+            memset(&glob_result, 0, sizeof(glob_t));
+        }
     }
-    globfree(&glob_result);
     
     if (wpa1 == 1) {
-        // Check if any file matches the pattern
         if (glob(pattern_client, 0, NULL, &glob_result) == 0) {
             if (glob_result.gl_pathc > 0) {
-                // If matches are found, execute the copy command
                 exe_shell_cmd("cp /var/www/upload/client.* /etc/ssl/supplicant/certs/");
-            } 
+            }
+            globfree(&glob_result);
+            memset(&glob_result, 0, sizeof(glob_t));
         }
         
         if (glob(pattern_ca, 0, NULL, &glob_result) == 0) {
             if (glob_result.gl_pathc > 0) {
-                // If matches are found, execute the copy command
                 exe_shell_cmd("cp /var/www/upload/ca.* /etc/ssl/supplicant/certs/");
-            } 
-        }    
+            }
+            globfree(&glob_result);
+            memset(&glob_result, 0, sizeof(glob_t));
+        }
     }
-    globfree(&glob_result);
     
     if (mqtt1 == 1) {
-        // Check if any file matches the pattern
+        // Copy client certificates if they exist
         if (glob(pattern_client, 0, NULL, &glob_result) == 0) {
             if (glob_result.gl_pathc > 0) {
-                // If matches are found, execute the copy command
                 exe_shell_cmd("cp /var/www/upload/client.* /etc/ssl/mqtt/certs/");
-            } 
+            }
+            globfree(&glob_result);
+            memset(&glob_result, 0, sizeof(glob_t));
         }
         
+        // Copy CA certificate
         if (glob(pattern_ca, 0, NULL, &glob_result) == 0) {
             if (glob_result.gl_pathc > 0) {
-                // If matches are found, execute the copy command
                 exe_shell_cmd("cp /var/www/upload/ca.* /etc/ssl/mqtt/certs/");
-            } 
-        }    
+            }
+            globfree(&glob_result);
+            memset(&glob_result, 0, sizeof(glob_t));
+        }
     }
-    globfree(&glob_result);
     
     if (broker1 == 1) {
-        // Check if any file matches the pattern
         if (glob(pattern_server, 0, NULL, &glob_result) == 0) {
             if (glob_result.gl_pathc > 0) {
-                // If matches are found, execute the copy command
                 exe_shell_cmd("cp /var/www/upload/server.crt /etc/ssl/mqtt/certs/broker-server.crt");
                 exe_shell_cmd("cp /var/www/upload/server.key /etc/ssl/mqtt/certs/server.key");
-            } 
+            }
+            globfree(&glob_result);
+            memset(&glob_result, 0, sizeof(glob_t));
         }
         
         if (glob(pattern_ca, 0, NULL, &glob_result) == 0) {
             if (glob_result.gl_pathc > 0) {
-                // If matches are found, execute the copy command
                 exe_shell_cmd("cp /var/www/upload/ca.* /etc/ssl/mqtt/certs/");
-            } 
-        }    
+            }
+            globfree(&glob_result);
+            memset(&glob_result, 0, sizeof(glob_t));
+        }
     }
+    
+    // Final cleanup - safe because glob_result was initialized
     globfree(&glob_result);
-}  
+}
 
 /**
  * @brief Delete SSL/TLS certificates from system directories based on database flags.

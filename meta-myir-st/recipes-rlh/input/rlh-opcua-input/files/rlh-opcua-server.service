@@ -1,11 +1,11 @@
 [Unit]
-Description=OPC UA Client for Relay Control
+Description=OPC UA Server for Smart Input (8 Channel)
 After=network.target mariadb.service mysqld.service mysql.service
 Wants=network.target
 
 [Service]
 Type=simple
-ExecStart=/usr/bin/opcua_client
+ExecStart=/usr/bin/opcua_server
 ExecStop=/bin/kill -TERM $MAINPID
 Restart=always
 TimeoutStopSec=5
