@@ -9,24 +9,24 @@ if (mysqli_connect_errno()) {
 }
 
 // Fetch all real_value and their hex representations
-$sql = "SELECT id, set_value, actual_value FROM analog_output LIMIT 4;";
+$sql = "SELECT id, set_value, actual_value, hex_value FROM analog_output LIMIT 4;";
 $results = mysqli_query($con, $sql);
 
 $data = [];
 
 while ($row = mysqli_fetch_assoc($results)) {
+    // Convert decimal to 4‑digit uppercase hex with "0x" prefix
+    $hexDecimal = (int)($row['hex_value'] ?? 0);
+    $hexFormatted = '0x' . strtoupper(str_pad(dechex($hexDecimal), 4, '0', STR_PAD_LEFT));
+
     $data[] = [
-        "id" => (int)$row['id'],
+        "id"           => (int)$row['id'],
         "actual_value" => (float)$row['actual_value'],
-        "set_value" => (float)$row['set_value'],
+        "set_value"    => (float)$row['set_value'],
+        "hex_formatted"=> $hexFormatted   // <<-- new key with the hex string
     ];
 }
 
-if (!empty($data)) {
-    echo json_encode($data);
-} else {
-    echo json_encode(["error" => "No data found"]);
-}
-
+echo json_encode($data);
 $con->close();
 ?>

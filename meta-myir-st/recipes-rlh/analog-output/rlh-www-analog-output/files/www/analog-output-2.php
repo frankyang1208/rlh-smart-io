@@ -394,15 +394,15 @@ When you are done setting calibration, uncheck Set Calibration and check Calibra
                             
                             <div class="form-group row">
                                 <div class="offset-sm-2 col-sm-10 d-flex align-items-center gap-2">
-                                    <label class="mb-0 small-font">Start Time:</label>
-                                    <input type="time" class="form-control" style="width: 150px;" id="threshold_start" name="threshold_start" value="<?php echo htmlspecialchars($threshold_start); ?>">
+                                    <label class="mb-0 mr-2" style="font-size:12px !important;">Start Time:</label>
+                                    <input type="time" step="60" class="form-control" style="width: 150px;" id="threshold_start" name="threshold_start" value="<?php echo htmlspecialchars(date('H:i', strtotime($row['threshold_start']))); ?>">
                                 </div>
                             </div>
                             
                             <div class="form-group row">
                                 <div class="offset-sm-2 col-sm-10 d-flex align-items-center gap-2">
-                                    <label class="mb-0 small-font">End Time:</label>
-                                    <input type="time" class="form-control" style="width: 150px;" id="threshold_end" name="threshold_end" value="<?php echo htmlspecialchars($threshold_end); ?>">
+                                    <label class="mb-0 mr-2" style="font-size:12px !important;">End Time:</label>
+                                    <input type="time" step="60" class="form-control" style="width: 150px;" id="threshold_end" name="threshold_end" value="<?php echo htmlspecialchars(date('H:i', strtotime($row['threshold_end']))); ?>">
                                 </div>
                             </div>
                         </div> 

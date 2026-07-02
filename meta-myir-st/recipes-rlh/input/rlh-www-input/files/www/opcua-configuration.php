@@ -40,11 +40,12 @@ if (mysqli_connect_errno()) {
 }
 
 // Fixed certificate paths
+$ca_path = '/etc/ssl/opcua/certs/ca_cert.der';
 $cert_path = '/etc/ssl/opcua/certs/server_cert.der';
 $key_path = '/etc/ssl/opcua/certs/server_key.der';
 
 // Check if certificate files actually exist on disk
-$cert_available = (file_exists($cert_path) && file_exists($key_path)) ? 1 : 0;
+$cert_available = (file_exists($ca_path) && file_exists($cert_path) && file_exists($key_path)) ? 1 : 0;
 
 $create_server_table = "CREATE TABLE IF NOT EXISTS opcua_server_config (
     id INT PRIMARY KEY DEFAULT 1,
@@ -549,7 +550,7 @@ $auth_username = ($auth_type == 'UserName') ? 'selected="selected"' : '';
                             <div class="form-group row">
                                 <label for="scan_interval_ms" class="col-sm-2 col-form-label">Scan Interval (ms):</label>
                                 <div class="col-sm-10">
-                                    <input type="number" class="form-control" id="scan_interval_ms" name="scan_interval_ms" value="<?php echo $scan_interval_ms; ?>" min="100" max="60000" step="100">
+                                    <input type="number" class="form-control" id="scan_interval_ms" name="scan_interval_ms" value="<?php echo $scan_interval_ms; ?>" min="5" max="60000">
                                     <small class="text-muted">
                                         <i class="fas fa-chart-line"></i> 
                                         How often the server reads and updates channel values. 
@@ -566,7 +567,7 @@ $auth_username = ($auth_type == 'UserName') ? 'selected="selected"' : '';
                                     <div class="security-info-box">
                                         <i class="fas fa-check-circle"></i> 
                                         <strong>Certificates Available</strong> - All security policies are enabled.
-                                        <br>Certificate file: <code>server_cert.der</code> | Private key: <code>server_key.der</code>
+                                        <br>Certificate file: <code>ca_cert.der</code> | <code>server_cert.der</code> | Private key: <code>server_key.der</code>
                                         <div class="mt-2">
                                             <a href="certificates.php" class="btn btn-outline-primary btn-sm">
                                                 <i class="fas fa-edit"></i> Manage Certificates
@@ -577,7 +578,7 @@ $auth_username = ($auth_type == 'UserName') ? 'selected="selected"' : '';
                                     <div class="security-warning-box">
                                         <i class="fas fa-exclamation-triangle"></i> 
                                         <strong>Certificates Not Found</strong> - Only SecurityPolicy=None available.
-                                        <br>Certificate file: <code>server_cert.der</code> | Private key: <code>server_key.der</code>
+                                        <br>Certificate file: <code>ca_cert.der</code> | <code>server_cert.der</code> | Private key: <code>server_key.der</code>
                                         <div class="mt-2">
                                             <a href="certificates.php" class="btn btn-warning btn-sm">
                                                 <i class="fas fa-certificate"></i> <strong>Upload Certificates Now</strong>

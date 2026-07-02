@@ -691,9 +691,9 @@ void recv_analog_input_by_tcp(void)
                                 FD_CLR(sockfd, &active_fd_set);
                                 it = open_sockets.erase(it);
                                 socket_closed = true;
-                            }
+                            } 
                         } else {
-                            dbg_printf("Keepalive sent on socket %d, connection=%d\n", sockfd, pairo.connection);
+                            // dbg_printf("Keepalive sent on socket %d, connection=%d\n", sockfd, pairo.connection);
                         }
                     }
                 
@@ -727,7 +727,7 @@ void recv_analog_input_by_tcp(void)
             write_fd_set = active_fd_set;
             
             pairo.connection = 0;
-            dbg_printf("Closed sockets\n");
+            // dbg_printf("Closed sockets\n");
             tcpstate = SM_SERVER_PREPARE;
             break;
 
@@ -2181,13 +2181,13 @@ bool process_income_message(const char* buffer)
 
     if (buffer[0] != 0x1A || buffer[1] != device_type || buffer[TOTAL_SIZE - 1] != 0x1C) {
 #ifdef DEBUG
-        std::cerr << "[Error] Invalid buffer format\n";
-        std::cerr << "[Debug] Raw buffer bytes: ";
-        for (int i = 0; i < TOTAL_SIZE; ++i) {
-            std::cerr << std::hex << std::uppercase << std::setw(2) << std::setfill('0')
-                      << (static_cast<uint8_t>(buffer[i])) << " ";
-        }
-        std::cerr << std::dec << "\n";
+        // std::cerr << "[Error] Invalid buffer format\n";
+        // std::cerr << "[Debug] Raw buffer bytes: ";
+        // for (int i = 0; i < TOTAL_SIZE; ++i) {
+        //     std::cerr << std::hex << std::uppercase << std::setw(2) << std::setfill('0')
+        //               << (static_cast<uint8_t>(buffer[i])) << " ";
+        // }
+        // std::cerr << std::dec << "\n";
 #endif
         return false;
     }
@@ -2198,29 +2198,29 @@ bool process_income_message(const char* buffer)
     std::vector<uint8_t> frame(payload_start, payload_start + payload_length);
     receiveframeQueue.push(frame);
 #ifdef DEBUG
-    std::cout << "[TCP] Received new frame from Analog Input:\n";
-    
-    constexpr int GROUP_COUNT = 4;
-    constexpr int GROUP_SIZE = 7; // 1 byte for pairing + 6 ASCII chars
-    
-    for (int i = 0; i < GROUP_COUNT; ++i) {
-        int base = i * GROUP_SIZE;
-        uint8_t pairing = frame[base];
-    
-        std::string value_str(frame.begin() + base + 1, frame.begin() + base + 7);
-        float value = 0.0;
-    
-        // Convert "00.000" string to float
-        try {
-            value = std::stof(value_str);
-        } catch (...) {
-            std::cerr << "[Warning] Invalid ASCII number in group " << i << ": " << value_str << "\n";
-        }
-    
-        std::cout << "Group " << i << ": "
-                  << (pairing ? "Paired (1)" : "No pair (0)") << "  "
-                  << value_str << " (=" << value << ")\n";
-    }
+    // std::cout << "[TCP] Received new frame from Analog Input:\n";
+    // 
+    // constexpr int GROUP_COUNT = 4;
+    // constexpr int GROUP_SIZE = 7; // 1 byte for pairing + 6 ASCII chars
+    // 
+    // for (int i = 0; i < GROUP_COUNT; ++i) {
+    //     int base = i * GROUP_SIZE;
+    //     uint8_t pairing = frame[base];
+    // 
+    //     std::string value_str(frame.begin() + base + 1, frame.begin() + base + 7);
+    //     float value = 0.0;
+    // 
+    //     // Convert "00.000" string to float
+    //     try {
+    //         value = std::stof(value_str);
+    //     } catch (...) {
+    //         std::cerr << "[Warning] Invalid ASCII number in group " << i << ": " << value_str << "\n";
+    //     }
+    // 
+    //     // std::cout << "Group " << i << ": "
+    //     //           << (pairing ? "Paired (1)" : "No pair (0)") << "  "
+    //     //           << value_str << " (=" << value << ")\n";
+    // }
 #endif
     return true;
 }
@@ -2290,7 +2290,7 @@ void process_analog_sources_and_update_outputs(void)
         input_analog_value = prev_input_value;
         isPaired = prev_isPaired;
 #ifdef DEBUG
-        std::cerr << "[Info] No new frame, reusing previous analog input values.\n";
+        //std::cerr << "[Info] No new frame, reusing previous analog input values.\n";
 #endif
     }
     
@@ -2318,14 +2318,10 @@ void process_analog_sources_and_update_outputs(void)
         // Determine the value
         if (conf->src_cfg.source == 0) {
             if (pairo.connection) {
-                //if (isPaired[i]) {
-                    if (conf->src_cfg.mapping_input < MAXNUM_ANALOG_OUTPUT + 1) 
-                        value = input_analog_value[conf->src_cfg.mapping_input-1];    
-                    else 
-                        value = 0.0;
-                //} else {
-                //    value = 0.0;
-                //}
+                if (conf->src_cfg.mapping_input < MAXNUM_ANALOG_OUTPUT + 1) 
+                    value = input_analog_value[conf->src_cfg.mapping_input-1];    
+                else 
+                    value = 0.0;
             } else {
                 if (conf->enable_retain) {
                     if (conf->src_cfg.mapping_input < MAXNUM_ANALOG_OUTPUT + 1) 
@@ -2336,33 +2332,15 @@ void process_analog_sources_and_update_outputs(void)
                     value = 0.0;                  
                 }
             }
-#ifdef DEBUG
-            std::cerr << "[Debug] AO[" << i << "] Source=0 (Remote pair), value=" << value << "\n";
-#endif
         } else if (conf->src_cfg.source == 1) {
             value = conf->src_cfg.constant_value;
-#ifdef DEBUG
-            std::cerr << "[Debug] AO[" << i << "] Source=1 (Constant), const_value=" 
-                      << conf->src_cfg.constant_value << "\n";
-#endif
         } else {  
             value = conf->set_value;
-#ifdef DEBUG
-            std::cerr << "[Debug] AO[" << i << "] Source=2+ (External/API/etc), set_value=" 
-                      << conf->set_value << "\n";
-#endif
         }
         
         if (conf->src_cfg.source == 2 && conf->set_cali) {
             hexVec.push_back(conf->cali_set_value & 0xFF);
             hexVec.push_back((conf->cali_set_value >> 8) & 0xFF); 
-
-#ifdef DEBUG
-            std::cerr << "[Debug] AO[" << i << "] Source=2 with calibration set. "
-                      << "cali_set_value=" << conf->cali_set_value << " (hex: 0x"
-                      << std::hex << conf->cali_set_value << std::dec << ")\n";
-#endif
-
             continue;
         }
         
@@ -2371,17 +2349,9 @@ void process_analog_sources_and_update_outputs(void)
         // Apply offset and gain
         if (conf->adj_cfg.offset_enabled) {
             value += conf->adj_cfg.offset_adjustment;
-#ifdef DEBUG
-            std::cerr << "[Debug] AO[" << i << "] Offset applied: " << conf->adj_cfg.offset_adjustment 
-                      << ", new value=" << value << "\n";
-#endif
         }
         if (conf->adj_cfg.gain_enabled) {
             value *= conf->adj_cfg.gain_adjustment;
-#ifdef DEBUG
-            std::cerr << "[Debug] AO[" << i << "] Gain applied: " << conf->adj_cfg.gain_adjustment 
-                      << ", new value=" << value << "\n";
-#endif
         }
 
         float scaledMin = (device_type == 0 && conf->enable_calibration) ? 4.0f : 0.0f;
@@ -2391,13 +2361,6 @@ void process_analog_sources_and_update_outputs(void)
 
         uint16_t hexValue = compute_calibrated_hex_value(value, calMin, calMax, scaledMin, scaledMax);
 
-#ifdef DEBUG
-        std::cerr << "[Debug] AO[" << i << "] Computed hexValue=" << hexValue
-                  << " from value=" << value
-                  << " (scaledMin=" << scaledMin << ", scaledMax=" << scaledMax
-                  << ", calMin=" << calMin << ", calMax=" << calMax << ")\n";
-#endif
-        
         if (hexValue == prev_hex[i] && !first_time) {
             retain_previous_hex();
             continue;
@@ -2408,6 +2371,8 @@ void process_analog_sources_and_update_outputs(void)
         
         hexVec.push_back(static_cast<uint8_t>(hexValue & 0xFF));
         hexVec.push_back(static_cast<uint8_t>((hexValue >> 8) & 0xFF));
+        
+        dbg_printf("conf->src_cfg.source = %d\n", conf->src_cfg.source);
         
         std::ostringstream oss;
         if (conf->src_cfg.source == 0) {
@@ -2602,11 +2567,11 @@ void update_analog_output_history() {
         if (period_changed) {
             if (mysql_query(&mysql, "UPDATE updated SET period = 0")) {
 #ifdef DEBUG
-                std::cerr << "[MySQL Error] UPDATE failed in reset_period_flag(): " << mysql_error(&mysql) << std::endl;
+               // std::cerr << "[MySQL Error] UPDATE failed in reset_period_flag(): " << mysql_error(&mysql) << std::endl;
 #endif
             }
 #ifdef DEBUG
-            std::cout << "[Info] Period changed during sleep, exiting early.\n";
+            //std::cout << "[Info] Period changed during sleep, exiting early.\n";
 #endif
             break;
         }
@@ -2839,7 +2804,7 @@ bool get_pair_para(void)
                     pairo.server_ip_list[0][IP_ADDR_LENGTH - 1] = '\0';
                     pairo.server_ip_count = 1;
                     
-                    dbg_printf("Wildcard IP 0.0.0.0 found. Using only wildcard, ignoring %d other IPs\n", temp_count - 1);
+                    // dbg_printf("Wildcard IP 0.0.0.0 found. Using only wildcard, ignoring %d other IPs\n", temp_count - 1);
                 }
                 else
                 {
@@ -3027,7 +2992,7 @@ void scan_and_update_speeds(void)
         const char *ifname = interfaces[i];
         int id = ids[i];
 
-        dbg_printf("[DEBUG] Scanning interface: %s (DB id=%d)\n", ifname, id);
+        // dbg_printf("[DEBUG] Scanning interface: %s (DB id=%d)\n", ifname, id);
 
         int sock = socket(AF_INET, SOCK_DGRAM, 0);
         if (sock < 0) {
@@ -3053,8 +3018,8 @@ void scan_and_update_speeds(void)
         int speed = ethtool_cmd_speed(&edata);
         int duplex = edata.duplex;
 
-        dbg_printf("[DEBUG] Raw speed = %d Mbps, duplex = %s\n",
-               speed, (duplex == DUPLEX_FULL ? "FULL" : "HALF"));
+        // dbg_printf("[DEBUG] Raw speed = %d Mbps, duplex = %s\n",
+        //        speed, (duplex == DUPLEX_FULL ? "FULL" : "HALF"));
 
         int value = 0;
         if (speed == 1000 && duplex == DUPLEX_FULL) value = 5;
@@ -3064,8 +3029,8 @@ void scan_and_update_speeds(void)
         else if (speed == 10 && duplex == DUPLEX_HALF) value = 1;
         else if (speed == SPEED_UNKNOWN) value = 6;
 
-        dbg_printf("[DEBUG] Mapped speed value = %d, previous value = %d\n",
-               value, prev_values[i]);
+        //dbg_printf("[DEBUG] Mapped speed value = %d, previous value = %d\n",
+        //       value, prev_values[i]);
 
         if (prev_values[i] != value) {
             char query[256];
@@ -3095,6 +3060,8 @@ void get_analog_output_conf(void)
     MYSQL_RES *res = nullptr;
     MYSQL_ROW row;
     unsigned char i = 0;
+    
+    static unsigned char pre_src_cfg[4] = {0};
 
     mysql_init(&mysql);
     if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", "smart_db", 3306, nullptr, 0)) {
@@ -3130,7 +3097,7 @@ void get_analog_output_conf(void)
     }
 
     res = mysql_store_result(&mysql);
-    if (!res || mysql_num_fields(res) < 23) {
+    if (!res || mysql_num_fields(res) < 26) {
 #ifdef DEBUG
         std::cerr << "[Error] Result set is null or incomplete.\n";
 #endif
@@ -3206,8 +3173,22 @@ void get_analog_output_conf(void)
         }
         ++i;
     }
-
+    
     mysql_free_result(res);
+    
+    char query[100];
+
+    for (int i=0; i< MAXNUM_ANALOG_OUTPUT; i++) {
+        AnalogOutputConfig* conf = &analog_output_configs[i];
+        if (conf->src_cfg.source != pre_src_cfg[i]) {
+            dbg_printf("Source Changed, and set conf->set_value = 0.0f at channel %d\n", i);
+            conf->set_value = 0.0f;
+            pre_src_cfg[i] =  conf->src_cfg.source; 
+            
+            snprintf(query, sizeof(query), "UPDATE analog_output SET set_value= 0.0 WHERE id = %d;", i+1);
+            mysql_query(&mysql, query);           
+        } 
+    }
     mysql_close(&mysql);
 }
 
@@ -3227,12 +3208,12 @@ void uart_transmitter_thread()
 {
     const char* device = "/dev/ttySTM2";
 #ifdef DEBUG    
-    std::cerr << "[UART] Opening device: " << device << std::endl;
+    //std::cerr << "[UART] Opening device: " << device << std::endl;
 #endif
     int fd = open(device, O_RDWR | O_NOCTTY | O_SYNC);
     if (fd < 0) {
 #ifdef DEBUG
-        std::cerr << "[UART] Error opening UART device '" << device << "': " << strerror(errno) << std::endl;
+        //std::cerr << "[UART] Error opening UART device '" << device << "': " << strerror(errno) << std::endl;
 #endif
         return;
     }
@@ -3256,28 +3237,28 @@ void uart_transmitter_thread()
             ssize_t bytes_written = write(fd, last_frame.data(), last_frame.size());
             if (bytes_written < 0) {
 #ifdef DEBUG                
-                std::cerr << "[UART] Write error: " << strerror(errno) << std::endl;
+               // std::cerr << "[UART] Write error: " << strerror(errno) << std::endl;
 #endif                
             } else {
 #ifdef DEBUG                
-                std::cerr << "[UART] Wrote new frame (" << bytes_written << " bytes)" << std::endl;
+               // std::cerr << "[UART] Wrote new frame (" << bytes_written << " bytes)" << std::endl;
 #endif                
             }
         } else {
             // No new data: resend last frame
             ssize_t bytes_written = write(fd, last_frame.data(), last_frame.size());
 #ifdef DEBUG
-            if (bytes_written < 0) {
-                std::cerr << "[UART] Write error (resend): " << strerror(errno) << std::endl;
-            } else {
-                std::cerr << "[UART] Resent last frame (" << bytes_written << " bytes)" << std::endl;
-            }
+           // if (bytes_written < 0) {
+           //     std::cerr << "[UART] Write error (resend): " << strerror(errno) << std::endl;
+           // } else {
+           //     std::cerr << "[UART] Resent last frame (" << bytes_written << " bytes)" << std::endl;
+           // }
 #endif
             std::this_thread::sleep_for(std::chrono::milliseconds(50));
         }
     }
 
-    std::cerr << "[UART] Exiting transmission loop and closing device." << std::endl;
+    //std::cerr << "[UART] Exiting transmission loop and closing device." << std::endl;
     close(fd);
 }
 

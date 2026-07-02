@@ -25,7 +25,6 @@ if (mysqli_connect_errno()) {
 }
 
 // Helper function to check if an output channel is connected
-// For outputs: channel_id from 0-7, bit position is channel_id + 12 (bits 12-19)
 function isOutputChannelConnected($bitmask, $channel_id) {
     return ($bitmask >> $channel_id) & 1;
 }
@@ -43,6 +42,7 @@ if (!$outputs_result) {
 $tcp_outputs = [];
 $mqtt_outputs = [];
 $dds_outputs = [];
+$opcua_outputs = [];
 
 // Process outputs only
 while ($row = mysqli_fetch_assoc($outputs_result)) {
@@ -56,26 +56,30 @@ while ($row = mysqli_fetch_assoc($outputs_result)) {
         $mqtt_outputs[] = $channel_number;
     } elseif ($protocol == 3) {
         $dds_outputs[] = $channel_number;
+    }  elseif ($protocol == 4) {
+        $opcua_outputs[] = $channel_number;
     }
 }
 
 // Get current connection status from connection_status table
-$status_query = "SELECT tcp_bitmask, mqtt_bitmask, dds_bitmask, last_update FROM connection_status WHERE id = 1";
+$status_query = "SELECT tcp_bitmask, mqtt_bitmask, dds_bitmask, opcua_bitmask, last_update FROM connection_status WHERE id = 1";
 $status_result = mysqli_query($con, $status_query);
 
 if (!$status_result || mysqli_num_rows($status_result) == 0) {
     // Initialize default
-    $insert = "INSERT INTO connection_status (id, tcp_bitmask, mqtt_bitmask, dds_bitmask) VALUES (1, 0, 0, 0)";
+    $insert = "INSERT INTO connection_status (id, tcp_bitmask, mqtt_bitmask, dds_bitmask, opcua_bitmask) VALUES (1, 0, 0, 0, 0)";
     mysqli_query($con, $insert);
     $tcp_mask = 0;
     $mqtt_mask = 0;
     $dds_mask = 0;
+    $opcua_mask = 0;
     $last_update = date('Y-m-d H:i:s');
 } else {
     $row = mysqli_fetch_assoc($status_result);
     $tcp_mask = (int)$row['tcp_bitmask'];
     $mqtt_mask = (int)$row['mqtt_bitmask'];
     $dds_mask = (int)$row['dds_bitmask'];
+    $opcua_mask = (int)$row['opcua_bitmask'];
     $last_update = $row['last_update'];
 }
 
@@ -123,6 +127,16 @@ $response = [
                 'connected_channels' => [],
                 'disconnected_channels' => []
             ]
+        ],
+        'opcua' => [
+            'name' => 'OPCUA',
+            'bitmask' => $opcua_mask,
+            'connected' => ($opcua_mask > 0),
+            'outputs' => [
+                'configured_channels' => $opcua_outputs,
+                'connected_channels' => [],
+                'disconnected_channels' => []
+            ]
         ]
     ]
 ];
@@ -152,6 +166,15 @@ foreach ($dds_outputs as $channel_number) {
         $response['protocols']['dds']['outputs']['connected_channels'][] = $channel_number;
     } else {
         $response['protocols']['dds']['outputs']['disconnected_channels'][] = $channel_number;
+    }
+}
+
+foreach ($opcua_outputs as $channel_number) {
+    $channel_id = $channel_number - 1;
+    if (isOutputChannelConnected($opcua_mask, $channel_id)) {
+        $response['protocols']['opcua']['outputs']['connected_channels'][] = $channel_number;
+    } else {
+        $response['protocols']['opcua']['outputs']['disconnected_channels'][] = $channel_number;
     }
 }
 

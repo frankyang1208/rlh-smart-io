@@ -49,7 +49,7 @@ if ( isset($_POST['submit']) ) {
     $relay_description = addcslashes($_POST['relay_description'], "'");
     $control_radio = $_POST['control_radio'];
     
-    // Get mapping protocol (1=TCP/TLS, 2=MQTT, 3=DDS)
+    // Get mapping protocol (1=TCP/TLS, 2=MQTT, 3=DDS, 4=OPCUA)
     $mapping_protocol = 1; // default to TCP/TLS
     if (isset($_POST['mapping_protocol'])) {
         $protocol_str = $_POST['mapping_protocol'];
@@ -59,6 +59,8 @@ if ( isset($_POST['submit']) ) {
             $mapping_protocol = 2;
         } else if ($protocol_str == 'dds') {
             $mapping_protocol = 3;
+        } else if ($protocol_str == 'opcua') {
+            $mapping_protocol = 4;
         }
     }
     

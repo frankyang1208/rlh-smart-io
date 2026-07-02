@@ -231,6 +231,19 @@ require '_assets/includes/head-include.php';
     color: #ffc107;
 }
 
+/* ---- NEW: hex value styling (added) ---- */
+.hex-value {
+    font-size: 0.9em;
+    color: #6c757d;
+    margin-top: 5px;
+    font-family: monospace;
+    background-color: #f8f9fa;
+    padding: 2px 6px;
+    border-radius: 4px;
+    display: inline-block;
+}
+/* --------------------------------------- */
+
 .default-badge {
     display: inline-block;
     background-color: #ffc107;
@@ -278,7 +291,6 @@ require '_assets/includes/head-include.php';
             <div class="card">
                 <div class="card-header bg-white font-weight-bold d-flex justify-content-between align-items-center">
                     <div class="d-flex align-items-center">
-                       <!-- <span class="mr-3">Analog Output Values</span> -->
                         <select id="displayMode" class="form-control form-control-sm display-toggle" onchange="toggleDisplayMode()">
                             <option value="gauge" selected>Gauge Display</option>
                             <option value="table">Table Display</option>
@@ -300,6 +312,7 @@ require '_assets/includes/head-include.php';
                                     <th>Adjusted</th>
                                     <th>Output Value</th>
                                     <th>Source Value</th>
+                                    <th>Hex Value</th>          <!-- NEW column -->
                                     <th>Name</th>
                                     <th>Description</th>
                                     <th>Alert Status</th>
@@ -312,6 +325,7 @@ require '_assets/includes/head-include.php';
                                     <td><?= ($row['calibration'] == 1 || $row['offset_check'] == 1 || $row['gain_check'] == 1) ? 'Yes' : 'No' ?></td>
                                     <td id="act_<?= htmlspecialchars($row['id']) ?>"></td>
                                     <td id="set_<?= htmlspecialchars($row['id']) ?>"></td>
+                                    <td id="hex_table_<?= htmlspecialchars($row['id']) ?>"></td> <!-- NEW cell -->
                                     <td><?= htmlspecialchars($row['name']) ?></td>
                                     <td><?= htmlspecialchars($row['note']) ?></td>
                                     <td id="alert_status_<?= htmlspecialchars($row['id']) ?>"></td>
@@ -452,36 +466,27 @@ function getThresholdValues(config) {
     let isDefault = false;
     
     if (hasAlert && config.threshold_low !== '' && config.threshold_high !== '') {
-        // Use database values if alert is enabled and thresholds are set
         low = parseFloat(config.threshold_low);
         high = parseFloat(config.threshold_high);
         
-        // Ensure thresholds are within valid ranges
         const maxHigh = deviceType === 0 ? 20 : 10;
-        low = Math.max(0, low); // low cannot be less than 0
-        high = Math.min(maxHigh, high); // high cannot exceed max value
-        // ✅ Validate logical relationship
+        low = Math.max(0, low);
+        high = Math.min(maxHigh, high);
         if (low >= high) {
             if (deviceType === 0) {
-                // Current mode: 4-20mA with margins
                 low = 4;
                 high = 18;
             } else {
-                // Voltage mode: 1-9V with margins
                 low = 1;
                 high = 9;
             }   
         }
-
     } else {
-        // Use default ranges based on device type
         isDefault = true;
         if (deviceType === 0) {
-            // Current mode: 4-20mA with margins
             low = 4;
             high = 18;
         } else {
-            // Voltage mode: 1-9V with margins
             low = 1;
             high = 9;
         }
@@ -495,13 +500,11 @@ function createGauge(channelId, canvas, maxValue, config) {
     const { low, high, isDefault, hasAlert } = config;
     const unit = deviceType === 0 ? 'mA' : 'V';
     
-    // Generate labels based on device type and current max value
     let labels;
     if (deviceType === 0) {
         if (maxValue <= 20) {
             labels = [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20];
         } else {
-            // For values above 20mA, create dynamic labels
             const step = Math.ceil(maxValue / 10);
             labels = [];
             for (let i = 0; i <= 10; i++) {
@@ -512,7 +515,6 @@ function createGauge(channelId, canvas, maxValue, config) {
         if (maxValue <= 10) {
             labels = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
         } else {
-            // For values above 10V, create dynamic labels
             const step = Math.ceil(maxValue / 10);
             labels = [];
             for (let i = 0; i <= 10; i++) {
@@ -521,7 +523,6 @@ function createGauge(channelId, canvas, maxValue, config) {
         }
     }
     
-    // Ensure min and max values are always shown as integers
     if (labels[0] !== 0) {
         labels.unshift(0);
     }
@@ -529,48 +530,41 @@ function createGauge(channelId, canvas, maxValue, config) {
         labels.push(maxValue);
     }
     
-    // Remove duplicates, sort, and convert to integers
     labels = [...new Set(labels)]
         .sort((a, b) => a - b)
-        .map(val => Math.round(val)); // Ensure all labels are integers
+        .map(val => Math.round(val));
     
-    // Create zones based on device type and alert settings
     let staticZones;
     
     if (!hasAlert) {
-        // No alerts - use fixed color zones based on device type
         if (deviceType === 0) {
-            // 4-20mA model zones
             staticZones = [
-                {strokeStyle: "#dc3545", min: 0, max: 4},        // Red: 0-3.999mA (invalid)
-                {strokeStyle: "#ffc107", min: 4, max: 6},        // Yellow: 4-5.999mA (low margin)
-                {strokeStyle: "#28a745", min: 6, max: 18},       // Green: 6-18mA (normal)
-                {strokeStyle: "#ffc107", min: 18, max: 20},      // Yellow: 18.001-20mA (high margin)
-                {strokeStyle: "#dc3545", min: 20, max: maxValue} // Red: 20.001mA+ (invalid)
+                {strokeStyle: "#dc3545", min: 0, max: 4},
+                {strokeStyle: "#ffc107", min: 4, max: 6},
+                {strokeStyle: "#28a745", min: 6, max: 18},
+                {strokeStyle: "#ffc107", min: 18, max: 20},
+                {strokeStyle: "#dc3545", min: 20, max: maxValue}
             ];
         } else {
-            // 0-10V model zones
             staticZones = [
-                {strokeStyle: "#ffc107", min: 0, max: 1},        // Yellow: 0-0.999V (low margin)
-                {strokeStyle: "#28a745", min: 1, max: 9},        // Green: 1-9V (normal)
-                {strokeStyle: "#ffc107", min: 9, max: 10},       // Yellow: 9.001-10V (high margin)
-                {strokeStyle: "#dc3545", min: 10, max: maxValue} // Red: 10.001V+ (invalid)
+                {strokeStyle: "#ffc107", min: 0, max: 1},
+                {strokeStyle: "#28a745", min: 1, max: 9},
+                {strokeStyle: "#ffc107", min: 9, max: 10},
+                {strokeStyle: "#dc3545", min: 10, max: maxValue}
             ];
         }
     } else {
-        // Alerts enabled - use threshold-based zones
         staticZones = [
-            {strokeStyle: "#28a745", min: low, max: high},  // Green: normal range between thresholds
-            {strokeStyle: "#dc3545", min: 0, max: low},     // Red: below low threshold
-            {strokeStyle: "#dc3545", min: high, max: maxValue} // Red: above high threshold
+            {strokeStyle: "#28a745", min: low, max: high},
+            {strokeStyle: "#dc3545", min: 0, max: low},
+            {strokeStyle: "#dc3545", min: high, max: maxValue}
         ];
     }
     
-    // Create gauge options
     const opts = {
         angle: 0.2,
         lineWidth: 0.44,
-        radiusScale: 0.9,  // Slightly reduce radius scale to give more space for labels
+        radiusScale: 0.9,
         pointer: {
             length: 0.6,
             strokeWidth: 0.035,
@@ -584,14 +578,14 @@ function createGauge(channelId, canvas, maxValue, config) {
         generateGradient: false,
         highDpiSupport: true,
         staticLabels: {
-            font: "10px sans-serif",  // Slightly smaller font for labels
+            font: "10px sans-serif",
             labels: labels,
             color: "#000000",
-            fractionDigits: 0  // Set to 0 to display as integers
+            fractionDigits: 0
         },
         staticZones: staticZones,
         gaugeType: 'donut',
-        margin: 0.05  // Add margin to prevent label clipping
+        margin: 0.05
     };
     
     const gauge = new Gauge(canvas).setOptions(opts);
@@ -607,25 +601,22 @@ function initializeGauges() {
     const container = document.getElementById('gaugeContainer');
     if (!container) return;
     
-    container.innerHTML = ''; // Clear existing content
+    container.innerHTML = '';
     
     analogConfig.forEach((config, index) => {
         const gaugeId = `gauge_${config.id}`;
         const unit = deviceType === 0 ? 'mA' : 'V';
         const defaultMaxValue = deviceType === 0 ? 20 : 10;
         
-        // Initialize max value tracking
         gaugeMaxValues[config.id] = defaultMaxValue;
         
         const thresholdConfig = getThresholdValues(config);
         const { low, high, isDefault, hasAlert } = thresholdConfig;
         
-        // Create gauge container
         const gaugeItem = document.createElement('div');
         gaugeItem.className = 'gauge-item';
         gaugeItem.id = `gauge_container_${config.id}`;
         
-        // Create title with appropriate badge
         let titleHtml = `<div class="gauge-title">AO${index + 1}: ${config.name || 'Unnamed'}`;
         if (hasAlert) {
             titleHtml += `<span class="alert-badge" id="badge_${config.id}" title="Alert enabled"></span>`;
@@ -635,10 +626,8 @@ function initializeGauges() {
         }
         titleHtml += `</div>`;
         
-        // Create threshold info display based on device type and alert settings
         let thresholdHtml;
         if (!hasAlert) {
-            // No alerts - show fixed zones
             if (deviceType === 0) {
                 thresholdHtml = `
                     <div class="threshold-info">
@@ -657,7 +646,6 @@ function initializeGauges() {
                 `;
             }
         } else {
-            // Alerts enabled - show threshold-based zones
             const lowFormatted = low.toFixed(1) + (deviceType === 0 ? ' mA' : ' V');
             const highFormatted = high.toFixed(1) + (deviceType === 0 ? ' mA' : ' V');
             
@@ -669,21 +657,22 @@ function initializeGauges() {
             `;
         }
         
+        // ---- NEW: added hex display below the unit label ----
         gaugeItem.innerHTML = `
             ${titleHtml}
             <canvas id="${gaugeId}" class="gauge-canvas"></canvas>
             <div class="unit-label" id="unit_label_${config.id}">
                 <span class="current-value" id="value_${config.id}">0.000</span> ${unit}
             </div>
+            <div class="hex-value" id="hex_${config.id}">0x0000</div>   <!-- NEW -->
             ${thresholdHtml}
             <div class="gauge-description" title="${config.note || ''}">${config.note || 'No description'}</div>
         `;
+        // ------------------------------------------------------
+        
         container.appendChild(gaugeItem);
         
-        // Initialize gauge
         const canvas = document.getElementById(gaugeId);
-        
-        // Create gauge with dynamic max value
         const gauge = createGauge(config.id, canvas, defaultMaxValue, { low, high, isDefault, hasAlert });
         
         gauges[config.id] = {
@@ -703,15 +692,33 @@ function updateGaugeValue(channelId, value) {
     if (!gaugeData) return;
     
     const { config, low, high, isDefault, hasAlert } = gaugeData;
-    
-    // Check if value exceeds current max value
-    const currentMax = gaugeMaxValues[channelId] || (deviceType === 0 ? 20 : 10);
-    
-    if (value > currentMax) {
-        // Calculate new max value (round up to next nice number)
+    const defaultMaxValue = deviceType === 0 ? 20 : 10;
+    const currentMax = gaugeMaxValues[channelId] || defaultMaxValue;
+
+    // --- RESET LOGIC: if value is back to normal and max was expanded ---
+    if (value <= defaultMaxValue && currentMax > defaultMaxValue) {
+        gaugeMaxValues[channelId] = defaultMaxValue;
+        const canvas = document.getElementById(`gauge_${channelId}`);
+        if (canvas) {
+            delete gauges[channelId];
+            const newGauge = createGauge(channelId, canvas, defaultMaxValue, { low, high, isDefault, hasAlert });
+            if (newGauge) {
+                gauges[channelId] = {
+                    gauge: newGauge,
+                    config: config,
+                    low: low,
+                    high: high,
+                    isDefault: isDefault,
+                    hasAlert: hasAlert
+                };
+                newGauge.set(value);
+            }
+        }
+    }
+    // --- EXPANSION LOGIC ---
+    else if (value > currentMax) {
         let newMax;
         if (deviceType === 0) {
-            // For current: round up to next 5mA or 10mA
             if (value <= 25) {
                 newMax = 25;
             } else if (value <= 30) {
@@ -722,7 +729,6 @@ function updateGaugeValue(channelId, value) {
                 newMax = Math.ceil(value / 10) * 10;
             }
         } else {
-            // For voltage: round up to next 5V or 10V
             if (value <= 15) {
                 newMax = 15;
             } else if (value <= 20) {
@@ -731,20 +737,11 @@ function updateGaugeValue(channelId, value) {
                 newMax = Math.ceil(value / 10) * 10;
             }
         }
-        
-        // Ensure new max is not less than current max
         newMax = Math.max(newMax, currentMax);
-        
-        // Update max value tracking
         gaugeMaxValues[channelId] = newMax;
-        
-        // Recreate gauge with new max value
         const canvas = document.getElementById(`gauge_${channelId}`);
         if (canvas) {
-            // Remove old gauge instance
             delete gauges[channelId];
-            
-            // Create new gauge with updated max value
             const newGauge = createGauge(channelId, canvas, newMax, { low, high, isDefault, hasAlert });
             if (newGauge) {
                 gauges[channelId] = {
@@ -755,17 +752,14 @@ function updateGaugeValue(channelId, value) {
                     isDefault: isDefault,
                     hasAlert: hasAlert
                 };
-                
-                // Set the new value
                 newGauge.set(value);
             }
         }
     } else {
-        // Update existing gauge value
         gaugeData.gauge.set(value);
     }
     
-    // Check value status and update unit label
+    // --- UI updates (status, colors) unchanged ---
     const unitLabel = document.getElementById(`unit_label_${channelId}`);
     const badge = document.getElementById(`badge_${channelId}`);
     const container = document.getElementById(`gauge_container_${channelId}`);
@@ -775,7 +769,6 @@ function updateGaugeValue(channelId, value) {
     let statusText = '';
     
     if (hasAlert) {
-        // Alerts enabled - use threshold-based status
         if (value >= low && value <= high) {
             status = 'normal';
             statusText = 'Normal';
@@ -784,9 +777,7 @@ function updateGaugeValue(channelId, value) {
             statusText = 'Alert';
         }
     } else {
-        // No alerts - use fixed zone status
         if (deviceType === 0) {
-            // 4-20mA model
             if (value < 4 || value > 20) {
                 status = 'invalid';
                 statusText = 'Invalid';
@@ -798,7 +789,6 @@ function updateGaugeValue(channelId, value) {
                 statusText = 'Normal';
             }
         } else {
-            // 0-10V model
             if (value > 10) {
                 status = 'invalid';
                 statusText = 'Invalid';
@@ -812,7 +802,6 @@ function updateGaugeValue(channelId, value) {
         }
     }
     
-    // Update alert status in table
     if (alertStatusCell) {
         alertStatusCell.textContent = statusText;
         alertStatusCell.className = '';
@@ -825,7 +814,6 @@ function updateGaugeValue(channelId, value) {
         }
     }
     
-    // Update UI based on status
     unitLabel.classList.remove('alarm', 'warning');
     if (badge) badge.classList.remove('active');
     if (container) container.style.border = 'none';
@@ -852,7 +840,6 @@ function toggleDisplayMode() {
     } else {
         tableDisplay.style.display = 'none';
         gaugeDisplay.style.display = 'block';
-        // Reinitialize gauges if needed
         if (Object.keys(gauges).length === 0) {
             initializeGauges();
         }
@@ -867,32 +854,33 @@ async function fetchAnalogData() {
 
         if (Array.isArray(data)) {
             data.forEach(item => {
-                // Update table cells
                 const actCell = document.getElementById(`act_${item.id}`);
                 const setCell = document.getElementById(`set_${item.id}`);
-                
+                const hexCell = document.getElementById(`hex_table_${item.id}`);
                 const analog = analogConfig.find(cfg => cfg.id == item.id);
                 if (!analog) return;
 
                 const act_value = parseFloat(item.actual_value);
                 const set_value = parseFloat(item.set_value);
-                
+                // Use the pre‑formatted hex string (already "0x....")
+                const hexStr = item.hex_formatted || '0x0000';
+
                 if (!isNaN(act_value) && !isNaN(set_value)) {
                     const formattedActValue = act_value.toFixed(3) + (deviceType === 0 ? " mA" : " V");
                     const formattedSetValue = set_value.toFixed(3) + (deviceType === 0 ? " mA" : " V");
 
-                    // Update table if visible
-                    if (actCell && setCell) {
+                    // Update table
+                    if (actCell && setCell && hexCell) {
                         const prev = previousValues[item.id];
                         previousValues[item.id] = act_value;
 
                         actCell.textContent = formattedActValue;
                         setCell.textContent = formattedSetValue;
+                        hexCell.textContent = hexStr;   // <-- now it's a hex string
 
                         if (prev !== undefined) {
                             actCell.classList.remove('value-up', 'value-down');
                             setCell.classList.remove('value-up', 'value-down');
-                            
                             if (act_value > prev) {
                                 actCell.classList.add('value-up');
                                 setCell.classList.add('value-up');
@@ -903,13 +891,17 @@ async function fetchAnalogData() {
                         }
                     }
                     
-                    // Update gauge if visible
+                    // Update gauge
                     const valueSpan = document.getElementById(`value_${item.id}`);
+                    const hexSpan = document.getElementById(`hex_${item.id}`);
                     if (valueSpan) {
                         valueSpan.textContent = act_value.toFixed(3);
                         if (gauges[item.id]) {
                             updateGaugeValue(item.id, act_value);
                         }
+                    }
+                    if (hexSpan) {
+                        hexSpan.textContent = hexStr;   // <-- now a hex string
                     }
                 }
             });

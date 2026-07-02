@@ -64,6 +64,7 @@ if ($results && mysqli_num_rows($results) > 0) {
     $enabled = $row['enabled'] ?? 0;
     $client_endpoint = $row['client_endpoint'] ?? 'opc.tcp://192.168.1.100:4840';
     $client_appname = $row['client_appname'] ?? 'GatewayClient';
+    $client_url = $row['client_url'] ?? 'urn:opcua:client';
     $client_security = $row['client_security'] ?? 'None';
     $client_security_mode = $row['client_security_mode'] ?? 'None';
     $client_auth_type = $row['client_auth_type'] ?? 'Anonymous';
@@ -74,6 +75,7 @@ if ($results && mysqli_num_rows($results) > 0) {
     $enabled = 0;
     $client_endpoint = 'opc.tcp://192.168.1.100:4840';
     $client_appname = 'GatewayClient';
+    $client_url = 'urn:opcua:client';
     $client_security = 'None';
     $client_security_mode = 'None';
     $client_auth_type = 'Anonymous';
@@ -92,16 +94,33 @@ if ($var_results && mysqli_num_rows($var_results) > 0) {
     }
 }
 
+// ------------------ CERTIFICATE CHECKS (CLIENT SIDE) ------------------
+// Fixed paths for client certificates (similar to server)
+$client_cert_path = '/etc/ssl/opcua/certs/client_cert.der';
+$client_key_path  = '/etc/ssl/opcua/certs/client_key.der';
+$ca_cert_path     = '/etc/ssl/opcua/certs/ca_cert.der';
+
+$client_cert_available = file_exists($client_cert_path) ? 1 : 0;
+$client_key_available  = file_exists($client_key_path) ? 1 : 0;
+$ca_cert_available     = file_exists($ca_cert_path) ? 1 : 0;
+
+// Overall certificate availability for security (client cert + key + CA cert)
+$certs_available = ($client_cert_available && $client_key_available && $ca_cert_available) ? 1 : 0;
+
+// For display, we also need to know if certs are missing
+$cert_missing = ($certs_available == 0) ? true : false;
+// -----------------------------------------------------------------------
+
 // Checkbox checked state
 $checked = ($enabled == 1) ? 'checked="checked"' : '';
 
-// Security Policy options
+// Security Policy options - disable non-None if certs missing
 $security_none = ($client_security == 'None') ? 'selected="selected"' : '';
 $security_basic128 = ($client_security == 'Basic128Rsa15') ? 'selected="selected"' : '';
 $security_basic256 = ($client_security == 'Basic256') ? 'selected="selected"' : '';
 $security_basic256sha256 = ($client_security == 'Basic256Sha256') ? 'selected="selected"' : '';
 
-// Security Mode options
+// Security Mode options - disable if certs missing or policy is None
 $mode_none = ($client_security_mode == 'None') ? 'selected="selected"' : '';
 $mode_sign = ($client_security_mode == 'Sign') ? 'selected="selected"' : '';
 $mode_sign_encrypt = ($client_security_mode == 'SignAndEncrypt') ? 'selected="selected"' : '';
@@ -154,6 +173,87 @@ $auth_username = ($client_auth_type == 'UserName') ? 'selected="selected"' : '';
         .mapping-row:hover {
             background: #f8f9fa;
         }
+        
+        /* New styles for certificate status */
+        .cert-status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .cert-available {
+            background: #d4edda;
+            color: #155724;
+        }
+        .cert-missing {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .cert-warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+        .security-warning-box {
+            border-left: 4px solid #ffc107;
+            background: #fff3cd;
+            padding: 12px 15px;
+            border-radius: 4px;
+            margin-top: 10px;
+        }
+        .security-danger-box {
+            border-left: 4px solid #dc3545;
+            background: #f8d7da;
+            padding: 12px 15px;
+            border-radius: 4px;
+            margin-top: 10px;
+        }
+        .security-info-box {
+            border-left: 4px solid #17a2b8;
+            background: #d1ecf1;
+            padding: 12px 15px;
+            border-radius: 4px;
+            margin-top: 10px;
+        }
+        .cert-requirements-toggle {
+            cursor: pointer;
+            color: #007bff;
+            text-decoration: none;
+            user-select: none;
+        }
+        .cert-requirements-toggle:hover {
+            text-decoration: underline;
+        }
+        .fixed-path {
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            background: #f8f9fa;
+            padding: 4px 8px;
+            border-radius: 4px;
+            border: 1px solid #dee2e6;
+        }
+        .security-section-header {
+            background: #f8f9fa;
+            padding: 8px 15px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+        }
+        .security-section-header i {
+            color: #667eea;
+        }
+        .config-card {
+            margin-bottom: 1.5rem;
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+        }
+        .config-card .card-header {
+            background: white;
+            border-bottom: 2px solid #f0f0f0;
+            border-radius: 12px 12px 0 0 !important;
+            padding: 1rem 1.25rem;
+            font-weight: 600;
+        }
     </style>
 </head>
 <body class="bg-light">
@@ -186,8 +286,8 @@ $auth_username = ($client_auth_type == 'UserName') ? 'selected="selected"' : '';
                 </p>
             </div>
             
-            <div class="card mb-4">    
-                <form action="_assets/admin/admin-opcua.php" method="post">
+            <div class="card config-card">    
+                <form action="_assets/admin/admin-opcua-client.php" method="post">
                     <br>
                     
                     <!-- Enable OPC UA Client Checkbox -->
@@ -221,10 +321,17 @@ $auth_username = ($client_auth_type == 'UserName') ? 'selected="selected"' : '';
                         <div class="form-group row">
                             <label for="client_appname" class="col-sm-2 col-form-label">Application Name:</label>
                             <div class="col-sm-10">
-                                <input type="text" class="form-control" id="client_appname" name="client_appname" value="<?php echo htmlspecialchars($client_appname); ?>" placeholder="GatewayClient">
+                                <input type="text" class="form-control" id="client_appname" name="client_appname" value="<?php echo htmlspecialchars($client_appname); ?>">
                                 <small class="text-muted">Client application identifier shown to the server</small>
                             </div>
                         </div>
+                        <div class="form-group row">
+                                <label for="client_url" class="col-sm-2 col-form-label">Application URI:</label>
+                                <div class="col-sm-10">
+                                    <input type="text" class="form-control" id="client_url" name="client_url" value="<?php echo htmlspecialchars($client_url); ?>" placeholder="urn:opcua:client">
+                                    <small class="text-muted">Unique identifier for this client instance (must match certificate if using security)</small>
+                                </div>
+                            </div>
                         
                         <!-- Security Policy -->
                         <div class="form-group row">
@@ -235,11 +342,18 @@ $auth_username = ($client_auth_type == 'UserName') ? 'selected="selected"' : '';
                             <div class="col-sm-10">
                                 <select class="form-control default_select" id="client_security" name="client_security">
                                     <option value="None" <?php echo $security_none; ?>>None (No encryption)</option>
-                                    <option value="Basic128Rsa15" <?php echo $security_basic128; ?>>Basic128Rsa15</option>
-                                    <option value="Basic256" <?php echo $security_basic256; ?>>Basic256</option>
-                                    <option value="Basic256Sha256" <?php echo $security_basic256sha256; ?>>Basic256Sha256 (Recommended)</option>
+                                    <option value="Basic128Rsa15" <?php echo $security_basic128; ?> <?php echo ($certs_available == 0) ? 'disabled' : ''; ?>>Basic128Rsa15 <?php echo ($certs_available == 0) ? '(⚠️ Certs missing)' : ''; ?></option>
+                                    <option value="Basic256" <?php echo $security_basic256; ?> <?php echo ($certs_available == 0) ? 'disabled' : ''; ?>>Basic256 <?php echo ($certs_available == 0) ? '(⚠️ Certs missing)' : ''; ?></option>
+                                    <option value="Basic256Sha256" <?php echo $security_basic256sha256; ?> <?php echo ($certs_available == 0) ? 'disabled' : ''; ?>>Basic256Sha256 <?php echo ($certs_available == 0) ? '(⚠️ Certs missing)' : ''; ?></option>
                                 </select>
                                 <small class="text-muted">Encryption algorithm for secure communication</small>
+                                <?php if($certs_available == 0): ?>
+                                <div class="security-warning-box mt-2">
+                                    <i class="fas fa-exclamation-triangle"></i> 
+                                    <strong>Client certificates not available.</strong> Only "None" policy is available. 
+                                    <a href="certificates.php" class="alert-link">Manage certificates</a>
+                                </div>
+                                <?php endif; ?>
                             </div>
                         </div>
                         <div class="form-group row">
@@ -247,12 +361,152 @@ $auth_username = ($client_auth_type == 'UserName') ? 'selected="selected"' : '';
                             <div class="col-sm-10">
                                 <select class="form-control default_select" id="client_security_mode" name="client_security_mode">
                                     <option value="None" <?php echo $mode_none; ?>>None <span class="security-badge badge-none">No security</span></option>
-                                    <option value="Sign" <?php echo $mode_sign; ?>>Sign <span class="security-badge badge-sign">Message signing only</span></option>
-                                    <option value="SignAndEncrypt" <?php echo $mode_sign_encrypt; ?>>Sign and Encrypt <span class="security-badge badge-encrypt">Full encryption</span></option>
+                                    <option value="Sign" <?php echo $mode_sign; ?> <?php echo ($certs_available == 0 || $client_security == 'None') ? 'disabled' : ''; ?>>Sign <span class="security-badge badge-sign">Message signing only</span></option>
+                                    <option value="SignAndEncrypt" <?php echo $mode_sign_encrypt; ?> <?php echo ($certs_available == 0 || $client_security == 'None') ? 'disabled' : ''; ?>>Sign and Encrypt <span class="security-badge badge-encrypt">Full encryption</span></option>
                                 </select>
                                 <small class="text-muted">Message signing and encryption level</small>
+                                <?php if($certs_available == 0 && $client_security != 'None'): ?>
+                                <div class="security-danger-box mt-2">
+                                    <i class="fas fa-times-circle"></i> 
+                                    <strong>Security mode disabled.</strong> Client certificates are required to use Sign or SignAndEncrypt.
+                                </div>
+                                <?php endif; ?>
                             </div>
                         </div>
+                        
+                        <!-- =============== NEW: CERTIFICATE STATUS SECTION =============== -->
+                        <div class="form-group row mt-3">
+                            <label class="col-sm-2 col-form-label"><strong><i class="fas fa-certificate"></i> Client Certificate Status</strong></label>
+                            <div class="col-sm-10">
+                                <div class="security-section-header">
+                                    <i class="fas fa-info-circle"></i> 
+                                    <small>For security policies other than "None", the client must present its own certificate and private key, and trust the server via a CA certificate.</small>
+                                </div>
+                                
+                                <?php if($certs_available == 1): ?>
+                                <div class="security-info-box">
+                                    <i class="fas fa-check-circle"></i> 
+                                    <strong>All client certificates are available.</strong> Security policies are enabled.
+                                    <div class="mt-2">
+                                        <span class="cert-status-badge cert-available">✅ Client Certificate: <?php echo basename($client_cert_path); ?></span>
+                                        <span class="cert-status-badge cert-available">✅ Private Key: <?php echo basename($client_key_path); ?></span>
+                                        <span class="cert-status-badge cert-available">✅ CA Certificate: <?php echo basename($ca_cert_path); ?></span>
+                                    </div>
+                                    <div class="mt-2">
+                                        <a href="certificates.php" class="btn btn-outline-primary btn-sm">
+                                            <i class="fas fa-edit"></i> Manage Certificates
+                                        </a>
+                                    </div>
+                                </div>
+                                <?php else: ?>
+                                <div class="security-warning-box">
+                                    <i class="fas fa-exclamation-triangle"></i> 
+                                    <strong>Certificates missing</strong> – Only SecurityPolicy=None is available.
+                                    <ul class="mt-2 mb-0" style="padding-left:20px;">
+                                        <li><strong>Client certificate:</strong> <?php echo $client_cert_available ? '✅' : '❌'; ?> <code><?php echo $client_cert_path; ?></code></li>
+                                        <li><strong>Private key:</strong> <?php echo $client_key_available ? '✅' : '❌'; ?> <code><?php echo $client_key_path; ?></code></li>
+                                        <li><strong>CA certificate:</strong> <?php echo $ca_cert_available ? '✅' : '❌'; ?> <code><?php echo $ca_cert_path; ?></code></li>
+                                    </ul>
+                                    <div class="mt-2">
+                                        <a href="certificates.php" class="btn btn-warning btn-sm">
+                                            <i class="fas fa-certificate"></i> <strong>Upload Certificates Now</strong>
+                                        </a>
+                                        <span class="text-muted ml-2">Required for security policies</span>
+                                    </div>
+                                </div>
+                                <?php endif; ?>
+                                
+                                <!-- Certificate Requirements - Collapsible -->
+                                <div class="mt-3">
+                                    <div class="cert-requirements-toggle" onclick="toggleCertRequirements()">
+                                        <i class="fas fa-chevron-right" id="certChevron"></i> 
+                                        <strong>View Certificate Requirements & Guidelines</strong>
+                                    </div>
+                                    <div id="certRequirementsContent" style="display: none; margin-top: 10px;">
+                                        <div class="p-3 bg-light rounded border">
+                                            
+                                            <h6><i class="fas fa-info-circle"></i> Required Files (DER format)</h6>
+                                            <ul class="small">
+                                                <li><code>client_cert.der</code> – client certificate</li>
+                                                <li><code>client_key.der</code> – client private key</li>
+                                                <li><code>ca_cert.der</code> – trusted CA certificate</li>
+                                            </ul>
+                                            <p class="text-muted small">All files must reside in <code>/etc/ssl/opcua/certs/</code></p>
+                                            <hr>
+                                
+                                            <h6><i class="fas fa-cogs"></i> Automated Generation Method (same as server)</h6>
+                                            <ol class="small">
+                                                <li><strong>Generate</strong> a CSR using the client key and a configuration file that includes:
+                                                    <ul>
+                                                        <li>Key Usage: <code>digitalSignature, keyEncipherment</code></li>
+                                                        <li>Extended Key Usage: <code>clientAuth</code></li>
+                                                        <li>Subject Alternative Names: <code>DNS:localhost</code>, <code>DNS:GatewayClient</code>, <code>DNS:&lt;hostname&gt;</code>, <code>URI:&lt;client_url&gt;</code>, <code>IP:127.0.0.1</code></li>
+                                                    </ul>
+                                                </li>
+                                                <li><strong>Sign</strong> the CSR with the CA to produce the final client certificate.</li>
+                                                <li><strong>Convert</strong> the certificate, private key, and CA certificate to <strong>DER</strong> format.</li>
+                                            </ol>
+                                            <div class="alert alert-info mt-2" role="alert">
+                                                <i class="fas fa-check-circle"></i> 
+                                                The gateway performs these steps automatically when you enable security – you don’t need to run them manually.
+                                            </div>
+                                            <hr>
+                                            <h6><i class="fas fa-terminal"></i> Simple Example (if you need to generate manually)</h6>
+
+<pre class="code-block small" style="
+    background: #1e1e1e;
+    color: #d4d4d4;
+    padding: 8px;
+    border-radius: 4px;
+    font-size: 10px;
+    margin-top: 4px;
+    margin-left: -15px;
+    margin-right: -15px;
+    overflow-x: auto;
+    white-space: pre;
+"><span class="comment"># 1. Prepare a minimal OpenSSL config (opcua-client.cnf)</span>
+cat &gt; opcua-client.cnf &lt;&lt; 'EOF'
+[req]
+distinguished_name = req_distinguished_name
+req_extensions = v3_req
+prompt = no
+
+[req_distinguished_name]
+CN = GatewayClient
+
+[v3_req]
+keyUsage = digitalSignature, keyEncipherment
+extendedKeyUsage = clientAuth
+subjectAltName = @alt_names
+
+[alt_names]
+DNS.1 = localhost
+DNS.2 = GatewayClient
+DNS.3 = smartoutput          <span class="comment"># replace with your hostname</span>
+URI.1 = urn:gateway:client   <span class="comment"># replace with your client_url</span>
+IP.1 = 127.0.0.1
+EOF
+
+<span class="comment"># 2. Generate CSR and sign with CA</span>
+openssl req -new -sha256 -key /etc/ssl/opcua/certs/client.key -out client.csr -config opcua-client.cnf
+openssl x509 -req -days 365 -sha256 -CA ca.crt -CAkey ca.key -CAcreateserial -in client.csr -out client.crt -extensions v3_req -extfile opcua-client.cnf
+
+<span class="comment"># 3. Convert to DER</span>
+openssl x509 -in client.crt -outform DER -out client_cert.der
+openssl rsa -in client.key -outform DER -out client_key.der
+openssl x509 -in ca.crt -outform DER -out ca_cert.der
+</pre>
+
+<p class="text-muted small mt-2">
+    <i class="fas fa-info-circle"></i>
+    The <strong>URI</strong> must match the <code>client_url</code> in your database. Replace placeholders with your actual values.
+</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- =============== END CERTIFICATE STATUS SECTION =============== -->
                         
                         <!-- Authentication -->
                         <div class="form-group row">
@@ -278,6 +532,13 @@ $auth_username = ($client_auth_type == 'UserName') ? 'selected="selected"' : '';
                                 <label for="client_password" class="col-sm-2 col-form-label">Password:</label>
                                 <div class="col-sm-10">
                                     <input type="password" class="form-control" id="client_password" name="client_password" value="<?php echo htmlspecialchars($client_password); ?>" placeholder="Enter password">
+                                    <?php if($client_auth_type == 'UserName' && $client_security == 'None'): ?>
+                                    <div class="security-danger-box mt-2">
+                                        <i class="fas fa-exclamation-triangle"></i> 
+                                        <strong>SECURITY WARNING:</strong> Password will be transmitted in <strong>PLAIN TEXT</strong> 
+                                        because no encryption is enabled. This is highly insecure!
+                                    </div>
+                                    <?php endif; ?>
                                 </div>
                             </div>
                         </div>
@@ -330,8 +591,10 @@ $auth_username = ($client_auth_type == 'UserName') ? 'selected="selected"' : '';
                                                 <td>
                                                     <select class="form-control form-control-sm" name="data_type[<?php echo $i; ?>]">
                                                         <option value="Boolean" <?php echo ($data_type == 'Boolean') ? 'selected' : ''; ?>>Boolean</option>
-                                                        <option value="Int16" <?php echo ($data_type == 'Int16') ? 'selected' : ''; ?>>Int16</option>
-                                                        <option value="Int32" <?php echo ($data_type == 'Int32') ? 'selected' : ''; ?>>Int32</option>
+                                                        <option value="Byte" <?php echo ($data_type == 'Byte') ? 'selected' : ''; ?>>Byte (UInt8)</option>
+                                                        <option value="UInt16" <?php echo ($data_type == 'UInt16') ? 'selected' : ''; ?>>UInt16</option>
+                                                        <option value="UInt32" <?php echo ($data_type == 'UInt32') ? 'selected' : ''; ?>>UInt32</option>
+                                                        <option value="UInt64" <?php echo ($data_type == 'UInt64') ? 'selected' : ''; ?>>UInt64</option>
                                                         <option value="String" <?php echo ($data_type == 'String') ? 'selected' : ''; ?>>String</option>
                                                     </select>
                                                 </td>
@@ -416,6 +679,9 @@ $auth_username = ($client_auth_type == 'UserName') ? 'selected="selected"' : '';
         const clientConfig = document.getElementById('client_config_section');
         const authType = document.getElementById('client_auth_type');
         const usernameFields = document.getElementById('username_fields');
+        const securityPolicy = document.getElementById('client_security');
+        const securityMode = document.getElementById('client_security_mode');
+        const certsAvailable = <?php echo $certs_available; ?>;
         
         function toggleConfig() {
             if (enableCheckbox.checked) {
@@ -439,13 +705,74 @@ $auth_username = ($client_auth_type == 'UserName') ? 'selected="selected"' : '';
             }
         }
         
+        function updateSecurityOptions() {
+            const policy = securityPolicy.value;
+            const isNone = (policy === 'None');
+            
+            // Enable/disable security mode options based on policy and certs
+            const modeOptions = securityMode.querySelectorAll('option');
+            modeOptions.forEach(opt => {
+                if (opt.value === 'None') {
+                    opt.disabled = false;
+                } else {
+                    opt.disabled = (isNone || !certsAvailable);
+                }
+            });
+            
+            // If policy is None, force mode to None
+            if (isNone) {
+                securityMode.value = 'None';
+            } else if (securityMode.value === 'None' && certsAvailable) {
+                // Suggest SignAndEncrypt
+                securityMode.value = 'SignAndEncrypt';
+            }
+            
+            // Show/hide warnings about missing certs
+            const warningBoxes = document.querySelectorAll('.security-warning-box, .security-danger-box');
+            warningBoxes.forEach(box => {
+                if (!isNone && certsAvailable) {
+                    box.style.display = 'none';
+                } else {
+                    box.style.display = 'block';
+                }
+            });
+        }
+        
+        function toggleCertRequirements() {
+            const content = document.getElementById('certRequirementsContent');
+            const chevron = document.getElementById('certChevron');
+            
+            if (content.style.display === 'none' || content.style.display === '') {
+                content.style.display = 'block';
+                chevron.className = 'fas fa-chevron-down';
+            } else {
+                content.style.display = 'none';
+                chevron.className = 'fas fa-chevron-right';
+            }
+        }
+        
         if (enableCheckbox) enableCheckbox.addEventListener('change', toggleConfig);
         if (authType) authType.addEventListener('change', toggleAuthFields);
+        if (securityPolicy) securityPolicy.addEventListener('change', updateSecurityOptions);
+        if (securityMode) securityMode.addEventListener('change', updateSecurityOptions);
         
         document.addEventListener('DOMContentLoaded', () => {
             toggleConfig();
-            if (authType) toggleAuthFields();
+            toggleAuthFields();
+            updateSecurityOptions();
         });
+        
+        // Auto-hide messages after 5 seconds
+        setTimeout(function() {
+            const successMsg = document.querySelector('.success_message p');
+            const errorMsg = document.querySelector('.error_message p');
+            if (successMsg && successMsg.innerText.trim() !== '') {
+                successMsg.style.display = 'none';
+            }
+            if (errorMsg && errorMsg.innerText.trim() !== '') {
+                errorMsg.style.display = 'none';
+            }
+        }, 5000);
     </script>
     
     <?php $con->close(); ?>

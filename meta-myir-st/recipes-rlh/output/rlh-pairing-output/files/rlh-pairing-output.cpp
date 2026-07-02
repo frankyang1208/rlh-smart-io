@@ -601,7 +601,8 @@ void check_stale_connectors(void)
             // Get current DDS and MQTT bitmasks
             uint32_t dds_bitmask = 0;
             uint32_t mqtt_bitmask = 0;
-            const char* read_query = "SELECT dds_bitmask, mqtt_bitmask FROM connection_status WHERE id = 1";
+            uint32_t opcua_bitmask = 0;
+            const char* read_query = "SELECT dds_bitmask, mqtt_bitmask, opcua_bitmask FROM connection_status WHERE id = 1";
             //dbg_printf("DEBUG: Reading DDS and MQTT bitmasks: %s\n", read_query);
             
             if (mysql_query(&mysql, read_query) == 0) {
@@ -621,20 +622,16 @@ void check_stale_connectors(void)
                             mqtt_bitmask = (uint32_t)atoi(row[1]);
                             //dbg_printf("DEBUG: mqtt_bitmask = %u (0x%08X)\n", mqtt_bitmask, mqtt_bitmask);
                         }
-                    } else {
-                        //dbg_printf("WARNING: No row returned for DDS/MQTT query\n");
-                    }
+                        if (row[2]) {
+                            opcua_bitmask = (uint32_t)atoi(row[2]);
+                            //dbg_printf("DEBUG: mqtt_bitmask = %u (0x%08X)\n", mqtt_bitmask, mqtt_bitmask);
+                        }
+                    } 
                     mysql_free_result(result);
-                    //dbg_printf("DEBUG: Result freed\n");
-                } else {
-                   // dbg_printf("ERROR: mysql_store_result failed for DDS/MQTT read\n");
-                }
-            } else {
-               // dbg_printf("ERROR: Read query FAILED: %s\n", mysql_error(&mysql));
-            }
-            
+                } 
+            } 
             // Calculate overall_bitmask as OR of all three
-            uint32_t overall_bitmask = new_tcp_bitmask | dds_bitmask | mqtt_bitmask;
+            uint32_t overall_bitmask = new_tcp_bitmask | dds_bitmask | mqtt_bitmask | opcua_bitmask;
            // dbg_printf("DEBUG: Calculated overall_bitmask = 0x%08X (TCP|DDS|MQTT)\n", overall_bitmask);
             
             // Update the database
@@ -642,27 +639,15 @@ void check_stale_connectors(void)
             snprintf(update_query, sizeof(update_query), 
                      "UPDATE connection_status SET tcp_bitmask = %u, overall_bitmask = %u WHERE id = 1", 
                      new_tcp_bitmask, overall_bitmask);
-            //dbg_printf("DEBUG: Executing update query: %s\n", update_query);
             
             if (mysql_query(&mysql, update_query) == 0) {
                 current_tcp_bitmask = new_tcp_bitmask;
-                //dbg_printf("✅ Successfully updated tcp_bitmask in connection_status table\n");
-                //dbg_printf("DEBUG: current_tcp_bitmask cached value updated to %u (0x%08X)\n", 
-                //           current_tcp_bitmask, current_tcp_bitmask);
-            } else {
-                //dbg_printf("❌ Failed to update tcp_bitmask: %s\n", mysql_error(&mysql));
-            }
+            } 
             mysql_close(&mysql);
-            //dbg_printf("DEBUG: MySQL connection closed after update\n");
         } else {
-            //dbg_printf("ERROR: MySQL connection FAILED for update: %s\n", mysql_error(&mysql));
             mysql_close(&mysql);
         }
-    } else {
-        //dbg_printf("DEBUG: No TCP bitmask changes needed (bits_to_set=0, bits_to_clear=0)\n");
-    }
-    
-    //dbg_printf("===== check_stale_connectors END =====\n");
+    } 
 }
 
 
@@ -713,6 +698,7 @@ void handle_connection_alarm(void)
     unsigned char monitor_tcp = 1;
     unsigned char monitor_mqtt = 1;
     unsigned char monitor_dds = 1;
+    unsigned char monitor_opcua = 1;
     // int alarm_cooldown_minutes = 5;
     
     static time_t last_alarm_time = 0;
@@ -738,6 +724,7 @@ void handle_connection_alarm(void)
                             "monitor_tcp, "
                             "monitor_mqtt, "
                             "monitor_dds, "
+                            "monitor_opcua, "
                             "email_notifications "
                             "FROM system_alarm_config "
                             "WHERE id = 1;") == 0)
@@ -746,10 +733,11 @@ void handle_connection_alarm(void)
         if (res && (row = mysql_fetch_row(res)))
         {
             alarm_enabled = row[0] ? (unsigned char)atoi(row[0]) : 0;
-            monitor_tcp = row[1] ? (unsigned char)atoi(row[1]) : 1;
-            monitor_mqtt = row[2] ? (unsigned char)atoi(row[2]) : 1;
-            monitor_dds = row[3] ? (unsigned char)atoi(row[3]) : 1;
-            email_notification_on = row[4] ? (unsigned char)atoi(row[4]) : 0;
+            monitor_tcp   = row[1] ? (unsigned char)atoi(row[1]) : 1;
+            monitor_mqtt  = row[2] ? (unsigned char)atoi(row[2]) : 1;
+            monitor_dds   = row[3] ? (unsigned char)atoi(row[3]) : 1;
+            monitor_opcua = row[4] ? (unsigned char)atoi(row[4]) : 1;
+            email_notification_on = row[5] ? (unsigned char)atoi(row[5]) : 0;
             //alarm_cooldown_minutes = row[5] ? atoi(row[5]) : 5;
         }
         mysql_free_result(res);
@@ -1473,7 +1461,7 @@ void init_app(void)
     }
 
     mysql_query(&mysql, "UPDATE pair_o SET connection = 0;");
-    mysql_query(&mysql, "UPDATE connection_status SET tcp_bitmask = 0, mqtt_bitmask = 0, dds_bitmask = 0, overall_bitmask = 0 WHERE id = 1;");
+    mysql_query(&mysql, "UPDATE connection_status SET tcp_bitmask = 0, mqtt_bitmask = 0, dds_bitmask = 0, opcua_bitmask = 0, overall_bitmask = 0 WHERE id = 1;");
     mysql_close(&mysql);
 }
 

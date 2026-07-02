@@ -56,10 +56,32 @@ $tcp_stats = mysqli_fetch_assoc($tcp_stats_result);
 if (!$tcp_stats) {
     $tcp_stats = ['total' => 0, 'online' => 0];
 }
+
+
+// Get OPC UA client connections status
+$opcua_query = "SELECT client_application, status, first_seen, last_seen 
+                FROM opcua_client_connections 
+                ORDER BY FIELD(status, 'online', 'offline'), last_seen DESC";
+$opcua_result = mysqli_query($con, $opcua_query);
+
+// Get OPC UA summary statistics
+$opcua_stats_query = "SELECT 
+                        COUNT(*) as total,
+                        SUM(CASE WHEN status = 'online' THEN 1 ELSE 0 END) as online,
+                        SUM(CASE WHEN status = 'offline' THEN 1 ELSE 0 END) as offline
+                      FROM opcua_client_connections";
+$opcua_stats_result = mysqli_query($con, $opcua_stats_query);
+$opcua_stats = mysqli_fetch_assoc($opcua_stats_result);
+
+// Set default values if no results
+if (!$opcua_stats) {
+    $opcua_stats = ['total' => 0, 'online' => 0, 'offline' => 0];
+}
+
 ?>
 
 <?php require '_assets/includes/head-include.php'; ?>
-<title>Protocol Status Monitor - DDS Subscriber | TCP/TLS Tunnel</title>
+<title>Protocol Status Monitor - DDS Subscriber | TCP/TLS Tunnel | OPCUA Client</title>
 <style>
     :root {
         --industrial-bg: #1a1a2e;
@@ -71,6 +93,7 @@ if (!$tcp_stats) {
         --industrial-info: #00aaff;
         --industrial-dds: #ff6600;
         --industrial-tcp: #aa44ff;
+        --industrial-opcua: #00aaff;
         --industrial-text: #e0e0e0;
         --industrial-text-dim: #888888;
     }
@@ -390,7 +413,7 @@ if (!$tcp_stats) {
         <div class="control-panel">
             <div class="panel-title">
                 Protocol Status Monitor
-                <small>DDS Subscriber | TCP/TLS Tunnel - Real-time Status</small>
+                <small>DDS Subscriber | TCP/TLS Tunnel | OPCUA Client - Real-time Status</small>
             </div>
             <div style="display: flex; gap: 15px; align-items: center;">
                 <label class="switch-label">
@@ -535,6 +558,48 @@ if (!$tcp_stats) {
             </div>
         </div>
         
+        
+        <!-- OPC UA Client Connections Section -->
+        <div class="protocol-section">
+            <div class="protocol-header" style="border-bottom-color: var(--industrial-opcua);">
+                <div class="protocol-icon">🔷</div>
+                <div class="protocol-title">OPC UA Clients</div>
+                <div class="protocol-stats">
+                    <div class="protocol-stat"><span>📊 Total:</span><span class="protocol-stat-value" id="opcuaTotal"><?php echo $opcua_stats['total']; ?></span></div>
+                    <div class="protocol-stat"><span>🟢 Online:</span><span class="protocol-stat-value" style="color: var(--industrial-success);" id="opcuaOnline"><?php echo $opcua_stats['online']; ?></span></div>
+                    <div class="protocol-stat"><span>🔴 Offline:</span><span class="protocol-stat-value" style="color: var(--industrial-danger);" id="opcuaOffline"><?php echo $opcua_stats['offline']; ?></span></div>
+                </div>
+            </div>
+            
+            <div class="industrial-card" style="padding: 0; overflow-x: auto;">
+                <table class="industrial-table">
+                    <thead>
+                        <tr>
+                            <th>APPLICATION</th>
+                            <th>STATUS</th>
+                            <th>FIRST SEEN</th>
+                            <th>LAST SEEN</th>
+                        </tr>
+                    </thead>
+                    <tbody id="opcuaTableBody">
+                        <?php 
+                        if (isset($opcua_result) && mysqli_num_rows($opcua_result) > 0):
+                            while ($row = mysqli_fetch_assoc($opcua_result)): 
+                        ?>
+                        <tr>
+                            <td><strong style="font-family: monospace;"><?php echo htmlspecialchars($row['client_application']); ?></strong></td>
+                            <td><div class="status-badge status-<?php echo $row['status']; ?>"><span class="led led-<?php echo $row['status']; ?>"></span><?php echo strtoupper($row['status']); ?></div></td>
+                            <td class="timestamp"><?php echo date('H:i:s', strtotime($row['first_seen'])); ?><br><small><?php echo date('Y-m-d', strtotime($row['first_seen'])); ?></small></td>
+                            <td class="timestamp"><?php echo date('H:i:s', strtotime($row['last_seen'])); ?><br><small><?php echo date('Y-m-d', strtotime($row['last_seen'])); ?></small></td>
+                        </tr>
+                        <?php endwhile; else: ?>
+                        <tr><td colspan="4" style="text-align: center; padding: 40px;"> No OPC UA clients connected yet<br><small>Waiting for OPC UA clients to connect...</small></td></tr>
+                        <?php endif; ?>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
         <!-- Status Legend -->
         <div class="industrial-card">
             <div style="display: flex; gap: 30px; justify-content: center; flex-wrap: wrap;">
@@ -586,6 +651,25 @@ function refreshData() {
             const newTcpOnline = doc.querySelector('#tcpOnline');
             const oldTcpOnline = document.querySelector('#tcpOnline');
             if (newTcpOnline && oldTcpOnline) oldTcpOnline.innerHTML = newTcpOnline.innerHTML;
+            
+            // Update OPC UA table body
+            const newOpcuaBody = doc.querySelector('#opcuaTableBody');
+            const oldOpcuaBody = document.querySelector('#opcuaTableBody');
+            if (newOpcuaBody && oldOpcuaBody) oldOpcuaBody.innerHTML = newOpcuaBody.innerHTML;
+            
+            // Update OPC UA statistics
+            const newOpcuaTotal = doc.querySelector('#opcuaTotal');
+            const oldOpcuaTotal = document.querySelector('#opcuaTotal');
+            if (newOpcuaTotal && oldOpcuaTotal) oldOpcuaTotal.innerHTML = newOpcuaTotal.innerHTML;
+            
+            const newOpcuaOnline = doc.querySelector('#opcuaOnline');
+            const oldOpcuaOnline = document.querySelector('#opcuaOnline');
+            if (newOpcuaOnline && oldOpcuaOnline) oldOpcuaOnline.innerHTML = newOpcuaOnline.innerHTML;
+            
+            const newOpcuaOffline = doc.querySelector('#opcuaOffline');
+            const oldOpcuaOffline = document.querySelector('#opcuaOffline');
+            if (newOpcuaOffline && oldOpcuaOffline) oldOpcuaOffline.innerHTML = newOpcuaOffline.innerHTML;
+            
         })
         .catch(error => console.error('Refresh error:', error));
 }

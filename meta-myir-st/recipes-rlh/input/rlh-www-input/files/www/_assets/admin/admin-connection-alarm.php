@@ -29,6 +29,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit'])) {
     $monitor_tcp = isset($_POST['monitor_tcp']) ? 1 : 0;
     $monitor_mqtt = isset($_POST['monitor_mqtt']) ? 1 : 0;
     $monitor_dds = isset($_POST['monitor_dds']) ? 1 : 0;
+    $monitor_opcua = isset($_POST['monitor_opcua']) ? 1 : 0;
     $email_notifications = isset($_POST['email_notifications']) ? 1 : 0;
     $snmp_notifications = isset($_POST['snmp_notifications']) ? 1 : 0;
     $alarm_cooldown = isset($_POST['alarm_cooldown']) ? (int)$_POST['alarm_cooldown'] : 5;
@@ -49,6 +50,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit'])) {
             monitor_tcp TINYINT(1) DEFAULT 1,
             monitor_mqtt TINYINT(1) DEFAULT 1,
             monitor_dds TINYINT(1) DEFAULT 1,
+            monitor_opcua TINYINT(1) DEFAULT 1,
             notification_email VARCHAR(255),
             email_notifications TINYINT(1) DEFAULT 0,
             snmp_trap_notifications TINYINT(1) DEFAULT 0,
@@ -65,9 +67,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit'])) {
     if (mysqli_num_rows($row_result) == 0) {
         // Insert
         $sql = "INSERT INTO system_alarm_config 
-                (id, enable_alarm, monitor_tcp, monitor_mqtt, monitor_dds, email_notifications, snmp_trap_notifications, alarm_cooldown_minutes) 
+                (id, enable_alarm, monitor_tcp, monitor_mqtt, monitor_dds, monitor_opcua, email_notifications, snmp_trap_notifications, alarm_cooldown_minutes) 
                 VALUES 
-                (1, $enable_alarm, $monitor_tcp, $monitor_mqtt, $monitor_dds, $email_notifications, $snmp_notifications, $alarm_cooldown)";
+                (1, $enable_alarm, $monitor_tcp, $monitor_mqtt, $monitor_dds, $monitor_opcua, $email_notifications, $snmp_notifications, $alarm_cooldown)";
     } else {
         // Update
         $sql = "UPDATE system_alarm_config SET 
@@ -75,6 +77,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit'])) {
                 monitor_tcp = $monitor_tcp,
                 monitor_mqtt = $monitor_mqtt,
                 monitor_dds = $monitor_dds,
+                monitor_opcua = $monitor_opcua,
                 email_notifications = $email_notifications,
                 snmp_trap_notifications = $snmp_notifications,
                 alarm_cooldown_minutes = $alarm_cooldown

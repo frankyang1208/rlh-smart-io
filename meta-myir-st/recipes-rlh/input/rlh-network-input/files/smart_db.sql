@@ -140,6 +140,7 @@ CREATE TABLE `connection_status` (
   `tcp_bitmask` int(10) unsigned DEFAULT 0,
   `mqtt_bitmask` int(10) unsigned DEFAULT 0,
   `dds_bitmask` int(10) unsigned DEFAULT 0,
+  `opcua_bitmask` int(11) DEFAULT 0,
   `overall_bitmask` int(10) unsigned DEFAULT 0,
   `last_update` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
   PRIMARY KEY (`id`)
@@ -153,7 +154,7 @@ CREATE TABLE `connection_status` (
 LOCK TABLES `connection_status` WRITE;
 /*!40000 ALTER TABLE `connection_status` DISABLE KEYS */;
 INSERT INTO `connection_status` VALUES
-(1,0,0,0,0,'2026-06-12 20:22:18');
+(1,0,0,0,1,255,'2026-06-29 20:10:49');
 /*!40000 ALTER TABLE `connection_status` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -216,7 +217,7 @@ CREATE TABLE `dds_config` (
 LOCK TABLES `dds_config` WRITE;
 /*!40000 ALTER TABLE `dds_config` DISABLE KEYS */;
 INSERT INTO `dds_config` VALUES
-(1,1,42,'device/relay/1/state','int','RELIABLE','TRANSIENT_LOCAL',100,'Publisher123','Subscriber1','1237',1,'RTPS_UDP',0);
+(1,0,42,'device/relay/1/state','int','RELIABLE','TRANSIENT_LOCAL',100,'Publisher123','Subscriber1','1237',1,'RTPS_UDP',0);
 /*!40000 ALTER TABLE `dds_config` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -394,7 +395,7 @@ CREATE TABLE `event_log` (
 LOCK TABLES `event_log` WRITE;
 /*!40000 ALTER TABLE `event_log` DISABLE KEYS */;
 INSERT INTO `event_log` VALUES
-(1,'2026-06-17 23:09:43','System: The event log was cleared');
+(1,'2026-06-29 20:11:03','System: The event log was cleared');
 /*!40000 ALTER TABLE `event_log` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -427,7 +428,7 @@ LOCK TABLES `input` WRITE;
 /*!40000 ALTER TABLE `input` DISABLE KEYS */;
 INSERT INTO `input` VALUES
 (0,0,0,'','',0,1,0,'2026-03-31 02:41:28'),
-(1,0,0,'','',0,1,0,'2026-03-31 02:41:28'),
+(1,0,0,'','',0,1,1,'2026-03-31 02:41:28'),
 (2,0,0,'','',0,1,0,'2026-03-31 02:41:28'),
 (3,0,0,'','',0,1,0,'2026-03-31 02:41:28'),
 (4,0,0,'','',0,1,0,'2026-03-31 02:41:28'),
@@ -483,7 +484,7 @@ CREATE TABLE `login_failures` (
 LOCK TABLES `login_failures` WRITE;
 /*!40000 ALTER TABLE `login_failures` DISABLE KEYS */;
 INSERT INTO `login_failures` VALUES
-(1,0,'2026-06-17 15:09:39');
+(1,0,'2026-06-30 04:10:35');
 /*!40000 ALTER TABLE `login_failures` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -612,7 +613,7 @@ CREATE TABLE `mqtt_pub_conf` (
 LOCK TABLES `mqtt_pub_conf` WRITE;
 /*!40000 ALTER TABLE `mqtt_pub_conf` DISABLE KEYS */;
 INSERT INTO `mqtt_pub_conf` VALUES
-(1,'192.168.1.238',8883,'publisher_123',1,'myuser','ykhmail',1,0,'input/status',0,0);
+(0,'192.168.1.238',8883,'publisher_123',1,'myuser','ykhmail',1,0,'input/status',0,0);
 /*!40000 ALTER TABLE `mqtt_pub_conf` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -733,6 +734,36 @@ INSERT INTO `ntp` VALUES
 UNLOCK TABLES;
 
 --
+-- Table structure for table `opcua_client_connections`
+--
+
+DROP TABLE IF EXISTS `opcua_client_connections`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `opcua_client_connections` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `client_application` varchar(255) DEFAULT NULL,
+  `status` enum('online','offline') DEFAULT 'offline',
+  `first_seen` datetime DEFAULT current_timestamp(),
+  `last_seen` datetime DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `client_application` (`client_application`),
+  KEY `status` (`status`)
+) ENGINE=MyISAM AUTO_INCREMENT=2 DEFAULT CHARSET=latin1;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `opcua_client_connections`
+--
+
+LOCK TABLES `opcua_client_connections` WRITE;
+/*!40000 ALTER TABLE `opcua_client_connections` DISABLE KEYS */;
+INSERT INTO `opcua_client_connections` VALUES
+(1,'GatewayClient123','online','2026-06-30 00:59:34','2026-06-30 03:54:48');
+/*!40000 ALTER TABLE `opcua_client_connections` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
 -- Table structure for table `opcua_config`
 --
 
@@ -784,7 +815,7 @@ CREATE TABLE `opcua_server_channel_history` (
   PRIMARY KEY (`id`),
   KEY `idx_channel_number` (`channel_number`),
   KEY `idx_changed_at` (`changed_at`)
-) ENGINE=MyISAM DEFAULT CHARSET=latin1;
+) ENGINE=MyISAM AUTO_INCREMENT=46 DEFAULT CHARSET=latin1;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -793,6 +824,52 @@ CREATE TABLE `opcua_server_channel_history` (
 
 LOCK TABLES `opcua_server_channel_history` WRITE;
 /*!40000 ALTER TABLE `opcua_server_channel_history` DISABLE KEYS */;
+INSERT INTO `opcua_server_channel_history` VALUES
+(1,1,0,1,'system','2026-06-29 15:53:41'),
+(2,2,0,1,'system','2026-06-29 15:53:41'),
+(3,1,1,0,'system','2026-06-29 15:53:49'),
+(4,1,0,1,'system','2026-06-29 15:53:49'),
+(5,1,1,0,'system','2026-06-29 15:53:51'),
+(6,1,0,1,'system','2026-06-29 15:53:51'),
+(7,1,1,0,'system','2026-06-29 15:53:53'),
+(8,1,0,1,'system','2026-06-29 15:53:54'),
+(9,1,1,0,'system','2026-06-29 15:58:22'),
+(10,1,0,1,'system','2026-06-29 15:58:22'),
+(11,1,1,0,'system','2026-06-29 16:00:48'),
+(12,1,0,1,'system','2026-06-29 16:00:49'),
+(13,1,1,0,'system','2026-06-29 16:00:50'),
+(14,1,0,1,'system','2026-06-29 16:00:51'),
+(15,1,1,0,'system','2026-06-29 16:00:53'),
+(16,1,0,1,'system','2026-06-29 16:00:53'),
+(17,2,1,0,'system','2026-06-29 16:00:55'),
+(18,2,0,1,'system','2026-06-29 16:00:56'),
+(19,2,1,0,'system','2026-06-29 16:00:57'),
+(20,2,0,1,'system','2026-06-29 16:00:57'),
+(21,2,1,0,'system','2026-06-29 16:00:58'),
+(22,2,0,1,'system','2026-06-29 16:00:58'),
+(23,2,1,0,'system','2026-06-29 16:01:06'),
+(24,2,0,1,'system','2026-06-29 16:01:11'),
+(25,2,1,0,'system','2026-06-29 16:01:11'),
+(26,2,0,1,'system','2026-06-29 16:01:11'),
+(27,1,1,0,'system','2026-06-29 16:01:14'),
+(28,1,0,1,'system','2026-06-29 16:01:15'),
+(29,1,1,0,'system','2026-06-29 16:02:04'),
+(30,1,0,1,'system','2026-06-29 16:02:05'),
+(31,2,1,0,'system','2026-06-29 16:02:29'),
+(32,2,0,1,'system','2026-06-29 16:02:29'),
+(33,2,1,0,'system','2026-06-29 16:02:30'),
+(34,2,0,1,'system','2026-06-29 16:02:31'),
+(35,1,1,0,'system','2026-06-29 16:03:51'),
+(36,1,0,1,'system','2026-06-29 16:03:52'),
+(37,1,1,0,'system','2026-06-29 16:03:54'),
+(38,1,0,1,'system','2026-06-29 16:03:54'),
+(39,1,1,0,'system','2026-06-29 17:17:45'),
+(40,1,0,1,'system','2026-06-29 17:17:46'),
+(41,1,1,0,'system','2026-06-29 18:22:50'),
+(42,1,0,1,'system','2026-06-29 18:22:50'),
+(43,1,1,0,'system','2026-06-29 18:22:50'),
+(44,1,0,1,'system','2026-06-29 18:22:50'),
+(45,1,1,0,'system','2026-06-29 18:22:51');
 /*!40000 ALTER TABLE `opcua_server_channel_history` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -828,8 +905,8 @@ CREATE TABLE `opcua_server_channels` (
 LOCK TABLES `opcua_server_channels` WRITE;
 /*!40000 ALTER TABLE `opcua_server_channels` DISABLE KEYS */;
 INSERT INTO `opcua_server_channels` VALUES
-(1,1,'Channel 1','ns=2;s=Channel1','Boolean',0,0,'Digital Input Channel 1','2026-06-12 19:16:01','2026-06-12 19:16:01'),
-(2,2,'Channel 2','ns=2;s=Channel2','Boolean',0,0,'Digital Input Channel 2','2026-06-12 19:16:01','2026-06-12 20:33:54'),
+(1,1,'Channel 1','ns=2;s=Channel1','Boolean',0,0,'Digital Input Channel 1','2026-06-12 19:16:01','2026-06-29 18:22:51'),
+(2,2,'Channel 2','ns=2;s=Channel2','Boolean',0,1,'Digital Input Channel 2','2026-06-12 19:16:01','2026-06-29 16:02:31'),
 (3,3,'Channel 3','ns=2;s=Channel3','Boolean',0,0,'Digital Input Channel 3','2026-06-12 19:16:01','2026-06-12 19:16:01'),
 (4,4,'Channel 4','ns=2;s=Channel4','Boolean',0,0,'Digital Input Channel 4','2026-06-12 19:16:01','2026-06-12 19:16:01'),
 (5,5,'Channel 5','ns=2;s=Channel5','Boolean',0,0,'Digital Input Channel 5','2026-06-12 19:16:01','2026-06-12 19:16:01'),
@@ -895,7 +972,7 @@ CREATE TABLE `opcua_server_config` (
 LOCK TABLES `opcua_server_config` WRITE;
 /*!40000 ALTER TABLE `opcua_server_config` DISABLE KEYS */;
 INSERT INTO `opcua_server_config` VALUES
-(1,1,'opc.tcp://0.0.0.0:4840','Gateway OPC UA Server','urn:opcua:server','None','None','Anonymous','','',10000,1000,'2026-06-12 19:16:01','2026-06-12 19:16:01');
+(1,0,'opc.tcp://0.0.0.0:4840','OPC UA Server','urn:opcua:server','None','None','Anonymous','','',10000,1000,'2026-06-12 19:16:01','2026-06-29 20:10:52');
 /*!40000 ALTER TABLE `opcua_server_config` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -1065,7 +1142,7 @@ CREATE TABLE `pair_i` (
 LOCK TABLES `pair_i` WRITE;
 /*!40000 ALTER TABLE `pair_i` DISABLE KEYS */;
 INSERT INTO `pair_i` VALUES
-(1,0,'192.168.1.202',6402,0,0,0);
+(0,1,'192.168.1.202',6402,0,0,0);
 /*!40000 ALTER TABLE `pair_i` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -1272,6 +1349,7 @@ CREATE TABLE `system_alarm_config` (
   `monitor_tcp` tinyint(1) DEFAULT 1,
   `monitor_mqtt` tinyint(1) DEFAULT 1,
   `monitor_dds` tinyint(1) DEFAULT 1,
+  `monitor_opcua` tinyint(1) NOT NULL DEFAULT 1,
   `notification_email` varchar(255) DEFAULT NULL,
   `email_notifications` tinyint(1) DEFAULT 0,
   `snmp_trap_notifications` tinyint(1) DEFAULT 0,
@@ -1288,7 +1366,7 @@ CREATE TABLE `system_alarm_config` (
 LOCK TABLES `system_alarm_config` WRITE;
 /*!40000 ALTER TABLE `system_alarm_config` DISABLE KEYS */;
 INSERT INTO `system_alarm_config` VALUES
-(1,1,0,1,0,NULL,0,0,5,'2026-06-02 20:36:29');
+(1,0,0,0,0,1,NULL,0,0,5,'2026-06-29 19:55:05');
 /*!40000 ALTER TABLE `system_alarm_config` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -1317,7 +1395,7 @@ CREATE TABLE `system_alarm_status` (
 LOCK TABLES `system_alarm_status` WRITE;
 /*!40000 ALTER TABLE `system_alarm_status` DISABLE KEYS */;
 INSERT INTO `system_alarm_status` VALUES
-(1,1,'',NULL,'2026-06-17 15:11:51',NULL);
+(1,0,'',NULL,'2026-06-30 04:11:06',NULL);
 /*!40000 ALTER TABLE `system_alarm_status` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -1564,7 +1642,7 @@ CREATE TABLE `updated` (
 LOCK TABLES `updated` WRITE;
 /*!40000 ALTER TABLE `updated` DISABLE KEYS */;
 INSERT INTO `updated` VALUES
-(0,0,0,0,0,0,0,0,0,0,1,1,0,1,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1);
+(0,0,0,0,0,0,0,0,0,0,1,1,0,1,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0);
 /*!40000 ALTER TABLE `updated` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -1634,4 +1712,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-06-17 16:11:53
+-- Dump completed on 2026-06-29 13:11:08

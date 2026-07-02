@@ -1,15 +1,15 @@
 <?php
 // _assets/admin/admin-console-exec.php
 // Complete version with full security constraints including system binary protection
+// Enhanced with additional blocked commands: network utilities, script interpreters,
+// scheduling, environment variables, package managers, archiving, user/group management.
 
 require '../includes/db-connection-include.php';
 
 session_start();
 
-// Add this at the beginning of admin-console-exec.php, after session start
-// Check if this is an autocomplete request
+// Autocomplete handling
 $is_autocomplete = isset($_GET['autocomplete']) && $_GET['autocomplete'] == 1;
-
 if ($is_autocomplete) {
     handleAutocomplete();
     exit();
@@ -17,32 +17,22 @@ if ($is_autocomplete) {
 
 function handleAutocomplete() {
     global $_SESSION;
-    
     if (!isset($_GET['partial']) || empty(trim($_GET['partial']))) {
         echo json_encode(['suggestions' => []]);
         exit();
     }
-    
     $partial = trim($_GET['partial']);
     $cwd = $_SESSION['console_cwd'] ?? getcwd();
-    
-    // Extract the last word (the one being typed)
     preg_match('/[\s]*([^\s]+)$/', $partial, $matches);
     $last_word = isset($matches[1]) ? $matches[1] : '';
-    
     if (empty($last_word)) {
         echo json_encode(['suggestions' => []]);
         exit();
     }
-    
     $suggestions = [];
-    
-    // Check if it's a file/directory path (contains / or starts with .)
     if (strpos($last_word, '/') !== false || strpos($last_word, '.') === 0) {
-        // Handle path completion
         $dir = dirname($last_word);
         $base = basename($last_word);
-        
         if ($dir === '.') {
             $search_dir = $cwd;
         } elseif ($dir[0] === '/') {
@@ -50,7 +40,6 @@ function handleAutocomplete() {
         } else {
             $search_dir = $cwd . '/' . $dir;
         }
-        
         if (is_dir($search_dir)) {
             $files = scandir($search_dir);
             foreach ($files as $file) {
@@ -65,21 +54,17 @@ function handleAutocomplete() {
             }
         }
     } else {
-        // Command completion - suggest common commands
         $common_commands = [
             'ls', 'ls -la', 'ls -l', 'pwd', 'cd', 'cd ..', 'cd /tmp', 'cd ~',
             'cat', 'head', 'tail', 'grep', 'find', 'echo', 'df -h', 'free -m',
             'ps aux', 'top', 'uptime', 'whoami', 'systemctl status', 'systemctl restart',
             'systemctl stop', 'systemctl start', 'clear', 'history', 'help'
         ];
-        
         foreach ($common_commands as $cmd) {
             if (strpos($cmd, $last_word) === 0) {
                 $suggestions[] = $cmd;
             }
         }
-        
-        // Add allowed commands from session or config
         $allowed_commands = ['ls', 'pwd', 'cd', 'cat', 'head', 'tail', 'grep', 'find', 'echo', 'df', 'free', 'ps', 'top', 'uptime', 'whoami', 'systemctl'];
         foreach ($allowed_commands as $cmd) {
             if (strpos($cmd, $last_word) === 0 && !in_array($cmd, $suggestions)) {
@@ -87,39 +72,34 @@ function handleAutocomplete() {
             }
         }
     }
-    
-    // Limit suggestions to 20
     $suggestions = array_slice($suggestions, 0, 20);
-    
     echo json_encode(['suggestions' => $suggestions]);
     exit();
 }
 
-// Initialize or get persistent working directory
+// Initialize persistent working directory
 if (!isset($_SESSION['console_cwd'])) {
     $_SESSION['console_cwd'] = getcwd();
 }
 
-// Check authentication
+// Authentication checks
 if (!isset($_SESSION['loggedin'])) {
     header('Content-Type: application/json');
     echo json_encode(['success' => false, 'error' => 'Authentication required.']);
     exit();
 }
-
 if ($_SESSION['id'] == 2) {
     header('Content-Type: application/json');
     echo json_encode(['success' => false, 'error' => 'Guest users cannot execute commands.']);
     exit();
 }
 
-// Only handle POST requests
+// Only POST requests
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
     echo json_encode(['success' => false, 'error' => 'Method not allowed']);
     exit();
 }
-
 if (!isset($_POST['linux_cmd']) || empty(trim($_POST['linux_cmd']))) {
     echo json_encode(['success' => false, 'error' => 'No command provided']);
     exit();
@@ -127,151 +107,133 @@ if (!isset($_POST['linux_cmd']) || empty(trim($_POST['linux_cmd']))) {
 
 $raw_command = trim($_POST['linux_cmd']);
 
-// ============================================
-// SECURITY CONSTRAINTS - COMPLETE
-// ============================================
+// ============================================================
+// SECURITY CONSTRAINTS – COMPLETE & ENHANCED
+// ============================================================
 
-// 1. BLOCKED PATTERNS - All dangerous operations
+// 0. BLOCK COMMAND CHAINING AND SUBSTITUTION
+$chaining_patterns = [
+    '/[;&|]{2,}/',           // &&, ||, ;;
+    '/\|\s*$/',              // trailing pipe
+    '/`[^`]*`/',             // backticks
+    '/\$\([^)]*\)/',         // $(...)
+    '/\b(?:bash|sh|python|perl|php|ruby|node|java)\s+-c\b/',  // script -c
+    '/\b(?:eval|exec)\s+/',  // eval/exec
+    '/<\s*\(/',              // process substitution <(
+    '/>\s*\(/',              // process substitution >(
+];
+foreach ($chaining_patterns as $pat) {
+    if (preg_match($pat, $raw_command)) {
+        header('Content-Type: application/json');
+        echo json_encode([
+            'success' => false,
+            'error' => 'Command chaining or substitution is not allowed.',
+            'stderr' => 'Blocked for security (chaining/substitution)',
+            'cwd' => $_SESSION['console_cwd']
+        ]);
+        exit();
+    }
+}
+
+// 1. BLOCKED PATTERNS – expanded with additional categories
 $blocked_patterns = [
-    // File deletion commands
+    // --- File deletion / modification (existing) ---
     '/rm\s+/i', '/unlink\s+/i', '/del\s+/i', '/erase\s+/i', '/shred\s+/i',
     '/trash\s+/i', '/delete\s+/i', '/remove\s+/i',
-    
-    // File modification commands
-    '/touch\s+/i', '/>[\s]*[\w\/\.]+/i', '/>>[\s]*[\w\/\.]+/i', 
+    '/touch\s+/i', '/>[\s]*[\w\/\.]+/i', '/>>[\s]*[\w\/\.]+/i',
     '/mv\s+/i', '/rename\s+/i', '/cp\s+/i', '/ln\s+/i',
-    
-    // Directory operations
     '/rmdir\s+/i', '/mkdir\s+/i', '/chmod\s+/i', '/chown\s+/i', '/chgrp\s+/i',
-    
-    // ========================================
-    // SOURCE CODE PROTECTION
-    // ========================================
-    
-    // Block reading source code directories
-    '/cat\s+.*\/var\/www/i',
-    '/cat\s+.*\/_assets/i',
-    '/cat\s+.*\.(php|inc|config|ini|conf|yml|yaml|xml|json|env)/i',
-    
-    '/head\s+.*\/var\/www/i',
-    '/head\s+.*\.(php|inc|config|ini|conf|yml|yaml|xml|json|env)/i',
-    
-    '/tail\s+.*\/var\/www/i',
-    '/tail\s+.*\.(php|inc|config|ini|conf|yml|yaml|xml|json|env)/i',
-    
-    '/more\s+.*\/var\/www/i',
-    '/more\s+.*\.(php|inc|config|ini|conf|yml|yaml|xml|json|env)/i',
-    
-    '/less\s+.*\/var\/www/i',
-    '/less\s+.*\.(php|inc|config|ini|conf|yml|yaml|xml|json|env)/i',
-    
-    // Block editors on source files
-    '/nano\s+.*\.(php|inc|config|ini)/i',
-    '/vim\s+.*\.(php|inc|config|ini)/i',
-    '/vi\s+.*\.(php|inc|config|ini)/i',
-    
-    // Block grep on source directory
-    '/grep\s+.*\/var\/www/i',
-    '/grep\s+.*\.(php|inc|config|ini)/i',
-    
-    // Block find command on source directory
+
+    // --- Source code protection (existing) ---
+    '/cat\s+.*\/var\/www/i', '/cat\s+.*\.(php|inc|config|ini|conf|yml|yaml|xml|json|env)/i',
+    '/head\s+.*\/var\/www/i', '/head\s+.*\.(php|inc|config|ini|conf|yml|yaml|xml|json|env)/i',
+    '/tail\s+.*\/var\/www/i', '/tail\s+.*\.(php|inc|config|ini|conf|yml|yaml|xml|json|env)/i',
+    '/more\s+.*\/var\/www/i', '/more\s+.*\.(php|inc|config|ini|conf|yml|yaml|xml|json|env)/i',
+    '/less\s+.*\/var\/www/i', '/less\s+.*\.(php|inc|config|ini|conf|yml|yaml|xml|json|env)/i',
+    '/nano\s+.*\.(php|inc|config|ini)/i', '/vim\s+.*\.(php|inc|config|ini)/i', '/vi\s+.*\.(php|inc|config|ini)/i',
+    '/grep\s+.*\/var\/www/i', '/grep\s+.*\.(php|inc|config|ini)/i',
     '/find\s+\/var\/www/i',
-    
-    // Block ls with detailed view of source
-    '/ls\s+-la\s+\/var\/www/i',
-    '/ls\s+-al\s+\/var\/www/i',
-    
-    // ========================================
-    // SYSTEM BINARY DIRECTORIES PROTECTION (NEW)
-    // ========================================
-    
-    // Block access to /usr/bin, /usr/sbin, /bin, /sbin
+    '/ls\s+-la\s+\/var\/www/i', '/ls\s+-al\s+\/var\/www/i',
+
+    // --- System binary directories (existing) ---
     '/\/(usr\/bin|usr\/sbin|bin|sbin|usr\/local\/bin|usr\/local\/sbin)/i',
-    
-    // Block ls on system binary directories
     '/ls\s+.*\/(usr\/bin|usr\/sbin|bin|sbin)/i',
-    '/ls\s+.*\/(bin|sbin)/i',
-    
-    // Block cd to system binary directories
     '/cd\s+\/(usr\/bin|usr\/sbin|bin|sbin|usr\/local\/bin|usr\/local\/sbin)/i',
-    
-    // Block cat/head/tail on binary files
     '/cat\s+.*\/(usr\/bin|usr\/sbin|bin|sbin)/i',
     '/head\s+.*\/(usr\/bin|usr\/sbin|bin|sbin)/i',
     '/tail\s+.*\/(usr\/bin|usr\/sbin|bin|sbin)/i',
-    
-    // Block which, whereis, type commands (reveal binary locations)
-    '/which\s+/i',
-    '/whereis\s+/i',
-    '/type\s+/i',
-    '/command\s+-v/i',
-    
-    // ========================================
-    // ADDITIONAL SYSTEM PROTECTION
-    // ========================================
-    
-    // Block access to /proc, /sys, /dev (system directories)
+    '/which\s+/i', '/whereis\s+/i', '/type\s+/i', '/command\s+-v/i',
+
+    // --- System directories (existing) ---
     '/\/(proc|sys|dev)\//i',
     '/ls\s+.*\/(proc|sys|dev)/i',
     '/cat\s+.*\/(proc|sys|dev)/i',
-    
-    // Block access to other sensitive directories
     '/\/(etc\/ssl\/private|etc\/ssh|root\/\.ssh|var\/backups)/i',
-    
-    // Block download commands that could exfiltrate code
-    '/wget\s+/i',
-    '/curl\s+.*-o\s+/i',
-    '/curl\s+.*--output/i',
-    '/scp\s+/i',
-    '/rsync\s+/i',
-    
-    // Block reading sensitive system files
-    '/cat\s+\/etc\/shadow/i',
-    '/cat\s+\/etc\/passwd/i',
-    '/cat\s+\/etc\/sudoers/i',
-    '/cat\s+\/root\//i',
-    '/cat\s+\/home\/[^\/]+\/\./i',
-    
-    // Block tar/zip operations on source
-    '/tar\s+-cf\s+\/var\/www/i',
-    '/zip\s+.*\/var\/www/i',
-    
-    // Dangerous system commands
+
+    // --- Network utilities (enhanced) ---
+    '/wget\s+/i', '/curl\s+.*-o\s+/i', '/curl\s+.*--output/i',
+    '/scp\s+/i', '/rsync\s+/i',
+    '/nc\s+/i', '/netcat\s+/i', '/telnet\s+/i', '/ssh\s+/i',
+    '/ftp\s+/i', '/sftp\s+/i', '/traceroute\s+/i', '/ping\s+/i',
+    '/nmap\s+/i', '/nslookup\s+/i', '/dig\s+/i', '/host\s+/i',
+    '/iptables\s+-F/i', '/ufw\s+(disable|reset)/i', '/route\s+(add|del)/i',
+    '/netstat\s+/i', '/ss\s+/i', '/lsof\s+/i',
+
+    // --- File attributes & ACLs (existing) ---
+    '/chattr\s+/i', '/lsattr\s+/i', '/setfacl\s+/i', '/getfacl\s+/i',
+
+    // --- Archiving / compression (enhanced: all) ---
+    '/tar\s+/i', '/zip\s+/i', '/gzip\s+/i', '/bzip2\s+/i', '/xz\s+/i',
+
+    // --- Encryption (existing) ---
+    '/openssl\s+/i', '/gpg\s+/i',
+
+    // --- Scheduling (new) ---
+    '/crontab\s+/i', '/at\s+/i', '/batch\s+/i',
+
+    // --- Script interpreters (enhanced) ---
+    '/\b(?:bash|sh|dash|zsh|python|perl|php|ruby|node|java)\s+[\w\.\/-]+\.(?:sh|py|pl|php|rb|js|class)/i',
+    // Also block direct invocation of interpreters without a script (e.g., `python -c` already caught)
+
+    // --- System configuration (existing) ---
+    '/sysctl\s+/i', '/modprobe\s+/i', '/insmod\s+/i', '/rmmod\s+/i',
+    '/udevadm\s+/i', '/mount\s+/i', '/umount\s+/i', '/fdisk\s+/i', '/mkfs/i',
+
+    // --- User/group management (enhanced) ---
+    '/useradd\s+/i', '/usermod\s+/i', '/userdel\s+/i',
+    '/groupadd\s+/i', '/groupmod\s+/i', '/groupdel\s+/i',
+    '/passwd\s+/i', '/chpasswd\s+/i', '/visudo\s+/i', '/sudo\s+/i', '/su\s+/i',
+
+    // --- Process killing (existing) ---
+    '/kill\s+-9\s+/i', '/pkill\s+/i', '/killall\s+/i',
+
+    // --- Package managers (enhanced) ---
+    '/apt-get\s+(install|remove|purge|autoremove)/i',
+    '/apt\s+(install|remove|purge)/i', '/yum\s+(install|remove|erase)/i',
+    '/dnf\s+(install|remove|erase)/i', '/pacman\s+(-S|--sync)/i',
+    '/dpkg\s+/i', '/rpm\s+-i/i', '/rpm\s+-U/i', '/rpm\s+-e/i',
+
+    // --- Environment variable modification (new) ---
+    '/export\s+[\w]+=/i', '/set\s+[\w]+=/i', '/env\s+\w+=/i', '/unset\s+\w+/i',
+
+    // --- Dangerous system commands (existing) ---
     '/mkfs\.[a-z]/i', '/dd\s+if=/i',
     '/:\(\)\s*\{\s*:\|:&\s*\};:/', '/>\/dev\/sd[a-z][0-9]?/i',
     '/poweroff/i', '/halt/i', '/reboot/i', '/shutdown/i',
     '/init\s+[0-6]/i',
     '/systemctl\s+(halt|poweroff|reboot|kexec|exit|switch-root)/i',
-    
-    // Package management
-    '/apt-get\s+(install|remove|purge|autoremove)/i',
-    '/apt\s+(install|remove|purge)/i', '/yum\s+(install|remove|erase)/i',
-    '/dnf\s+(install|remove|erase)/i', '/pacman\s+(-S|--sync)/i',
-    
-    // Network dangerous commands
-    '/iptables\s+-F/i', '/ufw\s+(disable|reset)/i', '/route\s+(add|del)/i',
-    
-    // Process killing
-    '/kill\s+-9\s+/i', '/pkill\s+/i', '/killall\s+/i',
-    
-    // Password/Security
-    '/passwd\s+/i', '/chpasswd/i', '/visudo/i', '/sudo\s+/i',
-    
-    // Database dangerous
+
+    // --- Database dangerous (existing) ---
     '/drop\s+database/i', '/drop\s+table/i', '/truncate\s+/i',
-    
-    // Compile/Execute uploaded files
+
+    // --- Compile / run uploaded files (existing) ---
     '/gcc\s+/i', '/make\s+/i', '/\.\/[\w]+/i',
-    
-    // Block sudo or privilege escalation
-    '/sudo\s+/i', '/su\s+/i', '/root/i',
-    
-    // Interactive monitoring commands
-    '/^top\s*$/i',           // top command
-    '/^htop\s*$/i',          // htop command
-    '/^iotop\s*$/i',         // iotop command
-    '/^nmon\s*$/i',          // nmon command
-    '/^glances\s*$/i',       // glances command
+
+    // --- Interactive monitoring (existing) ---
+    '/^top\s*$/i', '/^htop\s*$/i', '/^iotop\s*$/i', '/^nmon\s*$/i', '/^glances\s*$/i',
+
+    // --- System logs (new) – protect journalctl, dmesg, and log files ---
+    '/journalctl\s+/i', '/dmesg\s+/i', '/tail\s+\/var\/log\//i', '/cat\s+\/var\/log\//i',
 ];
 
 // 2. ALLOWED SYSTEMCTL COMMANDS (whitelist)
@@ -281,56 +243,45 @@ $allowed_systemctl_commands = [
     'restart', 'stop', 'start', 'reload', 'enable', 'disable'
 ];
 
-// 3. ALLOWED SERVICES (whitelist)
+// 3. ALLOWED SERVICES
 $allowed_services = [
-    'nginx', 'mysqld', 'systemd-journald', 'systemd-logind', 'systemd-timesyncd',
-    'rlh-pairing-analog-input', 'opendnp3-outstation','modbus',
-    'rlh-mqtt-publisher', 'check-system-updated'
+    'nginx', 'httpd', 'mariadb', 'mysql', 
+    'memcached', 'cron', 'fail2ban', 'ufw', 'networking',
+    'network-manager', 'systemd-journald', 'systemd-logind', 'systemd-timesyncd',
+    'rlh-pairing-analog-input', 'rlh-pairing-analog-output', 'rlh-pairing-io',
+    'rlh-pairing-input', 'rlh-pairing-output', 'opendnp3-outstation',
+    'modbus', 'rlh-dds-publisher', 'rlh-dds-subscriber',
+    'rlh-mqtt-subscriber', 'rlh-mqtt-publisher', 'check-system-updated'
 ];
 
-// Function to check if read command is allowed (protect source code)
+// Helper functions (unchanged)
 function isReadCommandAllowed($command) {
-    // Block any read command that tries to access PHP/config files
     if (preg_match('/\.(php|inc|config|ini|conf|yml|yaml|xml|json|env)/i', $command)) {
         return false;
     }
-    
-    // Block any read command with absolute path to /var/www
     if (strpos($command, '/var/www') !== false) {
         return false;
     }
-    
-    // Block access to system binary directories
     $blocked_dirs = ['/usr/bin', '/usr/sbin', '/bin', '/sbin', '/usr/local/bin', '/usr/local/sbin'];
     foreach ($blocked_dirs as $dir) {
         if (strpos($command, $dir) !== false) {
             return false;
         }
     }
-    
-    // Block access to /proc, /sys, /dev
     $blocked_system_dirs = ['/proc', '/sys', '/dev'];
     foreach ($blocked_system_dirs as $dir) {
         if (strpos($command, $dir) !== false) {
             return false;
         }
     }
-    
-    // Block path traversal that might reach source
     if (strpos($command, '../') !== false) {
-        // Count number of ../ patterns
         preg_match_all('/\.\.\//', $command, $matches);
-        $traversal_count = count($matches[0]);
-        
-        // If more than 2 traversals, likely trying to reach root
-        if ($traversal_count > 2) {
+        if (count($matches[0]) > 2) {
             return false;
         }
     }
-    
-    // Allow basic read commands with relative paths ONLY (no absolute paths)
     $allowed_patterns = [
-        '/^cat\s+[^\/][\w\-\.\/]+$/',     // No leading slash
+        '/^cat\s+[^\/][\w\-\.\/]+$/',
         '/^head\s+[^\/][\w\-\.\/]+$/',
         '/^tail\s+[^\/][\w\-\.\/]+$/',
         '/^more\s+[^\/][\w\-\.\/]+$/',
@@ -338,77 +289,52 @@ function isReadCommandAllowed($command) {
         '/^grep\s+[\w\-\.]+\s+[^\/][\w\-\.\/]+$/',
         '/^find\s+\.\s+/',
     ];
-    
     foreach ($allowed_patterns as $pattern) {
         if (preg_match($pattern, $command)) {
             return true;
         }
     }
-    
     return false;
 }
 
-// Function to check if ls command is allowed (protect system directories)
 function isLsCommandAllowed($command) {
-    // Block ls on system binary directories
     $blocked_dirs = ['/usr/bin', '/usr/sbin', '/bin', '/sbin', '/usr/local/bin', '/usr/local/sbin', '/proc', '/sys', '/dev'];
     foreach ($blocked_dirs as $dir) {
         if (strpos($command, $dir) !== false) {
             return false;
         }
     }
-    
-    // Allow ls on current directory or relative paths
-    if (preg_match('/^ls\s*$/i', $command)) {
-        return true; // ls with no arguments
-    }
-    
-    if (preg_match('/^ls\s+[-a-z]+$/i', $command)) {
-        return true; // ls with options only (no path)
-    }
-    
-    if (preg_match('/^ls\s+[^\/][\w\-\.\/]*$/i', $command)) {
-        return true; // ls with relative path (no leading slash)
-    }
-    
-    // Block ls with absolute paths
-    if (preg_match('/^ls\s+\//i', $command)) {
-        return false;
-    }
-    
+    if (preg_match('/^ls\s*$/i', $command)) return true;
+    if (preg_match('/^ls\s+[-a-z]+$/i', $command)) return true;
+    if (preg_match('/^ls\s+[^\/][\w\-\.\/]*$/i', $command)) return true;
+    if (preg_match('/^ls\s+\//i', $command)) return false;
     return true;
 }
 
-// Function to check if systemctl command is allowed
 function isSystemctlAllowed($command) {
     global $allowed_systemctl_commands, $allowed_services;
-    
     if (preg_match('/^systemctl\s+([a-z\-]+)\s+([a-zA-Z0-9\-\.]+)/i', $command, $matches)) {
         $cmd = strtolower($matches[1]);
         $service = strtolower($matches[2]);
-        
         if (!in_array($cmd, $allowed_systemctl_commands)) {
             return false;
         }
-        
         if (in_array($cmd, ['restart', 'stop', 'start', 'enable', 'disable'])) {
             return in_array($service, $allowed_services);
         }
-        
         return true;
     }
-    
     if (preg_match('/^systemctl\s+(' . implode('|', $allowed_systemctl_commands) . ')\s*$/i', $command)) {
         return true;
     }
-    
     return false;
 }
 
-// Check for blocked patterns
+// Apply all block checks
 $is_blocked = false;
 $blocked_reason = '';
 
+// Check blocked patterns
 foreach ($blocked_patterns as $pattern) {
     if (preg_match($pattern, $raw_command)) {
         $is_blocked = true;
@@ -417,7 +343,7 @@ foreach ($blocked_patterns as $pattern) {
     }
 }
 
-// Special check for ls commands
+// Special ls check
 if (preg_match('/^ls/i', $raw_command)) {
     if (!isLsCommandAllowed($raw_command)) {
         $is_blocked = true;
@@ -425,7 +351,7 @@ if (preg_match('/^ls/i', $raw_command)) {
     }
 }
 
-// Special check for read commands to protect source code
+// Special read command check
 if (preg_match('/^(cat|head|tail|more|less|grep|find)\s+/i', $raw_command)) {
     if (!isReadCommandAllowed($raw_command)) {
         $is_blocked = true;
@@ -433,7 +359,7 @@ if (preg_match('/^(cat|head|tail|more|less|grep|find)\s+/i', $raw_command)) {
     }
 }
 
-// Special check for systemctl commands
+// Special systemctl check
 if (preg_match('/^systemctl/i', $raw_command)) {
     if (!isSystemctlAllowed($raw_command)) {
         $is_blocked = true;
@@ -441,33 +367,29 @@ if (preg_match('/^systemctl/i', $raw_command)) {
     }
 }
 
-// Block any command that tries to escape the allowed directory
-if (strpos($raw_command, '../') !== false && !preg_match('/^cd\s+\.\./', $raw_command)) {
-    if (!preg_match('/^cd\s+\.\./', $raw_command) && !preg_match('/^ls\s+\.\./', $raw_command)) {
-        $is_blocked = true;
-        $blocked_reason = "Parent directory traversal (..) not allowed in commands (except 'cd ..' or 'ls ..')";
-    }
+// Block relative traversal beyond simple cd .. / ls ..
+if (strpos($raw_command, '../') !== false && !preg_match('/^cd\s+\.\./', $raw_command) && !preg_match('/^ls\s+\.\./', $raw_command)) {
+    $is_blocked = true;
+    $blocked_reason = "Parent directory traversal (..) not allowed in commands (except 'cd ..' or 'ls ..')";
 }
 
 if ($is_blocked) {
     header('Content-Type: application/json');
     echo json_encode([
-        'success' => false, 
+        'success' => false,
         'error' => 'Security constraint violated: ' . $blocked_reason,
         'stderr' => 'Command blocked for security reasons',
         'cwd' => $_SESSION['console_cwd'],
-        'allowed_commands' => 'ls, pwd, cd, cat (non-PHP files only, relative paths), systemctl status, df, free, ps, top'
+        'allowed_commands' => 'ls, pwd, cd, cat (non-PHP files only, relative paths), df, free, ps, top'
     ]);
     exit();
 }
 
 // ============================================
-// CD COMMAND HANDLER
+// CD COMMAND HANDLER (unchanged)
 // ============================================
 if (preg_match('/^cd\s*(.*)$/', $raw_command, $matches)) {
     $target = isset($matches[1]) ? trim($matches[1]) : '';
-    
-    // Block cd to system binary directories
     $blocked_cd_dirs = ['/usr/bin', '/usr/sbin', '/bin', '/sbin', '/usr/local/bin', '/usr/local/sbin', '/proc', '/sys', '/dev'];
     foreach ($blocked_cd_dirs as $dir) {
         if (strpos($target, $dir) === 0 || $target === $dir) {
@@ -485,25 +407,15 @@ if (preg_match('/^cd\s*(.*)$/', $raw_command, $matches)) {
             exit();
         }
     }
-    
-    // Handle cd with no arguments (go home)
     if ($target === '') {
         $new_dir = $_SERVER['HOME'] ?? '/home';
-    }
-    // Handle ~ (home directory)
-    elseif ($target === '~' || $target === '~/') {
+    } elseif ($target === '~' || $target === '~/') {
         $new_dir = $_SERVER['HOME'] ?? '/home';
-    }
-    // Handle absolute paths
-    elseif ($target[0] === '/') {
+    } elseif ($target[0] === '/') {
         $new_dir = $target;
-    }
-    // Handle relative paths
-    else {
+    } else {
         $new_dir = $_SESSION['console_cwd'] . '/' . $target;
     }
-    
-    // Clean up the path (remove extra slashes, resolve . and ..)
     $parts = explode('/', $new_dir);
     $resolved = [];
     foreach ($parts as $part) {
@@ -515,8 +427,6 @@ if (preg_match('/^cd\s*(.*)$/', $raw_command, $matches)) {
         }
     }
     $clean_dir = '/' . implode('/', $resolved);
-    
-    // Check if directory exists and is readable
     if (is_dir($clean_dir) && is_readable($clean_dir)) {
         $_SESSION['console_cwd'] = $clean_dir;
         $response = [
@@ -538,44 +448,30 @@ if (preg_match('/^cd\s*(.*)$/', $raw_command, $matches)) {
             'cwd' => $_SESSION['console_cwd']
         ];
     }
-    
     header('Content-Type: application/json');
     echo json_encode($response);
     exit();
 }
 
 // ============================================
-// COMMAND EXECUTION
+// COMMAND EXECUTION (unchanged)
 // ============================================
 function runCommand($cmd, $cwd) {
     $full_cmd = 'cd ' . escapeshellarg($cwd) . ' && ' . $cmd . ' 2>&1';
     $full_cmd = 'bash -c ' . escapeshellarg($full_cmd);
-    
     if (function_exists('shell_exec')) {
         $output = shell_exec($full_cmd);
         if ($output !== null) {
-            return [
-                'output' => trim($output),
-                'success' => true
-            ];
+            return ['output' => trim($output), 'success' => true];
         }
     }
-    
     if (function_exists('exec')) {
         $output = [];
         $return_var = 0;
         exec($full_cmd, $output, $return_var);
-        return [
-            'output' => implode("\n", $output),
-            'success' => true
-        ];
+        return ['output' => implode("\n", $output), 'success' => true];
     }
-    
-    return [
-        'output' => '',
-        'success' => false,
-        'error' => 'No execution function available'
-    ];
+    return ['output' => '', 'success' => false, 'error' => 'No execution function available'];
 }
 
 $result = runCommand($raw_command, $_SESSION['console_cwd']);
@@ -601,7 +497,7 @@ if ($result['success'] || !empty($result['output'])) {
     ];
 }
 
-// Log command execution
+// Log execution (unchanged)
 $con = mysqli_connect($DATABASE_HOST, $DATABASE_USER, $DATABASE_PASS, $DATABASE_NAME);
 if ($con) {
     $log_text = "Console: User executed in " . $_SESSION['console_cwd'] . ": " . mysqli_real_escape_string($con, substr($raw_command, 0, 200));

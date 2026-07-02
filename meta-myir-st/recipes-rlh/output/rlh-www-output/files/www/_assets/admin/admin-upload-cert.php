@@ -32,6 +32,7 @@ function ensureDirectoryExists($directory) {
 $allowedFilenames = [
     // Existing services
     'ca.key', 'ca.crt', 'ca.pem', 'server.key', 'server.crt', 'server.pem', 'client.crt', 'client.key', 'client.pem',
+    'ca_cert.der', 'client_cert.der', 'client_key.der',
 
     // ===============================
     // DDS (OpenDDS Security)
@@ -56,9 +57,10 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     
     // DDS options
     $dds_pub1 = isset($_POST['dds_pub1']) ? 1 : 0;
-    // $dds_sub1 = isset($_POST['dds_sub1']) ? 1 : 0;
+    $dds_sub1 = isset($_POST['dds_sub1']) ? 1 : 0;
+    $opcua1   = isset($_POST['opcua_client1']) ? 1 : 0;
     
-    if ($http1==0 && $input1==0 && $dnp1==0 && $radius1==0 && $wpa1==0 && $mqtt1==0 && $broker1==0 && $dds_pub1==0) {
+    if ($http1==0 && $input1==0 && $dnp1==0 && $radius1==0 && $wpa1==0 && $mqtt1==0 && $broker1==0 && $dds_pub1==0 && $opcua1 == 0) {
         echo json_encode(["message" => "No selection made; no certificates will be uploaded!"]);
         exit;
     }
@@ -117,14 +119,15 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     
     // Update the database with the selections
     $sql = "UPDATE certificate SET 
-            http1 = $http1, 
-            input1 = $input1, 
-            dnp1 = $dnp1, 
-            radius1 = $radius1, 
-            wpa1 = $wpa1, 
-            mqtt1 = $mqtt1, 
-            broker1 = $broker1,
-            dds_pub1 = $dds_pub1;"; 
+            http1    = $http1, 
+            input1   = $input1, 
+            dnp1     = $dnp1, 
+            radius1  = $radius1, 
+            wpa1     = $wpa1, 
+            mqtt1    = $mqtt1, 
+            broker1  = $broker1,
+            dds_pub1 = $dds_pub1,
+            opcua1   = $opcua1;"; 
     
     $sql2 = "UPDATE updated SET cert_upload=1;";
     

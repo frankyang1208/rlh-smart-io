@@ -240,6 +240,11 @@ $mqtt_broker_presence = checkCertificates(
     'MQTT Broker certificates'
 );
 
+$opcua_client_presence = checkCertificates(
+    ['/etc/ssl/opcua/certs/client_cert.der', '/etc/ssl/opcua/certs/client_key.der', '/etc/ssl/opcua/certs/ca_cert.der'], 
+    'OPCUA client certificates (client_cert.der/client_key.der/ca_cert.der)'
+);
+
 // ===============================
 // DDS Security (OpenDDS format)
 // ===============================
@@ -299,6 +304,7 @@ $dds_subscriber_presence = checkCertificates(
                     <li><?php echo $mqtt_subscriber_presence; ?></li> 
                     <li><?php echo $mqtt_broker_presence; ?></li>
                     <li><?php echo $dds_subscriber_presence; ?></li>
+                    <li><?php echo $opcua_client_presence; ?></li>
                 </ul>
             </div>
             
@@ -368,6 +374,13 @@ $dds_subscriber_presence = checkCertificates(
                             <input type="checkbox" id="dds_pub" name="dds_pub">
                             <label class="form-check-label" for="dds_pub">
                                 DDS Subscriber
+                            </label>
+                        </div>
+                        <!-- OPCUA client -->
+                        <div class="col-sm-10">
+                            <input type="checkbox" id="opcua_client" name="opcua_client">
+                            <label class="form-check-label" for="opcua_client">
+                                OPCUA client (client_cert.der / client_key.der /ca_cert.der)
                             </label>
                         </div>
                         <br>
@@ -447,6 +460,13 @@ $dds_subscriber_presence = checkCertificates(
                                 DDS Subscriber
                             </label>
                         </div>
+                        
+                        <div class="col-sm-10">
+                            <input type="checkbox" id="opcua_client1" name="opcua_client1">
+                            <label class="form-check-label" for="opcua_client1">
+                                OPCUA Client
+                            </label>
+                        </div>
                         <br>
                         <!-- MQTT Note for Upload section -->
                         <div id="mqttNoteUpload" class="alert alert-info alert-dismissible" style="max-width: 800px; display: none;">
@@ -462,6 +482,7 @@ $dds_subscriber_presence = checkCertificates(
                             <ul class="mb-0 mt-2">
                                 <li><strong>Certificate/Key files:</strong> ca.key, ca.crt, server.key, server.crt, client.key, client.crt</li>
                                 <li><strong>PEM files:</strong> ca.pem, client.pem, server.pem</li>
+                                <li><strong>DER files:</strong> client_cert.der, client_key.der, ca_cert.der</li>
                                 <li><strong>DDS files (OpenDDS Security):</strong></li>
                                 <ul>
                                     <li>identity_ca_cert.pem</li>
@@ -535,6 +556,13 @@ $dds_subscriber_presence = checkCertificates(
                             <input type="checkbox" id="dds_pub2" name="dds_pub2">
                             <label class="form-check-label" for="dds_pub2">
                                 DDS Subscriber
+                            </label>
+                        </div>
+                        
+                        <div class="col-sm-10">
+                            <input type="checkbox" id="opcua_client2" name="opcua_client2">
+                            <label class="form-check-label" for="opcua_client2">
+                                OPCUA client
                             </label>
                         </div>
                         <br>

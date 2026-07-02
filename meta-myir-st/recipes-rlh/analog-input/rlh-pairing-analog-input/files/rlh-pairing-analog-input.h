@@ -20,6 +20,7 @@
 #include <mutex>
 #include <condition_variable>
 #include <chrono>
+#include <cmath>
 
 /* ============================================================
  *  C Standard Library
@@ -316,6 +317,11 @@ private:
     float current_max_value;
     bool is_alarm_active;
     bool last_value_in_range;
+    
+    float last_alarm_value;                // 记录上次报警时的数值
+    
+    static constexpr float REALARM_DELTA = 1.5f;  // 重新报警的最小变化量
+
 
     const AnalogInputConfig* getConfig() const {
         return &configArray[channelIndex];
@@ -341,6 +347,7 @@ private:
         if (is_alarm_active) {
             //clear_alarm();
             is_alarm_active = false;
+            last_alarm_value = std::nanf(""); // 重置
         }
         last_value_in_range = false;
     }
@@ -364,6 +371,17 @@ private:
     }
 
     void send_alarm(float value) {
+        // 如果报警已激活，但数值变化不够大，则跳过
+        if (is_alarm_active) {
+            if (std::isnan(last_alarm_value) || fabs(value - last_alarm_value) < REALARM_DELTA) {
+                #ifdef DEBUG
+                std::cout << "[ALARM] Active, but value change too small, skipping." << std::endl;
+                #endif
+                return;
+            }
+            // 变化够大，继续发送新报警
+        }
+
         const AnalogInputConfig* configPtr = getConfig();
         #ifdef DEBUG 
         std::cout << "[ALARM] " << configPtr->inputName 
@@ -379,7 +397,7 @@ private:
             mysql_close(&mysql);  //close mysql connection
             return;
         }
-
+        
         // 2. 检查邮件功能是否开启
         if (mysql_query(&mysql, "SELECT email FROM email_cnf FOR UPDATE;") == 0) {
             MYSQL_RES* res = mysql_store_result(&mysql);
@@ -428,14 +446,26 @@ private:
                      "insert into `event_log`(`log_text`) values('%s Alarm, Value %.2f exceeded threshold.');", 
                      configPtr->inputName, value);
             mysql_query(&mysql, insertLog); 
-            mysql_query(&mysql, "DELETE FROM event_log WHERE id NOT IN (SELECT id FROM ( SELECT id FROM event_log ORDER BY id DESC LIMIT 150)a);");                        
+            mysql_query(&mysql, "DELETE FROM event_log WHERE id NOT IN (SELECT id FROM ( SELECT id FROM event_log ORDER BY id DESC LIMIT 150)a);");  
+            dbg_printf("Insert Log into data done\n");            
         }
 
         // 6. 关闭数据库连接
-        mysql_close(&mysql);          
+        mysql_close(&mysql);  
+        
+        // 更新状态
+        is_alarm_active = true;
+        last_alarm_value = value;
     }
     
     void clear_alarm(float value) {
+        if (!is_alarm_active) {
+            #ifdef DEBUG
+            std::cout << "[ALARM CLEARED] Not active, skipping." << std::endl;
+            #endif
+            return;
+        }
+        
         const AnalogInputConfig* configPtr = getConfig();
         #ifdef DEBUG
         std::cout << "[ALARM CLEARED] " << configPtr->inputName 
@@ -501,7 +531,10 @@ private:
         }
 
         // 6. 关闭数据库连接
-        mysql_close(&mysql);          
+        mysql_close(&mysql);  
+        // 重置状态
+        is_alarm_active = false;
+        last_alarm_value = std::nanf("");
     }
 
 public:
@@ -531,12 +564,12 @@ public:
             if (in_time_window) {
                 in_value_range = (configPtr->caliDecimalValue >= current_min_value && configPtr->caliDecimalValue <= current_max_value);
                 
-                if (!in_value_range && !is_alarm_active) {  // value out of range, alarm not active yet
-                    send_alarm(configPtr->caliDecimalValue);
-                    is_alarm_active = true;
-                } else if (in_value_range && is_alarm_active) { // value back in range, alarm active
+                if (!in_value_range && !is_alarm_active) {
+                    send_alarm(configPtr->caliDecimalValue);   // 初次报警
+                } else if (!in_value_range && is_alarm_active) {
+                    send_alarm(configPtr->caliDecimalValue);   // 数值变化显著时重新报警
+                } else if (in_value_range && is_alarm_active) {
                     clear_alarm(configPtr->caliDecimalValue);
-                    is_alarm_active = false;
                 }
             }
             

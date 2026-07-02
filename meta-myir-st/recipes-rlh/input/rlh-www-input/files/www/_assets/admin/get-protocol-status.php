@@ -85,6 +85,24 @@ if ($result && $row = mysqli_fetch_assoc($result)) {
     $response['dds_bitmask'] = 0;
 }
 
+// Get OPCUA status: enable from opcua_config, status from opcua_client_connections
+$query = "SELECT enabled FROM opcua_server_config LIMIT 1";
+$result = mysqli_query($conn, $query);
+if ($result && $row = mysqli_fetch_assoc($result)) {
+    $response['opcua_enable'] = isset($row['enabled']) ? (int)$row['enabled'] : 0;
+} else {
+    $response['opcua_enable'] = 0;
+}
+
+$query = "SELECT opcua_bitmask FROM connection_status WHERE id = 1";
+$result = mysqli_query($conn, $query);
+if ($result && $row = mysqli_fetch_assoc($result)) {
+    $response['opcua_bitmask'] = isset($row['opcua_bitmask']) ? (int)$row['opcua_bitmask'] : 0;
+} else {
+    $response['opcua_bitmask'] = 0;
+}
+
+
 $response['last_update'] = date('Y-m-d H:i:s');
 
 // Close connection

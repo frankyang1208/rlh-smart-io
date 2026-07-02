@@ -430,9 +430,11 @@ void check_stale_connectors(void)
     }
     
     int dds_enable = 0;
+    int opcua_enable = 0;
     int mqtt_pub_enable = 0;
     int mqtt_bitmask = 0;
     int dds_bitmask = 0;
+    int opcua_bitmask = 0;
     
     MYSQL_RES* result;
     MYSQL_ROW row;
@@ -487,15 +489,46 @@ void check_stale_connectors(void)
         }
     }
     
+    if (mysql_query(&mysql, "SELECT enabled FROM opcua_server_config;") == 0) {
+        result = mysql_store_result(&mysql);
+        if (result) {
+            row = mysql_fetch_row(result);
+            if (row && row[0]) {
+                opcua_enable = (uint32_t)atoi(row[0]);
+            }
+            mysql_free_result(result);
+        }
+    }
+    
+    if (opcua_enable) {
+        const char* opcua_bitmask_query = "SELECT opcua_bitmask FROM connection_status WHERE id = 1";    
+        if (mysql_query(&mysql, opcua_bitmask_query) == 0) {
+            result = mysql_store_result(&mysql);
+            if (result) {
+                row = mysql_fetch_row(result);
+                if (row && row[0]) {
+                    opcua_bitmask = (uint32_t)atoi(row[0]);
+                }
+                mysql_free_result(result);
+            }
+        }
+    }
+    
     char query[256];
     dbg_printf("⏱️ [update connection_status] tcp_bitmask = %d\n", new_tcp_bitmask);
     snprintf(query, sizeof(query), "UPDATE connection_status SET tcp_bitmask = %d WHERE id = 1", new_tcp_bitmask);
     mysql_query(&mysql, query);
     
+    
+    // Determine if any protocol is enabled
+    int any_enabled = pairi.pair || dds_enable || opcua_enable || mqtt_pub_enable;
+    
     // Get current DDS and MQTT bitmasks
-    int all_connected = (new_tcp_bitmask != 0) &&
-                        (!dds_enable || (dds_enable && dds_bitmask != 0)) &&
-                        (!mqtt_pub_enable || (mqtt_pub_enable && mqtt_bitmask != 0));
+    int all_connected = any_enabled &&
+                    (!pairi.pair || new_tcp_bitmask != 0) &&
+                    (!dds_enable || dds_bitmask != 0) &&
+                    (!opcua_enable || opcua_bitmask != 0) &&
+                    (!mqtt_pub_enable || mqtt_bitmask != 0);
     
     if (all_connected) {
         dbg_printf("⏱️ [update connection_status] overall_bitmask = 255\n");

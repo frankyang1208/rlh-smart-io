@@ -17,6 +17,7 @@ if (isset($_POST['submit'])) {
     
     $client_endpoint = isset($_POST['client_endpoint']) ? mysqli_real_escape_string($con, $_POST['client_endpoint']) : '';
     $client_appname = isset($_POST['client_appname']) ? mysqli_real_escape_string($con, $_POST['client_appname']) : '';
+    $client_url = isset($_POST['client_url']) ? mysqli_real_escape_string($con, $_POST['client_url']) : 'urn:opcua:client';
     $client_security = isset($_POST['client_security']) ? mysqli_real_escape_string($con, $_POST['client_security']) : '';
     $client_security_mode = isset($_POST['client_security_mode']) ? mysqli_real_escape_string($con, $_POST['client_security_mode']) : '';
     $client_auth_type = isset($_POST['client_auth_type']) ? mysqli_real_escape_string($con, $_POST['client_auth_type']) : '';
@@ -38,6 +39,7 @@ if (isset($_POST['submit'])) {
         if ($current_config['enabled'] != $enabled) $config_changed = true;
         if ($current_config['client_endpoint'] != $client_endpoint) $config_changed = true;
         if ($current_config['client_appname'] != $client_appname) $config_changed = true;
+        if ($current_config['client_url'] != $client_url) $config_changed = true;
         if ($current_config['client_security'] != $client_security) $config_changed = true;
         if ($current_config['client_security_mode'] != $client_security_mode) $config_changed = true;
         if ($current_config['client_auth_type'] != $client_auth_type) $config_changed = true;
@@ -53,6 +55,7 @@ if (isset($_POST['submit'])) {
             enabled = $enabled,
             client_endpoint = '$client_endpoint',
             client_appname = '$client_appname',
+            client_url = '$client_url',
             client_security = '$client_security',
             client_security_mode = '$client_security_mode',
             client_auth_type = '$client_auth_type',
@@ -69,11 +72,9 @@ if (isset($_POST['submit'])) {
         if ($config_changed) {
             $update_updated_sql = "UPDATE updated SET opcua = 1";
             if (mysqli_query($con, $update_updated_sql)) {
-                mysqli_query($con, "INSERT INTO event_log (log_text) VALUES ('OPC UA configuration changed - updated table flagged')");
+                mysqli_query($con, "INSERT INTO event_log (log_text) VALUES ('OPC UA configuration changed')");
             }
-        } else {
-            mysqli_query($con, "INSERT INTO event_log (log_text) VALUES ('OPC UA configuration submitted but no changes detected')");
-        }
+        } 
         
     } else {
         $error = mysqli_error($con);
@@ -120,8 +121,8 @@ if (isset($_POST['submit'])) {
                 if (mysqli_query($con, $sql_vars) && $relay_changed) {
                     // If any relay changed, also update the opcua flag
                     if (!$config_changed) {
-                        mysqli_query($con, "UPDATE updated SET opcua = 1");
-                        mysqli_query($con, "INSERT INTO event_log (log_text) VALUES ('OPC UA relay mapping changed for relay $i - updated table flagged')");
+                        // mysqli_query($con, "UPDATE updated SET opcua = 1");
+                        // mysqli_query($con, "INSERT INTO event_log (log_text) VALUES ('OPC UA relay mapping changed for relay $i - updated table flagged')");
                         $config_changed = true; // Set flag to avoid multiple updates
                     }
                 }
@@ -138,7 +139,7 @@ if (isset($_POST['submit'])) {
 }
 
 // Redirect back
-header('Location: ../../opcua_configuration.php');
+header('Location: ../../opcua-configuration.php');
 mysqli_close($con);
 exit();
 ?>

@@ -21,14 +21,12 @@ if (!$apiRes || !$row = $apiRes->fetch_assoc()) {
 $API_KEY = $row['key_token'];
 $REST_ENABLED = (int)$row['rest_api'];
 
-// Check if REST API is enabled
 if ($REST_ENABLED === 0) {
     http_response_code(403);
     echo json_encode(["error" => "REST API is disabled"]);
     exit();
 }
 
-// Authentication
 $headers = getallheaders();
 if (!isset($headers['Authorization']) || $headers['Authorization'] !== "Bearer $API_KEY") {
     http_response_code(401);
@@ -36,10 +34,9 @@ if (!isset($headers['Authorization']) || $headers['Authorization'] !== "Bearer $
     exit();
 }
 
-// Get request path and method
 $method = $_SERVER['REQUEST_METHOD'];
 
-// Handle help request
+// Help via query parameter
 if (isset($_GET['help'])) {
     showHelp();
     exit();
@@ -48,8 +45,17 @@ if (isset($_GET['help'])) {
 $requestUri = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 $path = trim($requestUri, '/');
 
-// RESTful routing for analog inputs
+// Routing – include both analog input and output if this file handles both
+// For this example we focus on analog input
 switch (true) {
+    case $path === 'help':                  // explicit /help
+        if ($method === 'GET') {
+            showHelp();
+        } else {
+            http_response_code(405);
+            echo json_encode(["error" => "Method not allowed. Use GET."]);
+        }
+        break;
     case $path === 'analoginput':
         handleAnalogInput($method);
         break;
@@ -60,7 +66,6 @@ switch (true) {
         handleStatus($method);
         break;
     case $path === '':
-        // Root endpoint - show help
         if ($method === 'GET') {
             showHelp();
         } else {
@@ -70,15 +75,21 @@ switch (true) {
         break;
     default:
         http_response_code(404);
-        echo json_encode(["error" => "Endpoint not found", "available_endpoints" => [
-            "GET /",
-            "GET /analoginput",
-            "GET /analoginput/{id}",
-            "GET /status",
-            "GET /?help"
-        ]]);
+        echo json_encode([
+            "error" => "Endpoint not found",
+            "available_endpoints" => [
+                "GET /",
+                "GET /help",
+                "GET /analoginput",
+                "GET /analoginput/{id}",
+                "GET /status",
+                "GET /?help"
+            ]
+        ]);
         break;
 }
+
+// ---------- Analog Input Handlers ----------
 
 function handleAnalogInput($method) {
     if ($method !== 'GET') {
@@ -89,34 +100,30 @@ function handleAnalogInput($method) {
     
     global $con;
     
-    // Fetch device type
     $deviceQuery = "SELECT device_type FROM device LIMIT 1";
     $deviceResult = mysqli_query($con, $deviceQuery);
     $deviceRow = mysqli_fetch_assoc($deviceResult);
     $deviceType = $deviceRow['device_type'] ?? 0;
     
-    // Fetch analog input values
     $analogQuery = "SELECT * FROM analog_input ORDER BY id LIMIT 4";
     $analogResult = mysqli_query($con, $analogQuery);
     
     $analogInputs = [];
-    $index = 0;
-    
     while ($row = mysqli_fetch_assoc($analogResult)) {
-        $inputNumber = $row['id'] + 1;
+        $inputId = $row['id']; // id is 1,2,3,4
+        $real = (int)$row['real_value'];
+        $min  = (float)$row['cali_min'];
+        $max  = (float)$row['cali_max'];
+        $isCalibrated = (bool)$row['calibration'];
         $value = 0;
-        $real = $row['real_value'];
-        $min  = $row['cali_min'];
-        $max  = $row['cali_max'];
-        $isCalibrated = $row['calibration'];
         $unit = "";
-
-        if ($deviceType == 0) { // 4–20mA
+        
+        if ($deviceType == 0) { // 4-20mA
             $value = $isCalibrated
-                ? 16 * ($real - $min) / ($max - $min)
+                ? 16 * ($real - $min) / ($max - $min) + 4
                 : 20 * $real / 0x7FFF;
             $unit = "mA";
-        } elseif ($deviceType == 1) { // 0–10V
+        } elseif ($deviceType == 1) { // 0-10V
             $value = $isCalibrated
                 ? 10 * 16 * ($real - $min) / ($max - $min)
                 : 10 * $real / 0x7FFF;
@@ -124,35 +131,28 @@ function handleAnalogInput($method) {
         }
         
         $analogInputs[] = [
-            "id" => $inputNumber,
-            "name" => "AnalogInput-$inputNumber",
-            "raw_value" => (int)$real,
+            "id" => $inputId,
+            "name" => "AnalogInput-$inputId",
+            "raw_value" => $real,
             "calibrated_value" => round($value, 3),
             "unit" => $unit,
-            "calibration" => (bool)$isCalibrated,
-            "calibration_range" => [
-                "min" => (float)$min,
-                "max" => (float)$max
-            ],
+            "calibration" => $isCalibrated,
+            "calibration_range" => ["min" => $min, "max" => $max],
             "formatted" => round($value, 3) . " " . $unit
         ];
-        $index++;
     }
     
-    // Fill remaining slots if less than 4 inputs
+    // Ensure exactly 4 entries (if less exist, fill with placeholders)
     while (count($analogInputs) < 4) {
-        $inputNumber = count($analogInputs) + 1;
+        $id = count($analogInputs) + 1;
         $analogInputs[] = [
-            "id" => $inputNumber,
-            "name" => "AnalogInput-$inputNumber",
+            "id" => $id,
+            "name" => "AnalogInput-$id",
             "raw_value" => 0,
             "calibrated_value" => 0,
             "unit" => "N/A",
             "calibration" => false,
-            "calibration_range" => [
-                "min" => 0,
-                "max" => 0
-            ],
+            "calibration_range" => ["min" => 0, "max" => 0],
             "formatted" => "N/A"
         ];
     }
@@ -167,25 +167,22 @@ function handleSpecificAnalogInput($method, $inputId) {
         return;
     }
     
-    // Validate input ID
+    $inputId = (int)$inputId;
     if ($inputId < 1 || $inputId > 4) {
         http_response_code(400);
         echo json_encode(["error" => "Invalid analog input ID. Must be between 1-4"]);
         return;
     }
     
-    $inputIndex = $inputId;
     global $con;
     
-    // Fetch device type
     $deviceQuery = "SELECT device_type FROM device LIMIT 1";
     $deviceResult = mysqli_query($con, $deviceQuery);
     $deviceRow = mysqli_fetch_assoc($deviceResult);
     $deviceType = $deviceRow['device_type'] ?? 0;
     
-    // Fetch specific analog input
     $stmt = $con->prepare("SELECT * FROM analog_input WHERE id = ?");
-    $stmt->bind_param("i", $inputIndex);
+    $stmt->bind_param("i", $inputId);
     $stmt->execute();
     $result = $stmt->get_result();
     
@@ -196,20 +193,19 @@ function handleSpecificAnalogInput($method, $inputId) {
     }
     
     $row = $result->fetch_assoc();
-    
+    $real = (int)$row['real_value'];
+    $min  = (float)$row['cali_min'];
+    $max  = (float)$row['cali_max'];
+    $isCalibrated = (bool)$row['calibration'];
     $value = 0;
-    $real = $row['real_value'];
-    $min  = $row['cali_min'];
-    $max  = $row['cali_max'];
-    $isCalibrated = $row['calibration'];
     $unit = "";
-
-    if ($deviceType == 0) { // 4–20mA
+    
+    if ($deviceType == 0) { // 4-20mA
         $value = $isCalibrated
-            ? 16 * ($real - $min) / ($max - $min)
+            ? 16 * ($real - $min) / ($max - $min) + 4
             : 20 * $real / 0x7FFF;
         $unit = "mA";
-    } elseif ($deviceType == 1) { // 0–10V
+    } elseif ($deviceType == 1) { // 0-10V
         $value = $isCalibrated
             ? 10 * 16 * ($real - $min) / ($max - $min)
             : 10 * $real / 0x7FFF;
@@ -219,14 +215,11 @@ function handleSpecificAnalogInput($method, $inputId) {
     echo json_encode([
         "id" => $inputId,
         "name" => "AnalogInput-$inputId",
-        "raw_value" => (int)$real,
+        "raw_value" => $real,
         "calibrated_value" => round($value, 3),
         "unit" => $unit,
-        "calibration" => (bool)$isCalibrated,
-        "calibration_range" => [
-            "min" => (float)$min,
-            "max" => (float)$max
-        ],
+        "calibration" => $isCalibrated,
+        "calibration_range" => ["min" => $min, "max" => $max],
         "formatted" => round($value, 3) . " " . $unit,
         "device_type" => $deviceType == 0 ? "4-20mA" : "0-10V",
         "timestamp" => date('c')
@@ -242,43 +235,39 @@ function handleStatus($method) {
     
     global $con;
     
-    // Fetch device type
     $deviceQuery = "SELECT device_type FROM device LIMIT 1";
     $deviceResult = mysqli_query($con, $deviceQuery);
     $deviceRow = mysqli_fetch_assoc($deviceResult);
     $deviceType = $deviceRow['device_type'] ?? 0;
     
-    // Fetch analog input values
     $analogQuery = "SELECT * FROM analog_input ORDER BY id LIMIT 4";
     $analogResult = mysqli_query($con, $analogQuery);
     
     $analogData = [];
-    
     while ($row = mysqli_fetch_assoc($analogResult)) {
-        $inputNumber = $row['id'] + 1;
+        $inputId = $row['id'];
+        $real = (int)$row['real_value'];
+        $min  = (float)$row['cali_min'];
+        $max  = (float)$row['cali_max'];
+        $isCalibrated = (bool)$row['calibration'];
         $value = 0;
-        $real = $row['real_value'];
-        $min  = $row['cali_min'];
-        $max  = $row['cali_max'];
-        $isCalibrated = $row['calibration'];
         $unit = "";
-
-        if ($deviceType == 0) { // 4–20mA
+        
+        if ($deviceType == 0) {
             $value = $isCalibrated
-                ? 16 * ($real - $min) / ($max - $min)
+                ? 16 * ($real - $min) / ($max - $min) + 4
                 : 20 * $real / 0x7FFF;
             $unit = "mA";
-        } elseif ($deviceType == 1) { // 0–10V
+        } elseif ($deviceType == 1) {
             $value = $isCalibrated
                 ? 10 * 16 * ($real - $min) / ($max - $min)
                 : 10 * $real / 0x7FFF;
             $unit = "V";
         }
-        
-        $analogData["AnalogInput-$inputNumber"] = round($value, 3) . " " . $unit;
+        $analogData["AnalogInput-$inputId"] = round($value, 3) . " " . $unit;
     }
     
-    // Fill remaining slots
+    // Fill missing slots
     for ($i = count($analogData) + 1; $i <= 4; $i++) {
         $analogData["AnalogInput-$i"] = "N/A";
     }
@@ -293,13 +282,13 @@ function handleStatus($method) {
 
 function showHelp() {
     $baseUrl = "http://" . $_SERVER['HTTP_HOST'];
-    
     echo json_encode([
         "api" => "RLH Analog Input REST API",
         "version" => "1.0",
-        "description" => "API for reading analog input values (4-20mA or 0-10V)",
+        "description" => "Read-only API for reading analog input values (4-20mA or 0-10V)",
         "endpoints" => [
             "GET  /" => "This help message",
+            "GET  /help" => "This help message",
             "GET  /analoginput" => "Get all analog inputs with detailed information",
             "GET  /analoginput/{id}" => "Get specific analog input details (1-4)",
             "GET  /status" => "Get device status with analog inputs"
@@ -311,26 +300,26 @@ function showHelp() {
             "Get specific analog input" => "curl -H 'Authorization: Bearer your-token' '$baseUrl/analoginput/1'",
             "Get device status" => "curl -H 'Authorization: Bearer your-token' '$baseUrl/status'"
         ],
-        "analoginput_specifications" => [
+        "specifications" => [
             "available_inputs" => ["AnalogInput-1", "AnalogInput-2", "AnalogInput-3", "AnalogInput-4"],
             "total_inputs" => 4,
             "device_types" => [
                 "0" => "4-20mA current input",
                 "1" => "0-10V voltage input"
             ],
-            "data_format" => [
-                "raw_value" => "Raw ADC value (0-32767)",
-                "calibrated_value" => "Calibrated physical value",
-                "unit" => "Measurement unit (mA or V)",
-                "calibration" => "Whether calibration is enabled",
-                "calibration_range" => "Calibration min/max values"
+            "fields" => [
+                "raw_value" => "Raw ADC reading (0-32767)",
+                "calibrated_value" => "Physical value after calibration",
+                "unit" => "mA or V",
+                "calibration" => "true/false – whether calibration is active",
+                "calibration_range" => "min/max used for calibration"
             ]
         ],
         "troubleshooting" => [
-            "check_authentication" => "Verify Bearer token is correct",
-            "check_api_status" => "Ensure REST API is enabled in database",
-            "valid_input_range" => "Input IDs must be between 1-4",
-            "note" => "This API provides read-only access to analog inputs"
+            "check_authentication" => "Verify Bearer token matches database",
+            "check_api_status" => "Ensure rest_api = 1 in web table",
+            "valid_id" => "IDs 1-4 only",
+            "note" => "This API is read-only; no writes are possible."
         ]
     ]);
 }

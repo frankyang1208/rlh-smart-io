@@ -39,7 +39,7 @@ EXTRA_OECMAKE = " \
 # Optional: Enable debug mode (uncomment if needed)
 # EXTRA_OECMAKE:append = " -DENABLE_DEBUG=ON"
 
-# Install executable and service
+# # Install executable and service
 # do_install() {
 #     install -d ${D}${bindir}
 #     
@@ -63,9 +63,9 @@ EXTRA_OECMAKE = " \
 #     ${bindir}/opcua_server \
 #     ${systemd_system_unitdir}/rlh-opcua-server.service \
 # "
-
-# Ensure binary is stripped
-INHIBIT_PACKAGE_STRIP = "0"
+# 
+# # Ensure binary is stripped
+# INHIBIT_PACKAGE_STRIP = "0"
 
 do_install() {
  

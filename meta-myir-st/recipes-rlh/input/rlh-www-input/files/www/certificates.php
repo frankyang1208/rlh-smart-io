@@ -239,8 +239,8 @@ $mqtt_broker_presence = checkCertificates(
 );
 
 $opcua_server_presence = checkCertificates(
-    ['/etc/ssl/opcua/certs/server_cert.der', '/etc/ssl/opcua/certs/server_key.der'], 
-    'OPCUA server certificates (server_cert.der/server_key.der)'
+    ['/etc/ssl/opcua/certs/ca_cert.der', '/etc/ssl/opcua/certs/server_cert.der', '/etc/ssl/opcua/certs/server_key.der'], 
+    'OPCUA server certificates (ca_cert.der/server_cert.der/server_key.der)'
 );
 
 // ===============================
@@ -381,7 +381,7 @@ $dds_publisher_presence = checkCertificates(
                         <div class="col-sm-10">
                             <input type="checkbox" id="opcua_server" name="opcua_server">
                             <label class="form-check-label" for="opcua_server">
-                                OPCUA Server (server_cert.der / server_key.der)
+                                OPCUA Server (ca_cert.der / server_cert.der / server_key.der)
                             </label>
                         </div>
                         
@@ -484,7 +484,7 @@ $dds_publisher_presence = checkCertificates(
                             <ul class="mb-0 mt-2">
                                 <li><strong>Certificate/Key files:</strong> ca.key, ca.crt, server.key, server.crt, client.key, client.crt</li>
                                 <li><strong>PEM files:</strong> ca.pem, client.pem, server.pem</li>
-                                <li><strong>DER files:</strong> server_cert.der, server_key.der</li>
+                                <li><strong>DER files:</strong> ca_cert.der, server_cert.der, server_key.der</li>
                                 <li><strong>DDS files (OpenDDS Security):</strong></li>
                                 <ul>
                                     <li>identity_ca_cert.pem</li>

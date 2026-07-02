@@ -1958,7 +1958,7 @@ void config_opcua_server(void)
     
     mysql_free_result(res);
     //mysql_query(&mysql, "TRUNCATE TABLE dds_publisher_status;");
-    // mysql_query(&mysql, "UPDATE connection_status SET dds_bitmask = 0;");
+    mysql_query(&mysql, "UPDATE connection_status SET opcua_bitmask = 0;");
     mysql_close(&mysql);
     
     // Stop the OPC UA service first to ensure clean state
@@ -3976,35 +3976,12 @@ void generate_opcua_certificates(MYSQL *mysql) {
     dbg_printf("Directory created\n");
     
     // Copy existing CA certificate to OPCUA directory
-    dbg_printf("Copying CA certificates...\n");
-    dbg_printf("  sudo -n cp /etc/ssl/certs/ca.crt /etc/ssl/opcua/certs/ca.crt\n");
-    exe_shell_cmd("sudo -n cp /etc/ssl/certs/ca.crt /etc/ssl/opcua/certs/ca.crt");
-    dbg_printf("  ca.crt copied\n");
-    
-    dbg_printf("  sudo -n cp /etc/ssl/certs/ca.key /etc/ssl/opcua/certs/ca.key\n");
-    exe_shell_cmd("sudo -n cp /etc/ssl/certs/ca.key /etc/ssl/opcua/certs/ca.key");
-    dbg_printf("  ca.key copied\n");
-    
-    if (access("/etc/ssl/certs/ca.srl", F_OK) == 0) {
-        dbg_printf("  ca.srl found, copying...\n");
-        exe_shell_cmd("sudo -n cp /etc/ssl/certs/ca.srl /etc/ssl/opcua/certs/ca.srl");
-        dbg_printf("  ca.srl copied\n");
-    } else {
-        dbg_printf("  ca.srl not found, will be created by openssl\n");
-    }
+    exe_shell_cmd("sudo -n cp /etc/ssl/certs/opcua_ca.crt /etc/ssl/opcua/certs/ca.crt");
+    exe_shell_cmd("sudo -n cp /etc/ssl/certs/opcua_ca.key /etc/ssl/opcua/certs/ca.key");
+    exe_shell_cmd("sudo -n cp /etc/ssl/certs/opcua_ca_cert.der /etc/ssl/opcua/certs/ca_cert.der");
     
     // Copy existing server key to OPCUA directory
-    dbg_printf("Copying server key...\n");
-    dbg_printf("  sudo -n cp /etc/ssl/certs/server.key /etc/ssl/opcua/certs/server.key\n");
     exe_shell_cmd("sudo -n cp /etc/ssl/certs/server.key /etc/ssl/opcua/certs/server.key");
-    dbg_printf("  server.key copied\n");
-    
-    // Verify server.key was copied
-    if (access("/etc/ssl/opcua/certs/server.key", F_OK) == 0) {
-        dbg_printf("  Verified: server.key exists at destination\n");
-    } else {
-        dbg_printf("  ERROR: server.key NOT found at destination!\n");
-    }
     
     // Create OpenSSL config file for OPCUA with SAN and URI
     dbg_printf("Creating OpenSSL config file: /etc/ssl/opcua/opcua-server.cnf\n");
@@ -4028,8 +4005,9 @@ void generate_opcua_certificates(MYSQL *mysql) {
         config_file << "emailAddress = admin@fiberoptic.com\n\n";
         
         config_file << "[v3_req]\n";
+        config_file << "basicConstraints = critical,CA:FALSE\n";
         config_file << "keyUsage = digitalSignature, keyEncipherment\n";
-        config_file << "extendedKeyUsage = serverAuth, clientAuth\n";
+        config_file << "extendedKeyUsage = serverAuth\n";
         config_file << "subjectAltName = @alt_names\n\n";
         
         config_file << "[alt_names]\n";
@@ -4084,19 +4062,9 @@ void generate_opcua_certificates(MYSQL *mysql) {
              "-key /etc/ssl/opcua/certs/server.key "
              "-out /etc/ssl/opcua/certs/opcua-server.csr "
              "-config /etc/ssl/opcua/opcua-server.cnf");
-    dbg_printf("  cmd: %s\n", cmd);
     exe_shell_cmd(cmd);
-    dbg_printf("  CSR generated\n");
-    
-    // Verify CSR was created
-    if (access("/etc/ssl/opcua/certs/opcua-server.csr", F_OK) == 0) {
-        dbg_printf("  Verified: opcua-server.csr exists\n");
-    } else {
-        dbg_printf("  ERROR: opcua-server.csr NOT found!\n");
-    }
     
     // Generate OPCUA server certificate signed by CA (same as broker approach)
-    dbg_printf("Generating certificate signed by CA...\n");
     snprintf(cmd, sizeof(cmd), 
              "sudo -n /usr/bin/openssl x509 -req -days 36500 -sha256 "
              "-CA /etc/ssl/opcua/certs/ca.crt "
@@ -4106,27 +4074,14 @@ void generate_opcua_certificates(MYSQL *mysql) {
              "-in /etc/ssl/opcua/certs/opcua-server.csr "
              "-out /etc/ssl/opcua/certs/opcua-server.crt "
              "-extensions v3_req -extfile /etc/ssl/opcua/opcua-server.cnf");
-    dbg_printf("  cmd: %s\n", cmd);
     exe_shell_cmd(cmd);
-    dbg_printf("  Certificate generated\n");
-    
-    // Verify certificate was created
-    if (access("/etc/ssl/opcua/certs/opcua-server.crt", F_OK) == 0) {
-        dbg_printf("  Verified: opcua-server.crt exists\n");
-    } else {
-        dbg_printf("  ERROR: opcua-server.crt NOT found!\n");
-    }
     
     // Convert to DER format (required by OPCUA) - same as broker pattern
-    dbg_printf("Converting certificate to DER format...\n");
     exe_shell_cmd("sudo -n /usr/bin/openssl x509 -in /etc/ssl/opcua/certs/opcua-server.crt "
                   "-outform DER -out /etc/ssl/opcua/certs/server_cert.der");
-    dbg_printf("  server_cert.der created\n");
     
-    dbg_printf("Converting private key to DER format...\n");
     exe_shell_cmd("sudo -n /usr/bin/openssl rsa -in /etc/ssl/opcua/certs/server.key "
                   "-outform DER -out /etc/ssl/opcua/certs/server_key.der");
-    dbg_printf("  server_key.der created\n");
     
     // Set proper permissions
     dbg_printf("Setting file permissions...\n");
@@ -4497,7 +4452,7 @@ void config_upload_certs(void)
     
     // Check if any PEM files exist
     int has_server_pem = 0, has_client_pem = 0, has_ca_pem = 0;
-    int has_server_cert_der = 0, has_server_key_der = 0; 
+    int has_ca_cert_der =0, has_server_cert_der = 0, has_server_key_der = 0; 
     
     char check_cmd[256];
     
@@ -4511,6 +4466,9 @@ void config_upload_certs(void)
     has_ca_pem = (system(check_cmd) == 0);
     
     // Check for OPCUA DER files
+    snprintf(check_cmd, sizeof(check_cmd), "test -f /var/www/upload/ca_cert.der");
+    has_ca_cert_der = (system(check_cmd) == 0);
+    
     snprintf(check_cmd, sizeof(check_cmd), "test -f /var/www/upload/server_cert.der");
     has_server_cert_der = (system(check_cmd) == 0);
     
@@ -4691,6 +4649,12 @@ void config_upload_certs(void)
     if (opcua1 == 1) {
         // Create OPCUA directory if it doesn't exist
         exe_shell_cmd("mkdir -p /etc/ssl/opcua/certs/");
+        
+        // Check and copy server_key.der
+        if (has_ca_cert_der) {
+            exe_shell_cmd("cp /var/www/upload/ca_cert.der /etc/ssl/opcua/certs/ca_cert.der 2>/dev/null");
+            exe_shell_cmd("rm -f /var/www/upload/ca_cert.der 2>/dev/null");
+        } 
         
         // Check and copy server_cert.der
         if (has_server_cert_der) {
@@ -5046,6 +5010,7 @@ void thread_mysql_monitor(void) {
     int        port1_cur_state = 1;
     
     exe_shell_cmd("rm -rf /usr/local/update/*");
+    exe_shell_cmd("rm -rf /var/www/upload/*");
 
     config_network_eth0(0);
     config_network_eth1(0);

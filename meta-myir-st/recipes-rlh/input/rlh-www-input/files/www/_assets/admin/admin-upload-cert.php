@@ -31,7 +31,10 @@ function ensureDirectoryExists($directory) {
 // Allowed filenames for existing services (including DDS files)
 $allowedFilenames = [
     // Existing services
-    'ca.key', 'ca.crt', 'ca.pem', 'server.key', 'server.crt', 'server.pem', 'client.crt', 'client.key', 'client.pem','server_cert.der', 'server_key.der',
+    'ca.key', 'ca.crt', 'ca.pem', 
+    'server.key', 'server.crt', 'server.pem', 
+    'client.crt', 'client.key', 'client.pem',
+    'ca_cert.der','server_cert.der', 'server_key.der',
 
     // ===============================
     // DDS (OpenDDS Security)

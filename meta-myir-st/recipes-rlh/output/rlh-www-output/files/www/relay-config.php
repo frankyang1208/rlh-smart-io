@@ -77,6 +77,8 @@ if ($mapping_protocol == 1) {
     $mapping_protocol_str = 'mqtt';
 } else if ($mapping_protocol == 3) {
     $mapping_protocol_str = 'dds';
+} else if ($mapping_protocol == 4) {
+    $mapping_protocol_str = 'opcua';
 } else {
     $mapping_protocol_str = 'tcp'; // default
 }
@@ -566,6 +568,7 @@ $checked8 = ($enable_off == 1) ? 'checked="checked"' : '';
                                                 <option value="tcp" <?= ($mapping_protocol_str == 'tcp') ? 'selected' : '' ?>>TCP/TLS (Secure)</option>
                                                 <option value="mqtt" <?= ($mapping_protocol_str == 'mqtt') ? 'selected' : '' ?>>MQTT</option>
                                                 <option value="dds" <?= ($mapping_protocol_str == 'dds') ? 'selected' : '' ?>>DDS (Data Distribution Service)</option>
+                                                <option value="opcua" <?= ($mapping_protocol_str == 'opcua') ? 'selected' : '' ?>>OPC UA</option>
                                             </select>
                                         </div>
                                     </div>
@@ -583,40 +586,55 @@ $checked8 = ($enable_off == 1) ? 'checked="checked"' : '';
                                             <div id="msg_protocol_dds" class="protocol-message" style="display: none; max-width: 400px;">
                                                 🚀 DDS (Data Distribution Service) selected. <a href="dds-config.php" target="_blank">Click here for Configuration →</a>
                                             </div>
+                                            <div id="msg_protocol_opcua" class="protocol-message" style="display: none; max-width: 400px;">
+                                                🚀 OPC UA selected. <a href="opcua-configuration.php" target="_blank">Click here for Configuration →</a>
+                                            </div>
                                         </div>
                                     </div>    
                                     
-                                    <div class="form-group row" id="input_device_field_container">
-                                        <label class="col-sm-2 col-form-label" id="input_device_label">Input Device IP Address:</label>
-                                        <div class="col-sm-10">
-                                            <input type="text" class="form-control" id="input_device_value" name="input_device_ip" value="<?= htmlspecialchars($input_device_ip) ?>">
-                                            <div class="small-help" id="input_device_help">Enter the IP address of the target input device. Leave blank or set to 0.0.0.0 to match any device.</div>
+                                    <!-- Mapping extra fields: IP and port -->
+                                    <div id="mapping_extra_fields">
+                                        <div class="form-group row" id="input_device_field_container">
+                                            <label class="col-sm-2 col-form-label" id="input_device_label">Input Device IP Address:</label>
+                                            <div class="col-sm-10">
+                                                <input type="text" class="form-control" id="input_device_value" name="input_device_ip" value="<?= htmlspecialchars($input_device_ip) ?>">
+                                                <div class="small-help" id="input_device_help">Enter the IP address of the target input device. Leave blank or set to 0.0.0.0 to match any device.</div>
+                                            </div>
                                         </div>
-                                    </div>
-                                    <div class="form-group row">
-                                        <label class="col-sm-2 col-form-label">Map to Input Device Port:</label>
-                                        <div class="col-sm-10">
-                                            <select name="selected_input_advanced" class="form-control default_select">
-                                                <?php
-                                                for ($i = 0; $i <= 11; $i++) {
-                                                    $display_num = $i + 1;
-                                                    $selected = ($selected_input == $i) ? 'selected' : '';
-                                                    echo "<option value=\"$i\" $selected>Input $display_num</option>";
-                                                }
-                                                ?>
-                                            </select>
-                                            <div class="small-help">Each relay port maps to exactly one IP device input port (1:1)</div>
-                                        </div>
-                                    </div>
-                                    <div class="form-group row">
-                                        <div class="col-sm-2"></div>
-                                        <div class="col-sm-10">
-                                            <div class="form-check">
-                                                <input class="form-check-input" type="checkbox" id="retainStateAdvanced" name="relay_retain_advanced" <?= $checked4 ?>>
-                                                <label class="form-check-label">Retain Relay State on Disconnect</label>
+                                        <div class="form-group row" id="map_input_port_row">
+                                            <label class="col-sm-2 col-form-label">Map to Input Device Port:</label>
+                                            <div class="col-sm-10">
+                                                <select name="selected_input_advanced" class="form-control default_select">
+                                                    <?php
+                                                    for ($i = 0; $i <= 11; $i++) {
+                                                        $display_num = $i + 1;
+                                                        $selected = ($selected_input == $i) ? 'selected' : '';
+                                                        echo "<option value=\"$i\" $selected>Input $display_num</option>";
+                                                    }
+                                                    ?>
+                                                </select>
+                                                <div class="small-help">Each relay port maps to exactly one IP device input port (1:1)</div>
                                             </div>
                                         </div>
                                     </div>
+                                    <!-- Mapping extra fields: IP and port -->
+                                    
+                                    <!-- Retain checkbox – separate container -->
+                                    <div id="retain_container">
+                                        <div class="form-group row">
+                                            <div class="col-sm-2"></div>
+                                            <div class="col-sm-10">
+                                                <div class="form-check">
+                                                    <input class="form-check-input" type="checkbox" id="retainStateAdvanced" name="relay_retain_advanced" <?= $checked4 ?>>
+                                                    <label class="form-check-label">Retain Relay State on Disconnect</label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    
+                                    <!-- retain checkbox – separate container -->
+                                    
                                     <hr>
                                 </div>
                             </div>
@@ -683,12 +701,14 @@ $checked8 = ($enable_off == 1) ? 'checked="checked"' : '';
         const msgProtocolTcp = document.getElementById('msg_protocol_tcp');
         const msgProtocolMqtt = document.getElementById('msg_protocol_mqtt');
         const msgProtocolDds = document.getElementById('msg_protocol_dds');
+        const msgProtocolOpcua = document.getElementById('msg_protocol_opcua');
         
         // Input device field elements for dynamic label change
         const inputDeviceLabel = document.getElementById('input_device_label');
         const inputDeviceHelp = document.getElementById('input_device_help');
         const inputDeviceValue = document.getElementById('input_device_value');
         const inputDeviceContainer = document.getElementById('input_device_field_container');
+        const extraFieldsWrapper = document.getElementById('mapping_extra_fields');
         
         const allMessages = [msgControl0, msgControl1, msgControl2, msgControl3, msgControl4, msgControl5, msgControl6, msgControl7, msgControl8];
         
@@ -726,22 +746,36 @@ $checked8 = ($enable_off == 1) ? 'checked="checked"' : '';
             if (msgProtocolTcp) msgProtocolTcp.style.display = 'none';
             if (msgProtocolMqtt) msgProtocolMqtt.style.display = 'none';
             if (msgProtocolDds) msgProtocolDds.style.display = 'none';
+            if (msgProtocolOpcua) msgProtocolOpcua.style.display = 'none';
         }
         
         function updateInputDeviceField() {
-            if (protocolSelect && inputDeviceLabel && inputDeviceHelp && inputDeviceValue && inputDeviceContainer) {
+            if (protocolSelect && inputDeviceLabel && inputDeviceHelp && inputDeviceValue) {
                 const selectedValue = protocolSelect.value;
+                const extraFields = document.getElementById('mapping_extra_fields');
+                const retainContainer = document.getElementById('retain_container');
+                const inputDeviceRow = document.getElementById('input_device_field_container');
+                const mapPortRow = document.getElementById('map_input_port_row');
                 
-                inputDeviceContainer.style.display = 'flex';
-                
-                if (selectedValue === 'dds') {
-                    inputDeviceLabel.textContent = 'Input Participant Name:';
-                    inputDeviceHelp.textContent = 'Enter the DDS participant name of the target input device. Leave blank to match any device.';
-                    inputDeviceValue.placeholder = 'Enter participant name (e.g., InputParticipant1)';
+                if (selectedValue === 'opcua') {
+                    // Hide IP/port fields, show retain checkbox
+                    if (extraFields) extraFields.style.display = 'none';
+                    if (retainContainer) retainContainer.style.display = 'block';
                 } else {
-                    inputDeviceLabel.textContent = 'Input Device IP Address:';
-                    inputDeviceHelp.textContent = 'Enter the IP address of the target input device. Leave blank or set to 0.0.0.0 to match any device.';
-                    inputDeviceValue.placeholder = '';
+                    // Show IP/port fields, hide retain checkbox
+                    if (extraFields) extraFields.style.display = 'block';
+                    if (retainContainer) retainContainer.style.display = 'block';
+                    
+                    // Update labels for DDS vs others
+                    if (selectedValue === 'dds') {
+                        inputDeviceLabel.textContent = 'Input Participant Name:';
+                        inputDeviceHelp.textContent = 'Enter the DDS participant name of the target input device. Leave blank to match any device.';
+                        inputDeviceValue.placeholder = 'Enter participant name (e.g., InputParticipant1)';
+                    } else {
+                        inputDeviceLabel.textContent = 'Input Device IP Address:';
+                        inputDeviceHelp.textContent = 'Enter the IP address of the target input device. Leave blank or set to 0.0.0.0 to match any device.';
+                        inputDeviceValue.placeholder = '';
+                    }
                 }
             }
         }
@@ -757,6 +791,8 @@ $checked8 = ($enable_off == 1) ? 'checked="checked"' : '';
                     msgProtocolMqtt.style.display = 'block';
                 } else if (selectedValue === 'dds' && msgProtocolDds) {
                     msgProtocolDds.style.display = 'block';
+                } else if (selectedValue === 'opcua' && msgProtocolOpcua) {
+                    msgProtocolOpcua.style.display = 'block';
                 }
                 updateInputDeviceField();
             }
@@ -887,3 +923,4 @@ $con->close();
 ?>
 
 <?php require '_assets/includes/foot-include.php'; ?>
+

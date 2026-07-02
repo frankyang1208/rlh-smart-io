@@ -39,7 +39,7 @@ if (!isset($headers['Authorization']) || $headers['Authorization'] !== "Bearer $
 // Get request path and method
 $method = $_SERVER['REQUEST_METHOD'];
 
-// Handle help request
+// Handle help request via query parameter
 if (isset($_GET['help'])) {
     showHelp();
     exit();
@@ -50,6 +50,15 @@ $path = trim($requestUri, '/');
 
 // RESTful routing for analog outputs
 switch (true) {
+    case $path === 'help':
+        // NEW: Explicit /help endpoint
+        if ($method === 'GET') {
+            showHelp();
+        } else {
+            http_response_code(405);
+            echo json_encode(["error" => "Method not allowed. Use GET."]);
+        }
+        break;
     case $path === 'analogoutput':
         handleAnalogOutput($method);
         break;
@@ -70,15 +79,19 @@ switch (true) {
         break;
     default:
         http_response_code(404);
-        echo json_encode(["error" => "Endpoint not found", "available_endpoints" => [
-            "GET /",
-            "GET /analogoutput",
-            "GET /analogoutput/{id}",
-            "PUT /analogoutput/{id}",
-            "POST /analogoutput",
-            "GET /status",
-            "GET /?help"
-        ]]);
+        echo json_encode([
+            "error" => "Endpoint not found",
+            "available_endpoints" => [
+                "GET /",
+                "GET /help",
+                "GET /analogoutput",
+                "GET /analogoutput/{id}",
+                "PUT /analogoutput/{id}",
+                "POST /analogoutput",
+                "GET /status",
+                "GET /?help"
+            ]
+        ]);
         break;
 }
 
@@ -313,6 +326,7 @@ function showHelp() {
         "description" => "API for controlling analog outputs (4-20mA or 0-10V)",
         "endpoints" => [
             "GET  /" => "This help message",
+            "GET  /help" => "This help message (same as /)",
             "GET  /analogoutput" => "Get all analog outputs status (1-4)",
             "GET  /analogoutput/{id}" => "Get specific analog output status (1-4)",
             "PUT  /analogoutput/{id}" => "Set specific analog output value (1-4)",
@@ -322,6 +336,7 @@ function showHelp() {
         "authentication" => "Bearer token in Authorization header",
         "examples" => [
             "Get help" => "curl -H 'Authorization: Bearer your-token' '$baseUrl/?help'",
+            "Get help (explicit)" => "curl -H 'Authorization: Bearer your-token' '$baseUrl/help'",
             "Get all analog outputs" => "curl -H 'Authorization: Bearer your-token' '$baseUrl/analogoutput'",
             "Get specific analog output" => "curl -H 'Authorization: Bearer your-token' '$baseUrl/analogoutput/1'",
             "Set analog output value" => "curl -X PUT -H 'Authorization: Bearer your-token' -H 'Content-Type: application/json' -d '{\"value\":12.5}' '$baseUrl/analogoutput/1'",

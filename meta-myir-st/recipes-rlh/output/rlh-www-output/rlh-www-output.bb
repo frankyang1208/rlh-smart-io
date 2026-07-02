@@ -25,6 +25,9 @@ SRC_URI = " \
        file://client.key \
        file://ca.crt \
        file://ca.key \
+       file://opcua_ca.crt \
+       file://opcua_ca.key \
+       file://opcua_ca_cert.der \
        file://www \
        file://supplicant \
        file://php.ini \
@@ -56,6 +59,11 @@ do_install (){
         install -m 0644 ${S}/client.key ${D}/etc/ssl/certs/
         install -m 0644 ${S}/ca.crt ${D}/etc/ssl/certs/
         install -m 0644 ${S}/ca.key ${D}/etc/ssl/certs/
+        
+        install -m 0644 ${S}/opcua_ca.crt ${D}/etc/ssl/certs/
+        install -m 0644 ${S}/opcua_ca.key ${D}/etc/ssl/certs/
+        install -m 0644 ${S}/opcua_ca_cert.der ${D}/etc/ssl/certs/
+        
         
         install -d ${D}/etc
         install -m 0644 ${S}/php-fpm.conf ${D}/etc/

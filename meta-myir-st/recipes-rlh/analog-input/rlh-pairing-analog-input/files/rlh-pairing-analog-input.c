@@ -898,21 +898,21 @@ bool build_analog_buffer_strip(char* buffer)
     buffer[TOTAL_SIZE - 1] = 0x1C;
     
 #ifdef DEBUG
-    std::cout << "[DEBUG] Built Analog Buffer:\n";
-    std::cout << "Start: 0x" << std::hex << std::uppercase << (unsigned int)(uint8_t)buffer[0] << "\n";
-    std::cout << "Device Type: 0x" << (unsigned int)(uint8_t)buffer[1] << "\n";
+    //std::cout << "[DEBUG] Built Analog Buffer:\n";
+    //std::cout << "Start: 0x" << std::hex << std::uppercase << (unsigned int)(uint8_t)buffer[0] << "\n";
+    //std::cout << "Device Type: 0x" << (unsigned int)(uint8_t)buffer[1] << "\n";
     
-    for (int i = 0; i < TOTAL_GROUPS; ++i) {
-        const char* ptr = buffer + 2 + (i * GROUP_DATA_SIZE);
-        uint8_t pair_flag = (uint8_t)ptr[0];
-        std::string value_str(ptr + 1, ptr + 7);
-    
-        std::cout << "Group " << i << ": "
-                  << (pair_flag ? "Paired" : "Not Paired")
-                  << ", Value: " << value_str << "\n";
-    }
-    
-    std::cout << "End: 0x" << (unsigned int)(uint8_t)buffer[TOTAL_SIZE - 1] << "\n\n";
+    // for (int i = 0; i < TOTAL_GROUPS; ++i) {
+    //     const char* ptr = buffer + 2 + (i * GROUP_DATA_SIZE);
+    //     uint8_t pair_flag = (uint8_t)ptr[0];
+    //     std::string value_str(ptr + 1, ptr + 7);
+    // 
+    //     std::cout << "Group " << i << ": "
+    //               << (pair_flag ? "Paired" : "Not Paired")
+    //               << ", Value: " << value_str << "\n";
+    // }
+    // 
+    // std::cout << "End: 0x" << (unsigned int)(uint8_t)buffer[TOTAL_SIZE - 1] << "\n\n";
 #endif
     
     return true;
@@ -975,7 +975,7 @@ void scan_and_update_speeds(void)
         const char *ifname = interfaces[i];
         int id = ids[i];
 
-        dbg_printf("[DEBUG] Scanning interface: %s (DB id=%d)\n", ifname, id);
+        // dbg_printf("[DEBUG] Scanning interface: %s (DB id=%d)\n", ifname, id);
 
         int sock = socket(AF_INET, SOCK_DGRAM, 0);
         if (sock < 0) {
@@ -1036,7 +1036,7 @@ void scan_and_update_speeds(void)
             //dbg_printf("[DEBUG] No change in speed for %s, DB not updated\n", ifname);
         }
 
-        dbg_printf("--------------------------------------------------\n");
+        //dbg_printf("--------------------------------------------------\n");
     }
     mysql_close(&mysql);
     return;
@@ -1264,7 +1264,7 @@ void receive_data(int serial_port_fd) {
                     buf.push_back(byte);
                     receiving = true;
 #ifdef DEBUG
-                    std::cout << "Start byte received, begin new frame" << std::endl;
+                   // std::cout << "Start byte received, begin new frame" << std::endl;
 #endif
                 }
             } else {
@@ -1275,10 +1275,10 @@ void receive_data(int serial_port_fd) {
 
                 if (buf.size() == FRAME_SIZE && byte == END_BYTE) {
 #ifdef DEBUG
-                    std::cout << "Complete frame received: ";
-                    for (auto b : buf)
-                        std::cout << std::hex << std::setw(2) << std::setfill('0') << int(b) << " ";
-                    std::cout << std::dec << std::endl;
+                    // std::cout << "Complete frame received: ";
+                    // for (auto b : buf)
+                    //     std::cout << std::hex << std::setw(2) << std::setfill('0') << int(b) << " ";
+                    // std::cout << std::dec << std::endl;
 #endif
                     uint16_t data[4];
                     std::string sql_query[4];
@@ -1286,7 +1286,7 @@ void receive_data(int serial_port_fd) {
                     bool need_db = false;
                     
                     if (parse_message(buf, data[0], data[1], data[2], data[3])) {
-                        dbg_printf("data[0] = %x,  data[1] = %x, data[2] = %x, data[3] = %x\n", data[0], data[1], data[2], data[3]);
+                        // dbg_printf("data[0] = %x,  data[1] = %x, data[2] = %x, data[3] = %x\n", data[0], data[1], data[2], data[3]);
                         time_t now = time(nullptr);
                         bool force_db_save = (last_db_save_time == 0) || (difftime(now, last_db_save_time) >= DB_SAVE_INTERVAL_SEC);
 
@@ -1321,7 +1321,7 @@ void receive_data(int serial_port_fd) {
                         }
                         
                         if (need_db) {
-                            dbg_printf("value[0] = %f,  value[1] = %f, value[2] = %f, value[3] = %f\n", value[0], value[1], value[2], value[3]);
+                            //dbg_printf("value[0] = %f,  value[1] = %f, value[2] = %f, value[3] = %f\n", value[0], value[1], value[2], value[3]);
                             std::vector<uint8_t> formatted = format_values_as_fixed_vector(value);
                             
                             fpgaToDacQueue.push(formatted);
@@ -1987,11 +1987,11 @@ void sendout_analog_input_by_tcp(void)
                             last_rx_activity_time = now_ms;
                         }
                         #ifdef DEBUG  
-                        for (i=0;i<wlen;i++) 
-                        {
-                            dbg_printf("%x ", tbuffer[i]);
-                        }
-                        dbg_printf("\n");
+                        // for (i=0;i<wlen;i++) 
+                        // {
+                        //     dbg_printf("%x ", tbuffer[i]);
+                        // }
+                        // dbg_printf("\n");
                         #endif 
                         tcpstate = SM_CHECK_UPDATED;
                        // break;    

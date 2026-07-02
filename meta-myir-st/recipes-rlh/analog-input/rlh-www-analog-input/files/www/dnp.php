@@ -215,8 +215,13 @@ else {
                         <label class="col-sm-2 col-form-label">Features Covered:</label>
 		                <div class="col-sm-10">
                             <ul>
-                              <li><strong>Static Variation:</strong> Group 30, Variation 6 – 32-bit Floating Point</li>
-                              <li><strong>Event Variation:</strong> Group 32, Variation 7 – 32-bit Floating Point with Timestamp</li>
+                                <li><strong>Static Variation:</strong> Group 30, Variation 1 - 32-bit Integer with Flag</li>
+                                <li><strong>Static Variation:</strong> Group 30, Variation 2 - 16-bit Integer with Flag</li>
+                                <li><strong>Static Variation:</strong> Group 30, Variation 3 - 32-bit Integer without Flag</li>
+                                <li><strong>Static Variation:</strong> Group 30, Variation 4 - 16-bit Integer without Flag</li>
+                                <li><strong>Static Variation:</strong> Group 30, Variation 5 - 32-bit Floating Point with Flag</li>
+                                <li><strong>Static Variation:</strong> Group 30, Variation 6 - 64-bit Floating Point with Flag</li> 
+                                <li><strong>Event Variation:</strong> Group 32, Variation 7 – 32-bit Floating Point with Timestamp</li>
                             </ul>
 		                </div>
 		            </div>

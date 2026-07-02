@@ -23,9 +23,10 @@ if ( isset($_POST['submit']) ) { // *** name of input or input group
     $name = addcslashes($_POST['name'], "'"); // *** this is the custom value input
     $description = addcslashes($_POST['description'], "'"); // *** this is the custom value input
     
-    // Handle thresholds
-    $threshold_low = !empty($_POST['threshold_low']) ? intval($_POST['threshold_low']) : ($device_type == 0 ? 4 : 0);
-    $threshold_high = !empty($_POST['threshold_high']) ? intval($_POST['threshold_high']) : ($device_type == 0 ? 20 : 10);
+    // Handle thresholds as floats
+    $threshold_low = !empty($_POST['threshold_low']) ? floatval($_POST['threshold_low']) : ($device_type == 0 ? 4.0 : 0.0);
+    $threshold_high = !empty($_POST['threshold_high']) ? floatval($_POST['threshold_high']) : ($device_type == 0 ? 20.0 : 10.0);
+    
     $threshold_start = !empty($_POST['threshold_start']) ? $_POST['threshold_start'] : null;
     $threshold_end = !empty($_POST['threshold_end']) ? $_POST['threshold_end'] : null;
     
@@ -50,7 +51,7 @@ if ( isset($_POST['submit']) ) { // *** name of input or input group
                 WHERE id = 4";
                 
     if ($stmt = mysqli_prepare($con, $sql)) {
-        mysqli_stmt_bind_param($stmt, 'ssiiiiisss', $name, $description, $pair, $email, $trap, $threshold_low, $threshold_high, $threshold_start, $threshold_end, $calibration);
+        mysqli_stmt_bind_param($stmt, 'ssiiiddsss', $name, $description, $pair, $email, $trap, $threshold_low, $threshold_high, $threshold_start, $threshold_end, $calibration);
         
         if (mysqli_stmt_execute($stmt)) {
             $_SESSION['success_message_input_4'] = 'You successfully updated Analog Input 4.';

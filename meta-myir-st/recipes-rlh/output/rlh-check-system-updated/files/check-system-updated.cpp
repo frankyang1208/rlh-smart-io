@@ -3930,6 +3930,266 @@ void config_mac_address(void)
     mysql_close(&mysql);  //close mysql connection
 }
 
+// Helper to get the Application URI from opcua_config
+void get_opcua_application_uri(MYSQL *mysql, char *uri, size_t uri_size) {
+    const char *default_uri = "urn:opcua:server";
+    char query[256];
+    snprintf(query, sizeof(query), "SELECT client_url FROM opcua_config WHERE id = 1");
+    
+    if (mysql_query(mysql, query) != 0) {
+        dbg_printf("Failed to query server_url: %s\n", mysql_error(mysql));
+        strncpy(uri, default_uri, uri_size - 1);
+        uri[uri_size - 1] = '\0';
+        return;
+    }
+    
+    MYSQL_RES *res = mysql_store_result(mysql);
+    if (res == NULL) {
+        dbg_printf("No result for server_url\n");
+        strncpy(uri, default_uri, uri_size - 1);
+        uri[uri_size - 1] = '\0';
+        return;
+    }
+    
+    MYSQL_ROW row = mysql_fetch_row(res);
+    if (row && row[0] != NULL && strlen(row[0]) > 0) {
+        strncpy(uri, row[0], uri_size - 1);
+        uri[uri_size - 1] = '\0';
+        dbg_printf("Application URI from database: %s\n", uri);
+    } else {
+        strncpy(uri, default_uri, uri_size - 1);
+        uri[uri_size - 1] = '\0';
+        dbg_printf("Using default Application URI: %s\n", uri);
+    }
+    mysql_free_result(res);
+}
+
+// Function to get hostname from database
+void get_hostname_from_db(MYSQL *mysql, char *hostname, size_t size) {
+    MYSQL_RES *res;
+    MYSQL_ROW row;
+    
+    // Initialize with default
+    strncpy(hostname, "CLIENT", size - 1);
+    hostname[size - 1] = '\0';
+    
+    if (mysql_query(mysql, "SELECT name FROM device_hosts;") != 0) {
+        fprintf(stderr, "fail to query device_hosts!\n");
+        return;
+    }
+    
+    res = mysql_store_result(mysql);
+    if (res == NULL) {
+        return;
+    }
+    
+    row = mysql_fetch_row(res);
+    if (row != NULL && row[0] != NULL) {
+        strncpy(hostname, row[0], size - 1);
+        hostname[size - 1] = '\0';
+    }
+    
+    mysql_free_result(res);
+}
+
+/**
+ * Generate OPC UA client certificates.
+ *
+ * This function copies the existing client certificate and private key from
+ * /etc/ssl/certs/ (client.crt and client.key) to the OPC UA directory, then:
+ *   - Creates a new CSR using the client key.
+ *   - Signs the CSR with the CA (ca.crt / ca.key) to produce a signed client certificate.
+ *   - Converts both the certificate and key to DER format.
+ *   - Also converts the CA certificate to DER (ca_cert.der) for the client trust store.
+ *
+ * The resulting DER files (client_cert.der, client_key.der, ca_cert.der) are placed
+ * in /etc/ssl/opcua/certs/ and are ready for use by the OPC UA client.
+ *
+ * The Subject Alternative Name (SAN) is populated with:
+ *   - DNS: localhost, GatewayClient, and the hostname from device_hosts.
+ *   - URI: the client application URI (client_url from opcua_config).
+ *   - IP: 127.0.0.1 (as a fallback).
+ *
+ * This ensures the certificate matches the client's identity and can be used
+ * with security policies (Sign, SignAndEncrypt).
+ */
+void generate_opcua_client_certificates(MYSQL *mysql) {
+    char cmd[2048] = {0};
+    char hostname[256] = {0};
+    char app_uri[256] = {0};
+    
+    dbg_printf("=== Starting OPCUA Client Certificate Generation ===\n");
+    
+    // Retrieve hostname and client application URI from the database
+    get_hostname_from_db(mysql, hostname, sizeof(hostname));
+    dbg_printf("Hostname: '%s'\n", hostname);
+    
+    get_opcua_application_uri(mysql, app_uri, sizeof(app_uri));  // reads client_url
+    dbg_printf("Client Application URI: '%s'\n", app_uri);
+    
+    // 1. Create the OPC UA certificate directory
+    exe_shell_cmd("sudo -n mkdir -p /etc/ssl/opcua/certs/");
+    
+    // 2. Copy the CA certificate and key (PEM) into the OPC UA directory
+    exe_shell_cmd("sudo -n cp /etc/ssl/certs/opcua_ca.crt /etc/ssl/opcua/certs/ca.crt");
+    exe_shell_cmd("sudo -n cp /etc/ssl/certs/opcua_ca.key /etc/ssl/opcua/certs/ca.key");
+    exe_shell_cmd("sudo -n cp /etc/ssl/certs/opcua_ca_cert.der /etc/ssl/opcua/certs/ca_cert.der");
+    
+     // 3. Generate a new client private key (2048-bit RSA)
+    exe_shell_cmd("sudo -n /usr/bin/openssl genrsa -out /etc/ssl/opcua/certs/client.key 2048");
+    
+    
+    // 4. Create OpenSSL config file for client CSR with SAN and URI
+    dbg_printf("Creating OpenSSL config file: /etc/ssl/opcua/opcua-client.cnf\n");
+    std::ofstream config_file;
+    config_file.open("/etc/ssl/opcua/opcua-client.cnf");
+    if (config_file.is_open()) {
+        config_file << "[req]\n";
+        config_file << "distinguished_name = req_distinguished_name\n";
+        config_file << "req_extensions = v3_req\n";
+        config_file << "prompt = no\n\n";
+        
+        config_file << "[req_distinguished_name]\n";
+        config_file << "C = US\n";
+        config_file << "ST = CA\n";
+        config_file << "L = ORANGE\n";
+        config_file << "O = RLH\n";
+        config_file << "OU = ENGINEERING\n";
+        config_file << "CN = GatewayClient\n";
+        config_file << "emailAddress = admin@fiberoptic.com\n\n";
+        
+        config_file << "[v3_req]\n";
+        config_file << "basicConstraints = critical,CA:FALSE\n";
+        config_file << "keyUsage = digitalSignature, keyEncipherment\n";
+        config_file << "extendedKeyUsage = clientAuth\n"; // clientAuth is primary
+        config_file << "subjectAltName = @alt_names\n\n";
+        
+        config_file << "[alt_names]\n";
+        
+        // DNS entries
+        int dns_index = 1;
+        config_file << "DNS." << dns_index++ << " = localhost\n";
+        config_file << "DNS." << dns_index++ << " = GatewayClient\n";
+        if (strlen(hostname) > 0) {
+            config_file << "DNS." << dns_index++ << " = " << hostname << "\n";
+        }
+        
+        // URI – must match the client application URI
+        config_file << "URI.1 = " << app_uri << "\n";
+        dbg_printf("  Added URI.1 = %s\n", app_uri);
+        
+        // IP – add a fallback (or you can add the client's actual IP if known)
+        config_file << "IP.1 = 127.0.0.1\n";
+        // Optionally, you could add the primary IP of the client machine if available.
+        
+        config_file.close();
+        dbg_printf("  Config file closed\n");
+    } else {
+        dbg_printf("  ERROR: Failed to open config file!\n");
+        return;
+    }
+    
+    // 5. Generate a new CSR using the client key and the config file
+    dbg_printf("Generating client CSR...\n");
+    snprintf(cmd, sizeof(cmd), 
+             "sudo -n /usr/bin/openssl req -new -sha256 "
+             "-key /etc/ssl/opcua/certs/client.key "
+             "-out /etc/ssl/opcua/certs/client.csr "
+             "-config /etc/ssl/opcua/opcua-client.cnf");
+    dbg_printf("  cmd: %s\n", cmd);
+    exe_shell_cmd(cmd);
+    dbg_printf("  client.csr generated\n");
+    
+    // 6. Sign the CSR with the CA to produce the final client certificate
+    dbg_printf("Generating client certificate signed by CA...\n");
+    snprintf(cmd, sizeof(cmd), 
+             "sudo -n /usr/bin/openssl x509 -req -days 36500 -sha256 "
+             "-CA /etc/ssl/opcua/certs/ca.crt "
+             "-CAkey /etc/ssl/opcua/certs/ca.key "
+             "-CAserial /etc/ssl/opcua/certs/ca.srl "
+             "-CAcreateserial "
+             "-in /etc/ssl/opcua/certs/client.csr "
+             "-out /etc/ssl/opcua/certs/client.crt "
+             "-extensions v3_req -extfile /etc/ssl/opcua/opcua-client.cnf");
+    exe_shell_cmd(cmd);
+    
+    // 7. Convert the signed certificate and private key to DER format (required by OPC UA)
+    exe_shell_cmd("sudo -n /usr/bin/openssl x509 -in /etc/ssl/opcua/certs/client.crt "
+                  "-outform DER -out /etc/ssl/opcua/certs/client_cert.der");
+    
+    exe_shell_cmd("sudo -n /usr/bin/openssl rsa -in /etc/ssl/opcua/certs/client.key "
+                  "-outform DER -out /etc/ssl/opcua/certs/client_key.der");
+    
+    // 8. Set secure permissions
+    exe_shell_cmd("sudo -n chmod 644 /etc/ssl/opcua/certs/client.crt 2>/dev/null");
+    exe_shell_cmd("sudo -n chmod 600 /etc/ssl/opcua/certs/client.key 2>/dev/null");
+    exe_shell_cmd("sudo -n chmod 644 /etc/ssl/opcua/certs/client_cert.der 2>/dev/null");
+    exe_shell_cmd("sudo -n chmod 600 /etc/ssl/opcua/certs/client_key.der 2>/dev/null");
+    exe_shell_cmd("sudo -n chmod 644 /etc/ssl/opcua/certs/ca_cert.der 2>/dev/null");
+    
+    // 9. Verify that all required DER files exist
+    dbg_printf("Verifying DER files...\n");
+    bool client_cert_ok = false, client_key_ok = false, ca_cert_ok = false;
+    
+    if (access("/etc/ssl/opcua/certs/client_cert.der", F_OK) == 0) {
+        dbg_printf("  ✓ client_cert.der exists\n");
+        client_cert_ok = true;
+    } else {
+        dbg_printf("  ✗ client_cert.der NOT found!\n");
+    }
+    
+    if (access("/etc/ssl/opcua/certs/client_key.der", F_OK) == 0) {
+        dbg_printf("  ✓ client_key.der exists\n");
+        client_key_ok = true;
+    } else {
+        dbg_printf("  ✗ client_key.der NOT found!\n");
+    }
+    
+    if (access("/etc/ssl/opcua/certs/ca_cert.der", F_OK) == 0) {
+        dbg_printf("  ✓ ca_cert.der exists\n");
+        ca_cert_ok = true;
+    } else {
+        dbg_printf("  ✗ ca_cert.der NOT found!\n");
+    }
+    
+    // 10. Clean up temporary PEM files (keep DER versions)
+    if (client_cert_ok && client_key_ok && ca_cert_ok) {
+        dbg_printf("✓✓✓ OPCUA Client DER certificates successfully generated at /etc/ssl/opcua/certs/\n");
+        
+        // Log certificate details for debugging
+        dbg_printf("Client certificate details:\n");
+        exe_shell_cmd("sudo -n /usr/bin/openssl x509 -in /etc/ssl/opcua/certs/client.crt "
+                      "-text -noout | grep -E '(Version:|Not Before:|Not After:|Subject:|DNS:|IP Address:|URI:)'");
+        
+        // Remove temporary files (PEM and CSR) – they are no longer needed
+        if (access("/etc/ssl/opcua/certs/client.crt", F_OK) == 0) {
+            exe_shell_cmd("sudo -n rm -f /etc/ssl/opcua/certs/client.crt");
+            dbg_printf("  Removed: client.crt (PEM)\n");
+        }
+        if (access("/etc/ssl/opcua/certs/client.key", F_OK) == 0) {
+            exe_shell_cmd("sudo -n rm -f /etc/ssl/opcua/certs/client.key");
+            dbg_printf("  Removed: client.key (PEM)\n");
+        }
+        if (access("/etc/ssl/opcua/certs/client.csr", F_OK) == 0) {
+            exe_shell_cmd("sudo -n rm -f /etc/ssl/opcua/certs/client.csr");
+            dbg_printf("  Removed: client.csr\n");
+        }
+        if (access("/etc/ssl/opcua/opcua-client.cnf", F_OK) == 0) {
+            exe_shell_cmd("sudo -n rm -f /etc/ssl/opcua/opcua-client.cnf");
+            dbg_printf("  Removed: opcua-client.cnf (config)\n");
+        }
+        if (access("/etc/ssl/opcua/certs/ca.srl", F_OK) == 0) {
+            exe_shell_cmd("sudo -n rm -f /etc/ssl/opcua/certs/ca.srl");
+            dbg_printf("  Removed: ca.srl (serial)\n");
+        }
+        // Keep ca.crt and ca.key (PEM) – they may be needed for future re-signing
+    } else {
+        dbg_printf("✗✗✗ OPCUA Client DER certificates missing after generation!\n");
+    }
+    
+    dbg_printf("=== OPCUA Client Certificate Generation Complete ===\n");
+}
+
 /****************************************************************************
  * @brief  Configure and distribute self-signed SSL/TLS certificates.
  *
@@ -3973,7 +4233,7 @@ void config_self_certs(void)
     char       sub_participant[256] = {0};  // ✅ Fixed: Use array instead of pointer
     int        domain_id = 0;
     
-    int        http=0,input=0,dnp=0, radius=0, wpa=0, mqtt=0, broker=0, dds_pub=0;
+    int        http=0,input=0,dnp=0, radius=0, wpa=0, mqtt=0, broker=0, dds_pub=0, opcua=0;;
     
     mysql_init(&mysql);  //Before connect mysql, initialize the handler first
     if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", "smart_db", 3306, NULL,   0))
@@ -3983,7 +4243,7 @@ void config_self_certs(void)
         return;
     }
     
-    if (mysql_query(&mysql, "select http,input,dnp,radius,wpa, mqtt, broker, dds_pub from certificate;") != 0)  //sucess return 0
+    if (mysql_query(&mysql, "select http,input,dnp,radius,wpa, mqtt, broker, dds_pub, opcua from certificate;") != 0)  //sucess return 0
     {
         fprintf(stderr, "fail to query network!\n");
         return;
@@ -3999,6 +4259,7 @@ void config_self_certs(void)
     mqtt    = (row[5] != NULL) ? atoi(row[5]) : 0;
     broker  = (row[6] != NULL) ? atoi(row[6]) : 0;
     dds_pub = (row[7] != NULL) ? atoi(row[7]) : 0;
+    opcua   = (row[8] != NULL) ? atoi(row[8]) : 0;
     
     mysql_free_result(res);
     
@@ -4151,6 +4412,11 @@ void config_self_certs(void)
         exe_shell_cmd(s);   
     }
     
+    // ========== Generate OPCUA Certificates ==========
+    if (opcua == 1) {
+        generate_opcua_client_certificates(&mysql);
+    }
+    
     mysql_close(&mysql);  //close mysql connection
 }
 
@@ -4196,6 +4462,7 @@ void config_upload_certs(void)
     int        broker1 = 0;
     int        dds_pub1 = 0;
     int        dds_sub1 = 0;
+    int        opcua1 = 0;
     
     mysql_init(&mysql);  //Before connect mysql, initialize the handler first
     if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", "smart_db", 3306, NULL,   0))
@@ -4203,7 +4470,7 @@ void config_upload_certs(void)
         return;
     }
 
-    if (mysql_query(&mysql, "select http1,input1,dnp1,radius1, wpa1, mqtt1, broker1, dds_pub1 from certificate;") != 0)  //sucess return 0
+    if (mysql_query(&mysql, "select http1,input1,dnp1,radius1, wpa1, mqtt1, broker1, dds_pub1, opcua1 from certificate;") != 0)  //sucess return 0
     {
         return;
     }
@@ -4218,13 +4485,16 @@ void config_upload_certs(void)
     mqtt1    = (row[5] != NULL) ? atoi(row[5]) : 0;
     broker1  = (row[6] != NULL) ? atoi(row[6]) : 0;
     dds_pub1 = (row[7] != NULL) ? atoi(row[7]) : 0;
-    //dds_sub1 = (row[8] != NULL) ? atoi(row[8]) : 0;
+    opcua1   = (row[8] != NULL) ? atoi(row[8]) : 0;
     
     mysql_free_result(res);
     mysql_close(&mysql);  //close mysql connection
     
     // Check if any PEM files exist
     int has_server_pem = 0, has_client_pem = 0, has_ca_pem = 0;
+    
+    int has_client_cert_der = 0, has_client_key_der = 0, has_ca_cert_der = 0; 
+    
     char check_cmd[256];
     
     snprintf(check_cmd, sizeof(check_cmd), "test -f /var/www/upload/server.pem");
@@ -4235,6 +4505,16 @@ void config_upload_certs(void)
     
     snprintf(check_cmd, sizeof(check_cmd), "test -f /var/www/upload/ca.pem");
     has_ca_pem = (system(check_cmd) == 0);
+    
+    // Check for OPCUA DER files
+    snprintf(check_cmd, sizeof(check_cmd), "test -f /var/www/upload/client_cert.der");
+    has_client_cert_der = (system(check_cmd) == 0);
+    
+    snprintf(check_cmd, sizeof(check_cmd), "test -f /var/www/upload/client_key.der");
+    has_client_key_der = (system(check_cmd) == 0);
+    
+    snprintf(check_cmd, sizeof(check_cmd), "test -f /var/www/upload/ca_cert.der");
+    has_ca_cert_der = (system(check_cmd) == 0);
     
         // Extract certificates and keys from PEM files
     // Handle server.pem
@@ -4406,6 +4686,38 @@ void config_upload_certs(void)
         exe_shell_cmd("rm -f /var/www/upload/*.* 2>/dev/null");
     }
     
+    // ========== Handle OPCUA client Certificates ==========
+    if (opcua1 == 1) {
+        // Create OPCUA directory if it doesn't exist
+        exe_shell_cmd("mkdir -p /etc/ssl/opcua/certs/");
+        
+        // Check and copy client_cert.der
+        if (has_client_cert_der) {
+            exe_shell_cmd("cp /var/www/upload/client_cert.der /etc/ssl/opcua/certs/client_cert.der 2>/dev/null");
+            exe_shell_cmd("rm -f /var/www/upload/client_cert.der 2>/dev/null");
+        } 
+        
+        // Check and copy client_key.der
+        if (has_client_key_der) {
+            exe_shell_cmd("cp /var/www/upload/client_key.der /etc/ssl/opcua/certs/client_key.der 2>/dev/null");
+            exe_shell_cmd("rm -f /var/www/upload/client_key.der 2>/dev/null");
+        } 
+        
+        // Check and copy ca_cert.der
+        if (has_ca_cert_der) {
+            exe_shell_cmd("cp /var/www/upload/ca_cert.der /etc/ssl/opcua/certs/ca_cert.der 2>/dev/null");
+            exe_shell_cmd("rm -f /var/www/upload/ca_cert.der 2>/dev/null");
+        } 
+    }
+    
+    // Clean up extracted certificate and key files
+    if (has_server_pem || has_client_pem || has_ca_pem) {
+        exe_shell_cmd("rm -f /var/www/upload/server.crt /var/www/upload/server.key "
+                      "/var/www/upload/client.crt /var/www/upload/client.key "
+                      "/var/www/upload/ca.crt /var/www/upload/ca.key 2>/dev/null");
+    }
+    
+    
     // Clean up extracted certificate and key files
     if (has_server_pem || has_client_pem || has_ca_pem) {
         exe_shell_cmd("rm -f /var/www/upload/server.crt /var/www/upload/server.key "
@@ -4446,15 +4758,15 @@ void config_delete_certs(void)
     MYSQL_RES  *res;
     MYSQL_ROW  row;
     char       s[250];
-    int        http2 = 0;
-    int        input2 = 0;
-    int        dnp2 = 0;
-    int        radius2 = 0;
-    int        wpa2 = 0;
-    int        mqtt2 = 0;
-    int        broker2 = 0;
+    int        http2    = 0;
+    int        input2   = 0;
+    int        dnp2     = 0;
+    int        radius2  = 0;
+    int        wpa2     = 0;
+    int        mqtt2    = 0;
+    int        broker2  = 0;
     int        dds_pub2 = 0;
-    //int        dds_sub2 = 0;
+    int        opcua2   = 0;
     
     mysql_init(&mysql);  //Before connect mysql, initialize the handler first
     if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", "smart_db", 3306, NULL,   0))
@@ -4463,7 +4775,7 @@ void config_delete_certs(void)
         return;
     }
 
-    if (mysql_query(&mysql, "select http2, input2, dnp2, radius2, wpa2, mqtt2, broker2, dds_pub2 from certificate;") != 0)  //sucess return 0
+    if (mysql_query(&mysql, "select http2, input2, dnp2, radius2, wpa2, mqtt2, broker2, dds_pub2, opcua2 from certificate;") != 0)  //sucess return 0
     {
         fprintf(stderr, "fail to query network!\n");
         return;
@@ -4479,7 +4791,7 @@ void config_delete_certs(void)
     mqtt2    = (row[5] != NULL) ? atoi(row[5]) : 0;
     broker2  = (row[6] != NULL) ? atoi(row[6]) : 0;
     dds_pub2 = (row[7] != NULL) ? atoi(row[7]) : 0;
-    //dds_sub2 = (row[8] != NULL) ? atoi(row[8]) : 0;
+    opcua2   = (row[8] != NULL) ? atoi(row[8]) : 0;
     
     mysql_free_result(res);
     mysql_close(&mysql);  //close mysql connection
@@ -4513,9 +4825,9 @@ void config_delete_certs(void)
         exe_shell_cmd("rm -f /etc/ssl/dds/certs/*.*");    
     }
     
-    //if (dds_sub2 == 1) {
-    //    exe_shell_cmd("rm -f /etc/ssl/dds/certs/subscriber/*.*");    
-    //}
+    if (opcua2 == 1) {
+        exe_shell_cmd("rm -f /etc/ssl/opcua/certs/*.*");    
+    }
 }  
 
 /**
@@ -4631,6 +4943,7 @@ void thread_mysql_monitor(void) {
     int        port1_cur_state = 1;
     
     exe_shell_cmd("rm -rf /usr/local/update/*");
+    exe_shell_cmd("rm -rf /var/www/upload/*");
     config_network_eth0(0);
     config_network_eth1(0);
     config_hostname();

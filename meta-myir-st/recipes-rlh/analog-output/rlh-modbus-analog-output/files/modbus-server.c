@@ -152,10 +152,12 @@ void check_modbus_parameters(void)
 }
 
 
-
 // Update analog output for holding registers
 void update_holding_register_analog_output() {
+    
     static uint16_t ut_holding_registers_tab_pre[2 * MAX_ANALOG_CHANNELS] = {0};  // Previous holding register values
+    static time_t last_forced_write_time = 0;   // last time we did a forced write
+
     MYSQL mysql;
 
     mysql_init(&mysql);
@@ -164,19 +166,17 @@ void update_holding_register_analog_output() {
         return;
     }
     //printf("MySQL connected successfully.\n");
+    
+    // Check if 10 seconds have elapsed since the last forced write
+    time_t now = time(NULL);
+    int force_write_all = (difftime(now, last_forced_write_time) >= 10) ? 1 : 0;
 
     for (int i = 0; i < MAX_ANALOG_CHANNELS; i++) {
         int index = 2 * i;
-
-        // Check if value changed
-        if (ut_holding_registers_tab[index] != ut_holding_registers_tab_pre[index] ||
-            ut_holding_registers_tab[index + 1] != ut_holding_registers_tab_pre[index + 1]) {
-
-            //printf("AO CH-%d change detected.\n", i + 1);
-            //printf("Previous: 0x%04X 0x%04X | New: 0x%04X 0x%04X\n",
-            //       ut_holding_registers_tab_pre[index], ut_holding_registers_tab_pre[index + 1],
-            //       ut_holding_registers_tab[index], ut_holding_registers_tab[index + 1]);
-
+        // Check if value changed OR it's time for a forced write
+        int value_changed = (ut_holding_registers_tab[index] != ut_holding_registers_tab_pre[index] ||
+                             ut_holding_registers_tab[index + 1] != ut_holding_registers_tab_pre[index + 1]);
+        if (value_changed || force_write_all) {                      
             // Update the cached values
             ut_holding_registers_tab_pre[index]     = ut_holding_registers_tab[index];
             ut_holding_registers_tab_pre[index + 1] = ut_holding_registers_tab[index + 1];
@@ -219,16 +219,10 @@ void update_holding_register_analog_output() {
                      "UPDATE analog_output SET set_value=%.3f WHERE id=%d",
                      value, i+1);
             mysql_query(&mysql, sql);         
-            //if (mysql_query(&mysql, sql) != 0) {
-            //    printf("MySQL UPDATE error: %s\n", mysql_error(&mysql));
-            //} else {
-            //    printf("Analog Output CH-%d value updated in DB: %.3f\n", i + 1, value);
-            //}
         }
     }
 
     mysql_close(&mysql);
-   // printf("MySQL connection closed.\n");
 }
 
 void modbus_server(void)

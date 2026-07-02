@@ -751,17 +751,44 @@ function initializeGauges() {
     });
 }
 
-// Update gauge value and check alarm status
 function updateGaugeValue(channelId, value, hexValue) {
     const gaugeData = gauges[channelId];
     if (!gaugeData) return;
-    
+
     const { config, low, high, isDefault, hasAlert } = gaugeData;
-    
-    // Check if value exceeds current max value
-    const currentMax = gaugeMaxValues[channelId] || (deviceType === 0 ? 20 : 10);
-    
-    if (value > currentMax) {
+    const defaultMaxValue = deviceType === 0 ? 20 : 10;
+    const currentMax = gaugeMaxValues[channelId] || defaultMaxValue;
+
+    // --- RESET LOGIC: if value is back to normal and max was expanded ---
+    if (value <= defaultMaxValue && currentMax > defaultMaxValue) {
+        // Reset to default maximum
+        const newMax = defaultMaxValue;
+        gaugeMaxValues[channelId] = newMax;
+
+        const canvas = document.getElementById(`gauge_${channelId}`);
+        if (canvas) {
+            // Remove old gauge instance
+            delete gauges[channelId];
+
+            // Recreate gauge with default max
+            const newGauge = createGauge(channelId, canvas, newMax, { low, high, isDefault, hasAlert });
+            if (newGauge) {
+                gauges[channelId] = {
+                    gauge: newGauge,
+                    config: config,
+                    low: low,
+                    high: high,
+                    isDefault: isDefault,
+                    hasAlert: hasAlert
+                };
+                newGauge.set(value);
+            }
+        }
+    }
+    // --- End of reset logic ---
+
+    // --- EXPANSION LOGIC (unchanged) ---
+    else if (value > currentMax) {
         // Calculate new max value (round up to next nice number)
         let newMax;
         if (deviceType === 0) {
@@ -785,20 +812,18 @@ function updateGaugeValue(channelId, value, hexValue) {
                 newMax = Math.ceil(value);
             }
         }
-        
+
         // Ensure new max is not less than current max
         newMax = Math.max(newMax, currentMax);
-        
+
         // Update max value tracking
         gaugeMaxValues[channelId] = newMax;
-        
+
         // Recreate gauge with new max value
         const canvas = document.getElementById(`gauge_${channelId}`);
         if (canvas) {
-            // Remove old gauge instance
             delete gauges[channelId];
-            
-            // Create new gauge with updated max value
+
             const newGauge = createGauge(channelId, canvas, newMax, { low, high, isDefault, hasAlert });
             if (newGauge) {
                 gauges[channelId] = {
@@ -809,33 +834,31 @@ function updateGaugeValue(channelId, value, hexValue) {
                     isDefault: isDefault,
                     hasAlert: hasAlert
                 };
-                
-                // Set the new value
                 newGauge.set(value);
             }
         }
     } else {
-        // Update existing gauge value
+        // Normal case: update existing gauge value
         gaugeData.gauge.set(value);
     }
-    
+
+    // --- Update UI (hex, status, etc.) remains the same ---
     // Update hex display on gauge
     const hexSpan = document.getElementById(`hex_${channelId}`);
     if (hexSpan) {
         hexSpan.textContent = hexValue;
     }
-    
+
     // Check value status and update unit label
     const unitLabel = document.getElementById(`unit_label_${channelId}`);
     const badge = document.getElementById(`badge_${channelId}`);
     const container = document.getElementById(`gauge_container_${channelId}`);
     const alertStatusCell = document.getElementById(`alert_status_${channelId}`);
-    
+
     let status = 'normal';
     let statusText = '';
-    
+
     if (hasAlert) {
-        // Alerts enabled - use threshold-based status
         if (value >= low && value <= high) {
             status = 'normal';
             statusText = 'Normal';
@@ -844,9 +867,7 @@ function updateGaugeValue(channelId, value, hexValue) {
             statusText = 'Alert';
         }
     } else {
-        // No alerts - use fixed zone status
         if (deviceType === 0) {
-            // 4-20mA model
             if (value < 4 || value > 20) {
                 status = 'invalid';
                 statusText = 'Invalid';
@@ -858,7 +879,6 @@ function updateGaugeValue(channelId, value, hexValue) {
                 statusText = 'Normal';
             }
         } else {
-            // 0-10V model
             if (value > 10) {
                 status = 'invalid';
                 statusText = 'Invalid';
@@ -871,8 +891,7 @@ function updateGaugeValue(channelId, value, hexValue) {
             }
         }
     }
-    
-    // Update alert status in table
+
     if (alertStatusCell) {
         alertStatusCell.textContent = statusText;
         alertStatusCell.className = '';
@@ -884,12 +903,11 @@ function updateGaugeValue(channelId, value, hexValue) {
             alertStatusCell.classList.add('text-success', 'font-weight-bold');
         }
     }
-    
-    // Update UI based on status
+
     unitLabel.classList.remove('alarm', 'warning');
     if (badge) badge.classList.remove('active');
     if (container) container.style.border = 'none';
-    
+
     if (status === 'invalid') {
         unitLabel.classList.add('alarm');
         if (badge && hasAlert) badge.classList.add('active');
