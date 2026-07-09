@@ -61,6 +61,7 @@ dnp_parameters_t get_dnp_parameters(void);
 void write_connection_state_to_db(bool state);
 void update_analog_outputs(std::shared_ptr<IOutstation> outstation);
 
+#if 0
 DatabaseConfig ConfigureDatabase() {
     DatabaseConfig config;
     for (uint16_t i = 0; i < 4; ++i) {
@@ -68,6 +69,27 @@ DatabaseConfig ConfigureDatabase() {
         config.analog_output_status[i].svariation = StaticAnalogOutputStatusVariation::Group40Var1;
         config.analog_output_status[i].evariation = EventAnalogOutputStatusVariation::Group42Var1;
     }
+    return config;
+}
+#endif
+
+DatabaseConfig ConfigureDatabase()
+{
+    DatabaseConfig config;
+
+    for (uint16_t i = 0; i < 4; ++i)
+    {
+        config.analog_output_status[i].clazz = PointClass::Class1;
+
+        // Default static response = Group40 Variation 4 (64-bit float)
+        config.analog_output_status[i].svariation =
+            StaticAnalogOutputStatusVariation::Group40Var4;
+
+        // Choose the 64-bit float event variation if your enum supports it
+        config.analog_output_status[i].evariation =
+            EventAnalogOutputStatusVariation::Group42Var8;
+    }
+
     return config;
 }
 

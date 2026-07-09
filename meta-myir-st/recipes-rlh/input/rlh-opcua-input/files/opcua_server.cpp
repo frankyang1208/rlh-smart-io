@@ -51,7 +51,7 @@
 /* ============================================================
  *  Debug Macros
  * ============================================================ */
-#define DEBUG  // Uncomment to enable debug output
+// #define DEBUG  // Uncomment to enable debug output
 #ifdef DEBUG
 #define dbg_printf(fmt, args...) printf(fmt, ##args)
 #define dbg_perror(msg) (perror(msg))
@@ -1114,6 +1114,43 @@ static UA_ByteString loadFile(const char *path) {
  * @return The function does not return a value. It logs errors and warnings
  *         via the `dbg_printf` macro.
  */
+static UA_Boolean
+allowAddNode(UA_Server *server, UA_AccessControl *ac,
+             const UA_NodeId *sessionId, void *sessionContext,
+             const UA_AddNodesItem *item) {
+    printf("Called allowAddNode\n");
+    return UA_TRUE;
+}
+
+static UA_Boolean
+allowAddReference(UA_Server *server, UA_AccessControl *ac,
+                  const UA_NodeId *sessionId, void *sessionContext,
+                  const UA_AddReferencesItem *item) {
+    printf("Called allowAddReference\n");
+    return UA_TRUE;
+}
+
+static UA_Boolean
+allowDeleteNode(UA_Server *server, UA_AccessControl *ac,
+                const UA_NodeId *sessionId, void *sessionContext,
+                const UA_DeleteNodesItem *item) {
+    printf("Called allowDeleteNode\n");
+    return UA_FALSE; // Do not allow deletion from client
+}
+
+static UA_Boolean
+allowDeleteReference(UA_Server *server, UA_AccessControl *ac,
+                     const UA_NodeId *sessionId, void *sessionContext,
+                     const UA_DeleteReferencesItem *item) {
+    printf("Called allowDeleteReference\n");
+    return UA_TRUE;
+}
+
+static UA_UsernamePasswordLogin userNamePW[2] = {
+    {UA_STRING_STATIC("peter"), UA_STRING_STATIC("peter123")},
+    {UA_STRING_STATIC("paula"), UA_STRING_STATIC("paula123")}
+};
+ 
 static void configure_security(UA_Server *server, server_config_t *config) {
     dbg_printf(">>> configure_security: ENTRY\n");
     UA_ServerConfig *server_config = UA_Server_getConfig(server);
@@ -1191,8 +1228,8 @@ static void configure_security(UA_Server *server, server_config_t *config) {
         trustListSize = 1;
     }
     
-    const UA_ByteString *issuerList = &caCertificate;
-    size_t issuerListSize = 1;
+    const UA_ByteString *issuerList = NULL;
+    size_t issuerListSize = 0;
 
     // --- 使用 setDefaultWithSecurityPolicies 创建所有端点（包括 None） ---
     retval = UA_ServerConfig_setDefaultWithSecurityPolicies(
@@ -1205,9 +1242,39 @@ static void configure_security(UA_Server *server, server_config_t *config) {
         NULL, 0    // revocation list
     );
     
+    if (retval != UA_STATUSCODE_GOOD) {
+        dbg_printf("ERROR: UA_ServerConfig_setDefaultWithSecurityPolicies failed: %s\n",
+                   UA_StatusCode_name(retval));
+        return;
+    }
+    
+#ifdef DEBUG    
+    dbg_printf("===== Endpoint UserTokenPolicies =====\n");
+
+    for(size_t i = 0; i < server_config->endpointsSize; i++) {
+        UA_EndpointDescription *ep = &server_config->endpoints[i];
+    
+        dbg_printf("Endpoint %zu\n", i);
+    
+        for(size_t j = 0; j < ep->userIdentityTokensSize; j++) {
+            UA_UserTokenPolicy *p = &ep->userIdentityTokens[j];
+    
+            dbg_printf("  policyId           : %.*s\n",
+                       (int)p->policyId.length,
+                       p->policyId.data);
+    
+            dbg_printf("  securityPolicyUri  : %.*s\n",
+                       (int)p->securityPolicyUri.length,
+                       p->securityPolicyUri.data);
+    
+            dbg_printf("  tokenType          : %u\n",
+                       (unsigned)p->tokenType);
+        }
+    }
+#endif    
     dbg_printf("Trust list size set to: %zu\n", trustListSize);
     
-    UA_ByteString_clear(&caCertificate);   // <-- NEW
+    UA_ByteString_clear(&caCertificate); 
     UA_ByteString_clear(&certificate);
     UA_ByteString_clear(&privateKey);
 
@@ -1268,16 +1335,29 @@ static void configure_security(UA_Server *server, server_config_t *config) {
     // --- 配置访问控制 ---
     server_config->accessControl.clear(&server_config->accessControl);
     if (strcmp(auth_type, "UserName") == 0) {
+        server_config->allowNonePolicyPassword = true;
+        
         UA_UsernamePasswordLogin login;
         memset(&login, 0, sizeof(UA_UsernamePasswordLogin));
         login.username = UA_STRING_ALLOC(username);
         login.password = UA_STRING_ALLOC(password);
+        dbg_printf("Creating OPC UA user:\n");
+        dbg_printf(" username='%s'\n", username);
+        dbg_printf(" password='%s'\n", password);
+        
         retval = UA_AccessControl_default(server_config, false, NULL, 1, &login);
         UA_String_clear(&login.username);
         UA_String_clear(&login.password);
+        /* Override accessControl functions for nodeManagement */
+        server_config->accessControl.allowAddNode = allowAddNode;
+        server_config->accessControl.allowAddReference = allowAddReference;
+        server_config->accessControl.allowDeleteNode = allowDeleteNode;
+        server_config->accessControl.allowDeleteReference = allowDeleteReference;
+        
     } else {
         retval = UA_AccessControl_default(server_config, true, NULL, 0, NULL);
     }
+
     if (retval != UA_STATUSCODE_GOOD) {
         dbg_printf("ERROR: Failed to set access control: %s\n", UA_StatusCode_name(retval));
     }
@@ -1294,6 +1374,30 @@ static void configure_security(UA_Server *server, server_config_t *config) {
         for (size_t j = 0; j < server_config->accessControl.userTokenPoliciesSize; j++) {
             UA_UserTokenPolicy_copy(&server_config->accessControl.userTokenPolicies[j],
                                     &server_config->endpoints[i].userIdentityTokens[j]);
+        }
+        
+        for(size_t i = 0; i < server_config->endpointsSize; i++) {
+        
+            dbg_printf("Endpoint %zu\n", i);
+        
+            for(size_t j = 0;
+                j < server_config->endpoints[i].userIdentityTokensSize;
+                j++) {
+        
+                UA_UserTokenPolicy *p =
+                    &server_config->endpoints[i].userIdentityTokens[j];
+        
+                dbg_printf("  policyId = %.*s\n",
+                           (int)p->policyId.length,
+                           p->policyId.data);
+        
+                dbg_printf("  tokenType = %u\n",
+                           (unsigned)p->tokenType);
+        
+                dbg_printf("  securityPolicyUri = %.*s\n",
+                           (int)p->securityPolicyUri.length,
+                           p->securityPolicyUri.data);
+            }
         }
     }
 

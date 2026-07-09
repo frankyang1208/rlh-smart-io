@@ -3993,6 +3993,125 @@ void get_hostname_from_db(MYSQL *mysql, char *hostname, size_t size) {
 }
 
 /**
+ * Generates self‑signed RSA client certificates for OPC UA.
+ * No CA needed – each client gets its own self‑signed certificate.
+ */
+#if 0 
+void generate_self_signed_opcua_client_certificates(MYSQL *mysql) {
+    dbg_printf("=== Generating SELF‑SIGNED RSA OPC UA Client Certificate ===\n");
+
+    // 1. Gather data (hostname, application URI)
+    char hostname[256] = {0};
+    char app_uri[256] = {0};
+    get_hostname_from_db(mysql, hostname, sizeof(hostname));
+    get_opcua_application_uri(mysql, app_uri, sizeof(app_uri));
+
+    if (strlen(app_uri) == 0) {
+        dbg_printf("ERROR: Application URI is empty.\n");
+        return;
+    }
+
+    // 2. Output directory (same as server, but we could separate)
+    const char *cert_dir = "/etc/ssl/opcua/certs/";
+    char cmd[2048] = {0};
+    snprintf(cmd, sizeof(cmd), "sudo -n mkdir -p %s", cert_dir);
+    exe_shell_cmd(cmd);
+
+    // 3. Build OpenSSL config file (client‑specific)
+    const char *config_path = "/tmp/opcua-client-selfsigned.cnf";
+    std::ofstream config_file(config_path);
+    if (!config_file.is_open()) {
+        dbg_printf("ERROR: Cannot create config file.\n");
+        return;
+    }
+
+    // Subject – use the same pattern but with CN=Client (or include hostname)
+    std::string subject = "/C=DE/L=Here/O=open62541/CN=open62541Client@" + std::string(hostname);
+
+    config_file << "[req]\n"
+                << "distinguished_name = req_distinguished_name\n"
+                << "req_extensions = v3_req\n"
+                << "prompt = no\n\n"
+                << "[req_distinguished_name]\n"
+                << "C = DE\n"
+                << "L = Here\n"
+                << "O = open62541\n"
+                << "CN = open62541Client@" << hostname << "\n\n"
+                << "[v3_req]\n"
+                << "basicConstraints = critical,CA:FALSE\n"
+                << "keyUsage = digitalSignature, nonRepudiation, keyEncipherment, dataEncipherment\n"
+                << "extendedKeyUsage = clientAuth, serverAuth\n"  // clientAuth is primary
+                << "subjectAltName = @alt_names\n\n"
+                << "[alt_names]\n";
+
+    // DNS entries
+    int dns_index = 1;
+    config_file << "DNS." << dns_index++ << " = localhost\n";
+    if (strlen(hostname) > 0)
+        config_file << "DNS." << dns_index++ << " = " << hostname << "\n";
+    // Also add a generic client DNS name if needed
+    config_file << "DNS." << dns_index++ << " = GatewayClient\n";
+
+    // URI entry
+    config_file << "URI.1 = " << app_uri << "\n";
+
+    // IP entries – client usually only needs loopback, but we can add more
+    config_file << "IP.1 = 127.0.0.1\n";
+    // Optionally gather real IPs if needed (reuse server's IP list)
+    // For simplicity, we'll just keep loopback.
+
+    config_file.close();
+
+    // 4. Generate RSA private key and self-signed certificate
+    const char *client_key_pem = "/etc/ssl/opcua/certs/client.key";
+    const char *client_cert_pem = "/etc/ssl/opcua/certs/client.crt";
+
+    unlink(client_key_pem);
+    unlink(client_cert_pem);
+
+    snprintf(cmd, sizeof(cmd), "sudo -n openssl genrsa -out %s 2048", client_key_pem);
+    exe_shell_cmd(cmd);
+
+    snprintf(cmd, sizeof(cmd),
+             "sudo -n openssl req -new -x509 -sha256 "
+             "-key %s -out %s -days 365 "
+             "-subj \"%s\" "
+             "-extensions v3_req -extfile %s",
+             client_key_pem, client_cert_pem, subject.c_str(), config_path);
+    exe_shell_cmd(cmd);
+
+    // 5. Convert to DER
+    const char *client_cert_der = "/etc/ssl/opcua/certs/client_cert.der";
+    const char *client_key_der  = "/etc/ssl/opcua/certs/client_key.der";
+    snprintf(cmd, sizeof(cmd), "sudo -n openssl x509 -in %s -outform DER -out %s", client_cert_pem, client_cert_der);
+    exe_shell_cmd(cmd);
+    snprintf(cmd, sizeof(cmd), "sudo -n openssl rsa -in %s -outform DER -out %s", client_key_pem, client_key_der);
+    exe_shell_cmd(cmd);
+
+    // 6. Permissions
+    snprintf(cmd, sizeof(cmd), "sudo -n chmod 644 %s", client_cert_der);
+    exe_shell_cmd(cmd);
+    snprintf(cmd, sizeof(cmd), "sudo -n chmod 600 %s", client_key_der);
+    exe_shell_cmd(cmd);
+
+    // 7. Verify and clean up
+    if (access(client_cert_der, F_OK) == 0 && access(client_key_der, F_OK) == 0) {
+        dbg_printf("✅ Self‑signed RSA client certificates generated.\n");
+        snprintf(cmd, sizeof(cmd), "openssl x509 -in %s -text -noout | grep -E '(Key Usage|Extended Key Usage|DNS:|IP Address|URI:)'", client_cert_pem);
+        exe_shell_cmd(cmd);
+    } else {
+        dbg_printf("❌ Client certificate generation incomplete.\n");
+    }
+
+    // Clean up temporary PEM files and config
+    unlink(config_path);
+    unlink(client_cert_pem);
+    unlink(client_key_pem);
+
+    dbg_printf("=== Self‑signed RSA OPC UA Client Certificate Generation Complete ===\n");
+}
+#endif 
+/**
  * Generate OPC UA client certificates.
  *
  * This function copies the existing client certificate and private key from
@@ -4060,8 +4179,8 @@ void generate_opcua_client_certificates(MYSQL *mysql) {
         
         config_file << "[v3_req]\n";
         config_file << "basicConstraints = critical,CA:FALSE\n";
-        config_file << "keyUsage = digitalSignature, keyEncipherment\n";
-        config_file << "extendedKeyUsage = clientAuth\n"; // clientAuth is primary
+        config_file << "keyUsage = digitalSignature, nonRepudiation, keyEncipherment, dataEncipherment\n";
+        config_file << "extendedKeyUsage = clientAuth, serverAuth\n"; // clientAuth is primary
         config_file << "subjectAltName = @alt_names\n\n";
         
         config_file << "[alt_names]\n";
@@ -4189,6 +4308,136 @@ void generate_opcua_client_certificates(MYSQL *mysql) {
     
     dbg_printf("=== OPCUA Client Certificate Generation Complete ===\n");
 }
+
+/**
+ * Generates OPC UA client certificates (RSA) signed by an existing CA.
+ * Fully compliant with OPC UA Part 6, Table 50 (Application Instance Certificate).
+ */
+#if 0 
+void generate_opcua_client_certificates(MYSQL *mysql) {
+    dbg_printf("=== Starting OPCUA Client Certificate Generation ===\n");
+
+    char hostname[256] = {0};
+    char app_uri[256] = {0};
+    get_hostname_from_db(mysql, hostname, sizeof(hostname));
+    get_opcua_application_uri(mysql, app_uri, sizeof(app_uri));
+
+    if (strlen(app_uri) == 0) {
+        dbg_printf("ERROR: Application URI is empty.\n");
+        return;
+    }
+
+    const char *cert_dir = "/etc/ssl/opcua/certs/";
+    char cmd[2048] = {0};
+
+    // Create directory
+    snprintf(cmd, sizeof(cmd), "sudo -n mkdir -p %s", cert_dir);
+    exe_shell_cmd(cmd);
+
+    // Copy CA files
+    const char *ca_crt = "/etc/ssl/certs/opcua_ca.crt";
+    const char *ca_key = "/etc/ssl/certs/opcua_ca.key";
+    const char *ca_der = "/etc/ssl/certs/opcua_ca_cert.der";
+    if (access(ca_crt, F_OK) != 0 || access(ca_key, F_OK) != 0 || access(ca_der, F_OK) != 0) {
+        dbg_printf("ERROR: CA files missing.\n");
+        return;
+    }
+    snprintf(cmd, sizeof(cmd), "sudo -n cp %s %sca.crt", ca_crt, cert_dir);
+    exe_shell_cmd(cmd);
+    snprintf(cmd, sizeof(cmd), "sudo -n cp %s %sca.key", ca_key, cert_dir);
+    exe_shell_cmd(cmd);
+    snprintf(cmd, sizeof(cmd), "sudo -n cp %s %sca_cert.der", ca_der, cert_dir);
+    exe_shell_cmd(cmd);
+
+    // Client private key
+    const char *client_key_pem = "/etc/ssl/opcua/certs/client.key";
+    if (access(client_key_pem, F_OK) != 0) {
+        dbg_printf("Generating new client RSA key...\n");
+        snprintf(cmd, sizeof(cmd), "sudo -n openssl genrsa -out %s 2048", client_key_pem);
+        exe_shell_cmd(cmd);
+    }
+
+    // OpenSSL config file
+    const char *config_path = "/tmp/opcua-client.cnf";
+    std::ofstream config_file(config_path);
+    if (!config_file.is_open()) {
+        dbg_printf("ERROR: Cannot create config file.\n");
+        return;
+    }
+    config_file << "[req]\n"
+                << "distinguished_name = req_distinguished_name\n"
+                << "req_extensions = v3_req\n"
+                << "prompt = no\n\n"
+                << "[req_distinguished_name]\n"
+                << "C = US\nST = CA\nL = ORANGE\nO = RLH\nOU = ENGINEERING\n"
+                << "CN = GatewayClient\n"
+                << "emailAddress = admin@fiberoptic.com\n\n"
+                << "[v3_req]\n"
+                << "basicConstraints = critical,CA:FALSE\n"
+                << "keyUsage = digitalSignature, nonRepudiation, keyEncipherment, dataEncipherment\n"
+                << "extendedKeyUsage = clientAuth, serverAuth\n"
+                << "subjectAltName = @alt_names\n\n"
+                << "[alt_names]\n";
+    int dns_index = 1;
+    config_file << "DNS." << dns_index++ << " = localhost\n"
+                << "DNS." << dns_index++ << " = GatewayClient\n";
+    if (strlen(hostname) > 0)
+        config_file << "DNS." << dns_index++ << " = " << hostname << "\n";
+    config_file << "URI.1 = " << app_uri << "\n"
+                << "IP.1 = 127.0.0.1\n";
+    config_file.close();
+
+    // CSR
+    snprintf(cmd, sizeof(cmd),
+             "sudo -n openssl req -new -sha256 "
+             "-key %s/client.key -out %s/client.csr -config %s",
+             cert_dir, cert_dir, config_path);
+    exe_shell_cmd(cmd);
+
+    // Sign
+    snprintf(cmd, sizeof(cmd),
+             "sudo -n openssl x509 -req -days 36500 -sha256 "
+             "-CA %s/ca.crt -CAkey %s/ca.key "
+             "-CAserial %s/ca.srl -CAcreateserial "
+             "-in %s/client.csr -out %s/client.crt "
+             "-extensions v3_req -extfile %s",
+             cert_dir, cert_dir, cert_dir, cert_dir, cert_dir, config_path);
+    exe_shell_cmd(cmd);
+
+    // Convert to DER
+    snprintf(cmd, sizeof(cmd), "sudo -n openssl x509 -in %s/client.crt -outform DER -out %s/client_cert.der", cert_dir, cert_dir);
+    exe_shell_cmd(cmd);
+    snprintf(cmd, sizeof(cmd), "sudo -n openssl rsa -in %s/client.key -outform DER -out %s/client_key.der", cert_dir, cert_dir);
+    exe_shell_cmd(cmd);
+
+    // Permissions
+    snprintf(cmd, sizeof(cmd), "sudo -n chmod 644 %s/client_cert.der", cert_dir);
+    exe_shell_cmd(cmd);
+    snprintf(cmd, sizeof(cmd), "sudo -n chmod 600 %s/client_key.der", cert_dir);
+    exe_shell_cmd(cmd);
+    snprintf(cmd, sizeof(cmd), "sudo -n chmod 644 %s/ca_cert.der", cert_dir);
+    exe_shell_cmd(cmd);
+
+    // Verify
+    char cert_path[256], key_path[256], ca_path[256];
+    snprintf(cert_path, sizeof(cert_path), "%s/client_cert.der", cert_dir);
+    snprintf(key_path, sizeof(key_path), "%s/client_key.der", cert_dir);
+    snprintf(ca_path, sizeof(ca_path), "%s/ca_cert.der", cert_dir);
+    if (access(cert_path, F_OK) == 0 && access(key_path, F_OK) == 0 && access(ca_path, F_OK) == 0) {
+        dbg_printf("✅ Client certificates generated.\n");
+        snprintf(cmd, sizeof(cmd), "openssl x509 -in %s/client.crt -text -noout | grep -E '(Key Usage|Extended Key Usage|DNS:|IP Address|URI:)'", cert_dir);
+        exe_shell_cmd(cmd);
+    } else {
+        dbg_printf("❌ Client certificate generation incomplete.\n");
+    }
+
+    // Cleanup
+    snprintf(cmd, sizeof(cmd), "sudo -n rm -f %s/client.csr %s/client.crt %s/ca.srl", cert_dir, cert_dir, cert_dir);
+    exe_shell_cmd(cmd);
+    unlink(config_path);
+    dbg_printf("=== OPCUA Client Certificate Generation Complete ===\n");
+}
+#endif
 
 /****************************************************************************
  * @brief  Configure and distribute self-signed SSL/TLS certificates.

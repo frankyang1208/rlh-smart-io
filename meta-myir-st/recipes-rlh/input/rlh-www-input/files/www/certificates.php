@@ -304,7 +304,7 @@ $dds_publisher_presence = checkCertificates(
                     <li><?php echo $mqtt_publisher_presence; ?></li> 
                     <li><?php echo $mqtt_broker_presence; ?></li>
                     <li><?php echo $dds_publisher_presence; ?></li>
-                    <li><?php echo $opcua_server_presence; ?></li>
+                    <!-- <li><?php echo $opcua_server_presence; ?></li> -->
                 </ul>
             </div>
             
@@ -377,14 +377,14 @@ $dds_publisher_presence = checkCertificates(
                             </label>
                         </div>
                         
-                        <!-- OPCUA Server -->
+                        <!-- OPCUA Server 
                         <div class="col-sm-10">
                             <input type="checkbox" id="opcua_server" name="opcua_server">
                             <label class="form-check-label" for="opcua_server">
                                 OPCUA Server (ca_cert.der / server_cert.der / server_key.der)
                             </label>
                         </div>
-                        
+                        -->
                         <br>
                         <!-- MQTT Note for Generate section -->
                         <div id="mqttNoteGenerate" class="alert alert-info alert-dismissible" style="max-width: 800px; display: none;">
@@ -462,13 +462,14 @@ $dds_publisher_presence = checkCertificates(
                                 DDS Publisher
                             </label>
                         </div>
-                        
+                        <!--
                         <div class="col-sm-10">
                             <input type="checkbox" id="opcua_server1" name="opcua_server1">
                             <label class="form-check-label" for="opcua_server1">
                                 OPCUA Server
                             </label>
                         </div>
+                        -->
                         <br>
                         <!-- MQTT Note for Upload section -->
                         <div id="mqttNoteUpload" class="alert alert-info alert-dismissible" style="max-width: 800px; display: none;">
@@ -484,7 +485,9 @@ $dds_publisher_presence = checkCertificates(
                             <ul class="mb-0 mt-2">
                                 <li><strong>Certificate/Key files:</strong> ca.key, ca.crt, server.key, server.crt, client.key, client.crt</li>
                                 <li><strong>PEM files:</strong> ca.pem, client.pem, server.pem</li>
+                                <!--
                                 <li><strong>DER files:</strong> ca_cert.der, server_cert.der, server_key.der</li>
+                                -->
                                 <li><strong>DDS files (OpenDDS Security):</strong></li>
                                 <ul>
                                     <li>identity_ca_cert.pem</li>
@@ -560,13 +563,14 @@ $dds_publisher_presence = checkCertificates(
                                 DDS Publisher
                             </label>
                         </div>
-                        
+                        <!--
                         <div class="col-sm-10">
                             <input type="checkbox" id="opcua_server2" name="opcua_server2">
                             <label class="form-check-label" for="opcua_server2">
                                 OPCUA Server
                             </label>
                         </div>
+                        -->
                         <br>
                         <!-- MQTT Note for Delete section -->
                         <div id="mqttNoteDelete" class="alert alert-info alert-dismissible" style="max-width: 800px; display: none;">

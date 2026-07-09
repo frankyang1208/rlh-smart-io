@@ -496,13 +496,15 @@ require '_assets/includes/head-include.php';
     <div class="content p-4">
         <div class="container-fluid">
             <h2 class="mb-3" style="font-weight: 500; color: #1e2f3e;">Conditional Logic Engine (CLE)</h2>
-            <p class="mb-3 text-muted" style="color: #6c7e94 !important;">Multi-Protocol Rules Engine supporting MQTT, DDS, OPC-UA, and REST-API Publishers</p>
+            <p class="mb-3 text-muted" style="color: #6c7e94 !important;">Multi-Protocol Rules Engine supporting MQTT, DDS, and REST-API Publishers</p>
             
             <div class="protocol-tabs">
                 <div class="protocol-tab active" data-protocol="all"><i class="fas fa-globe"></i> All Protocols</div>
                 <div class="protocol-tab" data-protocol="mqtt"><i class="fas fa-share-alt"></i> MQTT</div>
                 <div class="protocol-tab" data-protocol="dds"><i class="fas fa-project-diagram"></i> DDS</div>
+                <!--
                 <div class="protocol-tab" data-protocol="opcua"><i class="fas fa-industry"></i> OPC-UA</div>
+                -->
                 <div class="protocol-tab" data-protocol="rest-api"><i class="fas fa-code"></i> REST-API</div>
             </div>
             
@@ -516,7 +518,7 @@ require '_assets/includes/head-include.php';
                     </h5>
                 </div>
                 <div class="card-body">
-                    <div class="info-message"><strong>📡 Real-time Data:</strong> Below are the latest messages received from MQTT, DDS, OPC-UA, and REST-API publishers.</div>
+                    <div class="info-message"><strong>📡 Real-time Data:</strong> Below are the latest messages received from MQTT, DDS, and REST-API publishers.</div>
                     <div id="incomingMessagesContainer" class="messages-container"><div class="text-center text-muted py-4"><i class="fas fa-spinner fa-spin"></i> Loading messages...</div></div>
                 </div>
             </div>
@@ -537,7 +539,7 @@ require '_assets/includes/head-include.php';
                         • <strong>Relay 1-8</strong> can have multiple Rules (max <strong>5 rules per relay</strong>)<br>
                         • <strong>Each Rule</strong> can have multiple Conditions (max <strong>5 conditions per rule</strong>) combined with AND/OR/XOR logic<br>
                         • <strong>Each Condition</strong> automatically uses the same protocol as the Rule<br>
-                        • Each rule is tied to a specific protocol (MQTT, DDS, OPC-UA, or REST-API)<br>
+                        • Each rule is tied to a specific protocol (MQTT, DDS, or REST-API)<br>
                         • Rules only trigger when a message arrives from their assigned protocol
                     </div>
                     <div id="rulesContainer"></div>
@@ -578,7 +580,9 @@ require '_assets/includes/head-include.php';
                             <select id="rule_source_protocol" class="form-control">
                                 <option value="mqtt">MQTT Only</option>
                                 <option value="dds">DDS Only</option>
+                                <!--
                                 <option value="opcua">OPC-UA Only</option>
+                                -->
                                 <option value="rest-api">REST-API Only</option>
                             </select>
                         </div>
@@ -1011,7 +1015,9 @@ function renderConditionsEditor() {
                     <select class="form-control condition-protocol" id="condition-protocol-${index}" disabled>
                         <option value="mqtt" ${sourceProtocol === 'mqtt' ? 'selected' : ''}>MQTT</option>
                         <option value="dds" ${sourceProtocol === 'dds' ? 'selected' : ''}>DDS</option>
+                        <!--
                         <option value="opcua" ${sourceProtocol === 'opcua' ? 'selected' : ''}>OPC-UA</option>
+                        -->
                         <option value="rest-api" ${sourceProtocol === 'rest-api' ? 'selected' : ''}>REST-API</option>
                     </select>
                 </div>

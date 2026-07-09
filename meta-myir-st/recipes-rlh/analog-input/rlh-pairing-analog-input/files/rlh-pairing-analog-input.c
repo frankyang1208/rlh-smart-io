@@ -306,8 +306,13 @@ void record_pair_connection(void)
             }
             
             // Step 3: Insert the new row
-            snprintf(body, sizeof(body), "The pair connection was %s \\n\\nRLH Industries Smart Analog Input Device", pairai.connection ? "On" : "Off");
-            snprintf(s, sizeof(s), "INSERT INTO email_content(email_subject, body) VALUES('%s', '%s');", subject, body);
+             // Prepare email body and insert into queue
+            snprintf(body, sizeof(body),
+                "The connection between Analog Output and Analog Input was %s\n\nRLH Industries Smart Analog Input Device",
+                pairai.connection ? "connected" : "disconnected");
+
+            snprintf(s, sizeof(s),
+                "INSERT INTO email_content(email_subject, body) VALUES('%s', '%s');", subject, body);
             mysql_query(&mysql, s);
         }
     }

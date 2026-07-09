@@ -244,6 +244,7 @@ else if ($page == '/web-console.php') {
                                 <?php endif; ?>
                             </a>
                         </li>
+                        <!--
                         <li>
                             <a href="opcua-configuration.php">
                                 <i class="fa fa-fw fa-share-alt"></i> OPCUA Client
@@ -252,6 +253,7 @@ else if ($page == '/web-console.php') {
                                 <?php endif; ?>
                             </a>
                         </li>
+                        -->
                     </ul>
                 </li>
 				

@@ -80,6 +80,7 @@ DatabaseConfig ConfigureDatabase(void)
         config.analog_input[i].clazz = PointClass::Class1;
         config.analog_input[i].svariation = StaticAnalogVariation::Group30Var6;
         config.analog_input[i].evariation = EventAnalogVariation::Group32Var7;
+        config.analog_input[i].deadband = 0.1;  // Set deadband to 0.1
     }
     return config;
 }

@@ -125,7 +125,7 @@ function handleAnalogInput($method) {
             $unit = "mA";
         } elseif ($deviceType == 1) { // 0-10V
             $value = $isCalibrated
-                ? 10 * 16 * ($real - $min) / ($max - $min)
+                ? 10 * ($real - $min) / ($max - $min); //10 * 16 * ($real - $min) / ($max - $min)
                 : 10 * $real / 0x7FFF;
             $unit = "V";
         }
@@ -207,7 +207,7 @@ function handleSpecificAnalogInput($method, $inputId) {
         $unit = "mA";
     } elseif ($deviceType == 1) { // 0-10V
         $value = $isCalibrated
-            ? 10 * 16 * ($real - $min) / ($max - $min)
+            ? 10 * ($real - $min) / ($max - $min)
             : 10 * $real / 0x7FFF;
         $unit = "V";
     }
@@ -260,7 +260,7 @@ function handleStatus($method) {
             $unit = "mA";
         } elseif ($deviceType == 1) {
             $value = $isCalibrated
-                ? 10 * 16 * ($real - $min) / ($max - $min)
+                ? 10 * ($real - $min) / ($max - $min)
                 : 10 * $real / 0x7FFF;
             $unit = "V";
         }

@@ -89,10 +89,10 @@ CREATE TABLE `analog_output` (
 LOCK TABLES `analog_output` WRITE;
 /*!40000 ALTER TABLE `analog_output` DISABLE KEYS */;
 INSERT INTO `analog_output` VALUES
-(1,'AO1','Analog Output 1',0,1,0,0,0,0,1,0,0,0,1,0,10,'00:00:00','23:59:59',0,0,32767,6527,32767,0,0,0),
-(2,'AO2','Analog Output 2',0,2,0,0,0,0,1,0,0,0,2,0,10,'00:00:00','23:59:59',0,0,0,100,900,0,0,0),
-(3,'AO3','Analog Output 3',0,3,0,0,0,0,1,0,0,0,3,0,10,'00:00:00','23:59:59',0,0,0,50,1050,0,0,0),
-(4,'AO4','Analog Output 4',0,4,0,0,0,0,1,0,0,0,0,0,10,'00:00:00','23:59:59',0,0,0,50,1050,0,0,0);
+(1,'Output1','Analog Output 1',0,1,0,0,0,0,1,0,0,0,1,0,10,'00:00:00','23:59:59',0,0,32767,6527,32767,0,0,0),
+(2,'Output2','Analog Output 2',0,2,0,0,0,0,1,0,0,0,2,0,10,'00:00:00','23:59:59',0,0,0,100,900,0,0,0),
+(3,'Output3','Analog Output 3',0,3,0,0,0,0,1,0,0,0,3,0,10,'00:00:00','23:59:59',0,0,0,50,1050,0,0,0),
+(4,'Output4','Analog Output 4',0,4,0,0,0,0,1,0,0,0,0,0,10,'00:00:00','23:59:59',0,0,0,50,1050,0,0,0);
 /*!40000 ALTER TABLE `analog_output` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -243,9 +243,9 @@ CREATE TABLE `analog_output_trap` (
 LOCK TABLES `analog_output_trap` WRITE;
 /*!40000 ALTER TABLE `analog_output_trap` DISABLE KEYS */;
 INSERT INTO `analog_output_trap` VALUES
-(1,1,0.041,1),
-(2,1,0,1),
-(3,1,1.797,1),
+(1,0,0,0),
+(2,0,0,0),
+(3,0,0,0),
 (4,0,0,0),
 (5,0,0,0),
 (6,0,0,0),

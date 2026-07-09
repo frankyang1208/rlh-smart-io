@@ -43,7 +43,7 @@ $result = mysqli_query($con, $query);
 $config = mysqli_fetch_assoc($result);
 
 if (!$config) {
-    // Insert default if not exists – include monitor_opcua
+    // Insert default if not exists – include monitor_opcua (kept for DB compatibility)
     mysqli_query($con, "INSERT INTO system_alarm_config (id, enable_alarm, monitor_tcp, monitor_mqtt, monitor_dds, monitor_opcua) VALUES (1, 0, 1, 1, 1, 1)");
     $config = ['enable_alarm' => 0, 'monitor_tcp' => 1, 'monitor_mqtt' => 1, 'monitor_dds' => 1, 'monitor_opcua' => 1,
                 'email_notifications' => 0, 'snmp_trap_notifications' => 0, 'alarm_cooldown_minutes' => 5];
@@ -58,7 +58,6 @@ $enable_alarm = $config['enable_alarm'] ?? 0;
 $monitor_tcp = $config['monitor_tcp'] ?? 1;
 $monitor_mqtt = $config['monitor_mqtt'] ?? 1;
 $monitor_dds = $config['monitor_dds'] ?? 1;
-$monitor_opcua = $config['monitor_opcua'] ?? 1;
 $email_notifications = $config['email_notifications'] ?? 0;
 
 $alarm_active = $status['alarm_active'] ?? 0;
@@ -69,7 +68,6 @@ $checked_alarm = $enable_alarm ? 'checked="checked"' : '';
 $checked_tcp = $monitor_tcp ? 'checked="checked"' : '';
 $checked_mqtt = $monitor_mqtt ? 'checked="checked"' : '';
 $checked_dds = $monitor_dds ? 'checked="checked"' : '';
-$checked_opcua = $monitor_opcua ? 'checked="checked"' : '';
 $checked_email = $email_notifications ? 'checked="checked"' : '';
 
 require '_assets/includes/head-include.php'; 
@@ -278,19 +276,7 @@ require '_assets/includes/head-include.php';
                         </div>
                     </div>
                     
-                    <div class="form-group row mb-0">
-                        <div class="col-sm-2"></div>
-                        <div class="col-sm-10">
-                            <div class="form-check">
-                                <input class="form-check-input monitor-checkbox" type="checkbox" id="monitor_opcua" 
-                                       name="monitor_opcua" <?php echo $checked_opcua; ?> data-protocol="opcua">
-                                <label class="form-check-label">
-                                    OPC UA Communication
-                                </label>
-                                <div class="small-help">Monitor OPC UA client connections</div>
-                            </div>
-                        </div>
-                    </div>
+                    <!-- OPC UA checkbox removed -->
                     
                     <hr>
                     
@@ -342,7 +328,7 @@ require '_assets/includes/head-include.php';
             <div class="card-body p-3">
                 <div class="row">
                     <!-- TCP Status -->
-                    <div class="col-md-3">
+                    <div class="col-md-4">
                         <div class="compact-status p-3" id="tcp_status" data-protocol="tcp">
                             <div class="d-flex align-items-center justify-content-between mb-3">
                                 <strong>
@@ -360,7 +346,7 @@ require '_assets/includes/head-include.php';
                     </div>
                     
                     <!-- MQTT Status -->
-                    <div class="col-md-3">
+                    <div class="col-md-4">
                         <div class="compact-status p-3" id="mqtt_status" data-protocol="mqtt">
                             <div class="d-flex align-items-center justify-content-between mb-3">
                                 <strong>
@@ -378,7 +364,7 @@ require '_assets/includes/head-include.php';
                     </div>
                     
                     <!-- DDS Status -->
-                    <div class="col-md-3">
+                    <div class="col-md-4">
                         <div class="compact-status p-3" id="dds_status" data-protocol="dds">
                             <div class="d-flex align-items-center justify-content-between mb-3">
                                 <strong>
@@ -395,23 +381,7 @@ require '_assets/includes/head-include.php';
                         </div>
                     </div>
                     
-                    <!-- OPC UA Status -->
-                    <div class="col-md-3">
-                        <div class="compact-status p-3" id="opcua_status" data-protocol="opcua">
-                            <div class="d-flex align-items-center justify-content-between mb-3">
-                                <strong>
-                                    <i class="fas fa-cogs"></i> OPC UA INPUT
-                                    <span id="opcua_monitor_badge" class="monitor-badge badge-monitored">Monitored</span>
-                                </strong>
-                                <div id="opcua_indicator">
-                                    <div class="spinner-border spinner-border-sm text-primary" role="status" style="width: 0.875rem; height: 0.875rem;">
-                                        <span class="sr-only">Loading...</span>
-                                    </div>
-                                </div>
-                            </div>
-                            <div id="opcua_details" class="text-center">Loading...</div>
-                        </div>
-                    </div>
+                    <!-- OPC UA column removed -->
                 </div>
             </div>
         </div>
@@ -420,12 +390,11 @@ require '_assets/includes/head-include.php';
 </div>
 
 <script>
-// Monitor settings from PHP
+// Monitor settings from PHP (OPC UA removed)
 const monitorSettings = {
     tcp: <?php echo $monitor_tcp ? 'true' : 'false'; ?>,
     mqtt: <?php echo $monitor_mqtt ? 'true' : 'false'; ?>,
-    dds: <?php echo $monitor_dds ? 'true' : 'false'; ?>,
-    opcua: <?php echo $monitor_opcua ? 'true' : 'false'; ?>
+    dds: <?php echo $monitor_dds ? 'true' : 'false'; ?>
 };
 
 let lastUpdateTime = null;
@@ -599,46 +568,7 @@ function updateDDSStatus(enable, ddsBitmask) {
     detailsDiv.innerHTML = '<span class="text-warning">Unknown status</span>';
 }
 
-function updateOPCUAStatus(bitmask, enabled) {
-    const statusDiv = document.getElementById('opcua_status');
-    const indicatorDiv = document.getElementById('opcua_indicator');
-    const detailsDiv = document.getElementById('opcua_details');
-    
-    if (!statusDiv || !indicatorDiv || !detailsDiv) return;
-    
-    // If monitoring is disabled, show disabled state
-    if (!monitorSettings.opcua) {
-        statusDiv.classList.remove('status-connected', 'status-disconnected', 'status-error');
-        statusDiv.classList.add('status-disabled');
-        indicatorDiv.innerHTML = '';
-        detailsDiv.innerHTML = '<span class="text-muted">Monitoring disabled</span>';
-        return;
-    }
-    
-    // If the OPC UA server is not enabled, show disabled
-    if (enabled == 0) {
-        statusDiv.classList.remove('status-connected', 'status-disconnected', 'status-error');
-        statusDiv.classList.add('status-disabled');
-        indicatorDiv.innerHTML = '';
-        detailsDiv.innerHTML = '<span class="text-muted">OPC UA Server is disabled</span>';
-        return;
-    }
-    
-    // Normal status based on bitmask (1 = online, 0 = offline)
-    if (bitmask !== 0) {
-        statusDiv.classList.remove('status-disconnected', 'status-error', 'status-disabled');
-        statusDiv.classList.add('status-connected');
-        indicatorDiv.innerHTML = '';
-        detailsDiv.innerHTML = `<div><i class="fas fa-check-circle text-success" style="font-size: 2rem;"></i></div>
-                               <div class="mt-2"><strong class="text-success">CONNECTED</strong></div>`;
-    } else {
-        statusDiv.classList.remove('status-connected', 'status-error', 'status-disabled');
-        statusDiv.classList.add('status-disconnected');
-        indicatorDiv.innerHTML = '';
-        detailsDiv.innerHTML = `<div><i class="fas fa-exclamation-triangle text-danger" style="font-size: 2rem;"></i></div>
-                               <div class="mt-2"><strong class="text-danger">DISCONNECTED</strong></div>`;
-    }
-}
+// OPC UA function removed
 
 function fetchProtocolStatus() {
     fetch('_assets/admin/get-protocol-status.php')
@@ -681,10 +611,7 @@ function fetchProtocolStatus() {
                 updateDDSStatus(data.dds_enable, data.dds_bitmask);
             }
             
-            // Update OPC UA status
-            if (data.opcua_enable !== undefined && data.opcua_bitmask !== undefined) {
-                updateOPCUAStatus(data.opcua_bitmask, data.opcua_enable);
-            }
+            // OPC UA update removed
         })
         .catch(error => {
             console.error('Error fetching status:', error);
@@ -699,9 +626,9 @@ function showError() {
     }
 }
 
-// Initialize badge states on page load
+// Initialize badge states on page load (OPC UA removed)
 function initializeBadges() {
-    ['tcp', 'mqtt', 'dds', 'opcua'].forEach(protocol => {
+    ['tcp', 'mqtt', 'dds'].forEach(protocol => {
         const monitorBadge = document.getElementById(`${protocol}_monitor_badge`);
         if (monitorBadge) {
             if (monitorSettings[protocol]) {
@@ -716,7 +643,7 @@ function initializeBadges() {
 }
 
 // Start polling only if at least one protocol is monitored
-if (monitorSettings.tcp || monitorSettings.mqtt || monitorSettings.dds || monitorSettings.opcua) {
+if (monitorSettings.tcp || monitorSettings.mqtt || monitorSettings.dds) {
     initializeBadges();
     fetchProtocolStatus();
     pollingInterval = setInterval(fetchProtocolStatus, 5000);

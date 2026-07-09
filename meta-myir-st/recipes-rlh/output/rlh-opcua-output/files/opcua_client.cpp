@@ -918,6 +918,38 @@ bool read_node_value(UA_Client *client, const t_opcua_node& node, std::string& o
 }
 
 /**
+ * get_security_policy_uri - Map security policy name to URI
+ * 
+ * This function maps the security policy name from the Web UI to the
+ * OPC UA security policy URI required by open62541.
+ * 
+ * @param policy  Security policy name: "None", "Basic128Rsa15", 
+ *                "Basic256", or "Basic256Sha256"
+ * 
+ * @return Security policy URI string
+ * 
+ * Policy URIs:
+ *     - None: http://opcfoundation.org/UA/SecurityPolicy#None
+ *     - Basic128Rsa15: http://opcfoundation.org/UA/SecurityPolicy#Basic128Rsa15
+ *     - Basic256: http://opcfoundation.org/UA/SecurityPolicy#Basic256
+ *     - Basic256Sha256: http://opcfoundation.org/UA/SecurityPolicy#Basic256Sha256
+ */
+static const char* get_security_policy_uri(const char* policy) {
+    dbg_printf("get_security_policy_uri: Mapping policy: %s\n", policy);
+    
+    if (strcmp(policy, "None") == 0) {
+        return "http://opcfoundation.org/UA/SecurityPolicy#None";
+    } else if (strcmp(policy, "Basic128Rsa15") == 0) {
+        return "http://opcfoundation.org/UA/SecurityPolicy#Basic128Rsa15";
+    } else if (strcmp(policy, "Basic256") == 0) {
+        return "http://opcfoundation.org/UA/SecurityPolicy#Basic256";
+    } else if (strcmp(policy, "Basic256Sha256") == 0) {
+        return "http://opcfoundation.org/UA/SecurityPolicy#Basic256Sha256";
+    }
+    return "http://opcfoundation.org/UA/SecurityPolicy#None";
+}
+
+/**
  * @brief Establishes a connection to the OPC UA server.
  *
  * This function handles the full client setup and connection process:
@@ -960,30 +992,60 @@ bool connect_to_server() {
     }
     dbg_printf("  Client created at %p\n", client);
     
-    UA_ClientConfig *ua_config = UA_Client_getConfig(client);
-    if (!ua_config) {
+    UA_ClientConfig *client_config = UA_Client_getConfig(client);
+    if (!client_config) {
         dbg_printf("Failed to get client config\n");
+        UA_Client_delete(client);
         client = nullptr;
         return false;
     }
     
-    ua_config->timeout = config.timeout_ms;
+    client_config->timeout = config.timeout_ms;
     dbg_printf("  Timeout: %d ms\n", config.timeout_ms);
+    
+    dbg_printf("Security Policy: %s\n", config.security_policy.c_str());
+    dbg_printf("Security Mode: %s\n", config.security_mode.c_str());
+    dbg_printf("Auth Type: %s\n", config.auth_type.c_str());
+    
     
     // Set security mode
     if (config.security_mode == "None") {
-        ua_config->securityMode = UA_MESSAGESECURITYMODE_NONE;
+        client_config->securityMode = UA_MESSAGESECURITYMODE_NONE;
     } else if (config.security_mode == "Sign") {
-        ua_config->securityMode = UA_MESSAGESECURITYMODE_SIGN;
+        client_config->securityMode = UA_MESSAGESECURITYMODE_SIGN;
     } else if (config.security_mode == "SignAndEncrypt") {
-        ua_config->securityMode = UA_MESSAGESECURITYMODE_SIGNANDENCRYPT;
+        client_config->securityMode = UA_MESSAGESECURITYMODE_SIGNANDENCRYPT;
     } else {
-        ua_config->securityMode = UA_MESSAGESECURITYMODE_NONE;
+        client_config->securityMode = UA_MESSAGESECURITYMODE_NONE;
     }
-    dbg_printf("  Security mode: %d\n", ua_config->securityMode);
+    
+    // Clear any previously allocated string to avoid memory leak
+    UA_String_clear(&client_config->securityPolicyUri);
+    // Now assign the new URI
+    client_config->securityPolicyUri = UA_STRING_ALLOC(
+        get_security_policy_uri(config.security_policy.c_str())
+    );
+    
+    /*
+     * Allow username/password with SecurityPolicy=None.
+     *
+     * WARNING:
+     * Password is transmitted without encryption.
+     * Only enable this when both client and server are trusted.
+     */
+    if (config.auth_type == "UserName") {
+        if (config.security_policy == "None" &&
+            config.security_mode == "None") {
+            client_config->allowNonePolicyPassword = true;
+            dbg_printf(
+                "  WARNING: allowNonePolicyPassword enabled\n");
+        }
+    }
+    
+    dbg_printf("  Security mode: %d\n", client_config->securityMode);
     
     // If encryption is required, load certificates and set up encryption
-    if (ua_config->securityMode != UA_MESSAGESECURITYMODE_NONE) {
+    if (client_config->securityMode != UA_MESSAGESECURITYMODE_NONE) {
         if (config.cert_file.empty() || config.key_file.empty()) {
             dbg_printf("Error: Security mode requires certificate and private key files\n");
             client = nullptr;
@@ -1023,7 +1085,7 @@ bool connect_to_server() {
         
         // Use the official setDefaultEncryption function
         UA_StatusCode retval = UA_ClientConfig_setDefaultEncryption(
-            ua_config,
+            client_config,
             certificate,
             privateKey,
             useTrustList ? trustList : NULL,
@@ -1049,19 +1111,20 @@ bool connect_to_server() {
     
     // Username/Password authentication
     if (config.auth_type == "UserName" && !config.username.empty()) {
-        UA_ClientConfig_setAuthenticationUsername(ua_config, config.username.c_str(), config.password.c_str());
+        UA_ClientConfig_setAuthenticationUsername(client_config, config.username.c_str(), config.password.c_str());
         dbg_printf("  Username authentication set\n");
     }
     
     // Application description (use config.client_url)
-    UA_ApplicationDescription *appDesc = &ua_config->clientDescription;
+    UA_ApplicationDescription *appDesc = &client_config->clientDescription;
     appDesc->applicationName = UA_LOCALIZEDTEXT((char*)"en-US", (char*)config.app_name.c_str());
     // Clear any existing URI and set ours
     UA_String_clear(&appDesc->applicationUri);
+    
     appDesc->applicationUri = UA_STRING_ALLOC(config.client_url.c_str());
     dbg_printf("  Application URI: %s\n", config.client_url.c_str());
-    
     dbg_printf("  Connecting to %s\n", config.endpoint_url.c_str());
+        
     UA_StatusCode retval = UA_Client_connect(client, config.endpoint_url.c_str());
     dbg_printf("  Connection result: %s\n", UA_StatusCode_name(retval));
     
@@ -1072,6 +1135,7 @@ bool connect_to_server() {
         return true;
     } else {
         connected = false;
+        // UA_Client_delete(client);
         dbg_printf("Connection failed, cleaning up client\n");
         client = nullptr;
         return false;
@@ -1084,7 +1148,7 @@ void disconnect_from_server() {
     if (client) {
         dbg_printf("  Disconnecting client at %p\n", client);
         UA_Client_disconnect(client);
-        UA_Client_delete(client);
+        // UA_Client_delete(client);
         client = nullptr;
         connected = false;
         dbg_printf("Disconnected\n");

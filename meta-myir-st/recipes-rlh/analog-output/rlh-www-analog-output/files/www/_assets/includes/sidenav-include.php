@@ -277,7 +277,7 @@ else if ($page == '/web-console.php') {
                     </ul>
                 </li>
                 
-                <li><a href="date-time.php"><i class="fa fa-fw fa-clock"></i>Date &amp; Time
+                <li><a href="date-time.php"><i class="fa fa-fw fa-clock"></i> Date &amp; Time
                     <?php
                         if ($current_page == 13) {
                             echo ' <i class="fa fa-fw fa-check"></i>';}
@@ -285,7 +285,7 @@ else if ($page == '/web-console.php') {
                     </a>
                 </li>
                 
-                <li><a href="email-notifications.php"><i class="fa fa-fw fa-envelope"></i>Email Notifications
+                <li><a href="email-notifications.php"><i class="fa fa-fw fa-envelope"></i> Email Notifications
                     <?php
                         if ($current_page == 15) {
                             echo ' <i class="fa fa-fw fa-check"></i>';}
@@ -323,14 +323,14 @@ else if ($page == '/web-console.php') {
                     </ul>
                 </li>
                 <!-- MQTT Collapsible Section End -->
-                <li><a href="modbus-tcp.php"><i class="fa fa-fw fa-plug"></i>Modbus TCP
+                <li><a href="modbus-tcp.php"><i class="fa fa-fw fa-plug"></i> Modbus TCP
                     <?php
                         if ($current_page == 16) {
                             echo ' <i class="fa fa-fw fa-check"></i>';}
                     ?>
                     </a>
                 </li>
-                <li><a href="dnp.php"><i class="fa fa-fw fa-bolt"></i>DNP TCP
+                <li><a href="dnp.php"><i class="fa fa-fw fa-bolt"></i> DNP TCP
                     <?php
                         if ($current_page == 17) {
                             echo ' <i class="fa fa-fw fa-check"></i>';}
@@ -400,7 +400,7 @@ else if ($page == '/web-console.php') {
                     </ul>
                 </li>
 
-                <li><a href="certificates.php"><i class="fa fa-fw fa-certificate"></i>Certificates
+                <li><a href="certificates.php"><i class="fa fa-fw fa-certificate"></i> Certificates
                     <?php
                         if ($current_page == 25) {
                             echo ' <i class="fa fa-fw fa-check"></i>';}
