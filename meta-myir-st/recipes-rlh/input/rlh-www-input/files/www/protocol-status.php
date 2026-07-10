@@ -57,26 +57,26 @@ if (!$tcp_stats) {
     $tcp_stats = ['total' => 0, 'online' => 0];
 }
 
-// 
-// // Get OPC UA client connections status
-// $opcua_query = "SELECT client_application, status, first_seen, last_seen 
-//                 FROM opcua_client_connections 
-//                 ORDER BY FIELD(status, 'online', 'offline'), last_seen DESC";
-// $opcua_result = mysqli_query($con, $opcua_query);
-// 
-// // Get OPC UA summary statistics
-// $opcua_stats_query = "SELECT 
-//                         COUNT(*) as total,
-//                         SUM(CASE WHEN status = 'online' THEN 1 ELSE 0 END) as online,
-//                         SUM(CASE WHEN status = 'offline' THEN 1 ELSE 0 END) as offline
-//                       FROM opcua_client_connections";
-// $opcua_stats_result = mysqli_query($con, $opcua_stats_query);
-// $opcua_stats = mysqli_fetch_assoc($opcua_stats_result);
-// 
-// // Set default values if no results
-// if (!$opcua_stats) {
-//     $opcua_stats = ['total' => 0, 'online' => 0, 'offline' => 0];
-// }
+
+// Get OPC UA client connections status
+$opcua_query = "SELECT client_application, status, first_seen, last_seen 
+                FROM opcua_client_connections 
+                ORDER BY FIELD(status, 'online', 'offline'), last_seen DESC";
+$opcua_result = mysqli_query($con, $opcua_query);
+
+// Get OPC UA summary statistics
+$opcua_stats_query = "SELECT 
+                        COUNT(*) as total,
+                        SUM(CASE WHEN status = 'online' THEN 1 ELSE 0 END) as online,
+                        SUM(CASE WHEN status = 'offline' THEN 1 ELSE 0 END) as offline
+                      FROM opcua_client_connections";
+$opcua_stats_result = mysqli_query($con, $opcua_stats_query);
+$opcua_stats = mysqli_fetch_assoc($opcua_stats_result);
+
+// Set default values if no results
+if (!$opcua_stats) {
+    $opcua_stats = ['total' => 0, 'online' => 0, 'offline' => 0];
+}
 
 ?>
 
@@ -560,7 +560,6 @@ if (!$tcp_stats) {
         
         
         <!-- OPC UA Client Connections Section -->
-        <!-- 
         <div class="protocol-section">
             <div class="protocol-header" style="border-bottom-color: var(--industrial-opcua);">
                 <div class="protocol-icon">🔷</div>
@@ -600,7 +599,7 @@ if (!$tcp_stats) {
                 </table>
             </div>
         </div>
-        -->
+        
         <!-- Status Legend -->
         <div class="industrial-card">
             <div style="display: flex; gap: 30px; justify-content: center; flex-wrap: wrap;">

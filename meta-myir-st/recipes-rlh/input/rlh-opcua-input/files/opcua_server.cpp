@@ -51,7 +51,7 @@
 /* ============================================================
  *  Debug Macros
  * ============================================================ */
-// #define DEBUG  // Uncomment to enable debug output
+#define DEBUG  // Uncomment to enable debug output
 #ifdef DEBUG
 #define dbg_printf(fmt, args...) printf(fmt, ##args)
 #define dbg_perror(msg) (perror(msg))
@@ -62,18 +62,14 @@
 
 const char *gpio_ports[] = {INPUT_1S, INPUT_2S, INPUT_3S, INPUT_4S, 
                             INPUT_5S, INPUT_6S, INPUT_7S, INPUT_8S};
-                            
-// Near your other globals (e.g., after g_client_count)
+
+// Function pointer variables for callback chaining (declared here, defined later)
 static UA_StatusCode (*original_activateSession)(UA_Server*, UA_AccessControl*,
     const UA_EndpointDescription*, const UA_ByteString*,
     const UA_NodeId*, const UA_ExtensionObject*, void**);
 
 static void (*original_closeSession)(UA_Server*, UA_AccessControl*,
-    const UA_NodeId*, void*);     
-
-static void update_client_online(const char *client_application);
-
-static void update_client_offline(const char *client_application);                                
+    const UA_NodeId*, void*);
 
 /**
  * =============================================================================
@@ -129,49 +125,64 @@ typedef struct {
     char *client_application;  /* Application name from client description */
 } session_context_t;
 
-
 // Global variables
 static server_config_t g_server_config;     /**< Global server configuration */
 static channel_config_t g_channels[8];      /**< Global channel configurations */
 static UA_Boolean g_running = true;         /**< Server running flag */
 static pthread_mutex_t g_mutex = PTHREAD_MUTEX_INITIALIZER;  /**< Mutex for thread safety */
 
-// Function prototypes
+// ============================================================================
+//  FUNCTION PROTOTYPES  (all functions declared before use)
+// ============================================================================
+
+// Database helpers
 MYSQL* db_connect(void);
 int load_server_config(server_config_t *config);
 int load_channel_configs(channel_config_t *channels);
 int update_channel_state(int channel_number, int new_state);
+
+// GPIO helpers
 int gpio_get_level(const char *port, char *level);
 unsigned char get_io_status(void);
-void* io_monitor_thread(void *arg);
+
+// OPC UA callbacks and setup
+UA_NodeId parse_node_id_from_string(const char *str, UA_UInt16 default_ns);
+static const UA_DataType* get_data_type(const char* data_type_str);
+static void set_variant_value(UA_Variant *variant, int state, const char* data_type_str);
 static UA_StatusCode readChannel(UA_Server *server, const UA_NodeId *sessionId, void *sessionContext,
                                   const UA_NodeId *nodeId, void *nodeContext,
                                   UA_Boolean includeSourceTimeStamp, const UA_NumericRange *range,
                                   UA_DataValue *dataValue);
 static void add_channel_variables(UA_Server *server, channel_config_t *channels);
-static void configure_security(UA_Server *server, server_config_t *config);
-static void stop_handler(int sig);
 
-// Helper functions for security
+// Security helpers
 static const char* get_security_policy_uri(const char* policy);
 static UA_MessageSecurityMode get_security_mode(const char* mode);
+static UA_ByteString loadFile(const char *path);
+static void configure_security(UA_Server *server, server_config_t *config);
 
-// Helper functions for data types
-static const UA_DataType* get_data_type(const char* data_type_str);
-static void set_variant_value(UA_Variant *variant, int state, const char* data_type_str);
+// Client tracking
+static char* get_client_application_name(UA_Server *server, const UA_NodeId *sessionId);
+static void update_client_online(const char *client_application);
+static void update_client_offline(const char *client_application);
+static void update_opcua_bitmask(int online_count);
+static void sessionClosed(UA_Server *server, UA_AccessControl *ac,
+                          const UA_NodeId *sessionId, void *sessionContext);
+static UA_StatusCode sessionActivated(UA_Server *server, UA_AccessControl *ac,
+                                      const UA_EndpointDescription *endpointDescription,
+                                      const UA_ByteString *secureChannelRemoteCertificate,
+                                      const UA_NodeId *sessionId,
+                                      const UA_ExtensionObject *userIdentityToken,
+                                      void **sessionContext);
 
-// UA_StatusCode (*activateSession)(UA_Server *server,UA_AccessControl *ac,
-//     const UA_EndpointDescription *endpointDescription,
-//     const UA_ByteString *secureChannelRemoteCertificate,
-//     const UA_NodeId *sessionId,
-//     const UA_ExtensionObject *userIdentityToken,  // 注意：有这个参数
-//     void **sessionContext);
-//     
-// void (*closeSession)(UA_Server *server, UA_AccessControl *ac,
-//     const UA_NodeId *sessionId,
-//     void *sessionContext);    
- 
+// Thread and signal handling
+void* io_monitor_thread(void *arg);
+static void stop_handler(int sig);
 
+
+// ============================================================================
+//  END OF FUNCTION PROTOTYPES
+// ============================================================================
 
 //******************************************************************************
 // GPIO Functions
@@ -986,13 +997,26 @@ static void add_channel_variables(UA_Server *server, channel_config_t *channels)
  *     - Basic256: http://opcfoundation.org/UA/SecurityPolicy#Basic256
  *     - Basic256Sha256: http://opcfoundation.org/UA/SecurityPolicy#Basic256Sha256
  */
+// static const char* get_security_policy_uri(const char* policy) {
+//     dbg_printf("get_security_policy_uri: Mapping policy: %s\n", policy);
+//     
+//     if (strcmp(policy, "None") == 0) {
+//         return "http://opcfoundation.org/UA/SecurityPolicy#None";
+//     } else if (strcmp(policy, "Basic128Rsa15") == 0) {
+//         return "http://opcfoundation.org/UA/SecurityPolicy#Basic128Rsa15";
+//     } else if (strcmp(policy, "Basic256") == 0) {
+//         return "http://opcfoundation.org/UA/SecurityPolicy#Basic256";
+//     } else if (strcmp(policy, "Basic256Sha256") == 0) {
+//         return "http://opcfoundation.org/UA/SecurityPolicy#Basic256Sha256";
+//     }
+//     return "http://opcfoundation.org/UA/SecurityPolicy#None";
+// }
+
 static const char* get_security_policy_uri(const char* policy) {
     dbg_printf("get_security_policy_uri: Mapping policy: %s\n", policy);
     
     if (strcmp(policy, "None") == 0) {
         return "http://opcfoundation.org/UA/SecurityPolicy#None";
-    } else if (strcmp(policy, "Basic128Rsa15") == 0) {
-        return "http://opcfoundation.org/UA/SecurityPolicy#Basic128Rsa15";
     } else if (strcmp(policy, "Basic256") == 0) {
         return "http://opcfoundation.org/UA/SecurityPolicy#Basic256";
     } else if (strcmp(policy, "Basic256Sha256") == 0) {
@@ -1114,43 +1138,6 @@ static UA_ByteString loadFile(const char *path) {
  * @return The function does not return a value. It logs errors and warnings
  *         via the `dbg_printf` macro.
  */
-static UA_Boolean
-allowAddNode(UA_Server *server, UA_AccessControl *ac,
-             const UA_NodeId *sessionId, void *sessionContext,
-             const UA_AddNodesItem *item) {
-    printf("Called allowAddNode\n");
-    return UA_TRUE;
-}
-
-static UA_Boolean
-allowAddReference(UA_Server *server, UA_AccessControl *ac,
-                  const UA_NodeId *sessionId, void *sessionContext,
-                  const UA_AddReferencesItem *item) {
-    printf("Called allowAddReference\n");
-    return UA_TRUE;
-}
-
-static UA_Boolean
-allowDeleteNode(UA_Server *server, UA_AccessControl *ac,
-                const UA_NodeId *sessionId, void *sessionContext,
-                const UA_DeleteNodesItem *item) {
-    printf("Called allowDeleteNode\n");
-    return UA_FALSE; // Do not allow deletion from client
-}
-
-static UA_Boolean
-allowDeleteReference(UA_Server *server, UA_AccessControl *ac,
-                     const UA_NodeId *sessionId, void *sessionContext,
-                     const UA_DeleteReferencesItem *item) {
-    printf("Called allowDeleteReference\n");
-    return UA_TRUE;
-}
-
-static UA_UsernamePasswordLogin userNamePW[2] = {
-    {UA_STRING_STATIC("peter"), UA_STRING_STATIC("peter123")},
-    {UA_STRING_STATIC("paula"), UA_STRING_STATIC("paula123")}
-};
- 
 static void configure_security(UA_Server *server, server_config_t *config) {
     dbg_printf(">>> configure_security: ENTRY\n");
     UA_ServerConfig *server_config = UA_Server_getConfig(server);
@@ -1242,39 +1229,7 @@ static void configure_security(UA_Server *server, server_config_t *config) {
         NULL, 0    // revocation list
     );
     
-    if (retval != UA_STATUSCODE_GOOD) {
-        dbg_printf("ERROR: UA_ServerConfig_setDefaultWithSecurityPolicies failed: %s\n",
-                   UA_StatusCode_name(retval));
-        return;
-    }
-    
-#ifdef DEBUG    
-    dbg_printf("===== Endpoint UserTokenPolicies =====\n");
-
-    for(size_t i = 0; i < server_config->endpointsSize; i++) {
-        UA_EndpointDescription *ep = &server_config->endpoints[i];
-    
-        dbg_printf("Endpoint %zu\n", i);
-    
-        for(size_t j = 0; j < ep->userIdentityTokensSize; j++) {
-            UA_UserTokenPolicy *p = &ep->userIdentityTokens[j];
-    
-            dbg_printf("  policyId           : %.*s\n",
-                       (int)p->policyId.length,
-                       p->policyId.data);
-    
-            dbg_printf("  securityPolicyUri  : %.*s\n",
-                       (int)p->securityPolicyUri.length,
-                       p->securityPolicyUri.data);
-    
-            dbg_printf("  tokenType          : %u\n",
-                       (unsigned)p->tokenType);
-        }
-    }
-#endif    
-    dbg_printf("Trust list size set to: %zu\n", trustListSize);
-    
-    UA_ByteString_clear(&caCertificate); 
+    UA_ByteString_clear(&caCertificate);   // <-- NEW
     UA_ByteString_clear(&certificate);
     UA_ByteString_clear(&privateKey);
 
@@ -1286,6 +1241,7 @@ static void configure_security(UA_Server *server, server_config_t *config) {
     // --- 覆盖应用描述 ---
     UA_String_clear(&server_config->applicationDescription.applicationName.text);
     server_config->applicationDescription.applicationName = UA_LOCALIZEDTEXT((char*)"en-US", (char*)server_name);
+    
     UA_String_clear(&server_config->applicationDescription.applicationUri);
     server_config->applicationDescription.applicationUri = UA_STRING_ALLOC(server_uri);
 
@@ -1332,34 +1288,22 @@ static void configure_security(UA_Server *server, server_config_t *config) {
     // --- 设置会话超时 ---
     server_config->maxSessionTimeout = config->timeout_ms > 0 ? config->timeout_ms : 3600000;
 
+    if (retval != UA_STATUSCODE_GOOD) {
+        dbg_printf("ERROR: Failed to set access control: %s\n", UA_StatusCode_name(retval));
+    }
+    
     // --- 配置访问控制 ---
     server_config->accessControl.clear(&server_config->accessControl);
     if (strcmp(auth_type, "UserName") == 0) {
-        server_config->allowNonePolicyPassword = true;
-        
         UA_UsernamePasswordLogin login;
         memset(&login, 0, sizeof(UA_UsernamePasswordLogin));
         login.username = UA_STRING_ALLOC(username);
         login.password = UA_STRING_ALLOC(password);
-        dbg_printf("Creating OPC UA user:\n");
-        dbg_printf(" username='%s'\n", username);
-        dbg_printf(" password='%s'\n", password);
-        
         retval = UA_AccessControl_default(server_config, false, NULL, 1, &login);
         UA_String_clear(&login.username);
         UA_String_clear(&login.password);
-        /* Override accessControl functions for nodeManagement */
-        server_config->accessControl.allowAddNode = allowAddNode;
-        server_config->accessControl.allowAddReference = allowAddReference;
-        server_config->accessControl.allowDeleteNode = allowDeleteNode;
-        server_config->accessControl.allowDeleteReference = allowDeleteReference;
-        
     } else {
         retval = UA_AccessControl_default(server_config, true, NULL, 0, NULL);
-    }
-
-    if (retval != UA_STATUSCODE_GOOD) {
-        dbg_printf("ERROR: Failed to set access control: %s\n", UA_StatusCode_name(retval));
     }
 
     // --- 复制用户令牌策略（由于我们只剩一个端点，且 setDefaultWithSecurityPolicies 可能已复制，但为保险，手动复制一次） ---
@@ -1375,32 +1319,8 @@ static void configure_security(UA_Server *server, server_config_t *config) {
             UA_UserTokenPolicy_copy(&server_config->accessControl.userTokenPolicies[j],
                                     &server_config->endpoints[i].userIdentityTokens[j]);
         }
-        
-        for(size_t i = 0; i < server_config->endpointsSize; i++) {
-        
-            dbg_printf("Endpoint %zu\n", i);
-        
-            for(size_t j = 0;
-                j < server_config->endpoints[i].userIdentityTokensSize;
-                j++) {
-        
-                UA_UserTokenPolicy *p =
-                    &server_config->endpoints[i].userIdentityTokens[j];
-        
-                dbg_printf("  policyId = %.*s\n",
-                           (int)p->policyId.length,
-                           p->policyId.data);
-        
-                dbg_printf("  tokenType = %u\n",
-                           (unsigned)p->tokenType);
-        
-                dbg_printf("  securityPolicyUri = %.*s\n",
-                           (int)p->securityPolicyUri.length,
-                           p->securityPolicyUri.data);
-            }
-        }
     }
-
+    
     dbg_printf("\n========================================\n");
     dbg_printf("Security Configuration Summary:\n");
     dbg_printf("  Endpoint: %s\n", server_endpoint);
@@ -1701,7 +1621,6 @@ sessionActivated(UA_Server *server,
     return ret;
 }
 
-
 static void update_client_online(const char *client_application) {
     if (!client_application) return;
     MYSQL *conn = db_connect();
@@ -1855,12 +1774,12 @@ int main(void) {
     
     // Configure security with database settings
     dbg_printf("main: Configuring security\n");
+    
     configure_security(server, &g_server_config);
     
-    UA_ServerConfig *config = UA_Server_getConfig(server);
-    
-      
     add_channel_variables(server, g_channels);
+    
+    UA_ServerConfig *config = UA_Server_getConfig(server);
     
     // Save the original callbacks (set by UA_AccessControl_default)
     original_activateSession = config->accessControl.activateSession;
@@ -1879,24 +1798,12 @@ int main(void) {
         UA_Server_delete(server);
         return 1;
     }
-    dbg_printf("main: IO monitor thread started\n");
-    
-    // Display server running status
-    dbg_printf("\n========================================\n");
-    dbg_printf("  ✅ OPC UA Server is RUNNING\n");
-    dbg_printf("========================================\n");
-    dbg_printf("  Connect using: %s\n", g_server_config.server_endpoint);
-    dbg_printf("  Security Policy: %s\n", g_server_config.security_policy);
-    dbg_printf("  Security Mode: %s\n", g_server_config.security_mode);
-    dbg_printf("  Authentication: %s\n", g_server_config.auth_type);
     
 #ifdef DEBUG    
     if (strcmp(g_server_config.auth_type, "UserName") == 0) {
         dbg_printf("  Required Username: %s\n", g_server_config.username);
     }
 #endif    
-    dbg_printf("  Press Ctrl+C to stop\n");
-    dbg_printf("========================================\n\n");
     
     // Run the OPC UA server (blocks until g_running is false)
     dbg_printf("main: Starting OPC UA server run loop\n");

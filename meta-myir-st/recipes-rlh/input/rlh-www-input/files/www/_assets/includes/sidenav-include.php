@@ -229,7 +229,6 @@ else if ($page == '/opcua-configuration.php') {
                                 <?php endif; ?>
                             </a>
                         </li>
-                        <!--
                         <li>
                             <a href="opcua-configuration.php">
                                 <i class="fa fa-fw fa-share-alt"></i> OPCUA Server
@@ -238,7 +237,6 @@ else if ($page == '/opcua-configuration.php') {
                                 <?php endif; ?>
                             </a>
                         </li>
-                        -->
                     </ul>
                 </li>
                 

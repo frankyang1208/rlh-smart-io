@@ -3913,328 +3913,6 @@ void get_opcua_application_uri(MYSQL *mysql, char *uri, size_t uri_size) {
     mysql_free_result(res);
 }
 
-/**
- * Generates self-signed OPC UA server certificates (RSA or ECC).
- * Mimics the Python script's behaviour.
- *
- * @param mysql         DB connection (for hostname and URI)
- * @param use_ecc       If true, generate ECC using 'prime256v1' curve (or make curve a param)
- * @param curve_name    ECC curve name (e.g., "prime256v1", "secp384r1"), ignored if !use_ecc
- */
-//Complete Workflow
-//   A complete mTLS workflow proceeds as follows:
-//   
-//   Client Preparation: The client generates its own self-signed certificate and private key (client_cert.der, client_key.der).
-//   
-//   Server Configuration: Add the client's public key certificate (client_cert.der) to the server's trust list folder.
-//   
-//   Client Configuration: The client configures its own certificate and private key, and trusts the server's certificate (server_cert.der).
-//   
-//   Establish Connection: Both parties complete certificate verification and establish a secure connection.
-//   
-//   Important Notes
-//   Certificate Format: Ensure that the certificate added to the trust list is in DER format (.der) – this is the public key certificate.
-//   
-//   Certificate Revocation List (CRL): The trustlist parameter also supports passing CRL files, which are used for certificate revocation checks.
-//   
-//   First Connection: Some implementations support automatically accepting certificates on the first connection. However, 
-//   for security reasons in production environments, it is strongly recommended to manually add the certificate to the trust list instead.
-//   
-//   Debugging: If the connection fails with a BadCertificateUntrusted error, the first thing to check is whether the server's trust list folder actually contains the correct client certificate. 
-/**
- * Generates self‑signed RSA server certificates for OPC UA.
- * Mimics the Python script's RSA behaviour, without ECC.
- */
-#if 0
-void generate_self_signed_opcua_certificates(MYSQL *mysql) {
-    dbg_printf("=== Generating SELF‑SIGNED RSA OPC UA Certificate ===\n");
-
-    // 1. Gather data (same as before)
-    char hostname[256] = {0};
-    char app_uri[256] = {0};
-    get_hostname_from_db(mysql, hostname, sizeof(hostname));
-    get_opcua_application_uri(mysql, app_uri, sizeof(app_uri));
-
-    if (strlen(app_uri) == 0) {
-        dbg_printf("ERROR: Application URI is empty.\n");
-        return;
-    }
-
-    char ips[20][20];
-    int ip_count = 0;
-    get_eth_ips(ips, &ip_count);
-    char sanitized_ips[20][20] = {0};
-    int valid_ip_count = 0;
-    for (int i = 0; i < ip_count; i++) {
-        bool is_valid = (strlen(ips[i]) >= 7 && strlen(ips[i]) <= 15);
-        if (is_valid) {
-            for (int j = 0; j < (int)strlen(ips[i]); j++) {
-                if (!isdigit(ips[i][j]) && ips[i][j] != '.') {
-                    is_valid = false;
-                    break;
-                }
-            }
-        }
-        if (is_valid) {
-            strncpy(sanitized_ips[valid_ip_count], ips[i], sizeof(sanitized_ips[valid_ip_count]) - 1);
-            valid_ip_count++;
-        }
-    }
-
-    // 2. Output directory
-    const char *cert_dir = "/etc/ssl/opcua/certs/";
-    char cmd[2048] = {0};
-    snprintf(cmd, sizeof(cmd), "sudo -n mkdir -p %s", cert_dir);
-    exe_shell_cmd(cmd);
-
-    // 3. Build OpenSSL config file (RSA‑specific keyUsage)
-    const char *config_path = "/etc/ssl/opcua/certs/opcua-selfsigned.cnf";
-    std::ofstream config_file(config_path);
-    if (!config_file.is_open()) {
-        dbg_printf("ERROR: Cannot create config file.\n");
-        return;
-    }
-
-    // Subject (following the Python style)
-    std::string subject = "/C=DE/L=Here/O=open62541/CN=open62541Server@" + std::string(hostname);
-
-    config_file << "[req]\n"
-                << "distinguished_name = req_distinguished_name\n"
-                << "req_extensions = v3_req\n"
-                << "prompt = no\n\n"
-                << "[req_distinguished_name]\n"
-                << "C = DE\n"
-                << "L = Here\n"
-                << "O = open62541\n"
-                << "CN = open62541Server@" << hostname << "\n\n"
-                << "[v3_req]\n"
-                << "basicConstraints = critical,CA:FALSE\n"
-                << "keyUsage = digitalSignature, nonRepudiation, keyEncipherment, dataEncipherment\n"
-                << "extendedKeyUsage = serverAuth, clientAuth\n"
-                << "subjectAltName = @alt_names\n\n"
-                << "[alt_names]\n";
-
-    // DNS entries
-    int dns_index = 1;
-    config_file << "DNS." << dns_index++ << " = localhost\n";
-    if (strlen(hostname) > 0)
-        config_file << "DNS." << dns_index++ << " = " << hostname << "\n";
-
-    // URI entry
-    config_file << "URI.1 = " << app_uri << "\n";
-
-    // IP entries
-    int ip_index = 1;
-    for (int i = 0; i < valid_ip_count; i++) {
-        config_file << "IP." << ip_index++ << " = " << sanitized_ips[i] << "\n";
-    }
-    if (ip_index == 1) {  // fallback to loopback
-        config_file << "IP.1 = 127.0.0.1\n";
-    }
-    config_file.close();
-
-    // 4. Generate RSA private key and self‑signed certificate
-    const char *key_pem = "/etc/ssl/opcua/certs/server.key";
-    const char *cert_pem = "/etc/ssl/opcua/certs/server.crt";
-
-    unlink(key_pem);
-    unlink(cert_pem);
-
-    snprintf(cmd, sizeof(cmd), "sudo -n openssl genrsa -out %s 2048", key_pem);
-    exe_shell_cmd(cmd);
-
-    snprintf(cmd, sizeof(cmd),
-             "sudo -n openssl req -new -x509 -sha256 "
-             "-key %s -out %s -days 365 "
-             "-subj \"%s\" "
-             "-extensions v3_req -extfile %s",
-             key_pem, cert_pem, subject.c_str(), config_path);
-    exe_shell_cmd(cmd);
-
-    // 5. Convert to DER
-    const char *cert_der = "/etc/ssl/opcua/certs/server_cert.der";
-    const char *key_der  = "/etc/ssl/opcua/certs/server_key.der";
-    snprintf(cmd, sizeof(cmd), "sudo -n openssl x509 -in %s -outform DER -out %s", cert_pem, cert_der);
-    exe_shell_cmd(cmd);
-    snprintf(cmd, sizeof(cmd), "sudo -n openssl rsa -in %s -outform DER -out %s", key_pem, key_der);
-    exe_shell_cmd(cmd);
-
-    // 6. Permissions
-    snprintf(cmd, sizeof(cmd), "sudo -n chmod 644 %s", cert_der);
-    exe_shell_cmd(cmd);
-    snprintf(cmd, sizeof(cmd), "sudo -n chmod 600 %s", key_der);
-    exe_shell_cmd(cmd);
-
-    // 7. Verify and clean up
-    if (access(cert_der, F_OK) == 0 && access(key_der, F_OK) == 0) {
-        dbg_printf("✅ Self‑signed RSA server certificates generated.\n");
-        snprintf(cmd, sizeof(cmd), "openssl x509 -in %s -text -noout | grep -E '(Key Usage|Extended Key Usage|DNS:|IP Address|URI:)'", cert_pem);
-        exe_shell_cmd(cmd);
-    } else {
-        dbg_printf("❌ Certificate generation incomplete.\n");
-    }
-
-    //unlink(config_path);
-    //unlink(cert_pem);
-    //unlink(key_pem);
-
-    dbg_printf("=== Self‑signed RSA OPC UA Certificate Generation Complete ===\n");
-}
-#endif
-/**
- * Generates OPC UA server certificates (RSA) signed by an existing CA.
- * Fully compliant with OPC UA Part 6, Table 50 (Application Instance Certificate).
- */
-
-void generate_opcua_certificates(MYSQL *mysql) {
-    dbg_printf("=== Starting OPCUA Server Certificate Generation ===\n");
-
-    char hostname[256] = {0};
-    char app_uri[256] = {0};
-    get_hostname_from_db(mysql, hostname, sizeof(hostname));
-    get_opcua_application_uri(mysql, app_uri, sizeof(app_uri));
-
-    if (strlen(app_uri) == 0) {
-        dbg_printf("ERROR: Application URI is empty.\n");
-        return;
-    }
-
-    char ips[20][20];
-    int ip_count = 0;
-    get_eth_ips(ips, &ip_count);
-    char sanitized_ips[20][20] = {0};
-    int valid_ip_count = 0;
-    for (int i = 0; i < ip_count; i++) {
-        bool is_valid = (strlen(ips[i]) >= 7 && strlen(ips[i]) <= 15);
-        if (is_valid) {
-            for (int j = 0; j < (int)strlen(ips[i]); j++) {
-                if (!isdigit(ips[i][j]) && ips[i][j] != '.') {
-                    is_valid = false;
-                    break;
-                }
-            }
-        }
-        if (is_valid) {
-            strncpy(sanitized_ips[valid_ip_count], ips[i], sizeof(sanitized_ips[valid_ip_count]) - 1);
-            valid_ip_count++;
-        }
-    }
-
-    const char *cert_dir = "/etc/ssl/opcua/certs/";
-    char cmd[2048] = {0};
-
-    // Create directory
-    snprintf(cmd, sizeof(cmd), "sudo -n mkdir -p %s", cert_dir);
-    exe_shell_cmd(cmd);
-
-    // Copy CA files (verify existence first)
-    const char *ca_crt = "/etc/ssl/certs/opcua_ca.crt";
-    const char *ca_key = "/etc/ssl/certs/opcua_ca.key";
-    const char *ca_der = "/etc/ssl/certs/opcua_ca_cert.der";
-    if (access(ca_crt, F_OK) != 0 || access(ca_key, F_OK) != 0 || access(ca_der, F_OK) != 0) {
-        dbg_printf("ERROR: CA certificate or key not found.\n");
-        return;
-    }
-    snprintf(cmd, sizeof(cmd), "sudo -n cp %s %sca.crt", ca_crt, cert_dir);
-    exe_shell_cmd(cmd);
-    snprintf(cmd, sizeof(cmd), "sudo -n cp %s %sca.key", ca_key, cert_dir);
-    exe_shell_cmd(cmd);
-    snprintf(cmd, sizeof(cmd), "sudo -n cp %s %sca_cert.der", ca_der, cert_dir);
-    exe_shell_cmd(cmd);
-
-    // Server private key (generate if missing)
-    const char *server_key_pem = "/etc/ssl/opcua/certs/server.key";
-    if (access(server_key_pem, F_OK) != 0) {
-        dbg_printf("Generating new server RSA key...\n");
-        snprintf(cmd, sizeof(cmd), "sudo -n openssl genrsa -out %s 2048", server_key_pem);
-        exe_shell_cmd(cmd);
-    }
-
-    // OpenSSL config file (in /tmp)
-    const char *config_path = "/tmp/opcua-server.cnf";
-    std::ofstream config_file(config_path);
-    if (!config_file.is_open()) {
-        dbg_printf("ERROR: Cannot create config file.\n");
-        return;
-    }
-    config_file << "[req]\n"
-                << "distinguished_name = req_distinguished_name\n"
-                << "req_extensions = v3_req\n"
-                << "prompt = no\n\n"
-                << "[req_distinguished_name]\n"
-                << "C = US\nST = CA\nL = ORANGE\nO = RLH\nOU = ENGINEERING\n"
-                << "CN = " << (strlen(hostname) > 0 ? hostname : "SERVER") << "\n"
-                << "emailAddress = admin@fiberoptic.com\n\n"
-                << "[v3_req]\n"
-                << "basicConstraints = critical,CA:FALSE\n"
-                << "keyUsage = digitalSignature, nonRepudiation, keyEncipherment, dataEncipherment\n"
-                << "extendedKeyUsage = serverAuth, clientAuth\n"
-                << "subjectAltName = @alt_names\n\n"
-                << "[alt_names]\n";
-    int dns_index = 1;
-    config_file << "DNS." << dns_index++ << " = localhost\n";
-    if (strlen(hostname) > 0)
-        config_file << "DNS." << dns_index++ << " = " << hostname << "\n";
-    config_file << "URI.1 = " << app_uri << "\n";
-    int ip_index = 1;
-    for (int i = 0; i < valid_ip_count; i++)
-        config_file << "IP." << ip_index++ << " = " << sanitized_ips[i] << "\n";
-    if (ip_index == 1)
-        config_file << "IP.1 = 127.0.0.1\n";
-    config_file.close();
-
-    // Generate CSR
-    snprintf(cmd, sizeof(cmd),
-             "sudo -n openssl req -new -sha256 "
-             "-key %s/server.key -out %s/opcua-server.csr -config %s",
-             cert_dir, cert_dir, config_path);
-    exe_shell_cmd(cmd);
-
-    // Sign certificate
-    snprintf(cmd, sizeof(cmd),
-             "sudo -n openssl x509 -req -days 36500 -sha256 "
-             "-CA %s/ca.crt -CAkey %s/ca.key "
-             "-CAserial %s/ca.srl -CAcreateserial "
-             "-in %s/opcua-server.csr -out %s/opcua-server.crt "
-             "-extensions v3_req -extfile %s",
-             cert_dir, cert_dir, cert_dir, cert_dir, cert_dir, config_path);
-    exe_shell_cmd(cmd);
-
-    // Convert to DER
-    snprintf(cmd, sizeof(cmd), "sudo -n openssl x509 -in %s/opcua-server.crt -outform DER -out %s/server_cert.der", cert_dir, cert_dir);
-    exe_shell_cmd(cmd);
-    snprintf(cmd, sizeof(cmd), "sudo -n openssl rsa -in %s/server.key -outform DER -out %s/server_key.der", cert_dir, cert_dir);
-    exe_shell_cmd(cmd);
-
-    // Permissions
-    snprintf(cmd, sizeof(cmd), "sudo -n chmod 644 %s/server_cert.der", cert_dir);
-    exe_shell_cmd(cmd);
-    snprintf(cmd, sizeof(cmd), "sudo -n chmod 600 %s/server_key.der", cert_dir);
-    exe_shell_cmd(cmd);
-    snprintf(cmd, sizeof(cmd), "sudo -n chmod 644 %s/ca_cert.der", cert_dir);
-    exe_shell_cmd(cmd);
-
-    // Verify existence
-    char cert_path[256], key_path[256], ca_path[256];
-    snprintf(cert_path, sizeof(cert_path), "%s/server_cert.der", cert_dir);
-    snprintf(key_path, sizeof(key_path), "%s/server_key.der", cert_dir);
-    snprintf(ca_path, sizeof(ca_path), "%s/ca_cert.der", cert_dir);
-    if (access(cert_path, F_OK) == 0 && access(key_path, F_OK) == 0 && access(ca_path, F_OK) == 0) {
-        dbg_printf("✅ Server certificates generated.\n");
-        snprintf(cmd, sizeof(cmd), "openssl x509 -in %s/opcua-server.crt -text -noout | grep -E '(Key Usage|Extended Key Usage|DNS:|IP Address|URI:)'", cert_dir);
-        exe_shell_cmd(cmd);
-    } else {
-        dbg_printf("❌ Certificate generation incomplete.\n");
-    }
-
-    // Cleanup temporary files
-    snprintf(cmd, sizeof(cmd), "sudo -n rm -f %s/opcua-server.csr %s/opcua-server.crt %s/ca.srl", cert_dir, cert_dir, cert_dir);
-    exe_shell_cmd(cmd);
-    unlink(config_path);
-    dbg_printf("=== OPCUA Server Certificate Generation Complete ===\n");
-}
-
-#if 0
 // Function to generate OPCUA server certificates (using existing CA and server certs)
 void generate_opcua_certificates(MYSQL *mysql) {
     char ips[20][20];
@@ -4323,23 +4001,13 @@ void generate_opcua_certificates(MYSQL *mysql) {
         config_file << "L = ORANGE\n";
         config_file << "O = RLH\n";
         config_file << "OU = ENGINEERING\n";
-        
-        //config_file << "CN = SERVER\n";
-        // CN: use hostname if available, otherwise a generic name
-        if (strlen(hostname) > 0) {
-            config_file << "CN = " << hostname << "\n";
-        } else {
-            config_file << "CN = SERVER\n";
-        }
-        
+        config_file << "CN = SERVER\n";
         config_file << "emailAddress = admin@fiberoptic.com\n\n";
         
         config_file << "[v3_req]\n";
         config_file << "basicConstraints = critical,CA:FALSE\n";
-        
-        // OPC UA Part 6, Table 50: RSA keyUsage must include digitalSignature, nonRepudiation, keyEncipherment, dataEncipherment
-        config_file << "keyUsage = digitalSignature, nonRepudiation, keyEncipherment, dataEncipherment\n";
-        config_file << "extendedKeyUsage = serverAuth, clientAuth\n";
+        config_file << "keyUsage = digitalSignature, keyEncipherment\n";
+        config_file << "extendedKeyUsage = serverAuth\n";
         config_file << "subjectAltName = @alt_names\n\n";
         
         config_file << "[alt_names]\n";
@@ -4347,6 +4015,7 @@ void generate_opcua_certificates(MYSQL *mysql) {
         // Add DNS entries
         int dns_index = 1;
         config_file << "DNS." << dns_index++ << " = localhost\n";
+        config_file << "DNS." << dns_index++ << " = SERVER\n";
         if (strlen(hostname) > 0) {
             config_file << "DNS." << dns_index++ << " = " << hostname << "\n";
         }
@@ -4372,6 +4041,7 @@ void generate_opcua_certificates(MYSQL *mysql) {
             dbg_printf("  WARNING: No valid IP addresses found, adding 127.0.0.1 as fallback\n");
             config_file << "IP.1 = 127.0.0.1\n";
         }
+        
         config_file.close();
         dbg_printf("  Config file closed\n");
     } else {
@@ -4487,7 +4157,6 @@ void generate_opcua_certificates(MYSQL *mysql) {
     
     // dbg_printf("=== OPCUA Certificate Generation Complete ===\n");
 }
-#endif
 
 /****************************************************************************
  * @brief  Configure and distribute self-signed SSL/TLS certificates.

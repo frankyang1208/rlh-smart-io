@@ -5,24 +5,10 @@ if(${CMAKE_VERSION} VERSION_LESS 3.12)
     cmake_policy(VERSION ${CMAKE_MAJOR_VERSION}.${CMAKE_MINOR_VERSION})
 endif()
 
-# ------------------ 查找 open62541 ------------------
+# Find open62541
 if(CMAKE_PROJECT_NAME STREQUAL PROJECT_NAME)
+    # Client is built standalone. Find installed open62541
     find_package(open62541 REQUIRED)
-endif()
-
-# 检查 open62541 是否启用了加密支持（某些版本会导出该变量）
-# 若未启用，给出警告，但允许继续编译（用户可能只使用 None 策略）
-if(TARGET open62541::open62541 AND DEFINED open62541_ENABLE_ENCRYPTION)
-    if(open62541_ENABLE_ENCRYPTION)
-        message(STATUS "✅ open62541 encryption support: ENABLED")
-    else()
-        message(WARNING "⚠️ open62541 encryption support is DISABLED. "
-                        "Security features (Sign/SignAndEncrypt) will not work.")
-    endif()
-else()
-    # 若无法检测，假设已启用（但给出提示）
-    message(STATUS "ℹ️ Unable to detect open62541 encryption status. "
-                   "Assuming encryption is available.")
 endif()
 
 # Find MySQL/MariaDB using find_path/find_library
