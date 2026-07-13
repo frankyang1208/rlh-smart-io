@@ -1227,11 +1227,11 @@ static void configure_security(UA_Server *server, server_config_t *config) {
     );
     
     // Clear certificates AFTER server config is set (only if successful)
-    // if (retval == UA_STATUSCODE_GOOD) {
-    //     UA_ByteString_clear(&caCertificate);
-    //     UA_ByteString_clear(&certificate);
-    //     UA_ByteString_clear(&privateKey);
-    // }
+    if (retval == UA_STATUSCODE_GOOD) {
+        UA_ByteString_clear(&caCertificate);
+        UA_ByteString_clear(&certificate);
+        UA_ByteString_clear(&privateKey);
+    }
 
     if (retval != UA_STATUSCODE_GOOD) {
         dbg_printf("ERROR: UA_ServerConfig_setDefaultWithSecurityPolicies failed: %s\n", UA_StatusCode_name(retval));
@@ -1335,29 +1335,32 @@ static void configure_security(UA_Server *server, server_config_t *config) {
 
     // --- 配置访问控制 ---
     server_config->accessControl.clear(&server_config->accessControl);
-    UA_String userTokenPolicy =     UA_STRING((char *)expected_policy_uri);
+    
     if (strcmp(auth_type, "UserName") == 0) {
         UA_UsernamePasswordLogin login;
         memset(&login, 0, sizeof(UA_UsernamePasswordLogin));
         login.username = UA_STRING_ALLOC(username);
         login.password = UA_STRING_ALLOC(password);
-        retval = UA_AccessControl_default(server_config, false,  &userTokenPolicy, 1, &login);
-        UA_String_clear(&login.username);
-        UA_String_clear(&login.password);
-        dbg_printf("AccessControl userTokenPoliciesSize = %zu\n",
-           server_config->accessControl.userTokenPoliciesSize);
-
-        for(size_t i = 0; i < server_config->accessControl.userTokenPoliciesSize; i++) {
-            UA_UserTokenPolicy *p =
-                &server_config->accessControl.userTokenPolicies[i];
         
-            dbg_printf("Policy[%zu]: type=%d policyUri='%.*s'\n",
-                       i,
-                       p->tokenType,
-                       (int)p->securityPolicyUri.length,
-                       p->securityPolicyUri.data);
+        if (strcmp(security_mode, "None") != 0) {
+            UA_String userTokenPolicy =  UA_STRING((char *)expected_policy_uri);    
+            retval = UA_AccessControl_default(server_config, false,  &userTokenPolicy, 1, &login);
+        }
+        else {
+            retval = UA_AccessControl_default(server_config, false,  NULL, 1, &login);    
         }
         
+        //retval = UA_AccessControl_default(server_config, false,  &userTokenPolicy, 1, &login);
+        
+        UA_String_clear(&login.username);
+        UA_String_clear(&login.password);
+        dbg_printf("AccessControl userTokenPoliciesSize = %zu\n", server_config->accessControl.userTokenPoliciesSize);
+#ifdef DEBUG
+        for(size_t i = 0; i < server_config->accessControl.userTokenPoliciesSize; i++) {
+            UA_UserTokenPolicy *p = &server_config->accessControl.userTokenPolicies[i];
+            dbg_printf("Policy[%zu]: type=%d policyUri='%.*s'\n", i, p->tokenType, (int)p->securityPolicyUri.length, p->securityPolicyUri.data);
+        }
+#endif        
     } else {
         retval = UA_AccessControl_default(server_config, true, NULL, 0, NULL);
     }
@@ -1384,25 +1387,24 @@ static void configure_security(UA_Server *server, server_config_t *config) {
                                     &server_config->endpoints[i].userIdentityTokens[j]);
         }
     }
-    
+#ifdef DEBUG    
     dbg_printf("\n========================================\n");
     dbg_printf("Security Configuration Summary:\n");
     dbg_printf("  Endpoint: %s\n", server_endpoint);
     dbg_printf("  Security Policy: %s\n", security_policy);
     dbg_printf("  Security Mode: %s\n", security_mode);
     dbg_printf("  Authentication: %s\n", auth_type);
-#ifdef DEBUG    
+    
     if (strcmp(auth_type, "UserName") == 0) {
         dbg_printf("  Username: %s\n", username);
     }
-#endif    
+   
     dbg_printf("  Endpoints count: %zu\n", server_config->endpointsSize);
     dbg_printf("  Listening port: %d\n", port);
     dbg_printf("========================================\n");
 
     dbg_printf(">>> configure_security: EXIT\n");
     
-#ifdef DEBUG    
     for (size_t i = 0; i < server_config->endpointsSize; i++) {
         UA_EndpointDescription *ep = &server_config->endpoints[i];
         dbg_printf("  [%zu] Mode=%d, Policy='%.*s' (len=%zu)\n", 
