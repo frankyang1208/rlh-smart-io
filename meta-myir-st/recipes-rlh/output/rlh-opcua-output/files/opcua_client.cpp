@@ -970,6 +970,14 @@ bool connect_to_server() {
     ua_config->timeout = config.timeout_ms;
     dbg_printf("  Timeout: %d ms\n", config.timeout_ms);
     
+    // Set Application URI first
+    UA_String_clear(&ua_config->clientDescription.applicationUri);
+    if (!config.client_url.empty()) {
+        ua_config->clientDescription.applicationUri = UA_STRING_ALLOC(config.client_url.c_str());
+        ua_config->clientDescription.applicationType = UA_APPLICATIONTYPE_CLIENT;
+        dbg_printf("  Application URI: %s\n", config.client_url.c_str());
+    }
+    
     // Set security mode
     if (config.security_mode == "None") {
         ua_config->securityMode = UA_MESSAGESECURITYMODE_NONE;
@@ -1004,18 +1012,35 @@ bool connect_to_server() {
         UA_ByteString trustList[1];
         size_t trustListSize = 0;
         bool useTrustList = false;
-        if (!config.ca_file.empty()) {
-            trustList[0] = readFileToByteString(config.ca_file);
-            if (trustList[0].length > 0) {
-                useTrustList = true;
-                trustListSize = 1;
-                dbg_printf("  CA certificate loaded (%zu bytes) – server will be validated\n", trustList[0].length);
-            } else {
-                dbg_printf("Warning: CA file could not be loaded, continuing without server validation\n");
-            }
+        
+        /* Trust the server certificate directly */
+        trustList[0] =readFileToByteString("/etc/ssl/opcua/certs/server_cert.der");
+
+        if (trustList[0].length > 0) {
+            useTrustList =true;
+            trustListSize = 1;
+            dbg_printf("  Loaded server certificate (%u bytes)\n",    (unsigned)trustList[0].length);
         } else {
-            dbg_printf("  No CA file configured – server certificate will not be validated\n");
+            dbg_printf("Failed to load trusted server certificate\n");
+            UA_ByteString_clear(&certificate);
+            UA_ByteString_clear(&privateKey);
+            UA_Client_delete(client);
+            client = NULL;
+            return false;
         }
+        
+        // if (!config.ca_file.empty()) {
+        //     trustList[0] = readFileToByteString(config.ca_file);
+        //     if (trustList[0].length > 0) {
+        //         useTrustList = true;
+        //         trustListSize = 1;
+        //         dbg_printf("  CA certificate loaded (%zu bytes) – server will be validated\n", trustList[0].length);
+        //     } else {
+        //         dbg_printf("Warning: CA file could not be loaded, continuing without server validation\n");
+        //     }
+        // } else {
+        //     dbg_printf("  No CA file configured – server certificate will not be validated\n");
+        // }
         
         // No revocation lists (can be added later)
         UA_ByteString *revocationList = NULL;
@@ -1035,16 +1060,16 @@ bool connect_to_server() {
         // Clean up our copies (setDefaultEncryption copies the data)
         UA_ByteString_clear(&certificate);
         UA_ByteString_clear(&privateKey);
-        if (useTrustList) {
-            UA_ByteString_clear(&trustList[0]);
-        }
+        
+        //if (useTrustList) {
+        //    UA_ByteString_clear(&trustList[0]);
+        //}
         
         if (retval != UA_STATUSCODE_GOOD) {
             dbg_printf("Error: Failed to set encryption: %s\n", UA_StatusCode_name(retval));
             client = nullptr;
             return false;
         }
-        dbg_printf("  Encryption configured successfully\n");
     }
     
     // Username/Password authentication
@@ -1056,6 +1081,7 @@ bool connect_to_server() {
     // Application description (use config.client_url)
     UA_ApplicationDescription *appDesc = &ua_config->clientDescription;
     appDesc->applicationName = UA_LOCALIZEDTEXT((char*)"en-US", (char*)config.app_name.c_str());
+    
     // Clear any existing URI and set ours
     UA_String_clear(&appDesc->applicationUri);
     appDesc->applicationUri = UA_STRING_ALLOC(config.client_url.c_str());

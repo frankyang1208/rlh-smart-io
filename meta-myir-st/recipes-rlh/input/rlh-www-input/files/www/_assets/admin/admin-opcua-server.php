@@ -10,14 +10,33 @@ if (mysqli_connect_errno()) {
     die ('Failed to connect to MySQL: ' . mysqli_connect_error());
 }
 
+// ✅ Define allowed security policies (matching open62541 1.4.6)
+$ALLOWED_POLICIES = ['None', 'Basic256Sha256', 'Aes128_Sha256_RsaOaep', 'Aes256_Sha256_RsaPss'];
+
 // Handle Server Configuration Update
 if (isset($_POST['submit_server'])) {
     $enabled = isset($_POST['enable_opcua_server']) ? 1 : 0;
     $server_endpoint = isset($_POST['server_endpoint']) ? mysqli_real_escape_string($con, $_POST['server_endpoint']) : 'opc.tcp://0.0.0.0:4840';
     $server_name = isset($_POST['server_name']) ? mysqli_real_escape_string($con, $_POST['server_name']) : 'OPC UA Server';
     $server_url = isset($_POST['server_url']) ? mysqli_real_escape_string($con, $_POST['server_url']) : 'urn:opcua:server';
-    $security_policy = isset($_POST['security_policy']) ? mysqli_real_escape_string($con, $_POST['security_policy']) : 'None';
+    
+    // ✅ Validate security policy against allowed list
+    $security_policy = isset($_POST['security_policy']) ? $_POST['security_policy'] : 'None';
+    if (!in_array($security_policy, $ALLOWED_POLICIES)) {
+        $security_policy = 'None';
+        $_SESSION['error_message_opcua_server'] = 'Invalid security policy selected. Using "None" as fallback.';
+    }
+    $security_policy = mysqli_real_escape_string($con, $security_policy);
+    
+    // $security_policy = isset($_POST['security_policy']) ? mysqli_real_escape_string($con, $_POST['security_policy']) : 'None';
     $security_mode = isset($_POST['security_mode']) ? mysqli_real_escape_string($con, $_POST['security_mode']) : 'None';
+    
+    // ✅ VALIDATION: If policy is None, force mode to None
+    if ($security_policy == 'None' && $security_mode != 'None') {
+        $security_mode = 'None';
+        $_SESSION['warning_message_opcua_server'] = 'Security mode forced to "None" because security policy is "None"';
+    }
+    
     $auth_type = isset($_POST['auth_type']) ? mysqli_real_escape_string($con, $_POST['auth_type']) : 'Anonymous';
     $username = isset($_POST['server_username']) ? mysqli_real_escape_string($con, $_POST['server_username']) : '';
     $password = isset($_POST['server_password']) ? mysqli_real_escape_string($con, $_POST['server_password']) : '';

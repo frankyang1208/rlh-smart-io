@@ -135,10 +135,11 @@ if ($channels_results && mysqli_num_rows($channels_results) > 0) {
 
 $checked = ($enabled == 1) ? 'checked="checked"' : '';
 
+// ✅ UPDATED: Security policies for open62541 1.4.6
 $security_none = ($security_policy == 'None') ? 'selected="selected"' : '';
-$security_basic128 = ($security_policy == 'Basic128Rsa15') ? 'selected="selected"' : '';
-$security_basic256 = ($security_policy == 'Basic256') ? 'selected="selected"' : '';
 $security_basic256sha256 = ($security_policy == 'Basic256Sha256') ? 'selected="selected"' : '';
+$security_aes128 = ($security_policy == 'Aes128_Sha256_RsaOaep') ? 'selected="selected"' : '';
+$security_aes256 = ($security_policy == 'Aes256_Sha256_RsaPss') ? 'selected="selected"' : '';
 
 $mode_none = ($security_mode == 'None') ? 'selected="selected"' : '';
 $mode_sign = ($security_mode == 'Sign') ? 'selected="selected"' : '';
@@ -443,7 +444,7 @@ $auth_username = ($auth_type == 'UserName') ? 'selected="selected"' : '';
                                 <div class="col-sm-10">
                                     <div class="security-section-header">
                                         <i class="fas fa-info-circle"></i> 
-                                        <small>Security policies require valid certificates.</small>
+                                        <small>Security policies require valid certificates. open62541 1.4.6 supports: Basic256Sha256, Aes128_Sha256_RsaOaep, and Aes256_Sha256_RsaPss</small>
                                     </div>
                                 </div>
                             </div>
@@ -454,11 +455,20 @@ $auth_username = ($auth_type == 'UserName') ? 'selected="selected"' : '';
                                 <div class="col-sm-10">
                                     <select class="form-control default_select" id="security_policy" name="security_policy">
                                         <option value="None" <?php echo $security_none; ?>>None (No encryption)</option>
-                                        <option value="Basic128Rsa15" <?php echo $security_basic128; ?> <?php echo ($cert_available == 0) ? 'disabled' : ''; ?>>Basic128Rsa15 <?php echo ($cert_available == 0) ? '(⚠️ No cert)' : ''; ?></option>
-                                        <option value="Basic256" <?php echo $security_basic256; ?> <?php echo ($cert_available == 0) ? 'disabled' : ''; ?>>Basic256 <?php echo ($cert_available == 0) ? '(⚠️ No cert)' : ''; ?></option>
-                                        <option value="Basic256Sha256" <?php echo $security_basic256sha256; ?> <?php echo ($cert_available == 0) ? 'disabled' : ''; ?>>Basic256Sha256 <?php echo ($cert_available == 0) ? '(⚠️ No cert)' : ''; ?></option>
+                                        <option value="Basic256Sha256" <?php echo $security_basic256sha256; ?> <?php echo ($cert_available == 0) ? 'disabled' : ''; ?>>
+                                            Basic256Sha256 (Recommended) <?php echo ($cert_available == 0) ? '(⚠️ No cert)' : ''; ?>
+                                        </option>
+                                        <option value="Aes128_Sha256_RsaOaep" <?php echo $security_aes128; ?> <?php echo ($cert_available == 0) ? 'disabled' : ''; ?>>
+                                            Aes128_Sha256_RsaOaep <?php echo ($cert_available == 0) ? '(⚠️ No cert)' : ''; ?>
+                                        </option>
+                                        <option value="Aes256_Sha256_RsaPss" <?php echo $security_aes256; ?> <?php echo ($cert_available == 0) ? 'disabled' : ''; ?>>
+                                            Aes256_Sha256_RsaPss <?php echo ($cert_available == 0) ? '(⚠️ No cert)' : ''; ?>
+                                        </option>
                                     </select>
-                                    <small class="text-muted">Encryption algorithm for secure communication</small>
+                                    <small class="text-muted">
+                                        <i class="fas fa-info-circle"></i> 
+                                        Encryption algorithm for secure communication
+                                    </small>
                                     <?php if($cert_available == 0): ?>
                                     <div class="security-warning-box mt-2">
                                         <i class="fas fa-exclamation-triangle"></i> 
@@ -466,25 +476,14 @@ $auth_username = ($auth_type == 'UserName') ? 'selected="selected"' : '';
                                         <a href="certificates.php" class="alert-link">Manage the certificates first</a>
                                     </div>
                                     <?php endif; ?>
-                                </div>
-                            </div>
-                            
-                            <!-- Security Mode -->
-                            <div class="form-group row">
-                                <label for="security_mode" class="col-sm-2 col-form-label">Security Mode:</label>
-                                <div class="col-sm-10">
-                                    <select class="form-control default_select" id="security_mode" name="security_mode">
-                                        <option value="None" <?php echo $mode_none; ?>>None <span class="security-badge badge-none">No security</span></option>
-                                        <option value="Sign" <?php echo $mode_sign; ?> <?php echo ($cert_available == 0 || $security_policy == 'None') ? 'disabled' : ''; ?>>Sign <span class="security-badge badge-sign">Message signing only</span></option>
-                                        <option value="SignAndEncrypt" <?php echo $mode_sign_encrypt; ?> <?php echo ($cert_available == 0 || $security_policy == 'None') ? 'disabled' : ''; ?>>Sign and Encrypt <span class="security-badge badge-encrypt">Full encryption</span></option>
-                                    </select>
-                                    <small class="text-muted">Message signing and encryption level</small>
-                                    <?php if($cert_available == 0 && ($security_policy != 'None')): ?>
-                                    <div class="security-danger-box mt-2">
-                                        <i class="fas fa-times-circle"></i> 
-                                        <strong>Security mode disabled.</strong> Certificates must be available to use Sign or SignAndEncrypt.
+                                    
+                                    <!-- Show available policies from server -->
+                                    <div class="mt-2">
+                                        <small class="text-muted">
+                                            <i class="fas fa-server"></i> 
+                                            Server supports: None, Basic256Sha256, Aes128_Sha256_RsaOaep, Aes256_Sha256_RsaPss
+                                        </small>
                                     </div>
-                                    <?php endif; ?>
                                 </div>
                             </div>
                             

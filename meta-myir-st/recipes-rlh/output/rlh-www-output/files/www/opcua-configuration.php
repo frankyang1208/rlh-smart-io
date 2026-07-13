@@ -110,15 +110,19 @@ $certs_available = ($client_cert_available && $client_key_available && $ca_cert_
 // For display, we also need to know if certs are missing
 $cert_missing = ($certs_available == 0) ? true : false;
 // -----------------------------------------------------------------------
-
 // Checkbox checked state
 $checked = ($enabled == 1) ? 'checked="checked"' : '';
 
-// Security Policy options - disable non-None if certs missing
+// ✅ UPDATED: Security Policy options for open62541 1.4.6
 $security_none = ($client_security == 'None') ? 'selected="selected"' : '';
-$security_basic128 = ($client_security == 'Basic128Rsa15') ? 'selected="selected"' : '';
-$security_basic256 = ($client_security == 'Basic256') ? 'selected="selected"' : '';
 $security_basic256sha256 = ($client_security == 'Basic256Sha256') ? 'selected="selected"' : '';
+$security_aes128 = ($client_security == 'Aes128_Sha256_RsaOaep') ? 'selected="selected"' : '';
+$security_aes256 = ($client_security == 'Aes256_Sha256_RsaPss') ? 'selected="selected"' : '';
+
+// Security Mode options - disable if certs missing or policy is None
+$mode_none = ($client_security_mode == 'None') ? 'selected="selected"' : '';
+$mode_sign = ($client_security_mode == 'Sign') ? 'selected="selected"' : '';
+$mode_sign_encrypt = ($client_security_mode == 'SignAndEncrypt') ? 'selected="selected"' : '';
 
 // Security Mode options - disable if certs missing or policy is None
 $mode_none = ($client_security_mode == 'None') ? 'selected="selected"' : '';
@@ -335,18 +339,27 @@ $auth_username = ($client_auth_type == 'UserName') ? 'selected="selected"' : '';
                         
                         <!-- Security Policy -->
                         <div class="form-group row">
-                            <label class="col-sm-2 col-form-label"><strong>Security Policy</strong></label>
-                        </div>
-                        <div class="form-group row">
                             <label for="client_security" class="col-sm-2 col-form-label">Security Policy:</label>
                             <div class="col-sm-10">
                                 <select class="form-control default_select" id="client_security" name="client_security">
                                     <option value="None" <?php echo $security_none; ?>>None (No encryption)</option>
-                                    <option value="Basic128Rsa15" <?php echo $security_basic128; ?> <?php echo ($certs_available == 0) ? 'disabled' : ''; ?>>Basic128Rsa15 <?php echo ($certs_available == 0) ? '(⚠️ Certs missing)' : ''; ?></option>
-                                    <option value="Basic256" <?php echo $security_basic256; ?> <?php echo ($certs_available == 0) ? 'disabled' : ''; ?>>Basic256 <?php echo ($certs_available == 0) ? '(⚠️ Certs missing)' : ''; ?></option>
-                                    <option value="Basic256Sha256" <?php echo $security_basic256sha256; ?> <?php echo ($certs_available == 0) ? 'disabled' : ''; ?>>Basic256Sha256 <?php echo ($certs_available == 0) ? '(⚠️ Certs missing)' : ''; ?></option>
+                                    <option value="Basic256Sha256" <?php echo $security_basic256sha256; ?> <?php echo ($certs_available == 0) ? 'disabled' : ''; ?>>
+                                        Basic256Sha256 (Recommended)
+                                        <?php echo ($certs_available == 0) ? '(⚠️ Certs missing)' : ''; ?>
+                                    </option>
+                                    <option value="Aes128_Sha256_RsaOaep" <?php echo $security_aes128; ?> <?php echo ($certs_available == 0) ? 'disabled' : ''; ?>>
+                                        Aes128_Sha256_RsaOaep
+                                        <?php echo ($certs_available == 0) ? '(⚠️ Certs missing)' : ''; ?>
+                                    </option>
+                                    <option value="Aes256_Sha256_RsaPss" <?php echo $security_aes256; ?> <?php echo ($certs_available == 0) ? 'disabled' : ''; ?>>
+                                        Aes256_Sha256_RsaPss
+                                        <?php echo ($certs_available == 0) ? '(⚠️ Certs missing)' : ''; ?>
+                                    </option>
                                 </select>
-                                <small class="text-muted">Encryption algorithm for secure communication</small>
+                                <small class="text-muted">
+                                    <i class="fas fa-info-circle"></i> 
+                                    Encryption algorithm for secure communication. Must match server configuration.
+                                </small>
                                 <?php if($certs_available == 0): ?>
                                 <div class="security-warning-box mt-2">
                                     <i class="fas fa-exclamation-triangle"></i> 
@@ -354,8 +367,17 @@ $auth_username = ($client_auth_type == 'UserName') ? 'selected="selected"' : '';
                                     <a href="certificates.php" class="alert-link">Manage certificates</a>
                                 </div>
                                 <?php endif; ?>
+                                
+                                <!-- Show supported policies -->
+                                <div class="mt-2">
+                                    <small class="text-muted">
+                                        <i class="fas fa-server"></i> 
+                                        Server supports: None, Basic256Sha256, Aes128_Sha256_RsaOaep, Aes256_Sha256_RsaPss
+                                    </small>
+                                </div>
                             </div>
                         </div>
+                        
                         <div class="form-group row">
                             <label for="client_security_mode" class="col-sm-2 col-form-label">Security Mode:</label>
                             <div class="col-sm-10">

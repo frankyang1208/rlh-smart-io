@@ -362,8 +362,11 @@ int load_server_config(server_config_t *config) {
         config->scan_interval_ms = (row[10] ? atoi(row[10]) : 1000);
         
         // Set certificate paths
+        //snprintf(config->ca_file, sizeof(config->ca_file), 
+        //         "/etc/ssl/opcua/certs/ca_cert.der");
+        
         snprintf(config->ca_file, sizeof(config->ca_file), 
-                 "/etc/ssl/opcua/certs/ca_cert.der");
+                 "/etc/ssl/opcua/certs/client_cert.der");                 
                  
         snprintf(config->cert_file, sizeof(config->cert_file), 
                  "/etc/ssl/opcua/certs/server_cert.der");
@@ -986,42 +989,35 @@ static void add_channel_variables(UA_Server *server, channel_config_t *channels)
  * This function maps the security policy name from the Web UI to the
  * OPC UA security policy URI required by open62541.
  * 
- * @param policy  Security policy name: "None", "Basic128Rsa15", 
- *                "Basic256", or "Basic256Sha256"
+ * @param policy  Security policy name: "None", "Basic256Sha256",
+ *                "Aes128_Sha256_RsaOaep", or "Aes256_Sha256_RsaPss"
  * 
  * @return Security policy URI string
  * 
  * Policy URIs:
  *     - None: http://opcfoundation.org/UA/SecurityPolicy#None
- *     - Basic128Rsa15: http://opcfoundation.org/UA/SecurityPolicy#Basic128Rsa15
- *     - Basic256: http://opcfoundation.org/UA/SecurityPolicy#Basic256
  *     - Basic256Sha256: http://opcfoundation.org/UA/SecurityPolicy#Basic256Sha256
+ *     - Aes128_Sha256_RsaOaep: http://opcfoundation.org/UA/SecurityPolicy#Aes128_Sha256_RsaOaep
+ *     - Aes256_Sha256_RsaPss: http://opcfoundation.org/UA/SecurityPolicy#Aes256_Sha256_RsaPss
+ * 
+ * Note: open62541 1.4.6 supports Basic256Sha256, Aes128_Sha256_RsaOaep,
+ *       and Aes256_Sha256_RsaPss. Basic128Rsa15 and Basic256 are NOT supported.
  */
-// static const char* get_security_policy_uri(const char* policy) {
-//     dbg_printf("get_security_policy_uri: Mapping policy: %s\n", policy);
-//     
-//     if (strcmp(policy, "None") == 0) {
-//         return "http://opcfoundation.org/UA/SecurityPolicy#None";
-//     } else if (strcmp(policy, "Basic128Rsa15") == 0) {
-//         return "http://opcfoundation.org/UA/SecurityPolicy#Basic128Rsa15";
-//     } else if (strcmp(policy, "Basic256") == 0) {
-//         return "http://opcfoundation.org/UA/SecurityPolicy#Basic256";
-//     } else if (strcmp(policy, "Basic256Sha256") == 0) {
-//         return "http://opcfoundation.org/UA/SecurityPolicy#Basic256Sha256";
-//     }
-//     return "http://opcfoundation.org/UA/SecurityPolicy#None";
-// }
-
 static const char* get_security_policy_uri(const char* policy) {
     dbg_printf("get_security_policy_uri: Mapping policy: %s\n", policy);
     
     if (strcmp(policy, "None") == 0) {
         return "http://opcfoundation.org/UA/SecurityPolicy#None";
-    } else if (strcmp(policy, "Basic256") == 0) {
-        return "http://opcfoundation.org/UA/SecurityPolicy#Basic256";
     } else if (strcmp(policy, "Basic256Sha256") == 0) {
         return "http://opcfoundation.org/UA/SecurityPolicy#Basic256Sha256";
+    } else if (strcmp(policy, "Aes128_Sha256_RsaOaep") == 0) {
+        return "http://opcfoundation.org/UA/SecurityPolicy#Aes128_Sha256_RsaOaep";
+    } else if (strcmp(policy, "Aes256_Sha256_RsaPss") == 0) {
+        return "http://opcfoundation.org/UA/SecurityPolicy#Aes256_Sha256_RsaPss";
     }
+    
+    // Default fallback to None
+    dbg_printf("get_security_policy_uri: Unknown policy '%s', falling back to None\n", policy);
     return "http://opcfoundation.org/UA/SecurityPolicy#None";
 }
 
@@ -1202,7 +1198,7 @@ static void configure_security(UA_Server *server, server_config_t *config) {
             dbg_printf("✅ Certificate and private key loaded successfully.\n");
         }
     }
-
+    
     // --- 获取期望的策略 URI 和模式 ---
     const char* expected_policy_uri = get_security_policy_uri(security_policy);
     UA_MessageSecurityMode expected_mode = get_security_mode(security_mode);
@@ -1210,6 +1206,7 @@ static void configure_security(UA_Server *server, server_config_t *config) {
     // Prepare the trust list (array of one CA cert)
     UA_ByteString *trustList = NULL;
     size_t trustListSize = 0;
+    
     if (caCertificate.length > 0) {
         trustList = &caCertificate;
         trustListSize = 1;
@@ -1221,23 +1218,39 @@ static void configure_security(UA_Server *server, server_config_t *config) {
     // --- 使用 setDefaultWithSecurityPolicies 创建所有端点（包括 None） ---
     retval = UA_ServerConfig_setDefaultWithSecurityPolicies(
         server_config,
-        port,                        // 使用解析的端口
+        port,
         &certificate,
         &privateKey,
-        trustList, trustListSize,   // <-- now we pass the CA cert
-        issuerList, issuerListSize,   // issuer list
-        NULL, 0    // revocation list
+        trustList, trustListSize,
+        issuerList, issuerListSize,
+        NULL, 0
     );
     
-    UA_ByteString_clear(&caCertificate);   // <-- NEW
-    UA_ByteString_clear(&certificate);
-    UA_ByteString_clear(&privateKey);
+    // Clear certificates AFTER server config is set (only if successful)
+    // if (retval == UA_STATUSCODE_GOOD) {
+    //     UA_ByteString_clear(&caCertificate);
+    //     UA_ByteString_clear(&certificate);
+    //     UA_ByteString_clear(&privateKey);
+    // }
 
     if (retval != UA_STATUSCODE_GOOD) {
         dbg_printf("ERROR: UA_ServerConfig_setDefaultWithSecurityPolicies failed: %s\n", UA_StatusCode_name(retval));
         return;
     }
 
+    // --- Debug: Print all created endpoints ---
+    dbg_printf("\n📋 All created endpoints from open62541:\n");
+#ifdef DEBUG    
+    for (size_t i = 0; i < server_config->endpointsSize; i++) {
+        UA_EndpointDescription *ep = &server_config->endpoints[i];
+        dbg_printf("  [%zu] Mode=%d, Policy='%.*s' (len=%zu)\n", 
+                   i, 
+                   ep->securityMode,
+                   (int)ep->securityPolicyUri.length,
+                   ep->securityPolicyUri.data,
+                   ep->securityPolicyUri.length);
+    }
+#endif
     // --- 覆盖应用描述 ---
     UA_String_clear(&server_config->applicationDescription.applicationName.text);
     server_config->applicationDescription.applicationName = UA_LOCALIZEDTEXT((char*)"en-US", (char*)server_name);
@@ -1249,68 +1262,119 @@ static void configure_security(UA_Server *server, server_config_t *config) {
     size_t new_size = 0;
     UA_EndpointDescription *new_endpoints = NULL;
 
+    dbg_printf("\n🔍 Filtering endpoints:\n");
+    dbg_printf("  Expected policy: %s\n", expected_policy_uri);
+    dbg_printf("  Expected mode: %d\n", expected_mode);
+    dbg_printf("  Total endpoints: %zu\n", server_config->endpointsSize);
+
     for (size_t i = 0; i < server_config->endpointsSize; i++) {
         UA_EndpointDescription *ep = &server_config->endpoints[i];
 
-        int policy_match = (strcmp((char*)ep->securityPolicyUri.data, expected_policy_uri) == 0);
+        // ✅ FIX: Use length-aware comparison with UA_String_equal
+        UA_String expected_policy_string = UA_STRING_ALLOC(expected_policy_uri);
+        int policy_match = UA_String_equal(&ep->securityPolicyUri, &expected_policy_string);
+        UA_String_clear(&expected_policy_string);
+        
         int mode_match = (ep->securityMode == expected_mode);
 
+        dbg_printf("  Endpoint %zu: policy='%.*s' (len=%zu), mode=%d → match=%d\n", 
+                   i,
+                   (int)ep->securityPolicyUri.length,
+                   ep->securityPolicyUri.data,
+                   ep->securityPolicyUri.length,
+                   ep->securityMode,
+                   policy_match && mode_match);
+
         if (policy_match && mode_match) {
-            if (new_endpoints == NULL) {
-                new_endpoints = (UA_EndpointDescription*)UA_malloc(sizeof(UA_EndpointDescription));
-            } else {
-                new_endpoints = (UA_EndpointDescription*)UA_realloc(new_endpoints, (new_size + 1) * sizeof(UA_EndpointDescription));
-            }
-            if (!new_endpoints) {
-                dbg_printf("ERROR: Memory allocation for endpoint filtering failed.\n");
+            UA_EndpointDescription *new_ep = 
+                (UA_EndpointDescription*)UA_realloc(new_endpoints, 
+                                                     (new_size + 1) * sizeof(UA_EndpointDescription));
+            if (!new_ep) {
+                dbg_printf("ERROR: Memory allocation failed.\n");
                 return;
             }
+            new_endpoints = new_ep;
             UA_EndpointDescription_init(&new_endpoints[new_size]);
             UA_EndpointDescription_copy(ep, &new_endpoints[new_size]);
             new_size++;
-        } else {
-            UA_EndpointDescription_clear(ep);
         }
     }
 
-    if (server_config->endpoints) {
+    // Check if any endpoints were found
+    if (new_size == 0) {
+        dbg_printf("❌ ERROR: No matching endpoint found! Keeping all endpoints as fallback.\n");
+        dbg_printf("  Requested policy: %s\n", expected_policy_uri);
+        dbg_printf("  Requested mode: %d\n", expected_mode);
+        // Don't filter - keep all endpoints to ensure server works
+        // Just update the endpoint URLs
+        for (size_t i = 0; i < server_config->endpointsSize; i++) {
+            UA_String_clear(&server_config->endpoints[i].endpointUrl);
+            server_config->endpoints[i].endpointUrl = UA_STRING_ALLOC(server_endpoint);
+        }
+    } else {
+        // Replace endpoints with filtered list
+        for (size_t i = 0; i < server_config->endpointsSize; i++) {
+            UA_EndpointDescription_clear(&server_config->endpoints[i]);
+        }
         UA_free(server_config->endpoints);
-    }
-    server_config->endpoints = new_endpoints;
-    server_config->endpointsSize = new_size;
+        
+        server_config->endpoints = new_endpoints;
+        server_config->endpointsSize = new_size;
 
-    // 覆盖所有（现在只有一个）端点的 URL
-    for (size_t i = 0; i < server_config->endpointsSize; i++) {
-        UA_String_clear(&server_config->endpoints[i].endpointUrl);
-        server_config->endpoints[i].endpointUrl = UA_STRING_ALLOC(server_endpoint);
+        dbg_printf("✅ Filtered to %zu endpoint(s)\n", new_size);
+
+        // 覆盖所有端点的 URL
+        for (size_t i = 0; i < server_config->endpointsSize; i++) {
+            UA_String_clear(&server_config->endpoints[i].endpointUrl);
+            server_config->endpoints[i].endpointUrl = UA_STRING_ALLOC(server_endpoint);
+        }
     }
 
     // --- 设置会话超时 ---
     server_config->maxSessionTimeout = config->timeout_ms > 0 ? config->timeout_ms : 3600000;
 
-    if (retval != UA_STATUSCODE_GOOD) {
-        dbg_printf("ERROR: Failed to set access control: %s\n", UA_StatusCode_name(retval));
-    }
-    
     // --- 配置访问控制 ---
     server_config->accessControl.clear(&server_config->accessControl);
+    UA_String userTokenPolicy =     UA_STRING((char *)expected_policy_uri);
     if (strcmp(auth_type, "UserName") == 0) {
         UA_UsernamePasswordLogin login;
         memset(&login, 0, sizeof(UA_UsernamePasswordLogin));
         login.username = UA_STRING_ALLOC(username);
         login.password = UA_STRING_ALLOC(password);
-        retval = UA_AccessControl_default(server_config, false, NULL, 1, &login);
+        retval = UA_AccessControl_default(server_config, false,  &userTokenPolicy, 1, &login);
         UA_String_clear(&login.username);
         UA_String_clear(&login.password);
+        dbg_printf("AccessControl userTokenPoliciesSize = %zu\n",
+           server_config->accessControl.userTokenPoliciesSize);
+
+        for(size_t i = 0; i < server_config->accessControl.userTokenPoliciesSize; i++) {
+            UA_UserTokenPolicy *p =
+                &server_config->accessControl.userTokenPolicies[i];
+        
+            dbg_printf("Policy[%zu]: type=%d policyUri='%.*s'\n",
+                       i,
+                       p->tokenType,
+                       (int)p->securityPolicyUri.length,
+                       p->securityPolicyUri.data);
+        }
+        
     } else {
         retval = UA_AccessControl_default(server_config, true, NULL, 0, NULL);
     }
 
-    // --- 复制用户令牌策略（由于我们只剩一个端点，且 setDefaultWithSecurityPolicies 可能已复制，但为保险，手动复制一次） ---
+    if (retval != UA_STATUSCODE_GOOD) {
+        dbg_printf("ERROR: Failed to set access control: %s\n", UA_StatusCode_name(retval));
+    }
+
+    // --- 复制用户令牌策略 ---
     for (size_t i = 0; i < server_config->endpointsSize; i++) {
-        for (size_t j = 0; j < server_config->endpoints[i].userIdentityTokensSize; j++)
+        // Clear existing token policies
+        for (size_t j = 0; j < server_config->endpoints[i].userIdentityTokensSize; j++) {
             UA_UserTokenPolicy_clear(&server_config->endpoints[i].userIdentityTokens[j]);
+        }
         UA_free(server_config->endpoints[i].userIdentityTokens);
+        
+        // Copy from access control
         server_config->endpoints[i].userIdentityTokensSize = server_config->accessControl.userTokenPoliciesSize;
         server_config->endpoints[i].userIdentityTokens = (UA_UserTokenPolicy*)UA_Array_new(
             server_config->accessControl.userTokenPoliciesSize,
@@ -1337,6 +1401,19 @@ static void configure_security(UA_Server *server, server_config_t *config) {
     dbg_printf("========================================\n");
 
     dbg_printf(">>> configure_security: EXIT\n");
+    
+#ifdef DEBUG    
+    for (size_t i = 0; i < server_config->endpointsSize; i++) {
+        UA_EndpointDescription *ep = &server_config->endpoints[i];
+        dbg_printf("  [%zu] Mode=%d, Policy='%.*s' (len=%zu)\n", 
+                   i, 
+                   ep->securityMode,
+                   (int)ep->securityPolicyUri.length,
+                   ep->securityPolicyUri.data,
+                   ep->securityPolicyUri.length);
+    }
+#endif
+    
 }
 
 //******************************************************************************
