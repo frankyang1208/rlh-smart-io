@@ -199,10 +199,10 @@ if ($_SESSION['id'] == 2) { // user is the guest and can only view the overview 
 function checkCertificates($paths, $message) {
     foreach ($paths as $path) {
         if (!file_exists($path)) {
-            return "<span style='color: red;'>* $message are not present</span>";
+            return "<span style='color: red;'>⚠️ $message are not present</span>";
         }
     }
-    return "<span style='color: green;'>*** $message are present</span>";
+    return "<span style='color: green;'>✅ $message are present</span>";
 }
 
 $https_presence = checkCertificates(
@@ -241,8 +241,13 @@ $mqtt_broker_presence = checkCertificates(
 );
 
 $opcua_client_presence = checkCertificates(
-    ['/etc/ssl/opcua/certs/client_cert.der', '/etc/ssl/opcua/certs/client_key.der', '/etc/ssl/opcua/certs/ca_cert.der'], 
-    'OPCUA client certificates (client_cert.der/client_key.der/ca_cert.der)'
+    ['/etc/ssl/opcua/certs/client_cert.der', '/etc/ssl/opcua/certs/client_key.der'], 
+    'OPCUA client certificates (client_cert.der/client_key.der)'
+);
+
+$opcua_trustlist_presence = checkCertificates(
+    ['/etc/ssl/opcua/certs/trustlist/server_cert.der'], 
+    'OPCUA Trustlist: server_cert.der'
 );
 
 // ===============================
@@ -305,6 +310,9 @@ $dds_subscriber_presence = checkCertificates(
                     <li><?php echo $mqtt_broker_presence; ?></li>
                     <li><?php echo $dds_subscriber_presence; ?></li>
                     <li><?php echo $opcua_client_presence; ?></li>
+                    <ul class="list-unstyled ml-3">
+                        <li><?php echo $opcua_trustlist_presence; ?></li>
+                    </ul>
                 </ul>
             </div>
             
@@ -380,7 +388,7 @@ $dds_subscriber_presence = checkCertificates(
                         <div class="col-sm-10">
                             <input type="checkbox" id="opcua_client" name="opcua_client">
                             <label class="form-check-label" for="opcua_client">
-                                OPCUA client (client_cert.der / client_key.der /ca_cert.der)
+                                OPCUA client (client_cert.der / client_key.der )
                             </label>
                         </div>
                         <br>
@@ -405,7 +413,7 @@ $dds_subscriber_presence = checkCertificates(
                 <div><b><h3>Certificate File Upload</h3></b></div>
                 <div class="card-footer bg-white">
                     <form action="_assets/admin/admin-upload-cert.php" method="post" enctype="multipart/form-data" onsubmit="return submitForm(this);">
-                        <input type="file" name="cert_file[]" id="cert_file" accept=".crt,.key,.pem,.smime" multiple>
+                        <input type="file" name="cert_file[]" id="cert_file" accept=".crt,.key,.pem,.smime,.der" multiple>
                         <div id="fileList"></div> <!-- This div will show the file names -->
                         <div class="top_margin">
                             <input type="submit" class="btn btn-primary btn-lg" value="Upload" id="upload_key_button" name="uploadgenerate">
@@ -482,7 +490,7 @@ $dds_subscriber_presence = checkCertificates(
                             <ul class="mb-0 mt-2">
                                 <li><strong>Certificate/Key files:</strong> ca.key, ca.crt, server.key, server.crt, client.key, client.crt</li>
                                 <li><strong>PEM files:</strong> ca.pem, client.pem, server.pem</li>
-                                <li><strong>DER files:</strong> client_cert.der, client_key.der, ca_cert.der</li>
+                                <li><strong>DER files (OPCUA Security):</strong> client_cert.der, client_key.der, server_cert.der (Trustlist)</li>
                                 <li><strong>DDS files (OpenDDS Security):</strong></li>
                                 <ul>
                                     <li>identity_ca_cert.pem</li>

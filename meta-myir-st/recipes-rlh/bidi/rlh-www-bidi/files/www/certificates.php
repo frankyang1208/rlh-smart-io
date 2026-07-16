@@ -205,10 +205,10 @@ mysqli_close($con);
 function checkCertificates($paths, $message) {
     foreach ($paths as $path) {
         if (!file_exists($path)) {
-            return "<span style='color: red;'>* $message are not present</span>";
+            return "<span style='color: red;'>⚠️ $message are not present</span>";
         }
     }
-    return "<span style='color: green;'>*** $message are present</span>";
+    return "<span style='color: green;'>✅ $message are present</span>";
 }
 $https_presence = checkCertificates(
     ['/etc/nginx/certs/ca.crt', '/etc/nginx/certs/server.crt', '/etc/nginx/certs/server.key'], 
@@ -367,7 +367,7 @@ $mqtt_broker_presence = checkCertificates(
 		            <form action="upload_cert.php" method="post" enctype="multipart/form-data" onsubmit="return submitForm(this);">
                     -->
                     <form action="_assets/admin/admin-upload-cert.php" method="post" enctype="multipart/form-data" onsubmit="return submitForm(this);">
-                        <input type="file" name="cert_file[]" id="cert_file" accept=".crt,.key" multiple>
+                        <input type="file" name="cert_file[]" id="cert_file" accept=".crt,.key,.pem,.der" multiple>
                         <div id="fileList"></div> <!-- This div will show the file names -->
                         <div class="top_margin">
 			            	<input type="submit" class="btn btn-primary btn-lg" value="Upload" id="upload_key_button"  name="uploadgenerate" >

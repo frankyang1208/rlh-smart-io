@@ -28,13 +28,55 @@ function ensureDirectoryExists($directory) {
     }
 }
 
+// Function to sanitize filename
+function sanitizeFilename($filename) {
+    // Remove any path traversal attempts
+    $filename = basename($filename);
+    // Allow only alphanumeric, underscore, dash, dot
+    $filename = preg_replace('/[^a-zA-Z0-9_.-]/', '', $filename);
+    return $filename;
+}
+
+// Function to count client certificates in trustlist
+function countClientCertificates() {
+    $trustlist_dir = '/etc/ssl/opcua/trustlist/';
+    if (!is_dir($trustlist_dir)) {
+        return 0;
+    }
+    
+    $count = 0;
+    $files = glob($trustlist_dir . 'client_*.der');
+    if ($files !== false) {
+        $count = count($files);
+    }
+    return $count;
+}
+
+// Function to count client certificates in upload directory
+function countUploadedClientCertificates() {
+    $upload_dir = '/var/www/upload/';
+    if (!is_dir($upload_dir)) {
+        return 0;
+    }
+    
+    $count = 0;
+    $files = glob($upload_dir . 'client_*.der');
+    if ($files !== false) {
+        $count = count($files);
+    }
+    return $count;
+}
+
+// Define maximum number of client certificates allowed for embedded platform
+define('MAX_CLIENT_CERTS', 20); // Adjust based on your embedded platform storage
+
 // Allowed filenames for existing services (including DDS files)
 $allowedFilenames = [
     // Existing services
     'ca.key', 'ca.crt', 'ca.pem', 
     'server.key', 'server.crt', 'server.pem', 
     'client.crt', 'client.key', 'client.pem',
-    'ca_cert.der','server_cert.der', 'server_key.der',
+    'server_cert.der', 'server_key.der',
 
     // ===============================
     // DDS (OpenDDS Security)
@@ -76,30 +118,102 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         // Ensure the upload directory exists
         ensureDirectoryExists($uploadDirectory);
         
+        // ========== CHECK CLIENT CERTIFICATE LIMITATIONS ==========
+        $client_cert_count = 0;
+        $client_cert_limit_reached = false;
+        $current_trustlist_count = 0;
+        $available_slots = 0;
+        
+        if ($opcua1 == 1) {
+            // Count current client certificates in trustlist
+            $current_trustlist_count = countClientCertificates();
+            
+            // Count how many client_*.der files are being uploaded
+            $uploading_client_count = 0;
+            foreach ($_FILES['cert_file']['name'] as $index => $filename) {
+                $sanitized_filename = sanitizeFilename($filename);
+                $fileExtension = pathinfo($sanitized_filename, PATHINFO_EXTENSION);
+                if (strtolower($fileExtension) === 'der' && strpos($sanitized_filename, 'client_') === 0) {
+                    $uploading_client_count++;
+                }
+            }
+            
+            // Check if total would exceed maximum
+            $total_after_upload = $current_trustlist_count + $uploading_client_count;
+            $available_slots = MAX_CLIENT_CERTS - $current_trustlist_count;
+            
+            if ($total_after_upload > MAX_CLIENT_CERTS) {
+                $client_cert_limit_reached = true;
+                $client_cert_count = $uploading_client_count;
+            }
+        }
+        
         // Iterate over each uploaded file
         $response = [];
+        $files_uploaded = 0;
+        $files_rejected = 0;
         
         foreach ($_FILES['cert_file']['name'] as $index => $filename) {
             $filename_size = $_FILES['cert_file']['size'][$index] / 1024; // File size in KB
             $fileExtension = pathinfo($filename, PATHINFO_EXTENSION);
+            $sanitized_filename = sanitizeFilename($filename);
             
             $uploadOk = 0;
             $targetPath = '';
+            $is_client_cert = false;
             
-            // Check if the file is in the allowed filenames
-            if (in_array($filename, $allowedFilenames)) {
-                // Set size limits based on file type
+            // Check if this is an OPCUA client certificate (client_*.der)
+            if ($opcua1 == 1 && strtolower($fileExtension) === 'der' && strpos($sanitized_filename, 'client_') === 0) {
+                $is_client_cert = true;
                 
+                // Check if client certificate limit would be exceeded
+                if ($client_cert_limit_reached) {
+                    $response[] = [
+                        "filename" => $filename, 
+                        "message" => "REJECTED: Maximum of " . MAX_CLIENT_CERTS . " client certificates allowed. Current: " . $current_trustlist_count . ", Available: " . $available_slots . ". Please remove some existing certificates first."
+                    ];
+                    $files_rejected++;
+                    continue;
+                }
+                
+                // This is a client_*.der file for OPCUA trustlist
+                $maxSize = 5; // KB
+                if ($filename_size < $maxSize) {
+                    $uploadOk = 1;
+                    $targetPath = $uploadDirectory . $sanitized_filename;
+                } else {
+                    $response[] = ["filename" => $filename, "message" => "File size exceeds " . $maxSize . "KB limit for OPCUA client certificate."];
+                    $files_rejected++;
+                    continue;
+                }
+            }
+            // Check if it's a standard OPCUA server certificate
+            else if ($opcua1 == 1 && in_array($sanitized_filename, ['server_cert.der', 'server_key.der'])) {
+                $maxSize = 5; // KB
+                if ($filename_size < $maxSize) {
+                    $uploadOk = 1;
+                    $targetPath = $uploadDirectory . $sanitized_filename;
+                } else {
+                    $response[] = ["filename" => $filename, "message" => "File size exceeds " . $maxSize . "KB limit for OPCUA server certificate."];
+                    $files_rejected++;
+                    continue;
+                }
+            }
+            // Check if the file is in the allowed filenames for other services
+            else if (in_array($sanitized_filename, $allowedFilenames)) {
+                // Set size limits based on file type
                 $maxSize = 5; // All files limited to 5KB
                 if ($filename_size < $maxSize) {
                     $uploadOk = 1;
-                    $targetPath = $uploadDirectory . $filename;
+                    $targetPath = $uploadDirectory . $sanitized_filename;
                 } else {
                     $response[] = ["filename" => $filename, "message" => "File size exceeds " . $maxSize . "KB limit."];
+                    $files_rejected++;
                     continue;
                 }
             } else {
-                $response[] = ["filename" => $filename, "message" => "Invalid file name. Allowed: " . implode(', ', $allowedFilenames)];
+                $response[] = ["filename" => $filename, "message" => "Invalid file name. Allowed: " . implode(', ', $allowedFilenames) . " or client_*.der for OPCUA"];
+                $files_rejected++;
                 continue;
             }
             
@@ -110,10 +224,24 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                 // Move the uploaded file
                 if (move_uploaded_file($_FILES['cert_file']['tmp_name'][$index], $targetPath)) {
                     $response[] = ["filename" => $filename, "message" => "File successfully uploaded!"];
+                    $files_uploaded++;
                 } else {
                     $response[] = ["filename" => $filename, "message" => "Failed to move the uploaded file."];
+                    $files_rejected++;
                 }
             }
+        }
+        
+        // If client certificate limit was reached, add a summary message
+        if ($client_cert_limit_reached && $files_rejected > 0) {
+            $response[] = [
+                "filename" => "SUMMARY", 
+                "message" => "⚠️ Client certificate limit reached: " . MAX_CLIENT_CERTS . " maximum allowed. " . 
+                             "Current: " . $current_trustlist_count . ", " .
+                             "Uploaded: " . $files_uploaded . ", " .
+                             "Rejected: " . $files_rejected . ". " .
+                             "Available slots: " . $available_slots
+            ];
         }
         
         // Return the response in JSON format

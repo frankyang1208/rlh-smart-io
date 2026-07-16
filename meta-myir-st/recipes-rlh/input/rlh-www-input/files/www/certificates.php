@@ -197,10 +197,41 @@ if ($_SESSION['id'] == 2) { // user is the guest and can only view the overview 
 function checkCertificates($paths, $message) {
     foreach ($paths as $path) {
         if (!file_exists($path)) {
-            return "<span style='color: red;'>* $message are not present</span>";
+            return "<span style='color: red;'>⚠️ $message are not present</span>";
         }
     }
-    return "<span style='color: green;'>*** $message are present</span>";
+    return "<span style='color: green;'>✅ $message are present</span>";
+}
+
+function checkOpcuaTrustlist() {
+    $trustlist_dir = '/etc/ssl/opcua/certs/trustlist/';
+    
+    // Check if directory exists and is readable
+    if (!is_dir($trustlist_dir) || !is_readable($trustlist_dir)) {
+        return "<span style='color: red;'>⚠️ OPCUA trustlist directory not accessible</span>";
+    }
+    
+    // Scan directory for .der files
+    $der_files = glob($trustlist_dir . '*.der');
+    
+    // Check if any .der files exist
+    if (empty($der_files)) {
+        return "<span style='color: red;'>⚠️ OPCUA trustlist has no valid .der certificates</span>";
+    }
+    
+    // Verify each file is valid and readable
+    $valid_files = 0;
+    foreach ($der_files as $file) {
+        if (is_file($file) && is_readable($file) && filesize($file) > 0) {
+            $valid_files++;
+        }
+    }
+    
+    if ($valid_files > 0) {
+        return "<span style='color: green;'>✅ OPCUA trustlist has " . $valid_files . " valid .der certificate(s)</span>";
+    } else {
+        return "<span style='color: red;'>⚠️ OPCUA trustlist has no valid .der certificates</span>";
+    }
 }
 
 $https_presence = checkCertificates(
@@ -239,9 +270,12 @@ $mqtt_broker_presence = checkCertificates(
 );
 
 $opcua_server_presence = checkCertificates(
-    ['/etc/ssl/opcua/certs/ca_cert.der', '/etc/ssl/opcua/certs/server_cert.der', '/etc/ssl/opcua/certs/server_key.der'], 
-    'OPCUA server certificates (ca_cert.der/server_cert.der/server_key.der)'
+    ['/etc/ssl/opcua/certs/server_cert.der', '/etc/ssl/opcua/certs/server_key.der'], 
+    'OPCUA server certificates (server_cert.der/server_key.der)'
 );
+
+// Check OPCUA trustlist for any valid .der files
+$opcua_trustlist_presence = checkOpcuaTrustlist();
 
 // ===============================
 // DDS Security (OpenDDS format)
@@ -305,6 +339,7 @@ $dds_publisher_presence = checkCertificates(
                     <li><?php echo $mqtt_broker_presence; ?></li>
                     <li><?php echo $dds_publisher_presence; ?></li>
                     <li><?php echo $opcua_server_presence; ?></li>
+                    <li><?php echo $opcua_trustlist_presence; ?></li>
                 </ul>
             </div>
             
@@ -381,7 +416,7 @@ $dds_publisher_presence = checkCertificates(
                         <div class="col-sm-10">
                             <input type="checkbox" id="opcua_server" name="opcua_server">
                             <label class="form-check-label" for="opcua_server">
-                                OPCUA Server (ca_cert.der / server_cert.der / server_key.der)
+                                OPCUA Server (server_cert.der / server_key.der)
                             </label>
                         </div>
                         
@@ -468,6 +503,9 @@ $dds_publisher_presence = checkCertificates(
                             <label class="form-check-label" for="opcua_server1">
                                 OPCUA Server
                             </label>
+                            <small class="text-muted d-block ml-4">
+                                <i class="fas fa-info-circle"></i> Upload client_*.der files to trustlist directory
+                            </small>
                         </div>
                         <br>
                         <!-- MQTT Note for Upload section -->
@@ -484,7 +522,7 @@ $dds_publisher_presence = checkCertificates(
                             <ul class="mb-0 mt-2">
                                 <li><strong>Certificate/Key files:</strong> ca.key, ca.crt, server.key, server.crt, client.key, client.crt</li>
                                 <li><strong>PEM files:</strong> ca.pem, client.pem, server.pem</li>
-                                <li><strong>DER files:</strong> ca_cert.der, server_cert.der, server_key.der</li>
+                                <li><strong>DER files:</strong> client_*.der, server_cert.der, server_key.der</li>
                                 <li><strong>DDS files (OpenDDS Security):</strong></li>
                                 <ul>
                                     <li>identity_ca_cert.pem</li>

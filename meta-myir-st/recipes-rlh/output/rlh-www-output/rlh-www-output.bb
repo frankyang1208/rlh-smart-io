@@ -37,6 +37,8 @@ SRC_URI = " \
        file://passwd \
        file://my.cnf \
        file://gpio_write.sh \
+       file://create_self-signed.py \
+       file://localhost.cnf \       
           "
 
          
@@ -44,10 +46,11 @@ S = "${WORKDIR}"
 
 inherit extrausers systemd
 
-EXTRA_USERS_PARAMS = " groupadd www-data; \
-                       useradd -g www-data -p '' www-data; \
-                       usermod -a -G www-data root \
-                     "
+EXTRA_USERS_PARAMS = " \
+    groupadd www-data; \
+    useradd -g www-data -d /var/www -s /bin/sh www-data; \
+    usermod -a -G www-data root; \
+"
 
 do_install (){
         install -d ${D}/etc/ssl/certs
@@ -122,29 +125,45 @@ do_install (){
         install -m 0644 ${S}/broker-server.cnf ${D}/etc/mosquitto/ 
         install -m 0644 ${S}/passwd ${D}/etc/mosquitto/
         
+        install -d ${D}/etc/ssl/opcua/certs
+        install -d ${D}/etc/ssl/opcua/certs/trustlist
+        install -d ${D}/etc/ssl/opcua/certs/tool 
         
+        install -m 0644 ${S}/create_self-signed.py ${D}/etc/ssl/opcua/certs/tool/
+        install -m 0644 ${S}/localhost.cnf ${D}/etc/ssl/opcua/certs/tool/
         
         install -d ${D}/etc/ssl/supplicant/certs
         cp --preserve=mode,timestamps -R ${S}/supplicant/* ${D}/etc/ssl/supplicant/certs
-       
+        
         install -d ${D}/var/www
-
         cp --preserve=mode,timestamps -R ${S}/www/* ${D}/var/www
-
+        
         install -d ${D}/etc/php/apache2-php8
         install -m 0644 ${S}/php.ini ${D}/etc/php/apache2-php8/
         
         install -d ${D}${bindir}
         install -m 0755 ${S}/gpio_write.sh ${D}${bindir}/gpio_write.sh
         
+        # install -d ${D}/usr/local/update
+        # install -d ${D}/usr/local/update/tmp_chunks
+        #   
+        # chmod 0755 ${D}/usr/local/update
+        # chmod 0755 ${D}/usr/local/update/tmp_chunks
+        # 
+        # install -d ${D}/var/lib/php/sessions
+        
         install -d ${D}/usr/local/update
         install -d ${D}/usr/local/update/tmp_chunks
-          
-        chmod 0755 ${D}/usr/local/update
-        chmod 0755 ${D}/usr/local/update/tmp_chunks
+        
+        chmod 0777 ${D}/usr/local/update
+        chmod 0777 ${D}/usr/local/update/tmp_chunks
+        
+        # PHP session directory
+        install -d -m 0700 ${D}/var/lib/php/sessions
 }
 
 FILES:${PN} += " \
+              /etc/ssl/certs/* \
               /etc/php-fpm.conf \
               /etc/nginx/nginx.conf \
               /etc/php-fpm.d/www.conf \
@@ -169,19 +188,43 @@ FILES:${PN} += " \
               ${bindir}/gpio_write.sh \
               /usr/local/update \
               /usr/local/update/tmp_chunks \
+              /var/lib/php/sessions \
+              /etc/ssl/opcua/certs/tool/* \
             " 
              
 RDEPENDS:${PN} = " "
 
+# pkg_postinst_ontarget:${PN}() {
+#     mkdir -p /usr/local/update/tmp_chunks
+#     chown -R www-data:www-data /usr/local/update
+#     chmod 0777 /usr/local/update
+#     chmod 0777 /usr/local/update/tmp_chunks 
+#     chown -R www-data:www-data /var/www/
+#     chmod -R 0777 /var/www/upload/
+#     chmod 0755 /var/www/reboot.php
+#     mkdir -p /var/lib/php/sessions
+#     chown www-data:www-data /var/lib/php/sessions
+#     chmod 700 /var/lib/php/sessions
+# }
+
+
 pkg_postinst_ontarget:${PN}() {
+
+    # Safety check for runtime installation
     mkdir -p /usr/local/update/tmp_chunks
     chown -R www-data:www-data /usr/local/update
     chmod 0777 /usr/local/update
-    chmod 0777 /usr/local/update/tmp_chunks 
-    chown -R www-data:www-data /var/www/
-    chmod -R 0777 /var/www/upload/
+    chmod 0777 /usr/local/update/tmp_chunks
+
+    chown -R www-data:www-data /var/www
+
+    if [ -d /var/www/upload ]; then
+        chmod 0777 /var/www/upload
+    fi
+
     chmod 0755 /var/www/reboot.php
+
     mkdir -p /var/lib/php/sessions
     chown www-data:www-data /var/lib/php/sessions
-    chmod 700 /var/lib/php/sessions
+    chmod 0700 /var/lib/php/sessions
 }

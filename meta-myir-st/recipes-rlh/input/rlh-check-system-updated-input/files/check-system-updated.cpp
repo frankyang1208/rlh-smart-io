@@ -4312,6 +4312,476 @@ void generate_opcua_certificates(MYSQL *mysql) {
     // Generate the certificate EXACTLY like the Python script
     dbg_printf("Generating certificate with OpenSSL (exactly matching Python script)...\n");
     snprintf(cmd, sizeof(cmd), 
+         "sudo -n /usr/bin/openssl req \\\n"
+         "     -config /etc/ssl/opcua/localhost.cnf \\\n"
+         "     -new \\\n"
+         "     -nodes \\\n"
+         "     -x509 -sha256 \\\n"
+         "     -newkey rsa:2048 \\\n"
+         "     -keyout /etc/ssl/opcua/localhost.key \\\n"
+         "     -days 365 \\\n"
+         "     -subj \"/C=US/ST=CA/L=ORANGE/O=RLH/OU=ENGINEERING/CN=SERVER/emailAddress=admin@fiberoptic.com\" \\\n"
+         "     -out /etc/ssl/opcua/localhost.crt");
+    exe_shell_cmd(cmd);
+    
+    // Convert certificate to DER format (matching Python script)
+    dbg_printf("Converting certificate to DER format...\n");
+    exe_shell_cmd("sudo -n /usr/bin/openssl x509 -in /etc/ssl/opcua/localhost.crt -outform DER -out /etc/ssl/opcua/server_cert.der");
+    
+    // Convert private key to DER format (matching Python script)
+    dbg_printf("Converting private key to DER format...\n");
+    exe_shell_cmd("sudo -n /usr/bin/openssl rsa -inform PEM -in /etc/ssl/opcua/localhost.key -outform DER -out /etc/ssl/opcua/server_key.der");
+    
+    // Clean up intermediate files (matching Python script)
+    dbg_printf("Cleaning up intermediate files...\n");
+    exe_shell_cmd("sudo -n rm -f /etc/ssl/opcua/localhost.key");
+    exe_shell_cmd("sudo -n rm -f /etc/ssl/opcua/localhost.crt");
+    
+    exe_shell_cmd("sudo cp /etc/ssl/opcua/server_cert.der /etc/ssl/opcua/certs");
+    exe_shell_cmd("sudo cp /etc/ssl/opcua/server_key.der /etc/ssl/opcua/certs");
+    
+    // Set proper permissions
+    dbg_printf("Setting file permissions...\n");
+    exe_shell_cmd("sudo -n chmod 644 /etc/ssl/opcua/certs/server_cert.der");
+    exe_shell_cmd("sudo -n chmod 600 /etc/ssl/opcua/certs/server_key.der");
+    
+    // // Verify that both DER files were created successfully
+    // dbg_printf("Verifying DER files...\n");
+    // bool cert_ok = false;
+    // bool key_ok = false;
+    // 
+    // if (access("/etc/ssl/opcua/pki/own/certs/server_cert.der", F_OK) == 0) {
+    //     dbg_printf("  ✓ server_cert.der exists\n");
+    //     cert_ok = true;
+    // } else {
+    //     dbg_printf("  ✗ client_cert.der NOT found!\n");
+    // }
+    // 
+    // if (access("/etc/ssl/opcua/pki/own/private/server_key.der", F_OK) == 0) {
+    //     dbg_printf("  ✓ server_key.der exists\n");
+    //     key_ok = true;
+    // } else {
+    //     dbg_printf("  ✗ server_key.der NOT found!\n");
+    // }
+    // 
+    // if (cert_ok && key_ok) {
+    //     dbg_printf("✓✓✓ OPCUA DER certificates successfully generated at /etc/ssl/opcua/\n");
+    //     dbg_printf("Certificates generated in /etc/ssl/opcua/certs/\n");
+    //     
+    //     // Display certificate details
+    //     // dbg_printf("Certificate details:\n");
+    //     // exe_shell_cmd("sudo -n /usr/bin/openssl x509 -in /etc/ssl/opcua/certs/server_cert.der -inform DER -text -noout | grep -E '(Version:|Not Before:|Not After:|Subject:|DNS:|IP Address:|URI:)'");
+    //     // 
+    //     // // Keep the config file for reference
+    //     // dbg_printf("Config file kept at /etc/ssl/opcua/localhost.cnf for reference\n");
+    //     // dbg_printf("  To view full certificate: openssl x509 -in /etc/ssl/opcua/certs/server_cert.der -inform DER -text -noout\n");
+    // } else {
+    //     dbg_printf("✗✗✗ OPCUA DER certificates missing after generation!\n");
+    // }
+    // 
+    // dbg_printf("=== OPCUA Certificate Generation Complete ===\n");
+}
+
+#if 0
+// Function to generate OPCUA server certificates (EXACTLY like the Python script)
+void generate_opcua_certificates(MYSQL *mysql) {
+    char hostname[256] = {0};
+    char app_uri[512] = {0};
+    char cmd[4096] = {0};
+    char ipaddress1[20] = "127.0.0.1";
+    char ipaddress2[20] = "127.0.0.1";
+    
+    dbg_printf("=== Starting OPCUA Certificate Generation ===\n");
+    
+    // Get hostname from database
+    dbg_printf("Getting hostname from database...\n");
+    get_hostname_from_db(mysql, hostname, sizeof(hostname));
+    dbg_printf("Got hostname: '%s'\n", hostname);
+    
+    // Get the Application URI from the database (or use default)
+    get_opcua_application_uri(mysql, app_uri, sizeof(app_uri));
+    
+    // Get IPv4 addresses from eth0 and eth1
+    char ips[20][20];
+    int ip_count = 0;
+    char sanitized_ips[20][20] = {0};
+    int valid_ip_count = 0;
+    
+    dbg_printf("Getting IP addresses from eth0/eth1...\n");
+    get_eth_ips(ips, &ip_count);
+    dbg_printf("Got %d IP addresses\n", ip_count);
+    
+    // Sanitize IP addresses - filter out invalid ones
+    for (int i = 0; i < ip_count; i++) {
+        dbg_printf("  Raw IP[%d]: '%s'\n", i, ips[i]);
+        
+        // Check if IP is valid
+        bool is_valid = true;
+        int len = strlen(ips[i]);
+        if (len < 7 || len > 15) {
+            is_valid = false;
+        } else {
+            for (int j = 0; j < len; j++) {
+                if (!isdigit(ips[i][j]) && ips[i][j] != '.') {
+                    is_valid = false;
+                    break;
+                }
+            }
+        }
+        
+        if (is_valid) {
+            strncpy(sanitized_ips[valid_ip_count], ips[i], sizeof(sanitized_ips[valid_ip_count]) - 1);
+            sanitized_ips[valid_ip_count][sizeof(sanitized_ips[valid_ip_count]) - 1] = '\0';
+            dbg_printf("  ✓ Valid IP[%d]: %s\n", valid_ip_count, sanitized_ips[valid_ip_count]);
+            valid_ip_count++;
+        } else {
+            dbg_printf("  ✗ Invalid IP[%d]: '%s' - skipping\n", i, ips[i]);
+        }
+    }
+    
+    dbg_printf("Found %d valid IP addresses\n", valid_ip_count);
+    
+    // Set IP addresses matching Python script logic
+    if (valid_ip_count > 0) {
+        strncpy(ipaddress1, sanitized_ips[0], sizeof(ipaddress1) - 1);
+        ipaddress1[sizeof(ipaddress1) - 1] = '\0';
+    }
+    
+    if (valid_ip_count > 1) {
+        strncpy(ipaddress2, sanitized_ips[1], sizeof(ipaddress2) - 1);
+        ipaddress2[sizeof(ipaddress2) - 1] = '\0';
+    }
+    
+    dbg_printf("IPADDRESS1 = %s, IPADDRESS2 = %s\n", ipaddress1, ipaddress2);
+    
+    // Create OPCUA certificate directory
+    dbg_printf("Creating OPCUA certificate directory: /etc/ssl/opcua/\n");
+    exe_shell_cmd("sudo -n mkdir -p /etc/ssl/opcua/");
+    
+    // Create the OpenSSL config file EXACTLY like localhost.cnf
+    dbg_printf("Creating OpenSSL config file: /etc/ssl/opcua/localhost.cnf\n");
+    std::ofstream config_file;
+    config_file.open("/etc/ssl/opcua/localhost.cnf");
+    if (config_file.is_open()) {
+        dbg_printf("  Config file opened successfully\n");
+        
+        // EXACT COPY of localhost.cnf from the Python script
+        config_file << "#\n";
+        config_file << "# OpenSSL example configuration file.\n";
+        config_file << "# This is mostly being used for generation of certificate requests.\n";
+        config_file << "#\n\n";
+        
+        config_file << "# This definition stops the following lines choking if HOME isn't\n";
+        config_file << "# defined.\n";
+        config_file << "HOME\t\t\t= .\n";
+        config_file << "#RANDFILE\t\t= $ENV::HOME/.rnd\n\n";
+        
+        config_file << "# Extra OBJECT IDENTIFIER info:\n";
+        config_file << "#oid_file\t\t= $ENV::HOME/.oid\n";
+        config_file << "oid_section\t\t= new_oids\n\n";
+        
+        config_file << "hostname = " << hostname << "\n";
+        config_file << "ipaddress1 = " << ipaddress1 << "\n";
+        config_file << "ipaddress2 = " << ipaddress2 << "\n";
+        config_file << "uri1 = " << app_uri << "\n\n";
+        
+        config_file << "# To use this configuration file with the \"-extfile\" option of the\n";
+        config_file << "# \"openssl x509\" utility, name here the section containing the\n";
+        config_file << "# X.509v3 extensions to use:\n";
+        config_file << "# extensions\t\t= \n";
+        config_file << "# (Alternatively, use a configuration file that has only\n";
+        config_file << "# X.509v3 extensions in its main [= default] section.)\n\n";
+        
+        config_file << "[ new_oids ]\n\n";
+        config_file << "# We can add new OIDs in here for use by 'ca', 'req' and 'ts'.\n";
+        config_file << "# Add a simple OID like this:\n";
+        config_file << "# testoid1=1.2.3.4\n";
+        config_file << "# Or use config file substitution like this:\n";
+        config_file << "# testoid2=${testoid1}.5.6\n\n";
+        
+        config_file << "# Policies used by the TSA examples.\n";
+        config_file << "tsa_policy1 = 1.2.3.4.1\n";
+        config_file << "tsa_policy2 = 1.2.3.4.5.6\n";
+        config_file << "tsa_policy3 = 1.2.3.4.5.7\n\n";
+        
+        config_file << "####################################################################\n";
+        config_file << "[ ca ]\n";
+        config_file << "default_ca\t= CA_default\t\t# The default ca section\n\n";
+        config_file << "####################################################################\n";
+        config_file << "[ CA_default ]\n\n";
+        config_file << "dir\t\t= ./ca/\t\t\t# Where everything is kept\n";
+        config_file << "certs\t\t= $dir/certs\t\t# Where the issued certs are kept\n";
+        config_file << "crl_dir\t\t= $dir/crl\t\t# Where the issued crl are kept\n";
+        config_file << "database\t= $dir/database.txt\t# database index file.\n";
+        config_file << "#unique_subject\t= no\t\t\t# Set to 'no' to allow creation of\n";
+        config_file << "\t\t\t\t\t# several ctificates with same subject.\n";
+        config_file << "new_certs_dir\t= $dir/newcerts\t\t# default place for new certs.\n\n";
+        config_file << "certificate\t= $dir/ca.crt \t\t# The CA certificate\n";
+        config_file << "serial\t\t= $dir/serial \t\t# The current serial number\n";
+        config_file << "crlnumber\t= $dir/crlnumber\t# the current crl number\n";
+        config_file << "\t\t\t\t\t# must be commented out to leave a V1 CRL\n";
+        config_file << "crl\t\t= $dir/crl.pem \t\t# The current CRL\n";
+        config_file << "private_key\t= $dir/ca.key \t\t# The private key\n";
+        config_file << "#RANDFILE\t= $dir/.rand\t\t# private random number file\n\n";
+        config_file << "x509_extensions\t= usr_cert\t\t# The extensions to add to the cert\n\n";
+        config_file << "# Comment out the following two lines for the \"traditional\"\n";
+        config_file << "# (and highly broken) format.\n";
+        config_file << "name_opt \t= ca_default\t\t# Subject Name options\n";
+        config_file << "cert_opt \t= ca_default\t\t# Certificate field options\n\n";
+        config_file << "# Extension copying option: use with caution.\n";
+        config_file << "# copy_extensions = copy\n\n";
+        config_file << "# Extensions to add to a CRL. Note: Netscape communicator chokes on V2 CRLs\n";
+        config_file << "# so this is commented out by default to leave a V1 CRL.\n";
+        config_file << "# crlnumber must also be commented out to leave a V1 CRL.\n";
+        config_file << "crl_extensions\t= crl_ext\n\n";
+        config_file << "default_days\t= 365\t\t\t# how long to certify for\n";
+        config_file << "default_crl_days= 30\t\t\t# how long before next CRL\n";
+        config_file << "default_md\t= default\t\t# use public key default MD\n";
+        config_file << "preserve\t= no\t\t\t# keep passed DN ordering\n\n";
+        config_file << "# A few difference way of specifying how similar the request should look\n";
+        config_file << "# For type CA, the listed attributes must be the same, and the optional\n";
+        config_file << "# and supplied fields are just that :-)\n";
+        config_file << "policy\t\t= policy_match\n\n";
+        config_file << "# For the CA policy\n";
+        config_file << "[ policy_match ]\n";
+        config_file << "countryName\t\t= match\n";
+        config_file << "stateOrProvinceName\t= match\n";
+        config_file << "organizationName\t= match\n";
+        config_file << "organizationalUnitName\t= optional\n";
+        config_file << "commonName\t\t= supplied\n";
+        config_file << "emailAddress\t\t= optional\n\n";
+        config_file << "# For the 'anything' policy\n";
+        config_file << "# At this point in time, you must list all acceptable 'object'\n";
+        config_file << "# types.\n";
+        config_file << "[ policy_anything ]\n";
+        config_file << "countryName\t\t= optional\n";
+        config_file << "stateOrProvinceName\t= optional\n";
+        config_file << "localityName\t\t= optional\n";
+        config_file << "organizationName\t= optional\n";
+        config_file << "organizationalUnitName\t= optional\n";
+        config_file << "commonName\t\t= supplied\n";
+        config_file << "emailAddress\t\t= optional\n\n";
+        
+        config_file << "####################################################################\n";
+        config_file << "[ req ]\n";
+        config_file << "default_bits\t\t= 2048\n";
+        config_file << "default_keyfile \t= privkey.pem\n";
+        config_file << "distinguished_name\t= req_distinguished_name\n";
+        config_file << "attributes\t\t= req_attributes\n";
+        config_file << "x509_extensions\t= v3_ca\t# The extensions to add to the self signed cert\n\n";
+        config_file << "# Passwords for private keys if not present they will be prompted for\n";
+        config_file << "# input_password = secret\n";
+        config_file << "# output_password = secret\n\n";
+        config_file << "# This sets a mask for permitted string types. There are several options. \n";
+        config_file << "# default: PrintableString, T61String, BMPString.\n";
+        config_file << "# pkix\t : PrintableString, BMPString (PKIX recommendation before 2004)\n";
+        config_file << "# utf8only: only UTF8Strings (PKIX recommendation after 2004).\n";
+        config_file << "# nombstr : PrintableString, T61String (no BMPStrings or UTF8Strings).\n";
+        config_file << "# MASK:XXXX a literal mask value.\n";
+        config_file << "# WARNING: ancient versions of Netscape crash on BMPStrings or UTF8Strings.\n";
+        config_file << "string_mask = utf8only\n\n";
+        config_file << "req_extensions = v3_req # The extensions to add to a certificate request\n\n";
+        
+        config_file << "[ req_distinguished_name ]\n";
+        config_file << "countryName\t\t\t= Country Name (2 letter code)\n";
+        config_file << "countryName_default\t\t= AU\n";
+        config_file << "countryName_min\t\t\t= 2\n";
+        config_file << "countryName_max\t\t\t= 2\n\n";
+        config_file << "stateOrProvinceName\t\t= State or Province Name (full name)\n";
+        config_file << "stateOrProvinceName_default\t= Some-State\n\n";
+        config_file << "localityName\t\t\t= Locality Name (eg, city)\n\n";
+        config_file << "0.organizationName\t\t= Organization Name (eg, company)\n";
+        config_file << "0.organizationName_default\t= Internet Widgits Pty Ltd\n\n";
+        config_file << "# we can do this but it is not needed normally :-)\n";
+        config_file << "#1.organizationName\t\t= Second Organization Name (eg, company)\n";
+        config_file << "#1.organizationName_default\t= World Wide Web Pty Ltd\n\n";
+        config_file << "organizationalUnitName\t\t= Organizational Unit Name (eg, section)\n";
+        config_file << "#organizationalUnitName_default\t=\n\n";
+        config_file << "commonName\t\t\t= Common Name (e.g. server FQDN or YOUR name)\n";
+        config_file << "commonName_max\t\t\t= 64\n\n";
+        config_file << "emailAddress\t\t\t= Email Address\n";
+        config_file << "emailAddress_max\t\t= 64\n\n";
+        config_file << "# SET-ex3\t\t\t= SET extension number 3\n\n";
+        
+        config_file << "[ req_attributes ]\n";
+        config_file << "challengePassword\t\t= A challenge password\n";
+        config_file << "challengePassword_min\t\t= 4\n";
+        config_file << "challengePassword_max\t\t= 20\n\n";
+        config_file << "unstructuredName\t\t= An optional company name\n\n";
+        
+        config_file << "[ usr_cert ]\n\n";
+        config_file << "# These extensions are added when 'ca' signs a request.\n\n";
+        config_file << "# This goes against PKIX guidelines but some CAs do it and some software\n";
+        config_file << "# requires this to avoid interpreting an end user certificate as a CA.\n\n";
+        config_file << "basicConstraints=CA:FALSE\n\n";
+        config_file << "# Here are some examples of the usage of nsCertType. If it is omitted\n";
+        config_file << "# the certificate can be used for anything *except* object signing.\n\n";
+        config_file << "# This is OK for an SSL server.\n";
+        config_file << "# nsCertType\t\t\t= server\n\n";
+        config_file << "# For an object signing certificate this would be used.\n";
+        config_file << "# nsCertType = objsign\n\n";
+        config_file << "# For normal client use this is typical\n";
+        config_file << "# nsCertType = client, email\n\n";
+        config_file << "# and for everything including object signing:\n";
+        config_file << "# nsCertType = client, email, objsign\n\n";
+        config_file << "# This is typical in keyUsage for a client certificate.\n";
+        config_file << "# keyUsage = nonRepudiation, digitalSignature, keyEncipherment\n\n";
+        config_file << "# This will be displayed in Netscape's comment listbox.\n";
+        config_file << "nsComment\t\t\t= \"OpenSSL Generated Certificate\"\n\n";
+        config_file << "# PKIX recommendations harmless if included in all certificates.\n";
+        config_file << "subjectKeyIdentifier=hash\n";
+        config_file << "authorityKeyIdentifier=keyid,issuer\n\n";
+        config_file << "# This stuff is for subjectAltName and issuerAltname.\n";
+        config_file << "# Import the email address.\n";
+        config_file << "# subjectAltName=email:copy\n";
+        config_file << "# An alternative to produce certificates that aren't\n";
+        config_file << "# deprecated according to PKIX.\n";
+        config_file << "# subjectAltName=email:move\n\n";
+        config_file << "# Copy subject details\n";
+        config_file << "# issuerAltName=issuer:copy\n\n";
+        config_file << "#nsCaRevocationUrl\t\t= http://www.domain.dom/ca-crl.pem\n";
+        config_file << "#nsBaseUrl\n";
+        config_file << "#nsRevocationUrl\n";
+        config_file << "#nsRenewalUrl\n";
+        config_file << "#nsCaPolicyUrl\n";
+        config_file << "#nsSslServerName\n\n";
+        config_file << "# This is required for TSA certificates.\n";
+        config_file << "extendedKeyUsage = critical,timeStamping\n\n";
+        
+        config_file << "[ v3_req ]\n\n";
+        config_file << "# Extensions to add to a certificate request\n\n";
+        config_file << "basicConstraints = CA:FALSE\n";
+        config_file << "keyUsage = nonRepudiation, digitalSignature, keyEncipherment\n";
+        config_file << "subjectAltName = @alt_names\n\n";
+        
+        config_file << "[ alt_names ]\n";
+        config_file << "DNS.1 = " << hostname << "\n";
+        config_file << "DNS.2 = " << hostname << "\n";
+        config_file << "IP.1 = " << ipaddress1 << "\n";
+        config_file << "IP.2 = " << ipaddress2 << "\n";
+        config_file << "URI.1 = " << app_uri << "\n\n";
+        
+        config_file << "[ v3_ca ]\n\n";
+        config_file << "# Extensions for a typical CA\n\n";
+        config_file << "# PKIX recommendation.\n\n";
+        config_file << "subjectKeyIdentifier=hash\n\n";
+        config_file << "authorityKeyIdentifier=keyid:always,issuer\n\n";
+        config_file << "# This is what PKIX recommends but some broken software chokes on critical\n";
+        config_file << "# extensions.\n";
+        config_file << "#basicConstraints = critical,CA:true\n";
+        config_file << "# So we do this instead.\n";
+        config_file << "basicConstraints = CA:false\n\n";
+        config_file << "# Key usage: this is typical for a CA certificate. However since it will\n";
+        config_file << "# prevent it being used as an test self-signed certificate it is best\n";
+        config_file << "# left out by default.\n";
+        config_file << "# keyUsage = cRLSign, keyCertSign\n\n";
+        config_file << "keyUsage = nonRepudiation, digitalSignature, keyEncipherment, dataEncipherment, keyCertSign\n";
+        config_file << "extendedKeyUsage = TLS Web Server Authentication, TLS Web Client Authentication\n\n";
+        config_file << "# Some might want this also\n";
+        config_file << "# nsCertType = sslCA, emailCA\n\n";
+        config_file << "# Include email address in subject alt name: another PKIX recommendation\n";
+        config_file << "# subjectAltName=email:copy\n";
+        config_file << "# Copy issuer details\n";
+        config_file << "# issuerAltName=issuer:copy\n\n";
+        config_file << "# DER hex encoding of an extension: beware experts only!\n";
+        config_file << "# obj=DER:02:03\n";
+        config_file << "# Where 'obj' is a standard or added object\n";
+        config_file << "# You can even override a supported extension:\n";
+        config_file << "# basicConstraints= critical, DER:30:03:01:01:FF\n\n";
+        config_file << "subjectAltName         = @alt_names\n\n";
+        
+        config_file << "[ crl_ext ]\n\n";
+        config_file << "# CRL extensions.\n";
+        config_file << "# Only issuerAltName and authorityKeyIdentifier make any sense in a CRL.\n\n";
+        config_file << "# issuerAltName=issuer:copy\n";
+        config_file << "authorityKeyIdentifier=keyid:always\n\n";
+        
+        config_file << "[ proxy_cert_ext ]\n";
+        config_file << "# These extensions should be added when creating a proxy certificate\n\n";
+        config_file << "# This goes against PKIX guidelines but some CAs do it and some software\n";
+        config_file << "# requires this to avoid interpreting an end user certificate as a CA.\n\n";
+        config_file << "basicConstraints=CA:FALSE\n\n";
+        config_file << "# Here are some examples of the usage of nsCertType. If it is omitted\n";
+        config_file << "# the certificate can be used for anything *except* object signing.\n\n";
+        config_file << "# This is OK for an SSL server.\n";
+        config_file << "# nsCertType\t\t\t= server\n\n";
+        config_file << "# For an object signing certificate this would be used.\n";
+        config_file << "# nsCertType = objsign\n\n";
+        config_file << "# For normal client use this is typical\n";
+        config_file << "# nsCertType = client, email\n\n";
+        config_file << "# and for everything including object signing:\n";
+        config_file << "# nsCertType = client, email, objsign\n\n";
+        config_file << "# This is typical in keyUsage for a client certificate.\n";
+        config_file << "# keyUsage = nonRepudiation, digitalSignature, keyEncipherment\n\n";
+        config_file << "# This will be displayed in Netscape's comment listbox.\n";
+        config_file << "nsComment\t\t\t= \"OpenSSL Generated Certificate\"\n\n";
+        config_file << "# PKIX recommendations harmless if included in all certificates.\n";
+        config_file << "subjectKeyIdentifier=hash\n";
+        config_file << "authorityKeyIdentifier=keyid,issuer\n\n";
+        config_file << "# This stuff is for subjectAltName and issuerAltname.\n";
+        config_file << "# Import the email address.\n";
+        config_file << "# subjectAltName=email:copy\n";
+        config_file << "# An alternative to produce certificates that aren't\n";
+        config_file << "# deprecated according to PKIX.\n";
+        config_file << "# subjectAltName=email:move\n\n";
+        config_file << "# Copy subject details\n";
+        config_file << "# issuerAltName=issuer:copy\n\n";
+        config_file << "#nsCaRevocationUrl\t\t= http://www.domain.dom/ca-crl.pem\n";
+        config_file << "#nsBaseUrl\n";
+        config_file << "#nsRevocationUrl\n";
+        config_file << "#nsRenewalUrl\n";
+        config_file << "#nsCaPolicyUrl\n";
+        config_file << "#nsSslServerName\n\n";
+        config_file << "# This really needs to be in place for it to be a proxy certificate.\n";
+        config_file << "proxyCertInfo=critical,language:id-ppl-anyLanguage,pathlen:3,policy:foo\n\n";
+        
+        config_file << "####################################################################\n";
+        config_file << "[ tsa ]\n\n";
+        config_file << "default_tsa = tsa_config1\t# the default TSA section\n\n";
+        config_file << "[ tsa_config1 ]\n\n";
+        config_file << "# These are used by the TSA reply generation only.\n";
+        config_file << "dir\t\t= ./demoCA\t\t# TSA root directory\n";
+        config_file << "serial\t\t= $dir/tsaserial\t# The current serial number (mandatory)\n";
+        config_file << "crypto_device\t= builtin\t\t# OpenSSL engine to use for signing\n";
+        config_file << "signer_cert\t= $dir/tsacert.pem \t# The TSA signing certificate\n";
+        config_file << "\t\t\t\t\t# (optional)\n";
+        config_file << "certs\t\t= $dir/cacert.pem\t# Certificate chain to include in reply\n";
+        config_file << "\t\t\t\t\t# (optional)\n";
+        config_file << "signer_key\t= $dir/private/tsakey.pem # The TSA private key (optional)\n\n";
+        config_file << "default_policy\t= tsa_policy1\t\t# Policy if request did not specify it\n";
+        config_file << "\t\t\t\t\t# (optional)\n";
+        config_file << "other_policies\t= tsa_policy2, tsa_policy3\t# acceptable policies (optional)\n";
+        config_file << "digests\t\t= md5, sha1\t\t# Acceptable message digests (mandatory)\n";
+        config_file << "accuracy\t= secs:1, millisecs:500, microsecs:100\t# (optional)\n";
+        config_file << "clock_precision_digits  = 0\t# number of digits after dot. (optional)\n";
+        config_file << "ordering\t\t= yes\t# Is ordering defined for timestamps?\n";
+        config_file << "\t\t\t\t# (optional, default: no)\n";
+        config_file << "tsa_name\t\t= yes\t# Must the TSA name be included in the reply?\n";
+        config_file << "\t\t\t\t# (optional, default: no)\n";
+        config_file << "ess_cert_id_chain\t= no\t# Must the ESS cert id chain be included?\n";
+        config_file << "\t\t\t\t# (optional, default: no)\n";
+        
+        config_file.close();
+        dbg_printf("  Config file closed\n");
+    } else {
+        dbg_printf("  ERROR: Failed to open config file!\n");
+        return;
+    }
+    
+    // Verify config file was created
+    if (access("/etc/ssl/opcua/localhost.cnf", F_OK) == 0) {
+        dbg_printf("Config file verified: /etc/ssl/opcua/localhost.cnf exists\n");
+    } else {
+        dbg_printf("ERROR: Config file NOT found!\n");
+        return;
+    }
+    
+    // Change to output directory (like os.chdir in Python)
+    exe_shell_cmd("cd /etc/ssl/opcua/certs");
+    
+    // Generate the certificate EXACTLY like the Python script
+    dbg_printf("Generating certificate with OpenSSL (exactly matching Python script)...\n");
+    snprintf(cmd, sizeof(cmd), 
              "sudo -n /usr/bin/openssl req \\\n"
              "     -config /etc/ssl/opcua/localhost.cnf \\\n"
              "     -new \\\n"
@@ -4381,6 +4851,292 @@ void generate_opcua_certificates(MYSQL *mysql) {
     
     dbg_printf("=== OPCUA Certificate Generation Complete ===\n");
 }
+#endif
+
+#if 0
+// Function to generate OPCUA server certificates signed by CA
+void generate_opcua_certificates(MYSQL *mysql) {
+    char hostname[256] = {0};
+    char app_uri[512] = {0};
+    char cmd[4096] = {0};
+    char ipaddress1[20] = "127.0.0.1";
+    char ipaddress2[20] = "127.0.0.1";
+    
+    dbg_printf("=== Starting OPCUA Server Certificate Generation (CA-signed) ===\n");
+    
+    // Get hostname from database
+    dbg_printf("Getting hostname from database...\n");
+    get_hostname_from_db(mysql, hostname, sizeof(hostname));
+    dbg_printf("Got hostname: '%s'\n", hostname);
+    
+    // Get the Application URI from the database (or use default)
+    get_opcua_application_uri(mysql, app_uri, sizeof(app_uri));
+    
+    // Get IPv4 addresses from eth0 and eth1
+    char ips[20][20];
+    int ip_count = 0;
+    char sanitized_ips[20][20] = {0};
+    int valid_ip_count = 0;
+    
+    dbg_printf("Getting IP addresses from eth0/eth1...\n");
+    get_eth_ips(ips, &ip_count);
+    dbg_printf("Got %d IP addresses\n", ip_count);
+    
+    // Sanitize IP addresses - filter out invalid ones
+    for (int i = 0; i < ip_count; i++) {
+        dbg_printf("  Raw IP[%d]: '%s'\n", i, ips[i]);
+        
+        // Check if IP is valid
+        bool is_valid = true;
+        int len = strlen(ips[i]);
+        if (len < 7 || len > 15) {
+            is_valid = false;
+        } else {
+            for (int j = 0; j < len; j++) {
+                if (!isdigit(ips[i][j]) && ips[i][j] != '.') {
+                    is_valid = false;
+                    break;
+                }
+            }
+        }
+        
+        if (is_valid) {
+            strncpy(sanitized_ips[valid_ip_count], ips[i], sizeof(sanitized_ips[valid_ip_count]) - 1);
+            sanitized_ips[valid_ip_count][sizeof(sanitized_ips[valid_ip_count]) - 1] = '\0';
+            dbg_printf("  ✓ Valid IP[%d]: %s\n", valid_ip_count, sanitized_ips[valid_ip_count]);
+            valid_ip_count++;
+        } else {
+            dbg_printf("  ✗ Invalid IP[%d]: '%s' - skipping\n", i, ips[i]);
+        }
+    }
+    
+    dbg_printf("Found %d valid IP addresses\n", valid_ip_count);
+    
+    // Set IP addresses matching Python script logic
+    if (valid_ip_count > 0) {
+        strncpy(ipaddress1, sanitized_ips[0], sizeof(ipaddress1) - 1);
+        ipaddress1[sizeof(ipaddress1) - 1] = '\0';
+    }
+    
+    if (valid_ip_count > 1) {
+        strncpy(ipaddress2, sanitized_ips[1], sizeof(ipaddress2) - 1);
+        ipaddress2[sizeof(ipaddress2) - 1] = '\0';
+    }
+    
+    dbg_printf("IPADDRESS1 = %s, IPADDRESS2 = %s\n", ipaddress1, ipaddress2);
+    
+    // Create OPCUA certificate directories
+    //dbg_printf("Creating OPCUA certificate directories...\n");
+    //exe_shell_cmd("sudo -n mkdir -p /etc/ssl/opcua/");
+    //exe_shell_cmd("sudo -n mkdir -p /etc/ssl/opcua/certs");
+    
+    // Verify CA certificate exists
+    
+    
+    dbg_printf("Checking CA certificate...\n");
+    if (access("/etc/ssl/certs/opcua_ca.crt", F_OK) != 0) {
+        dbg_printf("ERROR: CA certificate not found: /etc/ssl/certs/opcua_ca.crt\n");
+        return;
+    }
+    
+     // Verify CA certificate exists (DER format)
+    dbg_printf("Checking CA certificate (DER)...\n");
+    if (access("/etc/ssl/certs/opcua_ca_cert.der", F_OK) != 0) {
+        dbg_printf("ERROR: CA certificate not found: /etc/ssl/certs/opcua_ca_cert.der\n");
+        return;
+    }
+    
+    // Verify CA private key exists
+    dbg_printf("Checking CA private key...\n");
+    if (access("/etc/ssl/certs/opcua_ca.key", F_OK) != 0) {
+        dbg_printf("ERROR: CA private key not found: /etc/ssl/certs/opcua_ca.key\n");
+        return;
+    }
+    
+    // Copy them into the working directory
+    dbg_printf("Copying CA files to working directory...\n");
+    exe_shell_cmd("sudo -n cp /etc/ssl/certs/opcua_ca_cert.der /etc/ssl/opcua/ca_cert.der");
+    exe_shell_cmd("sudo -n cp /etc/ssl/certs/opcua_ca.crt /etc/ssl/opcua/ca_cert.pem");
+    exe_shell_cmd("sudo -n cp /etc/ssl/certs/opcua_ca.key /etc/ssl/opcua/ca_key.pem");
+    
+    // Create the OpenSSL config file for the server certificate request
+    dbg_printf("Creating OpenSSL config file: /etc/ssl/opcua/server.cnf\n");
+    std::ofstream config_file;
+    config_file.open("/etc/ssl/opcua/server.cnf");
+    if (config_file.is_open()) {
+        dbg_printf("  Config file opened successfully\n");
+        
+        // Write server config for certificate request
+        // Using the same Subject as the Root CA (C=US, ST=CA, L=ORANGE, O=RLH, OU=ENGINEERING)
+        config_file << "[ req ]\n";
+        config_file << "default_bits = 2048\n";
+        config_file << "distinguished_name = req_distinguished_name\n";
+        config_file << "req_extensions = v3_req\n";
+        config_file << "prompt = no\n\n";
+        
+        config_file << "[ req_distinguished_name ]\n";
+        config_file << "C = US\n";
+        config_file << "ST = CA\n";
+        config_file << "L = ORANGE\n";
+        config_file << "O = RLH\n";
+        config_file << "OU = ENGINEERING\n";
+        config_file << "CN = SERVER\n";
+        config_file << "emailAddress = admin@fiberoptic.com\n\n";
+        
+        config_file << "[ v3_req ]\n";
+        config_file << "basicConstraints = CA:FALSE\n";
+        config_file << "keyUsage = critical, digitalSignature, keyEncipherment\n";
+        config_file << "extendedKeyUsage = serverAuth, clientAuth\n";
+        config_file << "subjectAltName = @alt_names\n\n";
+        
+        config_file << "[ alt_names ]\n";
+        // Add DNS names (avoid duplicates)
+        config_file << "DNS.1 = " << hostname << "\n";
+        config_file << "DNS.2 = localhost\n";
+        
+        // Add IP addresses (only if valid and not 127.0.0.1)
+        int ip_counter = 1;
+        if (strcmp(ipaddress1, "127.0.0.1") != 0 && strlen(ipaddress1) > 0) {
+            config_file << "IP." << ip_counter++ << " = " << ipaddress1 << "\n";
+        }
+        if (strcmp(ipaddress2, "127.0.0.1") != 0 && 
+            strcmp(ipaddress2, ipaddress1) != 0 && 
+            strlen(ipaddress2) > 0) {
+            config_file << "IP." << ip_counter++ << " = " << ipaddress2 << "\n";
+        }
+        
+        // Add Application URI
+        if (strlen(app_uri) > 0) {
+            config_file << "URI.1 = " << app_uri << "\n";
+        }
+        
+        config_file.close();
+        dbg_printf("  Config file closed\n");
+    } else {
+        dbg_printf("  ERROR: Failed to open config file!\n");
+        return;
+    }
+    
+    // Step 1: Generate server private key
+    dbg_printf("Generating server private key...\n");
+    exe_shell_cmd("sudo -n /usr/bin/openssl genrsa -out /etc/ssl/opcua/server_key.pem 2048");
+    
+    // Step 2: Generate server certificate request (CSR)
+    dbg_printf("Generating server certificate request...\n");
+    snprintf(cmd, sizeof(cmd), 
+             "sudo -n /usr/bin/openssl req -new \\\n"
+             "     -key /etc/ssl/opcua/server_key.pem \\\n"
+             "     -out /etc/ssl/opcua/server.csr \\\n"
+             "     -config /etc/ssl/opcua/server.cnf");
+    exe_shell_cmd(cmd);
+    
+    // Step 3: Create a temporary extension file for authorityKeyIdentifier
+    dbg_printf("Creating authorityKeyIdentifier extension file...\n");
+    FILE *ext_file = fopen("/etc/ssl/opcua/extensions.cnf", "w");
+    if (ext_file) {
+        fprintf(ext_file, "authorityKeyIdentifier=keyid,issuer\n");
+        fclose(ext_file);
+        dbg_printf("  Extension file created: /etc/ssl/opcua/extensions.cnf\n");
+    } else {
+        dbg_printf("  ERROR: Failed to create extension file!\n");
+        return;
+    }
+    
+    // Step 4: Sign the server certificate with CA
+    dbg_printf("Signing server certificate with CA (adding authorityKeyIdentifier)...\n");
+    snprintf(cmd, sizeof(cmd), 
+             "sudo -n /usr/bin/openssl x509 -req \\\n"
+             "     -in /etc/ssl/opcua/server.csr \\\n"
+             "     -CA /etc/ssl/opcua/ca_cert.pem \\\n"
+             "     -CAkey /etc/ssl/opcua/ca_key.pem \\\n"
+             "     -CAcreateserial \\\n"
+             "     -out /etc/ssl/opcua/server_cert.pem \\\n"
+             "     -days 365 \\\n"
+             "     -sha256 \\\n"
+             "     -copy_extensions copy \\\n"
+             "     -extfile /etc/ssl/opcua/extensions.cnf");
+    exe_shell_cmd(cmd);
+    
+    // Convert server certificate to DER format
+    dbg_printf("Converting server certificate to DER format...\n");
+    exe_shell_cmd("sudo -n /usr/bin/openssl x509 -in /etc/ssl/opcua/server_cert.pem -outform DER -out /etc/ssl/opcua/server_cert.der");
+    
+    // Convert server private key to DER format
+    dbg_printf("Converting server private key to DER format...\n");
+    exe_shell_cmd("sudo -n /usr/bin/openssl rsa -inform PEM -in /etc/ssl/opcua/server_key.pem -outform DER -out /etc/ssl/opcua/server_key.der");
+    
+    // Copy certificates to final locations
+    dbg_printf("Copying certificates to final locations...\n");
+    exe_shell_cmd("sudo cp /etc/ssl/opcua/server_cert.der /etc/ssl/opcua/certs/");
+    exe_shell_cmd("sudo cp /etc/ssl/opcua/server_key.der /etc/ssl/opcua/certs/");
+    exe_shell_cmd("sudo cp /etc/ssl/opcua/ca_cert.der /etc/ssl/opcua/certs/");
+    
+    // Set proper permissions
+    dbg_printf("Setting file permissions...\n");
+    exe_shell_cmd("sudo -n chmod 644 /etc/ssl/opcua/certs/server_cert.der");
+    exe_shell_cmd("sudo -n chmod 600 /etc/ssl/opcua/certs/server_key.der");
+    exe_shell_cmd("sudo -n chmod 644 /etc/ssl/opcua/certs/ca_cert.der");
+    
+    exe_shell_cmd("sudo -n chmod 600 /etc/ssl/opcua/ca_key.pem");
+    exe_shell_cmd("sudo -n chmod 644 /etc/ssl/opcua/ca_cert.pem");
+    exe_shell_cmd("sudo -n chmod 644 /etc/ssl/opcua/ca_cert.der");
+    
+    // Clean up intermediate files
+    dbg_printf("Cleaning up intermediate files...\n");
+    exe_shell_cmd("sudo -n rm -f /etc/ssl/opcua/server_key.pem");
+    exe_shell_cmd("sudo -n rm -f /etc/ssl/opcua/server_cert.pem");
+    exe_shell_cmd("sudo -n rm -f /etc/ssl/opcua/server.csr");
+    exe_shell_cmd("sudo -n rm -f /etc/ssl/opcua/ca_key.pem");
+    exe_shell_cmd("sudo -n rm -f /etc/ssl/opcua/ca_cert.pem");
+    exe_shell_cmd("sudo -n rm -f /etc/ssl/opcua/server.cnf");
+    exe_shell_cmd("sudo -n rm -f /etc/ssl/opcua/extensions.cnf");  // ← ADD THIS
+    exe_shell_cmd("sudo -n rm -f /etc/ssl/opcua/ca_cert.srl");
+    
+    // Verify that files were created successfully
+    // dbg_printf("Verifying generated files...\n");
+    // bool cert_ok = false;
+    // bool key_ok = false;
+    // bool ca_ok = false;
+    
+    // if (access("/etc/ssl/opcua/certs/server_cert.der", F_OK) == 0) {
+    //     dbg_printf("  ✓ server_cert.der exists in /etc/ssl/opcua/certs/\n");
+    //     cert_ok = true;
+    // } else {
+    //     dbg_printf("  ✗ server_cert.der NOT found!\n");
+    // }
+    // 
+    // if (access("/etc/ssl/opcua/private/server_key.der", F_OK) == 0) {
+    //     dbg_printf("  ✓ server_key.der exists in /etc/ssl/opcua/certs/\n");
+    //     key_ok = true;
+    // } else {
+    //     dbg_printf("  ✗ server_key.der NOT found!\n");
+    // }
+    // 
+    // if (access("/etc/ssl/opcua/certs/ca_cert.der", F_OK) == 0) {
+    //     dbg_printf("  ✓ ca_cert.der exists in /etc/ssl/opcua/certs/\n");
+    //     ca_ok = true;
+    // } else {
+    //     dbg_printf("  ✗ ca_cert.der NOT found!\n");
+    // }
+    // 
+    // if (cert_ok && key_ok && ca_ok) {
+    //     dbg_printf("\n✓✓✓ OPCUA Server certificates successfully generated with CA signing\n");
+    //     dbg_printf("  - Server certificate: /etc/ssl/opcua/certs/server_cert.der\n");
+    //     dbg_printf("  - Server private key: /etc/ssl/opcua/certs/server_key.der\n");
+    //     dbg_printf("  - CA certificate: /etc/ssl/opcua/certs/ca_cert.der\n");
+    //     
+    //     // Display certificate details
+    //     dbg_printf("\nCertificate details:\n");
+    //     snprintf(cmd, sizeof(cmd), 
+    //              "sudo -n /usr/bin/openssl x509 -in /etc/ssl/opcua/certs/server_cert.der -inform DER -text -noout | grep -E '(Version:|Not Before:|Not After:|Subject:|DNS:|IP Address:|URI:)'");
+    //     exe_shell_cmd(cmd);
+    // } else {
+    //     dbg_printf("\n✗✗✗ Failed to generate all required server certificates!\n");
+    // }
+    // 
+    // dbg_printf("=== OPCUA Server Certificate Generation Complete ===\n");
+}
+#endif
 
 
 /****************************************************************************
@@ -4677,7 +5433,7 @@ void config_upload_certs(void)
     
     // Check if any PEM files exist
     int has_server_pem = 0, has_client_pem = 0, has_ca_pem = 0;
-    int has_ca_cert_der =0, has_server_cert_der = 0, has_server_key_der = 0; 
+    int has_client_cert_der =0, has_server_cert_der = 0, has_server_key_der = 0; 
     
     char check_cmd[256];
     
@@ -4690,9 +5446,9 @@ void config_upload_certs(void)
     snprintf(check_cmd, sizeof(check_cmd), "test -f /var/www/upload/ca.pem");
     has_ca_pem = (system(check_cmd) == 0);
     
-    // Check for OPCUA DER files
-    snprintf(check_cmd, sizeof(check_cmd), "test -f /var/www/upload/ca_cert.der");
-    has_ca_cert_der = (system(check_cmd) == 0);
+    // Check if ANY client_*.der files exist in /var/www/upload/
+    snprintf(check_cmd, sizeof(check_cmd), "ls /var/www/upload/client_*.der 2>/dev/null | head -1 | grep -q .");
+    has_client_cert_der = (system(check_cmd) == 0);
     
     snprintf(check_cmd, sizeof(check_cmd), "test -f /var/www/upload/server_cert.der");
     has_server_cert_der = (system(check_cmd) == 0);
@@ -4872,26 +5628,84 @@ void config_upload_certs(void)
     
     // ========== Handle OPCUA Server Certificates ==========
     if (opcua1 == 1) {
-        // Create OPCUA directory if it doesn't exist
+        // Create OPCUA directories if they don't exist
         exe_shell_cmd("mkdir -p /etc/ssl/opcua/certs/");
-        
-        // Check and copy server_key.der
-        if (has_ca_cert_der) {
-            exe_shell_cmd("cp /var/www/upload/ca_cert.der /etc/ssl/opcua/certs/ca_cert.der 2>/dev/null");
-            exe_shell_cmd("rm -f /var/www/upload/ca_cert.der 2>/dev/null");
-        } 
+        exe_shell_cmd("mkdir -p /etc/ssl/opcua/certs/trustlist/");
         
         // Check and copy server_cert.der
         if (has_server_cert_der) {
             exe_shell_cmd("cp /var/www/upload/server_cert.der /etc/ssl/opcua/certs/server_cert.der 2>/dev/null");
+            exe_shell_cmd("chmod 644 /etc/ssl/opcua/certs/server_cert.der 2>/dev/null");
             exe_shell_cmd("rm -f /var/www/upload/server_cert.der 2>/dev/null");
         } 
         
         // Check and copy server_key.der
         if (has_server_key_der) {
             exe_shell_cmd("cp /var/www/upload/server_key.der /etc/ssl/opcua/certs/server_key.der 2>/dev/null");
+            exe_shell_cmd("chmod 600 /etc/ssl/opcua/certs/server_key.der 2>/dev/null");
             exe_shell_cmd("rm -f /var/www/upload/server_key.der 2>/dev/null");
-        } 
+        }
+        
+        // ========== LIMITATIONS FOR EMBEDDED PLATFORM ==========
+        // Define maximum number of client certificates allowed
+        #define MAX_CLIENT_CERTS 20  // Adjust based on embedded platform storage
+        
+        // Check current number of client certificates in trustlist
+        int current_count = 0;
+        snprintf(check_cmd, sizeof(check_cmd), 
+                 "ls /etc/ssl/opcua/certs/trustlist/client_*.der 2>/dev/null | wc -l");
+        FILE *fp = popen(check_cmd, "r");
+        if (fp != NULL) {
+            char buffer[32];
+            if (fgets(buffer, sizeof(buffer), fp) != NULL) {
+                current_count = atoi(buffer);
+            }
+            pclose(fp);
+        }
+        
+        // Check how many new client certificates are in upload directory
+        int upload_count = 0;
+        snprintf(check_cmd, sizeof(check_cmd), 
+                 "ls /var/www/upload/client_*.der 2>/dev/null | wc -l");
+        fp = popen(check_cmd, "r");
+        if (fp != NULL) {
+            char buffer[32];
+            if (fgets(buffer, sizeof(buffer), fp) != NULL) {
+                upload_count = atoi(buffer);
+            }
+            pclose(fp);
+        }
+        
+        // Calculate if we can accept new certificates
+        int total_after_upload = current_count + upload_count;
+        int can_accept = (total_after_upload <= MAX_CLIENT_CERTS);
+        
+        // Handle multiple client_*.der files for trustlist with limitations
+        if (has_client_cert_der) {
+            if (can_accept) {
+                // Copy all client_*.der files to trustlist directory
+                exe_shell_cmd(
+                    "echo 'Processing OPCUA client certificates...' && "
+                    "count=0 && "
+                    "for file in /var/www/upload/client_*.der; do "
+                    "if [ -f \"$file\" ]; then "
+                    "filename=$(basename \"$file\"); "
+                    "cp \"$file\" /etc/ssl/opcua/certs/trustlist/ 2>/dev/null && "
+                    "chmod 644 /etc/ssl/opcua/certs/trustlist/\"$filename\" 2>/dev/null && "
+                    "rm -f \"$file\" 2>/dev/null && "
+                    "count=$((count+1)) && "
+                    "echo \"Moved $filename to OPCUA trustlist ($count/$upload_count)\"; "
+                    "fi; "
+                    "done"
+                );
+            } else {
+                // Too many certificates - reject upload and clean up
+                int available_slots = MAX_CLIENT_CERTS - current_count;
+                exe_shell_cmd(
+                    "rm -f /var/www/upload/client_*.der 2>/dev/null"
+                );
+            }
+        }
     }
     
     // Clean up extracted certificate and key files
@@ -5668,7 +6482,7 @@ void create_opcua_pki_directories() {
  * @note Designed for an embedded or system daemon environment where continuous operation is expected.
  */
 int main() {
-    create_opcua_pki_directories();
+    // create_opcua_pki_directories();
     
     std::thread t1(thread_mysql_monitor);
     std::thread t2(thread_check_database_table_crash);

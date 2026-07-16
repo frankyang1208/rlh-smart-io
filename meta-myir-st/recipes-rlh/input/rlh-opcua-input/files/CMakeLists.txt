@@ -11,6 +11,9 @@ if(CMAKE_PROJECT_NAME STREQUAL PROJECT_NAME)
     find_package(open62541 REQUIRED)
 endif()
 
+# OpenSSL
+find_package(OpenSSL REQUIRED)
+
 # Find MySQL/MariaDB using find_path/find_library
 find_path(MYSQL_INCLUDE_DIR
     NAMES mysql.h
@@ -41,12 +44,15 @@ add_executable(opcua_server opcua_server.cpp)
 # Include directories
 target_include_directories(opcua_server PRIVATE
     ${MYSQL_INCLUDE_DIR}
+    ${OPENSSL_INCLUDE_DIR}  # Add OpenSSL include directory
 )
 
 # Link libraries
 target_link_libraries(opcua_server
     open62541::open62541
     ${MYSQL_LIBRARY}
+    ${OPENSSL_LIBRARIES}
+    ${OPENSSL_CRYPTO_LIBRARY} # Explicit crypto library
     pthread
     dl
     m

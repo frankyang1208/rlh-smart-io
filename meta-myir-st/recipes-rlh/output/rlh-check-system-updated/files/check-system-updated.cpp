@@ -4053,6 +4053,7 @@ void get_hostname_from_db(MYSQL *mysql, char *hostname, size_t size) {
  * This ensures the certificate matches the client's identity and can be used
  * with security policies (Sign, SignAndEncrypt).
  */
+
 // Function to generate OPCUA server certificates (EXACTLY like the Python script)
 void generate_opcua_certificates(MYSQL *mysql) {
     char hostname[256] = {0};
@@ -4460,7 +4461,7 @@ void generate_opcua_certificates(MYSQL *mysql) {
              "     -newkey rsa:2048 \\\n"
              "     -keyout /etc/ssl/opcua/localhost.key \\\n"
              "     -days 365 \\\n"
-             "     -subj \"/C=DE/L=Here/O=open62541/CN=open62541Server@localhost\" \\\n"
+             "     -subj \"/C=US/ST=CA/L=ORANGE/O=RLH/OU=ENGINEERING/CN=SERVER/emailAddress=admin@fiberoptic.com\" \\\n"
              "     -out /etc/ssl/opcua/localhost.crt");
     exe_shell_cmd(cmd);
     
@@ -4477,51 +4478,361 @@ void generate_opcua_certificates(MYSQL *mysql) {
     exe_shell_cmd("sudo -n rm -f /etc/ssl/opcua/localhost.key");
     exe_shell_cmd("sudo -n rm -f /etc/ssl/opcua/localhost.crt");
     
-    exe_shell_cmd("sudo cp /etc/ssl/opcua/client_cert.der /etc/ssl/opcua/pki/own/certs");
-    exe_shell_cmd("sudo cp /etc/ssl/opcua/client_key.der /etc/ssl/opcua/pki/own/private");
+    exe_shell_cmd("sudo cp /etc/ssl/opcua/client_cert.der /etc/ssl/opcua/certs");
+    exe_shell_cmd("sudo cp /etc/ssl/opcua/client_key.der /etc/ssl/opcua/certs");
     
     // Set proper permissions
     dbg_printf("Setting file permissions...\n");
-    exe_shell_cmd("sudo -n chmod 644 /etc/ssl/opcua/pki/own/certs/client_cert.der");
-    exe_shell_cmd("sudo -n chmod 600 /etc/ssl/opcua/pki/own/private/client_key.der");
+    exe_shell_cmd("sudo -n chmod 644 /etc/ssl/opcua/certs/client_cert.der");
+    exe_shell_cmd("sudo -n chmod 600 /etc/ssl/opcua/certs/client_key.der");
     
     // Verify that both DER files were created successfully
-    dbg_printf("Verifying DER files...\n");
-    bool cert_ok = false;
-    bool key_ok = false;
-    
-    if (access("/etc/ssl/opcua/pki/own/certs/client_cert.der", F_OK) == 0) {
-        dbg_printf("  ✓ client_cert.der exists\n");
-        cert_ok = true;
-    } else {
-        dbg_printf("  ✗ client_cert.der NOT found!\n");
-    }
-    
-    if (access("/etc/ssl/opcua/pki/own/private/client_key.der", F_OK) == 0) {
-        dbg_printf("  ✓ client_key.der exists\n");
-        key_ok = true;
-    } else {
-        dbg_printf("  ✗ client_key.der NOT found!\n");
-    }
-    
-    if (cert_ok && key_ok) {
-        dbg_printf("✓✓✓ OPCUA DER certificates successfully generated at /etc/ssl/opcua/\n");
-        dbg_printf("Certificates generated in /etc/ssl/opcua/certs/\n");
-        
-        // Display certificate details
-        // dbg_printf("Certificate details:\n");
-        // exe_shell_cmd("sudo -n /usr/bin/openssl x509 -in /etc/ssl/opcua/certs/server_cert.der -inform DER -text -noout | grep -E '(Version:|Not Before:|Not After:|Subject:|DNS:|IP Address:|URI:)'");
-        // 
-        // // Keep the config file for reference
-        // dbg_printf("Config file kept at /etc/ssl/opcua/localhost.cnf for reference\n");
-        // dbg_printf("  To view full certificate: openssl x509 -in /etc/ssl/opcua/certs/server_cert.der -inform DER -text -noout\n");
-    } else {
-        dbg_printf("✗✗✗ OPCUA DER certificates missing after generation!\n");
-    }
-    
-    dbg_printf("=== OPCUA Certificate Generation Complete ===\n");
+    // dbg_printf("Verifying DER files...\n");
+    // bool cert_ok = false;
+    // bool key_ok = false;
+    // 
+    // if (access("/etc/ssl/opcua/pki/own/certs/client_cert.der", F_OK) == 0) {
+    //     dbg_printf("  ✓ client_cert.der exists\n");
+    //     cert_ok = true;
+    // } else {
+    //     dbg_printf("  ✗ client_cert.der NOT found!\n");
+    // }
+    // 
+    // if (access("/etc/ssl/opcua/pki/own/private/client_key.der", F_OK) == 0) {
+    //     dbg_printf("  ✓ client_key.der exists\n");
+    //     key_ok = true;
+    // } else {
+    //     dbg_printf("  ✗ client_key.der NOT found!\n");
+    // }
+    // 
+    // if (cert_ok && key_ok) {
+    //     dbg_printf("✓✓✓ OPCUA DER certificates successfully generated at /etc/ssl/opcua/\n");
+    //     dbg_printf("Certificates generated in /etc/ssl/opcua/certs/\n");
+    //     
+    //     // Display certificate details
+    //     // dbg_printf("Certificate details:\n");
+    //     // exe_shell_cmd("sudo -n /usr/bin/openssl x509 -in /etc/ssl/opcua/certs/server_cert.der -inform DER -text -noout | grep -E '(Version:|Not Before:|Not After:|Subject:|DNS:|IP Address:|URI:)'");
+    //     // 
+    //     // // Keep the config file for reference
+    //     // dbg_printf("Config file kept at /etc/ssl/opcua/localhost.cnf for reference\n");
+    //     // dbg_printf("  To view full certificate: openssl x509 -in /etc/ssl/opcua/certs/server_cert.der -inform DER -text -noout\n");
+    // } else {
+    //     dbg_printf("✗✗✗ OPCUA DER certificates missing after generation!\n");
+    // }
+    // 
+    // dbg_printf("=== OPCUA Certificate Generation Complete ===\n");
 }
 
+
+/**
+ * Generate OPC UA client certificates signed by CA.
+ *
+ * This function copies the CA certificate and key from /etc/ssl/certs/ to 
+ * the OPC UA directory, then:
+ *   - Generates a new client private key
+ *   - Creates a CSR using the client key
+ *   - Signs the CSR with the CA to produce a signed client certificate
+ *   - Converts both the certificate and key to DER format
+ *   - Also copies the CA certificate to DER format for the client trust store
+ *
+ * The resulting DER files (client_cert.der, client_key.der, ca_cert.der) are placed
+ * in /etc/ssl/opcua/certs/ and /etc/ssl/opcua/private/ and are ready for use 
+ * by the OPC UA client.
+ */
+// Function to generate OPCUA client certificates signed by CA
+#if 0
+void generate_opcua_client_certificates(MYSQL *mysql) {
+    char hostname[256] = {0};
+    char app_uri[512] = {0};
+    char cmd[4096] = {0};
+    char ipaddress1[20] = "127.0.0.1";
+    char ipaddress2[20] = "127.0.0.1";
+    
+    dbg_printf("=== Starting OPCUA Client Certificate Generation (CA-signed) ===\n");
+    
+    // Get hostname from database
+    dbg_printf("Getting hostname from database...\n");
+    get_hostname_from_db(mysql, hostname, sizeof(hostname));
+    dbg_printf("Got hostname: '%s'\n", hostname);
+    
+    // Get the Application URI from the database (or use default)
+    get_opcua_application_uri(mysql, app_uri, sizeof(app_uri));
+    
+    // Get IPv4 addresses from eth0 and eth1
+    char ips[20][20];
+    int ip_count = 0;
+    char sanitized_ips[20][20] = {0};
+    int valid_ip_count = 0;
+    
+    dbg_printf("Getting IP addresses from eth0/eth1...\n");
+    get_eth_ips(ips, &ip_count);
+    dbg_printf("Got %d IP addresses\n", ip_count);
+    
+    // Sanitize IP addresses - filter out invalid ones
+    for (int i = 0; i < ip_count; i++) {
+        dbg_printf("  Raw IP[%d]: '%s'\n", i, ips[i]);
+        
+        // Check if IP is valid
+        bool is_valid = true;
+        int len = strlen(ips[i]);
+        if (len < 7 || len > 15) {
+            is_valid = false;
+        } else {
+            for (int j = 0; j < len; j++) {
+                if (!isdigit(ips[i][j]) && ips[i][j] != '.') {
+                    is_valid = false;
+                    break;
+                }
+            }
+        }
+        
+        if (is_valid) {
+            strncpy(sanitized_ips[valid_ip_count], ips[i], sizeof(sanitized_ips[valid_ip_count]) - 1);
+            sanitized_ips[valid_ip_count][sizeof(sanitized_ips[valid_ip_count]) - 1] = '\0';
+            dbg_printf("  ✓ Valid IP[%d]: %s\n", valid_ip_count, sanitized_ips[valid_ip_count]);
+            valid_ip_count++;
+        } else {
+            dbg_printf("  ✗ Invalid IP[%d]: '%s' - skipping\n", i, ips[i]);
+        }
+    }
+    
+    dbg_printf("Found %d valid IP addresses\n", valid_ip_count);
+    
+    // Set IP addresses
+    if (valid_ip_count > 0) {
+        strncpy(ipaddress1, sanitized_ips[0], sizeof(ipaddress1) - 1);
+        ipaddress1[sizeof(ipaddress1) - 1] = '\0';
+    }
+    
+    if (valid_ip_count > 1) {
+        strncpy(ipaddress2, sanitized_ips[1], sizeof(ipaddress2) - 1);
+        ipaddress2[sizeof(ipaddress2) - 1] = '\0';
+    }
+    
+    dbg_printf("IPADDRESS1 = %s, IPADDRESS2 = %s\n", ipaddress1, ipaddress2);
+    
+    // Create necessary directories
+    // dbg_printf("Creating OPCUA directories...\n");
+    // exe_shell_cmd("sudo -n mkdir -p /etc/ssl/opcua");
+    // exe_shell_cmd("sudo -n mkdir -p /etc/ssl/opcua/certs");
+    
+    // Verify CA certificate (DER format)
+    dbg_printf("Checking CA certificate (DER)...\n");
+    if (access("/etc/ssl/certs/opcua_ca_cert.der", F_OK) != 0) {
+        dbg_printf("ERROR: CA certificate not found: /etc/ssl/certs/opcua_ca_cert.der\n");
+        return;
+    }
+    
+    // Verify CA certificate (CRT format)
+    dbg_printf("Checking CA certificate (CRT)...\n");
+    if (access("/etc/ssl/certs/opcua_ca.crt", F_OK) != 0) {
+        dbg_printf("ERROR: CA certificate not found: /etc/ssl/certs/opcua_ca.crt\n");
+        return;
+    }
+    
+    // Verify CA private key
+    dbg_printf("Checking CA private key...\n");
+    if (access("/etc/ssl/certs/opcua_ca.key", F_OK) != 0) {
+        dbg_printf("ERROR: CA private key not found: /etc/ssl/certs/opcua_ca.key\n");
+        return;
+    }
+    
+    // Copy them into the working directory
+    dbg_printf("Copying CA files to working directory...\n");
+    exe_shell_cmd("sudo -n cp /etc/ssl/certs/opcua_ca_cert.der /etc/ssl/opcua/ca_cert.der");
+    exe_shell_cmd("sudo -n cp /etc/ssl/certs/opcua_ca.crt /etc/ssl/opcua/ca_cert.pem");
+    exe_shell_cmd("sudo -n cp /etc/ssl/certs/opcua_ca.key /etc/ssl/opcua/ca_key.pem");
+    
+    // Create the OpenSSL config file for the client certificate request
+    // NOTE: authorityKeyIdentifier is NOT in CSR config (causes error)
+    dbg_printf("Creating OpenSSL config file: /etc/ssl/opcua/client.cnf\n");
+    std::ofstream config_file;
+    config_file.open("/etc/ssl/opcua/client.cnf");
+    if (config_file.is_open()) {
+        dbg_printf("  Config file opened successfully\n");
+        
+        // Write client config for certificate request
+        // Using the same Subject organization as the Root CA
+        config_file << "[ req ]\n";
+        config_file << "default_bits = 2048\n";
+        config_file << "distinguished_name = req_distinguished_name\n";
+        config_file << "req_extensions = v3_req\n";
+        config_file << "prompt = no\n\n";
+        
+        config_file << "[ req_distinguished_name ]\n";
+        config_file << "C = US\n";
+        config_file << "ST = CA\n";
+        config_file << "L = ORANGE\n";
+        config_file << "O = RLH\n";
+        config_file << "OU = ENGINEERING\n";
+        config_file << "CN = OPCUAClient\n";
+        config_file << "emailAddress = admin@fiberoptic.com\n\n";
+        
+        config_file << "[ v3_req ]\n";
+        config_file << "basicConstraints = CA:FALSE\n";
+        config_file << "keyUsage = critical, digitalSignature\n";
+        config_file << "extendedKeyUsage = clientAuth, serverAuth\n";
+        config_file << "subjectAltName = @alt_names\n\n";
+        
+        config_file << "[ alt_names ]\n";
+        config_file << "DNS.1 = " << hostname << "\n";
+        config_file << "DNS.2 = localhost\n";
+        config_file << "DNS.3 = OPCUAClient\n";
+        
+        // Add IP addresses (only if valid)
+        int ip_counter = 1;
+        if (strcmp(ipaddress1, "127.0.0.1") != 0 && strlen(ipaddress1) > 0) {
+            config_file << "IP." << ip_counter++ << " = " << ipaddress1 << "\n";
+        }
+        if (strcmp(ipaddress2, "127.0.0.1") != 0 && 
+            strcmp(ipaddress2, ipaddress1) != 0 && 
+            strlen(ipaddress2) > 0) {
+            config_file << "IP." << ip_counter++ << " = " << ipaddress2 << "\n";
+        }
+        config_file << "IP." << ip_counter << " = 127.0.0.1\n";
+        
+        // Add Application URI
+        if (strlen(app_uri) > 0) {
+            config_file << "URI.1 = " << app_uri << "\n";
+        }
+        
+        config_file.close();
+        dbg_printf("  Config file closed\n");
+    } else {
+        dbg_printf("  ERROR: Failed to open config file!\n");
+        return;
+    }
+    
+    // Step 1: Generate client private key
+    dbg_printf("Generating client private key...\n");
+    exe_shell_cmd("sudo -n /usr/bin/openssl genrsa -out /etc/ssl/opcua/client_key.pem 2048");
+    
+    // Step 2: Generate client certificate request (CSR)
+    dbg_printf("Generating client certificate request...\n");
+    snprintf(cmd, sizeof(cmd), 
+             "sudo -n /usr/bin/openssl req -new "
+             "-key /etc/ssl/opcua/client_key.pem "
+             "-out /etc/ssl/opcua/client.csr "
+             "-config /etc/ssl/opcua/client.cnf");
+    exe_shell_cmd(cmd);
+    
+    // Step 3: Create a temporary extension file for authorityKeyIdentifier
+    dbg_printf("Creating authorityKeyIdentifier extension file...\n");
+    FILE *ext_file = fopen("/etc/ssl/opcua/extensions.cnf", "w");
+    if (ext_file) {
+        fprintf(ext_file, "authorityKeyIdentifier=keyid,issuer\n");
+        fclose(ext_file);
+        dbg_printf("  Extension file created: /etc/ssl/opcua/extensions.cnf\n");
+    } else {
+        dbg_printf("  ERROR: Failed to create extension file!\n");
+        return;
+    }
+    
+    // Step 4: Sign the client certificate with CA
+    dbg_printf("Signing client certificate with CA (adding authorityKeyIdentifier)...\n");
+    snprintf(cmd, sizeof(cmd), 
+             "sudo -n /usr/bin/openssl x509 -req "
+             "-in /etc/ssl/opcua/client.csr "
+             "-CA /etc/ssl/opcua/ca_cert.pem "
+             "-CAkey /etc/ssl/opcua/ca_key.pem "
+             "-CAcreateserial "
+             "-out /etc/ssl/opcua/client_cert.pem "
+             "-days 365 "
+             "-sha256 "
+             "-copy_extensions copy "
+             "-extfile /etc/ssl/opcua/extensions.cnf");
+    exe_shell_cmd(cmd);
+    
+    // Step 5: Convert client certificate to DER format
+    dbg_printf("Converting client certificate to DER format...\n");
+    exe_shell_cmd("sudo -n /usr/bin/openssl x509 -in /etc/ssl/opcua/client_cert.pem -outform DER -out /etc/ssl/opcua/client_cert.der");
+    
+    // Step 6: Convert client private key to DER format
+    dbg_printf("Converting client private key to DER format...\n");
+    exe_shell_cmd("sudo -n /usr/bin/openssl rsa -inform PEM -in /etc/ssl/opcua/client_key.pem -outform DER -out /etc/ssl/opcua/client_key.der");
+    
+    // Step 7: Copy certificates to final locations
+    dbg_printf("Copying certificates to final locations...\n");
+    exe_shell_cmd("sudo cp /etc/ssl/opcua/client_cert.der /etc/ssl/opcua/certs/");
+    exe_shell_cmd("sudo cp /etc/ssl/opcua/client_key.der /etc/ssl/opcua/certs/");
+    exe_shell_cmd("sudo cp /etc/ssl/opcua/ca_cert.der /etc/ssl/opcua/certs/");
+    
+    // Step 8: Set proper permissions
+    dbg_printf("Setting file permissions...\n");
+    exe_shell_cmd("sudo -n chmod 644 /etc/ssl/opcua/certs/client_cert.der");
+    exe_shell_cmd("sudo -n chmod 600 /etc/ssl/opcua/certs/client_key.der");
+    exe_shell_cmd("sudo -n chmod 644 /etc/ssl/opcua/certs/ca_cert.der");
+    // exe_shell_cmd("sudo -n chmod 600 /etc/ssl/opcua/ca_key.pem");
+    // exe_shell_cmd("sudo -n chmod 644 /etc/ssl/opcua/ca_cert.pem");
+    // exe_shell_cmd("sudo -n chmod 644 /etc/ssl/opcua/ca_cert.der");
+    
+    // Step 9: Clean up intermediate files
+    dbg_printf("Cleaning up intermediate files...\n");
+    exe_shell_cmd("sudo -n rm -f /etc/ssl/opcua/client_key.pem");
+    exe_shell_cmd("sudo -n rm -f /etc/ssl/opcua/client_cert.pem");
+    exe_shell_cmd("sudo -n rm -f /etc/ssl/opcua/client.csr");
+    exe_shell_cmd("sudo -n rm -f /etc/ssl/opcua/ca_key.pem");
+    exe_shell_cmd("sudo -n rm -f /etc/ssl/opcua/ca_cert.pem");
+    exe_shell_cmd("sudo -n rm -f /etc/ssl/opcua/client.cnf");
+    exe_shell_cmd("sudo -n rm -f /etc/ssl/opcua/extensions.cnf");
+    exe_shell_cmd("sudo -n rm -f /etc/ssl/opcua/ca_cert.srl");
+    // NOTE: We keep ca_cert.der in the working directory as a backup
+    
+    // Step 10: Verify that files were created successfully
+    // dbg_printf("Verifying generated files...\n");
+    // bool cert_ok = false;
+    // bool key_ok = false;
+    // bool ca_ok = false;
+    // 
+    // if (access("/etc/ssl/opcua/certs/client_cert.der", F_OK) == 0) {
+    //     dbg_printf("  ✓ client_cert.der exists in /etc/ssl/opcua/certs/\n");
+    //     cert_ok = true;
+    // } else {
+    //     dbg_printf("  ✗ client_cert.der NOT found!\n");
+    // }
+    // 
+    // if (access("/etc/ssl/opcua/certs/client_key.der", F_OK) == 0) {
+    //     dbg_printf("  ✓ client_key.der exists in /etc/ssl/opcua/certs/\n");
+    //     key_ok = true;
+    // } else {
+    //     dbg_printf("  ✗ client_key.der NOT found!\n");
+    // }
+    // 
+    // if (access("/etc/ssl/opcua/certs/ca_cert.der", F_OK) == 0) {
+    //     dbg_printf("  ✓ ca_cert.der exists in /etc/ssl/opcua/certs/\n");
+    //     ca_ok = true;
+    // } else {
+    //     dbg_printf("  ✗ ca_cert.der NOT found!\n");
+    // }
+    // 
+    // if (cert_ok && key_ok && ca_ok) {
+    //     dbg_printf("\n✓✓✓ OPCUA Client certificates successfully generated with CA signing\n");
+    //     dbg_printf("  - Client certificate: /etc/ssl/opcua/certs/client_cert.der\n");
+    //     dbg_printf("  - Client private key: /etc/ssl/opcua/certs/client_key.der\n");
+    //     dbg_printf("  - CA certificate: /etc/ssl/opcua/certs/ca_cert.der\n");
+    //     
+    //     // Display certificate details
+    //     dbg_printf("\nCertificate details:\n");
+    //     snprintf(cmd, sizeof(cmd), 
+    //              "sudo -n /usr/bin/openssl x509 -in /etc/ssl/opcua/certs/client_cert.der -inform DER -text -noout | grep -E '(Version:|Not Before:|Not After:|Subject:|DNS:|IP Address:|URI:)'");
+    //     exe_shell_cmd(cmd);
+    //     
+    //     // Verify certificate chain
+    //     dbg_printf("\nVerifying certificate chain:\n");
+    //     // Convert to PEM for verification
+    //     exe_shell_cmd("sudo -n /usr/bin/openssl x509 -in /etc/ssl/opcua/certs/ca_cert.der -inform DER -out /tmp/ca_verify.pem 2>/dev/null");
+    //     exe_shell_cmd("sudo -n /usr/bin/openssl x509 -in /etc/ssl/opcua/certs/client_cert.der -inform DER -out /tmp/client_verify.pem 2>/dev/null");
+    //     snprintf(cmd, sizeof(cmd),
+    //              "sudo -n /usr/bin/openssl verify -CAfile /tmp/ca_verify.pem /tmp/client_verify.pem 2>&1");
+    //     exe_shell_cmd(cmd);
+    //     exe_shell_cmd("sudo -n rm -f /tmp/ca_verify.pem /tmp/client_verify.pem");
+    // } else {
+    //     dbg_printf("\n✗✗✗ Failed to generate all required client certificates!\n");
+    // }
+    // 
+    // dbg_printf("=== OPCUA Client Certificate Generation Complete ===\n");
+}
+#endif
 
 /****************************************************************************
  * @brief  Configure and distribute self-signed SSL/TLS certificates.
@@ -4826,7 +5137,7 @@ void config_upload_certs(void)
     // Check if any PEM files exist
     int has_server_pem = 0, has_client_pem = 0, has_ca_pem = 0;
     
-    int has_client_cert_der = 0, has_client_key_der = 0, has_ca_cert_der = 0; 
+    int has_client_cert_der = 0, has_client_key_der = 0, has_server_cert_der = 0; 
     
     char check_cmd[256];
     
@@ -4846,8 +5157,8 @@ void config_upload_certs(void)
     snprintf(check_cmd, sizeof(check_cmd), "test -f /var/www/upload/client_key.der");
     has_client_key_der = (system(check_cmd) == 0);
     
-    snprintf(check_cmd, sizeof(check_cmd), "test -f /var/www/upload/ca_cert.der");
-    has_ca_cert_der = (system(check_cmd) == 0);
+    snprintf(check_cmd, sizeof(check_cmd), "test -f /var/www/upload/server_cert.der");
+    has_server_cert_der = (system(check_cmd) == 0);
     
         // Extract certificates and keys from PEM files
     // Handle server.pem
@@ -5036,20 +5347,12 @@ void config_upload_certs(void)
             exe_shell_cmd("rm -f /var/www/upload/client_key.der 2>/dev/null");
         } 
         
-        // Check and copy ca_cert.der
-        if (has_ca_cert_der) {
-            exe_shell_cmd("cp /var/www/upload/ca_cert.der /etc/ssl/opcua/certs/ca_cert.der 2>/dev/null");
-            exe_shell_cmd("rm -f /var/www/upload/ca_cert.der 2>/dev/null");
+        // Check and copy server_cert.der
+        if (has_server_cert_der) {
+            exe_shell_cmd("cp /var/www/upload/server_cert.der /etc/ssl/opcua/certs/trustlist/server_cert.der 2>/dev/null");
+            exe_shell_cmd("rm -f /var/www/upload/server_cert.der 2>/dev/null");
         } 
     }
-    
-    // Clean up extracted certificate and key files
-    if (has_server_pem || has_client_pem || has_ca_pem) {
-        exe_shell_cmd("rm -f /var/www/upload/server.crt /var/www/upload/server.key "
-                      "/var/www/upload/client.crt /var/www/upload/client.key "
-                      "/var/www/upload/ca.crt /var/www/upload/ca.key 2>/dev/null");
-    }
-    
     
     // Clean up extracted certificate and key files
     if (has_server_pem || has_client_pem || has_ca_pem) {
@@ -5159,7 +5462,8 @@ void config_delete_certs(void)
     }
     
     if (opcua2 == 1) {
-        exe_shell_cmd("rm -f /etc/ssl/opcua/certs/*.*");    
+        exe_shell_cmd("rm -f /etc/ssl/opcua/certs/*.der");  
+        exe_shell_cmd("rm -f /etc/ssl/opcua/certs/trustlist/*.der");         
     }
 }  
 
@@ -5829,8 +6133,7 @@ void create_opcua_pki_directories() {
  * @note Designed for an embedded or system daemon environment where continuous operation is expected.
  */
 int main() {
-    create_opcua_pki_directories();
-    
+    //create_opcua_pki_directories();
     std::thread t1(thread_mysql_monitor);
     std::thread t2(thread_check_database_table_crash);
     std::thread t3(thread_check_rreset_button);

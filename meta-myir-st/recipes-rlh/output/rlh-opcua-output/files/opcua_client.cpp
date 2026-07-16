@@ -918,6 +918,45 @@ bool read_node_value(UA_Client *client, const t_opcua_node& node, std::string& o
 }
 
 /**
+ * get_security_policy_uri - Map security policy name to URI
+ * 
+ * This function maps the security policy name from the Web UI to the
+ * OPC UA security policy URI required by open62541.
+ * 
+ * @param policy  Security policy name: "None", "Basic256Sha256",
+ *                "Aes128_Sha256_RsaOaep", or "Aes256_Sha256_RsaPss"
+ * 
+ * @return Security policy URI string
+ * 
+ * Policy URIs:
+ *     - None: http://opcfoundation.org/UA/SecurityPolicy#None
+ *     - Basic256Sha256: http://opcfoundation.org/UA/SecurityPolicy#Basic256Sha256
+ *     - Aes128_Sha256_RsaOaep: http://opcfoundation.org/UA/SecurityPolicy#Aes128_Sha256_RsaOaep
+ *     - Aes256_Sha256_RsaPss: http://opcfoundation.org/UA/SecurityPolicy#Aes256_Sha256_RsaPss
+ * 
+ * Note: open62541 1.4.6 supports Basic256Sha256, Aes128_Sha256_RsaOaep,
+ *       and Aes256_Sha256_RsaPss. Basic128Rsa15 and Basic256 are NOT supported.
+ */
+static const char* get_security_policy_uri(const char* policy) {
+    dbg_printf("get_security_policy_uri: Mapping policy: %s\n", policy);
+    
+    if (strcmp(policy, "None") == 0) {
+        return "http://opcfoundation.org/UA/SecurityPolicy#None";
+    } else if (strcmp(policy, "Basic256Sha256") == 0) {
+        return "http://opcfoundation.org/UA/SecurityPolicy#Basic256Sha256";
+    } else if (strcmp(policy, "Aes128_Sha256_RsaOaep") == 0) {
+        return "http://opcfoundation.org/UA/SecurityPolicy#Aes128_Sha256_RsaOaep";
+    } else if (strcmp(policy, "Aes256_Sha256_RsaPss") == 0) {
+        return "http://opcfoundation.org/UA/SecurityPolicy#Aes256_Sha256_RsaPss";
+    }
+    
+    // Default fallback to None
+    dbg_printf("get_security_policy_uri: Unknown policy '%s', falling back to None\n", policy);
+    return "http://opcfoundation.org/UA/SecurityPolicy#None";
+}
+
+
+/**
  * @brief Establishes a connection to the OPC UA server.
  *
  * This function handles the full client setup and connection process:
@@ -990,6 +1029,17 @@ bool connect_to_server() {
     }
     dbg_printf("  Security mode: %d\n", ua_config->securityMode);
     
+    // Method 1: Direct assignment (if you're sure the string will persist)
+    const char* security_policy = config.security_policy.c_str();
+    const char* policy_uri = get_security_policy_uri(security_policy);
+    
+    // Clear any existing URI first
+    UA_String_clear(&ua_config->securityPolicyUri);
+    // Allocate and assign the new URI
+    ua_config->securityPolicyUri = UA_STRING_ALLOC(policy_uri);
+    dbg_printf("  Security Policy URI set to: %s\n", policy_uri);
+    
+    
     // If encryption is required, load certificates and set up encryption
     if (ua_config->securityMode != UA_MESSAGESECURITYMODE_NONE) {
         if (config.cert_file.empty() || config.key_file.empty()) {
@@ -1014,7 +1064,7 @@ bool connect_to_server() {
         bool useTrustList = false;
         
         /* Trust the server certificate directly */
-        trustList[0] =readFileToByteString("/etc/ssl/opcua/certs/server_cert.der");
+        trustList[0] =readFileToByteString("/etc/ssl/opcua/certs/trustlist/server_cert.der");
 
         if (trustList[0].length > 0) {
             useTrustList =true;
@@ -1028,19 +1078,6 @@ bool connect_to_server() {
             client = NULL;
             return false;
         }
-        
-        // if (!config.ca_file.empty()) {
-        //     trustList[0] = readFileToByteString(config.ca_file);
-        //     if (trustList[0].length > 0) {
-        //         useTrustList = true;
-        //         trustListSize = 1;
-        //         dbg_printf("  CA certificate loaded (%zu bytes) – server will be validated\n", trustList[0].length);
-        //     } else {
-        //         dbg_printf("Warning: CA file could not be loaded, continuing without server validation\n");
-        //     }
-        // } else {
-        //     dbg_printf("  No CA file configured – server certificate will not be validated\n");
-        // }
         
         // No revocation lists (can be added later)
         UA_ByteString *revocationList = NULL;
@@ -1056,6 +1093,8 @@ bool connect_to_server() {
             revocationList,
             revocationListSize
         );
+        
+        
         
         // Clean up our copies (setDefaultEncryption copies the data)
         UA_ByteString_clear(&certificate);

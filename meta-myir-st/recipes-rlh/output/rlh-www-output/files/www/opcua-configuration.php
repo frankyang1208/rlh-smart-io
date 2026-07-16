@@ -95,20 +95,35 @@ if ($var_results && mysqli_num_rows($var_results) > 0) {
 }
 
 // ------------------ CERTIFICATE CHECKS (CLIENT SIDE) ------------------
-// Fixed paths for client certificates (similar to server)
+// Fixed paths for client certificates
 $client_cert_path = '/etc/ssl/opcua/certs/client_cert.der';
 $client_key_path  = '/etc/ssl/opcua/certs/client_key.der';
-$ca_cert_path     = '/etc/ssl/opcua/certs/ca_cert.der';
+$server_cert_path = '/etc/ssl/opcua/certs/trustlist/server_cert.der'; // Server certificate for trustlist
 
 $client_cert_available = file_exists($client_cert_path) ? 1 : 0;
 $client_key_available  = file_exists($client_key_path) ? 1 : 0;
-$ca_cert_available     = file_exists($ca_cert_path) ? 1 : 0;
+$server_cert_available = file_exists($server_cert_path) ? 1 : 0;
 
-// Overall certificate availability for security (client cert + key + CA cert)
-$certs_available = ($client_cert_available && $client_key_available && $ca_cert_available) ? 1 : 0;
+// Overall certificate availability for security (client cert + key + server cert)
+$certs_available = ($client_cert_available && $client_key_available && $server_cert_available) ? 1 : 0;
 
 // For display, we also need to know if certs are missing
 $cert_missing = ($certs_available == 0) ? true : false;
+
+// Check trustlist for server_cert.der
+$trustlist_dir = '/etc/ssl/opcua/trustlist/';
+$trustlist_has_server_cert = 0;
+$trustlist_server_cert_count = 0;
+
+if (is_dir($trustlist_dir) && is_readable($trustlist_dir)) {
+    // Check specifically for server_cert.der in trustlist
+    $server_cert_in_trustlist = $trustlist_dir . 'server_cert.der';
+    if (file_exists($server_cert_in_trustlist) && is_file($server_cert_in_trustlist)) {
+        $trustlist_has_server_cert = 1;
+        $trustlist_server_cert_count = 1;
+    }
+}
+
 // -----------------------------------------------------------------------
 // Checkbox checked state
 $checked = ($enabled == 1) ? 'checked="checked"' : '';
@@ -118,11 +133,6 @@ $security_none = ($client_security == 'None') ? 'selected="selected"' : '';
 $security_basic256sha256 = ($client_security == 'Basic256Sha256') ? 'selected="selected"' : '';
 $security_aes128 = ($client_security == 'Aes128_Sha256_RsaOaep') ? 'selected="selected"' : '';
 $security_aes256 = ($client_security == 'Aes256_Sha256_RsaPss') ? 'selected="selected"' : '';
-
-// Security Mode options - disable if certs missing or policy is None
-$mode_none = ($client_security_mode == 'None') ? 'selected="selected"' : '';
-$mode_sign = ($client_security_mode == 'Sign') ? 'selected="selected"' : '';
-$mode_sign_encrypt = ($client_security_mode == 'SignAndEncrypt') ? 'selected="selected"' : '';
 
 // Security Mode options - disable if certs missing or policy is None
 $mode_none = ($client_security_mode == 'None') ? 'selected="selected"' : '';
@@ -198,6 +208,10 @@ $auth_username = ($client_auth_type == 'UserName') ? 'selected="selected"' : '';
             background: #fff3cd;
             color: #856404;
         }
+        .cert-info {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
         .security-warning-box {
             border-left: 4px solid #ffc107;
             background: #fff3cd;
@@ -215,6 +229,13 @@ $auth_username = ($client_auth_type == 'UserName') ? 'selected="selected"' : '';
         .security-info-box {
             border-left: 4px solid #17a2b8;
             background: #d1ecf1;
+            padding: 12px 15px;
+            border-radius: 4px;
+            margin-top: 10px;
+        }
+        .security-success-box {
+            border-left: 4px solid #28a745;
+            background: #d4edda;
             padding: 12px 15px;
             border-radius: 4px;
             margin-top: 10px;
@@ -257,6 +278,19 @@ $auth_username = ($client_auth_type == 'UserName') ? 'selected="selected"' : '';
             border-radius: 12px 12px 0 0 !important;
             padding: 1rem 1.25rem;
             font-weight: 600;
+        }
+        .trustlist-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+        .trustlist-empty {
+            background: #fff3e0;
+            color: #e65100;
         }
     </style>
 </head>
@@ -396,23 +430,24 @@ $auth_username = ($client_auth_type == 'UserName') ? 'selected="selected"' : '';
                             </div>
                         </div>
                         
-                        <!-- =============== NEW: CERTIFICATE STATUS SECTION =============== -->
+                        <!-- =============== CERTIFICATE STATUS SECTION =============== -->
                         <div class="form-group row mt-3">
-                            <label class="col-sm-2 col-form-label"><strong><i class="fas fa-certificate"></i> Client Certificate Status</strong></label>
+                            <label class="col-sm-2 col-form-label"><strong><i class="fas fa-certificate"></i> Certificate Status</strong></label>
                             <div class="col-sm-10">
                                 <div class="security-section-header">
                                     <i class="fas fa-info-circle"></i> 
-                                    <small>For security policies other than "None", the client must present its own certificate and private key, and trust the server via a CA certificate.</small>
+                                    <small>For security policies other than "None", the client must present its own certificate and private key, and trust the server via its certificate.</small>
                                 </div>
                                 
+                                <!-- Client Certificate Status -->
                                 <?php if($certs_available == 1): ?>
-                                <div class="security-info-box">
+                                <div class="security-success-box">
                                     <i class="fas fa-check-circle"></i> 
                                     <strong>All client certificates are available.</strong> Security policies are enabled.
                                     <div class="mt-2">
                                         <span class="cert-status-badge cert-available">✅ Client Certificate: <?php echo basename($client_cert_path); ?></span>
                                         <span class="cert-status-badge cert-available">✅ Private Key: <?php echo basename($client_key_path); ?></span>
-                                        <span class="cert-status-badge cert-available">✅ CA Certificate: <?php echo basename($ca_cert_path); ?></span>
+                                        <span class="cert-status-badge cert-available">✅ Server Certificate (Trust): <?php echo basename($server_cert_path); ?></span>
                                     </div>
                                     <div class="mt-2">
                                         <a href="certificates.php" class="btn btn-outline-primary btn-sm">
@@ -425,9 +460,9 @@ $auth_username = ($client_auth_type == 'UserName') ? 'selected="selected"' : '';
                                     <i class="fas fa-exclamation-triangle"></i> 
                                     <strong>Certificates missing</strong> – Only SecurityPolicy=None is available.
                                     <ul class="mt-2 mb-0" style="padding-left:20px;">
-                                        <li><strong>Client certificate:</strong> <?php echo $client_cert_available ? '✅' : '❌'; ?> <code><?php echo $client_cert_path; ?></code></li>
-                                        <li><strong>Private key:</strong> <?php echo $client_key_available ? '✅' : '❌'; ?> <code><?php echo $client_key_path; ?></code></li>
-                                        <li><strong>CA certificate:</strong> <?php echo $ca_cert_available ? '✅' : '❌'; ?> <code><?php echo $ca_cert_path; ?></code></li>
+                                        <li><strong>Client certificate:</strong> <?php echo $client_cert_available ? '✅' : '❌'; ?> <code><?php echo basename($client_cert_path); ?></code></li>
+                                        <li><strong>Private key:</strong> <?php echo $client_key_available ? '✅' : '❌'; ?> <code><?php echo basename($client_key_path); ?></code></li>
+                                        <li><strong>Server certificate (Trust):</strong> <?php echo $server_cert_available ? '✅' : '❌'; ?> <code><?php echo basename($server_cert_path); ?></code></li>
                                     </ul>
                                     <div class="mt-2">
                                         <a href="certificates.php" class="btn btn-warning btn-sm">
@@ -438,94 +473,108 @@ $auth_username = ($client_auth_type == 'UserName') ? 'selected="selected"' : '';
                                 </div>
                                 <?php endif; ?>
                                 
-                                <!-- Certificate Requirements - Collapsible -->
+                                <!-- Trustlist Status - Only shows server_cert.der -->
                                 <div class="mt-3">
-                                    <div class="cert-requirements-toggle" onclick="toggleCertRequirements()">
-                                        <i class="fas fa-chevron-right" id="certChevron"></i> 
-                                        <strong>View Certificate Requirements & Guidelines</strong>
+                                    <div class="security-section-header" style="background: #e3f2fd; border-left: 4px solid #1976d2;">
+                                        <i class="fas fa-address-book"></i> 
+                                        <strong>Trustlist Status</strong>
+                                        <small class="text-muted">(Server certificate in trustlist)</small>
                                     </div>
-                                    <div id="certRequirementsContent" style="display: none; margin-top: 10px;">
-                                        <div class="p-3 bg-light rounded border">
-                                            
-                                            <h6><i class="fas fa-info-circle"></i> Required Files (DER format)</h6>
-                                            <ul class="small">
-                                                <li><code>client_cert.der</code> – client certificate</li>
-                                                <li><code>client_key.der</code> – client private key</li>
-                                                <li><code>ca_cert.der</code> – trusted CA certificate</li>
-                                            </ul>
-                                            <p class="text-muted small">All files must reside in <code>/etc/ssl/opcua/certs/</code></p>
-                                            <hr>
+                                    
+                                    <?php if($trustlist_has_server_cert == 1): ?>
+                                    <div class="security-success-box">
+                                        <i class="fas fa-check-circle"></i> 
+                                        <strong>Server certificate is in the trustlist</strong>
+                                        <div class="mt-2">
+                                            <span class="cert-status-badge cert-available">✅ server_cert.der</span>
+                                            <span class="trustlist-badge">In Trustlist</span>
+                                        </div>
+                                        <div class="mt-2">
+                                            <small class="text-muted">
+                                                <i class="fas fa-info-circle"></i> 
+                                                The server certificate <code>server_cert.der</code> has been added to 
+                                                <code>/etc/ssl/opcua/trustlist/</code> and is ready for client authentication.
+                                            </small>
+                                        </div>
+                                    </div>
+                                    <?php else: ?>
+                                    <div class="security-warning-box">
+                                        <i class="fas fa-exclamation-triangle"></i> 
+                                        <strong>Server certificate not found in trustlist</strong>
+                                        <ul class="mt-2 mb-0" style="padding-left:20px;">
+                                            <li><strong>Missing:</strong> <code>server_cert.der</code> in <code>/etc/ssl/opcua/trustlist/</code></li>
+                                            <li><strong>Required for:</strong> Client trust verification when connecting to OPC UA server</li>
+                                        </ul>
+                                        <div class="mt-2">
+                                            <a href="certificates.php" class="btn btn-warning btn-sm">
+                                                <i class="fas fa-upload"></i> <strong>Add server_cert.der to Trustlist</strong>
+                                            </a>
+                                            <span class="text-muted ml-2">Required for client-server trust</span>
+                                        </div>
+                                        <div class="mt-2">
+                                            <small class="text-muted">
+                                                <i class="fas fa-info-circle"></i> 
+                                                The client needs the server's certificate in its trustlist to establish a secure connection.
+                                            </small>
+                                        </div>
+                                    </div>
+                                    <?php endif; ?>
+                                </div>
                                 
-                                            <h6><i class="fas fa-cogs"></i> Automated Generation Method (same as server)</h6>
-                                            <ol class="small">
-                                                <li><strong>Generate</strong> a CSR using the client key and a configuration file that includes:
-                                                    <ul>
-                                                        <li>Key Usage: <code>digitalSignature, keyEncipherment</code></li>
-                                                        <li>Extended Key Usage: <code>clientAuth</code></li>
-                                                        <li>Subject Alternative Names: <code>DNS:localhost</code>, <code>DNS:GatewayClient</code>, <code>DNS:&lt;hostname&gt;</code>, <code>URI:&lt;client_url&gt;</code>, <code>IP:127.0.0.1</code></li>
-                                                    </ul>
-                                                </li>
-                                                <li><strong>Sign</strong> the CSR with the CA to produce the final client certificate.</li>
-                                                <li><strong>Convert</strong> the certificate, private key, and CA certificate to <strong>DER</strong> format.</li>
-                                            </ol>
-                                            <div class="alert alert-info mt-2" role="alert">
-                                                <i class="fas fa-check-circle"></i> 
-                                                The gateway performs these steps automatically when you enable security – you don’t need to run them manually.
+                                <!-- Certificate Requirements - Collapsible (Hidden by Default) -->
+                            <div class="mt-3">
+                                <div class="cert-requirements-toggle" onclick="toggleCertRequirements()" style="cursor: pointer; color: #007bff; text-decoration: none; user-select: none;">
+                                    <i class="fas fa-chevron-right" id="certChevron"></i> 
+                                    <strong>View Certificate Requirements & Guidelines</strong>
+                                </div>
+                                <div id="certRequirementsContent" style="display: none; margin-top: 10px;">
+                                    <div class="p-3 bg-light rounded border">
+                                        <!-- Server Certificate Section -->
+                                        <div class="row mb-3">
+                                            <div class="col-md-6">
+                                                <h6><i class="fas fa-server text-primary"></i> Server Certificate Requirements:</h6>
+                                                <ul class="small" style="padding-left: 20px;">
+                                                    <li><strong>Format:</strong> DER (Binary) format accepted</li>
+                                                    <li><strong>Certificate:</strong> <code>client_cert.der</code> (must be valid X.509)</li>
+                                                    <li><strong>Private Key:</strong> <code>client_key.der</code> (PKCS#8 or PKCS#1)</li>
+                                                    <li><strong>Key Length:</strong> RSA 2048-bit or higher recommended</li>
+                                                </ul>
                                             </div>
-                                            <hr>
-                                            <h6><i class="fas fa-terminal"></i> Simple Example (if you need to generate manually)</h6>
-
-<pre class="code-block small" style="
-    background: #1e1e1e;
-    color: #d4d4d4;
-    padding: 8px;
-    border-radius: 4px;
-    font-size: 10px;
-    margin-top: 4px;
-    margin-left: -15px;
-    margin-right: -15px;
-    overflow-x: auto;
-    white-space: pre;
-"><span class="comment"># 1. Prepare a minimal OpenSSL config (opcua-client.cnf)</span>
-cat &gt; opcua-client.cnf &lt;&lt; 'EOF'
-[req]
-distinguished_name = req_distinguished_name
-req_extensions = v3_req
-prompt = no
-
-[req_distinguished_name]
-CN = GatewayClient
-
-[v3_req]
-keyUsage = digitalSignature, keyEncipherment
-extendedKeyUsage = clientAuth
-subjectAltName = @alt_names
-
-[alt_names]
-DNS.1 = localhost
-DNS.2 = GatewayClient
-DNS.3 = smartoutput          <span class="comment"># replace with your hostname</span>
-URI.1 = urn:gateway:client   <span class="comment"># replace with your client_url</span>
-IP.1 = 127.0.0.1
-EOF
-
-<span class="comment"># 2. Generate CSR and sign with CA</span>
-openssl req -new -sha256 -key /etc/ssl/opcua/certs/client.key -out client.csr -config opcua-client.cnf
-openssl x509 -req -days 365 -sha256 -CA ca.crt -CAkey ca.key -CAcreateserial -in client.csr -out client.crt -extensions v3_req -extfile opcua-client.cnf
-
-<span class="comment"># 3. Convert to DER</span>
-openssl x509 -in client.crt -outform DER -out client_cert.der
-openssl rsa -in client.key -outform DER -out client_key.der
-openssl x509 -in ca.crt -outform DER -out ca_cert.der
-</pre>
-
-<p class="text-muted small mt-2">
-    <i class="fas fa-info-circle"></i>
-    The <strong>URI</strong> must match the <code>client_url</code> in your database. Replace placeholders with your actual values.
-</p>
+                                            <div class="col-md-6">
+                                                <h6><i class="fas fa-users text-info"></i> Trustlist Server Certificate:</h6>
+                                                <ul class="small" style="padding-left: 20px;">
+                                                    <li><strong>Format:</strong> DER (Binary) format accepted</li>
+                                                    <li><strong>Naming:</strong> <code>server_cert.der</code></li>
+                                                </ul>
+                                            </div>
+                                        </div>
+                                        
+                                        <!-- Upload Instructions -->
+                                        <div class="mt-3 p-3 bg-white rounded border">
+                                            <h6><i class="fas fa-upload text-success"></i> How to Upload Server Certificate (DER Format):</h6>
+                                            <ol class="small" style="padding-left: 20px; margin-bottom: 8px;">
+                                                <li><strong>Prepare your server certificate:</strong> Ensure it's in DER format with extension <code>.der</code></li>
+                                                <li><strong>Name your certificate file:</strong> Use the format <code>server_cert.der</code> </li>
+                                                <li><strong>Use the web interface:</strong> Navigate to <a href="certificates.php">Certificates Management</a> page to upload your server certificate</li>
+                                                <li><strong>Supported client types:</strong> All OPC UA clients (PLCs, SCADA systems, IoT devices, etc.)</li>
+                                                <li><strong>Important:</strong> The server must present a certificate that matches the thumbprint of a certificate in the trustlist</li>
+                                            </ol>
+                                        </div>
+                                        
+                                        <!-- Certificate Generation Tool -->
+                                        <div class="mt-3 p-3 bg-white rounded border">
+                                            <h6><i class="fas fa-download text-primary"></i> Certificate Generation Tool</h6>
+                                            <p class="small text-muted mb-2">
+                                                To generate valid self-signed certificates and private keys in DER format for your OPC UA server or clients, please download the official Certificate Generation Tool from the <strong><a href="certificates.php">Certificates Management</a></strong> page.
+                                            </p>
+                                            <div class="security-info-box mt-2" style="border-left-color: #17a2b8; background: #d1ecf1; padding: 8px 12px;">
+                                                <i class="fas fa-info-circle"></i> 
+                                                <small><strong>Note:</strong> The Certificate Generation Tool includes both the Python script and configuration file needed to create valid certificates that are compatible with open62541.</small>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
+                            </div>
                             </div>
                         </div>
                         <!-- =============== END CERTIFICATE STATUS SECTION =============== -->

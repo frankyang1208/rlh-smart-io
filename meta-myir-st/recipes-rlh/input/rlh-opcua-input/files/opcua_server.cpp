@@ -38,6 +38,13 @@
 #include <netinet/in.h>
 #include <arpa/inet.h>
 
+#include <openssl/x509.h>
+#include <openssl/x509v3.h> 
+#include <openssl/pem.h>
+#include <openssl/err.h>
+#include <dirent.h>
+#include <sys/stat.h>
+
 // GPIO Definitions
 #define INPUT_1S     "PE0" 
 #define INPUT_2S     "PD15"
@@ -180,9 +187,327 @@ void* io_monitor_thread(void *arg);
 static void stop_handler(int sig);
 
 
+static void init_openssl(void);
+static int is_trustlist_directory_empty(void);
+
+
 // ============================================================================
 //  END OF FUNCTION PROTOTYPES
 // ============================================================================
+
+
+// Initialize OpenSSL once at program startup (call this in main)
+static void init_openssl(void) {
+    OpenSSL_add_all_algorithms();
+    ERR_load_crypto_strings();
+}
+
+// Function to check if a file is a valid DER X.509 certificate using OpenSSL
+#if 0
+static int is_valid_der_cert(const char *filepath) {
+    FILE *fp = fopen(filepath, "rb");
+    if (!fp) return 0;
+    
+    // Read the entire file into memory
+    fseek(fp, 0, SEEK_END);
+    long file_size = ftell(fp);
+    fseek(fp, 0, SEEK_SET);
+    
+    if (file_size <= 0) {
+        fclose(fp);
+        return 0;
+    }
+    
+    unsigned char *data = (unsigned char *)malloc(file_size);
+    if (!data) {
+        fclose(fp);
+        return 0;
+    }
+    
+    size_t read_len = fread(data, 1, file_size, fp);
+    fclose(fp);
+    
+    if (read_len != (size_t)file_size) {
+        free(data);
+        return 0;
+    }
+    
+    // Try to parse as DER X.509 certificate using OpenSSL
+    const unsigned char *p = data;
+    X509 *cert = d2i_X509(NULL, &p, (long)file_size);
+    
+    int valid = 0;
+    if (cert) {
+        // Additional validation: check if it's a valid certificate
+        // (not expired, basic constraints, etc. - optional)
+        
+        // Check if it has a subject and issuer
+        if (X509_get_subject_name(cert) && X509_get_issuer_name(cert)) {
+            valid = 1;
+        }
+        
+        X509_free(cert);
+    } else {
+        // Log the specific OpenSSL error for debugging
+        unsigned long err = ERR_get_error();
+        char err_buf[256];
+        ERR_error_string_n(err, err_buf, sizeof(err_buf));
+        fprintf(stderr, "Invalid DER cert: %s - %s\n", filepath, err_buf);
+    }
+    
+    free(data);
+    return valid;
+}
+#endif
+
+// Validate certificate using OpenSSL
+static int is_valid_trust_anchor(const char *filepath) {
+    FILE *fp = fopen(filepath, "rb");
+    if (!fp) return 0;
+    
+    fseek(fp, 0, SEEK_END);
+    long file_size = ftell(fp);
+    fseek(fp, 0, SEEK_SET);
+    
+    if (file_size <= 0) {
+        fclose(fp);
+        return 0;
+    }
+    
+    unsigned char *data = (unsigned char *)malloc(file_size);
+    if (!data) {
+        fclose(fp);
+        return 0;
+    }
+    
+    size_t read_len = fread(data, 1, file_size, fp);
+    fclose(fp);
+    
+    if (read_len != (size_t)file_size) {
+        free(data);
+        return 0;
+    }
+    
+    int valid = 0;
+    const unsigned char *p = data;
+    X509 *cert = d2i_X509(NULL, &p, (long)file_size);
+    
+    if (cert) {
+        // Check if it has subject and issuer
+        if (X509_get_subject_name(cert) && X509_get_issuer_name(cert)) {
+            // Check if it's a CA certificate (basic constraints)
+            int is_ca = 0;
+            
+            // Use the correct OpenSSL 1.1.x API
+            BASIC_CONSTRAINTS *bc = (BASIC_CONSTRAINTS *)X509_get_ext_d2i(
+                cert, NID_basic_constraints, NULL, NULL);
+            
+            if (bc) {
+                is_ca = bc->ca;
+                BASIC_CONSTRAINTS_free(bc);
+            }
+            
+            // Accept both CA and non-CA certs
+            valid = 1;
+            
+            if (!is_ca) {
+                fprintf(stderr, "Warning: Non-CA certificate in trustlist: %s\n", filepath);
+            }
+        }
+        X509_free(cert);
+    } else {
+        // Try PEM format
+        BIO *bio = BIO_new_mem_buf(data, (int)file_size);
+        if (bio) {
+            cert = PEM_read_bio_X509(bio, NULL, NULL, NULL);
+            BIO_free(bio);
+            
+            if (cert) {
+                if (X509_get_subject_name(cert) && X509_get_issuer_name(cert)) {
+                    valid = 1;
+                }
+                X509_free(cert);
+            }
+        }
+    }
+    
+    free(data);
+    return valid;
+}
+
+
+// Function to delete a file
+static void delete_cert_file(const char *filepath) {
+    if (remove(filepath) != 0) {
+        fprintf(stderr, "Failed to delete invalid cert: %s (error: %s)\n", 
+                filepath, strerror(errno));
+    } else {
+        printf("Deleted invalid cert: %s\n", filepath);
+    }
+}
+
+// Function to load all valid certificates from trustlist directory
+static int load_trustlist_certs(UA_ByteString **trustList, size_t *trustListSize) {
+    const char *trust_dir = "/etc/ssl/opcua/certs/trustlist/";
+    DIR *dir;
+    struct dirent *entry;
+    struct stat statbuf;
+    char filepath[1024];
+    UA_ByteString *certs = NULL;
+    size_t count = 0;
+    
+    // Initialize OpenSSL (call this once at program startup)
+    init_openssl();
+    
+    // Open directory
+    dir = opendir(trust_dir);
+    if (!dir) {
+        fprintf(stderr, "Warning: Cannot open trustlist directory: %s\n", trust_dir);
+        *trustList = NULL;
+        *trustListSize = 0;
+        return 0;
+    }
+    
+    // First pass: count valid certs
+    while ((entry = readdir(dir)) != NULL) {
+        if (strcmp(entry->d_name, ".") == 0 || strcmp(entry->d_name, "..") == 0) {
+            continue;
+        }
+        
+        snprintf(filepath, sizeof(filepath), "%s%s", trust_dir, entry->d_name);
+        
+        if (stat(filepath, &statbuf) != 0 || !S_ISREG(statbuf.st_mode)) {
+            continue;
+        }
+        
+        // Use the most thorough validation
+        if (is_valid_trust_anchor(filepath)) {
+            count++;
+        } else {
+            delete_cert_file(filepath);
+        }
+    }
+    
+    // Allocate array for valid certs
+    if (count > 0) {
+        certs = (UA_ByteString *)UA_malloc(count * sizeof(UA_ByteString));
+        if (!certs) {
+            fprintf(stderr, "Failed to allocate memory for trustlist\n");
+            closedir(dir);
+            *trustList = NULL;
+            *trustListSize = 0;
+            return -1;
+        }
+        
+        for (size_t i = 0; i < count; i++) {
+            UA_ByteString_init(&certs[i]);
+        }
+    }
+    
+    // Second pass: load valid certs
+    rewinddir(dir);
+    size_t index = 0;
+    
+    while ((entry = readdir(dir)) != NULL && index < count) {
+        if (strcmp(entry->d_name, ".") == 0 || strcmp(entry->d_name, "..") == 0) {
+            continue;
+        }
+        
+        snprintf(filepath, sizeof(filepath), "%s%s", trust_dir, entry->d_name);
+        
+        if (stat(filepath, &statbuf) != 0 || !S_ISREG(statbuf.st_mode)) {
+            continue;
+        }
+        
+        if (!is_valid_trust_anchor(filepath)) {
+            delete_cert_file(filepath);
+            continue;
+        }
+        
+        // Load the certificate file
+        FILE *fp = fopen(filepath, "rb");
+        if (!fp) {
+            fprintf(stderr, "Warning: Cannot open cert file: %s\n", filepath);
+            continue;
+        }
+        
+        fseek(fp, 0, SEEK_END);
+        long file_size = ftell(fp);
+        fseek(fp, 0, SEEK_SET);
+        
+        if (file_size <= 0) {
+            fprintf(stderr, "Warning: Empty cert file: %s\n", filepath);
+            fclose(fp);
+            delete_cert_file(filepath);
+            continue;
+        }
+        
+        certs[index].data = (UA_Byte *)UA_malloc(file_size);
+        if (!certs[index].data) {
+            fprintf(stderr, "Failed to allocate memory for cert: %s\n", filepath);
+            fclose(fp);
+            continue;
+        }
+        
+        size_t read_len = fread(certs[index].data, 1, file_size, fp);
+        fclose(fp);
+        
+        if (read_len != (size_t)file_size) {
+            fprintf(stderr, "Failed to read complete cert file: %s\n", filepath);
+            UA_free(certs[index].data);
+            certs[index].data = NULL;
+            delete_cert_file(filepath);
+            continue;
+        }
+        
+        certs[index].length = (size_t)file_size;
+        index++;
+    }
+    
+    closedir(dir);
+    
+    *trustList = certs;
+    *trustListSize = index;
+    
+    return 0;
+}
+
+
+// Function to check if trustlist directory is empty (or doesn't exist)
+static int is_trustlist_directory_empty(void) {
+    const char *trust_dir = "/etc/ssl/opcua/certs/trustlist/";
+    DIR *dir = opendir(trust_dir);
+    
+    if (!dir) {
+        // Directory doesn't exist - treat as empty
+        return 1;
+    }
+    
+    struct dirent *entry;
+    int has_files = 0;
+    
+    while ((entry = readdir(dir)) != NULL) {
+        // Skip . and ..
+        if (strcmp(entry->d_name, ".") == 0 || strcmp(entry->d_name, "..") == 0) {
+            continue;
+        }
+        
+        // Check if it's a regular file
+        char filepath[1024];
+        snprintf(filepath, sizeof(filepath), "%s%s", trust_dir, entry->d_name);
+        
+        struct stat statbuf;
+        if (stat(filepath, &statbuf) == 0 && S_ISREG(statbuf.st_mode)) {
+            has_files = 1;
+            break;
+        }
+    }
+    
+    closedir(dir);
+    return !has_files; // Returns 1 if empty, 0 if has files
+}
+
+
 
 //******************************************************************************
 // GPIO Functions
@@ -362,21 +687,20 @@ int load_server_config(server_config_t *config) {
         config->scan_interval_ms = (row[10] ? atoi(row[10]) : 1000);
         
         // Set certificate paths
-        //snprintf(config->ca_file, sizeof(config->ca_file), 
-        //         "/etc/ssl/opcua/certs/ca_cert.der");
-        
-        snprintf(config->ca_file, sizeof(config->ca_file), 
-                 "/etc/ssl/opcua/certs/client_cert.der");                 
-                 
         snprintf(config->cert_file, sizeof(config->cert_file), 
                  "/etc/ssl/opcua/certs/server_cert.der");
         snprintf(config->key_file, sizeof(config->key_file), 
                  "/etc/ssl/opcua/certs/server_key.der");
+                 
+        // Check if certificate files exist on disk AND trustlist directory has certificates
+        int cert_files_exist = (access(config->cert_file, F_OK) == 0 && 
+                                access(config->key_file, F_OK) == 0);
         
-        // Check if certificate files actually exist on disk
-        config->cert_available = (access(config->ca_file, F_OK) == 0 &&
-                                  access(config->cert_file, F_OK) == 0 && 
-                                  access(config->key_file, F_OK) == 0) ? 1 : 0;
+        // Check if trustlist directory is not empty (has at least one certificate)
+        int trustlist_has_certs = !is_trustlist_directory_empty();
+        
+        // cert_available is true only if both server cert/key exist AND trustlist has certs
+        config->cert_available = (cert_files_exist && trustlist_has_certs) ? 1 : 0;        
         
     } 
     
@@ -1173,25 +1497,18 @@ static void configure_security(UA_Server *server, server_config_t *config) {
     // --- Load certificates if needed ---
     UA_ByteString certificate   = UA_BYTESTRING_NULL;
     UA_ByteString privateKey    = UA_BYTESTRING_NULL;
-    UA_ByteString caCertificate = UA_BYTESTRING_NULL;
     UA_StatusCode retval        = UA_STATUSCODE_GOOD;
 
     if (cert_available && strcmp(security_policy, "None") != 0) {
-        caCertificate = loadFile(config->ca_file);
-        dbg_printf("CA file path: %s, loaded length: %zu\n", config->ca_file, caCertificate.length);
-        if (caCertificate.length == 0) {
-            dbg_printf("ERROR: CA file not loaded – check path and permissions.\n");
-        }
         certificate = loadFile(config->cert_file);
         privateKey  = loadFile(config->key_file);
-        if (caCertificate.length == 0 || certificate.length == 0 || privateKey.length == 0) {
+        if (certificate.length == 0 || privateKey.length == 0) {
             dbg_printf("Certificate or private key loading failed. Falling back to None.\n");
             security_policy = "None";
             strcpy(config->security_policy, "None");
             security_mode = "None";
             strcpy(config->security_mode, "None");
             
-            UA_ByteString_clear(&caCertificate);
             UA_ByteString_clear(&certificate);
             UA_ByteString_clear(&privateKey);
         } else {
@@ -1207,9 +1524,25 @@ static void configure_security(UA_Server *server, server_config_t *config) {
     UA_ByteString *trustList = NULL;
     size_t trustListSize = 0;
     
-    if (caCertificate.length > 0) {
-        trustList = &caCertificate;
-        trustListSize = 1;
+     // Load all certificates from trustlist directory
+    if (cert_available && strcmp(security_policy, "None") != 0) {
+        if (load_trustlist_certs(&trustList, &trustListSize) != 0) {
+            dbg_printf("Warning: Failed to load trustlist certificates\n");
+        } else {
+            dbg_printf("Loaded %zu certificate(s) from trustlist directory\n", trustListSize);
+            
+            // If no certificates were loaded, disable security
+            if (trustListSize == 0) {
+                dbg_printf("No certificates found in trustlist. Falling back to None.\n");
+                security_policy = "None";
+                strcpy(config->security_policy, "None");
+                security_mode = "None";
+                strcpy(config->security_mode, "None");
+                
+                UA_ByteString_clear(&certificate);
+                UA_ByteString_clear(&privateKey);
+            }
+        }
     }
     
     const UA_ByteString *issuerList = NULL;
@@ -1228,7 +1561,6 @@ static void configure_security(UA_Server *server, server_config_t *config) {
     
     // Clear certificates AFTER server config is set (only if successful)
     if (retval == UA_STATUSCODE_GOOD) {
-        UA_ByteString_clear(&caCertificate);
         UA_ByteString_clear(&certificate);
         UA_ByteString_clear(&privateKey);
     }

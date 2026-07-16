@@ -39,13 +39,31 @@ if (mysqli_connect_errno()) {
     die ('Failed to connect to MySQL: ' . mysqli_connect_error());
 }
 
-// Fixed certificate paths
-$ca_path = '/etc/ssl/opcua/certs/ca_cert.der';
+// Fixed certificate paths - only check server certificates and trustlist
 $cert_path = '/etc/ssl/opcua/certs/server_cert.der';
 $key_path = '/etc/ssl/opcua/certs/server_key.der';
+$trustlist_dir = '/etc/ssl/opcua/certs/trustlist/';
 
-// Check if certificate files actually exist on disk
-$cert_available = (file_exists($ca_path) && file_exists($cert_path) && file_exists($key_path)) ? 1 : 0;
+// Check if server certificate files exist on disk
+$cert_available = (file_exists($cert_path) && file_exists($key_path)) ? 1 : 0;
+
+// Check if trustlist has any client certificates
+$trustlist_has_certs = 0;
+if (is_dir($trustlist_dir) && is_readable($trustlist_dir)) {
+    $files = glob($trustlist_dir . 'client_*.der');
+    if ($files !== false && count($files) > 0) {
+        $trustlist_has_certs = 1;
+    }
+}
+
+// Count client certificates in trustlist
+$trustlist_count = 0;
+if (is_dir($trustlist_dir) && is_readable($trustlist_dir)) {
+    $files = glob($trustlist_dir . 'client_*.der');
+    if ($files !== false) {
+        $trustlist_count = count($files);
+    }
+}
 
 $create_server_table = "CREATE TABLE IF NOT EXISTS opcua_server_config (
     id INT PRIMARY KEY DEFAULT 1,
@@ -282,6 +300,10 @@ $auth_username = ($auth_type == 'UserName') ? 'selected="selected"' : '';
             background: #fff3cd;
             color: #856404;
         }
+        .cert-info {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
         
         .security-warning-box {
             border-left: 4px solid #ffc107;
@@ -300,6 +322,13 @@ $auth_username = ($auth_type == 'UserName') ? 'selected="selected"' : '';
         .security-info-box {
             border-left: 4px solid #17a2b8;
             background: #d1ecf1;
+            padding: 12px 15px;
+            border-radius: 4px;
+            margin-top: 10px;
+        }
+        .security-success-box {
+            border-left: 4px solid #28a745;
+            background: #d4edda;
             padding: 12px 15px;
             border-radius: 4px;
             margin-top: 10px;
@@ -444,7 +473,7 @@ $auth_username = ($auth_type == 'UserName') ? 'selected="selected"' : '';
                                 <div class="col-sm-10">
                                     <div class="security-section-header">
                                         <i class="fas fa-info-circle"></i> 
-                                        <small>Security policies require valid certificates. open62541 1.4.6 supports: Basic256Sha256, Aes128_Sha256_RsaOaep, and Aes256_Sha256_RsaPss</small>
+                                        <small>Security policies require valid server certificates. open62541 1.4.6 supports: Basic256Sha256, Aes128_Sha256_RsaOaep, and Aes256_Sha256_RsaPss</small>
                                     </div>
                                 </div>
                             </div>
@@ -472,7 +501,7 @@ $auth_username = ($auth_type == 'UserName') ? 'selected="selected"' : '';
                                     <?php if($cert_available == 0): ?>
                                     <div class="security-warning-box mt-2">
                                         <i class="fas fa-exclamation-triangle"></i> 
-                                        <strong>Certificates not available.</strong> Only "None" policy is available. 
+                                        <strong>Server certificates not available.</strong> Only "None" policy is available. 
                                         <a href="certificates.php" class="alert-link">Manage the certificates first</a>
                                     </div>
                                     <?php endif; ?>
@@ -484,6 +513,25 @@ $auth_username = ($auth_type == 'UserName') ? 'selected="selected"' : '';
                                             Server supports: None, Basic256Sha256, Aes128_Sha256_RsaOaep, Aes256_Sha256_RsaPss
                                         </small>
                                     </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Security Mode -->
+                            <div class="form-group row">
+                                <label for="security_mode" class="col-sm-2 col-form-label">Security Mode:</label>
+                                <div class="col-sm-10">
+                                    <select class="form-control default_select" id="security_mode" name="security_mode">
+                                        <option value="None" <?php echo $mode_none; ?>>None <span class="security-badge badge-none">No security</span></option>
+                                        <option value="Sign" <?php echo $mode_sign; ?> <?php echo ($cert_available == 0 || $security_policy == 'None') ? 'disabled' : ''; ?>>Sign <span class="security-badge badge-sign">Message signing only</span></option>
+                                        <option value="SignAndEncrypt" <?php echo $mode_sign_encrypt; ?> <?php echo ($cert_available == 0 || $security_policy == 'None') ? 'disabled' : ''; ?>>Sign and Encrypt <span class="security-badge badge-encrypt">Full encryption</span></option>
+                                    </select>
+                                    <small class="text-muted">Message signing and encryption level</small>
+                                    <?php if($cert_available == 0 && ($security_policy != 'None')): ?>
+                                    <div class="security-danger-box mt-2">
+                                        <i class="fas fa-times-circle"></i> 
+                                        <strong>Security mode disabled.</strong> Server certificates must be available to use Sign or SignAndEncrypt.
+                                    </div>
+                                    <?php endif; ?>
                                 </div>
                             </div>
                             
@@ -558,36 +606,68 @@ $auth_username = ($auth_type == 'UserName') ? 'selected="selected"' : '';
                                 </div>
                             </div>
                             
-                            <!-- Certificate Status (Combined) -->
+                            <!-- Certificate Status -->
                             <div class="form-group row mt-3">
                                 <label class="col-sm-2 col-form-label"><strong><i class="fas fa-certificate"></i> Certificate Status</strong></label>
                                 <div class="col-sm-10">
+                                    <!-- Server Certificate Status -->
                                     <?php if($cert_available == 1): ?>
-                                    <div class="security-info-box">
+                                    <div class="security-success-box">
                                         <i class="fas fa-check-circle"></i> 
-                                        <strong>Certificates Available</strong> - All security policies are enabled.
-                                        <br>Certificate file: <code>ca_cert.der</code> | <code>server_cert.der</code> | Private key: <code>server_key.der</code>
-                                        <div class="mt-2">
-                                            <a href="certificates.php" class="btn btn-outline-primary btn-sm">
-                                                <i class="fas fa-edit"></i> Manage Certificates
-                                            </a>
-                                        </div>
+                                        <strong>Server Certificates Available</strong> - All security policies are enabled.
+                                        <br>Certificate: <code>server_cert.der</code> | Private Key: <code>server_key.der</code>
                                     </div>
                                     <?php else: ?>
-                                    <div class="security-warning-box">
-                                        <i class="fas fa-exclamation-triangle"></i> 
-                                        <strong>Certificates Not Found</strong> - Only SecurityPolicy=None available.
-                                        <br>Certificate file: <code>ca_cert.der</code> | <code>server_cert.der</code> | Private key: <code>server_key.der</code>
+                                    <div class="security-danger-box">
+                                        <i class="fas fa-times-circle"></i> 
+                                        <strong>Server Certificates Missing</strong> - Only SecurityPolicy=None available.
+                                        <br>Certificate: <code>server_cert.der</code> | Private Key: <code>server_key.der</code>
                                         <div class="mt-2">
-                                            <a href="certificates.php" class="btn btn-warning btn-sm">
-                                                <i class="fas fa-certificate"></i> <strong>Upload Certificates Now</strong>
+                                            <a href="certificates.php" class="btn btn-danger btn-sm">
+                                                <i class="fas fa-upload"></i> <strong>Upload Server Certificates</strong>
                                             </a>
                                             <span class="text-muted ml-2">Required for security policies</span>
                                         </div>
                                     </div>
                                     <?php endif; ?>
                                     
+                                    <!-- Trustlist Status -->
+                                    <?php if($trustlist_has_certs == 1): ?>
+                                    <div class="security-info-box mt-2">
+                                        <i class="fas fa-users"></i> 
+                                        <strong>Trustlist has <?php echo $trustlist_count; ?> client certificate(s)</strong>
+                                        <?php if($trustlist_count > 0): ?>
+                                        <br><small>Client certificates: <?php 
+                                            $files = glob($trustlist_dir . 'client_*.der');
+                                            if ($files !== false) {
+                                                $names = array_map('basename', $files);
+                                                echo htmlspecialchars(implode(', ', array_slice($names, 0, 5)));
+                                                if (count($names) > 5) echo ', ... and ' . (count($names) - 5) . ' more';
+                                            }
+                                        ?></small>
+                                        <?php endif; ?>
+                                        <div class="mt-2">
+                                            <a href="certificates.php" class="btn btn-info btn-sm">
+                                                <i class="fas fa-edit"></i> Manage Trustlist
+                                            </a>
+                                            <span class="text-muted ml-2">Maximum <?php echo defined('MAX_CLIENT_CERTS') ? MAX_CLIENT_CERTS : '20'; ?> client certificates allowed</span>
+                                        </div>
+                                    </div>
+                                    <?php else: ?>
+                                    <div class="security-warning-box mt-2">
+                                        <i class="fas fa-exclamation-triangle"></i> 
+                                        <strong>No Client Certificates in Trustlist</strong>
+                                        <div class="mt-2">
+                                            <a href="certificates.php" class="btn btn-warning btn-sm">
+                                                <i class="fas fa-upload"></i> <strong>Upload Client Certificates</strong>
+                                            </a>
+                                            <span class="text-muted ml-2">Add client_*.der files to trustlist for client authentication</span>
+                                        </div>
+                                    </div>
+                                    <?php endif; ?>
+                                    
                                     <!-- Certificate Requirements - Collapsible (Hidden by Default) -->
+                                    <!--
                                     <div class="mt-3">
                                         <div class="cert-requirements-toggle" onclick="toggleCertRequirements()" style="cursor: pointer; color: #007bff; text-decoration: none; user-select: none;">
                                             <i class="fas fa-chevron-right" id="certChevron"></i> 
@@ -597,7 +677,7 @@ $auth_username = ($auth_type == 'UserName') ? 'selected="selected"' : '';
                                             <div class="p-3 bg-light rounded border">
                                                 <div class="row">
                                                     <div class="col-md-6">
-                                                        <h6><i class="fas fa-file text-primary"></i> File Requirements:</h6>
+                                                        <h6><i class="fas fa-server text-primary"></i> Server Certificate Requirements:</h6>
                                                         <ul class="small" style="padding-left: 20px;">
                                                             <li><strong>Format:</strong> DER (Binary) format accepted</li>
                                                             <li><strong>Certificate:</strong> <code>server_cert.der</code> (must be valid X.509)</li>
@@ -606,18 +686,17 @@ $auth_username = ($auth_type == 'UserName') ? 'selected="selected"' : '';
                                                         </ul>
                                                     </div>
                                                     <div class="col-md-6">
-                                                        <h6><i class="fas fa-shield-alt text-success"></i> Certificate Content:</h6>
+                                                        <h6><i class="fas fa-users text-info"></i> Trustlist Client Certificates:</h6>
                                                         <ul class="small" style="padding-left: 20px;">
-                                                            <li><strong>Subject CN:</strong> Must match Application URI</li>
-                                                            <li><strong>SAN Extension:</strong> Include IP address and hostname</li>
-                                                            <li><strong>Validity:</strong> Certificate must not be expired</li>
-                                                            <li><strong>Key Usage:</strong> Digital Signature, Key Encipherment</li>
-                                                            <li><strong>Extended Key Usage:</strong> Server Authentication</li>
+                                                            <li><strong>Format:</strong> DER (Binary) format accepted</li>
+                                                            <li><strong>Naming:</strong> <code>client_*.der</code> (e.g., client_device1.der)</li>
+                                                            <li><strong>Max Limit:</strong> <?php echo defined('MAX_CLIENT_CERTS') ? MAX_CLIENT_CERTS : '20'; ?> certificates</li>
+                                                            <li><strong>Location:</strong> <code>/etc/ssl/opcua/trustlist/</code></li>
                                                         </ul>
                                                     </div>
                                                 </div>
                                                 <div class="mt-2 p-2 bg-white rounded border">
-                                                    <h6><i class="fas fa-code text-warning"></i> Example OpenSSL Command to Generate Test Certificate:</h6>
+                                                    <h6><i class="fas fa-code text-warning"></i> Example OpenSSL Command to Generate Test Server Certificate:</h6>
                                                     <div class="code-block small" style="background: #1e1e1e; color: #d4d4d4; padding: 8px; border-radius: 4px; font-size: 12px; margin-top: 4px;">
                                                         <span class="comment"># Generate self-signed certificate for development</span><br>
                                                         openssl req -x509 -newkey rsa:2048 -keyout server_key.pem -out server_cert.pem \<br>
@@ -637,7 +716,68 @@ $auth_username = ($auth_type == 'UserName') ? 'selected="selected"' : '';
                                     </div>
                                 </div>
                             </div>
-                            
+                            -->
+                            <!-- Certificate Requirements - Collapsible (Hidden by Default) -->
+                            <div class="mt-3">
+                                <div class="cert-requirements-toggle" onclick="toggleCertRequirements()" style="cursor: pointer; color: #007bff; text-decoration: none; user-select: none;">
+                                    <i class="fas fa-chevron-right" id="certChevron"></i> 
+                                    <strong>View Certificate Requirements & Guidelines</strong>
+                                </div>
+                                <div id="certRequirementsContent" style="display: none; margin-top: 10px;">
+                                    <div class="p-3 bg-light rounded border">
+                                        <!-- Server Certificate Section -->
+                                        <div class="row mb-3">
+                                            <div class="col-md-6">
+                                                <h6><i class="fas fa-server text-primary"></i> Server Certificate Requirements:</h6>
+                                                <ul class="small" style="padding-left: 20px;">
+                                                    <li><strong>Format:</strong> DER (Binary) format accepted</li>
+                                                    <li><strong>Certificate:</strong> <code>server_cert.der</code> (must be valid X.509)</li>
+                                                    <li><strong>Private Key:</strong> <code>server_key.der</code> (PKCS#8 or PKCS#1)</li>
+                                                    <li><strong>Key Length:</strong> RSA 2048-bit or higher recommended</li>
+                                                    <li><strong>Location:</strong> <code>/etc/ssl/opcua/certs/</code></li>
+                                                </ul>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <h6><i class="fas fa-users text-info"></i> Trustlist Client Certificates:</h6>
+                                                <ul class="small" style="padding-left: 20px;">
+                                                    <li><strong>Format:</strong> DER (Binary) format accepted</li>
+                                                    <li><strong>Naming:</strong> <code>client_*.der</code> (e.g., client_device1.der)</li>
+                                                    <li><strong>Max Limit:</strong> <?php echo defined('MAX_CLIENT_CERTS') ? MAX_CLIENT_CERTS : '20'; ?> certificates</li>
+                                                    <li><strong>Location:</strong> <code>/etc/ssl/opcua/trustlist/</code></li>
+                                                </ul>
+                                            </div>
+                                        </div>
+                                        
+                                        <!-- Upload Instructions -->
+                                        <div class="mt-3 p-3 bg-white rounded border">
+                                            <h6><i class="fas fa-upload text-success"></i> How to Upload Client Certificates (DER Format):</h6>
+                                            <ol class="small" style="padding-left: 20px; margin-bottom: 8px;">
+                                                <li><strong>Prepare your client certificate:</strong> Ensure it's in DER format with extension <code>.der</code></li>
+                                                <li><strong>Name your certificate file:</strong> Use the format <code>client_*.der</code> (e.g., <code>client_plc1.der</code>, <code>client_pc.der</code>)</li>
+                                                <li><strong>Use the web interface:</strong> Navigate to <a href="certificates.php">Certificates Management</a> page to upload your client certificates</li>
+                                                <li><strong>Supported client types:</strong> All OPC UA clients (PLCs, SCADA systems, IoT devices, etc.)</li>
+                                                <li><strong>Important:</strong> Each client must present a certificate that matches the thumbprint of a certificate in the trustlist</li>
+                                            </ol>
+                                            <div class="security-info-box mt-2" style="border-left-color: #17a2b8; background: #d1ecf1; padding: 8px 12px;">
+                                                <i class="fas fa-info-circle"></i> 
+                                                <small><strong>Note:</strong> All client certificates uploaded via the web interface to the trustlist directory <code>/etc/ssl/opcua/trustlist/</code> are automatically recognized by the server. The server will accept connections from any client presenting a certificate that matches one in this directory.</small>
+                                            </div>
+                                        </div>
+                                        
+                                        <!-- Certificate Generation Tool -->
+                                        <div class="mt-3 p-3 bg-white rounded border">
+                                            <h6><i class="fas fa-download text-primary"></i> Certificate Generation Tool</h6>
+                                            <p class="small text-muted mb-2">
+                                                To generate valid self-signed certificates and private keys in DER format for your OPC UA server or clients, please download the official Certificate Generation Tool from the <strong><a href="certificates.php">Certificates Management</a></strong> page.
+                                            </p>
+                                            <div class="security-info-box mt-2" style="border-left-color: #17a2b8; background: #d1ecf1; padding: 8px 12px;">
+                                                <i class="fas fa-info-circle"></i> 
+                                                <small><strong>Note:</strong> The Certificate Generation Tool includes both the Python script and configuration file needed to create valid certificates that are compatible with open62541.</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
                             <!-- Security Summary -->
                             <div class="form-group row mt-3">
                                 <label class="col-sm-2 col-form-label"><strong><i class="fas fa-shield-alt"></i> Security Summary</strong></label>
@@ -645,31 +785,43 @@ $auth_username = ($auth_type == 'UserName') ? 'selected="selected"' : '';
                                     <div class="card">
                                         <div class="card-body">
                                             <div class="row">
-                                                <div class="col-md-6">
+                                                <div class="col-md-4">
                                                     <strong>Security Policy:</strong><br>
                                                     <span class="badge <?php echo ($security_policy == 'None') ? 'badge-secondary' : 'badge-success'; ?>">
                                                         <?php echo htmlspecialchars($security_policy); ?>
                                                     </span>
                                                 </div>
-                                                <div class="col-md-6">
+                                                <div class="col-md-4">
                                                     <strong>Security Mode:</strong><br>
                                                     <span class="badge <?php echo ($security_mode == 'None') ? 'badge-secondary' : (($security_mode == 'Sign') ? 'badge-warning' : 'badge-success'); ?>">
                                                         <?php echo htmlspecialchars($security_mode); ?>
                                                     </span>
                                                 </div>
-                                            </div>
-                                            <hr>
-                                            <div class="row">
-                                                <div class="col-md-6">
+                                                <div class="col-md-4">
                                                     <strong>Authentication:</strong><br>
                                                     <span class="badge <?php echo ($auth_type == 'Anonymous') ? 'badge-secondary' : 'badge-info'; ?>">
                                                         <?php echo htmlspecialchars($auth_type); ?>
                                                     </span>
                                                 </div>
-                                                <div class="col-md-6">
-                                                    <strong>Certificate Status:</strong><br>
+                                            </div>
+                                            <hr>
+                                            <div class="row">
+                                                <div class="col-md-4">
+                                                    <strong>Server Certificate:</strong><br>
                                                     <span class="badge <?php echo ($cert_available == 1) ? 'badge-success' : 'badge-danger'; ?>">
                                                         <?php echo ($cert_available == 1) ? '✅ Available' : '❌ Missing'; ?>
+                                                    </span>
+                                                </div>
+                                                <div class="col-md-4">
+                                                    <strong>Trustlist:</strong><br>
+                                                    <span class="badge <?php echo ($trustlist_has_certs == 1) ? 'badge-success' : 'badge-warning'; ?>">
+                                                        <?php echo ($trustlist_has_certs == 1) ? '✅ ' . $trustlist_count . ' client(s)' : '⚠️ No clients'; ?>
+                                                    </span>
+                                                </div>
+                                                <div class="col-md-4">
+                                                    <strong>Max Client Certs:</strong><br>
+                                                    <span class="badge badge-secondary">
+                                                        <?php echo defined('MAX_CLIENT_CERTS') ? MAX_CLIENT_CERTS : '20'; ?>
                                                     </span>
                                                 </div>
                                             </div>
@@ -792,7 +944,8 @@ $auth_username = ($auth_type == 'UserName') ? 'selected="selected"' : '';
                                 <li><strong>Security Policy:</strong> <?php echo htmlspecialchars($security_policy); ?></li>
                                 <li><strong>Security Mode:</strong> <?php echo htmlspecialchars($security_mode); ?></li>
                                 <li><strong>Authentication:</strong> <?php echo htmlspecialchars($auth_type); ?></li>
-                                <li><strong>Certificates:</strong> <?php echo ($cert_available == 1) ? '✅ Available' : '❌ Missing'; ?></li>
+                                <li><strong>Server Certificate:</strong> <?php echo ($cert_available == 1) ? '✅ Available' : '❌ Missing'; ?></li>
+                                <li><strong>Trustlist:</strong> <?php echo ($trustlist_has_certs == 1) ? '✅ ' . $trustlist_count . ' client(s)' : '⚠️ No clients'; ?></li>
                             </ul>
                             <h6 class="mt-3">Connection String for Clients:</h6>
                             <div class="code-block">
