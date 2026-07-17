@@ -342,7 +342,7 @@ $auth_username = ($client_auth_type == 'UserName') ? 'selected="selected"' : '';
                     </div>
                     
                     <!-- OPC UA Client Configuration -->
-                    <div id="client_config_section" style="<?php echo ($enabled == 1) ? 'display: block;' : 'display: none;'; ?>">
+                    <div id="client_config_section">
                         <hr>
                         
                         <!-- Connection Settings -->
@@ -754,19 +754,19 @@ $auth_username = ($client_auth_type == 'UserName') ? 'selected="selected"' : '';
         const securityMode = document.getElementById('client_security_mode');
         const certsAvailable = <?php echo $certs_available; ?>;
         
-        function toggleConfig() {
-            if (enableCheckbox.checked) {
-                clientConfig.style.display = 'block';
-                document.querySelectorAll('#client_config_section input, #client_config_section select').forEach(el => {
-                    el.disabled = false;
-                });
-            } else {
-                clientConfig.style.display = 'none';
-                document.querySelectorAll('#client_config_section input, #client_config_section select').forEach(el => {
-                    el.disabled = true;
-                });
-            }
-        }
+        // function toggleConfig() {
+        //     if (enableCheckbox.checked) {
+        //         clientConfig.style.display = 'block';
+        //         document.querySelectorAll('#client_config_section input, #client_config_section select').forEach(el => {
+        //             el.disabled = false;
+        //         });
+        //     } else {
+        //         clientConfig.style.display = 'none';
+        //         document.querySelectorAll('#client_config_section input, #client_config_section select').forEach(el => {
+        //             el.disabled = true;
+        //         });
+        //     }
+        // }
         
         function toggleAuthFields() {
             if (authType && authType.value === 'UserName') {
@@ -822,13 +822,13 @@ $auth_username = ($client_auth_type == 'UserName') ? 'selected="selected"' : '';
             }
         }
         
-        if (enableCheckbox) enableCheckbox.addEventListener('change', toggleConfig);
+        // if (enableCheckbox) enableCheckbox.addEventListener('change', toggleConfig);
         if (authType) authType.addEventListener('change', toggleAuthFields);
         if (securityPolicy) securityPolicy.addEventListener('change', updateSecurityOptions);
         if (securityMode) securityMode.addEventListener('change', updateSecurityOptions);
         
         document.addEventListener('DOMContentLoaded', () => {
-            toggleConfig();
+            // toggleConfig();
             toggleAuthFields();
             updateSecurityOptions();
         });

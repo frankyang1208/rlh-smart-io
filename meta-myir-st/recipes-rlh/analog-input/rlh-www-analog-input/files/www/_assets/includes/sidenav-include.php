@@ -355,7 +355,7 @@ $current_page = $page_map[$current_file] ?? 0;
                         ?>
                     " data-parent="#rlh_admin">
                 
-                        <li><a href="configuration.php">&nbsp;&nbsp;&nbsp;- Configuration
+                        <li><a href="configuration.php">&nbsp;&nbsp;&nbsp;- Backup and Export
                             <?php
                                 if ($current_page == 26) {
                                     echo ' <i class="fa fa-fw fa-check"></i>';

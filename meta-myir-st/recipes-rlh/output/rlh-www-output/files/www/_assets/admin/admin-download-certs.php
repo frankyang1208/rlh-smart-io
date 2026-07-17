@@ -24,10 +24,29 @@ if (is_dir($dds_certs_dir) && is_readable($dds_certs_dir)) {
 }
 
 // Add OPCUA client certificate
-$opcua_cert_file = '/etc/ssl/opcua/certs/client_cert.der';
-if (file_exists($opcua_cert_file) && is_readable($opcua_cert_file)) {
-    $files['client_cert.der'] = $opcua_cert_file;
+// $opcua_cert_file = '/etc/ssl/opcua/certs/client_cert.der';
+// if (file_exists($opcua_cert_file) && is_readable($opcua_cert_file)) {
+//     $files['client_cert.der'] = $opcua_cert_file;
+// }
+// Add OPCUA Server certificates from /etc/ssl/opcua/certs/
+$opcua_certs_dir = '/etc/ssl/opcua/certs/';
+if (is_dir($opcua_certs_dir) && is_readable($opcua_certs_dir)) {
+    $dir_handle = opendir($opcua_certs_dir);
+    if ($dir_handle) {
+        while (($file = readdir($dir_handle)) !== false) {
+            // Skip . and .., skip directories
+            if ($file != '.' && $file != '..' && !is_dir($opcua_certs_dir . $file)) {
+                // Only include .der files
+                if (pathinfo($file, PATHINFO_EXTENSION) === 'der') {
+                    $files[$file] = $opcua_certs_dir . $file;
+                }
+            }
+        }
+        closedir($dir_handle);
+    }
 }
+
+
 
 // Add OPCUA Certificate Tool files from /etc/ssl/opcua/certs/tool/
 $opcua_tool_dir = '/etc/ssl/opcua/certs/tool/';

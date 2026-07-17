@@ -553,7 +553,7 @@ else if ($page == '/upgrade-firmware.php') {
                         ?>
                     " data-parent="#rlh_admin">
                 
-                        <li><a href="configuration.php">&nbsp;&nbsp;&nbsp;- Configuration
+                        <li><a href="configuration.php">&nbsp;&nbsp;&nbsp;- Backup and Export
                             <?php
                                 if ($current_page == 55) {
                                     echo ' <i class="fa fa-fw fa-check"></i>';

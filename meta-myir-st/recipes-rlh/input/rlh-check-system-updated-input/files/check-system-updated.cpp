@@ -5601,6 +5601,7 @@ void config_upload_certs(void)
         } else {
             exe_shell_cmd("cp /var/www/upload/ca.* /etc/ssl/mqtt/certs/ 2>/dev/null");
         }
+        config_mqtt_publisher();
     }
     
     // Handle MQTT broker
@@ -5618,12 +5619,14 @@ void config_upload_certs(void)
         } else {
             exe_shell_cmd("cp /var/www/upload/ca.* /etc/ssl/mqtt/certs/ 2>/dev/null");
         }
+        config_mqtt_broker();
     }
     
         // Handle DDS Publisher certificates (specific files)
     if (dds_pub1 == 1) {
         exe_shell_cmd("cp /var/www/upload/*.*  /etc/ssl/dds/certs/ 2>/dev/null");
         exe_shell_cmd("rm -f /var/www/upload/*.* 2>/dev/null");
+        config_dds();
     }
     
     // ========== Handle OPCUA Server Certificates ==========
@@ -5706,6 +5709,7 @@ void config_upload_certs(void)
                 );
             }
         }
+        config_opcua_server();
     }
     
     // Clean up extracted certificate and key files

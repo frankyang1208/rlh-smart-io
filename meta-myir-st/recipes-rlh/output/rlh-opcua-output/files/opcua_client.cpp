@@ -39,7 +39,7 @@
 /* ============================================================
  *  Debug Macros
  * ============================================================ */
-#define DEBUG  // Uncomment to enable debug output
+// #define DEBUG  // Uncomment to enable debug output
 #ifdef DEBUG
 #define dbg_printf(fmt, args...) printf(fmt, ##args)
 #define dbg_perror(msg) (perror(msg))
@@ -301,7 +301,7 @@ bool load_config_from_db() {
     
     config.cert_file = "/etc/ssl/opcua/certs/client_cert.der";
     config.key_file  = "/etc/ssl/opcua/certs/client_key.der";
-    config.ca_file  = "/etc/ssl/opcua/certs/ca_cert.der";
+    // config.ca_file  = "/etc/ssl/opcua/certs/ca_cert.der";
     
     mysql_close(conn);
     return true;

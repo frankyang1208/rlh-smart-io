@@ -2051,7 +2051,7 @@ void config_mqtt_subscriber(void)
  * @see exe_shell_cmd() - Function used to execute system commands
  * @see opcua_config - Database table containing OPC UA configuration
  */
-void config_opcua(void)
+void config_opcua_client(void)
 {
     MYSQL     mysql;
     MYSQL_RES *res;
@@ -5305,6 +5305,7 @@ void config_upload_certs(void)
         } else {
             exe_shell_cmd("cp /var/www/upload/ca.* /etc/ssl/mqtt/certs/ 2>/dev/null");
         }
+        config_mqtt_subscriber();
     }
     
     // Handle MQTT broker
@@ -5322,12 +5323,14 @@ void config_upload_certs(void)
         } else {
             exe_shell_cmd("cp /var/www/upload/ca.* /etc/ssl/mqtt/certs/ 2>/dev/null");
         }
+        config_mqtt_broker();
     }
     
         // Handle DDS Publisher certificates (specific files)
     if (dds_pub1 == 1) {
         exe_shell_cmd("cp /var/www/upload/*.*  /etc/ssl/dds/certs/ 2>/dev/null");
         exe_shell_cmd("rm -f /var/www/upload/*.* 2>/dev/null");
+        config_dds();
     }
     
     // ========== Handle OPCUA client Certificates ==========
@@ -5352,6 +5355,7 @@ void config_upload_certs(void)
             exe_shell_cmd("cp /var/www/upload/server_cert.der /etc/ssl/opcua/certs/trustlist/server_cert.der 2>/dev/null");
             exe_shell_cmd("rm -f /var/www/upload/server_cert.der 2>/dev/null");
         } 
+        config_opcua_client();
     }
     
     // Clean up extracted certificate and key files
@@ -5594,7 +5598,7 @@ void thread_mysql_monitor(void) {
     config_modbus();
     config_dds();
     config_dnp();
-    config_opcua();
+    config_opcua_client();
     
     while (1)
     {
@@ -5814,7 +5818,7 @@ void thread_mysql_monitor(void) {
                 if (row[30] != NULL) {  //opcua-client
                     if (atoi(row[30]) == 1) { 
                         if (mysql_query(&mysql,"UPDATE updated SET opcua=0") == 0) { //sucess return 0
-                            config_opcua();
+                            config_opcua_client();
                         }
                     }
                 }

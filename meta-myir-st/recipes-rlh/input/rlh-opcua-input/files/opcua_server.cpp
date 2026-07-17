@@ -31,7 +31,6 @@
 #include <stdlib.h>
 #include <fcntl.h>
 #include <errno.h>
-#include <unistd.h>  // for access() function
 #include <mysql/mysql.h>
 
 #include <sys/socket.h>
@@ -44,6 +43,9 @@
 #include <openssl/err.h>
 #include <dirent.h>
 #include <sys/stat.h>
+
+#define LOG_DIR "/var/log/opcua"
+#define LOG_FILE "opcua_server.log"
 
 // GPIO Definitions
 #define INPUT_1S     "PE0" 
@@ -58,7 +60,7 @@
 /* ============================================================
  *  Debug Macros
  * ============================================================ */
-#define DEBUG  // Uncomment to enable debug output
+// #define DEBUG  // Uncomment to enable debug output
 #ifdef DEBUG
 #define dbg_printf(fmt, args...) printf(fmt, ##args)
 #define dbg_perror(msg) (perror(msg))
@@ -194,7 +196,76 @@ static int is_trustlist_directory_empty(void);
 // ============================================================================
 //  END OF FUNCTION PROTOTYPES
 // ============================================================================
+/**
+ * redirect_output - Redirect stdout and stderr to log file
+ * 
+ * This redirects all output (printf, fprintf, and open62541's default logs)
+ * to /var/log/opcua/opcua_server.log
+ * 
+ * @return 0 on success, -1 on failure
+ */
+static int redirect_output(void) {
+    // Create log directory if it doesn't exist
+    struct stat st = {0};
+    if (stat(LOG_DIR, &st) == -1) {
+        if (mkdir(LOG_DIR, 0755) != 0) {
+            fprintf(stderr, "Failed to create log directory: %s\n", LOG_DIR);
+            return -1;
+        }
+    }
+    
+    char log_path[512];
+    snprintf(log_path, sizeof(log_path), "%s/%s", LOG_DIR, LOG_FILE);
+    
+    // Open log file for appending
+    int log_fd = open(log_path, O_WRONLY | O_CREAT | O_APPEND, 0644);
+    if (log_fd < 0) {
+        fprintf(stderr, "Failed to open log file: %s\n", log_path);
+        return -1;
+    }
+    
+    // Redirect stdout to log file
+    if (dup2(log_fd, STDOUT_FILENO) < 0) {
+        fprintf(stderr, "Failed to redirect stdout\n");
+        close(log_fd);
+        return -1;
+    }
+    
+    // Redirect stderr to log file
+    if (dup2(log_fd, STDERR_FILENO) < 0) {
+        fprintf(stderr, "Failed to redirect stderr\n");
+        close(log_fd);
+        return -1;
+    }
+    
+    // Close the original file descriptor (dup2 made a copy)
+    close(log_fd);
+    
+    // Make stdout and stderr line buffered for real-time logging
+    setvbuf(stdout, NULL, _IOLBF, 0);
+    setvbuf(stderr, NULL, _IOLBF, 0);
+    
+    return 0;
+}
 
+/**
+ * write_log_header - Write a header entry to the log file
+ */
+static void write_log_header(void) {
+    time_t now;
+    struct tm *tm_info;
+    char timestamp[64];
+    
+    time(&now);
+    tm_info = localtime(&now);
+    strftime(timestamp, sizeof(timestamp), "%Y-%m-%d %H:%M:%S", tm_info);
+    
+    printf("========================================\n");
+    printf("[%s] OPC UA Server Process Starting\n", timestamp);
+    printf("[%s] PID: %d\n", timestamp, getpid());
+    printf("========================================\n");
+    fflush(stdout);
+}
 
 // Initialize OpenSSL once at program startup (call this in main)
 static void init_openssl(void) {
@@ -2110,6 +2181,17 @@ static void update_client_offline(const char *client_application) {
  * @return 0 on success, 1 on failure
  */
 int main(void) {
+    
+    // Redirect all output to log file FIRST
+#if 0    
+    if (redirect_output() != 0) {
+        fprintf(stderr, "Warning: Failed to redirect output to log file\n");
+        // Continue anyway - logs will go to console
+    }
+    
+    // Write startup header to log
+    write_log_header();
+#endif    
     
     dbg_printf("\n========================================\n");
     dbg_printf("  OPC UA Server with Security Features\n");

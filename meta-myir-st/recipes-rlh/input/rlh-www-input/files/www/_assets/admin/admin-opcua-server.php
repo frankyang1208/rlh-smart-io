@@ -85,9 +85,9 @@ if (isset($_POST['submit_server'])) {
         mysqli_query($con, "INSERT INTO event_log (log_text) VALUES ('OPC UA Server configuration updated from web interface')");
         
         // Only update the 'updated' table if configuration actually changed
-        if ($config_changed) {
+        //if ($config_changed) {
             mysqli_query($con, "UPDATE updated SET opcua = 1");
-        }
+        //}
     } else {
         $_SESSION['error_message_opcua_server'] = 'Database error: ' . mysqli_error($con);
     }

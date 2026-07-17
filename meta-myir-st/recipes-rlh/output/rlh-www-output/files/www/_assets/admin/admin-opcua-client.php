@@ -69,12 +69,12 @@ if (isset($_POST['submit'])) {
         $_SESSION['error_message_opcua'] = '';
         
         // Only update the 'updated' table if configuration actually changed
-        if ($config_changed) {
+        //if ($config_changed) {
             $update_updated_sql = "UPDATE updated SET opcua = 1";
             if (mysqli_query($con, $update_updated_sql)) {
                 mysqli_query($con, "INSERT INTO event_log (log_text) VALUES ('OPC UA configuration changed')");
             }
-        } 
+        //} 
         
     } else {
         $error = mysqli_error($con);

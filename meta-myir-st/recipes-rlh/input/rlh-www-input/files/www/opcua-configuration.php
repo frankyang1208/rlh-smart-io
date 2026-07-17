@@ -438,7 +438,7 @@ $auth_username = ($auth_type == 'UserName') ? 'selected="selected"' : '';
                             </div>
                         </div>
                         
-                        <div id="server_config_section" style="<?php echo ($enabled == 1) ? 'display: block;' : 'display: none;'; ?>">
+                        <div id="server_config_section" >
                             <hr>
                             
                             <!-- Server Settings -->
@@ -966,170 +966,170 @@ $auth_username = ($auth_type == 'UserName') ? 'selected="selected"' : '';
         </div>
     </div>
     
-    <script>
-        const enableCheckbox = document.getElementById('enable_opcua_server');
-        const serverConfig = document.getElementById('server_config_section');
-        const channelConfigCard = document.getElementById('channel_config_card');
-        const serverInfoCard = document.getElementById('server_info_card');
-        const authType = document.getElementById('auth_type');
-        const usernameFields = document.getElementById('username_fields');
-        const securityPolicy = document.getElementById('security_policy');
-        const securityMode = document.getElementById('security_mode');
-        const certAvailable = <?php echo $cert_available; ?>;
-        
-        function toggleConfig() {
-            if (enableCheckbox && enableCheckbox.checked) {
-                serverConfig.style.display = 'block';
-                channelConfigCard.style.display = 'block';
-                serverInfoCard.style.display = 'block';
-                const inputs = serverConfig.querySelectorAll('input, select');
-                inputs.forEach(input => input.disabled = false);
-            } else if (serverConfig) {
-                serverConfig.style.display = 'none';
-                channelConfigCard.style.display = 'none';
-                serverInfoCard.style.display = 'none';
-                const inputs = serverConfig.querySelectorAll('input, select');
-                inputs.forEach(input => input.disabled = true);
-            }
-        }
-        
-        function toggleAuthFields() {
-            if (authType && authType.value === 'UserName') {
-                usernameFields.style.display = 'block';
-                const inputs = usernameFields.querySelectorAll('input');
-                inputs.forEach(input => input.disabled = false);
-            } else if (usernameFields) {
-                usernameFields.style.display = 'none';
-                const inputs = usernameFields.querySelectorAll('input');
-                inputs.forEach(input => input.disabled = true);
-            }
-        }
-        
-        function updateSecurityOptions() {
-            const policy = securityPolicy.value;
-            const isNone = (policy === 'None');
+<script>
+    const enableCheckbox = document.getElementById('enable_opcua_server');
+    const serverConfig = document.getElementById('server_config_section');
+    const channelConfigCard = document.getElementById('channel_config_card');
+    const serverInfoCard = document.getElementById('server_info_card');
+    const authType = document.getElementById('auth_type');
+    const usernameFields = document.getElementById('username_fields');
+    const securityPolicy = document.getElementById('security_policy');
+    const securityMode = document.getElementById('security_mode');
+    const certAvailable = <?php echo $cert_available; ?>;
+    
+    function toggleConfig() {
+        if (enableCheckbox && enableCheckbox.checked) {
+            // When enabled: enable all inputs
+            const inputs = document.querySelectorAll('#server_config_section input, #server_config_section select');
+            inputs.forEach(input => input.disabled = false);
             
-            // Enable/disable security mode options based on policy
-            const modeOptions = securityMode.querySelectorAll('option');
-            modeOptions.forEach(opt => {
-                if (opt.value === 'None') {
-                    opt.disabled = false;
-                } else {
-                    opt.disabled = (isNone || !certAvailable);
-                }
-            });
+            const channelInputs = document.querySelectorAll('.channels-table input, .channels-table select');
+            channelInputs.forEach(input => input.disabled = false);
+        } else if (enableCheckbox) {
+            // When disabled: keep everything visible but disable inputs
+            const inputs = document.querySelectorAll('#server_config_section input, #server_config_section select');
+            inputs.forEach(input => input.disabled = true);
             
-            // If policy is None, force mode to None
-            if (isNone) {
-                securityMode.value = 'None';
-            } else if (securityMode.value === 'None' && certAvailable) {
-                // If policy is not None and mode is None, suggest SignAndEncrypt
-                securityMode.value = 'SignAndEncrypt';
-            }
-            
-            // Show/hide warnings
-            const warningBoxes = document.querySelectorAll('.security-warning-box, .security-danger-box');
-            warningBoxes.forEach(box => {
-                if (!isNone && certAvailable) {
-                    box.style.display = 'none';
-                } else {
-                    box.style.display = 'block';
-                }
-            });
+            const channelInputs = document.querySelectorAll('.channels-table input, .channels-table select');
+            channelInputs.forEach(input => input.disabled = true);
         }
-        
-        function updateDataTypeInfo(select, channel) {
-            const dataType = select.value;
-            const badge = document.getElementById(`badge_${channel}`);
-            
-            if (badge) {
-                badge.textContent = dataType;
-                badge.className = 'data-type-badge';
-                if (dataType === 'Boolean') {
-                    badge.classList.add('badge-boolean');
-                } else if (dataType === 'String') {
-                    badge.classList.add('badge-string');
-                } else {
-                    badge.classList.add('badge-integer');
-                }
-            }
+    }
+    
+    function toggleAuthFields() {
+        if (authType && authType.value === 'UserName') {
+            usernameFields.style.display = 'block';
+            const inputs = usernameFields.querySelectorAll('input');
+            inputs.forEach(input => input.disabled = false);
+        } else if (usernameFields) {
+            usernameFields.style.display = 'none';
+            const inputs = usernameFields.querySelectorAll('input');
+            inputs.forEach(input => input.disabled = true);
         }
+    }
+    
+    function updateSecurityOptions() {
+        const policy = securityPolicy.value;
+        const isNone = (policy === 'None');
         
-        function resetChannels() {
-            if (confirm('Are you sure you want to reset all channels to default values?')) {
-                for (let i = 1; i <= 8; i++) {
-                    const nameInput = document.querySelector(`input[name="channel_name[${i}]"]`);
-                    const nodeIdInput = document.querySelector(`input[name="node_id[${i}]"]`);
-                    const dataTypeSelect = document.querySelector(`select[name="data_type[${i}]"]`);
-                    const descriptionInput = document.querySelector(`input[name="description[${i}]"]`);
-                    
-                    if (nameInput) nameInput.value = `Channel ${i}`;
-                    if (nodeIdInput) nodeIdInput.value = `ns=2;s=Channel${i}`;
-                    if (dataTypeSelect) dataTypeSelect.value = 'Boolean';
-                    if (descriptionInput) descriptionInput.value = `Digital Input Channel ${i}`;
-                    
-                    if (dataTypeSelect) updateDataTypeInfo(dataTypeSelect, i);
-                }
-            }
-        }
-        
-        // Toggle certificate requirements visibility
-        function toggleCertRequirements() {
-            const content = document.getElementById('certRequirementsContent');
-            const chevron = document.getElementById('certChevron');
-            
-            if (content.style.display === 'none' || content.style.display === '') {
-                content.style.display = 'block';
-                chevron.className = 'fas fa-chevron-down';
+        const modeOptions = securityMode.querySelectorAll('option');
+        modeOptions.forEach(opt => {
+            if (opt.value === 'None') {
+                opt.disabled = false;
             } else {
-                content.style.display = 'none';
-                chevron.className = 'fas fa-chevron-right';
+                opt.disabled = (isNone || !certAvailable);
+            }
+        });
+        
+        if (isNone) {
+            securityMode.value = 'None';
+        } else if (securityMode.value === 'None' && certAvailable) {
+            securityMode.value = 'SignAndEncrypt';
+        }
+        
+        const warningBoxes = document.querySelectorAll('.security-warning-box, .security-danger-box');
+        warningBoxes.forEach(box => {
+            if (!isNone && certAvailable) {
+                box.style.display = 'none';
+            } else {
+                box.style.display = 'block';
+            }
+        });
+    }
+    
+    function updateDataTypeInfo(select, channel) {
+        const dataType = select.value;
+        const badge = document.getElementById(`badge_${channel}`);
+        
+        if (badge) {
+            badge.textContent = dataType;
+            badge.className = 'data-type-badge';
+            if (dataType === 'Boolean') {
+                badge.classList.add('badge-boolean');
+            } else if (dataType === 'String') {
+                badge.classList.add('badge-string');
+            } else {
+                badge.classList.add('badge-integer');
             }
         }
+    }
+    
+    function resetChannels() {
+        if (confirm('Are you sure you want to reset all channels to default values?')) {
+            for (let i = 1; i <= 8; i++) {
+                const nameInput = document.querySelector(`input[name="channel_name[${i}]"]`);
+                const nodeIdInput = document.querySelector(`input[name="node_id[${i}]"]`);
+                const dataTypeSelect = document.querySelector(`select[name="data_type[${i}]"]`);
+                const descriptionInput = document.querySelector(`input[name="description[${i}]"]`);
+                
+                if (nameInput) nameInput.value = `Channel ${i}`;
+                if (nodeIdInput) nodeIdInput.value = `ns=2;s=Channel${i}`;
+                if (dataTypeSelect) dataTypeSelect.value = 'Boolean';
+                if (descriptionInput) descriptionInput.value = `Digital Input Channel ${i}`;
+                
+                if (dataTypeSelect) updateDataTypeInfo(dataTypeSelect, i);
+            }
+        }
+    }
+    
+    function toggleCertRequirements() {
+        const content = document.getElementById('certRequirementsContent');
+        const chevron = document.getElementById('certChevron');
+        
+        if (content.style.display === 'none' || content.style.display === '') {
+            content.style.display = 'block';
+            chevron.className = 'fas fa-chevron-down';
+        } else {
+            content.style.display = 'none';
+            chevron.className = 'fas fa-chevron-right';
+        }
+    }
 
-        // Toggle password visibility
-        function togglePasswordVisibility() {
-            const passwordInput = document.getElementById('server_password');
-            const icon = document.getElementById('passwordToggleIcon');
+    function togglePasswordVisibility() {
+        const passwordInput = document.getElementById('server_password');
+        const icon = document.getElementById('passwordToggleIcon');
+        
+        if (passwordInput.type === 'password') {
+            passwordInput.type = 'text';
+            icon.className = 'fas fa-eye-slash';
+        } else {
+            passwordInput.type = 'password';
+            icon.className = 'fas fa-eye';
+        }
+    }
+    
+    document.addEventListener('DOMContentLoaded', function() {
+        // Set initial state - show everything but disable inputs if unchecked
+        const isEnabled = enableCheckbox && enableCheckbox.checked;
+        
+        if (!isEnabled) {
+            const inputs = document.querySelectorAll('#server_config_section input, #server_config_section select');
+            inputs.forEach(input => input.disabled = true);
             
-            if (passwordInput.type === 'password') {
-                passwordInput.type = 'text';
-                icon.className = 'fas fa-eye-slash';
-            } else {
-                passwordInput.type = 'password';
-                icon.className = 'fas fa-eye';
-            }
+            const channelInputs = document.querySelectorAll('.channels-table input, .channels-table select');
+            channelInputs.forEach(input => input.disabled = true);
         }
         
-        document.addEventListener('DOMContentLoaded', function() {
-            // Requirements are hidden by default - no auto-expand
-            // User must click to view
-        });
-        
-        
-        document.addEventListener('DOMContentLoaded', () => {
-            toggleConfig();
-            toggleAuthFields();
-            updateSecurityOptions();
-        });
-        
-        if (enableCheckbox) enableCheckbox.addEventListener('change', toggleConfig);
-        if (authType) authType.addEventListener('change', toggleAuthFields);
-        if (securityPolicy) securityPolicy.addEventListener('change', updateSecurityOptions);
-        if (securityMode) securityMode.addEventListener('change', updateSecurityOptions);
-        
-        // Auto-hide messages after 5 seconds
-        setTimeout(function() {
-            const successMsg = document.querySelector('.success_message p');
-            const errorMsg = document.querySelector('.error_message p');
-            if (successMsg && successMsg.innerText.trim() !== '') {
-                successMsg.style.display = 'none';
-            }
-            if (errorMsg && errorMsg.innerText.trim() !== '') {
-                errorMsg.style.display = 'none';
-            }
-        }, 5000);
-    </script>
+        toggleAuthFields();
+        updateSecurityOptions();
+    });
+    
+    if (enableCheckbox) enableCheckbox.addEventListener('change', toggleConfig);
+    if (authType) authType.addEventListener('change', toggleAuthFields);
+    if (securityPolicy) securityPolicy.addEventListener('change', updateSecurityOptions);
+    if (securityMode) securityMode.addEventListener('change', updateSecurityOptions);
+    
+    // Auto-hide messages after 5 seconds
+    setTimeout(function() {
+        const successMsg = document.querySelector('.success_message p');
+        const errorMsg = document.querySelector('.error_message p');
+        if (successMsg && successMsg.innerText.trim() !== '') {
+            successMsg.style.display = 'none';
+        }
+        if (errorMsg && errorMsg.innerText.trim() !== '') {
+            errorMsg.style.display = 'none';
+        }
+    }, 5000);
+</script>
     
     <?php $con->close(); ?>
     
