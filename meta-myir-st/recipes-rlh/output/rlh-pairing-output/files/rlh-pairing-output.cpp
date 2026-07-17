@@ -447,34 +447,16 @@ void check_stale_connectors(void)
                         uint32_t old_value = current_tcp_bitmask;
                         current_tcp_bitmask = (uint32_t)atoi(row[0]);
                         last_cache_refresh = now_sec;
-                        
-                        //dbg_printf("DEBUG: Fetched tcp_bitmask from database: %s (0x%08X)\n", row[0], current_tcp_bitmask);
-                        //dbg_printf("DEBUG: current_tcp_bitmask updated from %u (0x%08X) to %u (0x%08X)\n", 
-                        //           old_value, old_value, current_tcp_bitmask, current_tcp_bitmask);
-                        //dbg_printf("DEBUG: last_cache_refresh updated to timestamp: %ld\n", last_cache_refresh);
-                    } else {
-                        //dbg_printf("WARNING: No row found or row[0] is NULL for id=1 in connection_status table\n");
-                    }
+                    } 
                     mysql_free_result(result);
-                    //dbg_printf("DEBUG: Result freed\n");
-                } else {
-                    //dbg_printf("ERROR: mysql_store_result failed: %s\n", mysql_error(&mysql));
-                }
-            } else {
-                //dbg_printf("ERROR: Query execution FAILED: %s\n", mysql_error(&mysql));
-                //dbg_printf("DEBUG: Failed query: %s\n", select_query);
-            }
+                } 
+            } 
             mysql_close(&mysql);
-            //dbg_printf("DEBUG: MySQL connection closed\n");
         } else {
-            //dbg_printf("ERROR: MySQL connection FAILED: %s\n", mysql_error(&mysql));
             mysql_close(&mysql);
         }
-    } else {
-        //dbg_printf("DEBUG: current_tcp_bitmask is NOT zero (value=%u, 0x%08X), using cached value\n", 
-        //           current_tcp_bitmask, current_tcp_bitmask);
-    }
-    
+    } 
+
     //dbg_printf("DEBUG: Final current_tcp_bitmask = %u (0x%08X)\n", current_tcp_bitmask, current_tcp_bitmask);
     
     uint32_t bits_to_set = 0;
@@ -514,16 +496,12 @@ void check_stale_connectors(void)
                     bits_to_set |= (1 << i);
                     //dbg_printf("✅ TCP Output %d (wildcard): Active connectors exist (%zu), will SET bit %d\n", 
                     //           i, discovered_connectors.size(), i);
-                } else {
-                    //dbg_printf("DEBUG: TCP Output %d (wildcard): Bit already SET, no action needed\n", i);
                 }
             } else {
                 if (current_tcp_bitmask & (1 << i)) {
                     bits_to_clear |= (1 << i);
                     //dbg_printf("❌ TCP Output %d (wildcard): No active connectors, will CLEAR bit %d\n", i, i);
-                } else {
-                    //dbg_printf("DEBUG: TCP Output %d (wildcard): Bit already CLEAR, no action needed\n", i);
-                }
+                } 
             }
         } else {
             // Specific connector mapping - check if this specific IP:PORT is active
@@ -535,28 +513,16 @@ void check_stale_connectors(void)
             if (connector_last_seen.find(mapping_device) != connector_last_seen.end()) {
                 is_connector_active = true;
                 //dbg_printf("DEBUG: Connector %s FOUND in connector_last_seen (ACTIVE)\n", mapping_device.c_str());
-            } else {
-                //dbg_printf("DEBUG: Connector %s NOT FOUND in connector_last_seen (INACTIVE)\n", mapping_device.c_str());
-            }
+            } 
             
             if (is_connector_active) {
                 if (!(current_tcp_bitmask & (1 << i))) {
                     bits_to_set |= (1 << i);
-                    //dbg_printf("✅ TCP Output %d (mapped to %s): Connector is active, will SET bit %d\n", 
-                    //           i, mapping_device.c_str(), i);
-                } else {
-                    //dbg_printf("DEBUG: TCP Output %d (mapped to %s): Bit already SET, no action needed\n", 
-                    //           i, mapping_device.c_str());
-                }
+                } 
             } else {
                 if (current_tcp_bitmask & (1 << i)) {
                     bits_to_clear |= (1 << i);
-                    //dbg_printf("❌ TCP Output %d (mapped to %s): Connector is not active, will CLEAR bit %d\n", 
-                    //           i, mapping_device.c_str(), i);
-                } else {
-                    //dbg_printf("DEBUG: TCP Output %d (mapped to %s): Bit already CLEAR, no action needed\n", 
-                    //           i, mapping_device.c_str());
-                }
+                } 
             }
         }
     }

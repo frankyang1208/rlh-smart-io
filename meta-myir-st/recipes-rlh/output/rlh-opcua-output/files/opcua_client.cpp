@@ -39,7 +39,7 @@
 /* ============================================================
  *  Debug Macros
  * ============================================================ */
-// #define DEBUG  // Uncomment to enable debug output
+#define DEBUG  // Uncomment to enable debug output
 #ifdef DEBUG
 #define dbg_printf(fmt, args...) printf(fmt, ##args)
 #define dbg_perror(msg) (perror(msg))
@@ -136,6 +136,7 @@ static t_opcua_config config;
 static std::map<int, t_opcua_node> opcua_nodes;
 static std::atomic<bool> running(true);
 static std::atomic<bool> connected(false);
+static std::atomic<int> connect_count(0);
 static UA_Client *client = nullptr;
 static std::mutex data_mutex;
 static std::mutex config_mutex;
@@ -170,25 +171,35 @@ void update_bitmask_connection_status(bool isconnected);
 //  Remarks:
 //     None.
 // *************************************************************************
-void set_bit(unsigned char *a, int i)
-{
-    *a |= (1<<i);
+/**
+ * @brief Set a specific bit in a 32-bit unsigned integer
+ * @param a Pointer to the bitmask to modify
+ * @param i Bit position to set (0-31)
+ */
+void set_bit(uint32_t *a, int i) {
+    if (i < 0 || i >= 32) return;
+    *a |= (1UL << i);
 }
 
-
-void clear_bit(unsigned char *a, int i)
-{   
-    *a &= (~(1<<i));    
+/**
+ * @brief Clear a specific bit in a 32-bit unsigned integer
+ * @param a Pointer to the bitmask to modify
+ * @param i Bit position to clear (0-31)
+ */
+void clear_bit(uint32_t *a, int i) {
+    if (i < 0 || i >= 32) return;
+    *a &= ~(1UL << i);
 }
 
-unsigned char is_set(const unsigned char a, int i)
-{
-    if (a & (1<<i)) 
-        return 1;
-    else 
-        return 0;
+/**
+ * @brief Check if a specific bit is set in a 32-bit unsigned integer
+ * @param number Bitmask to examine
+ * @param bit_position Bit position to check (0-31)
+ * @return true if bit is set, false otherwise
+ */
+bool is_bit_set(uint32_t number, int bit_position) {
+    return (number & (1UL << bit_position)) != 0;
 }
-
 
 // Function to write GPIO state
 int gpio_set_level(const char *port, bool level)
@@ -1094,15 +1105,9 @@ bool connect_to_server() {
             revocationListSize
         );
         
-        
-        
         // Clean up our copies (setDefaultEncryption copies the data)
         UA_ByteString_clear(&certificate);
         UA_ByteString_clear(&privateKey);
-        
-        //if (useTrustList) {
-        //    UA_ByteString_clear(&trustList[0]);
-        //}
         
         if (retval != UA_STATUSCODE_GOOD) {
             dbg_printf("Error: Failed to set encryption: %s\n", UA_StatusCode_name(retval));
@@ -1497,100 +1502,66 @@ void update_output_states(const t_opcua_node& node, const std::string value) {
  * 1 second when disconnected, to balance responsiveness and resource usage.
  */
 void opcua_client_loop() {
-    //dbg_printf("=== OPCUA_CLIENT_LOOP STARTED ===\n");
-    int reconnect_delay = 5;
-    const int max_reconnect_delay = 60;
-    bool was_enabled = false;
-    int loop_count = 0;
+    dbg_printf("=== OPCUA_CLIENT_LOOP STARTED ===\n");
     
     load_config_from_db();
     load_nodes_from_db(); 
     
     while (running) {
-        loop_count++;
-        //dbg_printf("--- Loop iteration %d ---\n", loop_count);
+        if (!connected) {
+            dbg_printf("Not connected, attempting connection...\n");
+            if (connect_to_server()) {
+                browse_server(client);   // <-- DISCOVER NODE IDs
+            } else {
+                std::this_thread::sleep_for(std::chrono::seconds(5));
+                continue;
+            }
+        }
         
-        if (config.enabled) {
-            if (!was_enabled) {
-                //dbg_printf("OPC UA Client enabled\n");
-                was_enabled = true;
-                reconnect_delay = 5;
-            }
+        if (connected && client) {
+            //dbg_printf("Reading %zu nodes\n", opcua_nodes.size());
+            std::lock_guard<std::mutex> lock(data_mutex);
             
-            if (!connected) {
-                dbg_printf("Not connected, attempting connection...\n");
-                if (connect_to_server()) {
-                    browse_server(client);   // <-- DISCOVER NODE IDs
-                    reconnect_delay = 5;
-                    //dbg_printf("Connection established\n");
-                } else {
-                    //dbg_printf("Connection failed, retrying in %d seconds\n", reconnect_delay);
-                    for (int i = 0; i < reconnect_delay && running; i++) {
-                        std::this_thread::sleep_for(std::chrono::seconds(1));
-                    }
-                    reconnect_delay = std::min(reconnect_delay * 2, max_reconnect_delay);
-                    continue;
+            for (auto& pair : opcua_nodes) {
+                if (!connected || !client) {
+                    dbg_printf("Connection lost during read\n");
+                    break;
                 }
-            }
-            
-            if (connected && client) {
-                //dbg_printf("Reading %zu nodes\n", opcua_nodes.size());
-                std::lock_guard<std::mutex> lock(data_mutex);
                 
-                for (auto& pair : opcua_nodes) {
-                    if (!connected || !client) {
-                        dbg_printf("Connection lost during read\n");
-                        break;
-                    }
-                    
-                    t_opcua_node& node = pair.second;
-                    std::string value;
-                    
-                    if (read_node_value(client, node, value)) {
-                        //dbg_printf("  Node '%s' read value: '%s' (current: '%s')\n", 
-                        //           node.node_id.c_str(), value.c_str(), node.current_value.c_str());
-                        // Skip nodes not used for relay control unless you need them for other purposes
-                        if (!(node.control == METHOD_MAPPING && node.mapping_protocol == METHOD_MAPPING_OPCUA))
-                            continue;   // skip reading this node
-                        if (node.current_value != value) {
-                            //dbg_printf("  Value changed for node '%s' (relay=%d)\n", 
-                            //           node.node_id.c_str(), node.relay_number);
-                            
-                            node.current_value = value;
-                            
-                            //dbg_printf("  Node is mapped to physical relay (control=%d, protocol=%d)\n",
-                            //           node.control, node.mapping_protocol);
-                            
-                            int idx = node.relay_number - 1;
-                            //dbg_printf("  Relay index: %d (relay_number=%d)\n", idx, node.relay_number);
-                            
-                            if (idx >= 0 && idx < MAX_OUTPUT_PORT) {
-                                update_output_states(node, value);
-                            } else {
-                                //dbg_printf("  ERROR: Invalid relay_number %d (idx=%d, MAX_OUTPUT_PORT=%d)\n",
-                                //           node.relay_number, idx, MAX_OUTPUT_PORT);
-                            }
-                        } else {
-                            //dbg_printf("  Value unchanged for node '%s'\n", node.node_id.c_str());
-                        }
-                    } else {
-                        //dbg_printf("  Failed to read node '%s'\n", node.node_id.c_str());
-                    }
-                }
+                t_opcua_node& node = pair.second;
+                std::string value;
+                
+                if (read_node_value(client, node, value)) {
+                    //dbg_printf("  Node '%s' read value: '%s' (current: '%s')\n", 
+                    //           node.node_id.c_str(), value.c_str(), node.current_value.c_str());
+                    // Skip nodes not used for relay control unless you need them for other purposes
+                    if (!(node.control == METHOD_MAPPING && node.mapping_protocol == METHOD_MAPPING_OPCUA))
+                        continue;   // skip reading this node
+                    if (node.current_value != value) {
+                        //dbg_printf("  Value changed for node '%s' (relay=%d)\n", 
+                        //           node.node_id.c_str(), node.relay_number);
+                        
+                        node.current_value = value;
+                        
+                        //dbg_printf("  Node is mapped to physical relay (control=%d, protocol=%d)\n",
+                        //           node.control, node.mapping_protocol);
+                        
+                        int idx = node.relay_number - 1;
+                        //dbg_printf("  Relay index: %d (relay_number=%d)\n", idx, node.relay_number);
+                        
+                        if (idx >= 0 && idx < MAX_OUTPUT_PORT) {
+                            update_output_states(node, value);
+                        } 
+                    }  
+                } 
             }
-            
-            if (client && connected) {
-                //dbg_printf("Running client iteration\n");
-                UA_Client_run_iterate(client, 100); 
-            }
-            
-        } else {
-            if (was_enabled) {
-                dbg_printf("OPC UA Client disabled\n");
-                disconnect_from_server();
-                was_enabled = false;
-            }
-            reconnect_delay = 5;
+        }
+        
+        // Run iterate to maintain connection
+        if (client && connected) {
+            connect_count++;  // to Judge if the connection is live
+            //UA_Client_run_iterate() can block indefinitely when the network connection is broken
+            UA_Client_run_iterate(client, 1000);
         }
         
         if (connected) {
@@ -1605,18 +1576,17 @@ void opcua_client_loop() {
 // Thread to reload node mappings periodically
 void reload_nodes_thread() {
     while (running) {
-        std::this_thread::sleep_for(std::chrono::seconds(20));
+        std::this_thread::sleep_for(std::chrono::seconds(10));
         if (config.enabled && connected) {
             load_nodes_from_db();
         }
-        update_bitmask_connection_status(connected);
     }
 }
 
 // Thread to reload configuration periodically
 void reload_config_thread() {
     while (running) {
-        std::this_thread::sleep_for(std::chrono::seconds(30));
+        std::this_thread::sleep_for(std::chrono::seconds(10));
         load_config_from_db();
     }
 }
@@ -1660,20 +1630,73 @@ void update_bitmask_connection_status(bool isconnected)
         return;
     }
     
-    unsigned char new_opcua_bitmask = 0;
-    char query[100];
+    uint32_t opcua_bitmask = 0;
     
     if (isconnected) {
         for (auto& pair : opcua_nodes) {
             t_opcua_node& node = pair.second;
             if (node.control == METHOD_MAPPING &&  node.mapping_protocol ==  METHOD_MAPPING_OPCUA) {
-                set_bit(&new_opcua_bitmask, node.relay_number - 1);
+                set_bit(&opcua_bitmask, node.relay_number - 1);
             }
         }
     }
-    snprintf(query, sizeof(query), "UPDATE connection_status SET opcua_bitmask = %d WHERE id = 1", new_opcua_bitmask);
-    mysql_query(&mysql, query);
+    
+    uint32_t tcp_bitmask = 0;
+    uint32_t dds_bitmask = 0;
+    uint32_t mqtt_bitmask = 0;
+    const char* read_query = "SELECT tcp_bitmask, dds_bitmask, mqtt_bitmask FROM connection_status WHERE id = 1";
+        
+    if (mysql_query(&mysql, read_query) == 0) {
+        MYSQL_RES* result = mysql_store_result(&mysql);
+        if (result) {
+            MYSQL_ROW row = mysql_fetch_row(result);
+            if (row) {
+                if (row[0]) tcp_bitmask = (uint32_t)atoi(row[0]);
+                if (row[1]) dds_bitmask = (uint32_t)atoi(row[1]);
+                if (row[2]) mqtt_bitmask = (uint32_t)atoi(row[2]);
+            }
+            mysql_free_result(result);
+        }
+    }
+        
+    // Calculate overall_bitmask as OR of all three
+    uint32_t overall_bitmask = tcp_bitmask | mqtt_bitmask | dds_bitmask | opcua_bitmask;
+    
+    // Update the database
+    char update_query[512];
+    snprintf(update_query, sizeof(update_query), 
+             "UPDATE connection_status SET opcua_bitmask = %u, overall_bitmask = %u WHERE id = 1",
+             opcua_bitmask, overall_bitmask);
+    
+    if (mysql_query(&mysql, update_query) != 0) {
+        mysql_close(&mysql);
+        return;
+    }
     mysql_close(&mysql);
+}
+    
+
+// Thread to update bitmask connection status
+void update_bitmask_connection_status_thread() {
+    static int connect_count_pre = 0;
+    static bool is_connected_previous = false;
+    bool is_connected_current = false;
+    
+    while (running) {
+        std::this_thread::sleep_for(std::chrono::seconds(2));
+        if (connect_count_pre != connect_count) {
+            connect_count_pre = connect_count;
+            is_connected_current = true;    
+        }
+        else {
+            is_connected_current = false;
+        }
+        
+        if (is_connected_current != is_connected_previous) {
+            is_connected_previous = is_connected_current;
+            update_bitmask_connection_status(is_connected_current); 
+        }
+    }
 }
 
 
@@ -1685,6 +1708,8 @@ int main() {
     // signal(SIGTERM, signal_handler);
     
     mysql_library_init(0, NULL, NULL);
+    
+    update_bitmask_connection_status(0);
     
     if (!load_config_from_db()) {
         dbg_printf("Warning: Failed to load configuration from database\n");
@@ -1706,11 +1731,11 @@ int main() {
     
     std::thread client_thread(opcua_client_loop);
     std::thread reload_nodes(reload_nodes_thread);
-    // std::thread reload_config(reload_config_thread);
+    std::thread update_bitmask(update_bitmask_connection_status_thread);
     
     client_thread.join();
     reload_nodes.join();
-    // reload_config.join();
+    update_bitmask.join();
     
     disconnect_from_server();
     mysql_library_end();

@@ -922,7 +922,8 @@ void checkStalePublishers(const DDSConfig& config)
         // Get current TCP and MQTT bitmasks
         uint32_t tcp_bitmask = 0;
         uint32_t mqtt_bitmask = 0;
-        const char* read_query = "SELECT tcp_bitmask, mqtt_bitmask FROM connection_status WHERE id = 1";
+        uint32_t opcua_bitmask = 0;
+        const char* read_query = "SELECT tcp_bitmask, mqtt_bitmask, opcua_bitmask FROM connection_status WHERE id = 1";
         if (mysql_query(&mysql, read_query) == 0) {
             MYSQL_RES* result = mysql_store_result(&mysql);
             if (result) {
@@ -930,6 +931,7 @@ void checkStalePublishers(const DDSConfig& config)
                 if (row) {
                     if (row[0]) tcp_bitmask = (uint32_t)atoi(row[0]);
                     if (row[1]) mqtt_bitmask = (uint32_t)atoi(row[1]);
+                    if (row[2]) opcua_bitmask = (uint32_t)atoi(row[2]);
                 }
                 mysql_free_result(result);
             }
@@ -938,7 +940,7 @@ void checkStalePublishers(const DDSConfig& config)
         }
         
         // Calculate overall_bitmask as OR of all three
-        uint32_t overall_bitmask = tcp_bitmask | mqtt_bitmask | new_dds_bitmask;
+        uint32_t overall_bitmask = tcp_bitmask | mqtt_bitmask | new_dds_bitmask | opcua_bitmask;
         
         // Update the database with the new DDS bitmask and overall bitmask
         char update_query[512];

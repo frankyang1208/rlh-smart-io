@@ -6104,6 +6104,8 @@ void thread_mysql_monitor(void) {
             port1_pre_state = 0;            
         }
         
+        if (port0_pre_state = 0;
+        
         mysql_init(&mysql);  //Before connect mysql, initialize the handler first
         if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", "smart_db", 3306, NULL,   0)) {
             mysql_close(&mysql);

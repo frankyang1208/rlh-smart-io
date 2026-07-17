@@ -2079,7 +2079,7 @@ void config_opcua_client(void)
     mysql_free_result(res);
     
     // mysql_query(&mysql, "TRUNCATE TABLE mqtt_publisher_status;");
-    // mysql_query(&mysql, "UPDATE connection_status SET mqtt_bitmask = 0;");
+    mysql_query(&mysql, "UPDATE connection_status SET opcua_bitmask = 0;");
     
     mysql_close(&mysql);  //close mysql connection
     if (enable_opcua_client == 1) {
