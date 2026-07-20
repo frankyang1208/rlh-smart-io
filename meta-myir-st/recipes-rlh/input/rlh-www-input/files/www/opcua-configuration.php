@@ -431,9 +431,6 @@ $auth_username = ($auth_type == 'UserName') ? 'selected="selected"' : '';
                                     <label class="form-check-label" for="enable_opcua_server">
                                         <strong>Enable OPC UA Server</strong>
                                     </label>
-                                    <small class="text-muted d-block mt-1">
-                                        When enabled, the server will publish 8 digital input channels for OPC UA clients to read
-                                    </small>
                                 </div>
                             </div>
                         </div>
@@ -470,12 +467,6 @@ $auth_username = ($auth_type == 'UserName') ? 'selected="selected"' : '';
                             <!-- Security Settings -->
                             <div class="form-group row mt-3">
                                 <label class="col-sm-2 col-form-label"><strong>Security Settings</strong></label>
-                                <div class="col-sm-10">
-                                    <div class="security-section-header">
-                                        <i class="fas fa-info-circle"></i> 
-                                        <small>Security policies require valid server certificates. open62541 1.4.6 supports: Basic256Sha256, Aes128_Sha256_RsaOaep, and Aes256_Sha256_RsaPss</small>
-                                    </div>
-                                </div>
                             </div>
                             
                             <!-- Security Policy -->
@@ -495,7 +486,6 @@ $auth_username = ($auth_type == 'UserName') ? 'selected="selected"' : '';
                                         </option>
                                     </select>
                                     <small class="text-muted">
-                                        <i class="fas fa-info-circle"></i> 
                                         Encryption algorithm for secure communication
                                     </small>
                                     <?php if($cert_available == 0): ?>
@@ -505,14 +495,6 @@ $auth_username = ($auth_type == 'UserName') ? 'selected="selected"' : '';
                                         <a href="certificates.php" class="alert-link">Manage the certificates first</a>
                                     </div>
                                     <?php endif; ?>
-                                    
-                                    <!-- Show available policies from server -->
-                                    <div class="mt-2">
-                                        <small class="text-muted">
-                                            <i class="fas fa-server"></i> 
-                                            Server supports: None, Basic256Sha256, Aes128_Sha256_RsaOaep, Aes256_Sha256_RsaPss
-                                        </small>
-                                    </div>
                                 </div>
                             </div>
                             

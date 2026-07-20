@@ -1886,6 +1886,11 @@ void* io_monitor_thread(void *arg) {
     UA_Server *server = (UA_Server*)arg;
     // dbg_printf("io_monitor_thread: Started\n");
     
+    // Add a counter for 10-second interval
+    int cycle_counter = 0;
+    // Calculate how many scan intervals make 10 seconds
+    int intervals_per_10s = 10000 / g_server_config.scan_interval_ms; // 10 seconds in ms / scan interval
+    
     while (g_running) {
         unsigned char io_status = get_io_status();
         //dbg_printf("io_monitor_thread: IO status = 0x%02X\n", io_status);
@@ -1895,7 +1900,7 @@ void* io_monitor_thread(void *arg) {
         for (int i = 0; i < 8; i++) {
             int new_state = (io_status >> i) & 1;
             
-            if (g_channels[i].current_state != new_state) {
+            //if (g_channels[i].current_state != new_state) {
                 //dbg_printf("io_monitor_thread: Channel %d changed: %d -> %d\n", 
                 //           i+1, g_channels[i].current_state, new_state);
                 
@@ -1952,7 +1957,7 @@ void* io_monitor_thread(void *arg) {
                 // dbg_printf("io_monitor_thread: Updated channel %d in OPC UA server\n", i+1);
                 
                 pthread_mutex_lock(&g_mutex);  // Re-lock for next iteration
-            }
+            //}
         }
         
         pthread_mutex_unlock(&g_mutex);

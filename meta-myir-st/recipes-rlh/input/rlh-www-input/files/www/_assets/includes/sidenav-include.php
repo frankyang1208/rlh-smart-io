@@ -215,7 +215,7 @@ else if ($page == '/opcua-configuration.php') {
                         </li>
                         <li>
                             <a href="mqtt-pub.php">
-                                <i class="fa fa-fw fa-comment-dots"></i> MQTT Pub
+                                <i class="fa fa-fw fa-project-diagram"></i> MQTT Pub
                                 <?php if ($current_page == 51): ?>
                                     <i class="fa fa-fw fa-check"></i>
                                 <?php endif; ?>
@@ -223,7 +223,7 @@ else if ($page == '/opcua-configuration.php') {
                         </li>
                         <li>
                             <a href="dds-config.php">
-                                <i class="fa fa-fw fa-share-alt"></i> DDS Pub
+                                <span class="protocol-icon" style="font-size: 1em; display: inline-block; width: 1.25em; text-align: center;">📊</span> DDS Pub
                                 <?php if ($current_page == 50): ?>
                                     <i class="fa fa-fw fa-check"></i>
                                 <?php endif; ?>
@@ -231,7 +231,7 @@ else if ($page == '/opcua-configuration.php') {
                         </li>
                         <li>
                             <a href="opcua-configuration.php">
-                                <i class="fa fa-fw fa-share-alt"></i> OPCUA Server
+                                <i class="fa fa-fw fa-industry"></i> OPCUA Server
                                 <?php if ($current_page == 56): ?>
                                     <i class="fa fa-fw fa-check"></i>
                                 <?php endif; ?>
@@ -400,13 +400,54 @@ else if ($page == '/opcua-configuration.php') {
                     </a>
                 </li>
                 
-                <li><a href="mqtt-broker.php"><i class="fa fa-fw fa-project-diagram"></i> MQTT Broker
-                    <?php
-                        if ($current_page == 48) {
-                            echo ' <i class="fa fa-fw fa-check"></i>';}
-                    ?>
+                <!-- MQTT Collapsible Section Start -->
+                <li>
+                    <a href="#mqtt_config" data-toggle="collapse">
+                        <i class="fa fa-fw fa-project-diagram"></i> MQTT
+                    </a>
+                    <ul id="mqtt_config" class="list-unstyled collapse
+                        <?php
+                            if (in_array($current_page, [48, 51])) {
+                                echo 'show'; // keep MQTT sub-menu open
+                            }
+                        ?>
+                    " data-parent="#rlh_admin">
+                        <li><a href="mqtt-broker.php"> &nbsp;&nbsp;&nbsp;- Broker
+                            <?php
+                                if ($current_page == 48) {
+                                    echo ' <i class="fa fa-fw fa-check"></i>';
+                                }
+                            ?>
+                        </a></li>
+                        <li><a href="mqtt-pub.php"> &nbsp;&nbsp;&nbsp;- Publisher
+                            <?php
+                                if ($current_page == 51) {
+                                    echo ' <i class="fa fa-fw fa-check"></i>';
+                                }
+                            ?>
+                        </a></li>
+                    </ul>
+                </li>
+                
+                <li>
+                    <a href="dds-config.php">
+                        <span class="protocol-icon" style="font-size: 1em; display: inline-block; width: 1.25em; text-align: center;">📊</span> DDS Pub
+                        <?php if ($current_page == 50): ?>
+                            <i class="fa fa-fw fa-check"></i>
+                        <?php endif; ?>
                     </a>
                 </li>
+                
+                
+                <li>
+                    <a href="opcua-configuration.php">
+                        <i class="fa fa-fw fa-industry"></i> OPCUA Server
+                        <?php if ($current_page == 56): ?>
+                            <i class="fa fa-fw fa-check"></i>
+                        <?php endif; ?>
+                    </a>
+                </li>
+                
                 
                 <li>
                     <a href="#snmp_config" data-toggle="collapse">
@@ -461,14 +502,6 @@ else if ($page == '/opcua-configuration.php') {
                         </a></li>
                     </ul>
                 </li>
-
-                <li><a href="certificates.php"><i class="fa fa-fw fa-certificate"></i> Certificates
-                    <?php
-                        if ($current_page == 44) {
-                            echo ' <i class="fa fa-fw fa-check"></i>';}
-                    ?>
-                    </a>
-                </li>
                 
                 <li>
                     <a href="#maintenance_menu" data-toggle="collapse">
@@ -476,7 +509,7 @@ else if ($page == '/opcua-configuration.php') {
                     </a>
                     <ul id="maintenance_menu" class="list-unstyled collapse
                         <?php
-                            if (in_array($current_page, [45, 46, 47])) {
+                            if (in_array($current_page, [44, 45, 46, 47, 55])) {
                                 echo 'show'; // Keep Maintenance sub-menu open
                             }
                         ?>
@@ -489,6 +522,22 @@ else if ($page == '/opcua-configuration.php') {
                                 }
                             ?>
                         </a></li>
+                        
+                        <li><a href="certificates.php">&nbsp;&nbsp;&nbsp;- Certificates
+                            <?php
+                                if ($current_page == 44) {
+                                    echo ' <i class="fa fa-fw fa-check"></i>';}
+                            ?>
+                            </a>
+                        </li>
+                        
+                        <li><a href="web-console.php">&nbsp;&nbsp;&nbsp;- Linux Console
+                            <?php
+                                if ($current_page == 55) {
+                                    echo ' <i class="fa fa-fw fa-check"></i>';}
+                            ?>
+                            </a>
+                        </li>
                 
                         <li><a href="restart.php">&nbsp;&nbsp;&nbsp;- Restart Device
                             <?php
@@ -507,15 +556,6 @@ else if ($page == '/opcua-configuration.php') {
                         </a></li>
                     </ul>
                 </li>
-                
-                <li><a href="web-console.php"><i class="fa fa-fw fa-terminal"></i> Linux Console
-                    <?php
-                        if ($current_page == 55) {
-                            echo ' <i class="fa fa-fw fa-check"></i>';}
-                    ?>
-                    </a>
-                </li>
-
             </ul>
         </li>
         

@@ -230,7 +230,7 @@ else if ($page == '/web-console.php') {
                         </li>
                         <li>
                             <a href="mqtt-sub.php">
-                                <i class="fa fa-fw fa-comment-dots"></i> MQTT Sub
+                                <i class="fa fa-fw fa-project-diagram"></i> MQTT Sub
                                 <?php if ($current_page == 52): ?>
                                     <i class="fa fa-fw fa-check"></i>
                                 <?php endif; ?>
@@ -238,7 +238,7 @@ else if ($page == '/web-console.php') {
                         </li>
                         <li>
                             <a href="dds-config.php">
-                                <i class="fa fa-fw fa-share-alt"></i> DDS Sub
+                                <span class="protocol-icon" style="font-size: 1em; display: inline-block; width: 1.25em; text-align: center;">📊</span> DDS Sub
                                 <?php if ($current_page == 50): ?>
                                     <i class="fa fa-fw fa-check"></i>
                                 <?php endif; ?>
@@ -246,7 +246,7 @@ else if ($page == '/web-console.php') {
                         </li>
                         <li>
                             <a href="opcua-configuration.php">
-                                <i class="fa fa-fw fa-share-alt"></i> OPCUA Client
+                                <i class="fa fa-fw fa-industry"></i> OPCUA Client
                                 <?php if ($current_page == 55): ?>
                                     <i class="fa fa-fw fa-check"></i>
                                 <?php endif; ?>
@@ -462,6 +462,23 @@ else if ($page == '/web-console.php') {
                     </ul>
                 </li>
                 
+                <li><a href="opcua-configuration.php"><i class="fa fa-fw fa-industry"></i> OPCUA Client
+                    <?php
+                        if ($current_page == 55) {
+                            echo ' <i class="fa fa-fw fa-check"></i>';}
+                    ?>
+                    </a>
+                </li>
+                
+                <li>
+                    <a href="dds-config.php">
+                        <span class="protocol-icon" style="font-size: 1em; display: inline-block; width: 1.25em; text-align: center;">📊</span> DDS Sub
+                        <?php if ($current_page == 50): ?>
+                            <i class="fa fa-fw fa-check"></i>
+                        <?php endif; ?>
+                    </a>
+                </li>
+                
                 <li>
                     <a href="#snmp_config" data-toggle="collapse">
                         <i class="fa fa-fw fa-bug"></i> SNMP
@@ -524,21 +541,13 @@ else if ($page == '/web-console.php') {
                     </ul>
                 </li>
 
-                <li><a href="certificates.php"><i class="fa fa-fw fa-certificate"></i> Certificates
-                    <?php
-                        if ($current_page == 44) {
-                            echo ' <i class="fa fa-fw fa-check"></i>';}
-                    ?>
-                    </a>
-                </li>
-                
                 <li>
                     <a href="#maintenance_menu" data-toggle="collapse">
                         <i class="fa fa-fw fa-wrench"></i> Maintenance
                     </a>
                     <ul id="maintenance_menu" class="list-unstyled collapse
                         <?php
-                            if (in_array($current_page, [45, 46, 47, 57])) {
+                            if (in_array($current_page, [44, 45, 46, 47, 57])) {
                                 echo 'show'; // Keep Maintenance sub-menu open
                             }
                         ?>
@@ -550,6 +559,22 @@ else if ($page == '/web-console.php') {
                                 }
                             ?>
                         </a></li>
+                        
+                        <li><a href="certificates.php">&nbsp;&nbsp;&nbsp;- Certificates
+                            <?php
+                                if ($current_page == 44) {
+                                    echo ' <i class="fa fa-fw fa-check"></i>';}
+                            ?>
+                            </a>
+                        </li>
+                        
+                        <li><a href="web-console.php">&nbsp;&nbsp;&nbsp;- Linux Console
+                            <?php
+                                if ($current_page == 57) {
+                                    echo ' <i class="fa fa-fw fa-check"></i>';}
+                            ?>
+                            </a>
+                        </li>
                 
                         <li><a href="restart.php">&nbsp;&nbsp;&nbsp;- Restart Device
                             <?php
@@ -569,14 +594,6 @@ else if ($page == '/web-console.php') {
                     </ul>
                 </li>
                 
-                <li><a href="web-console.php"><i class="fa fa-fw fa-terminal"></i> Linux Console
-                    <?php
-                        if ($current_page == 57) {
-                            echo ' <i class="fa fa-fw fa-check"></i>';}
-                    ?>
-                    </a>
-                </li>
-
             </ul>
         </li>
         

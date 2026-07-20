@@ -124,7 +124,7 @@ CREATE TABLE `certificate` (
 LOCK TABLES `certificate` WRITE;
 /*!40000 ALTER TABLE `certificate` DISABLE KEYS */;
 INSERT INTO `certificate` VALUES
-(0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0);
+(0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0);
 /*!40000 ALTER TABLE `certificate` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -154,7 +154,7 @@ CREATE TABLE `connection_status` (
 LOCK TABLES `connection_status` WRITE;
 /*!40000 ALTER TABLE `connection_status` DISABLE KEYS */;
 INSERT INTO `connection_status` VALUES
-(1,0,0,0,1,255,'2026-06-29 20:10:49');
+(1,0,0,0,1,0,'2026-07-20 17:38:30');
 /*!40000 ALTER TABLE `connection_status` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -395,7 +395,7 @@ CREATE TABLE `event_log` (
 LOCK TABLES `event_log` WRITE;
 /*!40000 ALTER TABLE `event_log` DISABLE KEYS */;
 INSERT INTO `event_log` VALUES
-(1,'2026-06-29 20:11:03','System: The event log was cleared');
+(1,'2026-07-20 18:08:58','System: The event log was cleared');
 /*!40000 ALTER TABLE `event_log` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -427,7 +427,7 @@ CREATE TABLE `input` (
 LOCK TABLES `input` WRITE;
 /*!40000 ALTER TABLE `input` DISABLE KEYS */;
 INSERT INTO `input` VALUES
-(0,0,0,'','',0,1,0,'2026-03-31 02:41:28'),
+(0,0,0,'','',0,1,1,'2026-03-31 02:41:28'),
 (1,0,0,'','',0,1,1,'2026-03-31 02:41:28'),
 (2,0,0,'','',0,1,0,'2026-03-31 02:41:28'),
 (3,0,0,'','',0,1,0,'2026-03-31 02:41:28'),
@@ -484,7 +484,7 @@ CREATE TABLE `login_failures` (
 LOCK TABLES `login_failures` WRITE;
 /*!40000 ALTER TABLE `login_failures` DISABLE KEYS */;
 INSERT INTO `login_failures` VALUES
-(1,0,'2026-06-30 04:10:35');
+(1,0,'2026-07-21 02:08:48');
 /*!40000 ALTER TABLE `login_failures` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -602,7 +602,14 @@ CREATE TABLE `mqtt_pub_conf` (
   `qos` tinyint(4) DEFAULT NULL,
   `topic` varchar(100) DEFAULT NULL,
   `msg` tinyint(4) DEFAULT NULL,
-  `connection` tinyint(4) DEFAULT NULL
+  `connection` tinyint(4) DEFAULT NULL,
+  `broker_type` enum('general','aws') DEFAULT 'general',
+  `aws_endpoint` varchar(255) DEFAULT '',
+  `aws_region` varchar(50) DEFAULT '',
+  `aws_thing_name` varchar(100) DEFAULT '',
+  `aws_client_cert` varchar(255) DEFAULT '',
+  `aws_private_key` varchar(255) DEFAULT '',
+  `aws_ca_cert` varchar(255) DEFAULT ''
 ) ENGINE=MyISAM DEFAULT CHARSET=latin1;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -613,7 +620,7 @@ CREATE TABLE `mqtt_pub_conf` (
 LOCK TABLES `mqtt_pub_conf` WRITE;
 /*!40000 ALTER TABLE `mqtt_pub_conf` DISABLE KEYS */;
 INSERT INTO `mqtt_pub_conf` VALUES
-(0,'192.168.1.238',8883,'publisher_123',1,'myuser','ykhmail',1,0,'input/status',0,0);
+(1,'192.168.1.238',8883,'publisher_123',1,'myuser','ykhmail',1,0,'input/status',0,0,'aws','a1b2c3d4e5f6-ats.iot.us-east-1.amazonaws.com','us-east-1','ssssiiii','/etc/ssl/mqtt/certs/aws/client.crt','/etc/ssl/mqtt/certs/aws/client.key','/etc/ssl/mqtt/certs/aws/root-CA.crt');
 /*!40000 ALTER TABLE `mqtt_pub_conf` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -759,7 +766,7 @@ CREATE TABLE `opcua_client_connections` (
 LOCK TABLES `opcua_client_connections` WRITE;
 /*!40000 ALTER TABLE `opcua_client_connections` DISABLE KEYS */;
 INSERT INTO `opcua_client_connections` VALUES
-(1,'GatewayClient123','online','2026-06-30 00:59:34','2026-06-30 03:54:48');
+(1,'GatewayClient123','online','2026-06-30 00:59:34','2026-07-21 01:01:06');
 /*!40000 ALTER TABLE `opcua_client_connections` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -815,7 +822,7 @@ CREATE TABLE `opcua_server_channel_history` (
   PRIMARY KEY (`id`),
   KEY `idx_channel_number` (`channel_number`),
   KEY `idx_changed_at` (`changed_at`)
-) ENGINE=MyISAM AUTO_INCREMENT=46 DEFAULT CHARSET=latin1;
+) ENGINE=MyISAM AUTO_INCREMENT=127 DEFAULT CHARSET=latin1;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -869,7 +876,88 @@ INSERT INTO `opcua_server_channel_history` VALUES
 (42,1,0,1,'system','2026-06-29 18:22:50'),
 (43,1,1,0,'system','2026-06-29 18:22:50'),
 (44,1,0,1,'system','2026-06-29 18:22:50'),
-(45,1,1,0,'system','2026-06-29 18:22:51');
+(45,1,1,0,'system','2026-06-29 18:22:51'),
+(46,1,0,1,'system','2026-07-14 21:18:40'),
+(47,1,1,0,'system','2026-07-15 20:55:34'),
+(48,1,0,1,'system','2026-07-16 20:50:52'),
+(49,1,1,0,'system','2026-07-16 20:50:54'),
+(50,1,0,1,'system','2026-07-16 20:50:55'),
+(51,1,1,0,'system','2026-07-16 20:57:27'),
+(52,1,0,1,'system','2026-07-16 22:02:21'),
+(53,1,1,0,'system','2026-07-16 22:02:25'),
+(54,1,0,1,'system','2026-07-16 22:02:25'),
+(55,1,1,0,'system','2026-07-16 22:02:27'),
+(56,2,1,0,'system','2026-07-16 22:02:28'),
+(57,2,0,1,'system','2026-07-16 22:02:29'),
+(58,2,1,0,'system','2026-07-16 22:02:30'),
+(59,2,0,1,'system','2026-07-16 22:02:30'),
+(60,2,1,0,'system','2026-07-16 22:02:31'),
+(61,2,0,1,'system','2026-07-16 22:02:31'),
+(62,2,1,0,'system','2026-07-16 22:02:31'),
+(63,2,0,1,'system','2026-07-16 22:02:31'),
+(64,2,1,0,'system','2026-07-16 22:02:31'),
+(65,2,0,1,'system','2026-07-16 22:02:32'),
+(66,2,1,0,'system','2026-07-16 22:02:32'),
+(67,2,0,1,'system','2026-07-16 22:02:32'),
+(68,2,1,0,'system','2026-07-16 22:02:32'),
+(69,1,0,1,'system','2026-07-16 22:42:52'),
+(70,2,0,1,'system','2026-07-16 22:42:54'),
+(71,2,1,0,'system','2026-07-16 22:42:55'),
+(72,2,0,1,'system','2026-07-16 22:42:55'),
+(73,2,1,0,'system','2026-07-16 22:42:57'),
+(74,2,0,1,'system','2026-07-16 22:42:57'),
+(75,2,1,0,'system','2026-07-17 17:03:06'),
+(76,2,0,1,'system','2026-07-17 17:03:06'),
+(77,2,1,0,'system','2026-07-17 17:03:08'),
+(78,2,0,1,'system','2026-07-17 17:03:08'),
+(79,2,1,0,'system','2026-07-17 17:03:08'),
+(80,2,0,1,'system','2026-07-17 17:03:09'),
+(81,2,1,0,'system','2026-07-17 17:03:09'),
+(82,2,0,1,'system','2026-07-17 17:03:09'),
+(83,2,1,0,'system','2026-07-17 17:03:09'),
+(84,2,0,1,'system','2026-07-17 17:03:10'),
+(85,2,1,0,'system','2026-07-17 17:03:10'),
+(86,2,0,1,'system','2026-07-17 17:03:10'),
+(87,2,1,0,'system','2026-07-17 17:03:11'),
+(88,2,0,1,'system','2026-07-17 17:03:11'),
+(89,2,1,0,'system','2026-07-17 17:03:11'),
+(90,2,0,1,'system','2026-07-17 17:03:11'),
+(91,2,1,0,'system','2026-07-17 17:03:11'),
+(92,2,0,1,'system','2026-07-17 17:03:12'),
+(93,2,1,0,'system','2026-07-17 17:03:13'),
+(94,2,0,1,'system','2026-07-17 17:04:02'),
+(95,1,1,0,'system','2026-07-17 17:41:49'),
+(96,1,0,1,'system','2026-07-17 17:41:49'),
+(97,1,1,0,'system','2026-07-17 17:41:50'),
+(98,1,0,1,'system','2026-07-17 17:41:51'),
+(99,2,1,0,'system','2026-07-17 17:41:52'),
+(100,2,0,1,'system','2026-07-17 17:41:52'),
+(101,1,1,0,'system','2026-07-17 19:11:34'),
+(102,1,0,1,'system','2026-07-17 19:11:35'),
+(103,2,1,0,'system','2026-07-17 19:11:37'),
+(104,2,0,1,'system','2026-07-17 19:11:38'),
+(105,2,1,0,'system','2026-07-17 20:33:02'),
+(106,2,0,1,'system','2026-07-17 20:33:03'),
+(107,2,1,0,'system','2026-07-17 21:26:19'),
+(108,2,0,1,'system','2026-07-17 21:26:20'),
+(109,2,1,0,'system','2026-07-17 21:26:22'),
+(110,2,0,1,'system','2026-07-17 21:26:22'),
+(111,2,1,0,'system','2026-07-17 21:26:24'),
+(112,2,0,1,'system','2026-07-17 21:26:24'),
+(113,2,1,0,'system','2026-07-17 21:26:27'),
+(114,2,0,1,'system','2026-07-17 21:26:27'),
+(115,2,1,0,'system','2026-07-17 21:26:41'),
+(116,2,0,1,'system','2026-07-17 21:26:43'),
+(117,2,1,0,'system','2026-07-17 21:26:44'),
+(118,2,0,1,'system','2026-07-17 21:27:58'),
+(119,2,1,0,'system','2026-07-17 22:03:55'),
+(120,2,0,1,'system','2026-07-17 22:03:56'),
+(121,3,0,1,'system','2026-07-17 22:05:47'),
+(122,3,1,0,'system','2026-07-17 22:05:49'),
+(123,2,1,0,'system','2026-07-17 22:05:50'),
+(124,2,0,1,'system','2026-07-17 22:05:51'),
+(125,2,1,0,'system','2026-07-17 22:05:53'),
+(126,2,0,1,'system','2026-07-17 22:05:54');
 /*!40000 ALTER TABLE `opcua_server_channel_history` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -905,9 +993,9 @@ CREATE TABLE `opcua_server_channels` (
 LOCK TABLES `opcua_server_channels` WRITE;
 /*!40000 ALTER TABLE `opcua_server_channels` DISABLE KEYS */;
 INSERT INTO `opcua_server_channels` VALUES
-(1,1,'Channel 1','ns=2;s=Channel1','Boolean',0,0,'Digital Input Channel 1','2026-06-12 19:16:01','2026-06-29 18:22:51'),
-(2,2,'Channel 2','ns=2;s=Channel2','Boolean',0,1,'Digital Input Channel 2','2026-06-12 19:16:01','2026-06-29 16:02:31'),
-(3,3,'Channel 3','ns=2;s=Channel3','Boolean',0,0,'Digital Input Channel 3','2026-06-12 19:16:01','2026-06-12 19:16:01'),
+(1,1,'Channel 1','ns=2;s=Channel1','Boolean',0,1,'Digital Input Channel 1','2026-06-12 19:16:01','2026-07-17 19:11:35'),
+(2,2,'Channel 2','ns=2;s=Channel2','Boolean',0,1,'Digital Input Channel 2','2026-06-12 19:16:01','2026-07-17 22:05:54'),
+(3,3,'Channel 3','ns=2;s=Channel3','Boolean',0,0,'Digital Input Channel 3','2026-06-12 19:16:01','2026-07-17 22:05:49'),
 (4,4,'Channel 4','ns=2;s=Channel4','Boolean',0,0,'Digital Input Channel 4','2026-06-12 19:16:01','2026-06-12 19:16:01'),
 (5,5,'Channel 5','ns=2;s=Channel5','Boolean',0,0,'Digital Input Channel 5','2026-06-12 19:16:01','2026-06-12 19:16:01'),
 (6,6,'Channel 6','ns=2;s=Channel6','Boolean',0,0,'Digital Input Channel 6','2026-06-12 19:16:01','2026-06-12 19:16:01'),
@@ -972,7 +1060,7 @@ CREATE TABLE `opcua_server_config` (
 LOCK TABLES `opcua_server_config` WRITE;
 /*!40000 ALTER TABLE `opcua_server_config` DISABLE KEYS */;
 INSERT INTO `opcua_server_config` VALUES
-(1,0,'opc.tcp://0.0.0.0:4840','OPC UA Server','urn:opcua:server','None','None','Anonymous','','',10000,1000,'2026-06-12 19:16:01','2026-06-29 20:10:52');
+(1,1,'opc.tcp://0.0.0.0:4840','OPC UA Server','urn:opcua:server','Basic256Sha256','SignAndEncrypt','UserName','admin','admin',10000,10,'2026-06-12 19:16:01','2026-07-17 21:32:19');
 /*!40000 ALTER TABLE `opcua_server_config` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -1366,7 +1454,7 @@ CREATE TABLE `system_alarm_config` (
 LOCK TABLES `system_alarm_config` WRITE;
 /*!40000 ALTER TABLE `system_alarm_config` DISABLE KEYS */;
 INSERT INTO `system_alarm_config` VALUES
-(1,0,0,0,0,1,NULL,0,0,5,'2026-06-29 19:55:05');
+(1,0,0,0,0,1,NULL,0,0,5,'2026-07-17 17:09:26');
 /*!40000 ALTER TABLE `system_alarm_config` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -1395,7 +1483,7 @@ CREATE TABLE `system_alarm_status` (
 LOCK TABLES `system_alarm_status` WRITE;
 /*!40000 ALTER TABLE `system_alarm_status` DISABLE KEYS */;
 INSERT INTO `system_alarm_status` VALUES
-(1,0,'',NULL,'2026-06-30 04:11:06',NULL);
+(1,0,'',NULL,'2026-07-21 02:09:25',NULL);
 /*!40000 ALTER TABLE `system_alarm_status` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -1712,4 +1800,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-06-29 13:11:08
+-- Dump completed on 2026-07-20 11:09:25

@@ -440,7 +440,7 @@ if (!$tcp_stats) {
         <!-- MQTT Section -->
         <div class="protocol-section">
             <div class="protocol-header mqtt-header">
-                <div class="protocol-icon">📡</div>
+                <i class="fa fa-fw fa-project-diagram"></i>
                 <div class="protocol-title">MQTT Publishers</div>
                 <div class="protocol-stats">
                     <div class="protocol-stat"><span>📡 Total:</span><span class="protocol-stat-value" id="mqttTotal"><?php echo $mqtt_stats['total']; ?></span></div>
@@ -497,7 +497,7 @@ if (!$tcp_stats) {
         <!-- DDS Section -->
         <div class="protocol-section">
             <div class="protocol-header dds-header">
-                <div class="protocol-icon">📊</div>
+                <span class="protocol-icon" style="font-size: 1em; display: inline-block; width: 1.25em; text-align: center;">📊</span>
                 <div class="protocol-title">DDS Publishers</div>
                 <div class="protocol-stats">
                     <div class="protocol-stat"><span>📊 Total:</span><span class="protocol-stat-value" id="ddsTotal"><?php echo $dds_stats['total']; ?></span></div>
@@ -559,7 +559,7 @@ if (!$tcp_stats) {
         <!-- TCP/TLS Tunnel Section -->
         <div class="protocol-section">
             <div class="protocol-header tcp-header">
-                <div class="protocol-icon">🔌</div>
+                <i class="fa fa-fw fa-network-wired"></i>
                 <div class="protocol-title">TCP/TLS Tunnel</div>
                 <div class="protocol-stats">
                     <div class="protocol-stat"><span>🔌 Connected:</span><span class="protocol-stat-value" style="color: var(--industrial-success);" id="tcpOnline"><?php echo $tcp_stats['online']; ?></span></div>

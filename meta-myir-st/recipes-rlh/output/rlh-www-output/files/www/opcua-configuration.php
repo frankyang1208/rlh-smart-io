@@ -292,6 +292,15 @@ $auth_username = ($client_auth_type == 'UserName') ? 'selected="selected"' : '';
             background: #fff3e0;
             color: #e65100;
         }
+
+        /* Password toggle button style */
+        .input-group .btn-outline-secondary {
+            border-color: #ced4da;
+            border-left: none;
+        }
+        .input-group .btn-outline-secondary:hover {
+            background-color: #f8f9fa;
+        }
     </style>
 </head>
 <body class="bg-light">
@@ -364,12 +373,17 @@ $auth_username = ($client_auth_type == 'UserName') ? 'selected="selected"' : '';
                             </div>
                         </div>
                         <div class="form-group row">
-                                <label for="client_url" class="col-sm-2 col-form-label">Application URI:</label>
-                                <div class="col-sm-10">
-                                    <input type="text" class="form-control" id="client_url" name="client_url" value="<?php echo htmlspecialchars($client_url); ?>" placeholder="urn:opcua:client">
-                                    <small class="text-muted">Unique identifier for this client instance (must match certificate if using security)</small>
-                                </div>
+                            <label for="client_url" class="col-sm-2 col-form-label">Application URI:</label>
+                            <div class="col-sm-10">
+                                <input type="text" class="form-control" id="client_url" name="client_url" value="<?php echo htmlspecialchars($client_url); ?>" placeholder="urn:opcua:client">
+                                <small class="text-muted">Unique identifier for this client instance (must match certificate if using security)</small>
                             </div>
+                        </div>
+                        
+                        <!-- Security Settings -->
+                        <div class="form-group row">
+                            <label class="col-sm-2 col-form-label"><strong>Security Settings</strong></label>
+                        </div>
                         
                         <!-- Security Policy -->
                         <div class="form-group row">
@@ -401,14 +415,6 @@ $auth_username = ($client_auth_type == 'UserName') ? 'selected="selected"' : '';
                                     <a href="certificates.php" class="alert-link">Manage certificates</a>
                                 </div>
                                 <?php endif; ?>
-                                
-                                <!-- Show supported policies -->
-                                <div class="mt-2">
-                                    <small class="text-muted">
-                                        <i class="fas fa-server"></i> 
-                                        Server supports: None, Basic256Sha256, Aes128_Sha256_RsaOaep, Aes256_Sha256_RsaPss
-                                    </small>
-                                </div>
                             </div>
                         </div>
                         
@@ -432,7 +438,7 @@ $auth_username = ($client_auth_type == 'UserName') ? 'selected="selected"' : '';
                         
                         <!-- =============== CERTIFICATE STATUS SECTION =============== -->
                         <div class="form-group row mt-3">
-                            <label class="col-sm-2 col-form-label"><strong><i class="fas fa-certificate"></i> Certificate Status</strong></label>
+                            <label class="col-sm-2 col-form-label"><strong> Certificate Status</strong></label>
                             <div class="col-sm-10">
                                 <div class="security-section-header">
                                     <i class="fas fa-info-circle"></i> 
@@ -602,7 +608,17 @@ $auth_username = ($client_auth_type == 'UserName') ? 'selected="selected"' : '';
                             <div class="form-group row">
                                 <label for="client_password" class="col-sm-2 col-form-label">Password:</label>
                                 <div class="col-sm-10">
-                                    <input type="password" class="form-control" id="client_password" name="client_password" value="<?php echo htmlspecialchars($client_password); ?>" placeholder="Enter password">
+                                    <div class="input-group">
+                                        <input type="password" class="form-control" id="client_password" name="client_password" 
+                                               value="<?php echo htmlspecialchars($client_password); ?>" 
+                                               placeholder="Enter password" 
+                                               autocomplete="new-password">
+                                        <div class="input-group-append">
+                                            <button class="btn btn-outline-secondary" type="button" onclick="togglePasswordVisibility()">
+                                                <i class="fas fa-eye" id="passwordToggleIcon"></i>
+                                            </button>
+                                        </div>
+                                    </div>
                                     <?php if($client_auth_type == 'UserName' && $client_security == 'None'): ?>
                                     <div class="security-danger-box mt-2">
                                         <i class="fas fa-exclamation-triangle"></i> 
@@ -754,29 +770,56 @@ $auth_username = ($client_auth_type == 'UserName') ? 'selected="selected"' : '';
         const securityMode = document.getElementById('client_security_mode');
         const certsAvailable = <?php echo $certs_available; ?>;
         
-        // function toggleConfig() {
-        //     if (enableCheckbox.checked) {
-        //         clientConfig.style.display = 'block';
-        //         document.querySelectorAll('#client_config_section input, #client_config_section select').forEach(el => {
-        //             el.disabled = false;
-        //         });
-        //     } else {
-        //         clientConfig.style.display = 'none';
-        //         document.querySelectorAll('#client_config_section input, #client_config_section select').forEach(el => {
-        //             el.disabled = true;
-        //         });
-        //     }
-        // }
+        function toggleConfig() {
+            if (enableCheckbox && enableCheckbox.checked) {
+                // When enabled: enable all inputs
+                const inputs = document.querySelectorAll('#client_config_section input, #client_config_section select');
+                inputs.forEach(input => input.disabled = false);
+                
+                // Re-apply security-specific disabled states
+                updateSecurityOptions();
+                toggleAuthFields();
+            } else if (enableCheckbox) {
+                // When disabled: keep everything visible but disable inputs
+                const inputs = document.querySelectorAll('#client_config_section input, #client_config_section select');
+                inputs.forEach(input => input.disabled = true);
+            }
+        }
         
         function toggleAuthFields() {
             if (authType && authType.value === 'UserName') {
                 usernameFields.style.display = 'block';
+                // Only enable username fields if client is enabled
+                if (enableCheckbox && enableCheckbox.checked) {
+                    const inputs = usernameFields.querySelectorAll('input');
+                    inputs.forEach(input => input.disabled = false);
+                }
             } else if (usernameFields) {
                 usernameFields.style.display = 'none';
+                const inputs = usernameFields.querySelectorAll('input');
+                inputs.forEach(input => input.disabled = true);
+            }
+        }
+        
+        function togglePasswordVisibility() {
+            const passwordInput = document.getElementById('client_password');
+            const icon = document.getElementById('passwordToggleIcon');
+            
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                icon.className = 'fas fa-eye-slash';
+            } else {
+                passwordInput.type = 'password';
+                icon.className = 'fas fa-eye';
             }
         }
         
         function updateSecurityOptions() {
+            // Only update security options if client is enabled
+            if (!enableCheckbox || !enableCheckbox.checked) {
+                return;
+            }
+            
             const policy = securityPolicy.value;
             const isNone = (policy === 'None');
             
@@ -822,13 +865,14 @@ $auth_username = ($client_auth_type == 'UserName') ? 'selected="selected"' : '';
             }
         }
         
-        // if (enableCheckbox) enableCheckbox.addEventListener('change', toggleConfig);
+        if (enableCheckbox) enableCheckbox.addEventListener('change', toggleConfig);
         if (authType) authType.addEventListener('change', toggleAuthFields);
         if (securityPolicy) securityPolicy.addEventListener('change', updateSecurityOptions);
         if (securityMode) securityMode.addEventListener('change', updateSecurityOptions);
         
         document.addEventListener('DOMContentLoaded', () => {
-            // toggleConfig();
+            // Set initial state - enable/disable based on checkbox
+            toggleConfig();
             toggleAuthFields();
             updateSecurityOptions();
         });

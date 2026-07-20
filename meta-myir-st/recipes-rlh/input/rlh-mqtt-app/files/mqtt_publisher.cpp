@@ -4,14 +4,15 @@
  * 
  * This application provides MQTT publishing functionality for industrial control systems.
  * It reads GPIO input states, publishes them to an MQTT broker, and maintains connection
- * status in a database. The service supports TLS encryption, authentication, and
- * configurable message formats (JSON/plain text).
+ * status in a database. The service supports TLS encryption, authentication, AWS IoT Core,
+ * and configurable message formats.
  * 
  * Key Features:
  * - Reads 8 digital input channels via GPIO
  * - Supports input inversion configuration
  * - MQTT publishing with QoS levels 0, 1, 2
  * - TLS/SSL encryption support
+ * - AWS IoT Core support with certificate-based authentication
  * - Username/password authentication
  * - Automatic reconnection with exponential backoff
  * - Database-backed configuration with runtime reload
@@ -20,7 +21,7 @@
  * - Heartbeat mechanism for connection monitoring
  * 
  * @author System Administrator
- * @version 1.0
+ * @version 2.0
  * @date 2024
  */
 
@@ -104,6 +105,19 @@ using json = nlohmann::json;
  */
 #define MQTT_TLS_CA "/etc/ssl/mqtt/certs/ca.crt"
 
+/** 
+ * @brief Path to AWS IoT Core certificates directory
+ */
+#define AWS_CERTS_DIR "/etc/ssl/mqtt/certs/aws/"
+
+/** 
+ * @brief AWS IoT Core certificate file names
+ */
+#define AWS_CLIENT_CERT AWS_CERTS_DIR "client.crt"
+#define AWS_PRIVATE_KEY AWS_CERTS_DIR "client.key"
+#define AWS_ROOT_CA AWS_CERTS_DIR "root-CA.crt"
+
+
 /* ============================================================
  *  GPIO Port Array
  * ============================================================ */
@@ -137,6 +151,7 @@ struct DBConfig {
  * @brief MQTT broker connection configuration
  * Matches the structure of mqtt_pub_conf table in database
  */
+#if 0 
 struct MQTTConfig {
     int enable = 0;               /**< Master enable/disable flag (1=enabled, 0=disabled) */
     std::string broker = "localhost"; /**< MQTT broker hostname/IP */
@@ -151,6 +166,37 @@ struct MQTTConfig {
     int msg_type = 0;             /**< Message format: 0=JSON, 1=Plain text */
     int connection = 0;           /**< Connection status flag (managed by system) */
 };
+#endif
+
+/**
+ * @struct MQTTConfig
+ * @brief MQTT broker connection configuration
+ * Matches the structure of mqtt_pub_conf table in database
+ */
+struct MQTTConfig {
+    int enable = 0;               /**< Master enable/disable flag (1=enabled, 0=disabled) */
+    std::string broker = "localhost"; /**< MQTT broker hostname/IP */
+    int port = 1883;              /**< MQTT broker port (1883 for TCP, 8883 for TLS) */
+    std::string client_id = "rlhinput8"; /**< MQTT client identifier */
+    int login = 0;                /**< Enable authentication (1=yes, 0=no) */
+    std::string username = "";    /**< MQTT username for authentication */
+    std::string password = "";    /**< MQTT password for authentication */
+    int tls = 0;                  /**< Enable TLS encryption (1=yes, 0=no) */
+    int qos = 1;                  /**< MQTT Quality of Service level (0,1,2) */
+    std::string topic = "mqtt_topic"; /**< MQTT publish topic */
+    int msg_type = 0;             /**< Message format: 0=JSON, 1=Plain text */
+    int connection = 0;           /**< Connection status flag (managed by system) */
+    
+    // ----- NEW: AWS IoT Core fields -----
+    std::string broker_type = "general";       /**< "general" or "aws" */
+    std::string aws_endpoint = "";             /**< AWS IoT Core endpoint */
+    std::string aws_region = "";               /**< AWS region */
+    std::string aws_thing_name = "";           /**< AWS Thing name (used as client ID) */
+    std::string aws_client_cert = "";          /**< Client certificate path */
+    std::string aws_private_key = "";          /**< Private key path */
+    std::string aws_ca_cert = "";              /**< Root CA certificate path */
+};
+
 
 /**
  * @struct InputConfig
@@ -739,6 +785,7 @@ public:
      * @return MQTTConfig structure containing all settings
      * @note Returns default values if query fails
      */
+#if 0     
     MQTTConfig fetchMQTTConfig() {
         MQTTConfig mqtt_conf;
         MYSQL* conn = nullptr;
@@ -780,6 +827,68 @@ public:
                 mqtt_conf.topic = row[9] ? row[9] : "mqtt_topic";
                 mqtt_conf.msg_type = row[10] ? atoi(row[10]) : 0;
                 mqtt_conf.connection = row[11] ? atoi(row[11]) : 0;
+            }
+            mysql_free_result(result);
+        }
+        
+        mysql_close(conn);
+        return mqtt_conf;
+    }
+#endif 
+   
+    MQTTConfig fetchMQTTConfig() {
+        MQTTConfig mqtt_conf;
+        MYSQL* conn = nullptr;
+        
+        conn = mysql_init(nullptr);
+        if (!conn) {
+            err_printf("mysql_init() failed\n");
+            return mqtt_conf;
+        }
+        
+        if (!mysql_real_connect(conn, config.host.c_str(), config.user.c_str(), 
+                                config.password.c_str(), config.db.c_str(), 
+                                config.port, config.socket.c_str(), 0)) {
+            err_printf("mysql_real_connect() failed: %s\n", mysql_error(conn));
+            mysql_close(conn);
+            return mqtt_conf;
+        }
+        
+        // Updated query to include AWS columns
+        std::string query = "SELECT enable, broker, port, client_id, login, username, password, "
+                            "tls, qos, topic, msg_type, connection, broker_type, aws_endpoint, "
+                            "aws_region, aws_thing_name, aws_client_cert, aws_private_key, aws_ca_cert "
+                            "FROM mqtt_pub_conf LIMIT 1;";
+        if (mysql_query(conn, query.c_str())) {
+            err_printf("fetchMQTTConfig query failed: %s\n", mysql_error(conn));
+            mysql_close(conn);
+            return mqtt_conf;
+        }
+        
+        MYSQL_RES* result = mysql_store_result(conn);
+        if (result) {
+            MYSQL_ROW row = mysql_fetch_row(result);
+            if (row) {
+                mqtt_conf.enable = row[0] ? atoi(row[0]) : 0;
+                mqtt_conf.broker = row[1] ? row[1] : "localhost";
+                mqtt_conf.port = row[2] ? atoi(row[2]) : 1883;
+                mqtt_conf.client_id = row[3] ? row[3] : "rlhrelay";
+                mqtt_conf.login = row[4] ? atoi(row[4]) : 0;
+                mqtt_conf.username = row[5] ? row[5] : "";
+                mqtt_conf.password = row[6] ? row[6] : "";
+                mqtt_conf.tls = row[7] ? atoi(row[7]) : 0;
+                mqtt_conf.qos = row[8] ? atoi(row[8]) : 1;
+                mqtt_conf.topic = row[9] ? row[9] : "mqtt_topic";
+                mqtt_conf.msg_type = row[10] ? atoi(row[10]) : 0;
+                mqtt_conf.connection = row[11] ? atoi(row[11]) : 0;
+                // AWS fields
+                mqtt_conf.broker_type = row[12] ? row[12] : "general";
+                mqtt_conf.aws_endpoint = row[13] ? row[13] : "";
+                mqtt_conf.aws_region = row[14] ? row[14] : "";
+                mqtt_conf.aws_thing_name = row[15] ? row[15] : "";
+                mqtt_conf.aws_client_cert = row[16] ? row[16] : "";
+                mqtt_conf.aws_private_key = row[17] ? row[17] : "";
+                mqtt_conf.aws_ca_cert = row[18] ? row[18] : "";
             }
             mysql_free_result(result);
         }
@@ -1016,6 +1125,336 @@ const long HEARTBEAT_INTERVAL_US = 10000000;        /**< 10 seconds between hear
  *  Main Function
  * ============================================================ */
 
+/**
+ * @brief Main entry point for MQTT Publisher service
+ * @return 0 on success, non-zero on failure
+ * 
+ * The MQTT Publisher service provides:
+ * 
+ * 1. Configuration Management:
+ *    - Reads MQTT broker settings from database
+ *    - Reads input channel configuration (invert, pair)
+ *    - Reads allowed destination IPs
+ *    - Automatically reloads configuration every 10 seconds
+ * 
+ * 2. GPIO Monitoring:
+ *    - Reads 8 digital input channels at 5ms intervals
+ *    - Applies inversion settings per channel
+ *    - Detects state changes for immediate publishing
+ * 
+ * 3. MQTT Publishing:
+ *    - Supports TCP and TLS connections
+ *    - Supports username/password authentication
+ *    - AWS IoT Core support with certificate-based authentication
+ *    - Configurable QoS levels (0, 1, 2)
+ *    - Automatic reconnection on connection loss
+ *    - Message formats: JSON (fixed)
+ * 
+ * 4. Publishing Triggers (priority order):
+ *    - Immediate: State change detected (instant publish)
+ *    - Rate: Every 1.5 seconds (regular updates)
+ *    - Heartbeat: Every 10 seconds (keep-alive)
+ * 
+ * 5. Database Integration:
+ *    - Sets MQTT bitmask (bits 7-0 all 1's) on connect
+ *    - Clears MQTT bitmask (bits 7-0 all 0's) on disconnect
+ * 
+ * Bitmask Meaning:
+ * - MQTT bitmask bits 7-0 = 0xFF: Publisher is connected to broker
+ * - MQTT bitmask bits 7-0 = 0x00: Publisher is disconnected from broker
+ * 
+ * @note Runs indefinitely until terminated by signal
+ * @note Requires proper GPIO sysfs interface setup
+ * @note Requires MySQL database access
+ * @note Requires MQTT broker network access
+ */
+int main() {
+    try {
+        DatabaseManager db_manager;
+        
+        MQTTConfig mqtt_conf = db_manager.fetchMQTTConfig();
+        
+        if (mqtt_conf.enable != 1) {
+            dbg_printf("MQTT client is disabled in configuration.\n");
+            return 0;
+        }
+        
+        std::vector<std::string> allowed_ips = db_manager.fetchAllowedIPs();
+        InputConfig input_conf = db_manager.fetchInputConfig();
+        
+        dbg_printf("MQTT Configuration: broker_type=%s, broker=%s, port=%d, topic=%s, qos=%d, tls=%d\n",
+                   mqtt_conf.broker_type.c_str(), mqtt_conf.broker.c_str(), 
+                   mqtt_conf.port, mqtt_conf.topic.c_str(), 
+                   mqtt_conf.qos, mqtt_conf.tls);
+        
+        if (mqtt_conf.broker_type == "aws") {
+            dbg_printf("  AWS Endpoint: %s\n", mqtt_conf.aws_endpoint.c_str());
+            dbg_printf("  AWS Region: %s\n", mqtt_conf.aws_region.c_str());
+            dbg_printf("  Thing Name: %s\n", mqtt_conf.aws_thing_name.c_str());
+        }
+        
+        dbg_printf("Allowed IPs count: %zu\n", allowed_ips.size());
+        
+        // Initialize database connection for bitmask updates
+        MYSQL* bitmask_conn = mysql_init(nullptr);
+        if (!bitmask_conn) {
+            err_printf("mysql_init() for bitmask connection failed\n");
+            return 1;
+        }
+        
+        if (!mysql_real_connect(bitmask_conn, "localhost", "root", "rlh@admin", 
+                                "smart_db", 3306, nullptr, 0)) {
+            err_printf("mysql_real_connect() for bitmask connection failed: %s\n", 
+                       mysql_error(bitmask_conn));
+            mysql_close(bitmask_conn);
+            return 1;
+        }
+        
+        // Setup MQTT connection options
+        mqtt::connect_options connOpts;
+        connOpts.set_keep_alive_interval(60);
+        connOpts.set_clean_session(true);
+        connOpts.set_automatic_reconnect(true);
+        
+        if (mqtt_conf.login == 1) {
+            if (!mqtt_conf.username.empty() && !mqtt_conf.password.empty()) {
+                connOpts.set_user_name(mqtt_conf.username);
+                connOpts.set_password(mqtt_conf.password);
+                dbg_printf("Using authentication: %s\n", mqtt_conf.username.c_str());
+            } else {
+                err_printf("[WARNING] Login enabled but no username/password provided!\n");
+            }
+        }
+        
+        // Determine if TLS is required (explicitly set or AWS)
+        bool useTLS = (mqtt_conf.tls == 1) || (mqtt_conf.broker_type == "aws");
+        
+        // Override client ID for AWS with thing name
+        if (mqtt_conf.broker_type == "aws" && !mqtt_conf.aws_thing_name.empty()) {
+            mqtt_conf.client_id = mqtt_conf.aws_thing_name;
+            dbg_printf("Using AWS Thing Name as client ID: %s\n", mqtt_conf.client_id.c_str());
+        }
+        
+        std::string serverURI;
+        
+        if (useTLS) {
+            mqtt::ssl_options ssl_opts;
+            ssl_opts.set_verify(true);
+
+            if (mqtt_conf.broker_type == "aws") {
+                // ----- AWS IoT Core: certificate-based authentication -----
+                // Use fixed paths if not overridden
+                std::string aws_cert_path = mqtt_conf.aws_client_cert.empty() 
+                                            ? AWS_CLIENT_CERT 
+                                            : mqtt_conf.aws_client_cert;
+                std::string aws_key_path  = mqtt_conf.aws_private_key.empty() 
+                                            ? AWS_PRIVATE_KEY 
+                                            : mqtt_conf.aws_private_key;
+                std::string aws_ca_path   = mqtt_conf.aws_ca_cert.empty() 
+                                            ? AWS_ROOT_CA 
+                                            : mqtt_conf.aws_ca_cert;
+
+                if (!file_exists(aws_cert_path)) {
+                    err_printf("AWS client certificate not found: %s\n", aws_cert_path.c_str());
+                    mysql_close(bitmask_conn);
+                    return 1;
+                }
+                if (!file_exists(aws_key_path)) {
+                    err_printf("AWS private key not found: %s\n", aws_key_path.c_str());
+                    mysql_close(bitmask_conn);
+                    return 1;
+                }
+
+                ssl_opts.set_key_store(aws_cert_path);
+                ssl_opts.set_private_key(aws_key_path);
+
+                // Optional CA – if present, use it; otherwise rely on system CAs
+                if (file_exists(aws_ca_path)) {
+                    ssl_opts.set_trust_store(aws_ca_path);
+                    dbg_printf("Using AWS CA certificate: %s\n", aws_ca_path.c_str());
+                } else {
+                    dbg_printf("No AWS CA provided; using system default CA bundle.\n");
+                    // Paho will use the default system CA if trust_store is not set
+                }
+
+                serverURI = "ssl://" + mqtt_conf.aws_endpoint + ":8883";
+                dbg_printf("AWS endpoint: %s\n", mqtt_conf.aws_endpoint.c_str());
+            } else {
+                // ----- General MQTT with TLS -----
+                if (file_exists(MQTT_TLS_CA)) {
+                    ssl_opts.set_trust_store(MQTT_TLS_CA);
+                    dbg_printf("Using general CA certificate: %s\n", MQTT_TLS_CA);
+                } else {
+                    err_printf("TLS enabled but CA file '%s' not found!\n", MQTT_TLS_CA);
+                    mysql_close(bitmask_conn);
+                    return 1;
+                }
+                serverURI = "ssl://" + mqtt_conf.broker + ":" + std::to_string(mqtt_conf.port);
+            }
+
+            connOpts.set_ssl(ssl_opts);
+            dbg_printf("TLS enabled\n");
+        } else {
+            // Plain TCP
+            serverURI = "tcp://" + mqtt_conf.broker + ":" + std::to_string(mqtt_conf.port);
+        }
+        
+        dbg_printf("Server URI: %s\n", serverURI.c_str());
+        
+        // Create MQTT client and set callbacks
+        mqtt::async_client client_with_uri(serverURI, mqtt_conf.client_id);
+        MQTTCallback cb(bitmask_conn);
+        client_with_uri.set_callback(cb);
+        
+        dbg_printf("Attempting to connect to broker at %s\n", serverURI.c_str());
+        
+        // Connect with retry loop
+        bool connected = false;
+        while (!connected) {
+            try {
+                mqtt::token_ptr tok = client_with_uri.connect(connOpts);
+                tok->wait();
+                connected = true;
+                dbg_printf("Connected to the broker successfully.\n");
+            } catch (const mqtt::exception& e) {
+                err_printf("Connection failed: %s\n", e.what());
+                dbg_printf("Retrying connection in 5 seconds...\n");
+                std::this_thread::sleep_for(std::chrono::seconds(5));
+            }
+        }
+        
+        client_with_uri.start_consuming();
+        
+        // Initialize timing variables
+        struct timeval last_state_check = {0, 0};
+        struct timeval last_publish = {0, 0};
+        struct timeval last_heartbeat = {0, 0};
+        struct timeval now;
+        
+        uint32_t current_status = 0;
+        uint32_t last_published_status = get_input_status(input_conf);
+        int message_count = 0;
+        bool state_changed = false;
+        
+        gettimeofday(&last_state_check, NULL);
+        gettimeofday(&last_publish, NULL);
+        gettimeofday(&last_heartbeat, NULL);
+        
+        dbg_printf("Starting main publish loop with time-based approach...\n");
+        dbg_printf("  - Input check interval: %ld us (%ld ms)\n", 
+                   INPUT_STATE_CHECK_INTERVAL_US, INPUT_STATE_CHECK_INTERVAL_US/1000);
+        dbg_printf("  - Rate publish interval: %ld us (%.1f seconds)\n", 
+                   PUBLISH_INTERVAL_US, PUBLISH_INTERVAL_US/1000000.0);
+        dbg_printf("  - Heartbeat interval: %ld us (%ld seconds)\n", 
+                   HEARTBEAT_INTERVAL_US, HEARTBEAT_INTERVAL_US/1000000);
+        
+        // Start configuration reload thread
+        std::atomic<bool> reload_thread_running{true};
+        std::thread reload_thread(configReloadThread, std::ref(input_conf), 
+                                  std::ref(allowed_ips), std::ref(reload_thread_running), 
+                                  std::ref(db_manager));
+        
+        // Main processing loop
+        while (true) {
+            gettimeofday(&now, NULL);
+            
+            // Calculate elapsed times in microseconds
+            long state_check_elapsed = (now.tv_sec - last_state_check.tv_sec) * 1000000L + 
+                                        (now.tv_usec - last_state_check.tv_usec);
+            long publish_elapsed = (now.tv_sec - last_publish.tv_sec) * 1000000L + 
+                                   (now.tv_usec - last_publish.tv_usec);
+            long heartbeat_elapsed = (now.tv_sec - last_heartbeat.tv_sec) * 1000000L + 
+                                     (now.tv_usec - last_heartbeat.tv_usec);
+            
+            // Task 1: Check GPIO states every 5ms
+            if (state_check_elapsed >= INPUT_STATE_CHECK_INTERVAL_US) {
+                current_status = get_input_status(input_conf);
+                last_state_check = now;
+                
+                if (current_status != last_published_status) {
+                    state_changed = true;
+                    dbg_printf("GPIO changed: 0x%s -> 0x%s\n", 
+                               bits_to_string(last_published_status).c_str(), 
+                               bits_to_string(current_status).c_str());
+                } else {
+                    state_changed = false;
+                }
+            }
+            
+            // Task 2: Determine if publishing is needed
+            bool should_publish = false;
+            const char* publish_reason = "";
+            
+            // Priority 1: Publish immediately on state change
+            if (state_changed) {
+                should_publish = true;
+                publish_reason = "state change";
+                last_publish = now;      // Reset rate timer
+                last_heartbeat = now;    // Reset heartbeat timer
+                dbg_printf("State change detected - sending immediate message\n");
+            }
+            // Priority 2: Publish at configured rate (1.5 seconds)
+            else if (publish_elapsed >= PUBLISH_INTERVAL_US) {
+                should_publish = true;
+                publish_reason = "rate";
+                last_publish = now;
+                dbg_printf("Rate publish (every %.1f seconds)\n", PUBLISH_INTERVAL_US / 1000000.0);
+            }
+            // Priority 3: Heartbeat every 10 seconds
+            else if (heartbeat_elapsed >= HEARTBEAT_INTERVAL_US) {
+                should_publish = true;
+                publish_reason = "heartbeat";
+                last_heartbeat = now;
+                dbg_printf("Heartbeat publish (every %ld seconds)\n", HEARTBEAT_INTERVAL_US / 1000000);
+            }
+            
+            // Perform publishing if needed
+            if (should_publish) {
+                std::string message = generate_mqtt_message(input_conf, current_status);
+                
+                dbg_printf("Publishing message (reason=%s): %s\n", publish_reason, message.c_str());
+                
+                try {
+                    mqtt::message_ptr pubmsg = mqtt::make_message(mqtt_conf.topic, message, 
+                                                                   mqtt_conf.qos, false);
+                    client_with_uri.publish(pubmsg);
+                    dbg_printf("Published #%d: status=0x%s, reason=%s\n", 
+                               message_count, 
+                               bits_to_string(current_status).c_str(), 
+                               publish_reason);
+                    
+                    last_published_status = current_status;
+                    message_count++;
+                    state_changed = false;  // Clear the flag after publishing
+                    
+                } catch (const mqtt::exception& e) {
+                    err_printf("Failed to publish message: %s\n", e.what());
+                }
+            }
+            
+            // Sleep for 1ms to prevent CPU spinning
+            usleep(1000);
+        }
+        
+        // Cleanup (unreachable in infinite loop, but included for completeness)
+        reload_thread_running = false;
+        if (reload_thread.joinable()) {
+            reload_thread.join();
+        }
+        
+        mysql_close(bitmask_conn);
+        client_with_uri.disconnect()->wait();
+        client_with_uri.stop_consuming();
+        
+    } catch (const std::exception& e) {
+        err_printf("Fatal error: %s\n", e.what());
+        return 1;
+    }
+    
+    return 0;
+}
+
+#if 0
 /**
  * @brief Main entry point for MQTT Publisher service
  * @return 0 on success, non-zero on failure
@@ -1286,3 +1725,6 @@ int main() {
     
     return 0;
 }
+#endif
+
+

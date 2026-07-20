@@ -171,6 +171,8 @@ do_install (){
         
         # PHP session directory
         install -d -m 0700 ${D}/var/lib/php/sessions
+        
+        install -d -m 0755 ${D}/etc/ssl/mqtt/certs/aws
 }
 
             
@@ -200,6 +202,7 @@ FILES:${PN} += " \
              /usr/local/update/tmp_chunks \
              /var/lib/php/sessions \
              /etc/ssl/opcua/certs/tool/* \
+             /etc/ssl/mqtt/certs/aws \
              "              
 
 RDEPENDS:${PN} = " "
@@ -236,4 +239,15 @@ pkg_postinst_ontarget:${PN}() {
     mkdir -p /var/lib/php/sessions
     chown www-data:www-data /var/lib/php/sessions
     chmod 0700 /var/lib/php/sessions
+    
+    # ----- NEW: Set permissions for AWS certificates directory -----
+    # Create directory if it doesn't exist
+    mkdir -p /etc/ssl/mqtt/certs/aws
+    # Set ownership to www-data:www-data
+    chown -R www-data:www-data /etc/ssl/mqtt/certs/aws
+    # Set permissions: 775 (rwxrwxr-x) so www-data and group can read/write
+    chmod 775 /etc/ssl/mqtt/certs/aws
+    # Also ensure parent directories have proper permissions for traversal
+    chmod 755 /etc/ssl/mqtt
+    chmod 755 /etc/ssl/mqtt/certs
 }

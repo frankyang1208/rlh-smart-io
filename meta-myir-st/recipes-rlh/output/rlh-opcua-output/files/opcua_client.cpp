@@ -39,7 +39,7 @@
 /* ============================================================
  *  Debug Macros
  * ============================================================ */
-#define DEBUG  // Uncomment to enable debug output
+// #define DEBUG  // Uncomment to enable debug output
 #ifdef DEBUG
 #define dbg_printf(fmt, args...) printf(fmt, ##args)
 #define dbg_perror(msg) (perror(msg))

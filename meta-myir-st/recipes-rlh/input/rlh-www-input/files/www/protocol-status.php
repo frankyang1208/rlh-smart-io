@@ -473,7 +473,7 @@ if (!$opcua_stats) {
         <!-- TCP/TLS Tunnel Section -->
         <div class="protocol-section">
             <div class="protocol-header tcp-header">
-                <div class="protocol-icon">🔌</div>
+                <i class="fa fa-fw fa-network-wired"></i>
                 <div class="protocol-title">TCP/TLS Tunnel Connections</div>
                 <div class="protocol-stats">
                     <div class="protocol-stat">
@@ -562,7 +562,7 @@ if (!$opcua_stats) {
         <!-- OPC UA Client Connections Section -->
         <div class="protocol-section">
             <div class="protocol-header" style="border-bottom-color: var(--industrial-opcua);">
-                <div class="protocol-icon">🔷</div>
+                <i class="fa fa-fw fa-industry"></i>
                 <div class="protocol-title">OPC UA Clients</div>
                 <div class="protocol-stats">
                     <div class="protocol-stat"><span>📊 Total:</span><span class="protocol-stat-value" id="opcuaTotal"><?php echo $opcua_stats['total']; ?></span></div>

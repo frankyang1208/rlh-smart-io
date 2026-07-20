@@ -146,7 +146,7 @@ CREATE TABLE `cle_conditions` (
   PRIMARY KEY (`id`),
   KEY `idx_rule_id` (`rule_id`),
   KEY `idx_protocol_field` (`protocol`,`field_path`(100))
-) ENGINE=MyISAM AUTO_INCREMENT=26 DEFAULT CHARSET=utf8mb4 COMMENT='Conditions for each rule';
+) ENGINE=MyISAM AUTO_INCREMENT=28 DEFAULT CHARSET=utf8mb4 COMMENT='Conditions for each rule';
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -156,8 +156,8 @@ CREATE TABLE `cle_conditions` (
 LOCK TABLES `cle_conditions` WRITE;
 /*!40000 ALTER TABLE `cle_conditions` DISABLE KEYS */;
 INSERT INTO `cle_conditions` VALUES
-(23,21,'mqtt','temperature','>','30','number'),
-(25,22,'rest-api','temperature','<','100','number');
+(26,23,'mqtt','temperature','>','30','number'),
+(27,24,'mqtt','temperature','<','25','number');
 /*!40000 ALTER TABLE `cle_conditions` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -187,37 +187,6 @@ CREATE TABLE `cle_incoming_messages` (
 
 LOCK TABLES `cle_incoming_messages` WRITE;
 /*!40000 ALTER TABLE `cle_incoming_messages` DISABLE KEYS */;
-INSERT INTO `cle_incoming_messages` VALUES
-(727,'opcua','{\"server_uri\":\"opc.tcp://192.168.1.201:4840\",\"node_id\":\"ns=2;s=Channel7\",\"value\":\"false\",\"timestamp\":\"2026-06-30 12:36:00\"}',0,'2026-06-30 19:36:00'),
-(740,'opcua','{\"server_uri\":\"opc.tcp://192.168.1.201:4840\",\"node_id\":\"ns=2;s=Channel2\",\"value\":\"true\",\"timestamp\":\"2026-06-30 12:47:49\"}',0,'2026-06-30 19:47:49'),
-(734,'opcua','{\"server_uri\":\"opc.tcp://192.168.1.201:4840\",\"node_id\":\"ns=2;s=Channel5\",\"value\":\"false\",\"timestamp\":\"2026-06-30 12:43:52\"}',0,'2026-06-30 19:43:52'),
-(741,'opcua','{\"server_uri\":\"opc.tcp://192.168.1.201:4840\",\"node_id\":\"ns=2;s=Channel3\",\"value\":\"false\",\"timestamp\":\"2026-06-30 12:47:49\"}',0,'2026-06-30 19:47:49'),
-(725,'opcua','{\"server_uri\":\"opc.tcp://192.168.1.201:4840\",\"node_id\":\"ns=2;s=Channel5\",\"value\":\"false\",\"timestamp\":\"2026-06-30 12:36:00\"}',0,'2026-06-30 19:36:00'),
-(724,'opcua','{\"server_uri\":\"opc.tcp://192.168.1.201:4840\",\"node_id\":\"ns=2;s=Channel4\",\"value\":\"true\",\"timestamp\":\"2026-06-30 12:36:00\"}',0,'2026-06-30 19:36:00'),
-(718,'opcua','{\"server_uri\":\"opc.tcp://192.168.1.201:4840\",\"node_id\":\"ns=2;s=Channel6\",\"value\":\"false\",\"timestamp\":\"2026-06-30 12:31:16\"}',0,'2026-06-30 19:31:16'),
-(739,'opcua','{\"server_uri\":\"opc.tcp://192.168.1.201:4840\",\"node_id\":\"ns=2;s=Channel1\",\"value\":\"true\",\"timestamp\":\"2026-06-30 12:47:49\"}',0,'2026-06-30 19:47:49'),
-(729,'opcua','{\"server_uri\":\"opc.tcp://192.168.1.201:4840\",\"node_id\":\"ns=2;s=Channel1\",\"value\":\"false\",\"timestamp\":\"2026-06-30 12:36:42\"}',0,'2026-06-30 19:36:42'),
-(738,'opcua','{\"server_uri\":\"opc.tcp://192.168.1.201:4840\",\"node_id\":\"ns=2;s=Channel1\",\"value\":\"true\",\"timestamp\":\"2026-06-30 12:44:12\"}',0,'2026-06-30 19:44:12'),
-(743,'opcua','{\"server_uri\":\"opc.tcp://192.168.1.201:4840\",\"node_id\":\"ns=2;s=Channel5\",\"value\":\"false\",\"timestamp\":\"2026-06-30 12:47:49\"}',0,'2026-06-30 19:47:49'),
-(736,'opcua','{\"server_uri\":\"opc.tcp://192.168.1.201:4840\",\"node_id\":\"ns=2;s=Channel7\",\"value\":\"false\",\"timestamp\":\"2026-06-30 12:43:52\"}',0,'2026-06-30 19:43:52'),
-(744,'opcua','{\"server_uri\":\"opc.tcp://192.168.1.201:4840\",\"node_id\":\"ns=2;s=Channel6\",\"value\":\"false\",\"timestamp\":\"2026-06-30 12:47:49\"}',0,'2026-06-30 19:47:49'),
-(745,'opcua','{\"server_uri\":\"opc.tcp://192.168.1.201:4840\",\"node_id\":\"ns=2;s=Channel7\",\"value\":\"false\",\"timestamp\":\"2026-06-30 12:47:49\"}',0,'2026-06-30 19:47:49'),
-(746,'opcua','{\"server_uri\":\"opc.tcp://192.168.1.201:4840\",\"node_id\":\"ns=2;s=Channel8\",\"value\":\"false\",\"timestamp\":\"2026-06-30 12:47:49\"}',0,'2026-06-30 19:47:49'),
-(733,'opcua','{\"server_uri\":\"opc.tcp://192.168.1.201:4840\",\"node_id\":\"ns=2;s=Channel4\",\"value\":\"true\",\"timestamp\":\"2026-06-30 12:43:52\"}',0,'2026-06-30 19:43:52'),
-(730,'opcua','{\"server_uri\":\"opc.tcp://192.168.1.201:4840\",\"node_id\":\"ns=2;s=Channel1\",\"value\":\"false\",\"timestamp\":\"2026-06-30 12:43:52\"}',0,'2026-06-30 19:43:52'),
-(722,'opcua','{\"server_uri\":\"opc.tcp://192.168.1.201:4840\",\"node_id\":\"ns=2;s=Channel2\",\"value\":\"true\",\"timestamp\":\"2026-06-30 12:36:00\"}',0,'2026-06-30 19:36:00'),
-(723,'opcua','{\"server_uri\":\"opc.tcp://192.168.1.201:4840\",\"node_id\":\"ns=2;s=Channel3\",\"value\":\"false\",\"timestamp\":\"2026-06-30 12:36:00\"}',0,'2026-06-30 19:36:00'),
-(726,'opcua','{\"server_uri\":\"opc.tcp://192.168.1.201:4840\",\"node_id\":\"ns=2;s=Channel6\",\"value\":\"false\",\"timestamp\":\"2026-06-30 12:36:00\"}',0,'2026-06-30 19:36:00'),
-(715,'opcua','{\"server_uri\":\"opc.tcp://192.168.1.201:4840\",\"node_id\":\"ns=2;s=Channel3\",\"value\":\"false\",\"timestamp\":\"2026-06-30 12:31:16\"}',0,'2026-06-30 19:31:16'),
-(728,'opcua','{\"server_uri\":\"opc.tcp://192.168.1.201:4840\",\"node_id\":\"ns=2;s=Channel8\",\"value\":\"false\",\"timestamp\":\"2026-06-30 12:36:00\"}',0,'2026-06-30 19:36:00'),
-(731,'opcua','{\"server_uri\":\"opc.tcp://192.168.1.201:4840\",\"node_id\":\"ns=2;s=Channel2\",\"value\":\"true\",\"timestamp\":\"2026-06-30 12:43:52\"}',0,'2026-06-30 19:43:52'),
-(735,'opcua','{\"server_uri\":\"opc.tcp://192.168.1.201:4840\",\"node_id\":\"ns=2;s=Channel6\",\"value\":\"false\",\"timestamp\":\"2026-06-30 12:43:52\"}',0,'2026-06-30 19:43:52'),
-(737,'opcua','{\"server_uri\":\"opc.tcp://192.168.1.201:4840\",\"node_id\":\"ns=2;s=Channel8\",\"value\":\"false\",\"timestamp\":\"2026-06-30 12:43:52\"}',0,'2026-06-30 19:43:52'),
-(716,'opcua','{\"server_uri\":\"opc.tcp://192.168.1.201:4840\",\"node_id\":\"ns=2;s=Channel4\",\"value\":\"true\",\"timestamp\":\"2026-06-30 12:31:16\"}',0,'2026-06-30 19:31:16'),
-(719,'opcua','{\"server_uri\":\"opc.tcp://192.168.1.201:4840\",\"node_id\":\"ns=2;s=Channel7\",\"value\":\"false\",\"timestamp\":\"2026-06-30 12:31:16\"}',0,'2026-06-30 19:31:16'),
-(721,'opcua','{\"server_uri\":\"opc.tcp://192.168.1.201:4840\",\"node_id\":\"ns=2;s=Channel1\",\"value\":\"true\",\"timestamp\":\"2026-06-30 12:36:00\"}',0,'2026-06-30 19:36:00'),
-(732,'opcua','{\"server_uri\":\"opc.tcp://192.168.1.201:4840\",\"node_id\":\"ns=2;s=Channel3\",\"value\":\"false\",\"timestamp\":\"2026-06-30 12:43:52\"}',0,'2026-06-30 19:43:52'),
-(742,'opcua','{\"server_uri\":\"opc.tcp://192.168.1.201:4840\",\"node_id\":\"ns=2;s=Channel4\",\"value\":\"true\",\"timestamp\":\"2026-06-30 12:47:49\"}',0,'2026-06-30 19:47:49');
 /*!40000 ALTER TABLE `cle_incoming_messages` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -244,7 +213,7 @@ CREATE TABLE `cle_rules` (
   KEY `idx_enabled` (`is_enabled`),
   KEY `idx_priority` (`priority`),
   KEY `idx_protocol` (`source_protocol`)
-) ENGINE=MyISAM AUTO_INCREMENT=23 DEFAULT CHARSET=utf8mb4 COMMENT='CLE Rules';
+) ENGINE=MyISAM AUTO_INCREMENT=25 DEFAULT CHARSET=utf8mb4 COMMENT='CLE Rules';
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -254,8 +223,8 @@ CREATE TABLE `cle_rules` (
 LOCK TABLES `cle_rules` WRITE;
 /*!40000 ALTER TABLE `cle_rules` DISABLE KEYS */;
 INSERT INTO `cle_rules` VALUES
-(21,1,'mqtt','AND','set_on','1',1,1,5,NULL),
-(22,1,'rest-api','AND','toggle','0',1,1,0,'2026-06-10 17:37:08');
+(23,1,'mqtt','AND','set_on','1',1,1,5,NULL),
+(24,1,'mqtt','AND','set_off','1',2,1,5,NULL);
 /*!40000 ALTER TABLE `cle_rules` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -309,7 +278,7 @@ CREATE TABLE `connection_status` (
 LOCK TABLES `connection_status` WRITE;
 /*!40000 ALTER TABLE `connection_status` DISABLE KEYS */;
 INSERT INTO `connection_status` VALUES
-(1,0,0,0,155,255,'2026-06-30 18:35:18');
+(1,0,0,0,155,0,'2022-04-28 18:05:31');
 /*!40000 ALTER TABLE `connection_status` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -372,7 +341,7 @@ CREATE TABLE `dds_config` (
 LOCK TABLES `dds_config` WRITE;
 /*!40000 ALTER TABLE `dds_config` DISABLE KEYS */;
 INSERT INTO `dds_config` VALUES
-(1,0,42,'device/relay/1/state','int','RELIABLE','TRANSIENT_LOCAL',100,'Publisher1','Subscriber456','1237',1,'RTPS_UDP',0);
+(1,1,42,'device/relay/1/state','int','RELIABLE','TRANSIENT_LOCAL',100,'Publisher1','Subscriber456','1237',1,'RTPS_UDP',0);
 /*!40000 ALTER TABLE `dds_config` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -555,7 +524,7 @@ CREATE TABLE `email_content` (
   `email_subject` varchar(160) DEFAULT NULL,
   `body` varchar(900) DEFAULT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=MyISAM AUTO_INCREMENT=143 DEFAULT CHARSET=utf8mb3;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb3;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -564,37 +533,6 @@ CREATE TABLE `email_content` (
 
 LOCK TABLES `email_content` WRITE;
 /*!40000 ALTER TABLE `email_content` DISABLE KEYS */;
-INSERT INTO `email_content` VALUES
-(118,NULL,'2026-05-19 18:49:59','Output Connection Issue Detected','Output connection issues detected on the following channels:\n\nCH1, 2\nPlease check the network connection for these channels.\n\nRLH Industries Smart Relay Device'),
-(119,NULL,'2026-05-19 18:54:25','Output Connection Issue Detected','Output connection issues detected on the following channels:\n\nCH1, 2\nPlease check the network connection for these channels.\n\nRLH Industries Smart Relay Device'),
-(115,NULL,'2026-05-19 18:29:56','Output Connection Issue Detected','Output connection issues detected on the following channels:\n\nCH1\nPlease check the network connection for these channels.\n\nRLH Industries Smart Relay Device'),
-(142,NULL,'2026-05-19 20:44:58','Output Connection Issue Detected','Output connection issues detected on the following channels:\n\nCH1\nPlease check the network connection for these channels.\n\nRLH Industries Smart Relay Device'),
-(113,NULL,'2026-05-19 18:26:59','All Output Connections Restored','All output connections have been restored.\n\nRLH Industries Smart Relay Device'),
-(114,NULL,'2026-05-19 18:29:44','Output Connection Issue Detected','Output connection issues detected on the following channels:\n\nCH1\nPlease check the network connection for these channels.\n\nRLH Industries Smart Relay Device'),
-(141,NULL,'2026-05-19 20:43:57','All Output Connections Restored','All output connections have been restored.\n\nRLH Industries Smart Relay Device'),
-(134,NULL,'2026-05-19 20:21:05','Output Connection Issue Detected','Output connection issues detected on the following channels:\n\nCH1, 2\nPlease check the network connection for these channels.\n\nRLH Industries Smart Relay Device'),
-(140,NULL,'2026-05-19 20:41:58','Output Connection Issue Detected','Output connection issues detected on the following channels:\n\nCH1\nPlease check the network connection for these channels.\n\nRLH Industries Smart Relay Device'),
-(133,NULL,'2026-05-19 20:19:37','Output Connection Issue Detected','Output connection issues detected on the following channels:\n\nCH1\nPlease check the network connection for these channels.\n\nRLH Industries Smart Relay Device'),
-(121,NULL,'2026-05-19 18:55:57','Output Connection Issue Detected','Output connection issues detected on the following channels:\n\nCH1, 2\nPlease check the network connection for these channels.\n\nRLH Industries Smart Relay Device'),
-(120,NULL,'2026-05-19 18:55:46','Output Connection Issue Detected','Output connection issues detected on the following channels:\n\nCH2\nPlease check the network connection for these channels.\n\nRLH Industries Smart Relay Device'),
-(123,NULL,'2026-05-19 19:03:39','Output Connection Issue Detected','Output connection issues detected on the following channels:\n\nCH1, 2\nPlease check the network connection for these channels.\n\nRLH Industries Smart Relay Device'),
-(122,NULL,'2026-05-19 19:03:24','Output Connection Issue Detected','Output connection issues detected on the following channels:\n\nCH1, 2\nPlease check the network connection for these channels.\n\nRLH Industries Smart Relay Device'),
-(125,NULL,'2026-05-19 19:08:40','Output Connection Issue Detected','Output connection issues detected on the following channels:\n\nCH1, 2\nPlease check the network connection for these channels.\n\nRLH Industries Smart Relay Device'),
-(124,NULL,'2026-05-19 19:06:40','Output Connection Issue Detected','Output connection issues detected on the following channels:\n\nCH1, 2\nPlease check the network connection for these channels.\n\nRLH Industries Smart Relay Device'),
-(127,NULL,'2026-05-19 19:39:37','Output Connection Issue Detected','Output connection issues detected on the following channels:\n\nCH2\nPlease check the network connection for these channels.\n\nRLH Industries Smart Relay Device'),
-(132,NULL,'2026-05-19 20:19:22','Output Connection Issue Detected','Output connection issues detected on the following channels:\n\nCH1\nPlease check the network connection for these channels.\n\nRLH Industries Smart Relay Device'),
-(126,NULL,'2026-05-19 19:20:37','Output Connection Issue Detected','Output connection issues detected on the following channels:\n\nCH1, 2\nPlease check the network connection for these channels.\n\nRLH Industries Smart Relay Device'),
-(129,NULL,'2026-05-19 20:15:48','Output Connection Issue Detected','Output connection issues detected on the following channels:\n\nCH1, 2\nPlease check the network connection for these channels.\n\nRLH Industries Smart Relay Device'),
-(128,NULL,'2026-05-19 19:40:35','Output Connection Issue Detected','Output connection issues detected on the following channels:\n\nCH1, 2\nPlease check the network connection for these channels.\n\nRLH Industries Smart Relay Device'),
-(131,NULL,'2026-05-19 20:17:33','Output Connection Issue Detected','Output connection issues detected on the following channels:\n\nCH1\nPlease check the network connection for these channels.\n\nRLH Industries Smart Relay Device'),
-(130,NULL,'2026-05-19 20:16:59','Output Connection Issue Detected','Output connection issues detected on the following channels:\n\nCH1\nPlease check the network connection for these channels.\n\nRLH Industries Smart Relay Device'),
-(139,NULL,'2026-05-19 20:40:06','Output Connection Issue Detected','Output connection issues detected on the following channels:\n\nCH1\nPlease check the network connection for these channels.\n\nRLH Industries Smart Relay Device'),
-(138,NULL,'2026-05-19 20:39:51','Output Connection Issue Detected','Output connection issues detected on the following channels:\n\nCH1\nPlease check the network connection for these channels.\n\nRLH Industries Smart Relay Device'),
-(137,NULL,'2026-05-19 20:39:17','Output Connection Issue Detected','Output connection issues detected on the following channels:\n\nCH1\nPlease check the network connection for these channels.\n\nRLH Industries Smart Relay Device'),
-(136,NULL,'2026-05-19 20:38:22','Output Connection Issue Detected','Output connection issues detected on the following channels:\n\nCH1\nPlease check the network connection for these channels.\n\nRLH Industries Smart Relay Device'),
-(135,NULL,'2026-05-19 20:35:48','Output Connection Issue Detected','Output connection issues detected on the following channels:\n\nCH1\nPlease check the network connection for these channels.\n\nRLH Industries Smart Relay Device'),
-(116,NULL,'2026-05-19 18:45:18','Output Connection Issue Detected','Output connection issues detected on the following channels:\n\nCH1\nPlease check the network connection for these channels.\n\nRLH Industries Smart Relay Device'),
-(117,NULL,'2026-05-19 18:45:42','Output Connection Issue Detected','Output connection issues detected on the following channels:\n\nCH1, 2\nPlease check the network connection for these channels.\n\nRLH Industries Smart Relay Device');
 /*!40000 ALTER TABLE `email_content` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -620,45 +558,8 @@ CREATE TABLE `event_log` (
 LOCK TABLES `event_log` WRITE;
 /*!40000 ALTER TABLE `event_log` DISABLE KEYS */;
 INSERT INTO `event_log` VALUES
-(1,'2026-06-30 20:30:52','System: The event log was cleared');
+(1,'2026-07-20 16:32:07','System: The event log was cleared');
 /*!40000 ALTER TABLE `event_log` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
--- Table structure for table `events`
---
-
-DROP TABLE IF EXISTS `events`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8 */;
-CREATE TABLE `events` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `log_text` text NOT NULL,
-  PRIMARY KEY (`id`)
-) ENGINE=MyISAM AUTO_INCREMENT=14 DEFAULT CHARSET=utf8mb3;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `events`
---
-
-LOCK TABLES `events` WRITE;
-/*!40000 ALTER TABLE `events` DISABLE KEYS */;
-INSERT INTO `events` VALUES
-(1,'UPS: On battery power in response to an input power problem'),
-(2,'UPS: Input power restored'),
-(3,'UPS: The load exceeds 100% of rated capacity'),
-(4,'UPS: The load power has been turned off'),
-(5,'UPS: The load power has been restored'),
-(6,'UPS: Turned off for a defined period of time in response to a user selection'),
-(7,'UPS: Battery fault exists'),
-(8,'UPS: Battery fault cleared'),
-(9,'UPS: Started a self-test'),
-(10,'UPS: Self-test complete'),
-(11,'System: Configuration change submitted from web interface'),
-(12,'System: Detected an unauthorized user attempting to access the web interface'),
-(13,'System: User web interface login');
-/*!40000 ALTER TABLE `events` ENABLE KEYS */;
 UNLOCK TABLES;
 
 --
@@ -747,7 +648,7 @@ CREATE TABLE `login_failures` (
 LOCK TABLES `login_failures` WRITE;
 /*!40000 ALTER TABLE `login_failures` DISABLE KEYS */;
 INSERT INTO `login_failures` VALUES
-(1,0,'2026-06-30 12:26:50');
+(1,0,'2026-07-20 08:19:15');
 /*!40000 ALTER TABLE `login_failures` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -813,6 +714,39 @@ LOCK TABLES `modbus_func_conf` WRITE;
 INSERT INTO `modbus_func_conf` VALUES
 (100,1,300,1,300,1,400,1,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL);
 /*!40000 ALTER TABLE `modbus_func_conf` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `modbus_output`
+--
+
+DROP TABLE IF EXISTS `modbus_output`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `modbus_output` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `status` int(11) DEFAULT 0,
+  `control` int(11) DEFAULT 0,
+  PRIMARY KEY (`id`)
+) ENGINE=MyISAM AUTO_INCREMENT=8 DEFAULT CHARSET=utf8mb3;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `modbus_output`
+--
+
+LOCK TABLES `modbus_output` WRITE;
+/*!40000 ALTER TABLE `modbus_output` DISABLE KEYS */;
+INSERT INTO `modbus_output` VALUES
+(0,10,100),
+(1,100,200),
+(2,30,300),
+(3,40,400),
+(4,50,500),
+(5,60,600),
+(6,70,700),
+(7,80,800);
+/*!40000 ALTER TABLE `modbus_output` ENABLE KEYS */;
 UNLOCK TABLES;
 
 --
@@ -903,7 +837,14 @@ CREATE TABLE `mqtt_sub_conf` (
   `qos` tinyint(4) DEFAULT NULL,
   `topic` varchar(100) DEFAULT NULL,
   `msg` tinyint(4) DEFAULT NULL,
-  `connection` tinyint(4) DEFAULT NULL
+  `connection` tinyint(4) DEFAULT NULL,
+  `broker_type` enum('general','aws') DEFAULT 'general',
+  `aws_endpoint` varchar(255) DEFAULT '',
+  `aws_region` varchar(50) DEFAULT '',
+  `aws_thing_name` varchar(100) DEFAULT '',
+  `aws_client_cert` varchar(255) DEFAULT '',
+  `aws_private_key` varchar(255) DEFAULT '',
+  `aws_ca_cert` varchar(255) DEFAULT ''
 ) ENGINE=MyISAM DEFAULT CHARSET=latin1;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -914,7 +855,7 @@ CREATE TABLE `mqtt_sub_conf` (
 LOCK TABLES `mqtt_sub_conf` WRITE;
 /*!40000 ALTER TABLE `mqtt_sub_conf` DISABLE KEYS */;
 INSERT INTO `mqtt_sub_conf` VALUES
-(0,NULL,8883,'subscriber_1',1,NULL,NULL,1,0,'input/status',0,1);
+(0,'192.168.1.209',8883,'subscriber_1',1,'admin','123456',1,0,'input/status',0,1,'general',NULL,NULL,NULL,'/etc/ssl/mqtt/certs/aws/client.crt','/etc/ssl/mqtt/certs/aws/client.key','/etc/ssl/mqtt/certs/aws/root-CA.crt');
 /*!40000 ALTER TABLE `mqtt_sub_conf` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -1101,10 +1042,10 @@ CREATE TABLE `output` (
 LOCK TABLES `output` WRITE;
 /*!40000 ALTER TABLE `output` DISABLE KEYS */;
 INSERT INTO `output` VALUES
-(0,0,0,7,'relay_1_name','intervalId = setInterval(refreshAllStatus, interval);',1,1,'2026-06-30 19:44:12',0,4,'0.0.0.0'),
-(1,0,0,7,'','',0,1,'2026-06-29 21:55:45',1,4,'0.0.0.0'),
+(0,0,0,7,'relay_1_name','intervalId = setInterval(refreshAllStatus, interval);',1,0,'2022-04-28 18:05:31',0,4,'0.0.0.0'),
+(1,0,0,7,'','',0,0,'2022-04-28 18:05:31',1,4,'0.0.0.0'),
 (2,0,0,8,'','',0,0,'2026-06-10 17:27:06',2,1,'0.0.0.0'),
-(3,0,0,7,'','',1,1,'2026-06-30 18:24:59',3,4,'0.0.0.0'),
+(3,0,0,7,'','',1,0,'2022-04-28 18:05:31',3,4,'0.0.0.0'),
 (4,0,0,7,'','',1,0,'2026-06-30 18:35:13',4,4,'0.0.0.0'),
 (5,0,0,8,'','',0,0,'2026-05-26 15:51:03',5,1,'0.0.0.0'),
 (6,0,0,8,'','',0,0,'2026-06-11 19:57:34',6,1,'0.0.0.0'),
@@ -1162,6 +1103,63 @@ LOCK TABLES `overview` WRITE;
 INSERT INTO `overview` VALUES
 (0,0,0,'Input power Fault Exists.','Battery Fault Exists.',0);
 /*!40000 ALTER TABLE `overview` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `pair_i`
+--
+
+DROP TABLE IF EXISTS `pair_i`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `pair_i` (
+  `link` tinyint(4) DEFAULT 0,
+  `type` tinyint(4) DEFAULT NULL,
+  `pairip` varchar(16) NOT NULL,
+  `port` int(11) DEFAULT NULL,
+  `crypto` tinyint(4) DEFAULT NULL,
+  `alarm` tinyint(4) DEFAULT NULL,
+  `connection` tinyint(4) DEFAULT NULL
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb3;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `pair_i`
+--
+
+LOCK TABLES `pair_i` WRITE;
+/*!40000 ALTER TABLE `pair_i` DISABLE KEYS */;
+INSERT INTO `pair_i` VALUES
+(0,0,'192.168.1.203',6402,0,0,0);
+/*!40000 ALTER TABLE `pair_i` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `pair_io`
+--
+
+DROP TABLE IF EXISTS `pair_io`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `pair_io` (
+  `link` tinyint(4) DEFAULT 0,
+  `pairip` varchar(16) NOT NULL,
+  `port` int(11) DEFAULT NULL,
+  `crypto` tinyint(4) DEFAULT NULL,
+  `alarm` tinyint(4) DEFAULT NULL,
+  `connection` tinyint(4) DEFAULT NULL
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb3;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `pair_io`
+--
+
+LOCK TABLES `pair_io` WRITE;
+/*!40000 ALTER TABLE `pair_io` DISABLE KEYS */;
+INSERT INTO `pair_io` VALUES
+(0,'192.168.1.251',6402,0,0,0);
+/*!40000 ALTER TABLE `pair_io` ENABLE KEYS */;
 UNLOCK TABLES;
 
 --
@@ -1526,7 +1524,7 @@ CREATE TABLE `system_alarm_status` (
 LOCK TABLES `system_alarm_status` WRITE;
 /*!40000 ALTER TABLE `system_alarm_status` DISABLE KEYS */;
 INSERT INTO `system_alarm_status` VALUES
-(1,0,'CH1,CH2,CH3,CH4,CH5,CH6,CH7,CH8','2026-05-19 12:44:58','2026-06-30 12:31:50',NULL);
+(1,0,'CH1,CH2,CH3,CH4,CH5,CH6,CH7,CH8','2026-05-19 12:44:58','2026-07-20 08:32:15',NULL);
 /*!40000 ALTER TABLE `system_alarm_status` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -1864,4 +1862,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-06-30 13:31:52
+-- Dump completed on 2026-07-20  9:32:18

@@ -148,7 +148,7 @@ struct DBConfig {
     int port = 3306;
     std::string socket = "/var/lib/mysql/mysql.sock";
 };
-
+#if 0
 struct MQTTConfig {
     int enable = 0;
     std::string broker = "localhost";
@@ -161,6 +161,29 @@ struct MQTTConfig {
     int qos = 1;
     std::string topic = "mqtt_topic";
     int connection = 0;
+};
+#endif
+struct MQTTConfig {
+    int enable = 0;
+    std::string broker = "localhost";
+    int port = 1883;
+    std::string client_id = "mqtt_subscriber";
+    int login = 0;
+    std::string username = "";
+    std::string password = "";
+    int tls = 0;
+    int qos = 1;
+    std::string topic = "mqtt_topic";
+    int connection = 0;
+
+    // ----- NEW: AWS IoT Core fields -----
+    std::string broker_type = "general";       // "general" or "aws"
+    std::string aws_endpoint = "";
+    std::string aws_region = "";
+    std::string aws_thing_name = "";
+    std::string aws_client_cert = "";
+    std::string aws_private_key = "";
+    std::string aws_ca_cert = "";
 };
 
 struct RelayConfig {
@@ -516,6 +539,7 @@ public:
      * @brief Fetch MQTT configuration from database
      * @return MQTTConfig structure with all settings
      */
+#if 0     
     MQTTConfig fetchMQTTConfig() {
         MQTTConfig mqtt_conf;
         MYSQL* conn = connect();
@@ -546,6 +570,51 @@ public:
             mysql_free_result(result);
         }
         
+        mysql_close(conn);
+        return mqtt_conf;
+    }
+#endif    
+    MQTTConfig fetchMQTTConfig() {
+        MQTTConfig mqtt_conf;
+        MYSQL* conn = connect();
+        if (!conn) return mqtt_conf;
+    
+        std::string query = "SELECT enable, broker, port, client_id, login, username, password, "
+                            "tls, qos, topic, connection, broker_type, aws_endpoint, aws_region, "
+                            "aws_thing_name, aws_client_cert, aws_private_key, aws_ca_cert "
+                            "FROM mqtt_sub_conf WHERE enable = 1 LIMIT 1;";
+        if (mysql_query(conn, query.c_str())) {
+            err_printf("fetchMQTTConfig query failed: %s\n", mysql_error(conn));
+            mysql_close(conn);
+            return mqtt_conf;
+        }
+    
+        MYSQL_RES* result = mysql_store_result(conn);
+        if (result) {
+            MYSQL_ROW row = mysql_fetch_row(result);
+            if (row) {
+                mqtt_conf.enable           = row[0] ? atoi(row[0]) : 0;
+                mqtt_conf.broker           = row[1] ? row[1] : "localhost";
+                mqtt_conf.port             = row[2] ? atoi(row[2]) : 1883;
+                mqtt_conf.client_id        = row[3] ? row[3] : "mqtt_subscriber";
+                mqtt_conf.login            = row[4] ? atoi(row[4]) : 0;
+                mqtt_conf.username         = row[5] ? row[5] : "";
+                mqtt_conf.password         = row[6] ? row[6] : "";
+                mqtt_conf.tls              = row[7] ? atoi(row[7]) : 0;
+                mqtt_conf.qos              = row[8] ? atoi(row[8]) : 1;
+                mqtt_conf.topic            = row[9] ? row[9] : "mqtt_topic";
+                mqtt_conf.connection       = row[10] ? atoi(row[10]) : 0;
+                // AWS fields
+                mqtt_conf.broker_type      = row[11] ? row[11] : "general";
+                mqtt_conf.aws_endpoint     = row[12] ? row[12] : "";
+                mqtt_conf.aws_region       = row[13] ? row[13] : "";
+                mqtt_conf.aws_thing_name   = row[14] ? row[14] : "";
+                mqtt_conf.aws_client_cert  = row[15] ? row[15] : "";
+                mqtt_conf.aws_private_key  = row[16] ? row[16] : "";
+                mqtt_conf.aws_ca_cert      = row[17] ? row[17] : "";
+            }
+            mysql_free_result(result);
+        }
         mysql_close(conn);
         return mqtt_conf;
     }
@@ -1501,7 +1570,210 @@ void stalePublisherCheckerLoop(PublisherTracker& tracker, std::atomic<bool>& run
 // ============================================================================
 // MAIN FUNCTION
 // ============================================================================
+int main() {
+    dbg_printf("%s\n", std::string(60, '=').c_str());
+    dbg_printf("MQTT SUBSCRIBER STARTING (C++ Version)\n");
+    dbg_printf("%s\n", std::string(60, '=').c_str());
+    
+    DatabaseManager db_manager;
+    
+    db_manager.clearPublisherStatusTable();
+    db_manager.reloadRelayConfig(g_relayConfig);
+    
+    MQTTConfig config = db_manager.fetchMQTTConfig();
+    if (config.enable != 1) {
+        dbg_printf("MQTT subscriber is disabled in configuration\n");
+        return 0;
+    }
+    
+    dbg_printf("\n📋 CONFIGURATION:\n");
+    dbg_printf("  Broker Type: %s\n", config.broker_type.c_str());
+    if (config.broker_type == "aws") {
+        dbg_printf("  AWS Endpoint: %s\n", config.aws_endpoint.c_str());
+        dbg_printf("  AWS Region: %s\n", config.aws_region.c_str());
+        dbg_printf("  Thing Name: %s\n", config.aws_thing_name.c_str());
+        dbg_printf("  Client Cert: %s\n", config.aws_client_cert.c_str());
+        dbg_printf("  Private Key: %s\n", config.aws_private_key.c_str());
+        dbg_printf("  Root CA: %s\n", config.aws_ca_cert.c_str());
+    } else {
+        dbg_printf("  Broker: %s:%d\n", config.broker.c_str(), config.port);
+        dbg_printf("  Client ID: %s\n", config.client_id.c_str());
+        dbg_printf("  Authentication: %s\n", config.login ? "Enabled" : "Disabled");
+        dbg_printf("  TLS: %s\n", config.tls ? "Enabled" : "Disabled");
+    }
+    dbg_printf("  Topic: %s\n", config.topic.c_str());
+    dbg_printf("  QoS: %d\n", config.qos);
+    
+    dbg_printf("\n📋 RELAY CONFIGURATION:\n");
+    int mqtt_relays = 0;
+    for (int i = 0; i < MAX_RELAYS; i++) {
+        if (g_relayConfig.control[i] == METHOD_MAPPING && 
+            g_relayConfig.mapping_protocol[i] == METHOD_MAPPING_MQTT) {
+            mqtt_relays++;
+            std::string device = g_relayConfig.mapping_device[i].empty() ? 
+                                "any" : g_relayConfig.mapping_device[i];
+            dbg_printf("  Relay %2d: device='%s', input_bit=%d\n", 
+                       i+1, device.c_str(), g_relayConfig.selected_input[i]);
+        }
+    }
+    dbg_printf("  Total MQTT-controlled relays: %d/%d\n", mqtt_relays, MAX_RELAYS);
+    
+    PublisherTracker tracker(db_manager);
+    
+    // ------------------------------------------------------------
+    // Build MQTT connection options
+    // ------------------------------------------------------------
+    mqtt::connect_options connOpts;
+    connOpts.set_keep_alive_interval(60);
+    connOpts.set_clean_session(true);
+    connOpts.set_automatic_reconnect(true);
+    
+    if (config.login == 1 && !config.username.empty()) {
+        connOpts.set_user_name(config.username);
+        connOpts.set_password(config.password);
+        dbg_printf("  Using username: %s\n", config.username.c_str());
+    }
+    
+    // Determine if TLS is required (explicitly set or AWS)
+    bool useTLS = (config.tls == 1) || (config.broker_type == "aws");
+    
+    // Override client ID for AWS with thing name
+    if (config.broker_type == "aws" && !config.aws_thing_name.empty()) {
+        config.client_id = config.aws_thing_name;
+        dbg_printf("  Using AWS Thing Name as client ID: %s\n", config.client_id.c_str());
+    }
+    
+    std::string serverURI;
+    if (useTLS) {
+        // Configure SSL/TLS
+        mqtt::ssl_options ssl_opts;
+        ssl_opts.set_verify(true);
 
+        if (config.broker_type == "aws") {
+            // ----- AWS IoT Core: certificate-based authentication -----
+            // Use fixed paths if not overridden
+            std::string aws_cert_path = config.aws_client_cert.empty() 
+                                        ? "/etc/ssl/mqtt/certs/aws/client.crt" 
+                                        : config.aws_client_cert;
+            std::string aws_key_path  = config.aws_private_key.empty() 
+                                        ? "/etc/ssl/mqtt/certs/aws/client.key" 
+                                        : config.aws_private_key;
+            std::string aws_ca_path   = config.aws_ca_cert.empty() 
+                                        ? "/etc/ssl/mqtt/certs/aws/root-CA.crt" 
+                                        : config.aws_ca_cert;
+
+            if (!file_exists(aws_cert_path)) {
+                err_printf("AWS client certificate not found: %s\n", aws_cert_path.c_str());
+                return 1;
+            }
+            if (!file_exists(aws_key_path)) {
+                err_printf("AWS private key not found: %s\n", aws_key_path.c_str());
+                return 1;
+            }
+
+            ssl_opts.set_key_store(aws_cert_path);
+            ssl_opts.set_private_key(aws_key_path);
+
+            // Optional CA – if present, use it; otherwise rely on system CAs
+            if (file_exists(aws_ca_path)) {
+                ssl_opts.set_trust_store(aws_ca_path);
+                dbg_printf("  Using AWS CA certificate: %s\n", aws_ca_path.c_str());
+            } else {
+                dbg_printf("  No AWS CA provided; using system default CA bundle.\n");
+                // Paho will use the default system CA if trust_store is not set
+            }
+
+            serverURI = "ssl://" + config.aws_endpoint + ":8883";
+            dbg_printf("  AWS endpoint: %s\n", config.aws_endpoint.c_str());
+        } else {
+            // ----- General MQTT with TLS -----
+            const char* MQTT_TLS_CA = "/etc/ssl/mqtt/certs/ca.crt";
+            if (file_exists(MQTT_TLS_CA)) {
+                ssl_opts.set_trust_store(MQTT_TLS_CA);
+                dbg_printf("  Using general CA certificate: %s\n", MQTT_TLS_CA);
+            } else {
+                err_printf("TLS enabled but CA file '%s' not found!\n", MQTT_TLS_CA);
+                return 1;
+            }
+            serverURI = "ssl://" + config.broker + ":" + std::to_string(config.port);
+        }
+
+        connOpts.set_ssl(ssl_opts);
+        dbg_printf("  TLS enabled\n");
+    } else {
+        // Plain TCP
+        serverURI = "tcp://" + config.broker + ":" + std::to_string(config.port);
+    }
+    
+    dbg_printf("  Server URI: %s\n", serverURI.c_str());
+    
+    // Create MQTT client
+    mqtt::async_client client(serverURI, config.client_id);
+    
+    MQTTCallbackHandler cb(client, config, db_manager, tracker);
+    client.set_callback(cb);
+    
+    std::atomic<bool> running(true);
+    std::thread checkerThread(stalePublisherCheckerLoop, std::ref(tracker), std::ref(running));
+    
+    dbg_printf("\n🔌 Connecting to MQTT broker...\n");
+    bool connected = false;
+    int retry_count = 0;
+    const int MAX_RETRIES = 3;
+    
+    while (!connected && retry_count < MAX_RETRIES) {
+        try {
+            mqtt::token_ptr conntok = client.connect(connOpts);
+            conntok->wait();
+            connected = true;
+            dbg_printf("✓ Connected to broker successfully\n");
+        } catch (const mqtt::exception& e) {
+            err_printf("✗ Connection attempt %d/%d failed: %s\n", 
+                       retry_count + 1, MAX_RETRIES, e.what());
+            retry_count++;
+            if (retry_count < MAX_RETRIES) {
+                dbg_printf("  Retrying in 5 seconds...\n");
+                std::this_thread::sleep_for(std::chrono::seconds(5));
+            }
+        }
+    }
+    
+    if (!connected) {
+        err_printf("✗ Failed to connect after %d attempts\n", MAX_RETRIES);
+        running = false;
+        checkerThread.join();
+        return 1;
+    }
+    
+    dbg_printf("\n%s\n", std::string(60, '=').c_str());
+    dbg_printf("MQTT SUBSCRIBER RUNNING\n");
+    dbg_printf("Press Ctrl+C to stop\n");
+    dbg_printf("%s\n", std::string(60, '=').c_str());
+    
+    client.start_consuming();
+    
+    int config_reload_counter = 0;
+    const int CONFIG_RELOAD_INTERVAL_SEC = 10;
+    
+    while (running) {
+        std::this_thread::sleep_for(std::chrono::seconds(1));
+        
+        config_reload_counter++;
+        if (config_reload_counter >= CONFIG_RELOAD_INTERVAL_SEC) {
+            db_manager.reloadRelayConfig(g_relayConfig);
+            config_reload_counter = 0;
+            dbg_printf("🔄 Relay configuration reloaded\n");
+        }
+    }
+    
+    dbg_printf("\nDisconnecting...\n");
+    client.disconnect()->wait();
+    checkerThread.join();
+    
+    dbg_printf("MQTT SUBSCRIBER STOPPED\n");
+    return 0;
+}
+#if 0
 int main() {
     dbg_printf("%s\n", std::string(60, '=').c_str());
     dbg_printf("MQTT SUBSCRIBER STARTING (C++ Version)\n");
@@ -1645,3 +1917,4 @@ int main() {
     dbg_printf("MQTT SUBSCRIBER STOPPED\n");
     return 0;
 }
+#endif
