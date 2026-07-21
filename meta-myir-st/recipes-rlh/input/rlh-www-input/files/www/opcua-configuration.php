@@ -489,7 +489,7 @@ $auth_username = ($auth_type == 'UserName') ? 'selected="selected"' : '';
                                         Encryption algorithm for secure communication
                                     </small>
                                     <?php if($cert_available == 0): ?>
-                                    <div class="security-warning-box mt-2">
+                                    <div class="security-warning-box mt-2" style="max-width: 600px;">
                                         <i class="fas fa-exclamation-triangle"></i> 
                                         <strong>Server certificates not available.</strong> Only "None" policy is available. 
                                         <a href="certificates.php" class="alert-link">Manage the certificates first</a>
@@ -509,7 +509,7 @@ $auth_username = ($auth_type == 'UserName') ? 'selected="selected"' : '';
                                     </select>
                                     <small class="text-muted">Message signing and encryption level</small>
                                     <?php if($cert_available == 0 && ($security_policy != 'None')): ?>
-                                    <div class="security-danger-box mt-2">
+                                    <div class="security-danger-box mt-2" style="max-width: 600px;">
                                         <i class="fas fa-times-circle"></i> 
                                         <strong>Security mode disabled.</strong> Server certificates must be available to use Sign or SignAndEncrypt.
                                     </div>
@@ -555,7 +555,7 @@ $auth_username = ($auth_type == 'UserName') ? 'selected="selected"' : '';
                                             </div>
                                         </div>
                                         <?php if($auth_type == 'UserName' && $security_policy == 'None'): ?>
-                                        <div class="security-danger-box mt-2">
+                                        <div class="security-danger-box mt-2" style="max-width: 600px;">
                                             <i class="fas fa-exclamation-triangle"></i> 
                                             <strong>SECURITY WARNING:</strong> Password will be transmitted in <strong>PLAIN TEXT</strong> 
                                             because no encryption is enabled. This is highly insecure!
@@ -594,13 +594,13 @@ $auth_username = ($auth_type == 'UserName') ? 'selected="selected"' : '';
                                 <div class="col-sm-10">
                                     <!-- Server Certificate Status -->
                                     <?php if($cert_available == 1): ?>
-                                    <div class="security-success-box">
+                                    <div class="security-success-box" style="max-width: 600px;">
                                         <i class="fas fa-check-circle"></i> 
                                         <strong>Server Certificates Available</strong> - All security policies are enabled.
                                         <br>Certificate: <code>server_cert.der</code> | Private Key: <code>server_key.der</code>
                                     </div>
                                     <?php else: ?>
-                                    <div class="security-danger-box">
+                                    <div class="security-danger-box" style="max-width: 600px;">
                                         <i class="fas fa-times-circle"></i> 
                                         <strong>Server Certificates Missing</strong> - Only SecurityPolicy=None available.
                                         <br>Certificate: <code>server_cert.der</code> | Private Key: <code>server_key.der</code>
@@ -615,7 +615,7 @@ $auth_username = ($auth_type == 'UserName') ? 'selected="selected"' : '';
                                     
                                     <!-- Trustlist Status -->
                                     <?php if($trustlist_has_certs == 1): ?>
-                                    <div class="security-info-box mt-2">
+                                    <div class="security-info-box mt-2" style="max-width: 600px;">
                                         <i class="fas fa-users"></i> 
                                         <strong>Trustlist has <?php echo $trustlist_count; ?> client certificate(s)</strong>
                                         <?php if($trustlist_count > 0): ?>
@@ -628,7 +628,7 @@ $auth_username = ($auth_type == 'UserName') ? 'selected="selected"' : '';
                                             }
                                         ?></small>
                                         <?php endif; ?>
-                                        <div class="mt-2">
+                                        <div class="mt-2" style="max-width: 600px;">
                                             <a href="certificates.php" class="btn btn-info btn-sm">
                                                 <i class="fas fa-edit"></i> Manage Trustlist
                                             </a>
@@ -636,7 +636,7 @@ $auth_username = ($auth_type == 'UserName') ? 'selected="selected"' : '';
                                         </div>
                                     </div>
                                     <?php else: ?>
-                                    <div class="security-warning-box mt-2">
+                                    <div class="security-warning-box mt-2" style="max-width: 600px;">
                                         <i class="fas fa-exclamation-triangle"></i> 
                                         <strong>No Client Certificates in Trustlist</strong>
                                         <div class="mt-2">
@@ -648,57 +648,7 @@ $auth_username = ($auth_type == 'UserName') ? 'selected="selected"' : '';
                                     </div>
                                     <?php endif; ?>
                                     
-                                    <!-- Certificate Requirements - Collapsible (Hidden by Default) -->
-                                    <!--
-                                    <div class="mt-3">
-                                        <div class="cert-requirements-toggle" onclick="toggleCertRequirements()" style="cursor: pointer; color: #007bff; text-decoration: none; user-select: none;">
-                                            <i class="fas fa-chevron-right" id="certChevron"></i> 
-                                            <strong>View Certificate Requirements & Guidelines</strong>
-                                        </div>
-                                        <div id="certRequirementsContent" style="display: none; margin-top: 10px;">
-                                            <div class="p-3 bg-light rounded border">
-                                                <div class="row">
-                                                    <div class="col-md-6">
-                                                        <h6><i class="fas fa-server text-primary"></i> Server Certificate Requirements:</h6>
-                                                        <ul class="small" style="padding-left: 20px;">
-                                                            <li><strong>Format:</strong> DER (Binary) format accepted</li>
-                                                            <li><strong>Certificate:</strong> <code>server_cert.der</code> (must be valid X.509)</li>
-                                                            <li><strong>Private Key:</strong> <code>server_key.der</code> (PKCS#8 or PKCS#1)</li>
-                                                            <li><strong>Key Length:</strong> RSA 2048-bit or higher recommended</li>
-                                                        </ul>
-                                                    </div>
-                                                    <div class="col-md-6">
-                                                        <h6><i class="fas fa-users text-info"></i> Trustlist Client Certificates:</h6>
-                                                        <ul class="small" style="padding-left: 20px;">
-                                                            <li><strong>Format:</strong> DER (Binary) format accepted</li>
-                                                            <li><strong>Naming:</strong> <code>client_*.der</code> (e.g., client_device1.der)</li>
-                                                            <li><strong>Max Limit:</strong> <?php echo defined('MAX_CLIENT_CERTS') ? MAX_CLIENT_CERTS : '20'; ?> certificates</li>
-                                                            <li><strong>Location:</strong> <code>/etc/ssl/opcua/trustlist/</code></li>
-                                                        </ul>
-                                                    </div>
-                                                </div>
-                                                <div class="mt-2 p-2 bg-white rounded border">
-                                                    <h6><i class="fas fa-code text-warning"></i> Example OpenSSL Command to Generate Test Server Certificate:</h6>
-                                                    <div class="code-block small" style="background: #1e1e1e; color: #d4d4d4; padding: 8px; border-radius: 4px; font-size: 12px; margin-top: 4px;">
-                                                        <span class="comment"># Generate self-signed certificate for development</span><br>
-                                                        openssl req -x509 -newkey rsa:2048 -keyout server_key.pem -out server_cert.pem \<br>
-                                                        &nbsp;&nbsp;-days 365 -nodes -subj "/CN=urn:opcua:server" \<br>
-                                                        &nbsp;&nbsp;-addext "subjectAltName=IP:192.168.1.100,DNS:gateway.local"<br>
-                                                        <span class="comment"># Convert to DER format</span><br>
-                                                        openssl rsa -in server_key.pem -outform DER -out server_key.der<br>
-                                                        openssl x509 -in server_cert.pem -outform DER -out server_cert.der
-                                                    </div>
-                                                    <small class="text-muted">
-                                                        <i class="fas fa-info-circle"></i> 
-                                                        Replace IP and DNS values with your server's actual address
-                                                    </small>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            -->
+                                   
                             <!-- Certificate Requirements - Collapsible (Hidden by Default) -->
                             <div class="mt-3">
                                 <div class="cert-requirements-toggle" onclick="toggleCertRequirements()" style="cursor: pointer; color: #007bff; text-decoration: none; user-select: none;">

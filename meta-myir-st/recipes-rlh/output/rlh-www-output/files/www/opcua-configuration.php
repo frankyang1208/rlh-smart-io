@@ -98,29 +98,25 @@ if ($var_results && mysqli_num_rows($var_results) > 0) {
 // Fixed paths for client certificates
 $client_cert_path = '/etc/ssl/opcua/certs/client_cert.der';
 $client_key_path  = '/etc/ssl/opcua/certs/client_key.der';
-$server_cert_path = '/etc/ssl/opcua/certs/trustlist/server_cert.der'; // Server certificate for trustlist
 
 $client_cert_available = file_exists($client_cert_path) ? 1 : 0;
 $client_key_available  = file_exists($client_key_path) ? 1 : 0;
-$server_cert_available = file_exists($server_cert_path) ? 1 : 0;
 
 // Overall certificate availability for security (client cert + key + server cert)
-$certs_available = ($client_cert_available && $client_key_available && $server_cert_available) ? 1 : 0;
+$certs_available = ($client_cert_available && $client_key_available) ? 1 : 0;
 
 // For display, we also need to know if certs are missing
 $cert_missing = ($certs_available == 0) ? true : false;
 
 // Check trustlist for server_cert.der
-$trustlist_dir = '/etc/ssl/opcua/trustlist/';
+$trustlist_dir = '/etc/ssl/opcua/certs/trustlist/';
 $trustlist_has_server_cert = 0;
-$trustlist_server_cert_count = 0;
 
 if (is_dir($trustlist_dir) && is_readable($trustlist_dir)) {
     // Check specifically for server_cert.der in trustlist
     $server_cert_in_trustlist = $trustlist_dir . 'server_cert.der';
     if (file_exists($server_cert_in_trustlist) && is_file($server_cert_in_trustlist)) {
         $trustlist_has_server_cert = 1;
-        $trustlist_server_cert_count = 1;
     }
 }
 
@@ -409,7 +405,7 @@ $auth_username = ($client_auth_type == 'UserName') ? 'selected="selected"' : '';
                                     Encryption algorithm for secure communication. Must match server configuration.
                                 </small>
                                 <?php if($certs_available == 0): ?>
-                                <div class="security-warning-box mt-2">
+                                <div class="security-warning-box mt-2" style="max-width: 600px;">
                                     <i class="fas fa-exclamation-triangle"></i> 
                                     <strong>Client certificates not available.</strong> Only "None" policy is available. 
                                     <a href="certificates.php" class="alert-link">Manage certificates</a>
@@ -422,13 +418,13 @@ $auth_username = ($client_auth_type == 'UserName') ? 'selected="selected"' : '';
                             <label for="client_security_mode" class="col-sm-2 col-form-label">Security Mode:</label>
                             <div class="col-sm-10">
                                 <select class="form-control default_select" id="client_security_mode" name="client_security_mode">
-                                    <option value="None" <?php echo $mode_none; ?>>None <span class="security-badge badge-none">No security</span></option>
+                                    <option value="None" <?php echo $mode_none; ?>>None (No security)</option>
                                     <option value="Sign" <?php echo $mode_sign; ?> <?php echo ($certs_available == 0 || $client_security == 'None') ? 'disabled' : ''; ?>>Sign <span class="security-badge badge-sign">Message signing only</span></option>
                                     <option value="SignAndEncrypt" <?php echo $mode_sign_encrypt; ?> <?php echo ($certs_available == 0 || $client_security == 'None') ? 'disabled' : ''; ?>>Sign and Encrypt <span class="security-badge badge-encrypt">Full encryption</span></option>
                                 </select>
                                 <small class="text-muted">Message signing and encryption level</small>
                                 <?php if($certs_available == 0 && $client_security != 'None'): ?>
-                                <div class="security-danger-box mt-2">
+                                <div class="security-danger-box mt-2" >
                                     <i class="fas fa-times-circle"></i> 
                                     <strong>Security mode disabled.</strong> Client certificates are required to use Sign or SignAndEncrypt.
                                 </div>
@@ -440,20 +436,19 @@ $auth_username = ($client_auth_type == 'UserName') ? 'selected="selected"' : '';
                         <div class="form-group row mt-3">
                             <label class="col-sm-2 col-form-label"><strong> Certificate Status</strong></label>
                             <div class="col-sm-10">
-                                <div class="security-section-header">
+                                <div class="security-section-header" style="max-width: 600px;">
                                     <i class="fas fa-info-circle"></i> 
                                     <small>For security policies other than "None", the client must present its own certificate and private key, and trust the server via its certificate.</small>
                                 </div>
                                 
                                 <!-- Client Certificate Status -->
                                 <?php if($certs_available == 1): ?>
-                                <div class="security-success-box">
+                                <div class="security-success-box" style="max-width: 600px;">
                                     <i class="fas fa-check-circle"></i> 
                                     <strong>All client certificates are available.</strong> Security policies are enabled.
                                     <div class="mt-2">
                                         <span class="cert-status-badge cert-available">✅ Client Certificate: <?php echo basename($client_cert_path); ?></span>
                                         <span class="cert-status-badge cert-available">✅ Private Key: <?php echo basename($client_key_path); ?></span>
-                                        <span class="cert-status-badge cert-available">✅ Server Certificate (Trust): <?php echo basename($server_cert_path); ?></span>
                                     </div>
                                     <div class="mt-2">
                                         <a href="certificates.php" class="btn btn-outline-primary btn-sm">
@@ -462,13 +457,12 @@ $auth_username = ($client_auth_type == 'UserName') ? 'selected="selected"' : '';
                                     </div>
                                 </div>
                                 <?php else: ?>
-                                <div class="security-warning-box">
+                                <div class="security-warning-box" style="max-width: 600px;">
                                     <i class="fas fa-exclamation-triangle"></i> 
                                     <strong>Certificates missing</strong> – Only SecurityPolicy=None is available.
                                     <ul class="mt-2 mb-0" style="padding-left:20px;">
                                         <li><strong>Client certificate:</strong> <?php echo $client_cert_available ? '✅' : '❌'; ?> <code><?php echo basename($client_cert_path); ?></code></li>
                                         <li><strong>Private key:</strong> <?php echo $client_key_available ? '✅' : '❌'; ?> <code><?php echo basename($client_key_path); ?></code></li>
-                                        <li><strong>Server certificate (Trust):</strong> <?php echo $server_cert_available ? '✅' : '❌'; ?> <code><?php echo basename($server_cert_path); ?></code></li>
                                     </ul>
                                     <div class="mt-2">
                                         <a href="certificates.php" class="btn btn-warning btn-sm">
@@ -481,14 +475,14 @@ $auth_username = ($client_auth_type == 'UserName') ? 'selected="selected"' : '';
                                 
                                 <!-- Trustlist Status - Only shows server_cert.der -->
                                 <div class="mt-3">
-                                    <div class="security-section-header" style="background: #e3f2fd; border-left: 4px solid #1976d2;">
+                                    <div class="security-section-header" style="background: #e3f2fd; border-left: 4px solid #1976d2;" style="max-width: 600px;">
                                         <i class="fas fa-address-book"></i> 
                                         <strong>Trustlist Status</strong>
                                         <small class="text-muted">(Server certificate in trustlist)</small>
                                     </div>
                                     
                                     <?php if($trustlist_has_server_cert == 1): ?>
-                                    <div class="security-success-box">
+                                    <div class="security-success-box" style="max-width: 600px;">
                                         <i class="fas fa-check-circle"></i> 
                                         <strong>Server certificate is in the trustlist</strong>
                                         <div class="mt-2">
@@ -498,17 +492,16 @@ $auth_username = ($client_auth_type == 'UserName') ? 'selected="selected"' : '';
                                         <div class="mt-2">
                                             <small class="text-muted">
                                                 <i class="fas fa-info-circle"></i> 
-                                                The server certificate <code>server_cert.der</code> has been added to 
-                                                <code>/etc/ssl/opcua/trustlist/</code> and is ready for client authentication.
+                                                The server certificate <code>server_cert.der</code> has been added.
                                             </small>
                                         </div>
                                     </div>
                                     <?php else: ?>
-                                    <div class="security-warning-box">
+                                    <div class="security-warning-box" style="max-width: 600px;">
                                         <i class="fas fa-exclamation-triangle"></i> 
                                         <strong>Server certificate not found in trustlist</strong>
                                         <ul class="mt-2 mb-0" style="padding-left:20px;">
-                                            <li><strong>Missing:</strong> <code>server_cert.der</code> in <code>/etc/ssl/opcua/trustlist/</code></li>
+                                            <li><strong>Missing:</strong> <code>server_cert.der</code></li>
                                             <li><strong>Required for:</strong> Client trust verification when connecting to OPC UA server</li>
                                         </ul>
                                         <div class="mt-2">
@@ -620,7 +613,7 @@ $auth_username = ($client_auth_type == 'UserName') ? 'selected="selected"' : '';
                                         </div>
                                     </div>
                                     <?php if($client_auth_type == 'UserName' && $client_security == 'None'): ?>
-                                    <div class="security-danger-box mt-2">
+                                    <div class="security-danger-box mt-2" style="max-width: 600px;">
                                         <i class="fas fa-exclamation-triangle"></i> 
                                         <strong>SECURITY WARNING:</strong> Password will be transmitted in <strong>PLAIN TEXT</strong> 
                                         because no encryption is enabled. This is highly insecure!
@@ -713,7 +706,7 @@ $auth_username = ($client_auth_type == 'UserName') ? 'selected="selected"' : '';
                             <label class="col-sm-2 col-form-label"><strong>Native OPC UA Format</strong></label>
                             <div class="col-sm-10">
                                 <p class="text-muted mb-2">The OPC UA client receives data from any OPC UA server in this native format:</p>
-                                <div class="code-block">
+                                <div class="code-block" style="max-width: 600px;">
                                     <span class="comment">// OPC UA Node Structure (Example)</span><br>
                                     {<br>
                                     &nbsp;&nbsp;<span class="string">"NodeId"</span>: <span class="string">"ns=2;s=Relay1"</span>,<br>

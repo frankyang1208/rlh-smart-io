@@ -1561,7 +1561,7 @@ void opcua_client_loop() {
         if (client && connected) {
             connect_count++;  // to Judge if the connection is live
             //UA_Client_run_iterate() can block indefinitely when the network connection is broken
-            UA_Client_run_iterate(client, 1000);
+            UA_Client_run_iterate(client, 10);
         }
         
         if (connected) {
