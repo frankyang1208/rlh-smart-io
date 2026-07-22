@@ -146,7 +146,7 @@ CREATE TABLE `cle_conditions` (
   PRIMARY KEY (`id`),
   KEY `idx_rule_id` (`rule_id`),
   KEY `idx_protocol_field` (`protocol`,`field_path`(100))
-) ENGINE=MyISAM AUTO_INCREMENT=28 DEFAULT CHARSET=utf8mb4 COMMENT='Conditions for each rule';
+) ENGINE=MyISAM AUTO_INCREMENT=30 DEFAULT CHARSET=utf8mb4 COMMENT='Conditions for each rule';
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -156,8 +156,8 @@ CREATE TABLE `cle_conditions` (
 LOCK TABLES `cle_conditions` WRITE;
 /*!40000 ALTER TABLE `cle_conditions` DISABLE KEYS */;
 INSERT INTO `cle_conditions` VALUES
-(26,23,'mqtt','temperature','>','30','number'),
-(27,24,'mqtt','temperature','<','25','number');
+(28,25,'mqtt','temperature','>','30','number'),
+(29,26,'mqtt','temperature','<','25','number');
 /*!40000 ALTER TABLE `cle_conditions` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -178,7 +178,7 @@ CREATE TABLE `cle_incoming_messages` (
   KEY `idx_protocol_processed` (`protocol`,`processed`,`received_at`),
   KEY `idx_processed_received` (`processed`,`received_at`),
   KEY `idx_received_at` (`received_at`)
-) ENGINE=MyISAM AUTO_INCREMENT=747 DEFAULT CHARSET=latin1 COMMENT='All incoming messages from MQTT/DDS/OPC-UA subscribers';
+) ENGINE=MyISAM AUTO_INCREMENT=816 DEFAULT CHARSET=latin1 COMMENT='All incoming messages from MQTT/DDS/OPC-UA subscribers';
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -213,7 +213,7 @@ CREATE TABLE `cle_rules` (
   KEY `idx_enabled` (`is_enabled`),
   KEY `idx_priority` (`priority`),
   KEY `idx_protocol` (`source_protocol`)
-) ENGINE=MyISAM AUTO_INCREMENT=25 DEFAULT CHARSET=utf8mb4 COMMENT='CLE Rules';
+) ENGINE=MyISAM AUTO_INCREMENT=27 DEFAULT CHARSET=utf8mb4 COMMENT='CLE Rules';
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -223,8 +223,8 @@ CREATE TABLE `cle_rules` (
 LOCK TABLES `cle_rules` WRITE;
 /*!40000 ALTER TABLE `cle_rules` DISABLE KEYS */;
 INSERT INTO `cle_rules` VALUES
-(23,1,'mqtt','AND','set_on','1',1,1,5,NULL),
-(24,1,'mqtt','AND','set_off','1',2,1,5,NULL);
+(25,1,'mqtt','AND','set_on','1',1,1,5,NULL),
+(26,1,'mqtt','AND','set_off','1',2,1,5,NULL);
 /*!40000 ALTER TABLE `cle_rules` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -278,7 +278,7 @@ CREATE TABLE `connection_status` (
 LOCK TABLES `connection_status` WRITE;
 /*!40000 ALTER TABLE `connection_status` DISABLE KEYS */;
 INSERT INTO `connection_status` VALUES
-(1,0,0,0,155,0,'2022-04-28 18:05:31');
+(1,0,0,0,0,0,'2026-07-21 21:58:50');
 /*!40000 ALTER TABLE `connection_status` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -474,7 +474,7 @@ CREATE TABLE `dnp` (
 LOCK TABLES `dnp` WRITE;
 /*!40000 ALTER TABLE `dnp` DISABLE KEYS */;
 INSERT INTO `dnp` VALUES
-(0,20000,4,3,5000,3,1,1,1,2,0,0);
+(1,20000,4,3,5000,3,1,1,1,2,0,0);
 /*!40000 ALTER TABLE `dnp` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -558,7 +558,7 @@ CREATE TABLE `event_log` (
 LOCK TABLES `event_log` WRITE;
 /*!40000 ALTER TABLE `event_log` DISABLE KEYS */;
 INSERT INTO `event_log` VALUES
-(1,'2026-07-20 16:32:07','System: The event log was cleared');
+(1,'2026-07-21 21:59:53','System: The event log was cleared');
 /*!40000 ALTER TABLE `event_log` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -648,7 +648,7 @@ CREATE TABLE `login_failures` (
 LOCK TABLES `login_failures` WRITE;
 /*!40000 ALTER TABLE `login_failures` DISABLE KEYS */;
 INSERT INTO `login_failures` VALUES
-(1,0,'2026-07-20 08:19:15');
+(1,0,'2026-07-21 13:59:49');
 /*!40000 ALTER TABLE `login_failures` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -895,7 +895,7 @@ LOCK TABLES `network` WRITE;
 /*!40000 ALTER TABLE `network` DISABLE KEYS */;
 INSERT INTO `network` VALUES
 (1,0,0,'192.168.2.202','255.255.255.0','192.168.2.1','192.168.2.15','F0:DA:7C:64:D4:AA',6,'TLS','CHAP','testing','leapleapleap123','frankpeap','Inactived','clientpassword'),
-(2,0,0,'192.168.1.202','255.255.255.0','192.168.1.1','192.168.1.15','F0:DA:7C:33:1D:BB',5,'TTLS','MSCHAPV2','testuser','1234567890',NULL,'Inactived',NULL);
+(2,0,0,'192.168.1.202','255.255.255.0','192.168.1.1','192.168.1.15','0E:53:B8:A9:6F:18',5,'TTLS','MSCHAPV2','testuser','1234567890',NULL,'Inactived',NULL);
 /*!40000 ALTER TABLE `network` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -967,7 +967,7 @@ CREATE TABLE `opcua_config` (
 LOCK TABLES `opcua_config` WRITE;
 /*!40000 ALTER TABLE `opcua_config` DISABLE KEYS */;
 INSERT INTO `opcua_config` VALUES
-(1,1,'opc.tcp://192.168.1.201:4840','GatewayClient123','urn:opcua:client123','None','None','UserName','admin','admin',10000,'2026-06-10 21:01:09','2026-06-29 16:39:14');
+(1,1,'opc.tcp://192.168.1.201:4840','GatewayClient204','urn:opcua:client204','Aes128_Sha256_RsaOaep','SignAndEncrypt','UserName','admin','admin',10000,'2026-06-10 21:01:09','2026-07-21 18:21:25');
 /*!40000 ALTER TABLE `opcua_config` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -1031,6 +1031,7 @@ CREATE TABLE `output` (
   `selected_input` tinyint(4) DEFAULT NULL,
   `mapping_protocol` tinyint(4) DEFAULT 1,
   `mapping_device` varchar(30) DEFAULT '0.0.0.0',
+  `counter` int(10) unsigned DEFAULT 0,
   PRIMARY KEY (`id`)
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8mb3;
 /*!40101 SET character_set_client = @saved_cs_client */;
@@ -1042,38 +1043,38 @@ CREATE TABLE `output` (
 LOCK TABLES `output` WRITE;
 /*!40000 ALTER TABLE `output` DISABLE KEYS */;
 INSERT INTO `output` VALUES
-(0,0,0,7,'relay_1_name','intervalId = setInterval(refreshAllStatus, interval);',1,0,'2022-04-28 18:05:31',0,4,'0.0.0.0'),
-(1,0,0,7,'','',0,0,'2022-04-28 18:05:31',1,4,'0.0.0.0'),
-(2,0,0,8,'','',0,0,'2026-06-10 17:27:06',2,1,'0.0.0.0'),
-(3,0,0,7,'','',1,0,'2022-04-28 18:05:31',3,4,'0.0.0.0'),
-(4,0,0,7,'','',1,0,'2026-06-30 18:35:13',4,4,'0.0.0.0'),
-(5,0,0,8,'','',0,0,'2026-05-26 15:51:03',5,1,'0.0.0.0'),
-(6,0,0,8,'','',0,0,'2026-06-11 19:57:34',6,1,'0.0.0.0'),
-(7,0,0,7,'','',0,0,'2026-06-25 19:51:44',7,4,'0.0.0.0'),
-(8,0,0,7,'','',0,0,'2026-05-01 03:01:25',8,1,'0.0.0.0'),
-(9,0,0,7,'','',0,0,'2026-05-01 03:01:25',9,1,'0.0.0.0'),
-(10,0,0,7,'','',0,0,'2026-05-01 03:01:25',10,1,'0.0.0.0'),
-(11,0,0,7,'','',0,0,'2026-05-02 05:55:29',11,1,'0.0.0.0'),
-(12,0,0,7,'','',0,0,'2026-03-31 10:41:28',12,1,'0.0.0.0'),
-(13,0,0,7,'','',0,0,'2026-03-31 10:41:28',13,1,'0.0.0.0'),
-(14,0,0,7,'','',0,0,'2026-03-31 10:41:28',14,1,'0.0.0.0'),
-(15,0,0,7,'','',0,0,'2026-03-31 10:41:28',15,1,'0.0.0.0'),
-(16,0,0,7,'','',0,0,'2026-03-31 10:41:28',16,1,'0.0.0.0'),
-(17,0,0,7,'','',0,0,'2026-03-31 10:41:28',17,1,'0.0.0.0'),
-(18,0,0,7,'','',0,0,'2026-03-31 10:41:28',18,1,'0.0.0.0'),
-(19,0,0,7,'','',0,0,'2026-03-31 10:41:28',19,1,'0.0.0.0'),
-(20,0,0,7,'','',0,0,'2026-03-31 10:41:28',20,1,'0.0.0.0'),
-(21,0,0,7,'','',0,0,'2026-03-31 10:41:28',21,1,'0.0.0.0'),
-(22,0,0,7,'','',0,0,'2026-03-31 10:41:28',22,1,'0.0.0.0'),
-(23,0,0,7,'','',0,0,'2026-03-31 10:41:28',23,1,'0.0.0.0'),
-(24,0,0,7,'','',0,0,'2026-03-31 10:41:28',24,1,'0.0.0.0'),
-(25,0,0,7,'','',0,0,'2026-03-31 10:41:28',25,1,'0.0.0.0'),
-(26,0,0,7,'','',0,0,'2026-03-31 10:41:28',26,1,'0.0.0.0'),
-(27,0,0,7,'','',0,0,'2026-03-31 10:41:28',27,1,'0.0.0.0'),
-(28,0,0,7,'','',0,0,'2026-03-31 10:41:28',28,1,'0.0.0.0'),
-(29,0,0,7,'','',0,0,'2026-03-31 10:41:28',29,1,'0.0.0.0'),
-(30,0,0,7,'','',0,0,'2026-03-31 10:41:28',30,1,'0.0.0.0'),
-(31,0,0,7,'','',0,0,'2026-03-31 10:41:28',31,1,'0.0.0.0');
+(0,0,0,7,'relay_1_name','intervalId = setInterval(refreshAllStatus, interval);',1,0,'2026-07-21 21:58:50',0,4,'0.0.0.0',0),
+(1,0,0,7,'','',0,0,'2026-07-21 15:30:39',1,4,'0.0.0.0',0),
+(2,0,0,8,'','',0,0,'2026-06-10 17:27:06',2,1,'0.0.0.0',0),
+(3,0,0,7,'','',1,0,'2026-07-21 21:58:50',3,4,'0.0.0.0',0),
+(4,0,0,7,'','',1,0,'2026-06-30 18:35:13',4,4,'0.0.0.0',0),
+(5,0,0,8,'','',0,0,'2026-05-26 15:51:03',5,1,'0.0.0.0',0),
+(6,0,0,8,'','',0,0,'2026-06-11 19:57:34',6,1,'0.0.0.0',0),
+(7,0,0,7,'','',0,0,'2026-06-25 19:51:44',7,4,'0.0.0.0',0),
+(8,0,0,7,'','',0,0,'2026-05-01 03:01:25',8,1,'0.0.0.0',0),
+(9,0,0,7,'','',0,0,'2026-05-01 03:01:25',9,1,'0.0.0.0',0),
+(10,0,0,7,'','',0,0,'2026-05-01 03:01:25',10,1,'0.0.0.0',0),
+(11,0,0,7,'','',0,0,'2026-05-02 05:55:29',11,1,'0.0.0.0',0),
+(12,0,0,7,'','',0,0,'2026-03-31 10:41:28',12,1,'0.0.0.0',0),
+(13,0,0,7,'','',0,0,'2026-03-31 10:41:28',13,1,'0.0.0.0',0),
+(14,0,0,7,'','',0,0,'2026-03-31 10:41:28',14,1,'0.0.0.0',0),
+(15,0,0,7,'','',0,0,'2026-03-31 10:41:28',15,1,'0.0.0.0',0),
+(16,0,0,7,'','',0,0,'2026-03-31 10:41:28',16,1,'0.0.0.0',0),
+(17,0,0,7,'','',0,0,'2026-03-31 10:41:28',17,1,'0.0.0.0',0),
+(18,0,0,7,'','',0,0,'2026-03-31 10:41:28',18,1,'0.0.0.0',0),
+(19,0,0,7,'','',0,0,'2026-03-31 10:41:28',19,1,'0.0.0.0',0),
+(20,0,0,7,'','',0,0,'2026-03-31 10:41:28',20,1,'0.0.0.0',0),
+(21,0,0,7,'','',0,0,'2026-03-31 10:41:28',21,1,'0.0.0.0',0),
+(22,0,0,7,'','',0,0,'2026-03-31 10:41:28',22,1,'0.0.0.0',0),
+(23,0,0,7,'','',0,0,'2026-03-31 10:41:28',23,1,'0.0.0.0',0),
+(24,0,0,7,'','',0,0,'2026-03-31 10:41:28',24,1,'0.0.0.0',0),
+(25,0,0,7,'','',0,0,'2026-03-31 10:41:28',25,1,'0.0.0.0',0),
+(26,0,0,7,'','',0,0,'2026-03-31 10:41:28',26,1,'0.0.0.0',0),
+(27,0,0,7,'','',0,0,'2026-03-31 10:41:28',27,1,'0.0.0.0',0),
+(28,0,0,7,'','',0,0,'2026-03-31 10:41:28',28,1,'0.0.0.0',0),
+(29,0,0,7,'','',0,0,'2026-03-31 10:41:28',29,1,'0.0.0.0',0),
+(30,0,0,7,'','',0,0,'2026-03-31 10:41:28',30,1,'0.0.0.0',0),
+(31,0,0,7,'','',0,0,'2026-03-31 10:41:28',31,1,'0.0.0.0',0);
 /*!40000 ALTER TABLE `output` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -1495,7 +1496,7 @@ CREATE TABLE `system_alarm_config` (
 LOCK TABLES `system_alarm_config` WRITE;
 /*!40000 ALTER TABLE `system_alarm_config` DISABLE KEYS */;
 INSERT INTO `system_alarm_config` VALUES
-(1,0,0,0,0,0,NULL,0,0,5,'2026-06-30 20:30:31');
+(1,0,0,0,0,1,NULL,0,0,5,'2026-07-20 21:37:05');
 /*!40000 ALTER TABLE `system_alarm_config` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -1524,8 +1525,33 @@ CREATE TABLE `system_alarm_status` (
 LOCK TABLES `system_alarm_status` WRITE;
 /*!40000 ALTER TABLE `system_alarm_status` DISABLE KEYS */;
 INSERT INTO `system_alarm_status` VALUES
-(1,0,'CH1,CH2,CH3,CH4,CH5,CH6,CH7,CH8','2026-05-19 12:44:58','2026-07-20 08:32:15',NULL);
+(1,0,'CH1,CH2,CH3,CH4,CH5,CH6,CH7,CH8','2026-05-19 12:44:58','2026-07-21 14:00:17',NULL);
 /*!40000 ALTER TABLE `system_alarm_status` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `system_counter`
+--
+
+DROP TABLE IF EXISTS `system_counter`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `system_counter` (
+  `id` int(11) NOT NULL,
+  `value` int(10) unsigned DEFAULT 0,
+  PRIMARY KEY (`id`)
+) ENGINE=MyISAM DEFAULT CHARSET=latin1;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `system_counter`
+--
+
+LOCK TABLES `system_counter` WRITE;
+/*!40000 ALTER TABLE `system_counter` DISABLE KEYS */;
+INSERT INTO `system_counter` VALUES
+(1,1);
+/*!40000 ALTER TABLE `system_counter` ENABLE KEYS */;
 UNLOCK TABLES;
 
 --
@@ -1862,4 +1888,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-07-20  9:32:18
+-- Dump completed on 2026-07-21 15:00:19

@@ -120,6 +120,8 @@ struct State
     std::array<bool, 8> binary = {false};  // Array to hold the states of 8 binary channels
     std::array<DoubleBit, 8> dbit = {DoubleBit::DETERMINED_OFF};  // For double-bit if needed
     uint8_t octetStringValue = 1;
+    
+    std::array<uint32_t, 9> counters = {0};  // 8 output counters + 1 system counter
 };
 
 //using namespace asiopal;
@@ -324,23 +326,7 @@ DatabaseConfig ConfigureDatabase(size_t num_outputs)
     {
         config.binary_input[i].svariation = StaticBinaryVariation::Group1Var2;
         config.binary_input[i].evariation = EventBinaryVariation:: Group2Var2;
-        //switch (dnp_parameters.bi_class) {
-        //    case 0:
-        //       config.binary_input[i].clazz = PointClass::Class0; 
-        //       break;
-        //    case 1:
-        //       config.binary_input[i].clazz = PointClass::Class1; 
-        //       break;
-        //    case 2:
-        //       config.binary_input[i].clazz = PointClass::Class2; 
-        //       break;
-        //    case 3:
-        //       config.binary_input[i].clazz = PointClass::Class3; 
-        //       break;
-        //    default:
-        //       config.binary_input[i].clazz = PointClass::Class1; 
-        //       break;
-        //}
+        
         config.binary_input[i].clazz = PointClass::Class1;
     }
     
@@ -351,7 +337,20 @@ DatabaseConfig ConfigureDatabase(size_t num_outputs)
         config.binary_output_status[i].svariation = StaticBinaryOutputStatusVariation::Group10Var2;
         config.binary_output_status[i].evariation = EventBinaryOutputStatusVariation::Group11Var2;
     }
-
+    
+    // Add counter configuration (8 counters)
+    for (size_t i = 0; i < num_outputs; ++i)
+    {
+        config.counter[i].svariation = StaticCounterVariation::Group20Var5;  // 32-bit with flag
+        config.counter[i].evariation = EventCounterVariation::Group22Var5;   // 32-bit with flag
+        config.counter[i].clazz = PointClass::Class1;
+    }
+    
+    // Additional counter for system events
+    config.counter[num_outputs].svariation = StaticCounterVariation::Group20Var5;
+    config.counter[num_outputs].evariation = EventCounterVariation::Group22Var5;
+    config.counter[num_outputs].clazz = PointClass::Class1;
+    
     return config;
 }
 
@@ -438,22 +437,24 @@ std::pair<DNPParameters,bool> check_dnp_updated(const DNPParameters& pre)
     return std::make_pair(db_parameters, para_changed);  // Return valid struct and true
 }
 
-// Define a custom command handler for binary outputs
 class CustomCommandHandler : public SimpleCommandHandler
 {
 public:
     explicit CustomCommandHandler(size_t num_outputs)
-        : SimpleCommandHandler(CommandStatus::SUCCESS),  // Pass the CommandStatus to the base class constructor
-          binary_outputs(num_outputs, false)              // Initialize binary outputs as OFF
+        : SimpleCommandHandler(CommandStatus::SUCCESS),
+          binary_outputs(num_outputs, false),
+          output_counters(num_outputs, 0),
+          system_counter(0)
     {
+        // Load only active counters from database (no frozen counters in DB)
+        LoadCountersFromDatabase();
     }
 
-    // Override for ControlRelayOutputBlock
     CommandStatus Select(const ControlRelayOutputBlock& command, uint16_t index) override
     {
         if (index >= binary_outputs.size())
         {
-            return CommandStatus::OUT_OF_RANGE; // Index out of range
+            return CommandStatus::OUT_OF_RANGE;
         }
         return CommandStatus::SUCCESS;
     }
@@ -465,26 +466,25 @@ public:
     {
         if (index >= binary_outputs.size())
         {
-            return CommandStatus::OUT_OF_RANGE; // Index out of range
+            return CommandStatus::OUT_OF_RANGE;
         }
 
-        // Lock the mutex to ensure thread-safe access to binary_outputs
         std::lock_guard<std::mutex> lock(mutex);
         
-        MYSQL     mysql;
+        MYSQL mysql;
         MYSQL_RES *res;
         mysql_init(&mysql); 
-	    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", "smart_db", 3306, NULL, 0))
-	    {
-	       mysql_close(&mysql);  //close mysql connection
-           return CommandStatus::HARDWARE_ERROR; // Unsupported command
-	    }
+        if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+        {
+            mysql_close(&mysql);
+            return CommandStatus::HARDWARE_ERROR;
+        }
         
         char query[256];  
         unsigned int output_control = -1;
-        snprintf(query, sizeof(query), "SELECT control FROM output WHERE id = %d;", index); 
+        snprintf(query, sizeof(query), "SELECT control FROM output WHERE id = %d;", index + 1); 
         
-	    if (mysql_query(&mysql, query) == 0) {
+        if (mysql_query(&mysql, query) == 0) {
             res = mysql_store_result(&mysql);
             if (res) {
                 MYSQL_ROW row = mysql_fetch_row(res);
@@ -497,117 +497,194 @@ public:
         
         if (output_control != METHOD_DNP)
         {
-            mysql_close(&mysql);  //close mysql connection
-            return CommandStatus::NOT_SUPPORTED; // Unsupported command
+            mysql_close(&mysql);
+            return CommandStatus::NOT_SUPPORTED;
         }
         
-        // Handle commands
-        if (command.opType ==  OperationType::LATCH_ON)
+        // Handle commands and increment counter
+        bool state_changed = false;
+        
+        if (command.opType == OperationType::LATCH_ON)
         {
             binary_outputs[index] = true;
-            gpio_set_level(gpio_led_s[index], 1) ;  //setup Channel LED
-            gpio_set_level(gpio_out_s[index], 1) ;  //setup Relay
+            gpio_set_level(gpio_led_s[index], 1);
+            gpio_set_level(gpio_out_s[index], 1);
             sprintf(query, "INSERT INTO event_log (log_text) VALUES ('Relay %d was latched ON by DNP3 Master');", index+1);
             mysql_query(&mysql, query);
-            sprintf(query, "UPDATE output SET status=1 WHERE id=%d",index);
+            sprintf(query, "UPDATE output SET status=1 WHERE id=%d", index+1);
             mysql_query(&mysql, query);
-            mysql_query(&mysql, "UPDATE updated SET status=1;");
+            state_changed = true;
         }
-        else if (command.opType ==  OperationType::LATCH_OFF)
+        else if (command.opType == OperationType::LATCH_OFF)
         {
             binary_outputs[index] = false;
-            gpio_set_level(gpio_led_s[index], 0) ;  //setup Channel LED
-            gpio_set_level(gpio_out_s[index], 0) ;  //setup Relay
+            gpio_set_level(gpio_led_s[index], 0);
+            gpio_set_level(gpio_out_s[index], 0);
             sprintf(query, "INSERT INTO event_log (log_text) VALUES ('Relay %d was latched OFF by DNP3 Master');", index+1);
             mysql_query(&mysql, query);
-            sprintf(query, "UPDATE output SET status=0 WHERE id=%d",index);
+            sprintf(query, "UPDATE output SET status=0 WHERE id=%d", index+1);
             mysql_query(&mysql, query);
-            mysql_query(&mysql, "UPDATE updated SET status=1;");
+            state_changed = true;
         }
-        else if (command.opType ==  OperationType::PULSE_ON)
+        else if (command.opType == OperationType::PULSE_ON)
         {
             HandlePulse(index, true, command.onTimeMS);
             sprintf(query, "INSERT INTO event_log (log_text) VALUES ('Relay %d was pulsed On by DNP3 Master');", index+1);
             mysql_query(&mysql, query);
+            state_changed = true;
         }
-        else if (command.opType ==  OperationType::PULSE_OFF)
+        else if (command.opType == OperationType::PULSE_OFF)
         {
             HandlePulse(index, false, command.offTimeMS);
             sprintf(query, "INSERT INTO event_log (log_text) VALUES ('Relay %d was pulsed Off by DNP3 Master');", index+1);
             mysql_query(&mysql, query);
+            state_changed = true;
         }
         else
         {
-            mysql_close(&mysql);  //close mysql connection
-            return CommandStatus::NOT_SUPPORTED; // Unsupported command
+            mysql_close(&mysql);
+            return CommandStatus::NOT_SUPPORTED;
+        }
+        
+        // Increment counter for this output
+        if (state_changed) {
+            IncrementCounter(index + 1, mysql);
         }
         
         mysql_query(&mysql, "DELETE FROM event_log WHERE id NOT IN (SELECT id FROM ( SELECT id FROM event_log ORDER BY id DESC LIMIT 150)a);"); 
         mysql_close(&mysql);
-        //cout << "Binary output [" << index << "] set to " << (binary_outputs[index] ? "ON" : "OFF") << endl;
-        // Call handler to notify about the change (if necessary)
-        //handler.Update(index);
+        
         return CommandStatus::SUCCESS;
     }
 
-    // Provide access to binary outputs
-    const vector<bool>& GetBinaryOutputs() const
+    // Get counter values
+    std::vector<uint32_t> GetCounters() const
     {
-        std::lock_guard<std::mutex> lock(mutex);  // Ensure thread safety
-        if (firsttime)
-        {
-            MYSQL mysql;
-            MYSQL_RES* res;
-            MYSQL_ROW row;
-            mysql_init(&mysql);
-            if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
-            {
-                mysql_close(&mysql);
-                return binary_outputs;  // Return current state if DB connection fails
-            } 
-            
-            if (mysql_query(&mysql, "SELECT status FROM output;") == 0)
-            {
-                res = mysql_store_result(&mysql);
-                if (res)
-                {
-                    size_t i = 0;
-                    while ((row = mysql_fetch_row(res)) && i < binary_outputs.size())
-                    {
-                        binary_outputs[i] = (row[0] != NULL) ? (atoi(row[0]) != 0) : false;
-                        i++;
-                    }
-                    mysql_free_result(res);
-                }
-            }
-        
-            mysql_close(&mysql);                
-            firsttime = false;  // Mark as initialized  
-        }
-        
-        return binary_outputs;
+        std::lock_guard<std::mutex> lock(mutex);
+        return output_counters;
+    }
+
+    // Get system counter
+    uint32_t GetSystemCounter() const
+    {
+        std::lock_guard<std::mutex> lock(mutex);
+        return system_counter;
+    }
+
+    void IncrementSystemCounter()
+    {
+        std::lock_guard<std::mutex> lock(mutex);
+        system_counter++;
+        UpdateSystemCounterInDatabase();
     }
 
 private:
-    mutable vector<bool> binary_outputs;
-    mutable std::mutex mutex; // Mutex to ensure thread-safe access
-    mutable bool firsttime = true;  // **Define `firsttime` properly**
+    mutable std::vector<bool> binary_outputs;
+    mutable std::mutex mutex;
+    mutable bool firsttime = true;
+    std::vector<uint32_t> output_counters;      // 8 output counters (stored in DB)
+    uint32_t system_counter = 0;                // System counter (stored in DB)
+
+    void LoadCountersFromDatabase()
+    {
+        MYSQL mysql;
+        MYSQL_RES* res;
+        MYSQL_ROW row;
+        
+        mysql_init(&mysql);
+        if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+        {
+            mysql_close(&mysql);
+            output_counters.assign(8, 0);
+            system_counter = 0;
+            return;
+        }
+        
+        // Load output counters (no frozen counters in DB)
+        output_counters.assign(8, 0);
+        if (mysql_query(&mysql, "SELECT id, counter FROM output ORDER BY id;") == 0)
+        {
+            res = mysql_store_result(&mysql);
+            if (res)
+            {
+                while ((row = mysql_fetch_row(res)))
+                {
+                    if (row[0])
+                    {
+                        int id = atoi(row[0]);
+                        if (id >= 1 && id <= 8)
+                        {
+                            output_counters[id - 1] = row[1] ? atoi(row[1]) : 0;
+                        }
+                    }
+                }
+                mysql_free_result(res);
+            }
+        }
+        
+        // Load system counter (no frozen in DB)
+        system_counter = 0;
+        if (mysql_query(&mysql, "SELECT value FROM system_counter WHERE id = 1;") == 0)
+        {
+            res = mysql_store_result(&mysql);
+            if (res)
+            {
+                row = mysql_fetch_row(res);
+                if (row)
+                {
+                    system_counter = row[0] ? atoi(row[0]) : 0;
+                }
+                mysql_free_result(res);
+            }
+        }
+        
+        mysql_close(&mysql);
+    }
+
+    void IncrementCounter(uint16_t output_id, MYSQL& mysql)
+    {
+        if (output_id < 1 || output_id > 8)
+            return;
+            
+        size_t index = output_id - 1;
+        output_counters[index]++;
+        
+        char query[256];
+        snprintf(query, sizeof(query), "UPDATE output SET counter = %u WHERE id = %d;", 
+                output_counters[index], output_id);
+        mysql_query(&mysql, query);
+    }
+
+    void UpdateSystemCounterInDatabase()
+    {
+        MYSQL mysql;
+        mysql_init(&mysql);
+        if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+        {
+            mysql_close(&mysql);
+            return;
+        }
+        
+        char query[256];
+        snprintf(query, sizeof(query), 
+                "UPDATE system_counter SET value = %u WHERE id = 1;", 
+                system_counter);
+        mysql_query(&mysql, query);
+        
+        mysql_close(&mysql);
+    }
 
     void HandlePulse(uint16_t index, bool state, uint32_t duration_ms)
     {
-        // Set the state and schedule a reset after the pulse duration
         binary_outputs[index] = state;
-        
-        gpio_set_level(gpio_led_s[index], state) ;  //setup Channel LED
-        gpio_set_level(gpio_out_s[index], state) ;  //setup Relay
+        gpio_set_level(gpio_led_s[index], state);
+        gpio_set_level(gpio_out_s[index], state);
         
         std::this_thread::sleep_for(std::chrono::milliseconds(duration_ms));
         
         binary_outputs[index] = !state;
-        gpio_set_level(gpio_led_s[index], !state) ;  //setup Channel LED
-        gpio_set_level(gpio_out_s[index], !state) ;  //setup Relay
-
-        //cout << "Binary output [" << index << "] pulse completed, reset to " << (binary_outputs[index] ? "ON" : "OFF") << endl;
+        gpio_set_level(gpio_led_s[index], !state);
+        gpio_set_level(gpio_out_s[index], !state);
     }
 };
 
@@ -662,8 +739,40 @@ void write_connection_state_to_db(bool state)
 }
 
 
+// Add this function before main()
+void ClearAllCountersOnStartup()
+{
+    MYSQL mysql;
+    mysql_init(&mysql);
+    
+    if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        mysql_close(&mysql);
+        std::cout << "Warning: Could not connect to database to reset counters on startup" << std::endl;
+        return;
+    }
+    
+    // Reset all output counters
+    if (mysql_query(&mysql, "UPDATE output SET counter = 0;") == 0) {
+        std::cout << "Output counters reset on startup" << std::endl;
+    }
+    
+    // Reset system counter
+    if (mysql_query(&mysql, "UPDATE system_counter SET value = 0 WHERE id = 1;") == 0) {
+        std::cout << "System counter reset on startup" << std::endl;
+    }
+    // Log the startup reset
+    mysql_query(&mysql, "INSERT INTO event_log (log_text) VALUES ('DNP outstation started - counters reset');");
+    
+    mysql_close(&mysql);
+}
+
+
 int main()
 {
+     // Reset counters on startup
+    ClearAllCountersOnStartup();
+    
     bool cur_master_connected = false, pre_master_connected = true;
     // Initialize struct with designated initializers
     DNPParameters pre_params{false, 20000, false, 3, 1, 5000, false};
@@ -769,6 +878,10 @@ int main()
     using Clock = std::chrono::steady_clock;
     auto last_param_check = Clock::now();
     auto last_master_check = Clock::now();
+    
+    auto last_counter_update = Clock::now();
+    auto last_system_counter_update = Clock::now();
+    
     while (true)
     {
         auto loop_start = Clock::now();
@@ -789,11 +902,37 @@ int main()
                 // Binary Input (hardware state)
                 builder.Update(Binary(state.binary[i], Flags(0x01),application->Now()), i, EventMode::Detect);
             }
+            
+            // Update counters
+            auto counters = commandHandler->GetCounters();
+            
+            for (size_t i = 0; i < counters.size() && i < 8; ++i)
+            {
+                builder.Update(Counter(counters[i], Flags(0x01), application->Now()), i, EventMode::Detect);
+                // For frozen counters, the outstation framework automatically:
+               // 1. Maintains frozen values when FreezeCounter() is called
+               // 2. Reports frozen values to the master
+               // 3. Handles freeze-and-clear operations
+            }
+            
             outstation->Apply(builder.Build());
         }
         else {
             std::this_thread::sleep_for(std::chrono::milliseconds(300)); // Adjust the duration as needed
         } 
+        
+        // Update system counter every 60 seconds
+        if (Clock::now() - last_system_counter_update >= std::chrono::seconds(60))
+        {
+            commandHandler->IncrementSystemCounter();
+            
+            // Update system counter in outstation (index 8)
+            UpdateBuilder builder;
+            builder.Update(Counter(commandHandler->GetSystemCounter(), Flags(0x01), application->Now()), 8, EventMode::Detect);
+            outstation->Apply(builder.Build());
+            
+            last_system_counter_update = Clock::now();
+        }
         
         std::this_thread::sleep_until(loop_start + std::chrono::milliseconds(100));
     }

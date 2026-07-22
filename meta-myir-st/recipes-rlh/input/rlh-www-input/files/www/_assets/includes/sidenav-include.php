@@ -290,7 +290,7 @@ else if ($page == '/opcua-configuration.php') {
                         ?>
                     " data-parent="#rlh_admin">
                     
-                        <li><a href="network-details.php">&nbsp;&nbsp;&nbsp;- Details 
+                        <li><a href="network-details.php"><i class="fa fa-fw fa-caret-right"></i> Details 
                             <?php
                                 if ($current_page == 28) {
                                     echo ' <i class="fa fa-fw fa-check"></i>';
@@ -298,7 +298,7 @@ else if ($page == '/opcua-configuration.php') {
                             ?>
                         </a></li>
                     
-                        <li><a href="network-hostname.php">&nbsp;&nbsp;&nbsp;- Hostname 
+                        <li><a href="network-hostname.php"><i class="fa fa-fw fa-caret-right"></i> Hostname 
                             <?php
                                 if ($current_page == 29) {
                                     echo ' <i class="fa fa-fw fa-check"></i>';
@@ -306,7 +306,7 @@ else if ($page == '/opcua-configuration.php') {
                             ?>
                         </a></li>
                     
-                        <li><a href="network-eth0.php">&nbsp;&nbsp;&nbsp;- Fiber Port
+                        <li><a href="network-eth0.php"><i class="fa fa-fw fa-caret-right"></i> Fiber Port
                             <?php
                                 if ($current_page == 26) {
                                     echo ' <i class="fa fa-fw fa-check"></i>';
@@ -314,7 +314,7 @@ else if ($page == '/opcua-configuration.php') {
                             ?>
                         </a></li>
                     
-                        <li><a href="network-eth1.php">&nbsp;&nbsp;&nbsp;- Copper Port 
+                        <li><a href="network-eth1.php"><i class="fa fa-fw fa-caret-right"></i> Copper Port 
                             <?php
                                 if ($current_page == 27) {
                                     echo ' <i class="fa fa-fw fa-check"></i>';
@@ -336,7 +336,7 @@ else if ($page == '/opcua-configuration.php') {
                             }
                         ?>
                     " data-parent="#rlh_admin">
-                        <li><a href="web.php">&nbsp;&nbsp;&nbsp;- HTTP/HTTPS
+                        <li><a href="web.php"><i class="fa fa-fw fa-caret-right"></i> HTTP/HTTPS
                             <?php
                                 if ($current_page == 30) {
                                     echo ' <i class="fa fa-fw fa-check"></i>';
@@ -344,14 +344,14 @@ else if ($page == '/opcua-configuration.php') {
                             ?>
                         </a></li>
                 
-                        <li><a href="access-control.php">&nbsp;&nbsp;&nbsp;- Access Method
+                        <li><a href="access-control.php"><i class="fa fa-fw fa-caret-right"></i> Access Method
                             <?php
                                 if ($current_page == 31) {
                                     echo ' <i class="fa fa-fw fa-check"></i>';
                                 }
                             ?>
                         </a></li>
-                        <li><a href="user.php">&nbsp;&nbsp;&nbsp;- Local User
+                        <li><a href="user.php"><i class="fa fa-fw fa-caret-right"></i> Local User
                             <?php
                                 if ($current_page == 32) {
                                     echo ' <i class="fa fa-fw fa-check"></i>';}
@@ -359,7 +359,7 @@ else if ($page == '/opcua-configuration.php') {
                             </a>
                         </li>
                         
-                        <li><a href="radius.php">&nbsp;&nbsp;&nbsp;- Radius Centralized
+                        <li><a href="radius.php"><i class="fa fa-fw fa-caret-right"></i> Radius Centralized
                             <?php
                                 if ($current_page == 33) {
                                     echo ' <i class="fa fa-fw fa-check"></i>';}
@@ -412,14 +412,14 @@ else if ($page == '/opcua-configuration.php') {
                             }
                         ?>
                     " data-parent="#rlh_admin">
-                        <li><a href="mqtt-broker.php"> &nbsp;&nbsp;&nbsp;- Broker
+                        <li><a href="mqtt-broker.php"><i class="fa fa-fw fa-caret-right"></i> Broker
                             <?php
                                 if ($current_page == 48) {
                                     echo ' <i class="fa fa-fw fa-check"></i>';
                                 }
                             ?>
                         </a></li>
-                        <li><a href="mqtt-pub.php"> &nbsp;&nbsp;&nbsp;- Publisher
+                        <li><a href="mqtt-pub.php"><i class="fa fa-fw fa-caret-right"></i> Publisher
                             <?php
                                 if ($current_page == 51) {
                                     echo ' <i class="fa fa-fw fa-check"></i>';
@@ -461,7 +461,7 @@ else if ($page == '/opcua-configuration.php') {
                         ?>
                     " data-parent="#rlh_admin">
                 
-                        <li><a href="snmp-port.php">&nbsp;&nbsp;&nbsp;- SNMP Enable
+                        <li><a href="snmp-port.php"><i class="fa fa-fw fa-caret-right"></i> SNMP Enable
                             <?php
                                 if ($current_page == 38) {
                                     echo ' <i class="fa fa-fw fa-check"></i>';
@@ -469,7 +469,7 @@ else if ($page == '/opcua-configuration.php') {
                             ?>
                         </a></li>
                 
-                        <li><a href="snmp-view-config.php">&nbsp;&nbsp;&nbsp;- SNMP View Config
+                        <li><a href="snmp-view-config.php"><i class="fa fa-fw fa-caret-right"></i> SNMP View Config
                             <?php
                                 if ($current_page == 39) {
                                     echo ' <i class="fa fa-fw fa-check"></i>';
@@ -477,7 +477,7 @@ else if ($page == '/opcua-configuration.php') {
                             ?>
                         </a></li>
                 
-                        <li><a href="snmp-v2-config.php">&nbsp;&nbsp;&nbsp;- SNMPv1/v2c Config
+                        <li><a href="snmp-v2-config.php"><i class="fa fa-fw fa-caret-right"></i> SNMPv1/v2c Config
                             <?php
                                 if ($current_page == 40) {
                                     echo ' <i class="fa fa-fw fa-check"></i>';
@@ -485,7 +485,7 @@ else if ($page == '/opcua-configuration.php') {
                             ?>
                         </a></li>
                 
-                        <li><a href="snmp-v3-user-config.php">&nbsp;&nbsp;&nbsp;- SNMPv3 User Config
+                        <li><a href="snmp-v3-user-config.php"><i class="fa fa-fw fa-caret-right"></i> SNMPv3 User Config
                             <?php
                                 if ($current_page == 41) {
                                     echo ' <i class="fa fa-fw fa-check"></i>';
@@ -493,7 +493,7 @@ else if ($page == '/opcua-configuration.php') {
                             ?>
                         </a></li>
                 
-                        <li><a href="snmp-traps.php">&nbsp;&nbsp;&nbsp;- Trap Notifications
+                        <li><a href="snmp-traps.php"><i class="fa fa-fw fa-caret-right"></i> Trap Notifications
                             <?php
                                 if ($current_page == 42) {
                                     echo ' <i class="fa fa-fw fa-check"></i>';
@@ -515,7 +515,7 @@ else if ($page == '/opcua-configuration.php') {
                         ?>
                     " data-parent="#rlh_admin">
                 
-                        <li><a href="configuration.php">&nbsp;&nbsp;&nbsp;- Backup and Export
+                        <li><a href="configuration.php"><i class="fa fa-fw fa-caret-right"></i> Backup and Export
                             <?php
                                 if ($current_page == 45) {
                                     echo ' <i class="fa fa-fw fa-check"></i>';
@@ -523,7 +523,7 @@ else if ($page == '/opcua-configuration.php') {
                             ?>
                         </a></li>
                         
-                        <li><a href="certificates.php">&nbsp;&nbsp;&nbsp;- Certificates
+                        <li><a href="certificates.php"><i class="fa fa-fw fa-caret-right"></i> Certificates
                             <?php
                                 if ($current_page == 44) {
                                     echo ' <i class="fa fa-fw fa-check"></i>';}
@@ -531,7 +531,7 @@ else if ($page == '/opcua-configuration.php') {
                             </a>
                         </li>
                         
-                        <li><a href="web-console.php">&nbsp;&nbsp;&nbsp;- Linux Console
+                        <li><a href="web-console.php"><i class="fa fa-fw fa-caret-right"></i> Linux Console
                             <?php
                                 if ($current_page == 55) {
                                     echo ' <i class="fa fa-fw fa-check"></i>';}
@@ -539,7 +539,7 @@ else if ($page == '/opcua-configuration.php') {
                             </a>
                         </li>
                 
-                        <li><a href="restart.php">&nbsp;&nbsp;&nbsp;- Restart Device
+                        <li><a href="restart.php"><i class="fa fa-fw fa-caret-right"></i> Restart Device
                             <?php
                                 if ($current_page == 46) {
                                     echo ' <i class="fa fa-fw fa-check"></i>';
@@ -547,7 +547,7 @@ else if ($page == '/opcua-configuration.php') {
                             ?>
                         </a></li>
                         
-                        <li><a href="upgrade-firmware.php">&nbsp;&nbsp;&nbsp;- Upgrade Firmware
+                        <li><a href="upgrade-firmware.php"><i class="fa fa-fw fa-caret-right"></i> Upgrade Firmware
                             <?php
                                 if ($current_page == 47) {
                                     echo ' <i class="fa fa-fw fa-check"></i>';

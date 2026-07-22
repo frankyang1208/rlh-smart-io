@@ -1,3 +1,5 @@
+pls add : allow user to remove certs in the trustlist
+
 <?php 
 
 require '_assets/includes/db-connection-include.php'; 

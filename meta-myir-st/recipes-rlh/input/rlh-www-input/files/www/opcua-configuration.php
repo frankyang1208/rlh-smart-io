@@ -1,5 +1,59 @@
 <?php 
+// JSON handler MUST be at the very top, before any output
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_certificate'])) {
+    header('Content-Type: application/json');
+    
+    require '_assets/includes/db-connection-include.php';
+    
+    $cookie_lifetime = 600;
+    session_set_cookie_params([
+        'lifetime' => $cookie_lifetime,
+        'path' => '/',
+        'secure' => isset($_SERVER['HTTPS']),
+        'httponly' => true,
+        'samesite' => 'Lax'
+    ]);
+    session_start();
+    
+    if (!isset($_SESSION['loggedin']) || $_SESSION['id'] == 2) {
+        echo json_encode(['success' => false, 'message' => 'Unauthorized']);
+        exit();
+    }
+    
+    $filename = isset($_POST['filename']) ? basename($_POST['filename']) : '';
+    
+    if (empty($filename)) {
+        echo json_encode(['success' => false, 'message' => 'No filename provided']);
+        exit();
+    }
+    
+    if (strpos($filename, 'client_') !== 0 || pathinfo($filename, PATHINFO_EXTENSION) !== 'der') {
+        echo json_encode(['success' => false, 'message' => 'Invalid certificate file']);
+        exit();
+    }
+    
+    $trustlist_dir = '/etc/ssl/opcua/certs/trustlist/';
+    $file_path = $trustlist_dir . $filename;
+    
+    if (!file_exists($file_path)) {
+        echo json_encode(['success' => false, 'message' => 'Certificate file not found']);
+        exit();
+    }
+    
+    if (!is_writable($file_path)) {
+        echo json_encode(['success' => false, 'message' => 'Cannot delete file - permission denied']);
+        exit();
+    }
+    
+    if (unlink($file_path)) {
+        echo json_encode(['success' => true, 'message' => 'Certificate deleted successfully']);
+    } else {
+        echo json_encode(['success' => false, 'message' => 'Failed to delete certificate file']);
+    }
+    exit();
+}
 
+// Regular page load - include everything else
 require '_assets/includes/db-connection-include.php'; 
 
 $cookie_lifetime = 600; // 10 minutes
@@ -56,15 +110,51 @@ if (is_dir($trustlist_dir) && is_readable($trustlist_dir)) {
     }
 }
 
-// Count client certificates in trustlist
+// Count client certificates in trustlist - WITH PROPER FILE INFO
 $trustlist_count = 0;
+$trustlist_files = array();
 if (is_dir($trustlist_dir) && is_readable($trustlist_dir)) {
     $files = glob($trustlist_dir . 'client_*.der');
     if ($files !== false) {
         $trustlist_count = count($files);
+        // Get file details for display
+        foreach ($files as $file) {
+            // Clear stat cache to get fresh data
+            clearstatcache(true, $file);
+            
+            // Get file size
+            $file_size = @filesize($file);
+            if ($file_size === false) {
+                $stat = @stat($file);
+                $file_size = ($stat !== false && isset($stat['size'])) ? $stat['size'] : 0;
+            }
+            
+            // Get file modification time
+            $file_mtime = @filemtime($file);
+            if ($file_mtime === false) {
+                $stat = @stat($file);
+                $file_mtime = ($stat !== false && isset($stat['mtime'])) ? $stat['mtime'] : time();
+            }
+            
+            // Check if file is writable
+            $is_writable = is_writable($file);
+            
+            $trustlist_files[] = array(
+                'name' => basename($file),
+                'path' => $file,
+                'size' => $file_size,
+                'modified' => $file_mtime,
+                'writable' => $is_writable
+            );
+        }
+        // Sort by filename
+        usort($trustlist_files, function($a, $b) {
+            return strcmp($a['name'], $b['name']);
+        });
     }
 }
 
+// ... (rest of your database code remains the same)
 $create_server_table = "CREATE TABLE IF NOT EXISTS opcua_server_config (
     id INT PRIMARY KEY DEFAULT 1,
     enabled TINYINT DEFAULT 0,
@@ -153,7 +243,7 @@ if ($channels_results && mysqli_num_rows($channels_results) > 0) {
 
 $checked = ($enabled == 1) ? 'checked="checked"' : '';
 
-// ✅ UPDATED: Security policies for open62541 1.4.6
+// Security policies
 $security_none = ($security_policy == 'None') ? 'selected="selected"' : '';
 $security_basic256sha256 = ($security_policy == 'Basic256Sha256') ? 'selected="selected"' : '';
 $security_aes128 = ($security_policy == 'Aes128_Sha256_RsaOaep') ? 'selected="selected"' : '';
@@ -171,6 +261,7 @@ $auth_username = ($auth_type == 'UserName') ? 'selected="selected"' : '';
 
     <title>OPC UA Server Configuration</title>
     <style>
+        /* ... (keep all your existing CSS) ... */
         .code-block {
             background: #1e1e1e;
             color: #d4d4d4;
@@ -246,6 +337,11 @@ $auth_username = ($auth_type == 'UserName') ? 'selected="selected"' : '';
             outline: none;
             box-shadow: 0 0 0 2px rgba(102,126,234,0.1);
         }
+        .form-control-sm-custom:disabled {
+            background-color: #e9ecef;
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
         .select-sm-custom {
             width: 100%;
             padding: 6px 10px;
@@ -254,6 +350,11 @@ $auth_username = ($auth_type == 'UserName') ? 'selected="selected"' : '';
             font-size: 13px;
             background: white;
             cursor: pointer;
+        }
+        .select-sm-custom:disabled {
+            background-color: #e9ecef;
+            opacity: 0.7;
+            cursor: not-allowed;
         }
         .data-type-badge {
             display: inline-block;
@@ -375,13 +476,158 @@ $auth_username = ($auth_type == 'UserName') ? 'selected="selected"' : '';
             border: 1px solid #dee2e6;
         }
 
-        /* Password toggle button style */
         .input-group .btn-outline-secondary {
             border-color: #ced4da;
             border-left: none;
         }
         .input-group .btn-outline-secondary:hover {
             background-color: #f8f9fa;
+        }
+
+        /* Trustlist table styles - COMPACT VERSION */
+        .trustlist-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+        .trustlist-table thead th {
+            background: #f8f9fa;
+            padding: 8px 10px;
+            font-weight: 600;
+            border-bottom: 2px solid #dee2e6;
+            text-align: left;
+            font-size: 12px;
+        }
+        .trustlist-table tbody td {
+            padding: 6px 10px;
+            border-bottom: 1px solid #e9ecef;
+            vertical-align: middle;
+            font-size: 12px;
+        }
+        .trustlist-table tbody tr {
+            transition: all 0.3s ease;
+        }
+        .trustlist-table tbody tr:hover {
+            background: #f8f9fa;
+        }
+        .trustlist-table .file-size {
+            font-size: 11px;
+            color: #6c757d;
+        }
+        .trustlist-table .file-date {
+            font-size: 11px;
+            color: #6c757d;
+        }
+        .cert-filename {
+            font-family: 'Courier New', monospace;
+            font-size: 11px;
+            background: #f1f3f5;
+            padding: 2px 6px;
+            border-radius: 3px;
+        }
+        .btn-delete-cert {
+            color: #dc3545;
+            padding: 2px 10px;
+            font-size: 11px;
+            border: 1px solid #dc3545;
+            border-radius: 4px;
+            background: transparent;
+            transition: all 0.2s;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .btn-delete-cert:hover:not(:disabled) {
+            background: #dc3545;
+            color: white;
+        }
+        .btn-delete-cert:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+        .btn-delete-cert .spinner-border {
+            width: 12px;
+            height: 12px;
+            border-width: 2px;
+        }
+        .trustlist-table .action-cell {
+            text-align: center;
+            width: 80px;
+        }
+        .trustlist-table .filename-cell {
+            width: 40%;
+        }
+        .trustlist-table .size-cell {
+            width: 15%;
+        }
+        .trustlist-table .date-cell {
+            width: 30%;
+        }
+        
+        /* Toast notification */
+        .toast-container {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            z-index: 9999;
+            max-width: 400px;
+        }
+        .toast {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            padding: 15px 20px;
+            margin-bottom: 10px;
+            border-left: 4px solid #28a745;
+            animation: slideIn 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .toast-error {
+            border-left-color: #dc3545;
+        }
+        .toast-success {
+            border-left-color: #28a745;
+        }
+        .toast .toast-message {
+            flex: 1;
+            font-size: 14px;
+        }
+        .toast .toast-close {
+            background: none;
+            border: none;
+            font-size: 20px;
+            color: #6c757d;
+            cursor: pointer;
+            padding: 0 5px;
+        }
+        .toast .toast-close:hover {
+            color: #343a40;
+        }
+        
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        .row-deleting {
+            animation: fadeOut 0.4s ease forwards;
+        }
+        @keyframes fadeOut {
+            from {
+                opacity: 1;
+                transform: scale(1);
+            }
+            to {
+                opacity: 0;
+                transform: scale(0.95);
+            }
         }
     </style>
 </head>
@@ -395,6 +641,9 @@ $auth_username = ($auth_type == 'UserName') ? 'selected="selected"' : '';
 
         <div class="content p-4">
             <h2 class="mb-4">OPC UA Server Configuration</h2>
+            
+            <!-- Toast Notification Container -->
+            <div id="toastContainer" class="toast-container"></div>
             
             <div id="error_message_opcua_server" class="error_message">
                 <p>
@@ -416,7 +665,7 @@ $auth_username = ($auth_type == 'UserName') ? 'selected="selected"' : '';
             </div>
             
             <!-- Server Configuration Card -->
-            <div class="card config-card">
+            <div class="card config-card" id="server_config_card">
                 <form action="_assets/admin/admin-opcua-server.php" method="post">
                     <div class="card-header bg-white">
                         <h5 class="mb-0">Server Configuration</h5>
@@ -431,11 +680,14 @@ $auth_username = ($auth_type == 'UserName') ? 'selected="selected"' : '';
                                     <label class="form-check-label" for="enable_opcua_server">
                                         <strong>Enable OPC UA Server</strong>
                                     </label>
+                                    <small class="text-muted d-block mt-1">
+                                        When enabled, the server will publish 8 digital input channels for OPC UA clients to read
+                                    </small>
                                 </div>
                             </div>
                         </div>
                         
-                        <div id="server_config_section" >
+                        <div id="server_config_section">
                             <hr>
                             
                             <!-- Server Settings -->
@@ -476,7 +728,7 @@ $auth_username = ($auth_type == 'UserName') ? 'selected="selected"' : '';
                                     <select class="form-control default_select" id="security_policy" name="security_policy">
                                         <option value="None" <?php echo $security_none; ?>>None (No encryption)</option>
                                         <option value="Basic256Sha256" <?php echo $security_basic256sha256; ?> <?php echo ($cert_available == 0) ? 'disabled' : ''; ?>>
-                                            Basic256Sha256 (Recommended) <?php echo ($cert_available == 0) ? '(⚠️ No cert)' : ''; ?>
+                                            Basic256Sha256 <?php echo ($cert_available == 0) ? '(⚠️ No cert)' : ''; ?>
                                         </option>
                                         <option value="Aes128_Sha256_RsaOaep" <?php echo $security_aes128; ?> <?php echo ($cert_available == 0) ? 'disabled' : ''; ?>>
                                             Aes128_Sha256_RsaOaep <?php echo ($cert_available == 0) ? '(⚠️ No cert)' : ''; ?>
@@ -485,9 +737,7 @@ $auth_username = ($auth_type == 'UserName') ? 'selected="selected"' : '';
                                             Aes256_Sha256_RsaPss <?php echo ($cert_available == 0) ? '(⚠️ No cert)' : ''; ?>
                                         </option>
                                     </select>
-                                    <small class="text-muted">
-                                        Encryption algorithm for secure communication
-                                    </small>
+                                    <small class="text-muted">Encryption algorithm for secure communication</small>
                                     <?php if($cert_available == 0): ?>
                                     <div class="security-warning-box mt-2" style="max-width: 600px;">
                                         <i class="fas fa-exclamation-triangle"></i> 
@@ -537,7 +787,8 @@ $auth_username = ($auth_type == 'UserName') ? 'selected="selected"' : '';
                                     <div class="col-sm-10">
                                         <input type="text" class="form-control" id="server_username" name="server_username" 
                                                value="<?php echo htmlspecialchars($server_username); ?>" 
-                                               placeholder="Enter username">
+                                               placeholder="Enter username"
+                                               autocomplete="username">
                                     </div>
                                 </div>
                                 <div class="form-group row">
@@ -547,7 +798,7 @@ $auth_username = ($auth_type == 'UserName') ? 'selected="selected"' : '';
                                             <input type="password" class="form-control" id="server_password" name="server_password" 
                                                    value="<?php echo htmlspecialchars($server_password); ?>" 
                                                    placeholder="Enter password" 
-                                                   autocomplete="new-password">
+                                                   autocomplete="current-password">
                                             <div class="input-group-append">
                                                 <button class="btn btn-outline-secondary" type="button" onclick="togglePasswordVisibility()">
                                                     <i class="fas fa-eye" id="passwordToggleIcon"></i>
@@ -615,7 +866,7 @@ $auth_username = ($auth_type == 'UserName') ? 'selected="selected"' : '';
                                     
                                     <!-- Trustlist Status -->
                                     <?php if($trustlist_has_certs == 1): ?>
-                                    <div class="security-info-box mt-2" style="max-width: 600px;">
+                                    <div class="security-info-box mt-2" style="max-width: 600px;" id="trustlistStatusBox">
                                         <i class="fas fa-users"></i> 
                                         <strong>Trustlist has <?php echo $trustlist_count; ?> client certificate(s)</strong>
                                         <?php if($trustlist_count > 0): ?>
@@ -636,7 +887,7 @@ $auth_username = ($auth_type == 'UserName') ? 'selected="selected"' : '';
                                         </div>
                                     </div>
                                     <?php else: ?>
-                                    <div class="security-warning-box mt-2" style="max-width: 600px;">
+                                    <div class="security-warning-box mt-2" style="max-width: 600px;" id="trustlistStatusBox">
                                         <i class="fas fa-exclamation-triangle"></i> 
                                         <strong>No Client Certificates in Trustlist</strong>
                                         <div class="mt-2">
@@ -648,8 +899,73 @@ $auth_username = ($auth_type == 'UserName') ? 'selected="selected"' : '';
                                     </div>
                                     <?php endif; ?>
                                     
+                                    <!-- Trustlist Management Table - COMPACT VERSION -->
+                                    <?php if($trustlist_count > 0): ?>
+                                    <div class="mt-3" id="trustlistTableContainer">
+                                        <div class="card">
+                                            <div class="card-header bg-white py-2">
+                                                <h6 class="mb-0"><i class="fas fa-list"></i> Trustlist Certificates</h6>
+                                                <small class="text-muted">Manage client certificates in trustlist</small>
+                                            </div>
+                                            <div class="card-body p-0">
+                                                <div class="table-responsive">
+                                                    <table class="trustlist-table" id="trustlistTable">
+                                                        <thead>
+                                                            <tr>
+                                                                <th class="filename-cell">Filename</th>
+                                                                <th class="size-cell">Size</th>
+                                                                <th class="date-cell">Last Modified</th>
+                                                                <th class="action-cell">Action</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody id="trustlistBody">
+                                                            <?php foreach($trustlist_files as $file): 
+                                                                // Format file size
+                                                                $size_display = '0 bytes';
+                                                                if ($file['size'] > 0) {
+                                                                    if ($file['size'] >= 1048576) {
+                                                                        $size_display = number_format($file['size'] / 1048576, 2) . ' MB';
+                                                                    } elseif ($file['size'] >= 1024) {
+                                                                        $size_display = number_format($file['size'] / 1024, 2) . ' KB';
+                                                                    } else {
+                                                                        $size_display = number_format($file['size']) . ' bytes';
+                                                                    }
+                                                                }
+                                                                
+                                                                // Format date - more compact
+                                                                $date_display = 'Unknown';
+                                                                $year = date('Y', $file['modified']);
+                                                                if ($file['modified'] > 0 && $year > 1970 && $year < date('Y') + 1) {
+                                                                    $date_display = date('Y-m-d H:i', $file['modified']);
+                                                                }
+                                                                
+                                                                $row_id = 'row-' . md5($file['name']);
+                                                            ?>
+                                                            <tr id="<?php echo $row_id; ?>" data-filename="<?php echo htmlspecialchars($file['name']); ?>">
+                                                                <td class="filename-cell">
+                                                                    <span class="cert-filename"><?php echo htmlspecialchars($file['name']); ?></span>
+                                                                </td>
+                                                                <td class="file-size"><?php echo $size_display; ?></td>
+                                                                <td class="file-date"><?php echo $date_display; ?></td>
+                                                                <td class="action-cell">
+                                                                    <button class="btn-delete-cert" 
+                                                                            onclick="deleteCertificate('<?php echo htmlspecialchars($file['name']); ?>', '<?php echo $row_id; ?>')" 
+                                                                            <?php echo (isset($file['writable']) && $file['writable']) ? '' : 'disabled'; ?>
+                                                                            title="<?php echo (isset($file['writable']) && $file['writable']) ? 'Delete this certificate' : 'File is not writable - check permissions'; ?>">
+                                                                        <i class="fas fa-trash"></i> Delete
+                                                                    </button>
+                                                                </td>
+                                                            </tr>
+                                                            <?php endforeach; ?>
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <?php endif; ?>
                                    
-                            <!-- Certificate Requirements - Collapsible (Hidden by Default) -->
+                            <!-- Certificate Requirements - Collapsible -->
                             <div class="mt-3">
                                 <div class="cert-requirements-toggle" onclick="toggleCertRequirements()" style="cursor: pointer; color: #007bff; text-decoration: none; user-select: none;">
                                     <i class="fas fa-chevron-right" id="certChevron"></i> 
@@ -657,7 +973,6 @@ $auth_username = ($auth_type == 'UserName') ? 'selected="selected"' : '';
                                 </div>
                                 <div id="certRequirementsContent" style="display: none; margin-top: 10px;">
                                     <div class="p-3 bg-light rounded border">
-                                        <!-- Server Certificate Section -->
                                         <div class="row mb-3">
                                             <div class="col-md-6">
                                                 <h6><i class="fas fa-server text-primary"></i> Server Certificate Requirements:</h6>
@@ -680,7 +995,6 @@ $auth_username = ($auth_type == 'UserName') ? 'selected="selected"' : '';
                                             </div>
                                         </div>
                                         
-                                        <!-- Upload Instructions -->
                                         <div class="mt-3 p-3 bg-white rounded border">
                                             <h6><i class="fas fa-upload text-success"></i> How to Upload Client Certificates (DER Format):</h6>
                                             <ol class="small" style="padding-left: 20px; margin-bottom: 8px;">
@@ -692,19 +1006,7 @@ $auth_username = ($auth_type == 'UserName') ? 'selected="selected"' : '';
                                             </ol>
                                             <div class="security-info-box mt-2" style="border-left-color: #17a2b8; background: #d1ecf1; padding: 8px 12px;">
                                                 <i class="fas fa-info-circle"></i> 
-                                                <small><strong>Note:</strong> All client certificates uploaded via the web interface to the trustlist directory <code>/etc/ssl/opcua/trustlist/</code> are automatically recognized by the server. The server will accept connections from any client presenting a certificate that matches one in this directory.</small>
-                                            </div>
-                                        </div>
-                                        
-                                        <!-- Certificate Generation Tool -->
-                                        <div class="mt-3 p-3 bg-white rounded border">
-                                            <h6><i class="fas fa-download text-primary"></i> Certificate Generation Tool</h6>
-                                            <p class="small text-muted mb-2">
-                                                To generate valid self-signed certificates and private keys in DER format for your OPC UA server or clients, please download the official Certificate Generation Tool from the <strong><a href="certificates.php">Certificates Management</a></strong> page.
-                                            </p>
-                                            <div class="security-info-box mt-2" style="border-left-color: #17a2b8; background: #d1ecf1; padding: 8px 12px;">
-                                                <i class="fas fa-info-circle"></i> 
-                                                <small><strong>Note:</strong> The Certificate Generation Tool includes both the Python script and configuration file needed to create valid certificates that are compatible with open62541.</small>
+                                                <small><strong>Note:</strong> All client certificates uploaded via the web interface to the trustlist directory <code>/etc/ssl/opcua/trustlist/</code> are automatically recognized by the server.</small>
                                             </div>
                                         </div>
                                     </div>
@@ -773,7 +1075,7 @@ $auth_username = ($auth_type == 'UserName') ? 'selected="selected"' : '';
             </div>
             
             <!-- Channel Configuration Card -->
-            <div id="channel_config_card" class="card config-card" style="<?php echo ($enabled == 1) ? 'display: block;' : 'display: none;'; ?>">
+            <div id="channel_config_card" class="card config-card">
                 <div class="card-header bg-white">
                     <h5 class="mb-0"><i class="fas fa-sliders-h"></i> Channel Configuration</h5>
                     <small class="text-muted">Configure the 8 digital input channels for OPC UA server</small>
@@ -853,7 +1155,7 @@ $auth_username = ($auth_type == 'UserName') ? 'selected="selected"' : '';
             </div>
             
             <!-- Server Info Card -->
-            <div id="server_info_card" class="card config-card" style="<?php echo ($enabled == 1) ? 'display: block;' : 'display: none;'; ?>">
+            <div id="server_info_card" class="card config-card">
                 <div class="card-header bg-white">
                     <h5 class="mb-0"><i class="fas fa-info-circle"></i> OPC UA Server Information</h5>
                 </div>
@@ -910,32 +1212,51 @@ $auth_username = ($auth_type == 'UserName') ? 'selected="selected"' : '';
     const certAvailable = <?php echo $cert_available; ?>;
     
     function toggleConfig() {
-        if (enableCheckbox && enableCheckbox.checked) {
-            // When enabled: enable all inputs
-            const inputs = document.querySelectorAll('#server_config_section input, #server_config_section select');
-            inputs.forEach(input => input.disabled = false);
-            
-            const channelInputs = document.querySelectorAll('.channels-table input, .channels-table select');
-            channelInputs.forEach(input => input.disabled = false);
-        } else if (enableCheckbox) {
-            // When disabled: keep everything visible but disable inputs
-            const inputs = document.querySelectorAll('#server_config_section input, #server_config_section select');
-            inputs.forEach(input => input.disabled = true);
-            
-            const channelInputs = document.querySelectorAll('.channels-table input, .channels-table select');
-            channelInputs.forEach(input => input.disabled = true);
+        const isEnabled = enableCheckbox && enableCheckbox.checked;
+        
+        const serverInputs = document.querySelectorAll('#server_config_section input, #server_config_section select');
+        const channelInputs = document.querySelectorAll('.channels-table input, .channels-table select');
+        const allInputs = [...serverInputs, ...channelInputs];
+        
+        allInputs.forEach(input => {
+            input.disabled = !isEnabled;
+        });
+        
+        if (isEnabled) {
+            serverConfig.style.display = 'block';
+            channelConfigCard.style.display = 'block';
+            serverInfoCard.style.display = 'block';
+        } else {
+            serverConfig.style.display = 'block';
+            channelConfigCard.style.display = 'block';
+            serverInfoCard.style.display = 'block';
+        }
+        
+        if (authType && authType.value === 'UserName') {
+            usernameFields.style.display = 'block';
+            const usernameInputs = usernameFields.querySelectorAll('input');
+            usernameInputs.forEach(input => {
+                input.disabled = !isEnabled;
+            });
+        } else if (usernameFields) {
+            usernameFields.style.display = 'none';
         }
     }
     
     function toggleAuthFields() {
+        const isEnabled = enableCheckbox && enableCheckbox.checked;
         if (authType && authType.value === 'UserName') {
             usernameFields.style.display = 'block';
             const inputs = usernameFields.querySelectorAll('input');
-            inputs.forEach(input => input.disabled = false);
+            inputs.forEach(input => {
+                input.disabled = !isEnabled;
+            });
         } else if (usernameFields) {
             usernameFields.style.display = 'none';
             const inputs = usernameFields.querySelectorAll('input');
-            inputs.forEach(input => input.disabled = true);
+            inputs.forEach(input => {
+                input.disabled = true;
+            });
         }
     }
     
@@ -1029,18 +1350,158 @@ $auth_username = ($auth_type == 'UserName') ? 'selected="selected"' : '';
         }
     }
     
-    document.addEventListener('DOMContentLoaded', function() {
-        // Set initial state - show everything but disable inputs if unchecked
-        const isEnabled = enableCheckbox && enableCheckbox.checked;
-        
-        if (!isEnabled) {
-            const inputs = document.querySelectorAll('#server_config_section input, #server_config_section select');
-            inputs.forEach(input => input.disabled = true);
-            
-            const channelInputs = document.querySelectorAll('.channels-table input, .channels-table select');
-            channelInputs.forEach(input => input.disabled = true);
+    // DELETE CERTIFICATE FUNCTIONALITY
+    function deleteCertificate(filename, rowId) {
+        if (!confirm(`Are you sure you want to delete the certificate file: "${filename}"?\n\nThis action cannot be undone!`)) {
+            return;
         }
         
+        const row = document.getElementById(rowId);
+        if (!row) {
+            showToast('Error: Row not found', 'error');
+            return;
+        }
+        
+        const button = row.querySelector('.btn-delete-cert');
+        if (button) {
+            button.disabled = true;
+            button.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>';
+        }
+        
+        const formData = new FormData();
+        formData.append('delete_certificate', '1');
+        formData.append('filename', filename);
+        
+        const url = window.location.pathname;
+        
+        fetch(url, {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
+        .then(response => {
+            const contentType = response.headers.get('content-type');
+            if (!contentType || !contentType.includes('application/json')) {
+                throw new Error('Server returned non-JSON response');
+            }
+            return response.json();
+        })
+        .then(data => {
+            if (data.success) {
+                row.classList.add('row-deleting');
+                setTimeout(() => {
+                    row.remove();
+                    showToast(data.message, 'success');
+                    const remainingRows = document.querySelectorAll('#trustlistBody tr').length;
+                    updateTrustlistStatus(remainingRows);
+                }, 400);
+            } else {
+                if (button) {
+                    button.disabled = false;
+                    button.innerHTML = '<i class="fas fa-trash"></i> Delete';
+                }
+                showToast(data.message, 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Fetch error:', error);
+            if (button) {
+                button.disabled = false;
+                button.innerHTML = '<i class="fas fa-trash"></i> Delete';
+            }
+            showToast('Error: ' + error.message, 'error');
+        });
+    }
+    
+    function updateTrustlistStatus(count) {
+        const statusBox = document.getElementById('trustlistStatusBox');
+        const tableContainer = document.getElementById('trustlistTableContainer');
+        
+        if (statusBox) {
+            if (count === 0) {
+                const parent = statusBox.parentElement;
+                const newHtml = `
+                    <div class="security-warning-box mt-2" style="max-width: 600px;" id="trustlistStatusBox">
+                        <i class="fas fa-exclamation-triangle"></i> 
+                        <strong>No Client Certificates in Trustlist</strong>
+                        <div class="mt-2">
+                            <a href="certificates.php" class="btn btn-warning btn-sm">
+                                <i class="fas fa-upload"></i> <strong>Upload Client Certificates</strong>
+                            </a>
+                            <span class="text-muted ml-2">Add client_*.der files to trustlist for client authentication</span>
+                        </div>
+                    </div>
+                `;
+                const tempDiv = document.createElement('div');
+                tempDiv.innerHTML = newHtml;
+                const newElement = tempDiv.firstElementChild;
+                if (statusBox.parentNode) {
+                    statusBox.parentNode.replaceChild(newElement, statusBox);
+                }
+                
+                if (tableContainer) {
+                    tableContainer.style.display = 'none';
+                }
+            } else {
+                const currentHtml = statusBox.innerHTML;
+                const updatedHtml = currentHtml.replace(
+                    /<strong>Trustlist has \d+ client certificate\(s\)<\/strong>/,
+                    `<strong>Trustlist has ${count} client certificate(s)</strong>`
+                );
+                if (updatedHtml !== currentHtml) {
+                    statusBox.innerHTML = updatedHtml;
+                }
+            }
+        }
+    }
+    
+    function md5(string) {
+        let hash = 0;
+        for (let i = 0; i < string.length; i++) {
+            const char = string.charCodeAt(i);
+            hash = ((hash << 5) - hash) + char;
+            hash = hash & hash;
+        }
+        return Math.abs(hash).toString(36);
+    }
+    
+    function showToast(message, type = 'success') {
+        const container = document.getElementById('toastContainer');
+        if (!container) return;
+        
+        const toast = document.createElement('div');
+        toast.className = `toast toast-${type}`;
+        
+        const icon = type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle';
+        const color = type === 'success' ? '#28a745' : '#dc3545';
+        
+        toast.innerHTML = `
+            <span class="toast-message">
+                <i class="fas ${icon}" style="color: ${color}; margin-right: 10px;"></i>
+                ${message}
+            </span>
+            <button class="toast-close" onclick="this.parentElement.remove()">&times;</button>
+        `;
+        
+        container.appendChild(toast);
+        
+        setTimeout(() => {
+            if (toast.parentElement) {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.3s ease';
+                setTimeout(() => {
+                    if (toast.parentElement) {
+                        toast.remove();
+                    }
+                }, 300);
+            }
+        }, 5000);
+    }
+    
+    document.addEventListener('DOMContentLoaded', function() {
+        toggleConfig();
         toggleAuthFields();
         updateSecurityOptions();
     });
@@ -1050,7 +1511,6 @@ $auth_username = ($auth_type == 'UserName') ? 'selected="selected"' : '';
     if (securityPolicy) securityPolicy.addEventListener('change', updateSecurityOptions);
     if (securityMode) securityMode.addEventListener('change', updateSecurityOptions);
     
-    // Auto-hide messages after 5 seconds
     setTimeout(function() {
         const successMsg = document.querySelector('.success_message p');
         const errorMsg = document.querySelector('.error_message p');

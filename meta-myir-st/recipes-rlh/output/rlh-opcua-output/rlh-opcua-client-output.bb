@@ -44,33 +44,33 @@ EXTRA_OECMAKE = " \
 # EXTRA_OECMAKE:append = " -DENABLE_DEBUG=ON"
 
 # Install executable and service
-# do_install() {
-#     install -d ${D}${bindir}
-#     
-#     # Install OPC UA client if built
-#     if [ -f ${B}/opcua_client ]; then
-#         install -m 0755 ${B}/opcua_client ${D}${bindir}/
-#     fi
-#     
-#     # Install systemd service
-#     install -d ${D}${systemd_system_unitdir}
-#     install -m 0644 ${S}/rlh-opcua-client.service ${D}${systemd_system_unitdir}
-# }
-# 
-# # Systemd configuration
-# SYSTEMD_PACKAGES = "${PN}"
-# SYSTEMD_SERVICE:${PN} = "rlh-opcua-client.service"
-# SYSTEMD_AUTO_ENABLE:${PN} = "disable"
-# 
-# # Package files
-# FILES:${PN} = " \
-#     ${bindir}/opcua_client \
-#     ${systemd_system_unitdir}/rlh-opcua-client.service \
-# "
-# 
-# # Ensure binary is stripped
-# INHIBIT_PACKAGE_STRIP = "1"
-
 do_install() {
- 
+    install -d ${D}${bindir}
+    
+    # Install OPC UA client if built
+    if [ -f ${B}/opcua_client ]; then
+        install -m 0755 ${B}/opcua_client ${D}${bindir}/
+    fi
+    
+    # Install systemd service
+    install -d ${D}${systemd_system_unitdir}
+    install -m 0644 ${S}/rlh-opcua-client.service ${D}${systemd_system_unitdir}
 }
+
+# Systemd configuration
+SYSTEMD_PACKAGES = "${PN}"
+SYSTEMD_SERVICE:${PN} = "rlh-opcua-client.service"
+SYSTEMD_AUTO_ENABLE:${PN} = "disable"
+
+# Package files
+FILES:${PN} = " \
+    ${bindir}/opcua_client \
+    ${systemd_system_unitdir}/rlh-opcua-client.service \
+"
+
+# Ensure binary is stripped
+INHIBIT_PACKAGE_STRIP = "1"
+
+# do_install() {
+#  
+# }

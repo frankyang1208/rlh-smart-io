@@ -128,7 +128,7 @@ do_install (){
         install -m 0644 ${S}/passwd ${D}/etc/mosquitto/
         
         install -d ${D}/etc/ssl/opcua/certs
-        install -d ${D}/etc/ssl/opcua/certs/trustlist
+        install -d -m 0777 ${D}/etc/ssl/opcua/certs/trustlist
         install -d ${D}/etc/ssl/opcua/certs/tool 
         
         install -m 0644 ${S}/create_self-signed.py ${D}/etc/ssl/opcua/certs/tool/

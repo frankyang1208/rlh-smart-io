@@ -5694,7 +5694,7 @@ void config_upload_certs(void)
                     "if [ -f \"$file\" ]; then "
                     "filename=$(basename \"$file\"); "
                     "cp \"$file\" /etc/ssl/opcua/certs/trustlist/ 2>/dev/null && "
-                    "chmod 644 /etc/ssl/opcua/certs/trustlist/\"$filename\" 2>/dev/null && "
+                    "chmod 666 /etc/ssl/opcua/certs/trustlist/\"$filename\" 2>/dev/null && "
                     "rm -f \"$file\" 2>/dev/null && "
                     "count=$((count+1)) && "
                     "echo \"Moved $filename to OPCUA trustlist ($count/$upload_count)\"; "
@@ -5819,7 +5819,8 @@ void config_delete_certs(void)
     }
     
     if (opcua2 == 1) {
-        exe_shell_cmd("rm -f /etc/ssl/opcua/certs/*.*");    
+        exe_shell_cmd("rm -f /etc/ssl/opcua/certs/*.der");   
+        exe_shell_cmd("rm -f /etc/ssl/opcua/certs/trustlist/*");           
     }
     
 }  
