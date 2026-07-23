@@ -143,6 +143,9 @@ else if ($page == '/web-console.php') {
 else if ($page == '/opcua-configuration.php') {
     $current_page = 56;   
 }
+else if ($page == '/manual.php') {
+    $current_page = 57;   
+}
 ?>
 
 <div id="accordion" class="sidebar sidebar-dark bg-dark">
@@ -557,6 +560,14 @@ else if ($page == '/opcua-configuration.php') {
                     </ul>
                 </li>
             </ul>
+        </li>
+        <li>
+            <a href="manual.php">
+                <i class="fa fa-fw fa-industry"></i> Manual
+                <?php if ($current_page == 57): ?>
+                    <i class="fa fa-fw fa-check"></i>
+                <?php endif; ?>
+            </a>
         </li>
         
         <?php endif; ?>

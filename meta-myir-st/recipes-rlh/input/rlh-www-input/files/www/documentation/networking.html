@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Networking — Smart Input Series</title>
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Main Styles -->
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+    <!-- ============================================================
+    HEADER
+    ============================================================ -->
+    <div id="header"></div>
+
+    <!-- ============================================================
+    MAIN WRAPPER
+    ============================================================ -->
+    <div class="main-wrapper">
+
+        <!-- ============================================================
+        SIDEBAR
+        ============================================================ -->
+        <div id="sidebar"></div>
+
+        <!-- ============================================================
+        MAIN CONTENT
+        ============================================================ -->
+        <main class="main-content">
+
+            <!-- Breadcrumb -->
+            <div class="breadcrumb">
+                <a href="index.html">Home</a>
+                <span>&gt;</span>
+                <a href="index.html">Documentation</a>
+                <span>&gt;</span>
+                Advanced Networking
+            </div>
+
+            <!-- ============================================================
+            CHAPTER 7: ADVANCED NETWORKING
+            ============================================================ -->
+            <section class="chapter" id="chapter-networking">
+                <div class="chapter-header">
+                    <span class="chapter-number-badge">Chapter 7</span>
+                    <h2>Advanced Networking</h2>
+                    <span class="chapter-icon"><i class="fas fa-network-wired"></i></span>
+                </div>
+
+                <div class="coming-soon">
+                    <i class="fas fa-hard-hat"></i>
+                    <h3>Coming Soon</h3>
+                    <p>This chapter will cover VLAN configuration, network redundancy, and advanced routing.</p>
+                    <p style="margin-top: 12px;">Topics to be covered:</p>
+                    <ul style="display: inline-block; text-align: left; margin-top: 8px;">
+                        <li>• VLAN configuration</li>
+                        <li>• Network redundancy (link aggregation)</li>
+                        <li>• Static routing</li>
+                        <li>• QoS settings</li>
+                        <li>• Network diagnostics tools</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- ============================================================
+            FOOTER
+            ============================================================ -->
+            <div id="footer"></div>
+
+        </main>
+    </div>
+
+    <!-- ============================================================
+    SCRIPTS
+    ============================================================ -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="assets/js/main.js"></script>
+
+    <script>
+        $(function() {
+            $("#header").load("includes/header.html");
+            $("#sidebar").load("includes/sidebar.html");
+            $("#footer").load("includes/footer.html");
+        });
+    </script>
+
+</body>
+</html>

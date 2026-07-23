@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Certificate Management — Smart Input Series</title>
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Main Styles -->
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+    <!-- ============================================================
+    MAIN CONTENT (No header/sidebar/footer - loaded via PHP)
+    ============================================================ -->
+    <div class="doc-content-wrapper">
+
+        <!-- ============================================================
+        CERTIFICATE MANAGEMENT
+        ============================================================ -->
+        <section class="chapter" id="chapter-certificates">
+            <div class="chapter-header">
+                <span class="chapter-number-badge">Chapter 6</span>
+                <h2>Certificate Management</h2>
+            </div>
+
+            <p style="font-size: 1.05rem; color: #495057; margin-bottom: 24px; line-height: 1.8;">
+                The <strong>Certificate Management</strong> page allows you to manage the SSL/TLS certificates
+                used by various secure services on the device. The interface handles all underlying file operations
+                automatically — you do not need to access the device's file system or use command-line tools.
+            </p>
+
+            <!-- ============================================================
+            CRITICAL WARNING
+            ============================================================ -->
+            <div class="note-box danger">
+                <h4><i class="fas fa-exclamation-triangle"></i> CRITICAL – Date &amp; Time Requirement</h4>
+                <p>Before generating or uploading any SSL/TLS certificates, <strong>ensure the device's Date &amp; Time is set correctly</strong>.</p>
+                <ul>
+                    <li>Certificates contain validity periods — if the system clock is incorrect, they may be rejected as <em>"not yet valid"</em> or <em>"expired"</em>.</li>
+                    <li>Always configure the system time first (see the <strong>Date &amp; Time</strong> manual) before working with certificates.</li>
+                </ul>
+            </div>
+
+            <!-- ============================================================
+            OVERVIEW
+            ============================================================ -->
+            <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
+                <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 12px;">
+                    <i class="fas fa-info-circle" style="color: #5a6c7d;"></i> Overview
+                </h4>
+                <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 0;">
+                    This page provides four main actions for managing certificates:
+                </p>
+                <ul class="step-list" style="margin-top: 8px; margin-bottom: 0;">
+                    <li><strong>Download</strong> – Retrieve individual certificate files, OPCUA tools, DDS artifacts, and SNMP MIB files.</li>
+                    <li><strong>Generate Self-signed</strong> – Create a new self‑signed CA and server/client certificates for selected services.</li>
+                    <li><strong>Upload</strong> – Upload your own custom certificates and private keys.</li>
+                    <li><strong>Delete</strong> – Remove certificates for selected services.</li>
+                </ul>
+            </div>
+
+            <!-- ============================================================
+            ACCESSING THE PAGE
+            ============================================================ -->
+            <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
+                <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 12px;">
+                    <i class="fas fa-sign-in-alt" style="color: #5a6c7d;"></i> Accessing the Page
+                </h4>
+                <ol class="step-list" style="margin-bottom: 0;">
+                    <li>Log in to the device's web interface with <strong>administrator</strong> privileges.</li>
+                    <li>From the left‑hand navigation menu, select <strong>Certificates</strong>.</li>
+                </ol>
+            </div>
+
+            <!-- ============================================================
+            CERTIFICATE FILE STATUS
+            ============================================================ -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <span><i class="fas fa-check-circle" style="color: #2c7a4a;"></i> Certificate Files Status</span>
+                </div>
+                <div class="card-body" style="padding: 16px 24px;">
+                    <p style="font-size: 0.92rem; color: #495057; margin-bottom: 12px;">
+                        Status shows whether the required certificates are present for each service:
+                    </p>
+                    <ul style="list-style: none; padding: 0; margin: 0;">
+                        <li style="padding: 4px 0; display: flex; align-items: center; gap: 8px;">
+                            <span style="color: #2c7a4a;"><i class="fas fa-check-circle"></i></span>
+                            <span><strong>HTTPS</strong> — Server certificates are present</span>
+                        </li>
+                        <li style="padding: 4px 0; display: flex; align-items: center; gap: 8px;">
+                            <span style="color: #2c7a4a;"><i class="fas fa-check-circle"></i></span>
+                            <span><strong>TCP/TLS Tunnel</strong> — Client certificates are present</span>
+                        </li>
+                        <li style="padding: 4px 0; display: flex; align-items: center; gap: 8px;">
+                            <span style="color: #d9534f;"><i class="fas fa-times-circle"></i></span>
+                            <span><strong>DNP TLS</strong> — Server certificates are <span style="color: #d9534f;">not present</span></span>
+                        </li>
+                        <li style="padding: 4px 0; display: flex; align-items: center; gap: 8px;">
+                            <span style="color: #2c7a4a;"><i class="fas fa-check-circle"></i></span>
+                            <span><strong>Radius Client</strong> — Client certificates are present</span>
+                        </li>
+                        <li style="padding: 4px 0; display: flex; align-items: center; gap: 8px;">
+                            <span style="color: #d9534f;"><i class="fas fa-times-circle"></i></span>
+                            <span><strong>802.1x Supplicant</strong> — Client certificates are <span style="color: #d9534f;">not present</span></span>
+                        </li>
+                        <li style="padding: 4px 0; display: flex; align-items: center; gap: 8px;">
+                            <span style="color: #2c7a4a;"><i class="fas fa-check-circle"></i></span>
+                            <span><strong>MQTT Publisher</strong> — CA certificate is present</span>
+                        </li>
+                        <li style="padding: 4px 0; display: flex; align-items: center; gap: 8px;">
+                            <span style="color: #2c7a4a;"><i class="fas fa-check-circle"></i></span>
+                            <span><strong>MQTT Broker</strong> — Server &amp; CA certificates are present</span>
+                        </li>
+                        <li style="padding: 4px 0; display: flex; align-items: center; gap: 8px;">
+                            <span style="color: #d9534f;"><i class="fas fa-times-circle"></i></span>
+                            <span><strong>DDS Publisher</strong> — Artifacts are <span style="color: #d9534f;">not present</span></span>
+                        </li>
+                        <li style="padding: 4px 0; display: flex; align-items: center; gap: 8px;">
+                            <span style="color: #2c7a4a;"><i class="fas fa-check-circle"></i></span>
+                            <span><strong>OPCUA Server</strong> — Server certificates are present</span>
+                        </li>
+                        <li style="padding: 4px 0; display: flex; align-items: center; gap: 8px;">
+                            <span style="color: #2c7a4a;"><i class="fas fa-check-circle"></i></span>
+                            <span><strong>OPCUA Trustlist</strong> — Valid .der certificates found</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            SERVICE LIST REFERENCE
+            ============================================================ -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <span><i class="fas fa-list" style="color: #5a6c7d;"></i> Services &amp; Certificate Requirements</span>
+                </div>
+                <div class="card-body" style="padding: 0;">
+                    <table class="config-table" style="margin: 0;">
+                        <thead>
+                            <tr>
+                                <th style="width: 25%;">Service</th>
+                                <th style="width: 40%;">Required Files</th>
+                                <th style="width: 35%;">Certificate Type</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>HTTPS</strong></td>
+                                <td><code>server.crt</code>, <code>server.key</code>, <code>ca.crt</code></td>
+                                <td>Server</td>
+                            </tr>
+                            <tr>
+                                <td><strong>TCP/TLS Tunnel</strong></td>
+                                <td><code>client.crt</code>, <code>client.key</code>, <code>ca.crt</code></td>
+                                <td>Client</td>
+                            </tr>
+                            <tr>
+                                <td><strong>DNP TLS</strong></td>
+                                <td><code>server.crt</code>, <code>server.key</code>, <code>ca.crt</code></td>
+                                <td>Server</td>
+                            </tr>
+                            <tr>
+                                <td><strong>RADIUS Client</strong></td>
+                                <td><code>client.crt</code>, <code>client.key</code>, <code>ca.crt</code></td>
+                                <td>Client</td>
+                            </tr>
+                            <tr>
+                                <td><strong>802.1x Supplicant</strong></td>
+                                <td><code>client.crt</code>, <code>client.key</code>, <code>ca.crt</code></td>
+                                <td>Client</td>
+                            </tr>
+                            <tr>
+                                <td><strong>MQTT Publisher</strong></td>
+                                <td><code>ca.crt</code></td>
+                                <td>CA</td>
+                            </tr>
+                            <tr>
+                                <td><strong>MQTT Broker</strong></td>
+                                <td><code>broker-server.crt</code>, <code>server.key</code>, <code>ca.crt</code></td>
+                                <td>Server &amp; CA</td>
+                            </tr>
+                            <tr>
+                                <td><strong>DDS Publisher</strong></td>
+                                <td>6 files (OpenDDS format)</td>
+                                <td>DDS Artifacts</td>
+                            </tr>
+                            <tr>
+                                <td><strong>OPCUA Server</strong></td>
+                                <td><code>server_cert.der</code>, <code>server_key.der</code></td>
+                                <td>Server (DER)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>OPCUA Trustlist</strong></td>
+                                <td><code>client_*.der</code> files</td>
+                                <td>Client (DER)</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            DOWNLOAD CERTIFICATES
+            ============================================================ -->
+            <div class="sub-section">
+                <h3><i class="fas fa-download"></i> Download Certificates</h3>
+
+                <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 12px;">
+                    Clicking the <strong>Download</strong> button opens a new page that lists all available certificate
+                    files, OPCUA tools, DDS artifacts, and the SNMP MIB file organized by category. You can download
+                    each file individually by clicking its name.
+                </p>
+
+                <!-- Download Categories -->
+                <div style="background: #f8f9fa; border-radius: 8px; padding: 16px 20px; margin-bottom: 12px; border: 1px solid #e9ecef;">
+                    <h5 style="font-size: 0.95rem; font-weight: 600; color: #1a1a2e; margin-bottom: 8px;">
+                        <i class="fas fa-folder" style="color: #5a6c7d;"></i> Available Download Categories
+                    </h5>
+                    
+                    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; margin-top: 8px;">
+                        <div style="background: white; border-radius: 6px; padding: 12px 16px; border: 1px solid #e9ecef;">
+                            <span style="font-weight: 600; color: #2c7a4a;">🔒 SSL/TLS Certificates</span>
+                            <div style="font-size: 0.85rem; color: #6c757d; margin-top: 4px;">
+                                <code>ca.crt</code>, <code>ca.key</code>, <code>server.crt</code>, <code>server.key</code>, <code>client.crt</code>, <code>client.key</code>
+                            </div>
+                        </div>
+                        <div style="background: white; border-radius: 6px; padding: 12px 16px; border: 1px solid #e9ecef;">
+                            <span style="font-weight: 600; color: #e91e63;">🔐 OPCUA Server Certificates</span>
+                            <div style="font-size: 0.85rem; color: #6c757d; margin-top: 4px;">
+                                <code>server_cert.der</code>, <code>server_key.der</code>, <code>ca_cert.der</code>
+                            </div>
+                        </div>
+                        <div style="background: white; border-radius: 6px; padding: 12px 16px; border: 1px solid #e9ecef;">
+                            <span style="font-weight: 600; color: #00bcd4;">🔐 OPCUA Trustlist</span>
+                            <div style="font-size: 0.85rem; color: #6c757d; margin-top: 4px;">
+                                <code>client_*.der</code> files
+                            </div>
+                        </div>
+                        <div style="background: white; border-radius: 6px; padding: 12px 16px; border: 1px solid #e9ecef;">
+                            <span style="font-weight: 600; color: #795548;">🛠️ OPCUA Tool</span>
+                            <div style="font-size: 0.85rem; color: #6c757d; margin-top: 4px;">
+                                <code>create_self-signed.py</code>, <code>openssl.cnf</code>, <code>cert_tool.zip</code>
+                            </div>
+                        </div>
+                        <div style="background: white; border-radius: 6px; padding: 12px 16px; border: 1px solid #e9ecef;">
+                            <span style="font-weight: 600; color: #2196F3;">🔐 DDS Certificates</span>
+                            <div style="font-size: 0.85rem; color: #6c757d; margin-top: 4px;">
+                                <code>identity_ca_cert.pem</code>, <code>permissions_ca_cert.pem</code>, <code>publisher_part_*.pem</code>, <code>*.p7s</code>
+                            </div>
+                        </div>
+                        <div style="background: white; border-radius: 6px; padding: 12px 16px; border: 1px solid #e9ecef;">
+                            <span style="font-weight: 600; color: #9c27b0;">📊 SNMP MIB</span>
+                            <div style="font-size: 0.85rem; color: #6c757d; margin-top: 4px;">
+                                <code>RLH-INPUT.mib</code>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <h4>Download Steps</h4>
+                <ol class="step-list">
+                    <li>Click the <strong>Download</strong> button on the Certificate Management page.</li>
+                    <li>A new page will open showing categorized file lists:
+                        <ul>
+                            <li><strong>SSL/TLS Certificates &amp; Keys</strong> — Default certificates for secure services</li>
+                            <li><strong>OPCUA Certificate Generation Tool</strong> — Tools for creating OPCUA certificates</li>
+                            <li><strong>OPCUA Server Certificates</strong> — Server certificates in DER format</li>
+                            <li><strong>OPCUA Trustlist Client Certificates</strong> — Client certificates for trustlist</li>
+                            <li><strong>DDS Certificates</strong> — OpenDDS security artifacts</li>
+                            <li><strong>SNMP MIB Files</strong> — MIB file for SNMP monitoring</li>
+                        </ul>
+                    </li>
+                    <li>Click on any file name to download it individually to your local machine.</li>
+                    <li>File sizes and types are displayed for reference.</li>
+                </ol>
+
+                <!-- OPCUA Tool Usage Instructions -->
+                <div style="background: #f8f9fa; border-radius: 8px; padding: 16px 20px; margin: 12px 0; border: 1px solid #e9ecef; border-left: 4px solid #795548;">
+                    <h5 style="font-size: 0.95rem; font-weight: 600; color: #1a1a2e; margin-bottom: 8px;">
+                        <i class="fas fa-tools" style="color: #795548;"></i> OPCUA Certificate Tool Usage
+                    </h5>
+                    <p style="font-size: 0.85rem; color: #495057; margin-bottom: 8px;">
+                        The OPCUA tool generates valid self-signed certificates compatible with open62541:
+                    </p>
+                    <div style="background: #1e1e2f; color: #e0e0e0; padding: 12px 16px; border-radius: 6px; font-family: 'Consolas', 'Monaco', monospace; font-size: 0.85rem; overflow-x: auto;">
+                        <span style="color: #75715e;"># Install required dependency</span><br>
+                        pip3 install netifaces<br><br>
+                        <span style="color: #75715e;"># Generate server certificate</span><br>
+                        python3 create_self-signed.py ./ -u urn:opcua:server -c server<br><br>
+                        <span style="color: #75715e;"># Parameters:</span><br>
+                        <span style="color: #a6e22e;">-u</span> <span style="color: #e6db74;">Application URI</span> (must match server configuration)<br>
+                        <span style="color: #a6e22e;">-c</span> <span style="color: #e6db74;">Output filename prefix</span> (generates server_cert.der and server_key.der)
+                    </div>
+                    <p style="font-size: 0.85rem; color: #6c757d; margin-top: 8px;">
+                        <i class="fas fa-info-circle"></i> Download the <code>create_self-signed.py</code> script and <code>openssl.cnf</code> from the OPCUA Tool section.
+                    </p>
+                </div>
+
+                <div class="note-box warning">
+                    <h4><i class="fas fa-exclamation-triangle"></i> Security Note</h4>
+                    <p>The private key files (<code>ca.key</code>, <code>client.key</code>, <code>server.key</code>) are included.
+                    Treat them as <strong>highly sensitive</strong> – never share them and store them securely.</p>
+                </div>
+
+                <div class="note-box">
+                    <h4><i class="fas fa-info-circle"></i> File Information</h4>
+                    <ul>
+                        <li><strong>File sizes</strong> — Displayed in KB for reference.</li>
+                        <li><strong>Badges</strong> — Color-coded badges indicate file type (Certificate, Private Key, Config, MIB, Tool, etc.).</li>
+                        <li><strong>OPCUA Tool</strong> — Includes Python script, config file, and ZIP package for certificate generation.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            GENERATE SELF-SIGNED
+            ============================================================ -->
+            <div class="sub-section">
+                <h3><i class="fas fa-plus-circle"></i> Generate Self-signed Certificates</h3>
+
+                <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 12px;">
+                    This feature creates a new self‑signed Certificate Authority (CA) and uses it to sign server
+                    and client certificates for the services you select. The generated certificates are valid for
+                    <strong>36500 days (approx. 100 years)</strong>.
+                </p>
+
+                <h4>How to Generate</h4>
+                <ol class="step-list">
+                    <li>In the <strong>Self‑signed Certificate Generate</strong> section, select the checkboxes for the services that should receive the new certificates.</li>
+                    <li>Available services:
+                        <ul>
+                            <li><strong>HTTPS (Server)</strong> — Web server certificate</li>
+                            <li><strong>TCP/TLS Tunnel (Client)</strong> — Client certificate for secure tunnel</li>
+                            <li><strong>DNP TLS (Outstation/Server)</strong> — DNP server certificate</li>
+                            <li><strong>Web Access By Radius Client</strong> — RADIUS client certificate</li>
+                            <li><strong>802.1x Supplicant (Client)</strong> — 802.1x client certificate</li>
+                            <li><strong>MQTT Publisher (ca.crt)</strong> — CA certificate for MQTT</li>
+                            <li><strong>MQTT Broker (Server &amp; ca.crt)</strong> — Server and CA certificates</li>
+                            <li><strong>DDS Publisher</strong> — DDS artifacts</li>
+                            <li><strong>OPCUA Server</strong> — OPCUA server certificates</li>
+                        </ul>
+                    </li>
+                    <li>Click the <strong>Generate</strong> button.</li>
+                    <li>A pop‑up message will confirm when the process completes.</li>
+                </ol>
+
+                <div class="note-box warning">
+                    <h4><i class="fas fa-exclamation-triangle"></i> Warning</h4>
+                    <p>Generating new certificates will <strong>overwrite</strong> any existing certificates for the selected services.
+                    Ensure you have downloaded a backup first if needed.</p>
+                </div>
+
+                <div class="note-box">
+                    <h4><i class="fas fa-info-circle"></i> MQTT Note</h4>
+                    <p>The MQTT Publisher (ca.crt) and MQTT Broker (ca.crt) share the same CA certificate file.
+                    Generating the CA certificate for one will update it for both services.</p>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            UPLOAD CERTIFICATES
+            ============================================================ -->
+            <div class="sub-section">
+                <h3><i class="fas fa-upload"></i> Upload Certificates</h3>
+
+                <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 12px;">
+                    Use this option to upload your own externally‑issued certificates (e.g., from a commercial
+                    Certificate Authority or corporate PKI). The device will automatically place them into the
+                    correct secure storage based on your selection.
+                </p>
+
+                <h4>Required File Naming</h4>
+                <div style="background: #f8f9fa; border-radius: 8px; padding: 16px 20px; margin-bottom: 12px; border: 1px solid #e9ecef;">
+                    <ul style="margin: 0; padding-left: 20px;">
+                        <li><strong>Certificate/Key files:</strong> <code>ca.key</code>, <code>ca.crt</code>, <code>server.key</code>, <code>server.crt</code>, <code>client.key</code>, <code>client.crt</code></li>
+                        <li><strong>PEM files:</strong> <code>ca.pem</code>, <code>client.pem</code>, <code>server.pem</code></li>
+                        <li><strong>DER files:</strong> <code>client_*.der</code>, <code>server_cert.der</code>, <code>server_key.der</code></li>
+                        <li><strong>DDS files (OpenDDS Security):</strong>
+                            <ul>
+                                <li><code>identity_ca_cert.pem</code></li>
+                                <li><code>permissions_ca_cert.pem</code></li>
+                                <li><code>publisher_part_cert.pem</code></li>
+                                <li><code>publisher_part_private_key.pem</code></li>
+                                <li><code>governance_signed.p7s</code></li>
+                                <li><code>permissions_publisher_signed.p7s</code></li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+
+                <h4>Upload Steps</h4>
+                <ol class="step-list">
+                    <li>Click the <strong>Choose Files</strong> button and select the certificate files from your local machine.</li>
+                    <li>The selected file names will be displayed for confirmation.</li>
+                    <li>Check the boxes for the services where the uploaded certificates should be installed.</li>
+                    <li>Click the <strong>Upload</strong> button.</li>
+                    <li>A pop‑up will show the result for each uploaded file (success or failure details).</li>
+                </ol>
+
+                <div class="note-box warning">
+                    <h4><i class="fas fa-exclamation-triangle"></i> Important</h4>
+                    <p>Uploading files will <strong>overwrite</strong> any existing certificates for the selected services.
+                    Previous files are replaced without confirmation.</p>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            DELETE CERTIFICATES
+            ============================================================ -->
+            <div class="sub-section">
+                <h3><i class="fas fa-trash-alt"></i> Delete Certificates</h3>
+
+                <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 12px;">
+                    This action permanently removes certificate files from the device's secure storage for the
+                    selected services. Use this when you need to clean up old certificates or prepare for a fresh
+                    certificate installation.
+                </p>
+
+                <ol class="step-list">
+                    <li>Select the checkboxes for the services whose certificates you wish to remove.</li>
+                    <li>Click the <strong>Delete</strong> button.</li>
+                    <li>A pop‑up will confirm the action. After confirmation, the files are permanently removed.</li>
+                </ol>
+
+                <div class="note-box warning">
+                    <h4><i class="fas fa-exclamation-triangle"></i> Permanent Action</h4>
+                    <p>Deleted certificates <strong>cannot be recovered</strong> unless you have a backup. Use with caution.</p>
+                </div>
+
+                <div class="note-box">
+                    <h4><i class="fas fa-info-circle"></i> MQTT Note</h4>
+                    <p>The MQTT Publisher (ca.crt) and MQTT Broker (ca.crt) share the same CA certificate file.
+                    Deleting the CA certificate for one will remove it for both services, breaking both.</p>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            IMPORTANT NOTES
+            ============================================================ -->
+            <div class="sub-section">
+                <h3><i class="fas fa-sticky-note"></i> Important Notes</h3>
+
+                <ul class="step-list">
+                    <li><strong>Date/Time Dependency:</strong> Always set the correct date and time before generating
+                        or uploading certificates to avoid certificate validity errors.</li>
+                    <li><strong>Backup:</strong> Use the <strong>Download</strong> function before making any changes
+                        to preserve your current working certificates.</li>
+                    <li><strong>No File System Access Required:</strong> All operations are handled through the web
+                        interface. You do not need SSH, FTP, or physical access to the device to manage certificates.</li>
+                    <li><strong>Service Restarts:</strong> After changing certificates, some services (like the web
+                        server or MQTT broker) may need to be restarted for the changes to take effect. The system
+                        will attempt to restart them automatically when possible.</li>
+                </ul>
+            </div>
+
+            <!-- ============================================================
+            TROUBLESHOOTING
+            ============================================================ -->
+            <div class="sub-section">
+                <h3><i class="fas fa-wrench"></i> Troubleshooting</h3>
+
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 35%;">Issue</th>
+                            <th style="width: 65%;">What to do</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>"Certificate not yet valid" / "Certificate expired"</strong></td>
+                            <td>Check the system Date &amp; Time, correct it, and regenerate/re-upload fresh certificates.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Upload fails with "Invalid file name"</strong></td>
+                            <td>Ensure you are using the exact file names listed above. Rename your files locally and try again.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Service not using new certificates</strong></td>
+                            <td>Try restarting the service manually (e.g., via the System menu) or reboot the device.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Checkbox selections not saving</strong></td>
+                            <td>Ensure you click the action button (Generate, Upload, or Delete) after selecting the checkboxes.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>OPCUA trustlist directory not accessible</strong></td>
+                            <td>Check directory permissions. Contact system administrator if issue persists.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>MQTT CA certificate conflict</strong></td>
+                            <td>MQTT Publisher and Broker share the same CA. Changes to one affect the other.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>OPCUA tool not working</strong></td>
+                            <td>Ensure Python and netifaces are installed. Check file permissions on the script.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ============================================================
+            QUICK REFERENCE
+            ============================================================ -->
+            <div class="sub-section">
+                <h3><i class="fas fa-list-ul"></i> Quick Reference</h3>
+
+                <div style="background: #f8f9fa; border-radius: 8px; padding: 20px; margin-top: 12px;">
+                    <table class="config-table" style="margin: 0;">
+                        <thead>
+                            <tr>
+                                <th style="width: 25%;">Operation</th>
+                                <th style="width: 35%;">Action</th>
+                                <th style="width: 40%;">Result</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Download</strong></td>
+                                <td>Click <em>Download</em> → select individual file links</td>
+                                <td>Downloads certificates, tools, and MIB files individually</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Generate Self‑signed</strong></td>
+                                <td>Select services → click <em>Generate</em></td>
+                                <td>Creates new certificates and installs them for selected services</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Upload</strong></td>
+                                <td>Select files → choose services → click <em>Upload</em></td>
+                                <td>Uploads your certificates and installs them for selected services</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Delete</strong></td>
+                                <td>Select services → click <em>Delete</em></td>
+                                <td>Removes all certificates for the selected services</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            NEXT STEPS
+            ============================================================ -->
+            <div class="quick-nav-chapter">
+                <h4><i class="fas fa-arrow-right"></i> Related Topics</h4>
+                <div class="nav-links-chapter">
+                    <a href="manual.php?page=security.html"><i class="fas fa-shield-alt"></i> Security Settings</a>
+                    <a href="manual.php?page=protocols.html"><i class="fas fa-code"></i> Protocols &amp; Integration</a>
+                    <a href="manual.php?page=troubleshooting.html"><i class="fas fa-wrench"></i> Troubleshooting</a>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+</body>
+</html>

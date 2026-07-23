@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Email Notifications — Smart Input Series</title>
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Main Styles -->
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+    <!-- ============================================================
+    MAIN CONTENT (No header/sidebar/footer - loaded via PHP)
+    ============================================================ -->
+    <div class="doc-content-wrapper">
+
+        <!-- ============================================================
+        EMAIL NOTIFICATIONS
+        ============================================================ -->
+        <section class="chapter" id="chapter-email">
+            <div class="chapter-header">
+                <span class="chapter-number-badge">Chapter 4</span>
+                <h2>Email Notifications</h2>
+            </div>
+
+            <p style="font-size: 1.05rem; color: #495057; margin-bottom: 24px; line-height: 1.8;">
+                The device can send email notifications to one or more recipients about important events,
+                such as alarms, system status changes, or scheduled reports. This is done by connecting
+                to an SMTP mail server. All email settings are managed via the <strong>Email Notifications</strong>
+                page in the web interface.
+            </p>
+
+            <!-- ============================================================
+            OVERVIEW
+            ============================================================ -->
+            <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
+                <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 12px;">
+                    <i class="fas fa-info-circle" style="color: #5a6c7d;"></i> Overview
+                </h4>
+                <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 0;">
+                    Email notifications provide a reliable way to stay informed about critical events on your
+                    device. Whether it's an input state change, an alarm condition, or a system alert, emails
+                    ensure you are notified wherever you are. The system uses a queue-based approach to ensure
+                    reliable delivery even if the SMTP server is temporarily unavailable.
+                </p>
+            </div>
+
+            <!-- ============================================================
+            ACCESSING THE PAGE
+            ============================================================ -->
+            <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
+                <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 12px;">
+                    <i class="fas fa-sign-in-alt" style="color: #5a6c7d;"></i> Accessing the Configuration Page
+                </h4>
+                <ol class="step-list" style="margin-bottom: 0;">
+                    <li>Log in to the admin web interface using your administrator credentials.</li>
+                    <li>In the left-hand navigation menu, click <strong>Email Notifications</strong>.</li>
+                    <li>You will see the configuration form with the current settings pre-filled.</li>
+                </ol>
+            </div>
+
+            <!-- ============================================================
+            CONFIGURATION FIELDS
+            ============================================================ -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <span><i class="fas fa-cog" style="color: #5a6c7d;"></i> Configuration Fields</span>
+                </div>
+                <div class="card-body" style="padding: 0;">
+                    <table class="config-table" style="margin: 0;">
+                        <thead>
+                            <tr>
+                                <th style="width: 25%;">Field</th>
+                                <th style="width: 45%;">Description</th>
+                                <th style="width: 30%;">Example</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Enable Email Notifications</strong></td>
+                                <td>Check this box to turn on the email sending feature.</td>
+                                <td><span class="status-indicator connected">Enabled</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Email Server</strong></td>
+                                <td>The hostname or IP address of your SMTP server.</td>
+                                <td><code>smtp.gmail.com</code></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Port</strong></td>
+                                <td>The port number used by the SMTP server.</td>
+                                <td><code>587</code></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Encryption</strong></td>
+                                <td>Security method for the connection (None or TLS).</td>
+                                <td><span class="status-indicator connected">TLS</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Username</strong></td>
+                                <td>Account name for SMTP authentication.</td>
+                                <td><code>user@domain.com</code></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Password</strong></td>
+                                <td>Password for the SMTP account.</td>
+                                <td><code>••••••••</code></td>
+                            </tr>
+                            <tr>
+                                <td><strong>From (email)</strong></td>
+                                <td>Sender address that will appear on notifications.</td>
+                                <td><code>alerts@domain.com</code></td>
+                            </tr>
+                            <tr>
+                                <td><strong>To (email)</strong></td>
+                                <td>Primary recipient address.</td>
+                                <td><code>admin@domain.com</code></td>
+                            </tr>
+                            <tr>
+                                <td><strong>CC (email)</strong></td>
+                                <td>Optional secondary recipient (carbon copy).</td>
+                                <td><code>backup@domain.com</code></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Send Test Email (on save)</strong></td>
+                                <td>Check to send a test message immediately after saving.</td>
+                                <td><span class="status-indicator connecting">Pending</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            STEP-BY-STEP GUIDE
+            ============================================================ -->
+            <div class="sub-section">
+                <h3><i class="fas fa-list-ol"></i> Step-by-Step Configuration</h3>
+
+                <h4>1. Enable Email Notifications</h4>
+                <ol class="step-list">
+                    <li>Check the box <strong>Enable Email Notifications</strong> to turn on the email sending feature.</li>
+                    <li>When enabled, all fields below become editable. If disabled, they are greyed out (read-only).</li>
+                </ol>
+
+                <h4>2. Configure SMTP Server Settings</h4>
+                <ol class="step-list">
+                    <li>Enter the <strong>Email Server</strong> hostname or IP address (e.g., <code>smtp.gmail.com</code>).</li>
+                    <li>Enter the <strong>Port</strong> number (typically 25, 465, or 587).</li>
+                </ol>
+
+                <h4>3. Select Encryption Method</h4>
+                <ol class="step-list">
+                    <li>Choose <strong>None</strong> for no encryption (not recommended over the internet).</li>
+                    <li>Choose <strong>TLS</strong> for secure connections (recommended).</li>
+                </ol>
+                <div class="note-box">
+                    <h4><i class="fas fa-info-circle"></i> Note</h4>
+                    <p>Many modern SMTP servers require TLS and may reject plain-text connections.</p>
+                </div>
+
+                <h4>4. Enter Authentication Credentials</h4>
+                <ol class="step-list">
+                    <li>Enter the <strong>Username</strong> (often the full email address).</li>
+                    <li>Enter the <strong>Password</strong> for that account.</li>
+                    <li>Leave these fields empty if your SMTP server does not require authentication.</li>
+                </ol>
+
+                <h4>5. Set Sender and Recipients</h4>
+                <ol class="step-list">
+                    <li>Enter the <strong>From</strong> email address (sender).</li>
+                    <li>Enter the <strong>To</strong> email address (primary recipient).</li>
+                    <li><em>(Optional)</em> Enter a <strong>CC</strong> email address for a secondary recipient.</li>
+                </ol>
+
+                <h4>6. Send Test Email (Optional)</h4>
+                <ol class="step-list">
+                    <li>Check <strong>Send Test Email (on save)</strong> to send a test message immediately after saving.</li>
+                    <li>This is useful to verify that your settings are correct and the SMTP server is reachable.</li>
+                </ol>
+                <div class="note-box warning">
+                    <h4><i class="fas fa-exclamation-triangle"></i> Important</h4>
+                    <p>The test email will be sent using the currently displayed settings. If you change the settings
+                    and check this box before saving, the system will use the new (unsaved) settings to send the test message.</p>
+                </div>
+
+                <h4>7. Save Configuration</h4>
+                <ol class="step-list">
+                    <li>Click the <strong>Save</strong> button at the bottom of the form.</li>
+                    <li>A success or error message will appear near the top of the page.</li>
+                </ol>
+
+                <div class="note-box success">
+                    <h4><i class="fas fa-check-circle"></i> Success</h4>
+                    <p>Upon successful save, your email configuration will be applied immediately.</p>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            HOW IT WORKS
+            ============================================================ -->
+            <div class="sub-section">
+                <h3><i class="fas fa-cogs"></i> How the Email Sending Works</h3>
+
+                <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 16px;">
+                    The device uses a <strong>queue-based system</strong> to ensure reliable email delivery:
+                </p>
+
+                <ul class="step-list">
+                    <li>When an event triggers an email, the message is placed into an internal queue.</li>
+                    <li>A background service processes the queue every few seconds and sends each email one by one.</li>
+                    <li>If a test email is requested, it is also added to this queue.</li>
+                    <li>This ensures that emails are sent reliably without blocking the main web interface.</li>
+                    <li>If the SMTP server is temporarily unreachable, the queue will retry automatically.</li>
+                </ul>
+
+                <div class="note-box">
+                    <h4><i class="fas fa-info-circle"></i> Test Email – What to Expect</h4>
+                    <p>If you check <strong>Send Test Email</strong> and save, the system will attempt to send a test
+                    message to the configured recipients. You should receive an email with a subject like
+                    <em>"Test Email from RLH Device"</em> and a short body confirming that the configuration is working.
+                    If you do not receive it within a minute, check your settings and the network connection to the SMTP server.</p>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            TROUBLESHOOTING
+            ============================================================ -->
+            <div class="sub-section">
+                <h3><i class="fas fa-wrench"></i> Troubleshooting</h3>
+
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 35%;">Symptom</th>
+                            <th style="width: 65%;">Possible Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Test email not received</td>
+                            <td>Verify that the SMTP server address, port, username, and password are correct.
+                            Check that the recipient address is valid. Ensure the device can reach the SMTP
+                            server (firewall rules, DNS resolution).</td>
+                        </tr>
+                        <tr>
+                            <td>Error message after saving</td>
+                            <td>Read the error carefully – it often indicates a missing field or invalid format.</td>
+                        </tr>
+                        <tr>
+                            <td>Emails are delayed</td>
+                            <td>The queue processes emails periodically. Wait a few seconds; if still pending,
+                            check the background service status.</td>
+                        </tr>
+                        <tr>
+                            <td>Authentication failure</td>
+                            <td>Confirm that the username and password are correct. Some SMTP servers require
+                            the full email address as the username.</td>
+                        </tr>
+                        <tr>
+                            <td>Connection timeout</td>
+                            <td>Check that the port is correct and that the server is not blocking the connection
+                            (firewall). Try using a different port (e.g., 587 with TLS).</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ============================================================
+            IMPORTANT NOTES
+            ============================================================ -->
+            <div class="sub-section">
+                <h3><i class="fas fa-exclamation-circle"></i> Important Notes</h3>
+
+                <ul class="step-list">
+                    <li>All passwords are stored securely (hashed or encrypted).</li>
+                    <li>You can disable email notifications at any time by unchecking <strong>Enable Email Notifications</strong>
+                        and saving – the device will stop sending emails immediately.</li>
+                    <li>The CC field is optional – you can leave it blank.</li>
+                    <li>For security, it is recommended to use <strong>TLS</strong> encryption and a dedicated
+                        email account for notifications.</li>
+                </ul>
+
+                <div class="note-box warning">
+                    <h4><i class="fas fa-exclamation-triangle"></i> Security Best Practices</h4>
+                    <ul>
+                        <li>Use a <strong>dedicated email account</strong> for notifications, not your personal account.</li>
+                        <li>Always use <strong>TLS</strong> encryption when sending emails over the internet.</li>
+                        <li>Use a <strong>strong password</strong> for the SMTP account.</li>
+                        <li>Regularly check that email notifications are being received as expected.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            QUICK REFERENCE
+            ============================================================ -->
+            <div class="sub-section">
+                <h3><i class="fas fa-list-ul"></i> Quick Reference</h3>
+
+                <div style="background: #f8f9fa; border-radius: 8px; padding: 20px; margin-top: 12px;">
+                    <table class="config-table" style="margin: 0;">
+                        <thead>
+                            <tr>
+                                <th style="width: 30%;">Setting</th>
+                                <th style="width: 70%;">Description</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Enable Email Notifications</strong></td>
+                                <td>Turns the email feature on/off</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Email Server</strong></td>
+                                <td>SMTP server hostname or IP</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Port</strong></td>
+                                <td>SMTP server port (25, 465, 587)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Encryption</strong></td>
+                                <td>None or TLS</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Username</strong></td>
+                                <td>SMTP account username</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Password</strong></td>
+                                <td>SMTP account password</td>
+                            </tr>
+                            <tr>
+                                <td><strong>From</strong></td>
+                                <td>Sender email address</td>
+                            </tr>
+                            <tr>
+                                <td><strong>To</strong></td>
+                                <td>Primary recipient email</td>
+                            </tr>
+                            <tr>
+                                <td><strong>CC</strong></td>
+                                <td>Secondary recipient email (optional)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Test Email</strong></td>
+                                <td>Sends a test message on save</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            NEXT STEPS
+            ============================================================ -->
+            <div class="quick-nav-chapter">
+                <h4><i class="fas fa-arrow-right"></i> Related Topics</h4>
+                <div class="nav-links-chapter">
+                    <a href="manual.php?page=configuration.html"><i class="fas fa-cog"></i> Input Configuration</a>
+                    <a href="manual.php?page=security.html"><i class="fas fa-shield-alt"></i> Security Settings</a>
+                    <a href="manual.php?page=protocols.html"><i class="fas fa-code"></i> Protocols &amp; Integration</a>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+</body>
+</html>

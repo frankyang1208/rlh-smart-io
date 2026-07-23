@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Input Configuration — Smart Input Series</title>
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Main Styles -->
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+    <!-- ============================================================
+    MAIN CONTENT (No header/sidebar/footer - loaded via PHP)
+    ============================================================ -->
+    <div class="doc-content-wrapper">
+
+        <!-- ============================================================
+        CHAPTER 6: INPUT CONFIGURATION
+        ============================================================ -->
+        <section class="chapter" id="chapter-configuration">
+            <div class="chapter-header">
+                <span class="chapter-number-badge">Chapter 7</span>
+                <h2>Input Configuration</h2>
+            </div>
+
+            <p style="font-size: 1.05rem; color: #495057; margin-bottom: 24px; line-height: 1.8;">
+                The <strong>Input Configuration</strong> page allows you to customize each of the 8 digital input
+                channels. You can set a friendly name, add a description, enable protocol publishing, configure
+                alerts, and invert the input state.
+            </p>
+
+            <!-- ============================================================
+            OVERVIEW
+            ============================================================ -->
+            <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
+                <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 12px;">
+                    <i class="fas fa-info-circle" style="color: #5a6c7d;"></i> Overview
+                </h4>
+                <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 0;">
+                    Each input channel can be individually configured through the web interface. The configuration
+                    page provides fields for naming the input, adding a descriptive note, and enabling various
+                    features such as protocol publishing, email alerts, SNMP traps, and state inversion.
+                </p>
+            </div>
+
+            <!-- ============================================================
+            CONFIGURATION FIELDS
+            ============================================================ -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <span><i class="fas fa-cog" style="color: #5a6c7d;"></i> Configuration Fields</span>
+                </div>
+                <div class="card-body" style="padding: 0;">
+                    <table class="config-table" style="margin: 0;">
+                        <thead>
+                            <tr>
+                                <th style="width: 20%;">Field</th>
+                                <th style="width: 50%;">Description</th>
+                                <th style="width: 30%;">Example</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Name</strong></td>
+                                <td>A friendly, descriptive name for the input channel (max 50 characters).</td>
+                                <td><code>Door Sensor</code></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Description</strong></td>
+                                <td>Detailed description or notes about the input (max 280 characters).</td>
+                                <td><code>Front door contact sensor</code></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Enable Mapping to Output</strong></td>
+                                <td>When enabled, the input state will be published via the configured protocols (TCP/TLS Tunnel, MQTT, DDS, OPC UA).</td>
+                                <td><span class="status-indicator connected">Enabled</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Send Email Alerts</strong></td>
+                                <td>When enabled, an email notification will be sent when the input state changes.</td>
+                                <td><span class="status-indicator connected">Enabled</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Send Traps on State Change</strong></td>
+                                <td>When enabled, an SNMP trap will be sent when the input state changes.</td>
+                                <td><span class="status-indicator inactive">Disabled</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Invert Input State</strong></td>
+                                <td>When enabled, the input state is inverted (ON becomes OFF, OFF becomes ON).</td>
+                                <td><span class="status-indicator inactive">Disabled</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            STEP-BY-STEP GUIDE
+            ============================================================ -->
+            <div class="sub-section">
+                <h3><i class="fas fa-list-ol"></i> Step-by-Step Configuration</h3>
+
+                <h4>1. Access the Configuration Page</h4>
+                <ol class="step-list">
+                    <li>Log in to the web interface with <strong>administrator</strong> privileges.</li>
+                    <li>In the left-hand navigation menu, expand <strong>Configuration</strong>.</li>
+                    <li>Select the input channel you wish to configure (Input 1 through Input 8).</li>
+                </ol>
+
+                <h4>2. Set the Input Name</h4>
+                <ol class="step-list">
+                    <li>Locate the <strong>Name</strong> field.</li>
+                    <li>Enter a descriptive name for the input (e.g., "Door Sensor", "Motion Detector").</li>
+                    <li>The name will appear on the Overview Dashboard and in event logs.</li>
+                </ol>
+
+                <h4>3. Add a Description (Optional)</h4>
+                <ol class="step-list">
+                    <li>Locate the <strong>Description</strong> text area.</li>
+                    <li>Enter any additional information about the input (e.g., location, purpose, wiring details).</li>
+                    <li>This description is displayed on the Overview Dashboard for quick reference.</li>
+                </ol>
+
+                <h4>4. Configure Settings</h4>
+                <ol class="step-list">
+                    <li>
+                        <strong>Enable Mapping to Output</strong> — Check this box to publish the input state via
+                        the configured protocols. When enabled, the input state will be transmitted through:
+                        <ul>
+                            <li><strong>TCP/TLS Tunnel</strong> — Securely transmit input state to a paired relay output device.</li>
+                            <li><strong>MQTT Publisher</strong> — Publish input state changes to an MQTT broker.</li>
+                            <li><strong>DDS Publisher</strong> — Publish input state changes via DDS protocol.</li>
+                            <li><strong>OPC UA Server</strong> — Expose the input state through an OPC UA server.</li>
+                        </ul>
+                        <div class="note-box" style="margin-top: 8px; border-left-color: #5a6c7d;">
+                            <h4><i class="fas fa-info-circle"></i> How It Works</h4>
+                            <p>When this box is checked, each configured protocol will receive the input state
+                            changes and transmit them to their respective destinations. For example:</p>
+                            <ul>
+                                <li><strong>MQTT:</strong> The input state will be published to the configured MQTT topic.</li>
+                                <li><strong>DDS:</strong> The input state will be published to the DDS domain.</li>
+                                <li><strong>OPC UA:</strong> The input state will be available as an OPC UA variable.</li>
+                                <li><strong>TCP/TLS Tunnel:</strong> The input state will be transmitted to the paired relay output.</li>
+                            </ul>
+                        </div>
+                    </li>
+                    <li>
+                        <strong>Send Email Alerts</strong> — Check this box to receive email notifications when the input
+                        state changes. Requires email server configuration (see Email Notifications).
+                    </li>
+                    <li>
+                        <strong>Send Traps on State Change</strong> — Check this box to send SNMP traps when the input
+                        state changes. Requires SNMP configuration.
+                    </li>
+                    <li>
+                        <strong>Invert Input State</strong> — Check this box to invert the input state. This is useful for
+                        normally closed (NC) contacts where OFF should be displayed as ON.
+                    </li>
+                </ol>
+
+                <h4>5. Save Configuration</h4>
+                <ol class="step-list">
+                    <li>After making all changes, click the <strong>Save</strong> button at the bottom of the page.</li>
+                    <li>A success message will confirm the configuration has been updated.</li>
+                    <li>The changes take effect immediately.</li>
+                </ol>
+
+                <div class="note-box success">
+                    <h4><i class="fas fa-check-circle"></i> Success</h4>
+                    <p>Upon successful save, you will see: <em>"You successfully updated Input X."</em></p>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            PROTOCOL PUBLISHING
+            ============================================================ -->
+            <div class="sub-section">
+                <h3><i class="fas fa-link"></i> Protocol Publishing</h3>
+
+                <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 16px;">
+                    When <strong>Enable Mapping to Output</strong> is checked, the input state will be published
+                    via the following protocols. Each protocol must be independently configured to transmit
+                    the input state to its destination:
+                </p>
+
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th>Protocol</th>
+                            <th>Description</th>
+                            <th>Use Case</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>TCP/TLS Tunnel</strong></td>
+                            <td>Secure encrypted tunnel to a paired Smart 8 Relay Output device.</td>
+                            <td>Remote I/O control over a network.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>MQTT Publisher</strong></td>
+                            <td>Publish input state changes to an MQTT broker (internal or external).</td>
+                            <td>IoT integration and cloud connectivity.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>DDS Publisher</strong></td>
+                            <td>Publish input state changes via DDS (Data Distribution Service).</td>
+                            <td>Real-time industrial data distribution.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>OPC UA Server</strong></td>
+                            <td>Expose the input state through an OPC UA server.</td>
+                            <td>SCADA and industrial automation systems.</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="note-box">
+                    <h4><i class="fas fa-info-circle"></i> Protocol Configuration</h4>
+                    <p>Click on any of the protocol links to navigate to the detailed configuration page for that specific
+                    protocol. Each protocol requires its own configuration before it can be used.</p>
+                    <ul>
+                        <li><strong>TCP/TLS Tunnel:</strong> Configure pairing with relay output devices.</li>
+                        <li><strong>MQTT Publisher:</strong> Configure broker IP, topic, and authentication.</li>
+                        <li><strong>DDS Publisher:</strong> Configure domain ID, topic, and transport.</li>
+                        <li><strong>OPC UA Server:</strong> Configure server endpoint, security, and channel settings.</li>
+                    </ul>
+                </div>
+
+                <div class="note-box success">
+                    <h4><i class="fas fa-check-circle"></i> Example Scenario</h4>
+                    <p>If you want to publish Input 1 state to both MQTT and OPC UA:</p>
+                    <ol>
+                        <li>Check <strong>Enable Mapping to Output</strong> on Input 1 configuration.</li>
+                        <li>Configure <strong>MQTT Publisher</strong> with the desired broker and topic.</li>
+                        <li>Configure <strong>OPC UA Server</strong> with the desired endpoint and channel.</li>
+                        <li>Input 1 state changes will now be published to both MQTT and OPC UA simultaneously.</li>
+                    </ol>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            ALERT CONFIGURATION
+            ============================================================ -->
+            <div class="sub-section">
+                <h3><i class="fas fa-bell"></i> Alert Configuration</h3>
+
+                <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 16px;">
+                    Two types of alerts can be configured for each input:
+                </p>
+
+                <h4>Email Alerts</h4>
+                <ol class="step-list">
+                    <li>Check <strong>Send Email Alerts on State Change</strong>.</li>
+                    <li>Ensure email server settings are configured (see <strong>Email Notifications</strong>).</li>
+                    <li>Emails will be sent to the configured recipients when the input state changes.</li>
+                </ol>
+
+                <h4>SNMP Traps</h4>
+                <ol class="step-list">
+                    <li>Check <strong>Send Traps on State Change</strong>.</li>
+                    <li>Ensure SNMP configuration is complete (see <strong>SNMP</strong> settings).</li>
+                    <li>Traps will be sent to the configured SNMP trap receivers.</li>
+                </ol>
+
+                <div class="note-box warning">
+                    <h4><i class="fas fa-exclamation-triangle"></i> Important</h4>
+                    <p>Alerts are only sent when the input state <strong>changes</strong> (from ON to OFF or OFF to ON).
+                    They are not sent repeatedly for the same state.</p>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            INVERT INPUT STATE
+            ============================================================ -->
+            <div class="sub-section">
+                <h3><i class="fas fa-exchange-alt"></i> Invert Input State</h3>
+
+                <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 16px;">
+                    The <strong>Invert Input State</strong> option is useful when working with normally closed (NC)
+                    contacts or when the logical state needs to be reversed.
+                </p>
+
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th>Scenario</th>
+                            <th>Without Invert</th>
+                            <th>With Invert</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Normally Open (NO) Contact</strong></td>
+                            <td>OFF (open) → ON (closed)</td>
+                            <td>ON (open) → OFF (closed)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Normally Closed (NC) Contact</strong></td>
+                            <td>ON (closed) → OFF (open)</td>
+                            <td>OFF (closed) → ON (open)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Active Low Signal</strong></td>
+                            <td>Low = OFF, High = ON</td>
+                            <td>Low = ON, High = OFF</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="note-box">
+                    <h4><i class="fas fa-info-circle"></i> When to Use Invert</h4>
+                    <ul>
+                        <li>Use when connecting to <strong>normally closed (NC)</strong> sensors or switches.</li>
+                        <li>Use when the signal logic is <strong>active low</strong> (0V = active).</li>
+                        <li>Use to match the expected logic of downstream systems.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            TROUBLESHOOTING
+            ============================================================ -->
+            <div class="sub-section">
+                <h3><i class="fas fa-wrench"></i> Troubleshooting</h3>
+
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 30%;">Issue</th>
+                            <th style="width: 70%;">What to do</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Cannot access configuration page</td>
+                            <td>Ensure you are logged in as an <strong>administrator</strong>. Guest users do not have access.</td>
+                        </tr>
+                        <tr>
+                            <td>Changes not saving</td>
+                            <td>Check for error messages. Ensure all fields contain valid data. Try refreshing the page.</td>
+                        </tr>
+                        <tr>
+                            <td>Input state not published via protocols</td>
+                            <td>Verify that <strong>Enable Mapping to Output</strong> is checked and that the target protocol (MQTT, DDS, OPC UA, TCP/TLS) is properly configured.</td>
+                        </tr>
+                        <tr>
+                            <td>Email alerts not being sent</td>
+                            <td>Check the <strong>Email Notifications</strong> configuration. Ensure email server settings are correct.</td>
+                        </tr>
+                        <tr>
+                            <td>SNMP traps not being sent</td>
+                            <td>Check the <strong>SNMP</strong> configuration. Ensure trap receivers are properly configured.</td>
+                        </tr>
+                        <tr>
+                            <td>Input state appears inverted</td>
+                            <td>Check the <strong>Invert Input State</strong> checkbox. Uncheck it to return to normal operation.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ============================================================
+            QUICK REFERENCE
+            ============================================================ -->
+            <div class="sub-section">
+                <h3><i class="fas fa-list-ul"></i> Quick Reference</h3>
+
+                <div style="background: #f8f9fa; border-radius: 8px; padding: 20px; margin-top: 12px;">
+                    <table class="config-table" style="margin: 0;">
+                        <thead>
+                            <tr>
+                                <th style="width: 30%;">Setting</th>
+                                <th style="width: 70%;">Description</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Name</strong></td>
+                                <td>Friendly name for the input (max 50 characters)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Description</strong></td>
+                                <td>Detailed notes about the input (max 280 characters)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Enable Mapping to Output</strong></td>
+                                <td>Publishes input state via configured protocols (TCP/TLS Tunnel, MQTT, DDS, OPC UA)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Send Email Alerts</strong></td>
+                                <td>Sends email notification on state change</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Send Traps</strong></td>
+                                <td>Sends SNMP trap on state change</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Invert Input State</strong></td>
+                                <td>Reverses the logical state of the input</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            NEXT STEPS
+            ============================================================ -->
+            <div class="quick-nav-chapter">
+                <h4><i class="fas fa-arrow-right"></i> Next Steps</h4>
+                <div class="nav-links-chapter">
+                    <a href="manual.php?page=networking.html"><i class="fas fa-network-wired"></i> Advanced Networking</a>
+                    <a href="manual.php?page=security.html"><i class="fas fa-shield-alt"></i> Security Settings</a>
+                    <a href="manual.php?page=protocols.html"><i class="fas fa-code"></i> Protocols &amp; Integration</a>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+</body>
+</html>

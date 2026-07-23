@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Getting Started — Smart Input Series</title>
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Main Styles -->
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+    <!-- ============================================================
+    MAIN CONTENT (No header/sidebar/footer - loaded via PHP)
+    ============================================================ -->
+    <div class="doc-content-wrapper">
+
+        <!-- ============================================================
+        CHAPTER 3: GETTING STARTED
+        ============================================================ -->
+        <section class="chapter" id="chapter-getting-started">
+            <div class="chapter-header">
+                <span class="chapter-number-badge">Chapter 3</span>
+                <h2>Getting Started</h2>
+            </div>
+
+            <p style="font-size: 1.05rem; color: #495057; margin-bottom: 24px; line-height: 1.8;">
+                This chapter guides you through the initial setup of your Smart Input device. Before you can
+                begin monitoring and controlling inputs, you need to configure four essential components:
+                <strong>Network Connectivity</strong>, <strong>Access Control</strong>,
+                <strong>Date &amp; Time</strong>, and <strong>Web Setup</strong>.
+            </p>
+
+            <!-- Quick Overview Cards -->
+            <div class="getting-started-grid">
+                <div class="getting-started-card" onclick="document.getElementById('network-setup').scrollIntoView({behavior:'smooth'})">
+                    <span class="gs-icon"><i class="fas fa-network-wired"></i></span>
+                    <h3>1. Network Setup</h3>
+                    <p>Configure Hostname, Copper Port (RJ45), and Fiber Port (SFP) settings.</p>
+                    <ul>
+                        <li><i class="fas fa-check"></i> Hostname Configuration</li>
+                        <li><i class="fas fa-check"></i> Copper Port (RJ45) Settings</li>
+                        <li><i class="fas fa-check"></i> Fiber Port (SFP) Settings</li>
+                    </ul>
+                    <span class="gs-link">Go to Network Setup <i class="fas fa-arrow-right"></i></span>
+                </div>
+
+                <div class="getting-started-card" onclick="document.getElementById('access-control-setup').scrollIntoView({behavior:'smooth'})">
+                    <span class="gs-icon"><i class="fas fa-lock"></i></span>
+                    <h3>2. Access Control</h3>
+                    <p>Configure Local Users, RADIUS, and Role-Based Access Control.</p>
+                    <ul>
+                        <li><i class="fas fa-check"></i> Local User Management</li>
+                        <li><i class="fas fa-check"></i> RADIUS Authentication</li>
+                        <li><i class="fas fa-check"></i> Role-Based Access Control</li>
+                    </ul>
+                    <span class="gs-link">Go to Access Control <i class="fas fa-arrow-right"></i></span>
+                </div>
+
+                <div class="getting-started-card" onclick="document.getElementById('datetime-setup').scrollIntoView({behavior:'smooth'})">
+                    <span class="gs-icon"><i class="fas fa-clock"></i></span>
+                    <h3>3. Date &amp; Time</h3>
+                    <p>Set Timezone, Manual Time, or NTP synchronization.</p>
+                    <ul>
+                        <li><i class="fas fa-check"></i> Time Zone Configuration</li>
+                        <li><i class="fas fa-check"></i> NTP Server Synchronization</li>
+                        <li><i class="fas fa-check"></i> Manual Time Setting</li>
+                    </ul>
+                    <span class="gs-link">Go to Date &amp; Time <i class="fas fa-arrow-right"></i></span>
+                </div>
+
+                <div class="getting-started-card" onclick="document.getElementById('web-setup').scrollIntoView({behavior:'smooth'})">
+                    <span class="gs-icon"><i class="fas fa-globe"></i></span>
+                    <h3>4. Web Setup</h3>
+                    <p>Configure HTTP/HTTPS, Web Server Name, and REST API access.</p>
+                    <ul>
+                        <li><i class="fas fa-check"></i> HTTP/HTTPS Ports</li>
+                        <li><i class="fas fa-check"></i> Web Server Name</li>
+                        <li><i class="fas fa-check"></i> REST API Token</li>
+                    </ul>
+                    <span class="gs-link">Go to Web Setup <i class="fas fa-arrow-right"></i></span>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            SECTION 3.1: NETWORK SETUP
+            ============================================================ -->
+            <div class="sub-section" id="network-setup">
+                <h3><i class="fas fa-network-wired"></i> 3.1 Network Configuration</h3>
+
+                <h4>3.1.1 Hostname Configuration</h4>
+                <ol class="step-list">
+                    <li>Log in as an <strong>administrator</strong>.</li>
+                    <li>In the left-hand navigation menu, expand <strong>Admin</strong> → <strong>Network</strong>.</li>
+                    <li>Click <strong>Hostname</strong>.</li>
+                    <li>Enter a valid DNS hostname (letters, numbers, hyphens; no leading/trailing hyphens).</li>
+                    <li>Click the <strong>Save</strong> button to apply the change.</li>
+                </ol>
+                <div class="note-box">
+                    <h4><i class="fas fa-info-circle"></i> Related Network Settings</h4>
+                    <p>Other network settings are also available under <strong>Admin</strong> → <strong>Network</strong>:</p>
+                    <ul>
+                        <li><strong>Details</strong> — View network interface status</li>
+                        <li><strong>Fiber Port</strong> — Configure SFP fiber interface</li>
+                        <li><strong>Copper Port</strong> — Configure RJ45 copper interface</li>
+                    </ul>
+                </div>
+                <div class="note-box warning">
+                    <h4><i class="fas fa-exclamation-triangle"></i> Important</h4>
+                    <p>The hostname must be <strong>unique</strong> within your local network. Maximum length is 90 characters.</p>
+                </div>
+
+                <h4>3.1.2 Copper Port (RJ45) Configuration</h4>
+                <ol class="step-list">
+                    <li>In the left-hand navigation menu, expand <strong>Admin</strong> → <strong>Network</strong>.</li>
+                    <li>Click <strong>Copper Port</strong>.</li>
+                    <li>Configure the settings as needed (see table below).</li>
+                    <li>Click the <strong>Config</strong> button at the bottom of the page to apply changes.</li>
+                </ol>
+                <table class="config-table">
+                    <thead>
+                        <tr><th>Setting</th><th>Description</th><th>Options</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><strong>Port Speed</strong></td><td>Current negotiated speed (read-only)</td><td>Auto, 10 Half, 10 Full, 100 Half, 100 Full, 1000 Full</td></tr>
+                        <tr><td><strong>IEEE 802.1X</strong></td><td>Enable/disable network authentication</td><td>Disable · Enable</td></tr>
+                        <tr><td><strong>Boot Method</strong></td><td>IP address assignment method</td><td>Static · DHCP</td></tr>
+                        <tr><td><strong>IP Address</strong></td><td>Static IP (when Boot Method = Static)</td><td>e.g., 192.168.2.202</td></tr>
+                        <tr><td><strong>Subnet Mask</strong></td><td>Network mask (when Boot Method = Static)</td><td>e.g., 255.255.255.0</td></tr>
+                        <tr><td><strong>Gateway</strong></td><td>Default gateway (when Boot Method = Static)</td><td>e.g., 192.168.2.1</td></tr>
+                        <tr><td><strong>DNS</strong></td><td>Primary DNS server (when Boot Method = Static)</td><td>e.g., 192.168.2.15</td></tr>
+                    </tbody>
+                </table>
+
+                <div class="note-box">
+                    <h4><i class="fas fa-info-circle"></i> 802.1X Authentication</h4>
+                    <p>When 802.1X is <strong>Enabled</strong>, additional fields appear for EAP method selection:</p>
+                    <ul>
+                        <li><strong>TLS</strong> — Requires Identity, Private key password, and certificates (User, CA, Private key).</li>
+                        <li><strong>TTLS</strong> — Requires Anonymous Identity, Inner authentication type, Username, Password.</li>
+                        <li><strong>PEAP</strong> — Requires Anonymous Identity, Inner authentication type, Username, Password.</li>
+                        <li><strong>MD5</strong> — Requires Username, Password.</li>
+                        <li><strong>LEAP</strong> — Requires Username, Password.</li>
+                    </ul>
+                    <p style="margin-top: 8px;"><strong>Certificate Management:</strong> Upload certificates via the <strong>Certificate Management</strong> page in the main menu.</p>
+                </div>
+
+                <h4>3.1.3 Fiber Port (SFP) Configuration</h4>
+                <ol class="step-list">
+                    <li>In the left-hand navigation menu, expand <strong>Admin</strong> → <strong>Network</strong>.</li>
+                    <li>Click <strong>Fiber Port</strong>.</li>
+                    <li>Configure the settings as needed (see table below).</li>
+                    <li>Click the <strong>Config</strong> button at the bottom of the page to apply changes.</li>
+                </ol>
+                <table class="config-table">
+                    <thead>
+                        <tr><th>Setting</th><th>Description</th><th>Options</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><strong>Port Speed</strong></td><td>Current negotiated speed (read-only)</td><td>100 Full-Duplex · 1000 Full</td></tr>
+                        <tr><td><strong>IEEE 802.1X</strong></td><td>Enable/disable network authentication</td><td>Disable · Enable</td></tr>
+                        <tr><td><strong>Boot Method</strong></td><td>IP address assignment method</td><td>Static · DHCP</td></tr>
+                        <tr><td><strong>IP Address</strong></td><td>Static IP (when Boot Method = Static)</td><td>e.g., 192.168.2.203</td></tr>
+                        <tr><td><strong>Subnet Mask</strong></td><td>Network mask (when Boot Method = Static)</td><td>e.g., 255.255.255.0</td></tr>
+                        <tr><td><strong>Gateway</strong></td><td>Default gateway (when Boot Method = Static)</td><td>e.g., 192.168.2.1</td></tr>
+                        <tr><td><strong>DNS</strong></td><td>Primary DNS server (when Boot Method = Static)</td><td>e.g., 192.168.2.15</td></tr>
+                    </tbody>
+                </table>
+
+                <div class="note-box success">
+                    <h4><i class="fas fa-check-circle"></i> Applying Network Changes</h4>
+                    <p>After completing all fields, click the <strong>Config</strong> button at the bottom of the page to apply the network configuration.</p>
+                </div>
+
+                <h4>3.1.4 802.1X Authentication Status</h4>
+                <p style="font-size: 0.92rem; color: #495057; margin-bottom: 8px;">
+                    When 802.1X is enabled, a status message appears at the top of the page and updates automatically:
+                </p>
+                <table class="config-table">
+                    <thead>
+                        <tr><th>Status Message</th><th>Meaning</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><span class="status-indicator connecting">Connecting...</span></td><td>Authentication is starting</td></tr>
+                        <tr><td><span class="status-indicator connected">Connected and authenticated</span></td><td>Success — port is fully authorised</td></tr>
+                        <tr><td><span class="status-indicator failed">Failed to connect</span></td><td>Authentication failed — check credentials</td></tr>
+                        <tr><td><span class="status-indicator inactive">802.1X Not Active</span></td><td>802.1X is disabled</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ============================================================
+            SECTION 3.2: ACCESS CONTROL
+            ============================================================ -->
+            <div class="sub-section" id="access-control-setup">
+                <h3><i class="fas fa-lock"></i> 3.2 Access Control Configuration</h3>
+
+                <h4>3.2.1 Login Methods</h4>
+                <p style="font-size: 0.92rem; color: #495057; margin-bottom: 8px;">
+                    The system provides two ways to authenticate:
+                </p>
+                <ul class="step-list">
+                    <li><strong>Local login</strong> — using a username and password stored directly on the device.</li>
+                    <li><strong>Centralized login (RADIUS)</strong> — using credentials managed by an external authentication server.</li>
+                </ul>
+                <div class="note-box">
+                    <h4><i class="fas fa-info-circle"></i> Session Expiry</h4>
+                    <p>For security, the session will automatically expire after <strong>10 minutes</strong> of inactivity.</p>
+                </div>
+
+                <h4>3.2.2 User Roles</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr><th>Role</th><th>Access Level</th><th>Permissions</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="role-badge admin">Administrator</span></td>
+                            <td>Full Access</td>
+                            <td>All settings, user management, firmware upgrades</td>
+                        </tr>
+                        <tr>
+                            <td><span class="role-badge guest">Guest</span></td>
+                            <td>Read-Only</td>
+                            <td>Overview page only. Cannot change settings.</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h4>3.2.3 Managing Local User Accounts</h4>
+                <ol class="step-list">
+                    <li>In the left-hand navigation menu, expand <strong>Admin</strong> → <strong>Web</strong>.</li>
+                    <li>Click <strong>Local User</strong>.</li>
+                    <li>Enter your new username and password (5-20 characters).</li>
+                    <li>Confirm the password, then click <strong>Update</strong>.</li>
+                </ol>
+                <div class="note-box warning">
+                    <h4><i class="fas fa-exclamation-triangle"></i> Important</h4>
+                    <p>After updating your credentials, you will be logged out automatically.</p>
+                </div>
+
+                <h4>3.2.4 Enabling/Disabling Guest Account (Admin only)</h4>
+                <ol class="step-list">
+                    <li>Go to the <strong>Local User</strong> page (<strong>Admin</strong> → <strong>Web</strong> → <strong>Local User</strong>).</li>
+                    <li>Under <strong>Disable/Enable Guest Account</strong>, select Enable or Disable.</li>
+                    <li>Click <strong>Update</strong>.</li>
+                </ol>
+
+                <h4>3.2.5 RADIUS Configuration (Admin only)</h4>
+                <ol class="step-list">
+                    <li>In the left-hand navigation menu, expand <strong>Admin</strong> → <strong>Web</strong>.</li>
+                    <li>Click <strong>RADIUS Centralized</strong>.</li>
+                    <li>Fill in: <strong>Server IP</strong>, <strong>Shared Secret</strong>, <strong>NAS Identifier</strong>.</li>
+                    <li>Set <strong>Auth Timeout</strong> and <strong>Re-auth Interval</strong>.</li>
+                    <li>Click <strong>Save</strong> to apply.</li>
+                </ol>
+                <div class="note-box warning">
+                    <h4><i class="fas fa-exclamation-triangle"></i> Important</h4>
+                    <p>If the RADIUS server becomes unreachable, the system will <strong>not</strong> fall back to local authentication.</p>
+                </div>
+
+                <h4>3.2.6 Troubleshooting</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr><th>Issue</th><th>What to do</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Cannot log in with local account</td><td>Check username/password. Ensure guest account is enabled if you are a guest.</td></tr>
+                        <tr><td>Login fails and password is correct</td><td>Check if RADIUS is enabled and the server is working.</td></tr>
+                        <tr><td>Guest account is disabled</td><td>Contact the administrator to enable it.</td></tr>
+                        <tr><td>RADIUS settings not working</td><td>Verify Server IP, Shared Secret, and network connectivity to the RADIUS server.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ============================================================
+            SECTION 3.3: DATE & TIME
+            ============================================================ -->
+            <div class="sub-section" id="datetime-setup">
+                <h3><i class="fas fa-clock"></i> 3.3 Date &amp; Time Configuration</h3>
+
+                <div class="note-box danger">
+                    <h4><i class="fas fa-exclamation-triangle"></i> CRITICAL – Encryption & Certificate Dependency</h4>
+                    <p><strong>Before enabling any encryption services, you MUST set the correct Date, Time, and Timezone.</strong></p>
+                    <ul>
+                        <li>SSL/TLS certificates have validity periods — incorrect time causes validation failures.</li>
+                        <li>Secure protocols rely on synchronized time to prevent replay attacks.</li>
+                        <li>Accurate timestamps are essential for logging and auditing.</li>
+                    </ul>
+                    <p style="margin-top:8px;"><strong>Always configure your date and time first, then proceed to the Certificate Management page.</strong></p>
+                </div>
+
+                <h4>3.3.1 Accessing the Date &amp; Time Page</h4>
+                <ol class="step-list">
+                    <li>In the left-hand navigation menu, expand <strong>Admin</strong>.</li>
+                    <li>Click <strong>Date &amp; Time</strong>.</li>
+                    <li>The current system date and time will be displayed at the top of the page.</li>
+                </ol>
+
+                <h4>3.3.2 Timezone Selection</h4>
+                <ol class="step-list">
+                    <li>Locate the <strong>Timezone</strong> dropdown menu on the Date &amp; Time page.</li>
+                    <li>Select the entry that matches your location (e.g., "(GMT-08:00) Pacific Time (US & Canada)").</li>
+                    <li>This ensures all timestamps displayed are corrected to your local time.</li>
+                </ol>
+
+                <h4>3.3.3 Manual Mode</h4>
+                <ol class="step-list">
+                    <li>Select the radio button labeled <strong>"Set date and time manually"</strong>.</li>
+                    <li>Enter the current <strong>Date</strong> (YYYY-MM-DD) using the calendar picker.</li>
+                    <li>Enter the current <strong>Time</strong> (HH:MM) in 24-hour format.</li>
+                    <li>Click the <strong>Save</strong> button to apply the changes.</li>
+                </ol>
+
+                <h4>3.3.4 NTP Mode (Recommended)</h4>
+                <ol class="step-list">
+                    <li>Select the radio button labeled <strong>"Synchronize with NTP Server"</strong>.</li>
+                    <li>Enter the <strong>Primary NTP Server</strong> address (e.g., <code>pool.ntp.org</code>, <code>time.google.com</code>).</li>
+                    <li><em>(Optional)</em> Enter a <strong>Secondary NTP Server</strong> address as a fallback.</li>
+                    <li>Click the <strong>Save</strong> button. The device will immediately attempt to contact the server and adjust the system clock.</li>
+                </ol>
+
+                <div class="note-box success">
+                    <h4><i class="fas fa-check-circle"></i> Next Steps – Certificate Management</h4>
+                    <p>After setting the correct date and time, navigate to <strong>Certs Management</strong> to upload or generate certificates.</p>
+                </div>
+
+                <h4>3.3.5 Troubleshooting</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr><th>Issue</th><th>What to do</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>NTP sync fails</td><td>Ensure network connectivity and DNS resolution. Try <code>pool.ntp.org</code>.</td></tr>
+                        <tr><td>Time jumps after reboot</td><td>NTP sync is recommended if the device has no battery-backed RTC.</td></tr>
+                        <tr><td>UI shows wrong offset</td><td>Verify the correct <strong>Timezone</strong> is selected.</td></tr>
+                        <tr><td>Certificates still fail</td><td>Regenerate or re-upload certificates after setting correct time.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ============================================================
+            SECTION 3.4: WEB SETUP
+            ============================================================ -->
+            <div class="sub-section" id="web-setup">
+                <h3><i class="fas fa-globe"></i> 3.4 Web Setup Configuration</h3>
+
+                <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 12px;">
+                    The <strong>Web Configuration</strong> page allows administrators to set up how the device's
+                    web interface behaves. You can enable or disable HTTP/HTTPS access, change port numbers,
+                    set a custom server name, and manage REST API access. This page is only accessible to
+                    administrators.
+                </p>
+
+                <h4>3.4.1 Accessing Web Configuration</h4>
+                <ol class="step-list">
+                    <li>Log in as an <strong>Administrator</strong>.</li>
+                    <li>In the left-hand navigation menu, expand <strong>Admin</strong>.</li>
+                    <li>Click <strong>Web</strong>.</li>
+                    <li>You will see the settings form with the current values already filled in.</li>
+                </ol>
+
+                <h4>3.4.2 HTTP Protocol Settings</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr><th>Setting</th><th>Description</th><th>Options / Example</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Enable HTTP Access</strong></td>
+                            <td>Toggle on to allow web interface access via standard HTTP (non-encrypted).</td>
+                            <td><span class="status-indicator connecting">Enabled</span> · <span class="status-indicator inactive">Disabled</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>HTTP Port</strong></td>
+                            <td>The network port on which the HTTP server listens.</td>
+                            <td><code>80</code> (default) · Custom port</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="note-box warning">
+                    <h4><i class="fas fa-exclamation-triangle"></i> Security Note</h4>
+                    <p>HTTP transmits data in plain text. We recommend using <strong>HTTPS</strong> instead,
+                    especially if the device is accessible over the internet.</p>
+                </div>
+
+                <h4>3.4.3 HTTPS Protocol Settings</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr><th>Setting</th><th>Description</th><th>Options / Example</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Enable Secure HTTPS</strong></td>
+                            <td>Toggle on to enable encrypted HTTPS access.</td>
+                            <td><span class="status-indicator connected">Enabled</span> · <span class="status-indicator inactive">Disabled</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>HTTPS Port</strong></td>
+                            <td>The port for HTTPS connections.</td>
+                            <td><code>443</code> (default) · Custom port</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="note-box">
+                    <h4><i class="fas fa-info-circle"></i> HTTPS Certificate Requirement</h4>
+                    <p>For HTTPS to work, the device must have a valid SSL/TLS certificate installed.
+                    If you do not have one, generate or upload a certificate via <strong>Certificate Management</strong>.</p>
+                </div>
+
+                <h4>3.4.4 Web Server Name</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr><th>Setting</th><th>Description</th><th>Options / Example</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Web Server Name</strong></td>
+                            <td>A friendly name for the device, used to identify it on the network or in logs.</td>
+                            <td><code>Production-RLH-01</code> (optional but helpful)</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h4>3.4.5 REST Web API Settings</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr><th>Setting</th><th>Description</th><th>Options / Example</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Enable External API Access</strong></td>
+                            <td>Turn on to allow external applications to read data via RESTful API.</td>
+                            <td><span class="status-indicator connected">Enabled</span> · <span class="status-indicator inactive">Disabled</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Key Token</strong></td>
+                            <td>A secret token that must be included in API requests to authenticate.</td>
+                            <td><code>••••••••••••••••</code> (auto-generated)</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="note-box warning">
+                    <h4><i class="fas fa-exclamation-triangle"></i> Important</h4>
+                    <p>The token provides full read access to device data. Keep it secure. If you suspect it has
+                    been compromised, generate a new token immediately — this will invalidate the old one.</p>
+                </div>
+
+                <h4>3.4.6 How to Change Settings</h4>
+                <ol class="step-list">
+                    <li>On the <strong>Web Configuration</strong> page, modify any setting as needed.</li>
+                    <li>Toggle the checkboxes to enable or disable a feature.</li>
+                    <li>Change port numbers or the server name by editing the input fields.</li>
+                    <li>To generate a new API token, click the <strong>Generate New Key</strong> button.
+                        Confirm when prompted — the old token will be replaced.</li>
+                    <li>After making all changes, click the <strong>Save</strong> button at the bottom of the page.</li>
+                </ol>
+
+                <div class="note-box success">
+                    <h4><i class="fas fa-check-circle"></i> Success</h4>
+                    <p>A success message will confirm that your settings have been saved. The changes take effect immediately.</p>
+                </div>
+
+                <h4>3.4.7 Common Tasks</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr><th>Task</th><th>Steps</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Enable HTTPS only (disable HTTP)</strong></td>
+                            <td>Turn <strong>Enable HTTP Access</strong> off and turn <strong>Enable Secure HTTPS</strong> on. Save.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Change the web server name</strong></td>
+                            <td>Type a new name in the <strong>Web Server Name</strong> field and save.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Regenerate API token</strong></td>
+                            <td>Ensure <strong>Enable External API Access</strong> is on, click <strong>Generate New Key</strong>, confirm, then save.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Disable REST API</strong></td>
+                            <td>Turn <strong>Enable External API Access</strong> off and save. The token will be deactivated.</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h4>3.4.8 Troubleshooting</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr><th>Issue</th><th>What to do</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Cannot access web interface after changing ports</td>
+                            <td>Make sure you use the correct port in your browser URL (e.g., <code>https://device-ip:8443</code> if you changed the HTTPS port).</td>
+                        </tr>
+                        <tr>
+                            <td>API calls are being rejected</td>
+                            <td>Check that <strong>Enable External API Access</strong> is on and that you are using the correct token in the <code>Authorization</code> header.</td>
+                        </tr>
+                        <tr>
+                            <td>Success message does not appear after saving</td>
+                            <td>Refresh the page and check if the settings have been applied. If not, contact support.</td>
+                        </tr>
+                        <tr>
+                            <td>Want to restore default settings</td>
+                            <td>Manually revert the values (e.g., set HTTP port to 80, HTTPS port to 443, toggle options) and save.</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h4>3.4.9 Web Setup Checklist</h4>
+                <div style="background: #f8f9fa; border-radius: 8px; padding: 20px; margin-top: 12px;">
+                    <ul style="list-style: none; padding: 0; margin: 0;">
+                        <li style="padding: 6px 0; display: flex; align-items: center; gap: 10px;">
+                            <i class="fas fa-check-circle" style="color: #2c7a4a;"></i>
+                            <span>Enable <strong>HTTPS</strong> for secure web access</span>
+                        </li>
+                        <li style="padding: 6px 0; display: flex; align-items: center; gap: 10px;">
+                            <i class="fas fa-check-circle" style="color: #2c7a4a;"></i>
+                            <span>Upload or generate a <strong>valid SSL certificate</strong> via <strong>Certificate Management</strong></span>
+                        </li>
+                        <li style="padding: 6px 0; display: flex; align-items: center; gap: 10px;">
+                            <i class="fas fa-check-circle" style="color: #2c7a4a;"></i>
+                            <span>Set a <strong>Web Server Name</strong> for easy identification</span>
+                        </li>
+                        <li style="padding: 6px 0; display: flex; align-items: center; gap: 10px;">
+                            <i class="fas fa-check-circle" style="color: #2c7a4a;"></i>
+                            <span>Configure <strong>REST API</strong> access and secure the API token</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            NEXT STEPS
+            ============================================================ -->
+            <div class="quick-nav-chapter">
+                <h4><i class="fas fa-arrow-right"></i> Next Steps</h4>
+                <div class="nav-links-chapter">
+                    <a href="manual.php?page=hardware.html"><i class="fas fa-microchip"></i> Hardware Overview</a>
+                    <a href="manual.php?page=installation.html"><i class="fas fa-plug"></i> Installation</a>
+                    <a href="manual.php?page=configuration.html"><i class="fas fa-cog"></i> Input Configuration</a>
+                    <a href="manual.php?page=security.html"><i class="fas fa-shield-alt"></i> Security Settings</a>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+</body>
+</html>
