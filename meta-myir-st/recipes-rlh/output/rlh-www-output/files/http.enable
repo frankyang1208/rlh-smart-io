@@ -7,7 +7,7 @@ server {
     index index.php;
     
     # RESTful API routes - these go to api.php
-    location ~ ^/(relays|inputs|status|analogoutput|analoginput|cle)(/|$) {
+    location ~ ^/(relays|inputs|status|analogoutput|analoginput|cle|help)(/|$) {
         try_files $uri $uri/ /api.php$is_args$args;
     }
 
