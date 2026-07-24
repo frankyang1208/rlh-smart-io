@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Relay Configuration — Smart Output Series</title>
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Main Styles -->
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+    <!-- ============================================================
+    MAIN CONTENT (No header/sidebar/footer - loaded via PHP)
+    ============================================================ -->
+    <div class="doc-content-wrapper">
+
+        <!-- ============================================================
+        CHAPTER 6: RELAY CONFIGURATION
+        ============================================================ -->
+        <section class="chapter" id="chapter-configuration">
+            <div class="chapter-header">
+                <span class="chapter-number-badge">Chapter 7</span>
+                <h2>Relay Configuration</h2>
+            </div>
+
+            <p style="font-size: 1.05rem; color: #495057; margin-bottom: 24px; line-height: 1.8;">
+                The <strong>Relay Configuration</strong> page allows you to customize each of the 8 relay output
+                channels. You can set a friendly name, add a description, configure control methods, enable alerts,
+                and map relay behavior to various protocols and input sources.
+            </p>
+
+            <!-- ============================================================
+            OVERVIEW
+            ============================================================ -->
+            <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
+                <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 12px;">
+                    <i class="fas fa-info-circle" style="color: #5a6c7d;"></i> Overview
+                </h4>
+                <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 12px;">
+                    Each relay output channel can be individually configured through the web interface. The configuration
+                    page provides fields for naming the relay, adding a descriptive note, and configuring the control
+                    method, including manual control, protocol-based control, and advanced logic engines.
+                </p>
+
+                <div style="background: #fff3cd; border-left: 4px solid #ffc107; padding: 12px 16px; border-radius: 4px;">
+                    <h4 style="font-size: 0.95rem; font-weight: 700; color: #856404; margin-bottom: 4px;">
+                        <i class="fas fa-exclamation-triangle" style="color: #856404;"></i> Deterministic Control
+                    </h4>
+                    <p style="font-size: 0.9rem; color: #856404; margin: 0; line-height: 1.6;">
+                        Each relay output must have exactly <strong>one deterministic control method</strong> selected at all times.
+                        The selected method determines how the relay state is controlled. Only one control method can be active
+                        per relay to ensure predictable and reliable operation. If you change the control method, the new method
+                        immediately takes over control of the relay.
+                    </p>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            DETERMINISTIC CONTROL PRINCIPLE
+            ============================================================ -->
+            <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
+                <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 12px;">
+                    <i class="fas fa-check-double" style="color: #2c7da0;"></i> Deterministic Control Principle
+                </h4>
+                <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 12px;">
+                    The relay control system follows a <strong>deterministic control</strong> model where:
+                </p>
+                <ul style="font-size: 0.95rem; color: #495057; line-height: 1.8; padding-left: 20px;">
+                    <li><strong>One Method at a Time:</strong> Only one control method can be active per relay.</li>
+                    <li><strong>No Conflicts:</strong> There are no overlapping or conflicting control sources.</li>
+                    <li><strong>Predictable Behavior:</strong> The relay state is always determined by a single, well-defined control source.</li>
+                    <li><strong>Immediate Takeover:</strong> When you change the control method, the new method immediately takes control.</li>
+                </ul>
+                <div style="background: #e8f4f8; border-radius: 8px; padding: 12px 16px; margin-top: 12px; border: 1px solid #b8d4e0;">
+                    <p style="font-size: 0.85rem; color: #1a2a3a; margin: 0;">
+                        <i class="fas fa-lightbulb" style="color: #2c7da0;"></i>
+                        <strong>Example:</strong> If Relay 1 is set to <strong>Mapping to Input</strong>, the relay follows
+                        the input device state. If you switch to <strong>Manual ON</strong>, the relay immediately turns ON
+                        and no longer follows the input device. The control is always deterministic and unambiguous.
+                    </p>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            CONFIGURATION FIELDS
+            ============================================================ -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <span><i class="fas fa-cog" style="color: #5a6c7d;"></i> Configuration Fields</span>
+                </div>
+                <div class="card-body" style="padding: 0;">
+                    <table class="config-table" style="margin: 0;">
+                        <thead>
+                            <tr>
+                                <th style="width: 20%;">Field</th>
+                                <th style="width: 50%;">Description</th>
+                                <th style="width: 30%;">Example</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Name</strong></td>
+                                <td>A friendly, descriptive name for the relay channel (max 50 characters).</td>
+                                <td><code>Main Gate</code></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Description</strong></td>
+                                <td>Detailed description or notes about the relay (max 200 characters).</td>
+                                <td><code>Front gate actuator control</code></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Relay Control</strong></td>
+                                <td><strong>Deterministic:</strong> Select the single method used to control the relay.</td>
+                                <td>Manual ON/OFF · REST API · Modbus TCP · SNMP Set · DNPv3 TCP · Trap Receiver · Mapping to Input · Conditional Logic Engine</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Send Email Alerts</strong></td>
+                                <td>When enabled, an email notification will be sent when the relay state changes.</td>
+                                <td><span class="status-indicator connected">Enabled</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Send Traps on State Change</strong></td>
+                                <td>When enabled, an SNMP trap will be sent when the relay state changes.</td>
+                                <td><span class="status-indicator inactive">Disabled</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            RELAY CONTROL METHODS
+            ============================================================ -->
+            <div class="sub-section">
+                <h3><i class="fas fa-sliders-h"></i> Relay Control Methods</h3>
+
+                <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 16px;">
+                    Each relay can be controlled using <strong>exactly one</strong> of the following deterministic control methods:
+                </p>
+
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 25%;">Control Method</th>
+                            <th style="width: 50%;">Description</th>
+                            <th style="width: 25%;">Configuration Link</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Turn Off / Turn On</strong></td>
+                            <td><strong>Manual Control:</strong> Force the relay OFF or ON. This is the most direct and immediate control method.</td>
+                            <td>—</td>
+                        </tr>
+                        <tr>
+                            <td><strong>REST API</strong></td>
+                            <td><strong>API Control:</strong> Control the relay via REST API endpoints with Bearer token authentication.</td>
+                            <td><a href="manual.php?page=web.html"><i class="fas fa-globe"></i> Web Configuration</a></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Modbus TCP</strong></td>
+                            <td><strong>Industrial Protocol:</strong> Control the relay via Modbus TCP protocol using standard Modbus commands.</td>
+                            <td><a href="manual.php?page=modbus.html"><i class="fas fa-plug"></i> Modbus Configuration</a></td>
+                        </tr>
+                        <tr>
+                            <td><strong>SNMP Set</strong></td>
+                            <td><strong>Network Management:</strong> Control the relay via SNMP SET commands using OID-based control.</td>
+                            <td><a href="manual.php?page=snmp.html"><i class="fas fa-bug"></i> SNMP Configuration</a></td>
+                        </tr>
+                        <tr>
+                            <td><strong>DNPv3 TCP</strong></td>
+                            <td><strong>Utility Protocol:</strong> Control the relay via DNPv3 protocol for utility and power grid applications.</td>
+                            <td><a href="manual.php?page=dnp.html"><i class="fas fa-bolt"></i> DNP Configuration</a></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Trap Receiver</strong></td>
+                            <td><strong>Event-Driven Control:</strong> Control the relay based on incoming SNMP traps with configurable ON/OFF conditions.</td>
+                            <td><a href="manual.php?page=snmp-traps-receiver.html"><i class="fas fa-bug"></i> Trap Receiver Configuration</a></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Mapping to Input</strong></td>
+                            <td><strong>Device Pairing:</strong> Relay follows the state of a paired input device via TCP/TLS Tunnel, MQTT, DDS, or OPC UA.</td>
+                            <td><a href="manual.php?page=tunnel.html"><i class="fas fa-network-wired"></i> Mapping Configuration</a></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Conditional Logic Engine</strong></td>
+                            <td><strong>Intelligent Control:</strong> Relay state determined by configurable logic rules using received MQTT/DDS/OPC-UA data variables.</td>
+                            <td><a href="manual.php?page=cle.html"><i class="fas fa-brain"></i> Logic Engine Configuration</a></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div style="background: #f8f9fa; border-radius: 8px; padding: 16px 20px; border: 1px solid #e9ecef; margin-top: 12px;">
+                    <h4 style="font-size: 0.95rem; font-weight: 700; color: #1a1a2e; margin-bottom: 8px;">
+                        <i class="fas fa-info-circle" style="color: #5a6c7d;"></i> Control Method Priority
+                    </h4>
+                    <p style="font-size: 0.85rem; color: #495057; margin: 0; line-height: 1.6;">
+                        When a control method is selected, it takes <strong>exclusive control</strong> of the relay.
+                        There is no priority hierarchy - the selected method is the <strong>sole determinant</strong>
+                        of the relay state. This ensures predictable and conflict-free operation.
+                    </p>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            MAPPING TO INPUT
+            ============================================================ -->
+            <div class="sub-section">
+                <h3><i class="fas fa-link"></i> Mapping to Input</h3>
+
+                <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 16px;">
+                    When <strong>Mapping to Input</strong> control method is selected, the relay deterministically follows
+                    the state of a paired input device. The following protocols are supported:
+                </p>
+
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 25%;">Protocol</th>
+                            <th style="width: 50%;">Description</th>
+                            <th style="width: 25%;">Configuration Link</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>TCP/TLS (Secure)</strong></td>
+                            <td>Secure encrypted tunnel to a paired Smart 8 Input Sensor device.</td>
+                            <td><a href="manual.php?page=tunnel.html"><i class="fas fa-network-wired"></i> TCP/TLS Tunnel</a></td>
+                        </tr>
+                        <tr>
+                            <td><strong>MQTT</strong></td>
+                            <td>Receive input states from an MQTT broker (internal or external).</td>
+                            <td><a href="manual.php?page=mqtt.html"><i class="fas fa-project-diagram"></i> MQTT Subscriber</a></td>
+                        </tr>
+                        <tr>
+                            <td><strong>DDS</strong></td>
+                            <td>Receive input states via DDS (Data Distribution Service).</td>
+                            <td><a href="manual.php?page=dds.html"><span class="protocol-icon" style="font-size: 1em; display: inline-block; width: 1.25em; text-align: center;">📊</span> DDS Configuration</a></td>
+                        </tr>
+                        <tr>
+                            <td><strong>OPC UA</strong></td>
+                            <td>Receive input states through an OPC UA client.</td>
+                            <td><a href="manual.php?page=opcua.html"><i class="fas fa-industry"></i> OPC UA Configuration</a></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="note-box">
+                    <h4><i class="fas fa-info-circle"></i> Mapping Configuration</h4>
+                    <ul>
+                        <li><strong>Input Device IP Address:</strong> Enter the IP address of the target input device. Leave blank or set to 0.0.0.0 to match any device.</li>
+                        <li><strong>Map to Input Device Port:</strong> Select which input port on the remote device to map to this relay (1:1 mapping).</li>
+                        <li><strong>Retain Relay State on Disconnect:</strong> When enabled, the relay will retain its last known state if the connection to the input device is lost.</li>
+                    </ul>
+                    <p style="margin-top: 8px;"><strong>Note:</strong> Mapping to Input provides deterministic control - the relay state is always determined by the remote input device state.</p>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            CONDITIONAL LOGIC ENGINE
+            ============================================================ -->
+            <div class="sub-section">
+                <h3><i class="fas fa-brain"></i> Conditional Logic Engine</h3>
+
+                <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 16px;">
+                    The <strong>Conditional Logic Engine (CLE)</strong> provides deterministic control by allowing you
+                    to define complex rules that determine the relay state based on incoming data from multiple protocols.
+                </p>
+
+                <div style="background: #f8f9fa; border-radius: 8px; padding: 16px 20px; border: 1px solid #e9ecef; margin-bottom: 16px;">
+                    <h4 style="font-size: 1rem; color: #1a1a2e; margin-bottom: 8px;">Key Features</h4>
+                    <ul class="step-list">
+                        <li><strong>Deterministic Logic:</strong> Rules are evaluated in order, and the first matching rule determines the relay state.</li>
+                        <li><strong>Multi-Protocol Support</strong> — MQTT, DDS, OPC-UA, and REST-API.</li>
+                        <li><strong>Up to 5 Rules per Relay</strong> — Multiple rules can be defined for each relay.</li>
+                        <li><strong>AND/OR/XOR Logic</strong> — Combine conditions using logical operators.</li>
+                        <li><strong>Delay &amp; Pulse Actions</strong> — Activate, deactivate, toggle, or pulse the relay with configurable delays.</li>
+                        <li><strong>Third-Party Integration</strong> — Control relays from any external device using any supported protocol.</li>
+                    </ul>
+                </div>
+
+                <div class="note-box">
+                    <h4><i class="fas fa-info-circle"></i> How It Works</h4>
+                    <p>The Conditional Logic Engine monitors incoming data from configured protocols. When data matches
+                    the defined conditions, the relay will execute the configured action. For example:</p>
+                    <ul>
+                        <li><strong>MQTT Message:</strong> If temperature &gt; 30°C, turn ON relay.</li>
+                        <li><strong>DDS Data:</strong> If pressure &lt; 100 PSI, turn OFF relay.</li>
+                        <li><strong>OPC UA Variable:</strong> If alarm status = true, toggle relay.</li>
+                        <li><strong>REST API:</strong> If webhook received, pulse relay for 5 seconds.</li>
+                    </ul>
+                    <p style="margin-top: 8px;"><strong>Note:</strong> CLE provides deterministic control - rules are evaluated in priority order, and the first matching rule determines the relay state.</p>
+                    <p>For detailed configuration, visit the <a href="manual.php?page=conditional-logic-engine.html"><strong>Conditional Logic Engine Configuration</strong></a> page.</p>
+                </div>
+            </div>
+            
+            <!-- ============================================================
+            TRAP RECEIVER CONFIGURATION
+            ============================================================ -->
+            <div class="sub-section">
+                <h3><i class="fas fa-bug"></i> Trap Receiver Configuration</h3>
+
+                <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 16px;">
+                    When <strong>Trap Receiver</strong> control method is selected, the relay is controlled deterministically
+                    based on incoming SNMP traps. You can configure separate conditions for turning the relay ON and OFF:
+                </p>
+
+                <h4>SNMP Trap ON Conditions</h4>
+                <ul class="step-list">
+                    <li><strong>Enable SNMP Trap to Turn On the Relay</strong> — Enable this feature.</li>
+                    <li><strong>SNMP Version</strong> — Select SNMPv1 or SNMPv2c/SNMPv3.</li>
+                    <li><strong>Source IP</strong> — Filter traps by source IP address (leave empty for any).</li>
+                    <li><strong>Generic Trap Type</strong> — Select from: Cold Start, Warm Start, Link Down, Link Up, Authentication Failure, EGP Neighbor Loss, Enterprise Specific.</li>
+                    <li><strong>Specific</strong> — For Enterprise Specific traps (0-2147483647).</li>
+                    <li><strong>Enterprise OID</strong> — Enterprise OID (e.g., .1.3.6.1.4.1.xxxx).</li>
+                    <li><strong>Agent Address</strong> — Agent IP address or hostname.</li>
+                    <li><strong>Trap OID</strong> — Optional: Specific OID to match within the trap.</li>
+                    <li><strong>Trap Value</strong> — Optional: Expected value(s) to match (comma-separated for multiple).</li>
+                </ul>
+
+                <h4>SNMP Trap OFF Conditions</h4>
+                <ul class="step-list">
+                    <li><strong>Enable SNMP Trap to Turn Off the Relay</strong> — Enable this feature.</li>
+                    <li><strong>SNMP Version</strong> — Select SNMPv1 or SNMPv2c/SNMPv3.</li>
+                    <li><strong>Source IP</strong> — Filter traps by source IP address (leave empty for any).</li>
+                    <li><strong>Generic Trap Type</strong> — Select from: Cold Start, Warm Start, Link Down, Link Up, Authentication Failure, EGP Neighbor Loss, Enterprise Specific.</li>
+                    <li><strong>Specific</strong> — For Enterprise Specific traps (0-2147483647).</li>
+                    <li><strong>Enterprise OID</strong> — Enterprise OID (e.g., .1.3.6.1.4.1.xxxx).</li>
+                    <li><strong>Agent Address</strong> — Agent IP address or hostname.</li>
+                    <li><strong>Trap OID</strong> — Optional: Specific OID to match within the trap.</li>
+                    <li><strong>Trap Value</strong> — Optional: Expected value(s) to match (comma-separated for multiple).</li>
+                </ul>
+
+                <div class="note-box">
+                    <h4><i class="fas fa-info-circle"></i> Trap Receiver Operation</h4>
+                    <p>When a trap is received that matches the configured conditions:</p>
+                    <ul>
+                        <li>The relay will turn <strong>ON</strong> if the trap matches the ON conditions.</li>
+                        <li>The relay will turn <strong>OFF</strong> if the trap matches the OFF conditions.</li>
+                        <li>Leave fields blank to match any trap of the selected type.</li>
+                    </ul>
+                    <p style="margin-top: 8px;"><strong>Note:</strong> The Trap Receiver method provides deterministic control - the relay state is solely determined by the received traps.</p>
+                </div>
+            </div>
+            
+
+            <!-- ============================================================
+            ALERT CONFIGURATION
+            ============================================================ -->
+            <div class="sub-section">
+                <h3><i class="fas fa-bell"></i> Alert Configuration</h3>
+
+                <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 16px;">
+                    Two types of alerts can be configured for each relay:
+                </p>
+
+                <h4>Email Alerts</h4>
+                <ol class="step-list">
+                    <li>Check <strong>Send Email Alerts on State Change</strong>.</li>
+                    <li>Ensure email server settings are configured (see <strong>Email Notifications</strong>).</li>
+                    <li>Emails will be sent to the configured recipients when the relay state changes.</li>
+                </ol>
+
+                <h4>SNMP Traps</h4>
+                <ol class="step-list">
+                    <li>Check <strong>Send Traps on State Change</strong>.</li>
+                    <li>Ensure SNMP configuration is complete (see <strong>SNMP</strong> settings).</li>
+                    <li>Traps will be sent to the configured SNMP trap receivers.</li>
+                </ol>
+
+                <div class="note-box warning">
+                    <h4><i class="fas fa-exclamation-triangle"></i> Important</h4>
+                    <p>Alerts are only sent when the relay state <strong>changes</strong> (from ON to OFF or OFF to ON).
+                    They are not sent repeatedly for the same state.</p>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            STEP-BY-STEP GUIDE
+            ============================================================ -->
+            <div class="sub-section">
+                <h3><i class="fas fa-list-ol"></i> Step-by-Step Configuration</h3>
+
+                <h4>1. Access the Configuration Page</h4>
+                <ol class="step-list">
+                    <li>Log in to the web interface with <strong>administrator</strong> privileges.</li>
+                    <li>In the left-hand navigation menu, expand <strong>Configuration</strong>.</li>
+                    <li>Select the relay channel you wish to configure (Relay 1 through Relay 8).</li>
+                </ol>
+
+                <h4>2. Set the Relay Name</h4>
+                <ol class="step-list">
+                    <li>Locate the <strong>Name</strong> field.</li>
+                    <li>Enter a descriptive name for the relay (e.g., "Main Gate", "Siren Control").</li>
+                    <li>The name will appear on the Overview Dashboard and in event logs.</li>
+                </ol>
+
+                <h4>3. Add a Description (Optional)</h4>
+                <ol class="step-list">
+                    <li>Locate the <strong>Description</strong> text area.</li>
+                    <li>Enter any additional information about the relay (e.g., location, purpose, wiring details).</li>
+                    <li>This description is displayed on the Overview Dashboard for quick reference.</li>
+                </ol>
+
+                <h4>4. Select Deterministic Control Method</h4>
+                <ol class="step-list">
+                    <li>Select the desired <strong>Relay Control</strong> method from the available options.</li>
+                    <li>This is the <strong>single method</strong> that will control the relay.</li>
+                    <li>Additional configuration fields will appear based on your selection.</li>
+                </ol>
+
+                <h4>5. Configure Alerts (Optional)</h4>
+                <ol class="step-list">
+                    <li>Check <strong>Send Email Alerts</strong> if you want notifications on state changes.</li>
+                    <li>Check <strong>Send Traps on State Change</strong> if you want SNMP trap notifications.</li>
+                </ol>
+
+                <h4>6. Save Configuration</h4>
+                <ol class="step-list">
+                    <li>After making all changes, click the <strong>Save</strong> button at the bottom of the page.</li>
+                    <li>A success message will confirm the configuration has been updated.</li>
+                    <li>The changes take effect immediately and the new control method takes over.</li>
+                </ol>
+
+                <div class="note-box success">
+                    <h4><i class="fas fa-check-circle"></i> Success</h4>
+                    <p>Upon successful save, you will see: <em>"You successfully updated Relay X."</em></p>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            TROUBLESHOOTING
+            ============================================================ -->
+            <div class="sub-section">
+                <h3><i class="fas fa-wrench"></i> Troubleshooting</h3>
+
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 30%;">Issue</th>
+                            <th style="width: 70%;">What to do</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Cannot access configuration page</td>
+                            <td>Ensure you are logged in as an <strong>administrator</strong>. Guest users do not have access.</td>
+                        </tr>
+                        <tr>
+                            <td>Changes not saving</td>
+                            <td>Check for error messages. Ensure all fields contain valid data. Try refreshing the page.</td>
+                        </tr>
+                        <tr>
+                            <td>Relay not responding to control method</td>
+                            <td>Verify the control method configuration. Ensure the related protocol service is running.</td>
+                        </tr>
+                        <tr>
+                            <td>Mapping to Input not working</td>
+                            <td>Verify the input device IP and port are correct. Ensure the input device is configured to publish its state.</td>
+                        </tr>
+                        <tr>
+                            <td>Conditional Logic Engine not triggering</td>
+                            <td>Check the CLE rules configuration. Verify the incoming data matches the defined conditions.</td>
+                        </tr>
+                        <tr>
+                            <td>Trap Receiver not working</td>
+                            <td>Check the trap configuration. Ensure SNMP trap receiver is enabled and the trap conditions are correct.</td>
+                        </tr>
+                        <tr>
+                            <td>Multiple methods seem to be controlling the relay</td>
+                            <td>Only one control method can be active at a time. Check the relay configuration and ensure only one method is selected.</td>
+                        </tr>
+                        <tr>
+                            <td>Email alerts not being sent</td>
+                            <td>Check the <strong>Email Notifications</strong> configuration. Ensure email server settings are correct.</td>
+                        </tr>
+                        <tr>
+                            <td>SNMP traps not being sent</td>
+                            <td>Check the <strong>SNMP</strong> configuration. Ensure trap receivers are properly configured.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ============================================================
+            QUICK REFERENCE
+            ============================================================ -->
+            <div class="sub-section">
+                <h3><i class="fas fa-list-ul"></i> Quick Reference</h3>
+
+                <div style="background: #f8f9fa; border-radius: 8px; padding: 20px; margin-top: 12px;">
+                    <table class="config-table" style="margin: 0;">
+                        <thead>
+                            <tr>
+                                <th style="width: 30%;">Setting</th>
+                                <th style="width: 70%;">Description</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Name</strong></td>
+                                <td>Friendly name for the relay (max 50 characters)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Description</strong></td>
+                                <td>Detailed notes about the relay (max 200 characters)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Relay Control</strong></td>
+                                <td><strong>Deterministic:</strong> ON/OFF · REST API · Modbus TCP · SNMP Set · DNPv3 TCP · Trap Receiver · Mapping to Input · Conditional Logic Engine</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Send Email Alerts</strong></td>
+                                <td>Sends email notification on state change</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Send Traps</strong></td>
+                                <td>Sends SNMP trap on state change</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Mapping Protocol</strong></td>
+                                <td>TCP/TLS · MQTT · DDS · OPC UA</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Retain State</strong></td>
+                                <td>Retains relay state on disconnect</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            NEXT STEPS
+            ============================================================ -->
+            <div class="quick-nav-chapter">
+                <h4><i class="fas fa-arrow-right"></i> Next Steps</h4>
+                <div class="nav-links-chapter">
+                    <a href="manual.php?page=tunnel.html"><i class="fas fa-network-wired"></i> TCP/TLS Tunnel</a>
+                    <a href="manual.php?page=mqtt.html"><i class="fas fa-project-diagram"></i> MQTT Subscriber</a>
+                    <a href="manual.php?page=cle.html"><i class="fas fa-brain"></i> Conditional Logic Engine</a>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+</body>
+</html>

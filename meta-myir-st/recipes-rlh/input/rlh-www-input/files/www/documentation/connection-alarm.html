@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Connection Alarm — Smart Input Series</title>
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Main Styles -->
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+    <!-- ============================================================
+    MAIN CONTENT (No header/sidebar/footer - loaded via PHP)
+    ============================================================ -->
+    <div class="doc-content-wrapper">
+
+        <!-- ============================================================
+        CONNECTION ALARM
+        ============================================================ -->
+        <section class="chapter" id="chapter-connection-alarm">
+            <div class="chapter-header">
+                <span class="chapter-number-badge">Chapter 17</span>
+                <h2> Connection Alarm</h2>
+            </div>
+
+            <p style="font-size: 1.05rem; color: #495057; margin-bottom: 24px; line-height: 1.8;">
+                The <strong>Connection Alarm</strong> feature monitors the status of protocol connections
+                and triggers a physical alarm when any monitored protocol loses connection. This provides
+                a visual and audible indication of communication failures, helping to quickly identify
+                and resolve network issues.
+            </p>
+
+            <!-- ============================================================
+            OVERVIEW
+            ============================================================ -->
+            <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
+                <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 12px;">
+                    <i class="fas fa-info-circle" style="color: #5a6c7d;"></i> Overview
+                </h4>
+                <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 12px;">
+                    The Connection Alarm system monitors the following protocols:
+                </p>
+                <ul class="step-list">
+                    <li><strong>TCP/TLS Tunnel</strong> — Monitors the secure tunnel connection to paired relay devices</li>
+                    <li><strong>MQTT Communication</strong> — Monitors the MQTT publisher connection to the broker</li>
+                    <li><strong>DDS Communication</strong> — Monitors the DDS publisher connection status</li>
+                    <li><strong>OPC UA Communication</strong> — Monitors OPC UA server client connections</li>
+                </ul>
+
+                <div class="note-box" style="margin-top: 12px;">
+                    <h4><i class="fas fa-info-circle"></i> How It Works</h4>
+                    <ul>
+                        <li>All INPUT channels share the same protocol connection status</li>
+                        <li>The physical alarm activates when <strong>ANY</strong> monitored protocol is disconnected</li>
+                        <li>The alarm automatically clears when <strong>ALL</strong> monitored protocols are connected</li>
+                        <li>Email notifications are sent only when the alarm state changes</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            CURRENT ALARM STATUS
+            ============================================================ -->
+            <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
+                <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 12px;">
+                    <i class="fas fa-chart-line" style="color: #5a6c7d;"></i> Current Alarm Status
+                </h4>
+                <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 0;">
+                    The current alarm status is displayed at the top of the page:
+                </p>
+                <ul class="step-list" style="margin-bottom: 0;">
+                    <li><span style="color: #28a745;"><i class="fas fa-check-circle"></i> No Alarm</span> — All monitored protocols are connected</li>
+                    <li><span style="color: #dc3545;"><i class="fas fa-exclamation-triangle"></i> ALARM ACTIVE</span> — One or more monitored protocols are disconnected</li>
+                </ul>
+            </div>
+
+            <!-- ============================================================
+            CONFIGURATION FIELDS
+            ============================================================ -->
+            <div class="sub-section">
+                <h3><i class="fas fa-cog"></i> Configuration Fields</h3>
+
+                <h4>Master Enable</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 25%;">Field</th><th style="width: 45%;">Description</th><th style="width: 30%;">Example</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Enable Connection Failure Alarm</strong></td>
+                            <td>When enabled, the physical alarm will activate if any monitored protocol loses connection.</td>
+                            <td><span class="status-indicator connected">Enabled</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h4>Protocols to Monitor</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 25%;">Protocol</th><th style="width: 45%;">Description</th><th style="width: 30%;">Status</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>TCP/TLS Tunnel</strong></td>
+                            <td>Monitor all INPUT connections via TCP/TLS secure tunnel.</td>
+                            <td><span class="status-indicator connected">Monitored</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>MQTT Communication</strong></td>
+                            <td>Monitor all INPUT connections via MQTT.</td>
+                            <td><span class="status-indicator connected">Monitored</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>DDS Communication</strong></td>
+                            <td>Monitor all INPUT connections via DDS.</td>
+                            <td><span class="status-indicator inactive">Not Monitored</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>OPC UA Communication</strong></td>
+                            <td>Monitor OPC UA client connections.</td>
+                            <td><span class="status-indicator connected">Monitored</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h4>Notifications</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 25%;">Field</th><th style="width: 45%;">Description</th><th style="width: 30%;">Example</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Send Email Alerts</strong></td>
+                            <td>Send email notifications when the alarm state changes (active or cleared).</td>
+                            <td><span class="status-indicator connected">Enabled</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="note-box">
+                    <h4><i class="fas fa-info-circle"></i> Email Notifications</h4>
+                    <ul>
+                        <li>Emails are sent <strong>only when the alarm state changes</strong> (active → cleared or cleared → active).</li>
+                        <li>Email server settings must be configured first (see <strong>Email Notifications</strong>).</li>
+                        <li>Notification emails include the connection status and affected protocols.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            PROTOCOL CONNECTION STATUS
+            ============================================================ -->
+            <div class="sub-section">
+                <h3><i class="fas fa-link"></i> Protocol Connection Status</h3>
+
+                <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 12px;">
+                    The page displays real-time connection status for each monitored protocol:
+                </p>
+
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 25%;">Protocol</th>
+                            <th style="width: 25%;">Status</th>
+                            <th style="width: 25%;">Indicator</th>
+                            <th style="width: 25%;">Description</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>TCP/TLS INPUT</strong></td>
+                            <td><span style="color: #28a745;">CONNECTED</span></td>
+                            <td><i class="fas fa-check-circle" style="color: #28a745;"></i></td>
+                            <td>TCP/TLS tunnel is active and connected</td>
+                        </tr>
+                        <tr>
+                            <td><strong>MQTT INPUT</strong></td>
+                            <td><span style="color: #dc3545;">DISCONNECTED</span></td>
+                            <td><i class="fas fa-exclamation-triangle" style="color: #dc3545;"></i></td>
+                            <td>MQTT publisher is not connected to the broker</td>
+                        </tr>
+                        <tr>
+                            <td><strong>DDS INPUT</strong></td>
+                            <td><span style="color: #28a745;">CONNECTED</span></td>
+                            <td><i class="fas fa-check-circle" style="color: #28a745;"></i></td>
+                            <td>DDS publisher is active and connected</td>
+                        </tr>
+                        <tr>
+                            <td><strong>OPC UA INPUT</strong></td>
+                            <td><span class="status-indicator inactive">Monitoring Disabled</span></td>
+                            <td><i class="fas fa-ban" style="color: #6c757d;"></i></td>
+                            <td>OPC UA monitoring is disabled in configuration</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="note-box">
+                    <h4><i class="fas fa-info-circle"></i> Status Indicators</h4>
+                    <ul>
+                        <li><span style="color: #28a745;"><i class="fas fa-check-circle"></i> CONNECTED</span> — Protocol is active and connections are established</li>
+                        <li><span style="color: #dc3545;"><i class="fas fa-exclamation-triangle"></i> DISCONNECTED</span> — Protocol is enabled but has no active connections</li>
+                        <li><span style="color: #6c757d;"><i class="fas fa-ban"></i> Monitoring Disabled</span> — Protocol monitoring is disabled in configuration</li>
+                        <li><span style="color: #6c757d;"><i class="fas fa-times"></i> Protocol Disabled</span> — The protocol itself is disabled</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            STEP-BY-STEP GUIDE
+            ============================================================ -->
+            <div class="sub-section">
+                <h3><i class="fas fa-list-ol"></i> Step-by-Step Configuration</h3>
+
+                <h4>1. Enable Connection Alarm</h4>
+                <ol class="step-list">
+                    <li>Check <strong>Enable Connection Failure Alarm</strong> to activate the alarm system.</li>
+                    <li>When enabled, the physical alarm will trigger on connection failures.</li>
+                </ol>
+
+                <h4>2. Select Protocols to Monitor</h4>
+                <ol class="step-list">
+                    <li>Check the protocols you want to monitor:
+                        <ul>
+                            <li><strong>TCP/TLS Tunnel</strong> — Monitor INPUT tunnel connections</li>
+                            <li><strong>MQTT Communication</strong> — Monitor MQTT publisher connections</li>
+                            <li><strong>DDS Communication</strong> — Monitor DDS publisher connections</li>
+                            <li><strong>OPC UA Communication</strong> — Monitor OPC UA client connections</li>
+                        </ul>
+                    </li>
+                    <li>Only checked protocols will trigger the alarm when disconnected.</li>
+                </ol>
+
+                <h4>3. Configure Notifications</h4>
+                <ol class="step-list">
+                    <li>Check <strong>Send Email Alerts</strong> to receive email notifications.</li>
+                    <li>Email server settings must be configured first (see <strong>Email Notifications</strong>).</li>
+                    <li>Emails are sent when the alarm activates and when it clears.</li>
+                </ol>
+
+                <h4>4. Save Configuration</h4>
+                <ol class="step-list">
+                    <li>After making all changes, click the <strong>Save</strong> button at the bottom of the page.</li>
+                    <li>A success message will confirm the configuration has been updated.</li>
+                    <li>The changes take effect immediately.</li>
+                </ol>
+
+                <div class="note-box success">
+                    <h4><i class="fas fa-check-circle"></i> Success</h4>
+                    <p>Upon successful save, you will see: <em>"Connection Alarm configuration saved successfully."</em></p>
+                </div>
+
+                <div class="note-box warning">
+                    <h4><i class="fas fa-exclamation-triangle"></i> Important</h4>
+                    <ul>
+                        <li>At least one protocol must be monitored for the alarm to function.</li>
+                        <li>The alarm activates when <strong>ANY</strong> monitored protocol is disconnected.</li>
+                        <li>The alarm clears when <strong>ALL</strong> monitored protocols are connected.</li>
+                        <li>Email notifications require proper email server configuration.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            BEHAVIOR DETAILS
+            ============================================================ -->
+            <div class="sub-section">
+                <h3><i class="fas fa-info-circle"></i> Behavior Details</h3>
+
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 25%;">Condition</th>
+                            <th style="width: 25%;">Alarm State</th>
+                            <th style="width: 25%;">LED State</th>
+                            <th style="width: 25%;">Email Notification</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>All monitored protocols connected</strong></td>
+                            <td><span style="color: #28a745;">Cleared</span></td>
+                            <td><span style="color: #28a745;">ON</span></td>
+                            <td>Sent (if enabled)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Any monitored protocol disconnected</strong></td>
+                            <td><span style="color: #dc3545;">Active</span></td>
+                            <td><span style="color: #dc3545;">OFF</span></td>
+                            <td>Sent (if enabled)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Multiple protocol disconnections</strong></td>
+                            <td><span style="color: #dc3545;">Active</span></td>
+                            <td><span style="color: #dc3545;">OFF</span></td>
+                            <td>Single notification (not repeated)</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="note-box">
+                    <h4><i class="fas fa-info-circle"></i> Important Behaviors</h4>
+                    <ul>
+                        <li><strong>No Cooldown Period:</strong> The alarm activates immediately on disconnection.</li>
+                        <li><strong>Single Notification:</strong> Email notifications are sent only when the alarm state changes (active → cleared or cleared → active).</li>
+                        <li><strong>System LED:</strong> The system LED turns ON when all connections are established.</li>
+                        <li><strong>Event Logging:</strong> All connection state changes are logged to the event log.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            TROUBLESHOOTING
+            ============================================================ -->
+            <div class="sub-section">
+                <h3><i class="fas fa-wrench"></i> Troubleshooting</h3>
+
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 30%;">Issue</th>
+                            <th style="width: 35%;">Possible Cause</th>
+                            <th style="width: 35%;">Solution</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Alarm not activating</td>
+                            <td>Connection Alarm disabled</td>
+                            <td>Enable <strong>Enable Connection Failure Alarm</strong>.</td>
+                        </tr>
+                        <tr>
+                            <td>Alarm not activating</td>
+                            <td>No protocols monitored</td>
+                            <td>Check at least one protocol monitoring box.</td>
+                        </tr>
+                        <tr>
+                            <td>Alarm activating incorrectly</td>
+                            <td>Protocol actually disconnected</td>
+                            <td>Check the protocol connection status cards for details.</td>
+                        </tr>
+                        <tr>
+                            <td>Email notifications not received</td>
+                            <td>Email server not configured</td>
+                            <td>Configure Email Notifications settings first.</td>
+                        </tr>
+                        <tr>
+                            <td>Email notifications not received</td>
+                            <td>Email alerts disabled</td>
+                            <td>Check <strong>Send Email Alerts</strong> in configuration.</td>
+                        </tr>
+                        <tr>
+                            <td>Status not updating</td>
+                            <td>Page not refreshing</td>
+                            <td>The page auto-refreshes every 5 seconds. Wait or refresh manually.</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h4>Verification Steps</h4>
+                <ol class="step-list">
+                    <li><strong>Check alarm configuration:</strong>
+                        <ul>
+                            <li>Log in to the web interface.</li>
+                            <li>Navigate to <strong>Connection Alarm</strong> page.</li>
+                            <li>Verify <strong>"Enable Connection Failure Alarm"</strong> is checked.</li>
+                            <li>Verify at least one protocol is monitored.</li>
+                        </ul>
+                    </li>
+                    <li><strong>Check protocol connections:</strong>
+                        <ul>
+                            <li>View the protocol connection status cards.</li>
+                            <li>Identify which protocols are disconnected.</li>
+                            <li>Check the corresponding protocol configuration.</li>
+                        </ul>
+                    </li>
+                    <li><strong>Check email configuration:</strong>
+                        <ul>
+                            <li>Navigate to <strong>Email Notifications</strong>.</li>
+                            <li>Verify email server settings are correct.</li>
+                            <li>Send a test email to verify configuration.</li>
+                        </ul>
+                    </li>
+                </ol>
+            </div>
+
+            <!-- ============================================================
+            QUICK REFERENCE
+            ============================================================ -->
+            <div class="sub-section">
+                <h3><i class="fas fa-list-ul"></i> Quick Reference</h3>
+
+                <div style="background: #f8f9fa; border-radius: 8px; padding: 20px; margin-top: 12px;">
+                    <h4 style="font-size: 1rem; color: #1a1a2e; margin-bottom: 8px;">Navigation</h4>
+                    <ul class="step-list" style="margin-bottom: 12px;">
+                        <li><strong>Path:</strong> <code>Configuration</code> → <code>Connection Alarm</code></li>
+                    </ul>
+
+                    <h4 style="font-size: 1rem; color: #1a1a2e; margin-bottom: 8px;">Configuration Summary</h4>
+                    <table class="config-table" style="margin: 0 0 12px 0;">
+                        <tbody>
+                            <tr><td style="width: 30%;"><strong>Enable Alarm</strong></td><td>Master on/off switch</td></tr>
+                            <tr><td><strong>Monitor TCP/TLS</strong></td><td>Monitor tunnel connections</td></tr>
+                            <tr><td><strong>Monitor MQTT</strong></td><td>Monitor MQTT publisher</td></tr>
+                            <tr><td><strong>Monitor DDS</strong></td><td>Monitor DDS publisher</td></tr>
+                            <tr><td><strong>Monitor OPC UA</strong></td><td>Monitor OPC UA clients</td></tr>
+                            <tr><td><strong>Email Alerts</strong></td><td>Send email on state change</td></tr>
+                        </tbody>
+                    </table>
+
+                    <h4 style="font-size: 1rem; color: #1a1a2e; margin-bottom: 8px;">Protocol Status Indicators</h4>
+                    <table class="config-table" style="margin: 0;">
+                        <tbody>
+                            <tr><td style="width: 30%;"><span style="color: #28a745;"><i class="fas fa-check-circle"></i> CONNECTED</span></td><td>Protocol is connected</td></tr>
+                            <tr><td><span style="color: #dc3545;"><i class="fas fa-exclamation-triangle"></i> DISCONNECTED</span></td><td>Protocol is disconnected</td></tr>
+                            <tr><td><span style="color: #6c757d;"><i class="fas fa-ban"></i> Monitoring Disabled</span></td><td>Protocol not monitored</td></tr>
+                            <tr><td><span style="color: #6c757d;"><i class="fas fa-times"></i> Protocol Disabled</span></td><td>Protocol itself is disabled</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ============================================================
+RELATED TOPICS
+============================================================ -->
+<div class="quick-nav-chapter" style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap;">
+    <h4 style="margin: 0; display: flex; align-items: center; gap: 8px;">
+        <i class="fas fa-arrow-right" style="color: #5a6c7d;"></i> Related Topics
+    </h4>
+    <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center;">
+        <a href="manual.php?page=protocol-status.html" style="display: inline-flex; align-items: center; gap: 8px; background: white; padding: 6px 16px; border-radius: 6px; border: 1px solid #e9ecef; text-decoration: none; color: #495057; font-size: 0.9rem; transition: all 0.2s;">
+            <i class="fas fa-network-wired" style="color: #5a6c7d;"></i> Protocols Status and Monitor
+        </a>
+    </div>
+</div>
+        </section>
+
+    </div>
+
+</body>
+</html>

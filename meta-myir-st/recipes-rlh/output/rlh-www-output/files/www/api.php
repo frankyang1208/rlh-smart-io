@@ -340,14 +340,47 @@ function handleCleMessage($con) {
  * @return array Result with success flag and message_id
  */
 function saveIncomingMessage($con, $payload) {
-    // Escape payload for safe storage
+    // ============================================================
+    // 1. VALIDATE PAYLOAD SIZE (max 1KB = 1024 bytes)
+    // ============================================================
+    $max_payload_size = 1024; // 1KB in bytes
+    
+    // Check payload size in bytes
+    $payload_size = strlen($payload);
+    
+    if ($payload_size > $max_payload_size) {
+        return [
+            "success" => false,
+            "error" => "Payload size exceeds maximum limit of 1KB (current: " . $payload_size . " bytes)",
+            "payload_size" => $payload_size,
+            "max_size" => $max_payload_size
+        ];
+    }
+    
+    // ============================================================
+    // 2. VALIDATE JSON FORMAT
+    // ============================================================
+    // Optional: Validate that payload is valid JSON
+    json_decode($payload);
+    if (json_last_error() !== JSON_ERROR_NONE) {
+        return [
+            "success" => false,
+            "error" => "Invalid JSON payload: " . json_last_error_msg()
+        ];
+    }
+    
+    // ============================================================
+    // 3. ESCAPE PAYLOAD FOR SAFE STORAGE
+    // ============================================================
     $escaped_payload = mysqli_real_escape_string($con, $payload);
     
     // Always use "rest-api" as protocol
     $protocol = "rest-api";
     $escaped_protocol = mysqli_real_escape_string($con, $protocol);
     
-    // Optional: Check for duplicate within last 10 seconds to prevent flooding
+    // ============================================================
+    // 4. CHECK FOR DUPLICATES (within last 10 seconds)
+    // ============================================================
     $check_query = "SELECT id FROM cle_incoming_messages 
                     WHERE protocol = '$escaped_protocol' 
                     AND payload = '$escaped_payload'
@@ -368,20 +401,26 @@ function saveIncomingMessage($con, $payload) {
             return [
                 "success" => true,
                 "message_id" => $message_id,
-                "duplicate" => true
+                "duplicate" => true,
+                "payload_size" => $payload_size,
+                "max_size" => $max_payload_size
             ];
         }
     }
     
-    // Insert new message
+    // ============================================================
+    // 5. INSERT NEW MESSAGE
+    // ============================================================
     $insert_query = "INSERT INTO cle_incoming_messages 
-                    (protocol, payload, processed, received_at) 
-                    VALUES ('$escaped_protocol', '$escaped_payload', 0, NOW())";
+                    (protocol, payload, processed, received_at, payload_size) 
+                    VALUES ('$escaped_protocol', '$escaped_payload', 0, NOW(), $payload_size)";
     
     if (mysqli_query($con, $insert_query)) {
         $message_id = mysqli_insert_id($con);
         
-        // Keep only last 30 messages
+        // ============================================================
+        // 6. KEEP ONLY LAST 30 MESSAGES
+        // ============================================================
         $cleanup_query = "DELETE FROM cle_incoming_messages 
                          WHERE id NOT IN (
                              SELECT id FROM (
@@ -395,7 +434,9 @@ function saveIncomingMessage($con, $payload) {
         return [
             "success" => true,
             "message_id" => $message_id,
-            "duplicate" => false
+            "duplicate" => false,
+            "payload_size" => $payload_size,
+            "max_size" => $max_payload_size
         ];
     }
     

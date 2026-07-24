@@ -202,7 +202,7 @@ else if ($page == '/manual.php') {
                 <!-- Separator line -->
                 <li><hr style="margin: 8px 0; border-color: #444;"></li>
                 
-                <!-- Mapping Input(s) Section -->
+                <!-- Mapping Protocols -->
                 <li>
                     <a href="#mapping_config" data-toggle="collapse">
                         <i class="fa fa-fw fa-link"></i> Mapping Protocols
@@ -243,34 +243,35 @@ else if ($page == '/manual.php') {
                     </ul>
                 </li>
                 
-                <!-- Connection Alarm - Same level as Mapping Input(s) -->
+                <!-- Monitoring -->
                 <li>
-                    <a href="connection-alarm-config.php">
-                        <i class="fa fa-fw fa-bell"></i> Connection Alarm
-                        <?php if ($current_page == 53): ?>
-                            <i class="fa fa-fw fa-check"></i>
-                        <?php endif; ?>
+                    <a href="#monitoring_config" data-toggle="collapse">
+                        <i class="fa fa-fw fa-chart-line"></i> Monitoring
                     </a>
+                    <ul id="monitoring_config" class="list-unstyled collapse <?php echo (in_array($current_page, [53, 54])) ? 'show' : ''; ?>" style="padding-left: 20px;">
+                        <li>
+                            <a href="connection-alarm-config.php">
+                                <i class="fa fa-fw fa-bell"></i> Connection Alarm
+                                <?php if ($current_page == 53): ?>
+                                    <i class="fa fa-fw fa-check"></i>
+                                <?php endif; ?>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="protocol-status.php">
+                                <i class="fa fa-fw fa-heartbeat"></i> Protocol Status
+                                <?php if ($current_page == 54): ?>
+                                    <i class="fa fa-fw fa-check"></i>
+                                <?php endif; ?>
+                            </a>
+                        </li>
+                    </ul>
                 </li>
-                
-                <!-- Protocol Monitor -->
-                <li>
-                    <a href="protocol-status.php">
-                        <i class="fa fa-fw fa-bell"></i> Protocol Status
-                        <?php if ($current_page == 54): ?>
-                            <i class="fa fa-fw fa-check"></i>
-                        <?php endif; ?>
-                    </a>
-                </li>
-                
             </ul>
         </li>
-        
-        <li><a href="event-log.php"><i class="fa fa-fw fa-file-alt"></i> Event Log</a></li>
-
         <li>
             <a href="#rlh_admin" data-toggle="collapse">
-                <i class="fa fa-fw fa-users-cog"></i> Admin
+                <i class="fa fa-fw fa-server"></i> System
             </a>
             <ul id="rlh_admin" class="list-unstyled collapse
                                       <?php
@@ -518,7 +519,7 @@ else if ($page == '/manual.php') {
                         ?>
                     " data-parent="#rlh_admin">
                 
-                        <li><a href="configuration.php"><i class="fa fa-fw fa-caret-right"></i> Backup and Export
+                        <li><a href="configuration.php"><i class="fa fa-fw fa-download"></i> Backup and Export
                             <?php
                                 if ($current_page == 45) {
                                     echo ' <i class="fa fa-fw fa-check"></i>';
@@ -526,7 +527,7 @@ else if ($page == '/manual.php') {
                             ?>
                         </a></li>
                         
-                        <li><a href="certificates.php"><i class="fa fa-fw fa-caret-right"></i> Certificates
+                        <li><a href="certificates.php"><i class="fa fa-fw fa-certificate"></i> Certificates
                             <?php
                                 if ($current_page == 44) {
                                     echo ' <i class="fa fa-fw fa-check"></i>';}
@@ -534,7 +535,7 @@ else if ($page == '/manual.php') {
                             </a>
                         </li>
                         
-                        <li><a href="web-console.php"><i class="fa fa-fw fa-caret-right"></i> Linux Console
+                        <li><a href="web-console.php"><i class="fa fa-fw fa-terminal"></i> Linux Console
                             <?php
                                 if ($current_page == 55) {
                                     echo ' <i class="fa fa-fw fa-check"></i>';}
@@ -542,7 +543,7 @@ else if ($page == '/manual.php') {
                             </a>
                         </li>
                 
-                        <li><a href="restart.php"><i class="fa fa-fw fa-caret-right"></i> Restart Device
+                        <li><a href="restart.php"><i class="fa fa-fw fa-power-off"></i> Restart Device
                             <?php
                                 if ($current_page == 46) {
                                     echo ' <i class="fa fa-fw fa-check"></i>';
@@ -550,26 +551,30 @@ else if ($page == '/manual.php') {
                             ?>
                         </a></li>
                         
-                        <li><a href="upgrade-firmware.php"><i class="fa fa-fw fa-caret-right"></i> Upgrade Firmware
+                        <li><a href="upgrade-firmware.php"><i class="fa fa-upload"></i> Upgrade Firmware
                             <?php
                                 if ($current_page == 47) {
                                     echo ' <i class="fa fa-fw fa-check"></i>';
                                 }
                             ?>
                         </a></li>
+                        
+                        <li>
+                            <a href="manual.php">
+                                <i class="fa fa-fw fa-book"></i> User Manual
+                                <?php if ($current_page == 57): ?>
+                                    <i class="fa fa-fw fa-check"></i>
+                                <?php endif; ?>
+                            </a>
+                        </li>
                     </ul>
                 </li>
             </ul>
         </li>
-        <li>
-            <a href="manual.php">
-                <i class="fa fa-fw fa-industry"></i> Manual
-                <?php if ($current_page == 57): ?>
-                    <i class="fa fa-fw fa-check"></i>
-                <?php endif; ?>
-            </a>
-        </li>
-        
+        <!-- ============================================ -->
+        <!-- LOGS -->
+        <!-- ============================================ -->
+        <li><a href="event-log.php"><i class="fa fa-fw fa-file-alt"></i> Event Log</a></li>
         <?php endif; ?>
         
         <li class="text_in_sidenav copyright">&copy; <?php echo date('Y'); ?> RLH Industries, Inc.</li>

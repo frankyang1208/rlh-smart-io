@@ -75,7 +75,7 @@
                 </h4>
                 <ol class="step-list" style="margin-bottom: 0;">
                     <li>Log in to the web interface with <strong>administrator</strong> privileges.</li>
-                    <li>In the left-hand navigation menu, expand <strong>Admin</strong> → <strong>Web</strong>.</li>
+                    <li>In the left-hand navigation menu, expand <strong>System</strong> → <strong>Web</strong>.</li>
                     <li>Click <strong>HTTP/HTTPS</strong>.</li>
                     <li>Check <strong>Enable External API Access</strong>.</li>
                     <li>Note or generate the <strong>Key Token</strong> for API authentication.</li>
@@ -101,22 +101,28 @@
                     <thead>
                         <tr>
                             <th style="width: 15%;">Method</th>
-                            <th style="width: 25%;">Endpoint</th>
+                            <th style="width: 30%;">Endpoint</th>
                             <th style="width: 35%;">Description</th>
-                            <th style="width: 25%;">Response</th>
+                            <th style="width: 20%;">Response</th>
                         </tr>
                     </thead>
                     <tbody>
                         <tr>
                             <td><span class="status-indicator connected" style="font-weight: 700;">GET</span></td>
-                            <td><code>/</code></td>
-                            <td>Help information</td>
+                            <td><code>/inputs?help</code></td>
+                            <td>Get help information</td>
                             <td>JSON</td>
                         </tr>
                         <tr>
                             <td><span class="status-indicator connected" style="font-weight: 700;">GET</span></td>
-                            <td><code>/?help</code></td>
-                            <td>Show help information</td>
+                            <td><code>/status?help</code></td>
+                            <td>Get help information</td>
+                            <td>JSON</td>
+                        </tr>
+                        <tr>
+                            <td><span class="status-indicator connected" style="font-weight: 700;">GET</span></td>
+                            <td><code>/inputs/1?help</code></td>
+                            <td>Get help information</td>
                             <td>JSON</td>
                         </tr>
                         <tr>
@@ -144,6 +150,10 @@
                     <h4><i class="fas fa-info-circle"></i> Note</h4>
                     <p>The API is <strong>read-only</strong>. All endpoints only support GET requests. Write operations (POST, PUT, DELETE) are not supported.</p>
                 </div>
+                <div class="note-box warning">
+                    <h4><i class="fas fa-exclamation-triangle"></i> Important</h4>
+                    <p>Due to web server configuration, help information is available by appending <code>?help</code> to any working endpoint (e.g., <code>/inputs?help</code>, <code>/status?help</code>, <code>/inputs/1?help</code>).</p>
+                </div>
             </div>
 
             <!-- ============================================================
@@ -158,8 +168,11 @@
 
                 <h4>1. Get Help</h4>
                 <div style="background: #1e1e2f; color: #e0e0e0; padding: 12px 16px; border-radius: 6px; font-family: 'Consolas', 'Monaco', monospace; font-size: 0.85rem; overflow-x: auto; margin: 12px 0;">
-                    curl -H "Authorization: Bearer your-token" "http://192.168.1.201/?help"
+                    curl -H "Authorization: Bearer your-token" "http://192.168.1.201/inputs?help"
                 </div>
+                <p style="font-size: 0.85rem; color: #6c757d; margin-top: 4px; font-style: italic;">
+                    You can also use <code>/status?help</code> or <code>/inputs/1?help</code> to get the same help information.
+                </p>
 
                 <h4>2. Get All Inputs</h4>
                 <div style="background: #1e1e2f; color: #e0e0e0; padding: 12px 16px; border-radius: 6px; font-family: 'Consolas', 'Monaco', monospace; font-size: 0.85rem; overflow-x: auto; margin: 12px 0;">
@@ -298,7 +311,7 @@
                         </tr>
                         <tr>
                             <td><strong>404 Not Found</strong></td>
-                            <td>Verify the endpoint path. Use <code>/</code>, <code>/inputs</code>, <code>/inputs/{id}</code>, or <code>/status</code>.</td>
+                            <td>Verify the endpoint path. Use <code>/inputs</code>, <code>/inputs/{id}</code>, or <code>/status</code>.</td>
                         </tr>
                         <tr>
                             <td><strong>405 Method Not Allowed</strong></td>
@@ -307,6 +320,10 @@
                         <tr>
                             <td><strong>No Response</strong></td>
                             <td>Check if the device is reachable and the web server is running. Verify PHP is processing correctly.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>/?help or /help not working</strong></td>
+                            <td>Use <code>/inputs?help</code>, <code>/status?help</code>, or <code>/inputs/1?help</code> instead to get help information.</td>
                         </tr>
                     </tbody>
                 </table>
@@ -328,8 +345,8 @@
                     <h4 style="font-size: 1rem; color: #1a1a2e; margin-bottom: 8px;">API Endpoints</h4>
                     <table class="config-table" style="margin: 0 0 12px 0;">
                         <tbody>
-                            <tr><td style="width: 30%;"><strong>GET /</strong></td><td>Help information</td></tr>
-                            <tr><td><strong>GET /?help</strong></td><td>Show help information</td></tr>
+                            <tr><td style="width: 30%;"><strong>GET /inputs?help</strong></td><td>Get help information</td></tr>
+                            <tr><td><strong>GET /status?help</strong></td><td>Get help information</td></tr>
                             <tr><td><strong>GET /inputs</strong></td><td>Get all inputs (1-8)</td></tr>
                             <tr><td><strong>GET /inputs/{id}</strong></td><td>Get specific input (1-8)</td></tr>
                             <tr><td><strong>GET /status</strong></td><td>Get device status</td></tr>
@@ -357,9 +374,7 @@
             <div class="quick-nav-chapter">
                 <h4><i class="fas fa-arrow-right"></i> Related Topics</h4>
                 <div class="nav-links-chapter">
-                    <a href="manual.php?page=web-setup.html"><i class="fas fa-globe"></i> Web Setup</a>
-                    <a href="manual.php?page=protocols.html"><i class="fas fa-code"></i> Protocols &amp; Integration</a>
-                    <a href="manual.php?page=security.html"><i class="fas fa-shield-alt"></i> Security Settings</a>
+                    <a href="manual.php?page=getting-started.html"><i class="fas fa-globe"></i> Web Setup</a>
                 </div>
             </div>
         </section>

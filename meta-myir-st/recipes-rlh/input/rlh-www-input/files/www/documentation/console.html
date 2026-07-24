@@ -43,8 +43,8 @@
                 <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 0;">
                     The Linux Console Commander provides a secure way to execute diagnostic and troubleshooting
                     commands directly from your browser. It is designed for system administrators and support
-                    personnel to quickly check service status, view logs, and perform basic system operations
-                    without requiring direct SSH access.
+                    personnel to quickly check service status, view logs, perform network diagnostics, and 
+                    view IP/network configurations without requiring direct SSH access.
                 </p>
             </div>
 
@@ -197,7 +197,7 @@
             <div class="sub-section">
                 <h3><i class="fas fa-check-circle"></i> Allowed Commands</h3>
 
-                <h4>Fully Allowed Commands</h4>
+                <h4>System Commands</h4>
                 <table class="config-table">
                     <thead>
                         <tr><th style="width: 25%;">Command</th><th style="width: 40%;">Description</th><th style="width: 35%;">Example</th></tr>
@@ -206,8 +206,15 @@
                         <tr><td><strong>ls</strong></td><td>List directory contents</td><td><code>ls -la</code></td></tr>
                         <tr><td><strong>pwd</strong></td><td>Print working directory</td><td><code>pwd</code></td></tr>
                         <tr><td><strong>cd</strong></td><td>Change directory</td><td><code>cd /var/log</code></td></tr>
+                        <tr><td><strong>cat</strong></td><td>View file contents (any non-binary file)</td><td><code>cat /etc/nginx/nginx.conf</code></td></tr>
+                        <tr><td><strong>head</strong></td><td>View first lines of file</td><td><code>head -n 20 /var/log/messages</code></td></tr>
+                        <tr><td><strong>tail</strong></td><td>View last lines of file</td><td><code>tail -f /var/log/syslog</code></td></tr>
+                        <tr><td><strong>grep</strong></td><td>Search within files</td><td><code>grep "error" /var/log/*.log</code></td></tr>
+                        <tr><td><strong>find</strong></td><td>Find files and directories</td><td><code>find /etc -name "*.conf"</code></td></tr>
                         <tr><td><strong>echo</strong></td><td>Display message</td><td><code>echo "Hello World"</code></td></tr>
-                        <tr><td><strong>ps</strong></td><td>Process status (static view)</td><td><code>ps aux</code></td></tr>
+                        <tr><td><strong>df</strong></td><td>Disk space usage</td><td><code>df -h</code></td></tr>
+                        <tr><td><strong>free</strong></td><td>Memory usage</td><td><code>free -m</code></td></tr>
+                        <tr><td><strong>ps</strong></td><td>Process status</td><td><code>ps aux</code></td></tr>
                         <tr><td><strong>uptime</strong></td><td>System uptime</td><td><code>uptime</code></td></tr>
                         <tr><td><strong>whoami</strong></td><td>Current user</td><td><code>whoami</code></td></tr>
                         <tr><td><strong>clear</strong></td><td>Clear terminal</td><td><code>clear</code></td></tr>
@@ -215,17 +222,39 @@
                     </tbody>
                 </table>
 
-                <h4>Allowed Read Commands (With Restrictions)</h4>
+                <h4>Network Diagnostics & Monitoring</h4>
                 <table class="config-table">
                     <thead>
-                        <tr><th style="width: 25%;">Command</th><th style="width: 40%;">Allowed Usage</th><th style="width: 35%;">Examples</th></tr>
+                        <tr><th style="width: 25%;">Command</th><th style="width: 40%;">Description</th><th style="width: 35%;">Example</th></tr>
                     </thead>
                     <tbody>
-                        <tr><td><strong>cat</strong></td><td>Non-PHP files only</td><td><code>cat logs/access.log</code></td></tr>
-                        <tr><td><strong>head</strong></td><td>Relative paths only</td><td><code>head -n 20 file.txt</code></td></tr>
-                        <tr><td><strong>tail</strong></td><td>Relative paths only</td><td><code>tail -f logs/app.log</code></td></tr>
-                        <tr><td><strong>grep</strong></td><td>Non-PHP files only</td><td><code>grep "error" logs/*.log</code></td></tr>
-                        <tr><td><strong>find</strong></td><td>Current directory only</td><td><code>find . -name "*.txt"</code></td></tr>
+                        <tr><td><strong>ping</strong></td><td>Test network connectivity (max 100 packets)</td><td><code>ping -c 4 google.com</code></td></tr>
+                        <tr><td><strong>netstat</strong></td><td>Network statistics</td><td><code>netstat -tuln</code></td></tr>
+                        <tr><td><strong>ss</strong></td><td>Socket statistics</td><td><code>ss -tuln</code></td></tr>
+                        <tr><td><strong>nslookup</strong></td><td>DNS lookup</td><td><code>nslookup google.com</code></td></tr>
+                        <tr><td><strong>dig</strong></td><td>DNS lookup (detailed)</td><td><code>dig google.com</code></td></tr>
+                        <tr><td><strong>host</strong></td><td>DNS lookup (simple)</td><td><code>host google.com</code></td></tr>
+                        <tr><td><strong>traceroute</strong></td><td>Trace network path</td><td><code>traceroute google.com</code></td></tr>
+                        <tr><td><strong>mtr</strong></td><td>Network diagnostic tool</td><td><code>mtr -r google.com</code></td></tr>
+                        <tr><td><strong>tracepath</strong></td><td>Trace path with MTU</td><td><code>tracepath google.com</code></td></tr>
+                        <tr><td><strong>curl</strong></td><td>HTTP requests (GET only)</td><td><code>curl https://api.example.com/status</code></td></tr>
+                    </tbody>
+                </table>
+
+                <h4>IP/Network Configuration (Read-Only)</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 25%;">Command</th><th style="width: 40%;">Description</th><th style="width: 35%;">Example</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><strong>ip addr</strong></td><td>Show IP addresses</td><td><code>ip addr show</code></td></tr>
+                        <tr><td><strong>ip route</strong></td><td>Show routing table</td><td><code>ip route show</code></td></tr>
+                        <tr><td><strong>ip link</strong></td><td>Show network interfaces</td><td><code>ip link show</code></td></tr>
+                        <tr><td><strong>ip neigh</strong></td><td>Show ARP table</td><td><code>ip neigh show</code></td></tr>
+                        <tr><td><strong>ifconfig</strong></td><td>Show network interfaces</td><td><code>ifconfig</code></td></tr>
+                        <tr><td><strong>route -n</strong></td><td>Show routing table</td><td><code>route -n</code></td></tr>
+                        <tr><td><strong>arp -n</strong></td><td>Show ARP cache</td><td><code>arp -n</code></td></tr>
+                        <tr><td><strong>ethtool</strong></td><td>Show interface details</td><td><code>ethtool eth0</code></td></tr>
                     </tbody>
                 </table>
 
@@ -239,14 +268,29 @@
                     </thead>
                     <tbody>
                         <tr><td><strong>status</strong></td><td>Check service status</td></tr>
+                        <tr><td><strong>show</strong></td><td>Show service details</td></tr>
                         <tr><td><strong>start</strong></td><td>Start a service</td></tr>
                         <tr><td><strong>stop</strong></td><td>Stop a service</td></tr>
                         <tr><td><strong>restart</strong></td><td>Restart a service</td></tr>
                         <tr><td><strong>reload</strong></td><td>Reload configuration</td></tr>
-                        <tr><td><strong>show</strong></td><td>Show service details</td></tr>
+                        <tr><td><strong>enable</strong></td><td>Enable service (limited to approved services)</td></tr>
+                        <tr><td><strong>disable</strong></td><td>Disable service (limited to approved services)</td></tr>
+                        <tr><td><strong>is-active</strong></td><td>Check if service is active</td></tr>
+                        <tr><td><strong>is-enabled</strong></td><td>Check if service is enabled</td></tr>
                         <tr><td><strong>list-units</strong></td><td>List all units</td></tr>
+                        <tr><td><strong>list-unit-files</strong></td><td>List unit files</td></tr>
+                        <tr><td><strong>cat</strong></td><td>Show unit file</td></tr>
+                        <tr><td><strong>help</strong></td><td>Show help</td></tr>
                     </tbody>
                 </table>
+
+                <h4>Approved Services for Management</h4>
+                <p style="font-size: 0.92rem; color: #495057; margin-bottom: 8px;">
+                    The following services can be managed with <code>systemctl</code> (start, stop, restart, enable, disable):
+                </p>
+                <div style="background: #f8f9fa; padding: 12px 16px; border-radius: 8px; font-family: 'Consolas', 'Monaco', monospace; font-size: 0.85rem; border: 1px solid #e9ecef;">
+                    nginx &bull; httpd &bull; mariadb &bull; mysql &bull; memcached &bull; cron &bull; fail2ban &bull; ufw &bull; networking &bull; network-manager
+                </div>
             </div>
 
             <!-- ============================================================
@@ -289,6 +333,66 @@
             </div>
 
             <!-- ============================================================
+            IP & NETWORK CONFIGURATION
+            ============================================================ -->
+            <div class="sub-section">
+                <h3><i class="fas fa-network-wired"></i> IP & Network Configuration</h3>
+
+                <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 16px;">
+                    The console provides read-only access to network configuration. You can view IP addresses, 
+                    routing tables, and interface details, but cannot modify network settings.
+                </p>
+
+                <h4>View IP Addresses</h4>
+                <div style="background: #1e1e2f; color: #e0e0e0; padding: 16px 20px; border-radius: 8px; overflow-x: auto; font-family: 'Consolas', 'Monaco', monospace; font-size: 0.9rem; margin: 12px 0;">
+                    <span style="color: #75715e;"># Show all IP addresses</span><br>
+                    ip addr show<br>
+                    ip a<br><br>
+                    <span style="color: #75715e;"># Show specific interface</span><br>
+                    ip addr show eth0<br><br>
+                    <span style="color: #75715e;"># Show IPv4 addresses only</span><br>
+                    ip -4 addr show<br><br>
+                    <span style="color: #75715e;"># Alternative method</span><br>
+                    ifconfig<br>
+                    ifconfig eth0
+                </div>
+
+                <h4>View Routing Table</h4>
+                <div style="background: #1e1e2f; color: #e0e0e0; padding: 16px 20px; border-radius: 8px; overflow-x: auto; font-family: 'Consolas', 'Monaco', monospace; font-size: 0.9rem; margin: 12px 0;">
+                    <span style="color: #75715e;"># Show routing table</span><br>
+                    ip route show<br>
+                    ip r<br><br>
+                    <span style="color: #75715e;"># Alternative method</span><br>
+                    route -n
+                </div>
+
+                <h4>View Network Interfaces</h4>
+                <div style="background: #1e1e2f; color: #e0e0e0; padding: 16px 20px; border-radius: 8px; overflow-x: auto; font-family: 'Consolas', 'Monaco', monospace; font-size: 0.9rem; margin: 12px 0;">
+                    <span style="color: #75715e;"># Show all interfaces</span><br>
+                    ip link show<br>
+                    ip l<br><br>
+                    <span style="color: #75715e;"># Show interface details</span><br>
+                    ethtool eth0<br><br>
+                    <span style="color: #75715e;"># Show ARP table</span><br>
+                    ip neigh show<br>
+                    arp -n
+                </div>
+
+                <div class="note-box warning">
+                    <h4><i class="fas fa-exclamation-triangle"></i> Read-Only Access</h4>
+                    <p>
+                        <strong>Network modifications are NOT allowed</strong>. The following operations are blocked:
+                    </p>
+                    <ul>
+                        <li><code>ip addr add</code> - Adding IP addresses</li>
+                        <li><code>ip route add</code> - Adding routes</li>
+                        <li><code>ifconfig eth0 up/down</code> - Bringing interfaces up/down</li>
+                        <li><code>route add/del</code> - Modifying routing table</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- ============================================================
             SECURITY RESTRICTIONS
             ============================================================ -->
             <div class="sub-section">
@@ -306,28 +410,34 @@
                     <tbody>
                         <tr><td><strong>File Deletion</strong></td><td><code>rm</code>, <code>unlink</code>, <code>del</code>, <code>erase</code>, <code>shred</code></td></tr>
                         <tr><td><strong>File Modification</strong></td><td><code>touch</code>, <code>mv</code>, <code>cp</code>, <code>ln</code>, <code>chmod</code>, <code>chown</code></td></tr>
-                        <tr><td><strong>Directory Operations</strong></td><td><code>mkdir</code>, <code>rmdir</code>, <code>chmod</code>, <code>chown</code></td></tr>
-                        <tr><td><strong>Source Code Access</strong></td><td>Reading <code>.php</code>, <code>.inc</code>, <code>.config</code>, <code>.ini</code> files</td></tr>
-                        <tr><td><strong>System Files</strong></td><td>Reading <code>/etc/shadow</code>, <code>/etc/passwd</code>, <code>/etc/sudoers</code></td></tr>
+                        <tr><td><strong>Directory Operations</strong></td><td><code>mkdir</code>, <code>rmdir</code></td></tr>
                         <tr><td><strong>System Directories</strong></td><td>Access to <code>/usr/bin</code>, <code>/bin</code>, <code>/sbin</code>, <code>/proc</code>, <code>/sys</code>, <code>/dev</code></td></tr>
-                        <tr><td><strong>Network Commands</strong></td><td><code>wget</code>, <code>curl</code>, <code>scp</code>, <code>rsync</code></td></tr>
+                        <tr><td><strong>Application Protection</strong></td><td>Access to <code>/var/www</code> and subdirectories</td></tr>
+                        <tr><td><strong>Sensitive Files</strong></td><td><code>/etc/shadow</code>, <code>/etc/sudoers</code>, SSH keys, root history</td></tr>
+                        <tr><td><strong>Network Modifications</strong></td><td><code>ip</code> (add/del/set), <code>ifconfig</code> (up/down/mtu), <code>route</code> (add/del)</td></tr>
+                        <tr><td><strong>Network Tools</strong></td><td><code>wget</code> (use <code>curl</code> instead), <code>scp</code>, <code>rsync</code></td></tr>
                         <tr><td><strong>Privilege Escalation</strong></td><td><code>sudo</code>, <code>su</code>, <code>passwd</code></td></tr>
-                        <tr><td><strong>Package Management</strong></td><td><code>apt-get</code>, <code>yum</code>, <code>dnf</code>, <code>pacman</code></td></tr>
+                        <tr><td><strong>Package Management</strong></td><td><code>apt-get</code>, <code>yum</code>, <code>dnf</code>, <code>pacman</code>, <code>dpkg</code>, <code>rpm</code></td></tr>
                         <tr><td><strong>System Control</strong></td><td><code>shutdown</code>, <code>reboot</code>, <code>halt</code>, <code>poweroff</code></td></tr>
-                        <tr><td><strong>Process Killing</strong></td><td><code>kill</code>, <code>pkill</code>, <code>killall</code></td></tr>
+                        <tr><td><strong>Process Killing</strong></td><td><code>kill -9</code>, <code>pkill</code>, <code>killall</code></td></tr>
                         <tr><td><strong>Interactive Monitors</strong></td><td><code>top</code>, <code>htop</code>, <code>iotop</code>, <code>nmon</code>, <code>glances</code></td></tr>
-                        <tr><td><strong>Binary Discovery</strong></td><td><code>which</code>, <code>whereis</code>, <code>type</code></td></tr>
+                        <tr><td><strong>Script Interpreters</strong></td><td><code>bash</code>, <code>python</code>, <code>perl</code>, <code>php</code>, <code>ruby</code>, <code>node</code>, <code>java</code></td></tr>
+                        <tr><td><strong>Compilation</strong></td><td><code>gcc</code>, <code>make</code>, <code>./</code> (executing binaries)</td></tr>
+                        <tr><td><strong>Environment</strong></td><td><code>export</code>, <code>set</code>, <code>env</code>, <code>unset</code></td></tr>
+                        <tr><td><strong>Scheduling</strong></td><td><code>crontab</code>, <code>at</code>, <code>batch</code></td></tr>
+                        <tr><td><strong>Firewall</strong></td><td><code>iptables</code>, <code>ufw</code></td></tr>
                     </tbody>
                 </table>
 
                 <div class="note-box warning">
                     <h4><i class="fas fa-exclamation-triangle"></i> Important Notes</h4>
                     <ul>
-                        <li><strong>Interactive Commands Blocked:</strong> <code>top</code>, <code>htop</code>, <code>iotop</code> and similar interactive monitors are blocked as they require real-time terminal updates.</li>
-                        <li><strong>Absolute Paths:</strong> The console prevents access to system directories.</li>
-                        <li><strong>Parent Directory Traversal:</strong> Using <code>../</code> is restricted (except <code>cd ..</code> or <code>ls ..</code>).</li>
-                        <li><strong>File Types:</strong> Only non-PHP files can be read (no <code>.php</code>, <code>.inc</code>, <code>.config</code>, etc.).</li>
-                        <li><strong>Working Directory:</strong> Persistent session working directory.</li>
+                        <li><strong>/var/www Protected:</strong> Access to <code>/var/www</code> and all subdirectories is completely blocked.</li>
+                        <li><strong>Interactive Commands Blocked:</strong> <code>top</code>, <code>htop</code>, <code>iotop</code> and similar interactive monitors are blocked.</li>
+                        <li><strong>Network Read-Only:</strong> All network configuration commands are read-only (view only).</li>
+                        <li><strong>Command Chaining Blocked:</strong> <code>&amp;&amp;</code>, <code>||</code>, <code>;</code> are not allowed.</li>
+                        <li><strong>Backticks Blocked:</strong> Command substitution with backticks or <code>$()</code> is blocked.</li>
+                        <li><strong>File Size Limit:</strong> Maximum file read size is 1MB.</li>
                     </ul>
                 </div>
             </div>
@@ -340,23 +450,29 @@
 
                 <h4>✅ DO</h4>
                 <ul class="step-list">
-                    <li>Use relative paths for file operations (<code>cat logs/file.log</code>).</li>
+                    <li>Use <code>ping</code> with limited packet count (<code>-c 4</code>) for network testing.</li>
+                    <li>Use <code>curl</code> for HTTP GET requests to check API endpoints.</li>
+                    <li>Use <code>ip addr show</code> and <code>ip route show</code> to view network configuration.</li>
+                    <li>Use <code>netstat -tuln</code> or <code>ss -tuln</code> to check listening ports.</li>
                     <li>Press <strong>Tab</strong> for auto-completion to avoid typos.</li>
                     <li>Use <code>pwd</code> frequently to confirm your location.</li>
                     <li>Check command history for previous commands.</li>
                     <li>Type <code>help</code> at any time to see allowed commands.</li>
                     <li>Use <code>ps aux</code> as a static alternative to <code>top</code>.</li>
                     <li>Check service status with <code>systemctl status</code> when troubleshooting.</li>
+                    <li>Use <code>journalctl</code> to view service logs.</li>
                 </ul>
 
                 <h4>❌ DON'T</h4>
                 <ul class="step-list">
-                    <li>Try to access PHP source files (<code>cat ../config/database.php</code>).</li>
-                    <li>Use absolute paths to system directories (<code>cat /etc/passwd</code>).</li>
-                    <li>Attempt file deletion or modification commands.</li>
-                    <li>Use <code>sudo</code> or privilege escalation.</li>
-                    <li>Try to read files from <code>/var/www</code> directory.</li>
-                    <li>Use path traversal beyond your current directory.</li>
+                    <li>Try to access <code>/var/www</code> directory or any subdirectories.</li>
+                    <li>Attempt to modify network configuration (IP addresses, routes, interfaces).</li>
+                    <li>Use <code>wget</code> - use <code>curl</code> instead for HTTP requests.</li>
+                    <li>Try to use <code>curl</code> with POST, PUT, or DELETE methods (GET only).</li>
+                    <li>Attempt to download files with <code>curl -o</code> or <code>curl -O</code>.</li>
+                    <li>Use command chaining with <code>&amp;&amp;</code> or <code>||</code>.</li>
+                    <li>Try to read sensitive files like <code>/etc/shadow</code>.</li>
+                    <li>Attempt to use <code>sudo</code> or privilege escalation.</li>
                     <li>Try to use interactive commands like <code>top</code>, <code>htop</code>, or <code>iotop</code>.</li>
                 </ul>
             </div>
@@ -373,100 +489,5 @@
                         <tr><th style="width: 30%;">Issue</th><th style="width: 35%;">Possible Cause</th><th style="width: 35%;">Solution</th></tr>
                     </thead>
                     <tbody>
-                        <tr><td>Service not responding</td><td>Service stopped/crashed</td><td><code>systemctl status modbus</code></td></tr>
+                        <tr><td>Service not responding</td><td>Service stopped/crashed</td><td><code>systemctl status SERVICE_NAME</code></td></tr>
                         <tr><td>MQTT messages not received</td><td>Subscriber service issue</td><td><code>systemctl status rlh-mqtt-subscriber</code></td></tr>
-                        <tr><td>Analog output not working</td><td>Pairing service issue</td><td><code>systemctl status rlh-pairing-analog-output</code></td></tr>
-                        <tr><td>System not updating</td><td>Update checker issue</td><td><code>systemctl status check-system-updated</code></td></tr>
-                        <tr><td>Command not allowed</td><td>Command blocked by security</td><td>Use <code>help</code> to see allowed commands</td></tr>
-                        <tr><td>Permission denied</td><td>Accessing restricted areas</td><td>Check file/directory permissions</td></tr>
-                        <tr><td>File not found</td><td>Wrong path</td><td>Use <code>ls</code> and <code>pwd</code> to verify location</td></tr>
-                    </tbody>
-                </table>
-
-                <h4>Error Messages</h4>
-                <table class="config-table">
-                    <thead>
-                        <tr><th style="width: 40%;">Message</th><th style="width: 60%;">Meaning</th></tr>
-                    </thead>
-                    <tbody>
-                        <tr><td><strong>"Security constraint violated"</strong></td><td>Command contains blocked operation</td></tr>
-                        <tr><td><strong>"Access to system directory not allowed"</strong></td><td>Attempted to access <code>/usr/bin</code>, <code>/bin</code>, etc.</td></tr>
-                        <tr><td><strong>"Reading source code not allowed"</strong></td><td>Attempted to read PHP/config files</td></tr>
-                        <tr><td><strong>"Command contains prohibited operation"</strong></td><td>Command was blocked by security policy</td></tr>
-                        <tr><td><strong>"Unit modbus.service not found"</strong></td><td>Service name is incorrect or not installed</td></tr>
-                        <tr><td><strong>"Active: failed"</strong></td><td>Service has crashed or failed to start</td></tr>
-                    </tbody>
-                </table>
-            </div>
-
-            <!-- ============================================================
-            QUICK REFERENCE
-            ============================================================ -->
-            <div class="sub-section">
-                <h3><i class="fas fa-list-ul"></i> Quick Reference</h3>
-
-                <div style="background: #f8f9fa; border-radius: 8px; padding: 20px; margin-top: 12px;">
-                    <h4 style="font-size: 1rem; color: #1a1a2e; margin-bottom: 8px;">Essential Commands</h4>
-                    <div style="background: #1e1e2f; color: #e0e0e0; padding: 16px 20px; border-radius: 8px; overflow-x: auto; font-family: 'Consolas', 'Monaco', monospace; font-size: 0.85rem; margin-bottom: 16px;">
-                        <span style="color: #75715e;"># Navigation</span><br>
-                        pwd<br>
-                        cd /path/to/dir<br>
-                        cd ..<br>
-                        cd ~<br>
-                        ls -la<br><br>
-                        <span style="color: #75715e;"># File Viewing (non-PHP only)</span><br>
-                        cat file.txt<br>
-                        head -n 20 file.txt<br>
-                        tail -f logfile.log<br>
-                        grep "pattern" file.txt<br><br>
-                        <span style="color: #75715e;"># System Status (static views)</span><br>
-                        df -h<br>
-                        free -m<br>
-                        uptime<br>
-                        ps aux<br>
-                        <span style="color: #75715e;"># Note: top is NOT allowed</span><br><br>
-                        <span style="color: #75715e;"># Service Management (CRITICAL)</span><br>
-                        systemctl status check-system-updated<br>
-                        systemctl status modbus<br>
-                        systemctl status rlh-mqtt-subscriber<br>
-                        systemctl status rlh-pairing-analog-output<br>
-                        systemctl status nginx<br>
-                        systemctl status mysql<br><br>
-                        <span style="color: #75715e;"># Service Logs</span><br>
-                        journalctl -u modbus -n 50 --no-pager<br>
-                        journalctl -u rlh-mqtt-subscriber -f --no-pager<br><br>
-                        <span style="color: #75715e;"># Help</span><br>
-                        help
-                    </div>
-
-                    <h4 style="font-size: 1rem; color: #1a1a2e; margin-bottom: 8px;">Keyboard Shortcuts</h4>
-                    <table class="config-table" style="margin: 0;">
-                        <thead>
-                            <tr><th style="width: 30%;">Key</th><th style="width: 70%;">Action</th></tr>
-                        </thead>
-                        <tbody>
-                            <tr><td><strong>Enter</strong></td><td>Execute command</td></tr>
-                            <tr><td><strong>Tab</strong></td><td>Auto-complete</td></tr>
-                            <tr><td><strong>Esc</strong></td><td>Close suggestions</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-
-            <!-- ============================================================
-            NEXT STEPS
-            ============================================================ -->
-            <div class="quick-nav-chapter">
-                <h4><i class="fas fa-arrow-right"></i> Related Topics</h4>
-                <div class="nav-links-chapter">
-                    <a href="manual.php?page=security.html"><i class="fas fa-shield-alt"></i> Security Settings</a>
-                    <a href="manual.php?page=networking.html"><i class="fas fa-network-wired"></i> Advanced Networking</a>
-                    <a href="manual.php?page=troubleshooting.html"><i class="fas fa-wrench"></i> Troubleshooting</a>
-                </div>
-            </div>
-        </section>
-
-    </div>
-
-</body>
-</html>

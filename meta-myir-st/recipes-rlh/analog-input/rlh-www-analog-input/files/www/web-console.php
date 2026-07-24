@@ -39,6 +39,9 @@ if (!isset($_SESSION['console_cwd'])) {
     $_SESSION['console_cwd'] = getcwd();
 }
 
+// Reset interrupted flag
+$_SESSION['command_interrupted'] = false;
+
 ?>
 
 <?php require '_assets/includes/head-include.php'; ?>
@@ -96,6 +99,26 @@ if (!isset($_SESSION['console_cwd'])) {
         .btn-console-run:hover {
             background-color: #1f5e7a;
             border-color: #1f5e7a;
+        }
+        .btn-console-run:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        .btn-console-stop {
+            background-color: #dc3545;
+            border-color: #dc3545;
+            color: white;
+            transition: all 0.2s;
+            display: none;
+        }
+        .btn-console-stop:hover {
+            background-color: #c82333;
+            border-color: #bd2130;
+            color: white;
+        }
+        .btn-console-stop:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
         }
         .btn-console-clear {
             background-color: #5c6e7e;
@@ -161,6 +184,45 @@ if (!isset($_SESSION['console_cwd'])) {
             color: white;
             font-size: 0.7rem;
         }
+        .terminal-warning {
+            color: #ffc107;
+        }
+        .terminal-error {
+            color: #f8b48c;
+        }
+        .terminal-success {
+            color: #8bc34a;
+        }
+        .terminal-info {
+            color: #64b5f6;
+        }
+        .terminal-muted {
+            color: #6c8b9e;
+        }
+        .btn-group-console {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .status-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        .status-idle {
+            background-color: #28a745;
+        }
+        .status-running {
+            background-color: #ffc107;
+            animation: pulse 1s infinite;
+        }
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.3; }
+            100% { opacity: 1; }
+        }
     </style>
 </head>
 <body class="bg-light">
@@ -210,23 +272,33 @@ if (!isset($_SESSION['console_cwd'])) {
                                        placeholder="e.g., ls -la, cd .., pwd, systemctl status nginx" autocomplete="off">
                             </div>
                             <div class="form-text text-muted mt-1">
-                                <i class="fas fa-info-circle"></i> Type <kbd>help</kbd> for allowed commands
+                                <i class="fas fa-info-circle"></i> Type <kbd>help</kbd> for allowed commands | 
+                                Press <kbd>Ctrl+C</kbd> or use Stop button to interrupt running commands
                             </div>
                         </div>
                     </div>
 
-                    <!-- BUTTONS: RUN + CLEAR -->
+                    <!-- BUTTONS: RUN + STOP + CLEAR -->
                     <div class="form-group row mb-4">
                         <div class="col-sm-10 offset-sm-2">
-                            <button type="button" id="run_cmd_btn" class="btn btn-console-run btn-lg me-3 px-4">
-                                <i class="fas fa-play me-2"></i> Run Command
-                            </button>
-                            <button type="button" id="clear_console_btn" class="btn btn-console-clear btn-lg px-4">
-                                <i class="fas fa-eraser me-2"></i> Clear Output
-                            </button>
-                            <button type="button" id="clear_input_btn" class="btn btn-outline-secondary btn-lg ms-2 px-3">
-                                <i class="fas fa-undo-alt me-2"></i> Clear Input
-                            </button>
+                            <div class="btn-group-console">
+                                <button type="button" id="run_cmd_btn" class="btn btn-console-run btn-lg px-4">
+                                    <i class="fas fa-play me-2"></i> Run Command
+                                </button>
+                                <button type="button" id="stop_cmd_btn" class="btn btn-console-stop btn-lg px-4">
+                                    <i class="fas fa-stop me-2"></i> Stop Command
+                                </button>
+                                <button type="button" id="clear_console_btn" class="btn btn-console-clear btn-lg px-4">
+                                    <i class="fas fa-eraser me-2"></i> Clear Output
+                                </button>
+                                <button type="button" id="clear_input_btn" class="btn btn-outline-secondary btn-lg px-3">
+                                    <i class="fas fa-undo-alt me-2"></i> Clear Input
+                                </button>
+                            </div>
+                            <div class="mt-2">
+                                <span id="status_indicator" class="status-indicator status-idle"></span>
+                                <span id="status_text" class="text-muted small">Idle</span>
+                            </div>
                         </div>
                     </div>
 
@@ -237,10 +309,11 @@ if (!isset($_SESSION['console_cwd'])) {
                             <span id="cmd_timestamp" class="small text-muted"></span>
                         </div>
                         <div class="terminal-window" id="console_output_area">
-                            <span class="text-muted">// Welcome to Secure Linux Console Commander</span><br>
-                            <span class="text-muted">// Directory changes persist across commands</span><br>
-                            <span class="text-info">// Current directory: <?php echo htmlspecialchars($_SESSION['console_cwd']); ?></span><br>
-                            <span class="text-muted">// --------------------------------------------</span><br>
+                            <span class="terminal-muted">// Welcome to Secure Linux Console Commander</span><br>
+                            <span class="terminal-muted">// Directory changes persist across commands</span><br>
+                            <span class="terminal-info">// Current directory: <?php echo htmlspecialchars($_SESSION['console_cwd']); ?></span><br>
+                            <span class="terminal-muted">// Press Ctrl+C or click Stop to interrupt running commands</span><br>
+                            <span class="terminal-muted">// --------------------------------------------</span><br>
                         </div>
                     </div>
 
@@ -266,6 +339,7 @@ if (!isset($_SESSION['console_cwd'])) {
         // DOM elements
         const commandInput = document.getElementById('linux_command');
         const runBtn = document.getElementById('run_cmd_btn');
+        const stopBtn = document.getElementById('stop_cmd_btn');
         const clearOutputBtn = document.getElementById('clear_console_btn');
         const clearInputBtn = document.getElementById('clear_input_btn');
         const outputArea = document.getElementById('console_output_area');
@@ -275,9 +349,13 @@ if (!isset($_SESSION['console_cwd'])) {
         const commandHistoryList = document.getElementById('command_history_list');
         const currentDirSpan = document.getElementById('current_directory');
         const promptIcon = document.getElementById('prompt_icon');
+        const statusIndicator = document.getElementById('status_indicator');
+        const statusText = document.getElementById('status_text');
         
         // Store command history (max 10)
         let commandHistory = [];
+        let isCommandRunning = false;
+        let currentCommand = '';
         
         // Helper: show temporary status message
         function showErrorMessage(message) {
@@ -298,8 +376,21 @@ if (!isset($_SESSION['console_cwd'])) {
             }, 3000);
         }
         
+        // Set status indicator
+        function setStatus(status) {
+            if (status === 'running') {
+                statusIndicator.className = 'status-indicator status-running';
+                statusText.textContent = 'Command Running...';
+                statusText.style.color = '#ffc107';
+            } else {
+                statusIndicator.className = 'status-indicator status-idle';
+                statusText.textContent = 'Idle';
+                statusText.style.color = '#6c757d';
+            }
+        }
+        
         // Function to append text to terminal
-        function appendToTerminal(text, isErrorStyle = false) {
+        function appendToTerminal(text, type = 'normal') {
             const timestamp = new Date().toLocaleTimeString();
             const wrapperDiv = document.createElement('div');
             wrapperDiv.style.marginBottom = '6px';
@@ -307,15 +398,27 @@ if (!isset($_SESSION['console_cwd'])) {
             wrapperDiv.style.paddingBottom = '4px';
             
             const timeSpan = document.createElement('span');
-            timeSpan.className = 'text-muted small me-2';
+            timeSpan.className = 'terminal-muted small me-2';
             timeSpan.innerText = `[${timestamp}]`;
             
             const contentSpan = document.createElement('span');
             contentSpan.style.fontFamily = 'monospace';
-            if (isErrorStyle) {
-                contentSpan.style.color = '#f8b48c';
-            } else {
-                contentSpan.style.color = '#d4d4dc';
+            
+            switch(type) {
+                case 'error':
+                    contentSpan.className = 'terminal-error';
+                    break;
+                case 'warning':
+                    contentSpan.className = 'terminal-warning';
+                    break;
+                case 'success':
+                    contentSpan.className = 'terminal-success';
+                    break;
+                case 'info':
+                    contentSpan.className = 'terminal-info';
+                    break;
+                default:
+                    contentSpan.style.color = '#d4d4dc';
             }
             contentSpan.innerText = text;
             
@@ -337,7 +440,7 @@ if (!isset($_SESSION['console_cwd'])) {
         function clearConsoleOutput() {
             outputArea.innerHTML = '';
             const placeholderLine = document.createElement('div');
-            placeholderLine.style.color = '#6c8b9e';
+            placeholderLine.className = 'terminal-muted';
             placeholderLine.style.fontStyle = 'italic';
             placeholderLine.innerText = '// Console cleared. Run a new command.';
             outputArea.appendChild(placeholderLine);
@@ -395,19 +498,62 @@ if (!isset($_SESSION['console_cwd'])) {
             updateCommandHistoryUI();
         }
         
+        // Stop running command
+        async function stopCommand() {
+            if (!isCommandRunning) {
+                showErrorMessage('No command is currently running');
+                return;
+            }
+            
+            if (!confirm('Are you sure you want to stop the running command?')) {
+                return;
+            }
+            
+            appendToTerminal('⟳ Sending stop signal...', 'warning');
+            
+            try {
+                const formData = new FormData();
+                formData.append('action', 'stop_command');
+                
+                const response = await fetch('_assets/admin/admin-console-exec.php', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    appendToTerminal('✓ Command stopped by user', 'warning');
+                    isCommandRunning = false;
+                    runBtn.disabled = false;
+                    stopBtn.style.display = 'none';
+                    setStatus('idle');
+                    showSuccessMessage('Command stopped successfully');
+                } else {
+                    appendToTerminal('✗ Failed to stop command: ' + data.error, 'error');
+                    showErrorMessage('Failed to stop command: ' + data.error);
+                }
+            } catch (err) {
+                console.error('Error stopping command:', err);
+                appendToTerminal('✗ Error stopping command: ' + err.message, 'error');
+                showErrorMessage('Error stopping command');
+            }
+        }
+        
         // Display help message
         function showHelp() {
-            appendToTerminal('=== Allowed Commands ===', false);
-            appendToTerminal('  ls, pwd, cd, echo', false);
-            appendToTerminal('  cat, head, tail (non-PHP files only, relative paths)', false);
-            appendToTerminal('  systemctl status|restart|stop|start (allowed services)', false);
-            appendToTerminal('  df, du, free, ps, top, uptime, whoami', false);
-            appendToTerminal('  grep (non-PHP files only)', false);
-            appendToTerminal('', false);
-            appendToTerminal('=== Blocked Commands ===', true);
-            appendToTerminal('  rm, touch, mv, cp, chmod, mkdir, kill, sudo', true);
-            appendToTerminal('  wget, curl, scp, rsync', true);
-            appendToTerminal('  Reading PHP/config files or /var/www directory', true);
+            appendToTerminal('=== Allowed Commands ===', 'info');
+            appendToTerminal('  System: ls, pwd, cd, echo, df, free, ps, uptime, whoami', 'normal');
+            appendToTerminal('  File View: cat, head, tail, grep, find', 'normal');
+            appendToTerminal('  Service: systemctl status|restart|stop|start (allowed services)', 'normal');
+            appendToTerminal('  Network: ping, netstat, ss, nslookup, dig, host, traceroute', 'normal');
+            appendToTerminal('  IP Config: ip addr, ip route, ifconfig, route -n (read-only)', 'normal');
+            appendToTerminal('', 'normal');
+            appendToTerminal('=== Blocked Commands ===', 'error');
+            appendToTerminal('  rm, touch, mv, cp, chmod, mkdir, kill, sudo', 'error');
+            appendToTerminal('  wget, scp, rsync, iptables', 'error');
+            appendToTerminal('  Access to /var/www directory', 'error');
+            appendToTerminal('  Modifying network configuration', 'error');
         }
         
         // Core function to send command to backend
@@ -423,14 +569,25 @@ if (!isset($_SESSION['console_cwd'])) {
                 return true;
             }
             
+            // Check if command is running
+            if (isCommandRunning) {
+                showErrorMessage('A command is already running. Please stop it first.');
+                return false;
+            }
+            
             // Disable button during execution
             runBtn.disabled = true;
+            stopBtn.style.display = 'inline-block';
+            isCommandRunning = true;
+            currentCommand = command;
+            setStatus('running');
+            
             const originalBtnHtml = runBtn.innerHTML;
             runBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Executing...';
             
             // Show in terminal that command is running with current directory context
             const currentDir = currentDirSpan.innerText;
-            appendToTerminal(`[${currentDir}] $ ${command}`, false);
+            appendToTerminal(`$ ${command}`, 'info');
             
             try {
                 const formData = new FormData();
@@ -458,28 +615,36 @@ if (!isset($_SESSION['console_cwd'])) {
                     
                     // Display stdout
                     if (data.stdout && data.stdout.trim() !== '') {
-                        // Split long output into multiple lines if needed
                         const lines = data.stdout.split('\n');
                         for (const line of lines) {
-                            appendToTerminal(line, false);
+                            if (line.trim() !== '') {
+                                appendToTerminal(line, 'normal');
+                            }
                         }
                     } else {
-                        appendToTerminal('[command executed successfully with no output]', false);
+                        appendToTerminal('[command executed successfully with no output]', 'success');
                     }
                     
                     timestampSpan.innerText = `Last executed: ${new Date().toLocaleString()}`;
                     showSuccessMessage('Command executed successfully');
                 } else {
                     let errMsg = data.error || data.stderr || 'Unknown backend error';
-                    appendToTerminal(`Error: ${errMsg}`, true);
+                    appendToTerminal(`Error: ${errMsg}`, 'error');
                     showErrorMessage(`Execution failed: ${errMsg}`);
                 }
             } catch (err) {
                 console.error('Fetch error:', err);
-                appendToTerminal(`[System] Failed to communicate with backend: ${err.message}`, true);
-                showErrorMessage(`Network/Server error: ${err.message}`);
+                if (err.name === 'AbortError') {
+                    appendToTerminal('Command interrupted by user', 'warning');
+                } else {
+                    appendToTerminal(`System error: ${err.message}`, 'error');
+                    showErrorMessage(`Network/Server error: ${err.message}`);
+                }
             } finally {
+                isCommandRunning = false;
                 runBtn.disabled = false;
+                stopBtn.style.display = 'none';
+                setStatus('idle');
                 runBtn.innerHTML = originalBtnHtml;
                 commandInput.value = '';
                 commandInput.focus();
@@ -498,10 +663,12 @@ if (!isset($_SESSION['console_cwd'])) {
             executeCommand(cmd);
         });
         
+        stopBtn.addEventListener('click', stopCommand);
+        
         clearOutputBtn.addEventListener('click', clearConsoleOutput);
         clearInputBtn.addEventListener('click', clearInputField);
     
-            // Tab autocomplete functionality
+        // Tab autocomplete functionality
         let currentSuggestions = [];
         let suggestionIndex = -1;
         let originalCommand = '';
@@ -750,7 +917,10 @@ if (!isset($_SESSION['console_cwd'])) {
         commandInput.addEventListener('keypress', (e) => {
             if (e.key === 'Enter') {
                 e.preventDefault();
-                if (commandInput.value.trim() !== '') {
+                if (isCommandRunning) {
+                    // If command is running, Enter triggers stop
+                    stopCommand();
+                } else if (commandInput.value.trim() !== '') {
                     runBtn.click();
                 } else {
                     showErrorMessage('Empty command — type something first');
@@ -758,7 +928,15 @@ if (!isset($_SESSION['console_cwd'])) {
             }
         });
     
-
+        // Ctrl+C support to stop command
+        document.addEventListener('keydown', (e) => {
+            if (e.ctrlKey && e.key === 'c') {
+                if (isCommandRunning) {
+                    e.preventDefault();
+                    stopCommand();
+                }
+            }
+        });
     
         // Initial focus
         commandInput.focus();
@@ -766,6 +944,7 @@ if (!isset($_SESSION['console_cwd'])) {
         // Welcome message in console
         console.log('Secure Linux Console Commander ready!');
         console.log('Type "help" to see allowed commands');
+        console.log('Press Ctrl+C or click Stop to interrupt running commands');
     </script>
     
 <?php require '_assets/includes/foot-include.php'; ?>

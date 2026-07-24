@@ -38,17 +38,20 @@ if (!isset($headers['Authorization']) || $headers['Authorization'] !== "Bearer $
 
 // Get request path and method
 $method = $_SERVER['REQUEST_METHOD'];
-
-// Handle help request - EXIT after showing help
-if (isset($_GET['help'])) {
-    showHelp();
-    exit(); // IMPORTANT: Stop execution here
-}
-
 $requestUri = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 $path = trim($requestUri, '/');
 
-// RESTful routing based on path - ONLY INPUTS REMAIN
+// SIMPLE: Check for help in ANY of these ways
+if ($method === 'GET' && (
+    isset($_GET['help']) ||           // ?help
+    $path === 'help' ||               // /help
+    $path === ''                      // /
+)) {
+    showHelp();
+    exit();
+}
+
+// RESTful routing based on path
 switch (true) {
     case $path === 'inputs':
         handleInputs($method);
@@ -59,24 +62,17 @@ switch (true) {
     case $path === 'status':
         handleStatus($method);
         break;
-    case $path === '':
-        // Root endpoint without help parameter - show help
-        if ($method === 'GET') {
-            showHelp();
-        } else {
-            http_response_code(405);
-            echo json_encode(["error" => "Method not allowed"]);
-        }
-        break;
     default:
         http_response_code(404);
-        echo json_encode(["error" => "Endpoint not found", "available_endpoints" => [
-            "GET /",
-            "GET /inputs",
-            "GET /inputs/{id}",
-            "GET /status",
-            "GET /?help"
-        ]]);
+        echo json_encode([
+            "error" => "Endpoint not found", 
+            "available_endpoints" => [
+                "GET / or /help or ?help" => "Show help",
+                "GET /inputs" => "Get all inputs",
+                "GET /inputs/{id}" => "Get specific input (1-8)",
+                "GET /status" => "Get device status"
+            ]
+        ]);
         break;
 }
 
@@ -110,16 +106,15 @@ function handleSpecificInput($method, $inputId) {
         return;
     }
     
-    $inputIndex = $inputId - 1;
-    
-    // Validate input ID
     if ($inputId < 1 || $inputId > 8) {
         http_response_code(400);
         echo json_encode(["error" => "Invalid input ID. Must be between 1-8"]);
         return;
     }
     
+    $inputIndex = $inputId - 1;
     global $con;
+    
     $stmt = $con->prepare("SELECT status FROM input WHERE id = ?");
     $stmt->bind_param("i", $inputIndex);
     $stmt->execute();
@@ -147,10 +142,9 @@ function handleStatus($method) {
     }
     
     global $con;
-    
-    // Get inputs only (8 inputs)
     $inputResult = $con->query("SELECT * FROM input ORDER BY id LIMIT 8");
     $inputs = [];
+    
     while ($row = $inputResult->fetch_assoc()) {
         $inputNumber = $row['id'] + 1;
         $inputs["Input-$inputNumber"] = $row['status'] ? "ON" : "OFF";
@@ -166,13 +160,12 @@ function handleStatus($method) {
 function showHelp() {
     $baseUrl = "http://" . $_SERVER['HTTP_HOST'];
     
-    // Make sure we're not already outputting JSON
     echo json_encode([
         "api" => "RLH Smart BiDi Inputs API",
         "version" => "1.0",
         "description" => "API for reading input status only (8 inputs available)",
         "endpoints" => [
-            "GET  /" => "This help message",
+            "GET  /, /help, ?help" => "This help message",
             "GET  /inputs" => "Get all inputs status (1-8)",
             "GET  /inputs/{id}" => "Get specific input status (1-8)",
             "GET  /status" => "Get device status with inputs"
@@ -180,12 +173,13 @@ function showHelp() {
         "authentication" => "Bearer token in Authorization header",
         "examples" => [
             "Get help" => "curl -H 'Authorization: Bearer your-token' '$baseUrl/?help'",
+            "Get help (path)" => "curl -H 'Authorization: Bearer your-token' '$baseUrl/help'",
             "Get all inputs" => "curl -H 'Authorization: Bearer your-token' '$baseUrl/inputs'",
             "Get specific input" => "curl -H 'Authorization: Bearer your-token' '$baseUrl/inputs/1'",
             "Get device status" => "curl -H 'Authorization: Bearer your-token' '$baseUrl/status'"
         ],
         "input_specifications" => [
-            "available_inputs" => ["Input-1", "Input-2", "Input-3", "Input-4", "Input-5", "Input-6", "Input-7", "Input-8"],
+            "available_inputs" => ["Input-1" => "OFF", "Input-2" => "ON", "Input-3" => "OFF", "Input-4" => "ON", "Input-5" => "OFF", "Input-6" => "OFF", "Input-7" => "OFF", "Input-8" => "OFF"],
             "total_inputs" => 8,
             "status_values" => ["ON", "OFF"],
             "notes" => "Input status is read-only. 8 inputs available (1-8)."
@@ -193,8 +187,7 @@ function showHelp() {
         "troubleshooting" => [
             "check_authentication" => "Verify Bearer token is correct",
             "check_api_status" => "Ensure REST API is enabled in database",
-            "valid_input_range" => "Input IDs must be between 1-8",
-            "note" => "This API version only supports input reading. Relay control is not available."
+            "valid_input_range" => "Input IDs must be between 1-8"
         ]
     ]);
 }

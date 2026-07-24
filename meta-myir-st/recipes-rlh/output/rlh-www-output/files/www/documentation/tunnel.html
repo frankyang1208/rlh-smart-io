@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TCP/TLS Tunnel — Smart Output Series</title>
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Main Styles -->
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+    <!-- ============================================================
+    MAIN CONTENT (No header/sidebar/footer - loaded via PHP)
+    ============================================================ -->
+    <div class="doc-content-wrapper">
+
+        <!-- ============================================================
+        TCP/TLS TUNNEL CONFIGURATION
+        ============================================================ -->
+        <section class="chapter" id="chapter-tunnel">
+            <div class="chapter-header">
+                <span class="chapter-number-badge">Chapter 9</span>
+                <h2>TCP/TLS Tunnel Configuration</h2>
+            </div>
+
+            <p style="font-size: 1.05rem; color: #495057; margin-bottom: 24px; line-height: 1.8;">
+                The <strong>TCP/TLS Tunnel</strong> allows secure communication between local and remote input/output
+                units for coordinated control and monitoring. This feature enables the Smart 8 Output Relay to
+                operate as either a <strong>Client</strong> (pairing with a single remote input unit) or a <strong>Server</strong>
+                (accepting connections from multiple remote input units), with optional TLS encryption for secure data
+                transmission.
+            </p>
+
+            <!-- ============================================================
+            OVERVIEW
+            ============================================================ -->
+            <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
+                <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 12px;">
+                    <i class="fas fa-info-circle" style="color: #5a6c7d;"></i> Overview
+                </h4>
+                <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 12px;">
+                    The TCP/TLS Tunnel feature enables the Smart 8 Output Relay to communicate with paired Smart 8
+                    Input Sensor devices or other compatible units over a network. This allows input states from
+                    remote sensors to control local outputs, enabling distributed I/O control across multiple locations.
+                </p>
+
+                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; margin-top: 12px;">
+                    <div style="background: #f8f9fa; border-radius: 8px; padding: 16px 20px; border: 1px solid #e9ecef;">
+                        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 6px;">
+                            <i class="fas fa-server" style="color: #5a6c7d; font-size: 1.1rem;"></i>
+                            <span style="font-weight: 700; font-size: 0.95rem;">Server Mode</span>
+                        </div>
+                        <p style="font-size: 0.85rem; color: #495057; margin: 0; line-height: 1.6;">
+                            Device listens for incoming connections from multiple remote input units. Accepts and manages
+                            multiple client connections simultaneously.
+                        </p>
+                    </div>
+                    <div style="background: #f8f9fa; border-radius: 8px; padding: 16px 20px; border: 1px solid #e9ecef;">
+                        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 6px;">
+                            <i class="fas fa-laptop" style="color: #5a6c7d; font-size: 1.1rem;"></i>
+                            <span style="font-weight: 700; font-size: 0.95rem;">Client Mode</span>
+                        </div>
+                        <p style="font-size: 0.85rem; color: #495057; margin: 0; line-height: 1.6;">
+                            Device connects to a single remote input unit as a client. Ideal for point-to-point pairing
+                            with a specific input sensor.
+                        </p>
+                    </div>
+                    <div style="background: #f8f9fa; border-radius: 8px; padding: 16px 20px; border: 1px solid #e9ecef;">
+                        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 6px;">
+                            <i class="fas fa-lock" style="color: #5a6c7d; font-size: 1.1rem;"></i>
+                            <span style="font-weight: 700; font-size: 0.95rem;">TLS Encryption</span>
+                        </div>
+                        <p style="font-size: 0.85rem; color: #495057; margin: 0; line-height: 1.6;">
+                            Optional TLS/SSL encryption secures the tunnel against eavesdropping and tampering.
+                            Uses certificates managed through the Certificate Management page.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            ACCESSING THE PAGE
+            ============================================================ -->
+            <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
+                <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 12px;">
+                    <i class="fas fa-sign-in-alt" style="color: #5a6c7d;"></i> Accessing the Configuration Page
+                </h4>
+                <ol class="step-list" style="margin-bottom: 0;">
+                    <li>Log in to the web interface with <strong>administrator</strong> privileges.</li>
+                    <li>In the left-hand navigation menu, expand <strong>Configuration</strong>.</li>
+                    <li>Click <strong>Mapping Protocols</strong> → <strong>TCP/TLS Tunnel</strong>.</li>
+                    <li>The TCP/TLS Tunnel configuration page will load with current settings.</li>
+                </ol>
+            </div>
+
+            <!-- ============================================================
+            CONFIGURATION FIELDS
+            ============================================================ -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <span><i class="fas fa-cog" style="color: #5a6c7d;"></i> Configuration Fields</span>
+                </div>
+                <div class="card-body" style="padding: 0;">
+                    <table class="config-table" style="margin: 0;">
+                        <thead>
+                            <tr>
+                                <th style="width: 25%;">Field</th>
+                                <th style="width: 45%;">Description</th>
+                                <th style="width: 30%;">Options / Example</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Enable TCP/TLS Tunnel</strong></td>
+                                <td>Enables or disables the tunnel communication feature.</td>
+                                <td><span class="status-indicator connected">Enabled</span> · <span class="status-indicator inactive">Disabled</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Operation Mode</strong></td>
+                                <td>Select how the device operates in the tunnel.</td>
+                                <td>Client · Server</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Remote IP (Client Mode)</strong></td>
+                                <td>IP address of the remote input unit to connect to.</td>
+                                <td><code>192.168.1.201</code></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Accept IP List (Server Mode)</strong></td>
+                                <td>List of IP addresses allowed to connect to this output server.</td>
+                                <td><code>192.168.1.201</code>, <code>192.168.1.200</code></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Port (Client Mode)</strong></td>
+                                <td>Remote port to connect to on the target input device.</td>
+                                <td><code>5020</code> (1-65535)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Listen Port (Server Mode)</strong></td>
+                                <td>Local port to listen for incoming connections from input units.</td>
+                                <td><code>5020</code> (1-65535)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Enable TLS Encryption</strong></td>
+                                <td>Enables secure TLS/SSL encryption for the tunnel.</td>
+                                <td><span class="status-indicator connected">Enabled</span> · <span class="status-indicator inactive">Disabled</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            STEP-BY-STEP GUIDE
+            ============================================================ -->
+            <div class="sub-section">
+                <h3><i class="fas fa-list-ol"></i> Step-by-Step Configuration</h3>
+
+                <h4>1. Enable TCP/TLS Tunnel</h4>
+                <ol class="step-list">
+                    <li>Check the box <strong>Enable TCP/TLS Tunnel Communication</strong>.</li>
+                    <li>When enabled, all configuration fields become editable.</li>
+                </ol>
+
+                <h4>2. Select Operation Mode</h4>
+                <ol class="step-list">
+                    <li>Choose <strong>Client</strong> mode to pair with a single remote input unit.</li>
+                    <li>Choose <strong>Server</strong> mode to accept connections from multiple remote input units.</li>
+                </ol>
+
+                <div class="note-box">
+                    <h4><i class="fas fa-info-circle"></i> Mode Selection Guide</h4>
+                    <ul>
+                        <li><strong>Client Mode</strong> — Use when this output relay needs to connect to a specific remote input sensor.</li>
+                        <li><strong>Server Mode</strong> — Use when multiple remote input sensors need to connect to this output relay.</li>
+                    </ul>
+                </div>
+
+                <h4>3. Configure Endpoint Settings</h4>
+                <ol class="step-list">
+                    <li>
+                        <strong>Client Mode</strong> — Enter the <strong>Remote IP</strong> address and <strong>Remote Port</strong>
+                        of the target input device.
+                    </li>
+                    <li>
+                        <strong>Server Mode</strong> — Set the <strong>Listen Port</strong> and add allowed IP addresses
+                        to the <strong>Accept IP List</strong>.
+                    </li>
+                </ol>
+
+                <div style="background: #f8f9fa; border-radius: 8px; padding: 16px 20px; margin: 12px 0; border: 1px solid #e9ecef;">
+                    <h5 style="font-size: 0.95rem; font-weight: 600; color: #1a1a2e; margin-bottom: 8px;">
+                        <i class="fas fa-plus-circle" style="color: #2c7a4a;"></i> Managing the Accept IP List (Server Mode)
+                    </h5>
+                    <ul class="step-list" style="margin: 0;">
+                        <li>Enter an IP address in the input field and click <strong>Add IP</strong>.</li>
+                        <li>IPs will appear in the list below with a <strong>Remove</strong> button.</li>
+                        <li>Only IPs in this list are allowed to connect to the output server.</li>
+                        <li>Remove IPs by clicking the <strong>Remove</strong> button next to each entry.</li>
+                    </ul>
+                </div>
+
+                <h4>4. Configure TLS Encryption</h4>
+                <ol class="step-list">
+                    <li>Check <strong>Enable TLS Encryption</strong> to secure the tunnel.</li>
+                    <li>TLS uses certificates managed via the <strong>Certificate Management</strong> page.</li>
+                    <li>If certificates are not present, you can upload or generate them first.</li>
+                </ol>
+
+                <div class="note-box warning">
+                    <h4><i class="fas fa-exclamation-triangle"></i> Certificate Requirements</h4>
+                    <p>Before enabling TLS, ensure that valid certificates are available:</p>
+                    <ul>
+                        <li>Server certificate</li>
+                        <li>CA certificate and Private key are required.</li>
+                    </ul>
+                    <p style="margin-top: 8px;">Go to <strong>Certificate Management</strong> to upload or generate certificates.</p>
+                </div>
+
+                <h4>5. Save Configuration</h4>
+                <ol class="step-list">
+                    <li>After making all changes, click the <strong>Save</strong> button.</li>
+                    <li>A success message will confirm the configuration has been updated.</li>
+                    <li>The tunnel will restart with the new settings automatically.</li>
+                </ol>
+
+                <div class="note-box success">
+                    <h4><i class="fas fa-check-circle"></i> Success</h4>
+                    <p>Upon successful save, you will see: <em>"You successfully updated the Pairing configuration."</em></p>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            SERVER VS CLIENT COMPARISON
+            ============================================================ -->
+            <div class="sub-section">
+                <h3><i class="fas fa-exchange-alt"></i> Server vs Client Mode Comparison</h3>
+
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 25%;">Feature</th>
+                            <th style="width: 37.5%;">Server Mode</th>
+                            <th style="width: 37.5%;">Client Mode</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Role</strong></td>
+                            <td>Accepts incoming connections from input units</td>
+                            <td>Initiates outgoing connections to input units</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Connections</strong></td>
+                            <td>Multiple remote input units</td>
+                            <td>Single remote input unit</td>
+                        </tr>
+                        <tr>
+                            <td><strong>IP Configuration</strong></td>
+                            <td>Accept IP List (allowed input clients)</td>
+                            <td>Single Remote IP</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Port</strong></td>
+                            <td>Listen Port (fixed)</td>
+                            <td>Remote Port (target input)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Use Case</strong></td>
+                            <td>Central output control from multiple inputs</td>
+                            <td>Point-to-point input-to-output pairing</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Certificate</strong></td>
+                            <td>Server certificate</td>
+                            <td>Client certificate</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ============================================================
+            TROUBLESHOOTING
+            ============================================================ -->
+            <div class="sub-section">
+                <h3><i class="fas fa-wrench"></i> Troubleshooting</h3>
+
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 30%;">Issue</th>
+                            <th style="width: 70%;">What to do</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Cannot enable tunnel</td>
+                            <td>Ensure the checkbox is checked and you have administrator privileges. Check that all required fields are filled.</td>
+                        </tr>
+                        <tr>
+                            <td>Connection fails in Client mode</td>
+                            <td>Verify the Remote IP and Remote Port are correct. Ensure the remote input device is running and listening on the specified port.</td>
+                        </tr>
+                        <tr>
+                            <td>Input units cannot connect in Server mode</td>
+                            <td>Verify the client IP is in the Accept IP List. Check that the Listen Port is correct and not blocked by firewall.</td>
+                        </tr>
+                        <tr>
+                            <td>TLS handshake fails</td>
+                            <td>Ensure certificates are correctly uploaded and valid. Verify that the system time is accurate (certificates have validity periods).</td>
+                        </tr>
+                        <tr>
+                            <td>Port already in use</td>
+                            <td>Choose a different port number. Ensure no other service is using the same port.</td>
+                        </tr>
+                        <tr>
+                            <td>Cannot add IP to Accept List</td>
+                            <td>Enter a valid IPv4 address format (e.g., 192.168.1.100). Remove duplicate entries.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ============================================================
+            QUICK REFERENCE
+            ============================================================ -->
+            <div class="sub-section">
+                <h3><i class="fas fa-list-ul"></i> Quick Reference</h3>
+
+                <div style="background: #f8f9fa; border-radius: 8px; padding: 20px; margin-top: 12px;">
+                    <h4 style="font-size: 1rem; color: #1a1a2e; margin-bottom: 8px;">Client Mode Settings (Output to Input)</h4>
+                    <table class="config-table" style="margin: 0 0 16px 0;">
+                        <tbody>
+                            <tr><td style="width: 30%;"><strong>Enable</strong></td><td>Check "Enable TCP/TLS Tunnel"</td></tr>
+                            <tr><td><strong>Mode</strong></td><td>Select "Client"</td></tr>
+                            <tr><td><strong>Remote IP</strong></td><td>IP address of the target input device</td></tr>
+                            <tr><td><strong>Remote Port</strong></td><td>Port on the target input device (1-65535)</td></tr>
+                            <tr><td><strong>TLS</strong></td><td>Optional - requires client certificates</td></tr>
+                        </tbody>
+                    </table>
+
+                    <h4 style="font-size: 1rem; color: #1a1a2e; margin-bottom: 8px;">Server Mode Settings (Input to Output)</h4>
+                    <table class="config-table" style="margin: 0;">
+                        <tbody>
+                            <tr><td style="width: 30%;"><strong>Enable</strong></td><td>Check "Enable TCP/TLS Tunnel"</td></tr>
+                            <tr><td><strong>Mode</strong></td><td>Select "Server"</td></tr>
+                            <tr><td><strong>Listen Port</strong></td><td>Local port to listen on (1-65535)</td></tr>
+                            <tr><td><strong>Accept IP List</strong></td><td>Add allowed input client IPs</td></tr>
+                            <tr><td><strong>TLS</strong></td><td>Optional - requires server certificates</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            NEXT STEPS
+            ============================================================ -->
+            <div class="quick-nav-chapter">
+                <h4><i class="fas fa-arrow-right"></i> Related Topics</h4>
+                <div class="nav-links-chapter">
+                    <a href="manual.php?page=connection-alarm.html"><i class="fas fa-network-wired"></i> Connection Alarm</a>
+                    <a href="manual.php?page=protocol-status.html"><i class="fas fa-heartbeat"></i> Protocol Status</a>
+                    <a href="manual.php?page=configuration.html"><i class="fas fa-cog"></i> Relay Configuration</a>
+                    <a href="manual.php?page=mqtt.html"><i class="fas fa-project-diagram"></i> MQTT Subscriber</a>
+                    <a href="manual.php?page=rest-api.html"><i class="fas fa-cloud"></i> REST API</a>
+                    <a href="manual.php?page=dds.html"><span class="protocol-icon" style="font-size: 1em; display: inline-block; width: 1.25em; text-align: center;">📊</span> DDS Subscriber</a>
+                    <a href="manual.php?page=opcua.html"><i class="fa fa-industry"></i> OPC UA Client</a>
+                </div>
+            </div>
+
+        </section>
+
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FAQ — Smart Input Series</title>
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Main Styles -->
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+    <!-- ============================================================
+    MAIN CONTENT (No header/sidebar/footer - loaded via PHP)
+    ============================================================ -->
+    <div class="doc-content-wrapper">
+
+        <!-- ============================================================
+        FAQ
+        ============================================================ -->
+        <section class="chapter" id="chapter-faq">
+            <div class="chapter-header">
+                <span class="chapter-number-badge">Resources</span>
+                <h2>Frequently Asked Questions</h2>
+            </div>
+
+            <p style="font-size: 1.05rem; color: #495057; margin-bottom: 24px; line-height: 1.8;">
+                This page provides answers to the most commonly asked questions about the 
+                <strong>Smart Input Series Web Interface</strong>. If you don't find the answer
+                you're looking for, please contact our support team.
+            </p>
+
+            <!-- ============================================================
+            GENERAL QUESTIONS
+            ============================================================ -->
+            <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
+                <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 16px;">
+                    <i class="fas fa-question-circle" style="color: #5a6c7d;"></i> General Questions
+                </h4>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        What is the Smart Input Series?
+                    </div>
+                    <div class="faq-answer">
+                        The Smart Input Series is a family of industrial I/O devices that provide 8 digital input channels with advanced configuration, monitoring, and communication capabilities. The web interface allows you to configure, monitor, and manage the device from any modern web browser.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I access the web interface?
+                    </div>
+                    <div class="faq-answer">
+                        Open a web browser and enter the device's IP address:
+                        <ul>
+                            <li><strong>Copper Port (Ethernet):</strong> <code>192.168.1.201</code></li>
+                            <li><strong>Fiber Port:</strong> <code>192.168.2.201</code></li>
+                        </ul>
+                        <p style="margin-top: 6px;">Log in with the default credentials: <strong>Username:</strong> <code>admin</code> | <strong>Password:</strong> <code>admin</code></p>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        What browsers are supported?
+                    </div>
+                    <div class="faq-answer">
+                        The web interface supports all modern browsers including Google Chrome 80+, Mozilla Firefox 75+, Microsoft Edge 80+, and Apple Safari 13+.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        What are the default login credentials?
+                    </div>
+                    <div class="faq-answer">
+                        The default username and password are both <strong><code>admin</code></strong>. For security reasons, we strongly recommend changing the default password after your first login.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I reset the device to factory defaults?
+                    </div>
+                    <div class="faq-answer">
+                        <p>There are two ways to reset the device to factory defaults:</p>
+                        <ol>
+                            <li>
+                                <strong>Hardware Reset (Physical Button):</strong>
+                                <ul>
+                                    <li>Locate the <strong>RESET</strong> button on the device.</li>
+                                    <li>Press and hold the <strong>RESET</strong> button for <strong>3 seconds</strong>.</li>
+                                    <li>The device will reboot and restore all factory default settings.</li>
+                                </ul>
+                            </li>
+                            <li>
+                                <strong>Software Reset (Web Interface):</strong>
+                                <ul>
+                                    <li>Navigate to <strong>Tools → Maintenance → Backup & Export</strong>.</li>
+                                    <li>Click the <strong>Restore Factory Defaults</strong> option.</li>
+                                    <li>The device will reboot and restore all factory default settings.</li>
+                                </ul>
+                            </li>
+                        </ol>
+                        <div class="note-box warning" style="margin-top: 8px;">
+                            <p><i class="fas fa-exclamation-triangle"></i> <strong>Warning:</strong> Resetting to factory defaults will erase all custom configurations including IP settings, user accounts, and protocol configurations. Please backup your configuration before performing a factory reset.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        What happens when I reset to factory defaults?
+                    </div>
+                    <div class="faq-answer">
+                        When you reset to factory defaults, the following settings are restored:
+                        <ul>
+                            <li>IP addresses revert to <code>192.168.1.201</code> (Copper) and <code>192.168.2.201</code> (Fiber)</li>
+                            <li>Username and password reset to <code>admin</code>/<code>admin</code></li>
+                            <li>All input configurations are cleared</li>
+                            <li>All protocol settings (MQTT, DDS, OPCUA, etc.) are reset</li>
+                            <li>All network settings are restored to default</li>
+                            <li>All certificates and security settings are removed</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            LINUX CONSOLE QUESTIONS
+            ============================================================ -->
+            <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
+                <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 16px;">
+                    <i class="fas fa-terminal" style="color: #5a6c7d;"></i> Linux Console Questions
+                </h4>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I access the Linux Console?
+                    </div>
+                    <div class="faq-answer">
+                        Navigate to <strong>Tools → Maintenance → Linux Console</strong> from the sidebar menu. You can also use the quick access link in the top navigation bar if available.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        What commands are allowed in the Linux Console?
+                    </div>
+                    <div class="faq-answer">
+                        Type <code>help</code> in the console to see a list of all allowed commands. The console supports system commands (<code>ls</code>, <code>pwd</code>, <code>cd</code>), network tools (<code>ping</code>, <code>netstat</code>, <code>ss</code>), and IP configuration viewers (<code>ip addr</code>, <code>ip route</code>, <code>ifconfig</code>).
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I stop a running command in the Linux Console?
+                    </div>
+                    <div class="faq-answer">
+                        You can stop a running command by clicking the <strong>Stop</strong> button or pressing <strong>Ctrl+C</strong> on your keyboard. The console will terminate the command immediately.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        Why can't I read PHP or configuration files?
+                    </div>
+                    <div class="faq-answer">
+                        For security reasons, the Linux Console blocks access to source code files (PHP, Python, JavaScript, etc.) and system configuration files. This protects the system from unauthorized access and modification.
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            NETWORK QUESTIONS
+            ============================================================ -->
+            <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
+                <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 16px;">
+                    <i class="fas fa-network-wired" style="color: #5a6c7d;"></i> Network Questions
+                </h4>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I change the IP address of the device?
+                    </div>
+                    <div class="faq-answer">
+                        Navigate to <strong>System → Network</strong> and select either <strong>Fiber Port</strong> or <strong>Copper Port</strong> depending on which interface you want to configure. Enter the new IP address, subnet mask, and gateway information, then click <strong>Save</strong>.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I view the current network configuration?
+                    </div>
+                    <div class="faq-answer">
+                        You can view network configuration in two ways:
+                        <ul>
+                            <li>Navigate to <strong>System → Network → Details</strong> in the web interface.</li>
+                            <li>Use the Linux Console and run <code>ip addr show</code> or <code>ifconfig</code>.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        What is the difference between Fiber Port and Copper Port?
+                    </div>
+                    <div class="faq-answer">
+                        The <strong>Fiber Port</strong> uses fiber optic cabling for long-distance, high-speed connections with default IP <code>192.168.2.201</code>. The <strong>Copper Port</strong> uses standard Ethernet cabling (RJ-45) for shorter distances with default IP <code>192.168.1.201</code>. Both ports can be configured independently with different IP addresses.
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            PROTOCOL QUESTIONS
+            ============================================================ -->
+            <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
+                <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 16px;">
+                    <i class="fas fa-link" style="color: #5a6c7d;"></i> Protocol Questions
+                </h4>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I configure MQTT Publisher?
+                    </div>
+                    <div class="faq-answer">
+                        Navigate to <strong>Configuration → Mapping Protocols → MQTT Pub</strong>. Configure the broker settings, topic, and QoS level. For general MQTT brokers, upload the CA certificate via <strong>Certificate Management</strong>. For AWS IoT Core, upload client certificates and configure the endpoint.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        What is the TCP/TLS Tunnel used for?
+                    </div>
+                    <div class="faq-answer">
+                        The TCP/TLS Tunnel allows the Smart Input device to communicate with paired Smart Relay Output devices or other compatible units. It can operate in Client mode (connecting to a single remote unit) or Server mode (accepting connections from multiple remote units).
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        What protocols are supported?
+                    </div>
+                    <div class="faq-answer">
+                        The device supports multiple protocols including TCP/TLS Tunnel, MQTT, DDS, OPCUA, Modbus TCP, and DNP TCP. Each protocol can be configured independently through the web interface.
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            TROUBLESHOOTING QUESTIONS
+            ============================================================ -->
+            <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
+                <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 16px;">
+                    <i class="fas fa-wrench" style="color: #5a6c7d;"></i> Troubleshooting Questions
+                </h4>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        I can't access the web interface. What should I do?
+                    </div>
+                    <div class="faq-answer">
+                        <ol>
+                            <li>Verify the device IP address is correct (<code>192.168.1.201</code> for Copper, <code>192.168.2.201</code> for Fiber).</li>
+                            <li>Check that your computer is on the same network subnet.</li>
+                            <li>Try using a different browser or clearing your browser cache.</li>
+                            <li>Check if the device is powered on and network cables are connected.</li>
+                            <li>If all else fails, press and hold the <strong>RESET</strong> button for <strong>3 seconds</strong> to restore factory defaults.</li>
+                        </ol>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I check the status of services?
+                    </div>
+                    <div class="faq-answer">
+                        You can check service status in two ways:
+                        <ul>
+                            <li>Navigate to <strong>Configuration → Monitoring → Protocol Status</strong> in the web interface.</li>
+                            <li>Use the Linux Console and run <code>systemctl status SERVICE_NAME</code>.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        Why is the MQTT Publisher not connecting?
+                    </div>
+                    <div class="faq-answer">
+                        Check the following:
+                        <ul>
+                            <li>Verify the broker IP and port are correct.</li>
+                            <li>For TLS connections, ensure the CA certificate is uploaded.</li>
+                            <li>For AWS IoT Core, verify client certificates are uploaded and valid.</li>
+                            <li>Check that the broker is running and reachable from the device.</li>
+                            <li>View the service logs using <code>journalctl -u rlh-mqtt-publisher -n 50 --no-pager</code>.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            SYSTEM MAINTENANCE QUESTIONS
+            ============================================================ -->
+            <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
+                <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 16px;">
+                    <i class="fas fa-tools" style="color: #5a6c7d;"></i> System Maintenance Questions
+                </h4>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I backup my configuration?
+                    </div>
+                    <div class="faq-answer">
+                        Navigate to <strong>Tools → Maintenance → Backup & Export</strong>. Click the <strong>Download Backup</strong> button to save a copy of your current configuration. You can also upload a backup file to restore a previous configuration.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I upgrade the firmware?
+                    </div>
+                    <div class="faq-answer">
+                        Go to <strong>Tools → Maintenance → Upgrade Firmware</strong>. Upload the firmware file and follow the on-screen instructions. The device will restart after the upgrade is complete. Ensure you have a backup of your configuration before performing a firmware upgrade.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I manage certificates?
+                    </div>
+                    <div class="faq-answer">
+                        Navigate to <strong>Tools → Maintenance → Certificates</strong>. You can upload, generate, and manage certificates for various services including:
+                        <ul>
+                            <li>MQTT Publisher (CA certificate)</li>
+                            <li>TCP/TLS Tunnel (server/client certificates)</li>
+                            <li>AWS IoT Core (client certificates and private keys)</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            FOOTER
+            ============================================================ -->
+            <div class="faq-footer">
+                <div class="faq-meta">
+                    <span><strong>Last Updated:</strong> July 24, 2024</span>
+                    <span><strong>Version:</strong> 1.0.0</span>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            RELATED TOPICS
+            ============================================================ -->
+            <div class="quick-nav-chapter">
+                <h4><i class="fas fa-arrow-right"></i> Related Topics</h4>
+                <div class="nav-links-chapter">
+                    <a href="manual.php?page=index.html"><i class="fas fa-info-circle"></i> Introduction</a>
+                    <a href="manual.php?page=getting-started.html"><i class="fas fa-rocket"></i> Getting Started</a>
+                    <a href="manual.php?page=release-note.html"><i class="fas fa-file-alt"></i> Release Notes</a>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <style>
+    /* FAQ Styles */
+    .faq-item {
+        background: #f8f9fa;
+        border-radius: 8px;
+        padding: 16px 20px;
+        margin-bottom: 12px;
+        border: 1px solid #e9ecef;
+        transition: box-shadow 0.2s;
+    }
+
+    .faq-item:hover {
+        box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+
+    .faq-item:last-child {
+        margin-bottom: 0;
+    }
+
+    .faq-question {
+        font-weight: 600;
+        color: #1a1a2e;
+        font-size: 0.95rem;
+        margin-bottom: 6px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .faq-question i {
+        color: #2c7da0;
+        font-size: 0.75rem;
+    }
+
+    .faq-answer {
+        color: #495057;
+        font-size: 0.92rem;
+        line-height: 1.7;
+        padding-left: 22px;
+    }
+
+    .faq-answer ul {
+        margin: 4px 0 0 0;
+        padding-left: 20px;
+    }
+
+    .faq-answer ul li {
+        margin-bottom: 4px;
+    }
+
+    .faq-answer code {
+        background: #f1f3f5;
+        padding: 2px 8px;
+        border-radius: 4px;
+        font-size: 0.85rem;
+        color: #e83e8c;
+    }
+
+    .faq-answer ol {
+        margin: 4px 0 0 0;
+        padding-left: 20px;
+    }
+
+    .faq-answer ol li {
+        margin-bottom: 4px;
+    }
+
+    .faq-footer {
+        background: #1a1a2e;
+        color: #e0e0e0;
+        padding: 16px 20px;
+        border-radius: 8px;
+        margin-top: 20px;
+    }
+
+    .faq-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+        font-size: 0.9rem;
+    }
+
+    .faq-meta span {
+        padding: 4px 0;
+    }
+
+    .faq-meta strong {
+        color: #a0a0b8;
+        margin-right: 4px;
+    }
+
+    /* Note Box */
+    .note-box {
+        background: #fff3cd;
+        border-left: 4px solid #ffc107;
+        padding: 12px 16px;
+        border-radius: 4px;
+        margin: 4px 0;
+    }
+
+    .note-box.warning {
+        background: #fff3cd;
+        border-left-color: #ffc107;
+    }
+
+    .note-box p {
+        margin: 0;
+        font-size: 0.9rem;
+        color: #856404;
+    }
+
+    .note-box i {
+        margin-right: 6px;
+        color: #856404;
+    }
+
+    /* Quick Navigation */
+    .quick-nav-chapter {
+        background: #f8f9fa;
+        border-radius: 12px;
+        padding: 20px 24px;
+        margin-top: 32px;
+        border: 1px solid #e9ecef;
+    }
+
+    .quick-nav-chapter h4 {
+        font-size: 1rem;
+        color: #1a1a2e;
+        margin-bottom: 12px;
+    }
+
+    .quick-nav-chapter .nav-links-chapter {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .quick-nav-chapter .nav-links-chapter a {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: white;
+        padding: 8px 16px;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        color: #2c7da0;
+        text-decoration: none;
+        border: 1px solid #e9ecef;
+        transition: all 0.2s;
+    }
+
+    .quick-nav-chapter .nav-links-chapter a:hover {
+        background: #2c7da0;
+        color: white;
+        border-color: #2c7da0;
+    }
+
+    .quick-nav-chapter .nav-links-chapter a i {
+        font-size: 0.85rem;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .faq-item {
+            padding: 12px 16px;
+        }
+        
+        .faq-question {
+            font-size: 0.9rem;
+        }
+        
+        .faq-answer {
+            font-size: 0.85rem;
+        }
+        
+        .faq-meta {
+            gap: 10px;
+            font-size: 0.8rem;
+        }
+        
+        .quick-nav-chapter .nav-links-chapter a {
+            font-size: 0.8rem;
+            padding: 6px 12px;
+        }
+    }
+    </style>
+
+</body>
+</html>

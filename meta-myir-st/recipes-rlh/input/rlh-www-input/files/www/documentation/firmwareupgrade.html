@@ -23,8 +23,8 @@
         ============================================================ -->
         <section class="chapter" id="chapter-firmware">
             <div class="chapter-header">
-                <span class="chapter-number-badge">Chapter 17</span>
-                <h2> Firmware Upgrade</h2>
+                <span class="chapter-number-badge">Chapter 19</span>
+                <h2><i class="fas fa-upload" style="color: #5a6c7d; margin-right: 10px;"></i> Firmware Upgrade</h2>
             </div>
 
             <p style="font-size: 1.05rem; color: #495057; margin-bottom: 24px; line-height: 1.8;">
@@ -88,7 +88,7 @@
                 </h4>
                 <ol class="step-list" style="margin-bottom: 0;">
                     <li>Log in to the device's web interface with <strong>administrator</strong> credentials.</li>
-                    <li>In the left-hand navigation menu, expand <strong>Admin</strong> → <strong>Maintenance</strong>.</li>
+                    <li>In the left-hand navigation menu, expand <strong>System</strong> → <strong>Maintenance</strong>.</li>
                     <li>Click <strong>Upgrade Firmware</strong>.</li>
                     <li>The upgrade page will load, displaying the file selection area and important warnings.</li>
                 </ol>
@@ -189,6 +189,77 @@
                     <h4><i class="fas fa-info-circle"></i> Tip</h4>
                     <p>If the page does not automatically reload, try refreshing the browser after waiting 3–5 minutes.</p>
                 </div>
+
+                <!-- ============================================================
+                STEP 7: MANUAL RESET (OPTIONAL)
+                ============================================================ -->
+                <h4>Step 7: Manual Reset (Optional)</h4>
+
+                <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 12px;">
+                    After the firmware upgrade is complete, you have two options:
+                </p>
+
+                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; margin-bottom: 16px;">
+                    <div style="background: #f8f9fa; border-radius: 8px; padding: 16px 20px; border: 1px solid #e9ecef; border-left: 4px solid #2c7a4a;">
+                        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 6px;">
+                            <i class="fas fa-check-circle" style="color: #2c7a4a; font-size: 1.1rem;"></i>
+                            <span style="font-weight: 700; font-size: 0.95rem;">Option A: Keep Existing Configuration</span>
+                        </div>
+                        <p style="font-size: 0.85rem; color: #495057; margin: 0; line-height: 1.6;">
+                            <strong>No action required.</strong> The device will retain all existing configuration
+                            settings (IP addresses, user accounts, protocol configurations, etc.).
+                        </p>
+                        <ul style="font-size: 0.82rem; color: #495057; margin-top: 6px; padding-left: 18px;">
+                            <li>All settings preserved</li>
+                            <li>No manual reset needed</li>
+                            <li>Simply verify the firmware version</li>
+                        </ul>
+                    </div>
+                    <div style="background: #f8f9fa; border-radius: 8px; padding: 16px 20px; border: 1px solid #e9ecef; border-left: 4px solid #856404;">
+                        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 6px;">
+                            <i class="fas fa-undo" style="color: #856404; font-size: 1.1rem;"></i>
+                            <span style="font-weight: 700; font-size: 0.95rem;">Option B: Restore Factory Settings</span>
+                        </div>
+                        <p style="font-size: 0.85rem; color: #495057; margin: 0; line-height: 1.6;">
+                            <strong>Perform a manual reset.</strong> This will restore all settings to factory defaults
+                            after the upgrade.
+                        </p>
+                        <ul style="font-size: 0.82rem; color: #495057; margin-top: 6px; padding-left: 18px;">
+                            <li>All settings reset to default</li>
+                            <li>Requires manual reset procedure</li>
+                            <li>Recommended for clean configuration</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="note-box">
+                    <h4><i class="fas fa-info-circle"></i> When to Perform a Manual Reset</h4>
+                    <ul>
+                        <li>You want to <strong>restore factory default settings</strong> after the upgrade.</li>
+                        <li>You are <strong>experiencing configuration issues</strong> after the upgrade.</li>
+                        <li>You want to <strong>start fresh</strong> with a clean configuration.</li>
+                    </ul>
+                </div>
+
+                <div class="note-box warning" style="border-left-color: #ffc107;">
+                    <h4><i class="fas fa-exclamation-triangle"></i> Manual Reset Procedure (Optional)</h4>
+                    <p>If you choose to restore factory settings, perform a <strong>manual hardware reset</strong>:</p>
+                </div>
+
+                <ol class="step-list">
+                    <li>Wait for the device to fully reboot and the web interface to become available.</li>
+                    <li>Locate the <strong>Reset button</strong> on the device.</li>
+                    <li><strong>Press and hold</strong> the Reset button for <strong>at least 3 seconds</strong>.</li>
+                    <li><strong>Release</strong> the Reset button.</li>
+                    <li>The device will reboot and load the factory default configuration.</li>
+                    <li>Wait for the device to fully restart (approximately 1-2 minutes).</li>
+                </ol>
+
+                <div class="note-box success">
+                    <h4><i class="fas fa-check-circle"></i> Upgrade Complete</h4>
+                    <p>After the upgrade (and optional reset if chosen), the device is running the new firmware.
+                    You can now verify the firmware version and resume normal operation.</p>
+                </div>
             </div>
 
             <!-- ============================================================
@@ -243,6 +314,12 @@
                             <td>Switches boot partition and restarts</td>
                             <td>2–3 min</td>
                         </tr>
+                        <tr>
+                            <td style="background: #f8f9fa; font-weight: bold;">7. Manual Reset <span style="font-weight: normal; color: #6c757d;">(Optional)</span></td>
+                            <td style="background: #f8f9fa;"><em>Only if restoring factory settings</em></td>
+                            <td style="background: #f8f9fa;">Press and hold Reset button for 3+ seconds</td>
+                            <td style="background: #f8f9fa;">1–2 min</td>
+                        </tr>
                     </tbody>
                 </table>
             </div>
@@ -292,6 +369,11 @@
                             <td>Services still starting</td>
                             <td>Wait 3–5 minutes, then refresh.</td>
                         </tr>
+                        <tr>
+                            <td>Want to restore factory settings</td>
+                            <td>Manual reset required</td>
+                            <td>Press and hold the Reset button for at least 3 seconds, then release.</td>
+                        </tr>
                     </tbody>
                 </table>
             </div>
@@ -306,6 +388,7 @@
                     <li>The upgrade process logs each step to system logs for debugging.</li>
                     <li>All temporary files are automatically cleaned up after a successful upgrade.</li>
                     <li>The device retains its configuration (IP settings, user accounts, etc.) after the upgrade.</li>
+                    <li><strong>Manual reset is optional:</strong> Only perform it if you want to restore factory default settings.</li>
                     <li>If you encounter persistent issues, contact your system administrator or technical support.</li>
                 </ul>
             </div>
@@ -319,7 +402,7 @@
                 <div style="background: #f8f9fa; border-radius: 8px; padding: 20px; margin-top: 12px;">
                     <h4 style="font-size: 1rem; color: #1a1a2e; margin-bottom: 8px;">Navigation</h4>
                     <ul class="step-list" style="margin-bottom: 12px;">
-                        <li><strong>Path:</strong> <code>Admin</code> → <code>Maintenance</code> → <code>Upgrade Firmware</code></li>
+                        <li><strong>Path:</strong> <code>System</code> → <code>Maintenance</code> → <code>Upgrade Firmware</code></li>
                     </ul>
 
                     <h4 style="font-size: 1rem; color: #1a1a2e; margin-bottom: 8px;">File Format</h4>
@@ -336,20 +419,28 @@
                             <tr><td><strong>Step 3</strong></td><td>Wait for upload, validation, merge, and upgrade</td></tr>
                             <tr><td><strong>Step 4</strong></td><td>Wait for automatic reboot</td></tr>
                             <tr><td><strong>Step 5</strong></td><td>Refresh web interface after reboot</td></tr>
+                            <tr><td><strong>Step 6 (Optional)</strong></td><td>Press and hold Reset button for 3+ seconds <em>(only to restore factory settings)</em></td></tr>
                         </tbody>
                     </table>
+
+                    <div class="note-box" style="margin-top: 12px; border-left-color: #5a6c7d;">
+                        <h4><i class="fas fa-info-circle"></i> Quick Decision Guide</h4>
+                        <ul>
+                            <li><strong>Keep existing configuration:</strong> No action needed after reboot.</li>
+                            <li><strong>Restore factory settings:</strong> Press and hold Reset button for 3+ seconds after reboot.</li>
+                        </ul>
+                    </div>
                 </div>
             </div>
 
             <!-- ============================================================
-            RELATED TOPICS
+            NEXT STEPS
             ============================================================ -->
             <div class="quick-nav-chapter">
                 <h4><i class="fas fa-arrow-right"></i> Related Topics</h4>
                 <div class="nav-links-chapter">
-                    <a href="manual.php?page=maintenance.html"><i class="fas fa-wrench"></i> Maintenance</a>
-                    <a href="manual.php?page=security.html"><i class="fas fa-shield-alt"></i> Security Settings</a>
-                    <a href="manual.php?page=troubleshooting.html"><i class="fas fa-wrench"></i> Troubleshooting</a>
+                    <a href="manual.php?page=overview.html"><i class="fas fa-tachometer-alt"></i> Overview Dashboard</a>
+                    <a href="manual.php?page=getting-started.html"><i class="fas fa-rocket"></i> Getting Started</a>
                 </div>
             </div>
         </section>

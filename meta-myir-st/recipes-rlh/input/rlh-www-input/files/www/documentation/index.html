@@ -53,29 +53,14 @@
                         <p>Each channel independently programmable via web interface for various sensor types and logic requirements.</p>
                     </div>
                     <div class="point">
-                        <span class="point-icon"><i class="fas fa-shield-alt"></i></span>
-                        <h4>Enterprise Security</h4>
-                        <p>TLS/SSL encryption, IEEE 802.1X via RADIUS, and Role-Based Access Control (RBAC) for secure operations.</p>
-                    </div>
-                    <div class="point">
                         <span class="point-icon"><i class="fas fa-network-wired"></i></span>
                         <h4>Dual Ethernet</h4>
                         <p>Versatile 2-port interface with 1x RJ45 copper and 1x SFP fiber for network redundancy and segmentation.</p>
                     </div>
                     <div class="point">
-                        <span class="point-icon"><i class="fas fa-link"></i></span>
-                        <h4>Secure Tunnel Pairing</h4>
-                        <p>System pairing with Smart 8 Relay Output over TLS/SSL-encrypted tunnel for secure remote I/O transmission.</p>
-                    </div>
-                    <div class="point">
-                        <span class="point-icon"><i class="fas fa-exchange-alt"></i></span>
-                        <h4>DDS Protocol Support</h4>
-                        <p>Data Distribution Service for real-time, scalable, and interoperable data sharing with configurable QoS policies.</p>
-                    </div>
-                    <div class="point">
-                        <span class="point-icon"><i class="fas fa-industry"></i></span>
-                        <h4>OPC UA Server</h4>
-                        <p>Built-in OPC UA server for standardized industrial automation communication with security and encryption.</p>
+                        <span class="point-icon"><i class="fas fa-shield-alt"></i></span>
+                        <h4>Enterprise Security</h4>
+                        <p>End-to-end security with TLS/SSL encryption across all communications, IEEE 802.1X via RADIUS authentication, and Role-Based Access Control (RBAC).</p>
                     </div>
                     <div class="point">
                         <span class="point-icon"><i class="fas fa-plug"></i></span>
@@ -88,7 +73,22 @@
                         <p>DNP3 protocol support for utility and power grid applications with TLS encryption.</p>
                     </div>
                     <div class="point">
-                        <span class="point-icon"><i class="fas fa-cloud"></i></span>
+                        <span class="point-icon"><i class="fas fa-bug"></i></span>
+                        <h4>SNMP Management</h4>
+                        <p>Full SNMPv1, v2c, and v3 support with trap notifications for network management and monitoring.</p>
+                    </div>
+                    <div class="point">
+                        <span class="point-icon"><i class="fas fa-exchange-alt"></i></span>
+                        <h4>DDS Protocol Support</h4>
+                        <p>Data Distribution Service for real-time, scalable, and interoperable data sharing with configurable QoS policies.</p>
+                    </div>
+                    <div class="point">
+                        <span class="point-icon"><i class="fas fa-industry"></i></span>
+                        <h4>OPC UA Server</h4>
+                        <p>Built-in OPC UA server for standardized industrial automation communication with security and encryption.</p>
+                    </div>
+                    <div class="point">
+                        <span class="point-icon"><i class="fab fa-aws"></i></span>
                         <h4>AWS IoT Core Ready</h4>
                         <p>Native AWS IoT Core integration with X.509 certificate authentication and MQTT over TLS/SSL.</p>
                     </div>
@@ -98,9 +98,9 @@
                         <p>Built-in MQTT publisher with support for general brokers and AWS IoT Core, publishing input states in JSON format.</p>
                     </div>
                     <div class="point">
-                        <span class="point-icon"><i class="fas fa-bug"></i></span>
-                        <h4>SNMP Management</h4>
-                        <p>Full SNMPv1, v2c, and v3 support with trap notifications for network management and monitoring.</p>
+                        <span class="point-icon"><i class="fas fa-project-diagram"></i></span>
+                        <h4>Built-in MQTT Broker</h4>
+                        <p>Integrated MQTT broker with fallback capability, ensuring local communication continues when external broker is unavailable.</p>
                     </div>
                     <div class="point">
                         <span class="point-icon"><i class="fas fa-upload"></i></span>
@@ -109,119 +109,230 @@
                     </div>
                 </div>
 
-                <!-- Badge Row -->
-                <div class="badge-row">
-                    <span class="badge-item"><i class="fas fa-check-circle"></i> TLS/SSL Encryption</span>
-                    <span class="badge-item"><i class="fas fa-check-circle"></i> IEEE 802.1X / RADIUS</span>
-                    <span class="badge-item"><i class="fas fa-check-circle"></i> Role-Based Access Control</span>
-                    <span class="badge-item"><i class="fas fa-check-circle"></i> Event Logging</span>
-                    <span class="badge-item"><i class="fas fa-check-circle"></i> OTA Firmware Upgrade</span>
-                    <span class="badge-item"><i class="fas fa-check-circle"></i> Email Notifications</span>
-                    <span class="badge-item"><i class="fas fa-check-circle"></i> SNMP</span>
-                    <span class="badge-item"><i class="fas fa-check-circle"></i> Modbus TCP</span>
-                    <span class="badge-item"><i class="fas fa-check-circle"></i> DNP TCP</span>
-                    <span class="badge-item"><i class="fas fa-check-circle"></i> OPC UA</span>
-                    <span class="badge-item"><i class="fas fa-check-circle"></i> DDS</span>
-                    <span class="badge-item"><i class="fas fa-check-circle"></i> AWS IoT Core</span>
-                </div>
-
                 <!-- ============================================================
-                PROTOCOLS & INTEGRATION SECTION
+                PROTOCOL CONNECTION DIAGRAM
                 ============================================================ -->
                 <div style="background: white; border-radius: 12px; border: 1px solid #e9ecef; padding: 28px 32px; margin: 24px 0 32px 0;">
                     <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 16px;">
-                        <i class="fas fa-code" style="color: #5a6c7d;"></i> Protocols &amp; Integration
+                        <i class="fas fa-sitemap" style="color: #5a6c7d;"></i> Protocol Connection Diagram
                     </h4>
-                    <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 16px;">
-                        The Smart 8 Input Sensor supports a comprehensive suite of industrial, IoT, and management protocols,
-                        ensuring seamless integration with existing systems and future-proof connectivity:
+                    <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 20px;">
+                        The Smart 8 Input Sensor publishes input states to various clients and systems using multiple
+                        industry-standard protocols. The diagram below illustrates the communication flow:
                     </p>
-
-                    <!-- Protocol Grid -->
-                    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px;">
-                        <div style="background: #f8f9fa; border-radius: 8px; padding: 12px 16px; border: 1px solid #e9ecef; display: flex; align-items: center; gap: 10px;">
-                            <i class="fas fa-plug" style="color: #5a6c7d; font-size: 1.1rem;"></i>
-                            <span style="font-weight: 600; font-size: 0.9rem;">Modbus TCP Slave</span>
+                
+                    <div style="background: #f8f9fa; border-radius: 10px; padding: 24px; border: 1px solid #e9ecef; overflow-x: auto; min-width: 700px;">
+                        
+                        <!-- Central Device -->
+                        <div style="text-align: center; margin-bottom: 20px;">
+                            <div style="display: inline-block; background: linear-gradient(135deg, #1a1a2e, #2d2d44); color: white; padding: 12px 24px; border-radius: 10px; font-weight: 700; font-size: 1.1rem; border: 2px solid #00d2ff;">
+                                <i class="fas fa-microchip" style="color: #00d2ff; margin-right: 10px;"></i>
+                                Smart 8 Input Sensor
+                            </div>
+                            <div style="font-size: 0.8rem; color: #6c757d; margin-top: 4px;">
+                                8 Digital Inputs
+                            </div>
                         </div>
-                        <div style="background: #f8f9fa; border-radius: 8px; padding: 12px 16px; border: 1px solid #e9ecef; display: flex; align-items: center; gap: 10px;">
-                            <i class="fas fa-bolt" style="color: #5a6c7d; font-size: 1.1rem;"></i>
-                            <span style="font-weight: 600; font-size: 0.9rem;">DNP TCP Outstation</span>
+                
+                        <!-- Vertical Line -->
+                        <div style="text-align: center; font-size: 1.5rem; color: #6c757d; margin: 4px 0;">
+                            <i class="fas fa-arrow-down"></i>
                         </div>
-                        <div style="background: #f8f9fa; border-radius: 8px; padding: 12px 16px; border: 1px solid #e9ecef; display: flex; align-items: center; gap: 10px;">
-                            <i class="fas fa-cloud-upload-alt" style="color: #5a6c7d; font-size: 1.1rem;"></i>
-                            <span style="font-weight: 600; font-size: 0.9rem;">REST API</span>
+                
+                        <!-- Protocol Connections -->
+                        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; margin-top: 8px;">
+                
+                            <!-- MQTT -->
+                            <div style="background: white; border-radius: 8px; padding: 14px 16px; border: 1px solid #e9ecef; border-top: 4px solid #2c7a4a;">
+                                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
+                                    <i class="fas fa-project-diagram" style="color: #2c7a4a;"></i>
+                                    <span style="font-weight: 700; font-size: 0.9rem;">MQTT Publisher</span>
+                                </div>
+                                <div style="display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px;">
+                                    <span style="background: #e8f5e9; color: #2e7d32; font-size: 0.65rem; padding: 1px 8px; border-radius: 10px; font-weight: 600;">JSON</span>
+                                    <span style="background: #e3f2fd; color: #0d47a1; font-size: 0.65rem; padding: 1px 8px; border-radius: 10px; font-weight: 600;">TLS</span>
+                                </div>
+                                <div style="font-size: 0.75rem; color: #6c757d;">
+                                    <i class="fas fa-arrow-right" style="font-size: 0.6rem;"></i> MQTT Broker (Internal/External)
+                                </div>
+                                <div style="font-size: 0.75rem; color: #6c757d;">
+                                    <i class="fas fa-arrow-right" style="font-size: 0.6rem;"></i> AWS IoT Core
+                                </div>
+                            </div>
+                
+                            <!-- DDS -->
+                            <div style="background: white; border-radius: 8px; padding: 14px 16px; border: 1px solid #e9ecef; border-top: 4px solid #e65100;">
+                                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
+                                    <i class="fas fa-exchange-alt" style="color: #e65100;"></i>
+                                    <span style="font-weight: 700; font-size: 0.9rem;">DDS Publisher</span>
+                                </div>
+                                <div style="display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px;">
+                                    <span style="background: #fff3e0; color: #e65100; font-size: 0.65rem; padding: 1px 8px; border-radius: 10px; font-weight: 600;">RTPS</span>
+                                    <span style="background: #e3f2fd; color: #0d47a1; font-size: 0.65rem; padding: 1px 8px; border-radius: 10px; font-weight: 600;">Secure</span>
+                                </div>
+                                <div style="font-size: 0.75rem; color: #6c757d;">
+                                    <i class="fas fa-arrow-right" style="font-size: 0.6rem;"></i> DDS Subscribers
+                                </div>
+                                <div style="font-size: 0.75rem; color: #6c757d;">
+                                    <i class="fas fa-arrow-right" style="font-size: 0.6rem;"></i> Real-time Systems
+                                </div>
+                            </div>
+                
+                            <!-- OPC UA -->
+                            <div style="background: white; border-radius: 8px; padding: 14px 16px; border: 1px solid #e9ecef; border-top: 4px solid #1565c0;">
+                                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
+                                    <i class="fas fa-industry" style="color: #1565c0;"></i>
+                                    <span style="font-weight: 700; font-size: 0.9rem;">OPC UA Server</span>
+                                </div>
+                                <div style="display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px;">
+                                    <span style="background: #e3f2fd; color: #0d47a1; font-size: 0.65rem; padding: 1px 8px; border-radius: 10px; font-weight: 600;">Security</span>
+                                    <span style="background: #e8f5e9; color: #2e7d32; font-size: 0.65rem; padding: 1px 8px; border-radius: 10px; font-weight: 600;">X.509</span>
+                                </div>
+                                <div style="font-size: 0.75rem; color: #6c757d;">
+                                    <i class="fas fa-arrow-right" style="font-size: 0.6rem;"></i> SCADA Systems
+                                </div>
+                                <div style="font-size: 0.75rem; color: #6c757d;">
+                                    <i class="fas fa-arrow-right" style="font-size: 0.6rem;"></i> HMIs / Clients
+                                </div>
+                            </div>
+                
+                            <!-- Modbus TCP -->
+                            <div style="background: white; border-radius: 8px; padding: 14px 16px; border: 1px solid #e9ecef; border-top: 4px solid #6c757d;">
+                                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
+                                    <i class="fas fa-plug" style="color: #6c757d;"></i>
+                                    <span style="font-weight: 700; font-size: 0.9rem;">Modbus TCP Slave</span>
+                                </div>
+                                <div style="display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px;">
+                                    <span style="background: #f5f5f5; color: #424242; font-size: 0.65rem; padding: 1px 8px; border-radius: 10px; font-weight: 600;">PLC</span>
+                                    <span style="background: #f5f5f5; color: #424242; font-size: 0.65rem; padding: 1px 8px; border-radius: 10px; font-weight: 600;">SCADA</span>
+                                </div>
+                                <div style="font-size: 0.75rem; color: #6c757d;">
+                                    <i class="fas fa-arrow-right" style="font-size: 0.6rem;"></i> PLCs / HMIs
+                                </div>
+                                <div style="font-size: 0.75rem; color: #6c757d;">
+                                    <i class="fas fa-arrow-right" style="font-size: 0.6rem;"></i> Industrial Controllers
+                                </div>
+                            </div>
+                
+                            <!-- DNP TCP -->
+                            <div style="background: white; border-radius: 8px; padding: 14px 16px; border: 1px solid #e9ecef; border-top: 4px solid #e67e22;">
+                                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
+                                    <i class="fas fa-bolt" style="color: #e67e22;"></i>
+                                    <span style="font-weight: 700; font-size: 0.9rem;">DNP TCP Outstation</span>
+                                </div>
+                                <div style="display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px;">
+                                    <span style="background: #fff3e0; color: #e65100; font-size: 0.65rem; padding: 1px 8px; border-radius: 10px; font-weight: 600;">Utility</span>
+                                    <span style="background: #e3f2fd; color: #0d47a1; font-size: 0.65rem; padding: 1px 8px; border-radius: 10px; font-weight: 600;">TLS</span>
+                                </div>
+                                <div style="font-size: 0.75rem; color: #6c757d;">
+                                    <i class="fas fa-arrow-right" style="font-size: 0.6rem;"></i> Power Grid Systems
+                                </div>
+                                <div style="font-size: 0.75rem; color: #6c757d;">
+                                    <i class="fas fa-arrow-right" style="font-size: 0.6rem;"></i> Utility Networks
+                                </div>
+                            </div>
+                
+                            <!-- SNMP -->
+                            <div style="background: white; border-radius: 8px; padding: 14px 16px; border: 1px solid #e9ecef; border-top: 4px solid #8e24aa;">
+                                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
+                                    <i class="fas fa-bug" style="color: #8e24aa;"></i>
+                                    <span style="font-weight: 700; font-size: 0.9rem;">SNMP Agent</span>
+                                </div>
+                                <div style="display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px;">
+                                    <span style="background: #f3e5f5; color: #4a148c; font-size: 0.65rem; padding: 1px 8px; border-radius: 10px; font-weight: 600;">v1/v2c/v3</span>
+                                    <span style="background: #e3f2fd; color: #0d47a1; font-size: 0.65rem; padding: 1px 8px; border-radius: 10px; font-weight: 600;">Traps</span>
+                                </div>
+                                <div style="font-size: 0.75rem; color: #6c757d;">
+                                    <i class="fas fa-arrow-right" style="font-size: 0.6rem;"></i> NMS / Monitoring
+                                </div>
+                                <div style="font-size: 0.75rem; color: #6c757d;">
+                                    <i class="fas fa-arrow-right" style="font-size: 0.6rem;"></i> Trap Receivers
+                                </div>
+                            </div>
+                
+                            <!-- REST API -->
+                            <div style="background: white; border-radius: 8px; padding: 14px 16px; border: 1px solid #e9ecef; border-top: 4px solid #d32f2f;">
+                                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
+                                    <i class="fas fa-cloud-upload-alt" style="color: #d32f2f;"></i>
+                                    <span style="font-weight: 700; font-size: 0.9rem;">REST API</span>
+                                </div>
+                                <div style="display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px;">
+                                    <span style="background: #fce4ec; color: #b71c1c; font-size: 0.65rem; padding: 1px 8px; border-radius: 10px; font-weight: 600;">JSON</span>
+                                    <span style="background: #e3f2fd; color: #0d47a1; font-size: 0.65rem; padding: 1px 8px; border-radius: 10px; font-weight: 600;">Bearer</span>
+                                </div>
+                                <div style="font-size: 0.75rem; color: #6c757d;">
+                                    <i class="fas fa-arrow-right" style="font-size: 0.6rem;"></i> Web Applications
+                                </div>
+                                <div style="font-size: 0.75rem; color: #6c757d;">
+                                    <i class="fas fa-arrow-right" style="font-size: 0.6rem;"></i> Custom Integrations
+                                </div>
+                            </div>
+                
+                            <!-- Secure Tunnel -->
+                            <div style="background: white; border-radius: 8px; padding: 14px 16px; border: 1px solid #e9ecef; border-top: 4px solid #00695c;">
+                                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
+                                    <i class="fas fa-lock" style="color: #00695c;"></i>
+                                    <span style="font-weight: 700; font-size: 0.9rem;">Secure TLS/SSL Tunnel</span>
+                                </div>
+                                <div style="display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px;">
+                                    <span style="background: #e0f2f1; color: #004d40; font-size: 0.65rem; padding: 1px 8px; border-radius: 10px; font-weight: 600;">TLS</span>
+                                    <span style="background: #e3f2fd; color: #0d47a1; font-size: 0.65rem; padding: 1px 8px; border-radius: 10px; font-weight: 600;">Pairing</span>
+                                </div>
+                                <div style="font-size: 0.75rem; color: #6c757d;">
+                                    <i class="fas fa-arrow-right" style="font-size: 0.6rem;"></i> Smart 8 Relay Output
+                                </div>
+                                <div style="font-size: 0.75rem; color: #6c757d;">
+                                    <i class="fas fa-arrow-right" style="font-size: 0.6rem;"></i> Remote I/O Control
+                                </div>
+                            </div>
+                
+                            <!-- Email / SNMP Traps -->
+                            <div style="background: white; border-radius: 8px; padding: 14px 16px; border: 1px solid #e9ecef; border-top: 4px solid #f9a825;">
+                                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
+                                    <i class="fas fa-envelope" style="color: #f9a825;"></i>
+                                    <span style="font-weight: 700; font-size: 0.9rem;">Notifications</span>
+                                </div>
+                                <div style="display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px;">
+                                    <span style="background: #fff8e1; color: #e65100; font-size: 0.65rem; padding: 1px 8px; border-radius: 10px; font-weight: 600;">Email</span>
+                                    <span style="background: #f3e5f5; color: #4a148c; font-size: 0.65rem; padding: 1px 8px; border-radius: 10px; font-weight: 600;">SNMP Traps</span>
+                                </div>
+                                <div style="font-size: 0.75rem; color: #6c757d;">
+                                    <i class="fas fa-arrow-right" style="font-size: 0.6rem;"></i> Administrators
+                                </div>
+                                <div style="font-size: 0.75rem; color: #6c757d;">
+                                    <i class="fas fa-arrow-right" style="font-size: 0.6rem;"></i> Monitoring Systems
+                                </div>
+                            </div>
+                
                         </div>
-                        <div style="background: #f8f9fa; border-radius: 8px; padding: 12px 16px; border: 1px solid #e9ecef; display: flex; align-items: center; gap: 10px;">
-                            <i class="fas fa-lock" style="color: #5a6c7d; font-size: 1.1rem;"></i>
-                            <span style="font-weight: 600; font-size: 0.9rem;">Secure TLS/SSL Tunnel</span>
-                        </div>
-                        <div style="background: #f8f9fa; border-radius: 8px; padding: 12px 16px; border: 1px solid #e9ecef; display: flex; align-items: center; gap: 10px;">
-                            <i class="fas fa-project-diagram" style="color: #5a6c7d; font-size: 1.1rem;"></i>
-                            <span style="font-weight: 600; font-size: 0.9rem;">MQTT Publisher</span>
-                        </div>
-                        <div style="background: #f8f9fa; border-radius: 8px; padding: 12px 16px; border: 1px solid #e9ecef; display: flex; align-items: center; gap: 10px;">
-                            <i class="fas fa-project-diagram" style="color: #5a6c7d; font-size: 1.1rem;"></i>
-                            <span style="font-weight: 600; font-size: 0.9rem;">Built-in MQTT Broker</span>
-                        </div>
-                        <div style="background: #f8f9fa; border-radius: 8px; padding: 12px 16px; border: 1px solid #e9ecef; display: flex; align-items: center; gap: 10px;">
-                            <i class="fas fa-cloud" style="color: #ff9900; font-size: 1.1rem;"></i>
-                            <span style="font-weight: 600; font-size: 0.9rem;">AWS IoT Core</span>
-                        </div>
-                        <div style="background: #f8f9fa; border-radius: 8px; padding: 12px 16px; border: 1px solid #e9ecef; display: flex; align-items: center; gap: 10px;">
-                            <i class="fas fa-exchange-alt" style="color: #5a6c7d; font-size: 1.1rem;"></i>
-                            <span style="font-weight: 600; font-size: 0.9rem;">DDS Publisher</span>
-                        </div>
-                        <div style="background: #f8f9fa; border-radius: 8px; padding: 12px 16px; border: 1px solid #e9ecef; display: flex; align-items: center; gap: 10px;">
-                            <i class="fas fa-industry" style="color: #5a6c7d; font-size: 1.1rem;"></i>
-                            <span style="font-weight: 600; font-size: 0.9rem;">OPC UA Server</span>
+                
+                        <!-- Legend -->
+                        <div style="margin-top: 20px; padding-top: 16px; border-top: 1px solid #e9ecef;">
+                            <div style="display: flex; flex-wrap: wrap; gap: 16px 24px; justify-content: center; font-size: 0.8rem; color: #495057;">
+                                <span><span style="display: inline-block; width: 12px; height: 12px; border-radius: 2px; background: #2c7a4a; margin-right: 4px;"></span> MQTT</span>
+                                <span><span style="display: inline-block; width: 12px; height: 12px; border-radius: 2px; background: #e65100; margin-right: 4px;"></span> DDS</span>
+                                <span><span style="display: inline-block; width: 12px; height: 12px; border-radius: 2px; background: #1565c0; margin-right: 4px;"></span> OPC UA</span>
+                                <span><span style="display: inline-block; width: 12px; height: 12px; border-radius: 2px; background: #6c757d; margin-right: 4px;"></span> Modbus TCP</span>
+                                <span><span style="display: inline-block; width: 12px; height: 12px; border-radius: 2px; background: #e67e22; margin-right: 4px;"></span> DNP TCP</span>
+                                <span><span style="display: inline-block; width: 12px; height: 12px; border-radius: 2px; background: #8e24aa; margin-right: 4px;"></span> SNMP</span>
+                                <span><span style="display: inline-block; width: 12px; height: 12px; border-radius: 2px; background: #d32f2f; margin-right: 4px;"></span> REST API</span>
+                                <span><span style="display: inline-block; width: 12px; height: 12px; border-radius: 2px; background: #00695c; margin-right: 4px;"></span> Secure Tunnel</span>
+                                <span><span style="display: inline-block; width: 12px; height: 12px; border-radius: 2px; background: #f9a825; margin-right: 4px;"></span> Notifications</span>
+                            </div>
                         </div>
                     </div>
-
-                    <!-- Management & Monitoring -->
-                    <div style="margin-top: 16px; padding-top: 16px; border-top: 1px solid #e9ecef;">
-                        <h5 style="font-size: 0.95rem; font-weight: 600; color: #1a1a2e; margin-bottom: 12px;">
-                            <i class="fas fa-tools" style="color: #5a6c7d;"></i> Management &amp; Monitoring
-                        </h5>
-                        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px;">
-                            <div style="background: #f8f9fa; border-radius: 8px; padding: 12px 16px; border: 1px solid #e9ecef; display: flex; align-items: center; gap: 10px;">
-                                <i class="fas fa-bug" style="color: #5a6c7d; font-size: 1.1rem;"></i>
-                                <span style="font-weight: 600; font-size: 0.9rem;">SNMPv1, v2c, v3</span>
-                            </div>
-                            <div style="background: #f8f9fa; border-radius: 8px; padding: 12px 16px; border: 1px solid #e9ecef; display: flex; align-items: center; gap: 10px;">
-                                <i class="fas fa-exclamation-triangle" style="color: #5a6c7d; font-size: 1.1rem;"></i>
-                                <span style="font-weight: 600; font-size: 0.9rem;">SNMP Trap Notifications</span>
-                            </div>
-                            <div style="background: #f8f9fa; border-radius: 8px; padding: 12px 16px; border: 1px solid #e9ecef; display: flex; align-items: center; gap: 10px;">
-                                <i class="fas fa-envelope" style="color: #5a6c7d; font-size: 1.1rem;"></i>
-                                <span style="font-weight: 600; font-size: 0.9rem;">Email Notifications</span>
-                            </div>
-                            <div style="background: #f8f9fa; border-radius: 8px; padding: 12px 16px; border: 1px solid #e9ecef; display: flex; align-items: center; gap: 10px;">
-                                <i class="fas fa-upload" style="color: #5a6c7d; font-size: 1.1rem;"></i>
-                                <span style="font-weight: 600; font-size: 0.9rem;">OTA Firmware Upgrade</span>
-                            </div>
-                        </div>
+                
+                    <div style="background: #f8f9fa; border-radius: 8px; padding: 16px 20px; border: 1px solid #e9ecef; margin-top: 16px;">
+                        <h4 style="font-size: 0.95rem; font-weight: 700; color: #1a1a2e; margin-bottom: 8px;">
+                            <i class="fas fa-info-circle" style="color: #5a6c7d;"></i> Protocol Flexibility
+                        </h4>
+                        <ul style="margin: 0; padding-left: 20px; font-size: 0.9rem; color: #495057;">
+                            <li style="padding: 2px 0;">All protocols can be <strong>enabled or disabled</strong> independently via the web interface.</li>
+                            <li style="padding: 2px 0;">Multiple protocols can be used <strong>simultaneously</strong> for different applications.</li>
+                            <li style="padding: 2px 0;">Each protocol supports <strong>enterprise-grade security</strong> with TLS/SSL encryption where applicable.</li>
+                            <li style="padding: 2px 0;">Protocol configurations are <strong>persistent</strong> across reboots and firmware upgrades.</li>
+                        </ul>
                     </div>
-                </div>
-
-                <!-- ============================================================
-                AWS IOT CORE INTEGRATION
-                ============================================================ -->
-                <div style="background: #f8f9fa; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
-                    <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 8px;">
-                        <i class="fas fa-cloud" style="color: #ff9900; font-size: 1.2rem;"></i>
-                        <h4 style="font-size: 1.05rem; font-weight: 700; color: #1a1a2e; margin: 0;">AWS IoT Core Integration</h4>
-                    </div>
-                    <p style="font-size: 0.92rem; color: #495057; line-height: 1.8; margin-bottom: 12px;">
-                        The Smart 8 Input Sensor natively supports <strong>AWS IoT Core</strong>, enabling secure,
-                        bi-directional communication between your field devices and the AWS cloud. This integration
-                        allows you to collect, process, and analyze input data at scale, while leveraging AWS
-                        services for storage, analytics, and machine learning.
-                    </p>
-                    <div style="display: flex; flex-wrap: wrap; gap: 8px 20px;">
-                        <span style="font-size: 0.85rem; color: #495057;"><i class="fas fa-check-circle" style="color: #2c7a4a;"></i> Secure MQTT over TLS/SSL</span>
-                        <span style="font-size: 0.85rem; color: #495057;"><i class="fas fa-check-circle" style="color: #2c7a4a;"></i> X.509 Certificate Authentication</span>
-                        <span style="font-size: 0.85rem; color: #495057;"><i class="fas fa-check-circle" style="color: #2c7a4a;"></i> Configurable MQTT Topics</span>
-                        <span style="font-size: 0.85rem; color: #495057;"><i class="fas fa-check-circle" style="color: #2c7a4a;"></i> Shadow Synchronization</span>
                     </div>
                 </div>
 
@@ -261,86 +372,17 @@
                 </div>
 
                 <!-- ============================================================
-                SPECIFICATIONS TABLE
-                ============================================================ -->
-                <div class="info-table-wrap">
-                    <table class="info-table">
-                        <thead>
-                            <tr>
-                                <th>Category</th>
-                                <th>Specification</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td>Product Name</td>
-                                <td>Smart 8 Input Sensor</td>
-                            </tr>
-                            <tr>
-                                <td>Digital Inputs</td>
-                                <td>8 configurable channels</td>
-                            </tr>
-                            <tr>
-                                <td>Network Interfaces</td>
-                                <td>1x RJ45 (Copper) + 1x SFP (Fiber)</td>
-                            </tr>
-                            <tr>
-                                <td>Security</td>
-                                <td>TLS/SSL · IEEE 802.1X (RADIUS) · RBAC</td>
-                            </tr>
-                            <tr>
-                                <td>Cloud Integration</td>
-                                <td>AWS IoT Core</td>
-                            </tr>
-                            <tr>
-                                <td>Industrial Protocols</td>
-                                <td>Modbus TCP · DNP TCP</td>
-                            </tr>
-                            <tr>
-                                <td>IoT Protocols</td>
-                                <td>MQTT · DDS · OPC UA</td>
-                            </tr>
-                            <tr>
-                                <td>MQTT Broker</td>
-                                <td>Built-in Internal Broker</td>
-                            </tr>
-                            <tr>
-                                <td>API &amp; Communication</td>
-                                <td>REST API · Secure TLS/SSL Tunnel</td>
-                            </tr>
-                            <tr>
-                                <td>Network Management</td>
-                                <td>SNMPv1 · SNMPv2c · SNMPv3</td>
-                            </tr>
-                            <tr>
-                                <td>Notifications</td>
-                                <td>SNMP Traps · Email Notifications</td>
-                            </tr>
-                            <tr>
-                                <td>Management</td>
-                                <td>Web GUI</td>
-                            </tr>
-                            <tr>
-                                <td>Firmware Upgrade</td>
-                                <td>OTA (Over-The-Air) Web-based Update</td>
-                            </tr>
-                            <tr>
-                                <td>Time Synchronization</td>
-                                <td>NTP Client</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-
-                <!-- ============================================================
                 NEXT STEPS
                 ============================================================ -->
                 <div class="quick-nav-chapter">
-                    <h4><i class="fas fa-arrow-right"></i> Next Steps</h4>
+                    <h4><i class="fas fa-arrow-right"></i> Related Topics</h4>
                     <div class="nav-links-chapter">
                         <a href="manual.php?page=overview.html"><i class="fas fa-tachometer-alt"></i> Overview Dashboard</a>
                         <a href="manual.php?page=getting-started.html"><i class="fas fa-rocket"></i> Getting Started</a>
-                        <a href="manual.php?page=protocols.html"><i class="fas fa-code"></i> Protocols &amp; Integration</a>
+                        <a href="manual.php?page=mqtt.html"><i class="fas fa-project-diagram"></i> MQTT Publisher</a>
+                        <a href="manual.php?page=mqtt-broker.html"><i class="fas fa-project-diagram"></i> MQTT Broker</a>
+                        <a href="manual.php?page=modbus.html"><i class="fas fa-plug"></i> Modbus TCP</a>
+                        <a href="manual.php?page=dnp.html"><i class="fas fa-bolt"></i> DNPv3 TCP</a>
                     </div>
                 </div>
             </div>

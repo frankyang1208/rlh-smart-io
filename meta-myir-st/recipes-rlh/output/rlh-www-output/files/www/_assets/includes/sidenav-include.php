@@ -154,6 +154,9 @@ else if ($page == '/conditional-logic-engine-config.php') {
 else if ($page == '/web-console.php') {
     $current_page = 57;   
 }
+else if ($page == '/manual.php') {
+    $current_page = 58;   
+}
 ?>
 
 <div id="accordion" class="sidebar sidebar-dark bg-dark">
@@ -254,8 +257,8 @@ else if ($page == '/web-console.php') {
                         </li>
                     </ul>
                 </li>
-				
-				<li>
+                
+                <li>
                     <a href="conditional-logic-engine-config.php">
                         <i class="fa fa-fw fa-share-alt"></i> Logic Engine
                         <?php if ($current_page == 56): ?>
@@ -264,33 +267,36 @@ else if ($page == '/web-console.php') {
                     </a>
                 </li>
                 
-                <!-- Connection Alarm - Same level as Mapping Input(s) -->
+                <!-- Monitoring -->
                 <li>
-                    <a href="connection-alarm-config.php">
-                        <i class="fa fa-fw fa-bell"></i> Connection Alarm
-                        <?php if ($current_page == 53): ?>
-                            <i class="fa fa-fw fa-check"></i>
-                        <?php endif; ?>
+                    <a href="#monitoring_config" data-toggle="collapse">
+                        <i class="fa fa-fw fa-chart-line"></i> Monitoring
                     </a>
-                </li>
-                
-                <!-- Protocol Monitor -->
-                <li>
-                    <a href="protocol-status.php">
-                        <i class="fa fa-fw fa-bell"></i> Protocol Status
-                        <?php if ($current_page == 54): ?>
-                            <i class="fa fa-fw fa-check"></i>
-                        <?php endif; ?>
-                    </a>
+                    <ul id="monitoring_config" class="list-unstyled collapse <?php echo (in_array($current_page, [53, 54])) ? 'show' : ''; ?>" style="padding-left: 20px;">
+                        <li>
+                            <a href="connection-alarm-config.php">
+                                <i class="fa fa-fw fa-bell"></i> Conn Alarm
+                                <?php if ($current_page == 53): ?>
+                                    <i class="fa fa-fw fa-check"></i>
+                                <?php endif; ?>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="protocol-status.php">
+                                <i class="fa fa-fw fa-heartbeat"></i> Protocol Status
+                                <?php if ($current_page == 54): ?>
+                                    <i class="fa fa-fw fa-check"></i>
+                                <?php endif; ?>
+                            </a>
+                        </li>
+                    </ul>
                 </li>
             </ul>
         </li>
-        
-        <li><a href="event-log.php"><i class="fa fa-fw fa-file-alt"></i> Event Log</a></li>
 
         <li>
             <a href="#rlh_admin" data-toggle="collapse">
-                <i class="fa fa-fw fa-users-cog"></i> Admin
+                <i class="fa fa-fw fa-users-cog"></i> System
             </a>
             <ul id="rlh_admin" class="list-unstyled collapse
                                       <?php
@@ -442,15 +448,6 @@ else if ($page == '/web-console.php') {
                                 }
                             ?>
                         </a></li>
-                        <!--
-                        <li><a href="mqtt-pub.php"> &nbsp;&nbsp;&nbsp;- Publisher
-                            <?php
-                                if ($current_page == 51) {
-                                    echo ' <i class="fa fa-fw fa-check"></i>';
-                                }
-                            ?>
-                        </a></li>
-                        -->
                         
                         <li><a href="mqtt-sub.php"><i class="fa fa-fw fa-caret-right"></i> Subscriber
                             <?php
@@ -547,7 +544,7 @@ else if ($page == '/web-console.php') {
                     </a>
                     <ul id="maintenance_menu" class="list-unstyled collapse
                         <?php
-                            if (in_array($current_page, [44, 45, 46, 47, 57])) {
+                            if (in_array($current_page, [44, 45, 46, 47, 57, 58])) {
                                 echo 'show'; // Keep Maintenance sub-menu open
                             }
                         ?>
@@ -575,6 +572,12 @@ else if ($page == '/web-console.php') {
                             ?>
                             </a>
                         </li>
+                        
+                        <li><a href="manual.php"><i class="fa fa-fw fa-caret-right"></i> User Manual
+                            <?php if ($current_page == 58): ?>
+                                <i class="fa fa-fw fa-check"></i>
+                            <?php endif; ?>
+                        </a></li>
                 
                         <li><a href="restart.php"><i class="fa fa-fw fa-caret-right"></i> Restart Device
                             <?php
@@ -596,7 +599,7 @@ else if ($page == '/web-console.php') {
                 
             </ul>
         </li>
-        
+         <li><a href="event-log.php"><i class="fa fa-fw fa-file-alt"></i> Event Log</a></li>
         <?php endif; ?>
         
         <li class="text_in_sidenav copyright">&copy; <?php echo date('Y'); ?> RLH Industries, Inc.</li>

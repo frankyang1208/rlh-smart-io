@@ -111,7 +111,11 @@ $allowed_pages = [
     'dds.html',
     'opcua.html',
     'rest-api.html',
-    'firmwareupgrade.html'
+    'firmwareupgrade.html',
+    'connection-alarm.html',
+    'protocol-status.html',
+    'release-note.html',
+    'faq.html'
 ];
 
 // Validate the requested page
@@ -523,7 +527,7 @@ $current_page = 57; // Manual page ID
                         </li>
                         <li>
                             <a href="manual.php?page=dds.html" class="<?php echo $doc_page == 'dds.html' ? 'active' : ''; ?>">
-                                <i class="fa fa-check"></i>
+                                <span class="protocol-icon" style="font-size: 1em; display: inline-block; width: 1.25em; text-align: center;">📊</span>
                                 DDS (Data Distribution Service) 
                                 <span class="chapter-number">Ch.14</span>
                             </a>
@@ -541,27 +545,48 @@ $current_page = 57; // Manual page ID
                                 REST API 
                                 <span class="chapter-number">Ch.16</span>
                             </a>
-                        </li>                        
+                        </li>  
+                        <li>
+                            <a href="manual.php?page=connection-alarm.html" class="<?php echo $doc_page == 'connection-alarm.html' ? 'active' : ''; ?>">
+                                <i class="fa fa-network-wired"></i>
+                                Connection monitor 
+                                <span class="chapter-number">Ch.17</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="manual.php?page=protocol-status.html" class="<?php echo $doc_page == 'protocol-status.html' ? 'active' : ''; ?>">
+                                <i class="fa fa-network-wired"></i>
+                                Protocol Status monitor 
+                                <span class="chapter-number">Ch.18</span>
+                            </a>
+                        </li>                          
                         <li>
                             <a href="manual.php?page=firmwareupgrade.html" class="<?php echo $doc_page == 'firmwareupgrade.html' ? 'active' : ''; ?>">
                                 <i class="fa fa-wrench"></i>
                                 Fimware Upgrade   
-                                <span class="chapter-number">Ch.17</span>
+                                <span class="chapter-number">Ch.19</span>
                             </a>
                         </li>
                     </ul>
 
+                    <!-- ============================================================
+                    RESOURCES SECTION
+                    ============================================================ -->
                     <div class="sidebar-divider"></div>
-
+                    
+                    <div class="resources-header">
+                        <i class="fa fa-fw fa-life-ring"></i> RESOURCES
+                    </div>
+                    
                     <ul>
                         <li>
-                            <a href="#">
+                            <a href="manual.php?page=release-note.html" class="<?php echo $doc_page == 'release-note.html' ? 'active' : ''; ?>">
                                 <i class="fa fa-file-alt"></i>
                                 Release Notes
                             </a>
                         </li>
                         <li>
-                            <a href="#">
+                            <a href="manual.php?page=faq.html" class="<?php echo $doc_page == 'faq.html' ? 'active' : ''; ?>">
                                 <i class="fa fa-question-circle"></i>
                                 FAQ
                             </a>
