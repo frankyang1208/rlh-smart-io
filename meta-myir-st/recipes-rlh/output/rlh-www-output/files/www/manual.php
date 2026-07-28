@@ -36,13 +36,13 @@ if (mysqli_connect_errno()) {
 }
 
 // ============================================================
-// GET INPUT DATA FOR OVERVIEW DASHBOARD
+// GET OUTPUT DATA FOR OVERVIEW DASHBOARD
 // ============================================================
-$sql_input = "SELECT * FROM input ORDER BY id LIMIT 8";
-$results_input = mysqli_query($con, $sql_input);
+$sql_input = "SELECT * FROM output ORDER BY id LIMIT 8";
+$results_output = mysqli_query($con, $sql_input);
 
 $result_array_in = array();
-while($row = mysqli_fetch_array($results_input)) {
+while($row = mysqli_fetch_array($results_output)) {
     $result_array_in[] = $row;
 }
 
@@ -126,6 +126,9 @@ if (!in_array($doc_page, $allowed_pages)) {
 
 // Get the current page for sidebar highlighting
 $current_page = 57; // Manual page ID
+
+// Get the base URL for links (current server address)
+$base_url = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? "https" : "http") . "://" . $_SERVER['HTTP_HOST'];
 ?>
 
 <?php require '_assets/includes/head-include.php'; ?>
@@ -133,7 +136,7 @@ $current_page = 57; // Manual page ID
 
 <html>
 <head>
-    <title>Smart Input Series — Documentation</title>
+    <title>Smart Output Series - Manual</title>
     <!-- Local Font Awesome -->
     <link rel="stylesheet" href="_assets/font-awesome/css/font-awesome.min.css">
     
@@ -404,11 +407,33 @@ $current_page = 57; // Manual page ID
             text-decoration: none;
             font-weight: 600;
             font-size: 0.9rem;
-            margin-bottom: 16px;
         }
         
         .back-to-doc:hover {
             text-decoration: underline;
+        }
+        
+        /* Back to Overview Dashboard link */
+        .back-to-overview {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #28a745;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        
+        .back-to-overview:hover {
+            text-decoration: underline;
+        }
+        
+        .doc-nav-links {
+            display: flex;
+            align-items: center;
+            flex-wrap: nowrap;
+            gap: 24px;
+            margin-bottom: 16px;
         }
     </style>
 </head>
@@ -494,42 +519,42 @@ $current_page = 57; // Manual page ID
                         <li>
                             <a href="manual.php?page=tunnel.html" class="<?php echo $doc_page == 'tunnel.html' ? 'active' : ''; ?>">
                                 <i class="fa fa-network-wired"></i>
-                                TCP/TLS Tunnel Configuration
+                                TCP/TLS Tunnel
                                 <span class="chapter-number">Ch. 9</span>
                             </a>
                         </li>
                         <li>
                             <a href="manual.php?page=snmp.html" class="<?php echo $doc_page == 'snmp.html' ? 'active' : ''; ?>">
                                 <i class="fa fa-bug"></i>
-                                SNMP Configuration
+                                SNMP 
                                 <span class="chapter-number">Ch. 10</span>
                             </a>
                         </li>
                         <li>
                             <a href="manual.php?page=modbus.html" class="<?php echo $doc_page == 'modbus.html' ? 'active' : ''; ?>">
                                 <i class="fa fa-plug"></i>
-                                Modbus Configuration
+                                Modbus
                                 <span class="chapter-number">Ch.10</span>
                             </a>
                         </li>
                         <li>
                             <a href="manual.php?page=dnp.html" class="<?php echo $doc_page == 'dnp.html' ? 'active' : ''; ?>">
                                 <i class="fa fa-bolt"></i>
-                                DNPv3 Configuration
+                                DNPv3
                                 <span class="chapter-number">Ch.11</span>
                             </a>
                         </li>
                         <li>
                             <a href="manual.php?page=mqtt-broker.html" class="<?php echo $doc_page == 'mqtt-broker.html' ? 'active' : ''; ?>">
                                 <i class="fa fa-project-diagram"></i>
-                                MQTT Broker Configuration
+                                MQTT Broker
                                 <span class="chapter-number">Ch.12</span>
                             </a>
                         </li>
                         <li>
                             <a href="manual.php?page=mqtt.html" class="<?php echo $doc_page == 'mqtt.html' ? 'active' : ''; ?>">
                                 <i class="fa fa-project-diagram"></i>
-                                MQTT Publisher Configuration
+                                MQTT Subscriber
                                 <span class="chapter-number">Ch.13</span>
                             </a>
                         </li>
@@ -543,7 +568,7 @@ $current_page = 57; // Manual page ID
                         <li>
                             <a href="manual.php?page=opcua.html" class="<?php echo $doc_page == 'opcua.html' ? 'active' : ''; ?>">
                                 <i class="fa fa-industry"></i>
-                                OPC UA Server 
+                                OPC UA Client 
                                 <span class="chapter-number">Ch.15</span>
                             </a>
                         </li>  
@@ -557,7 +582,7 @@ $current_page = 57; // Manual page ID
                         <li>
                             <a href="manual.php?page=connection-alarm.html" class="<?php echo $doc_page == 'connection-alarm.html' ? 'active' : ''; ?>">
                                 <i class="fa fa-network-wired"></i>
-                                Connection monitor 
+                                Connection monitor & Alarm
                                 <span class="chapter-number">Ch.17</span>
                             </a>
                         </li>
@@ -613,10 +638,15 @@ $current_page = 57; // Manual page ID
                 <div class="doc-content">
                     <div class="main-content">
                         
-                        <!-- Back button -->
-                        <a href="manual.php" class="back-to-doc">
-                            <i class="fa fa-arrow-left"></i> Back to Documentation Home
-                        </a>
+                        <!-- Navigation links -->
+                        <div class="doc-nav-links">
+                            <a href="manual.php" class="back-to-doc">
+                                <i class="fa fa-arrow-left"></i> Back to Documentation Home
+                            </a>
+                            <a href="overview.php" class="back-to-overview">
+                                <i class="fa fa-arrow-left"></i> Back to Overview Dashboard
+                            </a>
+                        </div>
 
                         <!-- ============================================================
                         LOAD THE DOCUMENTATION PAGE

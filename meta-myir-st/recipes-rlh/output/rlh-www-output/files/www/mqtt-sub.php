@@ -442,12 +442,16 @@ require '_assets/includes/head-include.php';
                                             <p class="mb-0 mt-1">All JSON messages <strong>MUST NOT exceed 1 KB (1024 bytes)</strong>. Messages larger than this limit will be rejected.</p>
                                         </div>
                                         
-                                        <p class="example-title"><strong>Example - GPIO Control Message (with from, status, mask):</strong></p>
+                                        <p class="example-title"><strong>Example - GPIO Control Message:</strong></p>
+                                        <p style="font-size: 0.9rem; color: #495057; margin: -0.5rem 0 0.5rem 0;">
+                                            This message format controls relays via the GPIO protocol. Each character in the 
+                                            <code>status</code> and <code>mask</code> strings represents an individual input (1-8, left to right).
+                                        </p>
                                         <pre>
 {
   "from": "192.168.1.100",
-  "status": "101010101010",
-  "mask": "111111111111"
+  "status": "10101010",
+  "mask": "11111111"
 }</pre>
                                         
                                         <p class="example-title"><strong>Example - Sensor Data Message (any other format):</strong></p>

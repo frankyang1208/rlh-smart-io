@@ -3,13 +3,187 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Smart Input Series — Overview Dashboard</title>
+    <title>Overview Dashboard — User Manual</title>
 
-    <!-- Font Awesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-
-    <!-- Main Styles -->
+    <!-- Main Styles (assets/css/style.css) -->
     <link rel="stylesheet" href="assets/css/style.css">
+
+    <!-- Clean, professional spacing -->
+    <style>
+        .doc-content-wrapper {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 2rem 2.5rem;
+        }
+        .doc-content-wrapper p {
+            margin-bottom: 1.4rem;
+            line-height: 1.8;
+            color: #2c3a4a;
+        }
+        .doc-content-wrapper .section-block {
+            margin-bottom: 2.5rem;
+        }
+        .doc-content-wrapper h3 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #1e2a36;
+            margin: 0 0 0.8rem 0;
+        }
+        .doc-content-wrapper h4 {
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: #1e2a36;
+            margin: 1.8rem 0 0.6rem 0;
+        }
+        .doc-content-wrapper ul,
+        .doc-content-wrapper ol {
+            margin-bottom: 1.4rem;
+            padding-left: 1.8rem;
+            color: #2c3a4a;
+        }
+        .doc-content-wrapper ul li,
+        .doc-content-wrapper ol li {
+            margin-bottom: 0.3rem;
+            line-height: 1.7;
+        }
+        .doc-content-wrapper .chapter-header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 1.8rem;
+        }
+        .doc-content-wrapper .chapter-number-badge {
+            background: #2c3a4a;
+            color: white;
+            padding: 4px 16px;
+            border-radius: 30px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+        .doc-content-wrapper .chapter-header h2 {
+            margin: 0;
+            font-size: 1.6rem;
+            font-weight: 500;
+            color: #1e2a36;
+        }
+        .doc-content-wrapper .chapter > p:first-of-type {
+            font-size: 1.05rem;
+            margin-bottom: 2rem;
+        }
+        .doc-content-wrapper .summary-box {
+            background: #f8fafc;
+            border-left: 4px solid #2c3a4a;
+            padding: 1.5rem 2rem;
+            margin: 1.8rem 0;
+            border-radius: 4px;
+        }
+        .doc-content-wrapper .summary-box h4 {
+            margin-top: 0;
+            margin-bottom: 0.6rem;
+        }
+        .doc-content-wrapper .summary-box ul {
+            margin-bottom: 0;
+        }
+        .doc-content-wrapper .event-log-card {
+            border: 1px solid #dce0e6;
+            border-radius: 8px;
+            overflow: hidden;
+            margin: 1.8rem 0;
+            background: white;
+        }
+        .doc-content-wrapper .event-log-card .event-log-header {
+            background: #f8fafc;
+            padding: 0.8rem 1.5rem;
+            border-bottom: 1px solid #dce0e6;
+            font-weight: 600;
+            color: #1e2a36;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .doc-content-wrapper .event-log-card .event-log-header a {
+            color: #2a5a7a;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .doc-content-wrapper .event-log-card .event-log-header a:hover {
+            text-decoration: underline;
+        }
+        .doc-content-wrapper .table-responsive {
+            overflow-x: auto;
+        }
+        .doc-content-wrapper .table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+        .doc-content-wrapper .table thead th {
+            background: #2c3a4a;
+            color: white;
+            padding: 10px 16px;
+            text-align: left;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.3px;
+        }
+        .doc-content-wrapper .table-striped tbody tr:nth-of-type(odd) {
+            background-color: #f8fafc;
+        }
+        .doc-content-wrapper .table tbody td {
+            padding: 10px 16px;
+            border-bottom: 1px solid #eef0f4;
+            color: #2c3a4a;
+        }
+        .doc-content-wrapper .quick-nav {
+            background: #f8fafc;
+            border: 1px solid #dce0e6;
+            border-radius: 8px;
+            padding: 1.2rem 2rem;
+            margin-top: 2rem;
+        }
+        .doc-content-wrapper .quick-nav h4 {
+            margin-top: 0;
+            margin-bottom: 0.4rem;
+        }
+        .doc-content-wrapper .quick-nav a {
+            color: #2a5a7a;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .doc-content-wrapper .quick-nav a:hover {
+            text-decoration: underline;
+        }
+        .btn {
+            display: inline-block;
+            padding: 0.2rem 0.8rem;
+            font-size: 0.8rem;
+            border-radius: 4px;
+            text-decoration: none;
+            border: 1px solid #b8c2ce;
+            color: #2c3a4a;
+            background: transparent;
+            font-weight: 500;
+        }
+        .btn-sm {
+            padding: 0.15rem 0.6rem;
+            font-size: 0.75rem;
+        }
+        .btn:hover {
+            background: #eef2f6;
+        }
+        .d-flex {
+            display: flex;
+        }
+        .align-items-center {
+            align-items: center;
+        }
+        .gap-2 {
+            gap: 0.5rem;
+        }
+    </style>
 </head>
 <body>
 
@@ -19,280 +193,174 @@
     <div class="doc-content-wrapper">
 
         <!-- ============================================================
-        CHAPTER 2: OVERVIEW DASHBOARD
+        CHAPTER 2: OVERVIEW DASHBOARD — USER MANUAL
         ============================================================ -->
-        <section class="chapter" id="chapter-overview">
+        <section class="chapter" id="chapter-overview-manual">
             <div class="chapter-header">
                 <span class="chapter-number-badge">Chapter 2</span>
                 <h2>Overview Dashboard</h2>
             </div>
-
-            <p style="font-size: 1.05rem; color: #495057; margin-bottom: 24px; line-height: 1.8;">
-                The <strong>Overview Dashboard</strong> provides a real-time, at-a-glance view of all 8 digital input
-                channels. Monitor input status, switch between Card View and Table View, and configure
-                automatic refresh settings.
+            <!-- ============================================================
+            SECTION 1: PURPOSE
+            ============================================================ -->
+            <p>
+                The <strong>Overview Dashboard</strong> is your central monitoring screen for all 8 relay
+                channels. This chapter describes the main features and provides step‑by‑step instructions
+                for everyday use.
             </p>
 
             <!-- ============================================================
-            DASHBOARD CARD
+            SECTION 2: MAIN FEATURES
             ============================================================ -->
-            <div class="card mb-4">
-                <div class="card-header">
-                    <div class="view-selector">
-                        <span>View Mode:</span>
-                        <div class="btn-group" role="group">
-                            <button type="button" class="btn active" id="gaugeViewBtn" onclick="switchView('gauge')">
-                                <i class="fas fa-th"></i> Card View
-                            </button>
-                            <button type="button" class="btn" id="tableViewBtn" onclick="switchView('table')">
-                                <i class="fas fa-table"></i> Table View
-                            </button>
-                        </div>
-                        <div class="form-inline">
-                            <label for="updateInterval" class="mb-0 mr-2">Refresh:</label>
-                            <input type="number" id="updateInterval" class="form-control form-control-sm" min="500" value="2000" style="width: 70px;">
-                            <button type="button" class="btn btn-outline-secondary btn-sm" onclick="changeInterval()">Apply</button>
-                        </div>
-                    </div>
-                </div>
-                <div class="card-body">
-                    
-                    <!-- ============================================================
-                    CARD VIEW
-                    ============================================================ -->
-                    <div id="gaugeView" class="gauge-view active">
-                        <div class="section-header">
-                            <h3><i class="fas fa-arrow-down"></i> Inputs (1-8)</h3>
-                        </div>
-                        <div id="inputContainer" class="overview-container">
-                            <!-- INPUT_CARDS_PLACEHOLDER -->
-                        </div>
-                    </div>
-
-                    <!-- ============================================================
-                    TABLE VIEW
-                    ============================================================ -->
-                    <div id="tableView" class="table-view">
-                        <div class="table-responsive">
-                            <h3 style="margin-top: 0; margin-bottom: 10px;"><i class="fas fa-arrow-down"></i> Industrial Control Inputs (1-8)</h3>
-                            <table class="table" id="input-table">
-                                <thead>
-                                    <tr>
-                                        <th>Channel</th>
-                                        <th>Status</th>
-                                        <th>Name</th>
-                                        <th>Description</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="input-table-body">
-                                    <!-- TABLE_ROWS_PLACEHOLDER -->
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
+            <div class="section-block">
+                <h2>Main Features</h2>
+                <p>
+                    The dashboard offers two viewing modes. <strong>Card View</strong> displays each relay
+                    as a visual tile with a colour‑coded status indicator, while <strong>Table View</strong>
+                    presents the same information in a structured list format. Both modes show the relay’s
+                    channel number, custom name, description, and current ON/OFF state.
+                </p>
+                <p>
+                    The screen updates automatically at a configurable interval (default 2 seconds),
+                    ensuring you always see the latest relay states without manually refreshing. You can
+                    adjust the refresh rate to suit your monitoring needs — shorter intervals provide
+                    near‑real‑time feedback, while longer ones reduce network traffic.
+                </p>
+                <p>
+                    Clicking on any relay card (in Card View) or on the channel link (in Table View)
+                    opens that relay’s detailed configuration page, where you can change its name,
+                    description, and other parameters. The dashboard also remembers your preferred
+                    view mode between sessions.
+                </p>
             </div>
 
             <!-- ============================================================
-            UNDERSTANDING THE DASHBOARD
+            SECTION 3: HOW TO USE
             ============================================================ -->
-            <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
-                <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 12px;">
-                    <i class="fas fa-info-circle" style="color: #5a6c7d;"></i> Understanding the Dashboard
-                </h4>
-                <ul style="list-style: none; padding: 0; margin: 0;">
-                    <li style="padding: 8px 0; border-bottom: 1px solid #f1f3f5; display: flex; gap: 12px; align-items: flex-start;">
-                        <span style="color: #5a6c7d; font-weight: 700;">•</span>
-                        <span><strong>Card View</strong> — Displays each input as a visual card with status indicator (green ON / red OFF), custom name, and description.</span>
-                    </li>
-                    <li style="padding: 8px 0; border-bottom: 1px solid #f1f3f5; display: flex; gap: 12px; align-items: flex-start;">
-                        <span style="color: #5a6c7d; font-weight: 700;">•</span>
-                        <span><strong>Table View</strong> — Presents all inputs in a structured table format with channel links, status LEDs, names, and descriptions.</span>
-                    </li>
-                    <li style="padding: 8px 0; border-bottom: 1px solid #f1f3f5; display: flex; gap: 12px; align-items: flex-start;">
-                        <span style="color: #5a6c7d; font-weight: 700;">•</span>
-                        <span><strong>Auto-Refresh</strong> — The dashboard automatically updates at the configured interval (default: 2000ms).</span>
-                    </li>
-                    <li style="padding: 8px 0; display: flex; gap: 12px; align-items: flex-start;">
-                        <span style="color: #5a6c7d; font-weight: 700;">•</span>
-                        <span><strong>Interactive Cards</strong> — Click on any input card to navigate to its detailed configuration page.</span>
-                    </li>
+            <div class="section-block">
+                <h2>How to Use the Dashboard</h2>
+                <p>
+                    <strong>Switching views:</strong> Use the <em>Card View</em> and <em>Table View</em>
+                    buttons at the top of the dashboard. Card View is ideal for quick visual scanning —
+                    the tile’s left border and channel strip change colour to indicate the relay’s status
+                    (green for ON, red for OFF). Table View is useful for comparing multiple relays or
+                    copying data such as names and descriptions into other documents.
+                </p>
+                <p>
+                    <strong>Changing the refresh rate:</strong> In the <em>Refresh</em> box, enter a
+                    new interval in milliseconds (e.g., <code>1000</code> for 1 second, <code>5000</code>
+                    for 5 seconds). The minimum is 500 ms. Click <em>Apply</em> to activate the new rate.
+                    The default of 2000 ms is suitable for most environments.
+                </p>
+                <p>
+                    <strong>Opening a relay’s configuration:</strong> In Card View, click anywhere on
+                    the relay tile. In Table View, click the channel link in the first column (e.g.,
+                    <code>OUT01</code>). This will take you to that relay’s settings page.
+                </p>
+                <p>
+                    <strong>Viewing recent events:</strong> The <em>Event Log Snapshot</em> at the
+                    bottom of the page shows the 10 most recent actions, such as relays turning on
+                    or off. Click <em>See Full Event Log</em> to view the complete history on a
+                    separate page, or <em>Save Event Log (CSV)</em> to download the entire log as a
+                    spreadsheet‑compatible file for offline analysis.
+                </p>
+            </div>
+
+            <!-- ============================================================
+            SECTION 4: TIPS
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Tips for Efficient Use</h2>
+                <p>
+                    <strong>Card View</strong> is best for quick status checks — the colour coding
+                    makes ON/OFF states instantly recognisable, even from a distance. Use
+                    <strong>Table View</strong> when you need to review detailed information or
+                    export data for reports.
+                </p>
+                <p>
+                    Adjust the refresh interval if the dashboard updates too slowly or too quickly
+                    for your workflow. For critical monitoring, a shorter interval (e.g., 500 ms)
+                    provides near‑instantaneous feedback, but be aware that it generates more
+                    network requests.
+                </p>
+                <p>
+                    If the Event Log section is not visible, your user account may lack the necessary
+                    permissions — contact your system administrator if you require access. The dashboard
+                    remembers your view preference, so you don’t have to switch modes every time
+                    you log in.
+                </p>
+            </div>
+
+            <!-- ============================================================
+            SUMMARY BOX
+            ============================================================ -->
+            <div class="summary-box">
+                <h4>At a Glance</h4>
+                <ul>
+                    <li><strong>Card View</strong> — visual tiles with status colouring, name, and description.</li>
+                    <li><strong>Table View</strong> — structured list with clickable channel links and status indicators.</li>
+                    <li><strong>Auto‑Refresh</strong> — configurable update interval (default 2000 ms).</li>
+                    <li><strong>One‑click configuration</strong> — click any relay card or link to open its settings.</li>
+                    <li><strong>Event log</strong> — recent activity snapshot with full log and CSV export.</li>
                 </ul>
             </div>
 
             <!-- ============================================================
             EVENT LOG SNAPSHOT
             ============================================================ -->
-            <?php if ($_SESSION['id'] != 2): ?>
-            <div class="card mb-4">
-                <div class="card-header" style="justify-content: space-between;">
-                    <span><i class="fas fa-file-alt"></i> Event Log Snapshot</span>
-                    <div class="d-flex align-items-center gap-2" style="display: flex; gap: 8px;">
-                        <a href="event-log.php" class="btn btn-outline-secondary btn-sm"><i class="fas fa-file-alt"></i> See Full Event Log</a>
-                        <a href="export-event-log.php" class="btn btn-outline-secondary btn-sm"><i class="fas fa-download"></i> Save Event Log (CSV)</a>
+            <div class="event-log-card">
+                <div class="event-log-header">
+                    <span>Event Log Snapshot</span>
+                    <div class="d-flex align-items-center gap-2">
+                        <a href="event-log.php" class="btn btn-sm">See Full Event Log</a>
+                        <a href="export-event-log.php" class="btn btn-sm">Save Event Log (CSV)</a>
                     </div>
                 </div>
-                <div class="card-body" style="padding: 0;">
-                    <div class="table-responsive" style="border-radius: 0;">
-                        <table class="table table-striped" style="margin: 0; border-radius: 0;">
-                            <thead class="bg-dark text-light">
-                                <tr><th>Date/Time</th><th>Message</th></tr>
-                            </thead>
-                            <tbody>
-                                <!-- EVENT_LOG_ROWS_PLACEHOLDER -->
-                            </tbody>
-                        </table>
-                    </div>
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr><th>Date/Time</th><th>Message</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>2026-07-24 10:23:45</td><td>Relay 1 turned ON (Main Pump)</td></tr>
+                            <tr><td>2026-07-24 10:20:12</td><td>Relay 3 turned OFF (Fan)</td></tr>
+                            <tr><td>2026-07-24 10:15:33</td><td>Relay 5 turned ON (Alarm)</td></tr>
+                            <tr><td>2026-07-24 10:10:01</td><td>Relay 2 turned OFF (Heater)</td></tr>
+                            <tr><td>2026-07-24 10:05:22</td><td>Relay 7 turned ON (Valve)</td></tr>
+                            <tr><td>2026-07-24 10:00:18</td><td>Relay 4 turned ON (Light)</td></tr>
+                            <tr><td>2026-07-24 09:55:47</td><td>Relay 6 turned OFF (Compressor)</td></tr>
+                            <tr><td>2026-07-24 09:50:09</td><td>Relay 8 turned ON (Motor)</td></tr>
+                            <tr><td>2026-07-24 09:45:30</td><td>Relay 1 turned OFF (Main Pump)</td></tr>
+                            <tr><td>2026-07-24 09:40:12</td><td>Relay 3 turned ON (Fan)</td></tr>
+                        </tbody>
+                    </table>
                 </div>
             </div>
-            <?php endif; ?>
-
-            <!-- ============================================================
+            
+			<!-- ============================================================
             NEXT STEPS
             ============================================================ -->
-            <div class="quick-nav-chapter">
-                <h4><i class="fas fa-arrow-right"></i> Next Steps</h4>
-                <div class="nav-links-chapter">
-                    <a href="manual.php?page=getting-started.html"><i class="fas fa-rocket"></i> Getting Started</a>
-                </div>
+            <div class="quick-nav">
+                <h4>Related Topics</h4>
+                <a href="manual.php?page=getting-started.html">Getting Started</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+				<a href="manual.php?page=configuration.html">Output Configuration</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+				<a href="manual.php?page=email.html">Email Configuration</a>
+				&nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=mqtt.html">MQTT Subscriber</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=mqtt-broker.html">MQTT Broker</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=modbus.html">Modbus TCP</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=dnp.html">DNPv3 TCP</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=cle.html">Conditional Logic Engine</a>
             </div>
         </section>
 
     </div>
-
-    <!-- ============================================================
-    JAVASCRIPT FOR OVERVIEW DASHBOARD
-    ============================================================ -->
-    <script>
-        // ============================================================
-        // VIEW SWITCHING
-        // ============================================================
-        let currentView = 'gauge';
-        let intervalId = null;
-
-        function switchView(view) {
-            currentView = view;
-            const gaugeBtn = document.getElementById('gaugeViewBtn');
-            const tableBtn = document.getElementById('tableViewBtn');
-            const gaugeView = document.getElementById('gaugeView');
-            const tableView = document.getElementById('tableView');
-
-            if (gaugeBtn && tableBtn && gaugeView && tableView) {
-                gaugeBtn.classList.toggle('active', view === 'gauge');
-                tableBtn.classList.toggle('active', view === 'table');
-                gaugeView.classList.toggle('active', view === 'gauge');
-                tableView.classList.toggle('active', view === 'table');
-                localStorage.setItem('overviewViewPreference', view);
-            }
-        }
-
-        function changeInterval() {
-            const input = document.getElementById('updateInterval');
-            if (!input) return;
-            const newInterval = parseInt(input.value);
-            if (!isNaN(newInterval) && newInterval >= 500) {
-                startAutoRefresh(newInterval);
-            } else {
-                alert("Please enter a valid interval (minimum 500 ms).");
-            }
-        }
-
-        function startAutoRefresh(interval) {
-            if (intervalId) clearInterval(intervalId);
-            refreshAllStatus();
-            intervalId = setInterval(refreshAllStatus, interval);
-        }
-
-        function refreshAllStatus() {
-            // Fetch input status from the server
-            fetch('get-input-status.php')
-                .then(response => response.json())
-                .then(inputData => {
-                    if (inputData && inputData.length > 0) {
-                        inputData.forEach((input, index) => {
-                            if (index >= 8) return;
-                            const inputNumber = index + 1;
-                            const isOn = input.status == 1;
-                            
-                            // Update card view
-                            const inputItem = document.getElementById(`input_${inputNumber}`);
-                            if (inputItem) {
-                                inputItem.classList.toggle('on', isOn);
-                                inputItem.classList.toggle('off', !isOn);
-                                
-                                const strip = inputItem.querySelector('.channel-strip');
-                                if (strip) {
-                                    strip.classList.toggle('on', isOn);
-                                    strip.classList.toggle('off', !isOn);
-                                }
-                                
-                                const badge = inputItem.querySelector('.status-badge');
-                                if (badge) {
-                                    badge.innerHTML = isOn ? 
-                                        '<i class="fa fa-fw fa-check-circle"></i> ON' : 
-                                        '<i class="fa fa-fw fa-times-circle"></i> OFF';
-                                }
-                                
-                                const nameDiv = inputItem.querySelector('.overview-name');
-                                const descDiv = inputItem.querySelector('.overview-description');
-                                if (nameDiv && input.name) {
-                                    nameDiv.innerHTML = `<i class="fa fa-fw fa-tag"></i> ${input.name}`;
-                                    nameDiv.title = input.name;
-                                }
-                                if (descDiv && input.note) {
-                                    descDiv.innerHTML = `<i class="fa fa-fw fa-info-circle"></i> ${input.note}`;
-                                    descDiv.title = input.note;
-                                }
-                            }
-                            
-                            // Update table view
-                            const inputLed = document.getElementById(`input_led_${inputNumber}`);
-                            if (inputLed) {
-                                inputLed.classList.toggle('on', isOn);
-                                inputLed.classList.toggle('off', !isOn);
-                            }
-                            
-                            const statusCell = document.getElementById(`input_status_${inputNumber}`);
-                            if (statusCell) {
-                                const statusSpan = statusCell.querySelector('span');
-                                if (statusSpan) {
-                                    statusSpan.textContent = isOn ? 'ON' : 'OFF';
-                                }
-                            }
-                            
-                            const nameCell = document.getElementById(`input_name_${inputNumber}`);
-                            const noteCell = document.getElementById(`input_note_${inputNumber}`);
-                            if (nameCell && input.name) {
-                                nameCell.innerHTML = `<i class="fa fa-fw fa-tag"></i> ${input.name}`;
-                                nameCell.title = input.name;
-                            }
-                            if (noteCell && input.note) {
-                                noteCell.innerHTML = `<i class="fa fa-fw fa-info-circle"></i> ${input.note}`;
-                                noteCell.title = input.note;
-                            }
-                        });
-                    }
-                })
-                .catch(error => {
-                    console.error('Error refreshing input status:', error);
-                });
-        }
-
-        function loadViewPreference() {
-            const savedView = localStorage.getItem('overviewViewPreference');
-            if (savedView) {
-                switchView(savedView);
-            }
-        }
-
-        // ============================================================
-        // INITIALIZATION
-        // ============================================================
-        document.addEventListener('DOMContentLoaded', function() {
-            loadViewPreference();
-            startAutoRefresh(2000);
-        });
-    </script>
 
 </body>
 </html>

@@ -5,9 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Smart Output Series — Introduction</title>
 
-    <!-- Font Awesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-
     <!-- Main Styles -->
     <link rel="stylesheet" href="assets/css/style.css">
 </head>
@@ -328,7 +325,6 @@
                                     <i class="fas fa-arrow-left" style="font-size: 0.6rem;"></i> Third-Party Systems
                                 </div>
                             </div>
-                
                         </div>
                 
                         <!-- Legend -->
@@ -346,6 +342,15 @@
                                 <span><span style="display: inline-block; width: 12px; height: 12px; border-radius: 2px; background: #2c7da0; margin-right: 4px;"></span> Logic Engine</span>
                             </div>
                         </div>
+                    </div>
+					
+					<div style="text-align: center; margin: 1.5rem 0; background: white; padding: 20px; border-radius: 8px; border: 1px solid #e9ecef;">
+                        <img src="/documentation/assets/images/protocol-connection-diagram.png" 
+                             alt="Protocol Connection Diagram" 
+                             style="width: 100%; max-width: 1100px; height: auto; display: block; margin: 0 auto;">
+                        <p style="font-size: 0.85rem; color: #6c757d; margin-top: 12px;">
+                            <strong>Figure:</strong> Protocol Connection Diagram — Smart 8 Relay Output Communication Architecture
+                        </p>
                     </div>
                 
                     <div style="background: #f8f9fa; border-radius: 8px; padding: 16px 20px; border: 1px solid #e9ecef; margin-top: 16px;">
@@ -400,17 +405,23 @@
                 <!-- ============================================================
                 NEXT STEPS
                 ============================================================ -->
-                <div class="quick-nav-chapter">
-                    <h4><i class="fas fa-arrow-right"></i> Related Topics</h4>
-                    <div class="nav-links-chapter">
-                        <a href="manual.php?page=overview.html"><i class="fas fa-tachometer-alt"></i> Overview Dashboard</a>
-                        <a href="manual.php?page=getting-started.html"><i class="fas fa-rocket"></i> Getting Started</a>
-                        <a href="manual.php?page=mqtt.html"><i class="fas fa-project-diagram"></i> MQTT Subscriber</a>
-                        <a href="manual.php?page=mqtt-broker.html"><i class="fas fa-project-diagram"></i> MQTT Broker</a>
-                        <a href="manual.php?page=modbus.html"><i class="fas fa-plug"></i> Modbus TCP</a>
-                        <a href="manual.php?page=dnp.html"><i class="fas fa-bolt"></i> DNPv3 TCP</a>
-                        <a href="manual.php?page=conditional-logic-engine.html"><i class="fas fa-brain"></i> Conditional Logic Engine</a>
-                    </div>
+                <div class="quick-nav">
+                    <h4>Related Topics</h4>
+                    <a href="manual.php?page=getting-started.html">Getting Started</a>
+                    &nbsp;&nbsp;|&nbsp;&nbsp;
+			    	<a href="manual.php?page=overview.html">Overview</a>
+			    	&nbsp;&nbsp;|&nbsp;&nbsp;
+                    <a href="manual.php?page=configuration.html">Output Configuration</a>
+                    &nbsp;&nbsp;|&nbsp;&nbsp;
+                    <a href="manual.php?page=mqtt.html">MQTT Subscriber</a>
+                    &nbsp;&nbsp;|&nbsp;&nbsp;
+                    <a href="manual.php?page=mqtt-broker.html">MQTT Broker</a>
+                    &nbsp;&nbsp;|&nbsp;&nbsp;
+                    <a href="manual.php?page=modbus.html">Modbus TCP</a>
+                    &nbsp;&nbsp;|&nbsp;&nbsp;
+                    <a href="manual.php?page=dnp.html">DNPv3 TCP</a>
+                    &nbsp;&nbsp;|&nbsp;&nbsp;
+                    <a href="manual.php?page=cle.html">Conditional Logic Engine</a>
                 </div>
             </div>
         </section>

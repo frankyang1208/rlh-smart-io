@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Release Notes — Smart Input Series</title>
+    <title>Release Notes — Smart Output Series</title>
 
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -29,8 +29,8 @@
 
             <p style="font-size: 1.05rem; color: #495057; margin-bottom: 24px; line-height: 1.8;">
                 This document outlines the features, improvements, and known issues for the 
-                <strong>Smart Input Series Web Interface</strong>. This is the initial release
-                of the web-based management platform.
+                <strong>Smart Output Series Web Interface</strong>. This is the initial release
+                of the web‑based management platform for relay output control and monitoring.
             </p>
 
             <!-- ============================================================
@@ -44,10 +44,10 @@
             <div class="release-note-box">
                 <p>
                     <i class="fas fa-rocket" style="color: #2c7da0;"></i>
-                    <strong>Welcome to the Smart Input Series Web Interface!</strong>
-                    This is the initial release of the web-based management platform for the Smart Input Series devices.
-                    The interface provides comprehensive configuration, monitoring, and management capabilities
-                    through an intuitive and secure web interface.
+                    <strong>Welcome to the Smart Output Series Web Interface!</strong>
+                    This is the initial release of the web‑based management platform for the Smart Output Series devices.
+                    The interface provides comprehensive configuration, monitoring, and control capabilities
+                    for up to 8 relay output channels through an intuitive and secure web interface.
                 </p>
             </div>
 
@@ -60,11 +60,12 @@
                 </h4>
                 <ul class="step-list" style="margin-bottom: 0;">
                     <li><strong>Device Configuration</strong> — Complete configuration management for all device settings</li>
-                    <li><strong>Input Channels 1-8</strong> — Individual configuration for each analog/digital input channel</li>
-                    <li><strong>Protocol Support</strong> — TCP/TLS Tunnel, MQTT, DDS, OPCUA, Modbus TCP, DNP TCP</li>
+                    <li><strong>Relay Outputs 1-8</strong> — Individual configuration for each relay channel (name, description, control method)</li>
+                    <li><strong>Deterministic Control Methods</strong> — Manual ON/OFF, REST API, Modbus TCP, SNMP Set, DNPv3 TCP, Trap Receiver, Mapping to Input, Conditional Logic Engine</li>
+                    <li><strong>Protocol Support</strong> — TCP/TLS Tunnel (client/server), MQTT (subscriber & broker), DDS, OPC UA, Modbus TCP, DNPv3 TCP</li>
                     <li><strong>Network Configuration</strong> — Ethernet port settings (Fiber and Copper)</li>
                     <li><strong>Web Security</strong> — HTTP/HTTPS, Access Control, Local User authentication</li>
-                    <li><strong>SNMP Management</strong> — SNMP v1/v2c/v3 configuration and trap notifications</li>
+                    <li><strong>SNMP Management</strong> — SNMP v1/v2c/v3 configuration, trap notifications and trap receiver</li>
                     <li><strong>System Tools</strong> — Backup & Export, Certificate management, Firmware upgrade</li>
                 </ul>
             </div>
@@ -130,11 +131,12 @@
                     <i class="fas fa-thumbs-up" style="color: #5a6c7d;"></i> Supported Features
                 </h4>
                 <ul class="step-list" style="margin-bottom: 0;">
-                    <li><strong>Device Management</strong> — Overview dashboard with system status</li>
-                    <li><strong>Event Logging</strong> — Complete audit trail of all actions</li>
+                    <li><strong>Device Management</strong> — Overview dashboard with system status and relay states</li>
+                    <li><strong>Relay Control</strong> — Manual override, deterministic control, alert configuration (email + SNMP traps)</li>
+                    <li><strong>Event Logging</strong> — Complete audit trail of all actions and relay state changes</li>
                     <li><strong>Monitoring</strong> — Connection Alarm and Protocol Status</li>
                     <li><strong>Network Services</strong> — Web server, SSH, SNMP</li>
-                    <li><strong>Protocol Services</strong> — Modbus TCP, DNP TCP, MQTT Broker</li>
+                    <li><strong>Protocol Services</strong> — Modbus TCP, DNPv3 TCP, MQTT Broker, TCP/TLS Tunnel</li>
                     <li><strong>System Maintenance</strong> — Restart, Firmware upgrade, Backup</li>
                     <li><strong>User Management</strong> — Local user accounts and Radius authentication</li>
                 </ul>
@@ -161,30 +163,40 @@
             ============================================================ -->
             <div class="release-footer">
                 <div class="release-meta">
-                    <span><strong>Release Date:</strong> July 24, 2024</span>
+                    <span><strong>Release Date:</strong> July 28, 2026</span>
                     <span><strong>Version:</strong> 1.0.0</span>
-                    <span><strong>Build:</strong> 20240724.1</span>
+                    <span><strong>Build:</strong> 20260728.1</span>
                     <span><strong>Status:</strong> <span class="text-success">Production Ready ✓</span></span>
                 </div>
             </div>
-
+            
             <!-- ============================================================
             NEXT STEPS
             ============================================================ -->
             <div class="quick-nav-chapter">
-                <h4><i class="fas fa-arrow-right"></i> Related Topics</h4>
-                <div class="nav-links-chapter">
-                    <a href="manual.php?page=index.html"><i class="fas fa-info-circle"></i> Introduction</a>
-                    <a href="manual.php?page=overview.html"><i class="fas fa-tachometer-alt"></i> Overview Dashboard</a>
-                    <a href="manual.php?page=getting-started.html"><i class="fas fa-rocket"></i> Getting Started</a>
-                </div>
+                <h4>Related Topics</h4>
+                <a href="manual.php?page=getting-started.html">Getting Started</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+				<a href="manual.php?page=overview.html">Overview</a>
+				&nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=configuration.html">Output Configuration</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=mqtt.html">MQTT Subscriber</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=mqtt-broker.html">MQTT Broker</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=modbus.html">Modbus TCP</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=dnp.html">DNPv3 TCP</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=cle.html">Conditional Logic Engine</a>
             </div>
         </section>
 
     </div>
 
     <style>
-    /* Release Notes Styles */
+    /* Release Notes Styles (unchanged) */
     .release-version {
         background: #f0f7ff;
         padding: 12px 20px;
@@ -270,7 +282,6 @@
         color: #8bc34a !important;
     }
 
-    /* Quick Navigation */
     .quick-nav-chapter {
         background: #f8f9fa;
         border-radius: 12px;
@@ -315,7 +326,6 @@
         font-size: 0.85rem;
     }
 
-    /* Responsive */
     @media (max-width: 768px) {
         .release-version h4 {
             font-size: 1rem;

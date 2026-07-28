@@ -232,7 +232,7 @@ $wpa_presence_client = checkCertificates(
 
 $mqtt_subscriber_presence = checkCertificates(
     ['/etc/ssl/mqtt/certs/ca.crt'], 
-    'MQTT Publisher CA certificate'
+    'MQTT Sub CA certificate'
 );
 
 $mqtt_broker_presence = checkCertificates(

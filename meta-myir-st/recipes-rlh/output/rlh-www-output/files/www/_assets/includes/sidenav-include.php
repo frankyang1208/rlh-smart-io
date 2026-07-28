@@ -477,6 +477,15 @@ else if ($page == '/manual.php') {
                 </li>
                 
                 <li>
+                    <a href="conditional-logic-engine-config.php">
+                        <i class="fa fa-fw fa-share-alt"></i> Logic Engine
+                        <?php if ($current_page == 56): ?>
+                            <i class="fa fa-fw fa-check"></i>
+                        <?php endif; ?>
+                    </a>
+                </li>
+                
+                <li>
                     <a href="#snmp_config" data-toggle="collapse">
                         <i class="fa fa-fw fa-bug"></i> SNMP
                     </a>

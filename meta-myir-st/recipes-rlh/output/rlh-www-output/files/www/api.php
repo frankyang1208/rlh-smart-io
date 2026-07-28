@@ -10,29 +10,6 @@
  * 2. Device status information
  * 3. CLE (Conditional Logic Engine) JSON message ingestion
  *
- *
- * ----------------------------------------------------------------------------
- * AUTHENTICATION
- * ----------------------------------------------------------------------------
- *
- * Step 1 - Login and save session cookie
- *
- *   curl -c cookies.txt \
- *        -X POST \
- *        http://YOUR_DEVICE_IP/_assets/login/authenticate.php \
- *        -d "username=admin&password=admin"
- *
- * Step 2 - Obtain API Token from database
- *
- *   SELECT key_token FROM web LIMIT 1;
- *
- * Step 3 - Access REST API with cookie and token
- *
- *   curl -b cookies.txt \
- *        -H "Authorization: Bearer YOUR_API_TOKEN" \
- *        http://YOUR_DEVICE_IP/relays/1
- *
- *
  * ----------------------------------------------------------------------------
  * RELAY API
  * ----------------------------------------------------------------------------
@@ -40,7 +17,6 @@
  * Get Relay 1 Status
  *
  *   curl -i \
- *        -b cookies.txt \
  *        -H "Authorization: Bearer YOUR_API_TOKEN" \
  *        -X GET \
  *        "http://YOUR_DEVICE_IP/relays/1"
@@ -55,7 +31,6 @@
  * Get All Relays
  *
  *   curl -i \
- *        -b cookies.txt \
  *        -H "Authorization: Bearer YOUR_API_TOKEN" \
  *        -X GET \
  *        "http://YOUR_DEVICE_IP/relays"
@@ -63,7 +38,6 @@
  * Turn Relay 1 ON
  *
  *   curl -i \
- *        -b cookies.txt \
  *        -H "Authorization: Bearer YOUR_API_TOKEN" \
  *        -H "Content-Type: application/json" \
  *        -X PUT \
@@ -73,7 +47,6 @@
  * Turn Relay 1 OFF
  *
  *   curl -i \
- *        -b cookies.txt \
  *        -H "Authorization: Bearer YOUR_API_TOKEN" \
  *        -H "Content-Type: application/json" \
  *        -X PUT \
@@ -88,7 +61,6 @@
  * Get Device Status
  *
  *   curl -i \
- *        -b cookies.txt \
  *        -H "Authorization: Bearer YOUR_API_TOKEN" \
  *        -X GET \
  *        "http://YOUR_DEVICE_IP/status"
@@ -104,7 +76,6 @@
  * Send Temperature/Humidity Data
  *
  *   curl -i \
- *        -b cookies.txt \
  *        -H "Authorization: Bearer YOUR_API_TOKEN" \
  *        -H "Content-Type: application/json" \
  *        -X POST \
@@ -114,7 +85,6 @@
  * Send Motion Detection Event
  *
  *   curl -i \
- *        -b cookies.txt \
  *        -H "Authorization: Bearer YOUR_API_TOKEN" \
  *        -H "Content-Type: application/json" \
  *        -X POST \
@@ -124,7 +94,6 @@
  * Send Alarm Event
  *
  *   curl -i \
- *        -b cookies.txt \
  *        -H "Authorization: Bearer YOUR_API_TOKEN" \
  *        -H "Content-Type: application/json" \
  *        -X POST \
@@ -188,16 +157,9 @@ if ($REST_ENABLED === 0) {
     exit();
 }
 
-// Authentication (optional for CLE messages - you can make it optional)
+// Authentication - ALL endpoints require Authorization header
 $headers = getallheaders();
-$skip_auth = false;
-
-// Allow CLE messages without authentication (optional)
-if (isset($_GET['cle']) && $_GET['cle'] === '1') {
-    $skip_auth = true;
-}
-
-if (!$skip_auth && (!isset($headers['Authorization']) || $headers['Authorization'] !== "Bearer $API_KEY")) {
+if (!isset($headers['Authorization']) || $headers['Authorization'] !== "Bearer $API_KEY") {
     http_response_code(401);
     echo json_encode(["error" => "Unauthorized"]);
     exit();
@@ -209,7 +171,7 @@ $requestUri = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 $path = trim($requestUri, '/');
 
 // Handle CLE message ingestion (any POST request with JSON)
-if ($method === 'POST') {
+if ($method === 'POST' && ($path === 'cle')) {
     handleCleMessage($con);
     exit();
 }
@@ -250,13 +212,15 @@ switch (true) {
                 "GET /relays/{id}",
                 "PUT /relays/{id}",
                 "GET /status",
-                "POST /{any-path} (saves JSON to CLE)",
+                "POST /cle",
                 "GET /?help"
             ]]);
         } else {
-            // For POST requests that didn't match above, they're already handled
-            // This should not execute because POST is handled at top
-            handleCleMessage($con);
+            // For POST requests that didn't match above
+            http_response_code(404);
+            echo json_encode(["error" => "Endpoint not found", "available_endpoints" => [
+                "POST /cle"
+            ]]);
         }
         break;
 }
@@ -278,13 +242,13 @@ function handleCleMessage($con) {
         return;
     }
     
-    // Check payload size (limit to 1k)
-    $MAX_PAYLOAD_SIZE = 1024; // 1k
+    // Check payload size (limit to 1KB)
+    $MAX_PAYLOAD_SIZE = 1024; // 1KB
     if (strlen($raw_input) > $MAX_PAYLOAD_SIZE) {
         http_response_code(413);
         echo json_encode([
             "success" => false,
-            "error" => "Payload too large. Maximum size is 1MB."
+            "error" => "Payload too large. Maximum size is 1KB."
         ]);
         return;
     }
@@ -654,19 +618,9 @@ function showHelp() {
         "description" => "API for relay control, device status, and CLE JSON message ingestion",
         
         "authentication" => [
-            "description" => "Three-step authentication process",
-            "step1_login" => [
-                "description" => "Login and save session cookie",
-                "command" => "curl -c cookies.txt -X POST http://YOUR_DEVICE_IP/_assets/login/authenticate.php -d \"username=admin&password=admin\""
-            ],
-            "step2_get_token" => [
-                "description" => "Obtain API token from database",
-                "sql" => "SELECT key_token FROM web LIMIT 1;"
-            ],
-            "step3_access_api" => [
-                "description" => "Access API with cookie and token",
-                "command" => "curl -b cookies.txt -H \"Authorization: Bearer YOUR_API_TOKEN\" http://YOUR_DEVICE_IP/relays/1"
-            ]
+            "description" => "Bearer token authentication required for all endpoints",
+            "header" => "Authorization: Bearer YOUR_API_TOKEN",
+            "token_location" => "web.key_token table or System → Web → HTTP/HTTPS in web interface"
         ],
         
         "endpoints" => [
@@ -698,7 +652,7 @@ function showHelp() {
             [
                 "method" => "POST",
                 "path" => "/cle",
-                "description" => "Send JSON message to CLE engine"
+                "description" => "Send JSON message to CLE engine (requires Bearer token)"
             ]
         ],
         
@@ -709,7 +663,7 @@ function showHelp() {
             "examples" => [
                 [
                     "action" => "Get Relay 1 Status",
-                    "command" => "curl -i -b cookies.txt -H \"Authorization: Bearer YOUR_API_TOKEN\" -X GET \"$baseUrl/relays/1\"",
+                    "command" => "curl -i -H \"Authorization: Bearer YOUR_API_TOKEN\" -X GET \"$baseUrl/relays/1\"",
                     "response" => [
                         "id" => "1",
                         "name" => "Relay-1",
@@ -718,7 +672,7 @@ function showHelp() {
                 ],
                 [
                     "action" => "Get All Relays",
-                    "command" => "curl -i -b cookies.txt -H \"Authorization: Bearer YOUR_API_TOKEN\" -X GET \"$baseUrl/relays\"",
+                    "command" => "curl -i -H \"Authorization: Bearer YOUR_API_TOKEN\" -X GET \"$baseUrl/relays\"",
                     "response" => [
                         "relays" => [
                             ["id" => "1", "name" => "Relay-1", "status" => "OFF"],
@@ -728,7 +682,7 @@ function showHelp() {
                 ],
                 [
                     "action" => "Turn Relay 1 ON",
-                    "command" => "curl -i -b cookies.txt -H \"Authorization: Bearer YOUR_API_TOKEN\" -H \"Content-Type: application/json\" -X PUT -d '{\"status\":\"ON\"}' \"$baseUrl/relays/1\"",
+                    "command" => "curl -i -H \"Authorization: Bearer YOUR_API_TOKEN\" -H \"Content-Type: application/json\" -X PUT -d '{\"status\":\"ON\"}' \"$baseUrl/relays/1\"",
                     "response" => [
                         "id" => "1",
                         "name" => "Relay-1",
@@ -738,28 +692,7 @@ function showHelp() {
                 ],
                 [
                     "action" => "Turn Relay 1 OFF",
-                    "command" => "curl -i -b cookies.txt -H \"Authorization: Bearer YOUR_API_TOKEN\" -H \"Content-Type: application/json\" -X PUT -d '{\"status\":\"OFF\"}' \"$baseUrl/relays/1\""
-                ]
-            ]
-        ],
-        
-        "status_api" => [
-            "description" => "Get device status information",
-            "example" => [
-                "command" => "curl -i -b cookies.txt -H \"Authorization: Bearer YOUR_API_TOKEN\" -X GET \"$baseUrl/status\"",
-                "response" => [
-                    "device" => "RLH Smart BiDi",
-                    "relays" => [
-                        "Relay-1" => "OFF",
-                        "Relay-2" => "ON",
-                        "Relay-3" => "OFF",
-                        "Relay-4" => "OFF",
-                        "Relay-5" => "ON",
-                        "Relay-6" => "OFF",
-                        "Relay-7" => "OFF",
-                        "Relay-8" => "OFF"
-                    ],
-                    "timestamp" => "2026-06-10T14:40:00+00:00"
+                    "command" => "curl -i -H \"Authorization: Bearer YOUR_API_TOKEN\" -H \"Content-Type: application/json\" -X PUT -d '{\"status\":\"OFF\"}' \"$baseUrl/relays/1\""
                 ]
             ]
         ],
@@ -768,22 +701,24 @@ function showHelp() {
             "description" => "Send any valid JSON to be stored in cle_incoming_messages table for processing by the Conditional Logic Engine (CLE)",
             "endpoint" => "POST /cle",
             "content_type" => "application/json",
+            "authentication" => "Bearer token required",
+            "max_payload_size" => "1KB (1024 bytes)",
             "examples" => [
                 [
                     "description" => "Send Temperature/Humidity Data",
-                    "command" => "curl -i -b cookies.txt -H \"Authorization: Bearer YOUR_API_TOKEN\" -H \"Content-Type: application/json\" -X POST -d '{\"temperature\":23.5,\"humidity\":65}' \"$baseUrl/cle\""
+                    "command" => "curl -i -H \"Authorization: Bearer YOUR_API_TOKEN\" -H \"Content-Type: application/json\" -X POST -d '{\"temperature\":23.5,\"humidity\":65}' \"$baseUrl/cle\""
                 ],
                 [
                     "description" => "Send Motion Detection Event",
-                    "command" => "curl -i -b cookies.txt -H \"Authorization: Bearer YOUR_API_TOKEN\" -H \"Content-Type: application/json\" -X POST -d '{\"motion\":true,\"location\":\"front_door\"}' \"$baseUrl/cle\""
+                    "command" => "curl -i -H \"Authorization: Bearer YOUR_API_TOKEN\" -H \"Content-Type: application/json\" -X POST -d '{\"motion\":true,\"location\":\"front_door\"}' \"$baseUrl/cle\""
                 ],
                 [
                     "description" => "Send Alarm Event",
-                    "command" => "curl -i -b cookies.txt -H \"Authorization: Bearer YOUR_API_TOKEN\" -H \"Content-Type: application/json\" -X POST -d '{\"alarm\":true,\"zone\":\"warehouse\"}' \"$baseUrl/cle\""
+                    "command" => "curl -i -H \"Authorization: Bearer YOUR_API_TOKEN\" -H \"Content-Type: application/json\" -X POST -d '{\"alarm\":true,\"zone\":\"warehouse\"}' \"$baseUrl/cle\""
                 ],
                 [
-                    "description" => "Send Nested JSON Data",
-                    "command" => "curl -i -b cookies.txt -H \"Authorization: Bearer YOUR_API_TOKEN\" -H \"Content-Type: application/json\" -X POST -d '{\"sensor\":{\"temperature\":23.5,\"pressure\":1013},\"status\":\"active\"}' \"$baseUrl/cle\""
+                    "description" => "Send GPIO Control Format",
+                    "command" => "curl -i -H \"Authorization: Bearer YOUR_API_TOKEN\" -H \"Content-Type: application/json\" -X POST -d '{\"from\":\"192.168.1.100\",\"status\":\"10101010\",\"mask\":\"11111111\"}' \"$baseUrl/cle\""
                 ]
             ],
             "success_response" => [
@@ -813,10 +748,10 @@ function showHelp() {
                 ],
                 [
                     "code" => 413,
-                    "description" => "Payload too large (max 10KB)",
+                    "description" => "Payload too large (max 1KB)",
                     "example" => [
                         "success" => false,
-                        "error" => "Payload too large. Maximum size is 10KB."
+                        "error" => "Payload too large. Maximum size is 1KB."
                     ]
                 ]
             ]
@@ -844,60 +779,12 @@ function showHelp() {
             ]
         ],
         
-        "cle_rules_examples" => [
-            "description" => "Example CLE rules to process incoming JSON messages",
-            "examples" => [
-                [
-                    "rule" => "Turn on Relay 1 when temperature > 30°C",
-                    "message" => '{"temperature": 35.2, "sensor": "kitchen"}',
-                    "rule_sql" => "INSERT INTO cle_rules (output_id, source_protocol, logic_operator, action, is_enabled) VALUES (1, 'any', 'AND', 'activate', 1);",
-                    "condition_sql" => "INSERT INTO cle_conditions (rule_id, protocol, field_path, operator, value, data_type) VALUES (1, 'any', 'temperature', '>', '30', 'number');"
-                ],
-                [
-                    "rule" => "Toggle Relay 2 when motion detected",
-                    "message" => '{"motion": true, "location": "living_room"}',
-                    "rule_sql" => "INSERT INTO cle_rules (output_id, source_protocol, logic_operator, action, is_enabled) VALUES (2, 'any', 'AND', 'toggle', 1);",
-                    "condition_sql" => "INSERT INTO cle_conditions (rule_id, protocol, field_path, operator, value, data_type) VALUES (2, 'any', 'motion', '==', 'true', 'boolean');"
-                ],
-                [
-                    "rule" => "Activate Relay 3 on water leak (5 second pulse)",
-                    "message" => '{"leak": true, "zone": "basement"}',
-                    "rule_sql" => "INSERT INTO cle_rules (output_id, source_protocol, logic_operator, action, action_value, is_enabled) VALUES (3, 'any', 'AND', 'pulse_on', '5', 1);",
-                    "condition_sql" => "INSERT INTO cle_conditions (rule_id, protocol, field_path, operator, value, data_type) VALUES (3, 'any', 'leak', '==', 'true', 'boolean');"
-                ]
-            ]
-        ],
-        
-        "troubleshooting" => [
-            [
-                "problem" => "Connection refused",
-                "solution" => "Check if device is reachable (ping IP), verify API is enabled in database (rest_api=1)"
-            ],
-            [
-                "problem" => "401 Unauthorized",
-                "solution" => "Ensure you have both: 1) Valid session cookie from login, 2) Valid Bearer token from web table"
-            ],
-            [
-                "problem" => "404 Endpoint not found",
-                "solution" => "Check endpoint path. Available: /relays, /relays/{id}, /status, /cle"
-            ],
-            [
-                "problem" => "Message not processed by CLE",
-                "solution" => "Check if any outputs use control method 8 (CLE) in output table, Verify CLE processing thread is running"
-            ],
-            [
-                "problem" => "Rules not triggering",
-                "solution" => "Check field_path matches JSON structure exactly, Verify data_type matches actual JSON data type, Check rule is_enabled = 1"
-            ]
-        ],
-        
         "quick_start" => [
             "description" => "Quick test commands (replace YOUR_DEVICE_IP and YOUR_API_TOKEN)",
             "commands" => [
-                "Login" => "curl -c cookies.txt -X POST http://YOUR_DEVICE_IP/_assets/login/authenticate.php -d \"username=admin&password=admin\"",
-                "Get relay status" => "curl -b cookies.txt -H \"Authorization: Bearer YOUR_API_TOKEN\" http://YOUR_DEVICE_IP/relays/1",
-                "Turn relay ON" => "curl -b cookies.txt -H \"Authorization: Bearer YOUR_API_TOKEN\" -H \"Content-Type: application/json\" -X PUT -d '{\"status\":\"ON\"}' http://YOUR_DEVICE_IP/relays/1",
-                "Send test JSON" => "curl -b cookies.txt -H \"Authorization: Bearer YOUR_API_TOKEN\" -H \"Content-Type: application/json\" -X POST -d '{\"test\":true,\"value\":123}' http://YOUR_DEVICE_IP/cle"
+                "Get relay status" => "curl -H \"Authorization: Bearer YOUR_API_TOKEN\" http://YOUR_DEVICE_IP/relays/1",
+                "Turn relay ON" => "curl -H \"Authorization: Bearer YOUR_API_TOKEN\" -H \"Content-Type: application/json\" -X PUT -d '{\"status\":\"ON\"}' http://YOUR_DEVICE_IP/relays/1",
+                "Send test JSON" => "curl -H \"Authorization: Bearer YOUR_API_TOKEN\" -H \"Content-Type: application/json\" -X POST -d '{\"test\":true,\"value\":123}' http://YOUR_DEVICE_IP/cle"
             ]
         ]
     ]);
@@ -905,5 +792,3 @@ function showHelp() {
 
 $con->close();
 ?>
-
-

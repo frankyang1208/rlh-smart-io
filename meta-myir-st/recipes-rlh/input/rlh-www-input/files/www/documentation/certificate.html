@@ -5,9 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Certificate Management — Smart Input Series</title>
 
-    <!-- Font Awesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-
     <!-- Main Styles -->
     <link rel="stylesheet" href="assets/css/style.css">
 </head>
@@ -72,7 +69,8 @@
                 </h4>
                 <ol class="step-list" style="margin-bottom: 0;">
                     <li>Log in to the device's web interface with <strong>administrator</strong> privileges.</li>
-                    <li>From the left‑hand navigation menu, select <strong>Certificates</strong>.</li>
+                    <li>In the left‑hand navigation menu, expand <strong>System</strong>.</li>
+                    <li>Click <strong>Certificates</strong>.</li>
                 </ol>
             </div>
 
@@ -81,7 +79,7 @@
             ============================================================ -->
             <div class="card mb-4">
                 <div class="card-header">
-                    <span><i class="fas fa-check-circle" style="color: #2c7a4a;"></i> Certificate Files Status</span>
+                    <span> Certificate Files Status</span>
                 </div>
                 <div class="card-body" style="padding: 16px 24px;">
                     <p style="font-size: 0.92rem; color: #495057; margin-bottom: 12px;">
@@ -126,7 +124,7 @@
                         </li>
                         <li style="padding: 4px 0; display: flex; align-items: center; gap: 8px;">
                             <span style="color: #2c7a4a;"><i class="fas fa-check-circle"></i></span>
-                            <span><strong>OPCUA Trustlist</strong> — Valid .der certificates found</span>
+                            <span><strong>OPCUA Trustlist</strong> — Valid server.der certificates found</span>
                         </li>
                     </ul>
                 </div>
@@ -137,7 +135,7 @@
             ============================================================ -->
             <div class="card mb-4">
                 <div class="card-header">
-                    <span><i class="fas fa-list" style="color: #5a6c7d;"></i> Services &amp; Certificate Requirements</span>
+                    <span>Services &amp; Certificate Requirements</span>
                 </div>
                 <div class="card-body" style="padding: 0;">
                     <table class="config-table" style="margin: 0;">
@@ -197,7 +195,7 @@
                             <tr>
                                 <td><strong>OPCUA Trustlist</strong></td>
                                 <td><code>client_*.der</code> files</td>
-                                <td>Client (DER)</td>
+                                <td>Client (DER), for example : Smart Output: client.der</td>
                             </tr>
                         </tbody>
                     </table>
@@ -208,7 +206,7 @@
             DOWNLOAD CERTIFICATES
             ============================================================ -->
             <div class="sub-section">
-                <h3><i class="fas fa-download"></i> Download Certificates</h3>
+                <h2> Download Certificates</h2>
 
                 <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 12px;">
                     Clicking the <strong>Download</strong> button opens a new page that lists all available certificate
@@ -321,12 +319,11 @@
             GENERATE SELF-SIGNED
             ============================================================ -->
             <div class="sub-section">
-                <h3><i class="fas fa-plus-circle"></i> Generate Self-signed Certificates</h3>
+                <h2> Generate Self-signed Certificates</h2>
 
                 <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 12px;">
                     This feature creates a new self‑signed Certificate Authority (CA) and uses it to sign server
-                    and client certificates for the services you select. The generated certificates are valid for
-                    <strong>36500 days (approx. 100 years)</strong>.
+                    and client certificates for the services you select. 
                 </p>
 
                 <h4>How to Generate</h4>
@@ -366,7 +363,7 @@
             UPLOAD CERTIFICATES
             ============================================================ -->
             <div class="sub-section">
-                <h3><i class="fas fa-upload"></i> Upload Certificates</h3>
+                <h2> Upload Certificates</h2>
 
                 <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 12px;">
                     Use this option to upload your own externally‑issued certificates (e.g., from a commercial
@@ -413,7 +410,7 @@
             DELETE CERTIFICATES
             ============================================================ -->
             <div class="sub-section">
-                <h3><i class="fas fa-trash-alt"></i> Delete Certificates</h3>
+                <h2> Delete Certificates</h2>
 
                 <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 12px;">
                     This action permanently removes certificate files from the device's secure storage for the
@@ -443,7 +440,7 @@
             IMPORTANT NOTES
             ============================================================ -->
             <div class="sub-section">
-                <h3><i class="fas fa-sticky-note"></i> Important Notes</h3>
+                <h2> Important Notes</h2>
 
                 <ul class="step-list">
                     <li><strong>Date/Time Dependency:</strong> Always set the correct date and time before generating
@@ -462,7 +459,7 @@
             TROUBLESHOOTING
             ============================================================ -->
             <div class="sub-section">
-                <h3><i class="fas fa-wrench"></i> Troubleshooting</h3>
+                <h2> Troubleshooting</h2>
 
                 <table class="config-table">
                     <thead>
@@ -508,7 +505,7 @@
             QUICK REFERENCE
             ============================================================ -->
             <div class="sub-section">
-                <h3><i class="fas fa-list-ul"></i> Quick Reference</h3>
+                <h2> Quick Reference</h2>
 
                 <div style="background: #f8f9fa; border-radius: 8px; padding: 20px; margin-top: 12px;">
                     <table class="config-table" style="margin: 0;">
@@ -548,15 +545,24 @@
             <!-- ============================================================
             NEXT STEPS
             ============================================================ -->
-            <div class="quick-nav-chapter">
-                <h4><i class="fas fa-arrow-right"></i> Next Step</h4>
-                <div class="nav-links-chapter">
-                    <a href="manual.php?page=configuration.html"><i class="fas fa-cog"></i> Input Configuration</a>
-                </div>
+            <div class="quick-nav">
+                <h4>Related Topics</h4>
+                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                <a href="manual.php?page=getting-started.html">Getting Started</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=overview.html">Overview</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=configuration.html">Input Configuration</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=mqtt.html">MQTT Publisher</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=mqtt-broker.html">MQTT Broker</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=modbus.html">Modbus TCP</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=dnp.html">DNPv3 TCP</a>
             </div>
         </section>
-
     </div>
-
 </body>
 </html>

@@ -234,7 +234,7 @@ body {
 .chapter .chapter-header .chapter-number-badge {
     background: #007bff;
     color: white;
-    font-size: 0.8rem;
+    font-size: 1.2rem;
     font-weight: 700;
     padding: 4px 14px;
     border-radius: 20px;
@@ -242,7 +242,7 @@ body {
 }
 
 .chapter .chapter-header h2 {
-    font-size: 1.8rem;
+    font-size: 2.0rem;
     font-weight: 700;
     color: #1a1a2e;
 }

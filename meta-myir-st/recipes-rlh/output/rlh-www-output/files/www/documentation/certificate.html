@@ -5,9 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Certificate Management — Smart Input Series</title>
 
-    <!-- Font Awesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-
     <!-- Main Styles -->
     <link rel="stylesheet" href="assets/css/style.css">
 </head>
@@ -81,7 +78,7 @@
             ============================================================ -->
             <div class="card mb-4">
                 <div class="card-header">
-                    <span><i class="fas fa-check-circle" style="color: #2c7a4a;"></i> Certificate Files Status</span>
+                    <span>Certificate Files Status</span>
                 </div>
                 <div class="card-body" style="padding: 16px 24px;">
                     <p style="font-size: 0.92rem; color: #495057; margin-bottom: 12px;">
@@ -110,7 +107,7 @@
                         </li>
                         <li style="padding: 4px 0; display: flex; align-items: center; gap: 8px;">
                             <span style="color: #2c7a4a;"><i class="fas fa-check-circle"></i></span>
-                            <span><strong>MQTT Publisher</strong> — CA certificate is present</span>
+                            <span><strong>MQTT Subscriber</strong> — CA certificate is present</span>
                         </li>
                         <li style="padding: 4px 0; display: flex; align-items: center; gap: 8px;">
                             <span style="color: #2c7a4a;"><i class="fas fa-check-circle"></i></span>
@@ -118,15 +115,15 @@
                         </li>
                         <li style="padding: 4px 0; display: flex; align-items: center; gap: 8px;">
                             <span style="color: #d9534f;"><i class="fas fa-times-circle"></i></span>
-                            <span><strong>DDS Publisher</strong> — Artifacts are <span style="color: #d9534f;">not present</span></span>
+                            <span><strong>DDS Subscriber</strong> — Artifacts are <span style="color: #d9534f;">not present</span></span>
                         </li>
                         <li style="padding: 4px 0; display: flex; align-items: center; gap: 8px;">
                             <span style="color: #2c7a4a;"><i class="fas fa-check-circle"></i></span>
-                            <span><strong>OPCUA Server</strong> — Server certificates are present</span>
+                            <span><strong>OPCUA Client</strong> — Client certificates are present</span>
                         </li>
                         <li style="padding: 4px 0; display: flex; align-items: center; gap: 8px;">
                             <span style="color: #2c7a4a;"><i class="fas fa-check-circle"></i></span>
-                            <span><strong>OPCUA Trustlist</strong> — Valid .der certificates found</span>
+                            <span><strong>OPCUA Trustlist</strong> — Valid server.der certificates found</span>
                         </li>
                     </ul>
                 </div>
@@ -137,7 +134,7 @@
             ============================================================ -->
             <div class="card mb-4">
                 <div class="card-header">
-                    <span><i class="fas fa-list" style="color: #5a6c7d;"></i> Services &amp; Certificate Requirements</span>
+                    <span> Services &amp; Certificate Requirements</span>
                 </div>
                 <div class="card-body" style="padding: 0;">
                     <table class="config-table" style="margin: 0;">
@@ -175,7 +172,7 @@
                                 <td>Client</td>
                             </tr>
                             <tr>
-                                <td><strong>MQTT Publisher</strong></td>
+                                <td><strong>MQTT Subscriber</strong></td>
                                 <td><code>ca.crt</code></td>
                                 <td>CA</td>
                             </tr>
@@ -185,19 +182,19 @@
                                 <td>Server &amp; CA</td>
                             </tr>
                             <tr>
-                                <td><strong>DDS Publisher</strong></td>
+                                <td><strong>DDS Subscriber</strong></td>
                                 <td>6 files (OpenDDS format)</td>
                                 <td>DDS Artifacts</td>
                             </tr>
                             <tr>
-                                <td><strong>OPCUA Server</strong></td>
-                                <td><code>server_cert.der</code>, <code>server_key.der</code></td>
-                                <td>Server (DER)</td>
+                                <td><strong>OPCUA Client</strong></td>
+                                <td><code>client_cert.der</code>, <code>client_key.der</code></td>
+                                <td>client der</td>
                             </tr>
                             <tr>
                                 <td><strong>OPCUA Trustlist</strong></td>
-                                <td><code>client_*.der</code> files</td>
-                                <td>Client (DER)</td>
+                                <td><code>server_cert.der</code></td>
+                                <td>server der</td>
                             </tr>
                         </tbody>
                     </table>
@@ -208,7 +205,7 @@
             DOWNLOAD CERTIFICATES
             ============================================================ -->
             <div class="sub-section">
-                <h3><i class="fas fa-download"></i> Download Certificates</h3>
+                <h2> Download Certificates</h2>
 
                 <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 12px;">
                     Clicking the <strong>Download</strong> button opens a new page that lists all available certificate
@@ -230,33 +227,33 @@
                             </div>
                         </div>
                         <div style="background: white; border-radius: 6px; padding: 12px 16px; border: 1px solid #e9ecef;">
-                            <span style="font-weight: 600; color: #e91e63;">🔐 OPCUA Server Certificates</span>
+                            <span style="font-weight: 600; color: #e91e63;">🔐 OPCUA client Certificates</span>
                             <div style="font-size: 0.85rem; color: #6c757d; margin-top: 4px;">
-                                <code>server_cert.der</code>, <code>server_key.der</code>, <code>ca_cert.der</code>
+                                <code>client_cert.der</code>, <code>client_key.der</code>
                             </div>
                         </div>
                         <div style="background: white; border-radius: 6px; padding: 12px 16px; border: 1px solid #e9ecef;">
                             <span style="font-weight: 600; color: #00bcd4;">🔐 OPCUA Trustlist</span>
                             <div style="font-size: 0.85rem; color: #6c757d; margin-top: 4px;">
-                                <code>client_*.der</code> files
+                                <code>server_cert.der</code> files
                             </div>
                         </div>
                         <div style="background: white; border-radius: 6px; padding: 12px 16px; border: 1px solid #e9ecef;">
                             <span style="font-weight: 600; color: #795548;">🛠️ OPCUA Tool</span>
                             <div style="font-size: 0.85rem; color: #6c757d; margin-top: 4px;">
-                                <code>create_self-signed.py</code>, <code>openssl.cnf</code>, <code>cert_tool.zip</code>
+                                <code>create_self-signed.py</code>, <code>localhost.cnf</code>
                             </div>
                         </div>
                         <div style="background: white; border-radius: 6px; padding: 12px 16px; border: 1px solid #e9ecef;">
                             <span style="font-weight: 600; color: #2196F3;">🔐 DDS Certificates</span>
                             <div style="font-size: 0.85rem; color: #6c757d; margin-top: 4px;">
-                                <code>identity_ca_cert.pem</code>, <code>permissions_ca_cert.pem</code>, <code>publisher_part_*.pem</code>, <code>*.p7s</code>
+                                <code>identity_ca_cert.pem</code>, <code>permissions_ca_cert.pem</code>, <code>subscriber_part_*.pem</code>, <code>*.p7s</code>
                             </div>
                         </div>
                         <div style="background: white; border-radius: 6px; padding: 12px 16px; border: 1px solid #e9ecef;">
                             <span style="font-weight: 600; color: #9c27b0;">📊 SNMP MIB</span>
                             <div style="font-size: 0.85rem; color: #6c757d; margin-top: 4px;">
-                                <code>RLH-INPUT.mib</code>
+                                <code>RLH-OUTPUT.mib</code>
                             </div>
                         </div>
                     </div>
@@ -269,8 +266,8 @@
                         <ul>
                             <li><strong>SSL/TLS Certificates &amp; Keys</strong> — Default certificates for secure services</li>
                             <li><strong>OPCUA Certificate Generation Tool</strong> — Tools for creating OPCUA certificates</li>
-                            <li><strong>OPCUA Server Certificates</strong> — Server certificates in DER format</li>
-                            <li><strong>OPCUA Trustlist Client Certificates</strong> — Client certificates for trustlist</li>
+                            <li><strong>OPCUA Client Certificates</strong> — Client certificates in DER format</li>
+                            <li><strong>OPCUA Trustlist Server Certificates</strong> — Server certificates for trustlist</li>
                             <li><strong>DDS Certificates</strong> — OpenDDS security artifacts</li>
                             <li><strong>SNMP MIB Files</strong> — MIB file for SNMP monitoring</li>
                         </ul>
@@ -312,7 +309,7 @@
                     <ul>
                         <li><strong>File sizes</strong> — Displayed in KB for reference.</li>
                         <li><strong>Badges</strong> — Color-coded badges indicate file type (Certificate, Private Key, Config, MIB, Tool, etc.).</li>
-                        <li><strong>OPCUA Tool</strong> — Includes Python script, config file, and ZIP package for certificate generation.</li>
+                        <li><strong>OPCUA Tool</strong> — Includes Python script, config file for certificate generation.</li>
                     </ul>
                 </div>
             </div>
@@ -321,7 +318,7 @@
             GENERATE SELF-SIGNED
             ============================================================ -->
             <div class="sub-section">
-                <h3><i class="fas fa-plus-circle"></i> Generate Self-signed Certificates</h3>
+                <h2> Generate Self-signed Certificates</h2>
 
                 <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 12px;">
                     This feature creates a new self‑signed Certificate Authority (CA) and uses it to sign server
@@ -339,10 +336,10 @@
                             <li><strong>DNP TLS (Outstation/Server)</strong> — DNP server certificate</li>
                             <li><strong>Web Access By Radius Client</strong> — RADIUS client certificate</li>
                             <li><strong>802.1x Supplicant (Client)</strong> — 802.1x client certificate</li>
-                            <li><strong>MQTT Publisher (ca.crt)</strong> — CA certificate for MQTT</li>
+                            <li><strong>MQTT Subscriber (ca.crt)</strong> — CA certificate for MQTT</li>
                             <li><strong>MQTT Broker (Server &amp; ca.crt)</strong> — Server and CA certificates</li>
-                            <li><strong>DDS Publisher</strong> — DDS artifacts</li>
-                            <li><strong>OPCUA Server</strong> — OPCUA server certificates</li>
+                            <li><strong>DDS Subscriber</strong> — DDS artifacts</li>
+                            <li><strong>OPCUA Client</strong> — OPCUA Client certificates</li>
                         </ul>
                     </li>
                     <li>Click the <strong>Generate</strong> button.</li>
@@ -357,7 +354,7 @@
 
                 <div class="note-box">
                     <h4><i class="fas fa-info-circle"></i> MQTT Note</h4>
-                    <p>The MQTT Publisher (ca.crt) and MQTT Broker (ca.crt) share the same CA certificate file.
+                    <p>The MQTT Subscriber (ca.crt) and MQTT Broker (ca.crt) share the same CA certificate file.
                     Generating the CA certificate for one will update it for both services.</p>
                 </div>
             </div>
@@ -366,7 +363,7 @@
             UPLOAD CERTIFICATES
             ============================================================ -->
             <div class="sub-section">
-                <h3><i class="fas fa-upload"></i> Upload Certificates</h3>
+                <h2> Upload Certificates</h2>
 
                 <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 12px;">
                     Use this option to upload your own externally‑issued certificates (e.g., from a commercial
@@ -384,8 +381,8 @@
                             <ul>
                                 <li><code>identity_ca_cert.pem</code></li>
                                 <li><code>permissions_ca_cert.pem</code></li>
-                                <li><code>publisher_part_cert.pem</code></li>
-                                <li><code>publisher_part_private_key.pem</code></li>
+                                <li><code>subscriber_part_cert.pem</code></li>
+                                <li><code>subscriber_part_private_key.pem</code></li>
                                 <li><code>governance_signed.p7s</code></li>
                                 <li><code>permissions_publisher_signed.p7s</code></li>
                             </ul>
@@ -413,7 +410,7 @@
             DELETE CERTIFICATES
             ============================================================ -->
             <div class="sub-section">
-                <h3><i class="fas fa-trash-alt"></i> Delete Certificates</h3>
+                <h2> Delete Certificates</h2>
 
                 <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 12px;">
                     This action permanently removes certificate files from the device's secure storage for the
@@ -434,7 +431,7 @@
 
                 <div class="note-box">
                     <h4><i class="fas fa-info-circle"></i> MQTT Note</h4>
-                    <p>The MQTT Publisher (ca.crt) and MQTT Broker (ca.crt) share the same CA certificate file.
+                    <p>The MQTT Subscriber (ca.crt) and MQTT Broker (ca.crt) share the same CA certificate file.
                     Deleting the CA certificate for one will remove it for both services, breaking both.</p>
                 </div>
             </div>
@@ -443,7 +440,7 @@
             IMPORTANT NOTES
             ============================================================ -->
             <div class="sub-section">
-                <h3><i class="fas fa-sticky-note"></i> Important Notes</h3>
+                <h2> Important Notes</h2>
 
                 <ul class="step-list">
                     <li><strong>Date/Time Dependency:</strong> Always set the correct date and time before generating
@@ -462,7 +459,7 @@
             TROUBLESHOOTING
             ============================================================ -->
             <div class="sub-section">
-                <h3><i class="fas fa-wrench"></i> Troubleshooting</h3>
+                <h2> Troubleshooting</h2>
 
                 <table class="config-table">
                     <thead>
@@ -494,7 +491,7 @@
                         </tr>
                         <tr>
                             <td><strong>MQTT CA certificate conflict</strong></td>
-                            <td>MQTT Publisher and Broker share the same CA. Changes to one affect the other.</td>
+                            <td>MQTT Subscriber and Broker share the same CA. Changes to one affect the other.</td>
                         </tr>
                         <tr>
                             <td><strong>OPCUA tool not working</strong></td>
@@ -508,7 +505,7 @@
             QUICK REFERENCE
             ============================================================ -->
             <div class="sub-section">
-                <h3><i class="fas fa-list-ul"></i> Quick Reference</h3>
+                <h2> Quick Reference</h2>
 
                 <div style="background: #f8f9fa; border-radius: 8px; padding: 20px; margin-top: 12px;">
                     <table class="config-table" style="margin: 0;">
@@ -546,14 +543,26 @@
             </div>
 
             <!-- ============================================================
-            NEXT STEPS
-            ============================================================ -->
-            <div class="quick-nav-chapter">
-                <h4><i class="fas fa-arrow-right"></i> Next Step</h4>
-                <div class="nav-links-chapter">
-                    <a href="manual.php?page=configuration.html"><i class="fas fa-cog"></i> Input Configuration</a>
+                NEXT STEPS
+                ============================================================ -->
+                <div class="quick-nav">
+                    <h4>Related Topics</h4>
+                    <a href="manual.php?page=getting-started.html">Getting Started</a>
+                    &nbsp;&nbsp;|&nbsp;&nbsp;
+			    	<a href="manual.php?page=overview.html">Overview</a>
+			    	&nbsp;&nbsp;|&nbsp;&nbsp;
+                    <a href="manual.php?page=configuration.html">Output Configuration</a>
+                    &nbsp;&nbsp;|&nbsp;&nbsp;
+                    <a href="manual.php?page=mqtt.html">MQTT Subscriber</a>
+                    &nbsp;&nbsp;|&nbsp;&nbsp;
+                    <a href="manual.php?page=mqtt-broker.html">MQTT Broker</a>
+                    &nbsp;&nbsp;|&nbsp;&nbsp;
+                    <a href="manual.php?page=modbus.html">Modbus TCP</a>
+                    &nbsp;&nbsp;|&nbsp;&nbsp;
+                    <a href="manual.php?page=dnp.html">DNPv3 TCP</a>
+                    &nbsp;&nbsp;|&nbsp;&nbsp;
+                    <a href="manual.php?page=cle.html">Conditional Logic Engine</a>
                 </div>
-            </div>
         </section>
 
     </div>

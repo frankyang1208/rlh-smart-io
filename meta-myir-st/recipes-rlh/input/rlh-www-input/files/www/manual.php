@@ -393,7 +393,6 @@ $current_page = 57; // Manual page ID
                 padding: 20px 16px;
             }
         }
-        
         /* Back to documentation link */
         .back-to-doc {
             display: inline-flex;
@@ -403,11 +402,33 @@ $current_page = 57; // Manual page ID
             text-decoration: none;
             font-weight: 600;
             font-size: 0.9rem;
-            margin-bottom: 16px;
         }
         
         .back-to-doc:hover {
             text-decoration: underline;
+        }
+        
+        /* Back to Overview Dashboard link */
+        .back-to-overview {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #28a745;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        
+        .back-to-overview:hover {
+            text-decoration: underline;
+        }
+        
+        .doc-nav-links {
+            display: flex;
+            align-items: center;
+            flex-wrap: nowrap;
+            gap: 24px;
+            margin-bottom: 16px;
         }
     </style>
 </head>
@@ -605,10 +626,15 @@ $current_page = 57; // Manual page ID
                 <div class="doc-content">
                     <div class="main-content">
                         
-                        <!-- Back button -->
-                        <a href="manual.php" class="back-to-doc">
-                            <i class="fa fa-arrow-left"></i> Back to Documentation Home
-                        </a>
+                        <!-- Navigation links -->
+                        <div class="doc-nav-links">
+                            <a href="manual.php" class="back-to-doc">
+                                <i class="fa fa-arrow-left"></i> Back to Documentation Home
+                            </a>
+                            <a href="overview.php" class="back-to-overview">
+                                <i class="fa fa-arrow-left"></i> Back to Overview Dashboard
+                            </a>
+                        </div>
 
                         <!-- ============================================================
                         LOAD THE DOCUMENTATION PAGE

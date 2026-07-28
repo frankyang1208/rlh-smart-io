@@ -5,9 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FAQ — Smart Input Series</title>
 
-    <!-- Font Awesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-
     <!-- Main Styles -->
     <link rel="stylesheet" href="assets/css/style.css">
 </head>
@@ -89,6 +86,36 @@
                 <div class="faq-item">
                     <div class="faq-question">
                         <i class="fas fa-chevron-right"></i>
+                        How do I change the admin password?
+                    </div>
+                    <div class="faq-answer">
+                        Navigate to <strong>System → User Management</strong> (or <strong>System → Administration</strong> depending on your firmware). Select the admin user and click <strong>Change Password</strong>. Enter the current password, then your new password, and confirm it. Click <strong>Save</strong> to apply.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        Can I change the hostname of the device?
+                    </div>
+                    <div class="faq-answer">
+                        Yes. Go to <strong>System → Identification</strong> and enter a new hostname in the <strong>Device Name</strong> field. Click <strong>Save</strong> to apply. The new hostname will be used in the network and can be resolved via DNS if configured.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How many users can access the web interface simultaneously?
+                    </div>
+                    <div class="faq-answer">
+                        The device supports multiple concurrent sessions. However, only one admin account exists; you can create additional user accounts with limited permissions (if your firmware supports it) via <strong>System → User Management</strong>.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
                         How do I reset the device to factory defaults?
                     </div>
                     <div class="faq-answer">
@@ -105,7 +132,7 @@
                             <li>
                                 <strong>Software Reset (Web Interface):</strong>
                                 <ul>
-                                    <li>Navigate to <strong>Tools → Maintenance → Backup & Export</strong>.</li>
+                                    <li>Navigate to <strong>System → Maintenance → Backup & Export</strong>.</li>
                                     <li>Click the <strong>Restore Factory Defaults</strong> option.</li>
                                     <li>The device will reboot and restore all factory default settings.</li>
                                 </ul>
@@ -137,6 +164,79 @@
             </div>
 
             <!-- ============================================================
+            NETWORK QUESTIONS
+            ============================================================ -->
+            <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
+                <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 16px;">
+                    <i class="fas fa-network-wired" style="color: #5a6c7d;"></i> Network Questions
+                </h4>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I change the IP address of the device?
+                    </div>
+                    <div class="faq-answer">
+                        Navigate to <strong>System → Network</strong> and select either <strong>Fiber Port</strong> or <strong>Copper Port</strong> depending on which interface you want to configure. Enter the new IP address, subnet mask, and gateway information, then click <strong>Save</strong>.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        Can I use DHCP instead of a static IP?
+                    </div>
+                    <div class="faq-answer">
+                        Yes. In the <strong>Network</strong> settings, select <strong>DHCP</strong> from the IP assignment dropdown. The device will obtain an IP address automatically from your DHCP server. You may also specify a hostname to be sent to the DHCP server for DNS registration.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I view the current network configuration?
+                    </div>
+                    <div class="faq-answer">
+                        You can view network configuration in two ways:
+                        <ul>
+                            <li>Navigate to <strong>System → Network → Details</strong> in the web interface.</li>
+                            <li>Use the Linux Console and run <code>ip addr show</code> or <code>ifconfig</code>.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        What is the difference between Fiber Port and Copper Port?
+                    </div>
+                    <div class="faq-answer">
+                        The <strong>Fiber Port</strong> uses fiber optic cabling for long-distance, high-speed connections with default IP <code>192.168.2.201</code>. The <strong>Copper Port</strong> uses standard Ethernet cabling (RJ-45) for shorter distances with default IP <code>192.168.1.201</code>. Both ports can be configured independently with different IP addresses.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        Can I use both Fiber and Copper ports simultaneously?
+                    </div>
+                    <div class="faq-answer">
+                        Yes, both interfaces are independent and can be active at the same time. This allows you to have separate networks (e.g., a management network on Copper and a data network on Fiber). Each port can have its own IP configuration.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I set the default gateway and DNS servers?
+                    </div>
+                    <div class="faq-answer">
+                        In the <strong>Network</strong> settings for each port, you can specify a default gateway. DNS servers can be configured globally under <strong>System → Network → DNS</strong> or per interface. Enter the primary and secondary DNS server IP addresses and click <strong>Save</strong>.
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================================
             LINUX CONSOLE QUESTIONS
             ============================================================ -->
             <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
@@ -150,7 +250,7 @@
                         How do I access the Linux Console?
                     </div>
                     <div class="faq-answer">
-                        Navigate to <strong>Tools → Maintenance → Linux Console</strong> from the sidebar menu. You can also use the quick access link in the top navigation bar if available.
+                        Navigate to <strong>System → Maintenance → Linux Console</strong> from the sidebar menu. You can also use the quick access link in the top navigation bar if available.
                     </div>
                 </div>
 
@@ -183,58 +283,46 @@
                         For security reasons, the Linux Console blocks access to source code files (PHP, Python, JavaScript, etc.) and system configuration files. This protects the system from unauthorized access and modification.
                     </div>
                 </div>
-            </div>
-
-            <!-- ============================================================
-            NETWORK QUESTIONS
-            ============================================================ -->
-            <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
-                <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 16px;">
-                    <i class="fas fa-network-wired" style="color: #5a6c7d;"></i> Network Questions
-                </h4>
 
                 <div class="faq-item">
                     <div class="faq-question">
                         <i class="fas fa-chevron-right"></i>
-                        How do I change the IP address of the device?
+                        Can I restart services from the Linux Console?
                     </div>
                     <div class="faq-answer">
-                        Navigate to <strong>System → Network</strong> and select either <strong>Fiber Port</strong> or <strong>Copper Port</strong> depending on which interface you want to configure. Enter the new IP address, subnet mask, and gateway information, then click <strong>Save</strong>.
-                    </div>
-                </div>
-
-                <div class="faq-item">
-                    <div class="faq-question">
-                        <i class="fas fa-chevron-right"></i>
-                        How do I view the current network configuration?
-                    </div>
-                    <div class="faq-answer">
-                        You can view network configuration in two ways:
-                        <ul>
-                            <li>Navigate to <strong>System → Network → Details</strong> in the web interface.</li>
-                            <li>Use the Linux Console and run <code>ip addr show</code> or <code>ifconfig</code>.</li>
-                        </ul>
-                    </div>
-                </div>
-
-                <div class="faq-item">
-                    <div class="faq-question">
-                        <i class="fas fa-chevron-right"></i>
-                        What is the difference between Fiber Port and Copper Port?
-                    </div>
-                    <div class="faq-answer">
-                        The <strong>Fiber Port</strong> uses fiber optic cabling for long-distance, high-speed connections with default IP <code>192.168.2.201</code>. The <strong>Copper Port</strong> uses standard Ethernet cabling (RJ-45) for shorter distances with default IP <code>192.168.1.201</code>. Both ports can be configured independently with different IP addresses.
+                        Yes, you can restart services using the <code>systemctl restart SERVICE_NAME</code> command. For example, to restart the MQTT publisher: <code>systemctl restart rlh-mqtt-publisher</code>. Use <code>systemctl status SERVICE_NAME</code> to check the status.
                     </div>
                 </div>
             </div>
 
-            <!-- ============================================================
-            PROTOCOL QUESTIONS
+                        <!-- ============================================================
+            PROTOCOL QUESTIONS (expanded)
             ============================================================ -->
             <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
                 <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 16px;">
                     <i class="fas fa-link" style="color: #5a6c7d;"></i> Protocol Questions
                 </h4>
+
+                <!-- Existing protocols -->
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        What protocols are supported?
+                    </div>
+                    <div class="faq-answer">
+                        The device supports multiple protocols including TCP/TLS Tunnel, MQTT, DDS, OPCUA, Modbus TCP, and DNP TCP. Each protocol can be configured independently through the web interface.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I enable or disable a protocol?
+                    </div>
+                    <div class="faq-answer">
+                        Navigate to <strong>Configuration → Mapping Protocols</strong> and select the protocol you wish to configure. Each protocol page has an <strong>Enable</strong> checkbox. Check it to enable the protocol, uncheck to disable. Click <strong>Save</strong> to apply.
+                    </div>
+                </div>
 
                 <div class="faq-item">
                     <div class="faq-question">
@@ -259,10 +347,341 @@
                 <div class="faq-item">
                     <div class="faq-question">
                         <i class="fas fa-chevron-right"></i>
-                        What protocols are supported?
+                        How do I configure Modbus TCP?
                     </div>
                     <div class="faq-answer">
-                        The device supports multiple protocols including TCP/TLS Tunnel, MQTT, DDS, OPCUA, Modbus TCP, and DNP TCP. Each protocol can be configured independently through the web interface.
+                        Go to <strong>Configuration → Mapping Protocols → Modbus TCP</strong>. Enable the server, set the port (default 502), and configure the holding registers that map to the input status. You can also set the unit ID and other parameters. Click <strong>Save</strong> to apply.
+                    </div>
+                </div>
+
+                <!-- NEW: DDS Publisher -->
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        What is DDS and how does the Smart Input device use it?
+                    </div>
+                    <div class="faq-answer">
+                        DDS (Data Distribution Service) is a data‑centric connectivity standard for real‑time systems. The Smart Input device acts as a DDS Publisher, publishing input status data to a DDS domain. It is ideal for industrial and mission‑critical applications where high performance, reliability, and real‑time data distribution are required.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I configure the DDS Publisher?
+                    </div>
+                    <div class="faq-answer">
+                        Navigate to <strong>Configuration → Mapping Protocols → DDS Pub</strong>. You can set the domain ID, partition, topic name, and QoS settings such as <strong>Reliability</strong> (Best Effort / Reliable) and <strong>Durability</strong> (Volatile / Transient). Ensure the DDS service is enabled and click <strong>Save</strong>.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        Can I configure DDS security settings?
+                    </div>
+                    <div class="faq-answer">
+                        Yes, DDS supports security plugins (authentication, encryption, and access control). Depending on your firmware version, you can enable built‑in security via the web interface or by uploading XML security profiles. Check the <strong>DDS Pub</strong> page for available security options.
+                    </div>
+                </div>
+
+                <!-- NEW: OPC UA Server -->
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        What is OPC UA Server and what is its role?
+                    </div>
+                    <div class="faq-answer">
+                        OPC UA (Unified Architecture) is a machine‑to‑machine communication protocol. The Smart Input device acts as an OPC UA Server, exposing the 8 digital input states as data nodes. This allows SCADA, HMI, and other OPC UA clients to read the input status securely and in real time.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I enable and configure the OPC UA Server?
+                    </div>
+                    <div class="faq-answer">
+                        Go to <strong>Configuration → Mapping Protocols → OPC UA</strong>. Enable the server, set the port (default 4840), and configure security settings (None, Sign, SignAndEncrypt). You can also set the server endpoint URL and session timeout. Click <strong>Save</strong> to start the server.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I secure the OPC UA Server?
+                    </div>
+                    <div class="faq-answer">
+                        OPC UA supports several security policies. In the configuration page, you can select <strong>Security Mode</strong> and <strong>Security Policy</strong> (e.g., Basic256Sha256). You must upload an application certificate and trusted client certificates via <strong>System → Maintenance → Certificates</strong>. You can also choose authentication methods: Anonymous, Username/Password, or Certificate‑based.
+                    </div>
+                </div>
+
+                <!-- NEW: SNMP -->
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        Does the Smart Input device support SNMP?
+                    </div>
+                    <div class="faq-answer">
+                        Yes, the device supports SNMP (Simple Network Management Protocol) for monitoring and management. It allows network management systems (NMS) to poll the device for input statuses, system information, and to receive event notifications.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I configure SNMP on the device?
+                    </div>
+                    <div class="faq-answer">
+                        Navigate to <strong>Configuration → Management Protocols → SNMP</strong> (or <strong>System → SNMP</strong>). You can:
+                        <ul>
+                            <li>Enable SNMP (v1/v2c/v3).</li>
+                            <li>Set the community string for SNMPv2c.</li>
+                            <li>Configure SNMPv3 users with authentication (MD5/SHA) and privacy (DES/AES) settings.</li>
+                            <li>Define which OIDs to expose.</li>
+                        </ul>
+                        Click <strong>Save</strong> to apply.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        What SNMP MIBs and OIDs are supported?
+                    </div>
+                    <div class="faq-answer">
+                        The device supports standard <strong>MIB‑II</strong> (system and network interfaces) as well as private enterprise OIDs for the digital inputs. The private OID tree provides read access to the 8 input statuses (as numeric values or boolean), device name, firmware version, uptime, and more. Refer to the SNMP section in the device documentation for the complete OID mapping.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        Can I send SNMP traps or informs from the device?
+                    </div>
+                    <div class="faq-answer">
+                        Yes. In the SNMP configuration, you can add one or more trap receivers (IP address and port). The device can send traps/informs for events such as:
+                        <ul>
+                            <li>Input state changes (ON → OFF or OFF → ON).</li>
+                            <li>Connection alarm activation/clearing.</li>
+                            <li>System reboot or service start/stop.</li>
+                            <li>Certificate expiry warnings (if applicable).</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I monitor protocol status?
+                    </div>
+                    <div class="faq-answer">
+                        Navigate to <strong>Configuration → Monitoring → Protocol Status</strong>. This page shows real‑time connection status for each enabled protocol, including the number of connected clients, last message timestamps, and error counts.
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            INPUT CONFIGURATION
+            ============================================================ -->
+            <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
+                <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 16px;">
+                    <i class="fas fa-microchip" style="color: #5a6c7d;"></i> Input Configuration
+                </h4>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I configure a digital input channel?
+                    </div>
+                    <div class="faq-answer">
+                        Navigate to <strong>Configuration → Input Configuration</strong>. For each of the 8 channels, you can set:
+                        <ul>
+                            <li><strong>Name:</strong> A descriptive label (e.g., "Door Sensor")</li>
+                            <li><strong>Mode:</strong> Choose between <em>Normally Open</em> or <em>Normally Closed</em>.</li>
+                            <li><strong>Debounce Time:</strong> Filter out noise (in milliseconds).</li>
+                            <li><strong>Alarm Settings:</strong> Optionally, you can enable an alarm that triggers when the input changes state.</li>
+                        </ul>
+                        Click <strong>Save</strong> to apply changes.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I test if an input is working correctly?
+                    </div>
+                    <div class="faq-answer">
+                        You can monitor the real‑time status of all inputs on the <strong>Dashboard</strong> page. Each input is displayed with a colored indicator (green = ON, red = OFF). Toggle the physical input (e.g., apply or remove voltage) and observe the indicator change. You can also use the <strong>Protocol Status</strong> page to see the values being published.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        Can I set up alarms based on input states?
+                    </div>
+                    <div class="faq-answer">
+                        Yes. In the <strong>Input Configuration</strong> page, each channel can be configured with an alarm that triggers when the input is active (or inactive, depending on your mode). Additionally, the <strong>Connection Alarm</strong> can be used to monitor protocol connectivity, and you can also use the <strong>Alarm Output</strong> (if available) to activate an external alarm device.
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            ALARMS & LEDS
+            ============================================================ -->
+            <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
+                <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 16px;">
+                    <i class="fas fa-lightbulb" style="color: #5a6c7d;"></i> Alarms & LEDs
+                </h4>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        What do the LED indicators on the device mean?
+                    </div>
+                    <div class="faq-answer">
+                        The device has several LEDs:
+                        <ul>
+                            <li><strong>PWR (Power):</strong> Solid green indicates power is connected.</li>
+                            <li><strong>STS (Status):</strong> Flashing green indicates normal operation; solid red indicates a system error.</li>
+                            <li><strong>Input LEDs (1–8):</strong> Each input has a dedicated LED that lights up when the input is active (ON).</li>
+                            <li><strong>ALARM:</strong> Lights when the connection alarm is active.</li>
+                            <li><strong>LINK/ACT:</strong> For each network port, indicates link status and activity.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I configure the Connection Alarm?
+                    </div>
+                    <div class="faq-answer">
+                        Navigate to <strong>Configuration → Connection Alarm</strong>. You can enable the alarm, select which protocols to monitor (TCP/TLS, MQTT, DDS, OPC UA), and choose whether to send email notifications. The alarm will activate when any monitored protocol loses connection.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        Can I use the physical alarm output to trigger an external siren?
+                    </div>
+                    <div class="faq-answer">
+                        If your device has a relay or alarm output (check the hardware model), you can connect an external siren or indicator. The alarm output is typically controlled by the Connection Alarm state. When the alarm is active, the output is energized; when cleared, it de‑energizes. Configure this via the <strong>Connection Alarm</strong> page or <strong>Output Configuration</strong> if available.
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            SECURITY QUESTIONS
+            ============================================================ -->
+            <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
+                <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 16px;">
+                    <i class="fas fa-shield-alt" style="color: #5a6c7d;"></i> Security
+                </h4>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I enable HTTPS for the web interface?
+                    </div>
+                    <div class="faq-answer">
+                        Navigate to <strong>System → Web → HTTPS</strong>. Check the <strong>Enable HTTPS</strong> checkbox. You can either upload a custom certificate or generate a self‑signed certificate. Click <strong>Save</strong> to apply. After enabling, you can access the web interface using <code>https://&lt;device-ip&gt;</code>.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I manage certificates for protocols like MQTT or TCP/TLS?
+                    </div>
+                    <div class="faq-answer">
+                        Go to <strong>System → Maintenance → Certificates</strong>. You can upload CA certificates, client certificates, and private keys for each protocol. For MQTT with AWS IoT Core, you need to upload the client certificate and private key, and optionally the CA certificate. For TCP/TLS Server mode, you can upload the server certificate and key.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        Can I set a password policy (e.g., minimum length, complexity)?
+                    </div>
+                    <div class="faq-answer">
+                        Some firmware versions support password policies. Check under <strong>System → User Management</strong> for options like minimum length, required characters (uppercase, numbers, special). If not available, you can enforce a strong password manually.
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            SYSTEM MAINTENANCE QUESTIONS
+            ============================================================ -->
+            <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
+                <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 16px;">
+                    <i class="fas fa-tools" style="color: #5a6c7d;"></i> System Maintenance Questions
+                </h4>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I backup my configuration?
+                    </div>
+                    <div class="faq-answer">
+                        Navigate to <strong>System → Maintenance → Backup & Export</strong>. Click the <strong>Download Backup</strong> button to save a copy of your current configuration in a JSON file. You can also upload a backup file to restore a previous configuration.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I upgrade the firmware?
+                    </div>
+                    <div class="faq-answer">
+                        Go to <strong>System → Maintenance → Upgrade Firmware</strong>. Upload the firmware file (usually a <code>.bin</code> or <code>.tar</code> file) and follow the on‑screen instructions. The device will restart after the upgrade is complete. Ensure you have a backup of your configuration before performing a firmware upgrade.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I manage certificates?
+                    </div>
+                    <div class="faq-answer">
+                        Navigate to <strong>System → Maintenance → Certificates</strong>. You can upload, generate, and manage certificates for various services including:
+                        <ul>
+                            <li>MQTT Publisher (CA certificate)</li>
+                            <li>TCP/TLS Tunnel (server/client certificates)</li>
+                            <li>AWS IoT Core (client certificates and private keys)</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I view system logs?
+                    </div>
+                    <div class="faq-answer">
+                        Navigate to <strong>System → Logs</strong>. You can view the system log, which contains events like login attempts, configuration changes, service starts/stops, and errors. You can also filter by date and severity. For more detailed logs, use the Linux Console and run <code>journalctl -f</code>.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        Can I schedule automatic backups?
+                    </div>
+                    <div class="faq-answer">
+                        The web interface does not currently offer a built‑in scheduler for automatic backups. However, you can use an external script to periodically download the backup via the API or by using a curl command to retrieve the backup file.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I export/import configuration in JSON format?
+                    </div>
+                    <div class="faq-answer">
+                        Use the <strong>Backup & Export</strong> page. Click <strong>Download Backup</strong> to export the current configuration as a JSON file. To import, click <strong>Choose File</strong> and select a previously exported JSON file, then click <strong>Restore</strong>. The device will apply the new configuration and reboot if necessary.
                     </div>
                 </div>
             </div>
@@ -321,48 +740,31 @@
                         </ul>
                     </div>
                 </div>
-            </div>
-
-            <!-- ============================================================
-            SYSTEM MAINTENANCE QUESTIONS
-            ============================================================ -->
-            <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
-                <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 16px;">
-                    <i class="fas fa-tools" style="color: #5a6c7d;"></i> System Maintenance Questions
-                </h4>
 
                 <div class="faq-item">
                     <div class="faq-question">
                         <i class="fas fa-chevron-right"></i>
-                        How do I backup my configuration?
+                        Why are my inputs not showing the correct status?
                     </div>
                     <div class="faq-answer">
-                        Navigate to <strong>Tools → Maintenance → Backup & Export</strong>. Click the <strong>Download Backup</strong> button to save a copy of your current configuration. You can also upload a backup file to restore a previous configuration.
-                    </div>
-                </div>
-
-                <div class="faq-item">
-                    <div class="faq-question">
-                        <i class="fas fa-chevron-right"></i>
-                        How do I upgrade the firmware?
-                    </div>
-                    <div class="faq-answer">
-                        Go to <strong>Tools → Maintenance → Upgrade Firmware</strong>. Upload the firmware file and follow the on-screen instructions. The device will restart after the upgrade is complete. Ensure you have a backup of your configuration before performing a firmware upgrade.
-                    </div>
-                </div>
-
-                <div class="faq-item">
-                    <div class="faq-question">
-                        <i class="fas fa-chevron-right"></i>
-                        How do I manage certificates?
-                    </div>
-                    <div class="faq-answer">
-                        Navigate to <strong>Tools → Maintenance → Certificates</strong>. You can upload, generate, and manage certificates for various services including:
+                        Possible causes:
                         <ul>
-                            <li>MQTT Publisher (CA certificate)</li>
-                            <li>TCP/TLS Tunnel (server/client certificates)</li>
-                            <li>AWS IoT Core (client certificates and private keys)</li>
+                            <li>Check the wiring: ensure the input is properly connected to a voltage source (typically 24V DC).</li>
+                            <li>Verify the input mode (Normally Open / Normally Closed) matches your sensor type.</li>
+                            <li>Check the debounce setting: if set too high, fast transitions may be missed.</li>
+                            <li>Look at the input LED on the device; if it does not light, the physical input may not be receiving a signal.</li>
+                            <li>Review the system logs for any input‑related errors.</li>
                         </ul>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I restart a service from the Linux Console?
+                    </div>
+                    <div class="faq-answer">
+                        Use the command <code>systemctl restart SERVICE_NAME</code>. For example, to restart the MQTT publisher: <code>systemctl restart rlh-mqtt-publisher</code>. To restart the web server: <code>systemctl restart nginx</code> (or <code>httpd</code> depending on the system). Always check the status afterwards with <code>systemctl status SERVICE_NAME</code>.
                     </div>
                 </div>
             </div>
@@ -372,22 +774,11 @@
             ============================================================ -->
             <div class="faq-footer">
                 <div class="faq-meta">
-                    <span><strong>Last Updated:</strong> July 24, 2024</span>
+                    <span><strong>Last Updated:</strong> July 28, 2026</span>
                     <span><strong>Version:</strong> 1.0.0</span>
                 </div>
             </div>
 
-            <!-- ============================================================
-            RELATED TOPICS
-            ============================================================ -->
-            <div class="quick-nav-chapter">
-                <h4><i class="fas fa-arrow-right"></i> Related Topics</h4>
-                <div class="nav-links-chapter">
-                    <a href="manual.php?page=index.html"><i class="fas fa-info-circle"></i> Introduction</a>
-                    <a href="manual.php?page=getting-started.html"><i class="fas fa-rocket"></i> Getting Started</a>
-                    <a href="manual.php?page=release-note.html"><i class="fas fa-file-alt"></i> Release Notes</a>
-                </div>
-            </div>
         </section>
 
     </div>
