@@ -33,6 +33,7 @@ if ($_SESSION['id'] == 2) { // user is the guest and can only view the overview 
 	header('Location: overview.php');
 	exit();
 }
+
 // Try and connect using the info above.
 $con = mysqli_connect($DATABASE_HOST, $DATABASE_USER, $DATABASE_PASS, $DATABASE_NAME);
 if (mysqli_connect_errno()) {
@@ -72,7 +73,12 @@ $context_name = "<empty>";
         <?php require '_assets/includes/sidenav-include.php'; ?>
 
         <div class="content p-4">
-            <h2 class="mb-4">SNMPv3 User Configuration</h2>
+            <h2 class="mb-4">SNMPv3 User Configuration
+            <!-- Help link to manual -->
+                <a href="manual.php?page=snmp.html" class="btn btn-sm btn-outline-info ml-2">
+                    <i class="fas fa-question-circle"></i> Help
+                </a>
+            </h2>
        
 			<div class="card mb-4">
 		        <div class="card-header bg-white font-weight-bold">

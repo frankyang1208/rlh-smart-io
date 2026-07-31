@@ -88,8 +88,12 @@ else {
     <div class="d-flex">
         <?php require '_assets/includes/sidenav-include.php'; ?>
         <div class="content p-4">
-            <h2 class="mb-4">SNMP Configuration</h2>
-            
+            <h2 class="mb-4">SNMP Configuration
+                <!-- Help link to manual -->
+                <a href="manual.php?page=snmp.html" class="btn btn-sm btn-outline-info ml-2">
+                    <i class="fas fa-question-circle"></i> Help
+                </a>
+            </h2>
             <div id="error_message_snmp" class="error_message">
                 <p>
                     <?php 

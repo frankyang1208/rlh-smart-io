@@ -1,0 +1,1703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OPC UA Server — Smart Input Series</title>
+
+    <!-- Main Styles -->
+    <link rel="stylesheet" href="assets/css/style.css">
+
+    <!-- Professional spacing -->
+    <style>
+        .doc-content-wrapper {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 2rem 2.5rem;
+        }
+        .doc-content-wrapper p {
+            margin-bottom: 1.5rem;
+            line-height: 1.8;
+            color: #2c3a4a;
+        }
+        .doc-content-wrapper .section-block {
+            margin-bottom: 2.5rem;
+        }
+        .doc-content-wrapper h4 {
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: #1e2a36;
+            margin: 1.8rem 0 0.6rem 0;
+        }
+        .doc-content-wrapper h5 {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #1e2a36;
+            margin: 1.2rem 0 0.4rem 0;
+        }
+        .doc-content-wrapper ul,
+        .doc-content-wrapper ol {
+            margin-bottom: 1.5rem;
+            padding-left: 1.8rem;
+            color: #2c3a4a;
+        }
+        .doc-content-wrapper ul li,
+        .doc-content-wrapper ol li {
+            margin-bottom: 0.3rem;
+            line-height: 1.7;
+        }
+
+        .doc-content-wrapper .chapter > p:first-of-type {
+            font-size: 1.05rem;
+            margin-bottom: 2rem;
+        }
+        .doc-content-wrapper .info-box {
+            background: #f0f7ff;
+            border-left: 4px solid #2a5a7a;
+            padding: 1rem 1.5rem;
+            margin: 1.5rem 0;
+            border-radius: 4px;
+        }
+        .doc-content-wrapper .info-box h4 {
+            margin-top: 0;
+            margin-bottom: 0.4rem;
+            color: #1a3a5a;
+        }
+        .doc-content-wrapper .info-box ul {
+            margin-bottom: 0;
+        }
+        .doc-content-wrapper .warn-box {
+            background: #fff8e6;
+            border-left: 4px solid #e6a700;
+            padding: 1rem 1.5rem;
+            margin: 1.5rem 0;
+            border-radius: 4px;
+        }
+        .doc-content-wrapper .warn-box h4 {
+            margin-top: 0;
+            margin-bottom: 0.4rem;
+            color: #8a6d00;
+        }
+        .doc-content-wrapper .warn-box ul {
+            margin-bottom: 0;
+        }
+        .doc-content-wrapper .error-box {
+            background: #f8d7da;
+            border-left: 4px solid #dc3545;
+            padding: 1rem 1.5rem;
+            margin: 1.5rem 0;
+            border-radius: 4px;
+        }
+        .doc-content-wrapper .error-box h4 {
+            margin-top: 0;
+            margin-bottom: 0.4rem;
+            color: #721c24;
+        }
+        .doc-content-wrapper .error-box ul {
+            margin-bottom: 0;
+        }
+        .doc-content-wrapper .config-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.92rem;
+            margin: 0.5rem 0 1.5rem 0;
+        }
+        .doc-content-wrapper .config-table thead th {
+            background: #2c3e50;
+            color: white;
+            font-weight: 600;
+            padding: 10px 14px;
+            text-align: left;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .doc-content-wrapper .config-table tbody td {
+            padding: 8px 14px;
+            border-bottom: 1px solid #e9ecef;
+            color: #495057;
+        }
+        .doc-content-wrapper .config-table tbody tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+        .doc-content-wrapper .config-table tbody tr:hover {
+            background-color: #e3f2fd;
+        }
+        .doc-content-wrapper .quick-nav {
+            background: #f8fafc;
+            border: 1px solid #dce0e6;
+            border-radius: 8px;
+            padding: 1.2rem 2rem;
+            margin-top: 2rem;
+        }
+        .doc-content-wrapper .quick-nav h4 {
+            margin-top: 0;
+            margin-bottom: 0.4rem;
+        }
+        .doc-content-wrapper .quick-nav a {
+            color: #2a5a7a;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .doc-content-wrapper .quick-nav a:hover {
+            text-decoration: underline;
+        }
+        .step-list {
+            padding-left: 1.8rem;
+            margin-bottom: 1.5rem;
+        }
+        .step-list li {
+            margin-bottom: 0.3rem;
+            line-height: 1.7;
+        }
+        .code-block {
+            background: #1e1e2f;
+            color: #e0e0e0;
+            padding: 12px 16px;
+            border-radius: 6px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.85rem;
+            margin: 0.5rem 0 1.5rem 0;
+            overflow-x: auto;
+        }
+        .code-block .comment {
+            color: #75715e;
+        }
+        .code-block .key {
+            color: #f92672;
+        }
+        .code-block .string {
+            color: #e6db74;
+        }
+        .code-block .number {
+            color: #ae81ff;
+        }
+        .code-inline {
+            background: #eef2f5;
+            padding: 1px 6px;
+            border-radius: 3px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.8rem;
+            color: #2c3e50;
+        }
+        .badge {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .badge-present {
+            background: #d4edda;
+            color: #155724;
+        }
+        .badge-missing {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .badge-success {
+            background: #d4edda;
+            color: #155724;
+        }
+        .badge-warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+        .status-indicator {
+            display: inline-block;
+            padding: 2px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        .status-indicator.connected {
+            background: #d4edda;
+            color: #155724;
+        }
+        .status-indicator.inactive {
+            background: #e9ecef;
+            color: #6c757d;
+        }
+        .status-indicator.disconnected {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 16px;
+            margin: 1rem 0 1.5rem 0;
+        }
+        .feature-item {
+            background: white;
+            border-radius: 8px;
+            padding: 16px 20px;
+            border: 1px solid #e9ecef;
+        }
+        .feature-item h4 {
+            margin-top: 0;
+            margin-bottom: 0.4rem;
+            font-size: 0.95rem;
+            font-weight: 700;
+        }
+        .feature-item p {
+            font-size: 0.85rem;
+            color: #495057;
+            margin: 0;
+            line-height: 1.6;
+        }
+        .feature-item ul {
+            font-size: 0.85rem;
+            color: #495057;
+            margin: 0.4rem 0 0 0;
+            padding-left: 1.2rem;
+        }
+        .feature-item ul li {
+            margin-bottom: 0.2rem;
+        }
+        .diagram-container {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            border: 1px solid #e9ecef;
+            overflow-x: auto;
+            margin: 1rem 0 1.5rem 0;
+        }
+        .diagram-container img {
+            width: 100%;
+            max-width: 900px;
+            height: auto;
+            display: block;
+            margin: 0 auto;
+        }
+        .diagram-caption {
+            font-size: 0.85rem;
+            color: #6c757d;
+            margin-top: 12px;
+            text-align: center;
+        }
+        .ref-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+            margin: 0.5rem 0 1rem 0;
+        }
+        .ref-table tbody td {
+            padding: 6px 12px;
+            border-bottom: 1px solid #e9ecef;
+            color: #495057;
+        }
+        .ref-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+        .ref-table td:first-child {
+            width: 30%;
+            font-weight: 600;
+        }
+        .tool-badge {
+            display: inline-block;
+            background: #2a5a7a;
+            color: white;
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            margin-left: 8px;
+        }
+        .section-divider {
+            border: 0;
+            border-top: 2px dashed #dce0e6;
+            margin: 1.5rem 0 2.5rem 0;
+        }
+        .cert-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 16px;
+            margin: 1rem 0 1.5rem 0;
+        }
+        .cert-item {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 16px 20px;
+            border: 1px solid #e9ecef;
+            border-left: 4px solid #2a5a7a;
+        }
+        .cert-item h5 {
+            margin-top: 0;
+            margin-bottom: 0.4rem;
+            font-size: 0.95rem;
+            font-weight: 700;
+        }
+        .cert-item p {
+            font-size: 0.85rem;
+            color: #495057;
+            margin: 0;
+            line-height: 1.6;
+        }
+        .cert-item ul {
+            font-size: 0.82rem;
+            color: #495057;
+            margin: 0.4rem 0 0 0;
+            padding-left: 1.2rem;
+        }
+        .cert-item ul li {
+            margin-bottom: 0.2rem;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ============================================================
+    MAIN CONTENT (No header/sidebar/footer - loaded via PHP)
+    ============================================================ -->
+    <div class="doc-content-wrapper">
+
+        <!-- ============================================================
+        OPC UA SERVER CONFIGURATION
+        ============================================================ -->
+        <section class="chapter" id="chapter-opcua">
+            <div class="chapter-header">
+                <span class="chapter-number-badge">Chapter 15</span>
+                <h2>OPC UA Server</h2>
+            </div>
+
+            <p>
+                The <strong>OPC UA Server</strong> (Open Platform Communications Unified Architecture) provides
+                a standardized interface for industrial automation systems to read the device's 8 digital input
+                channels. The server implements the OPC UA specification using <strong>open62541</strong>,
+                a popular open-source OPC UA stack, and supports <strong>multiple concurrent client connections</strong>.
+            </p>
+
+            <!-- ============================================================
+            WHAT IS OPC UA
+            ============================================================ -->
+            <div class="section-block">
+                <h2>What is OPC UA?</h2>
+                <p>
+                    <strong>OPC Unified Architecture (OPC UA)</strong> is a platform-independent,
+                    service-oriented architecture that integrates all the functionality of the classic OPC
+                    specifications into one extensible framework. It is designed for secure, reliable,
+                    and interoperable data exchange in industrial automation systems.
+                </p>
+
+                <div class="feature-grid">
+                    <div class="feature-item">
+                        <h4><i class="fas fa-shield-alt" style="color: #2a5a7a;"></i> Security</h4>
+                        <p>Built-in security with authentication, encryption, and certificate-based trust management.</p>
+                    </div>
+                    <div class="feature-item">
+                        <h4><i class="fas fa-sitemap" style="color: #2a5a7a;"></i> Data Modeling</h4>
+                        <p>Rich information modeling capabilities with object-oriented address space and custom data types.</p>
+                    </div>
+                    <div class="feature-item">
+                        <h4><i class="fas fa-bolt" style="color: #2a5a7a;"></i> Interoperability</h4>
+                        <p>Platform-independent communication with support for multiple transport protocols and encodings.</p>
+                    </div>
+                    <div class="feature-item">
+                        <h4><i class="fas fa-users" style="color: #2a5a7a;"></i> Multi-Client Support</h4>
+                        <p>Supports <strong>multiple concurrent client connections</strong> with session isolation and independent subscriptions.</p>
+                    </div>
+                </div>
+
+                <div class="info-box">
+                    <h4>OPC UA Implementation</h4>
+                    <p>This device uses <strong>open62541</strong> (v1.4.6) with the following features:</p>
+                    <ul>
+                        <li><strong>Server Endpoint:</strong> Configurable endpoint URL and port</li>
+                        <li><strong>Security Policies:</strong> None, Basic256Sha256, Aes128_Sha256_RsaOaep, Aes256_Sha256_RsaPss</li>
+                        <li><strong>Security Modes:</strong> None, Sign, SignAndEncrypt</li>
+                        <li><strong>Authentication:</strong> Anonymous or Username/Password</li>
+                        <li><strong>Certificate Management:</strong> Server certificates and client trustlist</li>
+                        <li><strong>8 Digital Input Channels:</strong> With configurable data types</li>
+                        <li><strong>Proactive Client Health Monitoring:</strong> Automatic detection and cleanup of dead clients</li>
+                        <li><strong>Multiple Concurrent Clients:</strong> Supports multiple simultaneous connections</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            PROTOCOL COMPARISON
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Protocol Comparison — MQTT vs DDS vs OPC UA</h2>
+
+                <p>
+                    The device supports <strong>MQTT</strong>, <strong>DDS</strong>, and <strong>OPC UA</strong>
+                    for data distribution. Here's a comparison to help you choose the right protocol:
+                </p>
+
+                <div style="overflow-x: auto;">
+                    <table class="config-table" style="margin-bottom: 0;">
+                        <thead>
+                            <tr>
+                                <th style="width: 18%;">Feature</th>
+                                <th style="width: 27%;">MQTT</th>
+                                <th style="width: 27%;">DDS</th>
+                                <th style="width: 28%;">OPC UA</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Architecture</strong></td>
+                                <td>Broker-based</td>
+                                <td>Brokerless (P2P)</td>
+                                <td><strong>Client-Server</strong></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Communication Model</strong></td>
+                                <td>Message-centric</td>
+                                <td>Data-centric</td>
+                                <td><strong>Service-oriented</strong></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Security</strong></td>
+                                <td>TLS/SSL, username/password</td>
+                                <td>Built-in (RTPS_SECURE)</td>
+                                <td><strong>Certificates, encryption, signing</strong></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Data Modeling</strong></td>
+                                <td>None (raw JSON)</td>
+                                <td>IDL-based</td>
+                                <td><strong>Rich object-oriented address space</strong></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Real-Time</strong></td>
+                                <td>Limited</td>
+                                <td><strong>Yes</strong></td>
+                                <td>Yes (with proper QoS)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Complexity</strong></td>
+                                <td><strong>Simple</strong></td>
+                                <td>Complex</td>
+                                <td>Moderate</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Best For</strong></td>
+                                <td>IoT, Cloud</td>
+                                <td>Industrial Control</td>
+                                <td><strong>SCADA, Automation, Interoperability</strong></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Multi-Client</strong></td>
+                                <td>Yes (via broker)</td>
+                                <td>Yes (P2P)</td>
+                                <td><strong>Yes (native server)</strong></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="feature-grid">
+                    <div class="feature-item" style="border-left: 4px solid #2c7a4a;">
+                        <h4>When to Use MQTT</h4>
+                        <ul>
+                            <li>Simple, lightweight data publishing</li>
+                            <li>IoT and cloud integration (AWS IoT Core)</li>
+                            <li>Limited network bandwidth</li>
+                            <li>Mobile and web applications</li>
+                        </ul>
+                    </div>
+                    <div class="feature-item" style="border-left: 4px solid #2a5a7a;">
+                        <h4>When to Use DDS</h4>
+                        <ul>
+                            <li>Real-time, deterministic communication</li>
+                            <li>Large-scale distributed systems</li>
+                            <li>No central broker required</li>
+                            <li>Fine-grained QoS control</li>
+                        </ul>
+                    </div>
+                    <div class="feature-item" style="border-left: 4px solid #1565c0;">
+                        <h4>When to Use OPC UA</h4>
+                        <ul>
+                            <li>SCADA and industrial automation</li>
+                            <li>Rich data modeling and address space</li>
+                            <li>Enterprise-grade security</li>
+                            <li>Interoperability with existing systems</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="info-box">
+                    <h4>Recommendation</h4>
+                    <ul>
+                        <li><strong>Choose MQTT</strong> for cloud integration, mobile apps, and simple IoT data publishing.</li>
+                        <li><strong>Choose DDS</strong> for industrial control systems requiring real-time, deterministic communication.</li>
+                        <li><strong>Choose OPC UA</strong> for SCADA integration, rich data modeling, and enterprise-grade security.</li>
+                        <li>All three protocols can be used simultaneously for different purposes in the same system.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            OPC UA ARCHITECTURE DIAGRAM
+            ============================================================ -->
+            <div class="section-block">
+                <h2>OPC UA Server Architecture</h2>
+                <p>
+                    The diagram below illustrates the OPC UA Server architecture with the Smart Input device
+                    acting as an OPC UA Server, serving 8 digital input channels to multiple OPC UA clients
+                    (SCADA, HMIs, monitoring tools) over a secure connection.
+                </p>
+                <div class="diagram-container">
+                    <img src="/documentation/assets/images/opcua-server-architecture.png"
+                         alt="OPC UA Server Architecture"
+                         style="width: 100%; max-width: 900px; height: auto; display: block; margin: 0 auto;">
+                    <p class="diagram-caption">
+                        <strong>Figure:</strong> OPC UA Server Architecture — Multi-Client Support
+                    </p>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            ACCESSING THE PAGE
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Accessing the Configuration Page</h2>
+                <ol class="step-list">
+                    <li>Log in to the web interface with <strong>administrator</strong> privileges.</li>
+                    <li>In the left-hand navigation menu, expand <strong>Configuration</strong>.</li>
+                    <li>Click <strong>Mapping Protocols</strong> → <strong>OPCUA Server</strong>.</li>
+                    <li>The OPC UA Server configuration page will load with current settings.</li>
+                </ol>
+            </div>
+
+            <!-- ============================================================
+            CONFIGURATION FIELDS
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Configuration Fields</h2>
+
+                <h4>General Settings</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 25%;">Field</th><th style="width: 45%;">Description</th><th style="width: 30%;">Example</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Enable OPC UA Server</strong></td>
+                            <td>Enables or disables the OPC UA server service.</td>
+                            <td><span class="status-indicator connected">Enabled</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h4>Server Settings</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 25%;">Field</th><th style="width: 45%;">Description</th><th style="width: 30%;">Example</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Server Endpoint</strong></td>
+                            <td>URL for clients to connect. Use 0.0.0.0 to listen on all interfaces.</td>
+                            <td><code>opc.tcp://0.0.0.0:4840</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Server Name</strong></td>
+                            <td>Display name shown to connecting clients.</td>
+                            <td><code>OPC UA Server</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Application URI</strong></td>
+                            <td>Unique identifier for this server instance (must match certificate if using security).</td>
+                            <td><code>urn:opcua:server</code></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h4>Security Settings</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 25%;">Field</th><th style="width: 45%;">Description</th><th style="width: 30%;">Example</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Security Policy</strong></td>
+                            <td>Encryption algorithm for secure communication.</td>
+                            <td>None · Basic256Sha256 · Aes128_Sha256_RsaOaep · Aes256_Sha256_RsaPss</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Security Mode</strong></td>
+                            <td>Message signing and encryption level.</td>
+                            <td>None · Sign · SignAndEncrypt</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="info-box">
+                    <h4>Security Policy Note</h4>
+                    <ul>
+                        <li><strong>Security Policy</strong> defines the encryption algorithm used.</li>
+                        <li><strong>Security Mode</strong> defines whether messages are signed and/or encrypted.</li>
+                        <li><strong>When Security Policy is "None":</strong> Only "None" Security Mode is available.</li>
+                        <li><strong>When Security Policy is not "None":</strong> Server certificates must be available.</li>
+                    </ul>
+                </div>
+
+                <h4>Authentication</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 25%;">Field</th><th style="width: 45%;">Description</th><th style="width: 30%;">Example</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Authentication Type</strong></td>
+                            <td>Client authentication method.</td>
+                            <td>Anonymous · Username/Password</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Username</strong></td>
+                            <td>Username for authentication (when Username/Password is selected).</td>
+                            <td><code>opcua_user</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Password</strong></td>
+                            <td>Password for authentication (when Username/Password is selected).</td>
+                            <td><code>••••••••</code></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h4>Session &amp; Performance</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 25%;">Field</th><th style="width: 45%;">Description</th><th style="width: 30%;">Example</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Session Timeout (ms)</strong></td>
+                            <td>How long to wait before session expires.</td>
+                            <td><code>10000</code> (1-120000 ms)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Scan Interval (ms)</strong></td>
+                            <td>How often the server reads and updates channel values.</td>
+                            <td><code>1000</code> (Recommended: 1000ms)</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <hr class="section-divider">
+
+            <!-- ============================================================
+            CERTIFICATE MANAGEMENT
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Certificate Management</h2>
+
+                <p>
+                    The OPC UA server uses certificates for secure communication. Two types of certificates
+                    are managed through the web interface:
+                </p>
+
+                <h4>Server Certificates</h4>
+                <ul class="step-list">
+                    <li><strong>Server Certificate</strong> — The server's identity certificate (X.509 DER format)</li>
+                    <li><strong>Server Private Key</strong> — The private key corresponding to the server certificate</li>
+                    <li>Required for security policies other than "None"</li>
+                    <li>The certificate's <strong>Application URI</strong> must match the server's Application URI</li>
+                </ul>
+
+                <h4>Trustlist Client Certificates</h4>
+                <ul class="step-list">
+                    <li><strong>Client Certificates</strong> — Certificates of trusted clients (X.509 DER format)</li>
+                    <li>Clients must present a certificate that matches a certificate in the trustlist</li>
+                    <li>Naming format: <code>client_*.der</code></li>
+                    <li>Maximum: 20 client certificates</li>
+                </ul>
+
+                <h4>Managing Certificates</h4>
+                <ol class="step-list">
+                    <li>Navigate to <strong>Certificate Management</strong> in the left menu.</li>
+                    <li>Select <strong>OPCUA Server</strong> in the Generate or Upload section.</li>
+                    <li><strong>Generate:</strong> Click <strong>Generate</strong> to create self-signed certificates.</li>
+                    <li><strong>Upload:</strong> Click <strong>Choose Files</strong> and select your certificate files.</li>
+                    <li>Click <strong>Upload</strong> to save the certificate files.</li>
+                    <li>The OPC UA Server will automatically use the uploaded certificates.</li>
+                </ol>
+
+                <div class="info-box">
+                    <h4>Certificate Status</h4>
+                    <p>The OPC UA configuration page displays the status of certificates:</p>
+                    <ul>
+                        <li><span class="badge badge-present">✔ Server Certificates Available</span> — All security policies are enabled.</li>
+                        <li><span class="badge badge-missing">✘ Server Certificates Missing</span> — Only SecurityPolicy=None available.</li>
+                        <li><span class="badge badge-warning">⚠ No Client Certificates in Trustlist</span> — Clients cannot authenticate with certificates.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            CERTIFICATE EXCHANGE
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Certificate Exchange for Secure Connection</h2>
+
+                <p>
+                    When using <strong>Security Policy</strong> other than "None" (e.g., Basic256Sha256),
+                    both the server and client must exchange certificates to establish a secure connection.
+                    This is a mutual trust process where each side validates the other's certificate.
+                </p>
+
+                <div class="cert-grid">
+                    <div class="cert-item" style="border-left-color: #2c7a4a;">
+                        <h5><i class="fas fa-arrow-right" style="color: #2c7a4a;"></i> Step 1: Client Uploads to Server</h5>
+                        <p>The OPC UA client must upload its <strong>DER format</strong> certificate to the server's trustlist.</p>
+                        <ul>
+                            <li>Certificate format: <strong>DER</strong> (binary)</li>
+                            <li>File naming: <code>client_*.der</code></li>
+                            <li>Upload via: <strong>Certificate Management</strong> → <strong>OPCUA Server</strong></li>
+                        </ul>
+                    </div>
+                    <div class="cert-item" style="border-left-color: #2a5a7a;">
+                        <h5><i class="fas fa-arrow-left" style="color: #2a5a7a;"></i> Step 2: Server Provides to Client</h5>
+                        <p>The client must download the server certificate and install it in the client's trust store.</p>
+                        <ul>
+                            <li>Download via: <strong>Certificate Management</strong> → <strong>Download</strong></li>
+                            <li>File: <code>server_cert.der</code></li>
+                            <li>Install in client's trust store</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="info-box">
+                    <h4>Trust Store vs Trustlist</h4>
+                    <ul>
+                        <li><strong>Server Trustlist:</strong> Contains client certificates that the server trusts</li>
+                        <li><strong>Client Trust Store:</strong> Contains server certificates that the client trusts</li>
+                        <li>Both are required for successful secure connections</li>
+                    </ul>
+                </div>
+
+                <h4>Complete Certificate Exchange Process</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 10%;">Step</th>
+                            <th style="width: 40%;">Action</th>
+                            <th style="width: 25%;">Where to Perform</th>
+                            <th style="width: 25%;">Certificate</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td style="text-align: center; font-weight: bold;">1</td>
+                            <td>Obtain client certificate from OPC UA client</td>
+                            <td>Client application</td>
+                            <td><code>client_*.der</code></td>
+                        </tr>
+                        <tr>
+                            <td style="text-align: center; font-weight: bold;">2</td>
+                            <td>Upload client certificate to server trustlist</td>
+                            <td>Certificate Management → OPCUA Server → Upload</td>
+                            <td><code>client_*.der</code> → Trustlist</td>
+                        </tr>
+                        <tr>
+                            <td style="text-align: center; font-weight: bold;">3</td>
+                            <td>Generate or upload server certificate</td>
+                            <td>Certificate Management → OPCUA Server → Generate/Upload</td>
+                            <td><code>server_cert.der</code></td>
+                        </tr>
+                        <tr>
+                            <td style="text-align: center; font-weight: bold;">4</td>
+                            <td>Download server certificate</td>
+                            <td>Certificate Management → Download</td>
+                            <td><code>server_cert.der</code></td>
+                        </tr>
+                        <tr>
+                            <td style="text-align: center; font-weight: bold;">5</td>
+                            <td>Install server certificate in client's trust store</td>
+                            <td>Client application</td>
+                            <td><code>server_cert.der</code> → Trust Store</td>
+                        </tr>
+                        <tr>
+                            <td style="text-align: center; font-weight: bold;">6</td>
+                            <td>Configure client to use server certificate for validation</td>
+                            <td>Client application</td>
+                            <td>—</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="warn-box">
+                    <h4>Important</h4>
+                    <ul>
+                        <li><strong>Both sides must trust each other's certificates</strong> for a secure connection to work.</li>
+                        <li>If the client certificate is not in the server's trustlist, the server will reject the connection.</li>
+                        <li>If the server certificate is not in the client's trust store, the client will reject the connection.</li>
+                        <li>All certificates must be in <strong>DER format</strong> (.der) for this OPC UA server.</li>
+                        <li>Client certificate naming: <code>client_*.der</code> (e.g., client_plc.der, client_pc.der)</li>
+                    </ul>
+                </div>
+
+                <div class="info-box">
+                    <h4>Verification</h4>
+                    <p>After completing the certificate exchange, both sides will have:</p>
+                    <ul>
+                        <li><span class="badge badge-success">✔ Server side:</span> The client's certificate in the trustlist</li>
+                        <li><span class="badge badge-success">✔ Client side:</span> The server's certificate in the trust store</li>
+                        <li><span class="badge badge-success">✔ Result:</span> Secure OPC UA connection established 🔒</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            CHANNEL CONFIGURATION
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Channel Configuration</h2>
+
+                <p>
+                    Each of the 8 digital input channels can be individually configured for the OPC UA server.
+                    The <strong>Node ID</strong> field defines how clients access each channel.
+                </p>
+
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 10%;">Channel</th>
+                            <th style="width: 20%;">Channel Name</th>
+                            <th style="width: 25%;">Node ID</th>
+                            <th style="width: 20%;">Data Type</th>
+                            <th style="width: 25%;">Description</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td style="text-align: center; font-weight: bold;">01</td>
+                            <td><code>Input 1</code></td>
+                            <td><code>ns=2;s=Channel1</code></td>
+                            <td>Boolean</td>
+                            <td>Digital Input Channel 1</td>
+                        </tr>
+                        <tr>
+                            <td style="text-align: center; font-weight: bold;">02</td>
+                            <td><code>Input 2</code></td>
+                            <td><code>ns=2;s=Channel2</code></td>
+                            <td>Boolean</td>
+                            <td>Digital Input Channel 2</td>
+                        </tr>
+                        <tr>
+                            <td style="text-align: center; font-weight: bold;">03</td>
+                            <td><code>Input 3</code></td>
+                            <td><code>ns=2;s=Channel3</code></td>
+                            <td>Boolean</td>
+                            <td>Digital Input Channel 3</td>
+                        </tr>
+                        <tr>
+                            <td style="text-align: center; font-weight: bold;">04</td>
+                            <td><code>Input 4</code></td>
+                            <td><code>ns=2;s=Channel4</code></td>
+                            <td>Boolean</td>
+                            <td>Digital Input Channel 4</td>
+                        </tr>
+                        <tr>
+                            <td style="text-align: center; font-weight: bold;">05</td>
+                            <td><code>Input 5</code></td>
+                            <td><code>ns=2;s=Channel5</code></td>
+                            <td>Boolean</td>
+                            <td>Digital Input Channel 5</td>
+                        </tr>
+                        <tr>
+                            <td style="text-align: center; font-weight: bold;">06</td>
+                            <td><code>Input 6</code></td>
+                            <td><code>ns=2;s=Channel6</code></td>
+                            <td>Boolean</td>
+                            <td>Digital Input Channel 6</td>
+                        </tr>
+                        <tr>
+                            <td style="text-align: center; font-weight: bold;">07</td>
+                            <td><code>Input 7</code></td>
+                            <td><code>ns=2;s=Channel7</code></td>
+                            <td>Boolean</td>
+                            <td>Digital Input Channel 7</td>
+                        </tr>
+                        <tr>
+                            <td style="text-align: center; font-weight: bold;">08</td>
+                            <td><code>Input 8</code></td>
+                            <td><code>ns=2;s=Channel8</code></td>
+                            <td>Boolean</td>
+                            <td>Digital Input Channel 8</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h4>Supported Data Types</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 25%;">Data Type</th><th style="width: 35%;">Description</th><th style="width: 40%;">OPC UA Data Type</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Boolean</strong></td>
+                            <td>True/False values (0=False, 1=True)</td>
+                            <td>UA_Boolean</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Byte</strong></td>
+                            <td>8-bit unsigned integer (0-255)</td>
+                            <td>UA_Byte</td>
+                        </tr>
+                        <tr>
+                            <td><strong>UInt16</strong></td>
+                            <td>16-bit unsigned integer (0-65535)</td>
+                            <td>UA_UInt16</td>
+                        </tr>
+                        <tr>
+                            <td><strong>UInt32</strong></td>
+                            <td>32-bit unsigned integer (0-4.29B)</td>
+                            <td>UA_UInt32</td>
+                        </tr>
+                        <tr>
+                            <td><strong>UInt64</strong></td>
+                            <td>64-bit unsigned integer (0-1.84E19)</td>
+                            <td>UA_UInt64</td>
+                        </tr>
+                        <tr>
+                            <td><strong>String</strong></td>
+                            <td>Text representation ("0" or "1")</td>
+                            <td>UA_String</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ============================================================
+            UNDERSTANDING NODE ID
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Understanding Node ID</h2>
+
+                <p>
+                    In OPC UA, a <strong>Node ID</strong> is a unique identifier that refers to a specific node
+                    (object, variable, method, etc.) in the server's address space. Every piece of data exposed
+                    by the server has a Node ID that clients use to read or write values.
+                </p>
+
+                <h4>Node ID Format</h4>
+                <p>
+                    The Node ID format used by this server is:
+                </p>
+                <div class="code-block">
+                    ns=<span style="color: #b5cea8;">2</span>;s=<span style="color: #e6db74;">Channel1</span>
+                </div>
+
+                <p>
+                    The Node ID consists of two parts:
+                </p>
+
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 25%;">Component</th><th style="width: 35%;">Description</th><th style="width: 40%;">Example</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Namespace Index (<code>ns</code>)</strong></td>
+                            <td>Identifies which namespace the node belongs to. <code>ns=2</code> is the custom namespace for device channels.</td>
+                            <td><code>ns=2</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Identifier (<code>s</code>)</strong></td>
+                            <td>The unique name or numeric ID for the node within that namespace. <code>s=</code> indicates a string identifier.</td>
+                            <td><code>s=Channel1</code></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="info-box">
+                    <h4>Identifier Types</h4>
+                    <ul>
+                        <li><strong><code>s=</code></strong> — String identifier (e.g., <code>ns=2;s=Channel1</code>)</li>
+                        <li><strong><code>i=</code></strong> — Numeric identifier (e.g., <code>ns=2;i=1001</code>)</li>
+                    </ul>
+                </div>
+
+                <h4>Example Node IDs for Device Channels</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 15%;">Channel</th><th style="width: 40%;">Node ID</th><th style="width: 45%;">Description</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Channel 1</td><td><code>ns=2;s=Channel1</code></td><td>Digital Input Channel 1</td></tr>
+                        <tr><td>Channel 2</td><td><code>ns=2;s=Channel2</code></td><td>Digital Input Channel 2</td></tr>
+                        <tr><td>Channel 3</td><td><code>ns=2;s=Channel3</code></td><td>Digital Input Channel 3</td></tr>
+                        <tr><td>Channel 4</td><td><code>ns=2;s=Channel4</code></td><td>Digital Input Channel 4</td></tr>
+                        <tr><td>Channel 5</td><td><code>ns=2;s=Channel5</code></td><td>Digital Input Channel 5</td></tr>
+                        <tr><td>Channel 6</td><td><code>ns=2;s=Channel6</code></td><td>Digital Input Channel 6</td></tr>
+                        <tr><td>Channel 7</td><td><code>ns=2;s=Channel7</code></td><td>Digital Input Channel 7</td></tr>
+                        <tr><td>Channel 8</td><td><code>ns=2;s=Channel8</code></td><td>Digital Input Channel 8</td></tr>
+                    </tbody>
+                </table>
+
+                <div class="info-box">
+                    <h4>Standard OPC UA Node IDs</h4>
+                    <p>OPC UA defines many standard Node IDs in <code>ns=0</code> (the standard namespace):</p>
+                    <ul>
+                        <li><code>ns=0;i=85</code> — ObjectsFolder (root of the address space)</li>
+                        <li><code>ns=0;i=61</code> — Server object</li>
+                        <li><code>ns=0;i=2253</code> — ServerStatus variable</li>
+                    </ul>
+                    <p style="margin-top: 8px;">Custom device channels use <code>ns=2</code> to avoid conflicts with standard OPC UA nodes.</p>
+                </div>
+
+                <h4>Using Node IDs in OPC UA Clients</h4>
+                <p>
+                    When configuring an OPC UA client to read device channels, you specify the Node ID:
+                </p>
+                <div class="code-block">
+                    <span class="comment">// UaExpert: Browse to Objects → Channel1</span><br>
+                    <span class="comment">// Custom client code (open62541):</span><br>
+                    UA_NodeId nodeId = UA_NODEID_STRING(2, (char*)"Channel1");<br>
+                    UA_Variant value;<br>
+                    UA_Server_readValue(server, nodeId, &value);
+                </div>
+
+                <div class="warn-box">
+                    <h4>Important</h4>
+                    <ul>
+                        <li>Node IDs <strong>must be unique</strong> within the server's address space.</li>
+                        <li>Changing a Node ID will <strong>break existing client connections</strong>.</li>
+                        <li>The Node ID format must be <strong>consistent</strong> across the server.</li>
+                        <li>String identifiers are <strong>case-sensitive</strong>.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            MULTI-CLIENT SUPPORT
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Multi-Client Support</h2>
+
+                <p>
+                    The OPC UA Server supports <strong>multiple concurrent client connections</strong>.
+                    Each client session is isolated and independent, allowing:
+                </p>
+
+                <ul>
+                    <li><strong>Multiple SCADA systems</strong> to monitor the device simultaneously.</li>
+                    <li><strong>Multiple HMIs</strong> to display input status in real-time.</li>
+                    <li><strong>Different clients</strong> with different security settings and subscriptions.</li>
+                    <li><strong>Independent session timeouts</strong> per client.</li>
+                </ul>
+
+                <div class="info-box">
+                    <h4>Client Health Monitoring</h4>
+                    <ul>
+                        <li>The server automatically detects <strong>dead or disconnected clients</strong>.</li>
+                        <li>Stale sessions are cleaned up after the configured <strong>Session Timeout</strong>.</li>
+                        <li>Each client connection is tracked with its own <strong>session ID</strong>.</li>
+                        <li>Up to <strong>10 concurrent client connections</strong> are supported.</li>
+                    </ul>
+                </div>
+
+                <div class="warn-box">
+                    <h4>Performance Considerations</h4>
+                    <ul>
+                        <li>More clients increase server load and network traffic.</li>
+                        <li>Reduce <strong>Scan Interval</strong> if many clients are connected.</li>
+                        <li>Each client subscription consumes memory and processing power.</li>
+                        <li>Consider monitoring requirements when deploying multiple clients.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <hr class="section-divider">
+
+            <!-- ============================================================
+            STEP-BY-STEP GUIDE
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Step-by-Step Configuration</h2>
+
+                <h4>Initial Setup (Secure Connection)</h4>
+                <ol class="step-list">
+                    <li><strong>Enable OPC UA Server</strong> — Check the box to start the server.</li>
+                    <li><strong>Configure Server Settings</strong> — Endpoint, Name, Application URI.</li>
+                    <li><strong>Configure Security</strong> — Select Security Policy and Mode.</li>
+                    <li><strong>Generate Server Certificates</strong> — Go to Certificate Management → OPCUA Server → Generate.</li>
+                    <li><strong>Upload Client Certificate</strong> — Obtain client's DER certificate and upload to trustlist.</li>
+                    <li><strong>Download Server Certificate</strong> — Download <code>server_cert.der</code> for client installation.</li>
+                    <li><strong>Install on Client</strong> — Install server certificate in client's trust store.</li>
+                    <li><strong>Click Save</strong> — Start the OPC UA Server with security enabled.</li>
+                </ol>
+
+                <h4>When Changing Configuration</h4>
+                <div class="error-box">
+                    <h4>CRITICAL: Certificate Regeneration Required</h4>
+                    <p>Whenever you change the <strong>Application URI</strong>, you <strong>MUST regenerate the server certificate</strong>.</p>
+                    <ul>
+                        <li>The server certificate is <strong>bound to the Application URI</strong>.</li>
+                        <li>Changing the Application URI <strong>invalidates the existing certificate</strong>.</li>
+                        <li>After changing the Application URI, regenerate OPCUA Server certificates and re-install on clients.</li>
+                    </ul>
+                </div>
+
+                <h5>Workflow for Configuration Changes</h5>
+                <ol class="step-list">
+                    <li>Update OPC UA Server configuration (Application URI, Security, etc.).</li>
+                    <li>Click <strong>Save</strong> to apply the configuration.</li>
+                    <li>Navigate to <strong>Certificate Management</strong>.</li>
+                    <li>Select <strong>OPCUA Server</strong> and click <strong>Generate</strong>.</li>
+                    <li>Download the new <code>server_cert.der</code>.</li>
+                    <li>Re-install the new server certificate on all clients.</li>
+                </ol>
+                
+            </div>
+
+            <!-- ============================================================
+            CONFIGURATION CHANGE CHECKLIST
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Configuration Change Checklist</h2>
+
+                <div style="background: #f8f9fa; border-radius: 8px; padding: 20px; margin-top: 12px;">
+                    <p>
+                        Use this checklist when making changes to OPC UA Server configuration:
+                    </p>
+
+                    <table class="config-table" style="margin: 0;">
+                        <thead>
+                            <tr>
+                                <th style="width: 30%;">Step</th>
+                                <th style="width: 50%;">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Step 1</strong></td>
+                                <td>Update OPC UA configuration (Application URI, Security, etc.)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Step 2</strong></td>
+                                <td>Save configuration in OPCUA Server page</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Step 3</strong></td>
+                                <td>Navigate to Certificate Management</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Step 4</strong></td>
+                                <td>Select <strong>OPCUA Server</strong> and click <strong>Generate</strong></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Step 5</strong></td>
+                                <td>Download new <code>server_cert.der</code></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Step 6</strong></td>
+                                <td>Re-install server certificate on all clients</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Step 7</strong></td>
+                                <td>Verify secure connection with clients</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <div class="info-box" style="margin-top: 12px;">
+                        <h4>All Steps Complete</h4>
+                        <p>OPC UA Server is ready with new configuration and valid certificates.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            TESTING WITH OPC UA TOOLS
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Testing with OPC UA Tools</h2>
+
+                <p>
+                    To verify that your OPC UA Server is correctly configured, you can use the following
+                    freely available OPC UA client tools.
+                </p>
+
+                <h4>Option 1: UaExpert (Recommended)</h4>
+
+                <p>
+                    <strong>UaExpert</strong> is a professional OPC UA client from Unified Automation.
+                    It provides a graphical interface for browsing the address space and reading/writing values.
+                </p>
+
+                <ul>
+                    <li><strong>Download:</strong> <a href="https://www.unified-automation.com/products/development-tools/uaexpert.html" target="_blank">https://www.unified-automation.com/products/development-tools/uaexpert.html</a></li>
+                    <li><strong>Configuration:</strong>
+                        <ul>
+                            <li>Connect → Add Server → Enter URL: <code>opc.tcp://[DEVICE_IP]:4840</code></li>
+                            <li>If using security, install the server certificate in UaExpert's trust store.</li>
+                            <li>Browse to Objects → Channel1..Channel8 to read input states.</li>
+                        </ul>
+                    </li>
+                </ul>
+
+                <h4>Option 2: open62541 Client (Command-Line)</h4>
+
+                <p>
+                    The open62541 library includes a simple command-line client for testing.
+                    Install it on your test machine:
+                </p>
+
+                <div class="code-block">
+                    <span class="comment"># Install open62541 client tools (Ubuntu/Debian)</span><br>
+                    sudo apt-get install open62541-client
+                </div>
+
+                <p>
+                    <strong>Read a channel value:</strong>
+                </p>
+                <div class="code-block">
+                    ua_client -e opc.tcp://192.168.1.100:4840 -n "ns=2;s=Channel1" -r
+                </div>
+
+                <p>
+                    <strong>Browse the address space:</strong>
+                </p>
+                <div class="code-block">
+                    ua_client -e opc.tcp://192.168.1.100:4840 -b
+                </div>
+
+                <p>
+                    <strong>Command options:</strong>
+                </p>
+                <ul>
+                    <li><strong>-e</strong> — Endpoint URL</li>
+                    <li><strong>-n</strong> — Node ID to read</li>
+                    <li><strong>-r</strong> — Read the value</li>
+                    <li><strong>-b</strong> — Browse the address space</li>
+                </ul>
+
+                <h4>Option 3: Prosys OPC UA Client</h4>
+
+                <p>
+                    <strong>Prosys OPC UA Client</strong> is a free OPC UA client tool from Prosys OPC.
+                    It provides a user-friendly interface and supports all security policies.
+                </p>
+
+                <ul>
+                    <li><strong>Download:</strong> <a href="https://www.prosysopc.com/products/opc-ua-client/" target="_blank">https://www.prosysopc.com/products/opc-ua-client/</a></li>
+                    <li><strong>Configuration:</strong>
+                        <ul>
+                            <li>File → Connect → Enter Server URL</li>
+                            <li>Browse the address space to find the device channels.</li>
+                            <li>Right-click on a variable to read its value.</li>
+                        </ul>
+                    </li>
+                </ul>
+
+                <div class="info-box">
+                    <h4>Verification Checklist</h4>
+                    <p>After connecting with an OPC UA client, confirm the following:</p>
+                    <ul>
+                        <li><span style="color: #28a745;">✓</span> The OPC UA Server service is <strong>active (running)</strong>.</li>
+                        <li><span style="color: #28a745;">✓</span> The client successfully connects to the endpoint URL.</li>
+                        <li><span style="color: #28a745;">✓</span> The address space contains <strong>Channel1..Channel8</strong> variables.</li>
+                        <li><span style="color: #28a745;">✓</span> Reading a channel returns the correct input state (TRUE/FALSE).</li>
+                        <li><span style="color: #28a745;">✓</span> Values update when inputs change (scan interval).</li>
+                        <li><span style="color: #28a745;">✓</span> Multiple clients can connect simultaneously.</li>
+                    </ul>
+                </div>
+
+                <div class="warn-box">
+                    <h4>Network Requirements</h4>
+                    <ul>
+                        <li>The test machine must be on the <strong>same subnet</strong> as the device.</li>
+                        <li>Ensure the configured port (<strong>4840</strong> by default) is <strong>open</strong> on the firewall.</li>
+                        <li>For secure connections, the client must have the server certificate <strong>installed in its trust store</strong>.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            CLIENT CONNECTION STRING
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Client Connection String</h2>
+
+                <p>
+                    OPC UA clients can connect to the server using the following URL:
+                </p>
+
+                <div class="code-block">
+                    <span class="comment">// Replace SERVER_IP with the actual IP address of this device</span><br>
+                    opc.tcp://<span style="color: #e6db74;">SERVER_IP</span>:<span style="color: #b5cea8;">4840</span>
+                </div>
+
+                <p>
+                    <strong>Example Client Configurations:</strong>
+                </p>
+                <ul>
+                    <li><strong>UaExpert:</strong> Connect → Add Server → Enter URL → Connect</li>
+                    <li><strong>Prosys OPC UA Client:</strong> Server URL → Connect</li>
+                    <li><strong>Custom Client:</strong> Use open62541 or any OPC UA SDK</li>
+                </ul>
+
+                <div class="info-box">
+                    <h4>Multiple Clients</h4>
+                    <p>
+                        The server supports <strong>multiple concurrent client connections</strong>.
+                        Each client can connect with the same endpoint URL, and sessions are managed independently.
+                    </p>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            CHECKING SERVER STATUS
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Checking Server Status</h2>
+
+                <p>
+                    You can check the current status of the OPC UA Server service using the
+                    <strong>Linux Console</strong> page in the web interface:
+                </p>
+
+                <ol class="step-list">
+                    <li>Log in to the web interface as an administrator.</li>
+                    <li>Navigate to the <strong>Linux Console</strong> page.</li>
+                    <li>In the console terminal, run the following command to check the server status:</li>
+                </ol>
+
+                <div class="code-block">
+                    systemctl status rlh-opcua-server
+                </div>
+
+                <p>
+                    This command will display:
+                </p>
+                <ul>
+                    <li><strong>Active status</strong> — Shows whether the service is <code>active (running)</code>, <code>inactive (dead)</code>, or <code>failed</code>.</li>
+                    <li><strong>Process ID (PID)</strong> — The process ID of the running server.</li>
+                    <li><strong>Memory usage</strong> — Current memory consumption of the server.</li>
+                    <li><strong>Recent logs</strong> — The last few log entries, which can help identify errors.</li>
+                    <li><strong>Active client connections</strong> — Number of currently connected clients (visible in logs).</li>
+                </ul>
+
+                <p>
+                    <strong>Example output when the server is running:</strong>
+                </p>
+                <div class="code-block">
+                    ● rlh-opcua-server.service - RLH OPC UA Server Service<br>
+                       Loaded: loaded (/etc/systemd/system/rlh-opcua-server.service; enabled; vendor preset: enabled)<br>
+                       Active: <span style="color: #28a745;">active (running)</span> since Mon 2026-07-20 10:15:22 UTC; 2h ago<br>
+                     Main PID: 1234 (opcua_server)<br>
+                       Memory: 12.5M<br>
+                       CGroup: /system.slice/rlh-opcua-server.service<br>
+                               └─1234 /usr/local/bin/opcua_server
+                </div>
+
+                <p>
+                    <strong>Example output when the server is stopped:</strong>
+                </p>
+                <div class="code-block">
+                    ● rlh-opcua-server.service - RLH OPC UA Server Service<br>
+                       Loaded: loaded (/etc/systemd/system/rlh-opcua-server.service; enabled; vendor preset: enabled)<br>
+                       Active: <span style="color: #dc3545;">inactive (dead)</span> since Mon 2026-07-20 12:30:45 UTC; 5s ago
+                </div>
+
+                <div class="warn-box">
+                    <h4>Command Not Found?</h4>
+                    <p>
+                        If you see <code>command not found</code>, you may need to use the full path:
+                    </p>
+                    <div class="code-block" style="margin: 0;">
+                        /usr/bin/systemctl status rlh-opcua-server
+                    </div>
+                </div>
+
+                <p>
+                    <strong>Other useful commands for managing the server:</strong>
+                </p>
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 40%;">Command</th><th style="width: 60%;">Description</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><code>systemctl start rlh-opcua-server</code></td>
+                            <td>Start the OPC UA Server service</td>
+                        </tr>
+                        <tr>
+                            <td><code>systemctl stop rlh-opcua-server</code></td>
+                            <td>Stop the OPC UA Server service</td>
+                        </tr>
+                        <tr>
+                            <td><code>systemctl restart rlh-opcua-server</code></td>
+                            <td>Restart the OPC UA Server service</td>
+                        </tr>
+                        <tr>
+                            <td><code>systemctl enable rlh-opcua-server</code></td>
+                            <td>Enable the server to start automatically on boot</td>
+                        </tr>
+                        <tr>
+                            <td><code>systemctl disable rlh-opcua-server</code></td>
+                            <td>Disable automatic startup on boot</td>
+                        </tr>
+                        <tr>
+                            <td><code>journalctl -u rlh-opcua-server -n 50 --no-pager</code></td>
+                            <td>View the last 50 log entries for the server</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <hr class="section-divider">
+
+            <!-- ============================================================
+            TROUBLESHOOTING
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Troubleshooting</h2>
+
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 30%;">Issue</th><th style="width: 35%;">Possible Cause</th><th style="width: 35%;">Solution</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Server not starting</td>
+                            <td>Server disabled</td>
+                            <td>Enable OPC UA Server in web interface.</td>
+                        </tr>
+                        <tr>
+                            <td>Server not starting</td>
+                            <td>Port in use</td>
+                            <td>Change the port in Server Endpoint.</td>
+                        </tr>
+                        <tr>
+                            <td>Client cannot connect (No security)</td>
+                            <td>Wrong endpoint URL</td>
+                            <td>Verify the endpoint URL matches the device IP and port.</td>
+                        </tr>
+                        <tr>
+                            <td>Security policy fails</td>
+                            <td>Missing server certificates</td>
+                            <td>Generate or upload server certificates via Certificate Management.</td>
+                        </tr>
+                        <tr>
+                            <td>Client rejected by server</td>
+                            <td>Client certificate not in trustlist</td>
+                            <td>Upload client's DER certificate to the server's trustlist.</td>
+                        </tr>
+                        <tr>
+                            <td>Server rejected by client</td>
+                            <td>Server certificate not in client trust store</td>
+                            <td>Download server_cert.der and install in client's trust store.</td>
+                        </tr>
+                        <tr>
+                            <td>Security policy fails</td>
+                            <td>Application URI mismatch</td>
+                            <td>Ensure Application URI matches certificate and regenerate certificates if changed.</td>
+                        </tr>
+                        <tr>
+                            <td>Authentication fails</td>
+                            <td>Wrong username/password</td>
+                            <td>Verify credentials in server configuration.</td>
+                        </tr>
+                        <tr>
+                            <td>Stale clients remain connected</td>
+                            <td>Client disconnected abruptly</td>
+                            <td>Health check thread will automatically clean up after session timeout.</td>
+                        </tr>
+                        <tr>
+                            <td>UaExpert cannot find server</td>
+                            <td>Multicast discovery not working</td>
+                            <td>Manually enter the endpoint URL: <code>opc.tcp://[IP]:4840</code></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h4>Verification Steps</h4>
+                <ol class="step-list">
+                    <li><strong>Check server status:</strong>
+                        <ul>
+                            <li>Log in to the web interface.</li>
+                            <li>Navigate to <strong>OPCUA Server</strong> page.</li>
+                            <li>Verify <strong>"Enable OPC UA Server"</strong> is checked.</li>
+                        </ul>
+                    </li>
+                    <li><strong>Check certificates:</strong>
+                        <ul>
+                            <li>Navigate to <strong>Certificate Management</strong>.</li>
+                            <li>Verify <strong>OPCUA Server</strong> certificates are present.</li>
+                            <li>Verify client certificate is in trustlist.</li>
+                        </ul>
+                    </li>
+                    <li><strong>Check service status via Linux Console:</strong>
+                        <ul>
+                            <li>Navigate to the <strong>Linux Console</strong> page.</li>
+                            <li>Run <code>systemctl status rlh-opcua-server</code>.</li>
+                            <li>Verify the service is <code>active (running)</code>.</li>
+                        </ul>
+                    </li>
+                    <li><strong>Test with OPC UA client:</strong>
+                        <ul>
+                            <li>Use UaExpert or any OPC UA client tool.</li>
+                            <li>Install server certificate in client trust store.</li>
+                            <li>Connect to the endpoint URL.</li>
+                            <li>Browse to the channel variables using their Node IDs.</li>
+                            <li>Verify values are updated.</li>
+                        </ul>
+                    </li>
+                </ol>
+            </div>
+
+            <!-- ============================================================
+            QUICK REFERENCE
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Quick Reference</h2>
+
+                <div style="background: #f8f9fa; border-radius: 8px; padding: 20px; margin-top: 12px;">
+                    <h4 style="font-size: 1rem; color: #1a2a3a; margin-bottom: 8px;">Navigation</h4>
+                    <ul>
+                        <li><strong>Path:</strong> <code>Configuration</code> → <code>Mapping Protocols</code> → <code>OPCUA Server</code></li>
+                    </ul>
+
+                    <h4 style="font-size: 1rem; color: #1a2a3a; margin-bottom: 8px;">Server Settings</h4>
+                    <table class="ref-table">
+                        <tbody>
+                            <tr><td><strong>Enable</strong></td><td>Check to start the server</td></tr>
+                            <tr><td><strong>Endpoint</strong></td><td><code>opc.tcp://[IP]:[port]</code></td></tr>
+                            <tr><td><strong>Application URI</strong></td><td>Must match certificate</td></tr>
+                            <tr><td><strong>Scan Interval</strong></td><td>1000 ms (recommended)</td></tr>
+                            <tr><td><strong>Session Timeout</strong></td><td>10000 ms</td></tr>
+                            <tr><td><strong>Max Clients</strong></td><td>10 concurrent connections</td></tr>
+                        </tbody>
+                    </table>
+
+                    <h4 style="font-size: 1rem; color: #1a2a3a; margin-bottom: 8px;">Node ID Reference</h4>
+                    <table class="ref-table">
+                        <tbody>
+                            <tr><td><strong>Format</strong></td><td><code>ns=[namespace];s=[identifier]</code></td></tr>
+                            <tr><td><strong>Namespace Index</strong></td><td><code>ns=2</code> (custom device namespace)</td></tr>
+                            <tr><td><strong>Identifier Type</strong></td><td><code>s=</code> (string) or <code>i=</code> (numeric)</td></tr>
+                            <tr><td><strong>Example</strong></td><td><code>ns=2;s=Channel1</code></td></tr>
+                            <tr><td><strong>Standard Namespace</strong></td><td><code>ns=0</code> (OPC UA standard nodes)</td></tr>
+                        </tbody>
+                    </table>
+
+                    <h4 style="font-size: 1rem; color: #1a2a3a; margin-bottom: 8px;">Certificate Exchange Summary</h4>
+                    <table class="ref-table">
+                        <tbody>
+                            <tr><td style="width: 35%;"><strong>Action</strong></td><td><strong>Certificate</strong></td><td><strong>Where</strong></td></tr>
+                            <tr><td>Upload Client Certificate</td><td><code>client_*.der</code></td><td>Server Trustlist</td></tr>
+                            <tr><td>Download Server Certificate</td><td><code>server_cert.der</code></td><td>Client Trust Store</td></tr>
+                            <tr><td>Generate Server Certificate</td><td><code>server_cert.der</code>, <code>server_key.der</code></td><td>Certificate Management</td></tr>
+                        </tbody>
+                    </table>
+
+                    <h4 style="font-size: 1rem; color: #1a2a3a; margin-bottom: 8px;">Security &amp; Authentication</h4>
+                    <table class="ref-table">
+                        <tbody>
+                            <tr><td><strong>Policy</strong></td><td>None, Basic256Sha256, etc.</td></tr>
+                            <tr><td><strong>Mode</strong></td><td>None, Sign, SignAndEncrypt</td></tr>
+                            <tr><td><strong>Auth Type</strong></td><td>Anonymous or Username/Password</td></tr>
+                            <tr><td><strong>Certificates</strong></td><td><code>server_cert.der</code>, <code>server_key.der</code></td></tr>
+                            <tr><td><strong>Trustlist</strong></td><td><code>client_*.der</code></td></tr>
+                        </tbody>
+                    </table>
+
+                    <h4 style="font-size: 1rem; color: #1a2a3a; margin-top: 16px; margin-bottom: 8px;">Testing with UaExpert</h4>
+                    <div class="code-block" style="margin: 0;">
+                        <span class="comment"># Endpoint URL</span><br>
+                        opc.tcp://192.168.1.100:4840<br><br>
+                        <span class="comment"># Node IDs to read</span><br>
+                        ns=2;s=Channel1  <span class="comment">// Input 1</span><br>
+                        ns=2;s=Channel2  <span class="comment">// Input 2</span><br>
+                        ns=2;s=Channel3  <span class="comment">// Input 3</span><br>
+                        ns=2;s=Channel8  <span class="comment">// Input 8</span>
+                    </div>
+
+                    <h4 style="font-size: 1rem; color: #1a2a3a; margin-top: 16px; margin-bottom: 8px;">Service Status Commands</h4>
+                    <table class="ref-table">
+                        <tbody>
+                            <tr><td style="width: 40%;"><code>systemctl status rlh-opcua-server</code></td><td>Check service status</td></tr>
+                            <tr><td><code>systemctl start rlh-opcua-server</code></td><td>Start service</td></tr>
+                            <tr><td><code>systemctl stop rlh-opcua-server</code></td><td>Stop service</td></tr>
+                            <tr><td><code>systemctl restart rlh-opcua-server</code></td><td>Restart service</td></tr>
+                        </tbody>
+                    </table>
+
+                    <h4 style="font-size: 1rem; color: #1a2a3a; margin-top: 16px; margin-bottom: 8px;">Configuration Change Checklist</h4>
+                    <ol style="font-size: 0.85rem; color: #2c3a4a; margin: 0; padding-left: 20px;">
+                        <li><strong>Update OPC UA config</strong> → Application URI, Security</li>
+                        <li><strong>Save configuration</strong> → Click Save button</li>
+                        <li><strong>Regenerate certificates</strong> → Certificate Management → OPCUA Server → Generate</li>
+                        <li><strong>Download new certificate</strong> → <code>server_cert.der</code></li>
+                        <li><strong>Re-install on clients</strong> → Install in client trust store</li>
+                        <li><strong>Verify</strong> → Test secure connection</li>
+                    </ol>
+                    <p style="font-size: 0.85rem; color: #6c757d; margin-top: 8px;">
+                        <strong>Note:</strong> Certificate regeneration is required when Application URI changes.
+                    </p>
+
+                    <h4 style="font-size: 1rem; color: #1a2a3a; margin-top: 16px; margin-bottom: 8px;">Protocol Selection Summary</h4>
+                    <table class="config-table" style="margin: 0;">
+                        <thead>
+                            <tr>
+                                <th style="width: 25%;">Criteria</th>
+                                <th style="width: 25%;">MQTT</th>
+                                <th style="width: 25%;">DDS</th>
+                                <th style="width: 25%;">OPC UA</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Architecture</strong></td>
+                                <td>Broker-based</td>
+                                <td>Brokerless</td>
+                                <td><strong>Client-Server</strong></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Complexity</strong></td>
+                                <td><strong>Simple</strong></td>
+                                <td>Complex</td>
+                                <td>Moderate</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Security</strong></td>
+                                <td>TLS</td>
+                                <td>Built-in</td>
+                                <td><strong>Certificates + Encryption</strong></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Best For</strong></td>
+                                <td>IoT, Cloud</td>
+                                <td>Industrial Control</td>
+                                <td><strong>SCADA, Automation</strong></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            RELATED TOPICS
+            ============================================================ -->
+            <div class="quick-nav">
+                <h4>Related Topics</h4>
+                <a href="manual.php?page=mqtt-broker.html">MQTT Broker</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=mqtt.html">MQTT Publisher</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=dds.html">DDS</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=opcua.html">OPC UA Client</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=certificate.html">Certificate Management</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=protocol-status.html">Protocol Status</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=connection-alarm.html">Connection Alarm</a>
+            </div>
+
+        </section>
+
+    </div>
+
+</body>
+</html>

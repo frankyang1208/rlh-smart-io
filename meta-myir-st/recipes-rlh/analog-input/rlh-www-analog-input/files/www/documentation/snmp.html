@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SNMP Configuration — Smart Input Series</title>
+
+    <!-- Main Styles -->
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+    <!-- ============================================================
+    MAIN CONTENT (No header/sidebar/footer - loaded via PHP)
+    ============================================================ -->
+    <div class="doc-content-wrapper">
+
+        <!-- ============================================================
+        SNMP CONFIGURATION
+        ============================================================ -->
+        <section class="chapter" id="chapter-snmp">
+            <div class="chapter-header">
+                <span class="chapter-number-badge">Chapter 9</span>
+                <h2>SNMP Configuration</h2>
+            </div>
+
+            <p style="font-size: 1.05rem; color: #495057; margin-bottom: 24px; line-height: 1.8;">
+                The <strong>SNMP</strong> (Simple Network Management Protocol) feature allows the Smart Input device
+                to be monitored and managed by network management systems (NMS). The device supports
+                <strong>SNMPv1/v2c</strong> for legacy compatibility and <strong>SNMPv3</strong> for secure,
+                authenticated monitoring with encryption.
+            </p>
+
+            <!-- ============================================================
+            OVERVIEW
+            ============================================================ -->
+            <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
+                <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 12px;">
+                    <i class="fas fa-info-circle" style="color: #5a6c7d;"></i> Overview
+                </h4>
+                <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 0;">
+                    The Smart Input device implements a full SNMP agent. It provides comprehensive monitoring of input
+                    states, configuration settings, and system information. The device also supports SNMP traps to send
+                    alerts on state changes and alarm conditions.
+                </p>
+            </div>
+
+            <!-- ============================================================
+            DEFAULT VIEW AND USER (NEW SECTION)
+            ============================================================ -->
+            <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px; border-left: 4px solid #28a745;">
+                <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 12px;">
+                    <i class="fas fa-check-circle" style="color: #28a745;"></i> Default View and User
+                </h4>
+                <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 12px;">
+                    The device comes pre‑configured with a <strong>default view</strong> and a <strong>default SNMPv3 user</strong> 
+                    that allow full access to the entire MIB tree</strong>. These defaults let you start monitoring 
+                    immediately without any initial configuration.
+                </p>
+
+                <h5 style="font-weight: 600; margin: 16px 0 8px 0; color: #1a1a2e;">Default View</h5>
+                <table class="config-table" style="margin-bottom: 12px;">
+                    <thead>
+                        <tr><th style="width: 25%;">View Name</th><th style="width: 25%;">Type</th><th style="width: 50%;">OID Subtree</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><code>rlh-input</code></td><td><span style="color: #28a745;">Included</span></td><td><code>.1.3.6.1.4.1.38714</code></td></tr>
+                    </tbody>
+                </table>
+                <p style="font-size: 0.9rem; color: #495057; margin-bottom: 16px;">
+                    This view includes the entire enterprise OID, granting access to all RLH‑specific objects.
+                </p>
+
+                <h5 style="font-weight: 600; margin: 16px 0 8px 0; color: #1a1a2e;">Default User</h5>
+                <table class="config-table" style="margin-bottom: 12px;">
+                    <thead>
+                        <tr><th style="width: 15%;">Username</th><th style="width: 25%;">Security Level</th><th style="width: 20%;">ACL</th><th style="width: 40%;">Assigned Views</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><code>rlh</code></td><td><code>noAuthNoPriv</code></td><td>Read</td><td><code>rlh-input</code></td></tr>
+                    </tbody>
+                </table>
+                <p style="font-size: 0.9rem; color: #495057; margin-bottom: 0;">
+                    <strong>Important:</strong> This user uses no authentication or encryption. For production environments, 
+                    it is <strong>strongly recommended</strong> to create new users with higher security levels and remove 
+                    or disable this default user.
+                </p>
+            </div>
+
+            <!-- ============================================================
+            ACCESSING THE PAGES
+            ============================================================ -->
+            <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
+                <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 12px;">
+                    <i class="fas fa-sign-in-alt" style="color: #5a6c7d;"></i> Accessing the Configuration Pages
+                </h4>
+                <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 8px;">
+                    Log in to the web administration panel using your administrator credentials. From the side
+                    navigation menu, you will find the following SNMP‑related pages:
+                </p>
+                <table class="config-table" style="margin-bottom: 0;">
+                    <thead>
+                        <tr>
+                            <th style="width: 30%;">Menu Item</th>
+                            <th style="width: 70%;">Purpose</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><strong>SNMP</strong></td><td>Main service settings (port, enable/disable versions).</td></tr>
+                        <tr><td><strong>SNMP Port</strong></td><td>Quick port and version toggles.</td></tr>
+                        <tr><td><strong>SNMPv1/v2c Config</strong></td><td>Community strings and view assignment for legacy versions.</td></tr>
+                        <tr><td><strong>SNMPv3 View Config</strong></td><td>Define MIB views (which OIDs are accessible) for all SNMP versions.</td></tr>
+                        <tr><td><strong>SNMPv3 User Config</strong></td><td>Create SNMPv3 users and assign the views defined earlier.</td></tr>
+                        <tr><td><strong>SNMP Traps</strong></td><td>Trap sender settings (v2c and v3).</td></tr>
+                    </tbody>
+                </table>
+                <div class="note-box" style="margin-top: 12px;">
+                    <h4><i class="fas fa-info-circle"></i> Note</h4>
+                    <p>The Smart Input device does not include a Trap Receiver feature. It can only <strong>send</strong> traps to external trap receivers.</p>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            RECOMMENDED WORKFLOW
+            ============================================================ -->
+            <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
+                <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 12px;">
+                    <i class="fas fa-list-ol" style="color: #5a6c7d;"></i> Recommended Workflow
+                </h4>
+                <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 0;">
+                    Always follow this order when configuring SNMP:
+                </p>
+                <ol class="step-list" style="margin-bottom: 0;">
+                    <li><strong>Define Views</strong> – decide which parts of the MIB each type of user/community should see.</li>
+                    <li><strong>Configure Communities (v1/v2c)</strong> – assign views to community strings.</li>
+                    <li><strong>Create Users (v3)</strong> – add usernames, security levels, passwords, and <strong>assign the views</strong> you just created.</li>
+                    <li><strong>Enable SNMP</strong> – on the main <em>SNMP</em> page, enable the desired versions.</li>
+                </ol>
+            </div>
+
+            <!-- ============================================================
+            MIB OVERVIEW
+            ============================================================ -->
+            <div class="sub-section">
+                <h2>MIB Overview – RLH-INPUT</h2>
+
+                <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 12px;">
+                    The <strong>RLH-INPUT MIB</strong> (Management Information Base) defines all SNMP objects available
+                    on this device. The MIB is structured hierarchically under the enterprise OID
+                    <code>1.3.6.1.4.1.38714</code> (RLH Industries).
+                </p>
+
+                <div class="note-box">
+                    <h4><i class="fas fa-download"></i> Downloading the MIB File</h4>
+                    <p>The MIB file (<code>RLH-INPUT.mib</code>) is available for download <strong>directly from the device's web interface</strong>.</p>
+                    <ul>
+                        <li><strong>Navigation Path:</strong> <em>Certificate Management</em> → <strong>Download</strong>.</li>
+                        <li><strong>Action:</strong> Click on the provided MIB file link to save the file.</li>
+                        <li><strong>Why download it?</strong> Importing this file into your SNMP NMS or MIB Browser translates numeric OIDs into human-readable names.</li>
+                    </ul>
+                    <p style="margin-top: 8px;"><strong>Usage Tip:</strong> Load the file directly via your MIB browser's import function.</p>
+                </div>
+
+                <h4>Root Structure</h4>
+                <div style="background: #1e1e2f; color: #e0e0e0; padding: 16px 20px; border-radius: 8px; overflow-x: auto; font-family: 'Consolas', 'Monaco', monospace; font-size: 0.85rem; margin: 12px 0;">
+                    rlh (1.3.6.1.4.1.38714)<br>
+                    ├── smartCommonConfig (1)        - Common device configuration<br>
+                    │   ├── networkConfig (1)        - Network settings<br>
+                    │   ├── webConfig (2)            - Web server settings<br>
+                    │   ├── smtpConfig (3)           - Email/SMTP settings<br>
+                    │   ├── ntpConfig (4)            - Time/NTP settings<br>
+                    │   ├── snmpConfig (5)           - SNMP configuration<br>
+                    │   ├── dnpv3Config (6)          - DNPv3 protocol settings<br>
+                    │   ├── modbusConfig (7)         - Modbus TCP settings<br>
+                    │   ├── mqttConfig (8)           - MQTT settings<br>
+                    │   └── sysConfig (9)            - System operations<br>
+                    └── smartInput (3)               - Smart Input device<br>
+                        ├── deviceName (1)           - Device name (read-only)<br>
+                        ├── deviceVersion (2)        - Device version (read-only)<br>
+                        ├── inputState (3)           - Input status (1-8)<br>
+                        ├── inputConfig (4)          - Input channel configuration<br>
+                        ├── inputLinkConfig (5)      - Link pairing configuration<br>
+                        └── notification (6)         - Trap notifications
+                </div>
+
+                <h4>Key OIDs for SNMP Configuration</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 50%;">OID</th><th style="width: 50%;">Object</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><code>.1.3.6.1.4.1.38714.1.5.1.1</code></td><td>snmpPortData</td></tr>
+                        <tr><td><code>.1.3.6.1.4.1.38714.1.5.1.2</code></td><td>snmpv2Enable</td></tr>
+                        <tr><td><code>.1.3.6.1.4.1.38714.1.5.1.3</code></td><td>snmpv3Enable</td></tr>
+                        <tr><td><code>.1.3.6.1.4.1.38714.1.5.2.1</code></td><td>readCommunity</td></tr>
+                        <tr><td><code>.1.3.6.1.4.1.38714.1.5.2.2</code></td><td>writeCommunity</td></tr>
+                        <tr><td><code>.1.3.6.1.4.1.38714.3.3.1</code></td><td>input1status</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ============================================================
+            MAIN SNMP CONFIGURATION
+            ============================================================ -->
+            <div class="sub-section">
+                <h2>Main SNMP Configuration</h2>
+
+                <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 12px;">
+                    This page turns the SNMP service on/off and sets basic parameters.
+                </p>
+
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 25%;">Field</th><th style="width: 45%;">Description</th><th style="width: 30%;">MIB Object</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><strong>SNMP Port</strong></td><td>UDP port for the agent (default 161).</td><td>snmpPortData</td></tr>
+                        <tr><td><strong>Enable SNMPv1/v2c</strong></td><td>Toggle legacy support.</td><td>snmpv2Enable</td></tr>
+                        <tr><td><strong>Enable SNMPv3</strong></td><td>Activate SNMPv3 (after creating users and views).</td><td>snmpv3Enable</td></tr>
+                    </tbody>
+                </table>
+
+                <div class="note-box warning">
+                    <h4><i class="fas fa-exclamation-triangle"></i> Important</h4>
+                    <p>If you enable SNMPv3 but have not created any users, the agent will not accept SNMPv3 requests. Always configure users first.</p>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            SNMP PORT CONFIGURATION
+            ============================================================ -->
+            <div class="sub-section">
+                <h2>SNMP Port Configuration</h2>
+
+                <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 12px;">
+                    A quick page to change the listening port and enable/disable versions without touching advanced parameters.
+                </p>
+                <ul class="step-list">
+                    <li><strong>SNMP Port</strong> – set the port.</li>
+                    <li><strong>Enable SNMPv1/v2c</strong> – on/off.</li>
+                    <li><strong>Enable SNMPv3</strong> – on/off.</li>
+                </ul>
+                <p style="font-size: 0.92rem; color: #495057;">Click <strong>Save</strong> to apply.</p>
+            </div>
+
+            <!-- ============================================================
+            SNMPv3 VIEW CONFIGURATION
+            ============================================================ -->
+            <div class="sub-section">
+                <h2>View Configuration</h2>
+
+                <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 12px;">
+                    <strong>Views define which OID subtrees are visible, You can create up to 5 views.</strong> This applies to all SNMP versions —
+                    views are shared resources used by both SNMPv1/v2c communities and SNMPv3 users.
+                </p>
+
+                <h4>Adding a New View</h4>
+                <ol class="step-list">
+                    <li>Enter a <strong>View Name</strong> (e.g., <code>systemView</code>, <code>inputView</code>).</li>
+                    <li>Choose the <strong>View Type</strong>:
+                        <ul><li><strong>Included</strong> – the OID subtree is accessible.</li>
+                            <li><strong>Excluded</strong> – the OID subtree is blocked.</li></ul>
+                    </li>
+                    <li>Enter the <strong>OID Subtree</strong> (e.g., <code>.1.3.6.1.2.1.1</code> for system info).</li>
+                    <li>Click <strong>Add</strong>.</li>
+                </ol>
+
+                <h4>Example Views for RLH Smart Input</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 25%;">View Name</th><th style="width: 20%;">Type</th><th style="width: 30%;">OID</th><th style="width: 25%;">Purpose</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><code>system</code></td><td>Included</td><td><code>.1.3.6.1.2.1.1</code></td><td>Read system information.</td></tr>
+                        <tr><td><code>rlhDevice</code></td><td>Included</td><td><code>.1.3.6.1.4.1.38714</code></td><td>Access all RLH device objects.</td></tr>
+                        <tr><td><code>inputStatus</code></td><td>Included</td><td><code>.1.3.6.1.4.1.38714.3.3</code></td><td>Access input status values.</td></tr>
+                        <tr><td><code>inputConfig</code></td><td>Included</td><td><code>.1.3.6.1.4.1.38714.3.4</code></td><td>Access input configuration.</td></tr>
+                        <tr><td><code>snmpConfig</code></td><td>Included</td><td><code>.1.3.6.1.4.1.38714.1.5</code></td><td>Allow SNMP configuration management.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ============================================================
+            SNMPv1/v2c CONFIGURATION
+            ============================================================ -->
+            <div class="sub-section">
+                <h2>SNMPv1/v2c Configuration</h2>
+
+                <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 12px;">
+                    For legacy versions, you set community strings and assign views to restrict access.
+                </p>
+
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 25%;">Field</th><th style="width: 45%;">Description</th><th style="width: 30%;">MIB Object</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><strong>Read Community</strong></td><td>The read‑only string.</td><td>readCommunity</td></tr>
+                        <tr><td><strong>Write Community</strong></td><td>The read‑write string.</td><td>writeCommunity</td></tr>
+                        <tr><td><strong>Selected Views</strong></td><td>Shows which views are already linked (read‑only).</td><td>–</td></tr>
+                        <tr><td><strong>Views</strong></td><td>Tick the views this community may access.</td><td>–</td></tr>
+                    </tbody>
+                </table>
+
+                <div class="note-box">
+                    <h4><i class="fas fa-info-circle"></i> Note</h4>
+                    <p>Views are a shared resource; you can use the same views for SNMPv1/v2c communities and SNMPv3 users.</p>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            SNMPv3 USER CONFIGURATION
+            ============================================================ -->
+            <div class="sub-section">
+                <h2>SNMPv3 User Configuration</h2>
+
+                <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 12px;">
+                    After defining views and configuring communities, you can create SNMPv3 users and assign views to them.
+                </p>
+
+                <h4>Adding a New SNMPv3 User (Limits: Maximum 10 users)</h4>
+                <ol class="step-list">
+                    <li><strong>USM User</strong> – enter a unique username (max 49 characters).</li>
+                    <li><strong>User ACL</strong> – choose <em>Read</em> or <em>Read &amp; Write</em>.</li>
+                    <li><strong>Security Level</strong> – select one:
+                        <ul>
+                            <li><code>noAuthNoPriv</code> – no security (not recommended).</li>
+                            <li><code>authNoPriv</code> – authentication only.</li>
+                            <li><code>authPriv</code> – authentication + encryption (recommended).</li>
+                        </ul>
+                    </li>
+                    <li>If authentication is required, select <strong>Auth Algorithm</strong> (MD5 or SHA) and enter an <strong>Auth Password</strong> (min 8 characters).</li>
+                    <li>If privacy is required, select <strong>Privacy Algorithm</strong> (DES or AES) and enter a <strong>Privacy Password</strong> (min 8 characters).</li>
+                    <li><strong>Views</strong> – tick the views this user is allowed to access.</li>
+                    <li>Click <strong>Add</strong>.</li>
+                </ol>
+
+                <h4>Example User Setup for RLH Smart Input</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 20%;">Username</th><th style="width: 20%;">Security Level</th><th style="width: 15%;">Auth</th><th style="width: 15%;">Privacy</th><th style="width: 20%;">Assigned Views</th><th style="width: 10%;">ACL</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><code>monitor</code></td>
+                            <td>authPriv</td>
+                            <td>SHA</td>
+                            <td>AES</td>
+                            <td><code>system</code>, <code>inputStatus</code></td>
+                            <td>Read</td>
+                        </tr>
+                        <tr>
+                            <td><code>admin</code></td>
+                            <td>authPriv</td>
+                            <td>SHA</td>
+                            <td>AES</td>
+                            <td><code>rlhDevice</code>, <code>snmpConfig</code>, <code>inputConfig</code></td>
+                            <td>Read &amp; Write</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ============================================================
+            SNMP TRAP NOTIFICATION
+            ============================================================ -->
+            <div class="sub-section">
+                <h2>SNMP Trap Notification</h2>
+
+                <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 12px;">
+                    This page configures the device to send traps (alerts) to external trap receivers.
+                </p>
+
+                <div class="note-box warning">
+                    <h4><i class="fas fa-exclamation-triangle"></i> Trap Frequency</h4>
+                    <p>When trap notifications are enabled, the device sends trap messages <strong>every second</strong> 
+                    while the condition is active. This provides continuous alerting for critical conditions.</p>
+                </div>
+
+                <h4>SNMPv2c Traps</h4>
+                <ul class="step-list">
+                    <li>Check <strong>Enable SNMPv2c Trap</strong>.</li>
+                    <li>For each receiver (up to 2), provide:
+                        <ul>
+                            <li><strong>Host Server Address</strong> – IP/hostname.</li>
+                            <li><strong>Port</strong> – usually 162.</li>
+                            <li><strong>Community</strong> – the community string.</li>
+                        </ul>
+                    </li>
+                    <li>Once enabled, traps will be sent <strong>every second</strong> while the condition persists.</li>
+                </ul>
+
+                <h4>SNMPv3 Traps</h4>
+                <ul class="step-list">
+                    <li>Check <strong>Enable SNMPv3 Trap</strong>.</li>
+                    <li>Provide the <strong>Host Server Address</strong> and <strong>Port</strong>.</li>
+                    <li>Enter the <strong>USM User</strong> – must match a user on the receiver side.</li>
+                    <li>Select the <strong>Security Level</strong> and fill in the corresponding credentials.</li>
+                    <li><strong>Engine ID</strong> – optional.</li>
+                    <li>Once enabled, traps will be sent <strong>every second</strong> while the condition persists.</li>
+                </ul>
+
+                <div class="note-box">
+                    <h4><i class="fas fa-info-circle"></i> Trap Behavior Details</h4>
+                    <ul>
+                        <li><strong>When enabled:</strong> The device sends a trap notification <strong>every second</strong> while the condition is active.</li>
+                        <li><strong>When condition clears:</strong> A clear trap is sent to indicate the condition has returned to normal.</li>
+                        <li><strong>Use case:</strong> This is useful for continuous monitoring of critical alarms where immediate notification is required.</li>
+                        <li><strong>Network impact:</strong> Consider network bandwidth when enabling traps for multiple conditions.</li>
+                    </ul>
+                </div>
+
+                <div class="note-box warning">
+                    <h4><i class="fas fa-exclamation-triangle"></i> Note</h4>
+                    <p>The Smart Input device does not include a Trap Receiver. It can only <strong>send</strong> traps to external receivers.</p>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            AUTOMATIC CONFIGURATION
+            ============================================================ -->
+            <div class="sub-section">
+                <h2>Automatic Configuration Management</h2>
+
+                <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 12px;">
+                    After you save any SNMP settings through the web interface, the system automatically performs the following background tasks:
+                </p>
+
+                <ol class="step-list">
+                    <li><strong>Configuration Files Are Generated</strong> – SNMP agent configuration is updated.</li>
+                    <li><strong>SNMP Services Are Restarted</strong> – the SNMP agent and any sub‑agents are restarted.</li>
+                    <li><strong>SNMPv3 Users Are Created</strong> – each SNMPv3 user is created with the correct authentication and privacy settings.</li>
+                    <li><strong>Service Disabling</strong> – if both SNMPv2 and SNMPv3 are disabled, the system stops all SNMP services.</li>
+                </ol>
+            </div>
+
+            <!-- ============================================================
+            BEST PRACTICES
+            ============================================================ -->
+            <div class="sub-section">
+                <h2>Best Practices</h2>
+
+                <ul class="step-list">
+                    <li><strong>Always define views before configuring communities or users</strong> – otherwise you cannot assign any MIB access.</li>
+                    <li><strong>Use <code>authPriv</code></strong> for production environments to protect data in transit.</li>
+                    <li><strong>Limit each user/community</strong> to the absolute minimum set of views required for their role.</li>
+                    <li><strong>Use unique, strong passwords</strong> for each user.</li>
+                    <li>For trap receivers, make sure your firewall allows outbound traffic on the selected port (usually UDP 162).</li>
+                    <li><strong>Be mindful of trap frequency</strong> – sending traps every second can generate significant network traffic. Enable only for critical conditions.</li>
+                    <li><strong>Use the MIB</strong> to understand what objects are available for monitoring and configuration.</li>
+                    <li><strong>Import the MIB file</strong> into your SNMP management system to access meaningful object names instead of numeric OIDs.</li>
+                </ul>
+            </div>
+
+            <!-- ============================================================
+            TROUBLESHOOTING
+            ============================================================ -->
+            <div class="sub-section">
+                <h2> Troubleshooting</h2>
+
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 30%;">Issue</th><th style="width: 35%;">Likely Cause</th><th style="width: 35%;">Fix</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>SNMPv3 user cannot access any OID</td>
+                            <td>No views assigned to the user</td>
+                            <td>Edit the user and check at least one view.</td>
+                        </tr>
+                        <tr>
+                            <td>SNMPv1/v2c community cannot access OIDs</td>
+                            <td>No views assigned to the community</td>
+                            <td>Edit the community and assign views.</td>
+                        </tr>
+                        <tr>
+                            <td>SNMPv3 authentication fails</td>
+                            <td>Password or algorithm mismatch</td>
+                            <td>Verify the username, password, and algorithm.</td>
+                        </tr>
+                        <tr>
+                            <td>Traps not arriving</td>
+                            <td>Receiver not running or wrong port/community</td>
+                            <td>Check the trap receiver configuration and firewall.</td>
+                        </tr>
+                        <tr>
+                            <td>Too many traps flooding the network</td>
+                            <td>Traps enabled and condition continuously active</td>
+                            <td>Disable trap notifications for non‑critical conditions. Consider the network impact.</td>
+                        </tr>
+                        <tr>
+                            <td>Views not visible in user/community list</td>
+                            <td>Views were deleted after assignment</td>
+                            <td>Re‑create the views and reassign them.</td>
+                        </tr>
+                        <tr>
+                            <td>Agent does not start</td>
+                            <td>SNMPv3 enabled but no users created</td>
+                            <td>Create at least one SNMPv3 user before enabling.</td>
+                        </tr>
+                        <tr>
+                            <td>MIB objects not accessible</td>
+                            <td>View doesn't include the OID</td>
+                            <td>Add the OID to the view.</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h4>Testing SNMP Access</h4>
+                <div style="background: #1e1e2f; color: #e0e0e0; padding: 16px 20px; border-radius: 8px; overflow-x: auto; font-family: 'Consolas', 'Monaco', monospace; font-size: 0.85rem; margin: 12px 0;">
+                    <span style="color: #75715e;"># Test SNMPv2c access</span><br>
+                    snmpget -v 2c -c &lt;community&gt; &lt;device_ip&gt; .1.3.6.1.4.1.38714.3.1<br><br>
+                    <span style="color: #75715e;"># Test SNMPv3 access (authPriv)</span><br>
+                    snmpget -v 3 -u &lt;username&gt; -l authPriv -a SHA -A &lt;authpass&gt; -x AES -X &lt;privpass&gt; &lt;device_ip&gt; .1.3.6.1.4.1.38714.3.1<br><br>
+                    <span style="color: #75715e;"># Walk the entire RLH MIB</span><br>
+                    snmpwalk -v 3 -u &lt;username&gt; -l authPriv -a SHA -A &lt;authpass&gt; -x AES -X &lt;privpass&gt; &lt;device_ip&gt; .1.3.6.1.4.1.38714
+                </div>
+
+                <h4>Viewing Logs</h4>
+                <ul class="step-list">
+                    <li>SNMP agent logs – check system logs for SNMP-related messages</li>
+                    <li>Web interface logs – check application logs for errors</li>
+                </ul>
+            </div>
+
+            <!-- ============================================================
+            NEXT STEPS
+            ============================================================ -->
+            <div class="quick-nav">
+                <h4>Related Topics</h4>
+                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                <a href="manual.php?page=getting-started.html">Getting Started</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=overview.html">Overview</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=configuration.html">Input Configuration</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=mqtt-broker.html">MQTT Broker</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=modbus.html">Modbus TCP</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=dnp.html">DNPv3 TCP</a>
+            </div>
+        </section>
+
+    </div>
+
+</body>
+</html>

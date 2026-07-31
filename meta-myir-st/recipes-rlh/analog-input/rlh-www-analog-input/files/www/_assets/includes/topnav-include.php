@@ -18,6 +18,13 @@
     <!-- Right-side navbar content -->
     <div class="navbar-collapse collapse justify-content-end">
       <ul class="navbar-nav d-flex align-items-center">
+        <!-- Help / User Manual Link -->
+        <li class="nav-item">
+          <a href="manual.php" class="nav-link" title="User Manual">
+            <i class="fa fa-fw fa-question-circle"></i>
+            <span class="d-none d-md-inline">Help</span>
+          </a>
+        </li>
         <li class="nav-item text-white px-3">
           <?php
             if (isset($_SESSION['device_type']) && $_SESSION['device_type'] == 0) {

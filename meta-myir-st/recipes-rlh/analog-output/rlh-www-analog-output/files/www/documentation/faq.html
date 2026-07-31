@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FAQ — RLH Smart 8 Relay Output Series</title>
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Main Styles -->
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+    <!-- ============================================================
+    MAIN CONTENT (No header/sidebar/footer - loaded via PHP)
+    ============================================================ -->
+    <div class="doc-content-wrapper">
+
+        <!-- ============================================================
+        FAQ
+        ============================================================ -->
+        <section class="chapter" id="chapter-faq">
+            <div class="chapter-header">
+                <span class="chapter-number-badge">Resources</span>
+                <h2>Frequently Asked Questions</h2>
+            </div>
+
+            <p style="font-size: 1.05rem; color: #495057; margin-bottom: 24px; line-height: 1.8;">
+                This page provides answers to the most commonly asked questions about the 
+                <strong>RLH Smart 8 Relay Output Series Web Interface</strong>. This device provides 8 configurable relay output channels with advanced configuration, monitoring, and communication capabilities. 
+                If you don't find the answer you're looking for, please contact our support team.
+            </p>
+
+            <!-- ============================================================
+            GENERAL QUESTIONS
+            ============================================================ -->
+            <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
+                <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 16px;">
+                    <i class="fas fa-question-circle" style="color: #5a6c7d;"></i> General Questions
+                </h4>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        What is the RLH Smart 8 Relay Output Series?
+                    </div>
+                    <div class="faq-answer">
+                        The RLH Smart 8 Relay Output Series is a family of industrial I/O devices that provide 8 configurable relay output channels with advanced configuration, monitoring, and communication capabilities. The web interface allows you to configure, monitor, and manage the device from any modern web browser.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I access the web interface?
+                    </div>
+                    <div class="faq-answer">
+                        Open a web browser and enter the device's IP address:
+                        <ul>
+                            <li><strong>Copper Port (Ethernet):</strong> <code>192.168.1.202</code></li>
+                            <li><strong>Fiber Port:</strong> <code>192.168.2.202</code></li>
+                        </ul>
+                        <p style="margin-top: 6px;">Log in with the default credentials: <strong>Username:</strong> <code>admin</code> | <strong>Password:</strong> <code>admin</code></p>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        What browsers are supported?
+                    </div>
+                    <div class="faq-answer">
+                        The web interface supports all modern browsers including Google Chrome 80+, Mozilla Firefox 75+, Microsoft Edge 80+, and Apple Safari 13+.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        What are the default login credentials?
+                    </div>
+                    <div class="faq-answer">
+                        The default username and password are both <strong><code>admin</code></strong>. For security reasons, we strongly recommend changing the default password after your first login.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I change the admin password?
+                    </div>
+                    <div class="faq-answer">
+                        Navigate to <strong>System → User Management</strong> (or <strong>System → Administration</strong> depending on your firmware). Select the admin user and click <strong>Change Password</strong>. Enter the current password, then your new password, and confirm it. Click <strong>Save</strong> to apply.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        Can I change the hostname of the device?
+                    </div>
+                    <div class="faq-answer">
+                        Yes. Go to <strong>System → Identification</strong> and enter a new hostname in the <strong>Device Name</strong> field. Click <strong>Save</strong> to apply. The new hostname will be used in the network and can be resolved via DNS if configured.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How many users can access the web interface simultaneously?
+                    </div>
+                    <div class="faq-answer">
+                        The device supports multiple concurrent sessions. However, only one admin account exists; you can create additional user accounts with limited permissions (if your firmware supports it) via <strong>System → User Management</strong>.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I reset the device to factory defaults?
+                    </div>
+                    <div class="faq-answer">
+                        <p>There are two ways to reset the device to factory defaults:</p>
+                        <ol>
+                            <li>
+                                <strong>Hardware Reset (Physical Button):</strong>
+                                <ul>
+                                    <li>Locate the <strong>RESET</strong> button on the device.</li>
+                                    <li>Press and hold the <strong>RESET</strong> button for <strong>3 seconds</strong>.</li>
+                                    <li>The device will reboot and restore all factory default settings.</li>
+                                </ul>
+                            </li>
+                            <li>
+                                <strong>Software Reset (Web Interface):</strong>
+                                <ul>
+                                    <li>Navigate to <strong>Tools → Maintenance → Backup & Export</strong>.</li>
+                                    <li>Click the <strong>Restore Factory Defaults</strong> option.</li>
+                                    <li>The device will reboot and restore all factory default settings.</li>
+                                </ul>
+                            </li>
+                        </ol>
+                        <div class="note-box warning" style="margin-top: 8px;">
+                            <p><i class="fas fa-exclamation-triangle"></i> <strong>Warning:</strong> Resetting to factory defaults will erase all custom configurations including IP settings, user accounts, and protocol configurations. Please backup your configuration before performing a factory reset.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        What happens when I reset to factory defaults?
+                    </div>
+                    <div class="faq-answer">
+                        When you reset to factory defaults, the following settings are restored:
+                        <ul>
+                            <li>IP addresses revert to <code>192.168.1.202</code> (Copper) and <code>192.168.2.202</code> (Fiber)</li>
+                            <li>Username and password reset to <code>admin</code>/<code>admin</code></li>
+                            <li>All relay output configurations are cleared</li>
+                            <li>All protocol settings (MQTT, DDS, OPCUA, etc.) are reset</li>
+                            <li>All network settings are restored to default</li>
+                            <li>All certificates and security settings are removed</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            NETWORK QUESTIONS
+            ============================================================ -->
+            <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
+                <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 16px;">
+                    <i class="fas fa-network-wired" style="color: #5a6c7d;"></i> Network Questions
+                </h4>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I change the IP address of the device?
+                    </div>
+                    <div class="faq-answer">
+                        Navigate to <strong>System → Network</strong> and select either <strong>Fiber Port</strong> or <strong>Copper Port</strong> depending on which interface you want to configure. Enter the new IP address, subnet mask, and gateway information, then click <strong>Save</strong>.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        Can I use DHCP instead of a static IP?
+                    </div>
+                    <div class="faq-answer">
+                        Yes. In the <strong>Network</strong> settings, select <strong>DHCP</strong> from the IP assignment dropdown. The device will obtain an IP address automatically from your DHCP server. You may also specify a hostname to be sent to the DHCP server for DNS registration.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I view the current network configuration?
+                    </div>
+                    <div class="faq-answer">
+                        You can view network configuration in two ways:
+                        <ul>
+                            <li>Navigate to <strong>System → Network → Details</strong> in the web interface.</li>
+                            <li>Use the Linux Console and run <code>ip addr show</code> or <code>ifconfig</code>.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        What is the difference between Fiber Port and Copper Port?
+                    </div>
+                    <div class="faq-answer">
+                        The <strong>Fiber Port</strong> uses fiber optic cabling for long-distance, high-speed connections with default IP <code>192.168.2.202</code>. The <strong>Copper Port</strong> uses standard Ethernet cabling (RJ-45) for shorter distances with default IP <code>192.168.1.202</code>. Both ports can be configured independently with different IP addresses.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        Can I use both Fiber and Copper ports simultaneously?
+                    </div>
+                    <div class="faq-answer">
+                        Yes, both interfaces are independent and can be active at the same time. This allows you to have separate networks (e.g., a management network on Copper and a data network on Fiber). Each port can have its own IP configuration.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I set the default gateway and DNS servers?
+                    </div>
+                    <div class="faq-answer">
+                        In the <strong>Network</strong> settings for each port, you can specify a default gateway. DNS servers can be configured globally under <strong>System → Network → DNS</strong> or per interface. Enter the primary and secondary DNS server IP addresses and click <strong>Save</strong>.
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            LINUX CONSOLE QUESTIONS
+            ============================================================ -->
+            <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
+                <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 16px;">
+                    <i class="fas fa-terminal" style="color: #5a6c7d;"></i> Linux Console Questions
+                </h4>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I access the Linux Console?
+                    </div>
+                    <div class="faq-answer">
+                        Navigate to <strong>System → Maintenance → Linux Console</strong> from the sidebar menu. You can also use the quick access link in the top navigation bar if available.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        What commands are allowed in the Linux Console?
+                    </div>
+                    <div class="faq-answer">
+                        Type <code>help</code> in the console to see a list of all allowed commands. The console supports system commands (<code>ls</code>, <code>pwd</code>, <code>cd</code>), network tools (<code>ping</code>, <code>netstat</code>, <code>ss</code>), and IP configuration viewers (<code>ip addr</code>, <code>ip route</code>, <code>ifconfig</code>).
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I stop a running command in the Linux Console?
+                    </div>
+                    <div class="faq-answer">
+                        You can stop a running command by clicking the <strong>Stop</strong> button or pressing <strong>Ctrl+C</strong> on your keyboard. The console will terminate the command immediately.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        Why can't I read PHP or configuration files?
+                    </div>
+                    <div class="faq-answer">
+                        For security reasons, the Linux Console blocks access to source code files (PHP, Python, JavaScript, etc.) and system configuration files. This protects the system from unauthorized access and modification.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        Can I restart services from the Linux Console?
+                    </div>
+                    <div class="faq-answer">
+                        Yes, you can restart services using the <code>systemctl restart SERVICE_NAME</code> command. For example, to restart the Modbus server: <code>systemctl restart modbus</code>. Use <code>systemctl status SERVICE_NAME</code> to check the status.
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            RELAY CONTROL METHODS
+            ============================================================ -->
+            <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
+                <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 16px;">
+                    <i class="fas fa-toggle-on" style="color: #5a6c7d;"></i> Relay Control Methods
+                </h4>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        What relay control methods are available?
+                    </div>
+                    <div class="faq-answer">
+                        The device supports multiple control methods for each relay. On the relay configuration page, you select one of the following control modes:
+                        <ul>
+                            <li><strong>Turn off/on the relay</strong> – Manual override (force OFF or ON).</li>
+                            <li><strong>REST API</strong> – Control via HTTP API.</li>
+                            <li><strong>Modbus TCP</strong> – Control via Modbus protocol.</li>
+                            <li><strong>SNMP Set</strong> – Control via SNMP SET commands.</li>
+                            <li><strong>DNPv3 TCP</strong> – Control via DNP protocol.</li>
+                            <li><strong>Trap Receiver</strong> – Control via incoming SNMP traps (with configurable ON/OFF conditions).</li>
+                            <li><strong>Mapping to the Input</strong> – Relay follows the state of a remote input device (via TCP/TLS, MQTT, DDS, or OPC UA).</li>
+                            <li><strong>Conditional Logic Engine (CLE)</strong> – Advanced rules engine based on data from MQTT, DDS, OPC‑UA, and REST‑API.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I manually force a relay ON or OFF?
+                    </div>
+                    <div class="faq-answer">
+                        In the relay configuration page, select <strong>Turn on the relay</strong> or <strong>Turn off the relay</strong>. This will override any other control method and force the relay to the selected state. This is useful for testing or emergency manual control.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I control a relay via REST API?
+                    </div>
+                    <div class="faq-answer">
+                        Select <strong>REST API</strong> as the control method. The relay can then be controlled using HTTP requests with a Bearer token. Endpoints include:
+                        <ul>
+                            <li><code>GET /relays/{id}</code> – Get current state.</li>
+                            <li><code>PUT /relays/{id}</code> – Set state (ON/OFF).</li>
+                        </ul>
+                        You must enable the REST API globally and generate an API token. See the <strong>Web Configuration</strong> page for details.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I configure Modbus TCP for relay control?
+                    </div>
+                    <div class="faq-answer">
+                        Select <strong>Modbus TCP</strong> as the control method. The device acts as a Modbus slave. You need to configure the Modbus server settings (port, unit ID) and map the relay coils. External Modbus masters can then read/write the relay states using standard function codes (e.g., 0x05 Write Single Coil). See the <strong>Modbus TCP Configuration</strong> page for details.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I use SNMP Set to control a relay?
+                    </div>
+                    <div class="faq-answer">
+                        Select <strong>SNMP Set</strong> as the control method. This allows remote control via SNMP SET requests. You need to configure the SNMP agent and define the OID for each relay. The relay state is mapped to an integer value (0=OFF, 1=ON). See the <strong>SNMP Configuration</strong> page for details.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I configure DNPv3 TCP for relay control?
+                    </div>
+                    <div class="faq-answer">
+                        Select <strong>DNPv3 TCP</strong> as the control method. The device acts as a DNP outstation. You configure the DNP address and map relay outputs to DNP binary outputs. A DNP master can then send control commands to operate the relays. See the <strong>DNPv3 Configuration</strong> page for details.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How does the Trap Receiver control method work?
+                    </div>
+                    <div class="faq-answer">
+                        Select <strong>Trap Receiver</strong> to allow the relay to be controlled by incoming SNMP traps. You define two sets of conditions:
+                        <ul>
+                            <li><strong>Trap On Conditions:</strong> When a matching trap is received, the relay turns ON.</li>
+                            <li><strong>Trap Off Conditions:</strong> When a matching trap is received, the relay turns OFF.</li>
+                        </ul>
+                        You can specify SNMP version, source IP, generic trap type, enterprise OID, specific trap number, and optional trap OID and value matching. This enables integration with SNMP‑based alarm systems.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        What does "Mapping to the Input" mean?
+                    </div>
+                    <div class="faq-answer">
+                        This mode allows the relay to follow the state of a remote input device (e.g., a Smart Input). You select a protocol (TCP/TLS, MQTT, DDS, or OPC UA) and provide the address/name of the remote device. You also choose which input port (1–12) to map. When the remote input changes state, the relay automatically mirrors it. The <strong>Retain Relay State on Disconnect</strong> option keeps the last known state if communication is lost.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How does the Conditional Logic Engine (CLE) work?
+                    </div>
+                    <div class="faq-answer">
+                        The CLE is a powerful rules engine that allows you to define complex conditions based on incoming data from **MQTT**, **DDS**, **OPC‑UA**, and **REST‑API** publishers. Each relay can have up to **5 rules**, and each rule can have up to **5 conditions** combined with **AND**, **OR**, or **XOR** logic. When the conditions are met, the rule executes an action with an optional delay or pulse duration.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        What actions are supported in the CLE?
+                    </div>
+                    <div class="faq-answer">
+                        Each rule can perform one of the following actions:
+                        <ul>
+                            <li><strong>Activate Relay</strong> – Turns the relay ON. You can set a delay (0–∞ seconds) before activation.</li>
+                            <li><strong>Deactivate Relay</strong> – Turns the relay OFF. You can set a delay before deactivation.</li>
+                            <li><strong>Toggle Relay</strong> – Flips the current state. You can set a delay before toggling.</li>
+                            <li><strong>Pulse On</strong> – Turns the relay ON for a specified duration (in seconds), then OFF automatically.</li>
+                            <li><strong>Pulse Off</strong> – Turns the relay OFF for a specified duration, then ON automatically.</li>
+                        </ul>
+                        For **activate**, **deactivate**, and **toggle**, the action value is a delay in seconds (0 = immediate). For **pulse actions**, the value is the pulse duration in seconds (must be > 0).
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I configure a CLE rule?
+                    </div>
+                    <div class="faq-answer">
+                        First, ensure the relay’s control method is set to **(Conditional Logic Engine)** in the Output Configuration page. Then navigate to the **Conditional Logic Engine (CLE)** page. You can add a rule by selecting the relay, choosing a **source protocol** (MQTT, DDS, OPC‑UA, or REST‑API), setting a **logic operator** (AND/OR/XOR), and defining **conditions** (field path, operator, value, data type). Finally, select an action and enter the appropriate time value. Click **Save** to activate the rule.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        What are the limits for rules and conditions in the CLE?
+                    </div>
+                    <div class="faq-answer">
+                        Each relay can have a maximum of **5 rules**. Each rule can have a maximum of **5 conditions**. These limits ensure optimal performance. If you need more, consider splitting logic across multiple relays.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I test a CLE rule?
+                    </div>
+                    <div class="faq-answer">
+                        You can manually trigger a rule by publishing a test message to the corresponding protocol (e.g., MQTT) with the expected field path and value. The CLE page also shows **recent incoming messages** from all protocols, so you can verify that the device is receiving the data and evaluate whether the rule conditions are met.
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            NOTIFICATIONS & ALERTS
+            ============================================================ -->
+            <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
+                <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 16px;">
+                    <i class="fas fa-bell" style="color: #5a6c7d;"></i> Notifications & Alerts
+                </h4>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I enable email alerts for relay state changes?
+                    </div>
+                    <div class="faq-answer">
+                        In the relay configuration page, check the <strong>Send Email Alerts on State Change</strong> option. This will send an email to the configured recipients whenever the relay turns ON or OFF. Email server settings must be configured globally under <strong>System → Email Notifications</strong>.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I enable SNMP traps for relay state changes?
+                    </div>
+                    <div class="faq-answer">
+                        Check the <strong>Send SNMP Traps on State Change</strong> option. This will send an SNMP trap to configured trap receivers whenever the relay changes state. The trap contains the relay ID and new state. Configure trap receivers globally under <strong>System → SNMP</strong>.
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            SECURITY QUESTIONS
+            ============================================================ -->
+            <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
+                <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 16px;">
+                    <i class="fas fa-shield-alt" style="color: #5a6c7d;"></i> Security
+                </h4>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I enable HTTPS for the web interface?
+                    </div>
+                    <div class="faq-answer">
+                        Navigate to <strong>System → Web → HTTPS</strong>. Check the <strong>Enable HTTPS</strong> checkbox. You can either upload a custom certificate or generate a self‑signed certificate. Click <strong>Save</strong> to apply. After enabling, you can access the web interface using <code>https://&lt;device-ip&gt;</code>.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I manage certificates for secure protocols (TCP/TLS, MQTT, DDS, OPC UA)?
+                    </div>
+                    <div class="faq-answer">
+                        Go to <strong>System → Maintenance → Certificates</strong>. You can upload CA certificates, client certificates, and private keys for various protocols:
+                        <ul>
+                            <li><strong>TCP/TLS:</strong> Server/client certificates and keys.</li>
+                            <li><strong>MQTT Subscriber:</strong> CA certificate for TLS connections.</li>
+                            <li><strong>DDS Subscriber:</strong> Identity CA, permissions CA, governance, and permissions signed files.</li>
+                            <li><strong>OPC UA Client:</strong> Client certificate and private key (DER/PEM), and server trustlist.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        Can I set a password policy (e.g., minimum length, complexity)?
+                    </div>
+                    <div class="faq-answer">
+                        Some firmware versions support password policies. Check under <strong>System → User Management</strong> for options like minimum length, required characters (uppercase, numbers, special). If not available, you can enforce a strong password manually.
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            TROUBLESHOOTING QUESTIONS
+            ============================================================ -->
+            <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
+                <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 16px;">
+                    <i class="fas fa-wrench" style="color: #5a6c7d;"></i> Troubleshooting Questions
+                </h4>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        I can't access the web interface. What should I do?
+                    </div>
+                    <div class="faq-answer">
+                        <ol>
+                            <li>Verify the device IP address is correct (<code>192.168.1.202</code> for Copper, <code>192.168.2.202</code> for Fiber).</li>
+                            <li>Check that your computer is on the same network subnet.</li>
+                            <li>Try using a different browser or clearing your browser cache.</li>
+                            <li>Check if the device is powered on and network cables are connected.</li>
+                            <li>If all else fails, press and hold the <strong>RESET</strong> button for <strong>3 seconds</strong> to restore factory defaults.</li>
+                        </ol>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I check the status of services?
+                    </div>
+                    <div class="faq-answer">
+                        You can check service status in two ways:
+                        <ul>
+                            <li>Navigate to <strong>Configuration → Monitoring → Protocol Status</strong> in the web interface.</li>
+                            <li>Use the Linux Console and run <code>systemctl status SERVICE_NAME</code>.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        Why is my relay not responding to commands?
+                    </div>
+                    <div class="faq-answer">
+                        Possible causes:
+                        <ul>
+                            <li>Check the relay configuration – ensure the correct control method is selected.</li>
+                            <li>If using a protocol (e.g., Modbus), verify the service is running and reachable.</li>
+                            <li>Check if manual override (Turn on/off) is active – it overrides other methods.</li>
+                            <li>Examine the system logs for any error messages.</li>
+                            <li>For mapping to input, ensure the remote input device is connected and publishing data.</li>
+                            <li>For CLE rules, verify that the source protocol is receiving messages and that the rule conditions match the data.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I restart a service from the Linux Console?
+                    </div>
+                    <div class="faq-answer">
+                        Use the command <code>systemctl restart SERVICE_NAME</code>. For example, to restart the Modbus server: <code>systemctl restart rlh-modbus-server</code>. Always check the status afterwards with <code>systemctl status SERVICE_NAME</code>.
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            SYSTEM MAINTENANCE QUESTIONS
+            ============================================================ -->
+            <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
+                <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 16px;">
+                    <i class="fas fa-tools" style="color: #5a6c7d;"></i> System Maintenance Questions
+                </h4>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I backup my configuration?
+                    </div>
+                    <div class="faq-answer">
+                        Navigate to <strong>System → Maintenance → Backup & Export</strong>. Click the <strong>Download Backup</strong> button to save a copy of your current configuration (JSON format). You can also upload a backup file to restore a previous configuration.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I upgrade the firmware?
+                    </div>
+                    <div class="faq-answer">
+                        Go to <strong>System → Maintenance → Upgrade Firmware</strong>. Upload the firmware file (usually a <code>.bin</code> or <code>.tar</code> file) and follow the on-screen instructions. The device will restart after the upgrade is complete. Ensure you have a backup of your configuration before performing a firmware upgrade.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I manage certificates?
+                    </div>
+                    <div class="faq-answer">
+                        Navigate to <strong>System → Maintenance → Certificates</strong>. You can upload, generate, and manage certificates for various services including:
+                        <ul>
+                            <li><strong>MQTT Subscriber:</strong> CA certificate for TLS.</li>
+                            <li><strong>TCP/TLS Tunnel:</strong> Server or client certificates.</li>
+                            <li><strong>DDS Subscriber:</strong> Identity CA, permissions CA, governance, and permissions signed files.</li>
+                            <li><strong>OPC UA Client:</strong> Client certificate and private key (DER/PEM), and server trustlist.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I view system logs?
+                    </div>
+                    <div class="faq-answer">
+                        Navigate to <strong>System → Logs</strong>. You can view the system log, which contains events like login attempts, configuration changes, service starts/stops, and errors. You can also filter by date and severity. For more detailed logs, use the Linux Console and run <code>journalctl -f</code>.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        Can I schedule automatic backups?
+                    </div>
+                    <div class="faq-answer">
+                        The web interface does not currently offer a built‑in scheduler for automatic backups. However, you can use an external script to periodically download the backup via the API or by using a curl command to retrieve the backup file.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <style>
+    /* FAQ Styles */
+    .faq-item {
+        background: #f8f9fa;
+        border-radius: 8px;
+        padding: 16px 20px;
+        margin-bottom: 12px;
+        border: 1px solid #e9ecef;
+        transition: box-shadow 0.2s;
+    }
+
+    .faq-item:hover {
+        box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+
+    .faq-item:last-child {
+        margin-bottom: 0;
+    }
+
+    .faq-question {
+        font-weight: 600;
+        color: #1a1a2e;
+        font-size: 0.95rem;
+        margin-bottom: 6px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .faq-question i {
+        color: #2c7da0;
+        font-size: 0.75rem;
+    }
+
+    .faq-answer {
+        color: #495057;
+        font-size: 0.92rem;
+        line-height: 1.7;
+        padding-left: 22px;
+    }
+
+    .faq-answer ul {
+        margin: 4px 0 0 0;
+        padding-left: 20px;
+    }
+
+    .faq-answer ul li {
+        margin-bottom: 4px;
+    }
+
+    .faq-answer code {
+        background: #f1f3f5;
+        padding: 2px 8px;
+        border-radius: 4px;
+        font-size: 0.85rem;
+        color: #e83e8c;
+    }
+
+    .faq-answer ol {
+        margin: 4px 0 0 0;
+        padding-left: 20px;
+    }
+
+    .faq-answer ol li {
+        margin-bottom: 4px;
+    }
+
+    .faq-footer {
+        background: #1a1a2e;
+        color: #e0e0e0;
+        padding: 16px 20px;
+        border-radius: 8px;
+        margin-top: 20px;
+    }
+
+    .faq-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+        font-size: 0.9rem;
+    }
+
+    .faq-meta span {
+        padding: 4px 0;
+    }
+
+    .faq-meta strong {
+        color: #a0a0b8;
+        margin-right: 4px;
+    }
+
+    /* Note Box */
+    .note-box {
+        background: #fff3cd;
+        border-left: 4px solid #ffc107;
+        padding: 12px 16px;
+        border-radius: 4px;
+        margin: 4px 0;
+    }
+
+    .note-box.warning {
+        background: #fff3cd;
+        border-left-color: #ffc107;
+    }
+
+    .note-box p {
+        margin: 0;
+        font-size: 0.9rem;
+        color: #856404;
+    }
+
+    .note-box i {
+        margin-right: 6px;
+        color: #856404;
+    }
+
+    /* Quick Navigation */
+    .quick-nav-chapter {
+        background: #f8f9fa;
+        border-radius: 12px;
+        padding: 20px 24px;
+        margin-top: 32px;
+        border: 1px solid #e9ecef;
+    }
+
+    .quick-nav-chapter h4 {
+        font-size: 1rem;
+        color: #1a1a2e;
+        margin-bottom: 12px;
+    }
+
+    .quick-nav-chapter .nav-links-chapter {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .quick-nav-chapter .nav-links-chapter a {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: white;
+        padding: 8px 16px;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        color: #2c7da0;
+        text-decoration: none;
+        border: 1px solid #e9ecef;
+        transition: all 0.2s;
+    }
+
+    .quick-nav-chapter .nav-links-chapter a:hover {
+        background: #2c7da0;
+        color: white;
+        border-color: #2c7da0;
+    }
+
+    .quick-nav-chapter .nav-links-chapter a i {
+        font-size: 0.85rem;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .faq-item {
+            padding: 12px 16px;
+        }
+        
+        .faq-question {
+            font-size: 0.9rem;
+        }
+        
+        .faq-answer {
+            font-size: 0.85rem;
+        }
+        
+        .faq-meta {
+            gap: 10px;
+            font-size: 0.8rem;
+        }
+        
+        .quick-nav-chapter .nav-links-chapter a {
+            font-size: 0.8rem;
+            padding: 6px 12px;
+        }
+    }
+    </style>
+
+</body>
+</html>

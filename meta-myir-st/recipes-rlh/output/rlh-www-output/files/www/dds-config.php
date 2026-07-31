@@ -277,7 +277,12 @@ $checked = ($dds_enable == 1) ? 'checked="checked"' : '';
     <?php require '_assets/includes/sidenav-include.php'; ?>
     <div class="content p-4">
         <div class="d-flex justify-content-between align-items-center mb-4">
-            <h2 class="mb-0">DDS (Data Distribution Service) Configuration</h2>
+            <h2 class="mb-0">DDS (Data Distribution Service) Configuration
+            <!-- Help link to manual -->
+                <a href="manual.php?page=dds.html" class="btn btn-sm btn-outline-info ml-2">
+                    <i class="fas fa-question-circle"></i> Help
+                </a>
+            </h2>
         </div>
         
         <div id="error_message_dds" class="error_message">
@@ -505,8 +510,8 @@ module Messenger {
                 <pre style="background: #fff; padding: 10px; border-radius: 4px; margin: 5px 0 10px 0; font-family: monospace; font-size: 13px;">
 {
   "from": "PublisherParticipant",
-  "status": "101010101010",
-  "mask": "111111111111"
+  "status": "10101010",
+  "mask": "11111110"
 }</pre>
                 
                 <p class="mb-2"><strong>Example - Sensor Data Message (any other format):</strong></p>

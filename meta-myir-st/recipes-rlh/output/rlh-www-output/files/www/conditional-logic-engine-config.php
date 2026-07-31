@@ -495,7 +495,12 @@ require '_assets/includes/head-include.php';
     
     <div class="content p-4">
         <div class="container-fluid">
-            <h2 class="mb-3" style="font-weight: 500; color: #1e2f3e;">Conditional Logic Engine (CLE)</h2>
+            <h2 class="mb-3" style="font-weight: 500; color: #1e2f3e;">Conditional Logic Engine (CLE)
+            <!-- Help link to manual -->
+                <a href="manual.php?page=cle.html" class="btn btn-sm btn-outline-info ml-2">
+                    <i class="fas fa-question-circle"></i> Help
+                </a>
+            </h2>
             <p class="mb-3 text-muted" style="color: #6c7e94 !important;">Multi-Protocol Rules Engine supporting MQTT, DDS, OPC-UA, and REST-API Publishers</p>
             
             <div class="protocol-tabs">

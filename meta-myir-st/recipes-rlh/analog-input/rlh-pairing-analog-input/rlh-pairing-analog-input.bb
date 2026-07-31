@@ -8,7 +8,7 @@ LICENSE = "CLOSED"
 
 
 SRC_URI = " \
-            file://rlh-pairing-analog-input.c \
+            file://rlh-pairing-analog-input.cpp \
             file://rlh-pairing-analog-input.h \
             file://rlh-pairing-analog-input.service \
           "
@@ -27,7 +27,7 @@ do_compile() {
    MYSQL_LIBS=`mysql_config --libs`
    
    #Compile the application
-   ${CXX} ${CXXFLAGS} -O3 ${MYSQL_CFLAGS} -c -o rlh-pairing-analog-input.o ${S}/rlh-pairing-analog-input.c
+   ${CXX} ${CXXFLAGS} -O3 ${MYSQL_CFLAGS} -c -o rlh-pairing-analog-input.o ${S}/rlh-pairing-analog-input.cpp
    ${CXX} ${LDFLAGS} -o rlh-pairing-analog-input rlh-pairing-analog-input.o ${MYSQL_LIBS}
 
 }

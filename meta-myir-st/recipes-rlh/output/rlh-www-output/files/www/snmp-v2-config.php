@@ -85,7 +85,12 @@ $views_string = implode(', ', $view_names_list);
 
         <div class="content p-4">
         	
-            <h2 class="mb-4">SNMPv1/v2c Configuration</h2>
+            <h2 class="mb-4">SNMPv1/v2c Configuration
+                <!-- Help link to manual -->
+                <a href="manual.php?page=snmp.html" class="btn btn-sm btn-outline-info ml-2">
+                    <i class="fas fa-question-circle"></i> Help
+                </a>
+            </h2>
             
             <div id="error_message_snmp" class="error_message">
                 <p>

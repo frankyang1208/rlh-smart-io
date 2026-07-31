@@ -22,6 +22,9 @@ SRC_URI = " \
        file://server.key \
        file://ca.crt \
        file://ca.key \
+       file://opcua_ca.crt \
+       file://opcua_ca.key \
+       file://opcua_ca_cert.der \
        file://www \
        file://supplicant \
        file://php.ini \
@@ -30,6 +33,8 @@ SRC_URI = " \
        file://mosquitto.conf \
        file://passwd \
        file://my.cnf \
+       file://create_self-signed.py \
+       file://localhost.cnf \
           "
 
          
@@ -52,6 +57,10 @@ do_install (){
         install -m 0644 ${S}/client.key ${D}/etc/ssl/certs/
         install -m 0644 ${S}/ca.crt ${D}/etc/ssl/certs/
         install -m 0644 ${S}/ca.key ${D}/etc/ssl/certs/
+        
+        install -m 0644 ${S}/opcua_ca.crt ${D}/etc/ssl/certs/
+        install -m 0644 ${S}/opcua_ca.key ${D}/etc/ssl/certs/
+        install -m 0644 ${S}/opcua_ca_cert.der ${D}/etc/ssl/certs/
         
         install -d ${D}/etc
         install -m 0644 ${S}/php-fpm.conf ${D}/etc/
@@ -107,6 +116,13 @@ do_install (){
         install -m 0644 ${S}/broker-server.cnf ${D}/etc/mosquitto/ 
         install -m 0644 ${S}/passwd ${D}/etc/mosquitto/
         
+        install -d ${D}/etc/ssl/opcua/certs
+        install -d -m 0777 ${D}/etc/ssl/opcua/certs/trustlist
+        install -d ${D}/etc/ssl/opcua/certs/tool 
+        
+        install -m 0644 ${S}/create_self-signed.py ${D}/etc/ssl/opcua/certs/tool/
+        install -m 0644 ${S}/localhost.cnf ${D}/etc/ssl/opcua/certs/tool/
+        
         install -d ${D}/etc/ssl/supplicant/certs
         cp --preserve=mode,timestamps -R ${S}/supplicant/* ${D}/etc/ssl/supplicant/certs
         
@@ -122,6 +138,11 @@ do_install (){
           
         chmod 0755 ${D}/usr/local/update
         chmod 0755 ${D}/usr/local/update/tmp_chunks
+        
+        # PHP session directory
+        install -d -m 0700 ${D}/var/lib/php/sessions
+        
+        install -d -m 0755 ${D}/etc/ssl/mqtt/certs/aws
 }
 
             
@@ -148,6 +169,9 @@ FILES:${PN} += " \
              /etc/mosquitto/broker-server.cnf \
              /usr/local/update \
              /usr/local/update/tmp_chunks \
+             /var/lib/php/sessions \
+             /etc/ssl/opcua/certs/tool/* \
+             /etc/ssl/mqtt/certs/aws \
              "              
 
 RDEPENDS:${PN} = " "
@@ -164,4 +188,15 @@ pkg_postinst_ontarget:${PN}() {
     mkdir -p /var/lib/php/sessions
     chown www-data:www-data /var/lib/php/sessions
     chmod 700 /var/lib/php/sessions
+    
+    # ----- NEW: Set permissions for AWS certificates directory -----
+    # Create directory if it doesn't exist
+    mkdir -p /etc/ssl/mqtt/certs/aws
+    # Set ownership to www-data:www-data
+    chown -R www-data:www-data /etc/ssl/mqtt/certs/aws
+    # Set permissions: 775 (rwxrwxr-x) so www-data and group can read/write
+    chmod 775 /etc/ssl/mqtt/certs/aws
+    # Also ensure parent directories have proper permissions for traversal
+    chmod 755 /etc/ssl/mqtt
+    chmod 755 /etc/ssl/mqtt/certs
 }

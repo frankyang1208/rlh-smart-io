@@ -189,7 +189,12 @@ $checked8 = ($enable_off == 1) ? 'checked="checked"' : '';
 
         <div class="content p-4">
             
-            <h2 class="mb-4">Relay <?= $channel_display ?> Configuration</h2>
+            <h2 class="mb-4">Relay <?= $channel_display ?> Configuration
+            <!-- Help link to manual -->
+                <a href="manual.php?page=configuration.html" class="btn btn-sm btn-outline-info ml-2">
+                    <i class="fas fa-question-circle"></i> Help
+                </a>
+            </h2>
             
             <div id="error_message_relay" class="error_message">
                 <p>
@@ -646,7 +651,11 @@ $checked8 = ($enable_off == 1) ? 'checked="checked"' : '';
                             <div class="col-sm-10">
                                 <div class="form-check">
                                     <input id="control_radio8" class="form-check-relay" type="radio" name="control_radio" value="8" <?= $checked8_val ?>>
-                                    <label class="form-check-label">Conditional Logic Engine</label>
+                                    <label class="form-check-label">Conditional Logic Engine
+                                        <a href="manual.php?page=cle.html" class="btn btn-sm btn-outline-info ml-2">
+                                            <i class="fas fa-question-circle"></i> Help
+                                        </a>
+                                    </label>
                                     <div id="msg_control_8" class="control-message" style="max-width: 600px;">
                                         🔗 Relay state determined by configurable logic rules using received MQTT/DDS/OPC-UA data variables. 
                                         <a href="conditional-logic-engine-config.php" target="_blank">Click here for Conditional Logic Engine Configuration →</a>

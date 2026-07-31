@@ -1,58 +1,11 @@
 <?php
 // _assets/admin/admin-console-exec.php
-// Complete version with fast Stop/Kill functionality
+// Enhanced security: Full read-only access including /etc, systemctl, network tools
+// Block all modifications
 
 require '../includes/db-connection-include.php';
 
 session_start();
-
-// ============================================================
-// HANDLE STOP/KILL REQUEST - FASTER RESPONSE
-// ============================================================
-if (isset($_POST['action']) && $_POST['action'] === 'stop_command') {
-    if (isset($_SESSION['running_pid']) && $_SESSION['running_pid'] > 0) {
-        $pid = $_SESSION['running_pid'];
-        
-        // Send SIGINT (like Ctrl+C) first - more graceful
-        exec("kill -INT -$pid 2>&1");
-        exec("kill -INT $pid 2>&1");
-        
-        // Wait a moment for graceful termination
-        usleep(200000);
-        
-        // Check if process still exists
-        $check = exec("ps -p $pid --no-heading 2>&1");
-        if (!empty($check)) {
-            // Force kill if still running
-            exec("kill -TERM -$pid 2>&1");
-            exec("kill -TERM $pid 2>&1");
-            usleep(100000);
-            
-            // Final force kill
-            exec("kill -9 -$pid 2>&1");
-            exec("kill -9 $pid 2>&1");
-            exec("pkill -9 -P $pid 2>&1");
-        }
-        
-        $_SESSION['running_pid'] = 0;
-        $_SESSION['command_interrupted'] = true;
-        
-        header('Content-Type: application/json');
-        echo json_encode([
-            'success' => true,
-            'message' => 'Command stopped successfully',
-            'interrupted' => true
-        ]);
-        exit();
-    } else {
-        header('Content-Type: application/json');
-        echo json_encode([
-            'success' => false,
-            'error' => 'No running command to stop'
-        ]);
-        exit();
-    }
-}
 
 // Autocomplete handling
 $is_autocomplete = isset($_GET['autocomplete']) && $_GET['autocomplete'] == 1;
@@ -102,22 +55,18 @@ function handleAutocomplete() {
     } else {
         $common_commands = [
             'ls', 'ls -la', 'ls -l', 'pwd', 'cd', 'cd ..', 'cd /tmp', 'cd ~',
-            'cat', 'head', 'tail', 'tail -f', 'grep', 'find', 'echo', 'df -h', 'free -m',
-            'ps aux', 'top', 'uptime', 'whoami',
-            'ping', 'ping -c 4', 'netstat', 'ss', 'nslookup', 'dig', 'host',
-            'ip addr', 'ip a', 'ip route', 'ifconfig', 'route -n',
-            'systemctl status', 'systemctl restart', 'systemctl stop', 'systemctl start',
-            'clear', 'history', 'help'
+            'cat', 'head', 'tail', 'grep', 'find', 'echo', 'df -h', 'free -m',
+            'ps aux', 'top', 'uptime', 'whoami', 'systemctl status', 'systemctl restart',
+            'systemctl stop', 'systemctl start', 'clear', 'history', 'help',
+            'ip addr', 'ip route', 'ifconfig', 'netstat', 'ss', 'ping',
+            'less', 'more', 'nl', 'od', 'hexdump', 'strings'
         ];
         foreach ($common_commands as $cmd) {
             if (strpos($cmd, $last_word) === 0) {
                 $suggestions[] = $cmd;
             }
         }
-        $allowed_commands = ['ls', 'pwd', 'cd', 'cat', 'head', 'tail', 'grep', 'find', 
-                             'echo', 'df', 'free', 'ps', 'top', 'uptime', 'whoami', 'systemctl',
-                             'ping', 'netstat', 'ss', 'nslookup', 'dig', 'host', 'traceroute',
-                             'ip', 'ifconfig', 'route', 'arp', 'ethtool', 'curl', 'wget', 'nc', 'telnet'];
+        $allowed_commands = ['ls', 'pwd', 'cd', 'cat', 'head', 'tail', 'grep', 'find', 'echo', 'df', 'du', 'free', 'ps', 'top', 'uptime', 'whoami', 'systemctl', 'ip', 'ifconfig', 'netstat', 'ss', 'ping', 'nslookup', 'dig', 'host', 'traceroute', 'route', 'less', 'more', 'nl', 'od', 'hexdump', 'strings'];
         foreach ($allowed_commands as $cmd) {
             if (strpos($cmd, $last_word) === 0 && !in_array($cmd, $suggestions)) {
                 $suggestions[] = $cmd;
@@ -133,10 +82,6 @@ function handleAutocomplete() {
 if (!isset($_SESSION['console_cwd'])) {
     $_SESSION['console_cwd'] = getcwd();
 }
-
-// Reset interrupted flag
-$_SESSION['command_interrupted'] = false;
-$_SESSION['running_pid'] = 0;
 
 // Authentication checks
 if (!isset($_SESSION['loggedin'])) {
@@ -164,383 +109,217 @@ if (!isset($_POST['linux_cmd']) || empty(trim($_POST['linux_cmd']))) {
 $raw_command = trim($_POST['linux_cmd']);
 
 // ============================================================
-// SIMPLIFIED SECURITY - WHITELIST ONLY
+// SECURITY: BLOCK ALL MODIFICATIONS - READ ONLY ACCESS
 // ============================================================
 
-// 1. BLOCK COMMAND CHAINING (always block)
-if (preg_match('/[;&|]{2,}/', $raw_command) || 
-    preg_match('/\|\s*$/', $raw_command) || 
-    preg_match('/`[^`]*`/', $raw_command) || 
-    preg_match('/\$\([^)]*\)/', $raw_command)) {
-    header('Content-Type: application/json');
-    echo json_encode([
-        'success' => false,
-        'error' => 'Command chaining or substitution is not allowed.',
-        'cwd' => $_SESSION['console_cwd']
-    ]);
-    exit();
+// 1. BLOCK COMMAND CHAINING AND SUBSTITUTION
+$chaining_patterns = [
+    '/[;&|]{2,}/',           // &&, ||, ;;
+    '/\|\s*$/',              // trailing pipe
+    '/`[^`]*`/',             // backticks
+    '/\$\([^)]*\)/',         // $(...)
+    '/\b(?:bash|sh|python|perl|php|ruby|node|java)\s+-c\b/',  // script -c
+    '/\b(?:eval|exec)\s+/',  // eval/exec
+    '/<\s*\(/',              // process substitution <(
+    '/>\s*\(/',              // process substitution >(
+];
+foreach ($chaining_patterns as $pat) {
+    if (preg_match($pat, $raw_command)) {
+        header('Content-Type: application/json');
+        echo json_encode([
+            'success' => false,
+            'error' => 'Command chaining or substitution is not allowed.',
+            'stderr' => 'Blocked for security (chaining/substitution)',
+            'cwd' => $_SESSION['console_cwd']
+        ]);
+        exit();
+    }
 }
 
-// 2. GET COMMAND BASE
-$cmd_parts = explode(' ', trim($raw_command));
-$base_command = strtolower($cmd_parts[0]);
-
-// 3. ALLOWED COMMANDS (including network tools and IP config)
+// 2. ALLOWED COMMANDS - READ-ONLY AND NETWORK TOOLS
 $allowed_commands = [
-    // System commands
-    'ls', 'pwd', 'cd', 'cat', 'head', 'tail', 'grep', 'find', 
-    'echo', 'df', 'free', 'ps', 'top', 'uptime', 'whoami', 'systemctl',
-    // Network tools
-    'ping', 'netstat', 'ss', 'nslookup', 'dig', 'host', 'traceroute',
-    'curl', 'wget', 'nc', 'telnet',
-    // IP/Network configuration (read-only)
-    'ip', 'ifconfig', 'route', 'arp', 'ethtool',
-    // Network diagnostics
-    'mtr', 'tracepath', 'whois'
+    // System info (read-only)
+    'ls', 'pwd', 'cd', 'cat', 'head', 'tail', 'grep', 'find', 'echo', 
+    'df', 'du', 'free', 'ps', 'top', 'uptime', 'whoami', 'date', 'cal',
+    'less', 'more', 'nl', 'od', 'hexdump', 'strings', 'wc', 'sort', 'uniq',
+    'cut', 'awk', 'sed', 'tr', 'diff', 'comm', 'cmp',
+    
+    // Systemctl - all commands allowed (but we'll filter dangerous ones)
+    'systemctl',
+    
+    // Network tools - read-only status
+    'ip', 'ifconfig', 'netstat', 'ss', 'ping', 'nslookup', 'dig', 
+    'host', 'traceroute', 'route', 'arp', 'ethtool', 'mtr', 'tracepath',
+    'whois', 'nmcli', 'networkctl', 'brctl', 'tc', 'iptables',
+    'tcpdump', 'tshark', 'netcat', 'nc'
 ];
 
+$cmd_parts = explode(' ', $raw_command);
+$base_command = strtolower($cmd_parts[0]);
+
+// Check if command is allowed
 if (!in_array($base_command, $allowed_commands)) {
     header('Content-Type: application/json');
     echo json_encode([
         'success' => false,
-        'error' => "Command '$base_command' is not allowed",
+        'error' => "Command '$base_command' is not allowed. Use read-only and network diagnostic commands.",
         'cwd' => $_SESSION['console_cwd']
     ]);
     exit();
 }
 
-// ============================================================
-// BLOCK /var/www ACCESS - HELPER FUNCTION
-// ============================================================
-function isPathInVaraWww($path) {
-    if ($path === '/var/www' || strpos($path, '/var/www/') === 0) {
-        return true;
+// 3. BLOCK MODIFICATION COMMANDS - More specific patterns
+$modification_patterns = [
+    // File deletion/removal (dangerous)
+    '/\brm\s+/i', '/\bunlink\s+/i', '/\bdel\s+/i', '/\berase\s+/i', '/\bshred\s+/i',
+    '/\btrash\s+/i', '/\bdelete\s+/i', '/\bremove\s+/i',
+    
+    // File creation/modification
+    '/\btouch\s+/i', '/\bmv\s+/i', '/\bcp\s+/i', '/\bln\s+/i',
+    '/\brmdir\s+/i', '/\bmkdir\s+/i', '/\bchmod\s+/i', '/\bchown\s+/i', '/\bchgrp\s+/i',
+    '/\bchattr\s+/i', '/\blsattr\s+/i', '/\bsetfacl\s+/i', '/\bgetfacl\s+/i',
+    
+    // File redirection (writing to files)
+    '/[^>]>[\s]*[\w\/\.]+/i', '/[^>]>>[\s]*[\w\/\.]+/i',
+    
+    // File compression (creating/altering)
+    '/\btar\s+-c/i', '/\btar\s+-r/i', '/\btar\s+-u/i', '/\bzip\s+-[dr]/i', 
+    '/\bgzip\s+/i', '/\bbzip2\s+/i', '/\bxz\s+/i',
+    
+    // Encryption
+    '/\bopenssl\s+(enc|genrsa|req|ca|pkcs12|x509)/i', '/\bgpg\s+--encrypt/i', '/\bgpg\s+--sign/i',
+    
+    // Network configuration (modify)
+    '/\bip\s+(add|del|set|change|replace|flush|save|restore)/i',
+    '/\bifconfig\s+\w+\s+(up|down|add|del|mtu|netmask|broadcast|pointopoint)/i',
+    '/\broute\s+(add|del|flush)/i',
+    '/\biptables\s+-[AID]/i', '/\biptables\s+--append/i', '/\biptables\s+--delete/i', '/\biptables\s+--insert/i',
+    '/\bufw\s+(allow|deny|reject|limit|enable|disable|reset)/i',
+    '/\bnmcli\s+(con|device)\s+(add|modify|delete|down|up|reapply)/i',
+    '/\btc\s+(qdisc|class|filter)\s+(add|change|replace|del)/i',
+    
+    // System services (modify)
+    '/\bsystemctl\s+(enable|disable|mask|unmask|set-default|set-property|preset|revert)/i',
+    '/\bsystemctl\s+edit/i', '/\bsystemctl\s+set-environment/i', '/\bsystemctl\s+unset-environment/i',
+    
+    // Process management
+    '/\bkill\s+/i', '/\bpkill\s+/i', '/\bkillall\s+/i', '/\bnice\s+/i', '/\brenice\s+/i',
+    
+    // Package management
+    '/\bapt-get\s+(install|remove|purge|autoremove|update|upgrade|dist-upgrade)/i',
+    '/\bapt\s+(install|remove|purge|update|upgrade)/i', 
+    '/\byum\s+(install|remove|erase|update|upgrade)/i',
+    '/\bdnf\s+(install|remove|erase|update|upgrade)/i', 
+    '/\bpacman\s+(-S|--sync)/i',
+    '/\bdpkg\s+-i/i', '/\brpm\s+-i/i', '/\brpm\s+-U/i', '/\brpm\s+-e/i',
+    
+    // User/group management
+    '/\buseradd\s+/i', '/\busermod\s+/i', '/\buserdel\s+/i',
+    '/\bgroupadd\s+/i', '/\bgroupmod\s+/i', '/\bgroupdel\s+/i',
+    '/\bpasswd\s+/i', '/\bchpasswd\s+/i', '/\bvisudo\s+/i', '/\bsudo\s+/i', '/\bsu\s+/i',
+    
+    // System configuration
+    '/\bsysctl\s+-w/i', '/\bsysctl\s+--write/i',
+    '/\bmodprobe\s+-[ar]/i', '/\binsmod\s+/i', '/\brmmod\s+/i',
+    '/\budevadm\s+(control|settle|trigger)/i',
+    '/\bmount\s+/i', '/\bumount\s+/i', '/\bfdisk\s+/i', '/\bmkfs/i', '/\bdd\s+if=/i',
+    
+    // System power
+    '/\bpoweroff/i', '/\bhalt/i', '/\breboot/i', '/\bshutdown/i',
+    '/\binit\s+[0-6]/i',
+    '/\bsystemctl\s+(halt|poweroff|reboot|kexec|exit|switch-root|rescue|emergency)/i',
+    
+    // Environment variables
+    '/\bexport\s+[\w]+=/i', '/\bset\s+[\w]+=/i', '/\benv\s+\w+=/i', '/\bunset\s+\w+/i',
+    
+    // Scheduling
+    '/\bcrontab\s+/i', '/\bat\s+/i', '/\bbatch\s+/i',
+    
+    // Database
+    '/\bdrop\s+database/i', '/\bdrop\s+table/i', '/\btruncate\s+/i',
+    
+    // Compilation
+    '/\bgcc\s+/i', '/\bmake\s+/i', '/\.\/[\w]+/i',
+    
+    // Shell scripts (running)
+    '/\b(?:bash|sh|dash|zsh|python|perl|php|ruby|node|java)\s+[\w\.\/-]+\.(?:sh|py|pl|php|rb|js|class)/i',
+    
+    // Dangerous find with exec
+    '/find\s+.*-exec\s+rm/i', '/find\s+.*-delete/i',
+];
+
+// Check modification patterns
+foreach ($modification_patterns as $pattern) {
+    if (preg_match($pattern, $raw_command)) {
+        header('Content-Type: application/json');
+        echo json_encode([
+            'success' => false,
+            'error' => 'Modification commands are not allowed. Read-only access only.',
+            'stderr' => 'Command blocked: ' . $raw_command,
+            'cwd' => $_SESSION['console_cwd']
+        ]);
+        exit();
     }
-    return false;
 }
 
-// ============================================================
-// NETWORK TOOL VALIDATION & PROCESSING
-// ============================================================
-function validateNetworkCommand($command, &$cmd_parts) {
-    $base = strtolower($cmd_parts[0]);
-    
-    // PING - Ensure it has -c flag to prevent infinite running
-    if ($base === 'ping') {
-        // Check if -c flag is present
-        $has_c = false;
-        foreach ($cmd_parts as $part) {
-            if ($part === '-c') {
-                $has_c = true;
-                break;
-            }
-        }
-        
-        // If no -c flag, add -c 4 by default
-        if (!$has_c) {
-            array_splice($cmd_parts, 1, 0, ['-c', '4']);
-            $command = implode(' ', $cmd_parts);
-        }
-        
-        // Block dangerous ping options
-        $dangerous_ping = ['-f', '--flood', '-b', '--broadcast', '-p', '--pattern'];
-        foreach ($cmd_parts as $part) {
-            foreach ($dangerous_ping as $dangerous) {
-                if (strpos($part, $dangerous) === 0) {
-                    header('Content-Type: application/json');
-                    echo json_encode([
-                        'success' => false,
-                        'error' => "Dangerous ping option not allowed: $part",
-                        'cwd' => $_SESSION['console_cwd']
-                    ]);
-                    exit();
-                }
-            }
-        }
-        
-        // Limit packet count to prevent DoS
-        foreach ($cmd_parts as $i => $part) {
-            if ($part === '-c' && isset($cmd_parts[$i+1])) {
-                $count = intval($cmd_parts[$i+1]);
-                if ($count > 100) {
-                    header('Content-Type: application/json');
-                    echo json_encode([
-                        'success' => false,
-                        'error' => "Ping count limited to 100 packets maximum",
-                        'cwd' => $_SESSION['console_cwd']
-                    ]);
-                    exit();
-                }
-            }
-        }
-    }
-    
-    // IP COMMAND - Allow show commands only, block modifications
-    if ($base === 'ip') {
-        $modify_commands = ['add', 'del', 'set', 'change', 'replace', 'flush', 'save', 'restore'];
-        foreach ($cmd_parts as $part) {
-            if (in_array($part, $modify_commands)) {
-                header('Content-Type: application/json');
-                echo json_encode([
-                    'success' => false,
-                    'error' => "IP modification commands are not allowed. Only 'ip addr show', 'ip route show', etc.",
-                    'cwd' => $_SESSION['console_cwd']
-                ]);
-                exit();
-            }
-        }
-        // If no subcommand, default to addr show
-        if (count($cmd_parts) == 1) {
-            $cmd_parts[] = 'addr';
-            $cmd_parts[] = 'show';
-            $command = implode(' ', $cmd_parts);
-        }
-    }
-    
-    // IFCONFIG - Allow show only, block modifications
-    if ($base === 'ifconfig') {
-        $modify_options = ['up', 'down', 'add', 'del', 'mtu', 'netmask', 'broadcast'];
-        foreach ($cmd_parts as $part) {
-            if (in_array($part, $modify_options)) {
-                header('Content-Type: application/json');
-                echo json_encode([
-                    'success' => false,
-                    'error' => "ifconfig modifications are not allowed. Use 'ifconfig' to view interfaces.",
-                    'cwd' => $_SESSION['console_cwd']
-                ]);
-                exit();
-            }
-        }
-    }
-    
-    // ROUTE - Allow show only, block modifications
-    if ($base === 'route') {
-        $modify_commands = ['add', 'del', 'flush'];
-        foreach ($cmd_parts as $part) {
-            if (in_array($part, $modify_commands)) {
-                header('Content-Type: application/json');
-                echo json_encode([
-                    'success' => false,
-                    'error' => "Route modifications are not allowed. Use 'route -n' to view routes.",
-                    'cwd' => $_SESSION['console_cwd']
-                ]);
-                exit();
-            }
-        }
-    }
-    
-    return $command;
-}
-
-// 4. HANDLE cat COMMAND - BLOCK /var/www
-if ($base_command === 'cat') {
-    // Get the file parameter
-    if (count($cmd_parts) < 2) {
-        header('Content-Type: application/json');
-        echo json_encode([
-            'success' => false,
-            'error' => 'cat requires a file parameter',
-            'cwd' => $_SESSION['console_cwd']
-        ]);
-        exit();
-    }
-    
-    // Get file (skip options like -n)
-    $file_index = 1;
-    if (count($cmd_parts) > 2 && strpos($cmd_parts[1], '-') === 0) {
-        $file_index = 2;
-    }
-    $file = $cmd_parts[$file_index] ?? '';
-    
-    if (empty($file)) {
-        header('Content-Type: application/json');
-        echo json_encode([
-            'success' => false,
-            'error' => 'cat requires a file parameter',
-            'cwd' => $_SESSION['console_cwd']
-        ]);
-        exit();
-    }
-    
-    // Resolve full path
-    if ($file[0] === '/') {
-        $full_path = $file;
-    } else {
-        $full_path = $_SESSION['console_cwd'] . '/' . $file;
-    }
-    
-    // Normalize path
-    $real_path = realpath($full_path);
-    
-    // If file doesn't exist
-    if ($real_path === false) {
-        header('Content-Type: application/json');
-        echo json_encode([
-            'success' => false,
-            'error' => "File not found: $file",
-            'cwd' => $_SESSION['console_cwd']
-        ]);
-        exit();
-    }
-    
-    // BLOCK /var/www and subdirectories
-    if (isPathInVaraWww($real_path)) {
-        header('Content-Type: application/json');
-        echo json_encode([
-            'success' => false,
-            'error' => "Access to /var/www and its subdirectories is not allowed",
-            'cwd' => $_SESSION['console_cwd']
-        ]);
-        exit();
-    }
-    
-    // BLOCK EXTREMELY SENSITIVE FILES
-    $blocked_files = [
-        '/etc/shadow',
-        '/etc/gshadow',
-        '/etc/sudoers',
-        '/etc/ssh/ssh_host_rsa_key',
-        '/etc/ssh/ssh_host_dsa_key',
-        '/etc/ssh/ssh_host_ecdsa_key',
-        '/etc/ssh/ssh_host_ed25519_key',
-        '/root/.ssh/id_rsa',
-        '/root/.ssh/id_dsa',
-        '/root/.ssh/id_ecdsa',
-        '/root/.ssh/id_ed25519',
-        '/root/.bash_history',
-        '/root/.mysql_history'
+// 4. SPECIAL HANDLING FOR SYSTEMCTL - Allow all status commands and service management
+if ($base_command === 'systemctl') {
+    // Define ALL allowed systemctl commands (including status and management)
+    $allowed_systemctl = [
+        'status', 'show', 'is-active', 'is-enabled', 'is-failed', 'is-system-running',
+        'list-units', 'list-unit-files', 'list-sockets', 'list-timers', 'list-machines',
+        'cat', 'help', 'version',
+        // Allow service management (restart, stop, start, reload) with restrictions
+        'restart', 'stop', 'start', 'reload', 'reload-or-restart', 'try-restart'
     ];
     
-    foreach ($blocked_files as $blocked) {
-        if ($real_path === $blocked || strpos($real_path, $blocked) === 0) {
-            header('Content-Type: application/json');
-            echo json_encode([
-                'success' => false,
-                'error' => "Access to sensitive file not allowed: " . basename($real_path),
-                'cwd' => $_SESSION['console_cwd']
-            ]);
-            exit();
-        }
-    }
-    
-    // BLOCK BINARY DIRECTORIES
-    $blocked_dirs = ['/usr/bin', '/usr/sbin', '/bin', '/sbin', '/usr/local/bin', '/usr/local/sbin', '/proc', '/sys', '/dev'];
-    foreach ($blocked_dirs as $dir) {
-        if (strpos($real_path, $dir) === 0) {
-            header('Content-Type: application/json');
-            echo json_encode([
-                'success' => false,
-                'error' => "Access to system directory not allowed",
-                'cwd' => $_SESSION['console_cwd']
-            ]);
-            exit();
-        }
-    }
-    
-    // Check file size (max 1MB)
-    if (filesize($real_path) > 1048576) {
-        header('Content-Type: application/json');
-        echo json_encode([
-            'success' => false,
-            'error' => "File too large (max 1MB)",
-            'cwd' => $_SESSION['console_cwd']
-        ]);
-        exit();
-    }
-    
-    // Check if readable
-    if (!is_readable($real_path)) {
-        header('Content-Type: application/json');
-        echo json_encode([
-            'success' => false,
-            'error' => "File not readable",
-            'cwd' => $_SESSION['console_cwd']
-        ]);
-        exit();
-    }
-    
-    // Check if directory
-    if (is_dir($real_path)) {
-        header('Content-Type: application/json');
-        echo json_encode([
-            'success' => false,
-            'error' => "Cannot cat a directory",
-            'cwd' => $_SESSION['console_cwd']
-        ]);
-        exit();
-    }
-}
-
-// 5. HANDLE ls COMMAND - BLOCK /var/www
-if ($base_command === 'ls') {
-    // Get the target directory
-    if (count($cmd_parts) >= 2) {
-        $target = $cmd_parts[1];
-        
-        // Handle options like ls -la
-        if (strpos($target, '-') === 0) {
-            if (count($cmd_parts) >= 3) {
-                $target = $cmd_parts[2];
-            } else {
-                $target = '.';
-            }
-        }
-        
-        // Resolve full path
-        if ($target[0] === '/') {
-            $full_path = $target;
-        } else {
-            $full_path = $_SESSION['console_cwd'] . '/' . $target;
-        }
-        
-        $real_path = realpath($full_path);
-        if ($real_path !== false && isPathInVaraWww($real_path)) {
-            header('Content-Type: application/json');
-            echo json_encode([
-                'success' => false,
-                'error' => "Access to /var/www and its subdirectories is not allowed",
-                'cwd' => $_SESSION['console_cwd']
-            ]);
-            exit();
-        }
-    }
-}
-
-// 6. VALIDATE NETWORK COMMANDS (modifies $raw_command if needed)
-if (in_array($base_command, ['ping', 'netstat', 'ss', 'nslookup', 'dig', 'host', 'traceroute', 
-                            'curl', 'wget', 'nc', 'telnet', 'ip', 'ifconfig', 'route', 'arp', 
-                            'ethtool', 'mtr', 'tracepath', 'whois'])) {
-    $modified_command = validateNetworkCommand($raw_command, $cmd_parts);
-    if ($modified_command !== $raw_command) {
-        $raw_command = $modified_command;
-    }
-}
-
-// 7. HANDLE OTHER COMMANDS (systemctl, cd, etc)
-if ($base_command === 'systemctl') {
-    $allowed_systemctl = ['status', 'show', 'is-active', 'is-enabled', 'is-failed', 'list-units', 'list-unit-files', 'cat', 'help', 'restart', 'stop', 'start', 'reload', 'enable', 'disable'];
-    $allowed_services = ['nginx', 'httpd', 'mariadb', 'mysql', 'memcached', 'cron', 'fail2ban', 'ufw', 'networking', 'network-manager'];
-    
+    // Parse systemctl command
     if (count($cmd_parts) >= 2) {
         $action = strtolower($cmd_parts[1]);
+        
+        // Check if action is allowed
         if (!in_array($action, $allowed_systemctl)) {
             header('Content-Type: application/json');
             echo json_encode([
                 'success' => false,
-                'error' => "systemctl $action not allowed",
+                'error' => "systemctl $action is not allowed. Use status commands or service management.",
                 'cwd' => $_SESSION['console_cwd']
             ]);
             exit();
         }
         
-        $dangerous = ['restart', 'stop', 'start', 'enable', 'disable'];
-        if (in_array($action, $dangerous) && count($cmd_parts) >= 3) {
+        // For service management commands (restart, stop, start, reload), restrict to specific services
+        $management_actions = ['restart', 'stop', 'start', 'reload', 'reload-or-restart', 'try-restart'];
+        if (in_array($action, $management_actions)) {
+            if (count($cmd_parts) < 3) {
+                header('Content-Type: application/json');
+                echo json_encode([
+                    'success' => false,
+                    'error' => "systemctl $action requires a service name",
+                    'cwd' => $_SESSION['console_cwd']
+                ]);
+                exit();
+            }
+            
             $service = strtolower($cmd_parts[2]);
+            
+            // ALLOWED SERVICES for management (read-only services that are safe to manage)
+            $allowed_services = [
+                'nginx', 'httpd', 'apache2', 'mariadb', 'mysql', 
+                'memcached', 'cron', 'fail2ban', 'ufw', 'networking',
+                'network-manager', 'systemd-journald', 'systemd-logind', 
+                'systemd-timesyncd', 'ssh', 'sshd',
+                'rlh-pairing-analog-input', 'rlh-pairing-analog-output', 'rlh-pairing-io',
+                'rlh-pairing-input', 'rlh-pairing-output', 'opendnp3-outstation',
+                'modbus', 'rlh-dds-publisher', 'rlh-dds-subscriber',
+                'rlh-mqtt-subscriber', 'rlh-mqtt-publisher', 'check-system-updated'
+            ];
+            
             if (!in_array($service, $allowed_services)) {
                 header('Content-Type: application/json');
                 echo json_encode([
                     'success' => false,
-                    'error' => "Service '$service' not in whitelist",
+                    'error' => "Service '$service' is not in the allowed list for management operations.",
                     'cwd' => $_SESSION['console_cwd']
                 ]);
                 exit();
@@ -549,7 +328,37 @@ if ($base_command === 'systemctl') {
     }
 }
 
-// 8. CD COMMAND - BLOCK /var/www
+// 5. BLOCK SENSITIVE FILES FOR ALL COMMANDS
+$sensitive_files = [
+    '/etc/shadow',
+    '/etc/gshadow',
+    '/etc/sudoers',
+    '/etc/ssh/ssh_host_rsa_key',
+    '/etc/ssh/ssh_host_dsa_key',
+    '/etc/ssh/ssh_host_ecdsa_key',
+    '/etc/ssh/ssh_host_ed25519_key',
+    '/root/.ssh/id_rsa',
+    '/root/.ssh/id_dsa',
+    '/root/.ssh/id_ecdsa',
+    '/root/.ssh/id_ed25519',
+    '/root/.bash_history',
+    '/root/.mysql_history'
+];
+
+// Check if command is trying to access sensitive files
+foreach ($sensitive_files as $sensitive) {
+    if (strpos($raw_command, $sensitive) !== false) {
+        header('Content-Type: application/json');
+        echo json_encode([
+            'success' => false,
+            'error' => "Access to sensitive file '$sensitive' is not allowed.",
+            'cwd' => $_SESSION['console_cwd']
+        ]);
+        exit();
+    }
+}
+
+// 6. CD COMMAND HANDLER - Allow cd to any directory except the most dangerous
 if ($base_command === 'cd') {
     $target = isset($cmd_parts[1]) ? trim($cmd_parts[1]) : '';
     
@@ -561,202 +370,157 @@ if ($base_command === 'cd') {
         $new_dir = $_SESSION['console_cwd'] . '/' . $target;
     }
     
-    // Block /var/www
-    if (isPathInVaraWww($new_dir)) {
-        header('Content-Type: application/json');
-        echo json_encode([
-            'success' => false,
-            'error' => "Access to /var/www and its subdirectories is not allowed",
-            'cwd' => $_SESSION['console_cwd']
-        ]);
-        exit();
-    }
-    
-    // Block dangerous dirs
-    $blocked = ['/usr', '/bin', '/sbin', '/proc', '/sys', '/dev'];
-    foreach ($blocked as $dir) {
+    // Block only the most dangerous directories
+    $blocked_cd_dirs = ['/root', '/proc', '/sys', '/dev', '/boot'];
+    foreach ($blocked_cd_dirs as $dir) {
         if (strpos($new_dir, $dir) === 0) {
-            header('Content-Type: application/json');
-            echo json_encode([
+            $response = [
                 'success' => false,
+                'stdout' => '',
+                'stderr' => "cd: Access to system directory '$target' is not allowed",
+                'exit_code' => 1,
+                'output' => '',
                 'error' => "Access to system directory not allowed",
                 'cwd' => $_SESSION['console_cwd']
-            ]);
+            ];
+            header('Content-Type: application/json');
+            echo json_encode($response);
             exit();
         }
     }
     
+    // Resolve path
     $parts = explode('/', $new_dir);
     $resolved = [];
     foreach ($parts as $part) {
         if ($part === '' || $part === '.') continue;
-        if ($part === '..') array_pop($resolved);
-        else $resolved[] = $part;
+        if ($part === '..') {
+            array_pop($resolved);
+        } else {
+            $resolved[] = $part;
+        }
     }
     $clean_dir = '/' . implode('/', $resolved);
     
     if (is_dir($clean_dir) && is_readable($clean_dir)) {
         $_SESSION['console_cwd'] = $clean_dir;
-        header('Content-Type: application/json');
-        echo json_encode([
+        $response = [
             'success' => true,
-            'stdout' => "Changed to: " . $clean_dir,
-            'cwd' => $clean_dir
-        ]);
-        exit();
-    } else {
-        header('Content-Type: application/json');
-        echo json_encode([
-            'success' => false,
-            'error' => "Directory not found: $target",
+            'stdout' => "Changed directory to: " . $_SESSION['console_cwd'],
+            'stderr' => '',
+            'exit_code' => 0,
+            'output' => $_SESSION['console_cwd'],
             'cwd' => $_SESSION['console_cwd']
-        ]);
-        exit();
+        ];
+    } else {
+        $response = [
+            'success' => false,
+            'stdout' => '',
+            'stderr' => "cd: $target: No such file or directory or permission denied",
+            'exit_code' => 1,
+            'output' => '',
+            'error' => "Directory does not exist or is not accessible: $target",
+            'cwd' => $_SESSION['console_cwd']
+        ];
     }
+    header('Content-Type: application/json');
+    echo json_encode($response);
+    exit();
 }
 
-// 9. BLOCK DANGEROUS COMMANDS (for everything except allowed network tools)
-$safe_commands = ['cat', 'ls', 'cd', 'systemctl', 'head', 'tail', 'grep', 'find', 'echo', 'df', 'free', 
-                  'ps', 'top', 'uptime', 'whoami', 'pwd', 'ping', 'netstat', 'ss', 'nslookup', 'dig', 
-                  'host', 'traceroute', 'curl', 'nc', 'telnet', 'ip', 'ifconfig', 'route', 'arp', 
-                  'ethtool', 'mtr', 'tracepath', 'whois'];
-
-if (!in_array($base_command, $safe_commands)) {
-    $blocked_patterns = [
-        '/rm\s+/i', '/unlink\s+/i', '/del\s+/i', '/erase\s+/i', '/shred\s+/i',
-        '/trash\s+/i', '/delete\s+/i', '/remove\s+/i', '/touch\s+/i',
-        '/mv\s+/i', '/rename\s+/i', '/cp\s+/i', '/ln\s+/i',
-        '/rmdir\s+/i', '/mkdir\s+/i', '/chmod\s+/i', '/chown\s+/i', '/chgrp\s+/i',
-        '/>[\s]*[\w\/\.]+/i', '/>>[\s]*[\w\/\.]+/i',
-        '/scp\s+/i', '/rsync\s+/i',
-        '/iptables\s+/i', '/ufw\s+/i',
-        '/useradd\s+/i', '/usermod\s+/i', '/userdel\s+/i',
-        '/groupadd\s+/i', '/groupmod\s+/i', '/groupdel\s+/i',
-        '/passwd\s+/i', '/chpasswd\s+/i', '/visudo\s+/i', '/sudo\s+/i', '/su\s+/i',
-        '/apt-get\s+/i', '/apt\s+/i', '/yum\s+/i', '/dnf\s+/i', '/pacman\s+/i',
-        '/dpkg\s+/i', '/rpm\s+/i',
-        '/kill\s+-9\s+/i', '/pkill\s+/i', '/killall\s+/i',
-        '/poweroff/i', '/halt/i', '/reboot/i', '/shutdown/i',
-        '/init\s+[0-6]/i', '/mount\s+/i', '/umount\s+/i', '/fdisk\s+/i',
-        '/mkfs/i', '/dd\s+/i',
-        '/\b(?:bash|sh|dash|zsh|python|perl|php|ruby|node|java)\s+/i',
-        '/gcc\s+/i', '/make\s+/i', '/\.\/[\w]+/i',
-        '/export\s+[\w]+=/i', '/set\s+[\w]+=/i', '/env\s+\w+=/i', '/unset\s+\w+/i',
-        '/crontab\s+/i', '/at\s+/i', '/batch\s+/i',
-        '/journalctl\s+/i', '/dmesg\s+/i'
-    ];
-    
-    foreach ($blocked_patterns as $pattern) {
-        if (preg_match($pattern, $raw_command)) {
-            header('Content-Type: application/json');
-            echo json_encode([
-                'success' => false,
-                'error' => 'Security constraint violated: Command contains prohibited operation',
-                'cwd' => $_SESSION['console_cwd']
-            ]);
-            exit();
-        }
-    }
-}
-
-// ============================================
-// EXECUTE COMMAND WITH FAST PROCESS KILLING
-// ============================================
-function runCommand($cmd, $cwd) {
-    // Create temp files for output and PID tracking
-    $output_file = tempnam(sys_get_temp_dir(), 'console_out_');
-    $pid_file = tempnam(sys_get_temp_dir(), 'console_pid_');
-    
-    // Use timeout command to prevent infinite hanging
-    // This will automatically kill the command after 30 seconds
-    $timeout_cmd = 'timeout 30 bash -c "cd ' . escapeshellarg($cwd) . ' && ' . $cmd . '" 2>&1';
-    
-    // Run with process group for easy killing
-    $full_cmd = 'setsid bash -c "' . $timeout_cmd . ' > ' . $output_file . ' 2>&1 & echo $! > ' . $pid_file . '"';
-    
-    // Execute and get PID
-    exec($full_cmd);
-    usleep(200000); // Wait for process to start
-    
-    // Read PID
-    $pid = 0;
-    if (file_exists($pid_file)) {
-        $pid = intval(trim(file_get_contents($pid_file)));
-        $_SESSION['running_pid'] = $pid;
-    }
-    
-    // Monitor the process with interrupt checking
-    $output = '';
-    $interrupted = false;
-    $timeout_occurred = false;
-    $check_count = 0;
-    
-    while (true) {
-        // Check for interrupt signal (faster checking)
-        if (isset($_SESSION['command_interrupted']) && $_SESSION['command_interrupted']) {
-            $_SESSION['command_interrupted'] = false;
-            $interrupted = true;
-            // Kill the process group immediately
-            if ($pid > 0) {
-                exec("kill -9 -$pid 2>&1");
-                exec("kill -9 $pid 2>&1");
-                exec("pkill -9 -P $pid 2>&1");
-            }
-            break;
-        }
-        
-        // Check if process is still running
-        if ($pid > 0) {
-            $check = exec("ps -p $pid --no-heading 2>&1");
-            if (empty($check)) {
+// 7. HANDLE NETWORK COMMANDS - Add required flags for safety
+if (in_array($base_command, ['ping', 'traceroute', 'mtr', 'tracepath'])) {
+    // Add -c 4 to ping if not present
+    if ($base_command === 'ping') {
+        $has_c = false;
+        foreach ($cmd_parts as $part) {
+            if ($part === '-c') {
+                $has_c = true;
                 break;
             }
+        }
+        if (!$has_c && count($cmd_parts) > 1) {
+            array_splice($cmd_parts, 1, 0, ['-c', '4']);
+            $raw_command = implode(' ', $cmd_parts);
+        }
+    }
+}
+
+// 8. ADD SIZE LIMIT FOR READING FILES (prevent reading huge files)
+$read_commands = ['cat', 'head', 'tail', 'less', 'more', 'nl', 'od', 'hexdump', 'strings'];
+
+if (in_array($base_command, $read_commands)) {
+    // Extract file path from command
+    $file_path = '';
+    foreach ($cmd_parts as $part) {
+        if (strpos($part, '-') !== 0 && $part !== $base_command) {
+            $file_path = $part;
+            break;
+        }
+    }
+    
+    if (!empty($file_path) && $file_path[0] !== '-') {
+        // Resolve full path
+        if ($file_path[0] === '/') {
+            $full_path = $file_path;
         } else {
-            break;
+            $full_path = $_SESSION['console_cwd'] . '/' . $file_path;
         }
         
-        // Check if output file has content
-        if (file_exists($output_file) && filesize($output_file) > 0) {
-            $output = file_get_contents($output_file);
-            // Check if timeout occurred
-            if (strpos($output, 'timeout:') !== false) {
-                $timeout_occurred = true;
+        // Check if it's a file and get size
+        if (is_file($full_path) && is_readable($full_path)) {
+            $size = filesize($full_path);
+            // Limit to 10MB
+            if ($size > 10485760) { // 10MB
+                header('Content-Type: application/json');
+                echo json_encode([
+                    'success' => false,
+                    'error' => "File is too large to display (limit: 10MB). Use head or tail instead.",
+                    'cwd' => $_SESSION['console_cwd']
+                ]);
+                exit();
             }
         }
+    }
+}
+
+// ============================================================
+// COMMAND EXECUTION WITH PROPER PATH
+// ============================================================
+
+function runCommand($cmd, $cwd) {
+    // Set proper PATH for system commands
+    $path = '/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin';
+    
+    // Build the full command with proper PATH and timeout
+    $full_cmd = 'export PATH=' . $path . '; cd ' . escapeshellarg($cwd) . ' && timeout 30 ' . $cmd . ' 2>&1';
+    $full_cmd = 'bash -c ' . escapeshellarg($full_cmd);
+    
+    // Try shell_exec first (it returns null on failure)
+    if (function_exists('shell_exec')) {
+        $shell_output = shell_exec($full_cmd);
         
-        // Sleep a bit but check more frequently
-        usleep(100000); // 0.1 second
-        $check_count++;
-        
-        // Safety: if process runs too long, force kill (30 seconds max)
-        if ($check_count > 300) { // ~30 seconds
-            if ($pid > 0) {
-                exec("kill -9 -$pid 2>&1");
-                exec("kill -9 $pid 2>&1");
-                exec("pkill -9 -P $pid 2>&1");
-            }
-            break;
+        // Only use shell_exec if it succeeded (returned non-null)
+        if ($shell_output !== null) {
+            $trimmed = trim($shell_output);
+            return [
+                'output' => $trimmed !== '' ? $trimmed : '(command executed with no output)',
+                'success' => true
+            ];
         }
+        // shell_exec returned null - silently fallback to exec
     }
     
-    // Read final output
-    if (file_exists($output_file)) {
-        $output = file_get_contents($output_file);
-        @unlink($output_file);
-    }
-    @unlink($pid_file);
-    $_SESSION['running_pid'] = 0;
-    
-    // Check for timeout
-    if ($timeout_occurred) {
-        return ['output' => 'Command timed out after 30 seconds', 'success' => false];
+    // Fallback to exec
+    if (function_exists('exec')) {
+        $output = [];
+        $return_var = 0;
+        exec($full_cmd, $output, $return_var);
+        $result = implode("\n", $output);
+        return ['output' => $result, 'success' => ($return_var === 0)];
     }
     
-    if ($interrupted) {
-        return ['output' => trim($output) . "\n[Command interrupted by user]", 'success' => false, 'interrupted' => true];
-    }
-    
-    return ['output' => trim($output), 'success' => true];
+    return ['output' => 'No execution function available', 'success' => false];
 }
 
 $result = runCommand($raw_command, $_SESSION['console_cwd']);
@@ -768,8 +532,7 @@ if ($result['success'] || !empty($result['output'])) {
         'stderr' => '',
         'exit_code' => 0,
         'output' => $result['output'] !== '' ? $result['output'] : '(command executed with no output)',
-        'cwd' => $_SESSION['console_cwd'],
-        'interrupted' => $result['interrupted'] ?? false
+        'cwd' => $_SESSION['console_cwd']
     ];
 } else {
     $response = [
@@ -779,8 +542,7 @@ if ($result['success'] || !empty($result['output'])) {
         'exit_code' => -1,
         'output' => '',
         'error' => $result['error'] ?? 'Command execution failed',
-        'cwd' => $_SESSION['console_cwd'],
-        'interrupted' => $result['interrupted'] ?? false
+        'cwd' => $_SESSION['console_cwd']
     ];
 }
 

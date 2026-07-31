@@ -8,18 +8,13 @@
 #include <fstream>
 #include <iomanip>
 #include <sstream>
-#include <string>
-#include <vector>
 #include <map>
 #include <queue>
 #include <array>
 #include <memory>
 #include <optional>
-#include <atomic>
-#include <thread>
 #include <mutex>
 #include <condition_variable>
-#include <chrono>
 #include <cmath>
 
 /* ============================================================
@@ -32,6 +27,15 @@
 #include <cerrno>
 #include <ctime>
 #include <cctype>
+
+#include <map>
+#include <set>
+#include <chrono>
+#include <thread>
+#include <atomic>
+#include <vector>
+#include <mutex>
+#include <string>
 
 /* ============================================================
  *  POSIX / Linux System Headers
@@ -172,7 +176,6 @@ struct termios2 {
 
 const char *gpio_alarm_s[]  = { ALARM_PORTS };
 const char *gpio_sysled_s[] = { SYSTEM_LEDS };
-
 
 /* ============================================================
  *  Global Variables
@@ -599,6 +602,44 @@ public:
 
 std::unique_ptr<MultiChannelAlarmMonitor> alarmMonitor;
 
+
+
+// ==================== CONNECTOR TRACKING STRUCTURES ====================
+struct ConnectorCache {
+    std::string status;
+    uint32_t port_status;
+    uint32_t mapping_mask;
+    std::chrono::steady_clock::time_point last_db_update;
+};
+
+// ==================== CONNECTOR TRACKING FUNCTION PROTOTYPES ====================
+std::string getConnectorKey(const std::string& ip, int port);
+std::string bits_to_string(uint32_t value);
+void clear_all_connectors(void);
+void update_connector_status_in_db(const std::string& connector_ip, int connector_port, 
+                                const std::string& role, const std::string& connection_type,
+                                const std::string& status, uint32_t port_status = 0, 
+                                uint32_t mapping_mask = 0);
+void cleanup_connector_cache(void);
+void forceConnectorDBUpdate(const std::string& connector_ip, int connector_port,
+                            const std::string& role, const std::string& connection_type,
+                            const std::string& status);
+void check_stale_connectors(void);
+void handle_connection_alarm(void);
+
+
+#define METHOD_MAPPING       7
+#define METHOD_MAPPING_TCP   1
+
+// Track discovered connectors (clients for server mode, servers for client mode)
+std::set<std::string> discovered_connectors;  // Format: "IP:PORT"
+std::map<std::string, std::chrono::steady_clock::time_point> connector_last_seen;
+std::mutex connector_mutex;
+
+// Connector cache for DB optimization
+std::map<std::string, ConnectorCache> connector_cache;
+std::mutex cache_mutex;
+
 /* ============================================================
  *  Function Prototypes
  * ============================================================ */
@@ -643,6 +684,7 @@ void thread_uart_listener(void);
 void receive_data(int fd);
 bool parse_message(const std::vector<uint8_t>& buffer, uint16_t& d1, uint16_t& d2, uint16_t& d3, uint16_t& d4);
 void scan_and_update_speeds(void);
+void handle_connection_alarm(void);
 
 
 #endif

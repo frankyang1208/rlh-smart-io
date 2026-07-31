@@ -71,7 +71,12 @@ $checked3 = ($crypto == 1) ? 'checked="checked"' : '';
 
         <div class="content p-4">
         	
-            <h2 class="mb-4">TCP/TLS Tunnel Configuration</h2>
+            <h2 class="mb-4">TCP/TLS Tunnel Configuration
+            <!-- Help link to manual -->
+                <a href="manual.php?page=tunnel.html" class="btn btn-sm btn-outline-info ml-2">
+                    <i class="fas fa-question-circle"></i> Help
+                </a>
+            </h2>
             
             <!-- Feature Description Box -->
             <div class="alert alert-info mb-4" role="alert" style="border-left: 4px solid #17a2b8;">

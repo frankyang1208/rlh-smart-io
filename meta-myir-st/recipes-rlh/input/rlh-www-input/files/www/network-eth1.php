@@ -174,7 +174,12 @@ switch ($copper_port_speed) {
     <div class="d-flex">
         <?php require '_assets/includes/sidenav-include.php'; ?>
         <div class="content p-4">
-        	<h2 class="mb-4">Network Setting for Copper Port</h2>
+        	<h2 class="mb-4">Network Setting for Copper Port
+            <!-- Help link to manual -->
+                <a href="manual.php?page=getting-started.html" class="btn btn-sm btn-outline-info ml-2">
+                    <i class="fas fa-question-circle"></i> Help
+                </a>
+            </h2>
             
             <div id="port_connect_status" class="success_message" style="display: none;">
             </div>

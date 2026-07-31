@@ -171,7 +171,12 @@ if ($_SESSION['id'] == 2) { // user is the guest and can only view the overview 
         <?php require '_assets/includes/sidenav-include.php'; ?>
 
         <div class="content p-4">
-            <h2 class="mb-4">Upgrade Firmware</h2>
+            <h2 class="mb-4">Upgrade Firmware
+                <!-- Help link to manual -->
+                <a href="manual.php?page=firmwareupgrade.html" class="btn btn-sm btn-outline-info ml-2">
+                    <i class="fas fa-question-circle"></i> Help
+                </a>
+            </h2>
 		    <!-- Firmware Upgrade Form -->
             <div class="card mb-4">
                 <div class="card-footer bg-white">

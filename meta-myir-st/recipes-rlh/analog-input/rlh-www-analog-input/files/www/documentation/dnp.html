@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DNPv3 TCP — Smart Input Series</title>
+    <!-- Main Styles -->
+    <link rel="stylesheet" href="assets/css/style.css">
+	
+	<style>
+        .doc-content-wrapper {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 2rem 2.5rem;
+        }
+        .doc-content-wrapper p {
+            margin-bottom: 1.5rem;
+            line-height: 1.8;
+            color: #2c3a4a;
+        }
+        .doc-content-wrapper .section-block {
+            margin-bottom: 2.5rem;
+        }
+        .doc-content-wrapper h3 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #1e2a36;
+            margin: 0 0 0.8rem 0;
+        }
+        .doc-content-wrapper h4 {
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: #1e2a36;
+            margin: 1.8rem 0 0.6rem 0;
+        }
+        .doc-content-wrapper ul,
+        .doc-content-wrapper ol {
+            margin-bottom: 1.5rem;
+            padding-left: 1.8rem;
+            color: #2c3a4a;
+        }
+        .doc-content-wrapper ul li,
+        .doc-content-wrapper ol li {
+            margin-bottom: 0.3rem;
+            line-height: 1.7;
+        }
+        .doc-content-wrapper .chapter > p:first-of-type {
+            font-size: 1.05rem;
+            margin-bottom: 2rem;
+        }
+        .doc-content-wrapper .info-box {
+            background: #f0f7ff;
+            border-left: 4px solid #2a5a7a;
+            padding: 1rem 1.5rem;
+            margin: 1.5rem 0;
+            border-radius: 4px;
+        }
+        .doc-content-wrapper .info-box h4 {
+            margin-top: 0;
+            margin-bottom: 0.4rem;
+            color: #1a3a5a;
+        }
+        .doc-content-wrapper .info-box ul {
+            margin-bottom: 0;
+        }
+        .doc-content-wrapper .warn-box {
+            background: #fff8e6;
+            border-left: 4px solid #e6a700;
+            padding: 1rem 1.5rem;
+            margin: 1.5rem 0;
+            border-radius: 4px;
+        }
+        .doc-content-wrapper .warn-box h4 {
+            margin-top: 0;
+            margin-bottom: 0.4rem;
+            color: #8a6d00;
+        }
+        .doc-content-wrapper .warn-box ul {
+            margin-bottom: 0;
+        }
+        .doc-content-wrapper .config-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.92rem;
+            margin: 0.5rem 0 1.5rem 0;
+        }
+        .doc-content-wrapper .config-table thead th {
+            background: #2c3e50;
+            color: white;
+            font-weight: 600;
+            padding: 10px 14px;
+            text-align: left;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .doc-content-wrapper .config-table tbody td {
+            padding: 8px 14px;
+            border-bottom: 1px solid #e9ecef;
+            color: #495057;
+        }
+        .doc-content-wrapper .config-table tbody tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+        .doc-content-wrapper .config-table tbody tr:hover {
+            background-color: #e3f2fd;
+        }
+        .doc-content-wrapper .quick-nav {
+            background: #f8fafc;
+            border: 1px solid #dce0e6;
+            border-radius: 8px;
+            padding: 1.2rem 2rem;
+            margin-top: 2rem;
+        }
+        .doc-content-wrapper .quick-nav h4 {
+            margin-top: 0;
+            margin-bottom: 0.4rem;
+        }
+        .doc-content-wrapper .quick-nav a {
+            color: #2a5a7a;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .doc-content-wrapper .quick-nav a:hover {
+            text-decoration: underline;
+        }
+        .step-list {
+            padding-left: 1.8rem;
+            margin-bottom: 1.5rem;
+        }
+        .step-list li {
+            margin-bottom: 0.3rem;
+            line-height: 1.7;
+        }
+        .code-block {
+            background: #1e1e2f;
+            color: #e0e0e0;
+            padding: 12px 16px;
+            border-radius: 6px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.85rem;
+            margin: 0.5rem 0 1.5rem 0;
+            overflow-x: auto;
+        }
+        .code-block .comment {
+            color: #75715e;
+        }
+        .badge {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .status-indicator {
+            display: inline-block;
+            padding: 2px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        .status-indicator.connected {
+            background: #d4edda;
+            color: #155724;
+        }
+        .status-indicator.inactive {
+            background: #e9ecef;
+            color: #6c757d;
+        }
+    </style>
+
+</head>
+<body>
+
+    <!-- ============================================================
+    MAIN CONTENT (No header/sidebar/footer - loaded via PHP)
+    ============================================================ -->
+    <div class="doc-content-wrapper">
+
+        <!-- ============================================================
+        DNPv3 TCP CONFIGURATION
+        ============================================================ -->
+        <section class="chapter" id="chapter-dnp">
+            <div class="chapter-header">
+                <span class="chapter-number-badge">Chapter 11</span>
+                <h2>DNPv3 TCP</h2>
+            </div>
+
+            <p style="font-size: 1.05rem; color: #495057; margin-bottom: 24px; line-height: 1.8;">
+                The <strong>DNPv3</strong> (Distributed Network Protocol Version 3) feature allows the Smart Input
+                device to act as a DNP3 outstation, exposing all 8 digital input states to a DNP3 master station
+                over TCP/IP. This enables integration with SCADA systems, utility networks, and other industrial
+                automation equipment.
+            </p>
+
+            <!-- ============================================================
+            OVERVIEW
+            ============================================================ -->
+            <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
+                <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 12px;">
+                    <i class="fas fa-info-circle" style="color: #5a6c7d;"></i> Overview
+                </h4>
+                <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 0;">
+                    The Smart Input device implements a DNP3 outstation that provides read-only access to all
+                    8 digital input states. The outstation supports both static and event reporting, with
+                    configurable object types and classes. It also supports optional TLS encryption for secure
+                    communication.
+                </p>
+            </div>
+			
+			<!-- ============================================================
+            DNP3 ARCHITECTURE DIAGRAM
+            ============================================================ -->
+            <div style="background: white; border-radius: 12px; border: 1px solid #e9ecef; padding: 24px 28px; margin: 24px 0;">
+                <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 12px;">
+                    <i class="fas fa-project-diagram" style="color: #5a6c7d;"></i> DNP3 Architecture
+                </h4>
+                <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 16px;">
+                    The Smart Input device acts as a DNP3 outstation, providing read‑only access to its 8 digital inputs
+                    through Binary Input objects. <strong>Any DNP3 master client</strong> (SCADA, utility systems, etc.)
+                    can connect over TCP/IP (optionally with TLS) and read static data or receive unsolicited event reports.
+                </p>
+            
+                <div style="background: #f8f9fa; border-radius: 10px; padding: 20px; border: 1px solid #e9ecef; overflow-x: auto;">
+				   <img src="/documentation/assets/images/dnp-architecture.png" 
+                             alt="DNP3 Architecture" 
+                             style="width: 100%; max-width: 900px; height: auto; display: block; margin: 0 auto;">
+                
+                    <p style="font-size: 0.85rem; color: #6c757d; margin-top: 12px; text-align: center;">
+                        <strong>Figure:</strong> DNP3 Architecture — Smart Input Device as Outstation
+                    </p>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            ACCESSING THE PAGE
+            ============================================================ -->
+            <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
+                <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 12px;">
+                    <i class="fas fa-sign-in-alt" style="color: #5a6c7d;"></i> Accessing the Configuration Page
+                </h4>
+                <ol class="step-list" style="margin-bottom: 0;">
+                    <li>Log in to the web interface with <strong>administrator</strong> privileges.</li>
+                    <li>In the left-hand navigation menu, expand <strong>System</strong>.</li>
+                    <li>Click <strong>DNP TCP</strong>.</li>
+                    <li>The DNPv3 TCP Outstation configuration page will load with current settings.</li>
+                </ol>
+            </div>
+
+            <!-- ============================================================
+            SYSTEM OVERVIEW
+            ============================================================ -->
+            <div class="sub-section">
+                <h2>Overview</h2>
+
+                <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 12px;">
+                    The DNP3 outstation provides access to the 8 digital input channels through Binary Input objects.
+                    Each input state is represented as a binary value (0 = OFF, 1 = ON) and can be reported as
+                    static or event data.
+                </p>
+
+                <h4>Key Features</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 30%;">Feature</th><th style="width: 70%;">Description</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><strong>Binary Inputs</strong></td><td>8 digital input channels (BI1–BI8)</td></tr>
+                        <tr><td><strong>Static Object Types</strong></td><td>Group 1, Variation 1 (Binary Input) or Variation 2 (Binary Input Status)</td></tr>
+                        <tr><td><strong>Event Object Types</strong></td><td>Group 2, Variation 1/2/3 (Binary Input Change)</td></tr>
+                        <tr><td><strong>Event Classes</strong></td><td>Configurable Class 0/1/2/3 assignment</td></tr>
+                        <tr><td><strong>Communication</strong></td><td>TCP/IP with optional TLS encryption</td></tr>
+                        <tr><td><strong>Unsolicited Messages</strong></td><td>Configurable event reporting</td></tr>
+                    </tbody>
+                </table>
+
+                <h4>Supported DNP3 Objects</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 30%;">Group</th><th style="width: 30%;">Variation</th><th style="width: 40%;">Description</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>1</td><td>1</td><td>Binary Input (Static)</td></tr>
+                        <tr><td>1</td><td>2</td><td>Binary Input Status (Static)</td></tr>
+                        <tr><td>2</td><td>1</td><td>Binary Input Change (Event) – No Time</td></tr>
+                        <tr><td>2</td><td>2</td><td>Binary Input Change (Event) – With Time</td></tr>
+                        <tr><td>2</td><td>3</td><td>Binary Input Change (Event) – Relative Time</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ============================================================
+            CONFIGURATION FIELDS
+            ============================================================ -->
+            <div class="sub-section">
+                <h2>Configuration Fields</h2>
+
+                <h4>General Settings</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 25%;">Parameter</th><th style="width: 45%;">Description</th><th style="width: 30%;">Range / Default</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Enable DNPv3</strong></td>
+                            <td>Master switch to enable/disable the outstation.</td>
+                            <td>Checkbox (Disabled by default)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>DNP Port</strong></td>
+                            <td>TCP port for DNP3 communication.</td>
+                            <td>0–65535 (Default: 20000)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Encryption</strong></td>
+                            <td>TLS encryption option.</td>
+                            <td>None / TLS</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h4>Data Link Layer Addressing</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 25%;">Parameter</th><th style="width: 45%;">Description</th><th style="width: 30%;">Range / Default</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Local</strong></td>
+                            <td>Outstation (source) address.</td>
+                            <td>0–65535 (Default: 2)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Remote</strong></td>
+                            <td>Master (destination) address.</td>
+                            <td>0–65535 (Default: 3)</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h4>Binary Input Object Configuration</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 25%;">Parameter</th><th style="width: 45%;">Description</th><th style="width: 30%;">Options</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>BI Static Object Type</strong></td>
+                            <td>Static variation for binary inputs.</td>
+                            <td>g1v1 (Binary Input) · g1v2 (Binary Input Status)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>BI Event Object Type</strong></td>
+                            <td>Event variation for binary input changes.</td>
+                            <td>g2v1 (No Time) · g2v2 (With Time) · g2v3 (Relative Time)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>BI in Class</strong></td>
+                            <td>Event class assignment for binary inputs.</td>
+                            <td>Class 0 · Class 1 · Class 2 · Class 3</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h4>Communication Settings</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 25%;">Parameter</th><th style="width: 45%;">Description</th><th style="width: 30%;">Range / Default</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Send Unsolicited Messages</strong></td>
+                            <td>Enable automatic event reporting.</td>
+                            <td>Enable / Disable (Default: Disable)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Response Timeout (ms)</strong></td>
+                            <td>Time to wait for master responses.</td>
+                            <td>0–65535 (Default: 5000)</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="note-box">
+                    <h4><i class="fas fa-info-circle"></i> DNP3 Addressing Note</h4>
+                    <p>The master station must be configured with:</p>
+                    <ul>
+                        <li><strong>Remote Address</strong> = Outstation's Local Address (default: 2)</li>
+                        <li><strong>Local Address</strong> = Master's own address (which should match the outstation's Remote Address, default: 3)</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            STEP-BY-STEP GUIDE
+            ============================================================ -->
+            <div class="sub-section">
+                <h2>Step-by-Step Configuration</h2>
+
+                <h4>1. Enable DNPv3</h4>
+                <ol class="step-list">
+                    <li>Check the box <strong>Enable DNPv3</strong>.</li>
+                    <li>When enabled, all configuration fields become editable.</li>
+                </ol>
+
+                <h4>2. Configure TCP Port</h4>
+                <ol class="step-list">
+                    <li>Enter the <strong>DNP Port</strong> number (default: 20000).</li>
+                    <li>Valid range is 0-65535.</li>
+                    <li>Ensure the port is not already in use by another service.</li>
+                </ol>
+
+                <h4>3. Configure Encryption</h4>
+                <ol class="step-list">
+                    <li>Select <strong>None</strong> for unencrypted communication.</li>
+                    <li>Select <strong>TLS</strong> for encrypted communication (requires certificates).</li>
+                    <li>TLS certificates can be managed via the <strong>Certificate Management</strong> page.</li>
+                </ol>
+
+                <div class="note-box">
+                    <h4><i class="fas fa-info-circle"></i> TLS Certificate Requirements</h4>
+                    <p>TLS requires valid server certificates. These can be uploaded or generated via the <strong>Certificate Management</strong> page under the <strong>DNP TLS (Outstation/Server)</strong> service.</p>
+                </div>
+
+                <h4>4. Configure Data Link Layer Addressing</h4>
+                <ol class="step-list">
+                    <li>Set the <strong>Local</strong> address (outstation address, default: 2).</li>
+                    <li>Set the <strong>Remote</strong> address (master address, default: 3).</li>
+                </ol>
+
+                <h4>5. Configure Binary Input Objects</h4>
+                <ol class="step-list">
+                    <li>Select the <strong>BI Static Object Type</strong>:
+                        <ul>
+                            <li><strong>g1v1</strong> — Binary Input (standard)</li>
+                            <li><strong>g1v2</strong> — Binary Input Status</li>
+                        </ul>
+                    </li>
+                    <li>Select the <strong>BI Event Object Type</strong>:
+                        <ul>
+                            <li><strong>g2v1</strong> — No Time (lighter weight)</li>
+                            <li><strong>g2v2</strong> — With Time (includes timestamp)</li>
+                            <li><strong>g2v3</strong> — Relative Time (delta since last change)</li>
+                        </ul>
+                    </li>
+                    <li>Select the <strong>BI in Class</strong>:
+                        <ul>
+                            <li><strong>Class 0</strong> — Static data only</li>
+                            <li><strong>Class 1</strong> — High priority events</li>
+                            <li><strong>Class 2</strong> — Medium priority events</li>
+                            <li><strong>Class 3</strong> — Low priority events</li>
+                        </ul>
+                    </li>
+                </ol>
+
+                <h4>6. Configure Communication Settings</h4>
+                <ol class="step-list">
+                    <li>Set <strong>Send Unsolicited Messages</strong> to <strong>Enable</strong> or <strong>Disable</strong>.</li>
+                    <li>Set <strong>Response Timeout (ms)</strong> (default: 5000).</li>
+                    <li>When unsolicited messages are enabled, the outstation will automatically send event reports when input states change.</li>
+                </ol>
+
+                <h4>7. Save Configuration</h4>
+                <ol class="step-list">
+                    <li>After making all changes, click the <strong>Save</strong> button.</li>
+                    <li>A success message will confirm the configuration has been updated.</li>
+                    <li>The DNP3 outstation will restart with the new settings automatically.</li>
+                </ol>
+            </div>
+
+            <!-- ============================================================
+            DNP3 BINARY INPUT POINT MAP
+            ============================================================ -->
+            <div class="sub-section">
+                <h2>Binary Input Point Map</h2>
+
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 20%;">Channel</th>
+                            <th style="width: 20%;">Point Index</th>
+                            <th style="width: 30%;">DNP3 Object</th>
+                            <th style="width: 30%;">Description</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Input 1</td><td>0</td><td>Group 1/2</td><td>Binary Input Channel 1</td></tr>
+                        <tr><td>Input 2</td><td>1</td><td>Group 1/2</td><td>Binary Input Channel 2</td></tr>
+                        <tr><td>Input 3</td><td>2</td><td>Group 1/2</td><td>Binary Input Channel 3</td></tr>
+                        <tr><td>Input 4</td><td>3</td><td>Group 1/2</td><td>Binary Input Channel 4</td></tr>
+                        <tr><td>Input 5</td><td>4</td><td>Group 1/2</td><td>Binary Input Channel 5</td></tr>
+                        <tr><td>Input 6</td><td>5</td><td>Group 1/2</td><td>Binary Input Channel 6</td></tr>
+                        <tr><td>Input 7</td><td>6</td><td>Group 1/2</td><td>Binary Input Channel 7</td></tr>
+                        <tr><td>Input 8</td><td>7</td><td>Group 1/2</td><td>Binary Input Channel 8</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ============================================================
+            EVENT REPORTING
+            ============================================================ -->
+            <div class="sub-section">
+                <h2>Event Reporting</h2>
+
+                <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 12px;">
+                    The DNP3 outstation supports event reporting through unsolicited messages. When enabled,
+                    the outstation automatically sends event reports when input states change.
+                </p>
+
+                <h4>Event Behavior</h4>
+                <ul class="step-list">
+                    <li><strong>When enabled:</strong> The outstation sends unsolicited event reports when input states change.</li>
+                    <li><strong>Event Classes:</strong> All binary inputs are assigned to the configured class (1/2/3).</li>
+                    <li><strong>Retry Behavior:</strong> Automatic retry on failure with <strong>infinite retries</strong>.</li>
+                    <li><strong>Confirm Timeout:</strong> 10 seconds wait for confirmation from the master.</li>
+                </ul>
+
+                <div class="note-box">
+                    <h4><i class="fas fa-info-circle"></i> Unsolicited Message Configuration</h4>
+                    <ul>
+                        <li><strong>Enable:</strong> Check <strong>Send Unsolicited Messages</strong>.</li>
+                        <li><strong>Class Mask:</strong> All event classes (1, 2, 3) are enabled.</li>
+                        <li><strong>Retries:</strong> Infinite retries until successful.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            TLS ENCRYPTION
+            ============================================================ -->
+            <div class="sub-section">
+                <h2>TLS Encryption</h2>
+
+                <h4>Enabling TLS</h4>
+                <ol class="step-list">
+                    <li>Navigate to the DNP configuration page.</li>
+                    <li>Set <strong>Encryption</strong> to <strong>TLS</strong>.</li>
+                    <li>Click <strong>Save</strong>.</li>
+                </ol>
+
+                <h4>TLS Configuration Details</h4>
+                <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 12px;">
+                    The outstation uses TLS v1.2 (minimum) with server-side authentication only.
+                    Client certificates are optional.
+                </p>
+
+                <div class="note-box warning">
+                    <h4><i class="fas fa-exclamation-triangle"></i> Important</h4>
+                    <p>TLS mode cannot be changed while the outstation is running. The service must be restarted after changing the encryption setting.</p>
+                </div>
+            </div>
+			
+			
+			<!-- ============================================================
+            CHECKING OUTSTATION STATUS
+            ============================================================ -->
+            <div class="section-block">
+                <h4>Checking Outstation Status via Web Console</h4>
+
+                <p>
+                    You can check the current status of the DNP3 Outstation service using the
+                    <strong>Linux Console</strong> page in the web interface:
+                </p>
+
+                <ol class="step-list">
+                    <li>Log in to the web interface as an administrator.</li>
+                    <li>Navigate to the <strong>Linux Console</strong> page.</li>
+                    <li>In the console terminal, run the following command to check the outstation status:</li>
+                </ol>
+
+                <div class="code-block">
+                    systemctl status opendnp3-outstation
+                </div>
+
+                <p>
+                    This command will display:
+                </p>
+                <ul>
+                    <li><strong>Active status</strong> — Shows whether the service is <code>active (running)</code>, <code>inactive (dead)</code>, or <code>failed</code>.</li>
+                    <li><strong>Process ID (PID)</strong> — The process ID of the running outstation.</li>
+                    <li><strong>Memory usage</strong> — Current memory consumption of the outstation.</li>
+                    <li><strong>Recent logs</strong> — The last few log entries from the outstation, which can help identify errors.</li>
+                </ul>
+
+                <p>
+                    <strong>Example output when the outstation is running:</strong>
+                </p>
+                <div class="code-block">
+                    ● opendnp3-outstation.service - DNP3 Outstation Service<br>
+                       Loaded: loaded (/etc/systemd/system/opendnp3-outstation.service; enabled; vendor preset: enabled)<br>
+                       Active: <span style="color: #28a745;">active (running)</span> since Mon 2026-07-20 10:15:22 UTC; 2h ago<br>
+                     Main PID: 1234 (opendnp3_outsta)<br>
+                       Memory: 4.2M<br>
+                       CGroup: /system.slice/opendnp3-outstation.service<br>
+                               └─1234 /usr/local/bin/opendnp3_outstation
+                </div>
+
+                <p>
+                    <strong>Example output when the outstation is stopped:</strong>
+                </p>
+                <div class="code-block">
+                    ● opendnp3-outstation.service - DNP3 Outstation Service<br>
+                       Loaded: loaded (/etc/systemd/system/opendnp3-outstation.service; enabled; vendor preset: enabled)<br>
+                       Active: <span style="color: #dc3545;">inactive (dead)</span> since Mon 2026-07-20 12:30:45 UTC; 5s ago
+                </div>
+
+                <p>
+                    <strong>Other useful commands for managing the outstation:</strong>
+                </p>
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 40%;">Command</th><th style="width: 60%;">Description</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><code>systemctl start opendnp3-outstation</code></td>
+                            <td>Start the DNP3 Outstation service</td>
+                        </tr>
+                        <tr>
+                            <td><code>systemctl stop opendnp3-outstation</code></td>
+                            <td>Stop the DNP3 Outstation service</td>
+                        </tr>
+                        <tr>
+                            <td><code>systemctl restart opendnp3-outstation</code></td>
+                            <td>Restart the DNP3 Outstation service</td>
+                        </tr>
+                        <tr>
+                            <td><code>systemctl enable opendnp3-outstation</code></td>
+                            <td>Enable the outstation to start automatically on boot</td>
+                        </tr>
+                        <tr>
+                            <td><code>systemctl disable opendnp3-outstation</code></td>
+                            <td>Disable automatic startup on boot</td>
+                        </tr>
+                        <tr>
+                            <td><code>journalctl -u opendnp3-outstation -n 50 --no-pager</code></td>
+                            <td>View the last 50 log entries for the outstation</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ============================================================
+            TROUBLESHOOTING
+            ============================================================ -->
+            <div class="sub-section">
+                <h2>Troubleshooting</h2>
+
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 30%;">Issue</th><th style="width: 35%;">Possible Cause</th><th style="width: 35%;">Solution</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>No connection</td>
+                            <td>Outstation disabled</td>
+                            <td>Enable DNPv3 in web interface.</td>
+                        </tr>
+                        <tr>
+                            <td>No connection</td>
+                            <td>Wrong port</td>
+                            <td>Verify port matches master configuration.</td>
+                        </tr>
+                        <tr>
+                            <td>No connection</td>
+                            <td>Firewall blocking</td>
+                            <td>Open configured port (default: 20000).</td>
+                        </tr>
+                        <tr>
+                            <td>No data received</td>
+                            <td>Wrong addresses</td>
+                            <td>Verify Local/Remote address configuration.</td>
+                        </tr>
+                        <tr>
+                            <td>No events received</td>
+                            <td>Unsolicited messages disabled</td>
+                            <td>Enable Send Unsolicited Messages in configuration.</td>
+                        </tr>
+                        <tr>
+                            <td>TLS connection fails</td>
+                            <td>Missing or invalid certificates</td>
+                            <td>Check Certificate Management page for DNP TLS.</td>
+                        </tr>
+                        <tr>
+                            <td>Timeout errors</td>
+                            <td>Network latency</td>
+                            <td>Increase Response Timeout value.</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h4>Verification Steps</h4>
+                <ol class="step-list">
+                    <li><strong>Check server status:</strong>
+                        <ul>
+                            <li>Log in to the web interface.</li>
+                            <li>Navigate to <strong>DNP TCP</strong> page.</li>
+                            <li>Verify <strong>"Enable DNPv3"</strong> is checked.</li>
+                        </ul>
+                    </li>
+                    <li><strong>Test connectivity:</strong>
+                        <ul>
+                            <li>Use a DNP3 master tool to attempt a connection.</li>
+                            <li>Try reading static data (Class 0) to verify you get a response.</li>
+                        </ul>
+                    </li>
+                    <li><strong>Verify addresses:</strong>
+                        <ul>
+                            <li>Check Local and Remote address configuration.</li>
+                            <li>Ensure the master is configured with the correct addresses.</li>
+                        </ul>
+                    </li>
+                </ol>
+            </div>
+
+            <!-- ============================================================
+            QUICK REFERENCE
+            ============================================================ -->
+            <div class="sub-section">
+                <h2>Quick Reference</h2>
+
+                <div style="background: #f8f9fa; border-radius: 8px; padding: 20px; margin-top: 12px;">
+                    <h4 style="font-size: 1rem; color: #1a1a2e; margin-bottom: 8px;">Connection Parameters</h4>
+                    <ul class="step-list" style="margin-bottom: 12px;">
+                        <li><strong>Protocol:</strong> DNP3 over TCP/IP</li>
+                        <li><strong>Default Port:</strong> 20000</li>
+                        <li><strong>Local Address:</strong> 2 (configurable)</li>
+                        <li><strong>Remote Address:</strong> 3 (configurable)</li>
+                        <li><strong>Encryption:</strong> None / TLS</li>
+                    </ul>
+
+                    <h4 style="font-size: 1rem; color: #1a1a2e; margin-bottom: 8px;">Binary Input Points</h4>
+                    <table class="config-table" style="margin: 0;">
+                        <thead>
+                            <tr>
+                                <th style="width: 25%;">Point</th>
+                                <th style="width: 25%;">Channel</th>
+                                <th style="width: 25%;">Object</th>
+                                <th style="width: 25%;">Class</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>0</td><td>Input 1</td><td>Group 1/2</td><td>Configurable</td></tr>
+                            <tr><td>1</td><td>Input 2</td><td>Group 1/2</td><td>Configurable</td></tr>
+                            <tr><td>2</td><td>Input 3</td><td>Group 1/2</td><td>Configurable</td></tr>
+                            <tr><td>3</td><td>Input 4</td><td>Group 1/2</td><td>Configurable</td></tr>
+                            <tr><td>4</td><td>Input 5</td><td>Group 1/2</td><td>Configurable</td></tr>
+                            <tr><td>5</td><td>Input 6</td><td>Group 1/2</td><td>Configurable</td></tr>
+                            <tr><td>6</td><td>Input 7</td><td>Group 1/2</td><td>Configurable</td></tr>
+                            <tr><td>7</td><td>Input 8</td><td>Group 1/2</td><td>Configurable</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            NEXT STEPS
+            ============================================================ -->
+            <div class="quick-nav">
+                <h4>Related Topics</h4>
+                <a href="manual.php?page=configuration.html">Input Configuration</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=certificate.html">Certificate Management</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=modbus.html">Modbus TCP</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=protocol-status.html">Protocol Status</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=connection-alarm.html">Connection Alarm</a>
+            </div>
+        </section>
+
+    </div>
+
+</body>
+</html>

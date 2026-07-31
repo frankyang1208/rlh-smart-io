@@ -1,36 +1,70 @@
-SUMMARY = "RLH MQTT Subscibe Application"
-DESCRIPTION = "RLH MQTT Subscibe Application"
-
-# LICENSE = "MIT"
-# LIC_FILES_CHKSUM = "file://${COMMON_LICENSE_DIR}/MIT;md5=0835ade698e0bcf8506ecda2f7b4f302"
+SUMMARY = "MQTT Publisher and Subscriber for relay control"
+DESCRIPTION = "MQTT client applications for publishing GPIO states and subscribing to relay commands"
+HOMEPAGE = ""
 LICENSE = "CLOSED"
 
-         
+# Source files
 SRC_URI = " \
-            file://rlh-mqtt-subscriber.py \
-            file://rlh-mqtt-subscriber.service \
-          "
+    file://mqtt_subscriber.cpp \
+    file://CMakeLists.txt \
+    file://rlh-mqtt-subscriber.service \
+"
 
 S = "${WORKDIR}"
 
-inherit systemd
+# Dependencies
+DEPENDS = " \
+    mariadb \
+    openssl \
+    paho-mqtt-c \
+    paho-mqtt-cpp \
+    jsoncpp \
+    nlohmann-json \
+"
 
+RDEPENDS_${PN} = " \
+    mariadb \
+    jsoncpp \
+    paho-mqtt-c \
+    paho-mqtt-cpp \
+"
 
-do_install (){
-        install -d ${D}${bindir}
-        install -m 0755 rlh-mqtt-subscriber.py ${D}${bindir}/rlh-mqtt-subscriber.py
+# Inherit cmake
+inherit cmake systemd
 
-        
-        install -d ${D}${systemd_system_unitdir}
-        install -m 0644 ${S}/rlh-mqtt-subscriber.service  ${D}${systemd_system_unitdir}
+# Specify CMake build directory
+B = "${WORKDIR}/build"
+
+# Optional: Enable debug mode
+# EXTRA_OECMAKE = "-DENABLE_DEBUG=ON"
+
+# Install both executables
+do_install() {
+    install -d ${D}${bindir}
+    
+    # Install subscriber if built
+    if [ -f ${B}/mqtt_subscriber ]; then
+        install -m 0755 ${B}/mqtt_subscriber ${D}${bindir}/
+    fi
+    
+    install -d ${D}${systemd_system_unitdir}
+    install -m 0644 ${S}/rlh-mqtt-subscriber.service  ${D}${systemd_system_unitdir}
 }
 
+SYSTEMD_PACKAGES = "${PN}"
+INITSCRIPT_PACKAGES = "${PN}"
 SYSTEMD_SERVICE:${PN} = "rlh-mqtt-subscriber.service"
 SYSTEMD_AUTO_ENABLE:${PN} = "disable"
 
-FILES:${PN} += " \
-             ${bindir}/rlh-mqtt-subscriber.py \
-             ${systemd_system_unitdir}/rlh-mqtt-subscriber.service \
-             "             
+# Package both executables
+FILES_${PN} = " \
+    ${bindir}/mqtt_subscriber \
+    ${systemd_system_unitdir}/rlh-mqtt-subscriber.service \
+"
 
-RDEPENDS:${PN} = "python3-core"
+# Ensure both binaries are stripped
+INHIBIT_PACKAGE_STRIP = "0"
+
+# do_install() {
+#  
+# }

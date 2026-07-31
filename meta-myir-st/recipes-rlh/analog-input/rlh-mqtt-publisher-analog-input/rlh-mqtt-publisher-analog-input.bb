@@ -1,35 +1,71 @@
-SUMMARY = "RLH SMTP Application"
-DESCRIPTION = "RLH SMTP Application, it will send out email(s) if email_"
+SUMMARY = "MQTT Publisher control"
+DESCRIPTION = "MQTT client applications for publishing GPIO states "
+HOMEPAGE = ""
+LICENSE = "CLOSED"
 
-LICENSE = "MIT"
-LIC_FILES_CHKSUM = "file://${COMMON_LICENSE_DIR}/MIT;md5=0835ade698e0bcf8506ecda2f7b4f302"
-
-         
+# Source files
 SRC_URI = " \
-            file://rlh-mqtt-publisher.py \
-            file://rlh-mqtt-publisher.service \
-          "
+    file://mqtt_publisher.cpp \
+    file://CMakeLists.txt \
+    file://rlh-mqtt-publisher.service \
+"
 
 S = "${WORKDIR}"
 
-inherit systemd
+# Dependencies
+DEPENDS = " \
+    mariadb \
+    openssl \
+    paho-mqtt-c \
+    paho-mqtt-cpp \
+    jsoncpp \
+    nlohmann-json \
+"
 
+RDEPENDS_${PN} = " \
+    mariadb \
+    jsoncpp \
+    paho-mqtt-c \
+    paho-mqtt-cpp \
+"
 
-do_install (){
-        install -d ${D}${bindir}
-        install -m 0755 rlh-mqtt-publisher.py ${D}${bindir}/rlh-mqtt-publisher.py
+# Inherit cmake
+inherit cmake systemd
 
-        
-        install -d ${D}${systemd_system_unitdir}
-        install -m 0644 ${S}/rlh-mqtt-publisher.service  ${D}${systemd_system_unitdir}
+# Specify CMake build directory
+B = "${WORKDIR}/build"
+
+# Optional: Enable debug mode
+# EXTRA_OECMAKE = "-DENABLE_DEBUG=ON"
+
+# Install both executables
+do_install() {
+    install -d ${D}${bindir}
+    
+    # Install publisher if built
+    if [ -f ${B}/mqtt_publisher ]; then
+        install -m 0755 ${B}/mqtt_publisher ${D}${bindir}/
+    fi
+    
+    install -d ${D}${systemd_system_unitdir}
+    install -m 0644 ${S}/rlh-mqtt-publisher.service  ${D}${systemd_system_unitdir}
 }
 
+
+SYSTEMD_PACKAGES = "${PN}"
+INITSCRIPT_PACKAGES = "${PN}"
 SYSTEMD_SERVICE:${PN} = "rlh-mqtt-publisher.service"
 SYSTEMD_AUTO_ENABLE:${PN} = "disable"
 
-FILES:${PN} += " \
-             ${bindir}/rlh-mqtt-publisher.py \
-             ${systemd_system_unitdir}/rlh-mqtt-publisher.service \
-             "             
+# Package both executables
+FILES_${PN} = " \
+    ${bindir}/mqtt_publisher \
+    ${systemd_system_unitdir}/rlh-mqtt-publisher.service \
+"
 
-RDEPENDS:${PN} = "python3-core"
+# Ensure both binaries are stripped
+INHIBIT_PACKAGE_STRIP = "0"
+
+# do_install() {
+#  
+# }

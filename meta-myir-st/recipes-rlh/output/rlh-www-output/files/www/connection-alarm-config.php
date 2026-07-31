@@ -218,8 +218,12 @@ require '_assets/includes/head-include.php';
     <?php require '_assets/includes/sidenav-include.php'; ?>
     
     <div class="content p-4">
-        <h2 class="mb-4">Connection Alarm Configuration</h2>
-        
+        <h2 class="mb-4">Connection Alarm Configuration
+        <!-- Help link to manual -->
+                <a href="manual.php?page=connection-alarm.html" class="btn btn-sm btn-outline-info ml-2">
+                    <i class="fas fa-question-circle"></i> Help
+                </a>
+        </h2>
         <!-- Current Alarm Status Card -->
         <div class="card mb-4">
             <div class="card-header bg-white font-weight-bold">

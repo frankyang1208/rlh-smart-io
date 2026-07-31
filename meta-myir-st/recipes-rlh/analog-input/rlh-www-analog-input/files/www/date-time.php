@@ -124,7 +124,12 @@ if ($sync == 1) {
 
     <div class="content p-4">
     	
-        <h2 class="mb-4">Date &amp; Time</h2>
+        <h2 class="mb-4">Date &amp; Time
+        <!-- Help link to manual -->
+            <a href="manual.php?page=getting-started.html" class="btn btn-sm btn-outline-info ml-2">
+                <i class="fas fa-question-circle"></i> Help
+            </a>
+        </h2>
         
         <div id="error_message_date_time" class="error_message">
             <p><?php echo $_SESSION['error_message'] ?? ''; ?></p>

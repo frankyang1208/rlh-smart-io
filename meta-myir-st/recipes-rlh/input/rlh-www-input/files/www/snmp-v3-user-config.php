@@ -73,7 +73,12 @@ $context_name = "<empty>";
         <?php require '_assets/includes/sidenav-include.php'; ?>
 
         <div class="content p-4">
-            <h2 class="mb-4">SNMPv3 User Configuration</h2>
+            <h2 class="mb-4">SNMPv3 User Configuration
+            <!-- Help link to manual -->
+                <a href="manual.php?page=snmp.html" class="btn btn-sm btn-outline-info ml-2">
+                    <i class="fas fa-question-circle"></i> Help
+                </a>
+            </h2>
        
 			<div class="card mb-4">
 		        <div class="card-header bg-white font-weight-bold">

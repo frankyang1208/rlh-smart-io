@@ -121,7 +121,12 @@ require '_assets/includes/head-include.php';
         <?php require '_assets/includes/sidenav-include.php'; ?>
         <div class="content p-4">
             <div class="d-flex justify-content-between align-items-center mb-4">
-                <h2 class="mb-0">MQTT Subscriber</h2>
+                <h2 class="mb-0">MQTT Subscriber
+                    <!-- Help link to manual -->
+                    <a href="manual.php?page=mqtt.html" class="btn btn-sm btn-outline-info ml-2">
+                        <i class="fas fa-question-circle"></i> Help
+                    </a>
+                </h2>
             </div>
             
             <div id="error_message_mqtt_sub" class="error_message">
@@ -242,7 +247,7 @@ require '_assets/includes/head-include.php';
                                         <?php else: ?>
                                             <span style="color: red;">✘ Not available</span>
                                             <div style="margin-top:5px;">
-                                                <input type="file" class="form-control-file" name="general_ca_cert_file" accept=".crt,.pem" required>
+                                                <input type="file" class="form-control-file" name="general_ca_cert_file" accept=".crt,.pem">
                                                 <small class="form-text text-muted">Upload CA certificate (PEM).</small>
                                             </div>
                                         <?php endif; ?>
@@ -336,7 +341,7 @@ require '_assets/includes/head-include.php';
                                     <?php else: ?>
                                         <span style="color: red;">✘ Not available</span>
                                         <div style="margin-top:5px;">
-                                            <input type="file" class="form-control-file" name="aws_client_cert_file" accept=".crt,.pem" required>
+                                            <input type="file" class="form-control-file" name="aws_client_cert_file" accept=".crt,.pem">
                                             <small class="form-text text-muted">Upload client certificate (PEM).</small>
                                         </div>
                                     <?php endif; ?>
@@ -358,7 +363,7 @@ require '_assets/includes/head-include.php';
                                     <?php else: ?>
                                         <span style="color: red;">✘ Not available</span>
                                         <div style="margin-top:5px;">
-                                            <input type="file" class="form-control-file" name="aws_private_key_file" accept=".key,.pem" required>
+                                            <input type="file" class="form-control-file" name="aws_private_key_file" accept=".key,.pem">
                                             <small class="form-text text-muted">Upload private key (PEM).</small>
                                         </div>
                                     <?php endif; ?>
@@ -380,7 +385,7 @@ require '_assets/includes/head-include.php';
                                     <?php else: ?>
                                         <span style="color: red;">✘ Not available</span>
                                         <div style="margin-top:5px;">
-                                            <input type="file" class="form-control-file" name="aws_ca_cert_file" accept=".crt,.pem" required>
+                                            <input type="file" class="form-control-file" name="aws_ca_cert_file" accept=".crt,.pem">
                                             <small class="form-text text-muted">Upload root CA certificate (PEM).</small>
                                         </div>
                                     <?php endif; ?>
@@ -510,130 +515,115 @@ require '_assets/includes/head-include.php';
     </style>
     
 <script>
-    // Toggle format details
-    function toggleFormatDetails() {
-        var details = document.getElementById("formatDetails");
-        var icon = document.getElementById("toggleIcon");
-        var toggleText = document.getElementById("toggleText");
-        if (details.style.display === "none" || details.style.display === "") {
-            details.style.display = "block";
-            icon.innerHTML = '<i class="fas fa-chevron-up"></i> <span id="toggleText">Show less</span>';
-        } else {
-            details.style.display = "none";
-            icon.innerHTML = '<i class="fas fa-chevron-down"></i> <span id="toggleText">Show details</span>';
-        }
-    }
+document.addEventListener("DOMContentLoaded", function() {
 
-    // IP validation
-    document.getElementById('broker_address').addEventListener('input', function() {
-        const brokerAddress = document.getElementById('broker_address').value;
-        const ipError = document.getElementById('ip_error');
-        const ipPattern = /^(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$/;
-        if (ipPattern.test(brokerAddress)) {
-            ipError.style.display = 'none';
-        } else {
-            ipError.style.display = 'block';
-        }
-    });
+    // ---- Get elements ----
+    var brokerType = document.getElementById('broker_type');
+    var generalDiv = document.getElementById('general-settings');
+    var awsDiv = document.getElementById('aws-settings');
+    var tlsGeneral = document.getElementById('mqtt_tls_enable');
+    var tlsAWS = document.getElementById('mqtt_tls_enable_aws');
+    var enableCheck = document.getElementById('mqtt_sub_enable');
 
-    // Toggle login section
-    document.addEventListener("DOMContentLoaded", function () {
-        var checkbox = document.getElementById("mqtt_login");
-        var loginDiv = document.getElementById("login");
-        function toggleLoginDiv() {
-            loginDiv.style.display = checkbox.checked ? "block" : "none";
-        }
-        toggleLoginDiv();
-        checkbox.addEventListener("change", toggleLoginDiv);
-    });
+    // ---- Toggle function ----
+    function toggleSettings() {
+        if (!brokerType) return;
+        var isAWS = brokerType.value === 'aws';
+        console.log('Switching to:', isAWS ? 'AWS' : 'General');
 
-    // Toggle commands
-    document.getElementById("toggleCommands").addEventListener("click", function(event) {
-        event.preventDefault();
-        var commandBlock = document.getElementById("commandBlock");
-        if (commandBlock.style.display === "none") {
-            commandBlock.style.display = "block";
-        } else {
-            commandBlock.style.display = "none";
-        }
-    });
+        // Show/hide sections
+        if (generalDiv) generalDiv.style.display = isAWS ? 'none' : 'block';
+        if (awsDiv) awsDiv.style.display = isAWS ? 'block' : 'none';
 
-    // Toggle TLS certificate section
-    document.addEventListener("DOMContentLoaded", function () {
-        var checkbox = document.getElementById("mqtt_tls_enable");
-        var certificateDiv = document.getElementById("certificate");
-        function toggleCertificateDiv() {
-            certificateDiv.style.display = checkbox.checked ? "block" : "none";
-        }
-        toggleCertificateDiv();
-        checkbox.addEventListener("change", toggleCertificateDiv);
-    });
-
-    // Enable/disable fields based on 'Enable'
-    const mqttSubEnable = document.getElementById('mqtt_sub_enable');
-    const mqttbrokeraddress = document.getElementById('broker_address');
-    const mqttsubport = document.getElementById('mqtt_sub_port');
-    const mqttlogin = document.getElementById('mqtt_login');
-    const loginusername = document.getElementById('login_username');
-    const loginpassword = document.getElementById('login_password');
-    const clientid = document.getElementById('client_id'); 
-    const mqtttlsenable = document.getElementById('mqtt_tls_enable');
-    const qoslevel = document.getElementById('qos_level');
-    const mqtttopic = document.getElementById('mqtt_topic');
-    
-    function toggleSelect() {
-        var disabled = !mqttSubEnable.checked;
-        mqttbrokeraddress.disabled = disabled;
-        mqttsubport.disabled = disabled;
-        mqttlogin.disabled = disabled;
-        loginusername.disabled = disabled;
-        loginpassword.disabled = disabled;
-        clientid.disabled = disabled;
-        mqtttlsenable.disabled = disabled;
-        qoslevel.disabled = disabled;
-        mqtttopic.disabled = disabled;
-        // Also disable AWS fields (they are inside aws-settings)
-        document.querySelectorAll('#aws-settings input, #aws-settings select').forEach(el => el.disabled = disabled);
-    }
-    mqttSubEnable.addEventListener('change', toggleSelect);
-    document.addEventListener('DOMContentLoaded', toggleSelect);
-
-    // Toggle between General and AWS
-    document.addEventListener("DOMContentLoaded", function() {
-        const brokerTypeSelect = document.getElementById('broker_type');
-        const generalSettings = document.getElementById('general-settings');
-        const awsSettings = document.getElementById('aws-settings');
-        const tlsCheckboxGeneral = document.getElementById('mqtt_tls_enable');
-        const tlsCheckboxAWS = document.getElementById('mqtt_tls_enable_aws');
-
-        function toggleSettings() {
-            if (brokerTypeSelect.value === 'aws') {
-                generalSettings.style.display = 'none';
-                awsSettings.style.display = 'block';
-                // Force TLS on for AWS
-                tlsCheckboxAWS.checked = true;
-                tlsCheckboxAWS.disabled = false;
-                tlsCheckboxGeneral.disabled = true;
-                // Disable general TLS checkbox (it's hidden anyway)
+        // TLS checkboxes
+        if (tlsGeneral && tlsAWS) {
+            if (isAWS) {
+                tlsAWS.checked = true;
+                tlsAWS.disabled = false;
+                tlsGeneral.disabled = true;
             } else {
-                generalSettings.style.display = 'block';
-                awsSettings.style.display = 'none';
-                tlsCheckboxGeneral.disabled = false;
-                tlsCheckboxAWS.disabled = true;
+                tlsGeneral.disabled = false;
+                tlsAWS.disabled = true;
+                // Do NOT change tlsGeneral.checked – keep user preference
             }
         }
-        toggleSettings();
-        brokerTypeSelect.addEventListener('change', toggleSettings);
-    });
 
-    // Toggle upload fields for AWS certificates
-    function toggleUpload(elementId) {
-        var el = document.getElementById(elementId);
-        if (el) {
-            el.style.display = (el.style.display === 'none' || el.style.display === '') ? 'block' : 'none';
-        }
+        // Enable/disable fields based on main enable checkbox
+        var enabled = enableCheck ? enableCheck.checked : true;
+        // Disable all inputs inside the hidden section (they won't be submitted anyway)
+        // But we also need to disable them to prevent accidental changes
+        var allInputs = document.querySelectorAll('#general-settings input, #general-settings select, #aws-settings input, #aws-settings select');
+        allInputs.forEach(function(input) {
+            // Keep TLS checkboxes always interactive (but they are handled above)
+            if (input.id === 'mqtt_tls_enable' || input.id === 'mqtt_tls_enable_aws') return;
+            input.disabled = !enabled;
+        });
     }
-</script>
 
+    // ---- Attach events ----
+    if (brokerType) {
+        brokerType.addEventListener('change', toggleSettings);
+        // Also toggle when enable checkbox changes
+        if (enableCheck) {
+            enableCheck.addEventListener('change', toggleSettings);
+        }
+        // Initial run
+        toggleSettings();
+    }
+
+    // ---- Login toggle (keep existing) ----
+    var loginCheck = document.getElementById('mqtt_login');
+    var loginDiv = document.getElementById('login');
+    if (loginCheck && loginDiv) {
+        function toggleLogin() {
+            loginDiv.style.display = loginCheck.checked ? 'block' : 'none';
+        }
+        toggleLogin();
+        loginCheck.addEventListener('change', toggleLogin);
+    }
+
+    // ---- General TLS certificate toggle ----
+    var tlsCheck = document.getElementById('mqtt_tls_enable');
+    var certDiv = document.getElementById('certificate');
+    if (tlsCheck && certDiv) {
+        function toggleCert() {
+            certDiv.style.display = tlsCheck.checked ? 'block' : 'none';
+        }
+        toggleCert();
+        tlsCheck.addEventListener('change', toggleCert);
+    }
+
+    // ---- IP validation (unchanged) ----
+    var ipInput = document.getElementById('broker_address');
+    var ipError = document.getElementById('ip_error');
+    if (ipInput && ipError) {
+        ipInput.addEventListener('input', function() {
+            var pattern = /^(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$/;
+            ipError.style.display = pattern.test(this.value) ? 'none' : 'block';
+        });
+    }
+
+    // ---- Toggle upload fields ----
+    window.toggleUpload = function(elementId) {
+        var el = document.getElementById(elementId);
+        if (el) el.style.display = (el.style.display === 'none' || el.style.display === '') ? 'block' : 'none';
+    };
+
+    // ---- Toggle format details ----
+    window.toggleFormatDetails = function() {
+        var details = document.getElementById('formatDetails');
+        var icon = document.getElementById('toggleIcon');
+        if (!details || !icon) return;
+        if (details.style.display === 'none' || details.style.display === '') {
+            details.style.display = 'block';
+            icon.innerHTML = '<i class="fas fa-chevron-up"></i> <span id="toggleText">Show less</span>';
+        } else {
+            details.style.display = 'none';
+            icon.innerHTML = '<i class="fas fa-chevron-down"></i> <span id="toggleText">Show details</span>';
+        }
+    };
+
+});
+</script>
 <?php $con->close(); ?>    
 <?php require '_assets/includes/foot-include.php'; ?>

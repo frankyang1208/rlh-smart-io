@@ -68,7 +68,12 @@ $webserver_name   = $data['webserver_name'] ?? '';
     <?php require '_assets/includes/sidenav-include.php'; ?>
     
     <main class="content p-4 w-100">
-        <h2 class="mb-4">Web Configuration</h2>
+        <h2 class="mb-4">Web Configuration
+        <!-- Help link to manual -->
+            <a href="manual.php?page=getting-started.html" class="btn btn-sm btn-outline-info ml-2">
+                <i class="fas fa-question-circle"></i> Help
+            </a>
+        </h2>
 
         <?php if (isset($_SESSION['success_message_web'])): ?>
             <div id="success_message_web" class="alert alert-success success-fade">
@@ -123,7 +128,12 @@ $webserver_name   = $data['webserver_name'] ?? '';
                     <hr>
 
                     <div class="row mb-4">
-                        <label class="col-sm-3 col-form-label fw-bold">REST Web API</label>
+                        <label class="col-sm-3 col-form-label fw-bold">REST Web API
+                            <!-- Help link to manual -->
+                            <a href="manual.php?page=rest-api.html" class="btn btn-sm btn-outline-info ml-2">
+                                <i class="fas fa-question-circle"></i> Help
+                            </a>
+                        </label>
                         <div class="col-sm-9">
                             <div class="form-check form-switch mb-2">
                                 <input class="form-check-input" type="checkbox" id="enable_rest_api" name="enable_rest_api" value="1" <?= $enable_rest_api ? 'checked' : '' ?> onchange="toggleInputs()">

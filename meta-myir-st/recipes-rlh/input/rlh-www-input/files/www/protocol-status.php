@@ -414,6 +414,10 @@ if (!$opcua_stats) {
             <div class="panel-title">
                 Protocol Status Monitor
                 <small>DDS Subscriber | TCP/TLS Tunnel | OPCUA Client - Real-time Status</small>
+                <!-- Help link to manual -->
+                <a href="manual.php?page=protocol-status.html" class="btn btn-sm btn-outline-info ml-2">
+                    <i class="fas fa-question-circle"></i> Help
+                </a>
             </div>
             <div style="display: flex; gap: 15px; align-items: center;">
                 <label class="switch-label">

@@ -34,6 +34,7 @@ if ($_SESSION['id'] == 2) { // user is the guest and can only view the overview 
 	exit();
 }
 
+
 // Try and connect using the info above.
 $con = mysqli_connect($DATABASE_HOST, $DATABASE_USER, $DATABASE_PASS, $DATABASE_NAME);
 if (mysqli_connect_errno()) {
@@ -139,7 +140,12 @@ else {
 
         <div class="content p-4">
         	
-            <h2 class="mb-4">SNMP Traps Notification</h2>
+            <h2 class="mb-4">SNMP Traps Notification
+            <!-- Help link to manual -->
+                <a href="manual.php?page=snmp.html" class="btn btn-sm btn-outline-info ml-2">
+                    <i class="fas fa-question-circle"></i> Help
+                </a>
+            </h2>
             
             <div class="error_message">
                 <p>

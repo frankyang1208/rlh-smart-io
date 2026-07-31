@@ -427,8 +427,8 @@
                 <p>
                     The CLE operates in real‑time with a background processing thread that runs every 100ms,
                     ensuring immediate response to incoming data. Messages are automatically deduplicated to
-                    prevent unnecessary rule evaluations, and only the latest 30 messages per protocol are
-                    retained to optimize memory usage.
+                    prevent unnecessary rule evaluations, and only the latest 30 messages are retained to 
+                    optimize memory usage.
                 </p>
             
                 <div style="text-align: center; margin: 2rem 0; background: white; padding: 20px; border-radius: 8px; border: 1px solid #e0e4e8;">
@@ -470,7 +470,7 @@
                     </div>
                     <div class="concept-item" style="background: #f7f9fa;">
                         <h4>Message Deduplication</h4>
-                        <p><strong>Duplicate Detection:</strong> Compares protocol, topic/path, and payload.<br><strong>Auto-Skip:</strong> Duplicates are stored but <strong>not processed</strong>.<br><strong>History Limit:</strong> Only the <strong>latest 30 messages</strong> are kept per protocol.</p>
+                        <p><strong>Duplicate Detection:</strong> Compares protocol, topic/path, and payload.<br><strong>Auto-Skip:</strong> Duplicates are stored but <strong>not processed</strong>.<br><strong>History Limit:</strong> Only the <strong>latest 30 messages</strong> are kept.</p>
                     </div>
                 </div>
             </div>
@@ -501,7 +501,7 @@
                             <div style="background: #4a6a7f; color: white; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 0.8rem; flex-shrink: 0;">2</div>
                             <div style="flex: 1;">
                                 <span style="font-weight: 600; color: #2c3e50;">Message Storage</span>
-                                <span style="font-size: 0.85rem; color: #6a7a88; display: block;">Message is stored in the <span class="code-inline">cle_incoming_messages</span> table. Oldest messages are automatically removed when exceeding 30 per protocol.</span>
+                                <span style="font-size: 0.85rem; color: #6a7a88; display: block;">Message is stored in the <span class="code-inline">cle_incoming_messages</span> table. Oldest messages are automatically removed when exceeding 30.</span>
                             </div>
                         </div>
                         <div style="display: flex; align-items: center; gap: 16px; background: white; padding: 12px 16px; border-radius: 6px; border: 1px solid #e0e4e8;">
@@ -692,7 +692,7 @@
                     <li>Examine the JSON payload to understand the data structure for your conditions.</li>
                     <li>
                         <span style="background: #fdf6ec; padding: 2px 10px; border-radius: 3px; font-size: 0.85rem; border: 1px solid #dcc8a0;">
-                            <strong>Note:</strong> Only the <strong>latest 30 messages</strong> per protocol are retained. Duplicate messages are stored but marked as <strong>duplicate</strong> and <strong>not processed</strong>.
+                            <strong>Note:</strong> Only the <strong>latest 30 messages</strong> are retained. Duplicate messages are stored but marked as <strong>duplicate</strong> and <strong>not processed</strong>.
                         </span>
                     </li>
                 </ol>
@@ -731,7 +731,7 @@
                         <li>Rules only trigger when a message arrives from their assigned protocol.</li>
                         <li><strong>Message size limit:</strong> Maximum payload size is <strong>1KB</strong> per message.</li>
                         <li><strong>Duplicate messages:</strong> If the same content (protocol + topic/path + payload) is received, it is stored but <strong>will not trigger rule evaluation</strong> to prevent unnecessary processing.</li>
-                        <li><strong>Message limit:</strong> The system automatically keeps only the <strong>latest 30 messages</strong> per protocol. Older messages are deleted.</li>
+                        <li><strong>Message limit:</strong> The system automatically keeps only the <strong>latest 30 messages</strong>. Older messages are deleted.</li>
                     </ul>
                 </div>
 
@@ -1053,7 +1053,7 @@
                                     • Check: Same protocol + topic + payload?<br>
                                     &nbsp;&nbsp;→ If YES: <span class="badge-duplicate">DUPLICATE</span> Mark as duplicate, <span class="badge-skip">SKIP</span> processing<br>
                                     &nbsp;&nbsp;→ If NO: Mark as pending, proceed to processing<br>
-                                    • Keep only latest <strong>30 messages</strong> per protocol
+                                    • Keep only latest <strong>30 messages</strong>
                                 </div>
                             </td>
                         </tr>
@@ -1144,7 +1144,7 @@
                                     • Check: Same protocol + node_path + payload?<br>
                                     &nbsp;&nbsp;→ If YES: <span class="badge-duplicate">DUPLICATE</span> Mark as duplicate, <span class="badge-skip">SKIP</span> processing<br>
                                     &nbsp;&nbsp;→ If NO: Mark as pending, proceed to processing<br>
-                                    • Keep only latest <strong>30 messages</strong> per protocol
+                                    • Keep only latest <strong>30 messages</strong>
                                 </div>
                             </td>
                         </tr>
@@ -1237,7 +1237,7 @@
                                     • Check: Same protocol + endpoint + payload?<br>
                                     &nbsp;&nbsp;→ If YES: <span class="badge-duplicate">DUPLICATE</span> Mark as duplicate, <span class="badge-skip">SKIP</span> processing<br>
                                     &nbsp;&nbsp;→ If NO: Mark as pending, proceed to processing<br>
-                                    • Keep only latest <strong>30 messages</strong> per protocol
+                                    • Keep only latest <strong>30 messages</strong>
                                 </div>
                             </td>
                         </tr>
@@ -1330,7 +1330,7 @@
                                     • Check: Same protocol + topic + payload?<br>
                                     &nbsp;&nbsp;→ If YES: <span class="badge-duplicate">DUPLICATE</span> Mark as duplicate, <span class="badge-skip">SKIP</span> processing<br>
                                     &nbsp;&nbsp;→ If NO: Mark as pending, proceed to processing<br>
-                                    • Keep only latest <strong>30 messages</strong> per protocol
+                                    • Keep only latest <strong>30 messages</strong>
                                 </div>
                             </td>
                         </tr>
@@ -1389,7 +1389,7 @@
                         <span class="pipeline-step" style="background: #b0703a; color: white;">Execute</span>
                     </div>
                     <div style="text-align: center; margin-top: 10px; font-size: 0.8rem; color: #7a8a98;">
-                        All protocols follow the same 5-step pipeline with 1KB message size limit and 30-message history per protocol
+                        All protocols follow the same 5-step pipeline with 1KB message size limit and 30-message history
                     </div>
                 </div>
             </div>
@@ -1469,7 +1469,7 @@
                                 <ul>
                                     <li>Check if the message is marked as <strong>duplicate</strong> (same protocol + topic + payload).</li>
                                     <li>If you need to process duplicates, modify the payload to include a unique timestamp or ID.</li>
-                                    <li>Check the message history limit — only 30 messages per protocol are kept.</li>
+                                    <li>Check the message history limit — only 30 messages are kept.</li>
                                 </ul>
                             </td>
                         </tr>
@@ -1477,7 +1477,7 @@
                             <td>Missing old messages</td>
                             <td>
                                 <ul>
-                                    <li>The system only keeps the <strong>latest 30 messages</strong> per protocol.</li>
+                                    <li>The system only keeps the <strong>latest 30 messages</strong>.</li>
                                     <li>Older messages are automatically deleted when the limit is exceeded.</li>
                                     <li>If you need longer history, consider using an external logging system.</li>
                                 </ul>

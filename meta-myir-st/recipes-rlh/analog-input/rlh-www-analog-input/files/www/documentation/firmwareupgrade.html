@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Firmware Upgrade — Smart Input Series</title>
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Main Styles -->
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+    <!-- ============================================================
+    MAIN CONTENT (No header/sidebar/footer - loaded via PHP)
+    ============================================================ -->
+    <div class="doc-content-wrapper">
+
+        <!-- ============================================================
+        FIRMWARE UPGRADE
+        ============================================================ -->
+        <section class="chapter" id="chapter-firmware">
+            <div class="chapter-header">
+                <span class="chapter-number-badge">Chapter 19</span>
+                <h2>Firmware Upgrade</h2>
+            </div>
+
+            <p style="font-size: 1.05rem; color: #495057; margin-bottom: 24px; line-height: 1.8;">
+                The <strong>Firmware Upgrade</strong> feature allows you to update the device's operating system
+                and application software to the latest version. The upgrade process is fully automated once initiated
+                and consists of several stages: file upload, assembly, validation, installation, and reboot.
+            </p>
+
+            <!-- ============================================================
+            CRITICAL WARNINGS
+            ============================================================ -->
+            <div class="note-box danger">
+                <h4><i class="fas fa-exclamation-triangle"></i> Critical Warnings – Read Before Proceeding</h4>
+                <ul>
+                    <li><strong>Do NOT</strong> turn off the device during the upgrade.</li>
+                    <li><strong>Do NOT</strong> refresh or close the browser tab.</li>
+                    <li><strong>Do NOT</strong> navigate away from the upgrade page.</li>
+                    <li>Ensure the device has a stable power supply.</li>
+                    <li>Only use official firmware files with the <code>.ext4</code> extension.</li>
+                </ul>
+            </div>
+
+            <!-- ============================================================
+            OVERVIEW
+            ============================================================ -->
+            <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
+                <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 12px;">
+                    <i class="fas fa-info-circle" style="color: #5a6c7d;"></i> Overview
+                </h4>
+                <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 0;">
+                    The upgrade page provides a progress bar and status messages to keep you informed at every step.
+                    The entire process may take <strong>15–30 minutes</strong> depending on file size and network
+                    conditions. All configuration settings (IP addresses, user accounts, etc.) are preserved
+                    during the upgrade.
+                </p>
+            </div>
+
+            <!-- ============================================================
+            PREREQUISITES
+            ============================================================ -->
+            <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
+                <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 12px;">
+                    <i class="fas fa-clipboard-list" style="color: #5a6c7d;"></i> Prerequisites
+                </h4>
+                <ul class="step-list" style="margin-bottom: 0;">
+                    <li><strong>Reboot the device first:</strong> Before starting the upgrade, perform a clean reboot
+                        of the device via the web interface. This ensures all services are in a stable state,
+                        temporary files are cleared, and the system has optimal available memory.</li>
+                    <li>Administrator access to the web interface.</li>
+                    <li>A valid firmware file (<code>.ext4</code>) obtained from your system administrator.</li>
+                    <li>A stable network connection between your computer and the device.</li>
+                </ul>
+            </div>
+
+            <!-- ============================================================
+            ACCESSING THE PAGE
+            ============================================================ -->
+            <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
+                <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 12px;">
+                    <i class="fas fa-sign-in-alt" style="color: #5a6c7d;"></i> Accessing the Upgrade Page
+                </h4>
+                <ol class="step-list" style="margin-bottom: 0;">
+                    <li>Log in to the device's web interface with <strong>administrator</strong> credentials.</li>
+                    <li>In the left-hand navigation menu, expand <strong>System</strong> → <strong>Maintenance</strong>.</li>
+                    <li>Click <strong>Upgrade Firmware</strong>.</li>
+                    <li>The upgrade page will load, displaying the file selection area and important warnings.</li>
+                </ol>
+            </div>
+
+            <!-- ============================================================
+            STEP-BY-STEP GUIDE
+            ============================================================ -->
+            <div class="sub-section">
+                <h3><i class="fas fa-list-ol"></i> Step-by-Step Upgrade Process</h3>
+
+                <h4>Step 1: Select Firmware File</h4>
+                <ol class="step-list">
+                    <li>Click the <strong>Choose File</strong> button (or <code>Select firmware file</code>).</li>
+                    <li>Browse your local file system and select the <code>.ext4</code> firmware file.</li>
+                    <li>The file name and size will be displayed next to the button.</li>
+                    <li>Only files with the <code>.ext4</code> extension are accepted.</li>
+                </ol>
+                <div class="note-box">
+                    <h4><i class="fas fa-info-circle"></i> Note</h4>
+                    <p>The file name is not important, but the extension must be <code>.ext4</code>.</p>
+                </div>
+
+                <h4>Step 2: Start the Upload</h4>
+                <ol class="step-list">
+                    <li>Click the <strong>Upload and Upgrade Firmware</strong> button.</li>
+                    <li>The upload will start immediately. A progress bar will show the upload progress in real time.</li>
+                    <li>The file is uploaded in chunks (2 MB each) to handle large files reliably.</li>
+                    <li>If you need to cancel during upload, click the <strong>Cancel Upload</strong> button.</li>
+                </ol>
+                <div class="note-box">
+                    <h4><i class="fas fa-info-circle"></i> What happens during upload</h4>
+                    <ul>
+                        <li>Each chunk is sent to the server and saved temporarily.</li>
+                        <li>The progress bar updates as chunks are received.</li>
+                        <li>After all chunks are uploaded, the system automatically begins the assembly (merge) phase.</li>
+                    </ul>
+                </div>
+
+                <h4>Step 3: Validation</h4>
+                <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 12px;">
+                    After the upload completes, the system <strong>automatically validates</strong> the firmware file
+                    to ensure it is a valid, uncorrupted <code>.ext4</code> image.
+                </p>
+                <ul class="step-list">
+                    <li>Validation checks the file structure and integrity.</li>
+                    <li>If validation fails, an error message will be displayed, and the process will stop.</li>
+                    <li>If validation succeeds, the upgrade proceeds to the next phase.</li>
+                </ul>
+                <div class="note-box warning">
+                    <h4><i class="fas fa-exclamation-triangle"></i> Note</h4>
+                    <p>If validation fails, you will need to obtain a valid firmware file and restart the process from Step 1.</p>
+                </div>
+
+                <h4>Step 4: Assembly (Merge)</h4>
+                <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 12px;">
+                    Once validated, the system <strong>merges all uploaded chunks</strong> into a single complete firmware file.
+                </p>
+                <ul class="step-list">
+                    <li>The merge process runs in the background and updates the progress bar.</li>
+                    <li>You will see status messages such as <em>"Assembly in progress…"</em>.</li>
+                    <li>After merging, the final file is stored in the device's update directory.</li>
+                    <li>The temporary chunk files are automatically deleted.</li>
+                </ul>
+                <div class="note-box">
+                    <h4><i class="fas fa-info-circle"></i> Time estimate</h4>
+                    <p>Merge time depends on file size; typically 2–5 minutes.</p>
+                </div>
+
+                <h4>Step 5: Firmware Upgrade (Installation)</h4>
+                <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 12px;">
+                    The system now writes the new firmware to the device's storage partition.
+                </p>
+                <ul class="step-list">
+                    <li>This phase may take <strong>5–10 minutes</strong>.</li>
+                    <li>The progress bar and status messages will keep you updated.</li>
+                    <li>During this phase, do not interrupt the process.</li>
+                    <li>After completion, the system prepares to switch the boot partition.</li>
+                </ul>
+                <div class="note-box warning">
+                    <h4><i class="fas fa-exclamation-triangle"></i> Important</h4>
+                    <p>If the upgrade fails (e.g., due to power loss), the device may be left in an unbootable state.
+                    Ensure uninterrupted power supply.</p>
+                </div>
+
+                <h4>Step 6: Reboot</h4>
+                <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 12px;">
+                    After the upgrade is successfully written, the device <strong>automatically reboots</strong>
+                    to load the new firmware.
+                </p>
+                <ul class="step-list">
+                    <li>The page will show a countdown timer (approximately 180 seconds).</li>
+                    <li>The device will restart and boot from the new partition.</li>
+                    <li>Once rebooted, the web interface will become available again (allow a few extra minutes for services to start).</li>
+                    <li>You can refresh the page manually after the timer finishes.</li>
+                </ul>
+                <div class="note-box">
+                    <h4><i class="fas fa-info-circle"></i> Tip</h4>
+                    <p>If the page does not automatically reload, try refreshing the browser after waiting 3–5 minutes.</p>
+                </div>
+
+                <!-- ============================================================
+                STEP 7: MANUAL RESET (OPTIONAL)
+                ============================================================ -->
+                <h4>Step 7: Manual Reset (Optional)</h4>
+
+                <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 12px;">
+                    After the firmware upgrade is complete, you have two options:
+                </p>
+
+                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; margin-bottom: 16px;">
+                    <div style="background: #f8f9fa; border-radius: 8px; padding: 16px 20px; border: 1px solid #e9ecef; border-left: 4px solid #2c7a4a;">
+                        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 6px;">
+                            <i class="fas fa-check-circle" style="color: #2c7a4a; font-size: 1.1rem;"></i>
+                            <span style="font-weight: 700; font-size: 0.95rem;">Option A: Keep Existing Configuration</span>
+                        </div>
+                        <p style="font-size: 0.85rem; color: #495057; margin: 0; line-height: 1.6;">
+                            <strong>No action required.</strong> The device will retain all existing configuration
+                            settings (IP addresses, user accounts, protocol configurations, etc.).
+                        </p>
+                        <ul style="font-size: 0.82rem; color: #495057; margin-top: 6px; padding-left: 18px;">
+                            <li>All settings preserved</li>
+                            <li>No manual reset needed</li>
+                            <li>Simply verify the firmware version</li>
+                        </ul>
+                    </div>
+                    <div style="background: #f8f9fa; border-radius: 8px; padding: 16px 20px; border: 1px solid #e9ecef; border-left: 4px solid #856404;">
+                        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 6px;">
+                            <i class="fas fa-undo" style="color: #856404; font-size: 1.1rem;"></i>
+                            <span style="font-weight: 700; font-size: 0.95rem;">Option B: Restore Factory Settings</span>
+                        </div>
+                        <p style="font-size: 0.85rem; color: #495057; margin: 0; line-height: 1.6;">
+                            <strong>Perform a manual reset.</strong> This will restore all settings to factory defaults
+                            after the upgrade.
+                        </p>
+                        <ul style="font-size: 0.82rem; color: #495057; margin-top: 6px; padding-left: 18px;">
+                            <li>All settings reset to default</li>
+                            <li>Requires manual reset procedure</li>
+                            <li>Recommended for clean configuration</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="note-box">
+                    <h4><i class="fas fa-info-circle"></i> When to Perform a Manual Reset</h4>
+                    <ul>
+                        <li>You want to <strong>restore factory default settings</strong> after the upgrade.</li>
+                        <li>You are <strong>experiencing configuration issues</strong> after the upgrade.</li>
+                        <li>You want to <strong>start fresh</strong> with a clean configuration.</li>
+                    </ul>
+                </div>
+
+                <div class="note-box warning" style="border-left-color: #ffc107;">
+                    <h4><i class="fas fa-exclamation-triangle"></i> Manual Reset Procedure (Optional)</h4>
+                    <p>If you choose to restore factory settings, perform a <strong>manual hardware reset</strong>:</p>
+                </div>
+
+                <ol class="step-list">
+                    <li>Wait for the device to fully reboot and the web interface to become available.</li>
+                    <li>Locate the <strong>Reset button</strong> on the device.</li>
+                    <li><strong>Press and hold</strong> the Reset button for <strong>at least 3 seconds</strong>.</li>
+                    <li><strong>Release</strong> the Reset button.</li>
+                    <li>The device will reboot and load the factory default configuration.</li>
+                    <li>Wait for the device to fully restart (approximately 1-2 minutes).</li>
+                </ol>
+
+                <div class="note-box success">
+                    <h4><i class="fas fa-check-circle"></i> Upgrade Complete</h4>
+                    <p>After the upgrade (and optional reset if chosen), the device is running the new firmware.
+                    You can now verify the firmware version and resume normal operation.</p>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            UPGRADE FLOW TABLE
+            ============================================================ -->
+            <div class="sub-section">
+                <h3><i class="fas fa-chart-line"></i> Upgrade Flow Reference</h3>
+
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 15%;">Phase</th>
+                            <th style="width: 20%;">User Action</th>
+                            <th style="width: 40%;">System Activity</th>
+                            <th style="width: 25%;">Approx. Time</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>1. File Selection</strong></td>
+                            <td>Choose .ext4 file</td>
+                            <td>—</td>
+                            <td>1 min</td>
+                        </tr>
+                        <tr>
+                            <td><strong>2. Upload</strong></td>
+                            <td>Click "Upload and Upgrade"</td>
+                            <td>Chunks uploaded and saved</td>
+                            <td>Varies (network)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>3. Validation</strong></td>
+                            <td>Wait</td>
+                            <td>Validates file integrity</td>
+                            <td>30 sec</td>
+                        </tr>
+                        <tr>
+                            <td><strong>4. Merge</strong></td>
+                            <td>Wait</td>
+                            <td>Combines chunks into one file</td>
+                            <td>2–5 min</td>
+                        </tr>
+                        <tr>
+                            <td><strong>5. Upgrade</strong></td>
+                            <td>Wait</td>
+                            <td>Writes firmware to storage</td>
+                            <td>5–10 min</td>
+                        </tr>
+                        <tr>
+                            <td><strong>6. Reboot</strong></td>
+                            <td>Wait / refresh</td>
+                            <td>Switches boot partition and restarts</td>
+                            <td>2–3 min</td>
+                        </tr>
+                        <tr>
+                            <td style="background: #f8f9fa; font-weight: bold;">7. Manual Reset <span style="font-weight: normal; color: #6c757d;">(Optional)</span></td>
+                            <td style="background: #f8f9fa;"><em>Only if restoring factory settings</em></td>
+                            <td style="background: #f8f9fa;">Press and hold Reset button for 3+ seconds</td>
+                            <td style="background: #f8f9fa;">1–2 min</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ============================================================
+            TROUBLESHOOTING
+            ============================================================ -->
+            <div class="sub-section">
+                <h3><i class="fas fa-wrench"></i> Troubleshooting</h3>
+
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 30%;">Issue</th>
+                            <th style="width: 35%;">Possible Cause</th>
+                            <th style="width: 35%;">Solution</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Upload fails with "File too large"</td>
+                            <td>File size exceeds limits</td>
+                            <td>Use a smaller file or contact administrator.</td>
+                        </tr>
+                        <tr>
+                            <td>Upload stalls or is very slow</td>
+                            <td>Network congestion or device resources</td>
+                            <td>Reboot the device and try again.</td>
+                        </tr>
+                        <tr>
+                            <td>Validation fails</td>
+                            <td>Corrupted file or wrong format</td>
+                            <td>Download a fresh firmware file and retry.</td>
+                        </tr>
+                        <tr>
+                            <td>Merge hangs at 100%</td>
+                            <td>Background process not completing</td>
+                            <td>Wait up to 10 minutes; if still stuck, contact support.</td>
+                        </tr>
+                        <tr>
+                            <td>Device does not reboot after upgrade</td>
+                            <td>Boot configuration issue</td>
+                            <td>Power cycle the device manually (if safe).</td>
+                        </tr>
+                        <tr>
+                            <td>Web interface not responding after reboot</td>
+                            <td>Services still starting</td>
+                            <td>Wait 3–5 minutes, then refresh.</td>
+                        </tr>
+                        <tr>
+                            <td>Want to restore factory settings</td>
+                            <td>Manual reset required</td>
+                            <td>Press and hold the Reset button for at least 3 seconds, then release.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ============================================================
+            ADDITIONAL NOTES
+            ============================================================ -->
+            <div class="sub-section">
+                <h3><i class="fas fa-sticky-note"></i> Additional Notes</h3>
+
+                <ul class="step-list">
+                    <li>The upgrade process logs each step to system logs for debugging.</li>
+                    <li>All temporary files are automatically cleaned up after a successful upgrade.</li>
+                    <li>The device retains its configuration (IP settings, user accounts, etc.) after the upgrade.</li>
+                    <li><strong>Manual reset is optional:</strong> Only perform it if you want to restore factory default settings.</li>
+                    <li>If you encounter persistent issues, contact your system administrator or technical support.</li>
+                </ul>
+            </div>
+
+            <!-- ============================================================
+            QUICK REFERENCE
+            ============================================================ -->
+            <div class="sub-section">
+                <h3><i class="fas fa-list-ul"></i> Quick Reference</h3>
+
+                <div style="background: #f8f9fa; border-radius: 8px; padding: 20px; margin-top: 12px;">
+                    <h4 style="font-size: 1rem; color: #1a1a2e; margin-bottom: 8px;">Navigation</h4>
+                    <ul class="step-list" style="margin-bottom: 12px;">
+                        <li><strong>Path:</strong> <code>System</code> → <code>Maintenance</code> → <code>Upgrade Firmware</code></li>
+                    </ul>
+
+                    <h4 style="font-size: 1rem; color: #1a1a2e; margin-bottom: 8px;">File Format</h4>
+                    <ul class="step-list" style="margin-bottom: 12px;">
+                        <li><strong>Required Extension:</strong> <code>.ext4</code></li>
+                        <li><strong>File Name:</strong> Not important, only extension matters</li>
+                    </ul>
+
+                    <h4 style="font-size: 1rem; color: #1a1a2e; margin-bottom: 8px;">Upgrade Process Overview</h4>
+                    <table class="config-table" style="margin: 0;">
+                        <tbody>
+                            <tr><td style="width: 30%;"><strong>Step 1</strong></td><td>Select .ext4 firmware file</td></tr>
+                            <tr><td><strong>Step 2</strong></td><td>Click "Upload and Upgrade Firmware"</td></tr>
+                            <tr><td><strong>Step 3</strong></td><td>Wait for upload, validation, merge, and upgrade</td></tr>
+                            <tr><td><strong>Step 4</strong></td><td>Wait for automatic reboot</td></tr>
+                            <tr><td><strong>Step 5</strong></td><td>Refresh web interface after reboot</td></tr>
+                            <tr><td><strong>Step 6 (Optional)</strong></td><td>Press and hold Reset button for 3+ seconds <em>(only to restore factory settings)</em></td></tr>
+                        </tbody>
+                    </table>
+
+                    <div class="note-box" style="margin-top: 12px; border-left-color: #5a6c7d;">
+                        <h4><i class="fas fa-info-circle"></i> Quick Decision Guide</h4>
+                        <ul>
+                            <li><strong>Keep existing configuration:</strong> No action needed after reboot.</li>
+                            <li><strong>Restore factory settings:</strong> Press and hold Reset button for 3+ seconds after reboot.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            NEXT STEPS
+            ============================================================ -->
+            <div class="quick-nav-chapter">
+                <h4><i class="fas fa-arrow-right"></i> Related Topics</h4>
+                <div class="nav-links-chapter">
+                    <a href="manual.php?page=overview.html"><i class="fas fa-tachometer-alt"></i> Overview Dashboard</a>
+                    <a href="manual.php?page=getting-started.html"><i class="fas fa-rocket"></i> Getting Started</a>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+</body>
+</html>

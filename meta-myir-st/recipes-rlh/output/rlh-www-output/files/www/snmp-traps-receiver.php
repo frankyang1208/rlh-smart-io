@@ -105,7 +105,12 @@ $chosen12 = ($tcp_udp == 1) ? 'selected="selected"' : '';
 
         <div class="content p-4">
         	
-            <h2 class="mb-4">SNMP Traps Receiver</h2>
+            <h2 class="mb-4">SNMP Traps Receiver
+                <!-- Help link to manual -->
+                <a href="manual.php?page=snmp.html" class="btn btn-sm btn-outline-info ml-2">
+                    <i class="fas fa-question-circle"></i> Help
+                </a>
+            </h2>
             <div class="success_message">
                 <p>
                     <?php 

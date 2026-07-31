@@ -117,7 +117,13 @@ switch ($qos) {
     <div class="d-flex">
         <?php require '_assets/includes/sidenav-include.php'; ?>
         <div class="content p-4">
-            <h2 class="mb-4">MQTT Publisher</h2>
+            <h2 class="mb-4">
+                MQTT Publisher
+                <!-- Help link to manual -->
+                <a href="manual.php?page=mqtt.html" class="btn btn-sm btn-outline-info ml-2">
+                    <i class="fas fa-question-circle"></i> Help
+                </a>
+            </h2>
             
             <!-- Feature Description Box -->
             <div class="alert alert-info mb-4" role="alert" style="border-left: 4px solid #17a2b8;">

@@ -234,7 +234,12 @@ $_SESSION['command_interrupted'] = false;
         <?php require '_assets/includes/sidenav-include.php'; ?>
 
         <div class="content p-4">
-            <h2 class="mb-4">Interactive Linux Console</h2>
+            <h2 class="mb-4">Interactive Linux Console
+            <!-- Help link to manual -->
+                <a href="manual.php?page=console.html" class="btn btn-sm btn-outline-info ml-2">
+                    <i class="fas fa-question-circle"></i> Help
+                </a>
+            </h2>
             
             <div id="error_message_console" class="error_message" style="display: none;">
                 <p></p>
