@@ -2929,46 +2929,6 @@ int get_mask_length(const char *subnetMaskStr) {
     return maskLength;
 }
 
-#if 0
-bool isConnectionCompleted() {
-    // Execute the `wpa_cli -i eth0 status` command and capture the output
-    const std::string command = "wpa_cli -i eth0 status";
-    FILE* pipe = popen(command.c_str(), "r");
-    if (!pipe) {
-        std::cerr << "Failed to run command." << std::endl;
-        return false;
-    }
-
-    char buffer[128];
-    std::string output;
-    while (fgets(buffer, sizeof(buffer), pipe) != nullptr) {
-        output += buffer;
-    }
-    pclose(pipe);
-
-    // Search for "wpa_state=COMPLETED" in the output
-    return output.find("wpa_state=COMPLETED") != std::string::npos;
-}
-
-bool waitForConnection() {
-    constexpr int retryIntervalMs = 1000; // Retry every 1000 milliseconds
-    constexpr int maxRetries = 10;       // Maximum number of retries
-
-    for (int i = 0; i < maxRetries; ++i) {
-        if (isConnectionCompleted()) {
-            std::cout << "Connection completed!" << std::endl;
-            return true;
-        }
-        std::cout << "Not connected yet. Retrying..." << std::endl;
-        std::this_thread::sleep_for(std::chrono::milliseconds(retryIntervalMs));
-    }
-
-    std::cerr << "Failed to establish connection within the retry limit." << std::endl;
-    return false;
-}
-#endif
-
-
 // Define states
 typedef enum {
     STATE_GENERATE_CONFIG_FILE,
@@ -5584,6 +5544,7 @@ void thread_mysql_monitor(void) {
     int        port1_cur_state = 1;
     
     exe_shell_cmd("rm -rf /usr/local/update/*");
+    exe_shell_cmd("usermod -aG systemd-journal www-data");
     exe_shell_cmd("rm -rf /var/www/upload/*");
     config_network_eth0(0);
     config_network_eth1(0);

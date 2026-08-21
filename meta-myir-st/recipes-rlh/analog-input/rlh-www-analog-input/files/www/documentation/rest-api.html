@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>REST API — Smart Input Series</title>
+    <title>REST API — Analog Input Series</title>
     
     <!-- Main Styles -->
     <link rel="stylesheet" href="assets/css/style.css">
@@ -20,7 +20,7 @@
         ============================================================ -->
         <section class="chapter" id="chapter-rest-api">
             <div class="chapter-header">
-                <span class="chapter-number-badge">Chapter</span>
+                <span class="chapter-number-badge">Chapter 16</span>
                 <h2> REST API</h2>
             </div>
 
@@ -30,11 +30,11 @@
             <div class="sub-section">
                 <h3>Overview</h3>
                 <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 0;">
-                    The <strong>REST API</strong> allows external applications to read the status of the 8 digital input
+                    The <strong>REST API</strong> allows external applications to read the values of the 4 analog input
                     channels. All requests must be authenticated with a Bearer token and return JSON responses.
-                    The API is read-only — you can retrieve input status but cannot modify it. It is designed for
-                    integration with SCADA systems, custom applications, and automation platforms, supporting GET
-                    requests for retrieving input status and returning JSON-formatted responses.
+                    The API is read-only — you can retrieve analog values (mA or V), raw ADC readings, and calibration
+                    data, but you cannot modify them. It is designed for integration with SCADA systems, custom
+                    applications, and automation platforms, supporting GET requests and returning JSON-formatted responses.
                 </p>
             </div>
 
@@ -45,16 +45,17 @@
                 <h3>REST API Architecture</h3>
                 <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 16px;">
                     The diagram below illustrates the REST API architecture. External applications authenticate
-                    using a Bearer token and make read-only GET requests to access the 8 digital input states.
+                    using a Bearer token and make read-only GET requests to access the 4 analog input channels.
+                    Each channel provides raw ADC values, calibrated physical values (mA or V), and calibration ranges.
                     The API is designed for integration with SCADA systems, custom applications, and automation platforms.
                 </p>
 
                 <div style="background: #f8f9fa; border-radius: 10px; padding: 20px; border: 1px solid #e9ecef; overflow-x: auto;">
                     <img src="/documentation/assets/images/rest-api-architecture.png"
-                         alt="REST API Architecture"
+                         alt="REST API Architecture for Analog Inputs"
                          style="width: 100%; max-width: 900px; height: auto; display: block; margin: 0 auto;">
                     <p style="font-size: 0.85rem; color: #6c757d; margin-top: 12px; text-align: center;">
-                        <strong>Figure:</strong> REST API Architecture — Read-Only Access to 8 Digital Inputs
+                        <strong>Figure:</strong> REST API Architecture — Read-Only Access to 4 Analog Inputs
                     </p>
                 </div>
             </div>
@@ -115,7 +116,7 @@
                     <tbody>
                         <tr>
                             <td><span class="status-indicator connected" style="font-weight: 700;">GET</span></td>
-                            <td><code>/inputs?help</code></td>
+                            <td><code>/analoginput?help</code></td>
                             <td>Get help information</td>
                             <td>JSON</td>
                         </tr>
@@ -127,30 +128,35 @@
                         </tr>
                         <tr>
                             <td><span class="status-indicator connected" style="font-weight: 700;">GET</span></td>
-                            <td><code>/inputs/1?help</code></td>
+                            <td><code>/analoginput/1?help</code></td>
                             <td>Get help information</td>
                             <td>JSON</td>
                         </tr>
                         <tr>
                             <td><span class="status-indicator connected" style="font-weight: 700;">GET</span></td>
-                            <td><code>/inputs</code></td>
-                            <td>Get status of all 8 inputs</td>
+                            <td><code>/analoginput</code></td>
+                            <td>Get all 4 analog inputs with detailed data</td>
                             <td>JSON</td>
                         </tr>
                         <tr>
                             <td><span class="status-indicator connected" style="font-weight: 700;">GET</span></td>
-                            <td><code>/inputs/{id}</code></td>
-                            <td>Get status of a specific input (1–8)</td>
+                            <td><code>/analoginput/{id}</code></td>
+                            <td>Get a specific analog input (1–4)</td>
                             <td>JSON</td>
                         </tr>
                         <tr>
                             <td><span class="status-indicator connected" style="font-weight: 700;">GET</span></td>
                             <td><code>/status</code></td>
-                            <td>Get device status with all input values</td>
+                            <td>Get device status with all analog input values</td>
                             <td>JSON</td>
                         </tr>
                     </tbody>
                 </table>
+
+                <div class="note-box" style="margin-top: 12px;">
+                    <h4><i class="fas fa-info-circle"></i> Help Access</h4>
+                    <p>You can append <code>?help</code> to any of the above endpoints to get the same help information. Additionally, the root path <code>/</code> and explicit <code>/help</code> also return the help message.</p>
+                </div>
             </div>
 
             <!-- ============================================================
@@ -165,45 +171,69 @@
 
                 <h4>1. Get Help</h4>
                 <div style="background: #1e1e2f; color: #e0e0e0; padding: 12px 16px; border-radius: 6px; font-family: 'Consolas', 'Monaco', monospace; font-size: 0.85rem; overflow-x: auto; margin: 12px 0;">
-                    curl -H "Authorization: Bearer your-token" "http://192.168.1.201/inputs?help"
+                    curl -H "Authorization: Bearer your-token" "http://192.168.1.201/analoginput?help"
                 </div>
                 <p style="font-size: 0.85rem; color: #6c757d; margin-top: 4px; font-style: italic;">
-                    You can also use <code>/status?help</code> or <code>/inputs/1?help</code> to get the same help information.
+                    You can also use <code>/status?help</code>, <code>/analoginput/1?help</code>, or simply <code>/help</code> to get the same help information.
                 </p>
 
-                <h4>2. Get All Inputs</h4>
+                <h4>2. Get All Analog Inputs</h4>
                 <div style="background: #1e1e2f; color: #e0e0e0; padding: 12px 16px; border-radius: 6px; font-family: 'Consolas', 'Monaco', monospace; font-size: 0.85rem; overflow-x: auto; margin: 12px 0;">
-                    curl -H "Authorization: Bearer your-token" "http://192.168.1.201/inputs"
+                    curl -H "Authorization: Bearer your-token" "http://192.168.1.201/analoginput"
                 </div>
 
                 <p style="font-size: 0.92rem; color: #495057; margin-top: 8px;"><strong>Response example:</strong></p>
                 <div style="background: #1e1e2f; color: #e0e0e0; padding: 12px 16px; border-radius: 6px; font-family: 'Consolas', 'Monaco', monospace; font-size: 0.8rem; overflow-x: auto; margin: 12px 0;">
                     {<br>
-                    &nbsp;&nbsp;<span style="color: #f92672;">"inputs"</span>: [<br>
-                    &nbsp;&nbsp;&nbsp;&nbsp;{<span style="color: #f92672;">"id"</span>: <span style="color: #ae81ff;">1</span>, <span style="color: #f92672;">"name"</span>: <span style="color: #e6db74;">"Input-1"</span>, <span style="color: #f92672;">"status"</span>: <span style="color: #e6db74;">"ON"</span>},<br>
-                    &nbsp;&nbsp;&nbsp;&nbsp;{<span style="color: #f92672;">"id"</span>: <span style="color: #ae81ff;">2</span>, <span style="color: #f92672;">"name"</span>: <span style="color: #e6db74;">"Input-2"</span>, <span style="color: #f92672;">"status"</span>: <span style="color: #e6db74;">"OFF"</span>},<br>
-                    &nbsp;&nbsp;&nbsp;&nbsp;{<span style="color: #f92672;">"id"</span>: <span style="color: #ae81ff;">3</span>, <span style="color: #f92672;">"name"</span>: <span style="color: #e6db74;">"Input-3"</span>, <span style="color: #f92672;">"status"</span>: <span style="color: #e6db74;">"ON"</span>},<br>
+                    &nbsp;&nbsp;<span style="color: #f92672;">"analog_inputs"</span>: [<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;{<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color: #f92672;">"id"</span>: <span style="color: #ae81ff;">1</span>,<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color: #f92672;">"name"</span>: <span style="color: #e6db74;">"AnalogInput-1"</span>,<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color: #f92672;">"raw_value"</span>: <span style="color: #ae81ff;">16384</span>,<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color: #f92672;">"calibrated_value"</span>: <span style="color: #ae81ff;">12.000</span>,<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color: #f92672;">"unit"</span>: <span style="color: #e6db74;">"mA"</span>,<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color: #f92672;">"calibration"</span>: <span style="color: #66d9ef;">true</span>,<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color: #f92672;">"calibration_range"</span>: {<span style="color: #f92672;">"min"</span>: <span style="color: #ae81ff;">0</span>, <span style="color: #f92672;">"max"</span>: <span style="color: #ae81ff;">32767</span>},<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color: #f92672;">"formatted"</span>: <span style="color: #e6db74;">"12.000 mA"</span><br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;},<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;{<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color: #f92672;">"id"</span>: <span style="color: #ae81ff;">2</span>,<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color: #f92672;">"name"</span>: <span style="color: #e6db74;">"AnalogInput-2"</span>,<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color: #f92672;">"raw_value"</span>: <span style="color: #ae81ff;">8192</span>,<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color: #f92672;">"calibrated_value"</span>: <span style="color: #ae81ff;">2.500</span>,<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color: #f92672;">"unit"</span>: <span style="color: #e6db74;">"V"</span>,<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color: #f92672;">"calibration"</span>: <span style="color: #66d9ef;">false</span>,<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color: #f92672;">"calibration_range"</span>: {<span style="color: #f92672;">"min"</span>: <span style="color: #ae81ff;">0</span>, <span style="color: #f92672;">"max"</span>: <span style="color: #ae81ff;">32767</span>},<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color: #f92672;">"formatted"</span>: <span style="color: #e6db74;">"2.500 V"</span><br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;},<br>
                     &nbsp;&nbsp;&nbsp;&nbsp;...<br>
                     &nbsp;&nbsp;]<br>
                     }
                 </div>
 
-                <h4>3. Get a Single Input</h4>
+                <h4>3. Get a Single Analog Input</h4>
                 <div style="background: #1e1e2f; color: #e0e0e0; padding: 12px 16px; border-radius: 6px; font-family: 'Consolas', 'Monaco', monospace; font-size: 0.85rem; overflow-x: auto; margin: 12px 0;">
-                    curl -H "Authorization: Bearer your-token" "http://192.168.1.201/inputs/1"
+                    curl -H "Authorization: Bearer your-token" "http://192.168.1.201/analoginput/1"
                 </div>
 
                 <p style="font-size: 0.92rem; color: #495057; margin-top: 8px;"><strong>Response example:</strong></p>
                 <div style="background: #1e1e2f; color: #e0e0e0; padding: 12px 16px; border-radius: 6px; font-family: 'Consolas', 'Monaco', monospace; font-size: 0.8rem; overflow-x: auto; margin: 12px 0;">
                     {<br>
                     &nbsp;&nbsp;<span style="color: #f92672;">"id"</span>: <span style="color: #ae81ff;">1</span>,<br>
-                    &nbsp;&nbsp;<span style="color: #f92672;">"name"</span>: <span style="color: #e6db74;">"Input-1"</span>,<br>
-                    &nbsp;&nbsp;<span style="color: #f92672;">"status"</span>: <span style="color: #e6db74;">"ON"</span><br>
+                    &nbsp;&nbsp;<span style="color: #f92672;">"name"</span>: <span style="color: #e6db74;">"AnalogInput-1"</span>,<br>
+                    &nbsp;&nbsp;<span style="color: #f92672;">"raw_value"</span>: <span style="color: #ae81ff;">16384</span>,<br>
+                    &nbsp;&nbsp;<span style="color: #f92672;">"calibrated_value"</span>: <span style="color: #ae81ff;">12.000</span>,<br>
+                    &nbsp;&nbsp;<span style="color: #f92672;">"unit"</span>: <span style="color: #e6db74;">"mA"</span>,<br>
+                    &nbsp;&nbsp;<span style="color: #f92672;">"calibration"</span>: <span style="color: #66d9ef;">true</span>,<br>
+                    &nbsp;&nbsp;<span style="color: #f92672;">"calibration_range"</span>: {<span style="color: #f92672;">"min"</span>: <span style="color: #ae81ff;">0</span>, <span style="color: #f92672;">"max"</span>: <span style="color: #ae81ff;">32767</span>},<br>
+                    &nbsp;&nbsp;<span style="color: #f92672;">"formatted"</span>: <span style="color: #e6db74;">"12.000 mA"</span>,<br>
+                    &nbsp;&nbsp;<span style="color: #f92672;">"device_type"</span>: <span style="color: #e6db74;">"4-20mA"</span>,<br>
+                    &nbsp;&nbsp;<span style="color: #f92672;">"timestamp"</span>: <span style="color: #e6db74;">"2026-08-12T10:33:22-07:00"</span><br>
                     }
                 </div>
                 <div class="note-box">
                     <h4><i class="fas fa-info-circle"></i> Note</h4>
-                    <p><code>id</code> must be between <strong>1</strong> and <strong>8</strong>.</p>
+                    <p><code>id</code> must be between <strong>1</strong> and <strong>4</strong>.</p>
                 </div>
 
                 <h4>4. Get Device Status</h4>
@@ -214,14 +244,15 @@
                 <p style="font-size: 0.92rem; color: #495057; margin-top: 8px;"><strong>Response example:</strong></p>
                 <div style="background: #1e1e2f; color: #e0e0e0; padding: 12px 16px; border-radius: 6px; font-family: 'Consolas', 'Monaco', monospace; font-size: 0.8rem; overflow-x: auto; margin: 12px 0;">
                     {<br>
-                    &nbsp;&nbsp;<span style="color: #f92672;">"device"</span>: <span style="color: #e6db74;">"RLH Smart Input Sensor"</span>,<br>
-                    &nbsp;&nbsp;<span style="color: #f92672;">"inputs"</span>: {<br>
-                    &nbsp;&nbsp;&nbsp;&nbsp;<span style="color: #f92672;">"Input-1"</span>: <span style="color: #e6db74;">"ON"</span>,<br>
-                    &nbsp;&nbsp;&nbsp;&nbsp;<span style="color: #f92672;">"Input-2"</span>: <span style="color: #e6db74;">"OFF"</span>,<br>
-                    &nbsp;&nbsp;&nbsp;&nbsp;<span style="color: #f92672;">"Input-3"</span>: <span style="color: #e6db74;">"ON"</span>,<br>
-                    &nbsp;&nbsp;&nbsp;&nbsp;...<br>
+                    &nbsp;&nbsp;<span style="color: #f92672;">"device"</span>: <span style="color: #e6db74;">"RLH Analog Input"</span>,<br>
+                    &nbsp;&nbsp;<span style="color: #f92672;">"device_type"</span>: <span style="color: #e6db74;">"4-20mA"</span>,<br>
+                    &nbsp;&nbsp;<span style="color: #f92672;">"analog_inputs"</span>: {<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;<span style="color: #f92672;">"AnalogInput-1"</span>: <span style="color: #e6db74;">"12.000 mA"</span>,<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;<span style="color: #f92672;">"AnalogInput-2"</span>: <span style="color: #e6db74;">"2.500 V"</span>,<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;<span style="color: #f92672;">"AnalogInput-3"</span>: <span style="color: #e6db74;">"N/A"</span>,<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;<span style="color: #f92672;">"AnalogInput-4"</span>: <span style="color: #e6db74;">"N/A"</span><br>
                     &nbsp;&nbsp;},<br>
-                    &nbsp;&nbsp;<span style="color: #f92672;">"timestamp"</span>: <span style="color: #e6db74;">"2026-07-23T10:33:22-07:00"</span><br>
+                    &nbsp;&nbsp;<span style="color: #f92672;">"timestamp"</span>: <span style="color: #e6db74;">"2026-08-12T10:33:22-07:00"</span><br>
                     }
                 </div>
             </div>
@@ -249,7 +280,7 @@
                         <tr>
                             <td><strong>400</strong></td>
                             <td>Bad Request</td>
-                            <td><code>{"error": "Invalid input ID. Must be between 1-8"}</code></td>
+                            <td><code>{"error": "Invalid analog input ID. Must be between 1-4"}</code></td>
                         </tr>
                         <tr>
                             <td><strong>401</strong></td>
@@ -264,7 +295,7 @@
                         <tr>
                             <td><strong>404</strong></td>
                             <td>Endpoint not found</td>
-                            <td><code>{"error": "Endpoint not found", "available_endpoints": [...]}</code></td>
+                            <td><code>{"error": "Endpoint not found", "available_endpoints": ["GET /", "GET /help", "GET /analoginput", "GET /analoginput/{id}", "GET /status", "GET /?help"]}</code></td>
                         </tr>
                         <tr>
                             <td><strong>405</strong></td>
@@ -304,11 +335,11 @@
                         </tr>
                         <tr>
                             <td><strong>400 Bad Request</strong></td>
-                            <td>Ensure the input ID is between 1 and 8. Check the request format.</td>
+                            <td>Ensure the input ID is between 1 and 4. Check the request format.</td>
                         </tr>
                         <tr>
                             <td><strong>404 Not Found</strong></td>
-                            <td>Verify the endpoint path. Use <code>/inputs</code>, <code>/inputs/{id}</code>, or <code>/status</code>.</td>
+                            <td>Verify the endpoint path. Use <code>/analoginput</code>, <code>/analoginput/{id}</code>, or <code>/status</code>.</td>
                         </tr>
                         <tr>
                             <td><strong>405 Method Not Allowed</strong></td>
@@ -320,7 +351,7 @@
                         </tr>
                         <tr>
                             <td><strong>/?help or /help not working</strong></td>
-                            <td>Use <code>/inputs?help</code>, <code>/status?help</code>, or <code>/inputs/1?help</code> instead to get help information.</td>
+                            <td>Use <code>/analoginput?help</code>, <code>/status?help</code>, or <code>/analoginput/1?help</code> instead to get help information.</td>
                         </tr>
                     </tbody>
                 </table>
@@ -342,18 +373,19 @@
                     <h4 style="font-size: 1rem; color: #1a1a2e; margin-bottom: 8px;">API Endpoints</h4>
                     <table class="config-table" style="margin: 0 0 12px 0;">
                         <tbody>
-                            <tr><td style="width: 30%;"><strong>GET /inputs?help</strong></td><td>Get help information</td></tr>
+                            <tr><td style="width: 30%;"><strong>GET /analoginput?help</strong></td><td>Get help information</td></tr>
                             <tr><td><strong>GET /status?help</strong></td><td>Get help information</td></tr>
-                            <tr><td><strong>GET /inputs</strong></td><td>Get all inputs (1-8)</td></tr>
-                            <tr><td><strong>GET /inputs/{id}</strong></td><td>Get specific input (1-8)</td></tr>
+                            <tr><td><strong>GET /analoginput</strong></td><td>Get all analog inputs (1-4)</td></tr>
+                            <tr><td><strong>GET /analoginput/{id}</strong></td><td>Get specific analog input (1-4)</td></tr>
                             <tr><td><strong>GET /status</strong></td><td>Get device status</td></tr>
                         </tbody>
                     </table>
 
-                    <h4 style="font-size: 1rem; color: #1a1a2e; margin-bottom: 8px;">Input Specifications</h4>
+                    <h4 style="font-size: 1rem; color: #1a1a2e; margin-bottom: 8px;">Analog Input Specifications</h4>
                     <ul class="step-list" style="margin-bottom: 12px;">
-                        <li><strong>Available Inputs:</strong> Input-1 through Input-8 (8 total)</li>
-                        <li><strong>Status Values:</strong> "ON" or "OFF"</li>
+                        <li><strong>Available Inputs:</strong> AnalogInput-1 through AnalogInput-4 (4 total)</li>
+                        <li><strong>Values:</strong> mA (4-20mA) or V (0-10V) depending on device type</li>
+                        <li><strong>Calibration:</strong> Each input can be calibrated; raw ADC and calibrated values are provided.</li>
                         <li><strong>Access:</strong> Read-only (GET only)</li>
                     </ul>
 
@@ -372,7 +404,7 @@
                 <h4>Related Topics</h4>
                 <a href="manual.php?page=getting-started.html"> Web Setup</a>
                 &nbsp;&nbsp;|&nbsp;&nbsp;
-                <a href="manual.php?page=configuration.html">Input Configuration</a>
+                <a href="manual.php?page=configuration.html">Analog Input Configuration</a>
                 &nbsp;&nbsp;|&nbsp;&nbsp;
                 <a href="manual.php?page=modbus.html">Modbus TCP</a>
                 &nbsp;&nbsp;|&nbsp;&nbsp;

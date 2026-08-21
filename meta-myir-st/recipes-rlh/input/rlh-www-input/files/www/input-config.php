@@ -147,10 +147,10 @@ $checked4 = ($invert == 1) ? 'checked="checked"' : '';
                                 <div class="col-sm-2"></div>
                                 <div class="col-sm-10" style="max-width: 600px;">
                                     <!-- Protocol-specific messages -->
-                                    <div><a href="tunnel-system-pairing.php" target="_blank"> Click here for TCP/TLS Configuration →</a></div>
-                                    <div><a href="mqtt-pub.php" target="_blank"> Click here for MQTT Publisher Configuration →</a></div>
-                                    <div><a href="dds-config.php" target="_blank"> Click here for DDS Publisher Configuration →</a> </div>
-                                    <div><a href="opcua-configuration.php" target="_blank"> Click here for OPCUA Server Configuration →</a> </div>
+                                    <div><a href="tunnel-system-pairing.php"> Click here for TCP/TLS Configuration →</a></div>
+                                    <div><a href="mqtt-pub.php"> Click here for MQTT Publisher Configuration →</a></div>
+                                    <div><a href="dds-config.php"> Click here for DDS Publisher Configuration →</a> </div>
+                                    <div><a href="opcua-configuration.php"> Click here for OPCUA Server Configuration →</a> </div>
                                 </div>
                             </div> 
                         </div>

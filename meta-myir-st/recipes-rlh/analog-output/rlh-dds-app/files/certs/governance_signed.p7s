@@ -1,0 +1,83 @@
+MIME-Version: 1.0
+Content-Type: multipart/signed; protocol="application/x-pkcs7-signature"; micalg="sha-256"; boundary="----D48E9507321FD07AA8A5EB25F0A5D51F"
+
+This is an S/MIME signed message
+
+------D48E9507321FD07AA8A5EB25F0A5D51F
+Content-Type: text/plain
+
+<?xml version="1.0" encoding="UTF-8"?>
+<dds xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+     xsi:noNamespaceSchemaLocation="http://www.omg.org/spec/DDS-SECURITY/20170901/omg_shared_ca_permissions.xsd">
+  <domain_access_rules>
+    <domain_rule>
+      <domains>
+        <id>42</id>
+      </domains>
+      <allow_unauthenticated_participants>false</allow_unauthenticated_participants>
+      <enable_join_access_control>true</enable_join_access_control>
+      <discovery_protection_kind>NONE</discovery_protection_kind>
+      <liveliness_protection_kind>NONE</liveliness_protection_kind>
+      <rtps_protection_kind>NONE</rtps_protection_kind>
+      <topic_access_rules>
+        <topic_rule>
+          <topic_expression>*</topic_expression>
+          <enable_discovery_protection>false</enable_discovery_protection>
+          <enable_liveliness_protection>false</enable_liveliness_protection>
+          <enable_read_access_control>false</enable_read_access_control>
+          <enable_write_access_control>false</enable_write_access_control>
+          <metadata_protection_kind>NONE</metadata_protection_kind>
+          <data_protection_kind>NONE</data_protection_kind>
+        </topic_rule>
+      </topic_access_rules>
+    </domain_rule>
+  </domain_access_rules>
+</dds>
+
+------D48E9507321FD07AA8A5EB25F0A5D51F
+Content-Type: application/x-pkcs7-signature; name="smime.p7s"
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename="smime.p7s"
+
+MIIHKAYJKoZIhvcNAQcCoIIHGTCCBxUCAQExDzANBglghkgBZQMEAgEFADALBgkq
+hkiG9w0BBwGgggQjMIIEHzCCAwegAwIBAgIUQZNGb/Mv8FOtkEb3/sQMKnS9weww
+DQYJKoZIhvcNAQELBQAwgZ0xCzAJBgNVBAYTAlVTMRMwEQYDVQQIDApDYWxpZm9y
+bmlhMQ8wDQYDVQQHDAZPcmFuZ2UxDDAKBgNVBAoMA1JMSDEVMBMGA1UECwwMU2Vj
+dXJpdHkgUEtJMRcwFQYDVQQDDA5QZXJtaXNzaW9ucyBDQTEqMCgGCSqGSIb3DQEJ
+ARYbc2VjdXJpdHlAZmliZXJvcHRpY2xpbmsuY29tMCAXDTI2MDQyMjE3MjgyOVoY
+DzIxMjYwMzI5MTcyODI5WjCBnTELMAkGA1UEBhMCVVMxEzARBgNVBAgMCkNhbGlm
+b3JuaWExDzANBgNVBAcMBk9yYW5nZTEMMAoGA1UECgwDUkxIMRUwEwYDVQQLDAxT
+ZWN1cml0eSBQS0kxFzAVBgNVBAMMDlBlcm1pc3Npb25zIENBMSowKAYJKoZIhvcN
+AQkBFhtzZWN1cml0eUBmaWJlcm9wdGljbGluay5jb20wggEiMA0GCSqGSIb3DQEB
+AQUAA4IBDwAwggEKAoIBAQC7GbHzC0juOPYl70KKMUmh4CmqxwLdlAKjxuzAlKpR
+9/jm4H45DW+9z0o5w4VkYeoEoSMban4+TxK2cMaRjaW32LjYoLhWzGGFkjyGhvDC
+Hd2LOn5IezqTY08yzcEiYcddBPyVkaJeIzIBnarRDDUfTLNtEn9lAaq1UMyyrnRE
+SvB7d2N8fTbYj+UD00uJ3nEU5ti84OD4tc1swEvmgdY4qxPN1xHMMSuuU1/Y+p3S
+xOPsCI8DElhlgyzyJExcFrTT8HTZcbK39IY9B70EPEECuROIU9Z3NZEdilmg6A6i
+e1RmQYkRVxiHbPrHYEYDt5NDr7UZNfaBqCjMt67pqtOVAgMBAAGjUzBRMB0GA1Ud
+DgQWBBTfO3ktKjmBFPDg3dkd5FEKCPCL8zAfBgNVHSMEGDAWgBTfO3ktKjmBFPDg
+3dkd5FEKCPCL8zAPBgNVHRMBAf8EBTADAQH/MA0GCSqGSIb3DQEBCwUAA4IBAQAh
+LhV234lEw5Ugh/Uu8ePXnmfgrL6mveXeTlL9uBJ3kGEjLV1WBemzh037mWXMKtlb
+TW/HL4P6Hnq0/GTf+Ml/D1Ivz2dmjRD1p+uFIQvgZ/oeUF15aKzSlvPo0nx2ymKQ
+bU+T+3IeY6qXjsPe9N7OefPa0E+ogEWBzCM/px8A/2j0o7OEojAs1wz9cIZpYjgh
+H4ckByZHPotW07PtX4wzdgzq4OgCGknJlPvCArd2/Mhoi00Anab4lbwpA/tqFsBn
+ndLNvMlKvTGb7vUU0gBvS4XlquYOhrtTnk2oh22dWyz2rAI9fESeMhXGBCLK8833
+I3Emb0yp/fx1Ach10w7wMYICyTCCAsUCAQEwgbYwgZ0xCzAJBgNVBAYTAlVTMRMw
+EQYDVQQIDApDYWxpZm9ybmlhMQ8wDQYDVQQHDAZPcmFuZ2UxDDAKBgNVBAoMA1JM
+SDEVMBMGA1UECwwMU2VjdXJpdHkgUEtJMRcwFQYDVQQDDA5QZXJtaXNzaW9ucyBD
+QTEqMCgGCSqGSIb3DQEJARYbc2VjdXJpdHlAZmliZXJvcHRpY2xpbmsuY29tAhRB
+k0Zv8y/wU62QRvf+xAwqdL3B7DANBglghkgBZQMEAgEFAKCB5DAYBgkqhkiG9w0B
+CQMxCwYJKoZIhvcNAQcBMBwGCSqGSIb3DQEJBTEPFw0yNjA0MjIxODIwMjdaMC8G
+CSqGSIb3DQEJBDEiBCDtJkvMNYKPwwNV1vDM1FGSXdVYX26OpedPUM4z7Wh4rTB5
+BgkqhkiG9w0BCQ8xbDBqMAsGCWCGSAFlAwQBKjALBglghkgBZQMEARYwCwYJYIZI
+AWUDBAECMAoGCCqGSIb3DQMHMA4GCCqGSIb3DQMCAgIAgDANBggqhkiG9w0DAgIB
+QDAHBgUrDgMCBzANBggqhkiG9w0DAgIBKDANBgkqhkiG9w0BAQEFAASCAQAtzum0
+/o8ye7VfV6mjCHE/LT/ZMxB0LpfzC7k9uUHhVu12W1+UrCPczfT+ao7dtUfvbs4g
+KPshkA5pAKFB7E00haGvh1y00mE1wvRo1+DIYb9r0Tua1zwDeu0uKRX4KiDx+0hG
+5gFjQQYfOl2W3rAq4Aq3cO4cOQ856eY4714hLKuDHu/IuOilsP0QwLk2gHgtaC/i
+PGAJadNQEJEsWVnSNqz8WYAgTspWsmu2n7SYpvEIS6m/vBSoCE8GGr1iOoTrMgWB
+F0k8Qdi5uibDTNHa9cH7lo1hkCvXKRkoBgfLKkg+wm6mJZ7M7K6tuldnTrQiJRw4
+C5rJWYgh1hGvmWZI
+
+------D48E9507321FD07AA8A5EB25F0A5D51F--
+

@@ -243,7 +243,7 @@ else if ($page == '/manual.php') {
                     <ul id="monitoring_config" class="list-unstyled collapse <?php echo (in_array($current_page, [53, 54])) ? 'show' : ''; ?>" style="padding-left: 20px;">
                         <li>
                             <a href="connection-alarm-config.php">
-                                <i class="fa fa-fw fa-bell"></i> Conn Alarm
+                                <i class="fa fa-fw fa-bell"></i> Connection Alarm
                                 <?php if ($current_page == 53): ?>
                                     <i class="fa fa-fw fa-check"></i>
                                 <?php endif; ?>
@@ -251,7 +251,7 @@ else if ($page == '/manual.php') {
                         </li>
                         <li>
                             <a href="protocol-status.php">
-                                <i class="fa fa-fw fa-heartbeat"></i> Protocol Status
+                                <i class="fa fa-fw fa-heartbeat"></i> Protocols Status
                                 <?php if ($current_page == 54): ?>
                                     <i class="fa fa-fw fa-check"></i>
                                 <?php endif; ?>

@@ -510,7 +510,7 @@ module Messenger {
                     This JSON format reports analog readings (e.g., voltage, current, temperature, or any continuous value) 
                     from up to four analog inputs. Each <code>AI</code> field contains a floating‑point value, typically 
                     in the range 0–10 V or 4–20 mA depending on the hardware. The <code>source</code> identifies the 
-                    originating device.
+                    originating device,, normally it is a valid IP address.
                 </p>
 <pre>
 {

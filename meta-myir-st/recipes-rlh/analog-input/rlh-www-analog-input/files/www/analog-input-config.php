@@ -182,7 +182,7 @@ $threshold_end_formatted = date('H:i', strtotime($threshold_end));
                                 <div class="form-check">
                                     <input class="form-check-input" type="checkbox" id="pair" name="pair" <?= $checked1 ?>>
                                     <label class="form-check-label">
-                                        Enable System Link Syncing
+                                        Enable Publish
                                     </label>
                                 </div>
                             </div>

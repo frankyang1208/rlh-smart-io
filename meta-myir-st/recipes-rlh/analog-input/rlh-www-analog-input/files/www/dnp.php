@@ -117,7 +117,11 @@ else {
         <?php require '_assets/includes/sidenav-include.php'; ?>
 
         <div class="content p-4">
-            <h2 class="mb-4">DNPv3/TCP Outstation</h2>
+            <h2 class="mb-4">DNPv3/TCP Outstation
+                <a href="manual.php?page=dnp.html" class="btn btn-sm btn-outline-info ml-2">
+                    <i class="fas fa-question-circle"></i> Help
+                </a>
+            </h2>
             <!--
             <div id="connect_status" class="success_message" style="display: none;">
                 <?php 

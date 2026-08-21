@@ -55,7 +55,7 @@ using json = nlohmann::json;
 /* ============================================================
  *  Debug Macros
  * ============================================================ */
-// #define DEBUG
+#define DEBUG
  
 /**
  * @def dbg_printf
@@ -195,6 +195,17 @@ struct MQTTConfig {
     std::string aws_client_cert = "";          /**< Client certificate path */
     std::string aws_private_key = "";          /**< Private key path */
     std::string aws_ca_cert = "";              /**< Root CA certificate path */
+    
+    // ----- NEW: Azure IoT Hub -----
+    std::string azure_iot_hostname;
+    std::string azure_device_id;
+    std::string azure_sas_token;
+    // ----- NEW: Azure Event Grid -----
+    std::string azure_eventgrid_namespace;
+    std::string azure_eventgrid_client_id;
+    std::string azure_eventgrid_client_cert;
+    std::string azure_eventgrid_private_key;
+    std::string azure_eventgrid_ca_cert;
 };
 
 
@@ -835,7 +846,7 @@ public:
         return mqtt_conf;
     }
 #endif 
-   
+#if 0   
     MQTTConfig fetchMQTTConfig() {
         MQTTConfig mqtt_conf;
         MYSQL* conn = nullptr;
@@ -896,6 +907,97 @@ public:
         mysql_close(conn);
         return mqtt_conf;
     }
+#endif
+
+    MQTTConfig fetchMQTTConfig() {
+        MQTTConfig mqtt_conf;
+        MYSQL* conn = nullptr;
+        
+        dbg_printf("fetchMQTTConfig: initializing MySQL...\n");
+        conn = mysql_init(nullptr);
+        if (!conn) {
+            err_printf("mysql_init() failed\n");
+            return mqtt_conf;
+        }
+        
+        dbg_printf("fetchMQTTConfig: connecting to database %s@%s:%d\n",
+                     config.db.c_str(), config.host.c_str(), config.port);
+        if (!mysql_real_connect(conn, config.host.c_str(), config.user.c_str(), 
+                                config.password.c_str(), config.db.c_str(), 
+                                config.port, config.socket.c_str(), 0)) {
+            err_printf("mysql_real_connect() failed: %s\n", mysql_error(conn));
+            mysql_close(conn);
+            return mqtt_conf;
+        }
+        dbg_printf("fetchMQTTConfig: connected successfully\n");
+        
+        // Updated query to include Azure columns
+        std::string query = "SELECT enable, broker, port, client_id, login, username, password, "
+                            "tls, qos, topic, broker_type, aws_endpoint, "
+                            "aws_region, aws_thing_name, aws_client_cert, aws_private_key, aws_ca_cert, "
+                            "azure_iot_hostname, azure_device_id, azure_sas_token, "
+                            "azure_eventgrid_namespace, azure_eventgrid_client_id, "
+                            "azure_eventgrid_client_cert, azure_eventgrid_private_key, azure_eventgrid_ca_cert "
+                            "FROM mqtt_pub_conf LIMIT 1;";
+        
+        dbg_printf("fetchMQTTConfig: executing query: %s\n", query.c_str());
+        if (mysql_query(conn, query.c_str())) {
+            err_printf("fetchMQTTConfig query failed: %s\n", mysql_error(conn));
+            mysql_close(conn);
+            return mqtt_conf;
+        }
+        
+        MYSQL_RES* result = mysql_store_result(conn);
+        if (result) {
+            MYSQL_ROW row = mysql_fetch_row(result);
+            if (row) {
+                dbg_printf("fetchMQTTConfig: row fetched, parsing fields...\n");
+                
+                // Index mapping (0‑16 for original + AWS, 17‑24 for Azure)
+                mqtt_conf.enable          = row[0]  ? atoi(row[0]) : 0;
+                mqtt_conf.broker          = row[1]  ? row[1] : "localhost";
+                mqtt_conf.port            = row[2]  ? atoi(row[2]) : 1883;
+                mqtt_conf.client_id       = row[3]  ? row[3] : "rlhrelay";
+                mqtt_conf.login           = row[4]  ? atoi(row[4]) : 0;
+                mqtt_conf.username        = row[5]  ? row[5] : "";
+                mqtt_conf.password        = row[6]  ? row[6] : "";
+                mqtt_conf.tls             = row[7]  ? atoi(row[7]) : 0;
+                mqtt_conf.qos             = row[8]  ? atoi(row[8]) : 1;
+                mqtt_conf.topic           = row[9]  ? row[9] : "mqtt_topic";
+                mqtt_conf.broker_type     = row[10] ? row[10] : "general";
+                mqtt_conf.aws_endpoint    = row[11] ? row[11] : "";
+                mqtt_conf.aws_region      = row[12] ? row[12] : "";
+                mqtt_conf.aws_thing_name  = row[13] ? row[13] : "";
+                mqtt_conf.aws_client_cert = row[14] ? row[14] : "";
+                mqtt_conf.aws_private_key = row[15] ? row[15] : "";
+                mqtt_conf.aws_ca_cert     = row[16] ? row[16] : "";   // FIXED: was incorrectly using row[17]
+                
+                // Azure fields (indices 17‑24)
+                mqtt_conf.azure_iot_hostname           = row[17] ? row[17] : "";
+                mqtt_conf.azure_device_id              = row[18] ? row[18] : "";
+                mqtt_conf.azure_sas_token              = row[19] ? row[19] : "";
+                mqtt_conf.azure_eventgrid_namespace    = row[20] ? row[20] : "";
+                mqtt_conf.azure_eventgrid_client_id    = row[21] ? row[21] : "";
+                mqtt_conf.azure_eventgrid_client_cert  = row[22] ? row[22] : "";
+                mqtt_conf.azure_eventgrid_private_key  = row[23] ? row[23] : "";
+                mqtt_conf.azure_eventgrid_ca_cert      = row[24] ? row[24] : "";
+                
+                dbg_printf("fetchMQTTConfig: config loaded - enable=%d, broker=%s, port=%d, broker_type=%s\n",
+                             mqtt_conf.enable, mqtt_conf.broker.c_str(), mqtt_conf.port, mqtt_conf.broker_type.c_str());
+                dbg_printf("fetchMQTTConfig: AWS endpoint=%s, Azure hostname=%s\n",
+                             mqtt_conf.aws_endpoint.c_str(), mqtt_conf.azure_iot_hostname.c_str());
+            } else {
+                dbg_printf("fetchMQTTConfig: no row returned (table empty?)\n");
+            }
+            mysql_free_result(result);
+        } else {
+            dbg_printf("fetchMQTTConfig: mysql_store_result() returned NULL\n");
+        }
+        
+        mysql_close(conn);
+        dbg_printf("fetchMQTTConfig: finished\n");
+        return mqtt_conf;
+    }   
     
     /**
      * @brief Fetch input configuration from input table
@@ -1182,68 +1284,134 @@ int main() {
         std::vector<std::string> allowed_ips = db_manager.fetchAllowedIPs();
         InputConfig input_conf = db_manager.fetchInputConfig();
         
-        dbg_printf("MQTT Configuration: broker_type=%s, broker=%s, port=%d, topic=%s, qos=%d, tls=%d\n",
-                   mqtt_conf.broker_type.c_str(), mqtt_conf.broker.c_str(), 
-                   mqtt_conf.port, mqtt_conf.topic.c_str(), 
-                   mqtt_conf.qos, mqtt_conf.tls);
+        dbg_printf("MQTT Configuration: broker_type=%s\n", mqtt_conf.broker_type.c_str());
         
+        // Show relevant config based on type
         if (mqtt_conf.broker_type == "aws") {
             dbg_printf("  AWS Endpoint: %s\n", mqtt_conf.aws_endpoint.c_str());
             dbg_printf("  AWS Region: %s\n", mqtt_conf.aws_region.c_str());
             dbg_printf("  Thing Name: %s\n", mqtt_conf.aws_thing_name.c_str());
+            dbg_printf("  Client Cert: %s\n", mqtt_conf.aws_client_cert.c_str());
+            dbg_printf("  Private Key: %s\n", mqtt_conf.aws_private_key.c_str());
+            dbg_printf("  Root CA: %s\n", mqtt_conf.aws_ca_cert.c_str());
+        } else if (mqtt_conf.broker_type == "azure_iot") {
+            dbg_printf("  Azure IoT Hub Hostname: %s\n", mqtt_conf.azure_iot_hostname.c_str());
+            dbg_printf("  Device ID: %s\n", mqtt_conf.azure_device_id.c_str());
+            dbg_printf("  SAS Token: %s\n", mqtt_conf.azure_sas_token.c_str());
+        } else if (mqtt_conf.broker_type == "azure_eventgrid") {
+            dbg_printf("  Azure Event Grid Namespace: %s\n", mqtt_conf.azure_eventgrid_namespace.c_str());
+            dbg_printf("  Client ID: %s\n", mqtt_conf.azure_eventgrid_client_id.c_str());
+            dbg_printf("  Client Cert: %s\n", mqtt_conf.azure_eventgrid_client_cert.c_str());
+            dbg_printf("  Private Key: %s\n", mqtt_conf.azure_eventgrid_private_key.c_str());
+            dbg_printf("  Root CA: %s\n", mqtt_conf.azure_eventgrid_ca_cert.c_str());
+        } else {
+            dbg_printf("  Broker: %s:%d\n", mqtt_conf.broker.c_str(), mqtt_conf.port);
+            dbg_printf("  Client ID: %s\n", mqtt_conf.client_id.c_str());
+            dbg_printf("  Authentication: %s\n", mqtt_conf.login ? "Enabled" : "Disabled");
+            dbg_printf("  TLS: %s\n", mqtt_conf.tls ? "Enabled" : "Disabled");
         }
-        
+        dbg_printf("  Topic: %s\n", mqtt_conf.topic.c_str());
+        dbg_printf("  QoS: %d\n", mqtt_conf.qos);
+        dbg_printf("  Message Type: %s\n", mqtt_conf.msg_type == 0 ? "JSON" : "Plain Text");
         dbg_printf("Allowed IPs count: %zu\n", allowed_ips.size());
         
         // Initialize database connection for bitmask updates
-        MYSQL* bitmask_conn = mysql_init(nullptr);
-        if (!bitmask_conn) {
+        MYSQL* conn = mysql_init(nullptr);
+        if (!conn) {
             err_printf("mysql_init() for bitmask connection failed\n");
             return 1;
         }
         
-        if (!mysql_real_connect(bitmask_conn, "localhost", "root", "rlh@admin", 
+        if (!mysql_real_connect(conn, "localhost", "root", "rlh@admin", 
                                 "smart_db", 3306, nullptr, 0)) {
             err_printf("mysql_real_connect() for bitmask connection failed: %s\n", 
-                       mysql_error(bitmask_conn));
-            mysql_close(bitmask_conn);
+                       mysql_error(conn));
+            mysql_close(conn);
             return 1;
         }
         
-        // Setup MQTT connection options
+        // ------------------------------------------------------------
+        // Build MQTT connection options
+        // ------------------------------------------------------------
         mqtt::connect_options connOpts;
         connOpts.set_keep_alive_interval(60);
         connOpts.set_clean_session(true);
         connOpts.set_automatic_reconnect(true);
-        
-        if (mqtt_conf.login == 1) {
-            if (!mqtt_conf.username.empty() && !mqtt_conf.password.empty()) {
+
+        // Determine broker type and override config fields if needed
+        std::string serverURI;
+        bool useTLS = false;
+
+        if (mqtt_conf.broker_type == "azure_iot") {
+            // ----- Azure IoT Hub -----
+            // Override with Azure values
+            mqtt_conf.broker   = mqtt_conf.azure_iot_hostname;
+            mqtt_conf.client_id = mqtt_conf.azure_device_id;
+            mqtt_conf.password  = mqtt_conf.azure_sas_token;
+            mqtt_conf.port      = 8883;
+            mqtt_conf.login     = 1;            // force login
+            mqtt_conf.tls       = 1;            // force TLS
+            useTLS              = true;
+
+            // Username format: <hostname>/<device-id>/?api-version=2018-06-30
+            std::string username = mqtt_conf.broker + "/" + mqtt_conf.client_id + "/?api-version=2021-04-12";
+            connOpts.set_user_name(username);
+            connOpts.set_password(mqtt_conf.password);
+
+            serverURI = "ssl://" + mqtt_conf.broker + ":" + std::to_string(mqtt_conf.port);
+
+            dbg_printf("  Azure IoT Hub mode\n");
+            dbg_printf("  Hostname: %s\n", mqtt_conf.broker.c_str());
+            dbg_printf("  Device ID: %s\n", mqtt_conf.client_id.c_str());
+        }
+        else if (mqtt_conf.broker_type == "azure_eventgrid") {
+            // ----- Azure Event Grid MQTT (certificate-based) -----
+            mqtt_conf.broker   = mqtt_conf.azure_eventgrid_namespace;
+            mqtt_conf.client_id = mqtt_conf.azure_eventgrid_client_id;
+            mqtt_conf.port      = 8883;
+            mqtt_conf.login     = 0;            // no username/password
+            mqtt_conf.tls       = 1;            // force TLS
+            useTLS              = true;
+
+            serverURI = "ssl://" + mqtt_conf.broker + ":" + std::to_string(mqtt_conf.port);
+
+            dbg_printf("  Azure Event Grid mode\n");
+            dbg_printf("  Namespace: %s\n", mqtt_conf.broker.c_str());
+            dbg_printf("  Client ID: %s\n", mqtt_conf.client_id.c_str());
+        }
+        else if (mqtt_conf.broker_type == "aws") {
+            // ----- AWS IoT Core -----
+            useTLS = true;
+            // Override client ID with thing name
+            if (!mqtt_conf.aws_thing_name.empty()) {
+                mqtt_conf.client_id = mqtt_conf.aws_thing_name;
+            }
+            // Use endpoint as broker
+            mqtt_conf.broker = mqtt_conf.aws_endpoint;
+            mqtt_conf.port = 8883;
+            serverURI = "ssl://" + mqtt_conf.broker + ":" + std::to_string(mqtt_conf.port);
+            dbg_printf("  AWS IoT Core mode\n");
+        }
+        else { // "general"
+            // ----- General MQTT -----
+            useTLS = (mqtt_conf.tls == 1);
+            if (mqtt_conf.login == 1) {
                 connOpts.set_user_name(mqtt_conf.username);
                 connOpts.set_password(mqtt_conf.password);
-                dbg_printf("Using authentication: %s\n", mqtt_conf.username.c_str());
-            } else {
-                err_printf("[WARNING] Login enabled but no username/password provided!\n");
+                dbg_printf("  Using username: %s\n", mqtt_conf.username.c_str());
             }
+            serverURI = (useTLS ? "ssl://" : "tcp://") + mqtt_conf.broker + ":" + std::to_string(mqtt_conf.port);
         }
-        
-        // Determine if TLS is required (explicitly set or AWS)
-        bool useTLS = (mqtt_conf.tls == 1) || (mqtt_conf.broker_type == "aws");
-        
-        // Override client ID for AWS with thing name
-        if (mqtt_conf.broker_type == "aws" && !mqtt_conf.aws_thing_name.empty()) {
-            mqtt_conf.client_id = mqtt_conf.aws_thing_name;
-            dbg_printf("Using AWS Thing Name as client ID: %s\n", mqtt_conf.client_id.c_str());
-        }
-        
-        std::string serverURI;
-        
+
+        // ------------------------------------------------------------
+        // Configure SSL/TLS (if required)
+        // ------------------------------------------------------------
         if (useTLS) {
             mqtt::ssl_options ssl_opts;
             ssl_opts.set_verify(true);
 
             if (mqtt_conf.broker_type == "aws") {
-                // ----- AWS IoT Core: certificate-based authentication -----
-                // Use fixed paths if not overridden
+                // AWS: use certificate and private key
                 std::string aws_cert_path = mqtt_conf.aws_client_cert.empty() 
                                             ? AWS_CLIENT_CERT 
                                             : mqtt_conf.aws_client_cert;
@@ -1256,54 +1424,72 @@ int main() {
 
                 if (!file_exists(aws_cert_path)) {
                     err_printf("AWS client certificate not found: %s\n", aws_cert_path.c_str());
-                    mysql_close(bitmask_conn);
+                    mysql_close(conn);
                     return 1;
                 }
                 if (!file_exists(aws_key_path)) {
                     err_printf("AWS private key not found: %s\n", aws_key_path.c_str());
-                    mysql_close(bitmask_conn);
+                    mysql_close(conn);
                     return 1;
                 }
-
                 ssl_opts.set_key_store(aws_cert_path);
                 ssl_opts.set_private_key(aws_key_path);
 
-                // Optional CA – if present, use it; otherwise rely on system CAs
                 if (file_exists(aws_ca_path)) {
                     ssl_opts.set_trust_store(aws_ca_path);
-                    dbg_printf("Using AWS CA certificate: %s\n", aws_ca_path.c_str());
+                    dbg_printf("  Using AWS CA certificate: %s\n", aws_ca_path.c_str());
                 } else {
-                    dbg_printf("No AWS CA provided; using system default CA bundle.\n");
-                    // Paho will use the default system CA if trust_store is not set
+                    dbg_printf("  No AWS CA provided; using system default CA bundle.\n");
                 }
+            }
+            else if (mqtt_conf.broker_type == "azure_eventgrid") {
+                // Azure Event Grid: use client certificate and private key
+                std::string cert = mqtt_conf.azure_eventgrid_client_cert;
+                std::string key  = mqtt_conf.azure_eventgrid_private_key;
+                std::string ca   = mqtt_conf.azure_eventgrid_ca_cert;
 
-                serverURI = "ssl://" + mqtt_conf.aws_endpoint + ":8883";
-                dbg_printf("AWS endpoint: %s\n", mqtt_conf.aws_endpoint.c_str());
-            } else {
-                // ----- General MQTT with TLS -----
-                if (file_exists(MQTT_TLS_CA)) {
-                    ssl_opts.set_trust_store(MQTT_TLS_CA);
-                    dbg_printf("Using general CA certificate: %s\n", MQTT_TLS_CA);
-                } else {
-                    err_printf("TLS enabled but CA file '%s' not found!\n", MQTT_TLS_CA);
-                    mysql_close(bitmask_conn);
+                if (!file_exists(cert)) {
+                    err_printf("Azure Event Grid client certificate not found: %s\n", cert.c_str());
+                    mysql_close(conn);
                     return 1;
                 }
-                serverURI = "ssl://" + mqtt_conf.broker + ":" + std::to_string(mqtt_conf.port);
+                if (!file_exists(key)) {
+                    err_printf("Azure Event Grid private key not found: %s\n", key.c_str());
+                    mysql_close(conn);
+                    return 1;
+                }
+                ssl_opts.set_key_store(cert);
+                ssl_opts.set_private_key(key);
+
+                if (!ca.empty() && file_exists(ca)) {
+                    ssl_opts.set_trust_store(ca);
+                    dbg_printf("  Using Azure Event Grid CA certificate: %s\n", ca.c_str());
+                } else {
+                    dbg_printf("  No CA provided; using system default CA bundle.\n");
+                }
+            }
+            else {
+                // General MQTT TLS or Azure IoT Hub
+                // Use the same CA file (or a dedicated one)
+                if (file_exists(MQTT_TLS_CA)) {
+                    ssl_opts.set_trust_store(MQTT_TLS_CA);
+                    dbg_printf("  Using general CA certificate: %s\n", MQTT_TLS_CA);
+                } else {
+                    err_printf("TLS enabled but CA file '%s' not found!\n", MQTT_TLS_CA);
+                    mysql_close(conn);
+                    return 1;
+                }
             }
 
             connOpts.set_ssl(ssl_opts);
-            dbg_printf("TLS enabled\n");
-        } else {
-            // Plain TCP
-            serverURI = "tcp://" + mqtt_conf.broker + ":" + std::to_string(mqtt_conf.port);
+            dbg_printf("  TLS enabled\n");
         }
-        
-        dbg_printf("Server URI: %s\n", serverURI.c_str());
-        
+
+        dbg_printf("  Server URI: %s\n", serverURI.c_str());
+
         // Create MQTT client and set callbacks
         mqtt::async_client client_with_uri(serverURI, mqtt_conf.client_id);
-        MQTTCallback cb(bitmask_conn);
+        MQTTCallback cb(conn);
         client_with_uri.set_callback(cb);
         
         dbg_printf("Attempting to connect to broker at %s\n", serverURI.c_str());
@@ -1442,7 +1628,294 @@ int main() {
             reload_thread.join();
         }
         
-        mysql_close(bitmask_conn);
+        mysql_close(conn);
+        client_with_uri.disconnect()->wait();
+        client_with_uri.stop_consuming();
+        
+    } catch (const std::exception& e) {
+        err_printf("Fatal error: %s\n", e.what());
+        return 1;
+    }
+    
+    return 0;
+} 
+ 
+#if 0 
+int main() {
+    try {
+        DatabaseManager db_manager;
+        
+        MQTTConfig mqtt_conf = db_manager.fetchMQTTConfig();
+        
+        if (mqtt_conf.enable != 1) {
+            dbg_printf("MQTT client is disabled in configuration.\n");
+            return 0;
+        }
+        
+        std::vector<std::string> allowed_ips = db_manager.fetchAllowedIPs();
+        InputConfig input_conf = db_manager.fetchInputConfig();
+        
+        dbg_printf("MQTT Configuration: broker_type=%s, broker=%s, port=%d, topic=%s, qos=%d, tls=%d\n",
+                   mqtt_conf.broker_type.c_str(), mqtt_conf.broker.c_str(), 
+                   mqtt_conf.port, mqtt_conf.topic.c_str(), 
+                   mqtt_conf.qos, mqtt_conf.tls);
+        
+        if (mqtt_conf.broker_type == "aws") {
+            dbg_printf("  AWS Endpoint: %s\n", mqtt_conf.aws_endpoint.c_str());
+            dbg_printf("  AWS Region: %s\n", mqtt_conf.aws_region.c_str());
+            dbg_printf("  Thing Name: %s\n", mqtt_conf.aws_thing_name.c_str());
+        }
+        
+        dbg_printf("Allowed IPs count: %zu\n", allowed_ips.size());
+        
+        // Initialize database connection for bitmask updates
+        MYSQL* conn = mysql_init(nullptr);
+        if (!conn) {
+            err_printf("mysql_init() for bitmask connection failed\n");
+            return 1;
+        }
+        
+        if (!mysql_real_connect(conn, "localhost", "root", "rlh@admin", 
+                                "smart_db", 3306, nullptr, 0)) {
+            err_printf("mysql_real_connect() for bitmask connection failed: %s\n", 
+                       mysql_error(conn));
+            mysql_close(conn);
+            return 1;
+        }
+        
+        // Setup MQTT connection options
+        mqtt::connect_options connOpts;
+        connOpts.set_keep_alive_interval(60);
+        connOpts.set_clean_session(true);
+        connOpts.set_automatic_reconnect(true);
+        
+        if (mqtt_conf.login == 1) {
+            if (!mqtt_conf.username.empty() && !mqtt_conf.password.empty()) {
+                connOpts.set_user_name(mqtt_conf.username);
+                connOpts.set_password(mqtt_conf.password);
+                dbg_printf("Using authentication: %s\n", mqtt_conf.username.c_str());
+            } else {
+                err_printf("[WARNING] Login enabled but no username/password provided!\n");
+            }
+        }
+        
+        // Determine if TLS is required (explicitly set or AWS)
+        bool useTLS = (mqtt_conf.tls == 1) || (mqtt_conf.broker_type == "aws");
+        
+        // Override client ID for AWS with thing name
+        if (mqtt_conf.broker_type == "aws" && !mqtt_conf.aws_thing_name.empty()) {
+            mqtt_conf.client_id = mqtt_conf.aws_thing_name;
+            dbg_printf("Using AWS Thing Name as client ID: %s\n", mqtt_conf.client_id.c_str());
+        }
+        
+        std::string serverURI;
+        
+        if (useTLS) {
+            mqtt::ssl_options ssl_opts;
+            ssl_opts.set_verify(true);
+
+            if (mqtt_conf.broker_type == "aws") {
+                // ----- AWS IoT Core: certificate-based authentication -----
+                // Use fixed paths if not overridden
+                std::string aws_cert_path = mqtt_conf.aws_client_cert.empty() 
+                                            ? AWS_CLIENT_CERT 
+                                            : mqtt_conf.aws_client_cert;
+                std::string aws_key_path  = mqtt_conf.aws_private_key.empty() 
+                                            ? AWS_PRIVATE_KEY 
+                                            : mqtt_conf.aws_private_key;
+                std::string aws_ca_path   = mqtt_conf.aws_ca_cert.empty() 
+                                            ? AWS_ROOT_CA 
+                                            : mqtt_conf.aws_ca_cert;
+
+                if (!file_exists(aws_cert_path)) {
+                    err_printf("AWS client certificate not found: %s\n", aws_cert_path.c_str());
+                    mysql_close(conn);
+                    return 1;
+                }
+                if (!file_exists(aws_key_path)) {
+                    err_printf("AWS private key not found: %s\n", aws_key_path.c_str());
+                    mysql_close(conn);
+                    return 1;
+                }
+
+                ssl_opts.set_key_store(aws_cert_path);
+                ssl_opts.set_private_key(aws_key_path);
+
+                // Optional CA – if present, use it; otherwise rely on system CAs
+                if (file_exists(aws_ca_path)) {
+                    ssl_opts.set_trust_store(aws_ca_path);
+                    dbg_printf("Using AWS CA certificate: %s\n", aws_ca_path.c_str());
+                } else {
+                    dbg_printf("No AWS CA provided; using system default CA bundle.\n");
+                    // Paho will use the default system CA if trust_store is not set
+                }
+
+                serverURI = "ssl://" + mqtt_conf.aws_endpoint + ":8883";
+                dbg_printf("AWS endpoint: %s\n", mqtt_conf.aws_endpoint.c_str());
+            } else {
+                // ----- General MQTT with TLS -----
+                if (file_exists(MQTT_TLS_CA)) {
+                    ssl_opts.set_trust_store(MQTT_TLS_CA);
+                    dbg_printf("Using general CA certificate: %s\n", MQTT_TLS_CA);
+                } else {
+                    err_printf("TLS enabled but CA file '%s' not found!\n", MQTT_TLS_CA);
+                    mysql_close(conn);
+                    return 1;
+                }
+                serverURI = "ssl://" + mqtt_conf.broker + ":" + std::to_string(mqtt_conf.port);
+            }
+
+            connOpts.set_ssl(ssl_opts);
+            dbg_printf("TLS enabled\n");
+        } else {
+            // Plain TCP
+            serverURI = "tcp://" + mqtt_conf.broker + ":" + std::to_string(mqtt_conf.port);
+        }
+        
+        dbg_printf("Server URI: %s\n", serverURI.c_str());
+        
+        // Create MQTT client and set callbacks
+        mqtt::async_client client_with_uri(serverURI, mqtt_conf.client_id);
+        MQTTCallback cb(conn);
+        client_with_uri.set_callback(cb);
+        
+        dbg_printf("Attempting to connect to broker at %s\n", serverURI.c_str());
+        
+        // Connect with retry loop
+        bool connected = false;
+        while (!connected) {
+            try {
+                mqtt::token_ptr tok = client_with_uri.connect(connOpts);
+                tok->wait();
+                connected = true;
+                dbg_printf("Connected to the broker successfully.\n");
+            } catch (const mqtt::exception& e) {
+                err_printf("Connection failed: %s\n", e.what());
+                dbg_printf("Retrying connection in 5 seconds...\n");
+                std::this_thread::sleep_for(std::chrono::seconds(5));
+            }
+        }
+        
+        client_with_uri.start_consuming();
+        
+        // Initialize timing variables
+        struct timeval last_state_check = {0, 0};
+        struct timeval last_publish = {0, 0};
+        struct timeval last_heartbeat = {0, 0};
+        struct timeval now;
+        
+        uint32_t current_status = 0;
+        uint32_t last_published_status = get_input_status(input_conf);
+        int message_count = 0;
+        bool state_changed = false;
+        
+        gettimeofday(&last_state_check, NULL);
+        gettimeofday(&last_publish, NULL);
+        gettimeofday(&last_heartbeat, NULL);
+        
+        dbg_printf("Starting main publish loop with time-based approach...\n");
+        dbg_printf("  - Input check interval: %ld us (%ld ms)\n", 
+                   INPUT_STATE_CHECK_INTERVAL_US, INPUT_STATE_CHECK_INTERVAL_US/1000);
+        dbg_printf("  - Rate publish interval: %ld us (%.1f seconds)\n", 
+                   PUBLISH_INTERVAL_US, PUBLISH_INTERVAL_US/1000000.0);
+        dbg_printf("  - Heartbeat interval: %ld us (%ld seconds)\n", 
+                   HEARTBEAT_INTERVAL_US, HEARTBEAT_INTERVAL_US/1000000);
+        
+        // Start configuration reload thread
+        std::atomic<bool> reload_thread_running{true};
+        std::thread reload_thread(configReloadThread, std::ref(input_conf), 
+                                  std::ref(allowed_ips), std::ref(reload_thread_running), 
+                                  std::ref(db_manager));
+        
+        // Main processing loop
+        while (true) {
+            gettimeofday(&now, NULL);
+            
+            // Calculate elapsed times in microseconds
+            long state_check_elapsed = (now.tv_sec - last_state_check.tv_sec) * 1000000L + 
+                                        (now.tv_usec - last_state_check.tv_usec);
+            long publish_elapsed = (now.tv_sec - last_publish.tv_sec) * 1000000L + 
+                                   (now.tv_usec - last_publish.tv_usec);
+            long heartbeat_elapsed = (now.tv_sec - last_heartbeat.tv_sec) * 1000000L + 
+                                     (now.tv_usec - last_heartbeat.tv_usec);
+            
+            // Task 1: Check GPIO states every 5ms
+            if (state_check_elapsed >= INPUT_STATE_CHECK_INTERVAL_US) {
+                current_status = get_input_status(input_conf);
+                last_state_check = now;
+                
+                if (current_status != last_published_status) {
+                    state_changed = true;
+                    dbg_printf("GPIO changed: 0x%s -> 0x%s\n", 
+                               bits_to_string(last_published_status).c_str(), 
+                               bits_to_string(current_status).c_str());
+                } else {
+                    state_changed = false;
+                }
+            }
+            
+            // Task 2: Determine if publishing is needed
+            bool should_publish = false;
+            const char* publish_reason = "";
+            
+            // Priority 1: Publish immediately on state change
+            if (state_changed) {
+                should_publish = true;
+                publish_reason = "state change";
+                last_publish = now;      // Reset rate timer
+                last_heartbeat = now;    // Reset heartbeat timer
+                dbg_printf("State change detected - sending immediate message\n");
+            }
+            // Priority 2: Publish at configured rate (1.5 seconds)
+            else if (publish_elapsed >= PUBLISH_INTERVAL_US) {
+                should_publish = true;
+                publish_reason = "rate";
+                last_publish = now;
+                dbg_printf("Rate publish (every %.1f seconds)\n", PUBLISH_INTERVAL_US / 1000000.0);
+            }
+            // Priority 3: Heartbeat every 10 seconds
+            else if (heartbeat_elapsed >= HEARTBEAT_INTERVAL_US) {
+                should_publish = true;
+                publish_reason = "heartbeat";
+                last_heartbeat = now;
+                dbg_printf("Heartbeat publish (every %ld seconds)\n", HEARTBEAT_INTERVAL_US / 1000000);
+            }
+            
+            // Perform publishing if needed
+            if (should_publish) {
+                std::string message = generate_mqtt_message(input_conf, current_status);
+                
+                dbg_printf("Publishing message (reason=%s): %s\n", publish_reason, message.c_str());
+                
+                try {
+                    mqtt::message_ptr pubmsg = mqtt::make_message(mqtt_conf.topic, message, 
+                                                                   mqtt_conf.qos, false);
+                    client_with_uri.publish(pubmsg);
+                    dbg_printf("Published #%d: status=0x%s, reason=%s\n", 
+                               message_count, 
+                               bits_to_string(current_status).c_str(), 
+                               publish_reason);
+                    
+                    last_published_status = current_status;
+                    message_count++;
+                    state_changed = false;  // Clear the flag after publishing
+                    
+                } catch (const mqtt::exception& e) {
+                    err_printf("Failed to publish message: %s\n", e.what());
+                }
+            }
+            
+            // Sleep for 1ms to prevent CPU spinning
+            usleep(1000);
+        }
+        
+        // Cleanup (unreachable in infinite loop, but included for completeness)
+        reload_thread_running = false;
+        if (reload_thread.joinable()) {
+            reload_thread.join();
+        }
+        
+        mysql_close(conn);
         client_with_uri.disconnect()->wait();
         client_with_uri.stop_consuming();
         
@@ -1453,5 +1926,6 @@ int main() {
     
     return 0;
 }
+#endif
 
 

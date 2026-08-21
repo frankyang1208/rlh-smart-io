@@ -343,6 +343,22 @@
         .cert-item ul li {
             margin-bottom: 0.2rem;
         }
+        /* Publish badge style */
+        .publish-badge {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .publish-badge-yes {
+            background: #d4edda;
+            color: #155724;
+        }
+        .publish-badge-no {
+            background: #f8d7da;
+            color: #721c24;
+        }
     </style>
 </head>
 <body>
@@ -729,6 +745,137 @@
                     </ul>
                 </div>
             </div>
+            
+            <!-- ============================================================
+            GENERATING CERTIFICATES USING THE PROVIDED SCRIPT
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Generating Certificates Using the Provided Script</h2>
+            
+                <p>
+                    The device provides a ready‑to‑use Python script <code>create_self‑signed.py</code> and an OpenSSL configuration
+                    file <code>localhost.cnf</code>. These tools generate self‑signed X.509 certificates in the required
+                    <strong>DER</strong> format.
+                </p>
+            
+                <div class="info-box">
+                    <h4>Alternative: Built‑in Generation</h4>
+                    <p>
+                        If you prefer not to use the script, you can simply click the <strong>Generate</strong> button on the
+                        <strong>Certificate Management</strong> page. This creates a server certificate directly on the device
+                        and places it in the correct location automatically. The script‑based approach below is useful when you
+                        need to customise the certificate (e.g., key size, SubjectAltName) or generate certificates on an external machine.
+                    </p>
+                </div>
+            
+                <p>
+                    You can <strong>download both files</strong> (<code>create_self‑signed.py</code> and <code>localhost.cnf</code>)
+                    from the <strong>Certificate Management</strong> page (under the <em> OPCUA Certificate Generation Tool</em> section).
+                </p>
+            
+                <div class="warn-box">
+                    <h4>Prerequisites</h4>
+                    <ul>
+                        <li>Python 3 and OpenSSL must be installed on the machine where you run the script.</li>
+                        <li>The machine must have network interfaces that the script can read to automatically populate <strong>SubjectAltName</strong> (IP addresses and hostname).</li>
+                    </ul>
+                </div>
+            
+                <h4>1. Generate the Server Certificate</h4>
+                <p>
+                    Run the script with the following options:
+                </p>
+                <div class="code-block">
+                    python3 create_self-signed.py /path/to/output/directory -u "urn:your-application-uri" -c server
+                </div>
+                <ul>
+                    <li><strong><code>-u</code> (Application URI)</strong> – Must exactly match the <strong>Application URI</strong> configured on the OPC UA Server page (e.g., <code>urn:opcua:server</code>). If omitted, the script uses <code>urn:open62541.server.application</code>.</li>
+                    <li><strong><code>-c</code> (Certificate Name)</strong> – Use <code>server</code> for the server certificate.</li>
+                </ul>
+                <p>
+                    The script automatically:
+                </p>
+                <ul>
+                    <li>Detects all non‑loopback IP addresses (up to two) and sets them as <strong>SubjectAltName</strong> entries.</li>
+                    <li>Uses the system’s hostname as a DNS alternative name.</li>
+                    <li>Generates a 2048‑bit RSA key (or custom size with <code>-k</code>).</li>
+                </ul>
+                <p>
+                    After successful execution, you will find two files in the output directory:
+                </p>
+                <ul>
+                    <li><code>server_cert.der</code> – the server certificate (DER format).</li>
+                    <li><code>server_key.der</code> – the corresponding private key (DER format).</li>
+                </ul>
+            
+                <div class="warn-box">
+                    <h4>Critical: Application URI Must Match</h4>
+                    <p>
+                        The <strong>Application URI</strong> embedded in the certificate <em>must</em> be identical to the
+                        <strong>Application URI</strong> you set in the OPC UA Server configuration. If they differ, secure
+                        connections will fail. Regenerate the certificate whenever you change the Application URI.
+                    </p>
+                </div>
+                
+                <h4>2. Obtain Client Certificates and Upload to Trustlist</h4>
+                <p>
+                    For each OPC UA client that will connect securely to this server, you need its certificate in DER format.
+                    The client may generate its own certificate using the same script (or any other tool). The important steps are:
+                </p>
+                <ol class="step-list">
+                    <li><strong>Obtain the client’s certificate</strong> – The client provides its <code>*.der</code> certificate file. (The private key stays with the client.)</li>
+                    <li><strong>Rename the certificate</strong> – The server’s trustlist accepts files named <code>client_*.der</code>.
+                        Give the certificate a meaningful name that identifies the client, e.g., <code>client_plc.der</code>, <code>client_scada.der</code>.</li>
+                    <li><strong>Upload the renamed certificate</strong> – Go to <strong>Certificate Management</strong> → <strong>Certificate File Upload</strong>,
+                     check the <strong>OPCUA Server</strong> checkbox, click the <strong>Upload</strong> button, and upload the renamed certificate file.</li>
+                </ol>
+                <p>
+                    Repeat this process for every client that needs to authenticate with a certificate.
+                </p>
+                
+                <div class="info-box">
+                    <h4>Generating Client Certificates (if needed)</h4>
+                    <p>
+                        If a client does not already have a certificate, you can use the same script on the client machine:
+                    </p>
+                    <div class="code-block" style="margin: 0.5rem 0;">
+                        python3 create_self-signed.py /path/to/output -u "urn:client-application" -c client
+                    </div>
+                    <p style="margin-top: 0.5rem;">
+                        This produces <code>client_cert.der</code> and <code>client_key.der</code>. Keep the private key on the client,
+                        and rename <code>client_cert.der</code> to a meaningful <code>client_*.der</code> name before uploading to the server.
+                    </p>
+                </div>
+            
+                <h4>What to Do Next</h4>
+                <p>
+                    Once you have generated the required certificate files:
+                </p>
+                <ul>
+                    <li>
+                        <strong>Upload the server certificate and key</strong> – Follow the upload procedure described in the
+                        <a href="#certificate-management">Certificate Management</a> section.
+                    </li>
+                    <li>
+                        <strong>Upload client certificates to the trustlist</strong> – Also covered in the
+                        <a href="#certificate-management">Certificate Management</a> section.
+                    </li>
+                    <li>
+                        <strong>Exchange certificates between server and clients</strong> – For mutual trust, install the server
+                        certificate on each client. See the
+                        <a href="#certificate-exchange">Certificate Exchange for Secure Connection</a> section for detailed steps.
+                    </li>
+                </ul>
+            
+                <div class="info-box">
+                    <h4>Manual Generation (Advanced)</h4>
+                    <p>
+                        If you prefer to use OpenSSL directly, the <code>localhost.cnf</code> file serves as a template. You can adapt it
+                        to generate certificates with custom subject names and extensions. However, the Python script automates
+                        the correct population of SubjectAltName, which is essential for modern OPC UA clients.
+                    </p>
+                </div>
+            </div>
 
             <!-- ============================================================
             CERTIFICATE EXCHANGE
@@ -845,7 +992,7 @@
             </div>
 
             <!-- ============================================================
-            CHANNEL CONFIGURATION
+            CHANNEL CONFIGURATION (UPDATED WITH PUBLISH COLUMN)
             ============================================================ -->
             <div class="section-block">
                 <h2>Channel Configuration</h2>
@@ -853,16 +1000,20 @@
                 <p>
                     Each of the 8 digital input channels can be individually configured for the OPC UA server.
                     The <strong>Node ID</strong> field defines how clients access each channel.
+                    The <strong>Publish</strong> column indicates whether the channel is enabled for publishing
+                    (e.g., in the OPC UA Publisher mode). This setting is controlled via the
+                    <strong>Input Configuration</strong> page and is displayed here for reference.
                 </p>
 
                 <table class="config-table">
                     <thead>
                         <tr>
-                            <th style="width: 10%;">Channel</th>
-                            <th style="width: 20%;">Channel Name</th>
-                            <th style="width: 25%;">Node ID</th>
-                            <th style="width: 20%;">Data Type</th>
-                            <th style="width: 25%;">Description</th>
+                            <th style="width: 8%;">Channel</th>
+                            <th style="width: 17%;">Channel Name</th>
+                            <th style="width: 22%;">Node ID</th>
+                            <th style="width: 15%;">Data Type</th>
+                            <th style="width: 10%;">Publish</th>
+                            <th style="width: 22%;">Description</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -871,6 +1022,7 @@
                             <td><code>Input 1</code></td>
                             <td><code>ns=2;s=Channel1</code></td>
                             <td>Boolean</td>
+                            <td><span class="publish-badge publish-badge-yes">Yes</span></td>
                             <td>Digital Input Channel 1</td>
                         </tr>
                         <tr>
@@ -878,6 +1030,7 @@
                             <td><code>Input 2</code></td>
                             <td><code>ns=2;s=Channel2</code></td>
                             <td>Boolean</td>
+                            <td><span class="publish-badge publish-badge-no">No</span></td>
                             <td>Digital Input Channel 2</td>
                         </tr>
                         <tr>
@@ -885,6 +1038,7 @@
                             <td><code>Input 3</code></td>
                             <td><code>ns=2;s=Channel3</code></td>
                             <td>Boolean</td>
+                            <td><span class="publish-badge publish-badge-yes">Yes</span></td>
                             <td>Digital Input Channel 3</td>
                         </tr>
                         <tr>
@@ -892,6 +1046,7 @@
                             <td><code>Input 4</code></td>
                             <td><code>ns=2;s=Channel4</code></td>
                             <td>Boolean</td>
+                            <td><span class="publish-badge publish-badge-no">No</span></td>
                             <td>Digital Input Channel 4</td>
                         </tr>
                         <tr>
@@ -899,6 +1054,7 @@
                             <td><code>Input 5</code></td>
                             <td><code>ns=2;s=Channel5</code></td>
                             <td>Boolean</td>
+                            <td><span class="publish-badge publish-badge-yes">Yes</span></td>
                             <td>Digital Input Channel 5</td>
                         </tr>
                         <tr>
@@ -906,6 +1062,7 @@
                             <td><code>Input 6</code></td>
                             <td><code>ns=2;s=Channel6</code></td>
                             <td>Boolean</td>
+                            <td><span class="publish-badge publish-badge-no">No</span></td>
                             <td>Digital Input Channel 6</td>
                         </tr>
                         <tr>
@@ -913,6 +1070,7 @@
                             <td><code>Input 7</code></td>
                             <td><code>ns=2;s=Channel7</code></td>
                             <td>Boolean</td>
+                            <td><span class="publish-badge publish-badge-yes">Yes</span></td>
                             <td>Digital Input Channel 7</td>
                         </tr>
                         <tr>
@@ -920,10 +1078,21 @@
                             <td><code>Input 8</code></td>
                             <td><code>ns=2;s=Channel8</code></td>
                             <td>Boolean</td>
+                            <td><span class="publish-badge publish-badge-no">No</span></td>
                             <td>Digital Input Channel 8</td>
                         </tr>
                     </tbody>
                 </table>
+
+                <div class="info-box">
+                    <h4>About the Publish Column</h4>
+                    <ul>
+                        <li>The <strong>Publish</strong> status indicates whether the channel is enabled for data publishing (e.g., in OPC UA Publisher mode).</li>
+                        <li>This setting is configured in the <strong>Input Configuration</strong> page (under <em>Configuration → Inputs</em>).</li>
+                        <li>Channels marked <strong>Yes</strong> will be included in the published dataset.</li>
+                        <li>Channels marked <strong>No</strong> are not published, but are still available for OPC UA clients to read via the server.</li>
+                    </ul>
+                </div>
 
                 <h4>Supported Data Types</h4>
                 <table class="config-table">
@@ -1234,41 +1403,66 @@
                     </li>
                 </ul>
 
-                <h4>Option 2: open62541 Client (Command-Line)</h4>
-
+                <h4>Option 2: Python Client (opcua-asyncio)</h4>
                 <p>
-                    The open62541 library includes a simple command-line client for testing.
-                    Install it on your test machine:
+                    If you prefer a lightweight, scriptable client, you can use the <strong>opcua-asyncio</strong>
+                    Python library. Install it on your test machine:
                 </p>
-
+                
                 <div class="code-block">
-                    <span class="comment"># Install open62541 client tools (Ubuntu/Debian)</span><br>
-                    sudo apt-get install open62541-client
+                    <span class="comment"># Install the library (requires Python 3.7+)</span><br>
+                    pip install opcua-asyncio
                 </div>
-
+                
                 <p>
-                    <strong>Read a channel value:</strong>
+                    <strong>Read a channel value (simple script):</strong>
                 </p>
+                
                 <div class="code-block">
-                    ua_client -e opc.tcp://192.168.1.100:4840 -n "ns=2;s=Channel1" -r
+                    <span class="comment"># save as read_value.py and run: python read_value.py</span><br>
+                    import asyncio<br>
+                    from opcua import Client<br><br>
+                    async def main():<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;client = Client("opc.tcp://192.168.1.100:4840")<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;await client.connect()<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;node = client.get_node("ns=2;s=AnalogInput1")<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;value = await node.read_value()<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;print(f"AnalogInput1 = {value}")<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;await client.disconnect()<br><br>
+                    if __name__ == "__main__":<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;asyncio.run(main())
                 </div>
-
+                
                 <p>
-                    <strong>Browse the address space:</strong>
+                    <strong>Browse the address space (interactive):</strong>
                 </p>
+                
                 <div class="code-block">
-                    ua_client -e opc.tcp://192.168.1.100:4840 -b
+                    <span class="comment"># Run this in a Python shell or script</span><br>
+                    from opcua import Client<br>
+                    client = Client("opc.tcp://192.168.1.100:4840")<br>
+                    client.connect()<br>
+                    objects = client.get_objects_node()<br>
+                    for child in objects.get_children():<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;print(child)<br>
+                    client.disconnect()
                 </div>
-
+                
                 <p>
-                    <strong>Command options:</strong>
+                    <strong>Key methods:</strong>
                 </p>
                 <ul>
-                    <li><strong>-e</strong> — Endpoint URL</li>
-                    <li><strong>-n</strong> — Node ID to read</li>
-                    <li><strong>-r</strong> — Read the value</li>
-                    <li><strong>-b</strong> — Browse the address space</li>
+                    <li><strong><code>Client(endpoint_url)</code></strong> – create a client instance</li>
+                    <li><strong><code>connect()</code></strong> – establish a connection</li>
+                    <li><strong><code>get_node(node_id)</code></strong> – get a node by its Node ID</li>
+                    <li><strong><code>read_value()</code></strong> – read the current value of a variable</li>
+                    <li><strong><code>get_objects_node()</code></strong> – get the root Objects folder</li>
+                    <li><strong><code>disconnect()</code></strong> – close the connection</li>
                 </ul>
+                
+                <p>
+                    For more examples, see the <a href="https://github.com/FreeOpcUa/opcua-asyncio" target="_blank">opcua-asyncio documentation</a>.
+                </p>
 
                 <h4>Option 3: Prosys OPC UA Client</h4>
 
@@ -1546,6 +1740,85 @@
             </div>
 
             <!-- ============================================================
+            INTEGRATION WITH MQTT (NEW)
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Integration with MQTT</h2>
+
+                <p>
+                    The OPC UA Server can be complemented by the platform’s built-in <strong>MQTT Publisher</strong>
+                    and <strong>MQTT Subscriber</strong> capabilities. This allows you to bridge OPC UA data
+                    with MQTT-based cloud services (such as AWS IoT Core) and to implement command‑and‑control
+                    scenarios using a flexible rules engine.
+                </p>
+
+                <h4>1. Publishing Input States via MQTT</h4>
+                <p>
+                    The platform includes an <strong>MQTT Publisher</strong> that can publish the 8 digital
+                    input states to any MQTT broker (general-purpose broker, AWS IoT Core, etc.).
+                </p>
+                <ul>
+                    <li><strong>Configuration:</strong> Go to <code>System → MQTT → Publisher</code>.</li>
+                    <li>Set the broker connection details (host, port, credentials, TLS settings).</li>
+                    <li>Define the topic and QoS Level.</li>
+                    <li>The publisher automatically reads the input states at the configured scan interval and sends them.</li>
+                    <li>This is independent of the OPC UA Server – both can run simultaneously.</li>
+                </ul>
+                <div class="info-box">
+                    <h4>Use Case</h4>
+                    <p>
+                        Send real‑time input status to the cloud for dashboarding, analytics, or alarming.
+                        With <strong>AWS IoT Core</strong>, you can use the built‑in rules engine to forward
+                        data to S3, Lambda, or DynamoDB.
+                    </p>
+                </div>
+
+                <h4>2. Receiving Commands via MQTT on an OUTPUT Device</h4>
+                <p>
+                    A RLH Smart OUTPUT Device (or any device running the same platform) can act as an <strong>MQTT Subscriber</strong>.
+                    It can subscribe to any topic, accept messages in <strong>any JSON format</strong>, and store
+                    the incoming payload. Users can then configure <strong>CLE (Conditional Logic Engine)</strong>
+                    rules to parse these messages and take appropriate actions.
+                </p>
+                <ul>
+                    <li><strong>Subscriber Configuration:</strong> Refer to the <strong>RLH Smart Output Manual</strong> for MQTT Subscriber setup.</li>
+                    <li>Subscribe to one topic and store the received JSON payloads.</li>
+                    <li><strong>CLE Rules:</strong> Create rules that trigger on new messages, extract values from the
+                        JSON (using JSONPath), and perform actions.
+                    </li>
+                    <li>This is particularly useful for <strong>OPC UA JSON payloads</strong> – the same data model
+                        used by OPC UA can be transported over MQTT, allowing seamless interoperability.</li>
+                </ul>
+
+                <h4>Combining OPC UA and MQTT</h4>
+                <p>
+                    You can use both protocols simultaneously for different purposes:
+                </p>
+                <ul>
+                    <li><strong>OPC UA Server</strong> → Expose the 8 inputs and outputs to local SCADA/HMI systems with rich data modeling and security.</li>
+                    <li><strong>MQTT Publisher</strong> → Send the same input states to the cloud for remote monitoring and analytics.</li>
+                    <li><strong>MQTT Subscriber + CLE</strong> → Receive cloud‑originated commands and execute them on the OUTPUT Device.</li>
+                </ul>
+                <p>
+                    This architecture provides a flexible and scalable IIoT solution, combining the strengths of
+                    OPC UA (interoperability, security, data modeling) with the lightweight, cloud‑friendly
+                    nature of MQTT.
+                </p>
+                <div class="warn-box">
+                    <h4>Important</h4>
+                    <ul>
+                        <li>Each protocol has its own configuration page and can be enabled/disabled independently.</li>
+                        <li>The <strong>Input Configuration</strong> page defines which channels are published via MQTT and OPC UA (see the “Publish” column).</li>
+                        <li>For detailed MQTT settings, refer to the <strong>MQTT Publisher</strong> and <strong>MQTT Subscriber</strong> chapters.</li>
+                        <li>CLE rules are configured in the <strong>Configuration Logic Engine</strong> section.</li>
+                    </ul>
+                </div>
+            </div>
+            <!-- ============================================================
+            END INTEGRATION WITH MQTT
+            ============================================================ -->
+
+            <!-- ============================================================
             QUICK REFERENCE
             ============================================================ -->
             <div class="section-block">
@@ -1685,8 +1958,6 @@
                 <a href="manual.php?page=mqtt.html">MQTT Publisher</a>
                 &nbsp;&nbsp;|&nbsp;&nbsp;
                 <a href="manual.php?page=dds.html">DDS</a>
-                &nbsp;&nbsp;|&nbsp;&nbsp;
-                <a href="manual.php?page=opcua.html">OPC UA Client</a>
                 &nbsp;&nbsp;|&nbsp;&nbsp;
                 <a href="manual.php?page=certificate.html">Certificate Management</a>
                 &nbsp;&nbsp;|&nbsp;&nbsp;

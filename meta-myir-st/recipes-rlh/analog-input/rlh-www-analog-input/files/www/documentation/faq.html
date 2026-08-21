@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FAQ — Smart Input Series</title>
+    <title>FAQ — Smart Analog Input Series</title>
 
     <!-- Main Styles -->
     <link rel="stylesheet" href="assets/css/style.css">
@@ -26,7 +26,7 @@
 
             <p style="font-size: 1.05rem; color: #495057; margin-bottom: 24px; line-height: 1.8;">
                 This page provides answers to the most commonly asked questions about the 
-                <strong>Smart Input Series Web Interface</strong>. If you don't find the answer
+                <strong>Smart Analog Input Series Web Interface</strong>. If you don't find the answer
                 you're looking for, please contact our support team.
             </p>
 
@@ -41,10 +41,10 @@
                 <div class="faq-item">
                     <div class="faq-question">
                         <i class="fas fa-chevron-right"></i>
-                        What is the Smart Input Series?
+                        What is the Smart Analog Input Series?
                     </div>
                     <div class="faq-answer">
-                        The Smart Input Series is a family of industrial I/O devices that provide 8 digital input channels with advanced configuration, monitoring, and communication capabilities. The web interface allows you to configure, monitor, and manage the device from any modern web browser.
+                        The Smart Analog Input Series is a family of industrial I/O devices that provide 4 analog input channels (configurable for 4–20 mA or 0–10 V) with advanced configuration, monitoring, and communication capabilities. The web interface allows you to configure, monitor, and manage the device from any modern web browser.
                     </div>
                 </div>
 
@@ -56,8 +56,8 @@
                     <div class="faq-answer">
                         Open a web browser and enter the device's IP address:
                         <ul>
-                            <li><strong>Copper Port (Ethernet):</strong> <code>192.168.1.201</code></li>
-                            <li><strong>Fiber Port:</strong> <code>192.168.2.201</code></li>
+                            <li><strong>Copper Port (Ethernet):</strong> <code>192.168.1.204</code></li>
+                            <li><strong>Fiber Port:</strong> <code>192.168.2.204</code></li>
                         </ul>
                         <p style="margin-top: 6px;">Log in with the default credentials: <strong>Username:</strong> <code>admin</code> | <strong>Password:</strong> <code>admin</code></p>
                     </div>
@@ -72,6 +72,26 @@
                         The web interface supports all modern browsers including Google Chrome 80+, Mozilla Firefox 75+, Microsoft Edge 80+, and Apple Safari 13+.
                     </div>
                 </div>
+                
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        What does the firmware version number mean (e.g., 202608112113)?
+                    </div>
+                    <div class="faq-answer">
+                        <p>The firmware version follows a <strong>timestamp‑based format</strong> that encodes the build date and time:</p>
+                        <p><code><strong>YYYYMMDDHHMM</strong></code></p>
+                        <ul>
+                            <li><strong>YYYY</strong> – Year (e.g., 2026)</li>
+                            <li><strong>MM</strong> – Month (e.g., 08 = August)</li>
+                            <li><strong>DD</strong> – Day (e.g., 11)</li>
+                            <li><strong>HH</strong> – Hour in 24‑hour format (e.g., 21 = 9 PM)</li>
+                            <li><strong>MM</strong> – Minute (e.g., 13)</li>
+                        </ul>
+                        <p>For example, version <code>202608112113</code> was built on <strong>August 11, 2026 at 21:13</strong> (9:13 PM).</p>
+                        <p>This format makes it easy to identify when a firmware release was created and helps with version tracking across multiple devices.</p>
+                    </div>
+                </div>
 
                 <div class="faq-item">
                     <div class="faq-question">
@@ -83,13 +103,57 @@
                     </div>
                 </div>
 
+                <!-- UPDATED: admin password with RADIUS mention -->
                 <div class="faq-item">
                     <div class="faq-question">
                         <i class="fas fa-chevron-right"></i>
                         How do I change the admin password?
                     </div>
                     <div class="faq-answer">
-                        Navigate to <strong>System → User Management</strong> (or <strong>System → Administration</strong> depending on your firmware). Select the admin user and click <strong>Change Password</strong>. Enter the current password, then your new password, and confirm it. Click <strong>Save</strong> to apply.
+                        <p>There are two methods to manage admin authentication:</p>
+                        <ul>
+                            <li>
+                                <strong>Local User (Default):</strong> Navigate to <strong>System → Web → Local User</strong>. Select the admin user and click <strong>Change Password</strong>. Enter the current password, then your new password, and confirm it. Click <strong>Save</strong> to apply.
+                            </li>
+                            <li>
+                                <strong>RADIUS Authentication (Centralized):</strong> For enterprise deployments, you can configure the device to authenticate against a RADIUS server. Navigate to <strong>System → Web → RADIUS</strong> to enable RADIUS authentication. This allows you to manage all user credentials centrally from a single RADIUS server (e.g., Microsoft NPS, FreeRADIUS, Cisco ISE). See the <strong>How do I configure RADIUS authentication?</strong> FAQ below for detailed steps.
+                            </li>
+                        </ul>
+                        <p>When RADIUS is enabled, local user accounts can still be used as a fallback.</p>
+                    </div>
+                </div>
+                
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        How do I configure RADIUS authentication for centralized user management?
+                    </div>
+                    <div class="faq-answer">
+                        <p>RADIUS authentication allows you to centrally manage user credentials from a single server (e.g., Microsoft NPS, FreeRADIUS, Cisco ISE), eliminating the need to manage local user accounts on each device individually.</p>
+                
+                        <p>To enable and configure RADIUS authentication:</p>
+                        <ol>
+                            <li>Navigate to <strong>System → Web → RADIUS</strong> (or <strong>System → RADIUS</strong> depending on your firmware).</li>
+                            <li>Fill in the following required fields:
+                                <ul>
+                                    <li><strong>Server IP</strong> – IP address or hostname of the RADIUS server.</li>
+                                    <li><strong>Shared Secret</strong> – The pre‑shared key used to secure communication between the device and the RADIUS server.</li>
+                                    <li><strong>NAS Identifier (IP)</strong> – The IP address of the device itself (used by the RADIUS server to identify the client).</li>
+                                    <li><strong>Auth Timeout (s)</strong> – Maximum time (in seconds) to wait for a response from the RADIUS server.</li>
+                                    <li><strong>Re-auth Interval (s)</strong> – How often (in seconds) the device should re‑authenticate an active user session with the RADIUS server.</li>
+                                </ul>
+                            </li>
+                            <li><strong>Optional but recommended:</strong> Upload certificates for secure RADIUS communication (EAP‑TLS or PEAP). Certificates can be managed from the <strong>System → Maintenance → Certificates</strong> page. The UI will show the status of the private key, CA certificate, and client certificate.</li>
+                            <li>Click <strong>Save</strong> to apply the settings. The device will restart the RADIUS client service automatically.</li>
+                        </ol>
+                
+                        <div class="note-box" style="margin-top: 8px;">
+                            <p><i class="fas fa-info-circle"></i> <strong>Important:</strong> The RADIUS server must be configured to return the <strong>admin</strong> attribute (Vendor‑Specific Attribute or standard Filter‑Id) to grant administrative privileges. If the RADIUS server does not return the admin attribute, the user will be treated as a guest with limited permissions (read‑only access).</p>
+                        </div>
+                
+                        <p>Once configured, all web login attempts will be authenticated against the RADIUS server first. If the RADIUS server is unreachable, the device will fall back to local user accounts as a safety measure.</p>
+                
+                        <p><strong>Note:</strong> The configuration does not include an explicit “enable” checkbox; simply filling in the fields and saving the configuration activates RADIUS authentication. To disable it, clear the Server IP and Shared Secret fields and save.</p>
                     </div>
                 </div>
 
@@ -133,7 +197,7 @@
                                 <strong>Software Reset (Web Interface):</strong>
                                 <ul>
                                     <li>Navigate to <strong>System → Maintenance → Backup & Export</strong>.</li>
-                                    <li>Click the <strong>Restore Factory Defaults</strong> option.</li>
+                                    <li>Click the <strong>Reset to Default Settings</strong> option.</li>
                                     <li>The device will reboot and restore all factory default settings.</li>
                                 </ul>
                             </li>
@@ -152,10 +216,10 @@
                     <div class="faq-answer">
                         When you reset to factory defaults, the following settings are restored:
                         <ul>
-                            <li>IP addresses revert to <code>192.168.1.201</code> (Copper) and <code>192.168.2.201</code> (Fiber)</li>
+                            <li>IP addresses revert to <code>192.168.1.204</code> (Copper) and <code>192.168.2.204</code> (Fiber)</li>
                             <li>Username and password reset to <code>admin</code>/<code>admin</code></li>
-                            <li>All input configurations are cleared</li>
-                            <li>All protocol settings (MQTT, DDS, OPCUA, etc.) are reset</li>
+                            <li>All analog input configurations (name, description, thresholds, calibration) are cleared</li>
+                            <li>All protocol settings (MQTT, DDS, OPC UA, etc.) are reset</li>
                             <li>All network settings are restored to default</li>
                             <li>All certificates and security settings are removed</li>
                         </ul>
@@ -200,7 +264,7 @@
                         You can view network configuration in two ways:
                         <ul>
                             <li>Navigate to <strong>System → Network → Details</strong> in the web interface.</li>
-                            <li>Use the Linux Console and run <code>ip addr show</code> or <code>ifconfig</code>.</li>
+                            <li>Use the Linux Console and run <code>ip a</code> or <code>ip addr show</code> or <code>ifconfig</code>.</li>
                         </ul>
                     </div>
                 </div>
@@ -211,7 +275,7 @@
                         What is the difference between Fiber Port and Copper Port?
                     </div>
                     <div class="faq-answer">
-                        The <strong>Fiber Port</strong> uses fiber optic cabling for long-distance, high-speed connections with default IP <code>192.168.2.201</code>. The <strong>Copper Port</strong> uses standard Ethernet cabling (RJ-45) for shorter distances with default IP <code>192.168.1.201</code>. Both ports can be configured independently with different IP addresses.
+                        The <strong>Fiber Port</strong> uses fiber optic cabling for long-distance, high-speed connections with default IP <code>192.168.2.204</code>. The <strong>Copper Port</strong> uses standard Ethernet cabling (RJ-45) for shorter distances with default IP <code>192.168.1.204</code>. Both ports can be configured independently with different IP addresses.
                     </div>
                 </div>
 
@@ -277,10 +341,10 @@
                 <div class="faq-item">
                     <div class="faq-question">
                         <i class="fas fa-chevron-right"></i>
-                        Why can't I read PHP or configuration files?
+                        Can I view PHP or configuration files in the Linux Console?
                     </div>
                     <div class="faq-answer">
-                        For security reasons, the Linux Console blocks access to source code files (PHP, Python, JavaScript, etc.) and system configuration files. This protects the system from unauthorized access and modification.
+                        Yes, you can view the content of PHP, Python, JavaScript, and system configuration files using the <code>cat</code> command (e.g., <code>cat /var/www/api.php</code>). However, for security reasons, you cannot modify or delete these files via the console. Write operations (editing, removing, or overwriting) are blocked to protect the system from unintended changes.
                     </div>
                 </div>
 
@@ -295,7 +359,7 @@
                 </div>
             </div>
 
-                        <!-- ============================================================
+            <!-- ============================================================
             PROTOCOL QUESTIONS (expanded)
             ============================================================ -->
             <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
@@ -303,14 +367,13 @@
                     <i class="fas fa-link" style="color: #5a6c7d;"></i> Protocol Questions
                 </h4>
 
-                <!-- Existing protocols -->
                 <div class="faq-item">
                     <div class="faq-question">
                         <i class="fas fa-chevron-right"></i>
                         What protocols are supported?
                     </div>
                     <div class="faq-answer">
-                        The device supports multiple protocols including TCP/TLS Tunnel, MQTT, DDS, OPCUA, Modbus TCP, and DNP TCP. Each protocol can be configured independently through the web interface.
+                        The device supports multiple protocols including TCP/TLS Tunnel, MQTT, DDS (Publisher), OPC UA (Server), Modbus TCP, and DNP3 TCP. Each protocol can be configured independently through the web interface.
                     </div>
                 </div>
 
@@ -324,13 +387,30 @@
                     </div>
                 </div>
 
+                <!-- UPDATED MQTT Publisher with Azure and Event Grid -->
                 <div class="faq-item">
                     <div class="faq-question">
                         <i class="fas fa-chevron-right"></i>
                         How do I configure MQTT Publisher?
                     </div>
                     <div class="faq-answer">
-                        Navigate to <strong>Configuration → Mapping Protocols → MQTT Pub</strong>. Configure the broker settings, topic, and QoS level. For general MQTT brokers, upload the CA certificate via <strong>Certificate Management</strong>. For AWS IoT Core, upload client certificates and configure the endpoint.
+                        Navigate to <strong>Configuration → Mapping Protocols → MQTT Pub</strong>. Configure the broker settings, topic, and QoS level.
+
+                        <ul style="margin-top: 8px;">
+                            <li>
+                                <strong>General MQTT Brokers</strong> (e.g., Mosquitto, HiveMQ) — Upload the CA certificate via <strong>Certificate Management</strong> if using TLS.
+                            </li>
+                            <li>
+                                <strong>AWS IoT Core</strong> — Upload client certificates and private keys, then configure the endpoint (e.g., <code>your-endpoint.iot.region.amazonaws.com</code>).
+                            </li>
+                            <li>
+                                <strong>Azure IoT Hub</strong> — You can authenticate using either a <strong>device connection string</strong> or <strong>X.509 certificates</strong>. For certificate‑based authentication, upload the device certificate and private key via <strong>Certificate Management</strong>. Set the hostname to your IoT Hub hostname (e.g., <code>&lt;your-hub&gt;.azure-devices.net</code>) and specify the device ID (and module ID if applicable). Refer to the Azure IoT Hub documentation for detailed steps.
+                            </li>
+                            <li>
+                                <strong>Azure Event Grid MQTT</strong> — Use the MQTT broker endpoint provided by Event Grid. Connect over TLS and upload the appropriate client certificate (or use SAS token authentication if supported). The topic structure must follow Event Grid’s topic filters and namespace rules. See the official Azure Event Grid MQTT documentation for exact configuration.
+                            </li>
+                        </ul>
+                        <p style="margin-top: 6px;">After saving, the device will attempt to connect to the configured broker. Check the <strong>Protocol Status</strong> page to verify connectivity.</p>
                     </div>
                 </div>
 
@@ -340,7 +420,7 @@
                         What is the TCP/TLS Tunnel used for?
                     </div>
                     <div class="faq-answer">
-                        The TCP/TLS Tunnel allows the Smart Input device to communicate with paired Smart Relay Output devices or other compatible units. It can operate in Client mode (connecting to a single remote unit) or Server mode (accepting connections from multiple remote units).
+                        The TCP/TLS Tunnel allows the Smart Analog Input device to communicate with paired Smart Relay Output devices or other compatible units. It can operate in Client mode (connecting to a single remote unit) or Server mode (accepting connections from multiple remote units).
                     </div>
                 </div>
 
@@ -350,18 +430,17 @@
                         How do I configure Modbus TCP?
                     </div>
                     <div class="faq-answer">
-                        Go to <strong>Configuration → Mapping Protocols → Modbus TCP</strong>. Enable the server, set the port (default 502), and configure the holding registers that map to the input status. You can also set the unit ID and other parameters. Click <strong>Save</strong> to apply.
+                        Go to <strong>System → Modbus TCP</strong>. Enable the server, set the port (default 502), and configure the holding registers that map to the analog input values. You can also set the unit ID and other parameters. Click <strong>Save</strong> to apply.
                     </div>
                 </div>
 
-                <!-- NEW: DDS Publisher -->
                 <div class="faq-item">
                     <div class="faq-question">
                         <i class="fas fa-chevron-right"></i>
-                        What is DDS and how does the Smart Input device use it?
+                        What is DDS and how does the Smart Analog Input device use it?
                     </div>
                     <div class="faq-answer">
-                        DDS (Data Distribution Service) is a data‑centric connectivity standard for real‑time systems. The Smart Input device acts as a DDS Publisher, publishing input status data to a DDS domain. It is ideal for industrial and mission‑critical applications where high performance, reliability, and real‑time data distribution are required.
+                        DDS (Data Distribution Service) is a data‑centric connectivity standard for real‑time systems. The device acts as a DDS Publisher, publishing the measured analog values to a DDS domain. It is ideal for industrial and mission‑critical applications where high performance, reliability, and real‑time data distribution are required.
                     </div>
                 </div>
 
@@ -385,14 +464,13 @@
                     </div>
                 </div>
 
-                <!-- NEW: OPC UA Server -->
                 <div class="faq-item">
                     <div class="faq-question">
                         <i class="fas fa-chevron-right"></i>
                         What is OPC UA Server and what is its role?
                     </div>
                     <div class="faq-answer">
-                        OPC UA (Unified Architecture) is a machine‑to‑machine communication protocol. The Smart Input device acts as an OPC UA Server, exposing the 8 digital input states as data nodes. This allows SCADA, HMI, and other OPC UA clients to read the input status securely and in real time.
+                        OPC UA (Unified Architecture) is a machine‑to‑machine communication protocol. The device acts as an OPC UA Server, exposing the 4 analog input values as data nodes. This allows SCADA, HMI, and other OPC UA clients to read the analog measurements securely and in real time.
                     </div>
                 </div>
 
@@ -416,14 +494,13 @@
                     </div>
                 </div>
 
-                <!-- NEW: SNMP -->
                 <div class="faq-item">
                     <div class="faq-question">
                         <i class="fas fa-chevron-right"></i>
-                        Does the Smart Input device support SNMP?
+                        Does the device support SNMP?
                     </div>
                     <div class="faq-answer">
-                        Yes, the device supports SNMP (Simple Network Management Protocol) for monitoring and management. It allows network management systems (NMS) to poll the device for input statuses, system information, and to receive event notifications.
+                        Yes, the device supports SNMP (Simple Network Management Protocol) for monitoring and management. It allows network management systems (NMS) to poll the device for analog input values, system information, and to receive event notifications.
                     </div>
                 </div>
 
@@ -433,12 +510,12 @@
                         How do I configure SNMP on the device?
                     </div>
                     <div class="faq-answer">
-                        Navigate to <strong>Configuration → Management Protocols → SNMP</strong> (or <strong>System → SNMP</strong>). You can:
+                        Navigate to <strong>System → SNMP</strong>. You can:
                         <ul>
                             <li>Enable SNMP (v1/v2c/v3).</li>
                             <li>Set the community string for SNMPv2c.</li>
                             <li>Configure SNMPv3 users with authentication (MD5/SHA) and privacy (DES/AES) settings.</li>
-                            <li>Define which OIDs to expose.</li>
+                            <li>Define which OIDs to expose (including the analog input OIDs).</li>
                         </ul>
                         Click <strong>Save</strong> to apply.
                     </div>
@@ -450,7 +527,7 @@
                         What SNMP MIBs and OIDs are supported?
                     </div>
                     <div class="faq-answer">
-                        The device supports standard <strong>MIB‑II</strong> (system and network interfaces) as well as private enterprise OIDs for the digital inputs. The private OID tree provides read access to the 8 input statuses (as numeric values or boolean), device name, firmware version, uptime, and more. Refer to the SNMP section in the device documentation for the complete OID mapping.
+                        The device supports standard <strong>MIB‑II</strong> (system and network interfaces) as well as private enterprise OIDs for the analog inputs. The private OID tree provides read access to the 4 analog values (as floating‑point numbers), device name, firmware version, uptime, and more. Refer to the SNMP section in the device documentation for the complete OID mapping.
                     </div>
                 </div>
 
@@ -462,10 +539,10 @@
                     <div class="faq-answer">
                         Yes. In the SNMP configuration, you can add one or more trap receivers (IP address and port). The device can send traps/informs for events such as:
                         <ul>
-                            <li>Input state changes (ON → OFF or OFF → ON).</li>
-                            <li>Connection alarm activation/clearing.</li>
-                            <li>System reboot or service start/stop.</li>
-                            <li>Certificate expiry warnings (if applicable).</li>
+                            <li>Analog value crossing thresholds (if enabled)</li>
+                            <li>Connection alarm activation/clearing</li>
+                            <li>System reboot or service start/stop</li>
+                            <li>Certificate expiry warnings (if applicable)</li>
                         </ul>
                     </div>
                 </div>
@@ -482,25 +559,30 @@
             </div>
 
             <!-- ============================================================
-            INPUT CONFIGURATION
+            INPUT CONFIGURATION – CORRECTED BASED ON ACTUAL PHP CODE
             ============================================================ -->
             <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
                 <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 16px;">
-                    <i class="fas fa-microchip" style="color: #5a6c7d;"></i> Input Configuration
+                    <i class="fas fa-microchip" style="color: #5a6c7d;"></i> Analog Input Configuration
                 </h4>
 
                 <div class="faq-item">
                     <div class="faq-question">
                         <i class="fas fa-chevron-right"></i>
-                        How do I configure a digital input channel?
+                        How do I configure an analog input channel?
                     </div>
                     <div class="faq-answer">
-                        Navigate to <strong>Configuration → Input Configuration</strong>. For each of the 8 channels, you can set:
+                        Navigate to <strong>Configuration → Input Configuration</strong> and select the desired channel (1–4). The configuration page allows you to set:
                         <ul>
-                            <li><strong>Name:</strong> A descriptive label (e.g., "Door Sensor")</li>
-                            <li><strong>Mode:</strong> Choose between <em>Normally Open</em> or <em>Normally Closed</em>.</li>
-                            <li><strong>Debounce Time:</strong> Filter out noise (in milliseconds).</li>
-                            <li><strong>Alarm Settings:</strong> Optionally, you can enable an alarm that triggers when the input changes state.</li>
+                            <li><strong>Name</strong> – A descriptive label (e.g., "Tank Pressure").</li>
+                            <li><strong>Description</strong> – Additional notes or comments (max 280 characters).</li>
+                            <li><strong>Enable Publish</strong> – Enables the channel to be included in protocol data (TCP/TLS, MQTT, DDS, OPC UA).</li>
+                            <li><strong>Send Email Alerts</strong> – Sends an email notification when the analog value exceeds the configured low/high thresholds.</li>
+                            <li><strong>Send Traps</strong> – Sends an SNMP trap when the analog value exceeds the thresholds.</li>
+                            <li><strong>Low Threshold</strong> – Minimum allowed value (in mA or V).</li>
+                            <li><strong>High Threshold</strong> – Maximum allowed value (in mA or V).</li>
+                            <li><strong>Warning Threshold Time Frame</strong> – Start and end times during which threshold checks are active (e.g., business hours).</li>
+                            <li><strong>Calibration</strong> – Enables calibration mode; you can record the live hexadecimal reading for the low (e.g., 4mA or 0V) and high (e.g., 20mA or 10V) reference points.</li>
                         </ul>
                         Click <strong>Save</strong> to apply changes.
                     </div>
@@ -509,20 +591,39 @@
                 <div class="faq-item">
                     <div class="faq-question">
                         <i class="fas fa-chevron-right"></i>
-                        How do I test if an input is working correctly?
+                        How do I calibrate an analog input?
                     </div>
                     <div class="faq-answer">
-                        You can monitor the real‑time status of all inputs on the <strong>Dashboard</strong> page. Each input is displayed with a colored indicator (green = ON, red = OFF). Toggle the physical input (e.g., apply or remove voltage) and observe the indicator change. You can also use the <strong>Protocol Status</strong> page to see the values being published.
+                        <ol>
+                            <li>Go to the channel's configuration page and check the <strong>Calibration</strong> box – this reveals the calibration section.</li>
+                            <li>Apply the low‑end reference signal (e.g., 4 mA for a 4–20 mA sensor, or 0 V for a 0–10 V sensor) to the input.</li>
+                            <li>Wait for the <strong>Real‑Time Value</strong> field to stabilise (it shows the live hexadecimal reading).</li>
+                            <li>Click the <strong>Record Low Value</strong> button (labelled according to your device type). The current hex value is stored as the low calibration point.</li>
+                            <li>Apply the high‑end reference signal (e.g., 20 mA or 10 V) and wait for the reading to stabilise.</li>
+                            <li>Click the <strong>Record High Value</strong> button. The hex value is stored as the high calibration point.</li>
+                            <li>Save the configuration – the scaling is now calibrated.</li>
+                        </ol>
+                        <p>Calibration ensures that the displayed engineering value matches the actual physical signal.</p>
                     </div>
                 </div>
 
                 <div class="faq-item">
                     <div class="faq-question">
                         <i class="fas fa-chevron-right"></i>
-                        Can I set up alarms based on input states?
+                        How do I test if an analog input is working correctly?
                     </div>
                     <div class="faq-answer">
-                        Yes. In the <strong>Input Configuration</strong> page, each channel can be configured with an alarm that triggers when the input is active (or inactive, depending on your mode). Additionally, the <strong>Connection Alarm</strong> can be used to monitor protocol connectivity, and you can also use the <strong>Alarm Output</strong> (if available) to activate an external alarm device.
+                        You can monitor the real‑time values of all inputs on the <strong>Dashboard</strong> page. Each input displays the current value in its engineering unit (mA or V). Apply a known signal (e.g., a 4–20 mA calibrator) and verify the reading matches. You can also use the <strong>Protocol Status</strong> page to see the values being published via the various protocols.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        Can I set up alarms based on analog input values?
+                    </div>
+                    <div class="faq-answer">
+                        Yes. In the <strong>Input Configuration</strong> page, you can define low and high thresholds. When the value crosses a threshold (and the current time is within the configured time window), the device can log an event, send an email, or send an SNMP trap. Additionally, the <strong>Connection Alarm</strong> monitors protocol connectivity, independent of the analog values.
                     </div>
                 </div>
             </div>
@@ -545,7 +646,7 @@
                         <ul>
                             <li><strong>PWR (Power):</strong> Solid green indicates power is connected.</li>
                             <li><strong>STS (Status):</strong> Flashing green indicates normal operation; solid red indicates a system error.</li>
-                            <li><strong>Input LEDs (1–8):</strong> Each input has a dedicated LED that lights up when the input is active (ON).</li>
+                            <li><strong>Input LEDs (1–4):</strong> Each analog input has a dedicated LED that indicates when the value is within normal range (green) or out of range (red).</li>
                             <li><strong>ALARM:</strong> Lights when the connection alarm is active.</li>
                             <li><strong>LINK/ACT:</strong> For each network port, indicates link status and activity.</li>
                         </ul>
@@ -574,12 +675,68 @@
             </div>
 
             <!-- ============================================================
-            SECURITY QUESTIONS
+            SECURITY QUESTIONS – ENTERPRISE SECURITY & DEFAULT CERTS ADDED
             ============================================================ -->
             <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
                 <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 16px;">
                     <i class="fas fa-shield-alt" style="color: #5a6c7d;"></i> Security
                 </h4>
+
+                <!-- NEW: Enterprise Security & Default Certs -->
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        Does the device support enterprise-grade security and built‑in certificate generation?
+                    </div>
+                    <div class="faq-answer">
+                        <p>Yes. The Smart Analog Input Series includes <strong>enterprise‑grade security</strong> features such as HTTPS, role‑based access control, and encrypted communications for all protocols (MQTT/TLS, TCP/TLS Tunnel, OPC UA, DDS with security plugins).</p>
+                        <p>To simplify secure deployments, the device provides a <strong>built‑in certificate generation tool</strong> for every protocol that requires encryption:</p>
+                        <ul>
+                            <li><strong>MQTT Publisher</strong> – Client certificate for TLS connections</li>
+                            <li><strong>TCP/TLS Tunnel</strong> – Server and client certificates</li>
+                            <li><strong>OPC UA Server</strong> – Application certificate</li>
+                            <li><strong>DDS Publisher</strong> – Security plugin certificates (if enabled)</li>
+                            <li><strong>HTTPS (Web Server)</strong> – Self‑signed or custom server certificate</li>
+                        </ul>
+                        <p>From the <strong>System → Maintenance → Certificates</strong> page, you can <strong>generate default self‑signed certificates</strong> with a single click for each protocol. These certificates are valid for immediate use, ensuring that all communications are encrypted <em>out‑of‑the‑box</em> without requiring external certificate authority tools.</p>
+                        <p>For production environments requiring higher assurance, you can also upload your own custom certificates signed by a trusted Certificate Authority (CA). The same certificate management interface supports both generation and import.</p>
+                    </div>
+                </div>
+                
+                <div class="faq-item">
+                    <div class="faq-question">
+                        <i class="fas fa-chevron-right"></i>
+                        Why is it important to keep the system Date & Clock accurate?
+                    </div>
+                    <div class="faq-answer">
+                        <p>An accurate system clock is <strong>essential for secure communication</strong> across all encrypted protocols. Here’s why:</p>
+                
+                        <ul>
+                            <li>
+                                <strong>Certificate Validation (TLS/SSL):</strong> All digital certificates (for HTTPS, MQTT/TLS, OPC UA, TCP/TLS Tunnel, RADIUS) have a defined <strong>validity period</strong> – they are only valid between a specific "not before" and "not after" date. If the device's clock is incorrect (e.g., set to 1970 or a future date), the device will consider certificates <strong>expired or not yet valid</strong>, causing connection failures and security errors.
+                            </li>
+                            <li>
+                                <strong>Secure Protocol Handshakes:</strong> Protocols like TLS, OPC UA, and RADIUS rely on time stamps to prevent replay attacks and verify the freshness of authentication challenges. An incorrect clock can break these handshakes.
+                            </li>
+                            <li>
+                                <strong>Audit and Logging Accuracy:</strong> System logs, security event logs, and connection timestamps rely on the system clock for accurate troubleshooting and forensic analysis. An inaccurate clock makes it difficult to correlate events across multiple devices.
+                            </li>
+                            <li>
+                                <strong>RADIUS Authentication:</strong> RADIUS servers often use time‑based tokens or check time stamps in authentication requests. A significant time offset between the device and the RADIUS server can cause authentication to fail.
+                            </li>
+                        </ul>
+                
+                        <p><strong>How to set the clock:</strong></p>
+                        <ul>
+                            <li><strong>NTP (Recommended):</strong> Navigate to <strong>System → Network → NTP</strong> to enable automatic time synchronisation with a trusted NTP server (e.g., <code>pool.ntp.org</code>). This ensures the clock stays accurate automatically.</li>
+                            <li><strong>Manual Setting:</strong> If NTP is not available, you can set the date and time manually via the <strong>System → Time & Date</strong> page (if available) or via the Linux Console using the <code>date</code> command.</li>
+                        </ul>
+                
+                        <div class="note-box" style="margin-top: 8px;">
+                            <p><i class="fas fa-exclamation-triangle"></i> <strong>Tip:</strong> If you experience unexpected certificate errors or connection failures (especially after a factory reset), check the system clock – it may have reset to the default date.</p>
+                        </div>
+                    </div>
+                </div>
 
                 <div class="faq-item">
                     <div class="faq-question">
@@ -587,7 +744,7 @@
                         How do I enable HTTPS for the web interface?
                     </div>
                     <div class="faq-answer">
-                        Navigate to <strong>System → Web → HTTPS</strong>. Check the <strong>Enable HTTPS</strong> checkbox. You can either upload a custom certificate or generate a self‑signed certificate. Click <strong>Save</strong> to apply. After enabling, you can access the web interface using <code>https://&lt;device-ip&gt;</code>.
+                        Navigate to <strong>System → Web → HTTPS</strong>. Check the <strong>Enable HTTPS</strong> checkbox. You can either upload a custom certificate or generate a self‑signed certificate using the built‑in generator. Click <strong>Save</strong> to apply. After enabling, you can access the web interface using <code>https://&lt;device-ip&gt;</code>.
                     </div>
                 </div>
 
@@ -597,17 +754,7 @@
                         How do I manage certificates for protocols like MQTT or TCP/TLS?
                     </div>
                     <div class="faq-answer">
-                        Go to <strong>System → Maintenance → Certificates</strong>. You can upload CA certificates, client certificates, and private keys for each protocol. For MQTT with AWS IoT Core, you need to upload the client certificate and private key, and optionally the CA certificate. For TCP/TLS Server mode, you can upload the server certificate and key.
-                    </div>
-                </div>
-
-                <div class="faq-item">
-                    <div class="faq-question">
-                        <i class="fas fa-chevron-right"></i>
-                        Can I set a password policy (e.g., minimum length, complexity)?
-                    </div>
-                    <div class="faq-answer">
-                        Some firmware versions support password policies. Check under <strong>System → User Management</strong> for options like minimum length, required characters (uppercase, numbers, special). If not available, you can enforce a strong password manually.
+                        Go to <strong>System → Maintenance → Certificates</strong>. You can upload CA certificates, client certificates, and private keys for each protocol. For MQTT with AWS IoT Core, you need to upload the client certificate and private key, and optionally the CA certificate at the configuration web page. For TCP/TLS Server mode, you can upload the server certificate and key. Alternatively, use the <strong>Generate</strong> button to create default self‑signed certificate instantly.
                     </div>
                 </div>
             </div>
@@ -636,7 +783,7 @@
                         How do I upgrade the firmware?
                     </div>
                     <div class="faq-answer">
-                        Go to <strong>System → Maintenance → Upgrade Firmware</strong>. Upload the firmware file (usually a <code>.bin</code> or <code>.tar</code> file) and follow the on‑screen instructions. The device will restart after the upgrade is complete. Ensure you have a backup of your configuration before performing a firmware upgrade.
+                        Go to <strong>System → Maintenance → Upgrade Firmware</strong>. Upload the firmware file ( a valid Linux <code>.ext4</code> file) and follow the on‑screen instructions. The device will restart after the upgrade is complete. Ensure you have a backup of your configuration before performing a firmware upgrade.
                     </div>
                 </div>
 
@@ -648,10 +795,13 @@
                     <div class="faq-answer">
                         Navigate to <strong>System → Maintenance → Certificates</strong>. You can upload, generate, and manage certificates for various services including:
                         <ul>
-                            <li>MQTT Publisher (CA certificate)</li>
+                            <li>MQTT Publisher (CA certificate, client certificate)</li>
                             <li>TCP/TLS Tunnel (server/client certificates)</li>
                             <li>AWS IoT Core (client certificates and private keys)</li>
+                            <li>OPC UA Server (application certificate)</li>
+                            <li>HTTPS (web server certificate)</li>
                         </ul>
+                        <p>Use the <strong>Generate</strong> button to quickly create default self‑signed certificates for any selected protocol.</p>
                     </div>
                 </div>
 
@@ -661,7 +811,19 @@
                         How do I view system logs?
                     </div>
                     <div class="faq-answer">
-                        Navigate to <strong>System → Logs</strong>. You can view the system log, which contains events like login attempts, configuration changes, service starts/stops, and errors. You can also filter by date and severity. For more detailed logs, use the Linux Console and run <code>journalctl -f</code>.
+                        <p>System logs are available only via the <strong>Linux Console</strong> in the web interface. To access them:</p>
+                        <ol>
+                            <li>Navigate to <strong>System → Maintenance → Linux Console</strong>.</li>
+                            <li>Use the following commands to view logs:
+                                <ul>
+                                    <li><code>journalctl -f</code> – Follow the log in real‑time (like <code>tail -f</code>).</li>
+                                    <li><code>journalctl -n 100</code> – Show the last 100 log entries.</li>
+                                    <li><code>journalctl --since "1 hour ago"</code> – Filter entries from the last hour.</li>
+                                    <li><code>journalctl -u SERVICE_NAME</code> – View logs for a specific service (e.g., <code>rlh-mqtt-publisher</code>).</li>
+                                </ul>
+                            </li>
+                        </ol>
+                        <p>The logs contain events such as login attempts, configuration changes, service starts/stops, and system errors.</p>
                     </div>
                 </div>
 
@@ -701,7 +863,7 @@
                     </div>
                     <div class="faq-answer">
                         <ol>
-                            <li>Verify the device IP address is correct (<code>192.168.1.201</code> for Copper, <code>192.168.2.201</code> for Fiber).</li>
+                            <li>Verify the device IP address is correct (<code>192.168.1.204</code> for Copper, <code>192.168.2.204</code> for Fiber).</li>
                             <li>Check that your computer is on the same network subnet.</li>
                             <li>Try using a different browser or clearing your browser cache.</li>
                             <li>Check if the device is powered on and network cables are connected.</li>
@@ -734,7 +896,7 @@
                         <ul>
                             <li>Verify the broker IP and port are correct.</li>
                             <li>For TLS connections, ensure the CA certificate is uploaded.</li>
-                            <li>For AWS IoT Core, verify client certificates are uploaded and valid.</li>
+                            <li>For AWS IoT Core, Azure IoT Hub, or Event Grid, verify client certificates are uploaded and valid.</li>
                             <li>Check that the broker is running and reachable from the device.</li>
                             <li>View the service logs using <code>journalctl -u rlh-mqtt-publisher -n 50 --no-pager</code>.</li>
                         </ul>
@@ -744,15 +906,15 @@
                 <div class="faq-item">
                     <div class="faq-question">
                         <i class="fas fa-chevron-right"></i>
-                        Why are my inputs not showing the correct status?
+                        Why are my analog inputs not showing the correct values?
                     </div>
                     <div class="faq-answer">
                         Possible causes:
                         <ul>
-                            <li>Check the wiring: ensure the input is properly connected to a voltage source (typically 24V DC).</li>
-                            <li>Verify the input mode (Normally Open / Normally Closed) matches your sensor type.</li>
-                            <li>Check the debounce setting: if set too high, fast transitions may be missed.</li>
-                            <li>Look at the input LED on the device; if it does not light, the physical input may not be receiving a signal.</li>
+                            <li>Check the wiring: ensure the sensor is correctly connected to the input terminals.</li>
+                            <li>Verify the signal type (4–20 mA or 0–10 V) matches your sensor.</li>
+                            <li>Check the calibration settings: ensure the low and high reference points have been recorded correctly.</li>
+                            <li>Examine the input LED on the device; if it shows red, the signal may be out of range.</li>
                             <li>Review the system logs for any input‑related errors.</li>
                         </ul>
                     </div>
@@ -786,11 +948,8 @@
     <style>
     /* FAQ Styles */
     .faq-item {
-        background: #f8f9fa;
-        border-radius: 8px;
         padding: 16px 20px;
         margin-bottom: 12px;
-        border: 1px solid #e9ecef;
         transition: box-shadow 0.2s;
     }
 

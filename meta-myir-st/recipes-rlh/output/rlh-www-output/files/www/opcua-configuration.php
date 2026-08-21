@@ -1,5 +1,3 @@
-pls add : allow user to remove certs in the trustlist
-
 <?php 
 
 require '_assets/includes/db-connection-include.php'; 
@@ -140,6 +138,19 @@ $mode_sign_encrypt = ($client_security_mode == 'SignAndEncrypt') ? 'selected="se
 // Authentication options
 $auth_anonymous = ($client_auth_type == 'Anonymous') ? 'selected="selected"' : '';
 $auth_username = ($client_auth_type == 'UserName') ? 'selected="selected"' : '';
+
+
+// ==================== FETCH OUTPUT DATA FOR RELAY MAPPING ====================
+// Fetch output table to get control and mapping_protocol for each relay
+// We'll fetch all outputs (id 0-7) and map relay_number = id + 1
+$output_sql = "SELECT id, control, mapping_protocol FROM output WHERE id BETWEEN 0 AND 7";
+$output_result = mysqli_query($con, $output_sql);
+$output_data = array();
+if ($output_result && mysqli_num_rows($output_result) > 0) {
+    while ($out_row = mysqli_fetch_assoc($output_result)) {
+        $output_data[$out_row['id']] = $out_row;
+    }
+}
 
 ?>
 
@@ -299,6 +310,91 @@ $auth_username = ($client_auth_type == 'UserName') ? 'selected="selected"' : '';
         .input-group .btn-outline-secondary:hover {
             background-color: #f8f9fa;
         }
+
+        /* ===== STYLES FOR RELAY MAPPING TABLE (borderless inputs) ===== */
+        .relay-mapping-table .input-underline,
+        .relay-mapping-table .select-underline {
+            border: none !important;
+            border-bottom: 1px solid #ced4da !important;
+            border-radius: 0 !important;
+            background: transparent !important;
+            padding-left: 4px !important;
+            padding-right: 4px !important;
+            box-shadow: none !important;
+        }
+        .relay-mapping-table .input-underline:focus,
+        .relay-mapping-table .select-underline:focus {
+            border-bottom-color: #667eea !important;
+            outline: none !important;
+        }
+        .relay-mapping-table .input-underline::placeholder,
+        .relay-mapping-table .select-underline::placeholder {
+            color: #adb5bd;
+        }
+        .relay-mapping-table .select-underline {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236c757d' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 8px center;
+            padding-right: 24px !important;
+            appearance: none;
+        }
+        .relay-mapping-table .select-underline::-ms-expand {
+            display: none;
+        }
+        .relay-mapping-table td {
+            vertical-align: middle;
+            padding: 6px 8px;
+        }
+        .relay-mapping-table thead th {
+            background: #f8f9fa;
+            font-weight: 600;
+            padding: 8px 10px;
+            border-bottom: 2px solid #dee2e6;
+        }
+        .relay-mapping-table tbody tr:hover {
+            background: #f8f9fa;
+        }
+        .relay-mapping-table .mapped-status {
+            display: inline-flex;
+            align-items: center;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 13px;
+            padding: 3px 10px;
+            border-radius: 12px;
+            transition: all 0.2s;
+        }
+        .relay-mapping-table .mapped-status .status-dot {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 6px;
+        }
+        .relay-mapping-table .mapped-yes {
+            color: #155724;
+            background: #d4edda;
+        }
+        .relay-mapping-table .mapped-yes .status-dot {
+            background: #28a745;
+        }
+        .relay-mapping-table .mapped-no {
+            color: #721c24;
+            background: #f8d7da;
+        }
+        .relay-mapping-table .mapped-no .status-dot {
+            background: #dc3545;
+        }
+        .relay-mapping-table .mapped-status:hover {
+            opacity: 0.8;
+            text-decoration: none;
+        }
+        .relay-mapping-table .form-control-sm {
+            font-size: 13px;
+        }
+        .relay-mapping-table small.text-muted {
+            font-size: 10px;
+        }
     </style>
 </head>
 <body class="bg-light">
@@ -337,6 +433,7 @@ $auth_username = ($client_auth_type == 'UserName') ? 'selected="selected"' : '';
             </div>
             
             <div class="card config-card">    
+                <!-- ===== MAIN FORM: Includes both client config and relay mapping ===== -->
                 <form action="_assets/admin/admin-opcua-client.php" method="post">
                     <br>
                     
@@ -431,7 +528,7 @@ $auth_username = ($client_auth_type == 'UserName') ? 'selected="selected"' : '';
                                 </select>
                                 <small class="text-muted">Message signing and encryption level</small>
                                 <?php if($certs_available == 0 && $client_security != 'None'): ?>
-                                <div class="security-danger-box mt-2" >
+                                <div class="security-danger-box mt-2" style="max-width: 600px;">
                                     <i class="fas fa-times-circle"></i> 
                                     <strong>Security mode disabled.</strong> Client certificates are required to use Sign or SignAndEncrypt.
                                 </div>
@@ -482,7 +579,7 @@ $auth_username = ($client_auth_type == 'UserName') ? 'selected="selected"' : '';
                                 
                                 <!-- Trustlist Status - Only shows server_cert.der -->
                                 <div class="mt-3">
-                                    <div class="security-section-header" style="background: #e3f2fd; border-left: 4px solid #1976d2;" style="max-width: 600px;">
+                                    <div class="security-section-header" style="background: #e3f2fd; border-left: 4px solid #1976d2; max-width: 600px;">
                                         <i class="fas fa-address-book"></i> 
                                         <strong>Trustlist Status</strong>
                                         <small class="text-muted">(Server certificate in trustlist)</small>
@@ -637,76 +734,6 @@ $auth_username = ($client_auth_type == 'UserName') ? 'selected="selected"' : '';
                             </div>
                         </div>
                         
-                        <!-- OPC UA Variable Mapping -->
-                        <hr>
-                        <div class="form-group row">
-                            <label class="col-sm-2 col-form-label"><strong>OPC UA Variable Mapping</strong></label>
-                            <div class="col-sm-10">
-                                <p class="text-muted">Map OPC UA node values from the remote server to control each relay output</p>
-                            </div>
-                        </div>
-                        
-                        <div class="form-group row">
-                            <div class="col-sm-2"></div>
-                            <div class="col-sm-10">
-                                <div class="table-responsive">
-                                    <table class="table table-bordered table-sm table-vars">
-                                        <thead>
-                                            <tr>
-                                                <th width="5%">Relay</th>
-                                                <th width="30%">OPC UA Node ID</th>
-                                                <th width="12%">Data Type</th>
-                                                <th width="15%">ON Value</th>
-                                                <th width="15%">OFF Value</th>
-                                                <th width="23%">Description</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            <?php for($i = 1; $i <= 8; $i++): 
-                                                $node_id = isset($var_data[$i]['node_id']) ? $var_data[$i]['node_id'] : "ns=2;s=Relay$i";
-                                                $data_type = isset($var_data[$i]['data_type']) ? $var_data[$i]['data_type'] : 'Boolean';
-                                                $on_value = isset($var_data[$i]['on_value']) ? $var_data[$i]['on_value'] : 'true';
-                                                $off_value = isset($var_data[$i]['off_value']) ? $var_data[$i]['off_value'] : 'false';
-                                                $description = isset($var_data[$i]['description']) ? $var_data[$i]['description'] : "Relay $i control";
-                                            ?>
-                                            <tr class="mapping-row">
-                                                <td class="text-center"><strong><?php echo $i; ?></strong></td>
-                                                <td>
-                                                    <input type="text" class="form-control form-control-sm" name="node_id[<?php echo $i; ?>]" value="<?php echo htmlspecialchars($node_id); ?>" placeholder="ns=2;s=Relay<?php echo $i; ?>">
-                                                    <small class="text-muted">e.g., ns=2;s=Relay<?php echo $i; ?> or ns=2;i=1001</small>
-                                                </td>
-                                                <td>
-                                                    <select class="form-control form-control-sm" name="data_type[<?php echo $i; ?>]">
-                                                        <option value="Boolean" <?php echo ($data_type == 'Boolean') ? 'selected' : ''; ?>>Boolean</option>
-                                                        <option value="Byte" <?php echo ($data_type == 'Byte') ? 'selected' : ''; ?>>Byte (UInt8)</option>
-                                                        <option value="UInt16" <?php echo ($data_type == 'UInt16') ? 'selected' : ''; ?>>UInt16</option>
-                                                        <option value="UInt32" <?php echo ($data_type == 'UInt32') ? 'selected' : ''; ?>>UInt32</option>
-                                                        <option value="UInt64" <?php echo ($data_type == 'UInt64') ? 'selected' : ''; ?>>UInt64</option>
-                                                        <option value="String" <?php echo ($data_type == 'String') ? 'selected' : ''; ?>>String</option>
-                                                    </select>
-                                                </td>
-                                                <td>
-                                                    <input type="text" class="form-control form-control-sm" name="on_value[<?php echo $i; ?>]" value="<?php echo htmlspecialchars($on_value); ?>" placeholder="true, 1, ON">
-                                                </td>
-                                                <td>
-                                                    <input type="text" class="form-control form-control-sm" name="off_value[<?php echo $i; ?>]" value="<?php echo htmlspecialchars($off_value); ?>" placeholder="false, 0, OFF">
-                                                </td>
-                                                <td>
-                                                    <input type="text" class="form-control form-control-sm" name="description[<?php echo $i; ?>]" value="<?php echo htmlspecialchars($description); ?>" placeholder="Description">
-                                                </td>
-                                            </tr>
-                                            <?php endfor; ?>
-                                        </tbody>
-                                    </table>
-                                </div>
-                                <small class="text-muted mt-2 d-block">
-                                    <i class="fas fa-info-circle"></i> 
-                                    When the OPC UA node value matches <strong>ON Value</strong>, the relay turns ON.<br>
-                                    When the value matches <strong>OFF Value</strong>, the relay turns OFF.
-                                </small>
-                            </div>
-                        </div>
-                        
                         <!-- Native OPC UA Format Example -->
                         <hr>
                         <div class="form-group row">
@@ -735,24 +762,94 @@ $auth_username = ($client_auth_type == 'UserName') ? 'selected="selected"' : '';
                                 </small>
                             </div>
                         </div>
-                    </div>
+                    </div> <!-- end client_config_section -->
                     
-                    <hr>
-                    
-                    <!-- Features Info -->
-                    <div class="form-group row">
-                        <label class="col-sm-2 col-form-label">Features:</label>
-                        <div class="col-sm-10">
-                            <p>
-                            <span style="padding-left: 20px;">- Connects to any OPC UA server</span><br>
-                            <span style="padding-left: 20px;">- Reads Boolean/Int16/Int32/String values from server nodes</span><br>
-                            <span style="padding-left: 20px;">- Maps 8 server nodes to 8 relay outputs</span><br>
-                            <span style="padding-left: 20px;">- Configurable ON/OFF value mapping per relay</span><br>
-                            <span style="padding-left: 20px;">- Supports multiple security policies and authentication</span><br>
-                            </p>
+                    <!-- ===== RELAY MAPPING (WITHOUT A SEPARATE SAVE BUTTON) ===== -->
+                    <div id="relay-mapping" class="section-anchor">
+                        <div class="card config-card">
+                            <div class="card-header bg-white">
+                                <h5 class="mb-0"><i class="fas fa-list-ul"></i> Relay Mapping</h5>
+                                <small class="text-muted">Map OPC UA node values (from Client or Subscriber) to control each relay output</small>
+                            </div>
+                            <div class="card-body p-0">
+                                <!-- Hidden field to indicate relay mapping data is present -->
+                                <input type="hidden" name="update_relay_mapping" value="1">
+                                <div class="table-responsive">
+                                    <table class="table table-borderless table-hover table-sm mb-0 relay-mapping-table">
+                                        <thead class="bg-light">
+                                            <tr>
+                                                <th style="width: 5%;" class="text-center">#</th>
+                                                <th style="width: 22%;">OPC UA Node ID</th>
+                                                <th style="width: 10%;" class="text-center">Data Type</th>
+                                                <th style="width: 13%;">ON Value</th>
+                                                <th style="width: 13%;">OFF Value</th>
+                                                <th style="width: 12%;" class="text-center">Mapped</th>
+                                                <th style="width: 25%;">Description</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <?php for($i = 1; $i <= 8; $i++): 
+                                                $node_id = isset($var_data[$i]['node_id']) ? $var_data[$i]['node_id'] : "ns=2;s=Relay$i";
+                                                $data_type = isset($var_data[$i]['data_type']) ? $var_data[$i]['data_type'] : 'Boolean';
+                                                $on_value = isset($var_data[$i]['on_value']) ? $var_data[$i]['on_value'] : 'true';
+                                                $off_value = isset($var_data[$i]['off_value']) ? $var_data[$i]['off_value'] : 'false';
+                                                $description = isset($var_data[$i]['description']) ? $var_data[$i]['description'] : "Relay $i control";
+                                                
+                                                $output_id = $i - 1;
+                                                $control = isset($output_data[$output_id]['control']) ? $output_data[$output_id]['control'] : 0;
+                                                $mapping_protocol = isset($output_data[$output_id]['mapping_protocol']) ? $output_data[$output_id]['mapping_protocol'] : 1;
+                                                $is_mapped = ($control == 7 && $mapping_protocol == 4);
+                                            ?>
+                                            <tr>
+                                                <td class="text-center font-weight-bold text-muted"><?php echo $i; ?></td>
+                                                <td>
+                                                    <input type="text" class="form-control form-control-sm input-underline" name="node_id[<?php echo $i; ?>]" value="<?php echo htmlspecialchars($node_id); ?>" placeholder="ns=2;s=Relay<?php echo $i; ?>">
+                                                    <small class="text-muted d-block">e.g., ns=2;s=Relay<?php echo $i; ?></small>
+                                                </td>
+                                                <td>
+                                                    <select class="form-control form-control-sm select-underline" name="data_type[<?php echo $i; ?>]">
+                                                        <option value="Boolean" <?php echo ($data_type == 'Boolean') ? 'selected' : ''; ?>>Boolean</option>
+                                                        <option value="Byte" <?php echo ($data_type == 'Byte') ? 'selected' : ''; ?>>Byte</option>
+                                                        <option value="UInt16" <?php echo ($data_type == 'UInt16') ? 'selected' : ''; ?>>UInt16</option>
+                                                        <option value="UInt32" <?php echo ($data_type == 'UInt32') ? 'selected' : ''; ?>>UInt32</option>
+                                                        <option value="UInt64" <?php echo ($data_type == 'UInt64') ? 'selected' : ''; ?>>UInt64</option>
+                                                        <option value="String" <?php echo ($data_type == 'String') ? 'selected' : ''; ?>>String</option>
+                                                    </select>
+                                                </td>
+                                                <td>
+                                                    <input type="text" class="form-control form-control-sm input-underline" name="on_value[<?php echo $i; ?>]" value="<?php echo htmlspecialchars($on_value); ?>" placeholder="true">
+                                                </td>
+                                                <td>
+                                                    <input type="text" class="form-control form-control-sm input-underline" name="off_value[<?php echo $i; ?>]" value="<?php echo htmlspecialchars($off_value); ?>" placeholder="false">
+                                                </td>
+                                                <td class="text-center align-middle">
+                                                    <a href="relay-config.php?ch=<?php echo $i; ?>" class="mapped-status <?php echo $is_mapped ? 'mapped-yes' : 'mapped-no'; ?>" title="<?php echo $is_mapped ? 'Mapped to an input via OPC UA' : 'Not mapped to an input'; ?>">
+                                                        <span class="status-dot"></span>
+                                                        <?php echo $is_mapped ? 'Yes' : 'No'; ?>
+                                                    </a>
+                                                </td>
+                                                <td>
+                                                    <input type="text" class="form-control form-control-sm input-underline" name="description[<?php echo $i; ?>]" value="<?php echo htmlspecialchars($description); ?>" placeholder="Description">
+                                                </td>
+                                            </tr>
+                                            <?php endfor; ?>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div class="p-3 border-top">
+                                    <small class="text-muted d-block">
+                                        <i class="fas fa-info-circle"></i> 
+                                        When the received OPC UA value matches <strong>ON Value</strong>, the relay turns ON.<br>
+                                        When the value matches <strong>OFF Value</strong>, the relay turns OFF.<br>
+                                        <strong>Mapped</strong> indicates whether this relay is currently controlled by an input via the OPC UA protocol (configured in the Relay Configuration page).
+                                    </small>
+                                    <!-- No submit button here – use the Save Configuration button above -->
+                                </div>
+                            </div>
                         </div>
                     </div>
                     
+                    <!-- ===== SAVE CONFIGURATION BUTTON (MOVED HERE, BEFORE RELAY MAPPING) ===== -->
                     <div class="card-footer bg-white">
                         <button type="submit" id="save_button" class="btn btn-primary btn-lg" name="submit">Save Configuration</button>
                     </div>

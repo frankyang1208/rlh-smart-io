@@ -61,7 +61,7 @@ if (!$row) {
     $row = [
         'name'            => '',
         'note'            => '',
-        'source'          => 0,   // new default = Constant Output
+        'source'          => 0,
         'selected_input'  => 1,
         'constant_output' => 0,
         'offset_check'    => 0,
@@ -81,13 +81,15 @@ if (!$row) {
         'cali_max'        => 0,
         'mapping_protocol'=> 1,
         'mapping_device'  => '0.0.0.0',
+        'schedule_values' => null,
+        'schedule_fallback'=> 0,
     ];
 }
 
 // Put SQL info in variables
 $name               = htmlspecialchars($row['name'] ?? '');
 $note               = htmlspecialchars($row['note'] ?? '');
-$source             = $row['source'] ?? 0;   // now uses new numbering
+$source             = $row['source'] ?? 0;
 $selected_input     = $row['selected_input'] ?? 1;
 $constant_output    = $row['constant_output'] ?? 0;
 $offset_check       = $row['offset_check'] ?? 0;
@@ -107,6 +109,8 @@ $cali_min           = $row['cali_min'] ?? 0;
 $cali_max           = $row['cali_max'] ?? 0;
 $mapping_protocol   = $row['mapping_protocol'] ?? 1;
 $mapping_device     = $row['mapping_device'] ?? '0.0.0.0';
+$schedule_fallback  = $row['schedule_fallback'] ?? 0;
+$schedule_values    = $row['schedule_values'] ?? null;
 
 // Map mapping_protocol to string for select
 $mapping_protocol_str = '';
@@ -131,15 +135,14 @@ $checked_retain        = ($retain == 1) ? 'checked="checked"' : '';
 $checked_cali          = ($calibration == 1) ? 'checked="checked"' : '';
 $checked_cali_set      = ($cali_set == 1) ? 'checked="checked"' : '';
 
-// Source radio checked states – now using new values 0..8
-$checked_source = array_fill(0, 9, '');
+// Source radio checked states – now using new values 0..9
+$checked_source = array_fill(0, 10, '');
 $checked_source[$source] = 'checked="checked"';
-// Extract individual variables for easier HTML use
 list($checked_src0, $checked_src1, $checked_src2, $checked_src3, 
      $checked_src4, $checked_src5, $checked_src6, $checked_src7, 
-     $checked_src8) = $checked_source;
+     $checked_src8, $checked_src9) = $checked_source;
 
-// Device type (global, used for labels)
+// Device type (global, used for labels and validation)
 $device_sql = "SELECT device_type FROM device;";
 $device_result = mysqli_query($con, $device_sql);
 $device_row = mysqli_fetch_assoc($device_result);
@@ -153,6 +156,8 @@ if ($device_type == 0) {
     $button_record_high = "Record 20mA Value";
     $comment            = "4mA and 20mA";
     $unit = 'mA';
+    $min_output = 0;
+    $max_output = 20;
 } elseif ($device_type == 1) {
     $alert_message = "when voltage exceeds warning threshold (e.g., > 10V or < 5V)";
     $min_value_text = "Measured hexadecimal value for 0VDC output signal";
@@ -161,11 +166,15 @@ if ($device_type == 0) {
     $button_record_high = "Record 10VDC Value";
     $comment            = "0VDC and 10VDC";
     $unit = 'Voltage';
+    $min_output = 0;
+    $max_output = 10;
 } else {
     $alert_message = "when output exceeds warning threshold";
     $min_value_text = "Min value";
     $max_value_text = "Max value";
     $unit = '';
+    $min_output = 0;
+    $max_output = 100;
 }
 
 // Format hex values for display
@@ -254,6 +263,73 @@ $trap_stmt->close();
         margin-bottom: 1rem;
         border-radius: 0.25rem;
     }
+    /* Schedule styles */
+    .scheduled-values-container {
+        border: 1px solid #e2e8f0;
+        border-radius: 6px;
+        padding: 10px;
+        background: white;
+        margin-top: 4px;
+        min-height: 60px;
+        max-width: 450px;
+    }
+    .schedule-item {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        margin-bottom: 8px;
+        padding: 6px 8px;
+        background: #f8fafc;
+        border-radius: 4px;
+        border: 1px solid #eef2f6;
+        flex-wrap: wrap;
+    }
+    .schedule-item:last-child {
+        margin-bottom: 0;
+    }
+    .schedule-item input[type="time"] {
+        width: 120px;
+        padding: 4px 8px;
+        border: 1px solid #dce3ec;
+        border-radius: 4px;
+    }
+    .schedule-item input[type="number"] {
+        width: 100px;
+        padding: 4px 8px;
+        border: 1px solid #dce3ec;
+        border-radius: 4px;
+    }
+    .schedule-item select {
+        width: 100px;
+        padding: 4px 8px;
+        border: 1px solid #dce3ec;
+        border-radius: 4px;
+    }
+    .schedule-item .btn-xs {
+        padding: 2px 8px;
+        font-size: 10px;
+        border-radius: 3px;
+    }
+    #scheduleSubConfig .form-group.row {
+        margin-bottom: 10px;
+    }
+    #scheduleSubConfig .form-group.row:last-of-type {
+        margin-bottom: 0;
+    }
+    @media (max-width: 768px) {
+        .scheduled-values-container {
+            max-width: 100%;
+        }
+        .schedule-item {
+            flex-direction: column;
+            align-items: stretch;
+        }
+        .schedule-item input[type="time"],
+        .schedule-item input[type="number"],
+        .schedule-item select {
+            width: 100%;
+        }
+    }
     </style>
 </head>
 <body class="bg-light">
@@ -267,7 +343,6 @@ $trap_stmt->close();
         <div class="content p-4">
             
             <h2 class="mb-4">Analog Output <?= $channel_display ?> Configuration
-                <!-- Help link to manual -->
                 <a href="manual.php?page=configuration.html" class="btn btn-sm btn-outline-info ml-2">
                     <i class="fas fa-question-circle"></i> Help
                 </a>
@@ -300,6 +375,9 @@ $trap_stmt->close();
                         <!-- Hidden fields to pass channel info -->
                         <input type="hidden" name="channel_display" value="<?= $channel_display ?>">
                         <input type="hidden" name="analog_id" value="<?= $analog_id ?>">
+                        <input type="hidden" id="device_type" value="<?= $device_type ?>">
+                        <input type="hidden" id="min_output" value="<?= $min_output ?>">
+                        <input type="hidden" id="max_output" value="<?= $max_output ?>">
                         
                         <!-- Name and Description -->
                         <div class="form-group row">
@@ -317,7 +395,7 @@ $trap_stmt->close();
                         </div>
                         <hr>
                         
-                        <!-- Source Selection – new order and values -->
+                        <!-- Source Selection -->
                         <div class="form-group row mb-0">
                             <div class="col-sm-2">
                                 <label class="col-form-label">Source:</label>
@@ -328,7 +406,7 @@ $trap_stmt->close();
                                     <input id="source_radio_0" class="form-check-input source-radio" type="radio" name="source_radio" value="0" <?= $checked_src0 ?>>
                                     <label class="form-check-label">Constant Output:</label>
                                     <div class="input-group input-group-sm" style="display:inline-flex; width:auto; margin-left:10px;">
-                                        <input id="constant_output" name="constant_output" type="number" step="0.01" min="0" class="form-control" style="width:80px;" value="<?= htmlspecialchars($constant_output) ?>">
+                                        <input id="constant_output" name="constant_output" type="number" step="0.01" min="<?= $min_output ?>" max="<?= $max_output ?>" class="form-control" style="width:80px;" value="<?= htmlspecialchars($constant_output) ?>">
                                         <span class="input-group-text"><?= $unit ?></span>
                                     </div>
                                     <div id="msg_source_0" class="control-message" style="max-width:600px;">🔢 Output fixed to the entered constant value.</div>
@@ -358,7 +436,6 @@ $trap_stmt->close();
                                     <div class="form-group row">
                                         <div class="col-sm-2"></div>
                                         <div class="col-sm-10">
-                                            <!-- Protocol-specific messages -->
                                             <div id="msg_protocol_tcp" class="protocol-message" style="display: <?= ($mapping_protocol_str == 'tcp') ? 'block' : 'none' ?>; max-width: 400px;">
                                                 🔌 TCP/TLS Protocol selected. <a href="tunnel-system-pairing.php" target="_blank">Click here for Configuration →</a>
                                             </div>
@@ -388,7 +465,6 @@ $trap_stmt->close();
                                             <div class="col-sm-10">
                                                 <select name="selected_input_advanced" class="form-control default_select">
                                                     <?php
-                                                    // Assuming 4 analog inputs (adjust if more)
                                                     for ($i = 1; $i <= 4; $i++) {
                                                         $selected = ($selected_input == $i) ? 'selected' : '';
                                                         echo "<option value=\"$i\" $selected>Analog Input $i</option>";
@@ -400,7 +476,6 @@ $trap_stmt->close();
                                         </div>
                                     </div>
                                     
-                                    <!-- Retain checkbox (already global, but we keep here for consistency) -->
                                     <div id="retain_container">
                                         <div class="form-group row">
                                             <div class="col-sm-2"></div>
@@ -539,11 +614,80 @@ $trap_stmt->close();
                                     <hr>
                                 </div>
                                 
-                                <!-- 8: Calibration(Set) – now last -->
+                                <!-- 8: Calibration(Set) -->
                                 <div class="form-check mb-2">
                                     <input id="source_radio_8" class="form-check-input source-radio" type="radio" name="source_radio" value="8" <?= $checked_src8 ?>>
                                     <label class="form-check-label">Calibration(Set)</label>
                                     <div id="msg_source_8" class="control-message" style="max-width:600px;">⚙️ Output value is set via calibration process. (See Calibration section below.)</div>
+                                </div>
+
+                                <!-- 9: Schedule Output -->
+                                <div class="form-check mb-2">
+                                    <input id="source_radio_9" class="form-check-input source-radio" type="radio" name="source_radio" value="9" <?= $checked_src9 ?>>
+                                    <label class="form-check-label">Schedule Output</label>
+                                    <div id="msg_source_9" class="control-message" style="max-width:600px;">⏰ Output follows a time-based schedule. Configure schedule below.</div>
+                                </div>
+
+                                <!-- Sub‑configuration for Source 9: Schedule Output -->
+                                <div id="scheduleSubConfig" class="sub-config" style="display: <?= ($source == 9) ? 'block' : 'none' ?>;">
+                                    <!-- Fallback Value Row -->
+                                    <div class="form-group row">
+                                        <label class="col-sm-2 col-form-label">Fallback Value:</label>
+                                        <div class="col-sm-10">
+                                            <div class="input-group" style="max-width: 200px;">
+                                                <input type="number" step="0.01" min="<?= $min_output ?>" max="<?= $max_output ?>" class="form-control schedule-fallback-input" id="schedule_fallback" name="schedule_fallback" value="<?= htmlspecialchars($schedule_fallback) ?>">
+                                                <div class="input-group-append">
+                                                    <span class="input-group-text"><?= $unit ?></span>
+                                                </div>
+                                            </div>
+                                            <div class="small-help">Value to use when no schedule matches the current time. Range: <?= $min_output ?> - <?= $max_output ?> <?= $unit ?></div>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Scheduled Values Row -->
+                                    <div class="form-group row">
+                                        <label class="col-sm-2 col-form-label">Scheduled Values:</label>
+                                        <div class="col-sm-10">
+                                            <div id="scheduleValuesContainer" class="scheduled-values-container">
+                                                <?php
+                                                // Parse existing schedule values
+                                                $schedule_values_array = json_decode($schedule_values ?? '[]', true);
+                                                if (empty($schedule_values_array)) {
+                                                    echo '<div class="text-muted text-center py-2">No scheduled values defined.</div>';
+                                                } else {
+                                                    foreach ($schedule_values_array as $item) {
+                                                        $time = $item['time'] ?? '08:00';
+                                                        $value = $item['value'] ?? 0;
+                                                        $days = $item['days'] ?? 'daily';
+                                                        ?>
+                                                        <div class="schedule-item">
+                                                            <input type="time" value="<?= htmlspecialchars($time) ?>" class="form-control form-control-sm schedule-time">
+                                                            <input type="number" value="<?= htmlspecialchars($value) ?>" class="form-control form-control-sm schedule-value" placeholder="Value" step="0.01" min="<?= $min_output ?>" max="<?= $max_output ?>">
+                                                            <select class="form-control form-control-sm schedule-days">
+                                                                <option value="daily" <?= $days == 'daily' ? 'selected' : '' ?>>Daily</option>
+                                                                <option value="weekdays" <?= $days == 'weekdays' ? 'selected' : '' ?>>Weekdays</option>
+                                                                <option value="weekends" <?= $days == 'weekends' ? 'selected' : '' ?>>Weekends</option>
+                                                            </select>
+                                                            <button type="button" class="btn btn-danger btn-xs remove-schedule-item">
+                                                                <i class="fas fa-trash"></i>
+                                                            </button>
+                                                        </div>
+                                                        <?php
+                                                    }
+                                                }
+                                                ?>
+                                            </div>
+                                            <button type="button" class="btn btn-sm btn-secondary mt-2" id="addScheduleItemBtn">
+                                                <i class="fas fa-plus"></i> Add Schedule
+                                            </button>
+                                            <span id="scheduleCounter" class="ml-2 text-muted small">0 / 10 schedules used. 10 remaining.</span>
+                                            <div class="small-help mt-1">
+                                                <i class="fas fa-info-circle"></i> 
+                                                Define specific times and their corresponding output values. Values must be between <strong><?= $min_output ?> - <?= $max_output ?> <?= $unit ?></strong>. Maximum <strong>10</strong> schedules per output.
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <hr>
                                 </div>
                                 
                                 <!-- End of source selection column -->
@@ -551,7 +695,7 @@ $trap_stmt->close();
                         </div>
                         <hr>
                         
-                        <!-- Adjustment Settings (unchanged) -->
+                        <!-- Adjustment Settings -->
                         <div class="form-group row mb-0">
                             <div class="col-sm-2">
                                 <label class="col-form-label">Adjustment:</label>
@@ -562,7 +706,7 @@ $trap_stmt->close();
                                     <label class="form-check-label" style="display: inline-flex; align-items: center; gap: 8px;">
                                         Offset Adjustment:
                                         <div class="input-group input-group-sm" style="width: auto;">
-                                            <input id="adjust_offset_text" name="adjust_offset" type="number" step="0.01" class="form-control" style="width: 80px;" value="<?= htmlspecialchars($offset_adj) ?>">
+                                            <input id="adjust_offset_text" name="adjust_offset" type="number" step="0.01" min="<?= -$max_output ?>" max="<?= $max_output ?>" class="form-control" style="width: 80px;" value="<?= htmlspecialchars($offset_adj) ?>">
                                             <span class="input-group-text"><?= $unit ?></span>
                                         </div>
                                     </label>
@@ -578,7 +722,7 @@ $trap_stmt->close();
                         </div>
                         <hr>
                         
-                        <!-- Calibration Section (unchanged) -->
+                        <!-- Calibration Section -->
                         <div class="form-group row mb-0">
                             <div class="col-sm-2">
                                 <label class="col-form-label">Calibration:</label>
@@ -613,7 +757,6 @@ When you are done setting calibration, uncheck Set Calibration and check Calibra
                                 </div>
                             </div>
                             
-                            <!-- Calibration Value Input -->
                             <div class="form-group row">
                                 <div class="offset-sm-2 col-sm-10 d-flex align-items-center" style="gap: 8px;">
                                     <label class="mb-0 mr-2 small-font">Enter Calibration Value (e.g., 0x1234 or 4660):</label>
@@ -622,7 +765,6 @@ When you are done setting calibration, uncheck Set Calibration and check Calibra
                                 </div>
                             </div>
                             
-                            <!-- Calibration Buttons -->
                             <div class="form-group row">
                                 <div class="offset-sm-2 col-sm-10 d-flex align-items-center" style="gap: 8px;">
                                     <button id="recordLowBtn" type="button" class="btn btn-sm btn-outline-primary" data-threshold="threshold_low">
@@ -634,7 +776,6 @@ When you are done setting calibration, uncheck Set Calibration and check Calibra
                                 </div>
                             </div>
                             
-                            <!-- Min/Max Values -->
                             <div class="form-group row">
                                 <div class="offset-sm-2 col-sm-10">
                                     <label class="mb-0 small-font"><?= $min_value_text ?></label>
@@ -651,7 +792,7 @@ When you are done setting calibration, uncheck Set Calibration and check Calibra
                         </div>   
                         <hr>
                         
-                        <!-- Alert Settings (unchanged) -->
+                        <!-- Alert Settings -->
                         <div class="form-group row mb-0">
                             <div class="col-sm-2">
                                 <label class="col-form-label">Alerts:</label>
@@ -674,7 +815,7 @@ When you are done setting calibration, uncheck Set Calibration and check Calibra
                             </div>
                         </div>
                         
-                        <!-- Threshold Settings (unchanged) -->
+                        <!-- Threshold Settings -->
                         <div id="threshold-section" style="display: <?= ($email || $trap) ? 'block' : 'none' ?>;">
                             <div class="form-group row">
                                 <div class="offset-sm-2 col-sm-10">
@@ -691,7 +832,7 @@ When you are done setting calibration, uncheck Set Calibration and check Calibra
                                 <div class="offset-sm-2 col-sm-10 d-flex align-items-center gap-2">
                                     <label class="mb-0 mr-2" style="font-size: 12px !important;">Low Threshold:</label>
                                     <div class="input-group" style="width: 200px;">
-                                        <input type="number" step="0.01" class="form-control" id="threshold_low" name="threshold_low" value="<?= htmlspecialchars($threshold_low) ?>">
+                                        <input type="number" step="0.01" min="<?= $min_output ?>" max="<?= $max_output ?>" class="form-control" id="threshold_low" name="threshold_low" value="<?= htmlspecialchars($threshold_low) ?>">
                                         <div class="input-group-append">
                                             <span class="input-group-text"><?= $unit ?></span>
                                         </div>
@@ -703,7 +844,7 @@ When you are done setting calibration, uncheck Set Calibration and check Calibra
                                 <div class="offset-sm-2 col-sm-10 d-flex align-items-center gap-2">
                                     <label class="mb-0 mr-2" style="font-size: 12px !important;">High Threshold:</label>
                                     <div class="input-group" style="width: 200px;">
-                                        <input type="number" step="0.01" class="form-control" id="threshold_high" name="threshold_high" value="<?= htmlspecialchars($threshold_high) ?>">
+                                        <input type="number" step="0.01" min="<?= $min_output ?>" max="<?= $max_output ?>" class="form-control" id="threshold_high" name="threshold_high" value="<?= htmlspecialchars($threshold_high) ?>">
                                         <div class="input-group-append">
                                             <span class="input-group-text"><?= $unit ?></span>
                                         </div>
@@ -763,15 +904,19 @@ $con->close();
     // ------------------------------------------------------------------
     var channelDisplay = <?= $channel_display ?>;
     var analogId = <?= $analog_id ?>;
+    var deviceType = parseInt(document.getElementById('device_type').value);
+    var minOutput = parseFloat(document.getElementById('min_output').value);
+    var maxOutput = parseFloat(document.getElementById('max_output').value);
 
     document.addEventListener("DOMContentLoaded", function() {
         // ------------------------------------------------------------------
-        // Source Radio Button Toggle (show sub‑configs and enable/disable fields)
+        // Source Radio Button Toggle
         // ------------------------------------------------------------------
         const sourceRadios = document.querySelectorAll('.source-radio');
         const constantInput = document.getElementById('constant_output');
         const trapReceiverSub = document.getElementById('trapReceiverSubConfig');
         const mappingSub = document.getElementById('mappingSubConfig');
+        const scheduleSub = document.getElementById('scheduleSubConfig');
         const snmpVersionSelect = document.getElementById('snmp_version_select');
         const snmpv1 = document.getElementById('snmpv1');
         const snmpv2 = document.getElementById('snmpv2');
@@ -793,12 +938,15 @@ $con->close();
                 if (radio.checked) selectedSource = parseInt(radio.value);
             });
             
-            // Show/hide sub-configs using new values: mapping = 1, trap = 7
+            // Show/hide sub-configs
             if (trapReceiverSub) {
                 trapReceiverSub.style.display = (selectedSource === 7) ? 'block' : 'none';
             }
             if (mappingSub) {
                 mappingSub.style.display = (selectedSource === 1) ? 'block' : 'none';
+            }
+            if (scheduleSub) {
+                scheduleSub.style.display = (selectedSource === 9) ? 'block' : 'none';
             }
             
             // Enable/disable constant input when source=0
@@ -836,7 +984,7 @@ $con->close();
         updateSourceVisibility();
         
         // ------------------------------------------------------------------
-        // SNMP Version and Specific visibility (no enable checkbox)
+        // SNMP Version and Specific visibility
         // ------------------------------------------------------------------
         function updateSpecificVisibility() {
             if (!snmpv1 || !trapTypeSelect) return;
@@ -863,7 +1011,6 @@ $con->close();
                 if (selectedTrapType === '6') {
                     snmpv2.style.display = 'block';
                 }
-                // Hide specific row if visible
                 const specificInput = document.querySelector('input[name="specific"]');
                 const specificRow = specificInput ? specificInput.closest('.form-group.row') : null;
                 if (specificRow) specificRow.style.display = 'none';
@@ -895,22 +1042,19 @@ $con->close();
         }
         
         // ------------------------------------------------------------------
-        // Mapping Protocol Visibility (for source 1)
+        // Mapping Protocol Visibility
         // ------------------------------------------------------------------
         function updateProtocolVisibility() {
             if (!protocolSelect) return;
             const selected = protocolSelect.value;
-            // Hide all protocol messages
             [msgProtocolTcp, msgProtocolMqtt, msgProtocolDds, msgProtocolOpcua].forEach(el => {
                 if (el) el.style.display = 'none';
             });
-            // Show selected
             if (selected === 'tcp' && msgProtocolTcp) msgProtocolTcp.style.display = 'block';
             else if (selected === 'mqtt' && msgProtocolMqtt) msgProtocolMqtt.style.display = 'block';
             else if (selected === 'dds' && msgProtocolDds) msgProtocolDds.style.display = 'block';
             else if (selected === 'opcua' && msgProtocolOpcua) msgProtocolOpcua.style.display = 'block';
             
-            // Update input device label/help for DDS vs others
             if (inputDeviceLabel && inputDeviceHelp && inputDeviceValue) {
                 if (selected === 'dds') {
                     inputDeviceLabel.textContent = 'Input Participant Name:';
@@ -923,7 +1067,6 @@ $con->close();
                 }
             }
             
-            // For OPC UA, hide IP and port fields and show only retain
             if (extraFields && retainContainer) {
                 if (selected === 'opcua') {
                     extraFields.style.display = 'none';
@@ -948,7 +1091,7 @@ $con->close();
         }
         
         // ------------------------------------------------------------------
-        // Offset/Gain Checkbox Toggle (unchanged)
+        // Offset/Gain Checkbox Toggle
         // ------------------------------------------------------------------
         const offsetCheckbox = document.getElementById('adjust_offset_checkbox');
         const offsetText = document.getElementById('adjust_offset_text');
@@ -965,7 +1108,7 @@ $con->close();
         toggleInputs();
         
         // ------------------------------------------------------------------
-        // Threshold Section Toggle (unchanged)
+        // Threshold Section Toggle
         // ------------------------------------------------------------------
         function toggleThresholdSection() {
             const email = document.getElementById('email');
@@ -998,7 +1141,7 @@ $con->close();
         toggleThresholdSection();
         
         // ------------------------------------------------------------------
-        // Calibration: Refresh Output (uses analogId)
+        // Calibration: Refresh Output
         // ------------------------------------------------------------------
         const outputToChipBtn = document.getElementById('outputToChipBtn');
         if (outputToChipBtn) {
@@ -1027,7 +1170,7 @@ $con->close();
         }
         
         // ------------------------------------------------------------------
-        // Record Calibration Values (uses analogId)
+        // Record Calibration Values
         // ------------------------------------------------------------------
         function handleThresholdRecording(button) {
             const thresholdType = button.getAttribute("data-threshold");
@@ -1079,7 +1222,7 @@ $con->close();
         }
         
         // ------------------------------------------------------------------
-        // Calibration Set Checkbox (uses analogId)
+        // Calibration Set Checkbox
         // ------------------------------------------------------------------
         if (caliSetCheckbox) {
             caliSetCheckbox.addEventListener("change", function() {
@@ -1101,6 +1244,193 @@ $con->close();
                 .catch(err => {
                     alert("Network error: " + err);
                 });
+            });
+        }
+
+        // ------------------------------------------------------------------
+        // Schedule Management with Value Validation
+        // ------------------------------------------------------------------
+        const MAX_SCHEDULES = 10;
+
+        function validateScheduleValue(value) {
+            const numValue = parseFloat(value);
+            if (isNaN(numValue)) return false;
+            return numValue >= minOutput && numValue <= maxOutput;
+        }
+
+        function updateScheduleCounter() {
+            const container = document.getElementById('scheduleValuesContainer');
+            if (!container) return;
+            
+            const items = container.querySelectorAll('.schedule-item');
+            const count = items.length;
+            const remaining = MAX_SCHEDULES - count;
+            const counter = document.getElementById('scheduleCounter');
+            const addBtn = document.getElementById('addScheduleItemBtn');
+            
+            if (counter) {
+                if (remaining <= 0) {
+                    counter.innerHTML = ` <i class="fas fa-exclamation-triangle"></i> Maximum ${MAX_SCHEDULES} schedules reached.`;
+                    counter.style.color = '#dc2626';
+                } else {
+                    counter.innerHTML = ` ${count} / ${MAX_SCHEDULES} schedules used. ${remaining} remaining.`;
+                    counter.style.color = '#6c7e94';
+                }
+            }
+            
+            if (addBtn) {
+                addBtn.disabled = (remaining <= 0);
+                addBtn.title = remaining <= 0 ? `Maximum ${MAX_SCHEDULES} schedules reached` : `Add schedule (${remaining} remaining)`;
+            }
+        }
+
+        function addScheduleItem(time, value, days) {
+            const container = document.getElementById('scheduleValuesContainer');
+            if (!container) return;
+            
+            const items = container.querySelectorAll('.schedule-item');
+            
+            if (items.length >= MAX_SCHEDULES) {
+                alert(`Maximum ${MAX_SCHEDULES} schedules allowed.`);
+                return;
+            }
+            
+            // Validate value if provided
+            if (value !== undefined && !validateScheduleValue(value)) {
+                alert(`Value must be between ${minOutput} and ${maxOutput} ${deviceType == 0 ? 'mA' : 'V'}`);
+                return;
+            }
+            
+            // Remove "No schedules" message if present
+            const emptyMsg = container.querySelector('.text-muted.text-center');
+            if (emptyMsg) emptyMsg.remove();
+            
+            const div = document.createElement('div');
+            div.className = 'schedule-item';
+            div.innerHTML = `
+                <input type="time" value="${time || '08:00'}" class="form-control form-control-sm schedule-time">
+                <input type="number" value="${value || 0}" class="form-control form-control-sm schedule-value" placeholder="Value" step="0.01" min="${minOutput}" max="${maxOutput}">
+                <select class="form-control form-control-sm schedule-days">
+                    <option value="daily" ${days === 'daily' ? 'selected' : ''}>Daily</option>
+                    <option value="weekdays" ${days === 'weekdays' ? 'selected' : ''}>Weekdays</option>
+                    <option value="weekends" ${days === 'weekends' ? 'selected' : ''}>Weekends</option>
+                </select>
+                <button type="button" class="btn btn-danger btn-xs remove-schedule-item">
+                    <i class="fas fa-trash"></i>
+                </button>
+            `;
+            container.appendChild(div);
+            
+            // Add remove event listener
+            div.querySelector('.remove-schedule-item').addEventListener('click', function() {
+                div.remove();
+                updateScheduleCounter();
+            });
+            
+            // Add validation on input
+            const valueInput = div.querySelector('.schedule-value');
+            valueInput.addEventListener('change', function() {
+                if (!validateScheduleValue(this.value)) {
+                    alert(`Value must be between ${minOutput} and ${maxOutput} ${deviceType == 0 ? 'mA' : 'V'}`);
+                    this.value = Math.min(Math.max(parseFloat(this.value) || 0, minOutput), maxOutput);
+                }
+            });
+            
+            updateScheduleCounter();
+        }
+
+        // Add schedule item button
+        document.getElementById('addScheduleItemBtn')?.addEventListener('click', function() {
+            addScheduleItem('08:00', 0, 'daily');
+        });
+
+        // Remove schedule items (existing ones)
+        document.querySelectorAll('.remove-schedule-item').forEach(btn => {
+            btn.addEventListener('click', function() {
+                this.closest('.schedule-item').remove();
+                updateScheduleCounter();
+            });
+        });
+
+        // Add validation to existing schedule values
+        document.querySelectorAll('.schedule-value').forEach(input => {
+            input.addEventListener('change', function() {
+                if (!validateScheduleValue(this.value)) {
+                    alert(`Value must be between ${minOutput} and ${maxOutput} ${deviceType == 0 ? 'mA' : 'V'}`);
+                    this.value = Math.min(Math.max(parseFloat(this.value) || 0, minOutput), maxOutput);
+                }
+            });
+        });
+
+        // Validate fallback value
+        const fallbackInput = document.getElementById('schedule_fallback');
+        if (fallbackInput) {
+            fallbackInput.addEventListener('change', function() {
+                if (!validateScheduleValue(this.value)) {
+                    alert(`Fallback value must be between ${minOutput} and ${maxOutput} ${deviceType == 0 ? 'mA' : 'V'}`);
+                    this.value = Math.min(Math.max(parseFloat(this.value) || 0, minOutput), maxOutput);
+                }
+            });
+        }
+
+        // Initialize counter
+        updateScheduleCounter();
+
+        // Collect schedule data for form submission
+        function collectScheduleData() {
+            const container = document.getElementById('scheduleValuesContainer');
+            if (!container) return [];
+            
+            const items = container.querySelectorAll('.schedule-item');
+            const schedules = [];
+            
+            items.forEach(item => {
+                const time = item.querySelector('.schedule-time').value;
+                const value = parseFloat(item.querySelector('.schedule-value').value) || 0;
+                const days = item.querySelector('.schedule-days').value;
+                schedules.push({ time, value, days });
+            });
+            
+            return schedules;
+        }
+
+        // Add hidden input for schedule values before form submission
+        const form = document.querySelector('form');
+        if (form) {
+            form.addEventListener('submit', function(e) {
+                // Validate all schedule values before submission
+                const container = document.getElementById('scheduleValuesContainer');
+                const items = container.querySelectorAll('.schedule-item');
+                let valid = true;
+                
+                items.forEach(item => {
+                    const valueInput = item.querySelector('.schedule-value');
+                    if (!validateScheduleValue(valueInput.value)) {
+                        valid = false;
+                        alert(`Schedule value must be between ${minOutput} and ${maxOutput} ${deviceType == 0 ? 'mA' : 'V'}`);
+                        valueInput.focus();
+                    }
+                });
+                
+                // Validate fallback
+                const fallback = document.getElementById('schedule_fallback');
+                if (fallback && !validateScheduleValue(fallback.value)) {
+                    valid = false;
+                    alert(`Fallback value must be between ${minOutput} and ${maxOutput} ${deviceType == 0 ? 'mA' : 'V'}`);
+                    fallback.focus();
+                }
+                
+                if (!valid) {
+                    e.preventDefault();
+                    return;
+                }
+                
+                const schedules = collectScheduleData();
+                const hiddenInput = document.createElement('input');
+                hiddenInput.type = 'hidden';
+                hiddenInput.name = 'schedule_values';
+                hiddenInput.value = JSON.stringify(schedules);
+                this.appendChild(hiddenInput);
             });
         }
     });

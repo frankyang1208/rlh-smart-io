@@ -67,6 +67,55 @@ def fetch_analog_trap_parameters() -> List[TrapAlarm]:
             print("[DEBUG] Database connection closed after fetching parameters.")
     return trap_analog_para
 
+# def set_analog_input_data_log(ai_data):
+#     connection = None
+#     print("[DEBUG] Connecting to database to update analog input data log...")
+#     try:
+#         connection = pymysql.connect(
+#             db='smart_db',
+#             user='root',
+#             passwd='rlh@admin',
+#             host='localhost',
+#             unix_socket="/var/lib/mysql/mysql.sock"
+#         )
+# 
+#         with connection.cursor() as cursor:
+#             cursor.execute("SELECT id, set_value FROM analog_output ORDER BY id ASC LIMIT 4;")
+#             rows = cursor.fetchall()
+#             db_values = {row[0]: float(row[1]) for row in rows}
+# 
+#             for i, new_value in enumerate(ai_data):
+#                 if new_value is None:
+#                     print(f"[DEBUG] AO{i+1} new value is None; skipping update.")
+#                     continue
+#                 db_index = i + 1
+#                 db_value = db_values.get(db_index)
+#                 if db_value is None or abs(db_value - new_value) > 0.001:
+#                     log_text = f"AO{db_index} is set value: {new_value:.3f} via trap receiver"
+#                     cursor.execute("INSERT INTO event_log (log_text) VALUES (%s);", (log_text,))
+#                     cursor.execute("UPDATE analog_output SET set_value = %s WHERE id = %s;", (new_value, db_index))
+#                     print(f"[DEBUG] AO{db_index} updated from {db_value} to {new_value:.3f}")
+#                 else:
+#                     print(f"[DEBUG] AO{db_index} unchanged (DB: {db_value}, New: {new_value:.3f})")
+# 
+#             cursor.execute("""
+#                 DELETE FROM event_log 
+#                 WHERE id NOT IN (
+#                     SELECT id FROM (
+#                         SELECT id FROM event_log ORDER BY id DESC LIMIT 150
+#                     ) AS temp
+#                 );
+#             """)
+#             connection.commit()
+#             print("[DEBUG] Database committed after updating analog input data log.")
+# 
+#     except pymysql.MySQLError as e:
+#         print(f"[ERROR] MySQL error while updating analog input data log: {e}")
+#     finally:
+#         if connection:
+#             connection.close()
+#             print("[DEBUG] Database connection closed after updating data log.")
+
 def set_analog_input_data_log(ai_data):
     connection = None
     print("[DEBUG] Connecting to database to update analog input data log...")
@@ -80,17 +129,29 @@ def set_analog_input_data_log(ai_data):
         )
 
         with connection.cursor() as cursor:
-            cursor.execute("SELECT id, set_value FROM analog_output ORDER BY id ASC LIMIT 4;")
+            # Fetch id, set_value, and source for the 4 analog output channels
+            cursor.execute("SELECT id, set_value, source FROM analog_output ORDER BY id ASC LIMIT 4;")
             rows = cursor.fetchall()
-            db_values = {row[0]: float(row[1]) for row in rows}
+            # Map id -> (set_value, source)
+            db_info = {row[0]: (float(row[1]), row[2]) for row in rows}
 
             for i, new_value in enumerate(ai_data):
                 if new_value is None:
                     print(f"[DEBUG] AO{i+1} new value is None; skipping update.")
                     continue
                 db_index = i + 1
-                db_value = db_values.get(db_index)
-                if db_value is None or abs(db_value - new_value) > 0.001:
+                info = db_info.get(db_index)
+                if info is None:
+                    print(f"[DEBUG] AO{db_index} not found in DB; skipping.")
+                    continue
+                db_value, source = info
+
+                # Only allow update if source == 7 (SNMP Trap Receiver)
+                if source != 7:
+                    print(f"[DEBUG] AO{db_index} source is {source}, not 7; skipping update.")
+                    continue
+
+                if abs(db_value - new_value) > 0.001:
                     log_text = f"AO{db_index} is set value: {new_value:.3f} via trap receiver"
                     cursor.execute("INSERT INTO event_log (log_text) VALUES (%s);", (log_text,))
                     cursor.execute("UPDATE analog_output SET set_value = %s WHERE id = %s;", (new_value, db_index))

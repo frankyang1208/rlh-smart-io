@@ -1,5 +1,5 @@
 <?php 
-// JSON handler at top (unchanged – for certificate deletion)
+// JSON handler at top – for certificate deletion
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_certificate'])) {
     header('Content-Type: application/json');
     require '_assets/includes/db-connection-include.php';
@@ -129,6 +129,16 @@ if ($var_results && mysqli_num_rows($var_results) > 0) {
     }
 }
 
+// Fetch analog output config for mapping status
+$analog_outputs = array();
+$ao_sql = "SELECT id, source, mapping_protocol FROM analog_output WHERE id BETWEEN 1 AND 4";
+$ao_result = mysqli_query($con, $ao_sql);
+if ($ao_result) {
+    while ($ao_row = mysqli_fetch_assoc($ao_result)) {
+        $analog_outputs[$ao_row['id']] = $ao_row;
+    }
+}
+
 // Certificate checks (same as before)
 $client_cert_path = '/etc/ssl/opcua/certs/client_cert.der';
 $client_key_path  = '/etc/ssl/opcua/certs/client_key.der';
@@ -161,7 +171,7 @@ if (is_dir($trustlist_dir) && is_readable($trustlist_dir)) {
 }
 
 $checked = ($enabled == 1) ? 'checked="checked"' : '';
-// Security/authentication options (same)
+// Security/authentication options
 $security_none = ($client_security == 'None') ? 'selected="selected"' : '';
 $security_basic256sha256 = ($client_security == 'Basic256Sha256') ? 'selected="selected"' : '';
 $security_aes128 = ($client_security == 'Aes128_Sha256_RsaOaep') ? 'selected="selected"' : '';
@@ -176,7 +186,6 @@ $auth_username = ($client_auth_type == 'UserName') ? 'selected="selected"' : '';
 <?php require '_assets/includes/head-include.php'; ?>
     <title>OPC UA Client – Analog Outputs</title>
     <style>
-        /* (all CSS same as previously provided – kept for brevity) */
         .code-block { background: #1e1e1e; color: #d4d4d4; padding: 12px; border-radius: 8px; }
         .code-block .comment { color: #6a9955; }
         .code-block .keyword { color: #569cd6; }
@@ -245,6 +254,82 @@ $auth_username = ($client_auth_type == 'UserName') ? 'selected="selected"' : '';
         .badge-integer { background: #e3f2fd; color: #1976d2; }
         .badge-boolean { background: #e8f5e9; color: #388e3c; }
         .badge-string { background: #fff3e0; color: #f57c00; }
+
+        /* Borderless input fields for channels (like the Server page) */
+        .form-control-sm-custom,
+        .select-sm-custom {
+            width: 100%;
+            padding: 6px 4px;
+            border: none !important;
+            border-bottom: 1px solid #ced4da !important;
+            border-radius: 0 !important;
+            font-size: 13px;
+            background: transparent !important;
+            transition: border-color 0.2s;
+            box-shadow: none !important;
+        }
+        .form-control-sm-custom:focus,
+        .select-sm-custom:focus {
+            border-bottom-color: #667eea !important;
+            outline: none !important;
+        }
+        .form-control-sm-custom:disabled,
+        .select-sm-custom:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            border-bottom-color: #dee2e6 !important;
+        }
+        .form-control-sm-custom::placeholder,
+        .select-sm-custom::placeholder {
+            color: #adb5bd;
+        }
+        .select-sm-custom {
+            padding-right: 20px;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236c757d' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 4px center;
+        }
+        .select-sm-custom::-ms-expand {
+            display: none;
+        }
+
+        /* Styles for the Mapped status column */
+        .relay-mapping-table .mapped-status {
+            display: inline-flex;
+            align-items: center;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 13px;
+            padding: 3px 10px;
+            border-radius: 12px;
+            transition: all 0.2s;
+        }
+        .relay-mapping-table .mapped-status .status-dot {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 6px;
+        }
+        .relay-mapping-table .mapped-yes {
+            color: #155724;
+            background: #d4edda;
+        }
+        .relay-mapping-table .mapped-yes .status-dot {
+            background: #28a745;
+        }
+        .relay-mapping-table .mapped-no {
+            color: #721c24;
+            background: #f8d7da;
+        }
+        .relay-mapping-table .mapped-no .status-dot {
+            background: #dc3545;
+        }
+        .relay-mapping-table .mapped-status:hover {
+            opacity: 0.8;
+            text-decoration: none;
+        }
     </style>
 </head>
 <body class="bg-light">
@@ -293,7 +378,7 @@ $auth_username = ($client_auth_type == 'UserName') ? 'selected="selected"' : '';
                         <div class="form-group row"><label class="col-sm-2 col-form-label"><strong>Security Settings</strong></label></div>
                         <div class="form-group row">
                             <label for="client_security" class="col-sm-2 col-form-label">Security Policy:</label>
-                            <div class="col-sm-10">
+                            <div class="col-sm-10" style="max-width: 600px;">
                                 <select class="form-control default_select" id="client_security" name="client_security">
                                     <option value="None" <?php echo $security_none; ?>>None (No encryption)</option>
                                     <option value="Basic256Sha256" <?php echo $security_basic256sha256; ?> <?php echo ($certs_available == 0) ? 'disabled' : ''; ?>>Basic256Sha256 (Recommended) <?php echo ($certs_available == 0) ? '(⚠️ Certs missing)' : ''; ?></option>
@@ -321,10 +406,10 @@ $auth_username = ($client_auth_type == 'UserName') ? 'selected="selected"' : '';
                             </div>
                         </div>
 
-                        <!-- Certificate Status Section (same as before) -->
-                        <div class="form-group row mt-3">
+                        <!-- Certificate Status Section -->
+                        <div class="form-group row mt-3" >
                             <label class="col-sm-2 col-form-label"><strong>Certificate Status</strong></label>
-                            <div class="col-sm-10">
+                            <div class="col-sm-10" style="max-width: 600px;">
                                 <div class="security-section-header"><i class="fas fa-info-circle"></i> <small>For security policies other than "None", the client must present its own certificate and private key, and trust the server via its certificate.</small></div>
                                 <?php if($certs_available == 1): ?>
                                 <div class="security-success-box"><i class="fas fa-check-circle"></i> <strong>All client certificates are available.</strong> Security policies enabled. <div class="mt-2"><span class="cert-status-badge cert-available">✅ Client Certificate</span> <span class="cert-status-badge cert-available">✅ Private Key</span></div><div class="mt-2"><a href="certificates.php" class="btn btn-outline-primary btn-sm"><i class="fas fa-edit"></i> Manage Certificates</a></div></div>
@@ -366,50 +451,87 @@ $auth_username = ($client_auth_type == 'UserName') ? 'selected="selected"' : '';
                         </div>
                         <div class="form-group row"><label for="client_timeout" class="col-sm-2 col-form-label">Session Timeout (ms):</label><div class="col-sm-10"><input type="number" class="form-control" id="client_timeout" name="client_timeout" value="<?php echo $client_timeout; ?>" min="1000" max="120000"><small class="text-muted">How long to wait before session expires</small></div></div>
 
-                        <!-- ===== 4 Analog Output Channels ===== -->
+                        <!-- ===== 4 Analog Output Channels with Mapped Column ===== -->
                         <hr>
-                        <div class="form-group row"><label class="col-sm-2 col-form-label"><strong>Analog Output Channels</strong></label><div class="col-sm-10"><p class="text-muted">Define which OPC UA nodes correspond to each analog output channel. The client will read these values and map them to the corresponding analog output (e.g., 4-20 mA).</p></div></div>
-                        <div class="form-group row"><div class="col-sm-2"></div><div class="col-sm-10">
-                            <div class="table-responsive">
-                                <table class="table table-bordered table-sm table-vars">
-                                    <thead><tr><th width="10%">Channel</th><th width="35%">OPC UA Node ID</th><th width="20%">Data Type</th><th width="35%">Description</th></tr></thead>
-                                    <tbody>
-                                    <?php for($i = 1; $i <= 4; $i++): 
-                                        $node_id = isset($var_data[$i]['node_id']) ? $var_data[$i]['node_id'] : "ns=2;s=AnalogOutput$i";
-                                        $data_type = isset($var_data[$i]['data_type']) ? $var_data[$i]['data_type'] : 'Double';
-                                        $description = isset($var_data[$i]['description']) ? $var_data[$i]['description'] : "Analog Output $i";
-                                        $badge_class = ($data_type == 'Float') ? 'badge-float' : (in_array($data_type, ['Byte','UInt16','UInt32','UInt64']) ? 'badge-integer' : 'badge-double');
-                                    ?>
-                                    <tr class="mapping-row">
-                                        <td class="text-center"><strong><?php echo $i; ?></strong></td>
-                                        <td><input type="text" class="form-control form-control-sm" name="node_id[<?php echo $i; ?>]" value="<?php echo htmlspecialchars($node_id); ?>" placeholder="ns=2;s=AnalogOutput<?php echo $i; ?>"><small class="text-muted">e.g., ns=2;s=AnalogOutput<?php echo $i; ?></small></td>
-                                        <td>
-                                            <select class="form-control form-control-sm" name="data_type[<?php echo $i; ?>]" onchange="updateDataTypeInfo(this, <?php echo $i; ?>)">
-                                                <optgroup label="Floating Point">
-                                                    <option value="Double" <?php echo ($data_type == 'Double') ? 'selected' : ''; ?>>Double (64‑bit float)</option>
-                                                    <option value="Float" <?php echo ($data_type == 'Float') ? 'selected' : ''; ?>>Float (32‑bit)</option>
-                                                </optgroup>
-                                                <optgroup label="Unsigned Integers">
-                                                    <option value="Byte" <?php echo ($data_type == 'Byte') ? 'selected' : ''; ?>>Byte (UInt8) - 8-bit unsigned (0-255)</option>
-                                                    <option value="UInt16" <?php echo ($data_type == 'UInt16') ? 'selected' : ''; ?>>UInt16 - 16-bit unsigned (0-65,535)</option>
-                                                    <option value="UInt32" <?php echo ($data_type == 'UInt32') ? 'selected' : ''; ?>>UInt32 - 32-bit unsigned (0-4.29B)</option>
-                                                    <option value="UInt64" <?php echo ($data_type == 'UInt64') ? 'selected' : ''; ?>>UInt64 - 64-bit unsigned (0-1.84E19)</option>
-                                                </optgroup>
-                                            </select>
-                                            <span class="data-type-badge <?php echo $badge_class; ?>" id="badge_<?php echo $i; ?>"><?php echo $data_type; ?></span>
-                                        </td>
-                                        <td><input type="text" class="form-control form-control-sm" name="description[<?php echo $i; ?>]" value="<?php echo htmlspecialchars($description); ?>" placeholder="Channel description"></td>
-                                    </tr>
-                                    <?php endfor; ?>
-                                    </tbody>
-                                </table>
+                        <div class="form-group row">
+                            <label class="col-sm-2 col-form-label"><strong>Analog Output Channels</strong></label>
+                            <div class="col-sm-10">
+                                <p class="text-muted">Define which OPC UA nodes correspond to each analog output channel. The client will read these values and map them to the corresponding analog output (e.g., 4‑20 mA).</p>
                             </div>
-                            <small class="text-muted"><i class="fas fa-info-circle"></i> The client reads the specified OPC UA nodes and writes the values to the 4 analog output channels.</small>
-                        </div></div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-sm-2"></div>
+                            <div class="col-sm-10">
+                                <div class="table-responsive">
+                                    <table class="table table-bordered table-sm table-vars relay-mapping-table">
+                                        <thead>
+                                            <tr>
+                                                <th width="8%" class="text-center">Channel</th>
+                                                <th width="30%">OPC UA Node ID</th>
+                                                <th width="18%">Data Type</th>
+                                                <th width="10%" class="text-center">Mapped</th>
+                                                <th width="34%">Description</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                        <?php for($i = 1; $i <= 4; $i++):
+                                            $node_id = isset($var_data[$i]['node_id']) ? $var_data[$i]['node_id'] : "ns=2;s=AnalogOutput$i";
+                                            $data_type = isset($var_data[$i]['data_type']) ? $var_data[$i]['data_type'] : 'Double';
+                                            $description = isset($var_data[$i]['description']) ? $var_data[$i]['description'] : "Analog Output $i";
+                                            $badge_class = ($data_type == 'Float') ? 'badge-float' : (in_array($data_type, ['Byte','UInt16','UInt32','UInt64']) ? 'badge-integer' : 'badge-double');
+
+                                            // Determine mapped status from analog_output table
+                                            $mapped = false;
+                                            if (isset($analog_outputs[$i]) && 
+                                                $analog_outputs[$i]['source'] == 1 && 
+                                                $analog_outputs[$i]['mapping_protocol'] == 4) {
+                                                $mapped = true;
+                                            }
+                                        ?>
+                                        <tr class="mapping-row">
+                                            <td class="text-center"><strong><?php echo $i; ?></strong></td>
+                                            <td>
+                                                <input type="text" class="form-control-sm-custom" name="node_id[<?php echo $i; ?>]" value="<?php echo htmlspecialchars($node_id); ?>" placeholder="ns=2;s=AnalogOutput<?php echo $i; ?>">
+                                                <small class="text-muted" style="font-size:10px;">e.g., ns=2;s=AnalogOutput<?php echo $i; ?></small>
+                                            </td>
+                                            <td>
+                                                <select class="select-sm-custom" name="data_type[<?php echo $i; ?>]" onchange="updateDataTypeInfo(this, <?php echo $i; ?>)">
+                                                    <optgroup label="Floating Point">
+                                                        <option value="Double" <?php echo ($data_type == 'Double') ? 'selected' : ''; ?>>Double (64‑bit float)</option>
+                                                        <option value="Float" <?php echo ($data_type == 'Float') ? 'selected' : ''; ?>>Float (32‑bit)</option>
+                                                    </optgroup>
+                                                    <optgroup label="Unsigned Integers">
+                                                        <option value="Byte" <?php echo ($data_type == 'Byte') ? 'selected' : ''; ?>>Byte (UInt8) - 8-bit unsigned (0-255)</option>
+                                                        <option value="UInt16" <?php echo ($data_type == 'UInt16') ? 'selected' : ''; ?>>UInt16 - 16-bit unsigned (0-65,535)</option>
+                                                        <option value="UInt32" <?php echo ($data_type == 'UInt32') ? 'selected' : ''; ?>>UInt32 - 32-bit unsigned (0-4.29B)</option>
+                                                        <option value="UInt64" <?php echo ($data_type == 'UInt64') ? 'selected' : ''; ?>>UInt64 - 64-bit unsigned (0-1.84E19)</option>
+                                                    </optgroup>
+                                                </select>
+                                                <span class="data-type-badge <?php echo $badge_class; ?>" id="badge_<?php echo $i; ?>"><?php echo $data_type; ?></span>
+                                            </td>
+                                            <td class="text-center align-middle">
+                                                <a href="analog-output-config.php?ch=<?php echo $i; ?>" 
+                                                   class="mapped-status <?php echo $mapped ? 'mapped-yes' : 'mapped-no'; ?>" 
+                                                   title="<?php echo $mapped ? 'Mapped to an OPC UA node' : 'Not mapped to OPC UA'; ?>">
+                                                    <span class="status-dot"></span>
+                                                    <?php echo $mapped ? 'Yes' : 'No'; ?>
+                                                </a>
+                                            </td>
+                                            <td>
+                                                <input type="text" class="form-control-sm-custom" name="description[<?php echo $i; ?>]" value="<?php echo htmlspecialchars($description); ?>" placeholder="Channel description">
+                                            </td>
+                                        </tr>
+                                        <?php endfor; ?>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <small class="text-muted"><i class="fas fa-info-circle"></i> The client reads the specified OPC UA nodes and writes the values to the 4 analog output channels. <strong>Mapped</strong> indicates whether the channel is currently configured to receive values via OPC UA (source=1, protocol=4).</small>
+                            </div>
+                        </div>
 
                         <!-- Native OPC UA Format Example -->
                         <hr>
-                        <div class="form-group row"><label class="col-sm-2 col-form-label"><strong>Native OPC UA Format</strong></label><div class="col-sm-10"><p class="text-muted">The client receives data in this format:</p><div class="code-block"><span class="comment">// OPC UA Node Structure</span><br>{<br>&nbsp;&nbsp;<span class="string">"NodeId"</span>: <span class="string">"ns=2;s=AnalogOutput1"</span>,<br>&nbsp;&nbsp;<span class="string">"Value"</span>: <span class="number">12.345</span><br>}</div><small class="text-muted">The <strong>Value</strong> is written to the corresponding analog output channel.</small></div></div>
+                        <div class="form-group row" ><label class="col-sm-2 col-form-label"><strong>Native OPC UA Format</strong></label><div class="col-sm-10" style="max-width: 600px;"><p class="text-muted">The client receives data in this format:</p><div class="code-block"><span class="comment">// OPC UA Node Structure</span><br>{<br>&nbsp;&nbsp;<span class="string">"NodeId"</span>: <span class="string">"ns=2;s=AnalogOutput1"</span>,<br>&nbsp;&nbsp;<span class="string">"Value"</span>: <span class="number">12.345</span><br>}</div><small class="text-muted">The <strong>Value</strong> is written to the corresponding analog output channel.</small></div></div>
                     </div>
 
                     <hr>
@@ -422,35 +544,258 @@ $auth_username = ($client_auth_type == 'UserName') ? 'selected="selected"' : '';
     </div>
 
     <script>
-        // JavaScript functions (same as before – keep them)
-        function toggleConfig() { /* ... */ }
-        function toggleAuthFields() { /* ... */ }
-        function togglePasswordVisibility() { /* ... */ }
-        function updateSecurityOptions() { /* ... */ }
-        function toggleCertRequirements() { /* ... */ }
-        function updateDataTypeInfo(select, channel) { /* ... */ }
-        function deleteCertificate(filename, rowId) { /* ... */ }
-        function updateTrustlistStatus(count) { /* ... */ }
-        function showToast(message, type) { /* ... */ }
+        const enableCheckbox = document.getElementById('enable_opcua_client');
+        const clientConfig = document.getElementById('client_config_section');
+        const authType = document.getElementById('client_auth_type');
+        const usernameFields = document.getElementById('username_fields');
+        const securityPolicy = document.getElementById('client_security');
+        const securityMode = document.getElementById('client_security_mode');
+        const certsAvailable = <?php echo $certs_available; ?>;
 
-        // Initialize
+        function toggleConfig() {
+            if (enableCheckbox && enableCheckbox.checked) {
+                // When enabled: enable all inputs
+                const inputs = document.querySelectorAll('#client_config_section input, #client_config_section select');
+                inputs.forEach(input => input.disabled = false);
+                
+                // Re-apply security-specific disabled states
+                updateSecurityOptions();
+                toggleAuthFields();
+            } else if (enableCheckbox) {
+                // When disabled: keep everything visible but disable inputs
+                const inputs = document.querySelectorAll('#client_config_section input, #client_config_section select');
+                inputs.forEach(input => input.disabled = true);
+            }
+        }
+
+        function toggleAuthFields() {
+            if (authType && authType.value === 'UserName') {
+                usernameFields.style.display = 'block';
+                if (enableCheckbox && enableCheckbox.checked) {
+                    const inputs = usernameFields.querySelectorAll('input');
+                    inputs.forEach(input => input.disabled = false);
+                }
+            } else if (usernameFields) {
+                usernameFields.style.display = 'none';
+                const inputs = usernameFields.querySelectorAll('input');
+                inputs.forEach(input => input.disabled = true);
+            }
+        }
+
+        function togglePasswordVisibility() {
+            const passwordInput = document.getElementById('client_password');
+            const icon = document.getElementById('passwordToggleIcon');
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                icon.className = 'fas fa-eye-slash';
+            } else {
+                passwordInput.type = 'password';
+                icon.className = 'fas fa-eye';
+            }
+        }
+
+        function updateSecurityOptions() {
+            if (!enableCheckbox || !enableCheckbox.checked) {
+                return;
+            }
+            const policy = securityPolicy.value;
+            const isNone = (policy === 'None');
+            const modeOptions = securityMode.querySelectorAll('option');
+            modeOptions.forEach(opt => {
+                if (opt.value === 'None') {
+                    opt.disabled = false;
+                } else {
+                    opt.disabled = (isNone || !certsAvailable);
+                }
+            });
+            if (isNone) {
+                securityMode.value = 'None';
+            } else if (securityMode.value === 'None' && certsAvailable) {
+                securityMode.value = 'SignAndEncrypt';
+            }
+            const warningBoxes = document.querySelectorAll('.security-warning-box, .security-danger-box');
+            warningBoxes.forEach(box => {
+                if (!isNone && certsAvailable) {
+                    box.style.display = 'none';
+                } else {
+                    box.style.display = 'block';
+                }
+            });
+        }
+
+        function toggleCertRequirements() {
+            const content = document.getElementById('certRequirementsContent');
+            const chevron = document.getElementById('certChevron');
+            if (content.style.display === 'none' || content.style.display === '') {
+                content.style.display = 'block';
+                chevron.className = 'fas fa-chevron-down';
+            } else {
+                content.style.display = 'none';
+                chevron.className = 'fas fa-chevron-right';
+            }
+        }
+
+        function updateDataTypeInfo(select, channel) {
+            const dataType = select.value;
+            const badge = document.getElementById('badge_' + channel);
+            if (badge) {
+                badge.textContent = dataType;
+                badge.className = 'data-type-badge';
+                if (dataType === 'Double' || dataType === 'Float') {
+                    badge.classList.add('badge-double');
+                } else {
+                    badge.classList.add('badge-integer');
+                }
+            }
+        }
+
+        function deleteCertificate(filename, rowId) {
+            if (!confirm(`Are you sure you want to delete the certificate file: "${filename}"?\n\nThis action cannot be undone!`)) {
+                return;
+            }
+            const row = document.getElementById(rowId);
+            if (!row) {
+                showToast('Error: Row not found', 'error');
+                return;
+            }
+            const button = row.querySelector('.btn-delete-cert');
+            if (button) {
+                button.disabled = true;
+                button.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>';
+            }
+            const formData = new FormData();
+            formData.append('delete_certificate', '1');
+            formData.append('filename', filename);
+            const url = window.location.pathname;
+            fetch(url, {
+                method: 'POST',
+                body: formData,
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            })
+            .then(response => {
+                const contentType = response.headers.get('content-type');
+                if (!contentType || !contentType.includes('application/json')) {
+                    throw new Error('Server returned non-JSON response');
+                }
+                return response.json();
+            })
+            .then(data => {
+                if (data.success) {
+                    row.classList.add('row-deleting');
+                    setTimeout(() => {
+                        row.remove();
+                        showToast(data.message, 'success');
+                        const remainingRows = document.querySelectorAll('#trustlistBody tr').length;
+                        updateTrustlistStatus(remainingRows);
+                    }, 400);
+                } else {
+                    if (button) {
+                        button.disabled = false;
+                        button.innerHTML = '<i class="fas fa-trash"></i> Delete';
+                    }
+                    showToast(data.message, 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Fetch error:', error);
+                if (button) {
+                    button.disabled = false;
+                    button.innerHTML = '<i class="fas fa-trash"></i> Delete';
+                }
+                showToast('Error: ' + error.message, 'error');
+            });
+        }
+
+        function updateTrustlistStatus(count) {
+            const statusBox = document.getElementById('trustlistStatusBox');
+            const tableContainer = document.getElementById('trustlistTableContainer');
+            if (statusBox) {
+                if (count === 0) {
+                    const parent = statusBox.parentElement;
+                    const newHtml = `
+                        <div class="security-warning-box" id="trustlistStatusBox">
+                            <i class="fas fa-exclamation-triangle"></i> 
+                            <strong>No Server Certificates in Trustlist</strong>
+                            <div class="mt-2">
+                                <a href="certificates.php" class="btn btn-warning btn-sm">
+                                    <i class="fas fa-upload"></i> <strong>Add server_cert.der</strong>
+                                </a>
+                            </div>
+                        </div>
+                    `;
+                    const tempDiv = document.createElement('div');
+                    tempDiv.innerHTML = newHtml;
+                    const newElement = tempDiv.firstElementChild;
+                    if (statusBox.parentNode) {
+                        statusBox.parentNode.replaceChild(newElement, statusBox);
+                    }
+                    if (tableContainer) {
+                        tableContainer.style.display = 'none';
+                    }
+                } else {
+                    // Update the count inside the box if needed
+                    const currentHtml = statusBox.innerHTML;
+                    const updatedHtml = currentHtml.replace(
+                        /<strong>Trustlist has \d+ certificate\(s\)<\/strong>/,
+                        `<strong>Trustlist has ${count} certificate(s)</strong>`
+                    );
+                    if (updatedHtml !== currentHtml) {
+                        statusBox.innerHTML = updatedHtml;
+                    }
+                }
+            }
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            if (!container) return;
+            const toast = document.createElement('div');
+            toast.className = `toast toast-${type}`;
+            const icon = type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle';
+            const color = type === 'success' ? '#28a745' : '#dc3545';
+            toast.innerHTML = `
+                <span class="toast-message">
+                    <i class="fas ${icon}" style="color: ${color}; margin-right: 10px;"></i>
+                    ${message}
+                </span>
+                <button class="toast-close" onclick="this.parentElement.remove()">&times;</button>
+            `;
+            container.appendChild(toast);
+            setTimeout(() => {
+                if (toast.parentElement) {
+                    toast.style.opacity = '0';
+                    toast.style.transition = 'opacity 0.3s ease';
+                    setTimeout(() => {
+                        if (toast.parentElement) {
+                            toast.remove();
+                        }
+                    }, 300);
+                }
+            }, 5000);
+        }
+
+        // Event listeners
         document.addEventListener('DOMContentLoaded', function() {
-            // set initial states
             toggleConfig();
             toggleAuthFields();
             updateSecurityOptions();
         });
 
-        // Event listeners
-        document.getElementById('enable_opcua_client').addEventListener('change', toggleConfig);
-        document.getElementById('client_auth_type').addEventListener('change', toggleAuthFields);
-        document.getElementById('client_security').addEventListener('change', updateSecurityOptions);
-        document.getElementById('client_security_mode').addEventListener('change', updateSecurityOptions);
+        if (enableCheckbox) enableCheckbox.addEventListener('change', toggleConfig);
+        if (authType) authType.addEventListener('change', toggleAuthFields);
+        if (securityPolicy) securityPolicy.addEventListener('change', updateSecurityOptions);
+        if (securityMode) securityMode.addEventListener('change', updateSecurityOptions);
 
         // Auto-hide messages
         setTimeout(function() {
-            document.querySelector('.success_message p').style.display = 'none';
-            document.querySelector('.error_message p').style.display = 'none';
+            const successMsg = document.querySelector('.success_message p');
+            const errorMsg = document.querySelector('.error_message p');
+            if (successMsg && successMsg.innerText.trim() !== '') {
+                successMsg.style.display = 'none';
+            }
+            if (errorMsg && errorMsg.innerText.trim() !== '') {
+                errorMsg.style.display = 'none';
+            }
         }, 5000);
     </script>
 

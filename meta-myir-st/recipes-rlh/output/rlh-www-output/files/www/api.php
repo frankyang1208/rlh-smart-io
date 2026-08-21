@@ -540,8 +540,28 @@ function handleStatus($method) {
     ]);
 }
 
+/**
+ * Helper function to check if a relay is API-controllable (control = 2)
+ */
+function isRelayApiControllable($relayIndex) {
+    global $con;
+    $stmt = $con->prepare("SELECT control FROM output WHERE id = ?");
+    $stmt->bind_param("i", $relayIndex);
+    $stmt->execute();
+    $result = $stmt->get_result();
+    if ($row = $result->fetch_assoc()) {
+        return (int)$row['control'] === 2;
+    }
+    return false;
+}
+
 function setRelayStatus($relayIndex, $status) {
     global $con;
+    
+    // --- FIX: Check control again as a safety layer ---
+    if (!isRelayApiControllable($relayIndex)) {
+        return ["error" => "Relay is not configured for REST API control."];
+    }
     
     $status = strtoupper($status);
     $statusValue = ($status === "ON") ? 1 : 0;

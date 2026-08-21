@@ -3,10 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DDS Publisher — Smart Input Series</title>
+    <title>DDS Publisher — Analog Input Series</title>
 
     <!-- Main Styles -->
     <link rel="stylesheet" href="assets/css/style.css">
+
+    <!-- Mermaid CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <script>
+        mermaid.initialize({ startOnLoad: true });
+    </script>
 
     <!-- Professional spacing -->
     <style>
@@ -355,14 +361,14 @@
         <section class="chapter" id="chapter-dds-publisher">
             <div class="chapter-header">
                 <span class="chapter-number-badge">Chapter 14</span>
-                <h2>DDS Publisher</h2>
+                <h2>DDS Publisher — Analog Input</h2>
             </div>
 
             <p>
                 The <strong>Data Distribution Service (DDS)</strong> Publisher service reads the device's
-                8 digital input states and publishes them to a DDS domain using the
+                4 analog input values (AI1..AI4) and publishes them to a DDS domain using the
                 <strong>Data-Centric Publish-Subscribe (DCPS)</strong> model. Subscribers on the network
-                can receive real-time status updates of the device's inputs. The publisher supports both
+                can receive real‑time updates of the analog measurements. The publisher supports both
                 <strong>RTPS_UDP</strong> and <strong>RTPS_SECURE</strong> transport protocols.
             </p>
 
@@ -373,28 +379,28 @@
                 <h2>DDS Overview</h2>
                 <p>
                     <strong>Data Distribution Service (DDS)</strong> is a middleware standard managed by the
-                    Object Management Group (OMG). It enables real-time, scalable, and interoperable data sharing
-                    between distributed systems using a <strong>Data-Centric Publish-Subscribe (DCPS)</strong> model.
+                    Object Management Group (OMG). It enables real‑time, scalable, and interoperable data sharing
+                    between distributed systems using a <strong>Data‑Centric Publish‑Subscribe (DCPS)</strong> model.
                 </p>
 
                 <div class="feature-grid">
                     <div class="feature-item">
-                        <h4>Data-Centric</h4>
+                        <h4>Data‑Centric</h4>
                         <p>Focuses on the data itself rather than message routing. Publishers and subscribers interact through shared data topics.</p>
                     </div>
                     <div class="feature-item">
-                        <h4>Publish-Subscribe</h4>
+                        <h4>Publish‑Subscribe</h4>
                         <p>Publishers send data to named topics. Subscribers receive data by subscribing to those topics. Decoupled and scalable.</p>
                     </div>
                     <div class="feature-item">
-                        <h4>Real-Time</h4>
-                        <p>Designed for deterministic, low-latency communication with configurable QoS (Quality of Service) parameters.</p>
+                        <h4>Real‑Time</h4>
+                        <p>Designed for deterministic, low‑latency communication with configurable QoS (Quality of Service) parameters.</p>
                     </div>
                 </div>
 
                 <div class="info-box">
                     <h4>DDS Implementation</h4>
-                    <p>This device uses <strong>OpenDDS DCPS (Data-Centric Publish-Subscribe)</strong> with the following features:</p>
+                    <p>This device uses <strong>OpenDDS DCPS (Data‑Centric Publish‑Subscribe)</strong> with the following features:</p>
                     <ul>
                         <li><strong>Transport:</strong> RTPS_UDP (standard) or RTPS_SECURE (encrypted)</li>
                         <li><strong>QoS:</strong> Uses DDS defaults (volatile durability, reliable communication)</li>
@@ -412,7 +418,7 @@
 
                 <p>
                     The device supports both <strong>MQTT</strong> and <strong>DDS</strong> for data distribution.
-                    While both are publish-subscribe protocols, they serve different use cases. Here's a comparison
+                    While both are publish‑subscribe protocols, they serve different use cases. Here's a comparison
                     to help you choose the right protocol for your application:
                 </p>
 
@@ -428,18 +434,18 @@
                         <tbody>
                             <tr>
                                 <td><strong>Architecture</strong></td>
-                                <td><strong>Broker-based</strong> — All messages go through a central broker (server).</td>
-                                <td><strong>Brokerless (Peer-to-Peer)</strong> — Direct communication between publishers and subscribers.</td>
+                                <td><strong>Broker‑based</strong> — All messages go through a central broker (server).</td>
+                                <td><strong>Brokerless (Peer‑to‑Peer)</strong> — Direct communication between publishers and subscribers.</td>
                             </tr>
                             <tr>
                                 <td><strong>Communication Model</strong></td>
-                                <td>Message-centric — Focuses on routing messages between clients.</td>
-                                <td><strong>Data-centric</strong> — Focuses on data itself; subscribers receive data by topic.</td>
+                                <td>Message‑centric — Focuses on routing messages between clients.</td>
+                                <td><strong>Data‑centric</strong> — Focuses on data itself; subscribers receive data by topic.</td>
                             </tr>
                             <tr>
                                 <td><strong>QoS (Quality of Service)</strong></td>
                                 <td>3 levels (QoS 0, 1, 2) — Best effort, at least once, exactly once.</td>
-                                <td><strong>23+ QoS policies</strong> — Fine-grained control over reliability, durability, deadlines, etc.</td>
+                                <td><strong>23+ QoS policies</strong> — Fine‑grained control over reliability, durability, deadlines, etc.</td>
                             </tr>
                             <tr>
                                 <td><strong>Scalability</strong></td>
@@ -447,9 +453,9 @@
                                 <td><strong>Highly scalable</strong> — No central broker; scales to thousands of nodes.</td>
                             </tr>
                             <tr>
-                                <td><strong>Real-Time</strong></td>
-                                <td>Not designed for deterministic real-time communication.</td>
-                                <td><strong>Designed for real-time</strong> — Deterministic, low-latency communication.</td>
+                                <td><strong>Real‑Time</strong></td>
+                                <td>Not designed for deterministic real‑time communication.</td>
+                                <td><strong>Designed for real‑time</strong> — Deterministic, low‑latency communication.</td>
                             </tr>
                             <tr>
                                 <td><strong>Discovery</strong></td>
@@ -459,7 +465,7 @@
                             <tr>
                                 <td><strong>Security</strong></td>
                                 <td>TLS/SSL, username/password authentication.</td>
-                                <td><strong>Built-in security</strong> — Authentication, encryption, access control (RTPS_SECURE).</td>
+                                <td><strong>Built‑in security</strong> — Authentication, encryption, access control (RTPS_SECURE).</td>
                             </tr>
                             <tr>
                                 <td><strong>Use Cases</strong></td>
@@ -499,11 +505,11 @@
                     <div class="feature-item" style="border-left: 4px solid #2a5a7a;">
                         <h4>When to Use DDS</h4>
                         <ul>
-                            <li>Real-time, deterministic communication</li>
+                            <li>Real‑time, deterministic communication</li>
                             <li>Industrial control and automation</li>
-                            <li>Large-scale distributed systems</li>
+                            <li>Large‑scale distributed systems</li>
                             <li>No central broker required</li>
-                            <li>Fine-grained QoS control</li>
+                            <li>Fine‑grained QoS control</li>
                         </ul>
                     </div>
                 </div>
@@ -512,7 +518,7 @@
                     <h4>Recommendation</h4>
                     <ul>
                         <li><strong>Choose MQTT</strong> for cloud integration, mobile apps, and simple IoT data publishing.</li>
-                        <li><strong>Choose DDS</strong> for industrial control systems, real-time applications, and scenarios requiring deterministic communication.</li>
+                        <li><strong>Choose DDS</strong> for industrial control systems, real‑time applications, and scenarios requiring deterministic communication.</li>
                         <li>Both protocols can be used simultaneously for different purposes in the same system.</li>
                     </ul>
                 </div>
@@ -524,14 +530,16 @@
             <div class="section-block">
                 <h2>DDS Publisher Overview</h2>
                 <p>
-                    The DDS Publisher service monitors the 8 digital input channels and publishes their status
-                    to a DDS domain. The service supports:
+                    The DDS Publisher service monitors the 4 analog input channels (AI1..AI4) and publishes their current
+                    values to a DDS domain. Only channels that are <strong>paired</strong> (enabled for publishing)
+                    appear in the output message. The service supports:
                 </p>
                 <ul>
                     <li><strong>RTPS_UDP Transport</strong> — Standard DDS communication</li>
                     <li><strong>RTPS_SECURE Transport</strong> — Encrypted DDS communication with X.509 certificates</li>
                     <li><strong>Configurable Domain ID</strong> — Isolate DDS traffic within a specific domain</li>
-                    <li><strong>JSON Message Format</strong> — Standard JSON payload with 'from', 'status', and 'mask' fields</li>
+                    <li><strong>JSON Message Format</strong> — Contains the publisher name and values for each paired analog input</li>
+                    <li><strong>Configurable Publish Rate</strong> — The rate (Hz) at which periodic updates are sent</li>
                 </ul>
 
                 <div class="info-box">
@@ -544,21 +552,44 @@
             </div>
 
             <!-- ============================================================
-            DDS COMMUNICATION ARCHITECTURE DIAGRAM
+            DDS COMMUNICATION ARCHITECTURE DIAGRAM (Mermaid)
             ============================================================ -->
             <div class="section-block">
-                <h2>DDS Communication Architecture</h2>
-                <p>
-                    The diagram below illustrates the DDS communication architecture between the
-                    RLH Smart INPUT device (Publisher) and the RLH Smart OUTPUT device (Subscriber).
-                </p>
-                <div class="diagram-container">
-                    <img src="/documentation/assets/images/dds.png"
-                         alt="DDS Communication Architecture"
-                         style="width: 100%; max-width: 900px; height: auto; display: block; margin: 0 auto;">
-                    <p class="diagram-caption">
-                        <strong>Figure:</strong> DDS Publish-Subscribe Communication Architecture
+                <!-- ============================================================
+                DDS COMMUNICATION ARCHITECTURE DIAGRAM
+                ============================================================ -->
+                <div class="section-block">
+                    <h2>DDS Communication Architecture</h2>
+                    <p>
+                        The diagram below illustrates the DDS communication architecture between the
+                        RLH Smart INPUT device (Publisher) and the RLH Smart OUTPUT device (Subscriber).
                     </p>
+                    <div>
+                        <img src="/documentation/assets/images/dds-arch.png"
+                             alt="DDS Communication Architecture"
+                             style="width: 100%; max-width: 900px; height: auto; display: block; margin: 0 auto;">
+                        <p class="diagram-caption">
+                            <strong>Figure:</strong> DDS Publish‑Subscribe Communication Architecture
+                        </p>
+                    </div>
+                </div>
+
+                <p>
+                    The DDS publisher sends analog values to a specific <strong>Topic</strong> within a
+                    <strong>Domain</strong>. Any number of subscribers (OUTPUT devices) that are configured
+                    with the same Domain ID and Topic will receive the data simultaneously. This enables
+                    a single analog input device to control or monitor multiple analog output devices
+                    across the network.
+                </p>
+
+                <div class="info-box">
+                    <h4>Key Points</h4>
+                    <ul>
+                        <li><strong>One publisher, many subscribers</strong> — All subscribers receive the same data.</li>
+                        <li><strong>Decoupled</strong> — Publishers and subscribers do not need to know each other's addresses.</li>
+                        <li><strong>Scalable</strong> — Adding more subscribers does not affect the publisher.</li>
+                        <li><strong>QoS</strong> — Each subscriber can independently request different Quality of Service levels.</li>
+                    </ul>
                 </div>
             </div>
 
@@ -609,21 +640,17 @@
                         <tr>
                             <td><strong>Topic</strong></td>
                             <td>DDS topic name for publishing.</td>
-                            <td><code>device/relay/1/state</code></td>
+                            <td><code>device/analog/1/state</code></td>
                         </tr>
-                    </tbody>
-                </table>
-
-                <h4>Participants</h4>
-                <table class="config-table">
-                    <thead>
-                        <tr><th style="width: 25%;">Field</th><th style="width: 45%;">Description</th><th style="width: 30%;">Example</th></tr>
-                    </thead>
-                    <tbody>
                         <tr>
                             <td><strong>Publisher Name</strong></td>
                             <td>Unique identifier for this DDS publisher.</td>
                             <td><code>Publisher1</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Publish Rate</strong></td>
+                            <td>Frequency (Hz) at which periodic updates are sent.</td>
+                            <td><code>2</code> (2 Hz)</td>
                         </tr>
                     </tbody>
                 </table>
@@ -650,6 +677,20 @@
                             Requires DDS security certificates to be uploaded via <strong>Certificate Management</strong>.</li>
                     </ul>
                 </div>
+
+                <!-- ============================================================
+                UPDATED: Analog Channel Pairing (non-technical)
+                ============================================================ -->
+                <div class="info-box">
+                    <h4>Analog Channel Pairing</h4>
+                    <p>
+                        The analog channels that appear in the published message are determined by the
+                        <strong>Enable publish</strong> checkbox in the Analog Input configuration.
+                        Only channels with this checkbox enabled will be included in the JSON output.
+                        This allows you to selectively publish specific analog inputs without changing
+                        the DDS topic or configuration.
+                    </p>
+                </div>
             </div>
 
             <hr class="section-divider">
@@ -662,7 +703,7 @@
 
                 <p>
                     When using <strong>RTPS_SECURE</strong>, the device requires DDS security certificates to establish
-                    encrypted communication. The DDS Subscriber uses OpenDDS Security artifacts including X.509 v3 certificates
+                    encrypted communication. The DDS Publisher uses OpenDDS Security artifacts including X.509 v3 certificates
                     in PEM format, private keys in PEM format, and PKCS#7 signed permission files with PEM encoding.
                 </p>
 
@@ -670,7 +711,7 @@
                     <h4>Important: Certificate Regeneration Required</h4>
                     <p><strong>When you change any DDS configuration settings, you MUST regenerate the certificates.</strong></p>
                     <ul>
-                        <li>Self-signed certificates are <strong>bound to the Domain ID, Publisher Name, and Topic</strong>.</li>
+                        <li>Self‑signed certificates are <strong>bound to the Domain ID, Publisher Name, and Topic</strong>.</li>
                         <li>Changing these parameters <strong>invalidates existing certificates</strong>.</li>
                         <li>After changing configuration, navigate to <strong>Certificate Management</strong> and regenerate DDS certificates.</li>
                         <li>Failure to regenerate certificates will result in <strong>RTPS_SECURE connection failures</strong>.</li>
@@ -713,7 +754,7 @@
                 <ol class="step-list">
                     <li>Navigate to <strong>Certificate Management</strong> in the left menu.</li>
                     <li>Select <strong>DDS Publisher</strong> in the Generate or Upload section.</li>
-                    <li><strong>Generate:</strong> Click <strong>Generate</strong> to create self-signed certificates.</li>
+                    <li><strong>Generate:</strong> Click <strong>Generate</strong> to create self‑signed certificates.</li>
                     <li><strong>Upload:</strong> Click <strong>Choose Files</strong> and select your certificate files.</li>
                     <li>Click <strong>Upload</strong> to save the certificate files.</li>
                     <li>The DDS Publisher will automatically use the uploaded certificates for RTPS_SECURE.</li>
@@ -732,7 +773,7 @@
                     <h4>Important</h4>
                     <ul>
                         <li><strong>Each participant (publisher and subscriber) requires its own unique set of certificates.</strong></li>
-                        <li>Default self-signed certificates are bound with domain ID, publisher name, and subscriber name for uniqueness.</li>
+                        <li>Default self‑signed certificates are bound with domain ID, publisher name, and subscriber name for uniqueness.</li>
                         <li>When RTPS_SECURE is selected, ensure all certificates are uploaded <strong>before</strong> enabling DDS.</li>
                     </ul>
                 </div>
@@ -760,9 +801,10 @@
 
                 <div class="code-block">
                     {<br>
-                    &nbsp;&nbsp;<span class="key">"from"</span>: <span class="string">"Publisher1"</span>,<br>
-                    &nbsp;&nbsp;<span class="key">"status"</span>: <span class="string">"10101010"</span>,<br>
-                    &nbsp;&nbsp;<span class="key">"mask"</span>: <span class="string">"11111111"</span><br>
+                    &nbsp;&nbsp;<span class="key">"source"</span>: <span class="string">"Publisher1"</span>,<br>
+                    &nbsp;&nbsp;<span class="key">"AI1"</span>: <span class="string">"12.345"</span>,<br>
+                    &nbsp;&nbsp;<span class="key">"AI2"</span>: <span class="string">"00.000"</span>,<br>
+                    &nbsp;&nbsp;<span class="key">"AI4"</span>: <span class="string">"67.890"</span><br>
                     }
                 </div>
 
@@ -792,50 +834,32 @@ module Messenger {
                     </thead>
                     <tbody>
                         <tr>
-                            <td><strong>from</strong></td>
+                            <td><strong>source</strong></td>
                             <td>Publisher name (Participant Name).</td>
                             <td><code>"Publisher1"</code></td>
                         </tr>
                         <tr>
-                            <td><strong>status</strong></td>
-                            <td>Bitmask of input states (1=ON, 0=OFF) for paired channels.</td>
-                            <td><code>"10101010"</code></td>
-                        </tr>
-                        <tr>
-                            <td><strong>mask</strong></td>
-                            <td>Bitmask indicating which inputs are active/paired.</td>
-                            <td><code>"11111111"</code></td>
+                            <td><strong>AI<i>n</i></strong></td>
+                            <td>Value of analog input <i>n</i> (1‑4) formatted as <code>DD.DDD</code> (two‑digit integer, three‑digit fractional). Only included if the channel is <strong>paired</strong>.</td>
+                            <td><code>"12.345"</code></td>
                         </tr>
                     </tbody>
                 </table>
+
                 <p>
-                    <strong>Status String Format:</strong> The 8‑character string uses one character per input, read from left to right:
+                    <strong>Formatting:</strong> Each analog value is formatted as a string with <em>two digits for the integer part</em> and <em>three digits for the fractional part</em>, e.g., <code>"04.500"</code> or <code>"12.345"</code>. This ensures consistent parsing by subscribers.
                 </p>
 
-                <table class="config-table" style="margin-bottom: 0.5rem;">
-                    <thead>
-                        <tr>
-                            <th style="width: 20%;">Position</th>
-                            <th style="width: 25%;">Input</th>
-                            <th style="width: 20%;">Example</th>
-                            <th style="width: 35%;">Meaning</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr><td>1 (first)</td><td>Input 1</td><td><code>1</code></td><td>ON</td></tr>
-                        <tr><td>2</td><td>Input 2</td><td><code>0</code></td><td>OFF</td></tr>
-                        <tr><td>3</td><td>Input 3</td><td><code>1</code></td><td>ON</td></tr>
-                        <tr><td>4</td><td>Input 4</td><td><code>0</code></td><td>OFF</td></tr>
-                        <tr><td>5</td><td>Input 5</td><td><code>1</code></td><td>ON</td></tr>
-                        <tr><td>6</td><td>Input 6</td><td><code>0</code></td><td>OFF</td></tr>
-                        <tr><td>7</td><td>Input 7</td><td><code>1</code></td><td>ON</td></tr>
-                        <tr><td>8 (last)</td><td>Input 8</td><td><code>0</code></td><td>OFF</td></tr>
-                    </tbody>
-                </table>
-
-                <p style="font-size: 0.9rem; color: #495057;">
-                    <strong>Example:</strong> <code>"10101010"</code> means Inputs 1, 3, 5, 7 are ON; Inputs 2, 4, 6, 8 are OFF.
-                </p>
+                <!-- Updated pairing explanation here as well (consistency) -->
+                <div class="info-box">
+                    <h4>Paired Channels</h4>
+                    <p>
+                        Only analog channels with the <strong>Enable publish</strong> checkbox enabled
+                        in the Analog Input configuration are included in the JSON message. This allows
+                        you to selectively publish specific channels without changing the DDS topic or
+                        restarting the service.
+                    </p>
+                </div>
             </div>
 
             <!-- ============================================================
@@ -845,7 +869,7 @@ module Messenger {
                 <h2>Publishing Behavior</h2>
 
                 <p>
-                    The DDS Publisher service publishes messages based on two triggers:
+                    The DDS Publisher service publishes messages based on three triggers:
                 </p>
 
                 <table class="config-table">
@@ -854,13 +878,18 @@ module Messenger {
                     </thead>
                     <tbody>
                         <tr>
-                            <td><strong>State Change</strong></td>
-                            <td>Immediate publish when any input state changes.</td>
+                            <td><strong>Value Change</strong></td>
+                            <td>Immediate publish when any analog value changes significantly (by any amount).</td>
                             <td>Instant</td>
                         </tr>
                         <tr>
+                            <td><strong>Periodic Rate</strong></td>
+                            <td>Regular updates at the configured publish rate (Hz).</td>
+                            <td>Configurable (default 2 Hz)</td>
+                        </tr>
+                        <tr>
                             <td><strong>Heartbeat</strong></td>
-                            <td>Periodic keep-alive message.</td>
+                            <td>Periodic keep‑alive message when no other triggers occur.</td>
                             <td>10 seconds</td>
                         </tr>
                     </tbody>
@@ -868,7 +897,8 @@ module Messenger {
 
                 <div class="info-box">
                     <h4>Priority</h4>
-                    <p>State changes are published <strong>immediately</strong> with the highest priority.
+                    <p>Value changes are published <strong>immediately</strong> with the highest priority.
+                    If the value is unchanged, periodic updates are sent at the configured rate.
                     Heartbeats are sent every 10 seconds to keep the connection alive and inform subscribers
                     that the publisher is active.</p>
                 </div>
@@ -880,11 +910,12 @@ module Messenger {
             STEP-BY-STEP GUIDE
             ============================================================ -->
             <div class="section-block">
-                <h2>Step-by-Step Configuration</h2>
+                <h2>Step‑by‑Step Configuration</h2>
 
                 <h4>Initial Setup</h4>
                 <ol class="step-list">
-                    <li>Configure <strong>DDS settings</strong> (Domain ID, Topic, Publisher Name).</li>
+                    <li>Configure <strong>DDS settings</strong> (Domain ID, Topic, Publisher Name, Publish Rate).</li>
+                    <li>Ensure that the desired analog channels have the <strong>Enable publish</strong> checkbox checked in the Analog Input configuration (this can be done via the web interface).</li>
                     <li><strong>Generate DDS certificates</strong> via Certificate Management (if using RTPS_SECURE).</li>
                     <li>Enable DDS and select transport (RTPS_UDP or RTPS_SECURE).</li>
                     <li>Save configuration and start the DDS publisher.</li>
@@ -902,9 +933,9 @@ module Messenger {
                     </ul>
                 </div>
 
-                <h5>Workflow for Self-Signed Certificate Generation</h5>
+                <h5>Workflow for Self‑Signed Certificate Generation</h5>
                 <p>
-                    The following workflow applies when using <strong>self-signed certificates</strong> generated
+                    The following workflow applies when using <strong>self‑signed certificates</strong> generated
                     by the device itself. If you are using your own certificates (uploaded via Certificate Management),
                     you do not need to follow this workflow — simply upload your certificates after making configuration
                     changes.
@@ -914,7 +945,7 @@ module Messenger {
                     <li>Click <strong>Save</strong> to apply the configuration.</li>
                     <li>Navigate to <strong>Certificate Management</strong>.</li>
                     <li>Select <strong>DDS Publisher</strong> in the Generate section.</li>
-                    <li>Click <strong>Generate</strong> to regenerate self-signed certificates with new parameters.</li>
+                    <li>Click <strong>Generate</strong> to regenerate self‑signed certificates with new parameters.</li>
                     <li>The DDS service will automatically use the new certificates.</li>
                 </ol>
             </div>
@@ -931,16 +962,16 @@ module Messenger {
                     </p>
 
                     <ol class="step-list" style="margin-bottom: 0;">
-                        <li><strong>Update DDS configuration</strong> — Change Domain ID, Topic, or Publisher Name.</li>
+                        <li><strong>Update DDS configuration</strong> — Change Domain ID, Topic, Publisher Name, or Publish Rate.</li>
                         <li><strong>Save configuration</strong> — Click the <strong>Save</strong> button on the DDS page.</li>
                         <li><strong>Navigate to Certificate Management</strong> — Go to the Certificate Management page.</li>
-                        <li><strong>Regenerate certificates</strong> — Select <strong>DDS Publisher</strong> and click <strong>Generate</strong>.</li>
+                        <li><strong>Regenerate certificates</strong> — Select <strong>DDS Publisher</strong> and click <strong>Generate</strong> (if using self‑signed).</li>
                         <li><strong>Verify certificates</strong> — Confirm the certificates are present and valid.</li>
                         <li><strong>Restart DDS service</strong> — Restart the publisher service if needed.</li>
                     </ol>
 
                     <p style="font-size: 0.85rem; color: #6c757d; margin-top: 8px;">
-                        <strong>Note:</strong> The certificate regeneration step applies only to self-signed certificates
+                        <strong>Note:</strong> The certificate regeneration step applies only to self‑signed certificates
                         generated by the device. If you use custom certificates, upload them directly after making
                         configuration changes.
                     </p>
@@ -978,7 +1009,7 @@ module Messenger {
                     <strong>Subscribe to the publisher's topic:</strong>
                 </p>
                 <div class="code-block">
-                    pubsub -d 42 -T "device/relay/1/state" -S
+                    pubsub -d 42 -T "device/analog/1/state" -S
                 </div>
 
                 <p>
@@ -986,25 +1017,26 @@ module Messenger {
                 </p>
                 <ul>
                     <li><strong>-d 42</strong> — The DDS Domain ID. Must match the domain configured on the device.</li>
-                    <li><strong>-T "device/relay/1/state"</strong> — The topic name. Must match the topic configured on the device.</li>
+                    <li><strong>-T "device/analog/1/state"</strong> — The topic name. Must match the topic configured on the device.</li>
                     <li><strong>-S</strong> — Subscribe mode (listen for messages).</li>
                 </ul>
 
                 <p>
-                    With the subscriber running, trigger a state change on one of the input channels.
+                    With the subscriber running, trigger a value change on one of the paired analog inputs.
                     You should see a JSON message appear in the terminal:
                 </p>
                 <div class="code-block" style="color: #e0e0e0;">
-                    { "from": "Publisher1", "status": "10101010", "mask": "11111111" }
+                    { "source": "Publisher1", "AI1": "12.345", "AI2": "00.000", "AI4": "67.890" }
                 </div>
 
                 <p>
                     <strong>Expected results:</strong>
                 </p>
                 <ul>
-                    <li>The subscriber should receive a message for every state change.</li>
-                    <li>Heartbeat messages should appear every 10 seconds.</li>
-                    <li>The JSON format should be valid and contain the three required fields.</li>
+                    <li>The subscriber should receive a message for every value change.</li>
+                    <li>Periodic updates should appear at the configured publish rate.</li>
+                    <li>Heartbeat messages should appear every 10 seconds if no other activity.</li>
+                    <li>The JSON format should be valid and contain the <code>source</code> field and one field per paired channel.</li>
                     <li>The subscriber will appear on the <strong>Protocol Status</strong> page under DDS Subscribers (if using an RLH device).</li>
                 </ul>
 
@@ -1020,7 +1052,7 @@ module Messenger {
                     <li><strong>Configuration:</strong>
                         <ul>
                             <li>Set the domain ID to match the device's configuration.</li>
-                            <li>Create a subscriber for the topic (e.g., <code>device/relay/1/state</code>).</li>
+                            <li>Create a subscriber for the topic (e.g., <code>device/analog/1/state</code>).</li>
                             <li>Set the data type to <code>String</code> to receive the JSON payload.</li>
                             <li>Start the subscriber and observe incoming messages.</li>
                         </ul>
@@ -1048,9 +1080,10 @@ module Messenger {
                     <p>After starting the publisher, confirm the following:</p>
                     <ul>
                         <li><span style="color: #28a745;">✓</span> The DDS Publisher service is <strong>active (running)</strong>.</li>
-                        <li><span style="color: #28a745;">✓</span> Messages appear in the subscriber (state changes and heartbeats).</li>
-                        <li><span style="color: #28a745;">✓</span> The JSON format is valid with <code>from</code>, <code>status</code>, and <code>mask</code> fields.</li>
-                        <li><span style="color: #28a745;">✓</span> The <code>from</code> field matches the configured Publisher Name.</li>
+                        <li><span style="color: #28a745;">✓</span> Messages appear in the subscriber (value changes, periodic, and heartbeats).</li>
+                        <li><span style="color: #28a745;">✓</span> The JSON format is valid with <code>source</code> and <code>AI<i>n</i></code> fields.</li>
+                        <li><span style="color: #28a745;">✓</span> The <code>source</code> field matches the configured Publisher Name.</li>
+                        <li><span style="color: #28a745;">✓</span> Only paired channels are included in the message.</li>
                     </ul>
                 </div>
 
@@ -1115,16 +1148,6 @@ module Messenger {
                     ● rlh-dds-publisher.service - RLH DDS Publisher Service<br>
                        Loaded: loaded (/etc/systemd/system/rlh-dds-publisher.service; enabled; vendor preset: enabled)<br>
                        Active: <span style="color: #dc3545;">inactive (dead)</span> since Mon 2026-07-20 12:30:45 UTC; 5s ago
-                </div>
-
-                <div class="warn-box">
-                    <h4>Command Not Found?</h4>
-                    <p>
-                        If you see <code>command not found</code>, you may need to use the full path:
-                    </p>
-                    <div class="code-block" style="margin: 0;">
-                        /usr/bin/systemctl status rlh-dds-publisher
-                    </div>
                 </div>
 
                 <p>
@@ -1203,8 +1226,8 @@ module Messenger {
                         </tr>
                         <tr>
                             <td>RTPS_SECURE connection fails</td>
-                            <td>Configuration changed without regenerating self-signed certificates</td>
-                            <td><strong>Regenerate DDS self-signed certificates</strong> after configuration changes.</td>
+                            <td>Configuration changed without regenerating self‑signed certificates</td>
+                            <td><strong>Regenerate DDS self‑signed certificates</strong> after configuration changes.</td>
                         </tr>
                         <tr>
                             <td>Certificate generation fails</td>
@@ -1220,6 +1243,11 @@ module Messenger {
                             <td>pubsub command not found</td>
                             <td>Cyclone DDS not installed</td>
                             <td>Install Cyclone DDS: <code>pip install cyclonedds</code></td>
+                        </tr>
+                        <tr>
+                            <td>Missing analog channels in message</td>
+                            <td>Channels not enabled for publish</td>
+                            <td>Check the <strong>Enable publish</strong> checkbox for the desired channels in the Analog Input configuration.</td>
                         </tr>
                     </tbody>
                 </table>
@@ -1249,7 +1277,7 @@ module Messenger {
                     <li><strong>Test with a DDS subscriber:</strong>
                         <ul>
                             <li>Use <code>pubsub</code> or Shapes Demo to subscribe to the topic.</li>
-                            <li>Trigger a state change on the inputs.</li>
+                            <li>Trigger a value change on a paired analog input.</li>
                             <li>Verify messages are received.</li>
                         </ul>
                     </li>
@@ -1275,6 +1303,7 @@ module Messenger {
                             <tr><td><strong>Domain ID</strong></td><td>DDS domain (default: 42)</td></tr>
                             <tr><td><strong>Topic</strong></td><td>DDS topic name</td></tr>
                             <tr><td><strong>Publisher Name</strong></td><td>Participant identifier</td></tr>
+                            <tr><td><strong>Publish Rate</strong></td><td>Periodic update frequency (Hz)</td></tr>
                         </tbody>
                     </table>
 
@@ -1299,9 +1328,10 @@ module Messenger {
                     <h4 style="font-size: 1rem; color: #1a2a3a; margin-top: 16px; margin-bottom: 8px;">Message Format</h4>
                     <div class="code-block" style="margin: 0;">
                         {<br>
-                        &nbsp;&nbsp;<span class="key">"from"</span>: <span class="string">"Publisher1"</span>,<br>
-                        &nbsp;&nbsp;<span class="key">"status"</span>: <span class="string">"10101010"</span>,<br>
-                        &nbsp;&nbsp;<span class="key">"mask"</span>: <span class="string">"11111111"</span><br>
+                        &nbsp;&nbsp;<span class="key">"source"</span>: <span class="string">"Publisher1"</span>,<br>
+                        &nbsp;&nbsp;<span class="key">"AI1"</span>: <span class="string">"12.345"</span>,<br>
+                        &nbsp;&nbsp;<span class="key">"AI2"</span>: <span class="string">"00.000"</span>,<br>
+                        &nbsp;&nbsp;<span class="key">"AI4"</span>: <span class="string">"67.890"</span><br>
                         }
                     </div>
 
@@ -1310,7 +1340,7 @@ module Messenger {
                         <span class="comment"># Install Cyclone DDS</span><br>
                         pip install cyclonedds<br><br>
                         <span class="comment"># Subscribe to the publisher</span><br>
-                        pubsub -d 42 -T "device/relay/1/state" -S
+                        pubsub -d 42 -T "device/analog/1/state" -S
                     </div>
 
                     <h4 style="font-size: 1rem; color: #1a2a3a; margin-top: 16px; margin-bottom: 8px;">Service Status Commands</h4>
@@ -1327,12 +1357,12 @@ module Messenger {
                     <ol style="font-size: 0.85rem; color: #2c3a4a; margin: 0; padding-left: 20px;">
                         <li><strong>Update DDS config</strong> → Domain ID, Topic, Publisher Name</li>
                         <li><strong>Save configuration</strong> → Click Save button</li>
-                        <li><strong>Regenerate self-signed certificates</strong> → Certificate Management → DDS Publisher → Generate</li>
+                        <li><strong>Regenerate self‑signed certificates</strong> → Certificate Management → DDS Publisher → Generate</li>
                         <li><strong>Verify</strong> → Check certificate status</li>
                         <li><strong>Test</strong> → Verify DDS communication</li>
                     </ol>
                     <p style="font-size: 0.85rem; color: #6c757d; margin-top: 8px;">
-                        <strong>Note:</strong> The certificate regeneration step applies only to self-signed certificates
+                        <strong>Note:</strong> The certificate regeneration step applies only to self‑signed certificates
                         generated by the device. If you use custom certificates, upload them directly after making
                         configuration changes.
                     </p>
@@ -1349,11 +1379,11 @@ module Messenger {
                         <tbody>
                             <tr>
                                 <td><strong>Architecture</strong></td>
-                                <td>Broker-based</td>
+                                <td>Broker‑based</td>
                                 <td><strong>Brokerless</strong></td>
                             </tr>
                             <tr>
-                                <td><strong>Real-Time</strong></td>
+                                <td><strong>Real‑Time</strong></td>
                                 <td>Limited</td>
                                 <td><strong>Yes</strong></td>
                             </tr>

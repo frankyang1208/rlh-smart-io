@@ -6054,6 +6054,7 @@ void thread_mysql_monitor(void) {
     int        port1_cur_state = 1;
     
     exe_shell_cmd("rm -rf /usr/local/update/*");
+    exe_shell_cmd("usermod -aG systemd-journal www-data");
     exe_shell_cmd("rm -rf /var/www/upload/*");
 
     config_network_eth0(0);

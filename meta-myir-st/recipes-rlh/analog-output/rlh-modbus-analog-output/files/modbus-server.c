@@ -31,7 +31,8 @@
 #define dbg_printf(fmt, args...)
 #define dbg_perror(msg)
 #endif
- 
+
+#define METHOD_MODBUS       4   // Source value for DNP control in analog_output table
 #define MAX_ANALOG_CHANNELS 4
 
   
@@ -42,6 +43,7 @@ typedef struct
     int display_format;
     int holding_reg_address;
     int input_reg_address;
+    int method[MAX_ANALOG_CHANNELS];
 } t_modbus;
 
 
@@ -54,6 +56,10 @@ uint16_t ut_input_registers_tab[2 * MAX_ANALOG_CHANNELS];
 
 void check_modbus_parameters(void);
 void modbus_server(void);
+
+void check_analog_output_source(void);
+void check_analog_output_source_thread();
+bool get_actual_value_of_analog_outputs(float analog_values[MAX_ANALOG_CHANNELS]);
 
 bool get_actual_value_of_analog_outputs(float analog_values[MAX_ANALOG_CHANNELS]) {
     MYSQL mysql;
@@ -148,6 +154,74 @@ void check_modbus_parameters(void)
     }
 
     mysql_free_result(res);
+    
+    if (mysql_query(&mysql, "SELECT source FROM analog_output LIMIT 4;") != 0) {
+        fprintf(stderr, "MySQL query failed: %s\n", mysql_error(&mysql));
+        mysql_close(&mysql);
+        return;
+    }
+    
+    res = mysql_store_result(&mysql);
+    if (res) {
+        MYSQL_ROW row;
+        int id = 1;
+        while ((row = mysql_fetch_row(res))) {
+            int src = atoi(row[0]);      // source value
+            if (id >= 1 && id <= MAX_ANALOG_CHANNELS) {
+                modbus.method[id - 1] = src;
+            }
+            id++;
+        }
+        mysql_free_result(res);
+    }
+    
+    char sql[256];
+    for (int i = 0; i< MAX_ANALOG_CHANNELS; i++) {
+        if  (modbus.method[i] == METHOD_MODBUS) {
+            // Update the analog_output table
+            snprintf(sql, sizeof(sql), "UPDATE analog_output SET set_value=%.3f WHERE id=%d", 0, i+1);
+            mysql_query(&mysql, sql);       
+        }
+    }
+    
+    mysql_close(&mysql);
+}
+
+
+void check_analog_output_source(void)
+{
+    MYSQL mysql;
+    MYSQL_RES *res = NULL;
+    MYSQL_ROW row;
+
+    mysql_init(&mysql);  // Initialize MySQL handler
+
+    if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0)) {
+        fprintf(stderr, "MySQL connection failed: %s\n", mysql_error(&mysql));
+        mysql_close(&mysql);
+        return;
+    }
+
+    if (mysql_query(&mysql, "SELECT source FROM analog_output LIMIT 4;") != 0) {
+        fprintf(stderr, "MySQL query failed: %s\n", mysql_error(&mysql));
+        mysql_close(&mysql);
+        return;
+    }
+    
+    res = mysql_store_result(&mysql);
+    if (res) {
+        MYSQL_ROW row;
+        int id = 1;
+        while ((row = mysql_fetch_row(res))) {
+            int src = atoi(row[0]);      // source value
+            if (id >= 1 && id <= MAX_ANALOG_CHANNELS) {
+                modbus.method[id - 1] = src;
+            }
+            id++;
+        }
+        mysql_free_result(res);
+    }
+    
     mysql_close(&mysql);
 }
 
@@ -172,6 +246,8 @@ void update_holding_register_analog_output() {
     int force_write_all = (difftime(now, last_forced_write_time) >= 10) ? 1 : 0;
 
     for (int i = 0; i < MAX_ANALOG_CHANNELS; i++) {
+        if (modbus.method[i] != METHOD_MODBUS) 
+            continue;
         int index = 2 * i;
         // Check if value changed OR it's time for a forced write
         int value_changed = (ut_holding_registers_tab[index] != ut_holding_registers_tab_pre[index] ||
@@ -256,8 +332,6 @@ void modbus_server(void)
     
     unsigned char  tmpstatus;
     unsigned char  value;
-    
-    //check_modbus_parameters();
     
     switch (modbusstate)
     {
@@ -526,11 +600,24 @@ void modbus_server_thread()
     }
 }
 
+
+void check_analog_output_source_thread()
+{
+    while (running)
+    {
+        check_analog_output_source();
+        std::this_thread::sleep_for(std::chrono::milliseconds(20));
+    }
+}
+
 int main(void)
 {
     check_modbus_parameters();
+    
     std::thread t1(modbus_server_thread);
+    std::thread t2(check_analog_output_source_thread);
     t1.join();
+    t2.join();
 
     return 0;   
 }

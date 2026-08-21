@@ -70,6 +70,16 @@ $aws_client_cert = $row1['aws_client_cert'] ?? '';
 $aws_private_key = $row1['aws_private_key'] ?? '';
 $aws_ca_cert     = $row1['aws_ca_cert'] ?? '';
 
+// ----- NEW: Azure settings -----
+$azure_iot_hostname        = $row1['azure_iot_hostname'] ?? '';
+$azure_device_id           = $row1['azure_device_id'] ?? '';
+$azure_sas_token           = $row1['azure_sas_token'] ?? '';
+$azure_eventgrid_namespace = $row1['azure_eventgrid_namespace'] ?? '';
+$azure_eventgrid_client_id = $row1['azure_eventgrid_client_id'] ?? '';
+$azure_eventgrid_client_cert = $row1['azure_eventgrid_client_cert'] ?? '';
+$azure_eventgrid_private_key = $row1['azure_eventgrid_private_key'] ?? '';
+$azure_eventgrid_ca_cert     = $row1['azure_eventgrid_ca_cert'] ?? '';
+
 $checked1 = ($enable == 1) ? 'checked="checked"' : '';
 $checked2 = ($login == 1) ? 'checked="checked"' : '';
 $checked3 = ($tls == 1) ? 'checked="checked"' : '';
@@ -102,6 +112,16 @@ $aws_ca_cert_path     = $aws_dir . 'root-CA.crt';
 $client_cert_exists = file_exists($aws_client_cert_path);
 $private_key_exists = file_exists($aws_private_key_path);
 $ca_cert_exists     = file_exists($aws_ca_cert_path);
+
+// Azure Event Grid certificate checks (same paths used in backend)
+$azure_eg_dir = '/etc/ssl/mqtt/certs/azure/';
+$azure_eg_client_cert_path = $azure_eg_dir . 'client.crt';
+$azure_eg_private_key_path = $azure_eg_dir . 'client.key';
+$azure_eg_ca_cert_path     = $azure_eg_dir . 'root-CA.crt';
+
+$azure_eg_client_cert_exists = file_exists($azure_eg_client_cert_path);
+$azure_eg_private_key_exists = file_exists($azure_eg_private_key_path);
+$azure_eg_ca_cert_exists     = file_exists($azure_eg_ca_cert_path);
 
 // Determine if TLS should be checked for AWS (preserve value)
 $aws_tls_checked = ($tls == 1) ? 'checked="checked"' : '';
@@ -167,6 +187,8 @@ require '_assets/includes/head-include.php';
                                 <select class="form-control default_select"  id="broker_type" name="broker_type">
                                     <option value="general" <?php echo ($broker_type == 'general') ? 'selected' : ''; ?>>General MQTT Broker</option>
                                     <option value="aws" <?php echo ($broker_type == 'aws') ? 'selected' : ''; ?>>AWS IoT Core</option>
+                                    <option value="azure_iot" <?php echo ($broker_type == 'azure_iot') ? 'selected' : ''; ?>>Azure IoT Hub</option>
+                                    <option value="azure_eventgrid" <?php echo ($broker_type == 'azure_eventgrid') ? 'selected' : ''; ?>>Azure Event Grid MQTT</option>
                                 </select>
                             </div>
                         </div>
@@ -223,11 +245,12 @@ require '_assets/includes/head-include.php';
                             </div>
                             <hr>
                             
+                            <!-- TLS checkbox for General (no name, only for UI) -->
                             <div class="form-group row mb-0">
                                 <div class="col-sm-2"></div>
                                 <div class="col-sm-10">
                                     <div class="form-check">
-                                        <input class="form-check-input" type="checkbox" id="mqtt_tls_enable" name="mqtt_tls_enable" <?php echo $checked3; ?>>
+                                        <input class="form-check-input" type="checkbox" id="mqtt_tls_enable_general" <?php echo $checked3; ?>>
                                         <label class="form-check-label">Enable MQTT TLS</label>
                                     </div>
                                 </div>
@@ -393,12 +416,12 @@ require '_assets/includes/head-include.php';
                                 </div>
                             </div>
                             
-                            <!-- TLS (always required for AWS) -->
+                            <!-- TLS checkbox for AWS (no name, only UI) -->
                             <div class="form-group row mb-0">
                                 <div class="col-sm-2"></div>
                                 <div class="col-sm-10">
                                     <div class="form-check">
-                                        <input class="form-check-input" type="checkbox" id="mqtt_tls_enable_aws" name="mqtt_tls_enable" <?php echo $aws_tls_checked; ?>>
+                                        <input class="form-check-input" type="checkbox" id="mqtt_tls_enable_aws" <?php echo $aws_tls_checked; ?>>
                                         <label class="form-check-label">Enable TLS (required for AWS IoT Core)</label>
                                     </div>
                                     <small class="form-text text-muted">AWS IoT Core requires TLS. Keep this checked.</small>
@@ -406,6 +429,140 @@ require '_assets/includes/head-include.php';
                             </div>
                             <hr>
                         </div> <!-- end aws-settings -->
+
+                        <!-- ===== AZURE IOT HUB SETTINGS ===== -->
+                        <div id="azure-iot-settings" style="display:none;">
+                            <div class="alert alert-info" style="border-left:4px solid #0078d4;">
+                                <i class="fab fa-microsoft"></i> <strong>Azure IoT Hub</strong><br>
+                                Use <a href="https://learn.microsoft.com/en-us/azure/iot-hub/iot-hub-mqtt-support" target="_blank">MQTT support in IoT Hub</a>.
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-sm-2 col-form-label">IoT Hub Hostname:</label>
+                                <div class="col-sm-10">
+                                    <input type="text" class="form-control" id="azure_iot_hostname" name="azure_iot_hostname"
+                                           value="<?php echo htmlspecialchars($azure_iot_hostname); ?>" placeholder="your-hub.azure-devices.net">
+                                    <small class="form-text text-muted">Found in the Azure portal → IoT Hub → Overview.</small>
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-sm-2 col-form-label">Device ID:</label>
+                                <div class="col-sm-10">
+                                    <input type="text" class="form-control" id="azure_device_id" name="azure_device_id"
+                                           value="<?php echo htmlspecialchars($azure_device_id); ?>" placeholder="my-device">
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-sm-2 col-form-label">SAS Token:</label>
+                                <div class="col-sm-10">
+                                    <input type="text" class="form-control" id="azure_sas_token" name="azure_sas_token"
+                                           value="<?php echo htmlspecialchars($azure_sas_token); ?>" placeholder="SharedAccessSignature sr=...">
+                                    <small class="form-text text-muted">
+                                        Generate with 
+                                        <code>az iot hub generate-sas-token --device-id &lt;device&gt; --hub-name &lt;hub&gt;</code>
+                                        or from the Azure portal.
+                                    </small>
+                                </div>
+                            </div>
+                            <!-- TLS always enabled (no checkbox, handled by JS) -->
+                            <!-- CA certificate upload (same as general) -->
+                            <div class="form-group row">
+                                <label class="col-sm-2 col-form-label">CA Certificate:</label>
+                                <div class="col-sm-10">
+                                    <?php if ($ca_crt_exists): ?>
+                                        <span style="color: green;">✔ Available</span>
+                                        <button type="button" class="btn btn-sm btn-outline-secondary ml-2" onclick="toggleUpload('azure_iot_ca_upload')">Replace</button>
+                                        <div id="azure_iot_ca_upload" style="display:none; margin-top:5px;">
+                                            <input type="file" class="form-control-file" name="general_ca_cert_file" accept=".crt,.pem">
+                                        </div>
+                                    <?php else: ?>
+                                        <span style="color: red;">✘ Not available</span>
+                                        <input type="file" class="form-control-file" name="general_ca_cert_file" accept=".crt,.pem">
+                                    <?php endif; ?>
+                                    <small class="form-text text-muted">Upload the Baltimore CyberTrust Root or DigiCert Global Root (PEM).</small>
+                                </div>
+                            </div>
+                            <hr>
+                        </div>
+
+                        <!-- ===== AZURE EVENT GRID MQTT SETTINGS ===== -->
+                        <div id="azure-eventgrid-settings" style="display:none;">
+                            <div class="alert alert-info" style="border-left:4px solid #0078d4;">
+                                <i class="fab fa-microsoft"></i> <strong>Azure Event Grid MQTT</strong><br>
+                                Uses <strong>X.509 client certificates</strong> (mTLS). Follow the 
+                                <a href="https://learn.microsoft.com/en-us/azure/event-grid/mqtt-publish-and-subscribe-portal" target="_blank">official guide</a>.
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-sm-2 col-form-label">Namespace Hostname:</label>
+                                <div class="col-sm-10">
+                                    <input type="text" class="form-control" id="azure_eventgrid_namespace" name="azure_eventgrid_namespace"
+                                           value="<?php echo htmlspecialchars($azure_eventgrid_namespace); ?>" placeholder="your-namespace.region-1.ts.eventgrid.azure.net">
+                                </div>
+                            </div>
+                            <div class="form-group row">
+                                <label class="col-sm-2 col-form-label">Client ID:</label>
+                                <div class="col-sm-10">
+                                    <input type="text" class="form-control" id="azure_eventgrid_client_id" name="azure_eventgrid_client_id"
+                                           value="<?php echo htmlspecialchars($azure_eventgrid_client_id); ?>" placeholder="my-mqtt-client">
+                                    <small class="form-text text-muted">Must match the client ID registered in Event Grid.</small>
+                                </div>
+                            </div>
+                            <!-- Client Certificate -->
+                            <div class="form-group row">
+                                <label class="col-sm-2 col-form-label">Client Certificate:</label>
+                                <div class="col-sm-10">
+                                    <?php if ($azure_eg_client_cert_exists): ?>
+                                        <span style="color: green;">✔ Available</span>
+                                        <button type="button" class="btn btn-sm btn-outline-secondary ml-2" onclick="toggleUpload('azure_eg_client_upload')">Replace</button>
+                                        <div id="azure_eg_client_upload" style="display:none; margin-top:5px;">
+                                            <input type="file" class="form-control-file" name="azure_eventgrid_client_cert_file" accept=".crt,.pem">
+                                        </div>
+                                    <?php else: ?>
+                                        <span style="color: red;">✘ Not available</span>
+                                        <input type="file" class="form-control-file" name="azure_eventgrid_client_cert_file" accept=".crt,.pem">
+                                    <?php endif; ?>
+                                    <input type="hidden" name="azure_eventgrid_client_cert" value="<?php echo $azure_eg_client_cert_path; ?>">
+                                </div>
+                            </div>
+                            <!-- Private Key -->
+                            <div class="form-group row">
+                                <label class="col-sm-2 col-form-label">Private Key:</label>
+                                <div class="col-sm-10">
+                                    <?php if ($azure_eg_private_key_exists): ?>
+                                        <span style="color: green;">✔ Available</span>
+                                        <button type="button" class="btn btn-sm btn-outline-secondary ml-2" onclick="toggleUpload('azure_eg_key_upload')">Replace</button>
+                                        <div id="azure_eg_key_upload" style="display:none; margin-top:5px;">
+                                            <input type="file" class="form-control-file" name="azure_eventgrid_private_key_file" accept=".key,.pem">
+                                        </div>
+                                    <?php else: ?>
+                                        <span style="color: red;">✘ Not available</span>
+                                        <input type="file" class="form-control-file" name="azure_eventgrid_private_key_file" accept=".key,.pem">
+                                    <?php endif; ?>
+                                    <input type="hidden" name="azure_eventgrid_private_key" value="<?php echo $azure_eg_private_key_path; ?>">
+                                </div>
+                            </div>
+                            <!-- Root CA Certificate -->
+                            <div class="form-group row">
+                                <label class="col-sm-2 col-form-label">Root CA Certificate:</label>
+                                <div class="col-sm-10">
+                                    <?php if ($azure_eg_ca_cert_exists): ?>
+                                        <span style="color: green;">✔ Available</span>
+                                        <button type="button" class="btn btn-sm btn-outline-secondary ml-2" onclick="toggleUpload('azure_eg_ca_upload')">Replace</button>
+                                        <div id="azure_eg_ca_upload" style="display:none; margin-top:5px;">
+                                            <input type="file" class="form-control-file" name="azure_eventgrid_ca_cert_file" accept=".crt,.pem">
+                                        </div>
+                                    <?php else: ?>
+                                        <span style="color: red;">✘ Not available</span>
+                                        <input type="file" class="form-control-file" name="azure_eventgrid_ca_cert_file" accept=".crt,.pem">
+                                    <?php endif; ?>
+                                    <input type="hidden" name="azure_eventgrid_ca_cert" value="<?php echo $azure_eg_ca_cert_path; ?>">
+                                </div>
+                            </div>
+                            <!-- TLS always enabled (no checkbox, handled by JS) -->
+                            <hr>
+                        </div>
+                        
+                        <!-- ===== SINGLE HIDDEN FIELD FOR TLS (submitted value) ===== -->
+                        <input type="hidden" id="mqtt_tls_enable_hidden" name="mqtt_tls_enable" value="<?php echo $tls; ?>">
                         
                         <!-- ===== COMMON SETTINGS ===== -->
                         <div class="form-group row">
@@ -521,57 +678,88 @@ document.addEventListener("DOMContentLoaded", function() {
     var brokerType = document.getElementById('broker_type');
     var generalDiv = document.getElementById('general-settings');
     var awsDiv = document.getElementById('aws-settings');
-    var tlsGeneral = document.getElementById('mqtt_tls_enable');
-    var tlsAWS = document.getElementById('mqtt_tls_enable_aws');
+    var azureIotDiv = document.getElementById('azure-iot-settings');
+    var azureEgDiv = document.getElementById('azure-eventgrid-settings');
     var enableCheck = document.getElementById('mqtt_sub_enable');
+
+    // ---- TLS checkboxes and hidden field ----
+    var tlsGeneral = document.getElementById('mqtt_tls_enable_general');
+    var tlsAWS = document.getElementById('mqtt_tls_enable_aws');
+    var hiddenTls = document.getElementById('mqtt_tls_enable_hidden');
+
+    // ---- Function to update hidden TLS value ----
+    function updateTlsValue() {
+        var type = brokerType.value;
+        var tls = 0;
+        if (type === 'general') {
+            tls = tlsGeneral && tlsGeneral.checked ? 1 : 0;
+        } else if (type === 'aws') {
+            tls = tlsAWS && tlsAWS.checked ? 1 : 0;
+        } else if (type === 'azure_iot' || type === 'azure_eventgrid') {
+            tls = 1;  // Azure always requires TLS
+        }
+        hiddenTls.value = tls;
+    }
 
     // ---- Toggle function ----
     function toggleSettings() {
         if (!brokerType) return;
-        var isAWS = brokerType.value === 'aws';
-        console.log('Switching to:', isAWS ? 'AWS' : 'General');
+        var type = brokerType.value;
+        console.log('Switching to broker type:', type);
 
-        // Show/hide sections
-        if (generalDiv) generalDiv.style.display = isAWS ? 'none' : 'block';
-        if (awsDiv) awsDiv.style.display = isAWS ? 'block' : 'none';
+        // Hide all sections
+        generalDiv.style.display = 'none';
+        awsDiv.style.display = 'none';
+        azureIotDiv.style.display = 'none';
+        azureEgDiv.style.display = 'none';
 
-        // TLS checkboxes
-        if (tlsGeneral && tlsAWS) {
-            if (isAWS) {
-                tlsAWS.checked = true;
-                tlsAWS.disabled = false;
-                tlsGeneral.disabled = true;
-            } else {
-                tlsGeneral.disabled = false;
-                tlsAWS.disabled = true;
-                // Do NOT change tlsGeneral.checked – keep user preference
+        // Show the selected section and manage TLS controls
+        if (type === 'general') {
+            generalDiv.style.display = 'block';
+            tlsGeneral.disabled = false;
+            tlsAWS.disabled = true;
+            // Show certificate section based on TLS checkbox
+            var certDiv = document.getElementById('certificate');
+            if (certDiv) {
+                certDiv.style.display = tlsGeneral.checked ? 'block' : 'none';
             }
+        } else if (type === 'aws') {
+            awsDiv.style.display = 'block';
+            tlsAWS.checked = true;
+            tlsAWS.disabled = false;
+            tlsGeneral.disabled = true;
+        } else if (type === 'azure_iot') {
+            azureIotDiv.style.display = 'block';
+            tlsGeneral.disabled = true;
+            tlsAWS.disabled = true;
+        } else if (type === 'azure_eventgrid') {
+            azureEgDiv.style.display = 'block';
+            tlsGeneral.disabled = true;
+            tlsAWS.disabled = true;
         }
 
-        // Enable/disable fields based on main enable checkbox
-        var enabled = enableCheck ? enableCheck.checked : true;
-        // Disable all inputs inside the hidden section (they won't be submitted anyway)
-        // But we also need to disable them to prevent accidental changes
-        var allInputs = document.querySelectorAll('#general-settings input, #general-settings select, #aws-settings input, #aws-settings select');
-        allInputs.forEach(function(input) {
-            // Keep TLS checkboxes always interactive (but they are handled above)
-            if (input.id === 'mqtt_tls_enable' || input.id === 'mqtt_tls_enable_aws') return;
-            input.disabled = !enabled;
-        });
+        // Update hidden TLS value after visibility changes
+        updateTlsValue();
     }
 
     // ---- Attach events ----
     if (brokerType) {
-        brokerType.addEventListener('change', toggleSettings);
-        // Also toggle when enable checkbox changes
+        brokerType.addEventListener('change', function() {
+            toggleSettings();
+        });
+        // Also toggle when enable checkbox changes (to enable/disable fields)
         if (enableCheck) {
-            enableCheck.addEventListener('change', toggleSettings);
+            enableCheck.addEventListener('change', function() {
+                var enabled = enableCheck.checked;
+                // Disable all input fields except the enable checkbox itself?
+                // We can leave that to the backend validation.
+            });
         }
         // Initial run
         toggleSettings();
     }
 
-    // ---- Login toggle (keep existing) ----
+    // ---- Login toggle ----
     var loginCheck = document.getElementById('mqtt_login');
     var loginDiv = document.getElementById('login');
     if (loginCheck && loginDiv) {
@@ -582,18 +770,23 @@ document.addEventListener("DOMContentLoaded", function() {
         loginCheck.addEventListener('change', toggleLogin);
     }
 
-    // ---- General TLS certificate toggle ----
-    var tlsCheck = document.getElementById('mqtt_tls_enable');
-    var certDiv = document.getElementById('certificate');
-    if (tlsCheck && certDiv) {
-        function toggleCert() {
-            certDiv.style.display = tlsCheck.checked ? 'block' : 'none';
-        }
-        toggleCert();
-        tlsCheck.addEventListener('change', toggleCert);
+    // ---- General TLS checkbox change ----
+    if (tlsGeneral) {
+        tlsGeneral.addEventListener('change', function() {
+            var certDiv = document.getElementById('certificate');
+            if (certDiv && brokerType.value === 'general') {
+                certDiv.style.display = tlsGeneral.checked ? 'block' : 'none';
+            }
+            updateTlsValue();
+        });
     }
 
-    // ---- IP validation (unchanged) ----
+    // ---- AWS TLS checkbox change ----
+    if (tlsAWS) {
+        tlsAWS.addEventListener('change', updateTlsValue);
+    }
+
+    // ---- IP validation ----
     var ipInput = document.getElementById('broker_address');
     var ipError = document.getElementById('ip_error');
     if (ipInput && ipError) {

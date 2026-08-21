@@ -162,6 +162,7 @@ do_install (){
         install -d -m 0700 ${D}/var/lib/php/sessions
         
         install -d -m 0755 ${D}/etc/ssl/mqtt/certs/aws
+        install -d -m 0755 ${D}/etc/ssl/mqtt/certs/azure
 }
 
 FILES:${PN} += " \
@@ -193,6 +194,7 @@ FILES:${PN} += " \
               /var/lib/php/sessions \
               /etc/ssl/opcua/certs/tool/* \
               /etc/ssl/mqtt/certs/aws \
+              /etc/ssl/mqtt/certs/azure \
             " 
              
 RDEPENDS:${PN} = " "
@@ -238,6 +240,13 @@ pkg_postinst_ontarget:${PN}() {
     chown -R www-data:www-data /etc/ssl/mqtt/certs/aws
     # Set permissions: 775 (rwxrwxr-x) so www-data and group can read/write
     chmod 775 /etc/ssl/mqtt/certs/aws
+    
+    mkdir -p /etc/ssl/mqtt/certs/azure
+    # Set ownership to www-data:www-data
+    chown -R www-data:www-data /etc/ssl/mqtt/certs/azure
+    # Set permissions: 775 (rwxrwxr-x) so www-data and group can read/write
+    chmod 775 /etc/ssl/mqtt/certs/azure
+    
     # Also ensure parent directories have proper permissions for traversal
     chmod 755 /etc/ssl/mqtt
     chmod 755 /etc/ssl/mqtt/certs

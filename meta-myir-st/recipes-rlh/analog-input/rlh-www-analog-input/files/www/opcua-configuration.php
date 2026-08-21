@@ -119,24 +119,20 @@ if (is_dir($trustlist_dir) && is_readable($trustlist_dir)) {
         $trustlist_count = count($files);
         // Get file details for display
         foreach ($files as $file) {
-            // Clear stat cache to get fresh data
             clearstatcache(true, $file);
             
-            // Get file size
             $file_size = @filesize($file);
             if ($file_size === false) {
                 $stat = @stat($file);
                 $file_size = ($stat !== false && isset($stat['size'])) ? $stat['size'] : 0;
             }
             
-            // Get file modification time
             $file_mtime = @filemtime($file);
             if ($file_mtime === false) {
                 $stat = @stat($file);
                 $file_mtime = ($stat !== false && isset($stat['mtime'])) ? $stat['mtime'] : time();
             }
             
-            // Check if file is writable
             $is_writable = is_writable($file);
             
             $trustlist_files[] = array(
@@ -147,14 +143,13 @@ if (is_dir($trustlist_dir) && is_readable($trustlist_dir)) {
                 'writable' => $is_writable
             );
         }
-        // Sort by filename
         usort($trustlist_files, function($a, $b) {
             return strcmp($a['name'], $b['name']);
         });
     }
 }
 
-// Create tables (unchanged)
+// Create server config table (unchanged)
 $create_server_table = "CREATE TABLE IF NOT EXISTS opcua_server_config (
     id INT PRIMARY KEY DEFAULT 1,
     enabled TINYINT DEFAULT 0,
@@ -174,6 +169,7 @@ $create_server_table = "CREATE TABLE IF NOT EXISTS opcua_server_config (
 )";
 mysqli_query($con, $create_server_table);
 
+// Create channels table (without publish column)
 $create_channels_table = "CREATE TABLE IF NOT EXISTS opcua_server_channels (
     id INT PRIMARY KEY AUTO_INCREMENT,
     channel_number INT NOT NULL UNIQUE,
@@ -232,7 +228,11 @@ if ($results && mysqli_num_rows($results) > 0) {
     $scan_interval_ms = 1000;
 }
 
-$channels_sql = "SELECT * FROM opcua_server_channels ORDER BY channel_number ASC";
+// --- MODIFIED SQL: join with analog_input to get publish (pair) ---
+$channels_sql = "SELECT c.*, COALESCE(a.pair, 0) as publish 
+                 FROM opcua_server_channels c 
+                 LEFT JOIN analog_input a ON a.id = c.channel_number 
+                 ORDER BY c.channel_number ASC";
 $channels_results = mysqli_query($con, $channels_sql);
 $channels = array();
 if ($channels_results && mysqli_num_rows($channels_results) > 0) {
@@ -243,7 +243,7 @@ if ($channels_results && mysqli_num_rows($channels_results) > 0) {
 
 $checked = ($enabled == 1) ? 'checked="checked"' : '';
 
-// Security policies (unchanged)
+// Security policies
 $security_none = ($security_policy == 'None') ? 'selected="selected"' : '';
 $security_basic256sha256 = ($security_policy == 'Basic256Sha256') ? 'selected="selected"' : '';
 $security_aes128 = ($security_policy == 'Aes128_Sha256_RsaOaep') ? 'selected="selected"' : '';
@@ -324,50 +324,49 @@ $auth_username = ($auth_type == 'UserName') ? 'selected="selected"' : '';
             color: #667eea;
             text-align: center;
         }
-        .form-control-sm-custom {
-            width: 100%;
-            padding: 6px 10px;
-            border: 1px solid #dee2e6;
-            border-radius: 4px;
-            font-size: 13px;
-            transition: all 0.2s;
-        }
-        .form-control-sm-custom:focus {
-            border-color: #667eea;
-            outline: none;
-            box-shadow: 0 0 0 2px rgba(102,126,234,0.1);
-        }
-        .form-control-sm-custom:disabled {
-            background-color: #e9ecef;
-            opacity: 0.7;
-            cursor: not-allowed;
-        }
+
+        /* Borderless input fields for channels */
+        .form-control-sm-custom,
         .select-sm-custom {
             width: 100%;
-            padding: 6px 10px;
-            border: 1px solid #dee2e6;
-            border-radius: 4px;
+            padding: 6px 4px;
+            border: none !important;
+            border-bottom: 1px solid #ced4da !important;
+            border-radius: 0 !important;
             font-size: 13px;
-            background: white;
-            cursor: pointer;
+            background: transparent !important;
+            transition: border-color 0.2s;
+            box-shadow: none !important;
         }
+        .form-control-sm-custom:focus,
+        .select-sm-custom:focus {
+            border-bottom-color: #667eea !important;
+            outline: none !important;
+        }
+        .form-control-sm-custom:disabled,
         .select-sm-custom:disabled {
-            background-color: #e9ecef;
             opacity: 0.7;
             cursor: not-allowed;
+            border-bottom-color: #dee2e6 !important;
         }
-        .data-type-badge {
-            display: inline-block;
-            padding: 3px 8px;
-            border-radius: 12px;
-            font-size: 11px;
-            font-weight: 600;
-            margin-top: 5px;
+        .form-control-sm-custom::placeholder,
+        .select-sm-custom::placeholder {
+            color: #adb5bd;
         }
-        .badge-double { background: #e8eaf6; color: #283593; }
+        .select-sm-custom {
+            padding-right: 20px;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236c757d' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 4px center;
+        }
+        .select-sm-custom::-ms-expand {
+            display: none;
+        }
         .badge-integer { background: #e3f2fd; color: #1976d2; }
         .badge-boolean { background: #e8f5e9; color: #388e3c; }
         .badge-string { background: #fff3e0; color: #f57c00; }
+        .badge-double { background: #e8eaf6; color: #283593; }
         
         .config-card {
             margin-bottom: 1.5rem;
@@ -629,6 +628,31 @@ $auth_username = ($auth_type == 'UserName') ? 'selected="selected"' : '';
                 opacity: 0;
                 transform: scale(0.95);
             }
+        }
+        /* Publish badge and edit link */
+        .publish-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        .publish-badge-yes {
+            background: #d4edda;
+            color: #155724;
+        }
+        .publish-badge-no {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .publish-edit-link {
+            font-size: 12px;
+            margin-left: 4px;
+            color: #6c757d;
+            text-decoration: none;
+        }
+        .publish-edit-link:hover {
+            color: #007bff;
         }
     </style>
 </head>
@@ -926,7 +950,6 @@ $auth_username = ($auth_type == 'UserName') ? 'selected="selected"' : '';
                                                         </thead>
                                                         <tbody id="trustlistBody">
                                                             <?php foreach($trustlist_files as $file): 
-                                                                // Format file size
                                                                 $size_display = '0 bytes';
                                                                 if ($file['size'] > 0) {
                                                                     if ($file['size'] >= 1048576) {
@@ -938,7 +961,6 @@ $auth_username = ($auth_type == 'UserName') ? 'selected="selected"' : '';
                                                                     }
                                                                 }
                                                                 
-                                                                // Format date - more compact
                                                                 $date_display = 'Unknown';
                                                                 $year = date('Y', $file['modified']);
                                                                 if ($file['modified'] > 0 && $year > 1970 && $year < date('Y') + 1) {
@@ -1079,85 +1101,102 @@ $auth_username = ($auth_type == 'UserName') ? 'selected="selected"' : '';
                     </div>
                 </form>
             </div>
-            
-            <!-- Channel Configuration Card -->
-            <div id="channel_config_card" class="card config-card">
-                <div class="card-header bg-white">
-                    <h5 class="mb-0"><i class="fas fa-sliders-h"></i> Channel Configuration</h5>
-                    <small class="text-muted">Configure the 4 analog input channels for OPC UA server</small>
-                </div>
-                <div class="card-body p-0">
-                    <form action="_assets/admin/admin-opcua-server.php" method="post">
-                        <input type="hidden" name="update_channels" value="1">
-                        <div class="channels-table-container">
-                            <table class="channels-table">
-                                <thead>
-                                    <tr>
-                                        <th width="8%">CH</th>
-                                        <th width="15%">Channel Name</th>
-                                        <th width="25%">Node ID</th>
-                                        <th width="20%">Data Type</th>
-                                        <th width="32%">Description</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <?php for($i = 1; $i <= 4; $i++): 
-                                        $channel_name = isset($channels[$i]['channel_name']) ? $channels[$i]['channel_name'] : "Analog Input $i";
-                                        $node_id = isset($channels[$i]['node_id']) ? $channels[$i]['node_id'] : "ns=2;s=AnalogInput$i";
-                                        $data_type = isset($channels[$i]['data_type']) ? $channels[$i]['data_type'] : 'Double';
-                                        $description = isset($channels[$i]['description']) ? $channels[$i]['description'] : "Analog Input Channel $i";
-                                        
-                                        // Determine badge class
-                                        $badge_class = 'badge-double';
-                                        if (in_array($data_type, ['Byte', 'UInt16', 'UInt32', 'UInt64'])) {
-                                            $badge_class = 'badge-integer';
-                                        }
-                                    ?>
-                                    <tr>
-                                        <td class="channel-number"><?php echo sprintf('%02d', $i); ?></td>
-                                        <td>
-                                            <input type="text" class="form-control-sm-custom" name="channel_name[<?php echo $i; ?>]" value="<?php echo htmlspecialchars($channel_name); ?>" required placeholder="Channel name">
-                                        </td>
-                                        <td>
-                                            <input type="text" class="form-control-sm-custom" name="node_id[<?php echo $i; ?>]" value="<?php echo htmlspecialchars($node_id); ?>" placeholder="ns=2;s=AnalogInput<?php echo $i; ?>">
-                                            <small class="text-muted" style="font-size: 10px;">e.g., ns=2;s=AnalogInput<?php echo $i; ?></small>
-                                        </td>
-                                        <td>
-                                            <select class="select-sm-custom" name="data_type[<?php echo $i; ?>]" onchange="updateDataTypeInfo(this, <?php echo $i; ?>)">
-                                                <optgroup label="Floating Point">
-                                                    <option value="Double" <?php echo ($data_type == 'Double') ? 'selected' : ''; ?>>Double (64‑bit float)</option>
-                                                    <option value="Float" <?php echo ($data_type == 'Float') ? 'selected' : ''; ?>>Float (32‑bit)</option>
-                                                </optgroup>
-                                                <optgroup label="Unsigned Integers">
-                                                    <option value="Byte" <?php echo ($data_type == 'Byte') ? 'selected' : ''; ?>>Byte (UInt8) - 8-bit unsigned (0-255)</option>
-                                                    <option value="UInt16" <?php echo ($data_type == 'UInt16') ? 'selected' : ''; ?>>UInt16 - 16-bit unsigned (0-65,535)</option>
-                                                    <option value="UInt32" <?php echo ($data_type == 'UInt32') ? 'selected' : ''; ?>>UInt32 - 32-bit unsigned (0-4.29B)</option>
-                                                    <option value="UInt64" <?php echo ($data_type == 'UInt64') ? 'selected' : ''; ?>>UInt64 - 64-bit unsigned (0-1.84E19)</option>
-                                                </optgroup>
-                                            </select>
-                                            <span class="data-type-badge <?php echo $badge_class; ?>" id="badge_<?php echo $i; ?>">
-                                                <?php echo $data_type; ?>
-                                            </span>
-                                        </td>
-                                        <td>
-                                            <input type="text" class="form-control-sm-custom" name="description[<?php echo $i; ?>]" value="<?php echo htmlspecialchars($description); ?>" placeholder="Channel description">
-                                        </td>
-                                    </tr>
-                                    <?php endfor; ?>
-                                </tbody>
-                            </table>
-                        </div>
-                        <div class="p-3 bg-white" style="border-top: 1px solid #dee2e6;">
-                            <button type="submit" class="btn btn-primary" name="submit_channels">
-                                <i class="fas fa-save"></i> Save Channel Configuration
-                            </button>
-                            <button type="button" class="btn btn-secondary" onclick="resetChannels()">
-                                <i class="fas fa-undo"></i> Reset to Default
-                            </button>
-                        </div>
-                    </form>
+           
+            <!-- ===== CHANNEL CONFIGURATION (SHARED) ===== -->
+            <div id="channel-config" class="section-anchor">
+                <div class="card config-card" id="channel_config_card">
+                    <div class="card-header bg-white">
+                        <h5 class="mb-0"><i class="fas fa-sliders-h"></i> Channel Configuration
+                        <small class="text-muted">Configure the 4 analog input channels – used by both Server and Publisher modes. The "Publish" status is set in the Analog Input configuration.</small>
+                    </div>
+                    <div class="card-body p-0">
+                        <form action="_assets/admin/admin-opcua-server.php" method="post">
+                            <input type="hidden" name="update_channels" value="1">
+                            <div class="channels-table-container">
+                                <table class="channels-table">
+                                    <thead>
+                                        <tr>
+                                            <th width="6%">CH</th>
+                                            <th width="14%">Channel Name</th>
+                                            <th width="20%">Node ID</th>
+                                            <th width="16%">Data Type</th>
+                                            <th width="10%">Publish</th>
+                                            <th width="28%">Description</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <?php for($i = 1; $i <= 4; $i++): 
+                                            $channel_name = isset($channels[$i]['channel_name']) ? $channels[$i]['channel_name'] : "Analog Input $i";
+                                            $node_id = isset($channels[$i]['node_id']) ? $channels[$i]['node_id'] : "ns=2;s=AnalogInput$i";
+                                            $data_type = isset($channels[$i]['data_type']) ? $channels[$i]['data_type'] : 'Double';
+                                            $description = isset($channels[$i]['description']) ? $channels[$i]['description'] : "Analog Input Channel $i";
+                                            $publish = isset($channels[$i]['publish']) ? $channels[$i]['publish'] : 0;
+                                            
+                                            $badge_class = 'badge-double';
+                                            if (in_array($data_type, ['Byte', 'UInt16', 'UInt32', 'UInt64'])) {
+                                                $badge_class = 'badge-integer';
+                                            } elseif ($data_type == 'Float') {
+                                                $badge_class = 'badge-double'; // same as double
+                                            }
+                                        ?>
+                                        <tr>
+                                            <td class="channel-number"><?php echo sprintf('%02d', $i); ?></td>
+                                            <td>
+                                                <input type="text" class="form-control-sm-custom" name="channel_name[<?php echo $i; ?>]" value="<?php echo htmlspecialchars($channel_name); ?>" required placeholder="Channel name">
+                                            </td>
+                                            <td>
+                                                <input type="text" class="form-control-sm-custom" name="node_id[<?php echo $i; ?>]" value="<?php echo htmlspecialchars($node_id); ?>" placeholder="ns=2;s=AnalogInput<?php echo $i; ?>">
+                                                <small class="text-muted" style="font-size: 10px;">e.g., ns=2;s=AnalogInput<?php echo $i; ?></small>
+                                            </td>
+                                            <td>
+                                                <select class="select-sm-custom" name="data_type[<?php echo $i; ?>]" onchange="updateDataTypeInfo(this, <?php echo $i; ?>)">
+                                                    <optgroup label="Floating Point">
+                                                        <option value="Double" <?php echo ($data_type == 'Double') ? 'selected' : ''; ?>>Double (64‑bit float)</option>
+                                                        <option value="Float" <?php echo ($data_type == 'Float') ? 'selected' : ''; ?>>Float (32‑bit)</option>
+                                                    </optgroup>
+                                                    <optgroup label="Unsigned Integers">
+                                                        <option value="Byte" <?php echo ($data_type == 'Byte') ? 'selected' : ''; ?>>Byte (UInt8) - 8-bit unsigned (0-255)</option>
+                                                        <option value="UInt16" <?php echo ($data_type == 'UInt16') ? 'selected' : ''; ?>>UInt16 - 16-bit unsigned (0-65,535)</option>
+                                                        <option value="UInt32" <?php echo ($data_type == 'UInt32') ? 'selected' : ''; ?>>UInt32 - 32-bit unsigned (0-4.29B)</option>
+                                                        <option value="UInt64" <?php echo ($data_type == 'UInt64') ? 'selected' : ''; ?>>UInt64 - 64-bit unsigned (0-1.84E19)</option>
+                                                    </optgroup>
+                                                </select>
+                                                <span class="data-type-badge <?php echo $badge_class; ?>" id="badge_<?php echo $i; ?>">
+                                                    <?php echo $data_type; ?>
+                                                </span>
+                                            </td>
+                                            <td class="publish-checkbox-cell" style="text-align: center; white-space: nowrap;">
+                                                <span class="badge <?php echo ($publish == 1) ? 'badge-success' : 'badge-secondary'; ?>">
+                                                    <?php echo ($publish == 1) ? 'Yes' : 'No'; ?>
+                                                </span>
+                                                <a href="analog-input-config.php?ch=<?php echo $i; ?>" 
+                                                   class="text-muted" 
+                                                   style="font-size: 12px; margin-left: 4px; text-decoration: none;" 
+                                                   title="Configure in Analog Input Settings">
+                                                    <i class="fas fa-edit"></i>
+                                                </a>
+                                            </td>
+                                            <td>
+                                                <input type="text" class="form-control-sm-custom" name="description[<?php echo $i; ?>]" value="<?php echo htmlspecialchars($description); ?>" placeholder="Channel description">
+                                            </td>
+                                        </tr>
+                                        <?php endfor; ?>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="p-3 bg-white" style="border-top: 1px solid #dee2e6;">
+                                <button type="submit" class="btn btn-primary" name="submit_channels">
+                                    <i class="fas fa-save"></i> Save Channel Configuration
+                                </button>
+                                <button type="button" class="btn btn-secondary" onclick="resetChannels()">
+                                    <i class="fas fa-undo"></i> Reset to Default
+                                </button>
+                            </div>
+                        </form>
+                    </div>
                 </div>
             </div>
+            <!-- END Channel Configuration -->
             
             <!-- Server Info Card -->
             <div id="server_info_card" class="card config-card">
@@ -1304,7 +1343,6 @@ $auth_username = ($auth_type == 'UserName') ? 'selected="selected"' : '';
             if (dataType === 'Double' || dataType === 'Float') {
                 badge.classList.add('badge-double');
             } else {
-                // integer types: Byte, UInt16, UInt32, UInt64
                 badge.classList.add('badge-integer');
             }
         }

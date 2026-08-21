@@ -807,7 +807,57 @@ static void set_variant_value(UA_Variant *variant, double value, const char* dat
 //******************************************************************************
 // OPC UA Callbacks
 //******************************************************************************
-
+/**
+ * @brief OPC UA server read callback for a custom channel variable.
+ *
+ * This function is registered as the read callback for a variable node representing
+ * a channel in the server's address space. It retrieves the current value and
+ * data type of the specified channel from a shared global array, constructs a
+ * `UA_DataValue` with the appropriate variant, and sets the server timestamp.
+ *
+ * The callback is invoked by the server whenever a client performs a read request
+ * targeting this variable node. It must fill the `dataValue` structure with the
+ * current value, metadata, and status code.
+ *
+ * @param server             The OPC UA server instance (unused in this implementation).
+ * @param sessionId          The ID of the session making the request (unused).
+ * @param sessionContext     The session context (unused).
+ * @param nodeId             The node ID of the variable being read (unused, as
+ *                           the nodeContext identifies the channel).
+ * @param nodeContext        User-defined context attached to the node. Must be a
+ *                           pointer to an `int` that holds the index of the channel
+ *                           in the global `g_channels` array. The caller must ensure
+ *                           this pointer is valid and the index is within bounds.
+ * @param includeSourceTimeStamp   Flag indicating whether the source timestamp
+ *                                 should be included (unused; only server timestamp
+ *                                 is provided).
+ * @param range              Numeric range for array indexing (unused; this implementation
+ *                           does not support partial reads of arrays).
+ * @param dataValue          Output parameter that must be filled with the current
+ *                           value, status code, and timestamps. The function sets
+ *                           `hasValue`, `hasServerTimestamp`, and populates the
+ *                           variant with the channel's current value and data type.
+ *
+ * @return UA_STATUSCODE_GOOD on successful read, or an appropriate error code
+ *         if the read fails (though this implementation always returns GOOD).
+ *
+ * @note Thread safety:
+ *       - The global `g_mutex` is used to protect access to `g_channels` while
+ *         reading the current value and data type. The mutex is locked only
+ *         for the minimal duration needed to copy the scalar value and type string.
+ *       - The `dataValue` is filled after releasing the lock, so the timestamp
+ *         is set outside the critical section.
+ *
+ * @pre `nodeContext` must be a valid pointer to an integer channel index.
+ * @pre The global arrays `g_channels` and `g_mutex` must be properly initialized
+ *      before any read callbacks occur.
+ * @pre `set_variant_value` must be a function that correctly converts the given
+ *      value and type string into a `UA_Variant` stored in `dataValue->value`.
+ *
+ * @warning The function does not validate the channel index; accessing an out-of-bounds
+ *          index would lead to undefined behavior. The server must ensure the
+ *          nodeContext corresponds to a valid channel.
+ */
 static UA_StatusCode readChannel(UA_Server *server, const UA_NodeId *sessionId, void *sessionContext,
                                   const UA_NodeId *nodeId, void *nodeContext,
                                   UA_Boolean includeSourceTimeStamp, const UA_NumericRange *range,

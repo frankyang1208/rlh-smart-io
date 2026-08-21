@@ -3,11 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Release Notes — Smart Input Series</title>
-
-    <!-- Font Awesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-
+    <title>Release Notes — Smart Analog Input Series</title>
+    
     <!-- Main Styles -->
     <link rel="stylesheet" href="assets/css/style.css">
 </head>
@@ -29,8 +26,8 @@
 
             <p style="font-size: 1.05rem; color: #495057; margin-bottom: 24px; line-height: 1.8;">
                 This document outlines the features, improvements, and known issues for the 
-                <strong>Smart Input Series Web Interface</strong>. This is the initial release
-                of the web-based management platform.
+                <strong>Smart Analog Input Series Web Interface</strong>. This is the initial release
+                of the web‑based management platform for the analog input device.
             </p>
 
             <!-- ============================================================
@@ -41,27 +38,30 @@
                 <span class="release-badge badge-success">First Release</span>
             </div>
 
-            <div class="release-note-box">
+            <div>
                 <p>
-                    <i class="fas fa-rocket" style="color: #2c7da0;"></i>
-                    <strong>Welcome to the Smart Input Series Web Interface!</strong>
-                    This is the initial release of the web-based management platform for the Smart Input Series devices.
+                    This is the initial release of the web‑based management platform for the Smart Analog Input devices.
                     The interface provides comprehensive configuration, monitoring, and management capabilities
-                    through an intuitive and secure web interface.
+                    for high‑precision analog input channels (4–20 mA / 0–10 V) through an intuitive and secure web interface.
                 </p>
             </div>
-
+            <br>
             <!-- ============================================================
             CORE FEATURES
             ============================================================ -->
-            <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
-                <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 12px;">
-                    <i class="fas fa-check-circle" style="color: #5a6c7d;"></i> Core Features
-                </h4>
+            <h4> Core Features </h4>
+            <div style="padding: 04px 28px; margin-bottom: 40px;">
                 <ul class="step-list" style="margin-bottom: 0;">
-                    <li><strong>Device Configuration</strong> — Complete configuration management for all device settings</li>
-                    <li><strong>Input Channels 1-8</strong> — Individual configuration for each analog/digital input channel</li>
-                    <li><strong>Protocol Support</strong> — TCP/TLS Tunnel, MQTT, DDS, OPCUA, Modbus TCP, DNP TCP</li>
+                    <li><strong>Device Configuration</strong> — Complete management of all device parameters and system settings</li>
+                    <li><strong>Analog Input Channels 1–4</strong> — Individual channel configuration including:
+                        <ul style="list-style-type: disc; padding-left: 20px; margin-top: 4px;">
+                            <li>Signal type selection (4–20 mA / 0–10 V)</li>
+                            <li>Calibration (min/max scaling)</li>
+                            <li>Engineering unit assignment</li>
+                            <li>Input filtering and smoothing</li>
+                        </ul>
+                    </li>
+                    <li><strong>Protocol Support</strong> — TCP/TLS Tunnel, MQTT, DDS, OPC UA, Modbus TCP, DNP3 TCP</li>
                     <li><strong>Network Configuration</strong> — Ethernet port settings (Fiber and Copper)</li>
                     <li><strong>Web Security</strong> — HTTP/HTTPS, Access Control, Local User authentication</li>
                     <li><strong>SNMP Management</strong> — SNMP v1/v2c/v3 configuration and trap notifications</li>
@@ -72,17 +72,15 @@
             <!-- ============================================================
             LINUX CONSOLE
             ============================================================ -->
-            <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
-                <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 12px;">
-                    <i class="fas fa-terminal" style="color: #5a6c7d;"></i> Linux Console
-                </h4>
+            <h4> Linux Console </h4>
+            <div style="padding: 04px 28px; margin-bottom: 40px;">
                 <ul class="step-list" style="margin-bottom: 0;">
-                    <li><strong>Web-based Terminal</strong> — Execute Linux commands directly from your browser</li>
+                    <li><strong>Web‑based Terminal</strong> — Execute Linux commands directly from your browser</li>
                     <li><strong>Stop/Kill Functionality</strong> — Interrupt running commands with Ctrl+C or Stop button</li>
                     <li><strong>Network Diagnostics</strong> — ping, netstat, ss, nslookup, dig, host, traceroute</li>
                     <li><strong>IP Configuration Viewer</strong> — View network settings (ip addr, ip route, ifconfig)</li>
-                    <li><strong>Command Auto-completion</strong> — Tab-based completion for commands and paths</li>
-                    <li><strong>Command History</strong> — Last 10 commands with click-to-reuse</li>
+                    <li><strong>Command Auto‑completion</strong> — Tab‑based completion for commands and paths</li>
+                    <li><strong>Command History</strong> — Last 10 commands with click‑to‑reuse</li>
                     <li><strong>Security Controls</strong> — Blocked access to /var/www and system directories</li>
                 </ul>
             </div>
@@ -90,13 +88,11 @@
             <!-- ============================================================
             SECURITY FEATURES
             ============================================================ -->
-            <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
-                <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 12px;">
-                    <i class="fas fa-shield-alt" style="color: #5a6c7d;"></i> Security Features
-                </h4>
+            <h4> Security Features </h4>
+            <div style="padding: 04px 28px; margin-bottom: 40px;">
                 <ul class="step-list" style="margin-bottom: 0;">
                     <li><strong>Authentication</strong> — Secure login with session management</li>
-                    <li><strong>Role-Based Access</strong> — Admin and Guest user roles</li>
+                    <li><strong>Role‑Based Access</strong> — Admin and Guest user roles</li>
                     <li><strong>Input Validation</strong> — Strict validation of all user inputs</li>
                     <li><strong>Command Whitelist</strong> — Only approved commands can be executed</li>
                     <li><strong>Path Restrictions</strong> — Blocked access to sensitive directories</li>
@@ -108,10 +104,8 @@
             <!-- ============================================================
             DOCUMENTATION
             ============================================================ -->
-            <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
-                <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 12px;">
-                    <i class="fas fa-book" style="color: #5a6c7d;"></i> Documentation
-                </h4>
+            <h4> Documentation </h4>
+            <div style="padding: 04px 28px; margin-bottom: 40px;">
                 <ul class="step-list" style="margin-bottom: 0;">
                     <li><strong>Complete User Manual</strong> — Comprehensive guide covering all features</li>
                     <li><strong>Quick Reference</strong> — Essential commands and keyboard shortcuts</li>
@@ -125,31 +119,27 @@
             <!-- ============================================================
             SUPPORTED FEATURES
             ============================================================ -->
-            <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
-                <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 12px;">
-                    <i class="fas fa-thumbs-up" style="color: #5a6c7d;"></i> Supported Features
-                </h4>
+            <h4> Supported Features </h4>
+            <div style="padding: 04px 28px; margin-bottom: 40px;">
                 <ul class="step-list" style="margin-bottom: 0;">
-                    <li><strong>Device Management</strong> — Overview dashboard with system status</li>
+                    <li><strong>Device Management</strong> — Overview dashboard with system status and analog input readings</li>
                     <li><strong>Event Logging</strong> — Complete audit trail of all actions</li>
-                    <li><strong>Monitoring</strong> — Connection Alarm and Protocol Status</li>
-                    <li><strong>Network Services</strong> — Web server, SSH, SNMP</li>
-                    <li><strong>Protocol Services</strong> — Modbus TCP, DNP TCP, MQTT Broker</li>
-                    <li><strong>System Maintenance</strong> — Restart, Firmware upgrade, Backup</li>
-                    <li><strong>User Management</strong> — Local user accounts and Radius authentication</li>
+                    <li><strong>Monitoring</strong> — Connection Alarm and Protocol Status dashboards</li>
+                    <li><strong>Network Services</strong> — Web server, SNMP</li>
+                    <li><strong>Protocol Services</strong> — Modbus TCP, DNP3 TCP, MQTT Broker, OPC UA Server, DDS Publisher</li>
+                    <li><strong>System Maintenance</strong> — Restart, Firmware upgrade, Backup & Restore</li>
+                    <li><strong>User Management</strong> — Local user accounts and RADIUS authentication</li>
                 </ul>
             </div>
 
             <!-- ============================================================
             SYSTEM REQUIREMENTS
             ============================================================ -->
-            <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
-                <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 12px;">
-                    <i class="fas fa-info-circle" style="color: #5a6c7d;"></i> System Requirements
-                </h4>
+            <h4> System Requirements </h4>
+            <div style="padding: 04px 28px; margin-bottom: 40px;">
                 <ul class="step-list" style="margin-bottom: 0;">
                     <li><strong>Web Browser</strong> — Chrome 80+, Firefox 75+, Edge 80+, Safari 13+</li>
-                    <li><strong>Screen Resolution</strong> — 1024x768 or higher recommended</li>
+                    <li><strong>Screen Resolution</strong> — 1024×768 or higher recommended</li>
                     <li><strong>Network</strong> — Stable network connection to the device</li>
                     <li><strong>JavaScript</strong> — Enabled in browser</li>
                     <li><strong>Cookies</strong> — Enabled for session management</li>

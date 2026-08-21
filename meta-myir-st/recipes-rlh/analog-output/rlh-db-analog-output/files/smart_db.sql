@@ -96,7 +96,7 @@ CREATE TABLE `analog_output` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `name` varchar(80) DEFAULT NULL,
   `note` varchar(300) DEFAULT NULL,
-  `source` tinyint(4) DEFAULT NULL,
+  `source` tinyint(4) DEFAULT 0,
   `selected_input` tinyint(4) DEFAULT NULL,
   `constant_output` float DEFAULT NULL,
   `offset_check` tinyint(4) DEFAULT NULL,
@@ -121,7 +121,8 @@ CREATE TABLE `analog_output` (
   `actual_value` float DEFAULT 0,
   `mapping_protocol` tinyint(4) DEFAULT 1,
   `mapping_device` varchar(30) DEFAULT '0.0.0.0',
-  `counter` int(10) unsigned DEFAULT 0,
+  `schedule_values` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL COMMENT 'JSON array of {time, value, days} pairs' CHECK (json_valid(`schedule_values`)),
+  `schedule_fallback` float DEFAULT 0 COMMENT 'Fallback value when no schedule matches',
   PRIMARY KEY (`id`)
 ) ENGINE=MyISAM AUTO_INCREMENT=5 DEFAULT CHARSET=latin1;
 /*!40101 SET character_set_client = @saved_cs_client */;
@@ -133,10 +134,10 @@ CREATE TABLE `analog_output` (
 LOCK TABLES `analog_output` WRITE;
 /*!40000 ALTER TABLE `analog_output` DISABLE KEYS */;
 INSERT INTO `analog_output` VALUES
-(1,'Output1','Analog Output 1123444',1,1,0,0,0,0,1,0,0,1,0,0,10,'00:00:00','23:59:00',0,0,32767,6527,32767,0,0,0,3,'eeeeeeeeeee',0),
-(2,'Output2','Analog Output2',1,NULL,5,0,0,0,1,0,0,0,2,0,10,'00:00:00','23:59:00',0,0,0,100,900,16383,0,5,1,'0.0.0.0',0),
-(3,'Output3','Analog Output 3',0,NULL,0,0,0,0,1,0,0,0,3,0,10,'00:00:00','23:59:59',0,0,0,50,1050,0,0,0,1,'0.0.0.0',0),
-(4,'Output4','Analog Output 4',1,2,0,0,0,0,1,0,0,1,0,0,10,'00:00:00','23:59:00',0,0,0,50,1050,0,0,0,2,'1.2.3.4',0);
+(1,'Output1','Analog Output',0,0,0,0,0,0,1,0,0,1,0,0,10,'00:00:00','23:59:00',0,0,32767,6527,32767,0,0,0,1,'0.0.0.0',NULL,0),
+(2,'Output2','Analog Output2',0,0,0,0,0,0,1,0,0,0,0,0,10,'00:00:00','23:59:00',0,0,0,100,900,0,0,0,1,'0.0.0.0',NULL,0),
+(3,'Output3','Analog Output 3',0,0,0,0,0,0,1,0,0,0,0,0,10,'00:00:00','23:59:00',0,0,0,50,1050,0,0,0,1,'0.0.0.0',NULL,0),
+(4,'Output4','Analog Output 4',0,0,0,0,0,0,1,0,0,1,0,0,10,'00:00:00','23:59:00',0,0,0,50,1050,0,0,0,1,'0.0.0.0',NULL,0);
 /*!40000 ALTER TABLE `analog_output` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -152,7 +153,7 @@ CREATE TABLE `analog_output_ch1` (
   `voltage_value` float NOT NULL,
   `record_time` datetime NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=MyISAM AUTO_INCREMENT=186 DEFAULT CHARSET=latin1;
+) ENGINE=MyISAM AUTO_INCREMENT=1334 DEFAULT CHARSET=latin1;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -162,30 +163,30 @@ CREATE TABLE `analog_output_ch1` (
 LOCK TABLES `analog_output_ch1` WRITE;
 /*!40000 ALTER TABLE `analog_output_ch1` DISABLE KEYS */;
 INSERT INTO `analog_output_ch1` VALUES
-(179,0,'2026-07-31 10:40:49'),
-(180,0,'2026-07-31 10:50:49'),
-(181,0,'2026-07-31 11:00:49'),
-(182,0,'2026-07-31 11:10:49'),
-(183,0,'2026-07-31 11:20:50'),
-(184,0,'2026-07-31 11:30:50'),
-(185,0,'2026-07-31 11:40:50'),
-(162,0,'2026-07-31 07:50:47'),
-(163,0,'2026-07-31 08:00:47'),
-(164,0,'2026-07-31 08:10:48'),
-(165,0,'2026-07-31 08:20:48'),
-(166,0,'2026-07-31 08:30:48'),
-(167,0,'2026-07-31 08:40:48'),
-(168,0,'2026-07-31 08:50:48'),
-(169,0,'2026-07-31 09:00:48'),
-(170,0,'2026-07-31 09:10:48'),
-(171,0,'2026-07-31 09:20:48'),
-(172,0,'2026-07-31 09:30:48'),
-(173,0,'2026-07-31 09:40:48'),
-(174,0,'2026-07-31 09:50:49'),
-(175,0,'2026-07-31 10:00:49'),
-(176,0,'2026-07-31 10:10:49'),
-(177,0,'2026-07-31 10:20:49'),
-(178,0,'2026-07-31 10:30:49');
+(1330,0,'2026-08-21 07:58:48'),
+(1331,0,'2026-08-21 08:08:48'),
+(1332,0,'2026-08-21 08:18:49'),
+(1333,0,'2026-08-21 08:28:49'),
+(1310,0,'2026-08-21 04:38:46'),
+(1311,0,'2026-08-21 04:48:46'),
+(1312,0,'2026-08-21 04:58:46'),
+(1313,0,'2026-08-21 05:08:47'),
+(1314,0,'2026-08-21 05:18:47'),
+(1315,0,'2026-08-21 05:28:47'),
+(1316,0,'2026-08-21 05:38:47'),
+(1317,0,'2026-08-21 05:48:47'),
+(1318,0,'2026-08-21 05:58:47'),
+(1319,0,'2026-08-21 06:08:47'),
+(1320,0,'2026-08-21 06:18:47'),
+(1321,0,'2026-08-21 06:28:47'),
+(1322,0,'2026-08-21 06:38:47'),
+(1323,0,'2026-08-21 06:48:48'),
+(1324,0,'2026-08-21 06:58:48'),
+(1325,0,'2026-08-21 07:08:48'),
+(1326,0,'2026-08-21 07:18:48'),
+(1327,0,'2026-08-21 07:28:48'),
+(1328,0,'2026-08-21 07:38:48'),
+(1329,0,'2026-08-21 07:48:48');
 /*!40000 ALTER TABLE `analog_output_ch1` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -201,7 +202,7 @@ CREATE TABLE `analog_output_ch2` (
   `voltage_value` float NOT NULL,
   `record_time` datetime NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=MyISAM AUTO_INCREMENT=186 DEFAULT CHARSET=latin1;
+) ENGINE=MyISAM AUTO_INCREMENT=1334 DEFAULT CHARSET=latin1;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -211,30 +212,30 @@ CREATE TABLE `analog_output_ch2` (
 LOCK TABLES `analog_output_ch2` WRITE;
 /*!40000 ALTER TABLE `analog_output_ch2` DISABLE KEYS */;
 INSERT INTO `analog_output_ch2` VALUES
-(179,5,'2026-07-31 10:40:49'),
-(180,5,'2026-07-31 10:50:49'),
-(181,5,'2026-07-31 11:00:49'),
-(182,5,'2026-07-31 11:10:49'),
-(183,5,'2026-07-31 11:20:50'),
-(184,5,'2026-07-31 11:30:50'),
-(185,5,'2026-07-31 11:40:50'),
-(162,5,'2026-07-31 07:50:47'),
-(163,5,'2026-07-31 08:00:47'),
-(164,5,'2026-07-31 08:10:48'),
-(165,5,'2026-07-31 08:20:48'),
-(166,5,'2026-07-31 08:30:48'),
-(167,5,'2026-07-31 08:40:48'),
-(168,5,'2026-07-31 08:50:48'),
-(169,5,'2026-07-31 09:00:48'),
-(170,5,'2026-07-31 09:10:48'),
-(171,5,'2026-07-31 09:20:48'),
-(172,5,'2026-07-31 09:30:48'),
-(173,5,'2026-07-31 09:40:48'),
-(174,5,'2026-07-31 09:50:49'),
-(175,5,'2026-07-31 10:00:49'),
-(176,5,'2026-07-31 10:10:49'),
-(177,5,'2026-07-31 10:20:49'),
-(178,5,'2026-07-31 10:30:49');
+(1330,0,'2026-08-21 07:58:48'),
+(1331,0,'2026-08-21 08:08:48'),
+(1332,0,'2026-08-21 08:18:49'),
+(1333,0,'2026-08-21 08:28:49'),
+(1310,0,'2026-08-21 04:38:46'),
+(1311,0,'2026-08-21 04:48:46'),
+(1312,0,'2026-08-21 04:58:46'),
+(1313,0,'2026-08-21 05:08:47'),
+(1314,0,'2026-08-21 05:18:47'),
+(1315,0,'2026-08-21 05:28:47'),
+(1316,0,'2026-08-21 05:38:47'),
+(1317,0,'2026-08-21 05:48:47'),
+(1318,0,'2026-08-21 05:58:47'),
+(1319,0,'2026-08-21 06:08:47'),
+(1320,0,'2026-08-21 06:18:47'),
+(1321,0,'2026-08-21 06:28:47'),
+(1322,0,'2026-08-21 06:38:47'),
+(1323,0,'2026-08-21 06:48:48'),
+(1324,0,'2026-08-21 06:58:48'),
+(1325,0,'2026-08-21 07:08:48'),
+(1326,0,'2026-08-21 07:18:48'),
+(1327,0,'2026-08-21 07:28:48'),
+(1328,0,'2026-08-21 07:38:48'),
+(1329,0,'2026-08-21 07:48:48');
 /*!40000 ALTER TABLE `analog_output_ch2` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -250,7 +251,7 @@ CREATE TABLE `analog_output_ch3` (
   `voltage_value` float NOT NULL,
   `record_time` datetime NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=MyISAM AUTO_INCREMENT=186 DEFAULT CHARSET=latin1;
+) ENGINE=MyISAM AUTO_INCREMENT=1334 DEFAULT CHARSET=latin1;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -260,30 +261,30 @@ CREATE TABLE `analog_output_ch3` (
 LOCK TABLES `analog_output_ch3` WRITE;
 /*!40000 ALTER TABLE `analog_output_ch3` DISABLE KEYS */;
 INSERT INTO `analog_output_ch3` VALUES
-(179,0,'2026-07-31 10:40:49'),
-(180,0,'2026-07-31 10:50:49'),
-(181,0,'2026-07-31 11:00:49'),
-(182,0,'2026-07-31 11:10:49'),
-(183,0,'2026-07-31 11:20:50'),
-(184,0,'2026-07-31 11:30:50'),
-(185,0,'2026-07-31 11:40:50'),
-(162,0,'2026-07-31 07:50:47'),
-(163,0,'2026-07-31 08:00:47'),
-(164,0,'2026-07-31 08:10:48'),
-(165,0,'2026-07-31 08:20:48'),
-(166,0,'2026-07-31 08:30:48'),
-(167,0,'2026-07-31 08:40:48'),
-(168,0,'2026-07-31 08:50:48'),
-(169,0,'2026-07-31 09:00:48'),
-(170,0,'2026-07-31 09:10:48'),
-(171,0,'2026-07-31 09:20:48'),
-(172,0,'2026-07-31 09:30:48'),
-(173,0,'2026-07-31 09:40:48'),
-(174,0,'2026-07-31 09:50:49'),
-(175,0,'2026-07-31 10:00:49'),
-(176,0,'2026-07-31 10:10:49'),
-(177,0,'2026-07-31 10:20:49'),
-(178,0,'2026-07-31 10:30:49');
+(1330,0,'2026-08-21 07:58:48'),
+(1331,0,'2026-08-21 08:08:48'),
+(1332,0,'2026-08-21 08:18:49'),
+(1333,0,'2026-08-21 08:28:49'),
+(1310,0,'2026-08-21 04:38:46'),
+(1311,0,'2026-08-21 04:48:46'),
+(1312,0,'2026-08-21 04:58:46'),
+(1313,0,'2026-08-21 05:08:47'),
+(1314,0,'2026-08-21 05:18:47'),
+(1315,0,'2026-08-21 05:28:47'),
+(1316,0,'2026-08-21 05:38:47'),
+(1317,0,'2026-08-21 05:48:47'),
+(1318,0,'2026-08-21 05:58:47'),
+(1319,0,'2026-08-21 06:08:47'),
+(1320,0,'2026-08-21 06:18:47'),
+(1321,0,'2026-08-21 06:28:47'),
+(1322,0,'2026-08-21 06:38:47'),
+(1323,0,'2026-08-21 06:48:48'),
+(1324,0,'2026-08-21 06:58:48'),
+(1325,0,'2026-08-21 07:08:48'),
+(1326,0,'2026-08-21 07:18:48'),
+(1327,0,'2026-08-21 07:28:48'),
+(1328,0,'2026-08-21 07:38:48'),
+(1329,0,'2026-08-21 07:48:48');
 /*!40000 ALTER TABLE `analog_output_ch3` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -299,7 +300,7 @@ CREATE TABLE `analog_output_ch4` (
   `voltage_value` float NOT NULL,
   `record_time` datetime NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=MyISAM AUTO_INCREMENT=186 DEFAULT CHARSET=latin1;
+) ENGINE=MyISAM AUTO_INCREMENT=1334 DEFAULT CHARSET=latin1;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -309,30 +310,30 @@ CREATE TABLE `analog_output_ch4` (
 LOCK TABLES `analog_output_ch4` WRITE;
 /*!40000 ALTER TABLE `analog_output_ch4` DISABLE KEYS */;
 INSERT INTO `analog_output_ch4` VALUES
-(179,0,'2026-07-31 10:40:49'),
-(180,0,'2026-07-31 10:50:49'),
-(181,0,'2026-07-31 11:00:49'),
-(182,0,'2026-07-31 11:10:49'),
-(183,0,'2026-07-31 11:20:50'),
-(184,0,'2026-07-31 11:30:50'),
-(185,0,'2026-07-31 11:40:50'),
-(162,0,'2026-07-31 07:50:47'),
-(163,0,'2026-07-31 08:00:47'),
-(164,0,'2026-07-31 08:10:48'),
-(165,0,'2026-07-31 08:20:48'),
-(166,0,'2026-07-31 08:30:48'),
-(167,0,'2026-07-31 08:40:48'),
-(168,0,'2026-07-31 08:50:48'),
-(169,0,'2026-07-31 09:00:48'),
-(170,0,'2026-07-31 09:10:48'),
-(171,0,'2026-07-31 09:20:48'),
-(172,0,'2026-07-31 09:30:48'),
-(173,0,'2026-07-31 09:40:48'),
-(174,0,'2026-07-31 09:50:49'),
-(175,0,'2026-07-31 10:00:49'),
-(176,0,'2026-07-31 10:10:49'),
-(177,0,'2026-07-31 10:20:49'),
-(178,0,'2026-07-31 10:30:49');
+(1330,0,'2026-08-21 07:58:48'),
+(1331,0,'2026-08-21 08:08:48'),
+(1332,0,'2026-08-21 08:18:49'),
+(1333,0,'2026-08-21 08:28:49'),
+(1310,0,'2026-08-21 04:38:46'),
+(1311,0,'2026-08-21 04:48:46'),
+(1312,0,'2026-08-21 04:58:46'),
+(1313,0,'2026-08-21 05:08:47'),
+(1314,0,'2026-08-21 05:18:47'),
+(1315,0,'2026-08-21 05:28:47'),
+(1316,0,'2026-08-21 05:38:47'),
+(1317,0,'2026-08-21 05:48:47'),
+(1318,0,'2026-08-21 05:58:47'),
+(1319,0,'2026-08-21 06:08:47'),
+(1320,0,'2026-08-21 06:18:47'),
+(1321,0,'2026-08-21 06:28:47'),
+(1322,0,'2026-08-21 06:38:47'),
+(1323,0,'2026-08-21 06:48:48'),
+(1324,0,'2026-08-21 06:58:48'),
+(1325,0,'2026-08-21 07:08:48'),
+(1326,0,'2026-08-21 07:18:48'),
+(1327,0,'2026-08-21 07:28:48'),
+(1328,0,'2026-08-21 07:38:48'),
+(1329,0,'2026-08-21 07:48:48');
 /*!40000 ALTER TABLE `analog_output_ch4` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -472,7 +473,7 @@ CREATE TABLE `cle_conditions` (
   PRIMARY KEY (`id`),
   KEY `idx_rule_id` (`rule_id`),
   KEY `idx_protocol_field` (`protocol`,`field_path`(100))
-) ENGINE=MyISAM AUTO_INCREMENT=31 DEFAULT CHARSET=utf8mb4 COMMENT='Conditions for each rule';
+) ENGINE=MyISAM AUTO_INCREMENT=41 DEFAULT CHARSET=utf8mb4 COMMENT='Conditions for each rule';
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -481,8 +482,6 @@ CREATE TABLE `cle_conditions` (
 
 LOCK TABLES `cle_conditions` WRITE;
 /*!40000 ALTER TABLE `cle_conditions` DISABLE KEYS */;
-INSERT INTO `cle_conditions` VALUES
-(30,28,'mqtt','temperature','==','20','string');
 /*!40000 ALTER TABLE `cle_conditions` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -527,7 +526,7 @@ CREATE TABLE `cle_rules` (
   `output_id` int(11) NOT NULL COMMENT 'References output.id (relay)',
   `source_protocol` enum('mqtt','dds','opcua','rest-api','any') NOT NULL DEFAULT 'any',
   `logic_operator` enum('AND','OR','XOR') NOT NULL DEFAULT 'AND',
-  `action` enum('set_value','set_with_delay','ramp','increment','decrement') NOT NULL DEFAULT 'set_value',
+  `action` enum('set_value','set_with_delay','ramp','increment','decrement','clamp','calculate','schedule','scale') NOT NULL DEFAULT 'set_value',
   `action_value` varchar(50) DEFAULT NULL COMMENT 'For pulse duration in seconds',
   `delay_seconds` float DEFAULT 0,
   `ramp_duration` float DEFAULT 0,
@@ -536,12 +535,22 @@ CREATE TABLE `cle_rules` (
   `is_enabled` tinyint(1) NOT NULL DEFAULT 1,
   `cooldown_seconds` int(11) NOT NULL DEFAULT 0 COMMENT 'Min seconds between triggers',
   `last_triggered_at` timestamp NULL DEFAULT NULL,
+  `min_value` float DEFAULT NULL,
+  `max_value` float DEFAULT NULL,
+  `formula` text DEFAULT NULL,
+  `cron_schedule` varchar(100) DEFAULT NULL,
+  `timezone` varchar(50) DEFAULT 'UTC',
+  `scheduled_values` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`scheduled_values`)),
+  `scale_input_min` float DEFAULT NULL,
+  `scale_input_max` float DEFAULT NULL,
+  `scale_output_min` float DEFAULT NULL,
+  `scale_output_max` float DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `idx_output_id` (`output_id`),
   KEY `idx_enabled` (`is_enabled`),
   KEY `idx_priority` (`priority`),
   KEY `idx_protocol` (`source_protocol`)
-) ENGINE=MyISAM AUTO_INCREMENT=29 DEFAULT CHARSET=utf8mb4 COMMENT='CLE Rules';
+) ENGINE=MyISAM AUTO_INCREMENT=41 DEFAULT CHARSET=utf8mb4 COMMENT='CLE Rules';
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -550,9 +559,6 @@ CREATE TABLE `cle_rules` (
 
 LOCK TABLES `cle_rules` WRITE;
 /*!40000 ALTER TABLE `cle_rules` DISABLE KEYS */;
-INSERT INTO `cle_rules` VALUES
-(27,1,'mqtt','AND','set_value','5',0,0,0,1,1,0,NULL),
-(28,1,'mqtt','AND','increment','1.2',0,0,0,1,1,0,NULL);
 /*!40000 ALTER TABLE `cle_rules` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -871,7 +877,7 @@ CREATE TABLE `event_log` (
   `date_time` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
   `log_text` text NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=MyISAM AUTO_INCREMENT=29 DEFAULT CHARSET=utf8mb3;
+) ENGINE=MyISAM AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb3;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -881,34 +887,7 @@ CREATE TABLE `event_log` (
 LOCK TABLES `event_log` WRITE;
 /*!40000 ALTER TABLE `event_log` DISABLE KEYS */;
 INSERT INTO `event_log` VALUES
-(1,'2026-07-30 23:08:52','System: The event log was cleared'),
-(2,'2026-07-31 14:40:09','System: User web interface login (IP: 192.168.1.252)'),
-(3,'2026-07-31 15:00:10','System: User web interface login (IP: 192.168.1.252)'),
-(4,'2026-07-31 15:12:42','System: User web interface login (IP: 192.168.1.252)'),
-(5,'2026-07-31 15:55:58','System: User web interface login (IP: 192.168.1.252)'),
-(6,'2026-07-31 15:58:23','System: Configuration change submitted from web interface Analog Output 1 configuration page'),
-(7,'2026-07-31 15:58:32','System: Configuration change submitted from web interface Analog Output 1 configuration page'),
-(8,'2026-07-31 15:59:19','System: Configuration change submitted from web interface Analog Output 1 configuration page'),
-(9,'2026-07-31 15:59:33','System: Configuration change submitted from web interface Analog Output 1 configuration page'),
-(10,'2026-07-31 15:59:37','System: Configuration change submitted from web interface Analog Output 1 configuration page'),
-(11,'2026-07-31 16:01:16','System: Configuration change submitted from web interface Analog Output 1 configuration page'),
-(12,'2026-07-31 16:01:20','System: Configuration change submitted from web interface Analog Output 1 configuration page'),
-(13,'2026-07-31 16:01:30','System: Configuration change submitted from web interface Analog Output 1 configuration page'),
-(14,'2026-07-31 16:02:10','System: Configuration change submitted from web interface Analog Output 1 configuration page'),
-(15,'2026-07-31 16:07:14','System: Configuration change submitted from web interface Analog Output 4 configuration page'),
-(16,'2026-07-31 16:07:32','System: Configuration change submitted from web interface Analog Output 4 configuration page'),
-(17,'2026-07-31 16:55:46','System: Configuration change submitted from web interface MQTT Subscriber page'),
-(18,'2026-07-31 16:55:50','System: User web interface login (IP: 192.168.1.252)'),
-(19,'2026-07-31 16:56:04','System: Configuration change submitted from web interface MQTT Subscriber page'),
-(20,'2026-07-31 17:09:28','System: Configuration change submitted from web interface MQTT Subscriber page'),
-(21,'2026-07-31 17:25:51','System: User web interface login (IP: 192.168.1.252)'),
-(22,'2026-07-31 17:41:59','System: Configuration change submitted from web interface MQTT Subscriber page'),
-(23,'2026-07-31 17:58:51','System: OPC UA Client configuration changed from web interface'),
-(24,'2026-07-31 18:03:42','System: OPC UA Client (Analog Output) configuration changed'),
-(25,'2026-07-31 18:03:48','System: OPC UA Client (Analog Output) configuration changed'),
-(26,'2026-07-31 18:29:42','System: User web interface login (IP: 192.168.1.252)'),
-(27,'2026-07-31 18:42:29','System: User web interface login (IP: 192.168.1.252)'),
-(28,'2026-07-31 19:39:07','System: User web interface login (IP: 192.168.1.252)');
+(1,'2026-08-21 16:37:17','System: The event log was cleared');
 /*!40000 ALTER TABLE `event_log` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -934,7 +913,7 @@ CREATE TABLE `login_failures` (
 LOCK TABLES `login_failures` WRITE;
 /*!40000 ALTER TABLE `login_failures` DISABLE KEYS */;
 INSERT INTO `login_failures` VALUES
-(1,0,'2026-07-31 11:39:07');
+(1,0,'2026-08-21 08:33:13');
 /*!40000 ALTER TABLE `login_failures` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -1056,13 +1035,21 @@ CREATE TABLE `mqtt_sub_conf` (
   `topic` varchar(100) DEFAULT NULL,
   `msg` tinyint(4) DEFAULT NULL,
   `connection` tinyint(4) DEFAULT NULL,
-  `broker_type` enum('general','aws') DEFAULT 'general',
+  `broker_type` varchar(32) DEFAULT 'general',
   `aws_endpoint` varchar(255) DEFAULT '',
   `aws_region` varchar(50) DEFAULT '',
   `aws_thing_name` varchar(100) DEFAULT '',
   `aws_client_cert` varchar(255) DEFAULT '',
   `aws_private_key` varchar(255) DEFAULT '',
-  `aws_ca_cert` varchar(255) DEFAULT ''
+  `aws_ca_cert` varchar(255) DEFAULT '',
+  `azure_iot_hostname` varchar(255) DEFAULT NULL,
+  `azure_device_id` varchar(128) DEFAULT NULL,
+  `azure_sas_token` text DEFAULT NULL,
+  `azure_eventgrid_namespace` varchar(255) DEFAULT NULL,
+  `azure_eventgrid_client_id` varchar(128) DEFAULT NULL,
+  `azure_eventgrid_client_cert` varchar(255) DEFAULT NULL,
+  `azure_eventgrid_private_key` varchar(255) DEFAULT NULL,
+  `azure_eventgrid_ca_cert` varchar(255) DEFAULT NULL
 ) ENGINE=MyISAM DEFAULT CHARSET=latin1;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -1073,7 +1060,7 @@ CREATE TABLE `mqtt_sub_conf` (
 LOCK TABLES `mqtt_sub_conf` WRITE;
 /*!40000 ALTER TABLE `mqtt_sub_conf` DISABLE KEYS */;
 INSERT INTO `mqtt_sub_conf` VALUES
-(1,'192.168.1.209',8883,NULL,1,'admin','123456',0,0,'input/status',0,1,'general','a1b2c3d4e5f6-ats.iot.us-east-1.amazonaws.com','us-east-1','ssssiiii','/etc/ssl/mqtt/certs/aws/client.crt','/etc/ssl/mqtt/certs/aws/client.key','/etc/ssl/mqtt/certs/aws/root-CA.crt');
+(1,'192.168.1.238',8883,NULL,0,'username','passwword',0,0,'input/status',NULL,NULL,'general',NULL,NULL,NULL,'/etc/ssl/mqtt/certs/aws/client.crt','/etc/ssl/mqtt/certs/aws/client.key','/etc/ssl/mqtt/certs/aws/root-CA.crt',NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL);
 /*!40000 ALTER TABLE `mqtt_sub_conf` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -1821,4 +1808,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-07-31 12:46:35
+-- Dump completed on 2026-08-21  9:37:36

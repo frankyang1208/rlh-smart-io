@@ -3,11 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DNPv3 TCP — Smart Input Series</title>
-    <!-- Main Styles -->
+    <title>DNPv3 TCP — Smart Analog Input Series</title>
     <link rel="stylesheet" href="assets/css/style.css">
-	
-	<style>
+    <style>
         .doc-content-wrapper {
             max-width: 1100px;
             margin: 0 auto;
@@ -145,6 +143,12 @@
         .code-block .comment {
             color: #75715e;
         }
+        .mermaid {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+        }
         .badge {
             display: inline-block;
             padding: 2px 10px;
@@ -167,48 +171,38 @@
             background: #e9ecef;
             color: #6c757d;
         }
+        /* Added small adjustment to avoid extra spacing */
+        .diagram-container img {
+            display: block;
+            max-width: 100%;
+            height: auto;
+        }
     </style>
-
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <script>
+        mermaid.initialize({ startOnLoad: true, theme: 'base', themeVariables: { fontFamily: 'sans-serif' } });
+    </script>
 </head>
 <body>
-
-    <!-- ============================================================
-    MAIN CONTENT (No header/sidebar/footer - loaded via PHP)
-    ============================================================ -->
     <div class="doc-content-wrapper">
 
         <!-- ============================================================
-        DNPv3 TCP CONFIGURATION
+        CHAPTER HEADER
         ============================================================ -->
-        <section class="chapter" id="chapter-dnp">
+        <section class="chapter" id="chapter-dnp-analog">
             <div class="chapter-header">
-                <span class="chapter-number-badge">Chapter 11</span>
-                <h2>DNPv3 TCP</h2>
+                <span class="chapter-number-badge">Chapter 12</span>
+                <h2>DNPv3 TCP – Analog Input Outstation</h2>
             </div>
 
             <p style="font-size: 1.05rem; color: #495057; margin-bottom: 24px; line-height: 1.8;">
-                The <strong>DNPv3</strong> (Distributed Network Protocol Version 3) feature allows the Smart Input
-                device to act as a DNP3 outstation, exposing all 8 digital input states to a DNP3 master station
+                The <strong>DNPv3</strong> (Distributed Network Protocol Version 3) feature allows the Smart Analog Input
+                device to act as a DNP3 outstation, exposing all 4 analog input channels to a DNP3 master station
                 over TCP/IP. This enables integration with SCADA systems, utility networks, and other industrial
-                automation equipment.
+                automation equipment that require real‑time analog measurements.
             </p>
 
             <!-- ============================================================
-            OVERVIEW
-            ============================================================ -->
-            <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
-                <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 12px;">
-                    <i class="fas fa-info-circle" style="color: #5a6c7d;"></i> Overview
-                </h4>
-                <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 0;">
-                    The Smart Input device implements a DNP3 outstation that provides read-only access to all
-                    8 digital input states. The outstation supports both static and event reporting, with
-                    configurable object types and classes. It also supports optional TLS encryption for secure
-                    communication.
-                </p>
-            </div>
-			
-			<!-- ============================================================
             DNP3 ARCHITECTURE DIAGRAM
             ============================================================ -->
             <div style="background: white; border-radius: 12px; border: 1px solid #e9ecef; padding: 24px 28px; margin: 24px 0;">
@@ -216,20 +210,20 @@
                     <i class="fas fa-project-diagram" style="color: #5a6c7d;"></i> DNP3 Architecture
                 </h4>
                 <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 16px;">
-                    The Smart Input device acts as a DNP3 outstation, providing read‑only access to its 8 digital inputs
-                    through Binary Input objects. <strong>Any DNP3 master client</strong> (SCADA, utility systems, etc.)
+                    The Smart Analog Input device acts as a DNP3 outstation, providing read‑only access to its 4 analog inputs
+                    through Analog Input objects. <strong>Any DNP3 master client</strong> (SCADA, utility systems, etc.)
                     can connect over TCP/IP (optionally with TLS) and read static data or receive unsolicited event reports.
                 </p>
-            
-                <div style="background: #f8f9fa; border-radius: 10px; padding: 20px; border: 1px solid #e9ecef; overflow-x: auto;">
-				   <img src="/documentation/assets/images/dnp-architecture.png" 
-                             alt="DNP3 Architecture" 
-                             style="width: 100%; max-width: 900px; height: auto; display: block; margin: 0 auto;">
-                
-                    <p style="font-size: 0.85rem; color: #6c757d; margin-top: 12px; text-align: center;">
-                        <strong>Figure:</strong> DNP3 Architecture — Smart Input Device as Outstation
-                    </p>
+
+                <div class="diagram-container">
+                    <img src="/documentation/assets/images/dnp-arch.png"
+                         alt="DNPv3 TCP Architecture for Analog Input"
+                         style="display: block; width: 100%; max-width: 800px; max-height: 500px; margin: 0 auto;">
                 </div>
+
+                <p style="font-size: 0.85rem; color: #6c757d; margin-top: 12px; text-align: center;">
+                    <strong>Figure:</strong> DNP3 Architecture — Smart Analog Input Device as Outstation
+                </p>
             </div>
 
             <!-- ============================================================
@@ -241,22 +235,22 @@
                 </h4>
                 <ol class="step-list" style="margin-bottom: 0;">
                     <li>Log in to the web interface with <strong>administrator</strong> privileges.</li>
-                    <li>In the left-hand navigation menu, expand <strong>System</strong>.</li>
+                    <li>In the left‑hand navigation menu, expand <strong>System</strong>.</li>
                     <li>Click <strong>DNP TCP</strong>.</li>
-                    <li>The DNPv3 TCP Outstation configuration page will load with current settings.</li>
+                    <li>The DNPv3 TCP Outstation configuration page will load with the current settings.</li>
                 </ol>
             </div>
 
             <!-- ============================================================
-            SYSTEM OVERVIEW
+            SYSTEM OVERVIEW (Detailed)
             ============================================================ -->
             <div class="sub-section">
                 <h2>Overview</h2>
 
                 <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 12px;">
-                    The DNP3 outstation provides access to the 8 digital input channels through Binary Input objects.
-                    Each input state is represented as a binary value (0 = OFF, 1 = ON) and can be reported as
-                    static or event data.
+                    The DNP3 outstation provides access to the 4 analog input channels through Analog Input objects.
+                    Each channel reports a <strong>floating‑point value</strong> (32‑bit or 64‑bit) with associated
+                    quality flags. The outstation supports both static (Group 30) and event (Group 32) reporting.
                 </p>
 
                 <h4>Key Features</h4>
@@ -265,10 +259,11 @@
                         <tr><th style="width: 30%;">Feature</th><th style="width: 70%;">Description</th></tr>
                     </thead>
                     <tbody>
-                        <tr><td><strong>Binary Inputs</strong></td><td>8 digital input channels (BI1–BI8)</td></tr>
-                        <tr><td><strong>Static Object Types</strong></td><td>Group 1, Variation 1 (Binary Input) or Variation 2 (Binary Input Status)</td></tr>
-                        <tr><td><strong>Event Object Types</strong></td><td>Group 2, Variation 1/2/3 (Binary Input Change)</td></tr>
-                        <tr><td><strong>Event Classes</strong></td><td>Configurable Class 0/1/2/3 assignment</td></tr>
+                        <tr><td><strong>Analog Inputs</strong></td><td>4 channels (AI1–AI4)</td></tr>
+                        <tr><td><strong>Static Object Types</strong></td><td>Group 30, Variation 5 (32‑bit float with flag) or Variation 6 (64‑bit float with flag)</td></tr>
+                        <tr><td><strong>Event Object Type</strong></td><td>Group 32, Variation 7 (32‑bit float with timestamp)</td></tr>
+                        <tr><td><strong>Deadband</strong></td><td>Fixed at 0.1 (fixed)</td></tr>
+                        <tr><td><strong>Event Classes</strong></td><td>All channels assigned to Class 1 (fixed)</td></tr>
                         <tr><td><strong>Communication</strong></td><td>TCP/IP with optional TLS encryption</td></tr>
                         <tr><td><strong>Unsolicited Messages</strong></td><td>Configurable event reporting</td></tr>
                     </tbody>
@@ -280,13 +275,20 @@
                         <tr><th style="width: 30%;">Group</th><th style="width: 30%;">Variation</th><th style="width: 40%;">Description</th></tr>
                     </thead>
                     <tbody>
-                        <tr><td>1</td><td>1</td><td>Binary Input (Static)</td></tr>
-                        <tr><td>1</td><td>2</td><td>Binary Input Status (Static)</td></tr>
-                        <tr><td>2</td><td>1</td><td>Binary Input Change (Event) – No Time</td></tr>
-                        <tr><td>2</td><td>2</td><td>Binary Input Change (Event) – With Time</td></tr>
-                        <tr><td>2</td><td>3</td><td>Binary Input Change (Event) – Relative Time</td></tr>
+                        <tr><td>30</td><td>5</td><td>32‑bit Analog Input (static) – with flag</td></tr>
+                        <tr><td>30</td><td>6</td><td>64‑bit Analog Input (static) – with flag</td></tr>
+                        <tr><td>32</td><td>7</td><td>32‑bit Analog Input Change (event) – with timestamp</td></tr>
                     </tbody>
                 </table>
+
+                <div class="info-box">
+                    <h4><i class="fas fa-info-circle"></i> Static Variation Selection</h4>
+                    <p>
+                        The outstation defaults to <strong>Group30 Variation 6</strong> (64‑bit float) for static values,
+                        but the implementation also supports Variation 5 (32‑bit float). The choice is fixed in the
+                        firmware; contact support if you need to change it.
+                    </p>
+                </div>
             </div>
 
             <!-- ============================================================
@@ -294,6 +296,11 @@
             ============================================================ -->
             <div class="sub-section">
                 <h2>Configuration Fields</h2>
+
+                <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 12px;">
+                    The DNP configuration page provides the following settings. All fields are editable only when
+                    <strong>Enable DNPv3</strong> is checked.
+                </p>
 
                 <h4>General Settings</h4>
                 <table class="config-table">
@@ -338,30 +345,6 @@
                     </tbody>
                 </table>
 
-                <h4>Binary Input Object Configuration</h4>
-                <table class="config-table">
-                    <thead>
-                        <tr><th style="width: 25%;">Parameter</th><th style="width: 45%;">Description</th><th style="width: 30%;">Options</th></tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td><strong>BI Static Object Type</strong></td>
-                            <td>Static variation for binary inputs.</td>
-                            <td>g1v1 (Binary Input) · g1v2 (Binary Input Status)</td>
-                        </tr>
-                        <tr>
-                            <td><strong>BI Event Object Type</strong></td>
-                            <td>Event variation for binary input changes.</td>
-                            <td>g2v1 (No Time) · g2v2 (With Time) · g2v3 (Relative Time)</td>
-                        </tr>
-                        <tr>
-                            <td><strong>BI in Class</strong></td>
-                            <td>Event class assignment for binary inputs.</td>
-                            <td>Class 0 · Class 1 · Class 2 · Class 3</td>
-                        </tr>
-                    </tbody>
-                </table>
-
                 <h4>Communication Settings</h4>
                 <table class="config-table">
                     <thead>
@@ -381,7 +364,7 @@
                     </tbody>
                 </table>
 
-                <div class="note-box">
+                <div class="info-box">
                     <h4><i class="fas fa-info-circle"></i> DNP3 Addressing Note</h4>
                     <p>The master station must be configured with:</p>
                     <ul>
@@ -389,13 +372,27 @@
                         <li><strong>Local Address</strong> = Master's own address (which should match the outstation's Remote Address, default: 3)</li>
                     </ul>
                 </div>
+
+                <div class="info-box">
+                    <h4><i class="fas fa-info-circle"></i> Analog Input Object Configuration (Fixed)</h4>
+                    <p>
+                        The following settings are <strong>pre‑configured</strong> and cannot be changed via the web UI:
+                    </p>
+                    <ul>
+                        <li><strong>Static Variation:</strong> Group30 Variation 6 (64‑bit float with flag)</li>
+                        <li><strong>Event Variation:</strong> Group32 Variation 7 (32‑bit float with timestamp)</li>
+                        <li><strong>Deadband:</strong> 0.1 (change triggers an event)</li>
+                        <li><strong>Event Class:</strong> All channels are assigned to Class 1</li>
+                    </ul>
+                    <p>If you need to adjust these, please contact technical support.</p>
+                </div>
             </div>
 
             <!-- ============================================================
             STEP-BY-STEP GUIDE
             ============================================================ -->
             <div class="sub-section">
-                <h2>Step-by-Step Configuration</h2>
+                <h2>Step‑by‑Step Configuration</h2>
 
                 <h4>1. Enable DNPv3</h4>
                 <ol class="step-list">
@@ -406,20 +403,22 @@
                 <h4>2. Configure TCP Port</h4>
                 <ol class="step-list">
                     <li>Enter the <strong>DNP Port</strong> number (default: 20000).</li>
-                    <li>Valid range is 0-65535.</li>
+                    <li>Valid range is 0–65535.</li>
                     <li>Ensure the port is not already in use by another service.</li>
                 </ol>
 
                 <h4>3. Configure Encryption</h4>
                 <ol class="step-list">
                     <li>Select <strong>None</strong> for unencrypted communication.</li>
-                    <li>Select <strong>TLS</strong> for encrypted communication (requires certificates).</li>
+                    <li>Select <strong>TLS</strong> for encrypted communication (requires valid certificates).</li>
                     <li>TLS certificates can be managed via the <strong>Certificate Management</strong> page.</li>
                 </ol>
-
-                <div class="note-box">
+                <div class="info-box">
                     <h4><i class="fas fa-info-circle"></i> TLS Certificate Requirements</h4>
-                    <p>TLS requires valid server certificates. These can be uploaded or generated via the <strong>Certificate Management</strong> page under the <strong>DNP TLS (Outstation/Server)</strong> service.</p>
+                    <p>
+                        TLS requires valid server certificates. These can be uploaded or generated via the
+                        <strong>Certificate Management</strong> page under the <strong>DNP TLS (Outstation/Server)</strong> service.
+                    </p>
                 </div>
 
                 <h4>4. Configure Data Link Layer Addressing</h4>
@@ -428,39 +427,14 @@
                     <li>Set the <strong>Remote</strong> address (master address, default: 3).</li>
                 </ol>
 
-                <h4>5. Configure Binary Input Objects</h4>
-                <ol class="step-list">
-                    <li>Select the <strong>BI Static Object Type</strong>:
-                        <ul>
-                            <li><strong>g1v1</strong> — Binary Input (standard)</li>
-                            <li><strong>g1v2</strong> — Binary Input Status</li>
-                        </ul>
-                    </li>
-                    <li>Select the <strong>BI Event Object Type</strong>:
-                        <ul>
-                            <li><strong>g2v1</strong> — No Time (lighter weight)</li>
-                            <li><strong>g2v2</strong> — With Time (includes timestamp)</li>
-                            <li><strong>g2v3</strong> — Relative Time (delta since last change)</li>
-                        </ul>
-                    </li>
-                    <li>Select the <strong>BI in Class</strong>:
-                        <ul>
-                            <li><strong>Class 0</strong> — Static data only</li>
-                            <li><strong>Class 1</strong> — High priority events</li>
-                            <li><strong>Class 2</strong> — Medium priority events</li>
-                            <li><strong>Class 3</strong> — Low priority events</li>
-                        </ul>
-                    </li>
-                </ol>
-
-                <h4>6. Configure Communication Settings</h4>
+                <h4>5. Configure Communication Settings</h4>
                 <ol class="step-list">
                     <li>Set <strong>Send Unsolicited Messages</strong> to <strong>Enable</strong> or <strong>Disable</strong>.</li>
                     <li>Set <strong>Response Timeout (ms)</strong> (default: 5000).</li>
-                    <li>When unsolicited messages are enabled, the outstation will automatically send event reports when input states change.</li>
+                    <li>When unsolicited messages are enabled, the outstation will automatically send event reports when analog values change by more than the deadband (0.1).</li>
                 </ol>
 
-                <h4>7. Save Configuration</h4>
+                <h4>6. Save Configuration</h4>
                 <ol class="step-list">
                     <li>After making all changes, click the <strong>Save</strong> button.</li>
                     <li>A success message will confirm the configuration has been updated.</li>
@@ -469,10 +443,10 @@
             </div>
 
             <!-- ============================================================
-            DNP3 BINARY INPUT POINT MAP
+            ANALOG INPUT POINT MAP
             ============================================================ -->
             <div class="sub-section">
-                <h2>Binary Input Point Map</h2>
+                <h2>Analog Input Point Map</h2>
 
                 <table class="config-table">
                     <thead>
@@ -484,14 +458,10 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <tr><td>Input 1</td><td>0</td><td>Group 1/2</td><td>Binary Input Channel 1</td></tr>
-                        <tr><td>Input 2</td><td>1</td><td>Group 1/2</td><td>Binary Input Channel 2</td></tr>
-                        <tr><td>Input 3</td><td>2</td><td>Group 1/2</td><td>Binary Input Channel 3</td></tr>
-                        <tr><td>Input 4</td><td>3</td><td>Group 1/2</td><td>Binary Input Channel 4</td></tr>
-                        <tr><td>Input 5</td><td>4</td><td>Group 1/2</td><td>Binary Input Channel 5</td></tr>
-                        <tr><td>Input 6</td><td>5</td><td>Group 1/2</td><td>Binary Input Channel 6</td></tr>
-                        <tr><td>Input 7</td><td>6</td><td>Group 1/2</td><td>Binary Input Channel 7</td></tr>
-                        <tr><td>Input 8</td><td>7</td><td>Group 1/2</td><td>Binary Input Channel 8</td></tr>
+                        <tr><td>AI1</td><td>0</td><td>Group 30 / 32</td><td>Analog Input Channel 1</td></tr>
+                        <tr><td>AI2</td><td>1</td><td>Group 30 / 32</td><td>Analog Input Channel 2</td></tr>
+                        <tr><td>AI3</td><td>2</td><td>Group 30 / 32</td><td>Analog Input Channel 3</td></tr>
+                        <tr><td>AI4</td><td>3</td><td>Group 30 / 32</td><td>Analog Input Channel 4</td></tr>
                     </tbody>
                 </table>
             </div>
@@ -504,22 +474,24 @@
 
                 <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 12px;">
                     The DNP3 outstation supports event reporting through unsolicited messages. When enabled,
-                    the outstation automatically sends event reports when input states change.
+                    the outstation automatically sends event reports when any analog input value changes by more
+                    than the <strong>deadband</strong> (fixed at 0.1).
                 </p>
 
                 <h4>Event Behavior</h4>
                 <ul class="step-list">
-                    <li><strong>When enabled:</strong> The outstation sends unsolicited event reports when input states change.</li>
-                    <li><strong>Event Classes:</strong> All binary inputs are assigned to the configured class (1/2/3).</li>
+                    <li><strong>When enabled:</strong> The outstation sends unsolicited event reports when a value change exceeds the deadband.</li>
+                    <li><strong>Event Class:</strong> All analog inputs are assigned to Class 1 (high priority).</li>
+                    <li><strong>Event Object:</strong> Group32 Variation 7 (32‑bit float with timestamp).</li>
                     <li><strong>Retry Behavior:</strong> Automatic retry on failure with <strong>infinite retries</strong>.</li>
                     <li><strong>Confirm Timeout:</strong> 10 seconds wait for confirmation from the master.</li>
                 </ul>
 
-                <div class="note-box">
+                <div class="info-box">
                     <h4><i class="fas fa-info-circle"></i> Unsolicited Message Configuration</h4>
                     <ul>
                         <li><strong>Enable:</strong> Check <strong>Send Unsolicited Messages</strong>.</li>
-                        <li><strong>Class Mask:</strong> All event classes (1, 2, 3) are enabled.</li>
+                        <li><strong>Class Mask:</strong> Class 1 is enabled.</li>
                         <li><strong>Retries:</strong> Infinite retries until successful.</li>
                     </ul>
                 </div>
@@ -540,18 +512,17 @@
 
                 <h4>TLS Configuration Details</h4>
                 <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 12px;">
-                    The outstation uses TLS v1.2 (minimum) with server-side authentication only.
+                    The outstation uses TLS v1.2 (minimum) with server‑side authentication only.
                     Client certificates are optional.
                 </p>
 
-                <div class="note-box warning">
+                <div class="warn-box">
                     <h4><i class="fas fa-exclamation-triangle"></i> Important</h4>
                     <p>TLS mode cannot be changed while the outstation is running. The service must be restarted after changing the encryption setting.</p>
                 </div>
             </div>
-			
-			
-			<!-- ============================================================
+
+            <!-- ============================================================
             CHECKING OUTSTATION STATUS
             ============================================================ -->
             <div class="section-block">
@@ -677,6 +648,11 @@
                             <td>Enable Send Unsolicited Messages in configuration.</td>
                         </tr>
                         <tr>
+                            <td>No events received</td>
+                            <td>Value changes below deadband</td>
+                            <td>Deadband is fixed at 0.1; ensure changes exceed that.</td>
+                        </tr>
+                        <tr>
                             <td>TLS connection fails</td>
                             <td>Missing or invalid certificates</td>
                             <td>Check Certificate Management page for DNP TLS.</td>
@@ -710,6 +686,12 @@
                             <li>Ensure the master is configured with the correct addresses.</li>
                         </ul>
                     </li>
+                    <li><strong>Check event reporting:</strong>
+                        <ul>
+                            <li>Enable Send Unsolicited Messages.</li>
+                            <li>Change an analog input value by more than 0.1 and verify the master receives an event.</li>
+                        </ul>
+                    </li>
                 </ol>
             </div>
 
@@ -729,25 +711,21 @@
                         <li><strong>Encryption:</strong> None / TLS</li>
                     </ul>
 
-                    <h4 style="font-size: 1rem; color: #1a1a2e; margin-bottom: 8px;">Binary Input Points</h4>
+                    <h4 style="font-size: 1rem; color: #1a1a2e; margin-bottom: 8px;">Analog Input Points</h4>
                     <table class="config-table" style="margin: 0;">
                         <thead>
                             <tr>
                                 <th style="width: 25%;">Point</th>
                                 <th style="width: 25%;">Channel</th>
-                                <th style="width: 25%;">Object</th>
-                                <th style="width: 25%;">Class</th>
+                                <th style="width: 25%;">Static Object</th>
+                                <th style="width: 25%;">Event Object</th>
                             </tr>
                         </thead>
                         <tbody>
-                            <tr><td>0</td><td>Input 1</td><td>Group 1/2</td><td>Configurable</td></tr>
-                            <tr><td>1</td><td>Input 2</td><td>Group 1/2</td><td>Configurable</td></tr>
-                            <tr><td>2</td><td>Input 3</td><td>Group 1/2</td><td>Configurable</td></tr>
-                            <tr><td>3</td><td>Input 4</td><td>Group 1/2</td><td>Configurable</td></tr>
-                            <tr><td>4</td><td>Input 5</td><td>Group 1/2</td><td>Configurable</td></tr>
-                            <tr><td>5</td><td>Input 6</td><td>Group 1/2</td><td>Configurable</td></tr>
-                            <tr><td>6</td><td>Input 7</td><td>Group 1/2</td><td>Configurable</td></tr>
-                            <tr><td>7</td><td>Input 8</td><td>Group 1/2</td><td>Configurable</td></tr>
+                            <tr><td>0</td><td>AI1</td><td>G30V6</td><td>G32V7</td></tr>
+                            <tr><td>1</td><td>AI2</td><td>G30V6</td><td>G32V7</td></tr>
+                            <tr><td>2</td><td>AI3</td><td>G30V6</td><td>G32V7</td></tr>
+                            <tr><td>3</td><td>AI4</td><td>G30V6</td><td>G32V7</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -769,8 +747,6 @@
                 <a href="manual.php?page=connection-alarm.html">Connection Alarm</a>
             </div>
         </section>
-
     </div>
-
 </body>
 </html>

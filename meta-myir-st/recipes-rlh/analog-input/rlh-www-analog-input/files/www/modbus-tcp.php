@@ -134,7 +134,11 @@ else {
 
         <div class="content p-4">
         	
-            <h2 class="mb-4">Modbus TCP Slave </h2>
+            <h2 class="mb-4">Modbus TCP Slave 
+                <a href="manual.php?page=modbus.html" class="btn btn-sm btn-outline-info ml-2">
+                    <i class="fas fa-question-circle"></i> Help
+                </a>
+            </h2>
             <div id="error_message_modbus_tcp" class="error_message">
                 <p>
                     <?php 

@@ -88,7 +88,7 @@ if (isset($_POST['submit'])) {
 
     // --- Conditional file upload handling ---
     if ($broker_type === 'general') {
-        $mqtt_tls_enable = isset($_POST['mqtt_tls_enable']) ? 1 : 0;
+        $mqtt_tls_enable = isset($_POST['mqtt_tls_enable']) ? (int)$_POST['mqtt_tls_enable'] : 0;
         if ($mqtt_tls_enable) {
             $general_ca_path = '/etc/ssl/mqtt/certs/ca.crt';
             if (!file_exists($general_ca_path) && 
@@ -137,7 +137,7 @@ if (isset($_POST['submit'])) {
     $mqtt_sub_port = isset($_POST['mqtt_sub_port']) && $_POST['mqtt_sub_port'] !== "" ? (int)$_POST['mqtt_sub_port'] : 1883;
     $login_username = empty($_POST['login_username']) ? NULL : $_POST['login_username'];
     $login_password = empty($_POST['login_password']) ? NULL : $_POST['login_password'];
-    $mqtt_tls_enable = isset($_POST['mqtt_tls_enable']) ? 1 : 0;
+    $mqtt_tls_enable = isset($_POST['mqtt_tls_enable']) ? (int)$_POST['mqtt_tls_enable'] : 0;
     $qos_level = (int)$_POST['qos_level'];
     $mqtt_topic = empty($_POST['mqtt_topic']) ? NULL : $_POST['mqtt_topic'];
 
@@ -199,44 +199,44 @@ if (isset($_POST['submit'])) {
     $stmt->close();
 
     // If no row was updated (table is empty), insert a new row
-    if ($affected == 0) {
-        $insert_sql = "INSERT INTO mqtt_sub_conf (
-            enable, broker_type, broker, port, client_id, login, username, password,
-            tls, qos, topic, aws_endpoint, aws_region, aws_thing_name,
-            aws_client_cert, aws_private_key, aws_ca_cert
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
-        $insert_stmt = $con->prepare($insert_sql);
-        if (!$insert_stmt) {
-            die("Insert prepare failed: (" . $con->errno . ") " . $con->error);
-        }
-        $insert_stmt->bind_param(
-            "issiisssiisssssss",
-            $enable,
-            $broker_type,
-            $broker,
-            $mqtt_sub_port,
-            $client,
-            $login,
-            $login_username,
-            $login_password,
-            $mqtt_tls_enable,
-            $qos_level,
-            $mqtt_topic,
-            $aws_endpoint,
-            $aws_region,
-            $aws_thing_name,
-            $aws_client_cert,
-            $aws_private_key,
-            $aws_ca_cert
-        );
-        $success = $insert_stmt->execute();
-        $insert_stmt->close();
-        if (!$success) {
-            $_SESSION['error_message'] = "Insert failed: " . $con->error;
-        }
-    } elseif (!$success) {
-        $_SESSION['error_message'] = "Update failed: " . $con->error;
-    }
+    // if ($affected == 0) {
+    //     $insert_sql = "INSERT INTO mqtt_sub_conf (
+    //         enable, broker_type, broker, port, client_id, login, username, password,
+    //         tls, qos, topic, aws_endpoint, aws_region, aws_thing_name,
+    //         aws_client_cert, aws_private_key, aws_ca_cert
+    //     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+    //     $insert_stmt = $con->prepare($insert_sql);
+    //     if (!$insert_stmt) {
+    //         die("Insert prepare failed: (" . $con->errno . ") " . $con->error);
+    //     }
+    //     $insert_stmt->bind_param(
+    //         "issiisssiisssssss",
+    //         $enable,
+    //         $broker_type,
+    //         $broker,
+    //         $mqtt_sub_port,
+    //         $client,
+    //         $login,
+    //         $login_username,
+    //         $login_password,
+    //         $mqtt_tls_enable,
+    //         $qos_level,
+    //         $mqtt_topic,
+    //         $aws_endpoint,
+    //         $aws_region,
+    //         $aws_thing_name,
+    //         $aws_client_cert,
+    //         $aws_private_key,
+    //         $aws_ca_cert
+    //     );
+    //     $success = $insert_stmt->execute();
+    //     $insert_stmt->close();
+    //     if (!$success) {
+    //         $_SESSION['error_message'] = "Insert failed: " . $con->error;
+    //     }
+    // } elseif (!$success) {
+    //     $_SESSION['error_message'] = "Update failed: " . $con->error;
+    // }
 
     // If success, update the 'updated' table
     if ($success) {

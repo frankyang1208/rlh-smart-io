@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Getting Started — Smart Output Series</title>
+    <title>Getting Started — Smart Analog Input</title>
 
     <!-- Main Styles -->
     <link rel="stylesheet" href="assets/css/style.css">
@@ -67,11 +67,12 @@
             </div>
 
             <p style="font-size: 1.05rem; color: #495057; margin-bottom: 24px; line-height: 1.8;">
-                This chapter guides you through the initial setup of your Smart Output device. Before you can
-                begin controlling relays and managing outputs, you need to configure four essential components:
-                <strong>Network Connectivity</strong>, <strong>Access Control</strong>,
+                This chapter guides you through the initial setup of your <strong>Smart Analog Input</strong> device.
+                Before you can begin monitoring your analog sensors (4–20 mA or 0–10 V), you need to configure
+                four essential components: <strong>Network Connectivity</strong>, <strong>Access Control</strong>,
                 <strong>Date &amp; Time</strong>, and <strong>Web Setup</strong>.
             </p>
+
 
             <!-- Quick Overview Cards -->
             <div class="getting-started-grid">
@@ -131,7 +132,7 @@
                 <h2>Setup Workflow</h2>
                 <p>
                     The diagram below illustrates the four main configuration steps required to get your
-                    Smart Output device up and running. Follow these steps in order to ensure a successful
+                    Smart Analog Input device up and running. Follow these steps in order to ensure a successful
                     initial setup.
                 </p>
             
@@ -154,8 +155,8 @@
 
                 <p>
                     <strong>Default IP addresses:</strong> When the device is powered on for the first time,
-                    the Copper Port (RJ45) is assigned <code>192.168.1.201</code> and the Fiber Port (SFP)
-                    is assigned <code>192.168.2.201</code>. Use these addresses to access the web interface
+                    the Copper Port (RJ45) is assigned <code>192.168.1.204</code> and the Fiber Port (SFP)
+                    is assigned <code>192.168.2.204</code>. Use these addresses to access the web interface
                     initially. You can change them at any time.
                 </p>
 
@@ -213,7 +214,7 @@
                         <tr><td><strong>Port Speed</strong></td><td>Current negotiated speed (read-only)</td><td>Auto, 10 Half, 10 Full, 100 Half, 100 Full, 1000 Full</td></tr>
                         <tr><td><strong>IEEE 802.1X</strong></td><td>Enable/disable network authentication</td><td>Disable · Enable</td></tr>
                         <tr><td><strong>Boot Method</strong></td><td>IP address assignment method</td><td>Static · DHCP</td></tr>
-                        <tr><td><strong>IP Address</strong></td><td>Static IP (when Boot Method = Static)</td><td><strong>Default: 192.168.1.201</strong></td></tr>
+                        <tr><td><strong>IP Address</strong></td><td>Static IP (when Boot Method = Static)</td><td><strong>Default: 192.168.1.204</strong></td></tr>
                         <tr><td><strong>Subnet Mask</strong></td><td>Network mask (when Boot Method = Static)</td><td>e.g., 255.255.255.0</td></tr>
                         <tr><td><strong>Gateway</strong></td><td>Default gateway (when Boot Method = Static)</td><td>e.g., 192.168.1.1</td></tr>
                         <tr><td><strong>DNS</strong></td><td>Primary DNS server (when Boot Method = Static)</td><td>e.g., 192.168.1.15</td></tr>
@@ -237,7 +238,7 @@
                         <tr><td><strong>Port Speed</strong></td><td>Current negotiated speed (read-only)</td><td>100 Full-Duplex · 1000 Full</td></tr>
                         <tr><td><strong>IEEE 802.1X</strong></td><td>Enable/disable network authentication</td><td>Disable · Enable</td></tr>
                         <tr><td><strong>Boot Method</strong></td><td>IP address assignment method</td><td>Static · DHCP</td></tr>
-                        <tr><td><strong>IP Address</strong></td><td>Static IP (when Boot Method = Static)</td><td><strong>Default: 192.168.2.201</strong></td></tr>
+                        <tr><td><strong>IP Address</strong></td><td>Static IP (when Boot Method = Static)</td><td><strong>Default: 192.168.2.204</strong></td></tr>
                         <tr><td><strong>Subnet Mask</strong></td><td>Network mask (when Boot Method = Static)</td><td>e.g., 255.255.255.0</td></tr>
                         <tr><td><strong>Gateway</strong></td><td>Default gateway (when Boot Method = Static)</td><td>e.g., 192.168.2.1</td></tr>
                         <tr><td><strong>DNS</strong></td><td>Primary DNS server (when Boot Method = Static)</td><td>e.g., 192.168.2.15</td></tr>
@@ -262,7 +263,7 @@
                 <ul style="margin: 0 0 16px 20px; color: #495057; line-height: 1.7;">
                     <li>A <strong>RADIUS authentication server</strong> is available on your network.</li>
                     <li>You have the required <strong>credentials</strong> (username, password, certificates) for the chosen EAP method.</li>
-                    <li>If using certificate-based methods (TLS, TTLS, PEAP), you have uploaded the necessary certificates via the <strong>Certificate Management</strong> page (System → Certs Management).</li>
+                    <li>If using certificate-based methods (TLS, TTLS, PEAP), you have uploaded the necessary certificates via the <strong>Certificate Management</strong> page (System → Maintenance → Certificate).</li>
                 </ul>
 
                 <p>
@@ -717,7 +718,7 @@
                         <tr>
                             <td><strong>Web Server Name</strong></td>
                             <td>A friendly name for the device, used to identify it on the network or in logs.</td>
-                            <td><code>Output-Device-01</code> (optional but helpful)</td>
+                            <td><code>analoginput-01</code> (optional but helpful)</td>
                         </tr>
                     </tbody>
                 </table>
@@ -837,7 +838,7 @@
                 <h4>Related Topics</h4>
                 <a href="manual.php?page=overview.html">Overview</a>
                 &nbsp;&nbsp;|&nbsp;&nbsp;
-				<a href="manual.php?page=configuration.html">Input Configuration</a>
+				<a href="manual.php?page=configuration.html">Analog Input Configuration</a>
                 &nbsp;&nbsp;|&nbsp;&nbsp;
 				<a href="manual.php?page=email.html">Email Configuration</a>
 				&nbsp;&nbsp;|&nbsp;&nbsp;

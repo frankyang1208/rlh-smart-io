@@ -3,10 +3,27 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TCP/TLS Tunnel — Smart Input Series</title>
+    <title>TCP/TLS Tunnel — Smart Analog Input</title>
 
     <!-- Main Styles -->
     <link rel="stylesheet" href="assets/css/style.css">
+    <style>
+    .step-list {
+        padding-left: 30px;
+    }
+    
+    .sub-step-list {
+        padding-left: 15px;
+    }
+    
+    .sub-step-list > li {
+        padding-left: 5px;
+    }
+    
+    .sub-step-list > li::marker {
+        font-size: 0.9em;
+    }
+    </style>
 </head>
 <body>
 
@@ -25,11 +42,12 @@
             </div>
 
             <p style="font-size: 1.05rem; color: #495057; margin-bottom: 24px; line-height: 1.8;">
-                The <strong>TCP/TLS Tunnel</strong> allows secure communication between local and remote input/output
-                units for coordinated control and monitoring. This feature enables the Smart 8 Input Sensor to
-                operate as either a <strong>Client</strong> (pairing with a single remote unit) or a <strong>Server</strong>
-                (accepting connections from multiple remote units), with optional TLS encryption for secure data
-                transmission.
+                The <strong>TCP/TLS Tunnel</strong> allows secure communication between local and remote analog
+                input/output units for coordinated monitoring and control. This feature enables the Smart Analog
+                Input device to operate as either a <strong>Client</strong> (pairing with a single remote unit)
+                or a <strong>Server</strong> (accepting connections from multiple remote units), with optional
+                TLS encryption for secure data transmission. The tunnel transmits <strong>analog values</strong>
+                (4–20 mA or 0–10 V) from the input device to the output device in real time.
             </p>
 
             <!-- ============================================================
@@ -40,9 +58,10 @@
                     <i class="fas fa-info-circle" style="color: #5a6c7d;"></i> Overview
                 </h4>
                 <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 12px;">
-                    The TCP/TLS Tunnel feature enables the Smart 8 Input Sensor to communicate with paired Smart 8
-                    Relay Output devices or other compatible units over a network. This allows input states to be
-                    transmitted to remote outputs, enabling distributed I/O control across multiple locations.
+                    The TCP/TLS Tunnel feature enables the Smart Analog Input device to communicate with paired
+                    Smart Analog Output devices or other compatible units over a network. This allows analog
+                    measurements (mA or V) to be transmitted to remote outputs, enabling distributed analog
+                    monitoring and control across multiple locations.
                 </p>
 
                 <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; margin-top: 12px;">
@@ -53,7 +72,7 @@
                         </div>
                         <p style="font-size: 0.85rem; color: #495057; margin: 0; line-height: 1.6;">
                             Device listens for incoming connections from multiple remote units. Accepts and manages
-                            multiple client connections simultaneously.
+                            multiple client connections simultaneously. Ideal for central monitoring stations.
                         </p>
                     </div>
                     <div style="background: #f8f9fa; border-radius: 8px; padding: 16px 20px; border: 1px solid #e9ecef;">
@@ -63,7 +82,7 @@
                         </div>
                         <p style="font-size: 0.85rem; color: #495057; margin: 0; line-height: 1.6;">
                             Device connects to a single remote unit as a client. Ideal for point-to-point pairing
-                            with a specific output device.
+                            with a specific output device, transmitting analog values directly.
                         </p>
                     </div>
                     <div style="background: #f8f9fa; border-radius: 8px; padding: 16px 20px; border: 1px solid #e9ecef;">
@@ -78,51 +97,52 @@
                     </div>
                 </div>
             </div>
-			
-			<!-- ============================================================
+            
+            <!-- ============================================================
             TCP/TLS TUNNEL ARCHITECTURE DIAGRAM
             ============================================================ -->
             <div class="section-block">
                 <h2>TCP/TLS Tunnel Architecture</h2>
                 <p>
                     The diagram below illustrates the TCP/TLS tunnel communication architecture between the
-                    RLH Smart INPUT device and the RLH Smart OUTPUT device. The two devices must operate in
-                    <strong>complementary modes</strong> — when one device acts as the Server, the other(s)
-                    must act as Client(s).
+                    RLH Smart Analog INPUT device and the RLH Smart Analog OUTPUT device. The two devices must
+                    operate in <strong>complementary modes</strong> — when one device acts as the Server, the
+                    other(s) must act as Client(s).
                 </p>
                 <p>
                     The tunnel supports two primary scenarios:
                 </p>
-                <ul>
+                <ul class="step-list">
                     <li><strong>Scenario 1:</strong> The <strong>INPUT device acts as a Server</strong>,
                         accepting connections from <strong>multiple OUTPUT devices</strong> acting as Clients.
-                        This allows a single input source to control multiple output relays across different locations.</li>
+                        This allows a single analog input source to transmit its values to multiple remote
+                        output devices across different locations.</li>
                     <li><strong>Scenario 2:</strong> The <strong>OUTPUT device acts as a Server</strong>,
                         accepting connections from <strong>multiple INPUT devices</strong> acting as Clients.
-                        This allows multiple input sources to control a single output relay, enabling centralized
-                        control from distributed sensors.</li>
+                        This allows multiple analog input sources to send values to a single output device,
+                        enabling centralised monitoring from distributed sensors.</li>
                     <li><strong>TLS Encryption:</strong> Optional TLS/SSL encryption secures the tunnel with
-                        X.509 certificate authentication, ensuring data privacy and integrity.</li>
+                        X.509 certificate authentication, ensuring data privacy and integrity for sensitive
+                        analog measurements.</li>
                 </ul>
             
                 <div style="text-align: center; margin: 2rem 0; background: white; padding: 20px; border-radius: 8px; border: 1px solid #e9ecef;">
                     <img src="/documentation/assets/images/tunnel-arch.png"
                               alt="TCP/TLS Tunnel Architecture"
-                              style="display: block; width: 100%; max-width: 600px; max-height: 500px; margin: 0 auto;">
+                              style="width: 100%; max-width: auto; max-height: 500px; margin: 0 auto;">
                     <p style="font-size: 0.85rem; color: #6c757d; margin-top: 12px;">
                         <strong>Figure:</strong> TCP/TLS Tunnel Architecture
                     </p>
                 </div>
             
                 <div style="background: #f8f9fa; border-radius: 8px; padding: 16px 20px; border: 1px solid #e9ecef; margin-top: 16px;">
-                    <h4 style="font-size: 0.95rem; font-weight: 700; color: #1a1a2e; margin-bottom: 8px;">
-                        <i class="fas fa-info-circle" style="color: #5a6c7d;"></i> Key Points
-                    </h4>
-                    <ul style="margin: 0; padding-left: 20px; font-size: 0.9rem; color: #495057;">
-                        <li style="padding: 2px 0;"><strong>Complementary Modes:</strong> One device must be Server, the other must be Client. They cannot both be Server or both be Client.</li>
-                        <li style="padding: 2px 0;"><strong>Multiple Clients:</strong> A single Server can handle connections from multiple Clients simultaneously.</li>
-                        <li style="padding: 2px 0;"><strong>Flexible Configuration:</strong> Either the INPUT or OUTPUT device can be the Server, depending on your architecture needs.</li>
-                        <li style="padding: 2px 0;"><strong>TLS Security:</strong> Optional encryption with X.509 certificate authentication secures the tunnel.</li>
+                    <h4>Key Points</h4>
+                    <ul class="step-list">
+                        <li><strong>Complementary Modes:</strong> One device must be Server, the other must be Client. They cannot both be Server or both be Client.</li>
+                        <li><strong>Multiple Clients:</strong> A single Server can handle connections from multiple Clients simultaneously.</li>
+                        <li><strong>Flexible Configuration:</strong> Either the INPUT or OUTPUT device can be the Server, depending on your architecture needs.</li>
+                        <li><strong>TLS Security:</strong> Optional encryption with X.509 certificate authentication secures the tunnel.</li>
+                        <li><strong>Analog Data:</strong> The tunnel transmits real-time analog values (mA or V) from input devices to output devices.</li>
                     </ul>
                 </div>
             </div>
@@ -131,24 +151,20 @@
             ACCESSING THE PAGE
             ============================================================ -->
             <div style="background: white; border-radius: 12px; padding: 24px 28px; border: 1px solid #e9ecef; margin-bottom: 24px;">
-                <h4 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e; margin-bottom: 12px;">
-                    <i class="fas fa-sign-in-alt" style="color: #5a6c7d;"></i> Accessing the Configuration Page
-                </h4>
-                <ol class="step-list" style="margin-bottom: 0;">
+                <h4>Accessing the Configuration Page </h4>
+                <ol class="step-list">
                     <li>Log in to the web interface with <strong>administrator</strong> privileges.</li>
-                    <li>In the left-hand navigation menu, expand <strong>Configuration</strong>.</li>
-                    <li>Click <strong>Mapping Protocols</strong> → <strong>TCP/TLS Tunnel</strong>.</li>
-                    <li>The TCP/TLS Tunnel configuration page will load with current settings.</li>
+                    <li>In the left-hand navigation menu, expand <strong>Configuration → Mapping Protocols</strong>.</li>
+                    <li>Click <strong>TCP/TLS Tunnel</strong>. The TCP/TLS Tunnel configuration page will load with current settings.</li>
                 </ol>
             </div>
 
             <!-- ============================================================
             CONFIGURATION FIELDS
             ============================================================ -->
+            <h2>Configuration Fields</h2>
             <div class="card mb-4">
-                <div class="card-header">
-                    <span><i class="fas fa-cog" style="color: #5a6c7d;"></i> Configuration Fields</span>
-                </div>
+                
                 <div class="card-body" style="padding: 0;">
                     <table class="config-table" style="margin: 0;">
                         <thead>
@@ -171,7 +187,7 @@
                             </tr>
                             <tr>
                                 <td><strong>Remote IP (Client Mode)</strong></td>
-                                <td>IP address of the remote unit to connect to.</td>
+                                <td>IP address of the remote analog device to connect to.</td>
                                 <td><code>192.168.1.202</code></td>
                             </tr>
                             <tr>
@@ -213,15 +229,15 @@
 
                 <h4>2. Select Operation Mode</h4>
                 <ol class="step-list">
-                    <li>Choose <strong>Client</strong> mode to pair with a single remote unit.</li>
-                    <li>Choose <strong>Server</strong> mode to accept connections from multiple remote units.</li>
+                    <li>Choose <strong>Client</strong> mode to pair with a single remote analog device.</li>
+                    <li>Choose <strong>Server</strong> mode to accept connections from multiple remote analog devices.</li>
                 </ol>
 
                 <div class="note-box">
                     <h4><i class="fas fa-info-circle"></i> Mode Selection Guide</h4>
                     <ul>
-                        <li><strong>Client Mode</strong> — Use when this device needs to connect to a specific remote output device.</li>
-                        <li><strong>Server Mode</strong> — Use when multiple remote devices need to connect to this input device.</li>
+                        <li><strong>Client Mode</strong> — Use when this analog input device needs to connect to a specific remote analog output device.</li>
+                        <li><strong>Server Mode</strong> — Use when multiple remote analog devices need to connect to this analog input device.</li>
                     </ul>
                 </div>
 
@@ -229,7 +245,7 @@
                 <ol class="step-list">
                     <li>
                         <strong>Client Mode</strong> — Enter the <strong>Remote IP</strong> address and <strong>Remote Port</strong>
-                        of the target device.
+                        of the target analog device.
                     </li>
                     <li>
                         <strong>Server Mode</strong> — Set the <strong>Listen Port</strong> and add allowed IP addresses
@@ -260,7 +276,7 @@
                     <h4><i class="fas fa-exclamation-triangle"></i> Certificate Requirements</h4>
                     <p>Before enabling TLS, ensure that valid certificates are available:</p>
                     <ul>
-                        <li> Client certificate, CA certificate, and Private key are required.</li>
+                        <li>Client certificate, CA certificate, and Private key are required.</li>
                     </ul>
                     <p style="margin-top: 8px;">Go to <strong>Certificate Management</strong> to upload or generate certificates.</p>
                 </div>
@@ -300,8 +316,8 @@
                         </tr>
                         <tr>
                             <td><strong>Connections</strong></td>
-                            <td>Multiple remote units</td>
-                            <td>Single remote unit</td>
+                            <td>Multiple remote analog devices</td>
+                            <td>Single remote analog device</td>
                         </tr>
                         <tr>
                             <td><strong>IP Configuration</strong></td>
@@ -315,8 +331,8 @@
                         </tr>
                         <tr>
                             <td><strong>Use Case</strong></td>
-                            <td>Central input monitoring</td>
-                            <td>Point-to-point pairing</td>
+                            <td>Centralized analog monitoring station</td>
+                            <td>Point-to-point analog data transmission</td>
                         </tr>
                         <tr>
                             <td><strong>Certificate</strong></td>
@@ -347,7 +363,7 @@
                         </tr>
                         <tr>
                             <td>Connection fails in Client mode</td>
-                            <td>Verify the Remote IP and Remote Port are correct. Ensure the remote device is running and listening on the specified port.</td>
+                            <td>Verify the Remote IP and Remote Port are correct. Ensure the remote analog device is running and listening on the specified port.</td>
                         </tr>
                         <tr>
                             <td>Clients cannot connect in Server mode</td>
@@ -365,6 +381,10 @@
                             <td>Cannot add IP to Accept List</td>
                             <td>Enter a valid IPv4 address format (e.g., 192.168.1.100). Remove duplicate entries.</td>
                         </tr>
+                        <tr>
+                            <td>Analog values not updating at remote end</td>
+                            <td>Check that <strong>Enable Publish</strong> is enabled on the input device's configuration. Verify the tunnel connection is established.</td>
+                        </tr>
                     </tbody>
                 </table>
             </div>
@@ -381,7 +401,7 @@
                         <tbody>
                             <tr><td style="width: 30%;"><strong>Enable</strong></td><td>Check "Enable TCP/TLS Tunnel"</td></tr>
                             <tr><td><strong>Mode</strong></td><td>Select "Client"</td></tr>
-                            <tr><td><strong>Remote IP</strong></td><td>IP address of the target device</td></tr>
+                            <tr><td><strong>Remote IP</strong></td><td>IP address of the target analog device</td></tr>
                             <tr><td><strong>Remote Port</strong></td><td>Port on the target device (1-65535)</td></tr>
                             <tr><td><strong>TLS</strong></td><td>Optional - requires client certificates</td></tr>
                         </tbody>
@@ -404,25 +424,25 @@
             NEXT STEPS
             ============================================================ -->
             <div class="quick-nav">
-                <h4>Related Topics</h4>
+                <h2>Related Topics</h2>
                 <a href="manual.php?page=getting-started.html">Getting Started</a>
                 &nbsp;&nbsp;|&nbsp;&nbsp;
-				<a href="manual.php?page=connection-alarm.html"> Connection Alarm</a>
-				&nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=connection-alarm.html"> Connection Alarm</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
                 <a href="manual.php?page=protocol-status.html"> Protocol Status</a>
-				&nbsp;&nbsp;|&nbsp;&nbsp;
-                <a href="manual.php?page=configuration.html"> Input Configuration</a>
-				&nbsp;&nbsp;|&nbsp;&nbsp;
-				<a href="manual.php?page=dds.html">DDS</a>
                 &nbsp;&nbsp;|&nbsp;&nbsp;
-				<a href="manual.php?page=opcua.html">OPC UA</a>
+                <a href="manual.php?page=configuration.html"> Analog Input Configuration</a>
                 &nbsp;&nbsp;|&nbsp;&nbsp;
-				<a href="manual.php?page=email.html">Email Configuration</a>
-				&nbsp;&nbsp;|&nbsp;&nbsp;
-				<a href="manual.php?page=snmp.html">SNMP</a>
-				&nbsp;&nbsp;|&nbsp;&nbsp;
-				<a href="manual.php?page=rest-api.html">REST API</a>
-				&nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=dds.html">DDS</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=opcua.html">OPC UA</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=email.html">Email Configuration</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=snmp.html">SNMP</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=rest-api.html">REST API</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
                 <a href="manual.php?page=mqtt.html">MQTT Pub</a>
                 &nbsp;&nbsp;|&nbsp;&nbsp;
                 <a href="manual.php?page=mqtt-broker.html">MQTT Broker</a>

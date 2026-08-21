@@ -16,7 +16,7 @@
             padding: 2rem 2.5rem;
         }
         .doc-content-wrapper p {
-            margin-bottom: 1.5rem;
+            margin-bottom: 0.2rem;
             line-height: 1.8;
             color: #2c3a4a;
         }
@@ -497,13 +497,7 @@
                 <ol class="step-list">
                     <li>Navigate to <strong>Certificate Management</strong> in the left menu.</li>
                     <li>Under the <strong>Generate</strong> section, select <strong>MQTT Broker (Server &amp; ca.crt)</strong>.</li>
-                    <li>Click <strong>Generate</strong> — the system will create:
-                        <ul>
-                            <li>CA Certificate (<code>ca.crt</code>)</li>
-                            <li>Server Certificate (<code>server.crt</code>)</li>
-                            <li>Server Private Key (<code>server.key</code>)</li>
-                        </ul>
-                    </li>
+                    <li>Click <strong>Generate</strong> — the system will create: CA Certificate (<code>ca.crt</code>), Server Certificate (<code>server.crt</code>),Server Private Key (<code>server.key</code>)</li>
                     <li>The system automatically embeds the broker's IP address(es) in the certificate's SAN field.</li>
                     <li>Once generated, the MQTT Broker will automatically use the new certificates.</li>
                 </ol>
@@ -511,15 +505,13 @@
                 <div class="warn-box">
                     <h4>Important: Self-Signed Certificate Regeneration</h4>
                     <p>When using self-signed certificates, you <strong>must regenerate</strong> them after making any of the following changes:</p>
-                    <ul>
+                    <ol style="step-list;">
                         <li><strong>Listener Port</strong> — Port change affects the certificate binding</li>
                         <li><strong>Device IP Address</strong> — IP change affects SAN field in certificate</li>
                         <li><strong>Enable MQTT TLS</strong> — Enabling TLS requires valid certificates</li>
-                    </ul>
-                    <p style="margin-top: 8px;">
-                        <strong>Workflow for Self-Signed Certificates:</strong>
-                    </p>
-                    <ol style="margin: 4px 0 0 20px;">
+                    </ol>
+                    <p><strong>Workflow for Self-Signed Certificates:</strong></p>
+                    <ol style="step-list;">
                         <li>Update MQTT Broker configuration (Port, IP address, TLS settings).</li>
                         <li><strong>Regenerate MQTT Broker certificates</strong> via Certificate Management.</li>
                         <li>Restart the MQTT Broker service.</li>

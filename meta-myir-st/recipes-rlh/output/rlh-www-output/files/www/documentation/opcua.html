@@ -378,6 +378,12 @@
         .opcua-model-item ul li {
             margin-bottom: 0.2rem;
         }
+        .separator {
+            border: 0;
+            height: 2px;
+            background: #e9ecef;
+            margin: 3rem 0;
+        }
     </style>
 </head>
 <body>
@@ -495,10 +501,8 @@
                         </ul>
                     </div>
                 </div>
-				
-				<!-- ============================================================
-                OPC UA COMMUNICATION ARCHITECTURE DIAGRAM
-                ============================================================ -->
+                
+                <!-- OPC UA Communication Architecture Diagram -->
                 <div class="section-block">
                     <h2>OPC UA Communication Architecture</h2>
                     <p>
@@ -510,9 +514,9 @@
                         <img src="/documentation/assets/images/opcua.png"
                              alt="OPC UA Communication Architecture" 
                              style="max-width: 100%; height: auto;">
-						<img src="/documentation/assets/images/opcua-external.png"
+                        <img src="/documentation/assets/images/opcua-external.png"
                              alt="OPC UA Communication Architecture" 
-                             style="max-width: 100%; height: auto;">	 
+                             style="max-width: 100%; height: auto;">     
                         <p style="font-size: 0.85rem; color: #6c757d; margin-top: 12px;">
                             <strong>Figure:</strong> OPC UA Client-Server Communication Architecture
                         </p>
@@ -1284,21 +1288,188 @@
                 </div>
             </div>
 
-            <!-- ============================================================
-            RELATED TOPICS
-            ============================================================ -->
-            <div class="quick-nav">
-                <h4>Related Topics</h4>
-                <a href="manual.php?page=certificate.html">Certificate Management</a>
-                &nbsp;&nbsp;|&nbsp;&nbsp;
-                <a href="manual.php?page=protocol-status.html">Protocol Status</a>
-                &nbsp;&nbsp;|&nbsp;&nbsp;
-                <a href="manual.php?page=connection-alarm.html">Connection Alarm</a>
-                &nbsp;&nbsp;|&nbsp;&nbsp;
-                <a href="manual.php?page=configuration.html">Relay Configuration</a>
-            </div>
-
         </section>
+
+        <!-- ============================================================
+        SEPARATE SECTION: INTEGRATING MQTT WITH OPC UA PLATFORMS
+        ============================================================ -->
+        <hr class="separator">
+        
+        <section class="chapter" id="chapter-mqtt-opcua-integration">
+            <div class="chapter-header">
+                <span class="chapter-number-badge">Integration</span>
+                <h2>Integrating MQTT with OPC UA Platforms</h2>
+            </div>
+        
+            <p>
+                If your OPC UA platform uses the <strong>Publish‑Subscribe (PubSub)</strong> pattern, you can achieve
+                similar functionality using the device's built‑in <strong>MQTT Subscriber</strong> combined with the
+                <strong>Conditional Logic Engine (CLE)</strong>. This approach is lightweight, widely supported, and
+                works with both external MQTT brokers and the internal MQTT Broker.
+            </p>
+        
+            <div class="section-block">
+                <h3>Architecture at a Glance</h3>
+                <div style="text-align: center; margin: 1rem 0; background: #f8f9fa; border-radius: 8px; padding: 16px; border: 1px solid #e9ecef;">
+                    <div style="display: flex; justify-content: center; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 0.9rem;">
+                        <span style="background: #e3f2fd; padding: 6px 16px; border-radius: 20px;">OPC UA PubSub Platform</span>
+                        <span style="font-size: 1.2rem;">→</span>
+                        <span style="background: #fff3e0; padding: 6px 16px; border-radius: 20px;">MQTT Broker</span>
+                        <span style="font-size: 1.2rem;">→</span>
+                        <span style="background: #c8e6c9; padding: 6px 16px; border-radius: 20px;">MQTT Subscriber</span>
+                        <span style="font-size: 1.2rem;">→</span>
+                        <span style="background: #fff9c4; padding: 6px 16px; border-radius: 20px;">Conditional Logic Engine</span>
+                        <span style="font-size: 1.2rem;">→</span>
+                        <span style="background: #ffcdd2; padding: 6px 16px; border-radius: 20px;">Relay Outputs</span>
+                    </div>
+                </div>
+                <p>
+                    The <strong>MQTT Subscriber</strong> listens for JSON messages on configured topics. The CLE evaluates
+                    rules that match the incoming data and executes actions (activate, deactivate, toggle, pulse) on relays.
+                </p>
+            </div>
+        
+            <div class="section-block">
+                <h3>Simplified Example</h3>
+                <p>
+                    Suppose an MQTT message arrives on topic <code>input/status</code> with this payload:
+                </p>
+                <div class="code-block">
+                    { "relay1": "ON", "temperature": 25.5 }
+                </div>
+                <p>
+                    You can create <strong>two CLE rules</strong> for Relay 1:
+                </p>
+                <ul>
+                    <li>
+                        <strong>Rule 1 (Turn ON):</strong>
+                        <ul>
+                            <li><strong>Source Protocol:</strong> MQTT</li>
+                            <li><strong>Condition:</strong> <code>payload.relay1 == "ON"</code></li>
+                            <li><strong>Action:</strong> Activate Relay 1 (immediate, delay = 0)</li>
+                        </ul>
+                    </li>
+                    <li>
+                        <strong>Rule 2 (Turn OFF):</strong>
+                        <ul>
+                            <li><strong>Source Protocol:</strong> MQTT</li>
+                            <li><strong>Condition:</strong> <code>payload.relay1 == "OFF"</code></li>
+                            <li><strong>Action:</strong> Deactivate Relay 1 (immediate, delay = 0)</li>
+                        </ul>
+                    </li>
+                </ul>
+                <p>
+                    When a message arrives, the CLE evaluates both rules. The matching rule triggers the corresponding relay action.
+                    You can also use <strong>delayed actions</strong> (e.g., delay 5 seconds) or <strong>pulse actions</strong>
+                    by adjusting the <strong>Action Value</strong> field.
+                </p>
+                <div class="info-box">
+                    <h4>Key Points</h4>
+                    <ul>
+                        <li>Each rule is tied to a <strong>single protocol</strong> (MQTT, DDS, OPC-UA, or REST-API).</li>
+                        <li>Each rule can have up to <strong>5 conditions</strong> combined with AND/OR/XOR logic.</li>
+                        <li>Each relay can have up to <strong>5 rules</strong>.</li>
+                        <li>Only relays with <strong>control method = 8 (Conditional Logic Engine)</strong> are processed.</li>
+                    </ul>
+                </div>
+            </div>
+        
+            <div class="section-block">
+                <h3>Using the Internal MQTT Broker</h3>
+                <p>
+                    The device includes a built‑in MQTT Broker. You can enable it in <strong>Configuration → MQTT Broker</strong>
+                    and point your MQTT Subscriber to the device's own IP address (e.g., <code>mqtt://192.168.1.202</code>).
+                    This ensures local operation even when the external broker is unavailable.
+                </p>
+            </div>
+        
+            <div class="section-block">
+                <h3>Security Best Practices</h3>
+                <ul>
+                    <li>Always use <strong>TLS/SSL</strong> for external broker connections.</li>
+                    <li>Enable <strong>authentication and ACLs</strong> on the internal broker if exposed.</li>
+                    <li>Use <strong>strong passwords</strong> or certificate‑based authentication.</li>
+                </ul>
+            </div>
+        
+            <div class="section-block">
+                <h3>Further Reading</h3>
+                <p>
+                    For detailed configuration of the MQTT Subscriber, MQTT Broker, and Conditional Logic Engine,
+                    refer to their respective chapters:
+                </p>
+                <ul>
+                    <li><a href="manual.php?page=mqtt.html">MQTT Subscriber</a></li>
+                    <li><a href="manual.php?page=mqtt-broker.html">MQTT Broker</a></li>
+                    <li><a href="manual.php?page=cle.html">Conditional Logic Engine (CLE)</a></li>
+                </ul>
+                <p>
+                    For more comprehensive OPC UA integration examples, see the <a href="manual.php?page=opcua.html">OPC UA Client</a> chapter.
+                </p>
+            </div>
+        </section>
+
+        <div class="section-block">
+            <h3>Using the Internal MQTT Broker</h3>
+            <p>
+                The device includes a built‑in MQTT Broker that can act as a central hub for your local IoT network.
+                This is particularly useful when you want to:
+            </p>
+            <ul>
+                <li><strong>Aggregate data</strong> – Multiple INPUT devices can publish to the internal broker, and the OUTPUT device subscribes to control relays.</li>
+                <li><strong>Maintain local operation</strong> – Even if the external broker fails, the internal broker keeps the system running.</li>
+                <li><strong>Reduce latency</strong> – Local broker eliminates WAN delays for time‑sensitive control.</li>
+            </ul>
+            <p>
+                To use the internal broker, enable it in <strong>Configuration → MQTT Broker</strong> and point your MQTT Subscriber to the device's own IP address (e.g., <code>mqtt://192.168.1.202</code>).
+            </p>
+        </div>
+
+        <div class="section-block">
+            <h3>Security Considerations</h3>
+            <div class="warn-box">
+                <h4>MQTT Security Best Practices</h4>
+                <ul>
+                    <li>Always use <strong>TLS/SSL</strong> when connecting to external brokers to encrypt credentials and payloads.</li>
+                    <li>For the internal broker, consider enabling authentication and access control lists (ACLs) to restrict who can publish/subscribe.</li>
+                    <li>If you bridge the internal broker to an external one, ensure proper firewall rules are in place.</li>
+                    <li>Use strong passwords or certificate‑based authentication for MQTT clients.</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="section-block">
+            <h3>Summary</h3>
+            <p>
+                By combining MQTT Subscriber with the Conditional Logic Engine, you can replicate the functionality
+                of an OPC UA PubSub client, enabling seamless integration with OPC UA platforms that support MQTT
+                as a transport. This approach is also compatible with cloud services like AWS IoT Core, Azure IoT Hub,
+                and custom MQTT applications.
+            </p>
+            <p>
+                For detailed configuration of the MQTT Subscriber and Conditional Logic Engine, refer to their respective chapters.
+            </p>
+        </div>
+
+        <!-- ============================================================
+        RELATED TOPICS
+        ============================================================ -->
+        <div class="quick-nav">
+            <h4>Related Topics</h4>
+            <a href="manual.php?page=certificate.html">Certificate Management</a>
+            &nbsp;&nbsp;|&nbsp;&nbsp;
+            <a href="manual.php?page=protocol-status.html">Protocol Status</a>
+            &nbsp;&nbsp;|&nbsp;&nbsp;
+            <a href="manual.php?page=connection-alarm.html">Connection Alarm</a>
+            &nbsp;&nbsp;|&nbsp;&nbsp;
+            <a href="manual.php?page=configuration.html">Relay Configuration</a>
+            &nbsp;&nbsp;|&nbsp;&nbsp;
+            <a href="manual.php?page=mqtt.html">MQTT Subscriber</a>
+            &nbsp;&nbsp;|&nbsp;&nbsp;
+            <a href="manual.php?page=mqtt-broker.html">MQTT Broker</a>
+            &nbsp;&nbsp;|&nbsp;&nbsp;
+            <a href="manual.php?page=cle.html">Conditional Logic Engine</a>
+        </div>
 
     </div>
 

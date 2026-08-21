@@ -265,9 +265,9 @@
             <p>
                 The <strong>MQTT Subscriber</strong> service listens for incoming MQTT messages from publishers
                 (typically RLH Smart Input devices or any compatible device) and processes them to control
-                relay outputs or feed data to the Conditional Logic Engine. The subscriber supports both
-                <strong>general MQTT brokers</strong> and <strong>AWS IoT Core</strong> with certificate-based
-                authentication.
+                relay outputs or feed data to the Conditional Logic Engine. The subscriber supports
+                <strong>general MQTT brokers</strong>, <strong>AWS IoT Core</strong>, <strong>Azure IoT Hub</strong>,
+                and <strong>Azure Event Grid MQTT</strong> — each with appropriate authentication and security mechanisms.
             </p>
 
             <!-- ============================================================
@@ -285,16 +285,23 @@
                         controls relay outputs based on the status bitmask. This is how RLH Smart Input devices
                         (and other compatible devices) can control relays on this OUTPUT device.</li>
                     <li><strong>CLE Data Ingestion (Other JSON Messages):</strong> Any JSON message that does
-                        not contain the GPIO Control fields is saved to the <span class="code-inline">cle_incoming_messages</span>
-                        table for processing by the Conditional Logic Engine (CLE).</li>
+                        not contain the GPIO Control fields is saved for processing by the Conditional Logic Engine (CLE).</li>
+                </ul>
+                <p>
+                    The subscriber supports four broker types:
+                </p>
+                <ul>
+                    <li><strong>General MQTT Brokers</strong> — Connect to any standard MQTT broker (Mosquitto, EMQX, etc.)</li>
+                    <li><strong>AWS IoT Core</strong> — Connect securely using X.509 certificate authentication</li>
+                    <li><strong>Azure IoT Hub</strong> — Connect using <strong>SAS token</strong> authentication (Shared Access Signatures). For detailed guidance, see the <a href="https://learn.microsoft.com/en-us/azure/iot-hub/iot-mqtt-connect-to-iot-hub?utm_source=chatgpt.com" target="_blank">official Microsoft documentation</a>.</li>
+                    <li><strong>Azure Event Grid MQTT</strong> — Connect using X.509 certificates (mTLS)</li>
                 </ul>
                 <p>
                     The subscriber also tracks active publishers and updates the <strong>Protocol Status</strong>, which is used by the Connection Alarm feature and displayed on the Protocol Status page.
                 </p>
 
                 <p>
-                    Message Size Limit: All incoming messages are limited to <strong>1 KB (1024 bytes)</strong>. Messages larger
-                    than this limit are rejected to ensure efficient processing and storage.
+                    <strong>Message Size Limit:</strong> All incoming messages are limited to <strong>1 KB (1024 bytes)</strong>. Messages larger than this limit are rejected to ensure efficient processing and storage.
                 </p>
             </div>
 
@@ -304,22 +311,22 @@
             <div class="section-block">
                 <h2>Broker Types</h2>
                 <p>
-                    The MQTT Subscriber supports two types of brokers:
+                    The MQTT Subscriber supports four types of brokers:
                 </p>
 
                 <div class="broker-grid">
                     <div class="broker-item">
-                        <h4>General MQTT Broker</h4>
+                        <h4><i class="fas fa-server" style="color: #5a6c7d;"></i> General MQTT Broker</h4>
                         <p>
                             Connect to any standard MQTT broker (Mosquitto, EMQX, HiveMQ, etc.) using
                             TCP or TLS with optional username/password authentication.
                         </p>
                         <p style="margin-top: 8px;">
-                            <strong>Certificate Needed:</strong> CA certificate (<code>ca.crt</code>) only.
+                            <strong>Certificate Needed:</strong> CA certificate (<code>ca.crt</code>) only (if TLS enabled).
                         </p>
                     </div>
                     <div class="broker-item">
-                        <h4>AWS IoT Core</h4>
+                        <h4><i class="fab fa-aws" style="color: #ff9900;"></i> AWS IoT Core</h4>
                         <p>
                             Connect securely to AWS IoT Core using X.509 certificate authentication.
                             Requires client certificate, private key, and optional root CA certificate.
@@ -329,19 +336,42 @@
                             private key (<code>client.key</code>), and root CA certificate.
                         </p>
                     </div>
+                    <div class="broker-item"> 
+                        <h4><i class="fab fa-microsoft" style="color: #0078d4;"></i> Azure IoT Hub</h4>
+                        <p>
+                            Connect securely to Azure IoT Hub using <strong>SAS token</strong> authentication.
+                            TLS is always enabled; the device validates the server certificate using the provided CA certificate.
+                            For full details, refer to the
+                            <a href="https://learn.microsoft.com/en-us/azure/iot-hub/iot-mqtt-connect-to-iot-hub?utm_source=chatgpt.com" target="_blank">official MQTT connection guide</a>.
+                        </p>
+                        <p style="margin-top: 8px;">
+                            <strong>Certificate Needed:</strong> <strong>CA certificate</strong> (optional, for server verification; system CA bundle is used if not provided).
+                        </p>
+                    </div>
+                    <div class="broker-item">
+                        <h4><i class="fab fa-microsoft" style="color: #0078d4;"></i> Azure Event Grid MQTT</h4>
+                        <p>
+                            Connect to Azure Event Grid's MQTT broker for pub/sub messaging. Supports
+                            <strong>X.509 client certificate</strong> (mTLS) authentication.
+                        </p>
+                        <p style="margin-top: 8px;">
+                            <strong>Certificate Needed:</strong> Client certificate + private key (X.509).
+                            Custom root CA optional.
+                        </p>
+                    </div>
                 </div>
             </div>
-			
-			<!-- ============================================================
+
+            <!-- ============================================================
             MQTT COMMUNICATION ARCHITECTURE DIAGRAM
             ============================================================ -->
             <div class="section-block">
                 <h2>MQTT Communication Architecture</h2>
                 <p>
-                    The diagram below illustrates the MQTT communication architecture between the
-                    RLH Smart INPUT device (Publisher) and the RLH Smart OUTPUT device (Subscriber).
+                    The diagram below illustrates the MQTT communication architecture between publishers
+                    (RLH Smart INPUT device and external sources) and the RLH Smart OUTPUT device (Subscriber).
                 </p>
-            
+
                 <div style="text-align: center; margin: 2rem 0; background: white; padding: 20px; border-radius: 8px; border: 1px solid #e9ecef;">
                     <img src="/documentation/assets/images/mqtt.png" 
                          alt="MQTT Communication Architecture" 
@@ -385,7 +415,7 @@
                         <tr>
                             <td><strong>Broker Type</strong></td>
                             <td>Select the type of MQTT broker to connect to.</td>
-                            <td>MQTT Broker · AWS IoT Core</td>
+                            <td>MQTT Broker · AWS IoT Core · Azure IoT Hub · Azure Event Grid MQTT</td>
                         </tr>
                     </tbody>
                 </table>
@@ -397,9 +427,9 @@
                     </thead>
                     <tbody>
                         <tr>
-                            <td><strong>Broker IP</strong></td>
-                            <td>IP address of the MQTT broker.</td>
-                            <td><code>192.168.1.100</code></td>
+                            <td><strong>Broker IP / Hostname</strong></td>
+                            <td>IP address or hostname of the MQTT broker.</td>
+                            <td><code>192.168.1.100</code> or <code>my-broker.example.com</code></td>
                         </tr>
                         <tr>
                             <td><strong>Port</strong></td>
@@ -413,8 +443,8 @@
                         </tr>
                         <tr>
                             <td><strong>Login Broker</strong></td>
-                            <td>Enable username/password authentication.</td>
-                            <td><span class="status-indicator connecting">Optional</span></td>
+                            <td>Enable username/password authentication (for general MQTT only).</td>
+                            <td><span class="status-indicator inactive">Optional</span></td>
                         </tr>
                         <tr>
                             <td><strong>Username</strong></td>
@@ -478,6 +508,87 @@
                     </tbody>
                 </table>
 
+                <h4>Azure IoT Hub Settings</h4>
+                <p>
+                    Azure IoT Hub connections are established using <strong>SAS token</strong> authentication.
+                    The device uses the hostname, device ID, and the provided SAS token. TLS is always enabled,
+                    and you may optionally upload a CA certificate for server certificate validation.
+                    For complete setup instructions, see the
+                    <a href="https://learn.microsoft.com/en-us/azure/iot-hub/iot-mqtt-connect-to-iot-hub?utm_source=chatgpt.com" target="_blank">official Microsoft guide</a>.
+                </p>
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 25%;">Field</th><th style="width: 45%;">Description</th><th style="width: 30%;">Example</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>IoT Hub Hostname</strong></td>
+                            <td>Your Azure IoT Hub hostname.</td>
+                            <td><code>my-hub.azure-devices.net</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Device ID</strong></td>
+                            <td>Device identifier registered in Azure IoT Hub.</td>
+                            <td><code>smart-output-01</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>SAS Token</strong></td>
+                            <td>Shared Access Signature token for authentication.</td>
+                            <td><code>SharedAccessSignature sr=...</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>CA Certificate</strong></td>
+                            <td>Optional CA certificate to validate the server certificate (system CA used if omitted).</td>
+                            <td><span class="badge badge-present">✔ Available</span> or <span class="badge badge-missing">✘ Missing</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div class="info-box">
+                    <h4>TLS is Always Enabled</h4>
+                    <p>
+                        Azure IoT Hub requires TLS on port 8883. The CA certificate is used only for server verification;
+                        client certificates are <strong>not</strong> used in this implementation.
+                    </p>
+                </div>
+
+                <h4>Azure Event Grid MQTT Settings</h4>
+                <p>
+                    Azure Event Grid MQTT uses <strong>X.509 client certificates</strong> (mTLS) for authentication.
+                    You must upload a client certificate and private key; a custom root CA is optional.
+                </p>
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 25%;">Field</th><th style="width: 45%;">Description</th><th style="width: 30%;">Example</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Namespace Hostname</strong></td>
+                            <td>Your Azure Event Grid namespace hostname.</td>
+                            <td><code>my-namespace.eventgrid.azure.net</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Client ID</strong></td>
+                            <td>Client identifier (must be unique per client).</td>
+                            <td><code>smart-output-01</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Client Certificate</strong></td>
+                            <td>Status of the client certificate file.</td>
+                            <td><span class="badge badge-present">✔ Available</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Private Key</strong></td>
+                            <td>Status of the private key file.</td>
+                            <td><span class="badge badge-present">✔ Available</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Root CA Certificate</strong></td>
+                            <td>Optional root CA certificate (system CA used if omitted).</td>
+                            <td><span class="badge badge-present">✔ Available</span> or <span class="badge badge-missing">✘ Missing</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+
                 <h4>Message Settings</h4>
                 <table class="config-table">
                     <thead>
@@ -503,12 +614,12 @@
             ============================================================ -->
             <div class="section-block">
                 <h2>Message Format</h2>
-            
+
                 <p>
                     The MQTT Subscriber accepts JSON messages in any format. However, to control relays via these MQTT subscriber,
                     the message must contain the <strong>GPIO Control format</strong> with the following valid fields:
                 </p>
-            
+
                 <div class="code-block">
                     {<br>
                     &nbsp;&nbsp;<span class="key">"from"</span>: <span class="string">"192.168.1.212"</span>,<br>
@@ -516,7 +627,7 @@
                     &nbsp;&nbsp;<span class="key">"mask"</span>: <span class="string">"11111111"</span><br>
                     }
                 </div>
-            
+
                 <table class="config-table">
                     <thead>
                         <tr><th style="width: 25%;">Field</th><th style="width: 45%;">Description</th><th style="width: 30%;">Example</th></tr>
@@ -539,7 +650,7 @@
                         </tr>
                     </tbody>
                 </table>
-            
+
                 <div class="info-box">
                     <h4>Two Types of Messages</h4>
                     <ul>
@@ -550,7 +661,7 @@
                         <strong>Size Limit:</strong> All JSON messages must be ≤ 1 KB (1024 bytes). Larger messages are rejected.
                     </p>
                 </div>
-            
+
                 <p>
                     <strong>Status String Format:</strong> The status and mask strings use the following character positions (left to right):
                 </p>
@@ -661,16 +772,54 @@
                     <li><strong>Root CA Certificate</strong> (<code>root-CA.crt</code>) — Optional (system CA used if not provided)</li>
                 </ul>
                 <p>
-                    Upload these files via the <strong>Certificate Management</strong> page. The subscriber
+                    Upload these files via the <strong>MQTT Subscriber</strong> page directly. The subscriber
                     will automatically use the uploaded certificates when AWS IoT Core is selected.
                 </p>
-
                 <div class="warn-box">
                     <h4>Important</h4>
                     <ul>
                         <li>AWS IoT Core <strong>requires</strong> TLS encryption. TLS is automatically enabled when AWS IoT Core is selected.</li>
                         <li>Certificate files must be in <strong>PEM format</strong> (<code>.crt</code>, <code>.key</code>, <code>.pem</code>).</li>
                         <li>After uploading, the MQTT Subscriber will automatically use the new certificates.</li>
+                    </ul>
+                </div>
+
+                <h4>Azure IoT Hub</h4>
+                <p>
+                    Azure IoT Hub uses <strong>SAS token</strong> authentication. Client certificates are not used.
+                    TLS is always enabled; the device validates the server certificate using the system's CA bundle.
+                    Optionally, you can upload a custom CA certificate (e.g., Baltimore CyberTrust Root) for additional verification.
+                </p>
+                <div class="info-box">
+                    <h4>What You Need</h4>
+                    <ul>
+                        <li><strong>IoT Hub Hostname</strong> — e.g., <code>my-hub.azure-devices.net</code></li>
+                        <li><strong>Device ID</strong> — as registered in Azure</li>
+                        <li><strong>SAS Token</strong> — generated from the device primary key or via Azure CLI</li>
+                        <li><strong>CA Certificate (optional)</strong> — for server certificate validation; system CA is used if omitted</li>
+                    </ul>
+                </div>
+
+                <h4>Azure Event Grid MQTT</h4>
+                <p>
+                    Azure Event Grid MQTT broker supports X.509 client certificate (mTLS) authentication.
+                    You must upload:
+                </p>
+                <ul>
+                    <li><strong>Client Certificate</strong> (<code>client.crt</code>)</li>
+                    <li><strong>Private Key</strong> (<code>client.key</code>)</li>
+                    <li><strong>Root CA Certificate</strong> (optional) — if your namespace uses a custom CA</li>
+                </ul>
+                <p>
+                    Upload these files via the <strong>MQTT Subscriber</strong> page directly. The subscriber
+                    will automatically use the uploaded certificates when Azure Event Grid MQTT is selected.
+                </p>
+                <div class="warn-box">
+                    <h4>Important</h4>
+                    <ul>
+                        <li>Azure Event Grid MQTT <strong>requires</strong> TLS on port 8883.</li>
+                        <li>The Client ID must match the <strong>client ID</strong> registered in the Event Grid namespace.</li>
+                        <li>Certificate files must be in <strong>PEM format</strong>.</li>
                     </ul>
                 </div>
             </div>
@@ -685,19 +834,22 @@
                 <ol class="step-list">
                     <li>Choose <strong>MQTT Broker</strong> for general MQTT brokers.</li>
                     <li>Choose <strong>AWS IoT Core</strong> for AWS IoT Core connections.</li>
+                    <li>Choose <strong>Azure IoT Hub</strong> for Azure IoT Hub connections.</li>
+                    <li>Choose <strong>Azure Event Grid MQTT</strong> for Azure Event Grid MQTT connections.</li>
                 </ol>
 
                 <h4>2. Configure Connection</h4>
                 <ol class="step-list">
                     <li><strong>General MQTT:</strong> Enter Broker IP, Port, and optional credentials.</li>
                     <li><strong>AWS IoT Core:</strong> Enter Endpoint, Region, Thing Name, and upload certificates.</li>
+                    <li><strong>Azure IoT Hub:</strong> Enter Hostname, Device ID, and the SAS Token. Optionally upload a CA certificate.</li>
+                    <li><strong>Azure Event Grid MQTT:</strong> Enter Namespace Hostname, Client ID, and upload client certificate and private key.</li>
                 </ol>
 
-                <h4>3. Enable TLS (Optional)</h4>
+                <h4>3. Enable TLS (if required)</h4>
                 <ol class="step-list">
-                    <li>Check <strong>Enable MQTT TLS</strong> for general MQTT brokers.</li>
-                    <li>TLS is automatically enabled for AWS IoT Core.</li>
-                    <li>For general MQTT brokers, upload the CA certificate via Certificate Management.</li>
+                    <li>For general MQTT brokers, check <strong>Enable MQTT TLS</strong> and upload the CA certificate.</li>
+                    <li>TLS is automatically enabled for AWS IoT Core, Azure IoT Hub, and Azure Event Grid MQTT.</li>
                 </ol>
 
                 <h4>4. Configure Message Settings</h4>
@@ -749,28 +901,33 @@
                         </tr>
                         <tr>
                             <td>No connection to broker</td>
-                            <td>Wrong IP/port</td>
-                            <td>Verify broker IP and port configuration.</td>
+                            <td>Wrong IP/port / hostname</td>
+                            <td>Verify broker address and port configuration.</td>
                         </tr>
                         <tr>
-                            <td>Authentication fails</td>
+                            <td>Authentication fails (General)</td>
                             <td>Incorrect username/password</td>
                             <td>Verify credentials in configuration.</td>
                         </tr>
                         <tr>
-                            <td>TLS connection fails</td>
-                            <td>CA certificate missing</td>
-                            <td>Upload CA certificate via Certificate Management page.</td>
-                        </tr>
-                        <tr>
-                            <td>TLS connection fails</td>
-                            <td>Wrong CA certificate</td>
-                            <td>Verify the CA certificate matches the broker.</td>
+                            <td>TLS connection fails (General)</td>
+                            <td>CA certificate missing or wrong</td>
+                            <td>Upload the correct CA certificate via Certificate Management.</td>
                         </tr>
                         <tr>
                             <td>AWS connection fails</td>
                             <td>Missing client certificates</td>
                             <td>Upload client.crt, client.key, and root-CA.crt.</td>
+                        </tr>
+                        <tr>
+                            <td>Azure IoT Hub SAS fails</td>
+                            <td>Incorrect SAS token or hostname/device ID mismatch</td>
+                            <td>Generate a new SAS token; verify hostname and device ID.</td>
+                        </tr>
+                        <tr>
+                            <td>Azure Event Grid MQTT fails</td>
+                            <td>Invalid namespace hostname, client ID, or certificate</td>
+                            <td>Check namespace hostname, client ID, and upload the correct client certificate/private key.</td>
                         </tr>
                         <tr>
                             <td>Messages not received</td>
@@ -836,21 +993,21 @@
                         </ul>
                     </li>
                 </ol>
-				
-				<h4>Testing the Subscriber with mosquitto_pub</h4>
+
+                <h4>Testing the Subscriber with mosquitto_pub</h4>
                 <p>
                     To verify that your MQTT Subscriber is working correctly, you can use the
                     <strong>mosquitto_pub</strong> command-line tool to send a test message.
                     This is useful for testing without needing a physical INPUT device.
                 </p>
-                
+
                 <p>
                     First, install mosquitto_pub if you don't have it:
                 </p>
                 <div class="code-block">
                     sudo apt-get install mosquitto-clients
                 </div>
-                
+
                 <p>
                     Then, publish a test message in the GPIO Control format:
                 </p>
@@ -858,7 +1015,7 @@
                     <span class="comment"># Send a message to turn Relay 1 ON and Relay 2 OFF</span><br>
                     mosquitto_pub -h 192.168.1.100 -p 1883 -t "input/status" -m '{ "from": "192.168.1.200", "status": "01000111", "mask": "11111111" }'
                 </div>
-                
+
                 <p>
                     <strong>Command Breakdown:</strong>
                 </p>
@@ -868,14 +1025,14 @@
                     <li><strong>-t "input/status"</strong> — The topic the subscriber is listening to</li>
                     <li><strong>-m '{ "from": "192.168.1.200", "status": "01000111", "mask": "11111111" }'</strong> — The JSON message payload</li>
                 </ul>
-                
+
                 <p>
                     In this example, the <code>status</code> field has 8 bits: "01000111" means
                     Input 1 is OFF and Input 2 is ON. If you have mapped Relay 1 to Input 1
                     and Relay 2 to Input 2 with <code>mapping_device = "192.168.1.200"</code>,
                     Relay 1 will turn OFF and Relay 2 will turn ON.
                 </p>
-                
+
                 <p>
                     <strong>Expected Result:</strong>
                 </p>
@@ -884,14 +1041,14 @@
                     <li>The corresponding relays should change state based on the status bits.</li>
                     <li>The publisher will appear on the <strong>Protocol Status</strong> page under MQTT Publishers.</li>
                 </ul>
-                
+
                 <p>
                     If you are using TLS, add the <strong>--cafile</strong> option:
                 </p>
                 <div class="code-block">
                     mosquitto_pub -h 192.168.1.100 -p 8883 -t "input/status" --cafile /etc/ssl/mqtt/certs/ca.crt -m '{ "from": "192.168.1.200", "status": "01000111", "mask": "11111111" }'
                 </div>
-                
+
                 <p>
                     If your broker requires authentication:
                 </p>
@@ -899,8 +1056,8 @@
                     mosquitto_pub -h 192.168.1.100 -p 1883 -u mqtt_user -P your_password -t "input/status" -m '{ "from": "192.168.1.200", "status": "01000111", "mask": "11111111" }'
                 </div>
             </div>
-			<br>
-			<br>
+            <br>
+            <br>
 
             <!-- ============================================================
             QUICK REFERENCE
@@ -935,6 +1092,26 @@
                         </tbody>
                     </table>
 
+                    <h4 style="font-size: 1rem; color: #1a2a3a; margin-bottom: 8px;">Azure IoT Hub Settings</h4>
+                    <table class="config-table" style="margin: 0 0 16px 0;">
+                        <tbody>
+                            <tr><td style="width: 30%;"><strong>Hostname</strong></td><td>Azure IoT Hub hostname</td></tr>
+                            <tr><td><strong>Device ID</strong></td><td>Device identifier in Azure</td></tr>
+                            <tr><td><strong>Authentication</strong></td><td>SAS token (Device Primary Key)</td></tr>
+                            <tr><td><strong>Certificate Needed</strong></td><td><strong>CA certificate (optional)</strong> for server verification</td></tr>
+                        </tbody>
+                    </table>
+
+                    <h4 style="font-size: 1rem; color: #1a2a3a; margin-bottom: 8px;">Azure Event Grid MQTT Settings</h4>
+                    <table class="config-table" style="margin: 0 0 16px 0;">
+                        <tbody>
+                            <tr><td style="width: 30%;"><strong>Namespace Hostname</strong></td><td>Event Grid namespace hostname</td></tr>
+                            <tr><td><strong>Client ID</strong></td><td>Unique client identifier</td></tr>
+                            <tr><td><strong>Authentication</strong></td><td>X.509 (client.crt + client.key)</td></tr>
+                            <tr><td><strong>Certificate Needed</strong></td><td><strong>Client certificate + private key</strong> (X.509)</td></tr>
+                        </tbody>
+                    </table>
+
                     <h4 style="font-size: 1rem; color: #1a2a3a; margin-bottom: 8px;">Relay Mapping Requirements</h4>
                     <table class="config-table" style="margin: 0 0 16px 0;">
                         <tbody>
@@ -965,7 +1142,7 @@
                 &nbsp;&nbsp;|&nbsp;&nbsp;
                 <a href="manual.php?page=mqtt-broker.html">MQTT Broker</a>
                 &nbsp;&nbsp;|&nbsp;&nbsp;
-				<a href="manual.php?page=dds.html"> DDS </a>
+                <a href="manual.php?page=dds.html">DDS</a>
                 &nbsp;&nbsp;|&nbsp;&nbsp;
                 <a href="manual.php?page=protocol-status.html">Protocol Status</a>
                 &nbsp;&nbsp;|&nbsp;&nbsp;

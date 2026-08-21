@@ -15,7 +15,7 @@ SRC_URI = "file://open62541"
 
 S = "${WORKDIR}/open62541"
 
-DEPENDS = "openssl"
+DEPENDS = "openssl mbedtls"
 
 inherit cmake
 
@@ -30,6 +30,7 @@ EXTRA_OECMAKE = "-DUA_ENABLE_AMALGAMATION=Off \
                  -DUA_ENABLE_HISTORIZING=ON \
                  -DUA_NAMESPACE_ZERO=FULL \
                  -DUA_ENABLE_PUBSUB=OFF \
+                 -DUA_ENABLE_PUBSUB_ENCRYPTION=OFF \
                  -DUA_ENABLE_PUBSUB_INFORMATIONMODEL=OFF \
                  -DUA_ENABLE_PUBSUB_MONITORING=OFF \
                  -DUA_ENABLE_ALLOW_REUSEADDR=ON"

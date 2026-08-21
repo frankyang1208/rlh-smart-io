@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>OPC UA Server — Smart Input Series</title>
+    <title>OPC UA Server — Analog Input Series</title>
 
     <!-- Main Styles -->
     <link rel="stylesheet" href="assets/css/style.css">
@@ -343,6 +343,31 @@
         .cert-item ul li {
             margin-bottom: 0.2rem;
         }
+        /* Publish badge styling for manual */
+        .publish-badge {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .publish-badge-yes {
+            background: #d4edda;
+            color: #155724;
+        }
+        .publish-badge-no {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .publish-edit-link {
+            font-size: 0.8rem;
+            color: #6c757d;
+            text-decoration: none;
+            margin-left: 4px;
+        }
+        .publish-edit-link:hover {
+            color: #007bff;
+        }
     </style>
 </head>
 <body>
@@ -358,13 +383,13 @@
         <section class="chapter" id="chapter-opcua">
             <div class="chapter-header">
                 <span class="chapter-number-badge">Chapter 15</span>
-                <h2>OPC UA Server</h2>
+                <h2>OPC UA Server — Analog Input</h2>
             </div>
 
             <p>
                 The <strong>OPC UA Server</strong> (Open Platform Communications Unified Architecture) provides
-                a standardized interface for industrial automation systems to read the device's 8 digital input
-                channels. The server implements the OPC UA specification using <strong>open62541</strong>,
+                a standardized interface for industrial automation systems to read the device's 4 analog input
+                channels (AI1...AI4). The server implements the OPC UA specification using <strong>open62541</strong>,
                 a popular open-source OPC UA stack, and supports <strong>multiple concurrent client connections</strong>.
             </p>
 
@@ -408,7 +433,7 @@
                         <li><strong>Security Modes:</strong> None, Sign, SignAndEncrypt</li>
                         <li><strong>Authentication:</strong> Anonymous or Username/Password</li>
                         <li><strong>Certificate Management:</strong> Server certificates and client trustlist</li>
-                        <li><strong>8 Digital Input Channels:</strong> With configurable data types</li>
+                        <li><strong>4 Analog Input Channels:</strong> With configurable data types (Double, Float, UInt8, UInt16, UInt32, UInt64)</li>
                         <li><strong>Proactive Client Health Monitoring:</strong> Automatic detection and cleanup of dead clients</li>
                         <li><strong>Multiple Concurrent Clients:</strong> Supports multiple simultaneous connections</li>
                     </ul>
@@ -537,12 +562,12 @@
                 <h2>OPC UA Server Architecture</h2>
                 <p>
                     The diagram below illustrates the OPC UA Server architecture with the Smart Input device
-                    acting as an OPC UA Server, serving 8 digital input channels to multiple OPC UA clients
+                    acting as an OPC UA Server, serving 4 analog input channels to multiple OPC UA clients
                     (SCADA, HMIs, monitoring tools) over a secure connection.
                 </p>
                 <div class="diagram-container">
                     <img src="/documentation/assets/images/opcua-server-architecture.png"
-                         alt="OPC UA Server Architecture"
+                         alt="OPC UA Server Architecture (Analog)"
                          style="width: 100%; max-width: 900px; height: auto; display: block; margin: 0 auto;">
                     <p class="diagram-caption">
                         <strong>Figure:</strong> OPC UA Server Architecture — Multi-Client Support
@@ -729,11 +754,142 @@
                     </ul>
                 </div>
             </div>
-
+            
+            <!-- ============================================================
+            GENERATING CERTIFICATES USING THE PROVIDED SCRIPT
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Generating Certificates Using the Provided Script</h2>
+            
+                <p>
+                    The device provides a ready‑to‑use Python script <code>create_self‑signed.py</code> and an OpenSSL configuration
+                    file <code>localhost.cnf</code>. These tools generate self‑signed X.509 certificates in the required
+                    <strong>DER</strong> format.
+                </p>
+            
+                <div class="info-box">
+                    <h4>Alternative: Built‑in Generation</h4>
+                    <p>
+                        If you prefer not to use the script, you can simply click the <strong>Generate</strong> button on the
+                        <strong>Certificate Management</strong> page. This creates a server certificate directly on the device
+                        and places it in the correct location automatically. The script‑based approach below is useful when you
+                        need to customise the certificate (e.g., key size, SubjectAltName) or generate certificates on an external machine.
+                    </p>
+                </div>
+            
+                <p>
+                    You can <strong>download both files</strong> (<code>create_self‑signed.py</code> and <code>localhost.cnf</code>)
+                    from the <strong>Certificate Management</strong> page (under the <em> OPCUA Certificate Generation Tool</em> section).
+                </p>
+            
+                <div class="warn-box">
+                    <h4>Prerequisites</h4>
+                    <ul>
+                        <li>Python 3 and OpenSSL must be installed on the machine where you run the script.</li>
+                        <li>The machine must have network interfaces that the script can read to automatically populate <strong>SubjectAltName</strong> (IP addresses and hostname).</li>
+                    </ul>
+                </div>
+            
+                <h4>1. Generate the Server Certificate</h4>
+                <p>
+                    Run the script with the following options:
+                </p>
+                <div class="code-block">
+                    python3 create_self-signed.py /path/to/output/directory -u "urn:your-application-uri" -c server
+                </div>
+                <ul>
+                    <li><strong><code>-u</code> (Application URI)</strong> – Must exactly match the <strong>Application URI</strong> configured on the OPC UA Server page (e.g., <code>urn:opcua:server</code>). If omitted, the script uses <code>urn:open62541.server.application</code>.</li>
+                    <li><strong><code>-c</code> (Certificate Name)</strong> – Use <code>server</code> for the server certificate.</li>
+                </ul>
+                <p>
+                    The script automatically:
+                </p>
+                <ul>
+                    <li>Detects all non‑loopback IP addresses (up to two) and sets them as <strong>SubjectAltName</strong> entries.</li>
+                    <li>Uses the system’s hostname as a DNS alternative name.</li>
+                    <li>Generates a 2048‑bit RSA key (or custom size with <code>-k</code>).</li>
+                </ul>
+                <p>
+                    After successful execution, you will find two files in the output directory:
+                </p>
+                <ul>
+                    <li><code>server_cert.der</code> – the server certificate (DER format).</li>
+                    <li><code>server_key.der</code> – the corresponding private key (DER format).</li>
+                </ul>
+            
+                <div class="warn-box">
+                    <h4>Critical: Application URI Must Match</h4>
+                    <p>
+                        The <strong>Application URI</strong> embedded in the certificate <em>must</em> be identical to the
+                        <strong>Application URI</strong> you set in the OPC UA Server configuration. If they differ, secure
+                        connections will fail. Regenerate the certificate whenever you change the Application URI.
+                    </p>
+                </div>
+                
+                <h4>2. Obtain Client Certificates and Upload to Trustlist</h4>
+                <p>
+                    For each OPC UA client that will connect securely to this server, you need its certificate in DER format.
+                    The client may generate its own certificate using the same script (or any other tool). The important steps are:
+                </p>
+                <ol class="step-list">
+                    <li><strong>Obtain the client’s certificate</strong> – The client provides its <code>*.der</code> certificate file. (The private key stays with the client.)</li>
+                    <li><strong>Rename the certificate</strong> – The server’s trustlist accepts files named <code>client_*.der</code>.
+                        Give the certificate a meaningful name that identifies the client, e.g., <code>client_plc.der</code>, <code>client_scada.der</code>.</li>
+                    <li><strong>Upload the renamed certificate</strong> – Go to <strong>Certificate Management</strong> → <strong>Certificate File Upload</strong>,
+                     check the <strong>OPCUA Server</strong> checkbox, click the <strong>Upload</strong> button, and upload the renamed certificate file.</li>
+                </ol>
+                <p>
+                    Repeat this process for every client that needs to authenticate with a certificate.
+                </p>
+                
+                <div class="info-box">
+                    <h4>Generating Client Certificates (if needed)</h4>
+                    <p>
+                        If a client does not already have a certificate, you can use the same script on the client machine:
+                    </p>
+                    <div class="code-block" style="margin: 0.5rem 0;">
+                        python3 create_self-signed.py /path/to/output -u "urn:client-application" -c client
+                    </div>
+                    <p style="margin-top: 0.5rem;">
+                        This produces <code>client_cert.der</code> and <code>client_key.der</code>. Keep the private key on the client,
+                        and rename <code>client_cert.der</code> to a meaningful <code>client_*.der</code> name before uploading to the server.
+                    </p>
+                </div>
+            
+                <h4>What to Do Next</h4>
+                <p>
+                    Once you have generated the required certificate files:
+                </p>
+                <ul>
+                    <li>
+                        <strong>Upload the server certificate and key</strong> – Follow the upload procedure described in the
+                        <a href="#certificate-management">Certificate Management</a> section.
+                    </li>
+                    <li>
+                        <strong>Upload client certificates to the trustlist</strong> – Also covered in the
+                        <a href="#certificate-management">Certificate Management</a> section.
+                    </li>
+                    <li>
+                        <strong>Exchange certificates between server and clients</strong> – For mutual trust, install the server
+                        certificate on each client. See the
+                        <a href="#certificate-exchange">Certificate Exchange for Secure Connection</a> section for detailed steps.
+                    </li>
+                </ul>
+            
+                <div class="info-box">
+                    <h4>Manual Generation (Advanced)</h4>
+                    <p>
+                        If you prefer to use OpenSSL directly, the <code>localhost.cnf</code> file serves as a template. You can adapt it
+                        to generate certificates with custom subject names and extensions. However, the Python script automates
+                        the correct population of SubjectAltName, which is essential for modern OPC UA clients.
+                    </p>
+                </div>
+            </div>
+            
             <!-- ============================================================
             CERTIFICATE EXCHANGE
             ============================================================ -->
-            <div class="section-block">
+            <div class="section-block" id="certificate-exchange">
                 <h2>Certificate Exchange for Secure Connection</h2>
 
                 <p>
@@ -792,7 +948,7 @@
                         <tr>
                             <td style="text-align: center; font-weight: bold;">2</td>
                             <td>Upload client certificate to server trustlist</td>
-                            <td>Certificate Management → OPCUA Server → Upload</td>
+                            <td>Certificate Management → Upload → OPCUA Server</td>
                             <td><code>client_*.der</code> → Trustlist</td>
                         </tr>
                         <tr>
@@ -829,7 +985,7 @@
                         <li>If the client certificate is not in the server's trustlist, the server will reject the connection.</li>
                         <li>If the server certificate is not in the client's trust store, the client will reject the connection.</li>
                         <li>All certificates must be in <strong>DER format</strong> (.der) for this OPC UA server.</li>
-                        <li>Client certificate naming: <code>client_*.der</code> (e.g., client_plc.der, client_pc.der)</li>
+                        <li>Client certificate renaming when upload to the server's trustlist: <code>client_*.der</code> (e.g., client_plc.der, client_pc.der)</li>
                     </ul>
                 </div>
 
@@ -843,87 +999,88 @@
                     </ul>
                 </div>
             </div>
-
+            
             <!-- ============================================================
-            CHANNEL CONFIGURATION
+            CHANNEL CONFIGURATION (UPDATED WITH PUBLISH COLUMN)
             ============================================================ -->
             <div class="section-block">
                 <h2>Channel Configuration</h2>
 
                 <p>
-                    Each of the 8 digital input channels can be individually configured for the OPC UA server.
+                    Each of the 4 analog input channels can be individually configured for the OPC UA server.
                     The <strong>Node ID</strong> field defines how clients access each channel.
+                    The <strong>Publish</strong> column shows whether the channel is currently enabled for OPC UA publishing.
+                    This setting is controlled by the <strong>Enable publish</strong> checkbox in the
+                    <a href="manual.php?page=analog-input-config.html">Analog Input Configuration</a> page.
+                    Only channels with publishing enabled will appear in the OPC UA address space.
                 </p>
 
                 <table class="config-table">
                     <thead>
                         <tr>
-                            <th style="width: 10%;">Channel</th>
-                            <th style="width: 20%;">Channel Name</th>
-                            <th style="width: 25%;">Node ID</th>
-                            <th style="width: 20%;">Data Type</th>
-                            <th style="width: 25%;">Description</th>
+                            <th style="width: 8%;">Channel</th>
+                            <th style="width: 16%;">Channel Name</th>
+                            <th style="width: 22%;">Node ID</th>
+                            <th style="width: 14%;">Data Type</th>
+                            <th style="width: 10%;">Publish</th>
+                            <th style="width: 30%;">Description</th>
                         </tr>
                     </thead>
                     <tbody>
                         <tr>
                             <td style="text-align: center; font-weight: bold;">01</td>
-                            <td><code>Input 1</code></td>
-                            <td><code>ns=2;s=Channel1</code></td>
-                            <td>Boolean</td>
-                            <td>Digital Input Channel 1</td>
+                            <td><code>Analog Input 1</code></td>
+                            <td><code>ns=2;s=AnalogInput1</code></td>
+                            <td>Double</td>
+                            <td><span class="publish-badge publish-badge-yes">Yes</span> <a href="manual.php?page=analog-input-config.html#ch1" class="publish-edit-link" title="Configure in Analog Input"><i class="fas fa-edit"></i></a></td>
+                            <td>Analog Input Channel 1</td>
                         </tr>
                         <tr>
                             <td style="text-align: center; font-weight: bold;">02</td>
-                            <td><code>Input 2</code></td>
-                            <td><code>ns=2;s=Channel2</code></td>
-                            <td>Boolean</td>
-                            <td>Digital Input Channel 2</td>
+                            <td><code>Analog Input 2</code></td>
+                            <td><code>ns=2;s=AnalogInput2</code></td>
+                            <td>Double</td>
+                            <td><span class="publish-badge publish-badge-yes">Yes</span> <a href="manual.php?page=analog-input-config.html#ch2" class="publish-edit-link" title="Configure in Analog Input"><i class="fas fa-edit"></i></a></td>
+                            <td>Analog Input Channel 2</td>
                         </tr>
                         <tr>
                             <td style="text-align: center; font-weight: bold;">03</td>
-                            <td><code>Input 3</code></td>
-                            <td><code>ns=2;s=Channel3</code></td>
-                            <td>Boolean</td>
-                            <td>Digital Input Channel 3</td>
+                            <td><code>Analog Input 3</code></td>
+                            <td><code>ns=2;s=AnalogInput3</code></td>
+                            <td>Double</td>
+                            <td><span class="publish-badge publish-badge-no">No</span> <a href="manual.php?page=analog-input-config.html#ch3" class="publish-edit-link" title="Configure in Analog Input"><i class="fas fa-edit"></i></a></td>
+                            <td>Analog Input Channel 3</td>
                         </tr>
                         <tr>
                             <td style="text-align: center; font-weight: bold;">04</td>
-                            <td><code>Input 4</code></td>
-                            <td><code>ns=2;s=Channel4</code></td>
-                            <td>Boolean</td>
-                            <td>Digital Input Channel 4</td>
-                        </tr>
-                        <tr>
-                            <td style="text-align: center; font-weight: bold;">05</td>
-                            <td><code>Input 5</code></td>
-                            <td><code>ns=2;s=Channel5</code></td>
-                            <td>Boolean</td>
-                            <td>Digital Input Channel 5</td>
-                        </tr>
-                        <tr>
-                            <td style="text-align: center; font-weight: bold;">06</td>
-                            <td><code>Input 6</code></td>
-                            <td><code>ns=2;s=Channel6</code></td>
-                            <td>Boolean</td>
-                            <td>Digital Input Channel 6</td>
-                        </tr>
-                        <tr>
-                            <td style="text-align: center; font-weight: bold;">07</td>
-                            <td><code>Input 7</code></td>
-                            <td><code>ns=2;s=Channel7</code></td>
-                            <td>Boolean</td>
-                            <td>Digital Input Channel 7</td>
-                        </tr>
-                        <tr>
-                            <td style="text-align: center; font-weight: bold;">08</td>
-                            <td><code>Input 8</code></td>
-                            <td><code>ns=2;s=Channel8</code></td>
-                            <td>Boolean</td>
-                            <td>Digital Input Channel 8</td>
+                            <td><code>Analog Input 4</code></td>
+                            <td><code>ns=2;s=AnalogInput4</code></td>
+                            <td>Double</td>
+                            <td><span class="publish-badge publish-badge-yes">Yes</span> <a href="manual.php?page=analog-input-config.html#ch4" class="publish-edit-link" title="Configure in Analog Input"><i class="fas fa-edit"></i></a></td>
+                            <td>Analog Input Channel 4</td>
                         </tr>
                     </tbody>
                 </table>
+
+                <div class="info-box">
+                    <h4>Publish Status</h4>
+                    <p>
+                        The <strong>Publish</strong> column reflects the current state of the <strong>Enable publish</strong>
+                        checkbox in the Analog Input configuration. To change the publish status for a channel:
+                    </p>
+                    <ol>
+                        <li>Navigate to <a href="manual.php?page=analog-input-config.html">Analog Input Configuration</a>.</li>
+                        <li>Find the desired channel and check or uncheck the <strong>Enable publish</strong> checkbox.</li>
+                        <li>Save the changes. The OPC UA server will automatically pick up the new publish status without requiring a restart.</li>
+                    </ol>
+                    <p>
+                        <span class="badge badge-success">✅ Yes</span> — Channel is published in the OPC UA address space.<br>
+                        <span class="badge badge-secondary">❌ No</span> — Channel is not published (hidden from clients).
+                    </p>
+                    <p>
+                        The edit icon (<i class="fas fa-edit"></i>) next to the Publish badge links directly to the Analog Input configuration for that channel, making it easy to toggle the publish setting.
+                    </p>
+                </div>
 
                 <h4>Supported Data Types</h4>
                 <table class="config-table">
@@ -932,37 +1089,46 @@
                     </thead>
                     <tbody>
                         <tr>
-                            <td><strong>Boolean</strong></td>
-                            <td>True/False values (0=False, 1=True)</td>
-                            <td>UA_Boolean</td>
+                            <td><strong>Double</strong></td>
+                            <td>64‑bit floating point (high precision)</td>
+                            <td>UA_Double</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Float</strong></td>
+                            <td>32‑bit floating point</td>
+                            <td>UA_Float</td>
                         </tr>
                         <tr>
                             <td><strong>Byte</strong></td>
-                            <td>8-bit unsigned integer (0-255)</td>
+                            <td>8‑bit unsigned integer (0‑255)</td>
                             <td>UA_Byte</td>
                         </tr>
                         <tr>
                             <td><strong>UInt16</strong></td>
-                            <td>16-bit unsigned integer (0-65535)</td>
+                            <td>16‑bit unsigned integer (0‑65,535)</td>
                             <td>UA_UInt16</td>
                         </tr>
                         <tr>
                             <td><strong>UInt32</strong></td>
-                            <td>32-bit unsigned integer (0-4.29B)</td>
+                            <td>32‑bit unsigned integer (0‑4.29B)</td>
                             <td>UA_UInt32</td>
                         </tr>
                         <tr>
                             <td><strong>UInt64</strong></td>
-                            <td>64-bit unsigned integer (0-1.84E19)</td>
+                            <td>64‑bit unsigned integer (0‑1.84E19)</td>
                             <td>UA_UInt64</td>
-                        </tr>
-                        <tr>
-                            <td><strong>String</strong></td>
-                            <td>Text representation ("0" or "1")</td>
-                            <td>UA_String</td>
                         </tr>
                     </tbody>
                 </table>
+
+                <div class="info-box">
+                    <h4>Channel Availability</h4>
+                    <p>
+                        Only analog channels with the <strong>Enable publish</strong> checkbox checked
+                        in the Analog Input configuration will be added to the OPC UA address space.
+                        This allows you to selectively expose specific inputs without restarting the server.
+                    </p>
+                </div>
             </div>
 
             <!-- ============================================================
@@ -982,7 +1148,7 @@
                     The Node ID format used by this server is:
                 </p>
                 <div class="code-block">
-                    ns=<span style="color: #b5cea8;">2</span>;s=<span style="color: #e6db74;">Channel1</span>
+                    ns=<span style="color: #b5cea8;">2</span>;s=<span style="color: #e6db74;">AnalogInput1</span>
                 </div>
 
                 <p>
@@ -1002,7 +1168,7 @@
                         <tr>
                             <td><strong>Identifier (<code>s</code>)</strong></td>
                             <td>The unique name or numeric ID for the node within that namespace. <code>s=</code> indicates a string identifier.</td>
-                            <td><code>s=Channel1</code></td>
+                            <td><code>s=AnalogInput1</code></td>
                         </tr>
                     </tbody>
                 </table>
@@ -1010,7 +1176,7 @@
                 <div class="info-box">
                     <h4>Identifier Types</h4>
                     <ul>
-                        <li><strong><code>s=</code></strong> — String identifier (e.g., <code>ns=2;s=Channel1</code>)</li>
+                        <li><strong><code>s=</code></strong> — String identifier (e.g., <code>ns=2;s=AnalogInput1</code>)</li>
                         <li><strong><code>i=</code></strong> — Numeric identifier (e.g., <code>ns=2;i=1001</code>)</li>
                     </ul>
                 </div>
@@ -1021,14 +1187,10 @@
                         <tr><th style="width: 15%;">Channel</th><th style="width: 40%;">Node ID</th><th style="width: 45%;">Description</th></tr>
                     </thead>
                     <tbody>
-                        <tr><td>Channel 1</td><td><code>ns=2;s=Channel1</code></td><td>Digital Input Channel 1</td></tr>
-                        <tr><td>Channel 2</td><td><code>ns=2;s=Channel2</code></td><td>Digital Input Channel 2</td></tr>
-                        <tr><td>Channel 3</td><td><code>ns=2;s=Channel3</code></td><td>Digital Input Channel 3</td></tr>
-                        <tr><td>Channel 4</td><td><code>ns=2;s=Channel4</code></td><td>Digital Input Channel 4</td></tr>
-                        <tr><td>Channel 5</td><td><code>ns=2;s=Channel5</code></td><td>Digital Input Channel 5</td></tr>
-                        <tr><td>Channel 6</td><td><code>ns=2;s=Channel6</code></td><td>Digital Input Channel 6</td></tr>
-                        <tr><td>Channel 7</td><td><code>ns=2;s=Channel7</code></td><td>Digital Input Channel 7</td></tr>
-                        <tr><td>Channel 8</td><td><code>ns=2;s=Channel8</code></td><td>Digital Input Channel 8</td></tr>
+                        <tr><td>Analog Input 1</td><td><code>ns=2;s=AnalogInput1</code></td><td>Analog Input Channel 1</td></tr>
+                        <tr><td>Analog Input 2</td><td><code>ns=2;s=AnalogInput2</code></td><td>Analog Input Channel 2</td></tr>
+                        <tr><td>Analog Input 3</td><td><code>ns=2;s=AnalogInput3</code></td><td>Analog Input Channel 3</td></tr>
+                        <tr><td>Analog Input 4</td><td><code>ns=2;s=AnalogInput4</code></td><td>Analog Input Channel 4</td></tr>
                     </tbody>
                 </table>
 
@@ -1048,9 +1210,9 @@
                     When configuring an OPC UA client to read device channels, you specify the Node ID:
                 </p>
                 <div class="code-block">
-                    <span class="comment">// UaExpert: Browse to Objects → Channel1</span><br>
+                    <span class="comment">// UaExpert: Browse to Objects → AnalogInput1</span><br>
                     <span class="comment">// Custom client code (open62541):</span><br>
-                    UA_NodeId nodeId = UA_NODEID_STRING(2, (char*)"Channel1");<br>
+                    UA_NodeId nodeId = UA_NODEID_STRING(2, (char*)"AnalogInput1");<br>
                     UA_Variant value;<br>
                     UA_Server_readValue(server, nodeId, &value);
                 </div>
@@ -1079,7 +1241,7 @@
 
                 <ul>
                     <li><strong>Multiple SCADA systems</strong> to monitor the device simultaneously.</li>
-                    <li><strong>Multiple HMIs</strong> to display input status in real-time.</li>
+                    <li><strong>Multiple HMIs</strong> to display analog values in real-time.</li>
                     <li><strong>Different clients</strong> with different security settings and subscriptions.</li>
                     <li><strong>Independent session timeouts</strong> per client.</li>
                 </ul>
@@ -1229,46 +1391,71 @@
                         <ul>
                             <li>Connect → Add Server → Enter URL: <code>opc.tcp://[DEVICE_IP]:4840</code></li>
                             <li>If using security, install the server certificate in UaExpert's trust store.</li>
-                            <li>Browse to Objects → Channel1..Channel8 to read input states.</li>
+                            <li>Browse to Objects → AnalogInput1..AnalogInput4 to read analog values.</li>
                         </ul>
                     </li>
                 </ul>
 
-                <h4>Option 2: open62541 Client (Command-Line)</h4>
-
+                <h4>Option 2: Python Client (opcua-asyncio)</h4>
                 <p>
-                    The open62541 library includes a simple command-line client for testing.
-                    Install it on your test machine:
+                    If you prefer a lightweight, scriptable client, you can use the <strong>opcua-asyncio</strong>
+                    Python library. Install it on your test machine:
                 </p>
-
+                
                 <div class="code-block">
-                    <span class="comment"># Install open62541 client tools (Ubuntu/Debian)</span><br>
-                    sudo apt-get install open62541-client
+                    <span class="comment"># Install the library (requires Python 3.7+)</span><br>
+                    pip install opcua-asyncio
                 </div>
-
+                
                 <p>
-                    <strong>Read a channel value:</strong>
+                    <strong>Read a channel value (simple script):</strong>
                 </p>
+                
                 <div class="code-block">
-                    ua_client -e opc.tcp://192.168.1.100:4840 -n "ns=2;s=Channel1" -r
+                    <span class="comment"># save as read_value.py and run: python read_value.py</span><br>
+                    import asyncio<br>
+                    from opcua import Client<br><br>
+                    async def main():<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;client = Client("opc.tcp://192.168.1.100:4840")<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;await client.connect()<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;node = client.get_node("ns=2;s=AnalogInput1")<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;value = await node.read_value()<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;print(f"AnalogInput1 = {value}")<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;await client.disconnect()<br><br>
+                    if __name__ == "__main__":<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;asyncio.run(main())
                 </div>
-
+                
                 <p>
-                    <strong>Browse the address space:</strong>
+                    <strong>Browse the address space (interactive):</strong>
                 </p>
+                
                 <div class="code-block">
-                    ua_client -e opc.tcp://192.168.1.100:4840 -b
+                    <span class="comment"># Run this in a Python shell or script</span><br>
+                    from opcua import Client<br>
+                    client = Client("opc.tcp://192.168.1.100:4840")<br>
+                    client.connect()<br>
+                    objects = client.get_objects_node()<br>
+                    for child in objects.get_children():<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;print(child)<br>
+                    client.disconnect()
                 </div>
-
+                
                 <p>
-                    <strong>Command options:</strong>
+                    <strong>Key methods:</strong>
                 </p>
                 <ul>
-                    <li><strong>-e</strong> — Endpoint URL</li>
-                    <li><strong>-n</strong> — Node ID to read</li>
-                    <li><strong>-r</strong> — Read the value</li>
-                    <li><strong>-b</strong> — Browse the address space</li>
+                    <li><strong><code>Client(endpoint_url)</code></strong> – create a client instance</li>
+                    <li><strong><code>connect()</code></strong> – establish a connection</li>
+                    <li><strong><code>get_node(node_id)</code></strong> – get a node by its Node ID</li>
+                    <li><strong><code>read_value()</code></strong> – read the current value of a variable</li>
+                    <li><strong><code>get_objects_node()</code></strong> – get the root Objects folder</li>
+                    <li><strong><code>disconnect()</code></strong> – close the connection</li>
                 </ul>
+                
+                <p>
+                    For more examples, see the <a href="https://github.com/FreeOpcUa/opcua-asyncio" target="_blank">opcua-asyncio documentation</a>.
+                </p>
 
                 <h4>Option 3: Prosys OPC UA Client</h4>
 
@@ -1282,7 +1469,7 @@
                     <li><strong>Configuration:</strong>
                         <ul>
                             <li>File → Connect → Enter Server URL</li>
-                            <li>Browse the address space to find the device channels.</li>
+                            <li>Browse the address space to find the analog channels.</li>
                             <li>Right-click on a variable to read its value.</li>
                         </ul>
                     </li>
@@ -1294,8 +1481,8 @@
                     <ul>
                         <li><span style="color: #28a745;">✓</span> The OPC UA Server service is <strong>active (running)</strong>.</li>
                         <li><span style="color: #28a745;">✓</span> The client successfully connects to the endpoint URL.</li>
-                        <li><span style="color: #28a745;">✓</span> The address space contains <strong>Channel1..Channel8</strong> variables.</li>
-                        <li><span style="color: #28a745;">✓</span> Reading a channel returns the correct input state (TRUE/FALSE).</li>
+                        <li><span style="color: #28a745;">✓</span> The address space contains only channels with <strong>Publish = Yes</strong>.</li>
+                        <li><span style="color: #28a745;">✓</span> Reading a channel returns the correct analog value.</li>
                         <li><span style="color: #28a745;">✓</span> Values update when inputs change (scan interval).</li>
                         <li><span style="color: #28a745;">✓</span> Multiple clients can connect simultaneously.</li>
                     </ul>
@@ -1507,6 +1694,11 @@
                             <td>Multicast discovery not working</td>
                             <td>Manually enter the endpoint URL: <code>opc.tcp://[IP]:4840</code></td>
                         </tr>
+                        <tr>
+                            <td>Channel not visible in address space</td>
+                            <td>Publish disabled for that channel</td>
+                            <td>Enable the <strong>Enable publish</strong> checkbox for the channel in Analog Input configuration.</td>
+                        </tr>
                     </tbody>
                 </table>
 
@@ -1538,7 +1730,7 @@
                             <li>Use UaExpert or any OPC UA client tool.</li>
                             <li>Install server certificate in client trust store.</li>
                             <li>Connect to the endpoint URL.</li>
-                            <li>Browse to the channel variables using their Node IDs.</li>
+                            <li>Browse to the analog channel variables using their Node IDs.</li>
                             <li>Verify values are updated.</li>
                         </ul>
                     </li>
@@ -1575,7 +1767,7 @@
                             <tr><td><strong>Format</strong></td><td><code>ns=[namespace];s=[identifier]</code></td></tr>
                             <tr><td><strong>Namespace Index</strong></td><td><code>ns=2</code> (custom device namespace)</td></tr>
                             <tr><td><strong>Identifier Type</strong></td><td><code>s=</code> (string) or <code>i=</code> (numeric)</td></tr>
-                            <tr><td><strong>Example</strong></td><td><code>ns=2;s=Channel1</code></td></tr>
+                            <tr><td><strong>Example</strong></td><td><code>ns=2;s=AnalogInput1</code></td></tr>
                             <tr><td><strong>Standard Namespace</strong></td><td><code>ns=0</code> (OPC UA standard nodes)</td></tr>
                         </tbody>
                     </table>
@@ -1606,10 +1798,10 @@
                         <span class="comment"># Endpoint URL</span><br>
                         opc.tcp://192.168.1.100:4840<br><br>
                         <span class="comment"># Node IDs to read</span><br>
-                        ns=2;s=Channel1  <span class="comment">// Input 1</span><br>
-                        ns=2;s=Channel2  <span class="comment">// Input 2</span><br>
-                        ns=2;s=Channel3  <span class="comment">// Input 3</span><br>
-                        ns=2;s=Channel8  <span class="comment">// Input 8</span>
+                        ns=2;s=AnalogInput1  <span class="comment">// Analog Input 1</span><br>
+                        ns=2;s=AnalogInput2  <span class="comment">// Analog Input 2</span><br>
+                        ns=2;s=AnalogInput3  <span class="comment">// Analog Input 3</span><br>
+                        ns=2;s=AnalogInput4  <span class="comment">// Analog Input 4</span>
                     </div>
 
                     <h4 style="font-size: 1rem; color: #1a2a3a; margin-top: 16px; margin-bottom: 8px;">Service Status Commands</h4>
@@ -1684,15 +1876,15 @@
                 &nbsp;&nbsp;|&nbsp;&nbsp;
                 <a href="manual.php?page=mqtt.html">MQTT Publisher</a>
                 &nbsp;&nbsp;|&nbsp;&nbsp;
-                <a href="manual.php?page=dds.html">DDS</a>
-                &nbsp;&nbsp;|&nbsp;&nbsp;
-                <a href="manual.php?page=opcua.html">OPC UA Client</a>
+                <a href="manual.php?page=dds.html">DDS Publisher</a>
                 &nbsp;&nbsp;|&nbsp;&nbsp;
                 <a href="manual.php?page=certificate.html">Certificate Management</a>
                 &nbsp;&nbsp;|&nbsp;&nbsp;
                 <a href="manual.php?page=protocol-status.html">Protocol Status</a>
                 &nbsp;&nbsp;|&nbsp;&nbsp;
                 <a href="manual.php?page=connection-alarm.html">Connection Alarm</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=analog-input-config.html">Analog Input Configuration</a>
             </div>
 
         </section>

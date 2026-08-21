@@ -41,6 +41,12 @@
 using namespace std;
 using namespace opendnp3;
 
+// ============================================================================
+// CONSTANTS
+// ============================================================================
+#define MAX_ANALOG_CHANNELS 4
+#define METHOD_DNP 5   // Source value for DNP control in analog_output table
+
 float analog_output_value[4] = {0.0f};
 std::mutex analog_mutex;
 
@@ -61,23 +67,11 @@ dnp_parameters_t get_dnp_parameters(void);
 void write_connection_state_to_db(bool state);
 void update_analog_outputs(std::shared_ptr<IOutstation> outstation);
 
-#if 0
-DatabaseConfig ConfigureDatabase() {
-    DatabaseConfig config;
-    for (uint16_t i = 0; i < 4; ++i) {
-        config.analog_output_status[i].clazz = PointClass::Class1;
-        config.analog_output_status[i].svariation = StaticAnalogOutputStatusVariation::Group40Var1;
-        config.analog_output_status[i].evariation = EventAnalogOutputStatusVariation::Group42Var1;
-    }
-    return config;
-}
-#endif
-
 DatabaseConfig ConfigureDatabase()
 {
     DatabaseConfig config;
 
-    for (uint16_t i = 0; i < 4; ++i)
+    for (uint16_t i = 0; i < MAX_ANALOG_CHANNELS; ++i)
     {
         config.analog_output_status[i].clazz = PointClass::Class1;
 
@@ -135,6 +129,42 @@ dnp_parameters_t get_dnp_parameters(void)
     return db_params;
 }
 
+// ============================================================================
+// CHECK IF CHANNEL IS DNP-CONTROLLED
+// ============================================================================
+bool isDNPControlled(uint16_t index)
+{
+    if (index >= MAX_ANALOG_CHANNELS) return false;
+
+    MYSQL mysql;
+    MYSQL_RES *res = nullptr;
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+    {
+        mysql_close(&mysql);
+        return false;
+    }
+
+    char query[256];
+    snprintf(query, sizeof(query), "SELECT source FROM analog_output WHERE id = %d;", index + 1);
+    int source = 0;
+    if (mysql_query(&mysql, query) == 0)
+    {
+        res = mysql_store_result(&mysql);
+        if (res)
+        {
+            MYSQL_ROW row = mysql_fetch_row(res);
+            if (row && row[0])
+                source = atoi(row[0]);
+            mysql_free_result(res);
+        }
+    }
+
+    mysql_close(&mysql);
+    return (source == METHOD_DNP);
+}
+
+
 bool updateAnalogOutputInDb(uint16_t index, double value)
 {
     MYSQL mysql;
@@ -191,6 +221,14 @@ public:
 private:
     CommandStatus handle(uint16_t index, double value, const char* type) {
         if (index >= 4) return CommandStatus::OUT_OF_RANGE;
+        
+        // --- CHECK SOURCE ---
+        if (!isDNPControlled(index))
+        {
+            std::cout << "DNP command rejected: AO" << index+1
+                      << " is not configured for DNP (source != " << METHOD_DNP << ")" << std::endl;
+            return CommandStatus::NOT_SUPPORTED;
+        }
 
         //std::cout << "Analog " << type << " Command [" << index << "] = " << value << std::endl;
 
@@ -198,43 +236,15 @@ private:
         if (!updateAnalogOutputInDb(index, value))
             return CommandStatus::HARDWARE_ERROR;
 
-        return CommandStatus::SUCCESS;
-    }
-};
-
-#if 0 
-class AnalogCommandHandler : public ICommandHandler {
-public:
-    CommandStatus Operate(const AnalogOutputInt16& command, uint16_t index, OperateType) override {
-        return handle(index, static_cast<double>(command.value), "Int16");
-    }
-
-    CommandStatus Operate(const AnalogOutputInt32& command, uint16_t index, OperateType) override {
-        return handle(index, static_cast<double>(command.value), "Int32");
-    }
-
-    CommandStatus Operate(const AnalogOutputFloat32& command, uint16_t index, OperateType) override {
-        return handle(index, static_cast<double>(command.value), "Float32");
-    }
-
-    CommandStatus Operate(const AnalogOutputDouble64& command, uint16_t index, OperateType) override {
-        return handle(index, command.value, "Double64");
-    }
-
-private:
-    CommandStatus handle(uint16_t index, double value, const char* type) {
-        if (index >= 4) return CommandStatus::OUT_OF_RANGE;
-
-        std::cout << "Analog " << type << " Command [" << index << "] = " << value << std::endl;
-
-        // Only update the database here — don't modify analog_output_value directly
-        if (!updateAnalogOutputInDb(index, value))
-            return CommandStatus::HARDWARE_ERROR;
+        // Update local cache (will be picked up by fetch thread)
+        {
+            std::lock_guard<std::mutex> lock(analog_mutex);
+            analog_output_value[index] = static_cast<float>(value);
+        }
 
         return CommandStatus::SUCCESS;
     }
 };
-#endif
 
 class CustomChannelListener : public opendnp3::IChannelListener
 {
@@ -324,7 +334,7 @@ void fetch_analog_outputs(std::shared_ptr<opendnp3::IOutstation> outstation)
     mysql_close(&mysql);
 
     UpdateBuilder builder;
-    for (int i = 0; i < 4; ++i)
+    for (int i = 0; i < MAX_ANALOG_CHANNELS; ++i)
     {
         float value;
         {

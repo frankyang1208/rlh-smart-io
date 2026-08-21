@@ -3,10 +3,31 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Connection Alarm — Smart Input Series</title>
+    <title>Connection Alarm — Smart Analog Input Series</title>
 
     <!-- Main Styles -->
     <link rel="stylesheet" href="assets/css/style.css">
+
+    <style>
+        /* Optional: style the diagram container */
+        .mermaid-container {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+            border: 1px solid #e9ecef;
+            text-align: center;
+        }
+        .mermaid-container .mermaid {
+            max-width: 100%;
+            overflow-x: auto;
+        }
+        .diagram-caption {
+            font-size: 0.9rem;
+            color: #6c757d;
+            margin-top: 8px;
+        }
+    </style>
 </head>
 <body>
 
@@ -33,26 +54,43 @@
                     The <strong>Connection Alarm</strong> feature monitors the status of protocol connections
                     and triggers a physical alarm when any monitored protocol loses connection. This provides
                     a visual and audible indication of communication failures, helping to quickly identify
-                    and resolve network issues.
+                    and resolve network issues for analog input devices.
                 </p>
                 <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 0;">
                     The system monitors the following protocols:
                 </p>
                 <ul class="step-list" style="margin-top: 8px;">
-                    <li><strong>TCP/TLS Tunnel</strong> — Monitors the secure tunnel connection to paired relay devices</li>
-                    <li><strong>MQTT Communication</strong> — Monitors the MQTT publisher connection to the broker</li>
-                    <li><strong>DDS Communication</strong> — Monitors the DDS publisher connection status</li>
-                    <li><strong>OPC UA Communication</strong> — Monitors OPC UA server client connections</li>
+                    <li><strong>TCP/TLS Tunnel</strong> — Monitors the secure tunnel connection to paired analog output devices</li>
+                    <li><strong>MQTT Communication</strong> — Monitors the MQTT publisher connection to the broker for analog data</li>
+                    <li><strong>DDS Communication</strong> — Monitors the DDS publisher connection status for analog data</li>
+                    <li><strong>OPC UA Communication</strong> — Monitors OPC UA server client connections for analog data</li>
                 </ul>
 
                 <div class="note-box" style="margin-top: 12px;">
                     <h4><i class="fas fa-info-circle"></i> How It Works</h4>
                     <ul>
-                        <li>All INPUT channels share the same protocol connection status</li>
+                        <li>All ANALOG INPUT channels share the same protocol connection status</li>
                         <li>The physical alarm activates when <strong>ANY</strong> monitored protocol is disconnected</li>
                         <li>The alarm automatically clears when <strong>ALL</strong> monitored protocols are connected</li>
                         <li>Email notifications are sent only when the alarm state changes</li>
                     </ul>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            ALARM FLOW DIAGRAM (Mermaid)
+            ============================================================ -->
+            <div class="sub-section">
+                <h3>Alarm Flow Diagram</h3>
+                <div class="mermaid-container">
+                    <div style="background: #f8f9fa; border-radius: 10px; padding: 20px; border: 1px solid #e9ecef; overflow-x: auto;">
+                        <img src="/documentation/assets/images/connection-alarm-flow.png"
+                             alt="Flowchart showing the connection alarm logic"
+                             style="width: 100%; height: auto; display: block; margin: 0 auto;">
+                    </div>
+                    <div class="diagram-caption">
+                        <i class="fas fa-arrows-alt"></i> Flowchart showing the connection alarm logic from start to email notification.
+                    </div>
                 </div>
             </div>
 
@@ -100,22 +138,22 @@
                     <tbody>
                         <tr>
                             <td><strong>TCP/TLS Tunnel</strong></td>
-                            <td>Monitor all INPUT connections via TCP/TLS secure tunnel.</td>
+                            <td>Monitor all ANALOG INPUT connections via TCP/TLS secure tunnel.</td>
                             <td><span class="status-indicator connected">Monitored</span></td>
                         </tr>
                         <tr>
                             <td><strong>MQTT Communication</strong></td>
-                            <td>Monitor all INPUT connections via MQTT.</td>
+                            <td>Monitor all ANALOG INPUT connections via MQTT.</td>
                             <td><span class="status-indicator connected">Monitored</span></td>
                         </tr>
                         <tr>
                             <td><strong>DDS Communication</strong></td>
-                            <td>Monitor all INPUT connections via DDS.</td>
+                            <td>Monitor all ANALOG INPUT connections via DDS.</td>
                             <td><span class="status-indicator inactive">Not Monitored</span></td>
                         </tr>
                         <tr>
                             <td><strong>OPC UA Communication</strong></td>
-                            <td>Monitor OPC UA client connections.</td>
+                            <td>Monitor OPC UA client connections for analog data.</td>
                             <td><span class="status-indicator connected">Monitored</span></td>
                         </tr>
                     </tbody>
@@ -166,25 +204,25 @@
                     </thead>
                     <tbody>
                         <tr>
-                            <td><strong>TCP/TLS INPUT</strong></td>
+                            <td><strong>TCP/TLS ANALOG INPUT</strong></td>
                             <td><span style="color: #28a745;">CONNECTED</span></td>
                             <td><i class="fas fa-check-circle" style="color: #28a745;"></i></td>
                             <td>TCP/TLS tunnel is active and connected</td>
                         </tr>
                         <tr>
-                            <td><strong>MQTT INPUT</strong></td>
+                            <td><strong>MQTT ANALOG INPUT</strong></td>
                             <td><span style="color: #dc3545;">DISCONNECTED</span></td>
                             <td><i class="fas fa-exclamation-triangle" style="color: #dc3545;"></i></td>
                             <td>MQTT publisher is not connected to the broker</td>
                         </tr>
                         <tr>
-                            <td><strong>DDS INPUT</strong></td>
+                            <td><strong>DDS ANALOG INPUT</strong></td>
                             <td><span style="color: #28a745;">CONNECTED</span></td>
                             <td><i class="fas fa-check-circle" style="color: #28a745;"></i></td>
                             <td>DDS publisher is active and connected</td>
                         </tr>
                         <tr>
-                            <td><strong>OPC UA INPUT</strong></td>
+                            <td><strong>OPC UA ANALOG INPUT</strong></td>
                             <td><span class="status-indicator inactive">Monitoring Disabled</span></td>
                             <td><i class="fas fa-ban" style="color: #6c757d;"></i></td>
                             <td>OPC UA monitoring is disabled in configuration</td>
@@ -222,7 +260,7 @@
                         <ul style="list-style-type: none; padding-left: 20px; margin-top: 4px;">
                             <li>(1) Check the protocols you want to monitor:
                                 <ul style="list-style-type: disc; padding-left: 20px; margin-top: 2px;">
-                                    <li><strong>TCP/TLS Tunnel</strong> — Monitor INPUT tunnel connections</li>
+                                    <li><strong>TCP/TLS Tunnel</strong> — Monitor ANALOG INPUT tunnel connections</li>
                                     <li><strong>MQTT Communication</strong> — Monitor MQTT publisher connections</li>
                                     <li><strong>DDS Communication</strong> — Monitor DDS publisher connections</li>
                                     <li><strong>OPC UA Communication</strong> — Monitor OPC UA client connections</li>
@@ -362,7 +400,7 @@
                         <strong>Check alarm configuration:</strong>
                         <ul style="list-style-type: none; padding-left: 20px; margin-top: 4px;">
                             <li>(1) Log in to the web interface.</li>
-                            <li>(2) Navigate to <strong>Connection Alarm</strong> page.</li>
+                            <li>(2) Navigate to <strong>Configuration</strong> → <strong>Monitoring</strong> → <strong>Connection Alarm</strong> page.</li>
                             <li>(3) Verify <strong>"Enable Connection Failure Alarm"</strong> is checked.</li>
                             <li>(4) Verify at least one protocol is monitored.</li>
                         </ul>
@@ -395,7 +433,7 @@
                 <div style="background: #f8f9fa; border-radius: 8px; padding: 20px; margin-top: 12px;">
                     <h4 style="font-size: 1rem; color: #1a1a2e; margin-bottom: 8px;">Navigation</h4>
                     <ul class="step-list" style="margin-bottom: 12px;">
-                        <li><strong>Path:</strong> <code>Configuration</code> → <code>Connection Alarm</code></li>
+                        <li><strong>Path:</strong> <code>Configuration</code> → <code>Monitoring</code> → <code>Connection Alarm</code></li>
                     </ul>
 
                     <h4 style="font-size: 1rem; color: #1a1a2e; margin-bottom: 8px;">Configuration Summary</h4>
@@ -432,15 +470,13 @@
                 &nbsp;&nbsp;|&nbsp;&nbsp;
                 <a href="manual.php?page=overview.html">Overview</a>
                 &nbsp;&nbsp;|&nbsp;&nbsp;
-                <a href="manual.php?page=configuration.html">Input Configuration</a>
+                <a href="manual.php?page=configuration.html">Analog Input Configuration</a>
                 &nbsp;&nbsp;|&nbsp;&nbsp;
-                <a href="manual.php?page=mqtt.html">MQTT Publisher</a>
+                <a href="manual.php?page=mqtt-pub.html">MQTT Publisher</a>
                 &nbsp;&nbsp;|&nbsp;&nbsp;
-                <a href="manual.php?page=mqtt-broker.html">MQTT Broker</a>
+                <a href="manual.php?page=dds.html">DDS Publisher</a>
                 &nbsp;&nbsp;|&nbsp;&nbsp;
-                <a href="manual.php?page=modbus.html">Modbus TCP</a>
-                &nbsp;&nbsp;|&nbsp;&nbsp;
-                <a href="manual.php?page=dnp.html">DNPv3 TCP</a>
+                <a href="manual.php?page=opcua.html">OPCUA Server</a>
             </div>
         </section>
 

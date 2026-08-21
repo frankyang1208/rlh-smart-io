@@ -13,18 +13,57 @@ if (mysqli_connect_errno()) {
     exit();
 }
 
-// Ensure the table has the new columns (if not already)
-$result = mysqli_query($con, "SHOW COLUMNS FROM cle_rules LIKE 'delay_seconds'");
-if (mysqli_num_rows($result) == 0) {
-    mysqli_query($con, "ALTER TABLE cle_rules ADD COLUMN delay_seconds FLOAT DEFAULT 0 AFTER action_value");
+// Ensure the table has all new columns (if not already)
+$newColumns = [
+    'delay_seconds' => 'FLOAT DEFAULT 0 AFTER action_value',
+    'ramp_duration' => 'FLOAT DEFAULT 0 AFTER delay_seconds',
+    'step_value' => 'FLOAT DEFAULT 0 AFTER ramp_duration',
+    'min_value' => 'FLOAT DEFAULT NULL AFTER step_value',
+    'max_value' => 'FLOAT DEFAULT NULL AFTER min_value',
+    'formula' => 'TEXT DEFAULT NULL AFTER max_value',
+    'cron_schedule' => 'VARCHAR(100) DEFAULT NULL AFTER formula',
+    'timezone' => 'VARCHAR(50) DEFAULT "UTC" AFTER cron_schedule',
+    'scheduled_values' => 'JSON DEFAULT NULL AFTER timezone',
+    'scale_input_min' => 'FLOAT DEFAULT NULL AFTER scheduled_values',
+    'scale_input_max' => 'FLOAT DEFAULT NULL AFTER scale_input_min',
+    'scale_output_min' => 'FLOAT DEFAULT NULL AFTER scale_input_max',
+    'scale_output_max' => 'FLOAT DEFAULT NULL AFTER scale_output_min'
+];
+
+foreach ($newColumns as $column => $definition) {
+    $result = mysqli_query($con, "SHOW COLUMNS FROM cle_rules LIKE '$column'");
+    if (mysqli_num_rows($result) == 0) {
+        mysqli_query($con, "ALTER TABLE cle_rules ADD COLUMN $column $definition");
+    }
 }
-$result = mysqli_query($con, "SHOW COLUMNS FROM cle_rules LIKE 'ramp_duration'");
-if (mysqli_num_rows($result) == 0) {
-    mysqli_query($con, "ALTER TABLE cle_rules ADD COLUMN ramp_duration FLOAT DEFAULT 0 AFTER delay_seconds");
-}
-$result = mysqli_query($con, "SHOW COLUMNS FROM cle_rules LIKE 'step_value'");
-if (mysqli_num_rows($result) == 0) {
-    mysqli_query($con, "ALTER TABLE cle_rules ADD COLUMN step_value FLOAT DEFAULT 0 AFTER ramp_duration");
+
+// Also update the action enum to include new actions
+$result = mysqli_query($con, "SHOW COLUMNS FROM cle_rules LIKE 'action'");
+if ($row = mysqli_fetch_assoc($result)) {
+    $enumValues = $row['Type'];
+    // Check if new actions are already in enum
+    $needsUpdate = true;
+    $newActions = ['clamp', 'calculate', 'schedule', 'scale'];
+    foreach ($newActions as $action) {
+        if (strpos($enumValues, "'$action'") !== false) {
+            $needsUpdate = false;
+            break;
+        }
+    }
+    if ($needsUpdate) {
+        $sql = "ALTER TABLE cle_rules MODIFY COLUMN action ENUM(
+            'set_value',
+            'set_with_delay',
+            'ramp',
+            'increment',
+            'decrement',
+            'clamp',
+            'calculate',
+            'schedule',
+            'scale'
+        ) NOT NULL DEFAULT 'set_value'";
+        mysqli_query($con, $sql);
+    }
 }
 
 $action = $_GET['action'] ?? $_POST['action'] ?? '';
@@ -77,17 +116,59 @@ function createRule($con) {
         echo json_encode(["success" => false, "error" => "Invalid JSON"]);
         return;
     }
+    
+    // Basic fields
     $output_id = (int)$data['output_id'];
     $source_protocol = mysqli_real_escape_string($con, $data['source_protocol']);
     $logic_operator = mysqli_real_escape_string($con, $data['logic_operator']);
     $action = mysqli_real_escape_string($con, $data['action']);
     $action_value = (float)($data['action_value'] ?? 0);
-    $delay_seconds = (float)($data['delay_seconds'] ?? 0);
-    $ramp_duration = (float)($data['ramp_duration'] ?? 0);
-    $step_value = (float)($data['step_value'] ?? 0);
     $priority = (int)($data['priority'] ?? 1);
     $is_enabled = (int)$data['is_enabled'];
     $cooldown = (int)($data['cooldown_seconds'] ?? 0);
+    
+    // New action parameters
+    $delay_seconds = (float)($data['delay_seconds'] ?? 0);
+    $ramp_duration = (float)($data['ramp_duration'] ?? 0);
+    $step_value = (float)($data['step_value'] ?? 0);
+    
+    // Clamp parameters
+    $min_value = isset($data['min_value']) && $data['min_value'] !== '' && $data['min_value'] !== null 
+        ? (float)$data['min_value'] 
+        : 'NULL';
+    $max_value = isset($data['max_value']) && $data['max_value'] !== '' && $data['max_value'] !== null 
+        ? (float)$data['max_value'] 
+        : 'NULL';
+    
+    // Calculate formula
+    $formula = isset($data['formula']) && !empty($data['formula']) 
+        ? "'" . mysqli_real_escape_string($con, $data['formula']) . "'" 
+        : 'NULL';
+    
+    // Schedule parameters
+    $cron_schedule = isset($data['cron_schedule']) && !empty($data['cron_schedule']) 
+        ? "'" . mysqli_real_escape_string($con, $data['cron_schedule']) . "'" 
+        : 'NULL';
+    $timezone = isset($data['timezone']) && !empty($data['timezone']) 
+        ? "'" . mysqli_real_escape_string($con, $data['timezone']) . "'" 
+        : "'UTC'";
+    $scheduled_values = isset($data['scheduled_values']) && !empty($data['scheduled_values']) 
+        ? "'" . mysqli_real_escape_string($con, $data['scheduled_values']) . "'" 
+        : 'NULL';
+    
+    // Scale parameters
+    $scale_input_min = isset($data['scale_input_min']) && $data['scale_input_min'] !== '' && $data['scale_input_min'] !== null 
+        ? (float)$data['scale_input_min'] 
+        : 'NULL';
+    $scale_input_max = isset($data['scale_input_max']) && $data['scale_input_max'] !== '' && $data['scale_input_max'] !== null 
+        ? (float)$data['scale_input_max'] 
+        : 'NULL';
+    $scale_output_min = isset($data['scale_output_min']) && $data['scale_output_min'] !== '' && $data['scale_output_min'] !== null 
+        ? (float)$data['scale_output_min'] 
+        : 'NULL';
+    $scale_output_max = isset($data['scale_output_max']) && $data['scale_output_max'] !== '' && $data['scale_output_max'] !== null 
+        ? (float)$data['scale_output_max'] 
+        : 'NULL';
 
     // Check rule limit (max 5 per analog output)
     $cntRes = mysqli_query($con, "SELECT COUNT(*) as c FROM cle_rules WHERE output_id = $output_id");
@@ -101,10 +182,20 @@ function createRule($con) {
         return;
     }
 
-    $sql = "INSERT INTO cle_rules (output_id, source_protocol, logic_operator, action, action_value, 
-            delay_seconds, ramp_duration, step_value, priority, is_enabled, cooldown_seconds)
-            VALUES ($output_id, '$source_protocol', '$logic_operator', '$action', $action_value, 
-            $delay_seconds, $ramp_duration, $step_value, $priority, $is_enabled, $cooldown)";
+    $sql = "INSERT INTO cle_rules (
+        output_id, source_protocol, logic_operator, action, action_value, 
+        delay_seconds, ramp_duration, step_value,
+        min_value, max_value, formula, cron_schedule, timezone, scheduled_values,
+        scale_input_min, scale_input_max, scale_output_min, scale_output_max,
+        priority, is_enabled, cooldown_seconds
+    ) VALUES (
+        $output_id, '$source_protocol', '$logic_operator', '$action', $action_value,
+        $delay_seconds, $ramp_duration, $step_value,
+        $min_value, $max_value, $formula, $cron_schedule, $timezone, $scheduled_values,
+        $scale_input_min, $scale_input_max, $scale_output_min, $scale_output_max,
+        $priority, $is_enabled, $cooldown
+    )";
+    
     error_log("SQL: $sql");
     if (mysqli_query($con, $sql)) {
         echo json_encode(["success" => true, "rule_id" => mysqli_insert_id($con)]);
@@ -120,32 +211,83 @@ function updateRule($con) {
         echo json_encode(["success" => false, "error" => "Missing rule_id"]);
         return;
     }
+    
     $id = (int)$data['rule_id'];
     $output_id = (int)$data['output_id'];
     $source_protocol = mysqli_real_escape_string($con, $data['source_protocol']);
     $logic_operator = mysqli_real_escape_string($con, $data['logic_operator']);
     $action = mysqli_real_escape_string($con, $data['action']);
     $action_value = (float)($data['action_value'] ?? 0);
-    $delay_seconds = (float)($data['delay_seconds'] ?? 0);
-    $ramp_duration = (float)($data['ramp_duration'] ?? 0);
-    $step_value = (float)($data['step_value'] ?? 0);
     $priority = (int)($data['priority'] ?? 1);
     $is_enabled = (int)$data['is_enabled'];
     $cooldown = (int)($data['cooldown_seconds'] ?? 0);
+    
+    // New action parameters
+    $delay_seconds = (float)($data['delay_seconds'] ?? 0);
+    $ramp_duration = (float)($data['ramp_duration'] ?? 0);
+    $step_value = (float)($data['step_value'] ?? 0);
+    
+    // Clamp parameters
+    $min_value = isset($data['min_value']) && $data['min_value'] !== '' && $data['min_value'] !== null 
+        ? (float)$data['min_value'] 
+        : 'NULL';
+    $max_value = isset($data['max_value']) && $data['max_value'] !== '' && $data['max_value'] !== null 
+        ? (float)$data['max_value'] 
+        : 'NULL';
+    
+    // Calculate formula
+    $formula = isset($data['formula']) && !empty($data['formula']) 
+        ? "'" . mysqli_real_escape_string($con, $data['formula']) . "'" 
+        : 'NULL';
+    
+    // Schedule parameters
+    $cron_schedule = isset($data['cron_schedule']) && !empty($data['cron_schedule']) 
+        ? "'" . mysqli_real_escape_string($con, $data['cron_schedule']) . "'" 
+        : 'NULL';
+    $timezone = isset($data['timezone']) && !empty($data['timezone']) 
+        ? "'" . mysqli_real_escape_string($con, $data['timezone']) . "'" 
+        : "'UTC'";
+    $scheduled_values = isset($data['scheduled_values']) && !empty($data['scheduled_values']) 
+        ? "'" . mysqli_real_escape_string($con, $data['scheduled_values']) . "'" 
+        : 'NULL';
+    
+    // Scale parameters
+    $scale_input_min = isset($data['scale_input_min']) && $data['scale_input_min'] !== '' && $data['scale_input_min'] !== null 
+        ? (float)$data['scale_input_min'] 
+        : 'NULL';
+    $scale_input_max = isset($data['scale_input_max']) && $data['scale_input_max'] !== '' && $data['scale_input_max'] !== null 
+        ? (float)$data['scale_input_max'] 
+        : 'NULL';
+    $scale_output_min = isset($data['scale_output_min']) && $data['scale_output_min'] !== '' && $data['scale_output_min'] !== null 
+        ? (float)$data['scale_output_min'] 
+        : 'NULL';
+    $scale_output_max = isset($data['scale_output_max']) && $data['scale_output_max'] !== '' && $data['scale_output_max'] !== null 
+        ? (float)$data['scale_output_max'] 
+        : 'NULL';
 
     $sql = "UPDATE cle_rules SET 
-            output_id = $output_id,
-            source_protocol='$source_protocol', 
-            logic_operator='$logic_operator', 
-            action='$action', 
-            action_value=$action_value,
-            delay_seconds=$delay_seconds,
-            ramp_duration=$ramp_duration,
-            step_value=$step_value,
-            priority=$priority, 
-            is_enabled=$is_enabled, 
-            cooldown_seconds=$cooldown 
-            WHERE id=$id";
+        output_id = $output_id,
+        source_protocol = '$source_protocol',
+        logic_operator = '$logic_operator',
+        action = '$action',
+        action_value = $action_value,
+        delay_seconds = $delay_seconds,
+        ramp_duration = $ramp_duration,
+        step_value = $step_value,
+        min_value = $min_value,
+        max_value = $max_value,
+        formula = $formula,
+        cron_schedule = $cron_schedule,
+        timezone = $timezone,
+        scheduled_values = $scheduled_values,
+        scale_input_min = $scale_input_min,
+        scale_input_max = $scale_input_max,
+        scale_output_min = $scale_output_min,
+        scale_output_max = $scale_output_max,
+        priority = $priority,
+        is_enabled = $is_enabled,
+        cooldown_seconds = $cooldown
+    WHERE id = $id";
     
     error_log("UPDATE SQL: $sql");
     
@@ -206,7 +348,7 @@ function getRule($con) {
     echo json_encode(["success" => true, "rule" => $rule]);
 }
 
-// ---------------------- CONDITION FUNCTIONS (unchanged) ----------------------
+// ---------------------- CONDITION FUNCTIONS ----------------------
 
 function createCondition($con) {
     $data = json_decode(file_get_contents('php://input'), true);
@@ -290,11 +432,52 @@ function importRules($con) {
         mysqli_query($con, "DELETE FROM cle_rules");
         foreach ($data['rules'] as $rule) {
             $action = mysqli_real_escape_string($con, $rule['action']);
-            $sql = "INSERT INTO cle_rules (output_id, source_protocol, logic_operator, action, action_value,
-                    delay_seconds, ramp_duration, step_value, priority, is_enabled, cooldown_seconds)
-                    VALUES ({$rule['output_id']}, '{$rule['source_protocol']}', '{$rule['logic_operator']}', '$action', 
-                    {$rule['action_value']}, {$rule['delay_seconds']}, {$rule['ramp_duration']}, {$rule['step_value']},
-                    {$rule['priority']}, {$rule['is_enabled']}, {$rule['cooldown_seconds']})";
+            
+            // Handle NULL values properly
+            $min_value = isset($rule['min_value']) && $rule['min_value'] !== '' && $rule['min_value'] !== null 
+                ? (float)$rule['min_value'] 
+                : 'NULL';
+            $max_value = isset($rule['max_value']) && $rule['max_value'] !== '' && $rule['max_value'] !== null 
+                ? (float)$rule['max_value'] 
+                : 'NULL';
+            $formula = isset($rule['formula']) && !empty($rule['formula']) 
+                ? "'" . mysqli_real_escape_string($con, $rule['formula']) . "'" 
+                : 'NULL';
+            $cron_schedule = isset($rule['cron_schedule']) && !empty($rule['cron_schedule']) 
+                ? "'" . mysqli_real_escape_string($con, $rule['cron_schedule']) . "'" 
+                : 'NULL';
+            $timezone = isset($rule['timezone']) && !empty($rule['timezone']) 
+                ? "'" . mysqli_real_escape_string($con, $rule['timezone']) . "'" 
+                : "'UTC'";
+            $scheduled_values = isset($rule['scheduled_values']) && !empty($rule['scheduled_values']) 
+                ? "'" . mysqli_real_escape_string($con, $rule['scheduled_values']) . "'" 
+                : 'NULL';
+            $scale_input_min = isset($rule['scale_input_min']) && $rule['scale_input_min'] !== '' && $rule['scale_input_min'] !== null 
+                ? (float)$rule['scale_input_min'] 
+                : 'NULL';
+            $scale_input_max = isset($rule['scale_input_max']) && $rule['scale_input_max'] !== '' && $rule['scale_input_max'] !== null 
+                ? (float)$rule['scale_input_max'] 
+                : 'NULL';
+            $scale_output_min = isset($rule['scale_output_min']) && $rule['scale_output_min'] !== '' && $rule['scale_output_min'] !== null 
+                ? (float)$rule['scale_output_min'] 
+                : 'NULL';
+            $scale_output_max = isset($rule['scale_output_max']) && $rule['scale_output_max'] !== '' && $rule['scale_output_max'] !== null 
+                ? (float)$rule['scale_output_max'] 
+                : 'NULL';
+            
+            $sql = "INSERT INTO cle_rules (
+                output_id, source_protocol, logic_operator, action, action_value,
+                delay_seconds, ramp_duration, step_value,
+                min_value, max_value, formula, cron_schedule, timezone, scheduled_values,
+                scale_input_min, scale_input_max, scale_output_min, scale_output_max,
+                priority, is_enabled, cooldown_seconds
+            ) VALUES (
+                {$rule['output_id']}, '{$rule['source_protocol']}', '{$rule['logic_operator']}', '$action',
+                {$rule['action_value']}, {$rule['delay_seconds']}, {$rule['ramp_duration']}, {$rule['step_value']},
+                $min_value, $max_value, $formula, $cron_schedule, $timezone, $scheduled_values,
+                $scale_input_min, $scale_input_max, $scale_output_min, $scale_output_max,
+                {$rule['priority']}, {$rule['is_enabled']}, {$rule['cooldown_seconds']}
+            )";
             if (!mysqli_query($con, $sql)) throw new Exception(mysqli_error($con));
             $new_id = mysqli_insert_id($con);
             if (isset($rule['conditions'])) {
@@ -314,7 +497,7 @@ function importRules($con) {
 }
 
 function resetToDefaults($con) {
-    // Default rules demonstrating all action types
+    // Default rules demonstrating all action types including the new ones
     $defaultRules = [
         // Example 1: Set Value immediately
         [
@@ -326,6 +509,16 @@ function resetToDefaults($con) {
             'delay_seconds' => 0,
             'ramp_duration' => 0,
             'step_value' => 0,
+            'min_value' => null,
+            'max_value' => null,
+            'formula' => null,
+            'cron_schedule' => null,
+            'timezone' => 'UTC',
+            'scheduled_values' => null,
+            'scale_input_min' => null,
+            'scale_input_max' => null,
+            'scale_output_min' => null,
+            'scale_output_max' => null,
             'priority' => 1,
             'is_enabled' => 1,
             'cooldown_seconds' => 0,
@@ -343,8 +536,18 @@ function resetToDefaults($con) {
             'delay_seconds' => 5.0,
             'ramp_duration' => 0,
             'step_value' => 0,
+            'min_value' => null,
+            'max_value' => null,
+            'formula' => null,
+            'cron_schedule' => null,
+            'timezone' => 'UTC',
+            'scheduled_values' => null,
+            'scale_input_min' => null,
+            'scale_input_max' => null,
+            'scale_output_min' => null,
+            'scale_output_max' => null,
             'priority' => 2,
-            'is_enabled' => 0,  // disabled by default
+            'is_enabled' => 0,
             'cooldown_seconds' => 0,
             'conditions' => [
                 ['protocol' => 'mqtt', 'field_path' => 'humidity', 'operator' => '>', 'value' => '80', 'data_type' => 'number']
@@ -360,6 +563,16 @@ function resetToDefaults($con) {
             'delay_seconds' => 0,
             'ramp_duration' => 3.0,
             'step_value' => 0,
+            'min_value' => null,
+            'max_value' => null,
+            'formula' => null,
+            'cron_schedule' => null,
+            'timezone' => 'UTC',
+            'scheduled_values' => null,
+            'scale_input_min' => null,
+            'scale_input_max' => null,
+            'scale_output_min' => null,
+            'scale_output_max' => null,
             'priority' => 1,
             'is_enabled' => 1,
             'cooldown_seconds' => 0,
@@ -367,38 +580,166 @@ function resetToDefaults($con) {
                 ['protocol' => 'opcua', 'field_path' => 'pressure', 'operator' => '>', 'value' => '12', 'data_type' => 'number']
             ]
         ],
-        // Example 4: Increment
+        // Example 4: Clamp/Limit
+        [
+            'output_id' => 2,
+            'source_protocol' => 'opcua',
+            'logic_operator' => 'AND',
+            'action' => 'clamp',
+            'action_value' => 50.0,
+            'delay_seconds' => 0,
+            'ramp_duration' => 0,
+            'step_value' => 0,
+            'min_value' => 0,
+            'max_value' => 100,
+            'formula' => null,
+            'cron_schedule' => null,
+            'timezone' => 'UTC',
+            'scheduled_values' => null,
+            'scale_input_min' => null,
+            'scale_input_max' => null,
+            'scale_output_min' => null,
+            'scale_output_max' => null,
+            'priority' => 2,
+            'is_enabled' => 1,
+            'cooldown_seconds' => 0,
+            'conditions' => [
+                ['protocol' => 'opcua', 'field_path' => 'safety_enabled', 'operator' => '==', 'value' => 'true', 'data_type' => 'boolean']
+            ]
+        ],
+        // Example 5: Calculate
         [
             'output_id' => 3,
             'source_protocol' => 'rest-api',
+            'logic_operator' => 'AND',
+            'action' => 'calculate',
+            'action_value' => 0,
+            'delay_seconds' => 0,
+            'ramp_duration' => 0,
+            'step_value' => 0,
+            'min_value' => null,
+            'max_value' => null,
+            'formula' => '(temperature * 1.8) + 32',
+            'cron_schedule' => null,
+            'timezone' => 'UTC',
+            'scheduled_values' => null,
+            'scale_input_min' => null,
+            'scale_input_max' => null,
+            'scale_output_min' => null,
+            'scale_output_max' => null,
+            'priority' => 1,
+            'is_enabled' => 1,
+            'cooldown_seconds' => 0,
+            'conditions' => [
+                ['protocol' => 'rest-api', 'field_path' => 'unit', 'operator' => '==', 'value' => 'celsius', 'data_type' => 'string']
+            ]
+        ],
+        // Example 6: Scale
+        [
+            'output_id' => 3,
+            'source_protocol' => 'rest-api',
+            'logic_operator' => 'AND',
+            'action' => 'scale',
+            'action_value' => 50.0,
+            'delay_seconds' => 0,
+            'ramp_duration' => 0,
+            'step_value' => 0,
+            'min_value' => null,
+            'max_value' => null,
+            'formula' => null,
+            'cron_schedule' => null,
+            'timezone' => 'UTC',
+            'scheduled_values' => null,
+            'scale_input_min' => 0,
+            'scale_input_max' => 100,
+            'scale_output_min' => 4,
+            'scale_output_max' => 20,
+            'priority' => 2,
+            'is_enabled' => 0,
+            'cooldown_seconds' => 0,
+            'conditions' => [
+                ['protocol' => 'rest-api', 'field_path' => 'mode', 'operator' => '==', 'value' => 'auto', 'data_type' => 'string']
+            ]
+        ],
+        // Example 7: Schedule
+        [
+            'output_id' => 4,
+            'source_protocol' => 'dds',
+            'logic_operator' => 'AND',
+            'action' => 'schedule',
+            'action_value' => 0,
+            'delay_seconds' => 0,
+            'ramp_duration' => 0,
+            'step_value' => 0,
+            'min_value' => null,
+            'max_value' => null,
+            'formula' => null,
+            'cron_schedule' => '0 8 * * 1-5',
+            'timezone' => 'America/New_York',
+            'scheduled_values' => '[{"time":"08:00","value":22},{"time":"17:00","value":18},{"time":"22:00","value":16}]',
+            'scale_input_min' => null,
+            'scale_input_max' => null,
+            'scale_output_min' => null,
+            'scale_output_max' => null,
+            'priority' => 1,
+            'is_enabled' => 1,
+            'cooldown_seconds' => 0,
+            'conditions' => [
+                ['protocol' => 'dds', 'field_path' => 'building', 'operator' => '==', 'value' => 'main', 'data_type' => 'string']
+            ]
+        ],
+        // Example 8: Increment
+        [
+            'output_id' => 4,
+            'source_protocol' => 'dds',
             'logic_operator' => 'AND',
             'action' => 'increment',
             'action_value' => 0.5,
             'delay_seconds' => 0,
             'ramp_duration' => 0,
             'step_value' => 0,
-            'priority' => 1,
+            'min_value' => null,
+            'max_value' => null,
+            'formula' => null,
+            'cron_schedule' => null,
+            'timezone' => 'UTC',
+            'scheduled_values' => null,
+            'scale_input_min' => null,
+            'scale_input_max' => null,
+            'scale_output_min' => null,
+            'scale_output_max' => null,
+            'priority' => 2,
             'is_enabled' => 1,
             'cooldown_seconds' => 2,
             'conditions' => [
-                ['protocol' => 'rest-api', 'field_path' => 'status', 'operator' => '==', 'value' => 'increase', 'data_type' => 'string']
+                ['protocol' => 'dds', 'field_path' => 'direction', 'operator' => '==', 'value' => 'up', 'data_type' => 'string']
             ]
         ],
-        // Example 5: Decrement
+        // Example 9: Decrement
         [
-            'output_id' => 4,
-            'source_protocol' => 'dds',
+            'output_id' => 1,
+            'source_protocol' => 'mqtt',
             'logic_operator' => 'AND',
             'action' => 'decrement',
             'action_value' => 0.3,
             'delay_seconds' => 0,
             'ramp_duration' => 0,
             'step_value' => 0,
-            'priority' => 1,
+            'min_value' => null,
+            'max_value' => null,
+            'formula' => null,
+            'cron_schedule' => null,
+            'timezone' => 'UTC',
+            'scheduled_values' => null,
+            'scale_input_min' => null,
+            'scale_input_max' => null,
+            'scale_output_min' => null,
+            'scale_output_max' => null,
+            'priority' => 3,
             'is_enabled' => 1,
             'cooldown_seconds' => 2,
             'conditions' => [
-                ['protocol' => 'dds', 'field_path' => 'command', 'operator' => '==', 'value' => 'decrease', 'data_type' => 'string']
+                ['protocol' => 'mqtt', 'field_path' => 'direction', 'operator' => '==', 'value' => 'down', 'data_type' => 'string']
             ]
         ]
     ];
@@ -408,12 +749,33 @@ function resetToDefaults($con) {
         mysqli_query($con, "DELETE FROM cle_incoming_messages");
         mysqli_query($con, "DELETE FROM cle_conditions");
         mysqli_query($con, "DELETE FROM cle_rules");
+        
         foreach ($defaultRules as $rule) {
-            $sql = "INSERT INTO cle_rules (output_id, source_protocol, logic_operator, action, action_value,
-                    delay_seconds, ramp_duration, step_value, priority, is_enabled, cooldown_seconds)
-                    VALUES ({$rule['output_id']}, '{$rule['source_protocol']}', '{$rule['logic_operator']}', '{$rule['action']}', 
-                    {$rule['action_value']}, {$rule['delay_seconds']}, {$rule['ramp_duration']}, {$rule['step_value']},
-                    {$rule['priority']}, {$rule['is_enabled']}, {$rule['cooldown_seconds']})";
+            // Handle NULL values for new columns
+            $min_value = $rule['min_value'] !== null ? (float)$rule['min_value'] : 'NULL';
+            $max_value = $rule['max_value'] !== null ? (float)$rule['max_value'] : 'NULL';
+            $formula = $rule['formula'] !== null ? "'" . mysqli_real_escape_string($con, $rule['formula']) . "'" : 'NULL';
+            $cron_schedule = $rule['cron_schedule'] !== null ? "'" . mysqli_real_escape_string($con, $rule['cron_schedule']) . "'" : 'NULL';
+            $timezone = "'" . mysqli_real_escape_string($con, $rule['timezone']) . "'";
+            $scheduled_values = $rule['scheduled_values'] !== null ? "'" . mysqli_real_escape_string($con, $rule['scheduled_values']) . "'" : 'NULL';
+            $scale_input_min = $rule['scale_input_min'] !== null ? (float)$rule['scale_input_min'] : 'NULL';
+            $scale_input_max = $rule['scale_input_max'] !== null ? (float)$rule['scale_input_max'] : 'NULL';
+            $scale_output_min = $rule['scale_output_min'] !== null ? (float)$rule['scale_output_min'] : 'NULL';
+            $scale_output_max = $rule['scale_output_max'] !== null ? (float)$rule['scale_output_max'] : 'NULL';
+            
+            $sql = "INSERT INTO cle_rules (
+                output_id, source_protocol, logic_operator, action, action_value,
+                delay_seconds, ramp_duration, step_value,
+                min_value, max_value, formula, cron_schedule, timezone, scheduled_values,
+                scale_input_min, scale_input_max, scale_output_min, scale_output_max,
+                priority, is_enabled, cooldown_seconds
+            ) VALUES (
+                {$rule['output_id']}, '{$rule['source_protocol']}', '{$rule['logic_operator']}', '{$rule['action']}',
+                {$rule['action_value']}, {$rule['delay_seconds']}, {$rule['ramp_duration']}, {$rule['step_value']},
+                $min_value, $max_value, $formula, $cron_schedule, $timezone, $scheduled_values,
+                $scale_input_min, $scale_input_max, $scale_output_min, $scale_output_max,
+                {$rule['priority']}, {$rule['is_enabled']}, {$rule['cooldown_seconds']}
+            )";
             if (!mysqli_query($con, $sql)) throw new Exception(mysqli_error($con));
             $new_id = mysqli_insert_id($con);
             foreach ($rule['conditions'] as $cond) {

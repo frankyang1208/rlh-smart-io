@@ -489,7 +489,7 @@ else if ($page == '/manual.php') {
                             </a>
                         </li>
                         
-                        <li><a href="web-console.php"><i class="fa fa-fw fa-terminal"></i> Linux Console
+                        <li><a href="web-console.php"><i class="fa fa-fw fa-terminal"></i> &nbsp;Linux Console
                             <?php
                                 if ($current_page == 36) {
                                     echo ' <i class="fa fa-fw fa-check"></i>';}
@@ -529,6 +529,8 @@ else if ($page == '/manual.php') {
         <!-- LOGS -->
         <!-- ============================================ -->
         <li><a href="event-log.php"><i class="fa fa-fw fa-file-alt"></i> Event Log</a></li>
+        <li><a href="web-console.php"><i class="fa fa-fw fa-terminal"></i> &nbsp;Linux Console</a></li>
+        <li><a href="manual.php?page=faq.html" class="<?php echo $doc_page == 'faq.html' ? 'active' : ''; ?>"><i class="fa fa-question-circle"></i> &nbsp;FAQ</a></li>
         <?php endif; ?>
         
         <li class="text_in_sidenav copyright">&copy; <?php echo date('Y'); ?> RLH Industries, Inc.</li>

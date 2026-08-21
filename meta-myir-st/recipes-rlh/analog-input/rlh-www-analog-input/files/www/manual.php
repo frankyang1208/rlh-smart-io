@@ -36,26 +36,15 @@ if (mysqli_connect_errno()) {
 }
 
 // ============================================================
-// GET INPUT DATA FOR OVERVIEW DASHBOARD
+// GET ANALOG INPUT DATA FOR OVERVIEW DASHBOARD
 // ============================================================
-// $sql_input = "SELECT * FROM input ORDER BY id LIMIT 8";
-// $results_input = mysqli_query($con, $sql_input);
-// 
-// $result_array_in = array();
-// while($row = mysqli_fetch_array($results_input)) {
-//     $result_array_in[] = $row;
-// }
-// 
-// // Add status_value for inputs
-// foreach($result_array_in as &$value) {
-//     if($value['status'] == 0) {
-//         $value['status'] = '<span class="status-off"><i class="fa fa-fw fa-times-circle"></i> OFF</span>';
-//         $value['status_value'] = 0;
-//     } else {
-//         $value['status'] = '<span class="status-on"><i class="fa fa-fw fa-check-circle"></i> ON</span>';
-//         $value['status_value'] = 1;
-//     }
-// }
+$sql_input = "SELECT * FROM analog_input ORDER BY id LIMIT 4";
+$results_input = mysqli_query($con, $sql_input);
+
+$result_array_in = array();
+while($row = mysqli_fetch_assoc($results_input)) {
+    $result_array_in[] = $row;
+}
 
 // ============================================================
 // GET EVENT LOG DATA
@@ -106,7 +95,7 @@ $allowed_pages = [
     'snmp.html',
     'modbus.html',
     'dnp.html',
-    'mqtt.html',
+    'mqtt-pub.html',
     'mqtt-broker.html',
     'dds.html',
     'opcua.html',
@@ -132,7 +121,7 @@ $current_page = 57; // Manual page ID
 
 <html>
 <head>
-    <title>Smart Input Series — Documentation</title>
+    <title>Smart Analog Input — Documentation</title>
     <!-- Local Font Awesome -->
     <link rel="stylesheet" href="_assets/font-awesome/css/font-awesome.min.css">
     
@@ -500,7 +489,7 @@ $current_page = 57; // Manual page ID
                         <li>
                             <a href="manual.php?page=configuration.html" class="<?php echo $doc_page == 'configuration.html' ? 'active' : ''; ?>">
                                 <i class="fa fa-cog"></i>
-                                Input Configuration
+                                Analog Input Configuration
                                 <span class="chapter-number">Ch. 7</span>
                             </a>
                         </li>
@@ -540,7 +529,7 @@ $current_page = 57; // Manual page ID
                             </a>
                         </li>
                         <li>
-                            <a href="manual.php?page=mqtt.html" class="<?php echo $doc_page == 'mqtt.html' ? 'active' : ''; ?>">
+                            <a href="manual.php?page=mqtt-pub.html" class="<?php echo $doc_page == 'mqtt.html' ? 'active' : ''; ?>">
                                 <i class="fa fa-project-diagram"></i>
                                 MQTT Publisher Configuration
                                 <span class="chapter-number">Ch.13</span>
@@ -660,79 +649,28 @@ $current_page = 57; // Manual page ID
                             $content = preg_replace('/<div class="main-wrapper">/', '', $content);
                             $content = preg_replace('/<\/div>\s*<!--\s*END\s*MAIN\s*WRAPPER\s*-->/', '', $content);
                             
-                            // If this is the overview page, replace placeholders with actual data
                             if ($doc_page == 'overview.html') {
-                                // Build the input cards HTML
-                                $cards_html = '';
-                                foreach ($result_array_in as $index => $input) {
-                                    $i = $index + 1;
-                                    $status = $input['status_value'];
-                                    $name = htmlspecialchars($input['name']);
-                                    $note = htmlspecialchars($input['note']);
-                                    $statusClass = $status ? 'on' : 'off';
-                                    $statusText = $status ? 'ON' : 'OFF';
-                                    $icon = $status ? 'fa-check-circle' : 'fa-times-circle';
-                                    $configPage = 'input-config.php?ch=' . $i;
-                                    
-                                    $cards_html .= '
-                                        <a href="' . $configPage . '" class="overview-item ' . $statusClass . '" id="input_' . $i . '">
-                                            <div class="overview-number">IN' . str_pad($i, 2, '0', STR_PAD_LEFT) . '</div>
-                                            <div class="channel-strip ' . $statusClass . '" id="input_strip_' . $i . '"></div>
-                                            <div class="status-badge">
-                                                <i class="fa fa-fw ' . $icon . '"></i> ' . $statusText . '
-                                            </div>
-                                            <div class="overview-name" title="' . $name . '">
-                                                <i class="fa fa-fw fa-tag"></i> ' . $name . '
-                                            </div>
-                                            <div class="overview-description" title="' . $note . '">
-                                                <i class="fa fa-fw fa-info-circle"></i> ' . $note . '
-                                            </div>
-                                        </a>
-                                    ';
+                                // Build config rows for the static table
+                                $configRows = '';
+                                foreach ($result_array_in as $row) {
+                                    $alert = ($row['email'] == 1 || $row['trap'] == 1) ? 'Yes' : 'No';
+                                    $low = $row['threshold_low'] ?? '';
+                                    $high = $row['threshold_high'] ?? '';
+                                    $configRows .= '<tr>
+                                        <td>AI' . htmlspecialchars($row['id']) . '</td>
+                                        <td>' . htmlspecialchars($row['name']) . '</td>
+                                        <td>' . htmlspecialchars($row['note']) . '</td>
+                                        <td>' . $alert . '</td>
+                                        <td>' . htmlspecialchars($low) . '</td>
+                                        <td>' . htmlspecialchars($high) . '</td>
+                                    </tr>';
                                 }
-                                
-                                // Build the table rows HTML
-                                $table_rows = '';
-                                foreach ($result_array_in as $index => $input) {
-                                    $i = $index + 1;
-                                    $status = $input['status_value'];
-                                    $name = htmlspecialchars($input['name']);
-                                    $note = htmlspecialchars($input['note']);
-                                    $statusClass = $status ? 'on' : 'off';
-                                    $statusText = $status ? 'ON' : 'OFF';
-                                    $configPage = 'input-config.php?ch=' . $i;
-                                    
-                                    $table_rows .= '
-                                        <tr>
-                                            <td>
-                                                <a href="' . $configPage . '" class="channel-link">
-                                                    <i class="fa fa-fw fa-arrow-down"></i> IN' . str_pad($i, 2, '0', STR_PAD_LEFT) . '
-                                                </a>
-                                            </td>
-                                            <td id="input_status_' . $i . '">
-                                                <div style="display: flex; align-items: center;">
-                                                    <div class="led-strip ' . $statusClass . '" id="input_led_' . $i . '"></div>
-                                                    <span style="font-weight: 600;">' . $statusText . '</span>
-                                                </div>
-                                            </td>
-                                            <td id="input_name_' . $i . '" title="' . $name . '">
-                                                <i class="fa fa-fw fa-tag"></i> ' . $name . '
-                                            </td>
-                                            <td id="input_note_' . $i . '" title="' . $note . '">
-                                                <i class="fa fa-fw fa-info-circle"></i> ' . $note . '
-                                            </td>
-                                        </tr>
-                                    ';
-                                }
-                                
-                                // Replace placeholders with actual data
-                                $content = str_replace('<!-- INPUT_CARDS_PLACEHOLDER -->', $cards_html, $content);
-                                $content = str_replace('<!-- TABLE_ROWS_PLACEHOLDER -->', $table_rows, $content);
-                                
-                                // Replace the event log placeholder with actual data
-                                $content = str_replace('<!-- EVENT_LOG_ROWS_PLACEHOLDER -->', $event_log_rows, $content);
-                            }
                             
+                                // Replace all placeholders
+                                $content = str_replace('<!-- ANALOG_CONFIG_ROWS -->', $configRows, $content);
+                                $content = str_replace('<!-- EVENT_LOG_ROWS -->', $event_log_rows, $content);
+                            }
+                                                        
                             // Output the content
                             echo $content;
                         } else {
@@ -755,9 +693,12 @@ $current_page = 57; // Manual page ID
     <?php require '_assets/includes/foot-include.php'; ?>
 
     <!-- ============================================================
-    SCRIPTS
+    SCRIPTS (ADDED GAUGE & CHART LIBRARIES)
     ============================================================ -->
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <!-- Load Gauge and Chart libraries (adjust paths if needed) -->
+    <script src="_assets/js/gauge.min.js"></script>
+    <script src="_assets/js/chart.js"></script>
     <script src="documentation/assets/js/main.js"></script>
 
     <script>

@@ -41,9 +41,10 @@ require '_assets/includes/head-include.php';
 
 <title>Conditional Logic Engine (CLE) - Analog Rules</title>
 <style>
-    /* ... (all CSS kept exactly as before) ... */
     .info-message { font-size: 0.85rem; background-color: #f4f6f9; border-left: 3px solid #6c86a3; padding: 0.75rem; margin-bottom: 1rem; border-radius: 0.375rem; color: #2c3e4e; }
     .info-message.blue { background-color: #eef2fa; border-left-color: #4a6fa5; }
+    .info-message.green { background-color: #e8f5e9; border-left-color: #4c9f70; }
+    .info-message.orange { background-color: #fff3e0; border-left-color: #e65100; }
     .protocol-tabs { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
     .protocol-tab { padding: 8px 20px; background: #ffffff; border: 1px solid #dce3ec; border-radius: 30px; cursor: pointer; transition: all 0.2s ease; font-weight: 500; font-size: 0.85rem; color: #4a5b6e; }
     .protocol-tab:hover { background: #eef2f7; border-color: #cbd5e1; }
@@ -67,6 +68,8 @@ require '_assets/includes/head-include.php';
     .condition-content { flex: 1; }
     .logic-separator { text-align: center; padding: 4px; font-size: 11px; font-weight: bold; color: #6c86a3; background: #f1f5f9; border-radius: 4px; margin: 5px 0; }
     .rule-action { background: #f0f4f9; padding: 5px 12px; border-radius: 30px; margin: 8px 0; font-size: 12px; display: inline-block; color: #2c3e4e; }
+    .rule-action-detail { background: #eef2f7; padding: 8px 12px; border-radius: 6px; margin: 6px 0; font-size: 12px; border: 1px dashed #dce3ec; }
+    .rule-action-detail strong { color: #2c3e4e; }
     .status-badge { display: inline-block; padding: 3px 10px; border-radius: 30px; font-size: 10px; font-weight: 500; }
     .status-enabled { background: #e3f5ec; color: #2a6e47; }
     .status-disabled { background: #edf1f5; color: #6c7e94; }
@@ -119,10 +122,79 @@ require '_assets/includes/head-include.php';
     @media (max-width: 768px) { .condition-field { min-width: 100%; } .condition-delete { width: 100%; justify-content: flex-end; } }
     button[onclick="addConditionField()"]:disabled, button[onclick*="openAddRuleModal"]:disabled { opacity: 0.6; cursor: not-allowed; }
     .action-value-group { margin-top: 10px; margin-bottom: 15px; padding: 12px; background: #f8fafc; border-radius: 8px; border-left: 3px solid #4c9f70; }
+    .action-param-group { margin-top: 10px; margin-bottom: 15px; padding: 12px; background: #fafbfd; border-radius: 8px; border-left: 3px solid #6c86a3; display: none; }
+    .action-param-group label { font-weight: 500; }
     .help-text { font-size: 0.75rem; color: #6c7e94; margin-top: 4px; }
     .badge-info { background-color: #5c7a8c; color: white; padding: 2px 6px; border-radius: 4px; font-size: 10px; margin-left: 6px; }
-    .extra-param-group { margin-top: 10px; margin-bottom: 15px; padding: 12px; background: #fafbfd; border-radius: 8px; border-left: 3px solid #6c86a3; display: none; }
-    .extra-param-group label { font-weight: 500; }
+    .btn-xs { padding: 2px 8px; font-size: 10px; border-radius: 3px; }
+    /* Modal width */
+    #ruleModal .modal-dialog {
+        max-width: 95%;
+        width: 95%;
+        margin: 0.5rem auto;
+    }
+    @media (min-width: 1400px) {
+        #ruleModal .modal-dialog {
+            max-width: 92%;
+            width: 92%;
+        }
+    }
+    @media (min-width: 1600px) {
+        #ruleModal .modal-dialog {
+            max-width: 88%;
+            width: 88%;
+        }
+    }
+    @media (min-width: 1920px) {
+        #ruleModal .modal-dialog {
+            max-width: 85%;
+            width: 85%;
+        }
+    }
+    #ruleModal .modal-content {
+        max-height: 95vh;
+        border-radius: 12px;
+    }
+    #ruleModal .modal-body {
+        max-height: calc(95vh - 140px);
+        overflow-y: auto;
+        padding: 20px 30px;
+    }
+    #ruleModal .form-group {
+        margin-bottom: 0.75rem;
+    }
+    #ruleModal .row {
+        margin-bottom: 0.25rem;
+    }
+    #ruleModal .action-param-group,
+    #ruleModal .action-value-group {
+        padding: 12px 18px;
+        margin-bottom: 10px;
+    }
+    #rule_formula {
+        font-size: 14px;
+        font-family: 'Courier New', monospace;
+    }
+    #ruleModal .condition-row {
+        padding: 12px 15px;
+        margin-bottom: 10px;
+    }
+    #ruleModal .condition-fields {
+        gap: 10px;
+    }
+    #ruleModal .condition-field {
+        min-width: 110px;
+    }
+    #ruleModal .condition-field label {
+        font-size: 0.65rem;
+        letter-spacing: 0.3px;
+    }
+    #ruleModal .modal-header {
+        padding: 12px 30px;
+    }
+    #ruleModal .modal-footer {
+        padding: 12px 30px;
+    }
 </style>
 </head>
 <body class="bg-light">
@@ -137,7 +209,7 @@ require '_assets/includes/head-include.php';
             <h2 class="mb-3" style="font-weight: 500; color: #1e2f3e;">Conditional Logic Engine (CLE)
                 <a href="manual.php?page=cle.html" class="btn btn-sm btn-outline-info ml-2"><i class="fas fa-question-circle"></i> Help</a>
             </h2>
-            <p class="mb-3 text-muted" style="color: #6c7e94 !important;">Multi-Protocol Rules Engine for Analog Output Control (MQTT, DDS, OPC-UA, REST-API)</p>
+            <p class="mb-3 text-muted" style="color: #6c7e94 !important;">Multi-Protocol Rules Engine for Analog Output Control</p>
             
             <div class="protocol-tabs">
                 <div class="protocol-tab active" data-protocol="all"><i class="fas fa-globe"></i> All Protocols</div>
@@ -177,10 +249,8 @@ require '_assets/includes/head-include.php';
                         <strong>📌 Structure:</strong><br>
                         • <strong>Analog Output 1-4</strong> can have multiple Rules (max <strong>5 rules per output</strong>)<br>
                         • <strong>Each Rule</strong> can have multiple Conditions (max <strong>5 conditions per rule</strong>) combined with AND/OR/XOR logic<br>
-                        • <strong>Each Condition</strong> automatically uses the same protocol as the Rule<br>
-                        • Each rule is tied to a specific protocol (MQTT, DDS, OPC-UA, or REST-API)<br>
-                        • Rules only trigger when a message arrives from their assigned protocol<br>
-                        • <strong>Actions:</strong> Set Value, Set with Delay, Ramp, Increment, Decrement
+                        • <strong>Actions Supported:</strong> Set Value, Set with Delay, Ramp, Increment, Decrement, Clamp/Limit, Calculate, Scale<br>
+                        • <strong>Advanced Actions:</strong> Math expressions, Value scaling, Min/Max clamping
                     </div>
                     <div id="rulesContainer"></div>
                 </div>
@@ -189,9 +259,9 @@ require '_assets/includes/head-include.php';
     </div>
 </div>
 
-<!-- ================ RULE MODAL (UPDATED) ================ -->
+<!-- ================ RULE MODAL ================ -->
 <div id="ruleModal" class="modal fade" tabindex="-1" role="dialog">
-    <div class="modal-dialog modal-lg" role="document">
+    <div class="modal-dialog modal-xl" role="document">
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="ruleModalTitle">Add New Rule</h5>
@@ -199,8 +269,10 @@ require '_assets/includes/head-include.php';
             </div>
             <div class="modal-body">
                 <input type="hidden" id="edit_rule_id" value="0">
+                
+                <!-- Basic Settings Row -->
                 <div class="row">
-                    <div class="col-md-6">
+                    <div class="col-md-4">
                         <div class="form-group">
                             <label><strong>Analog Output</strong></label>
                             <select id="rule_output_id" class="form-control">
@@ -209,13 +281,9 @@ require '_assets/includes/head-include.php';
                                 <option value="3">Analog Output 3</option>
                                 <option value="4">Analog Output 4</option>
                             </select>
-                            <div class="alert alert-warning mt-2 p-2" style="font-size: 0.8rem; margin-bottom: 0;">
-                                <i class="fas fa-info-circle"></i> 
-                                <strong>Note:</strong> The selected analog output must be enabled and configured in the system.
-                            </div>
                         </div>
                     </div>
-                    <div class="col-md-6">
+                    <div class="col-md-4">
                         <div class="form-group">
                             <label><strong>Source Protocol</strong></label>
                             <select id="rule_source_protocol" class="form-control">
@@ -226,9 +294,7 @@ require '_assets/includes/head-include.php';
                             </select>
                         </div>
                     </div>
-                </div>
-                <div class="row">
-                    <div class="col-md-6">
+                    <div class="col-md-4">
                         <div class="form-group">
                             <label><strong>Logic Operator</strong></label>
                             <select id="rule_logic_operator" class="form-control">
@@ -238,22 +304,46 @@ require '_assets/includes/head-include.php';
                             </select>
                         </div>
                     </div>
+                </div>
+                
+                <!-- Action Selection -->
+                <div class="row">
                     <div class="col-md-6">
                         <div class="form-group">
                             <label><strong>Action</strong></label>
                             <select id="rule_action" class="form-control">
-                                <option value="set_value">Set Value</option>
-                                <option value="set_with_delay">Set with Delay</option>
-                                <option value="ramp">Ramp to Value</option>
-                                <option value="increment">Increment</option>
-                                <option value="decrement">Decrement</option>
+                                <optgroup label="📊 Basic Actions">
+                                    <option value="set_value">Set Value</option>
+                                    <option value="set_with_delay">Set with Delay</option>
+                                    <option value="ramp">Ramp to Value</option>
+                                    <option value="increment">Increment</option>
+                                    <option value="decrement">Decrement</option>
+                                </optgroup>
+                                <optgroup label="🔒 Safety & Validation">
+                                    <option value="clamp">Clamp / Limit</option>
+                                </optgroup>
+                                <optgroup label="🧮 Math & Scaling">
+                                    <option value="calculate">Calculate (Expression)</option>
+                                    <option value="scale">Scale (Map Range)</option>
+                                </optgroup>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label><strong>Status</strong></label>
+                            <select id="rule_is_enabled" class="form-control">
+                                <option value="1">Enabled</option>
+                                <option value="0">Disabled</option>
                             </select>
                         </div>
                     </div>
                 </div>
                 
-                <!-- Action Value - always visible -->
-                <div class="form-group action-value-group">
+                <!-- ===== ACTION PARAMETERS (Dynamic) ===== -->
+                
+                <!-- 1. Action Value (Base) -->
+                <div class="form-group action-value-group" id="actionValueGroup">
                     <label><strong id="actionValueLabel">Target Value</strong> <small class="text-muted" id="actionValueUnit">- Floating point</small></label>
                     <input type="number" id="rule_action_value" class="form-control" placeholder="e.g., 5.0" step="0.01" min="0">
                     <div class="help-text" id="actionValueHelp">
@@ -262,27 +352,122 @@ require '_assets/includes/head-include.php';
                     </div>
                 </div>
                 
-                <!-- Delay field (visible only for set_with_delay) -->
-                <div class="extra-param-group" id="delayGroup">
+                <!-- 2. Delay (set_with_delay) -->
+                <div class="action-param-group" id="delayGroup">
                     <label for="rule_delay_seconds"><strong>Delay (seconds)</strong></label>
                     <input type="number" id="rule_delay_seconds" class="form-control" placeholder="e.g., 3.5" step="0.1" min="0">
                     <div class="help-text">Wait this many seconds before setting the value.</div>
                 </div>
                 
-                <!-- Ramp duration field (visible only for ramp) -->
-                <div class="extra-param-group" id="rampGroup">
+                <!-- 3. Ramp Duration (ramp) -->
+                <div class="action-param-group" id="rampGroup">
                     <label for="rule_ramp_duration"><strong>Ramp Duration (seconds)</strong></label>
                     <input type="number" id="rule_ramp_duration" class="form-control" placeholder="e.g., 5.0" step="0.1" min="0.1">
                     <div class="help-text">Time taken to smoothly transition from current value to target.</div>
                 </div>
                 
-                <div class="form-group">
-                    <label><strong>Status</strong></label>
-                    <select id="rule_is_enabled" class="form-control">
-                        <option value="1">Enabled</option>
-                        <option value="0">Disabled</option>
-                    </select>
+                <!-- 4. Clamp/Limit Parameters -->
+                <div class="action-param-group" id="clampGroup">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label for="rule_min_value"><strong>Minimum Value</strong></label>
+                            <input type="number" id="rule_min_value" class="form-control" placeholder="e.g., 0" step="0.1">
+                            <div class="help-text">Lower bound (cannot go below this).</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="rule_max_value"><strong>Maximum Value</strong></label>
+                            <input type="number" id="rule_max_value" class="form-control" placeholder="e.g., 100" step="0.1">
+                            <div class="help-text">Upper bound (cannot exceed this).</div>
+                        </div>
+                    </div>
                 </div>
+                
+                <!-- 5. Calculate / Formula -->
+                <div class="action-param-group" id="calculateGroup">
+                    <label for="rule_formula"><strong>Formula / Expression</strong></label>
+                    <input type="text" id="rule_formula" class="form-control" 
+                           placeholder="e.g., (temperature * 1.8) + 32" 
+                           style="font-family: monospace;">
+                    <div class="help-text">
+                        <i class="fas fa-info-circle"></i> 
+                        Mathematical expression using field paths from the incoming JSON payload. 
+                        Numeric values are accessible via dot notation (<code>sensor.temperature</code>) 
+                        or array indexing (<code>readings[0]</code>). 
+                        <br>
+                        <strong>Built-in variables:</strong> 
+                        <code>current</code> / <code>value</code> — the current value being processed.
+                        <br>
+                        <strong>Common sensor aliases:</strong> 
+                        <code>temp</code> (temperature), <code>hum</code> (humidity), 
+                        <code>press</code> (pressure) — available as shortcuts.
+                        <br>
+                        <strong>Supported operators:</strong> 
+                        <code>+</code>, <code>-</code>, <code>*</code>, <code>/</code>, <code>^</code> (power), 
+                        <code>%</code> (modulo), <code>and</code>, <code>or</code>, <code>not</code>, 
+                        <code>&lt;</code>, <code>&gt;</code>, <code>=</code>, <code>!=</code>, <code>&lt;=</code>, <code>&gt;=</code>
+                        <br>
+                        <strong>Conditionals:</strong> 
+                        <code>if(condition, true_val, false_val)</code> or 
+                        <code>condition ? true_val : false_val</code>
+                        <br>
+                        <strong>Mathematical functions:</strong> 
+                        <code>sqrt(x)</code>, <code>pow(x,y)</code>, <code>exp(x)</code>, <code>log(x)</code>, 
+                        <code>log10(x)</code>, <code>sin(x)</code>, <code>cos(x)</code>, <code>tan(x)</code>, 
+                        <code>abs(x)</code>, <code>min(x,y,...)</code>, <code>max(x,y,...)</code>, 
+                        <code>avg(x,y,...)</code>, <code>sum(x,y,...)</code>, <code>clamp(x,low,high)</code>, 
+                        <code>round(x)</code>, <code>floor(x)</code>, <code>ceil(x)</code>, <code>sign(x)</code>
+                        <br>
+                        <strong>Constants:</strong> 
+                        <code>pi</code> (3.14159), <code>e</code> (2.71828), <code>TRUE</code> (1.0), 
+                        <code>FALSE</code> (0.0)
+                        <br>
+                        <strong>Examples:</strong><br>
+                        <code>temperature * 1.8 + 32</code> — Convert Celsius to Fahrenheit<br>
+                        <code>(humidity / 100) * 10</code> — Convert humidity percentage to voltage (0-10V)<br>
+                        <code>current > 100 ? current * 0.9 : current</code> — Apply 10% discount above threshold<br>
+                        <code>clamp(current + offset, 0, 100)</code> — Add offset and clamp to range<br>
+                        <code>sensor.temperature + sensor.humidity</code> — Access nested JSON fields<br>
+                        <code>(readings[0] + readings[1] + readings[2]) / 3</code> — Average array values<br>
+                        <code>if(temperature > 30, 1, 0)</code> — Alert flag for high temperature<br>
+                        <code>sqrt(pow(current, 2) + pow(offset, 2))</code> — RMS calculation
+                    </div>
+                </div>
+                
+                <!-- 6. Scale / Map Range -->
+                <div class="action-param-group" id="scaleGroup">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label><strong>Input Range</strong></label>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <input type="number" id="rule_scale_input_min" class="form-control" placeholder="Min" step="0.1">
+                                </div>
+                                <div class="col-md-6">
+                                    <input type="number" id="rule_scale_input_max" class="form-control" placeholder="Max" step="0.1">
+                                </div>
+                            </div>
+                            <div class="help-text">Expected input range from the payload.</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label><strong>Output Range</strong></label>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <input type="number" id="rule_scale_output_min" class="form-control" placeholder="Min" step="0.1">
+                                </div>
+                                <div class="col-md-6">
+                                    <input type="number" id="rule_scale_output_max" class="form-control" placeholder="Max" step="0.1">
+                                </div>
+                            </div>
+                            <div class="help-text">Target output range for the analog output.</div>
+                        </div>
+                    </div>
+                    <div class="help-text mt-2">
+                        <i class="fas fa-info-circle"></i> 
+                        Maps an input value from the Input Range to the Output Range. Example: 0-100 → 4-20.
+                    </div>
+                </div>
+                
+                <!-- Conditions Section -->
                 <hr>
                 <div class="form-group">
                     <label><strong>Conditions</strong> <small class="text-muted">(Max 5 per rule)</small></label>
@@ -308,65 +493,103 @@ let conditionsList = [];
 const MAX_CONDITIONS = 5;
 const MAX_RULES_PER_OUTPUT = 5;
 
-// ---- Update UI based on selected action ----
+// ===== UPDATE ACTION UI =====
 function updateActionUI() {
     const action = document.getElementById('rule_action').value;
     const label = document.getElementById('actionValueLabel');
     const unit = document.getElementById('actionValueUnit');
     const helpText = document.getElementById('actionValueHelpText');
     const input = document.getElementById('rule_action_value');
+    const valueGroup = document.getElementById('actionValueGroup');
+    
+    // All parameter groups
     const delayGroup = document.getElementById('delayGroup');
     const rampGroup = document.getElementById('rampGroup');
-    const delayInput = document.getElementById('rule_delay_seconds');
-    const rampInput = document.getElementById('rule_ramp_duration');
+    const clampGroup = document.getElementById('clampGroup');
+    const calculateGroup = document.getElementById('calculateGroup');
+    const scaleGroup = document.getElementById('scaleGroup');
     
-    // Reset visibility
-    delayGroup.style.display = 'none';
-    rampGroup.style.display = 'none';
-    delayInput.value = '';
-    rampInput.value = '';
+    // Reset all
+    const allGroups = [delayGroup, rampGroup, clampGroup, calculateGroup, scaleGroup];
+    allGroups.forEach(g => { if(g) g.style.display = 'none'; });
     
+    // Show/hide based on action
     switch (action) {
         case 'set_value':
             label.innerHTML = 'Target Value';
             unit.innerHTML = '- Floating point';
-            helpText.innerHTML = 'The exact value to set on the analog output (e.g., 5.0).';
+            helpText.innerHTML = 'The exact value to set on the analog output.';
             input.placeholder = 'e.g., 5.0';
+            valueGroup.style.display = 'block';
             break;
+            
         case 'set_with_delay':
             label.innerHTML = 'Target Value';
             unit.innerHTML = '- Floating point';
             helpText.innerHTML = 'The value to set after the specified delay.';
             input.placeholder = 'e.g., 10.0';
+            valueGroup.style.display = 'block';
             delayGroup.style.display = 'block';
             break;
+            
         case 'ramp':
             label.innerHTML = 'Target Value';
             unit.innerHTML = '- Floating point';
             helpText.innerHTML = 'The final value to reach after the ramp duration.';
             input.placeholder = 'e.g., 8.0';
+            valueGroup.style.display = 'block';
             rampGroup.style.display = 'block';
             break;
+            
         case 'increment':
             label.innerHTML = 'Step Value';
             unit.innerHTML = '- Increment amount';
             helpText.innerHTML = 'Amount to add to the current output value.';
             input.placeholder = 'e.g., 0.5';
+            valueGroup.style.display = 'block';
             break;
+            
         case 'decrement':
             label.innerHTML = 'Step Value';
             unit.innerHTML = '- Decrement amount';
             helpText.innerHTML = 'Amount to subtract from the current output value.';
             input.placeholder = 'e.g., 0.3';
+            valueGroup.style.display = 'block';
             break;
+            
+        case 'clamp':
+            label.innerHTML = 'Input Value';
+            unit.innerHTML = '- Value to clamp';
+            helpText.innerHTML = 'The value that will be clamped between min and max.';
+            input.placeholder = 'e.g., 50';
+            valueGroup.style.display = 'block';
+            clampGroup.style.display = 'block';
+            break;
+            
+        case 'calculate':
+            label.innerHTML = 'Fallback Value';
+            unit.innerHTML = '- Default';
+            helpText.innerHTML = 'Value to use if formula evaluation fails.';
+            input.placeholder = 'e.g., 0';
+            valueGroup.style.display = 'block';
+            calculateGroup.style.display = 'block';
+            break;
+            
+        case 'scale':
+            label.innerHTML = 'Input Value';
+            unit.innerHTML = '- Source';
+            helpText.innerHTML = 'The value to be scaled/mapped from input to output range.';
+            input.placeholder = 'e.g., 50';
+            valueGroup.style.display = 'block';
+            scaleGroup.style.display = 'block';
+            break;
+            
         default:
-            label.innerHTML = 'Value';
-            unit.innerHTML = '';
-            helpText.innerHTML = '';
+            valueGroup.style.display = 'block';
     }
 }
 
-// ---- Sync condition protocols (unchanged) ----
+// ===== SYNC CONDITION PROTOCOLS =====
 function syncConditionProtocols() {
     const sourceProtocol = document.getElementById('rule_source_protocol').value;
     const protocolSelects = document.querySelectorAll('.condition-protocol');
@@ -378,7 +601,7 @@ function syncConditionProtocols() {
     });
 }
 
-// ---- Load rules (unchanged) ----
+// ===== LOAD RULES =====
 async function loadRules() {
     try {
         let url = 'fetch-rules-api.php';
@@ -426,29 +649,59 @@ function renderRules(outputs) {
                 }
                 const enabledBadge = rule.is_enabled ? '<span class="status-badge status-enabled">Enabled</span>' : '<span class="status-badge status-disabled">Disabled</span>';
                 
-                // Format action display with extra parameters
                 let actionDisplay = rule.action;
                 let extraInfo = '';
-                if (rule.action === 'set_with_delay' && rule.delay_seconds) {
-                    extraInfo = ` (delay ${rule.delay_seconds}s)`;
-                } else if (rule.action === 'ramp' && rule.ramp_duration) {
-                    extraInfo = ` (ramp ${rule.ramp_duration}s)`;
-                } else if (rule.action === 'increment' || rule.action === 'decrement') {
-                    extraInfo = ` (step ${rule.action_value})`;
-                } else if (rule.action === 'set_value') {
-                    extraInfo = ` → ${rule.action_value}`;
+                let detailHtml = '';
+                
+                switch(rule.action) {
+                    case 'set_value':
+                        extraInfo = ` → ${rule.action_value}`;
+                        break;
+                    case 'set_with_delay':
+                        extraInfo = ` → ${rule.action_value} (delay ${rule.delay_seconds}s)`;
+                        break;
+                    case 'ramp':
+                        extraInfo = ` → ${rule.action_value} (ramp ${rule.ramp_duration}s)`;
+                        break;
+                    case 'increment':
+                    case 'decrement':
+                        extraInfo = ` (step ${rule.action_value})`;
+                        break;
+                    case 'clamp':
+                        extraInfo = ` (clamp ${rule.action_value} between ${rule.min_value||'?'} and ${rule.max_value||'?'})`;
+                        break;
+                    case 'calculate':
+                        extraInfo = `: ${rule.formula}`;
+                        break;
+                    case 'scale':
+                        extraInfo = ` (${rule.scale_input_min||'?'}→${rule.scale_input_max||'?'}) → (${rule.scale_output_min||'?'}→${rule.scale_output_max||'?'})`;
+                        break;
                 }
-                const actionStr = `<span class="rule-action">Action: <strong>${rule.action}${extraInfo}</strong></span>`;
+                
+                const actionStr = `<span class="rule-action"><strong>${rule.action}${extraInfo}</strong></span>`;
                 let sourceProtocolDisplay = rule.source_protocol.toUpperCase();
                 if (sourceProtocolDisplay === 'REST-API') sourceProtocolDisplay = 'REST-API';
                 
                 rulesHtml += `<div class="rule-card ${rule.is_enabled ? 'enabled' : 'disabled'}">
-                    <div class="rule-header"><div class="rule-name"><strong><i class="fas fa-gavel"></i> Rule #${rule.rule_id}</strong> ${enabledBadge}<span class="protocol-badge"><i class="fas fa-exchange-alt"></i> ${escapeHtml(sourceProtocolDisplay)}</span></div>
-                    <div class="rule-actions-buttons"><button class="btn btn-secondary btn-sm" onclick="toggleRuleStatus(${rule.rule_id}, ${rule.is_enabled ? 0 : 1})"><i class="fas ${rule.is_enabled ? 'fa-pause' : 'fa-play'}"></i> ${rule.is_enabled ? 'Disable' : 'Enable'}</button>
-                    <button class="btn btn-info btn-sm" onclick="editRule(${rule.rule_id})"><i class="fas fa-edit"></i> Edit</button>
-                    <button class="btn btn-danger btn-sm" onclick="deleteRule(${rule.rule_id})"><i class="fas fa-trash"></i> Delete</button></div></div>
+                    <div class="rule-header">
+                        <div class="rule-name">
+                            <strong><i class="fas fa-gavel"></i> Rule #${rule.rule_id}</strong> 
+                            ${enabledBadge}
+                            <span class="protocol-badge"><i class="fas fa-exchange-alt"></i> ${escapeHtml(sourceProtocolDisplay)}</span>
+                        </div>
+                        <div class="rule-actions-buttons">
+                            <button class="btn btn-secondary btn-sm" onclick="toggleRuleStatus(${rule.rule_id}, ${rule.is_enabled ? 0 : 1})">
+                                <i class="fas ${rule.is_enabled ? 'fa-pause' : 'fa-play'}"></i> ${rule.is_enabled ? 'Disable' : 'Enable'}
+                            </button>
+                            <button class="btn btn-info btn-sm" onclick="editRule(${rule.rule_id})"><i class="fas fa-edit"></i> Edit</button>
+                            <button class="btn btn-danger btn-sm" onclick="deleteRule(${rule.rule_id})"><i class="fas fa-trash"></i> Delete</button>
+                        </div>
+                    </div>
                     <div>${actionStr}</div>
-                    <div class="rule-conditions"><strong>📥 Conditions (${escapeHtml(rule.logic_operator)})</strong><div style="margin-top:8px;">${conditionsHtml}</div></div>
+                    <div class="rule-conditions">
+                        <strong>📥 Conditions (${escapeHtml(rule.logic_operator)})</strong>
+                        <div style="margin-top:8px;">${conditionsHtml}</div>
+                    </div>
                 </div>`;
             });
         }
@@ -456,12 +709,25 @@ function renderRules(outputs) {
         const addButtonDisabled = maxRulesReached ? 'disabled' : '';
         const addButtonTitle = maxRulesReached ? `Maximum ${MAX_RULES_PER_OUTPUT} rules per output reached` : 'Add new rule';
         
-        const outputHtml = `<div class="output-group"><div class="output-header"><div class="output-title"><i class="fas fa-chart-line"></i> Analog Output ${escapeHtml(output.output_id)} <span class="badge-light ml-2">${ruleCount} / ${MAX_RULES_PER_OUTPUT} rule(s)</span></div><div><button class="btn btn-primary btn-sm" onclick="openAddRuleModal(${output.output_id})" ${addButtonDisabled} title="${addButtonTitle}"><i class="fas fa-plus"></i> Add Rule</button></div></div><div style="padding:15px;">${rulesHtml}</div></div>`;
+        const outputHtml = `<div class="output-group">
+            <div class="output-header">
+                <div class="output-title">
+                    <i class="fas fa-chart-line"></i> Analog Output ${escapeHtml(output.output_id)} 
+                    <span class="badge-light ml-2">${ruleCount} / ${MAX_RULES_PER_OUTPUT} rule(s)</span>
+                </div>
+                <div>
+                    <button class="btn btn-primary btn-sm" onclick="openAddRuleModal(${output.output_id})" ${addButtonDisabled} title="${addButtonTitle}">
+                        <i class="fas fa-plus"></i> Add Rule
+                    </button>
+                </div>
+            </div>
+            <div style="padding:15px;">${rulesHtml}</div>
+        </div>`;
         container.insertAdjacentHTML('beforeend', outputHtml);
     });
 }
 
-// ---- Open modal for new rule ----
+// ===== OPEN MODAL FOR NEW RULE =====
 function openAddRuleModal(outputId) {
     const currentCount = window.outputRuleCounts ? (window.outputRuleCounts[outputId] || 0) : 0;
     if (currentCount >= MAX_RULES_PER_OUTPUT) {
@@ -477,15 +743,22 @@ function openAddRuleModal(outputId) {
     document.getElementById('rule_action_value').value = '';
     document.getElementById('rule_delay_seconds').value = '';
     document.getElementById('rule_ramp_duration').value = '';
+    document.getElementById('rule_min_value').value = '';
+    document.getElementById('rule_max_value').value = '';
+    document.getElementById('rule_formula').value = '';
+    document.getElementById('rule_scale_input_min').value = '';
+    document.getElementById('rule_scale_input_max').value = '';
+    document.getElementById('rule_scale_output_min').value = '';
+    document.getElementById('rule_scale_output_max').value = '';
     conditionsList = [];
     renderConditionsEditor();
     document.getElementById('ruleModalTitle').innerHTML = 'Add New Rule';
-    updateActionUI(); // update UI based on default action
+    updateActionUI();
     syncConditionProtocols();
     $('#ruleModal').modal('show');
 }
 
-// ---- Edit existing rule ----
+// ===== EDIT EXISTING RULE =====
 async function editRule(ruleId) {
     try {
         const response = await fetch(`rule-crud-api.php?action=get_rule&rule_id=${ruleId}`);
@@ -501,31 +774,56 @@ async function editRule(ruleId) {
         document.getElementById('rule_action_value').value = rule.action_value || 0;
         document.getElementById('rule_delay_seconds').value = rule.delay_seconds || 0;
         document.getElementById('rule_ramp_duration').value = rule.ramp_duration || 0;
+        document.getElementById('rule_min_value').value = rule.min_value || '';
+        document.getElementById('rule_max_value').value = rule.max_value || '';
+        document.getElementById('rule_formula').value = rule.formula || '';
+        document.getElementById('rule_scale_input_min').value = rule.scale_input_min || '';
+        document.getElementById('rule_scale_input_max').value = rule.scale_input_max || '';
+        document.getElementById('rule_scale_output_min').value = rule.scale_output_min || '';
+        document.getElementById('rule_scale_output_max').value = rule.scale_output_max || '';
         conditionsList = rule.conditions || [];
         renderConditionsEditor();
-        updateActionUI(); // show/hide extra fields based on action
+        updateActionUI();
         syncConditionProtocols();
         document.getElementById('ruleModalTitle').innerHTML = 'Edit Rule';
         $('#ruleModal').modal('show');
     } catch(err) { showErrorMessage('Error loading rule data'); }
 }
 
-// ---- Save rule (includes new fields) ----
+// ===== SAVE RULE =====
 async function saveRule() {
     const ruleId = document.getElementById('edit_rule_id').value;
     const action = document.getElementById('rule_action').value;
     let actionValue = parseFloat(document.getElementById('rule_action_value').value) || 0;
     let delaySeconds = parseFloat(document.getElementById('rule_delay_seconds').value) || 0;
     let rampDuration = parseFloat(document.getElementById('rule_ramp_duration').value) || 0;
+    let minValue = parseFloat(document.getElementById('rule_min_value').value) || null;
+    let maxValue = parseFloat(document.getElementById('rule_max_value').value) || null;
+    let formula = document.getElementById('rule_formula').value.trim();
+    let scaleInputMin = parseFloat(document.getElementById('rule_scale_input_min').value) || null;
+    let scaleInputMax = parseFloat(document.getElementById('rule_scale_input_max').value) || null;
+    let scaleOutputMin = parseFloat(document.getElementById('rule_scale_output_min').value) || null;
+    let scaleOutputMax = parseFloat(document.getElementById('rule_scale_output_max').value) || null;
     
-    // Validation: for ramp, duration > 0
+    // Validation
     if (action === 'ramp' && rampDuration <= 0) {
         showErrorMessage('Ramp duration must be greater than 0 seconds.');
         return;
     }
-    // For increment/decrement, step should not be 0 (optional)
     if ((action === 'increment' || action === 'decrement') && actionValue === 0) {
         showErrorMessage('Step value must be non-zero.');
+        return;
+    }
+    if (action === 'clamp' && (minValue === null || maxValue === null || minValue >= maxValue)) {
+        showErrorMessage('For clamp, min must be less than max.');
+        return;
+    }
+    if (action === 'calculate' && !formula) {
+        showErrorMessage('Please enter a formula for the calculate action.');
+        return;
+    }
+    if (action === 'scale' && (scaleInputMin === null || scaleInputMax === null || scaleOutputMin === null || scaleOutputMax === null)) {
+        showErrorMessage('For scale, all range values are required.');
         return;
     }
     
@@ -537,44 +835,82 @@ async function saveRule() {
         action_value: actionValue,
         delay_seconds: delaySeconds,
         ramp_duration: rampDuration,
-        step_value: 0, // not used; we use action_value for step
+        step_value: 0,
         priority: 1,
         is_enabled: parseInt(document.getElementById('rule_is_enabled').value),
-        cooldown_seconds: 0
+        cooldown_seconds: 0,
+        min_value: minValue,
+        max_value: maxValue,
+        formula: formula,
+        scheduled_values: null,
+        scale_input_min: scaleInputMin,
+        scale_input_max: scaleInputMax,
+        scale_output_min: scaleOutputMin,
+        scale_output_max: scaleOutputMax
     };
     if (ruleId != 0) data.rule_id = parseInt(ruleId);
+    
     try {
         const action_type = (ruleId == 0) ? 'create_rule' : 'update_rule';
-        const response = await fetch(`rule-crud-api.php?action=${action_type}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+        const response = await fetch(`rule-crud-api.php?action=${action_type}`, { 
+            method: 'POST', 
+            headers: { 'Content-Type': 'application/json' }, 
+            body: JSON.stringify(data) 
+        });
         const result = await response.json();
         if (!result.success) { showErrorMessage(result.error || 'Failed to save rule'); return; }
+        
         if (ruleId != 0) {
             const conditionsResponse = await fetch(`rule-crud-api.php?action=get_rule&rule_id=${ruleId}`);
             const conditionsData = await conditionsResponse.json();
             if (conditionsData.success && conditionsData.rule.conditions) {
                 for (const condition of conditionsData.rule.conditions) {
-                    await fetch(`rule-crud-api.php?action=delete_condition`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ condition_id: condition.id }) });
+                    await fetch(`rule-crud-api.php?action=delete_condition`, { 
+                        method: 'POST', 
+                        headers: { 'Content-Type': 'application/json' }, 
+                        body: JSON.stringify({ condition_id: condition.id }) 
+                    });
                 }
             }
         }
-        const rule_id = (ruleId == 0) ? result.rule_id : parseInt(ruleId);
+        
+        const newRuleId = (ruleId == 0) ? result.rule_id : parseInt(ruleId);
         const conditionsToSave = conditionsList.slice(0, MAX_CONDITIONS);
         for (const condition of conditionsToSave) {
             if (condition.field_path && condition.value) {
-                await fetch(`rule-crud-api.php?action=create_condition`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ rule_id: rule_id, protocol: condition.protocol, field_path: condition.field_path, operator: condition.operator, value: condition.value, data_type: condition.data_type }) });
+                await fetch(`rule-crud-api.php?action=create_condition`, { 
+                    method: 'POST', 
+                    headers: { 'Content-Type': 'application/json' }, 
+                    body: JSON.stringify({ 
+                        rule_id: newRuleId, 
+                        protocol: condition.protocol, 
+                        field_path: condition.field_path, 
+                        operator: condition.operator, 
+                        value: condition.value, 
+                        data_type: condition.data_type 
+                    }) 
+                });
             }
         }
+        
         $('#ruleModal').modal('hide');
         showSuccessMessage('Rule saved successfully');
         loadRules();
-    } catch(err) { showErrorMessage('Error saving rule'); }
+    } catch(err) { 
+        console.error(err);
+        showErrorMessage('Error saving rule: ' + err.message); 
+    }
 }
 
-// ---- Delete, toggle, etc. (unchanged) ----
+// ===== DELETE, TOGGLE =====
 async function deleteRule(ruleId) {
     if (!confirm('Delete this rule and all its conditions?')) return;
     try {
-        const response = await fetch(`rule-crud-api.php?action=delete_rule`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ rule_id: ruleId }) });
+        const response = await fetch(`rule-crud-api.php?action=delete_rule`, { 
+            method: 'POST', 
+            headers: { 'Content-Type': 'application/json' }, 
+            body: JSON.stringify({ rule_id: ruleId }) 
+        });
         const result = await response.json();
         if (result.success) { showSuccessMessage('Rule deleted'); loadRules(); }
         else showErrorMessage(result.error);
@@ -583,14 +919,18 @@ async function deleteRule(ruleId) {
 
 async function toggleRuleStatus(ruleId, enabled) {
     try {
-        const response = await fetch(`rule-crud-api.php?action=toggle_rule`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ rule_id: ruleId, is_enabled: enabled }) });
+        const response = await fetch(`rule-crud-api.php?action=toggle_rule`, { 
+            method: 'POST', 
+            headers: { 'Content-Type': 'application/json' }, 
+            body: JSON.stringify({ rule_id: ruleId, is_enabled: enabled }) 
+        });
         const result = await response.json();
         if (result.success) { showSuccessMessage(`Rule ${enabled ? 'enabled' : 'disabled'}`); loadRules(); }
         else showErrorMessage(result.error);
     } catch(err) { showErrorMessage('Error toggling rule'); }
 }
 
-// ---- Condition Editor (unchanged) ----
+// ===== CONDITION EDITOR =====
 function renderConditionsEditor() {
     const container = document.getElementById('conditionsEditorContainer');
     if (!container) return;
@@ -678,7 +1018,6 @@ function addConditionField() {
     const sourceProtocol = document.getElementById('rule_source_protocol').value;
     conditionsList.push({ condition_id: 0, protocol: sourceProtocol, field_path: '', operator: '==', value: '', data_type: 'string' });
     renderConditionsEditor();
-    setTimeout(() => { const lastRow = document.getElementById(`condition-row-${conditionsList.length-1}`); if(lastRow) lastRow.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 100);
 }
 
 function removeConditionField(index) {
@@ -710,7 +1049,7 @@ function updateConditionCounter() {
     }
 }
 
-// ---- Import/Export/Reset (unchanged) ----
+// ===== IMPORT/EXPORT/RESET =====
 async function exportRules() {
     try {
         const response = await fetch('rule-crud-api.php?action=export_rules');
@@ -737,7 +1076,11 @@ function importRules() {
         reader.onload = async (event) => {
             try {
                 const rules = JSON.parse(event.target.result);
-                const response = await fetch('rule-crud-api.php?action=import_rules', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ rules: rules }) });
+                const response = await fetch('rule-crud-api.php?action=import_rules', { 
+                    method: 'POST', 
+                    headers: { 'Content-Type': 'application/json' }, 
+                    body: JSON.stringify({ rules: rules }) 
+                });
                 const result = await response.json();
                 if (result.success) { showSuccessMessage('Rules imported'); loadRules(); }
                 else showErrorMessage('Import failed: ' + (result.error || 'Unknown'));
@@ -751,14 +1094,17 @@ function importRules() {
 async function resetToDefaultRules() {
     if (!confirm('Reset all rules to default? This will delete all existing rules.')) return;
     try {
-        const response = await fetch('rule-crud-api.php?action=reset_defaults', { method: 'POST', headers: { 'Content-Type': 'application/json' } });
+        const response = await fetch('rule-crud-api.php?action=reset_defaults', { 
+            method: 'POST', 
+            headers: { 'Content-Type': 'application/json' } 
+        });
         const result = await response.json();
         if (result.success) { showSuccessMessage('Reset to defaults'); loadRules(); }
         else showErrorMessage('Reset failed');
     } catch(err) { showErrorMessage('Reset error'); }
 }
 
-// ---- Incoming Messages (unchanged) ----
+// ===== INCOMING MESSAGES =====
 function loadIncomingMessages() {
     $.ajax({
         url: 'cle-incoming-message-api.php?action=get_messages',
@@ -814,8 +1160,8 @@ function showSuccessMessage(msg) { const d = document.getElementById('success_me
 function showErrorMessage(msg) { const d = document.getElementById('error_message'); d.querySelector('p').innerHTML = '❌ ' + msg; d.style.display = 'block'; setTimeout(() => d.style.display = 'none', 3000); }
 
 $(document).ready(function() {
-    // Action dropdown change listener to update UI
     document.getElementById('rule_action').addEventListener('change', updateActionUI);
+    document.getElementById('rule_source_protocol').addEventListener('change', syncConditionProtocols);
     
     loadRules();
     loadIncomingMessages();

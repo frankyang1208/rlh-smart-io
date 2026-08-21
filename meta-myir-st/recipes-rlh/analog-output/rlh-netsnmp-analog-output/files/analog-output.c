@@ -16510,7 +16510,7 @@ handle_analog1ConstantValue(netsnmp_mib_handler *handler,
     switch (reqinfo->mode) {
 
         case MODE_GET:
-            if (mysql_query(&mysql, "SELECT constant_output FROM analog_output WHERE id=1;")) {
+            if (mysql_query(&mysql, "SELECT set_value FROM analog_output WHERE id=1;")) {
                 snmp_log(LOG_ERR, "MySQL query failed: %s\n", mysql_error(&mysql));
                 ret = SNMP_ERR_NOACCESS;
                 break;
@@ -16551,6 +16551,23 @@ handle_analog1ConstantValue(netsnmp_mib_handler *handler,
             break;
 
         case MODE_SET_ACTION: {
+            MYSQL_RES *src_res = NULL;
+            if (mysql_query(&mysql, "SELECT source FROM analog_output WHERE id=1 AND source=6;")) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                ret = SNMP_ERR_NOACCESS;
+                break;
+            }
+            
+            src_res = mysql_store_result(&mysql);
+            if (!src_res || mysql_num_rows(src_res) == 0) {
+                // No row with id=1 AND source=6 → reject
+                if (src_res) mysql_free_result(src_res);
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                ret = SNMP_ERR_NOACCESS;
+                break;
+            }
+            mysql_free_result(src_res);
+
             // Parse float from OCTET STRING input
             char input_str[32];
             size_t len = requests->requestvb->val_len;
@@ -16566,7 +16583,7 @@ handle_analog1ConstantValue(netsnmp_mib_handler *handler,
 
             value = strtof(input_str, NULL);  // Parse float
 
-            snprintf(sql_w, sizeof(sql_w), "UPDATE analog_output SET constant_output=%.3f WHERE id=1;", value);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE analog_output SET set_value=%.3f WHERE id=1;", value);
             if (mysql_query(&mysql, sql_w)) {
                 snmp_log(LOG_ERR, "MySQL update failed: %s\n", mysql_error(&mysql));
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
@@ -16606,7 +16623,7 @@ handle_analog2ConstantValue(netsnmp_mib_handler *handler,
     switch (reqinfo->mode) {
 
         case MODE_GET:
-            if (mysql_query(&mysql, "SELECT constant_output FROM analog_output WHERE id=2;")) {
+            if (mysql_query(&mysql, "SELECT set_value FROM analog_output WHERE id=2;")) {
                 snmp_log(LOG_ERR, "MySQL query failed: %s\n", mysql_error(&mysql));
                 ret = SNMP_ERR_NOACCESS;
                 break;
@@ -16647,6 +16664,22 @@ handle_analog2ConstantValue(netsnmp_mib_handler *handler,
             break;
 
         case MODE_SET_ACTION: {
+            MYSQL_RES *src_res = NULL;
+            if (mysql_query(&mysql, "SELECT source FROM analog_output WHERE id=2 AND source=6;")) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                ret = SNMP_ERR_NOACCESS;
+                break;
+            }
+            
+            src_res = mysql_store_result(&mysql);
+            if (!src_res || mysql_num_rows(src_res) == 0) {
+                // No row with id=2 AND source=6 → reject
+                if (src_res) mysql_free_result(src_res);
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                ret = SNMP_ERR_NOACCESS;
+                break;
+            }
+            mysql_free_result(src_res);
             // Parse float from OCTET STRING input
             char input_str[32];
             size_t len = requests->requestvb->val_len;
@@ -16662,7 +16695,7 @@ handle_analog2ConstantValue(netsnmp_mib_handler *handler,
 
             value = strtof(input_str, NULL);  // Parse float
 
-            snprintf(sql_w, sizeof(sql_w), "UPDATE analog_output SET constant_output=%.3f WHERE id=2;", value);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE analog_output SET set_value=%.3f WHERE id=2;", value);
             if (mysql_query(&mysql, sql_w)) {
                 snmp_log(LOG_ERR, "MySQL update failed: %s\n", mysql_error(&mysql));
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
@@ -16700,9 +16733,8 @@ handle_analog3ConstantValue(netsnmp_mib_handler *handler,
     }
 
     switch (reqinfo->mode) {
-
         case MODE_GET:
-            if (mysql_query(&mysql, "SELECT constant_output FROM analog_output WHERE id=3;")) {
+            if (mysql_query(&mysql, "SELECT set_value FROM analog_output WHERE id=3;")) {
                 snmp_log(LOG_ERR, "MySQL query failed: %s\n", mysql_error(&mysql));
                 ret = SNMP_ERR_NOACCESS;
                 break;
@@ -16743,6 +16775,22 @@ handle_analog3ConstantValue(netsnmp_mib_handler *handler,
             break;
 
         case MODE_SET_ACTION: {
+            MYSQL_RES *src_res = NULL;
+            if (mysql_query(&mysql, "SELECT source FROM analog_output WHERE id=3 AND source=6;")) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                ret = SNMP_ERR_NOACCESS;
+                break;
+            }
+            
+            src_res = mysql_store_result(&mysql);
+            if (!src_res || mysql_num_rows(src_res) == 0) {
+                // No row with id=3 AND source=6 → reject
+                if (src_res) mysql_free_result(src_res);
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                ret = SNMP_ERR_NOACCESS;
+                break;
+            }
+            mysql_free_result(src_res);
             // Parse float from OCTET STRING input
             char input_str[32];
             size_t len = requests->requestvb->val_len;
@@ -16758,7 +16806,7 @@ handle_analog3ConstantValue(netsnmp_mib_handler *handler,
 
             value = strtof(input_str, NULL);  // Parse float
 
-            snprintf(sql_w, sizeof(sql_w), "UPDATE analog_output SET constant_output=%.3f WHERE id=3;", value);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE analog_output SET set_value=%.3f WHERE id=3;", value);
             if (mysql_query(&mysql, sql_w)) {
                 snmp_log(LOG_ERR, "MySQL update failed: %s\n", mysql_error(&mysql));
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
@@ -16798,7 +16846,7 @@ handle_analog4ConstantValue(netsnmp_mib_handler *handler,
     switch (reqinfo->mode) {
 
         case MODE_GET:
-            if (mysql_query(&mysql, "SELECT constant_output FROM analog_output WHERE id=4;")) {
+            if (mysql_query(&mysql, "SELECT set_value FROM analog_output WHERE id=4;")) {
                 snmp_log(LOG_ERR, "MySQL query failed: %s\n", mysql_error(&mysql));
                 ret = SNMP_ERR_NOACCESS;
                 break;
@@ -16839,6 +16887,22 @@ handle_analog4ConstantValue(netsnmp_mib_handler *handler,
             break;
 
         case MODE_SET_ACTION: {
+            MYSQL_RES *src_res = NULL;
+            if (mysql_query(&mysql, "SELECT source FROM analog_output WHERE id=4 AND source=6;")) {
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                ret = SNMP_ERR_NOACCESS;
+                break;
+            }
+            
+            src_res = mysql_store_result(&mysql);
+            if (!src_res || mysql_num_rows(src_res) == 0) {
+                // No row with id=4 AND source=6 → reject
+                if (src_res) mysql_free_result(src_res);
+                netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
+                ret = SNMP_ERR_NOACCESS;
+                break;
+            }
+            mysql_free_result(src_res);
             // Parse float from OCTET STRING input
             char input_str[32];
             size_t len = requests->requestvb->val_len;
@@ -16854,7 +16918,7 @@ handle_analog4ConstantValue(netsnmp_mib_handler *handler,
 
             value = strtof(input_str, NULL);  // Parse float
 
-            snprintf(sql_w, sizeof(sql_w), "UPDATE analog_output SET constant_output=%.3f WHERE id=4;", value);
+            snprintf(sql_w, sizeof(sql_w), "UPDATE analog_output SET set_value=%.3f WHERE id=4;", value);
             if (mysql_query(&mysql, sql_w)) {
                 snmp_log(LOG_ERR, "MySQL update failed: %s\n", mysql_error(&mysql));
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_NOACCESS);
