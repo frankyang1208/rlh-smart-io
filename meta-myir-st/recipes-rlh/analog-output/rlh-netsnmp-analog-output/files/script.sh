@@ -7,7 +7,7 @@ PYTHON_SCRIPT="/usr/bin/trapfilter.py"
 
 # Log the incoming trap message
 
-trap_message ="Received:  "
+trap_message="Received:  "
 
 while read line; do
     trap_message+=" $line"

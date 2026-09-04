@@ -1,0 +1,14 @@
+[Unit]
+Description=Configure MySQL Timezone
+After=mysql.service
+Before=check-system-updated.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/mysql_timezone.sh --init
+RemainAfterExit=yes
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

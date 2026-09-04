@@ -1,7 +1,7 @@
 [Unit]
 Description=The Check-system-updated daemon
-Requires=mysqld.service 
-After=network.target mysqld.service rlh-db-init.service
+Requires=mysql-timezone.service
+After=network.target mysqld.service rlh-db-init.service mysql-timezone.service
 
 [Service]
 Type=simple

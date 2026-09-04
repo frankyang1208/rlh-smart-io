@@ -14,6 +14,31 @@
 #include <dds/DCPS/LocalObject.h>
 #include <dds/DCPS/Definitions.h>
 
+// Standard library includes - must come before any usage
+#include <map>
+#include <string>
+#include <vector>
+#include <ctime>
+#include <cstddef>
+
+// Third-party includes
+#include <nlohmann/json.hpp>
+
+// Forward declarations
+struct Config;
+struct DDSConfig;
+
+// Structure for tracking recent messages
+struct MessageCacheEntry {
+    std::string source;          // "unknown_source" for messages without source
+    std::string payload_hash;
+    time_t timestamp;
+    bool has_source;             // Track if original message had source
+    
+    // Default constructor
+    MessageCacheEntry() : source(""), payload_hash(""), timestamp(0), has_source(false) {}
+};
+
 class DataReaderListenerImpl
   : public virtual OpenDDS::DCPS::LocalObject<DDS::DataReaderListener> {
 public:
@@ -43,6 +68,19 @@ public:
   virtual void on_sample_lost(
     DDS::DataReader_ptr reader,
     const DDS::SampleLostStatus& status);
+    
+private:
+    // Cache for deduplication
+    std::map<std::string, MessageCacheEntry> message_cache_;
+    static const int DEDUP_WINDOW_SECONDS = 5;  // 5 seconds window
+    static const size_t MAX_CACHE_SIZE = 100;    // Prevent memory issues
+    
+    // Helper methods
+    std::string computeMessageHash(const std::string& identifier, const std::string& payload);
+    bool isDuplicate(const std::string& identifier, const std::string& payload, bool has_source);
+    void cleanupCache();
+    void addToCache(const std::string& identifier, const std::string& payload, bool has_source);
+    std::string extractSourceFromJSON(const nlohmann::json& json_data);    
 };
 
 #endif /* DATAREADER_LISTENER_IMPL_H */

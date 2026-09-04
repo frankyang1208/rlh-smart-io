@@ -36,6 +36,22 @@ if (mysqli_connect_errno()) {
     die ('Failed to connect to MySQL: ' . mysqli_connect_error());
 }
 
+// Get device type for hardware limits
+$device_sql = "SELECT device_type FROM device LIMIT 1";
+$device_result = $con->query($device_sql);
+$device_type = $device_result ? (int)$device_result->fetch_assoc()['device_type'] : 0;
+
+// Set hardware limits based on device type
+if ($device_type == 0) {
+    $hardware_max = 20;  // 4-20mA mode
+    $hardware_min = 0;
+    $hardware_unit = 'mA';
+} else {
+    $hardware_max = 10;  // 0-10V mode
+    $hardware_min = 0;
+    $hardware_unit = 'V';
+}
+
 require '_assets/includes/head-include.php'; 
 ?>
 
@@ -74,7 +90,10 @@ require '_assets/includes/head-include.php';
     .status-enabled { background: #e3f5ec; color: #2a6e47; }
     .status-disabled { background: #edf1f5; color: #6c7e94; }
     .messages-container { max-height: 400px; overflow-y: auto; }
-    .message-item { background: #f8fafd; border: 1px solid #eef2f8; border-radius: 8px; padding: 12px; margin-bottom: 12px; font-family: monospace; font-size: 12px; }
+    .message-item { background: #f8fafd; border: 1px solid #eef2f8; border-radius: 8px; padding: 12px; margin-bottom: 12px; font-family: monospace; font-size: 12px; position: relative; transition: all 0.2s ease; }
+    .message-item:hover { border-color: #cbd5e1; }
+    .message-item .delete-btn { opacity: 0; transition: opacity 0.2s ease; }
+    .message-item:hover .delete-btn { opacity: 1; }
     .message-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid #e2e8f0; }
     .message-protocol { font-weight: 600; padding: 2px 8px; border-radius: 4px; font-size: 10px; }
     .protocol-mqtt { background: #e3f2fd; color: #1565c0; }
@@ -86,13 +105,21 @@ require '_assets/includes/head-include.php';
     .message-payload pre { margin: 0; white-space: pre-wrap; word-wrap: break-word; }
     .refresh-btn { float: right; margin-top: -5px; }
     .btn-sm { padding: 5px 12px; font-size: 12px; border-radius: 6px; }
+    .btn-xs { padding: 2px 6px; font-size: 10px; border-radius: 3px; line-height: 1.5; }
     .btn-primary { background: #2c3e4e; border-color: #2c3e4e; }
     .btn-primary:hover { background: #1f2f3e; border-color: #1f2f3e; }
     .btn-success { background: #4c6a5e; border-color: #4c6a5e; }
+    .btn-success:hover { background: #3d5a4e; border-color: #3d5a4e; }
     .btn-info { background: #5c7a8c; border-color: #5c7a8c; }
+    .btn-info:hover { background: #4c6a7c; border-color: #4c6a7c; }
     .btn-warning { background: #b66d3a; border-color: #b66d3a; color: white; }
+    .btn-warning:hover { background: #a55d2a; border-color: #a55d2a; color: white; }
     .btn-danger { background: #aa5a5a; border-color: #aa5a5a; }
+    .btn-danger:hover { background: #8a4a4a; border-color: #8a4a4a; }
     .btn-secondary { background: #8a9bb0; border-color: #8a9bb0; }
+    .btn-secondary:hover { background: #7a8ba0; border-color: #7a8ba0; }
+    .btn-danger.btn-xs { background: #dc3545; border-color: #dc3545; color: white; }
+    .btn-danger.btn-xs:hover { background: #c82333; border-color: #bd2130; }
     .modal-header { background: #2c3e4e; color: white; border-radius: 10px 10px 0 0; border-bottom: none; }
     .modal-header .close { color: white; opacity: 0.8; }
     .success_message, .error_message { display: none; padding: 12px 16px; margin-bottom: 20px; border-radius: 8px; }
@@ -126,7 +153,128 @@ require '_assets/includes/head-include.php';
     .action-param-group label { font-weight: 500; }
     .help-text { font-size: 0.75rem; color: #6c7e94; margin-top: 4px; }
     .badge-info { background-color: #5c7a8c; color: white; padding: 2px 6px; border-radius: 4px; font-size: 10px; margin-left: 6px; }
-    .btn-xs { padding: 2px 8px; font-size: 10px; border-radius: 3px; }
+    /* Clamp/Limit Section - Always Visible */
+    .clamp-section {
+        margin-top: 15px;
+        margin-bottom: 15px;
+        padding: 15px 18px;
+        background: #f0f7ff;
+        border-radius: 8px;
+        border: 1px solid #d4e2f0;
+        border-left: 4px solid #4a6fa5;
+    }
+    .clamp-section .section-title {
+        font-weight: 600;
+        color: #1e2f3e;
+        font-size: 14px;
+        margin-bottom: 8px;
+    }
+    .clamp-section .section-title i {
+        color: #4a6fa5;
+        margin-right: 8px;
+    }
+    .clamp-section .help-text {
+        font-size: 0.75rem;
+        color: #4a6fa5;
+        margin-top: 4px;
+    }
+    .hardware-limit-info {
+        font-size: 0.75rem;
+        padding: 8px 12px;
+        background: #e8f0fe;
+        border-radius: 6px;
+        border-left: 3px solid #4a6fa5;
+        margin-top: 8px;
+    }
+    .hardware-limit-info i {
+        color: #4a6fa5;
+    }
+    .message-id-badge {
+        font-size: 9px;
+        background: #eef2f6;
+        color: #6c7e94;
+        padding: 1px 6px;
+        border-radius: 10px;
+        margin-left: 6px;
+    }
+    .processed-badge {
+        font-size: 9px;
+        padding: 2px 8px;
+        border-radius: 10px;
+        margin-left: 6px;
+    }
+    .processed-badge.yes {
+        background: #d4edda;
+        color: #155724;
+    }
+    .processed-badge.no {
+        background: #f8d7da;
+        color: #721c24;
+    }
+    .messages-toolbar {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-bottom: 12px;
+    }
+    /* Collapsible Help Text */
+    .help-toggle {
+        cursor: pointer;
+        color: #4a6fa5;
+        font-weight: 600;
+        font-size: 0.85rem;
+        display: inline-block;
+        margin-bottom: 8px;
+        user-select: none;
+    }
+    .help-toggle:hover {
+        color: #2c4a7a;
+        text-decoration: underline;
+    }
+    .help-toggle .fa-chevron-down {
+        transition: transform 0.3s ease;
+    }
+    .help-toggle.collapsed .fa-chevron-down {
+        transform: rotate(-90deg);
+    }
+    .help-content {
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height 0.4s ease, opacity 0.3s ease, padding 0.3s ease;
+        opacity: 0;
+        padding: 0 0 0 0;
+    }
+    .help-content.open {
+        max-height: 5000px;
+        opacity: 1;
+        padding: 10px 0 0 0;
+    }
+    .help-content-inner {
+        padding: 15px;
+        background: #f8fafd;
+        border-radius: 8px;
+        border: 1px solid #eef2f8;
+        font-size: 0.85rem;
+        line-height: 1.7;
+    }
+    .help-content-inner code {
+        background: #eef2f7;
+        padding: 1px 6px;
+        border-radius: 4px;
+        font-size: 0.8rem;
+        color: #2c3e4e;
+        font-weight: 500;
+    }
+    .help-content-inner .section-title {
+        font-weight: 600;
+        color: #1e2f3e;
+        margin-top: 12px;
+        margin-bottom: 6px;
+        font-size: 0.9rem;
+    }
+    .help-content-inner .section-title:first-child {
+        margin-top: 0;
+    }
     /* Modal width */
     #ruleModal .modal-dialog {
         max-width: 95%;
@@ -195,6 +343,19 @@ require '_assets/includes/head-include.php';
     #ruleModal .modal-footer {
         padding: 12px 30px;
     }
+    #ruleModal .clamp-section {
+        padding: 12px 16px;
+        margin-top: 10px;
+        margin-bottom: 10px;
+    }
+    #ruleModal .help-toggle {
+        font-size: 0.8rem;
+    }
+    #ruleModal .help-content-inner {
+        font-size: 0.8rem;
+        max-height: 400px;
+        overflow-y: auto;
+    }
 </style>
 </head>
 <body class="bg-light">
@@ -226,6 +387,12 @@ require '_assets/includes/head-include.php';
                 <div class="card-header bg-gradient">
                     <h5 class="mb-0"><i class="fas fa-inbox"></i> Recent Incoming Messages
                         <button class="btn btn-sm btn-info refresh-btn" onclick="loadIncomingMessages()"><i class="fas fa-sync-alt"></i> Refresh</button>
+                        <button class="btn btn-sm btn-danger refresh-btn mr-2" onclick="clearAllMessages()" title="Delete all messages">
+                            <i class="fas fa-trash-alt"></i> Clear All
+                        </button>
+                        <button class="btn btn-sm btn-warning refresh-btn mr-2" onclick="deleteProcessedMessages()" title="Delete processed messages only">
+                            <i class="fas fa-check-double"></i> Clear Processed
+                        </button>
                     </h5>
                 </div>
                 <div class="card-body">
@@ -238,19 +405,19 @@ require '_assets/includes/head-include.php';
                 <div class="card-body">
                     <button class="btn btn-sm btn-success" onclick="exportRules()"><i class="fas fa-download"></i> Export Rules</button>
                     <button class="btn btn-sm btn-info" onclick="importRules()"><i class="fas fa-upload"></i> Import Rules</button>
-                    <button class="btn btn-sm btn-warning" onclick="resetToDefaultRules()"><i class="fas fa-undo"></i> Reset to Defaults</button>
                 </div>
             </div>
+
             
             <div class="card">
                 <div class="card-header bg-gradient"><h5 class="mb-0"><i class="fas fa-list"></i> CLE Rules (Analog Outputs)</h5></div>
                 <div class="card-body">
                     <div class="info-message blue">
-                        <strong>📌 Structure:</strong><br>
                         • <strong>Analog Output 1-4</strong> can have multiple Rules (max <strong>5 rules per output</strong>)<br>
                         • <strong>Each Rule</strong> can have multiple Conditions (max <strong>5 conditions per rule</strong>) combined with AND/OR/XOR logic<br>
-                        • <strong>Actions Supported:</strong> Set Value, Set with Delay, Ramp, Increment, Decrement, Clamp/Limit, Calculate, Scale<br>
-                        • <strong>Advanced Actions:</strong> Math expressions, Value scaling, Min/Max clamping
+                        • <strong>Actions Supported:</strong> Set Value, Set with Delay, Ramp, Increment, Decrement, Calculate, Scale<br>
+                        • <strong>Clamp/Limit:</strong> Each rule can define Min/Max limits that apply to ALL actions for safety<br>
+                        <strong>Hardware Limits:</strong> Values are automatically clamped to <?php echo $hardware_min; ?>-<?php echo $hardware_max; ?> <?php echo $hardware_unit; ?> (device type: <?php echo $device_type == 0 ? '4-20mA' : '0-10V'; ?>)
                     </div>
                     <div id="rulesContainer"></div>
                 </div>
@@ -287,10 +454,10 @@ require '_assets/includes/head-include.php';
                         <div class="form-group">
                             <label><strong>Source Protocol</strong></label>
                             <select id="rule_source_protocol" class="form-control">
-                                <option value="mqtt">MQTT Only</option>
-                                <option value="dds">DDS Only</option>
-                                <option value="opcua">OPC-UA Only</option>
-                                <option value="rest-api">REST-API Only</option>
+                                <option value="mqtt">MQTT</option>
+                                <option value="dds">DDS</option>
+                                <option value="opcua">OPC-UA</option>
+                                <option value="rest-api">REST-API</option>
                             </select>
                         </div>
                     </div>
@@ -318,9 +485,6 @@ require '_assets/includes/head-include.php';
                                     <option value="ramp">Ramp to Value</option>
                                     <option value="increment">Increment</option>
                                     <option value="decrement">Decrement</option>
-                                </optgroup>
-                                <optgroup label="🔒 Safety & Validation">
-                                    <option value="clamp">Clamp / Limit</option>
                                 </optgroup>
                                 <optgroup label="🧮 Math & Scaling">
                                     <option value="calculate">Calculate (Expression)</option>
@@ -366,74 +530,121 @@ require '_assets/includes/head-include.php';
                     <div class="help-text">Time taken to smoothly transition from current value to target.</div>
                 </div>
                 
-                <!-- 4. Clamp/Limit Parameters -->
-                <div class="action-param-group" id="clampGroup">
-                    <div class="row">
-                        <div class="col-md-6">
-                            <label for="rule_min_value"><strong>Minimum Value</strong></label>
-                            <input type="number" id="rule_min_value" class="form-control" placeholder="e.g., 0" step="0.1">
-                            <div class="help-text">Lower bound (cannot go below this).</div>
-                        </div>
-                        <div class="col-md-6">
-                            <label for="rule_max_value"><strong>Maximum Value</strong></label>
-                            <input type="number" id="rule_max_value" class="form-control" placeholder="e.g., 100" step="0.1">
-                            <div class="help-text">Upper bound (cannot exceed this).</div>
-                        </div>
-                    </div>
-                </div>
-                
-                <!-- 5. Calculate / Formula -->
+                <!-- 4. Calculate / Formula -->
                 <div class="action-param-group" id="calculateGroup">
                     <label for="rule_formula"><strong>Formula / Expression</strong></label>
                     <input type="text" id="rule_formula" class="form-control" 
                            placeholder="e.g., (temperature * 1.8) + 32" 
                            style="font-family: monospace;">
+                    
+                    <!-- ===== COLLAPSIBLE HELP TEXT ===== -->
                     <div class="help-text">
-                        <i class="fas fa-info-circle"></i> 
-                        Mathematical expression using field paths from the incoming JSON payload. 
-                        Numeric values are accessible via dot notation (<code>sensor.temperature</code>) 
-                        or array indexing (<code>readings[0]</code>). 
-                        <br>
-                        <strong>Built-in variables:</strong> 
-                        <code>current</code> / <code>value</code> — the current value being processed.
-                        <br>
-                        <strong>Common sensor aliases:</strong> 
-                        <code>temp</code> (temperature), <code>hum</code> (humidity), 
-                        <code>press</code> (pressure) — available as shortcuts.
-                        <br>
-                        <strong>Supported operators:</strong> 
-                        <code>+</code>, <code>-</code>, <code>*</code>, <code>/</code>, <code>^</code> (power), 
-                        <code>%</code> (modulo), <code>and</code>, <code>or</code>, <code>not</code>, 
-                        <code>&lt;</code>, <code>&gt;</code>, <code>=</code>, <code>!=</code>, <code>&lt;=</code>, <code>&gt;=</code>
-                        <br>
-                        <strong>Conditionals:</strong> 
-                        <code>if(condition, true_val, false_val)</code> or 
-                        <code>condition ? true_val : false_val</code>
-                        <br>
-                        <strong>Mathematical functions:</strong> 
-                        <code>sqrt(x)</code>, <code>pow(x,y)</code>, <code>exp(x)</code>, <code>log(x)</code>, 
-                        <code>log10(x)</code>, <code>sin(x)</code>, <code>cos(x)</code>, <code>tan(x)</code>, 
-                        <code>abs(x)</code>, <code>min(x,y,...)</code>, <code>max(x,y,...)</code>, 
-                        <code>avg(x,y,...)</code>, <code>sum(x,y,...)</code>, <code>clamp(x,low,high)</code>, 
-                        <code>round(x)</code>, <code>floor(x)</code>, <code>ceil(x)</code>, <code>sign(x)</code>
-                        <br>
-                        <strong>Constants:</strong> 
-                        <code>pi</code> (3.14159), <code>e</code> (2.71828), <code>TRUE</code> (1.0), 
-                        <code>FALSE</code> (0.0)
-                        <br>
-                        <strong>Examples:</strong><br>
-                        <code>temperature * 1.8 + 32</code> — Convert Celsius to Fahrenheit<br>
-                        <code>(humidity / 100) * 10</code> — Convert humidity percentage to voltage (0-10V)<br>
-                        <code>current > 100 ? current * 0.9 : current</code> — Apply 10% discount above threshold<br>
-                        <code>clamp(current + offset, 0, 100)</code> — Add offset and clamp to range<br>
-                        <code>sensor.temperature + sensor.humidity</code> — Access nested JSON fields<br>
-                        <code>(readings[0] + readings[1] + readings[2]) / 3</code> — Average array values<br>
-                        <code>if(temperature > 30, 1, 0)</code> — Alert flag for high temperature<br>
-                        <code>sqrt(pow(current, 2) + pow(offset, 2))</code> — RMS calculation
+                        <div class="help-toggle" onclick="toggleHelp()">
+                            <i class="fas fa-chevron-down"></i> 
+                            <i class="fas fa-info-circle"></i> 
+                            <strong>Show Expression Language Reference</strong>
+                            <span class="text-muted">(click to expand/collapse)</span>
+                        </div>
+                        <div id="helpContent" class="help-content">
+                            <div class="help-content-inner">
+                                <strong>📊 Expression Language Reference</strong><br><br>
+                                
+                                <div class="section-title">📌 Accessing JSON Data:</div>
+                                • <strong>Simple fields:</strong> <code>temperature</code>, <code>humidity</code>, <code>pressure</code><br>
+                                • <strong>Nested objects (dot notation):</strong> <code>sensor.temperature</code>, <code>data.values.current</code><br>
+                                • <strong>Array indexing (0-based):</strong> <code>readings[0]</code>, <code>sensor.data[2]</code><br>
+                                • <strong>Nested arrays:</strong> <code>sensors[0].temperature</code>, <code>data[1].values[2]</code><br>
+                                • <strong>Deep nesting:</strong> <code>system.sensors.temperature[0].value</code><br>
+                                • <strong>Array with object:</strong> <code>readings[0].temp</code>, <code>devices[2].status</code><br>
+                                <br>
+                                
+                                <div class="section-title">📌 Built-in Variables:</div>
+                                • <code>current</code> — The current analog output value<br>
+                                • <code>value</code> — Alias for <code>current</code><br>
+                                <br>
+                                
+                                <div class="section-title">📌 Supported Operators:</div>
+                                • <strong>Arithmetic:</strong> <code>+</code> (add), <code>-</code> (subtract), <code>*</code> (multiply), <code>/</code> (divide)<br>
+                                • <strong>Power/Modulo:</strong> <code>^</code> (power/exponent), <code>%</code> (modulo/remainder)<br>
+                                • <strong>Logical:</strong> <code>and</code> (&&), <code>or</code> (||), <code>not</code> (!)<br>
+                                • <strong>Comparison:</strong> <code>&lt;</code> (less), <code>&gt;</code> (greater), <code>=</code> (equals), <code>!=</code> (not equals), <code>&lt;=</code> (less/equal), <code>&gt;=</code> (greater/equal)<br>
+                                <br>
+                                
+                                <div class="section-title">📌 Conditional Expressions:</div>
+                                • <strong>If function:</strong> <code>if(condition, true_value, false_value)</code><br>
+                                • <strong>Ternary operator:</strong> <code>condition ? true_value : false_value</code><br>
+                                • <strong>Example:</strong> <code>temperature > 30 ? 1 : 0</code><br>
+                                <br>
+                                
+                                <div class="section-title">📌 Mathematical Functions:</div>
+                                • <strong>Basic:</strong> <code>abs(x)</code>, <code>round(x)</code>, <code>floor(x)</code>, <code>ceil(x)</code>, <code>sign(x)</code><br>
+                                • <strong>Power/Log:</strong> <code>sqrt(x)</code>, <code>pow(x,y)</code>, <code>exp(x)</code>, <code>log(x)</code>, <code>log10(x)</code><br>
+                                • <strong>Trigonometric (radians):</strong> <code>sin(x)</code>, <code>cos(x)</code>, <code>tan(x)</code><br>
+                                • <strong>Statistics:</strong> <code>min(x,y,...)</code>, <code>max(x,y,...)</code>, <code>avg(x,y,...)</code>, <code>sum(x,y,...)</code><br>
+                                • <strong>Utility:</strong> <code>clamp(x,low,high)</code> — Clamp value between low and high<br>
+                                • <strong>Example:</strong> <code>clamp(temperature, 0, 100)</code><br>
+                                <br>
+                                
+                                <div class="section-title">📌 Constants:</div>
+                                • <code>pi</code> (3.14159), <code>PI</code> (3.14159)<br>
+                                • <code>e</code> (2.71828), <code>E</code> (2.71828)<br>
+                                • <code>TRUE</code> (1.0), <code>FALSE</code> (0.0)<br>
+                                <br>
+                                
+                                <div class="section-title">📌 Advanced Examples:</div>
+                                <br>
+                                <strong>🔹 Simple Calculations:</strong><br>
+                                <code>temperature * 1.8 + 32</code> — Convert Celsius to Fahrenheit<br>
+                                <code>(humidity / 100) * 10</code> — Convert humidity percentage to voltage (0-10V)<br>
+                                <code>pressure / 100 + 4.0</code> — Convert pressure to 4-20mA signal<br>
+                                <br>
+                                <strong>🔹 Array Operations:</strong><br>
+                                <code>readings[0] + readings[1] + readings[2]</code> — Sum first 3 array elements<br>
+                                <code>(readings[0] + readings[1] + readings[2]) / 3</code> — Average of first 3 readings<br>
+                                <code>sensors[0].temp + sensors[1].temp</code> — Sum temperatures from two sensors<br>
+                                <code>data.values[2] * 1.5 + 10</code> — Scale array element 2 by 1.5 and add offset<br>
+                                <br>
+                                <strong>🔹 Conditional Logic:</strong><br>
+                                <code>temperature > 100 ? temperature * 0.9 : temperature</code> — Apply 10% discount above 100<br>
+                                <code>if(temperature > 30, 1, 0)</code> — Alert flag for high temperature (1=alert, 0=normal)<br>
+                                <code>pressure &lt; 50 ? 4.0 : 20.0</code> — Output 4mA if pressure &lt; 50, else 20mA<br>
+                                <code>if(humidity > 80, 10.0, humidity * 0.1)</code> — Clamp humidity output at 10V<br>
+                                <br>
+                                <strong>🔹 Clamping and Limits:</strong><br>
+                                <code>clamp(temperature, 0, 100)</code> — Ensure temperature stays between 0-100<br>
+                                <code>clamp(current + offset, 4.0, 20.0)</code> — Add offset and clamp to 4-20mA range<br>
+                                <code>clamp(pressure * 0.2, 0, 10)</code> — Scale pressure and clamp to 0-10V<br>
+                                <br>
+                                <strong>🔹 Advanced Math:</strong><br>
+                                <code>sqrt(pow(current, 2) + pow(offset, 2))</code> — RMS calculation<br>
+                                <code>sin(temp) * 10 + 10</code> — Generate sine wave output from temperature<br>
+                                <code>log(pressure) * 5 + 10</code> — Logarithmic scaling of pressure<br>
+                                <code>round(temperature * 100) / 100</code> — Round to 2 decimal places<br>
+                                <br>
+                                <strong>🔹 Nested JSON Access:</strong><br>
+                                <code>sensor.temperature + sensor.humidity</code> — Access nested JSON fields<br>
+                                <code>system.sensors[0].value</code> — Access array element inside nested object<br>
+                                <code>data.readings[2].temperature</code> — Access temperature from 3rd reading in data object<br>
+                                <code>devices[1].status == "active" ? 1 : 0</code> — Check if device 1 is active (note: string comparison)<br>
+                                <br>
+                                <strong>🔹 Complex Expressions:</strong><br>
+                                <code>(temperature * 9/5 + 32) > 100 ? 20.0 : 4.0</code> — Output 20mA if F > 100, else 4mA<br>
+                                <code>clamp((humidity / 100) * 10 + offset, 0, 10)</code> — Scale humidity to voltage with offset<br>
+                                <code>avg(readings[0], readings[1], readings[2])</code> — Average multiple readings<br>
+                                <code>max(temperature, current) * 0.5 + min(temperature, current) * 0.5</code> — Blend two values<br>
+                                <br>
+                                <div class="section-title">📌 Important Notes:</div>
+                                • All trigonometric functions (<code>sin</code>, <code>cos</code>, <code>tan</code>) use <strong>radians</strong>, not degrees<br>
+                                • To convert degrees to radians: <code>sin(temp * pi / 180)</code><br>
+                                • String comparisons are case-sensitive: <code>"active"</code> vs <code>"Active"</code><br>
+                                • Division by zero will return <code>INF</code> (infinity)<br>
+                                • The <code>current</code> variable contains the current analog output value before the action<br>
+                            </div>
+                        </div>
                     </div>
                 </div>
                 
-                <!-- 6. Scale / Map Range -->
+                <!-- 5. Scale / Map Range -->
                 <div class="action-param-group" id="scaleGroup">
                     <div class="row">
                         <div class="col-md-6">
@@ -467,6 +678,28 @@ require '_assets/includes/head-include.php';
                     </div>
                 </div>
                 
+                <!-- ===== CLAMP / LIMIT SECTION - ALWAYS VISIBLE ===== -->
+                <div class="clamp-section">
+                    <div class="section-title">Clamp / Limit</div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label for="rule_min_value"><strong>Minimum Value</strong></label>
+                            <input type="number" id="rule_min_value" class="form-control" placeholder="e.g., 4.0" step="0.1" value="<?php echo $hardware_min; ?>">
+                            <div class="help-text">Lower bound - value cannot go below this. Default: <?php echo $hardware_min; ?> <?php echo $hardware_unit; ?></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="rule_max_value"><strong>Maximum Value</strong></label>
+                            <input type="number" id="rule_max_value" class="form-control" placeholder="e.g., 20.0" step="0.1" value="<?php echo $hardware_max; ?>">
+                            <div class="help-text">Upper bound - value cannot exceed this. Default: <?php echo $hardware_max; ?> <?php echo $hardware_unit; ?></div>
+                        </div>
+                    </div>
+                    <div class="help-text mt-2">
+                        <i class="fas fa-info-circle"></i> 
+                        <strong>Note:</strong> These limits apply to ALL actions (Set Value, Ramp, Increment, Decrement, Calculate, Scale).
+                        If a value exceeds these limits, it will be automatically clamped.
+                    </div>
+                </div>
+                
                 <!-- Conditions Section -->
                 <hr>
                 <div class="form-group">
@@ -487,11 +720,31 @@ require '_assets/includes/head-include.php';
 <script src="_assets/js/bootstrap.bundle.min.js"></script>
 
 <script>
+// PHP variables passed to JavaScript
+const hardwareMin = <?php echo $hardware_min; ?>;
+const hardwareMax = <?php echo $hardware_max; ?>;
+const hardwareUnit = '<?php echo $hardware_unit; ?>';
+const deviceType = <?php echo $device_type; ?>;
+
 let currentProtocolFilter = 'all';
 let incomingMessages = [];
 let conditionsList = [];
 const MAX_CONDITIONS = 5;
 const MAX_RULES_PER_OUTPUT = 5;
+
+// ===== COLLAPSIBLE HELP TEXT =====
+function toggleHelp() {
+    const content = document.getElementById('helpContent');
+    const toggle = document.querySelector('.help-toggle');
+    
+    if (content.classList.contains('open')) {
+        content.classList.remove('open');
+        toggle.classList.add('collapsed');
+    } else {
+        content.classList.add('open');
+        toggle.classList.remove('collapsed');
+    }
+}
 
 // ===== UPDATE ACTION UI =====
 function updateActionUI() {
@@ -505,12 +758,11 @@ function updateActionUI() {
     // All parameter groups
     const delayGroup = document.getElementById('delayGroup');
     const rampGroup = document.getElementById('rampGroup');
-    const clampGroup = document.getElementById('clampGroup');
     const calculateGroup = document.getElementById('calculateGroup');
     const scaleGroup = document.getElementById('scaleGroup');
     
     // Reset all
-    const allGroups = [delayGroup, rampGroup, clampGroup, calculateGroup, scaleGroup];
+    const allGroups = [delayGroup, rampGroup, calculateGroup, scaleGroup];
     allGroups.forEach(g => { if(g) g.style.display = 'none'; });
     
     // Show/hide based on action
@@ -555,15 +807,6 @@ function updateActionUI() {
             helpText.innerHTML = 'Amount to subtract from the current output value.';
             input.placeholder = 'e.g., 0.3';
             valueGroup.style.display = 'block';
-            break;
-            
-        case 'clamp':
-            label.innerHTML = 'Input Value';
-            unit.innerHTML = '- Value to clamp';
-            helpText.innerHTML = 'The value that will be clamped between min and max.';
-            input.placeholder = 'e.g., 50';
-            valueGroup.style.display = 'block';
-            clampGroup.style.display = 'block';
             break;
             
         case 'calculate':
@@ -667,14 +910,16 @@ function renderRules(outputs) {
                     case 'decrement':
                         extraInfo = ` (step ${rule.action_value})`;
                         break;
-                    case 'clamp':
-                        extraInfo = ` (clamp ${rule.action_value} between ${rule.min_value||'?'} and ${rule.max_value||'?'})`;
-                        break;
                     case 'calculate':
                         extraInfo = `: ${rule.formula}`;
                         break;
                     case 'scale':
-                        extraInfo = ` (${rule.scale_input_min||'?'}→${rule.scale_input_max||'?'}) → (${rule.scale_output_min||'?'}→${rule.scale_output_max||'?'})`;
+                        // ✅ FIX: Handle 0 values properly with !== null check
+                        const scaleMin = rule.scale_input_min !== null && rule.scale_input_min !== undefined ? rule.scale_input_min : '?';
+                        const scaleMax = rule.scale_input_max !== null && rule.scale_input_max !== undefined ? rule.scale_input_max : '?';
+                        const outMin = rule.scale_output_min !== null && rule.scale_output_min !== undefined ? rule.scale_output_min : '?';
+                        const outMax = rule.scale_output_max !== null && rule.scale_output_max !== undefined ? rule.scale_output_max : '?';
+                        extraInfo = ` (${scaleMin}→${scaleMax}) → (${outMin}→${outMax})`;
                         break;
                 }
                 
@@ -682,12 +927,19 @@ function renderRules(outputs) {
                 let sourceProtocolDisplay = rule.source_protocol.toUpperCase();
                 if (sourceProtocolDisplay === 'REST-API') sourceProtocolDisplay = 'REST-API';
                 
+                // Show clamp limits if set
+                let clampInfo = '';
+                if (rule.min_value !== null && rule.max_value !== null) {
+                    clampInfo = ` <span class="badge badge-info" style="font-size:10px;">Clamped: ${rule.min_value} - ${rule.max_value} ${hardwareUnit}</span>`;
+                }
+                
                 rulesHtml += `<div class="rule-card ${rule.is_enabled ? 'enabled' : 'disabled'}">
                     <div class="rule-header">
                         <div class="rule-name">
                             <strong><i class="fas fa-gavel"></i> Rule #${rule.rule_id}</strong> 
                             ${enabledBadge}
                             <span class="protocol-badge"><i class="fas fa-exchange-alt"></i> ${escapeHtml(sourceProtocolDisplay)}</span>
+                            ${clampInfo}
                         </div>
                         <div class="rule-actions-buttons">
                             <button class="btn btn-secondary btn-sm" onclick="toggleRuleStatus(${rule.rule_id}, ${rule.is_enabled ? 0 : 1})">
@@ -743,13 +995,16 @@ function openAddRuleModal(outputId) {
     document.getElementById('rule_action_value').value = '';
     document.getElementById('rule_delay_seconds').value = '';
     document.getElementById('rule_ramp_duration').value = '';
-    document.getElementById('rule_min_value').value = '';
-    document.getElementById('rule_max_value').value = '';
     document.getElementById('rule_formula').value = '';
     document.getElementById('rule_scale_input_min').value = '';
     document.getElementById('rule_scale_input_max').value = '';
     document.getElementById('rule_scale_output_min').value = '';
     document.getElementById('rule_scale_output_max').value = '';
+    
+    // Set default clamp values based on hardware limits
+    document.getElementById('rule_min_value').value = hardwareMin;
+    document.getElementById('rule_max_value').value = hardwareMax;
+    
     conditionsList = [];
     renderConditionsEditor();
     document.getElementById('ruleModalTitle').innerHTML = 'Add New Rule';
@@ -774,13 +1029,13 @@ async function editRule(ruleId) {
         document.getElementById('rule_action_value').value = rule.action_value || 0;
         document.getElementById('rule_delay_seconds').value = rule.delay_seconds || 0;
         document.getElementById('rule_ramp_duration').value = rule.ramp_duration || 0;
-        document.getElementById('rule_min_value').value = rule.min_value || '';
-        document.getElementById('rule_max_value').value = rule.max_value || '';
         document.getElementById('rule_formula').value = rule.formula || '';
         document.getElementById('rule_scale_input_min').value = rule.scale_input_min || '';
         document.getElementById('rule_scale_input_max').value = rule.scale_input_max || '';
         document.getElementById('rule_scale_output_min').value = rule.scale_output_min || '';
         document.getElementById('rule_scale_output_max').value = rule.scale_output_max || '';
+        document.getElementById('rule_min_value').value = rule.min_value || hardwareMin;
+        document.getElementById('rule_max_value').value = rule.max_value || hardwareMax;
         conditionsList = rule.conditions || [];
         renderConditionsEditor();
         updateActionUI();
@@ -794,16 +1049,42 @@ async function editRule(ruleId) {
 async function saveRule() {
     const ruleId = document.getElementById('edit_rule_id').value;
     const action = document.getElementById('rule_action').value;
-    let actionValue = parseFloat(document.getElementById('rule_action_value').value) || 0;
-    let delaySeconds = parseFloat(document.getElementById('rule_delay_seconds').value) || 0;
-    let rampDuration = parseFloat(document.getElementById('rule_ramp_duration').value) || 0;
-    let minValue = parseFloat(document.getElementById('rule_min_value').value) || null;
-    let maxValue = parseFloat(document.getElementById('rule_max_value').value) || null;
+    
+    // Helper function - properly handles 0 values
+    function safeParseFloat(value) {
+        if (value === '' || value === null || value === undefined) return null;
+        const parsed = parseFloat(value);
+        return isNaN(parsed) ? null : parsed;
+    }
+    
+    let actionValue = safeParseFloat(document.getElementById('rule_action_value').value);
+    if (actionValue === null) actionValue = 0;
+    
+    let delaySeconds = safeParseFloat(document.getElementById('rule_delay_seconds').value);
+    if (delaySeconds === null) delaySeconds = 0;
+    
+    let rampDuration = safeParseFloat(document.getElementById('rule_ramp_duration').value);
+    if (rampDuration === null) rampDuration = 0;
+    
     let formula = document.getElementById('rule_formula').value.trim();
-    let scaleInputMin = parseFloat(document.getElementById('rule_scale_input_min').value) || null;
-    let scaleInputMax = parseFloat(document.getElementById('rule_scale_input_max').value) || null;
-    let scaleOutputMin = parseFloat(document.getElementById('rule_scale_output_min').value) || null;
-    let scaleOutputMax = parseFloat(document.getElementById('rule_scale_output_max').value) || null;
+    
+    // Scale values - properly handle 0
+    let scaleInputMin = safeParseFloat(document.getElementById('rule_scale_input_min').value);
+    let scaleInputMax = safeParseFloat(document.getElementById('rule_scale_input_max').value);
+    let scaleOutputMin = safeParseFloat(document.getElementById('rule_scale_output_min').value);
+    let scaleOutputMax = safeParseFloat(document.getElementById('rule_scale_output_max').value);
+    
+    let minValue = safeParseFloat(document.getElementById('rule_min_value').value);
+    let maxValue = safeParseFloat(document.getElementById('rule_max_value').value);
+    
+    // DEBUG: Log all values
+    console.log('=== SAVE RULE DEBUG ===');
+    console.log('action:', action);
+    console.log('scaleInputMin:', scaleInputMin, 'type:', typeof scaleInputMin);
+    console.log('scaleInputMax:', scaleInputMax, 'type:', typeof scaleInputMax);
+    console.log('scaleOutputMin:', scaleOutputMin, 'type:', typeof scaleOutputMin);
+    console.log('scaleOutputMax:', scaleOutputMax, 'type:', typeof scaleOutputMax);
+    console.log('formula:', formula);
     
     // Validation
     if (action === 'ramp' && rampDuration <= 0) {
@@ -814,16 +1095,29 @@ async function saveRule() {
         showErrorMessage('Step value must be non-zero.');
         return;
     }
-    if (action === 'clamp' && (minValue === null || maxValue === null || minValue >= maxValue)) {
-        showErrorMessage('For clamp, min must be less than max.');
-        return;
-    }
     if (action === 'calculate' && !formula) {
         showErrorMessage('Please enter a formula for the calculate action.');
         return;
     }
-    if (action === 'scale' && (scaleInputMin === null || scaleInputMax === null || scaleOutputMin === null || scaleOutputMax === null)) {
-        showErrorMessage('For scale, all range values are required.');
+    if (action === 'scale') {
+        // Check if any scale value is null (including 0 which is valid)
+        if (scaleInputMin === null || scaleInputMax === null || scaleOutputMin === null || scaleOutputMax === null) {
+            showErrorMessage('For scale, all range values are required (including 0).');
+            return;
+        }
+        if (scaleInputMin >= scaleInputMax) {
+            showErrorMessage('Input min must be less than input max.');
+            return;
+        }
+        if (scaleOutputMin >= scaleOutputMax) {
+            showErrorMessage('Output min must be less than output max.');
+            return;
+        }
+        // ✅ FIX: Clear formula when using scale
+        formula = null;
+    }
+    if (minValue !== null && maxValue !== null && minValue >= maxValue) {
+        showErrorMessage('Min value must be less than max value.');
         return;
     }
     
@@ -833,22 +1127,27 @@ async function saveRule() {
         logic_operator: document.getElementById('rule_logic_operator').value,
         action: action,
         action_value: actionValue,
-        delay_seconds: delaySeconds,
-        ramp_duration: rampDuration,
+        delay_seconds: delaySeconds || 0,
+        ramp_duration: rampDuration || 0,
         step_value: 0,
         priority: 1,
         is_enabled: parseInt(document.getElementById('rule_is_enabled').value),
         cooldown_seconds: 0,
         min_value: minValue,
         max_value: maxValue,
-        formula: formula,
+        formula: formula || null,  // Will be null for scale action
         scheduled_values: null,
         scale_input_min: scaleInputMin,
         scale_input_max: scaleInputMax,
         scale_output_min: scaleOutputMin,
         scale_output_max: scaleOutputMax
     };
+    
     if (ruleId != 0) data.rule_id = parseInt(ruleId);
+    
+    // DEBUG: Log final data
+    console.log('=== FINAL DATA ===');
+    console.log(JSON.stringify(data, null, 2));
     
     try {
         const action_type = (ruleId == 0) ? 'create_rule' : 'update_rule';
@@ -857,8 +1156,15 @@ async function saveRule() {
             headers: { 'Content-Type': 'application/json' }, 
             body: JSON.stringify(data) 
         });
+        
         const result = await response.json();
-        if (!result.success) { showErrorMessage(result.error || 'Failed to save rule'); return; }
+        console.log('=== SERVER RESPONSE ===');
+        console.log(JSON.stringify(result, null, 2));  // ✅ Show full response
+        
+        if (!result.success) { 
+            showErrorMessage(result.error || 'Failed to save rule'); 
+            return; 
+        }
         
         if (ruleId != 0) {
             const conditionsResponse = await fetch(`rule-crud-api.php?action=get_rule&rule_id=${ruleId}`);
@@ -897,7 +1203,7 @@ async function saveRule() {
         showSuccessMessage('Rule saved successfully');
         loadRules();
     } catch(err) { 
-        console.error(err);
+        console.error('ERROR:', err);
         showErrorMessage('Error saving rule: ' + err.message); 
     }
 }
@@ -1127,7 +1433,10 @@ function filterMessages() {
 function renderMessages(messages) {
     const container = document.getElementById('incomingMessagesContainer');
     if (!container) return;
-    if (messages.length === 0) { container.innerHTML = '<div class="text-center text-muted py-4"><i class="fas fa-inbox"></i> No messages received yet</div>'; return; }
+    if (messages.length === 0) { 
+        container.innerHTML = '<div class="text-center text-muted py-4"><i class="fas fa-inbox"></i> No messages received yet</div>'; 
+        return; 
+    }
     let html = '';
     messages.forEach(msg => {
         let protocolDisplay = msg.protocol.toUpperCase();
@@ -1140,10 +1449,98 @@ function renderMessages(messages) {
         else { protocolIcon = 'fa-exchange-alt'; }
         let formattedPayload = '';
         try { formattedPayload = syntaxHighlightJson(JSON.stringify(msg.payload, null, 2)); } catch(e) { formattedPayload = '{}'; }
-        html += `<div class="message-item"><div class="message-header"><div><span class="message-protocol ${protocolClass}"><i class="fas ${protocolIcon}"></i> ${escapeHtml(protocolDisplay)}</span></div><div class="message-time">${escapeHtml(msg.received_at)}</div></div><div class="message-payload"><pre>${formattedPayload}</pre></div></div>`;
+        
+        let processedBadge = msg.processed 
+            ? '<span class="processed-badge yes">✓ Processed</span>' 
+            : '<span class="processed-badge no">⏳ Pending</span>';
+        
+        html += `<div class="message-item" id="msg-${msg.id}">
+            <div class="message-header">
+                <div>
+                    <span class="message-protocol ${protocolClass}"><i class="fas ${protocolIcon}"></i> ${escapeHtml(protocolDisplay)}</span>
+                    <span class="message-id-badge">ID: ${msg.id}</span>
+                    ${processedBadge}
+                </div>
+                <div>
+                    <span class="message-time"><i class="far fa-clock"></i> ${escapeHtml(msg.received_at)}</span>
+                    <button class="btn btn-danger btn-xs ml-2 delete-btn" onclick="deleteMessage(${msg.id})" title="Delete this message">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="message-payload"><pre>${formattedPayload}</pre></div>
+        </div>`;
     });
     container.innerHTML = html;
 }
+
+// ===== DELETE MESSAGE FUNCTIONS =====
+
+// Delete single message
+async function deleteMessage(messageId) {
+    if (!confirm('Delete this message?')) return;
+    try {
+        const response = await fetch('cle-incoming-message-api.php?action=delete_message', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ message_id: messageId })
+        });
+        const result = await response.json();
+        if (result.success) {
+            showSuccessMessage('Message deleted');
+            loadIncomingMessages();
+        } else {
+            showErrorMessage('Failed to delete message: ' + (result.error || 'Unknown error'));
+        }
+    } catch(err) {
+        showErrorMessage('Error deleting message');
+        console.error(err);
+    }
+}
+
+// Clear all messages
+async function clearAllMessages() {
+    if (!confirm('Delete ALL incoming messages? This cannot be undone.')) return;
+    try {
+        const response = await fetch('cle-incoming-message-api.php?action=clear_all', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ confirm: true })
+        });
+        const result = await response.json();
+        if (result.success) {
+            showSuccessMessage('All messages cleared');
+            loadIncomingMessages();
+        } else {
+            showErrorMessage('Failed to clear messages: ' + (result.error || 'Unknown error'));
+        }
+    } catch(err) {
+        showErrorMessage('Error clearing messages');
+        console.error(err);
+    }
+}
+
+// Delete processed messages
+async function deleteProcessedMessages() {
+    if (!confirm('Delete all processed messages? (Unprocessed messages will be kept)')) return;
+    try {
+        const response = await fetch('cle-incoming-message-api.php?action=delete_processed', {
+            method: 'POST'
+        });
+        const result = await response.json();
+        if (result.success) {
+            showSuccessMessage(result.message || 'Processed messages deleted');
+            loadIncomingMessages();
+        } else {
+            showErrorMessage('Failed to delete processed messages: ' + (result.error || 'Unknown error'));
+        }
+    } catch(err) {
+        showErrorMessage('Error deleting processed messages');
+        console.error(err);
+    }
+}
+
+// ===== UTILITY FUNCTIONS =====
 
 function syntaxHighlightJson(json) {
     json = json.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -1155,9 +1552,24 @@ function syntaxHighlightJson(json) {
     });
 }
 
-function escapeHtml(s) { if (!s) return ''; return String(s).replace(/[&<>]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[m])); }
-function showSuccessMessage(msg) { const d = document.getElementById('success_message'); d.querySelector('p').innerHTML = '✅ ' + msg; d.style.display = 'block'; setTimeout(() => d.style.display = 'none', 3000); }
-function showErrorMessage(msg) { const d = document.getElementById('error_message'); d.querySelector('p').innerHTML = '❌ ' + msg; d.style.display = 'block'; setTimeout(() => d.style.display = 'none', 3000); }
+function escapeHtml(s) { 
+    if (!s) return ''; 
+    return String(s).replace(/[&<>]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[m])); 
+}
+
+function showSuccessMessage(msg) { 
+    const d = document.getElementById('success_message'); 
+    d.querySelector('p').innerHTML = '✅ ' + msg; 
+    d.style.display = 'block'; 
+    setTimeout(() => d.style.display = 'none', 3000); 
+}
+
+function showErrorMessage(msg) { 
+    const d = document.getElementById('error_message'); 
+    d.querySelector('p').innerHTML = '❌ ' + msg; 
+    d.style.display = 'block'; 
+    setTimeout(() => d.style.display = 'none', 3000); 
+}
 
 $(document).ready(function() {
     document.getElementById('rule_action').addEventListener('change', updateActionUI);

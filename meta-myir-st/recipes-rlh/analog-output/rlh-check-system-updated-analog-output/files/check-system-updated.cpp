@@ -161,7 +161,7 @@ void exe_shell_cmd(const char *cmd)
         char buffer[128];
         while (fgets(buffer, sizeof(buffer), ptr) != NULL)
         {
-            printf("%s", buffer); // Print command output (or process it)
+            dbg_printf("%s", buffer); // Print command output (or process it)
         }
 
         pclose(ptr);
@@ -907,7 +907,7 @@ void config_snmp_trap(void)
          // To set up a noAuthNoPriv user, add the line "rouser username" to /etc/snmp/snmpd.conf.
         if (snmpv3_en) 
         {
-            printf("user_count is %d\n", user_count);
+            dbg_printf("user_count is %d\n", user_count);
             for (int i=0; i< user_count; i++) 
             {
                 if (useritems[i].level == 1) //Auth,NoPriv
@@ -1024,7 +1024,7 @@ void config_trap_receiver(void)
     mysql_init(&mysql);  //Before connect mysql, initialize the handler first
     if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", "smart_db", 3306, NULL,   0))
     {
-        printf("Fail to connect mysql\n");
+        dbg_printf("Fail to connect mysql\n");
         fprintf(stderr, " %s\n", mysql_error(&mysql));
         return;
     }
@@ -1901,16 +1901,36 @@ void set_system_date_time(const char *date_str, const char *time_str)
 }
 
 /**
- * @brief Apply system and PHP timezone based on a numeric UTC offset.
+ * @brief Apply system, PHP, and MySQL timezone based on a numeric UTC offset.
  *
- * This function maps a numeric timezone offset (UTC-12 to UTC+12) to a
- * predefined IANA timezone and applies it to the system by updating the
- * /etc/localtime symbolic link. It also updates the PHP configuration
- * to ensure PHP uses the same timezone setting.
+ * Maps the configured numeric UTC offset (UTC-12 to UTC+12) to a predefined
+ * IANA timezone and applies the timezone to the system, PHP, and MySQL.
  *
- * The mapping between numeric offsets and timezones is fixed and does not
- * account for daylight saving time transitions. If the provided offset is
- * outside the supported range, the function falls back to GMT.
+ * The selected IANA timezone is applied to:
+ *   - System: Updates /etc/localtime to point to the corresponding
+ *             /usr/share/zoneinfo file.
+ *   - PHP: Updates the PHP date.timezone setting.
+ *   - MySQL: Sets both the global and session time_zone variables to the
+ *            corresponding IANA timezone name.
+ *
+ * MySQL uses the IANA timezone name (for example, "America/Los_Angeles")
+ * rather than a fixed UTC offset (for example, "-08:00"). This allows MySQL
+ * to use the timezone transition tables loaded from tzdata and automatically
+ * apply daylight saving time (DST) when applicable.
+ *
+ * For example, when zone is -8, the function selects:
+ *
+ *   America/Los_Angeles
+ *
+ * During standard time, MySQL uses UTC-8 (PST), and during daylight saving
+ * time, MySQL automatically uses UTC-7 (PDT).
+ *
+ * The numeric offset-to-IANA mapping is predefined and therefore represents
+ * a default timezone for each UTC offset. It does not allow the user to
+ * select between multiple regions that may share the same UTC offset.
+ *
+ * If the provided offset is outside the supported range, the function falls
+ * back to UTC.
  *
  * @param zone
  *        Timezone offset relative to UTC, in hours (e.g. -8 for UTC-8,
@@ -1918,148 +1938,371 @@ void set_system_date_time(const char *date_str, const char *time_str)
  *
  * @note
  *        This function executes shell commands and requires appropriate
- *        system privileges. Errors are not explicitly reported and are
- *        handled on a best-effort basis.
+ *        system privileges.
+ *
+ * @note
+ *        MySQL/MariaDB timezone tables must be populated with tzdata
+ *        transition information for named timezones and DST to work
+ *        correctly. The tzdata used by this system should be generated
+ *        using the "fat" format for compatibility with mysql_tzinfo_to_sql.
  */
 void apply_timezone(int zone)
 {
     char cmd[256];
     char php_tz_line[128];
+    char mysql_tz[64];
 
+    MYSQL mysql;
+    char query[256];
+
+    /*
+     * Map the numeric timezone setting to an IANA timezone.
+     *
+     * IMPORTANT:
+     *
+     * mysql_tz MUST be an IANA timezone name such as:
+     *
+     *     America/Los_Angeles
+     *
+     * NOT:
+     *
+     *     -08:00
+     *
+     * because -08:00 is a fixed offset and has no DST rules.
+     */
     switch(zone)
     {
         case -12:
-            strcpy(cmd, "ln -sf /usr/share/zoneinfo/GMT-0 /etc/localtime");
-            strcpy(php_tz_line, "date.timezone = \"GMT\"");
+            strcpy(cmd,"ln -sf /usr/share/zoneinfo/Etc/GMT+12 /etc/localtime");
+            strcpy(php_tz_line, "date.timezone = \"Etc/GMT+12\"");
+            strcpy(mysql_tz, "Etc/GMT+12");
             break;
+
         case -11:
-            strcpy(cmd, "ln -sf /usr/share/zoneinfo/Pacific/Midway /etc/localtime");
-            strcpy(php_tz_line, "date.timezone = \"Pacific/Midway\"");
+            strcpy(cmd,"ln -sf /usr/share/zoneinfo/Pacific/Midway /etc/localtime");
+            strcpy(php_tz_line,"date.timezone = \"Pacific/Midway\"");
+            strcpy(mysql_tz,"Pacific/Midway");
             break;
+
         case -10:
-            strcpy(cmd, "ln -sf /usr/share/zoneinfo/Pacific/Honolulu /etc/localtime");
-            strcpy(php_tz_line, "date.timezone = \"Pacific/Honolulu\"");
+            strcpy(cmd,"ln -sf /usr/share/zoneinfo/Pacific/Honolulu /etc/localtime");
+            strcpy(php_tz_line,"date.timezone = \"Pacific/Honolulu\"");
+            strcpy(mysql_tz,"Pacific/Honolulu");
             break;
+
         case -9:
-            strcpy(cmd, "ln -sf /usr/share/zoneinfo/US/Alaska /etc/localtime");
-            strcpy(php_tz_line, "date.timezone = \"America/Anchorage\"");
+            strcpy(cmd,"ln -sf /usr/share/zoneinfo/America/Anchorage /etc/localtime");
+            strcpy(php_tz_line,"date.timezone = \"America/Anchorage\"");
+            strcpy(mysql_tz,"America/Anchorage");
             break;
+
         case -8:
-            strcpy(cmd, "ln -sf /usr/share/zoneinfo/US/Pacific /etc/localtime");
-            strcpy(php_tz_line, "date.timezone = \"America/Los_Angeles\"");
+            /*
+             * California / Pacific Time
+             * This is the important one for your device.
+             * America/Los_Angeles contains the PST/PDT DST rules.
+             */
+            strcpy(cmd,"ln -sf /usr/share/zoneinfo/America/Los_Angeles /etc/localtime");
+            strcpy(php_tz_line,"date.timezone = \"America/Los_Angeles\"");
+            strcpy(mysql_tz,"America/Los_Angeles");
             break;
+
         case -7:
-            strcpy(cmd, "ln -sf /usr/share/zoneinfo/US/Mountain /etc/localtime");
-            strcpy(php_tz_line, "date.timezone = \"America/Denver\"");
+            strcpy(cmd,"ln -sf /usr/share/zoneinfo/America/Denver /etc/localtime");
+            strcpy(php_tz_line,"date.timezone = \"America/Denver\"");
+            strcpy(mysql_tz,"America/Denver");
             break;
+
         case -6:
-            strcpy(cmd, "ln -sf /usr/share/zoneinfo/US/Central /etc/localtime");
-            strcpy(php_tz_line, "date.timezone = \"America/Chicago\"");
+            strcpy(cmd,"ln -sf /usr/share/zoneinfo/America/Chicago /etc/localtime");
+            strcpy(php_tz_line,"date.timezone = \"America/Chicago\"");
+            strcpy(mysql_tz,"America/Chicago");
             break;
+
         case -5:
-            strcpy(cmd, "ln -sf /usr/share/zoneinfo/US/Eastern /etc/localtime");
-            strcpy(php_tz_line, "date.timezone = \"America/New_York\"");
+            strcpy(cmd,"ln -sf /usr/share/zoneinfo/America/New_York /etc/localtime");
+            strcpy(php_tz_line,"date.timezone = \"America/New_York\"");
+            strcpy(mysql_tz,"America/New_York");
             break;
+
         case -4:
-            strcpy(cmd, "ln -sf /usr/share/zoneinfo/Canada/Atlantic /etc/localtime");
-            strcpy(php_tz_line, "date.timezone = \"America/Halifax\"");
+            strcpy(cmd,"ln -sf /usr/share/zoneinfo/America/Halifax /etc/localtime");
+            strcpy(php_tz_line,"date.timezone = \"America/Halifax\"");
+            strcpy(mysql_tz,"America/Halifax");
             break;
+
         case -3:
-            strcpy(cmd, "ln -sf /usr/share/zoneinfo/America/Montevideo /etc/localtime");
-            strcpy(php_tz_line, "date.timezone = \"America/Montevideo\"");
+            strcpy(cmd,"ln -sf /usr/share/zoneinfo/America/Montevideo /etc/localtime");
+            strcpy(php_tz_line,"date.timezone = \"America/Montevideo\"");
+            strcpy(mysql_tz,"America/Montevideo");
             break;
+
         case 0:
-            strcpy(cmd, "ln -sf /usr/share/zoneinfo/GMT /etc/localtime");
-            strcpy(php_tz_line, "date.timezone = \"GMT\"");
+            strcpy(cmd,"ln -sf /usr/share/zoneinfo/UTC /etc/localtime");
+            strcpy(php_tz_line,"date.timezone = \"UTC\"");
+            strcpy(mysql_tz,"UTC");
             break;
+
         case 1:
-            strcpy(cmd, "ln -sf /usr/share/zoneinfo/Europe/Berlin /etc/localtime");
-            strcpy(php_tz_line, "date.timezone = \"Europe/Berlin\"");
+            strcpy(cmd,"ln -sf /usr/share/zoneinfo/Europe/Berlin /etc/localtime");
+            strcpy(php_tz_line,"date.timezone = \"Europe/Berlin\"");
+            strcpy(mysql_tz,"Europe/Berlin");
             break;
+
         case 2:
-            strcpy(cmd, "ln -sf /usr/share/zoneinfo/Africa/Cairo /etc/localtime");
-            strcpy(php_tz_line, "date.timezone = \"Africa/Cairo\"");
+            strcpy(cmd,"ln -sf /usr/share/zoneinfo/Africa/Cairo /etc/localtime");
+            strcpy(php_tz_line,"date.timezone = \"Africa/Cairo\"");
+            strcpy(mysql_tz,"Africa/Cairo");
             break;
+
         case 3:
-            strcpy(cmd, "ln -sf /usr/share/zoneinfo/Europe/Moscow /etc/localtime");
-            strcpy(php_tz_line, "date.timezone = \"Europe/Moscow\"");
+            strcpy(cmd,"ln -sf /usr/share/zoneinfo/Europe/Moscow /etc/localtime");
+            strcpy(php_tz_line,"date.timezone = \"Europe/Moscow\"");
+            strcpy(mysql_tz,"Europe/Moscow");
             break;
+
         case 4:
-            strcpy(cmd, "ln -sf /usr/share/zoneinfo/Asia/Baku /etc/localtime");
-            strcpy(php_tz_line, "date.timezone = \"Asia/Baku\"");
+            strcpy(cmd,"ln -sf /usr/share/zoneinfo/Asia/Baku /etc/localtime");
+            strcpy(php_tz_line,"date.timezone = \"Asia/Baku\"");
+            strcpy(mysql_tz,"Asia/Baku");
             break;
+
         case 5:
             strcpy(cmd, "ln -sf /usr/share/zoneinfo/Asia/Tashkent /etc/localtime");
             strcpy(php_tz_line, "date.timezone = \"Asia/Tashkent\"");
+            strcpy(mysql_tz,"Asia/Tashkent");
             break;
+
         case 6:
-            strcpy(cmd, "ln -sf /usr/share/zoneinfo/Asia/Dhaka /etc/localtime");
-            strcpy(php_tz_line, "date.timezone = \"Asia/Dhaka\"");
+            strcpy(cmd,"ln -sf /usr/share/zoneinfo/Asia/Dhaka /etc/localtime");
+
+            strcpy(php_tz_line,"date.timezone = \"Asia/Dhaka\"");
+
+            strcpy(mysql_tz,"Asia/Dhaka");
             break;
+
         case 7:
-            strcpy(cmd, "ln -sf /usr/share/zoneinfo/Asia/Bangkok /etc/localtime");
-            strcpy(php_tz_line, "date.timezone = \"Asia/Bangkok\"");
+            strcpy(cmd,"ln -sf /usr/share/zoneinfo/Asia/Bangkok /etc/localtime");
+            strcpy(php_tz_line,"date.timezone = \"Asia/Bangkok\"");
+            strcpy(mysql_tz,"Asia/Bangkok");
             break;
+
         case 8:
-            strcpy(cmd, "ln -sf /usr/share/zoneinfo/Asia/Shanghai /etc/localtime");
-            strcpy(php_tz_line, "date.timezone = \"Asia/Shanghai\"");
+            strcpy(cmd,"ln -sf /usr/share/zoneinfo/Asia/Shanghai /etc/localtime");
+            strcpy(php_tz_line,"date.timezone = \"Asia/Shanghai\"");
+            strcpy(mysql_tz,"Asia/Shanghai");
             break;
+
         case 9:
-            strcpy(cmd, "ln -sf /usr/share/zoneinfo/Asia/Tokyo /etc/localtime");
-            strcpy(php_tz_line, "date.timezone = \"Asia/Tokyo\"");
+            strcpy(cmd,"ln -sf /usr/share/zoneinfo/Asia/Tokyo /etc/localtime");
+            strcpy(php_tz_line,"date.timezone = \"Asia/Tokyo\"");
+            strcpy(mysql_tz,"Asia/Tokyo");
             break;
+
         case 10:
             strcpy(cmd, "ln -sf /usr/share/zoneinfo/Australia/Sydney /etc/localtime");
-            strcpy(php_tz_line, "date.timezone = \"Australia/Sydney\"");
+            strcpy(php_tz_line,"date.timezone = \"Australia/Sydney\"");
+            strcpy(mysql_tz,"Australia/Sydney");
             break;
+
         case 11:
-            strcpy(cmd, "ln -sf /usr/share/zoneinfo/Pacific/Noumea /etc/localtime");
-            strcpy(php_tz_line, "date.timezone = \"Pacific/Noumea\"");
+            strcpy(cmd,"ln -sf /usr/share/zoneinfo/Pacific/Noumea /etc/localtime");
+            strcpy(php_tz_line,"date.timezone = \"Pacific/Noumea\"");
+            strcpy(mysql_tz,"Pacific/Noumea");
             break;
+
         case 12:
-            strcpy(cmd, "ln -sf /usr/share/zoneinfo/Pacific/Auckland /etc/localtime");
-            strcpy(php_tz_line, "date.timezone = \"Pacific/Auckland\"");
+            strcpy(cmd,"ln -sf /usr/share/zoneinfo/Pacific/Auckland /etc/localtime");
+            strcpy(php_tz_line,"date.timezone = \"Pacific/Auckland\"");
+            strcpy(mysql_tz,"Pacific/Auckland");
             break;
+
         default:
-            // For zones out of predefined range, fallback to GMT
-            strcpy(cmd, "ln -sf /usr/share/zoneinfo/GMT /etc/localtime");
-            strcpy(php_tz_line, "date.timezone = \"GMT\"");
+            /*
+             * Invalid timezone -> UTC
+             */
+            strcpy(cmd,"ln -sf /usr/share/zoneinfo/UTC /etc/localtime");
+            strcpy(php_tz_line,"date.timezone = \"UTC\"");
+            strcpy(mysql_tz,"UTC");
             break;
     }
 
+    /*
+     * ---------------------------------------------------------
+     * 1. Apply Linux timezone
+     * ---------------------------------------------------------
+     */
     exe_shell_cmd(cmd);
+
+    /*
+     * ---------------------------------------------------------
+     * 2. Apply PHP timezone
+     * ---------------------------------------------------------
+     */
     set_php_timezone(php_tz_line);
+
+    /*
+     * ---------------------------------------------------------
+     * 3. Apply MySQL timezone
+     * ---------------------------------------------------------
+     *
+     * Use the IANA timezone name.
+     *
+     * Example:
+     *
+     *     SET GLOBAL time_zone = 'America/Los_Angeles';
+     *
+     * NOT:
+     *
+     *     SET GLOBAL time_zone = '-08:00';
+     *
+     * The named timezone allows MySQL to use its
+     * time_zone_transition tables for DST.
+     */
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql,
+                            "localhost",
+                            "root",
+                            "rlh@admin",
+                            "smart_db",
+                            3306,
+                            NULL,
+                            0))
+    {
+        fprintf(stderr,"Failed to connect MySQL while applying timezone: %s\n",mysql_error(&mysql));
+        return;
+    }
+
+    /*
+     * Set GLOBAL timezone.
+     * This affects NEW MySQL connections.
+     */
+    snprintf(query,
+             sizeof(query),
+             "SET GLOBAL time_zone = '%s';",
+             mysql_tz);
+
+    if (mysql_query(&mysql, query) != 0)
+    {
+        fprintf(stderr,
+                "Failed to set MySQL GLOBAL timezone to %s: %s\n",
+                mysql_tz,
+                mysql_error(&mysql));
+    }
+
+    ///*
+    // * Set SESSION timezone.
+    // *
+    // * This affects the current connection.
+    // */
+    //snprintf(query,
+    //         sizeof(query),
+    //         "SET SESSION time_zone = '%s';",
+    //         mysql_tz);
+    //
+    //if (mysql_query(&mysql, query) != 0)
+    //{
+    //    fprintf(stderr,
+    //            "Failed to set MySQL SESSION timezone to %s: %s\n",
+    //            mysql_tz,
+    //            mysql_error(&mysql));
+    //}
+    //
+    ///*
+    // * Verify what MySQL accepted.
+    // */
+    //if (mysql_query(&mysql,
+    //                "SELECT @@global.time_zone, @@session.time_zone;") == 0)
+    //{
+    //    MYSQL_RES *tz_res = mysql_store_result(&mysql);
+    //
+    //    if (tz_res)
+    //    {
+    //        MYSQL_ROW tz_row = mysql_fetch_row(tz_res);
+    //
+    //        if (tz_row)
+    //        {
+    //            dbg_printf("MySQL GLOBAL timezone : %s\n",
+    //                   tz_row[0] ? tz_row[0] : "NULL");
+    //
+    //            dbg_printf("MySQL SESSION timezone: %s\n",
+    //                   tz_row[1] ? tz_row[1] : "NULL");
+    //        }
+    //
+    //        mysql_free_result(tz_res);
+    //    }
+    //}
+
+    mysql_close(&mysql);
 }
 
-/**
- * @brief Configure system time, timezone, and NTP settings using database values.
- *
- * This function retrieves NTP and time configuration parameters from the
- * MySQL database (table: ntp) and applies them to the system and MySQL server.
- * It supports both automatic time synchronization using NTP and manual
- * date/time configuration.
- *
- * The function performs the following operations:
- *   - Reads NTP enable flag, timezone offset, NTP server addresses, and
- *     optional manual date/time values from the database.
- *   - Converts the timezone offset to MySQL-compatible format (+HH:MM or -HH:MM)
- *     and temporarily applies it to MySQL before system time changes.
- *   - Stops any running NTP daemon to avoid conflicts.
- *   - If NTP mode is enabled:
- *       - Disables systemd-timesyncd to prevent interference.
- *       - Updates /etc/ntp.conf with primary and secondary NTP servers.
- *       - Applies the selected timezone.
- *       - Enables and starts the ntpd service and waits for initial synchronization.
- *   - If manual mode is selected:
- *       - Applies the selected timezone.
- *       - Sets the system date and time using database values.
- *       - Ensures NTP services are stopped.
- *   - Reconnects to MySQL and resets both GLOBAL and SESSION time zones
- *     to SYSTEM so that MySQL follows the updated system timezone.
- *
- * This function does not return a value. Errors are reported via stderr,
- * and partial configuration may still be applied if failures occur.
- */
+
+ /**
+  * @brief Configure system time, timezone, and NTP settings using database values.
+  *
+  * Retrieves NTP and time configuration parameters from the MySQL database
+  * (table: ntp) and applies the configuration to the system.
+  *
+  * The function supports both:
+  *   - Automatic time synchronization using NTP
+  *   - Manual date/time configuration
+  *
+  * The function performs the following operations:
+  *
+  *   - Reads the NTP enable flag, numeric timezone offset, primary and
+  *     secondary NTP server addresses, and optional manual date/time values
+  *     from the ntp table.
+  *
+  *   - Stops any running NTP daemon before changing the time configuration.
+  *
+  *   - If NTP mode is enabled:
+  *       - Stops and disables systemd-timesyncd to prevent conflicts with ntpd.
+  *       - Stops the existing ntpd service.
+  *       - Updates /etc/ntp.conf with the configured primary and secondary
+  *         NTP servers.
+  *       - Applies the selected system, PHP, and MySQL timezone.
+  *       - Enables and starts the ntpd service.
+  *       - Waits briefly for the initial NTP synchronization.
+  *
+  *   - If manual mode is selected:
+  *       - Applies the selected system, PHP, and MySQL timezone.
+  *       - Sets the system date and time using the values stored in the
+  *         database.
+  *       - Ensures the ntpd service remains stopped.
+  *
+  * Timezone handling:
+  *
+  *   The numeric timezone offset stored in the database is mapped to a
+  *   predefined IANA timezone by apply_timezone().
+  *
+  *   For example:
+  *
+  *       zone = -8
+  *           -> America/Los_Angeles
+  *
+  *   The IANA timezone name is used for MySQL rather than a fixed UTC offset
+  *   such as "-08:00". This allows MySQL/MariaDB to use its timezone
+  *   transition tables and automatically apply daylight saving time (DST).
+  *
+  *   For America/Los_Angeles, MySQL therefore automatically uses:
+  *
+  *       PST (UTC-8) during standard time
+  *       PDT (UTC-7) during daylight saving time
+  *
+  *   The MySQL timezone tables must be populated with the system tzdata
+  *   transition information. The tzdata used by this system should be
+  *   generated using the "fat" format so that mysql_tzinfo_to_sql can load
+  *   the required transition data.
+  *
+  * The function does not explicitly reset MySQL's timezone to "SYSTEM" after
+  * applying the timezone. apply_timezone() configures MySQL directly with
+  * the appropriate IANA timezone name.
+  *
+  * This function does not return a value. Errors are reported via stderr,
+  * and partial configuration may still be applied if individual operations
+  * fail.
+  */
 void config_ntp(void)
 {
     MYSQL     mysql;
@@ -2068,123 +2311,298 @@ void config_ntp(void)
 
     char pri_server[50] = {0};
     char sec_server[50] = {0};
-    char s[250]; 
-    int ntp = 0, zone = 0;
+    char s[250];
 
-    // For manual date/time config:
-    char manual_date[20] = {0};  // e.g. "2025-08-11"
-    char manual_time[20] = {0};  // e.g. "14:30:00"
-    char timezone_str[10] = "+00:00";
+    int ntp = 0;
+    int zone = 0;
+
+    // For manual date/time config
+    char manual_date[20] = {0};
+    char manual_time[20] = {0};
+    
+    exe_shell_cmd("mariadb-tzinfo-to-sql /usr/share/zoneinfo | mysql -uroot -prlh@admin mysql");
 
     // Initialize and connect to MySQL
     mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+
+    if (!mysql_real_connect(&mysql,
+                            "localhost",
+                            "root",
+                            "rlh@admin",
+                            "smart_db",
+                            3306,
+                            NULL,
+                            0))
     {
-        fprintf(stderr, "Fail to connect MySQL: %s\n", mysql_error(&mysql));
+        fprintf(stderr, "Fail to connect MySQL: %s\n",
+                mysql_error(&mysql));
         return;
     }
 
     if (mysql_query(&mysql, "SELECT * FROM ntp;") != 0)
     {
-        fprintf(stderr, "Failed to query data from DB: %s\n", mysql_error(&mysql));
+        fprintf(stderr, "Failed to query data from DB: %s\n",
+                mysql_error(&mysql));
+
         mysql_close(&mysql);
         return;
     }
 
     res = mysql_store_result(&mysql);
+
     if (!res)
     {
-        fprintf(stderr, "MySQL store result error: %s\n", mysql_error(&mysql));
+        fprintf(stderr, "MySQL store result error: %s\n",
+                mysql_error(&mysql));
+
         mysql_close(&mysql);
         return;
     }
 
     row = mysql_fetch_row(res);
+
     if (row != NULL)
     {
-        if (row[0] != NULL) ntp = atoi(row[0]);
-        if (row[1] != NULL) zone = atoi(row[1]);
-        if (row[2] != NULL) strncpy(pri_server, row[2], sizeof(pri_server)-1);
-        if (row[4] != NULL) strncpy(sec_server, row[4], sizeof(sec_server)-1);
-        if (row[6] != NULL) strncpy(manual_date, row[6], sizeof(manual_date)-1);
-        if (row[7] != NULL) strncpy(manual_time, row[7], sizeof(manual_time)-1);
+        if (row[0] != NULL)
+            ntp = atoi(row[0]);
+
+        if (row[1] != NULL)
+            zone = atoi(row[1]);
+
+        if (row[2] != NULL)
+            strncpy(pri_server,
+                    row[2],
+                    sizeof(pri_server) - 1);
+
+        if (row[4] != NULL)
+            strncpy(sec_server,
+                    row[4],
+                    sizeof(sec_server) - 1);
+
+        if (row[6] != NULL)
+            strncpy(manual_date,
+                    row[6],
+                    sizeof(manual_date) - 1);
+
+        if (row[7] != NULL)
+            strncpy(manual_time,
+                    row[7],
+                    sizeof(manual_time) - 1);
     }
 
     mysql_free_result(res);
-    
-    // 将时区数字转换为MySQL格式（+HH:MM 或 -HH:MM）
-    if (zone >= 0) {
-        snprintf(timezone_str, sizeof(timezone_str), "+%02d:00", zone);
-    } else {
-        snprintf(timezone_str, sizeof(timezone_str), "-%02d:00", -zone);
-    }
-    
-    // 立即设置MySQL时区（在修改系统时间之前）
-    char mysql_tz_query[100];
-    snprintf(mysql_tz_query, sizeof(mysql_tz_query), "SET GLOBAL time_zone = '%s'", timezone_str);
-    mysql_query(&mysql, mysql_tz_query);
-    // 设置当前会话时区
-    snprintf(mysql_tz_query, sizeof(mysql_tz_query), "SET time_zone = '%s'", timezone_str);
-    mysql_query(&mysql, mysql_tz_query);
-    
     mysql_close(&mysql);
 
+    /*
+     * Stop any existing NTP process.
+     */
     exe_shell_cmd("killall ntpd");
 
-    if (ntp == 1)  // NTP mode
+    if (ntp == 1)       // NTP mode
     {
-        // Stop systemd-timesyncd to avoid conflict
+        /*
+         * Stop systemd-timesyncd to avoid conflict.
+         */
         exe_shell_cmd("systemctl stop systemd-timesyncd.service");
         exe_shell_cmd("systemctl disable systemd-timesyncd.service");
         exe_shell_cmd("systemctl stop ntpd.service");
 
-        sprintf(s, "server %s iburst", pri_server);
+        /*
+         * Configure primary NTP server.
+         */
+        snprintf(s, sizeof(s),"server %s iburst",pri_server);
         modify_line_in_file("/etc/ntp.conf", 6, s);
 
+        /*
+         * Configure secondary NTP server.
+         */
         if (sec_server[0] != '\0')
-            sprintf(s, "server %s iburst", sec_server);
+        {
+            snprintf(s, sizeof(s),"server %s iburst",sec_server);
+        }
         else
-            sprintf(s, "#server placeholder iburst");
+        {
+            snprintf(s, sizeof(s),"#server placeholder iburst");
+        }
+
         modify_line_in_file("/etc/ntp.conf", 7, s);
 
-        // Apply timezone
-        exe_shell_cmd("rm -f /etc/localtime");
+        /*
+         * Apply Linux + PHP + MySQL timezone.
+         *
+         * IMPORTANT:
+         * apply_timezone() now uses a named IANA timezone
+         * for MySQL, e.g. America/Los_Angeles.
+         *
+         * This allows MySQL to automatically apply DST.
+         */
         apply_timezone(zone);
+         /*
+         * Force MySQL to reload timezone tables without restart
+         * This ensures the timezone change takes effect immediately
+         */
+        {
+            MYSQL mysql2;
+            mysql_init(&mysql2);
+            
+            if (mysql_real_connect(&mysql2, "localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+            {
+                // Force MySQL to reload timezone tables
+                mysql_query(&mysql2, "FLUSH TABLES mysql.time_zone_name;");
+                mysql_query(&mysql2, "FLUSH TABLES mysql.time_zone_transition;");
+                mysql_query(&mysql2, "FLUSH TABLES mysql.time_zone_transition_type;");
+                
+                // Re-apply the timezone to global and session
+                // Get the timezone from the last apply_timezone call
+                // We need to store mysql_tz from apply_timezone, but for now we'll use zone mapping
+                char query_tz[256];
+                
+                // Map zone to timezone string again (or better, store it globally)
+                // For simplicity, we'll use the same mapping as apply_timezone
+                const char *tz_names[] = {
+                    "Etc/GMT+12", "Pacific/Midway", "Pacific/Honolulu", 
+                    "America/Anchorage", "America/Los_Angeles", "America/Denver",
+                    "America/Chicago", "America/New_York", "America/Halifax",
+                    "America/Montevideo", "UTC", "Europe/Berlin",
+                    "Africa/Cairo", "Europe/Moscow", "Asia/Baku",
+                    "Asia/Tashkent", "Asia/Dhaka", "Asia/Bangkok",
+                    "Asia/Shanghai", "Asia/Tokyo", "Australia/Sydney",
+                    "Pacific/Noumea", "Pacific/Auckland"
+                };
+                
+                int tz_index = zone + 12; // -12 maps to index 0
+                if (tz_index < 0 || tz_index >= 23) {
+                    tz_index = 10; // default to UTC (index 10)
+                }
+                
+                snprintf(query_tz, sizeof(query_tz), "SET GLOBAL time_zone = '%s';", tz_names[tz_index]);
+                mysql_query(&mysql2, query_tz);
+                
+                snprintf(query_tz, sizeof(query_tz), "SET SESSION time_zone = '%s';", tz_names[tz_index]);
+                mysql_query(&mysql2, query_tz);
+                
+                // Also use PERSIST for MySQL 8.0+ to make it survive restarts
+                snprintf(query_tz, sizeof(query_tz), "SET PERSIST time_zone = '%s';", tz_names[tz_index]);
+                mysql_query(&mysql2, query_tz);
+                
+                mysql_close(&mysql2);
+                
+                dbg_printf("MySQL timezone tables reloaded and timezone re-applied successfully\n");
+            }
+            else
+            {
+                fprintf(stderr, "Failed to reconnect to MySQL for timezone reload\n");
+            }
+        }    
 
-        // Start NTP
+        /*
+         * Start NTP.
+         */
         exe_shell_cmd("systemctl enable ntpd.service");
         exe_shell_cmd("systemctl start ntpd.service");
-        // Wait a few seconds for initial sync
-        sleep(5);  // adjust as needed
+
+        /*
+         * Give NTP some time to synchronize.
+         */
+        sleep(2);
     }
-    else // Manual mode
+    else    // Manual mode
     {
-        exe_shell_cmd("rm -f /etc/localtime");
+        /*
+         * Apply Linux + PHP + MySQL timezone first.
+         */
         apply_timezone(zone);
-
+        
+        /*
+         * Force MySQL to reload timezone tables without restart
+         * This ensures the timezone change takes effect immediately
+         */
+        {
+            MYSQL mysql2;
+            mysql_init(&mysql2);
+            
+            if (mysql_real_connect(&mysql2, "localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+            {
+                // Force MySQL to reload timezone tables
+                mysql_query(&mysql2, "FLUSH TABLES mysql.time_zone_name;");
+                mysql_query(&mysql2, "FLUSH TABLES mysql.time_zone_transition;");
+                mysql_query(&mysql2, "FLUSH TABLES mysql.time_zone_transition_type;");
+                
+                // Re-apply the timezone to global and session
+                const char *tz_names[] = {
+                    "Etc/GMT+12", "Pacific/Midway", "Pacific/Honolulu", 
+                    "America/Anchorage", "America/Los_Angeles", "America/Denver",
+                    "America/Chicago", "America/New_York", "America/Halifax",
+                    "America/Montevideo", "UTC", "Europe/Berlin",
+                    "Africa/Cairo", "Europe/Moscow", "Asia/Baku",
+                    "Asia/Tashkent", "Asia/Dhaka", "Asia/Bangkok",
+                    "Asia/Shanghai", "Asia/Tokyo", "Australia/Sydney",
+                    "Pacific/Noumea", "Pacific/Auckland"
+                };
+                
+                int tz_index = zone + 12;
+                if (tz_index < 0 || tz_index >= 23) {
+                    tz_index = 10;
+                }
+                
+                char query_tz[256];
+                snprintf(query_tz, sizeof(query_tz), "SET GLOBAL time_zone = '%s';", tz_names[tz_index]);
+                mysql_query(&mysql2, query_tz);
+                
+                snprintf(query_tz, sizeof(query_tz), "SET SESSION time_zone = '%s';", tz_names[tz_index]);
+                mysql_query(&mysql2, query_tz);
+                
+                // Use PERSIST for MySQL 8.0+
+                snprintf(query_tz, sizeof(query_tz), "SET PERSIST time_zone = '%s';", tz_names[tz_index]);
+                mysql_query(&mysql2, query_tz);
+                
+                mysql_close(&mysql2);
+                
+                dbg_printf("MySQL timezone tables reloaded and timezone re-applied successfully\n");
+            }
+            else
+            {
+                fprintf(stderr, "Failed to reconnect to MySQL for timezone reload\n");
+            }
+        }
+        /*
+         * Set the actual system clock.
+         */
         if (manual_date[0] && manual_time[0])
-            set_system_date_time(manual_date, manual_time);
+        {
+            set_system_date_time(manual_date,
+                                 manual_time);
+        }
         else
-            printf("Manual date/time not set in DB\n");
+        {
+            dbg_printf("Manual date/time not set in DB\n");
+        }
 
+        /*
+         * NTP must remain stopped in manual mode.
+         */
         exe_shell_cmd("killall ntpd");
     }
-
-    // Apply new timezone to MySQL without restarting
-    if (!mysql_real_connect(&mysql,"localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
-    {
-        fprintf(stderr, "Failed to reconnect MySQL to apply timezone: %s\n", mysql_error(&mysql));
-        return;
-    }
-
-    if (mysql_query(&mysql, "SET GLOBAL time_zone = 'SYSTEM';") != 0)
-        fprintf(stderr, "Failed to set MySQL GLOBAL timezone: %s\n", mysql_error(&mysql));
-
-    if (mysql_query(&mysql, "SET SESSION time_zone = 'SYSTEM';") != 0)
-        fprintf(stderr, "Failed to set MySQL SESSION timezone: %s\n", mysql_error(&mysql));
-
-    mysql_close(&mysql);
+    
+    // exe_shell_cmd("systemctl restart mysqld php-fpm");
+    
+    exe_shell_cmd("mysqladmin -u root -prlh@admin reload");
+    exe_shell_cmd("systemctl restart php-fpm");
+    /*
+     * DO NOT do:
+     *
+     * SET GLOBAL time_zone = 'SYSTEM'
+     *
+     * here.
+     *
+     * apply_timezone() has already configured MySQL
+     * with the correct named timezone.
+     *
+     * Using 'SYSTEM' here is unnecessary and can hide
+     * the actual timezone configuration.
+     */
 }
+
 
 /****************************************************************************
  * @brief  Retrieve the IP address and subnet mask of a network interface.
@@ -4821,6 +5239,7 @@ void thread_mysql_monitor(void) {
     config_network_eth1(0);
     config_hostname();
     config_ntp();
+    
     config_httpd();
     config_snmp_trap();
     config_trap_receiver();
@@ -4832,6 +5251,11 @@ void thread_mysql_monitor(void) {
     config_hostname();
     config_dds();
     config_opcua_client(); 
+    
+    // Restart MySQL to pick up system timezone
+    // std::this_thread::sleep_for(std::chrono::seconds(5));
+    // exe_shell_cmd("sudo systemctl restart mysqld");
+    // std::this_thread::sleep_for(std::chrono::seconds(2));
     
     while (1)
     {

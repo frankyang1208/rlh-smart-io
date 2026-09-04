@@ -79,9 +79,12 @@ do_install (){
         install -d ${D}/etc/nginx/site-available
         install -m 0644 ${S}/default_server ${D}/etc/nginx/site-available/
         
+        install -d ${D}/etc/nginx/sites-available
+        install -m 0644 ${S}/default_server ${D}/etc/nginx/sites-available/
+        
         # Enable the site by symlinking it
         install -d ${D}/etc/nginx/sites-enabled
-        ln -sf ../site-available/default_server ${D}/etc/nginx/sites-enabled/default_server
+        ln -sf ../sites-available/default_server ${D}/etc/nginx/sites-enabled/default_server
         
         install -d ${D}/etc
         install -m 0644 ${S}/my.cnf ${D}/etc/

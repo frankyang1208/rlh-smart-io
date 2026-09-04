@@ -7,9 +7,9 @@ After=network.target mysqld.service
 Type=simple
 
 # 👇 change config file here
-Environment=CONFIG_FILE=/usr/bin/rlh-opendds-input/rtps.ini
-WorkingDirectory=/usr/bin/rlh-opendds-input
-ExecStart=/usr/bin/rlh-opendds-input/publisher -DCPSConfigFile $CONFIG_FILE
+Environment=CONFIG_FILE=/usr/bin/rlh-opendds-analog-input/rtps.ini
+WorkingDirectory=/usr/bin/rlh-opendds-analog-input
+ExecStart=/usr/bin/rlh-opendds-analog-input/publisher -DCPSConfigFile $CONFIG_FILE
 
 Restart=always
 RestartSec=2

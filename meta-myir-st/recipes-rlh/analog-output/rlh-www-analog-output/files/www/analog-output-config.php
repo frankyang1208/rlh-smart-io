@@ -271,7 +271,7 @@ $trap_stmt->close();
         background: white;
         margin-top: 4px;
         min-height: 60px;
-        max-width: 450px;
+        max-width: 500px;
     }
     .schedule-item {
         display: flex;
@@ -286,6 +286,11 @@ $trap_stmt->close();
     }
     .schedule-item:last-child {
         margin-bottom: 0;
+    }
+    .schedule-time-container {
+        display: flex;
+        gap: 8px;
+        align-items: center;
     }
     .schedule-item input[type="time"] {
         width: 120px;
@@ -304,6 +309,9 @@ $trap_stmt->close();
         padding: 4px 8px;
         border: 1px solid #dce3ec;
         border-radius: 4px;
+    }
+    .schedule-minute-select {
+        width: 80px !important;
     }
     .schedule-item .btn-xs {
         padding: 2px 8px;
@@ -328,6 +336,13 @@ $trap_stmt->close();
         .schedule-item input[type="number"],
         .schedule-item select {
             width: 100%;
+        }
+        .schedule-time-container {
+            flex-direction: column;
+            width: 100%;
+        }
+        .schedule-minute-select {
+            width: 100% !important;
         }
     }
     </style>
@@ -493,7 +508,7 @@ $trap_stmt->close();
                                 <!-- 2: Conditional Logic Control -->
                                 <div class="form-check mb-2">
                                     <input id="source_radio_2" class="form-check-input source-radio" type="radio" name="source_radio" value="2" <?= $checked_src2 ?>>
-                                    <label class="form-check-label">Conditional Logic Control</label>
+                                    <label class="form-check-label">Conditional Logic Engine</label>
                                     <div id="msg_source_2" class="control-message" style="max-width:600px;">🧠 Output determined by configurable logic rules using received data variables. <a href="conditional-logic-engine-config.php" target="_blank">Click here for Configuration →</a></div>
                                 </div>
                                 
@@ -661,12 +676,34 @@ $trap_stmt->close();
                                                         $days = $item['days'] ?? 'daily';
                                                         ?>
                                                         <div class="schedule-item">
-                                                            <input type="time" value="<?= htmlspecialchars($time) ?>" class="form-control form-control-sm schedule-time">
+                                                            <div class="schedule-time-container">
+                                                                <input type="time" value="<?= htmlspecialchars($time) ?>" class="form-control form-control-sm schedule-time" style="<?= $days == 'hourly' ? 'display:none;' : 'display:inline-block;' ?>">
+                                                                <div style="<?= $days == 'hourly' ? 'display:flex;' : 'display:none;' ?> align-items:center; gap:6px;">
+                                                                    <span style="font-size:12px; color:#495057;">Minute:</span>
+                                                                    <select class="form-control form-control-sm schedule-minute-select" style="width:80px;">
+                                                                        <?php 
+                                                                        // Extract minute from time (e.g., "00:15" -> 15)
+                                                                        $minute = 0;
+                                                                        if (strpos($time, ':') !== false) {
+                                                                            $parts = explode(':', $time);
+                                                                            $minute = (int)$parts[1];
+                                                                        }
+                                                                        for ($m = 0; $m < 60; $m++): 
+                                                                        ?>
+                                                                            <option value="<?= $m ?>" <?= $m == $minute ? 'selected' : '' ?>>
+                                                                                <?= sprintf('%02d', $m) ?>
+                                                                            </option>
+                                                                        <?php endfor; ?>
+                                                                    </select>
+                                                                    <span style="font-size:12px; color:#6c757d;">Value:</span>
+                                                                </div>
+                                                            </div>
                                                             <input type="number" value="<?= htmlspecialchars($value) ?>" class="form-control form-control-sm schedule-value" placeholder="Value" step="0.01" min="<?= $min_output ?>" max="<?= $max_output ?>">
                                                             <select class="form-control form-control-sm schedule-days">
                                                                 <option value="daily" <?= $days == 'daily' ? 'selected' : '' ?>>Daily</option>
                                                                 <option value="weekdays" <?= $days == 'weekdays' ? 'selected' : '' ?>>Weekdays</option>
                                                                 <option value="weekends" <?= $days == 'weekends' ? 'selected' : '' ?>>Weekends</option>
+                                                                <option value="hourly" <?= $days == 'hourly' ? 'selected' : '' ?>>Repeat Hourly</option>
                                                             </select>
                                                             <button type="button" class="btn btn-danger btn-xs remove-schedule-item">
                                                                 <i class="fas fa-trash"></i>
@@ -680,10 +717,13 @@ $trap_stmt->close();
                                             <button type="button" class="btn btn-sm btn-secondary mt-2" id="addScheduleItemBtn">
                                                 <i class="fas fa-plus"></i> Add Schedule
                                             </button>
-                                            <span id="scheduleCounter" class="ml-2 text-muted small">0 / 10 schedules used. 10 remaining.</span>
+                                            <span id="scheduleCounter" class="ml-2 text-muted small">0 / 30 schedules used. 30 remaining.</span>
                                             <div class="small-help mt-1">
                                                 <i class="fas fa-info-circle"></i> 
-                                                Define specific times and their corresponding output values. Values must be between <strong><?= $min_output ?> - <?= $max_output ?> <?= $unit ?></strong>. Maximum <strong>10</strong> schedules per output.
+                                                Define specific times and their corresponding output values. Values must be between <strong><?= $min_output ?> - <?= $max_output ?> <?= $unit ?></strong>.<br>
+                                                <strong>Daily/Weekdays/Weekends:</strong> Schedule at specific times (e.g., 08:30).<br>
+                                                <strong>Repeat Hourly:</strong> Schedule repeats every hour at the specified minute (e.g., :15 means 8:15, 9:15, 10:15, etc.).<br>
+                                                Maximum <strong>30</strong> schedules per output.
                                             </div>
                                         </div>
                                     </div>
@@ -1250,7 +1290,7 @@ $con->close();
         // ------------------------------------------------------------------
         // Schedule Management with Value Validation
         // ------------------------------------------------------------------
-        const MAX_SCHEDULES = 10;
+        const MAX_SCHEDULES = 30;
 
         function validateScheduleValue(value) {
             const numValue = parseFloat(value);
@@ -1295,25 +1335,41 @@ $con->close();
                 return;
             }
             
-            // Validate value if provided
             if (value !== undefined && !validateScheduleValue(value)) {
                 alert(`Value must be between ${minOutput} and ${maxOutput} ${deviceType == 0 ? 'mA' : 'V'}`);
                 return;
             }
             
-            // Remove "No schedules" message if present
             const emptyMsg = container.querySelector('.text-muted.text-center');
             if (emptyMsg) emptyMsg.remove();
+            
+            // Generate minute options for select (0-59)
+            let minuteOptions = '';
+            for (let m = 0; m < 60; m++) {
+                const minuteStr = String(m).padStart(2, '0');
+                const selected = m === (parseInt(time.split(':')[1]) || 0) ? 'selected' : '';
+                minuteOptions += `<option value="${m}" ${selected}>${minuteStr}</option>`;
+            }
             
             const div = document.createElement('div');
             div.className = 'schedule-item';
             div.innerHTML = `
-                <input type="time" value="${time || '08:00'}" class="form-control form-control-sm schedule-time">
+                <div class="schedule-time-container">
+                    <input type="time" value="${time || '08:00'}" class="form-control form-control-sm schedule-time" style="${days === 'hourly' ? 'display:none;' : 'display:inline-block;'}">
+                    <div style="${days === 'hourly' ? 'display:flex;' : 'display:none;'} align-items:center; gap:6px;">
+                        <span style="font-size:12px; color:#495057;">Minute:</span>
+                        <select class="form-control form-control-sm schedule-minute-select" style="width:80px;">
+                            ${minuteOptions}
+                        </select>
+                        <span style="font-size:12px; color:#6c757d;">Value:</span>
+                    </div>
+                </div>
                 <input type="number" value="${value || 0}" class="form-control form-control-sm schedule-value" placeholder="Value" step="0.01" min="${minOutput}" max="${maxOutput}">
                 <select class="form-control form-control-sm schedule-days">
                     <option value="daily" ${days === 'daily' ? 'selected' : ''}>Daily</option>
                     <option value="weekdays" ${days === 'weekdays' ? 'selected' : ''}>Weekdays</option>
                     <option value="weekends" ${days === 'weekends' ? 'selected' : ''}>Weekends</option>
+                    <option value="hourly" ${days === 'hourly' ? 'selected' : ''}>Repeat Hourly</option>
                 </select>
                 <button type="button" class="btn btn-danger btn-xs remove-schedule-item">
                     <i class="fas fa-trash"></i>
@@ -1321,13 +1377,37 @@ $con->close();
             `;
             container.appendChild(div);
             
-            // Add remove event listener
+            // Add event listener for days dropdown change
+            const daysSelect = div.querySelector('.schedule-days');
+            const timeInput = div.querySelector('.schedule-time');
+            const minuteContainer = div.querySelector('.schedule-time-container > div');
+            const minuteSelect = div.querySelector('.schedule-minute-select');
+            
+            daysSelect.addEventListener('change', function() {
+                if (this.value === 'hourly') {
+                    timeInput.style.display = 'none';
+                    minuteContainer.style.display = 'flex';
+                    // Set default minute if not set
+                    if (!minuteSelect.value) {
+                        minuteSelect.value = 0;
+                    }
+                } else {
+                    timeInput.style.display = 'inline-block';
+                    minuteContainer.style.display = 'none';
+                    // Set default time if not set
+                    if (!timeInput.value) {
+                        timeInput.value = '08:00';
+                    }
+                }
+            });
+            
+            // Remove button
             div.querySelector('.remove-schedule-item').addEventListener('click', function() {
                 div.remove();
                 updateScheduleCounter();
             });
             
-            // Add validation on input
+            // Value validation
             const valueInput = div.querySelector('.schedule-value');
             valueInput.addEventListener('change', function() {
                 if (!validateScheduleValue(this.value)) {
@@ -1362,6 +1442,42 @@ $con->close();
             });
         });
 
+        // Add toggle for existing schedule items with hourly selected
+        document.querySelectorAll('.schedule-item').forEach(item => {
+            const daysSelect = item.querySelector('.schedule-days');
+            const timeInput = item.querySelector('.schedule-time');
+            const minuteContainer = item.querySelector('.schedule-time-container > div');
+            const minuteSelect = item.querySelector('.schedule-minute-select');
+            
+            if (daysSelect && timeInput && minuteContainer) {
+                // Initial state
+                if (daysSelect.value === 'hourly') {
+                    timeInput.style.display = 'none';
+                    minuteContainer.style.display = 'flex';
+                } else {
+                    timeInput.style.display = 'inline-block';
+                    minuteContainer.style.display = 'none';
+                }
+                
+                // Handle changes
+                daysSelect.addEventListener('change', function() {
+                    if (this.value === 'hourly') {
+                        timeInput.style.display = 'none';
+                        minuteContainer.style.display = 'flex';
+                        if (!minuteSelect.value) {
+                            minuteSelect.value = 0;
+                        }
+                    } else {
+                        timeInput.style.display = 'inline-block';
+                        minuteContainer.style.display = 'none';
+                        if (!timeInput.value) {
+                            timeInput.value = '08:00';
+                        }
+                    }
+                });
+            }
+        });
+
         // Validate fallback value
         const fallbackInput = document.getElementById('schedule_fallback');
         if (fallbackInput) {
@@ -1385,9 +1501,22 @@ $con->close();
             const schedules = [];
             
             items.forEach(item => {
-                const time = item.querySelector('.schedule-time').value;
+                const daysSelect = item.querySelector('.schedule-days');
+                const days = daysSelect.value;
                 const value = parseFloat(item.querySelector('.schedule-value').value) || 0;
-                const days = item.querySelector('.schedule-days').value;
+                let time;
+                
+                if (days === 'hourly') {
+                    // Get minute from select
+                    const minuteSelect = item.querySelector('.schedule-minute-select');
+                    const minute = minuteSelect ? minuteSelect.value : '0';
+                    time = '00:' + String(minute).padStart(2, '0');
+                } else {
+                    // Get time from input
+                    const timeInput = item.querySelector('.schedule-time');
+                    time = timeInput ? timeInput.value : '08:00';
+                }
+                
                 schedules.push({ time, value, days });
             });
             
@@ -1398,14 +1527,15 @@ $con->close();
         const form = document.querySelector('form');
         if (form) {
             form.addEventListener('submit', function(e) {
-                // Validate all schedule values before submission
                 const container = document.getElementById('scheduleValuesContainer');
+                
+                // Validate all schedule values before submission
                 const items = container.querySelectorAll('.schedule-item');
                 let valid = true;
                 
                 items.forEach(item => {
                     const valueInput = item.querySelector('.schedule-value');
-                    if (!validateScheduleValue(valueInput.value)) {
+                    if (valueInput && !validateScheduleValue(valueInput.value)) {
                         valid = false;
                         alert(`Schedule value must be between ${minOutput} and ${maxOutput} ${deviceType == 0 ? 'mA' : 'V'}`);
                         valueInput.focus();

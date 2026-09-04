@@ -7,7 +7,7 @@ server {
     index index.php;
 
     # RESTful API routes - these go to api.php
-    location ~ ^/(relays|inputs|status)(/|$) {
+    location ~ ^/(relays|inputs|status|analogoutput|analoginput)(/|$) {
         try_files $uri $uri/ /api.php$is_args$args;
     }
 
@@ -42,7 +42,7 @@ server {
     ssl_ciphers HIGH:!aNULL:!MD5;
 
     # RESTful API routes - these go to api.php
-    location ~ ^/(relays|inputs|status)(/|$) {
+    location ~ ^/(relays|inputs|status|analogoutput|analoginput)(/|$) {
         try_files $uri $uri/ /api.php$is_args$args;
     }
 

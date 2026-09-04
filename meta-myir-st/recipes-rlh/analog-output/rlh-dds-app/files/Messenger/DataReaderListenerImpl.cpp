@@ -17,6 +17,9 @@
 #include <ctime>
 #include <sstream>
 #include <regex>   
+#include <iomanip>
+#include <functional>
+#include <set>
 
 #include "nlohmann/json.hpp" 
 
@@ -25,42 +28,119 @@
 using json = nlohmann::json;
 
 // Comment out ACE_DEBUG - uncomment the following line to disable
-// #ifdef ACE_DEBUG
-// #undef ACE_DEBUG
-// #endif
-// #define ACE_DEBUG(x) ((void)0)
+#ifdef ACE_DEBUG
+#undef ACE_DEBUG
+#endif
+#define ACE_DEBUG(x) ((void)0)
 
-void
-DataReaderListenerImpl::on_requested_deadline_missed(
-  DDS::DataReader_ptr /*reader*/,
-  const DDS::RequestedDeadlineMissedStatus& /*status*/)
-{
-  ACE_DEBUG((LM_DEBUG, "DEBUG: on_requested_deadline_missed() called\n"));
+// Maximum payload size: 1 KB
+#define MAX_PAYLOAD_SIZE 1024
+
+// ============ DEDUPLICATION HELPER FUNCTIONS ============
+
+std::string DataReaderListenerImpl::extractSourceFromJSON(const nlohmann::json& json_data) {
+    if (json_data.contains("source") && json_data["source"].is_string()) {
+        return json_data["source"].get<std::string>();
+    }
+    return "";  // No source field
 }
 
-void
-DataReaderListenerImpl::on_requested_incompatible_qos(
-  DDS::DataReader_ptr /*reader*/,
-  const DDS::RequestedIncompatibleQosStatus& /*status*/)
-{
-  ACE_DEBUG((LM_DEBUG, "DEBUG: on_requested_incompatible_qos() called\n"));
+std::string DataReaderListenerImpl::computeMessageHash(const std::string& identifier, const std::string& payload) {
+    // For messages with source: use source + payload (or part of it)
+    // For messages without source: use payload only (full or partial)
+    std::hash<std::string> hasher;
+    size_t hash;
+    
+    if (!identifier.empty()) {
+        // Messages with source: combine source + first 100 chars of payload
+        hash = hasher(identifier + payload.substr(0, 100));
+    } else {
+        // Messages without source: use full payload hash
+        // For large payloads, use first 200 chars to save memory
+        size_t max_len = std::min(payload.length(), size_t(200));
+        hash = hasher(payload.substr(0, max_len));
+    }
+    
+    std::stringstream ss;
+    ss << std::hex << std::setw(16) << std::setfill('0') << hash;
+    return ss.str();
 }
 
-void
-DataReaderListenerImpl::on_sample_rejected(
-  DDS::DataReader_ptr /*reader*/,
-  const DDS::SampleRejectedStatus& /*status*/)
-{
-  ACE_DEBUG((LM_DEBUG, "DEBUG: on_sample_rejected() called\n"));
+void DataReaderListenerImpl::cleanupCache() {
+    time_t now = time(nullptr);
+    auto it = message_cache_.begin();
+    while (it != message_cache_.end()) {
+        if (now - it->second.timestamp > DEDUP_WINDOW_SECONDS) {
+            ACE_DEBUG((LM_DEBUG, "DEBUG: Cache cleanup - removing entry for identifier: '%s' (age: %ld seconds)\n",
+                       it->second.source.c_str(), now - it->second.timestamp));
+            it = message_cache_.erase(it);
+        } else {
+            ++it;
+        }
+    }
+    
+    // If cache is still too large, remove oldest entries
+    if (message_cache_.size() > MAX_CACHE_SIZE) {
+        ACE_DEBUG((LM_DEBUG, "DEBUG: Cache size (%zu) exceeds limit (%zu), removing oldest entries\n",
+                   message_cache_.size(), MAX_CACHE_SIZE));
+        auto it = message_cache_.begin();
+        size_t remove_count = message_cache_.size() - MAX_CACHE_SIZE;
+        for (size_t i = 0; i < remove_count && it != message_cache_.end(); ++i) {
+            it = message_cache_.erase(it);
+        }
+    }
 }
 
-void
-DataReaderListenerImpl::on_liveliness_changed(
-  DDS::DataReader_ptr /*reader*/,
-  const DDS::LivelinessChangedStatus& /*status*/)
-{
-  ACE_DEBUG((LM_DEBUG, "DEBUG: on_liveliness_changed() called\n"));
+bool DataReaderListenerImpl::isDuplicate(const std::string& identifier, const std::string& payload, bool has_source) {
+    time_t now = time(nullptr);
+    std::string hash = computeMessageHash(identifier, payload);
+    
+    // Clean up old entries first
+    cleanupCache();
+    
+    // Check if this hash exists in cache
+    auto it = message_cache_.find(hash);
+    if (it != message_cache_.end()) {
+        time_t age = now - it->second.timestamp;
+        if (age <= DEDUP_WINDOW_SECONDS) {
+            // Check if the source status matches (both have source or both don't)
+            if (it->second.has_source == has_source) {
+                ACE_DEBUG((LM_DEBUG, "DEBUG: DUPLICATE DETECTED - Identifier: '%s', HasSource: %d, Age: %ld seconds (window: %d seconds)\n",
+                           identifier.c_str(), has_source, age, DEDUP_WINDOW_SECONDS));
+                return true;
+            } else {
+                // Same hash but different source status - treat as different message
+                ACE_DEBUG((LM_DEBUG, "DEBUG: Hash collision but different source status - treating as new message\n"));
+                return false;
+            }
+        } else {
+            // Entry expired, remove it
+            ACE_DEBUG((LM_DEBUG, "DEBUG: Cache entry expired for identifier: '%s' (age: %ld seconds)\n",
+                       identifier.c_str(), age));
+            message_cache_.erase(it);
+            return false;
+        }
+    }
+    return false;
 }
+
+void DataReaderListenerImpl::addToCache(const std::string& identifier, const std::string& payload, bool has_source) {
+    time_t now = time(nullptr);
+    std::string hash = computeMessageHash(identifier, payload);
+    
+    MessageCacheEntry entry;
+    entry.source = identifier.empty() ? "unknown_source" : identifier;
+    entry.payload_hash = hash;
+    entry.timestamp = now;
+    entry.has_source = has_source;
+    
+    message_cache_[hash] = entry;
+    ACE_DEBUG((LM_DEBUG, "DEBUG: Added to cache - Identifier: '%s', HasSource: %d, Hash: '%s', Cache size: %zu\n",
+               identifier.c_str(), has_source, hash.c_str(), message_cache_.size()));
+}
+
+
+// ============ JSON VALIDATION FUNCTIONS ============
 
 // Simple JSON validation
 bool isValidJSON(const std::string& str) {
@@ -154,8 +234,39 @@ std::string extractJsonStringValue(const std::string& json, const std::string& k
     return value;
 }
 
-// Maximum payload size: 1 KB
-#define MAX_PAYLOAD_SIZE 1024
+void
+DataReaderListenerImpl::on_requested_deadline_missed(
+  DDS::DataReader_ptr /*reader*/,
+  const DDS::RequestedDeadlineMissedStatus& /*status*/)
+{
+  ACE_DEBUG((LM_DEBUG, "DEBUG: on_requested_deadline_missed() called\n"));
+}
+
+void
+DataReaderListenerImpl::on_requested_incompatible_qos(
+  DDS::DataReader_ptr /*reader*/,
+  const DDS::RequestedIncompatibleQosStatus& /*status*/)
+{
+  ACE_DEBUG((LM_DEBUG, "DEBUG: on_requested_incompatible_qos() called\n"));
+}
+
+void
+DataReaderListenerImpl::on_sample_rejected(
+  DDS::DataReader_ptr /*reader*/,
+  const DDS::SampleRejectedStatus& /*status*/)
+{
+  ACE_DEBUG((LM_DEBUG, "DEBUG: on_sample_rejected() called\n"));
+}
+
+void
+DataReaderListenerImpl::on_liveliness_changed(
+  DDS::DataReader_ptr /*reader*/,
+  const DDS::LivelinessChangedStatus& /*status*/)
+{
+  ACE_DEBUG((LM_DEBUG, "DEBUG: on_liveliness_changed() called\n"));
+}
+
+// ============ DATABASE FUNCTIONS ============
 
 // Save incoming message to database
 bool saveIncomingMessageToDB(const std::string& protocol, const std::string& payload) {
@@ -265,105 +376,6 @@ bool saveIncomingMessageToDB(const std::string& protocol, const std::string& pay
     return true;
 }
 
-#if 0
-void DataReaderListenerImpl::on_data_available(DDS::DataReader_ptr reader)
-{
-    ACE_DEBUG((LM_DEBUG, "\n=== on_data_available() called ===\n"));
-    
-    Messenger::MessageDataReader_var reader_i =
-        Messenger::MessageDataReader::_narrow(reader);
-
-    if (!reader_i)
-    {
-        ACE_ERROR((LM_ERROR, "ERROR: narrow failed in listener\n"));
-        return;
-    }
-    ACE_DEBUG((LM_DEBUG, "DEBUG: DataReader narrowed successfully\n"));
-
-    Messenger::Message message;
-    DDS::SampleInfo info;
-    
-    const DDS::ReturnCode_t error = reader_i->take_next_sample(message, info);
-    ACE_DEBUG((LM_DEBUG, "DEBUG: take_next_sample returned code: %d\n", error));
-    
-    if (error == DDS::RETCODE_OK) {
-        ACE_DEBUG((LM_DEBUG, "DEBUG: Sample taken successfully\n"));
-        ACE_DEBUG((LM_DEBUG, "DEBUG: Sample info - valid_data: %d, sample_rank: %d, instance_state: %d\n", 
-                   info.valid_data, info.sample_rank, info.instance_state));
-        
-        if (!info.valid_data) {
-            ACE_DEBUG((LM_DEBUG, "DEBUG: Sample has invalid data, skipping processing\n"));
-            return;
-        }
-        
-        std::string json_text = message.text.in();
-        ACE_DEBUG((LM_DEBUG, "\n[DDS] Received JSON (length: %zu bytes): %s\n", 
-                   json_text.length(), json_text.c_str()));
-        
-        // Check if JSON is valid and save to database
-        bool is_valid = isValidJSON(json_text);
-        ACE_DEBUG((LM_DEBUG, "DEBUG: JSON validation result: %s\n", is_valid ? "VALID" : "INVALID"));
-        
-        if (is_valid) {
-            ACE_DEBUG((LM_DEBUG, "DEBUG: Attempting to save message to database...\n"));
-            bool db_result = saveIncomingMessageToDB("dds", json_text);
-            ACE_DEBUG((LM_DEBUG, "DEBUG: Database save %s\n", db_result ? "SUCCESSFUL" : "FAILED"));
-        } else {
-            ACE_DEBUG((LM_DEBUG, "DEBUG: Skipping database save - invalid JSON\n"));
-        }
-         
-        // Check if it's a GPIO control message (has mask and status)
-        bool has_from = json_text.find("\"from\"") != std::string::npos;
-        bool has_mask = json_text.find("\"mask\"") != std::string::npos;
-        bool has_status = json_text.find("\"status\"") != std::string::npos;
-        
-        ACE_DEBUG((LM_DEBUG, "DEBUG: GPIO fields detection - 'from': %s, 'mask': %s, 'status': %s\n",
-                   has_from ? "PRESENT" : "ABSENT",
-                   has_mask ? "PRESENT" : "ABSENT", 
-                   has_status ? "PRESENT" : "ABSENT"));
-        
-        if (is_valid && has_from && has_mask && has_status) {
-            ACE_DEBUG((LM_DEBUG, "DEBUG: Processing GPIO control message...\n"));
-            
-            // Extract the three fields from JSON
-            std::string from = extractJsonStringValue(json_text, "from");
-            std::string status_bin = extractJsonStringValue(json_text, "status");
-            std::string mask_bin = extractJsonStringValue(json_text, "mask");
-            
-            ACE_DEBUG((LM_DEBUG, "DEBUG: Extracted values - from: '%s', status_bin: '%s', mask_bin: '%s'\n",
-                       from.c_str(), status_bin.c_str(), mask_bin.c_str()));
-            
-            // Reverse the strings
-            std::reverse(status_bin.begin(), status_bin.end());
-            std::reverse(mask_bin.begin(), mask_bin.end());
-            
-            ACE_DEBUG((LM_DEBUG, "DEBUG: After reversal - status_bin: '%s', mask_bin: '%s'\n",
-                       status_bin.c_str(), mask_bin.c_str()));
-            
-            if (!from.empty() && !mask_bin.empty() && !status_bin.empty()) {
-                std::string combined_text = status_bin + "|" + mask_bin;
-                ACE_DEBUG((LM_DEBUG, "DEBUG: Calling parseIncomingMessage with combined_text: '%s'\n", 
-                           combined_text.c_str()));
-                parseIncomingMessage(from, combined_text, g_config);
-                ACE_DEBUG((LM_DEBUG, "DEBUG: parseIncomingMessage completed\n"));
-            } else {
-                ACE_DEBUG((LM_DEBUG, "DEBUG: Skipping parseIncomingMessage - missing required fields\n"));
-            }
-        } else {
-            ACE_DEBUG((LM_DEBUG, "DEBUG: Not a GPIO control message or missing required fields\n"));
-        }
-        
-    } else {
-        ACE_ERROR((LM_ERROR,
-                 ACE_TEXT("ERROR: %N:%l: on_data_available() -")
-                 ACE_TEXT(" take_next_sample failed! Error code: %d\n"), error));
-    }
-    
-    ACE_DEBUG((LM_DEBUG, "=== on_data_available() completed ===\n\n"));
-}
-#endif
-
-
 /**
  * @description Callback invoked when new DDS data samples are available.
  *              It reads the incoming JSON message, validates it, stores it
@@ -380,6 +392,33 @@ void DataReaderListenerImpl::on_data_available(DDS::DataReader_ptr reader)
  * }
  * @endcode
  * - "source" : identifier of the originating device.
+ * - "AI1".."AI4" : stringified floating‑point values (voltage, current, etc.).
+ *
+ * The method will:
+ * - Parse and validate the JSON using nlohmann::json.
+ * - Save the entire JSON payload into the database (deduplicated).
+ * - If a "source" field exists, build a combined string of all present AI
+ *   fields in the format "AI1=value,AI2=value,..." and pass it to
+ *   parseIncomingMessage() along with the source.
+ *
+ * @param reader DDS DataReader that triggered the callback.
+ */
+/**
+ * @description Callback invoked when new DDS data samples are available.
+ *              It reads the incoming JSON message, validates it, stores it
+ *              in the database, and processes analog input readings.
+ *
+ * Expected JSON format for analog readings:
+ * @code
+ * {
+ *   "source": "192.168.1.204",
+ *   "AI1": "01.234",
+ *   "AI2": "12.345",
+ *   "AI3": "03.456",
+ *   "AI4": "23.567"
+ * }
+ * @endcode
+ * - "source" : identifier of the originating device (optional).
  * - "AI1".."AI4" : stringified floating‑point values (voltage, current, etc.).
  *
  * The method will:
@@ -441,58 +480,62 @@ DataReaderListenerImpl::on_data_available(DDS::DataReader_ptr reader)
         
         ACE_DEBUG((LM_DEBUG, "DEBUG: JSON validation result: %s\n", is_valid ? "VALID" : "INVALID"));
         
+        // ============ DEDUPLICATION CHECK ============
+        bool process_message = true;
+        std::string identifier;
+        bool has_source = false;
+        
         if (is_valid) {
+            // Extract source if present
+            identifier = extractSourceFromJSON(json_data);
+            has_source = !identifier.empty();
+            
+            if (has_source) {
+                ACE_DEBUG((LM_DEBUG, "DEBUG: Message has source: '%s'\n", identifier.c_str()));
+            } else {
+                ACE_DEBUG((LM_DEBUG, "DEBUG: Message has NO source field - using payload-based deduplication\n"));
+            }
+            
+            // Check for duplicates
+            if (isDuplicate(identifier, json_text, has_source)) {
+                ACE_DEBUG((LM_DEBUG, "DEBUG: DUPLICATE MESSAGE %s - SKIPPING database save and processing\n", 
+                           has_source ? ("from source '" + identifier + "'").c_str() : "(no source)"));
+                process_message = false;
+            } else {
+                ACE_DEBUG((LM_DEBUG, "DEBUG: NEW MESSAGE %s - will process\n", 
+                           has_source ? ("from source '" + identifier + "'").c_str() : "(no source)"));
+                // Add to cache for future deduplication
+                addToCache(identifier, json_text, has_source);
+            }
+        } else {
+            // Invalid JSON - still try to deduplicate based on raw text
+            ACE_DEBUG((LM_DEBUG, "DEBUG: Invalid JSON - using raw text for deduplication\n"));
+            if (isDuplicate("", json_text, false)) {
+                ACE_DEBUG((LM_DEBUG, "DEBUG: DUPLICATE invalid JSON - SKIPPING\n"));
+                process_message = false;
+            } else {
+                addToCache("", json_text, false);
+            }
+        }
+        
+        // ============ DATABASE SAVE ============
+        if (is_valid && process_message) {
             ACE_DEBUG((LM_DEBUG, "DEBUG: Attempting to save message to database...\n"));
             bool db_result = saveIncomingMessageToDB("dds", json_text);
             ACE_DEBUG((LM_DEBUG, "DEBUG: Database save %s\n", db_result ? "SUCCESSFUL" : "FAILED"));
+        } else if (!process_message) {
+            ACE_DEBUG((LM_DEBUG, "DEBUG: Skipping database save - duplicate message detected\n"));
         } else {
             ACE_DEBUG((LM_DEBUG, "DEBUG: Skipping database save - invalid JSON\n"));
         }
         
-        // ---------- ANALOG READINGS PROCESSING ----------
-        // Check for "source" and any of AI1..AI4 fields (strings)
-#if 0        
-        bool has_source = is_valid && json_data.contains("source") && json_data["source"].is_string();
-        
-        if (has_source) {
-            std::string source = json_data["source"].get<std::string>();
-            ACE_DEBUG((LM_DEBUG, "DEBUG: Processing analog readings from source: '%s'\n", source.c_str()));
-            
-            // Build a combined string with all present AI fields
-            std::ostringstream combined_stream;
-            const char* ai_keys[] = {"AI1", "AI2", "AI3", "AI4"};
-            bool first = true;
-            bool any_ai = false;
-            
-            for (const char* key : ai_keys) {
-                if (json_data.contains(key) && json_data[key].is_string()) {
-                    any_ai = true;
-                    if (!first) combined_stream << ",";   // separator – change to "|" if needed
-                    combined_stream << key << "=" << json_data[key].get<std::string>();
-                    first = false;
-                }
-            }
-            
-            if (any_ai) {
-                std::string combined_text = combined_stream.str();
-                ACE_DEBUG((LM_DEBUG, "DEBUG: Calling parseIncomingMessage with combined_text: '%s'\n", 
-                           combined_text.c_str()));
-                // combined format: "AI1=01.234,AI2=12.345,AI3=03.456,AI4=23.567"
-                parseIncomingMessage(source, combined_text, g_config);
-                ACE_DEBUG((LM_DEBUG, "DEBUG: parseIncomingMessage completed\n"));
-            } else {
-                ACE_DEBUG((LM_DEBUG, "DEBUG: No AI fields (AI1..AI4) found in the message\n"));
-            }
-        } else {
-            ACE_DEBUG((LM_DEBUG, "DEBUG: No 'source' field found, skipping analog processing\n"));
-        }
-#endif
-        // ---------- ANALOG READINGS PROCESSING ----------
-        if (is_valid && json_data.contains("source") && json_data["source"].is_string())
+        // ============ ANALOG READINGS PROCESSING ============
+        // Only process if message is valid, not duplicate, and has source
+        if (is_valid && process_message && has_source)
         {
-            std::string source = json_data["source"].get<std::string>();
-        
-            // ---- 1. Validate allowed keys only ----
+            std::string source = identifier;
+            
+            // Validate allowed keys only
             static const std::set<std::string> allowed_keys = {"source", "AI1", "AI2", "AI3", "AI4"};
             for (auto& [key, _] : json_data.items())
             {
@@ -503,7 +546,7 @@ DataReaderListenerImpl::on_data_available(DDS::DataReader_ptr reader)
                 }
             }
         
-            // ---- 2. Validate AI fields are numeric strings ----
+            // Validate AI fields are numeric strings
             const char* ai_keys[] = {"AI1", "AI2", "AI3", "AI4"};
             std::ostringstream combined_stream;
             bool first = true;
@@ -534,7 +577,7 @@ DataReaderListenerImpl::on_data_available(DDS::DataReader_ptr reader)
                 }
             }
         
-            // ---- 3. Only process if at least one AI field exists ----
+            // Only process if at least one AI field exists
             if (any_ai)
             {
                 std::string combined_text = combined_stream.str();
@@ -550,7 +593,9 @@ DataReaderListenerImpl::on_data_available(DDS::DataReader_ptr reader)
         }
         else
         {
-            ACE_DEBUG((LM_DEBUG, "DEBUG: No 'source' field or invalid type – skipping\n"));
+            if (!has_source && is_valid && process_message) {
+                ACE_DEBUG((LM_DEBUG, "DEBUG: No 'source' field – skipping analog processing\n"));
+            }
         }        
     } else {
         ACE_ERROR((LM_ERROR,

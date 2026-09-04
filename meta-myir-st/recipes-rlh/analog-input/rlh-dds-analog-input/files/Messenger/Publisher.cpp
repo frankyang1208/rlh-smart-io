@@ -51,6 +51,7 @@
 #include <fstream>
 #include <atomic>
 #include <cstdlib>
+#include <cmath>
 #include <iomanip>
 #include <algorithm>
 
@@ -593,6 +594,8 @@ int ACE_TMAIN(int argc, ACE_TCHAR* argv[])
         const int PUBLISH_RATE_HZ = config.pub_publish_rate;
         const int PUBLISH_INTERVAL_US = 1000000 / PUBLISH_RATE_HZ;
         const int HEARTBEAT_INTERVAL_US = 10000000;    // 10 seconds
+        const double STABILITY_THRESHOLD = 0.1;         // Same as change threshold
+        const int STABILITY_SAMPLES_REQUIRED = 3;       // Number of consecutive stable samples need
         
         ACE_DEBUG((LM_DEBUG, "Publisher started: Check analog every %dms, Reload config every %ds, Publish at %dHz\n",
                    ANALOG_CHECK_INTERVAL_US/1000, CONFIG_RELOAD_INTERVAL_SEC, PUBLISH_RATE_HZ));
@@ -674,7 +677,12 @@ int ACE_TMAIN(int argc, ACE_TCHAR* argv[])
                 state_changed = true;
             } else {
                 for (int i = 0; i < MAX_ANALOG_CHANNELS; i++) {
-                    if (config.values[i] != last_published_values[i]) {
+                    // if (config.values[i] != last_published_values[i]) {
+                    //     state_changed = true;
+                    //     break;
+                    // }
+                    // Only consider change significant if difference > 0.1
+                    if (fabs(config.values[i] - last_published_values[i]) > 0.1) {
                         state_changed = true;
                         break;
                     }
@@ -700,12 +708,30 @@ int ACE_TMAIN(int argc, ACE_TCHAR* argv[])
                 last_heartbeat = now;
             }
             
+            bool significant_change = false;
+
+            // Build JSON and check for significant changes
+            for (int i = 0; i < MAX_ANALOG_CHANNELS; i++) {
+                if (config.pair[i] == 1) {
+                    if (fabs(config.values[i] - last_published_values[i]) > 0.1) {
+                        significant_change = true;
+                    }
+                }
+            }
+            
             if (should_publish && tracking_listener->has_subscriber()) {
                 // Build JSON message with source and AI fields
                 std::string json_message = "{\"source\":\"" + std::string(config.pub_participant) + "\"";
                 for (int i = 0; i < MAX_ANALOG_CHANNELS; i++) {
                     if (config.pair[i] == 1) {
-                        std::string formatted = format_ain_value(config.values[i]);
+                        //std::string formatted = format_ain_value(config.values[i]);
+                        // Use current value if change > 0.1, otherwise use last published value
+                        std::string formatted;
+                        if (fabs(config.values[i] - last_published_values[i]) > 0.1) {
+                            formatted = format_ain_value(config.values[i]);
+                        } else {
+                            formatted = format_ain_value(last_published_values[i]);
+                        }
                         json_message += ",\"AI" + std::to_string(i+1) + "\":\"" + formatted + "\"";
                     }
                 }
@@ -718,8 +744,11 @@ int ACE_TMAIN(int argc, ACE_TCHAR* argv[])
                     ACE_DEBUG((LM_DEBUG, "Published #%d: reason=%s, subscribers=%d, message=%s\n", 
                                ++message_count, publish_reason,
                                tracking_listener->get_subscriber_count(), json_message.c_str()));
-                    last_published_mask = config.mapping_mask;
-                    last_published_values = config.values;
+                    // ONLY update if there was a significant change
+                    if (significant_change) {
+                        last_published_mask = config.mapping_mask;
+                        last_published_values = config.values;
+                    }
                 } else {
                     ACE_ERROR((LM_ERROR, "Write failed with error: %d\n", error));
                 }

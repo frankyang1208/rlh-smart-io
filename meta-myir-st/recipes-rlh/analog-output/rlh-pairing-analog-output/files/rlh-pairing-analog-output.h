@@ -111,7 +111,7 @@
 /* ============================================================
  *  Debug Macros
  * ============================================================ */
-#define DEBUG
+// #define DEBUG
 #ifdef DEBUG
 #define dbg_printf(fmt, ...)  std::printf(fmt, ##__VA_ARGS__)
 #define dbg_perror(msg)       std::perror(msg)
@@ -286,8 +286,10 @@ typedef struct {
 } AnalogOutputConfig;
 
 // Array of analog output configurations
+std::mutex analog_output_mutex;
 float analog_output_values[MAXNUM_ANALOG_OUTPUT];
 
+#if 0
 template <typename T>
 class ThreadSafeVectorQueue {
 public:
@@ -348,6 +350,13 @@ private:
 
 // Holds up to 50 vectors, each vector must be exactly 8 bytes
 ThreadSafeVectorQueue<uint8_t> hexdataDacQueue(50, ANALOG_4CH_HEX_SIZE);
+#endif
+
+// Global variables
+std::array<uint8_t, 8> hexdata = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF};
+std::mutex hex_mutex;
+bool hexdata_updated = false;
+
 
 // Holds up to 20 vectors, each vector must be exactly 28 bytes
 // ThreadSafeVectorQueue<uint8_t> receiveframeQueue(20, ANALOG_INPUT_PAYLOAD_SIZE);
@@ -832,7 +841,7 @@ void analog_output_processing_thread(void);
 void uart_transmitter_thread(void);
 void update_analog_output_history_thread(void);
 void cle_processing_thread(void);
-void analog_output_schedule_thread(void);
+void schudule_analog_output_thread(void);
 
 // ----- CLE (Conditional Logic Engine) Functions -----
 float evaluateExpression(const std::string& formula, const nlohmann::json& payload, 
@@ -845,7 +854,7 @@ void mark_message_processed(int message_id);
 void process_cle_messages(void);
 
 
-bool loadAllEnabledCleRulesFromDB(std::vector<CleRule>& rules);
+bool load_all_enabled_Cle_rules_fromDB(std::vector<CleRule>& rules);
 
 
 /* ============================================================

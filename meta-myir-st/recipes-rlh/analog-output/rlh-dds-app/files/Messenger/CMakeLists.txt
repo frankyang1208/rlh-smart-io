@@ -127,13 +127,6 @@ add_executable(subscriber
   DataReaderListenerImpl.cpp
 )
 
-# Strip the executable after building
-add_custom_command(TARGET subscriber POST_BUILD
-    COMMAND ${CMAKE_STRIP} $<TARGET_FILE:subscriber>
-    COMMENT "Stripping subscriber executable"
-    VERBATIM
-)
-
 target_include_directories(subscriber PRIVATE
     ${COMMON_INCLUDE_DIR}
     ${MYSQL_INCLUDE_DIR}

@@ -1,130 +1,4 @@
 <?php
-/**
- * ============================================================================
- * RLH Smart BiDi REST API
- * ============================================================================
- *
- * This API provides:
- *
- * 1. Relay monitoring and control
- * 2. Device status information
- * 3. CLE (Conditional Logic Engine) JSON message ingestion
- *
- * ----------------------------------------------------------------------------
- * RELAY API
- * ----------------------------------------------------------------------------
- *
- * Get Relay 1 Status
- *
- *   curl -i \
- *        -H "Authorization: Bearer YOUR_API_TOKEN" \
- *        -X GET \
- *        "http://YOUR_DEVICE_IP/relays/1"
- *
- * Example Response:
- *   {
- *     "id": "1",
- *     "name": "Relay-1",
- *     "status": "OFF"
- *   }
- *
- * Get All Relays
- *
- *   curl -i \
- *        -H "Authorization: Bearer YOUR_API_TOKEN" \
- *        -X GET \
- *        "http://YOUR_DEVICE_IP/relays"
- *
- * Turn Relay 1 ON
- *
- *   curl -i \
- *        -H "Authorization: Bearer YOUR_API_TOKEN" \
- *        -H "Content-Type: application/json" \
- *        -X PUT \
- *        -d '{"status":"ON"}' \
- *        "http://YOUR_DEVICE_IP/relays/1"
- *
- * Turn Relay 1 OFF
- *
- *   curl -i \
- *        -H "Authorization: Bearer YOUR_API_TOKEN" \
- *        -H "Content-Type: application/json" \
- *        -X PUT \
- *        -d '{"status":"OFF"}' \
- *        "http://YOUR_DEVICE_IP/relays/1"
- *
- *
- * ----------------------------------------------------------------------------
- * DEVICE STATUS API
- * ----------------------------------------------------------------------------
- *
- * Get Device Status
- *
- *   curl -i \
- *        -H "Authorization: Bearer YOUR_API_TOKEN" \
- *        -X GET \
- *        "http://YOUR_DEVICE_IP/status"
- *
- *
- * ----------------------------------------------------------------------------
- * CLE JSON INGESTION API
- * ----------------------------------------------------------------------------
- *
- * Any valid JSON sent to /cle will be stored in the cle_incoming_messages
- * table for processing by the Conditional Logic Engine (CLE).
- *
- * Send Temperature/Humidity Data
- *
- *   curl -i \
- *        -H "Authorization: Bearer YOUR_API_TOKEN" \
- *        -H "Content-Type: application/json" \
- *        -X POST \
- *        -d '{"temperature":23.5,"humidity":65}' \
- *        "http://YOUR_DEVICE_IP/cle"
- *
- * Send Motion Detection Event
- *
- *   curl -i \
- *        -H "Authorization: Bearer YOUR_API_TOKEN" \
- *        -H "Content-Type: application/json" \
- *        -X POST \
- *        -d '{"motion":true,"location":"front_door"}' \
- *        "http://YOUR_DEVICE_IP/cle"
- *
- * Send Alarm Event
- *
- *   curl -i \
- *        -H "Authorization: Bearer YOUR_API_TOKEN" \
- *        -H "Content-Type: application/json" \
- *        -X POST \
- *        -d '{"alarm":true,"zone":"warehouse"}' \
- *        "http://YOUR_DEVICE_IP/cle"
- *
- * Successful Response:
- *   {
- *     "success": true,
- *     "message": "JSON message saved to CLE successfully",
- *     "message_id": 123,
- *     "protocol": "rest-api",
- *     "payload_size": 34,
- *     "timestamp": "2026-06-10 14:40:00"
- *   }
- *
- * ----------------------------------------------------------------------------
- * AVAILABLE ENDPOINTS
- * ----------------------------------------------------------------------------
- *
- *   GET    /relays
- *   GET    /relays/{id}
- *   PUT    /relays/{id}
- *   GET    /status
- *   POST   /cle
- *
- * ============================================================================
- */
-
-
-
 error_reporting(E_ALL);
 ini_set('display_errors', 1);
 
@@ -170,14 +44,26 @@ $method = $_SERVER['REQUEST_METHOD'];
 $requestUri = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 $path = trim($requestUri, '/');
 
+// Remove any prefix like "api.php/" from the path
+if (strpos($path, 'api.php') === 0) {
+    $path = substr($path, 7);
+}
+$path = trim($path, '/');
+
 // Handle CLE message ingestion (any POST request with JSON)
 if ($method === 'POST' && ($path === 'cle')) {
     handleCleMessage($con);
     exit();
 }
 
-// Handle help request
+// Handle help request - SUPPORT BOTH /help AND /api.php/help
 if (isset($_GET['help'])) {
+    showHelp();
+    exit();
+}
+
+// Explicit help endpoint - NOW WORKS WITH /help
+if ($method === 'GET' && $path === 'help') {
     showHelp();
     exit();
 }
@@ -208,6 +94,7 @@ switch (true) {
             http_response_code(404);
             echo json_encode(["error" => "Endpoint not found", "available_endpoints" => [
                 "GET /",
+                "GET /help",
                 "GET /relays",
                 "GET /relays/{id}",
                 "PUT /relays/{id}",
@@ -276,7 +163,6 @@ function handleCleMessage($con) {
             "message" => "JSON message saved to CLE successfully",
             "message_id" => $save_result['message_id'],
             "protocol" => "rest-api",
-            "payload_size" => strlen($raw_input),
             "timestamp" => date('Y-m-d H:i:s')
         ]);
     } else {
@@ -376,8 +262,8 @@ function saveIncomingMessage($con, $payload) {
     // 5. INSERT NEW MESSAGE
     // ============================================================
     $insert_query = "INSERT INTO cle_incoming_messages 
-                    (protocol, payload, processed, received_at, payload_size) 
-                    VALUES ('$escaped_protocol', '$escaped_payload', 0, NOW(), $payload_size)";
+                    (protocol, payload, processed, received_at) 
+                    VALUES ('$escaped_protocol', '$escaped_payload', 0, NOW())";
     
     if (mysqli_query($con, $insert_query)) {
         $message_id = mysqli_insert_id($con);
@@ -399,7 +285,6 @@ function saveIncomingMessage($con, $payload) {
             "success" => true,
             "message_id" => $message_id,
             "duplicate" => false,
-            "payload_size" => $payload_size,
             "max_size" => $max_payload_size
         ];
     }
@@ -651,6 +536,11 @@ function showHelp() {
             ],
             [
                 "method" => "GET",
+                "path" => "/help",
+                "description" => "This help message"
+            ],
+            [
+                "method" => "GET",
                 "path" => "/relays",
                 "description" => "Get all relays status (1-8)"
             ],
@@ -802,6 +692,7 @@ function showHelp() {
         "quick_start" => [
             "description" => "Quick test commands (replace YOUR_DEVICE_IP and YOUR_API_TOKEN)",
             "commands" => [
+                "Get help" => "curl -H \"Authorization: Bearer YOUR_API_TOKEN\" http://YOUR_DEVICE_IP/help",
                 "Get relay status" => "curl -H \"Authorization: Bearer YOUR_API_TOKEN\" http://YOUR_DEVICE_IP/relays/1",
                 "Turn relay ON" => "curl -H \"Authorization: Bearer YOUR_API_TOKEN\" -H \"Content-Type: application/json\" -X PUT -d '{\"status\":\"ON\"}' http://YOUR_DEVICE_IP/relays/1",
                 "Send test JSON" => "curl -H \"Authorization: Bearer YOUR_API_TOKEN\" -H \"Content-Type: application/json\" -X POST -d '{\"test\":true,\"value\":123}' http://YOUR_DEVICE_IP/cle"

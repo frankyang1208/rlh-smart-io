@@ -133,7 +133,7 @@ require '_assets/includes/head-include.php';
         <div class="content p-4">
             <h2 class="mb-4">
                 MQTT Publisher
-                <a href="manual.php?page=mqtt-pub.html" class="btn btn-sm btn-outline-info ml-2">
+                <a href="manual.php?page=mqtt.html" class="btn btn-sm btn-outline-info ml-2">
                     <i class="fas fa-question-circle"></i> Help
                 </a>
             </h2>
@@ -563,7 +563,7 @@ require '_assets/includes/head-include.php';
                             <label class="col-sm-2 col-form-label">Message Format:</label>
                             <div class="col-sm-10">
                                 <input type="text" class="form-control" value="JSON (Fixed Format)" readonly disabled>
-                                <small class="form-text text-muted">Messages are published in JSON format with 'source', 'AI1', ... ,'AI4' fields</small>
+                                <small class="form-text text-muted">Messages are published in JSON format with the below format</small>
                             </div>
                         </div>
                         
@@ -572,7 +572,7 @@ require '_assets/includes/head-include.php';
                             <div class="col-sm-10" style="max-width: 800px;">
                                 <label>Example Format:</label>
                                 <pre id="formatExample" style="border: 1px solid #ccc; padding: 10px; background: #f9f9f9;">{
-  "source": "192.168.1.212",
+  "source": "192.168.1.204",
   "AI1": "01.234",
   "AI2": "12.345",
   "AI3": "03.456",

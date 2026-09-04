@@ -508,7 +508,7 @@ void parseIncomingMessage(const std::string &from,
         }
 
         // 3. Get the input bit (analog channel) this output is mapped to
-        int input_bit = config.selected_input[i];
+        int input_bit = config.selected_input[i] - 1;
         if (input_bit < 0 || input_bit >= MAX_INPUT_CHANNELS)
         {
             continue;
@@ -524,13 +524,13 @@ void parseIncomingMessage(const std::string &from,
         char query[256];
         snprintf(query, sizeof(query), 
                  "UPDATE analog_output SET set_value = %f WHERE id = %d;", 
-                 ai_values[input_bit], input_bit);
+                 ai_values[input_bit], i+1);
         if (mysql_query(&mysql, query)) {
             ACE_DEBUG((LM_DEBUG, "Failed to update analog_output id %d: %s\n", 
                        input_bit, mysql_error(&mysql)));
         } else {
-            ACE_DEBUG((LM_DEBUG, "Updated analog_output id %d to %f (from output %d)\n", 
-                       input_bit, ai_values[input_bit], i));
+            ACE_DEBUG((LM_DEBUG, "Updated analog_output id %d to %f (from input %d)\n", 
+                       i+1, ai_values[input_bit], input_bit+1));
         }
     }
 

@@ -204,6 +204,9 @@ struct RelayConfig {
     int selected_input[MAX_RELAYS];       // Input bit index mapped to this relay (1-12)
 };
 
+
+bool isValidJSON(const std::string& str);
+
 // ============================================================================
 // GLOBAL VARIABLES
 // ============================================================================
@@ -1603,12 +1606,12 @@ public:
         
         std::string payload = msg->get_payload_str();
         std::string topic = msg->get_topic();
-        int qos = msg->get_qos();
+        //int qos = msg->get_qos();
         
         dbg_printf("\n%s\n", std::string(60, '-').c_str());
         dbg_printf("📨 MESSAGE RECEIVED\n");
         dbg_printf("  Topic: %s\n", topic.c_str());
-        dbg_printf("  QoS: %d\n", qos);
+        //dbg_printf("  QoS: %d\n", qos);
         dbg_printf("  Payload: %.200s%s\n", payload.c_str(), payload.length() > 200 ? "..." : "");
         
         try {

@@ -37,6 +37,7 @@
 #include <atomic>
 #include <map>
 #include <mutex>
+#include <cmath>
 
 using namespace std;
 using namespace opendnp3;
@@ -82,6 +83,9 @@ DatabaseConfig ConfigureDatabase()
         // Choose the 64-bit float event variation if your enum supports it
         config.analog_output_status[i].evariation =
             EventAnalogOutputStatusVariation::Group42Var8;
+            
+        // Set deadband for analog output - prevents logging/events on minor changes
+        config.analog_output_status[i].deadband = 0.1;  // 0.1 units deadband    
     }
 
     return config;
@@ -167,17 +171,35 @@ bool isDNPControlled(uint16_t index)
 
 bool updateAnalogOutputInDb(uint16_t index, double value)
 {
+    // Static array to store previous values for AO0-AO3
+    static double previous_values[4] = {-1.0, -1.0, -1.0, -1.0};
+    static bool first_call[4] = {true, true, true, true};
+    
+    // Validate index range
+    if (index > 3) {
+        std::cerr << "Invalid AO index: " << index << std::endl;
+        return false;
+    }
+    
     MYSQL mysql;
     mysql_init(&mysql);
     if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
         return false;
 
     char sql[256];
-    snprintf(sql, sizeof(sql),
-             "INSERT INTO event_log (log_text) VALUES ('DNP: AO%d was set to value: %.2f')",
-             index + 1, value);
-    if (mysql_query(&mysql, sql) != 0)
-        std::cerr << "MySQL INSERT error: " << mysql_error(&mysql) << std::endl;
+    
+    // Only log if value changed or it's the first call for this AO
+    if (first_call[index] || fabs(previous_values[index] - value) > 0.01) {
+        snprintf(sql, sizeof(sql),
+                 "INSERT INTO event_log (log_text) VALUES ('DNP: AO%d was set to value: %.2f')",
+                 index + 1, value);
+        if (mysql_query(&mysql, sql) != 0)
+            std::cerr << "MySQL INSERT error: " << mysql_error(&mysql) << std::endl;
+        
+        // Update stored value
+        previous_values[index] = value;
+        first_call[index] = false;
+    }
 
     const char* trim_sql =
         "DELETE FROM event_log WHERE id NOT IN (SELECT id FROM (SELECT id FROM event_log ORDER BY id DESC LIMIT 150) AS temp);";

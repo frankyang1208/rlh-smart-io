@@ -15884,7 +15884,7 @@ handle_analog1Source(netsnmp_mib_handler *handler,
 
         case MODE_SET_ACTION:
             value = *(requests->requestvb->val.integer);
-            if (value < 0 || value > 2) {
+            if (value < 0 || value > 10) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
                 ret = SNMP_ERR_WRONGVALUE;
                 break;
@@ -15967,7 +15967,7 @@ handle_analog2Source(netsnmp_mib_handler *handler,
 
         case MODE_SET_ACTION:
             value = *(requests->requestvb->val.integer);
-            if (value < 0 || value > 2) {
+            if (value < 0 || value > 10) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
                 ret = SNMP_ERR_WRONGVALUE;
                 break;
@@ -16050,7 +16050,7 @@ handle_analog3Source(netsnmp_mib_handler *handler,
 
         case MODE_SET_ACTION:
             value = *(requests->requestvb->val.integer);
-            if (value < 0 || value > 2) {
+            if (value < 0 || value > 10) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
                 ret = SNMP_ERR_WRONGVALUE;
                 break;
@@ -16133,7 +16133,7 @@ handle_analog4Source(netsnmp_mib_handler *handler,
 
         case MODE_SET_ACTION:
             value = *(requests->requestvb->val.integer);
-            if (value < 0 || value > 2) {
+            if (value < 0 || value > 10) {
                 netsnmp_set_request_error(reqinfo, requests, SNMP_ERR_WRONGVALUE);
                 ret = SNMP_ERR_WRONGVALUE;
                 break;

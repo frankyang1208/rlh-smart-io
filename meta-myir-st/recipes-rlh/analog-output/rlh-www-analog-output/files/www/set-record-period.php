@@ -21,11 +21,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['record_period'])) {
         $stmt->bind_param('i', $period);
         $stmt->execute();
         $stmt->close();
-        
-        // Update the 'updated' table and set period = 1
-        $stmt2 = $con->prepare("UPDATE `updated` SET period = 1");
-        $stmt2->execute();
-        $stmt2->close();
     }
 }
 

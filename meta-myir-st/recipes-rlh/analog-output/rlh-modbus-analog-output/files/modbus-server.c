@@ -252,6 +252,7 @@ void update_holding_register_analog_output() {
         // Check if value changed OR it's time for a forced write
         int value_changed = (ut_holding_registers_tab[index] != ut_holding_registers_tab_pre[index] ||
                              ut_holding_registers_tab[index + 1] != ut_holding_registers_tab_pre[index + 1]);
+        
         if (value_changed || force_write_all) {                      
             // Update the cached values
             ut_holding_registers_tab_pre[index]     = ut_holding_registers_tab[index];
@@ -274,28 +275,37 @@ void update_holding_register_analog_output() {
 
             //printf("Decoded float value: %.3f\n", value);
 
-            // Log the analog output change
+            // ONLY LOG if the value actually changed (not just forced write)
+            if (value_changed) {
+                // Log the analog output change
+                char sql[256];
+                snprintf(sql, sizeof(sql),
+                         "INSERT INTO event_log (log_text) VALUES ('Modbus: AO%d was set to value: %.2f')",
+                         i + 1, value);
+                if (mysql_query(&mysql, sql) != 0) {
+                    printf("MySQL INSERT error: %s\n", mysql_error(&mysql));
+                }
+
+                // Keep only the latest 150 log entries
+                if (mysql_query(&mysql,
+                    "DELETE FROM event_log WHERE id NOT IN "
+                    "(SELECT id FROM (SELECT id FROM event_log ORDER BY id DESC LIMIT 150) AS temp);") != 0) {
+                    printf("MySQL DELETE trim error: %s\n", mysql_error(&mysql));
+                }
+            }
+
+            // Update the analog_output table (always update on forced write or value change)
             char sql[256];
-            snprintf(sql, sizeof(sql),
-                     "INSERT INTO event_log (log_text) VALUES ('Modbus: AO%d was set to value: %.2f')",
-                     i + 1, value);
-            if (mysql_query(&mysql, sql) != 0) {
-                printf("MySQL INSERT error: %s\n", mysql_error(&mysql));
-            }
-
-            // Keep only the latest 150 log entries
-            if (mysql_query(&mysql,
-                "DELETE FROM event_log WHERE id NOT IN "
-                "(SELECT id FROM (SELECT id FROM event_log ORDER BY id DESC LIMIT 150) AS temp);") != 0) {
-                printf("MySQL DELETE trim error: %s\n", mysql_error(&mysql));
-            }
-
-            // Update the analog_output table
             snprintf(sql, sizeof(sql),
                      "UPDATE analog_output SET set_value=%.3f WHERE id=%d",
                      value, i+1);
             mysql_query(&mysql, sql);         
         }
+    }
+
+    // Update the last forced write time only if we actually did a forced write
+    if (force_write_all) {
+        last_forced_write_time = now;
     }
 
     mysql_close(&mysql);

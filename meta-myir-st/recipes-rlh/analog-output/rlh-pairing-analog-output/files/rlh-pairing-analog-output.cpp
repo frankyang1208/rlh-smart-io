@@ -118,9 +118,11 @@ std::time_t ChannelMonitor::time_to_seconds(const std::string& time_str) {
     return hours * 3600 + minutes * 60 + seconds;
 }
 
+#if 0
 void ChannelMonitor::send_alarm(float value) {
+    (void)value; 
+#ifdef DEBUG    
     const AnalogOutputConfig* configPtr = getConfig();
-#ifdef DEBUG
     std::cout << "[ALARM] " << configPtr->name
               << " value " << value
               << " exceeded threshold range ["
@@ -139,11 +141,86 @@ void ChannelMonitor::send_alarm(float value) {
     // Make sure to close the connection at the end.
     mysql_close(&mysql);
 }
+#endif
 
+void ChannelMonitor::send_alarm(float value) {
+    const AnalogOutputConfig* configPtr = getConfig();
+    #ifdef DEBUG 
+    std::cout << "[ALARM] " << configPtr->name 
+              << " value " << value 
+              << " exceeded threshold range [" 
+              << current_min_value << ", " << current_max_value << "]"
+              << std::endl;
+    #endif
+    // 1. 初始化并连接数据库
+    MYSQL mysql;
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", "smart_db", 3306, NULL,   0)){
+        mysql_close(&mysql);  //close mysql connection
+        return;
+    }
+    
+    // 2. 检查邮件功能是否开启
+    if (mysql_query(&mysql, "SELECT email FROM email_cnf FOR UPDATE;") == 0) {
+        MYSQL_RES* res = mysql_store_result(&mysql);
+        if (res) {
+            MYSQL_ROW row = mysql_fetch_row(res);
+            bool emailOn = (row && row[0]) ? atoi(row[0]) : false;
+            mysql_free_result(res);
+            
+            if (emailOn && configPtr->enable_email_alert) {
+                // 3. 检查当前邮件数量
+                mysql_query(&mysql, "SELECT COUNT(*) FROM email_content;");
+                MYSQL_RES* countRes = mysql_store_result(&mysql);
+                int row_count = countRes ? atoi(mysql_fetch_row(countRes)[0]) : 0;
+                if (countRes) mysql_free_result(countRes);
+                
+                // 4. 清理旧邮件（保持最多20条）
+                if (row_count >= 20) {
+                    char delQuery[100];
+                    snprintf(delQuery, sizeof(delQuery), "DELETE FROM email_content ORDER BY id ASC LIMIT %d;", row_count - 19);
+                    mysql_query(&mysql, delQuery);
+                }
+                
+                // 5. 插入新报警邮件
+                char insertQuery[800];
+                snprintf(insertQuery, sizeof(insertQuery),
+                    "INSERT INTO email_content(email_subject, body) "
+                    "VALUES ('%s Alarm', 'Value %.2f exceeded threshold. \\n\\nNote: \\n%s\\n\\nRLH Industries Smart Analog Output Device')",
+                    configPtr->name, value, configPtr->note);
+                mysql_query(&mysql, insertQuery);
+            }
+        }
+    }
+    
+    if (configPtr->enable_snmp_trap) {
+        char inserttrap[100]; 
+        snprintf(inserttrap, sizeof(inserttrap), 
+                 "UPDATE analog_output_trap SET trap=1, value=%06.3f, type=1 WHERE id=%d;",  
+                 value, channelIndex+1);
+        mysql_query(&mysql, inserttrap);            
+    }
+    
+    // 3. 插入log
+    {
+        char insertLog[200];
+        snprintf(insertLog, sizeof(insertLog), 
+                 "insert into `event_log`(`log_text`) values('%s Alarm, Value %.2f exceeded threshold.');", 
+                 configPtr->name, value);
+        mysql_query(&mysql, insertLog); 
+        mysql_query(&mysql, "DELETE FROM event_log WHERE id NOT IN (SELECT id FROM ( SELECT id FROM event_log ORDER BY id DESC LIMIT 150)a);");                        
+    }
+    
+    // 6. 关闭数据库连接
+    mysql_close(&mysql); 
+}
+
+
+#if 0
 void ChannelMonitor::clear_alarm(float value) {
     (void)value; 
+#ifdef DEBUG    
     const AnalogOutputConfig* configPtr = getConfig();
-#ifdef DEBUG
     std::cout << "[ALARM CLEARED] " << configPtr->name
               << " value returned to normal range." << std::endl;
 #endif
@@ -156,6 +233,77 @@ void ChannelMonitor::clear_alarm(float value) {
 
     // ... rest of your clear_alarm implementation (same as before)
     mysql_close(&mysql);
+}
+#endif
+
+
+void ChannelMonitor::clear_alarm(float value) {
+    const AnalogOutputConfig* configPtr = getConfig();
+    #ifdef DEBUG
+    std::cout << "[ALARM CLEARED] " << configPtr->name 
+              << " value returned to normal range." << std::endl;
+    #endif
+    // 1. 初始化并连接数据库
+    MYSQL mysql;
+    mysql_init(&mysql);
+    if (!mysql_real_connect(&mysql,"localhost",  "root", "rlh@admin", "smart_db", 3306, NULL,   0)) {
+        mysql_close(&mysql);  //close mysql connection
+        return;
+    }
+    
+    // 2. 检查邮件功能是否开启
+    if (mysql_query(&mysql, "SELECT email FROM email_cnf FOR UPDATE;") == 0) {
+        MYSQL_RES* res = mysql_store_result(&mysql);
+        if (res) {
+            MYSQL_ROW row = mysql_fetch_row(res);
+            bool emailOn = (row && row[0]) ? atoi(row[0]) : false;
+            mysql_free_result(res);
+            
+            if (emailOn && configPtr->enable_email_alert) {
+                // 3. 检查当前邮件数量
+                mysql_query(&mysql, "SELECT COUNT(*) FROM email_content;");
+                MYSQL_RES* countRes = mysql_store_result(&mysql);
+                int row_count = countRes ? atoi(mysql_fetch_row(countRes)[0]) : 0;
+                if (countRes) mysql_free_result(countRes);
+                
+                // 4. 清理旧邮件（保持最多20条）
+                if (row_count >= 20) {
+                    char delQuery[100];
+                    snprintf(delQuery, sizeof(delQuery), "DELETE FROM email_content ORDER BY id ASC LIMIT %d;", row_count - 19);
+                    mysql_query(&mysql, delQuery);
+                }
+                
+                // 5. 插入新报警邮件
+                char insertQuery[800];
+                snprintf(insertQuery, sizeof(insertQuery),
+                    "INSERT INTO email_content(email_subject, body) "
+                    "VALUES ('%s Alarm Clear', 'Value %.2f was in threshold. \\n\\nNote: \\n%s\\n\\nRLH Industries Smart Analog Output Device')",
+                    configPtr->name, value, configPtr->note);
+                mysql_query(&mysql, insertQuery);
+            }
+        }
+    }
+    
+    if (configPtr->enable_snmp_trap) {
+        char inserttrap[100]; 
+        snprintf(inserttrap, sizeof(inserttrap), 
+                 "UPDATE analog_output_trap SET trap=1, value=%06.3f, type=2 WHERE id=%d;",  
+                 value, channelIndex+1);
+        mysql_query(&mysql, inserttrap);            
+    }
+    
+    // 3. 插入log
+    {
+        char insertLog[200];
+        snprintf(insertLog, sizeof(insertLog), 
+                 "insert into `event_log`(`log_text`) values('%s Alarm Clear, Value %.2f was in threshold.');", 
+                 configPtr->name, value);
+        mysql_query(&mysql, insertLog); 
+        mysql_query(&mysql, "DELETE FROM event_log WHERE id NOT IN (SELECT id FROM ( SELECT id FROM event_log ORDER BY id DESC LIMIT 150)a);");                        
+    }
+    
+    // 6. 关闭数据库连接
+    mysql_close(&mysql); 
 }
 
 // ----------------- MultiChannelAlarmMonitor member functions -----------------
@@ -229,10 +377,11 @@ void clear_all_connectors(void)
     mysql_close(conn);
     
     // Clear local tracking
-    std::lock_guard<std::mutex> lock(connector_mutex);
-    discovered_connectors.clear();
-    connector_last_seen.clear();
-    
+    {
+        std::lock_guard<std::mutex> lock(connector_mutex);
+        discovered_connectors.clear();
+        connector_last_seen.clear();
+    }
     //dbg_printf("Cleared all connectors from tracking (Total: 0)\n");
 }
 
@@ -371,8 +520,6 @@ void update_connector_status_in_db(const std::string& connector_ip,
         
         if (discovered_connectors.find(key) == discovered_connectors.end()) {
             discovered_connectors.insert(key);
-            //dbg_printf("🔍 NEW CONNECTOR DISCOVERED: %s (Total: %zu)\n", 
-            //           connector_ip.c_str(), discovered_connectors.size());
         }
     }
     
@@ -534,33 +681,22 @@ void cleanup_connector_cache(void)
  */
 void check_stale_connectors(void)
 {
-    //dbg_printf("===== check_stale_connectors START =====\n");
-    
     auto now = std::chrono::steady_clock::now();
     std::vector<std::string> stale_connectors;
     
     //dbg_printf("DEBUG: Acquiring connector_mutex lock...\n");
-    std::lock_guard<std::mutex> lock(connector_mutex);
+    // std::lock_guard<std::mutex> lock(connector_mutex);
     //dbg_printf("DEBUG: connector_mutex lock acquired\n");
-    
-    // Identify connectors that haven't been seen in 2 seconds
-    //dbg_printf("DEBUG: Checking for stale connectors (timeout: 2 seconds)\n");
-    //dbg_printf("DEBUG: Total connectors in last_seen map: %zu\n", connector_last_seen.size());
     
     for (const auto& pair : connector_last_seen) {
         auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(now - pair.second).count();
         //dbg_printf("DEBUG: Connector %s - last seen: %ld ms ago\n", pair.first.c_str(), elapsed);
         
         if (elapsed > 2000) {  // 2 seconds timeout
+            std::lock_guard<std::mutex> lock(connector_mutex);
             stale_connectors.push_back(pair.first);
-            //dbg_printf("DEBUG: Connector %s marked as STALE (elapsed: %ld ms > 2000 ms)\n", pair.first.c_str(), elapsed);
         } 
-        //else {
-        //    dbg_printf("DEBUG: Connector %s is still ACTIVE (elapsed: %ld ms)\n", pair.first.c_str(), elapsed);
-        //}
     }
-    
-    //dbg_printf("DEBUG: Total stale connectors found: %zu\n", stale_connectors.size());
     
     // Process each stale connector
     if (!stale_connectors.empty()) {
@@ -568,22 +704,23 @@ void check_stale_connectors(void)
             // Key is now just IP (no port)
             std::string ip = stale_ip;
             int port = 0;  // Port is no longer tracked in this map
-            
             // Mark as stale in database (port set to 0 since not available)
             update_connector_status_in_db(ip, port, "", "", "stale", 0, 0);
             
             // Remove from discovered sets
-            discovered_connectors.erase(stale_ip);
-            connector_last_seen.erase(stale_ip);
+            {
+               std::lock_guard<std::mutex> lock(connector_mutex);
+               discovered_connectors.erase(stale_ip);
+               connector_last_seen.erase(stale_ip);
+            }
         }
     }
-    
    // dbg_printf("DEBUG: Current active connectors count: %zu\n", discovered_connectors.size());
     
     // Read current tcp_bitmask from database (if not cached or periodically refresh)
     static uint32_t current_tcp_bitmask = 0;
     //static time_t last_cache_refresh = 0;
-    time_t now_sec = time(NULL);
+    // time_t now_sec = time(NULL);
     
     //dbg_printf("DEBUG: current_tcp_bitmask = %u (0x%08X), last_cache_refresh = %ld, now_sec = %ld\n", 
     //           current_tcp_bitmask, current_tcp_bitmask, last_cache_refresh, now_sec);
@@ -828,7 +965,7 @@ void handle_connection_alarm(void)
     // static time_t last_alarm_time = 0;
     static unsigned char alarm_active = 0;
     static unsigned char previous_all_connected = 0;
-    static uint32_t previous_overall_bitmask = 0xFF;
+    // static uint32_t previous_overall_bitmask = 0xFF;
     static uint32_t last_reported_missing_bits = 0;  // Track last reported missing bits
     
     uint32_t overall_bitmask = 0;
@@ -915,19 +1052,23 @@ void handle_connection_alarm(void)
                 //if (previous_overall_bitmask & (1UL << i))
                 {
                     // This output just got disconnected
-                    //dbg_printf("Output channel %d disconnected\n", i + 1);
+                    dbg_printf("Output channel %d disconnected\n", i + 1);
                     
                     // Check analog_output_configs.enable_retain array for this output
                     if (analog_output_configs[i].enable_retain == 0)
                     {
                         // Clear the analog output value
-                        char update_query[300];
+                        char update_query[200];
                         snprintf(update_query, sizeof(update_query),
                                  "UPDATE analog_output SET set_value = 0.0 WHERE id = %d;", i+1);
-                        
+                        {         
+                            std::lock_guard<std::mutex> lock(analog_output_mutex);         
+                            analog_output_values[i] = 0;
+                        }
                         if (mysql_query(&mysql, update_query) == 0)
                         {
                             // Log the action
+                            dbg_printf("Output channel %d disconnected and set = 0\n", i + 1);
                             snprintf(s, sizeof(s), 
                                      "INSERT INTO `event_log`(`log_text`) VALUES('AO%d disconnected (enable_retain=0) - value cleared');",
                                      i + 1);
@@ -1142,7 +1283,7 @@ void handle_connection_alarm(void)
     
     last_reported_missing_bits = missing_bits;  // Store current missing bits
     // Store current bitmask for next iteration
-    previous_overall_bitmask = overall_bitmask;
+    // previous_overall_bitmask = overall_bitmask;
     
     // Clean up
     mysql_next_result(&mysql);
@@ -1587,7 +1728,7 @@ void recv_analog_input_by_tcp(void)
     char tbuffer[10] = {0x30,0x30,0x30,0x30,0x30,0x30,0x30,0x30,0x30,0x30};
 
     /* Connection validation check */
-    if (!(pairo.pair && !pairo.type && !pairo.crypto)) {
+    if (!(pairo.pair==1 && pairo.type==1 && pairo.crypto==0)) {
         if (socket_fd != -1) {
             tcpstate = SM_CLOSE_SOCK;
         }
@@ -1729,21 +1870,7 @@ void recv_analog_input_by_tcp(void)
             if (FD_ISSET(socket_fd, &read_fd_set)) {
                 client_len = sizeof(client_addr);
                 newsockfd = accept(socket_fd, reinterpret_cast<struct sockaddr*>(&client_addr), (socklen_t *)&client_len);
-#if 0                
-                if (newsockfd >= 0) {
-                    /* Validate partner IP */
-                    if (parter_addr.sin_addr.s_addr == 0 || parter_addr.sin_addr.s_addr == client_addr.sin_addr.s_addr) {
-                        FD_SET(newsockfd, &active_fd_set);
-                        open_sockets.push_back(newsockfd);  // 🔹 Track it
-                        
-                        last_rx_activity_time = now_ms;
-                        last_tx_activity_time = now_ms;
-                        pairo.connection = 1;
-                    } else {
-                        close(newsockfd);
-                    }
-                }
-#endif   
+  
                 if (newsockfd >= 0) {
                     // Check if client IP is in the allowed partner list
                     allowed = false;
@@ -2027,7 +2154,7 @@ void recv_analog_input_by_ssl(void)
     
     int newsockfd;
     int client_len;
-    int k, i, max_sd;
+    int k;
     
     static time_t checktime;
     static uint64_t last_tx_activity_time = 0;
@@ -2039,7 +2166,7 @@ void recv_analog_input_by_ssl(void)
     
     char           buffer[ANALOG_INPUT_MSG_LEN];
     int            wlen;
-    bool           done = false;
+    // bool           done = false;
     bool           allowed = false;
     long           sslptr;
     
@@ -2052,7 +2179,7 @@ void recv_analog_input_by_ssl(void)
     
     char tbuffer[10] = {0x30,0x30,0x30,0x30,0x30,0x30,0x30,0x30,0x30,0x30};
 
-    if (!(pairo.pair && !pairo.type && pairo.crypto))
+    if (!(pairo.pair==1 && pairo.type==1 && pairo.crypto==1))
     {
         if (ctx != NULL) 
         {
@@ -2108,11 +2235,6 @@ void recv_analog_input_by_ssl(void)
         clear_all_connectors();  
     }    
 
-    // If no RX activity in last 10s, assume connection lost
-    //if (pairo.connection && (time(NULL) - last_rx_activity_time > 10)) {
-    //    sslstate = SM_SSL_CLOSE_SOCK;
-    //}    
-  
   // dbg_printf("pairo.crypto = %d!\n", pairo.crypto);
     switch (sslstate)
     {
@@ -2571,12 +2693,12 @@ void many_output_2_single_input_by_tcp(void)
     } tcpstate = SM_TCP_PREPARE;
     
     static struct sockaddr_in server_addr;
-    struct sockaddr_in new_server_addr;
+    // struct sockaddr_in new_server_addr;
     static char buffer[ANALOG_INPUT_MSG_LEN] = "0x30";
     static int socket_fd = -1;
     static bool buildconnection = false;
     
-    int i, wlen, rc, on=1;
+    int wlen, rc, on=1;
     
     int error;
     bool ret;
@@ -2592,7 +2714,7 @@ void many_output_2_single_input_by_tcp(void)
     static fd_set active_fd_set, write_fd_set, read_fd_set;
     char          tbuffer[10] = {0x30,0x30,0x30,0x30,0x30,0x30,0x30,0x30,0x30,0x30};
     
-    if (!(pairo.pair && pairo.type && !pairo.crypto))
+    if (!(pairo.pair==1 && pairo.type==0 && pairo.crypto==0))
     {
         if (socket_fd != -1) 
         {
@@ -2628,11 +2750,6 @@ void many_output_2_single_input_by_tcp(void)
         dbg_printf("LOST_CONNECTION_MILLISECONDS\n");
     }
   
-    // If no RX activity in last 10s, assume connection lost
-    //if (pairo.connection && (time(NULL) - last_rx_activity_time > 10)) {
-    //    tcpstate = SM_CLOSE_SOCK;
-    //}
-    
     switch (tcpstate)
     {
         case SM_TCP_PREPARE:
@@ -2782,7 +2899,7 @@ void many_output_2_single_input_by_tcp(void)
                 if (wlen > 0) {
                     if (process_income_message(buffer, wlen, pairo.remoteip, pairo.tcpport, "Server", "TCP")) {
                         #ifdef DEBUG
-                        for (i = 0; i < wlen; ++i) {
+                        for (int i = 0; i < wlen; ++i) {
                             dbg_printf("%02x ", buffer[i]);
                             if (buffer[i] == 0x1c)
                                 dbg_printf("\n");
@@ -2928,15 +3045,15 @@ void many_output_2_single_input_by_ssl(void)
     } sslstate = SM_SSL_PREPARE;
     
     static struct sockaddr_in server_addr;
-    struct sockaddr_in new_server_addr;
+    // struct sockaddr_in new_server_addr;
     static char buffer[ANALOG_INPUT_MSG_LEN] = "0x30";
     
-    int i, wlen;
+    int wlen = 0;
     
     int error = -1;
     bool ret = false;
     int retconnect;
-    int rc, on = 1, err;
+    int rc, on = 1;
 
     struct timeval timeout;  
     static int socket_fd = -1;
@@ -2950,7 +3067,7 @@ void many_output_2_single_input_by_ssl(void)
     static fd_set write_fd_set, read_fd_set;
     char   tbuffer[10] = {0x30,0x30,0x30,0x30,0x30,0x30,0x30,0x30,0x30,0x30};
 
-    if (!(pairo.pair && pairo.type && pairo.crypto))
+    if (!(pairo.pair==1 && pairo.type==0 && pairo.crypto==1))
     {
         if (ssl2 != NULL)
         {
@@ -2999,10 +3116,6 @@ void many_output_2_single_input_by_ssl(void)
         sslstate = SM_SSL_CLOSE_SOCK;
         clear_all_connectors();
     }
-    // If no RX activity in last 10s, assume connection lost
-    //if (pairo.connection && (time(NULL) - last_rx_activity_time > 10)) {
-    //    sslstate = SM_SSL_CLOSE_SOCK;
-    //}
     
     switch (sslstate)
     {
@@ -3227,7 +3340,7 @@ void many_output_2_single_input_by_ssl(void)
                     {
                         if (process_income_message(buffer, wlen, pairo.remoteip, pairo.tcpport, "Server", "TLS")) {
                             #ifdef DEBUG      	   
-                            for (i=0;i<wlen;i++)
+                            for (int i=0;i<wlen;i++)
                             {
                                dbg_printf("%x ", buffer[i]);
                                if (buffer[i] == 0x1c) dbg_printf("\n");
@@ -3237,7 +3350,7 @@ void many_output_2_single_input_by_ssl(void)
                             last_rx_activity_time = now_ms;
                         }
                     }
-                    else if (wlen <= 0)  
+                    else 
                     {// ==0 the parter quit; if (length < 0) ,something is wrong
                         sslstate = SM_SSL_CLOSE_SOCK;
                         break;
@@ -3360,9 +3473,9 @@ bool process_income_message(const char* buffer, size_t buffer_len,
                             const std::string& client_ip, int client_port,
                             const std::string& role, const std::string& crypto)
 {
+    // static float previous_value[4] = {0.0};
     uint32_t mapping_mask = 0;          // only one declaration
-    MYSQL mysql;
-
+    
     if (!buffer) {
         return false;
     }
@@ -3382,9 +3495,9 @@ bool process_income_message(const char* buffer, size_t buffer_len,
     }
 
     // --- Process analog outputs and detect changes ---
-    bool need_db_update = false;
-    float new_values[MAXNUM_ANALOG_OUTPUT] = {0.0f};
-    bool changed[MAXNUM_ANALOG_OUTPUT] = {false};
+    // bool need_db_update = false;
+    // float new_values[MAXNUM_ANALOG_OUTPUT] = {0.0f};
+    // bool changed[MAXNUM_ANALOG_OUTPUT] = {false};
 
     for (int ch = 0; ch < MAXNUM_ANALOG_OUTPUT; ++ch) {
         auto& cfg = analog_output_configs[ch];
@@ -3401,7 +3514,9 @@ bool process_income_message(const char* buffer, size_t buffer_len,
         } else {
             device_match = (cfg.mapping_device == client_ip);
         }
-        if (!device_match) continue;
+        if (!device_match) {
+            continue;
+        }
 
         // ----- Read the selected input (0-based) -----
         int selected = cfg.selected_input;
@@ -3410,8 +3525,10 @@ bool process_income_message(const char* buffer, size_t buffer_len,
         }
 
         size_t offset = 2 + (selected - 1) * GROUP_DATA_SIZE;
-        if (offset + GROUP_DATA_SIZE > buffer_len) continue;
-
+        if (offset + GROUP_DATA_SIZE > buffer_len) {
+            continue;
+        }
+        
         float new_value = 0.0f;
         if (buffer[offset] == 0x01) {
             char val_str[7] = {0};
@@ -3420,51 +3537,285 @@ bool process_income_message(const char* buffer, size_t buffer_len,
         }
 
         // Update in‑memory value (if needed elsewhere)
-        analog_output_values[ch] = new_value;
+        {
+            std::lock_guard<std::mutex> lock(analog_output_mutex);
+            analog_output_values[ch] = new_value;
+        }
+        // dbg_printf("incoming value[%d]: %f\n", ch, analog_output_values[ch]);
 
         // Compare with the value we know is in the database (cfg.set_value)
-        if (fabs(cfg.set_value - new_value) > 0.01f) {
-            changed[ch] = true;
-            new_values[ch] = new_value;
-            need_db_update = true;
-            // Update cfg.set_value now – we'll also write it to DB later.
-            cfg.set_value = new_value;
-        }
+        // if (fabs(previous_value[ch] - new_value) > 0.1f) {
+        //     changed[ch] = true;
+        //     new_values[ch] = new_value;
+        //     need_db_update = true;
+        //     dbg_printf("  AO%d: %.3f -> %.3f\n", ch+1, cfg.set_value, new_value);
+        //     // Update cfg.set_value now – we'll also write it to DB later.
+        //     cfg.set_value = new_value;
+        //     previous_value[ch] = new_value;
+        // }
     }
 
     // --- Update database for changed channels ---
-    if (need_db_update) {
-        mysql_init(&mysql);
-        if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0)) {
-            mysql_close(&mysql);
-        } else {
-            for (int ch = 0; ch < MAXNUM_ANALOG_OUTPUT; ++ch) {
-                if (!changed[ch]) continue;
-
-                char query[256];
-                snprintf(query, sizeof(query),
-                         "UPDATE analog_output SET set_value = %.3f WHERE id = %d;",
-                         new_values[ch], ch);   // assuming ID == index
-                mysql_query(&mysql, query);
-
-                snprintf(query, sizeof(query),
-                         "INSERT INTO `event_log`(`log_text`) VALUES('Analog output %d set to %.3f via TCP/TLS tunnel.');",
-                         ch + 1, new_values[ch]);
-                mysql_query(&mysql, query);
-            }
-            // Trim log
-            mysql_query(&mysql, "DELETE FROM event_log WHERE id NOT IN (SELECT id FROM ( SELECT id FROM event_log ORDER BY id DESC LIMIT 150)a);");
-            mysql_close(&mysql);
-        }
-    }
+    // if (need_db_update) {
+    //     mysql_init(&mysql);
+    //     if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0)) {
+    //         mysql_close(&mysql);
+    //     } else {
+    //         for (int ch = 0; ch < MAXNUM_ANALOG_OUTPUT; ++ch) {
+    //             if (!changed[ch]) continue;
+    // 
+    //             char query[256];
+    //             snprintf(query, sizeof(query),
+    //                      "UPDATE analog_output SET set_value = %.3f WHERE id = %d;",
+    //                      new_values[ch], ch);   // assuming ID == index
+    //             mysql_query(&mysql, query);
+    // 
+    //             snprintf(query, sizeof(query),
+    //                      "INSERT INTO `event_log`(`log_text`) VALUES('Analog output %d set to %.3f via TCP/TLS tunnel.');",
+    //                      ch + 1, new_values[ch]);
+    //             mysql_query(&mysql, query);
+    //         }
+    //         // Trim log
+    //         mysql_query(&mysql, "DELETE FROM event_log WHERE id NOT IN (SELECT id FROM ( SELECT id FROM event_log ORDER BY id DESC LIMIT 150)a);");
+    //         mysql_close(&mysql);
+    //     }
+    // }
 
     // --- Update connector status ---
     if (!client_ip.empty() && client_port > 0) {
-        update_connector_status_in_db(client_ip, client_port, role, crypto,
-                                      "online", mapping_mask, mapping_mask);
+        update_connector_status_in_db(client_ip, client_port, role, crypto,"online", mapping_mask, mapping_mask);
     }
 
     return true;
+}
+
+
+/**
+ * Monitor thread that checks for analog output changes and logs them to the database
+ * Runs in a loop with configurable interval
+ */
+#if 0 
+void log_analog_output_change_via_tcp_tunnel_thread() {
+    MYSQL mysql;
+    
+    static float previous_analog_output_values[MAXNUM_ANALOG_OUTPUT] = {0.0};
+    
+    
+    while (running) {
+        bool need_db_update = false;
+        bool changed[MAXNUM_ANALOG_OUTPUT] = {false};
+        //float new_values[MAXNUM_ANALOG_OUTPUT] = {0.0f};
+        
+        float current_values[MAXNUM_ANALOG_OUTPUT];
+        
+        // CRITICAL FIX: Thread-safe read with mutex lock
+        {
+            std::lock_guard<std::mutex> lock(analog_output_mutex);
+            for (int ch = 0; ch < MAXNUM_ANALOG_OUTPUT; ++ch) {
+                current_values[ch] = analog_output_values[ch];
+            }
+        }
+        
+        
+        for (int ch = 0; ch < MAXNUM_ANALOG_OUTPUT; ++ch) {
+            if (fabs(previous_analog_output_values[ch] - current_values[ch]) > 0.1f) {
+                changed[ch] = true;
+                need_db_update = true;
+                previous_analog_output_values[ch] = current_values[ch];
+            }
+        }
+        
+        // --- Update database for changed channels ---
+        if (need_db_update) {
+            mysql_init(&mysql);
+            if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0)) {
+                mysql_close(&mysql);
+            } 
+            else {
+                for (int ch = 0; ch < MAXNUM_ANALOG_OUTPUT; ++ch) {
+                    if (!changed[ch]) continue;
+        
+                    char query[256];
+                    snprintf(query, sizeof(query),
+                             "INSERT INTO `event_log`(`log_text`) VALUES('AO%d set to %.3f via TCP/TLS tunnel.');",
+                             ch + 1, current_values[ch]);
+                    mysql_query(&mysql, query);
+                    
+                    snprintf(query, sizeof(query),
+                                 "UPDATE analog_output SET set_value = %.3f WHERE id = %d;", 
+                                 current_values[ch], ch+1);
+                    mysql_query(&mysql, query);             
+                }
+                // Trim log
+                mysql_query(&mysql, "DELETE FROM event_log WHERE id NOT IN (SELECT id FROM ( SELECT id FROM event_log ORDER BY id DESC LIMIT 150)a);");
+                mysql_close(&mysql);
+            }
+        }
+        
+        std::this_thread::sleep_for(std::chrono::milliseconds(3500));
+    }
+}
+#endif
+
+void log_analog_output_change_via_tcp_tunnel_thread() {
+    MYSQL mysql;
+    bool db_connected = false;
+    
+    // Track values
+    static float last_logged_values[MAXNUM_ANALOG_OUTPUT] = {0.0};
+    static float previous_readings[MAXNUM_ANALOG_OUTPUT] = {0.0};
+    static int stable_count[MAXNUM_ANALOG_OUTPUT] = {0};
+    static bool first_read = true;
+    
+    const float STABLE_THRESHOLD = 0.1f;     // Values within 0.2 are considered stable
+    const int STABLE_REQUIRED = 2;           // Need 2 consecutive stable readings
+    const float MIN_CHANGE_TO_LOG = 0.05f;   // Only log if change > 0.05 from last log
+    
+    // Connection management
+    auto connect_db = [&]() -> bool {
+        mysql_init(&mysql);
+        if (mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0)) {
+            db_connected = true;
+            std::cout << "Database connected successfully" << std::endl;
+            return true;
+        } else {
+            std::cerr << "MySQL connection failed: " << mysql_error(&mysql) << std::endl;
+            db_connected = false;
+            return false;
+        }
+    };
+    
+    auto ensure_connection = [&]() -> bool {
+        if (db_connected) {
+            if (mysql_ping(&mysql) == 0) {
+                return true;
+            } else {
+                std::cerr << "MySQL connection lost, reconnecting..." << std::endl;
+                mysql_close(&mysql);
+                db_connected = false;
+            }
+        }
+        return connect_db();
+    };
+    
+    // Initial connection
+    connect_db();
+    
+    // Initialize with first values
+    {
+        std::lock_guard<std::mutex> lock(analog_output_mutex);
+        for (int ch = 0; ch < MAXNUM_ANALOG_OUTPUT; ++ch) {
+            previous_readings[ch] = analog_output_values[ch];
+            last_logged_values[ch] = analog_output_values[ch];
+        }
+    }
+    
+    while (running) {
+        bool need_db_update = false;
+        bool changed[MAXNUM_ANALOG_OUTPUT] = {false};
+        float current_values[MAXNUM_ANALOG_OUTPUT];
+        
+        // Thread-safe read
+        {
+            std::lock_guard<std::mutex> lock(analog_output_mutex);
+            for (int ch = 0; ch < MAXNUM_ANALOG_OUTPUT; ++ch) {
+                current_values[ch] = analog_output_values[ch];
+            }
+        }
+        
+        // Check stability for each channel
+        for (int ch = 0; ch < MAXNUM_ANALOG_OUTPUT; ++ch) {
+            float diff = fabs(previous_readings[ch] - current_values[ch]);
+            float change_from_last_log = fabs(last_logged_values[ch] - current_values[ch]);
+            
+            // Check if value is stable (change < 0.2)
+            if (diff < STABLE_THRESHOLD) {
+                // Value is stable - increment counter
+                stable_count[ch]++;
+                
+                // CRITICAL FIX: Only log if:
+                // 1. We've had enough stable readings
+                // 2. AND the value has actually changed from last logged value
+                if (stable_count[ch] >= STABLE_REQUIRED && 
+                    change_from_last_log > MIN_CHANGE_TO_LOG) {
+                    
+                    // Value is stable AND different from last logged value
+                    changed[ch] = true;
+                    need_db_update = true;
+                    
+                    std::cout << "AO" << ch+1 << " settled at: " << current_values[ch] 
+                              << " (previous logged: " << last_logged_values[ch] << ")" << std::endl;
+                    
+                    // Update last logged value
+                    last_logged_values[ch] = current_values[ch];
+                    stable_count[ch] = 0;  // Reset counter after logging
+                }
+            } else {
+                // Value is still changing - reset counter
+                stable_count[ch] = 0;
+                previous_readings[ch] = current_values[ch];
+            }
+        }
+        
+        // --- Update database for changed channels ---
+        if (need_db_update) {
+            if (!ensure_connection()) {
+                std::cerr << "Cannot update database - no connection" << std::endl;
+                std::this_thread::sleep_for(std::chrono::milliseconds(3500));
+                continue;
+            }
+            
+            mysql_autocommit(&mysql, 0);
+            bool transaction_ok = true;
+            
+            for (int ch = 0; ch < MAXNUM_ANALOG_OUTPUT; ++ch) {
+                if (!changed[ch]) continue;
+                
+                char query[512];
+                
+                // Insert log entry with stable value
+                snprintf(query, sizeof(query),
+                         "INSERT INTO `event_log`(`log_text`) "
+                         "VALUES('AO%d stabilized at %.3f via TCP/TLS tunnel.');",
+                         ch + 1, current_values[ch]);
+                
+                if (mysql_query(&mysql, query) != 0) {
+                    std::cerr << "Insert failed for AO" << ch+1 << ": " << mysql_error(&mysql) << std::endl;
+                    transaction_ok = false;
+                    break;
+                }
+                
+                // Update analog output with stable value
+                snprintf(query, sizeof(query),
+                         "UPDATE analog_output SET set_value = %.3f WHERE id = %d;", 
+                         current_values[ch], ch+1);
+                
+                if (mysql_query(&mysql, query) != 0) {
+                    std::cerr << "Update failed for AO" << ch+1 << ": " << mysql_error(&mysql) << std::endl;
+                    transaction_ok = false;
+                    break;
+                }
+            }
+            
+            if (transaction_ok) {
+                // Trim log (keep last 150 entries)
+                mysql_query(&mysql, "DELETE FROM event_log WHERE id NOT IN "
+                                   "(SELECT id FROM (SELECT id FROM event_log ORDER BY id DESC LIMIT 150) a);");
+                mysql_commit(&mysql);
+                std::cout << "✅ Database updated successfully" << std::endl;
+            } else {
+                mysql_rollback(&mysql);
+                std::cerr << "Transaction rolled back" << std::endl;
+                db_connected = false;
+            }
+        }
+        
+        std::this_thread::sleep_for(std::chrono::milliseconds(3500));
+    }
+    
+    if (db_connected) {
+        mysql_close(&mysql);
+    }
 }
 
 /**
@@ -3502,23 +3853,31 @@ void process_analog_sources_and_update_outputs(void)
     const uint16_t HEX_UPDATE_THRESHOLD = 10;   // e.g., 10 out of 65535
 
     std::vector<std::string> queries;
-    std::vector<uint8_t> hexVec;
-    hexVec.reserve(MAXNUM_ANALOG_OUTPUT * 2);
     queries.reserve(MAXNUM_ANALOG_OUTPUT);
+    
+    std::array<uint8_t, 8> hexArr{};  // 8 bytes for 4 channels
+    hexArr.fill(0xFF);
+    
+    // queries.reserve(MAXNUM_ANALOG_OUTPUT);
+    // std::vector<uint8_t> hexVec;
+    // hexVec.reserve(MAXNUM_ANALOG_OUTPUT * 2);
+    
 
     bool need_db = false;
-
-    auto retain_previous_hex = [&hexVec]() {
-        hexVec.push_back(0xFF);
-        hexVec.push_back(0xFF);
-    };
+    int  array_index = 0;
+    // auto retain_previous_hex = [&hexVec]() {
+    //     hexVec.push_back(0xFF);
+    //     hexVec.push_back(0xFF);
+    // };
 
     for (int i = 0; i < MAXNUM_ANALOG_OUTPUT; ++i) {
         AnalogOutputConfig* conf = &analog_output_configs[i];
         
         if (conf->source == METHOD_CALIBRATION && conf->set_cali) {
-            hexVec.push_back(conf->cali_set_value & 0xFF);
-            hexVec.push_back((conf->cali_set_value >> 8) & 0xFF); 
+            if (array_index + 1 < 8) {
+                hexArr[array_index++] = conf->cali_set_value & 0xFF;
+                hexArr[array_index++] = (conf->cali_set_value >> 8) & 0xFF;
+            }
             continue;
         }
         
@@ -3528,7 +3887,9 @@ void process_analog_sources_and_update_outputs(void)
         // Determine the value
         if (conf->source == METHOD_CONSTANT_VALUE) { 
             value = conf->constant_value;
-        } else if (conf->source == METHOD_MAPPING && conf->mapping_protocol == METHOD_MAPPING_TCP) {  
+        } 
+        else if (conf->source == METHOD_MAPPING && conf->mapping_protocol == METHOD_MAPPING_TCP) {  
+            std::lock_guard<std::mutex> lock(analog_output_mutex);
             value = analog_output_values[i];
         }
         else {
@@ -3552,16 +3913,21 @@ void process_analog_sources_and_update_outputs(void)
 
         hexValue = compute_calibrated_hex_value(value, calMin, calMax, scaledMin, scaledMax);
 
-        if (hexValue == prev_hex[i] && !first_time) {
-            retain_previous_hex();
-            continue;
+        // if (hexValue == prev_hex[i] && !first_time) {
+        //     if (array_index + 1 < 8) {
+        //         hexArr[array_index++] = 0xFF;
+        //         hexArr[array_index++] = 0xFF;
+        //     }
+        //     continue;
+        // }
+        
+        //prev_hex[i] = hexValue;
+        //need_db = true;
+        
+        if (array_index + 1 < 8) {
+            hexArr[array_index++] = static_cast<uint8_t>(hexValue & 0xFF);
+            hexArr[array_index++] = static_cast<uint8_t>((hexValue >> 8) & 0xFF);
         }
-        
-        prev_hex[i] = hexValue;
-        need_db = true;
-        
-        hexVec.push_back(static_cast<uint8_t>(hexValue & 0xFF));
-        hexVec.push_back(static_cast<uint8_t>((hexValue >> 8) & 0xFF));
         
          // Only mark for DB update if the change is significant
         uint16_t diff = (hexValue > prev_hex[i]) ? (hexValue - prev_hex[i]) : (prev_hex[i] - hexValue);
@@ -3579,7 +3945,14 @@ void process_analog_sources_and_update_outputs(void)
     }
     
     first_time = false;
-    hexdataDacQueue.push(hexVec);
+    // hexdataDacQueue.push(hexVec);
+    
+     // Update shared hexdata with mutex protection
+    {
+        std::lock_guard<std::mutex> lock(hex_mutex);
+        hexdata = hexArr;
+        hexdata_updated = true;
+    }
     
      // Only connect to DB if at least one channel exceeded the threshold
     if (!need_db) {
@@ -3866,15 +4239,14 @@ bool get_pair_para(void)
         }
     }
     
-    if (pairo.type == 0)  // act as server
+    if (pairo.type == 1)  // act as server
     {
         if (mysql_query(&mysql, "SELECT ip_address FROM server_listen_ips ORDER BY id") == 0)
         {
             res = mysql_store_result(&mysql);
             if (res != NULL)
             {
-                int row_count = mysql_num_rows(res);
-                
+                // int row_count = mysql_num_rows(res);
                 // First pass: Check if 0.0.0.0 exists
                 bool has_wildcard = false;
                 MYSQL_ROW temp_row;
@@ -3956,7 +4328,7 @@ bool get_pair_para(void)
     else
     {
         // Type is the same, check based on type
-        if (pairo.type == 0)
+        if (pairo.type == 1)
         {
             // Server mode: check IP count and list
             if (pairo.server_ip_count != old.server_ip_count)
@@ -3992,7 +4364,7 @@ bool get_pair_para(void)
                 }
             }
         }
-        else if (pairo.type == 1)
+        else if (pairo.type == 0)
         {
             // Client mode: only check remoteip
             if (strcmp(pairo.remoteip, old.remoteip) != 0)
@@ -4157,182 +4529,6 @@ void scan_and_update_speeds(void)
 }
 
 
-
-/**
- * @brief Fetches analog output configuration for up to 4 outputs from the database
- *        and updates the global analog_output_configs array.
- *
- * Connects to MySQL database `smart_db`, queries the `analog_output` table ordered by ID,
- * and fills in each corresponding `AnalogOutputConfig` structure with source, adjustment,
- * calibration, threshold, and output display values.
- */
-#if 0 
-void get_analog_output_conf(void)
-{
-    MYSQL mysql;
-    MYSQL_RES *res = nullptr;
-    MYSQL_ROW row;
-    unsigned char i = 0;
-    
-    // --- Static storage for previous field values (to detect changes) ---
-    static unsigned char old_source[MAXNUM_ANALOG_OUTPUT]           = {0};
-    static unsigned char old_mapping_protocol[MAXNUM_ANALOG_OUTPUT] = {0};
-    static unsigned char old_mapping_device[MAXNUM_ANALOG_OUTPUT]   = {0};
-    static unsigned char old_selected_input[MAXNUM_ANALOG_OUTPUT]   = {0};
-
-    mysql_init(&mysql);
-    if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", "smart_db", 3306, nullptr, 0)) {
-#ifdef DEBUG
-        std::cerr << "[Error] MySQL connection failed: " << mysql_error(&mysql) << "\n";
-#endif
-        mysql_close(&mysql);
-        return;
-    }
-    
-    // Fetch the device_type from the 'device' table (used elsewhere in code)
-    if (mysql_query(&mysql, "SELECT device_type FROM device LIMIT 1") == 0)
-    {
-        res = mysql_store_result(&mysql);
-        if (res != nullptr)
-        {
-            row = mysql_fetch_row(res);
-            if (row)
-            {
-                // Convert the string to unsigned char and store in device_type
-                device_type = std::stoi(row[0]);
-            }
-        }
-        mysql_free_result(res);  // Free the result set
-    }
-    
-    if (mysql_query(&mysql, "SELECT * FROM analog_output ORDER BY id ASC LIMIT 4;") != 0) {
-#ifdef DEBUG
-        std::cerr << "[Error] MySQL query failed: " << mysql_error(&mysql) << "\n";
-#endif
-        mysql_close(&mysql);
-        return;
-    }
-
-    res = mysql_store_result(&mysql);
-    if (!res || mysql_num_fields(res) < 26) {
-#ifdef DEBUG
-        std::cerr << "[Error] Result set is null or incomplete.\n";
-#endif
-        if (res) mysql_free_result(res);
-        mysql_close(&mysql);
-        return;
-    }
-
-    while ((row = mysql_fetch_row(res)) && i < MAXNUM_ANALOG_OUTPUT) {
-        AnalogOutputConfig* conf = &analog_output_configs[i];
-
-        snprintf(conf->name, sizeof(conf->name), "%s", row[1] ? row[1] : "");
-        snprintf(conf->note, sizeof(conf->note), "%s", row[2] ? row[2] : "");
-
-        conf->source         = row[3] ? std::stoi(row[3]) : 0;
-        conf->selected_input = row[4] ? std::stoi(row[4]) : 0;
-
-        try {
-            conf->constant_value = row[5] ? std::stof(row[5]) : 0.0f;
-        } catch (...) {
-            conf->constant_value = 0.0f;
-#ifdef DEBUG
-            std::cerr << "[Warning] Invalid constant_value in row[5]\n";
-#endif
-        }
-
-        conf->offset_enabled = row[6] ? std::stoi(row[6]) : 0;
-        try {
-            conf->offset_adjustment = row[7] ? std::stof(row[7]) : 0.0f;
-        } catch (...) {
-            conf->offset_adjustment = 0.0f;
-#ifdef DEBUG
-            std::cerr << "[Warning] Invalid offset_adjustment in row[7]\n";
-#endif
-        }
-
-        conf->gain_enabled = row[8] ? std::stoi(row[8]) : 0;
-        try {
-            conf->gain_adjustment = row[9] ? std::stof(row[9]) : 1.0f;
-        } catch (...) {
-            conf->gain_adjustment = 1.0f;
-#ifdef DEBUG
-            std::cerr << "[Warning] Invalid gain_adjustment in row[9]\n";
-#endif
-        }
-
-        conf->enable_email_alert = row[10] ? std::stoi(row[10]) : 0;
-        conf->enable_snmp_trap   = row[11] ? std::stoi(row[11]) : 0;
-        conf->enable_retain      = row[12] ? std::stoi(row[12]) : 0;
-
-        conf->threshold_low  = row[14] ? std::stof(row[14]) : 0.0f;
-        conf->threshold_high = row[15] ? srd::stof(row[15]) : 0.0f;
-
-        if (row[16]) conf->threshold_start_time = row[16];
-        if (row[17]) conf->threshold_end_time   = row[17];
-
-        conf->enable_calibration = row[18] ? std::stoi(row[18]) : 0;
-        conf->set_cali           = row[19] ? std::stoi(row[19]) : 0;
-        conf->cali_set_value     = row[20] ? std::stoi(row[20]) : 0;
-        
-        conf->calibration_min    = row[21] ? std::stoi(row[21]) : 0;
-        conf->calibration_max    = row[22] ? std::stoi(row[22]) : 0;
-        conf->set_value          = row[24] ? std::stof(row[24]) : 0.0f;
-        conf->mapping_protocol   = row[26] ? std::stoi(row[26]) : 0;
-        conf->mapping_device     = row[27] ? std::stoi(row[27]) : 0;
-        ++i;
-    }
-    
-    mysql_free_result(res);
-    
-    // --- 2. Compare new config with old and reset set_value for changed channels ---
-    bool anyChange = false;
-    for (int idx = 0; idx < MAXNUM_ANALOG_OUTPUT; ++idx) {
-        int channelId = idx + 1;
-        bool changed = false;
-
-        // Check if any of the tracked fields have changed
-        bool configChanged = (old_source[idx]           != analog_output_configs[idx].source ||
-                              old_mapping_protocol[idx] != analog_output_configs[idx].mapping_protocol ||
-                              old_mapping_device[idx]   != analog_output_configs[idx].mapping_device ||
-                              old_selected_input[idx]   != analog_output_configs[idx].selected_input);
-
-        // Only act if config changed AND (source == 1) AND (mapping_protocol == 1)
-        if (configChanged &&
-            analog_output_configs[idx].source == METHOD_MAPPING &&
-            analog_output_configs[idx].mapping_protocol == METHOD_MAPPING_TCP) {
-            changed = true;
-        }
-
-        if (changed) {
-            // Reset the output value to 0 for this channel
-            char updateQuery[128];
-            snprintf(updateQuery, sizeof(updateQuery),
-                     "UPDATE analog_output SET set_value = 0.0 WHERE id = %d", channelId);
-            if (mysql_query(&mysql, updateQuery)) {
-#ifdef DEBUG
-                std::cerr << "[Error] Failed to reset set_value for AO" << channelId
-                          << ": " << mysql_error(&mysql) << "\n";
-#endif
-            } else {
-                dbg_printf("🔄 Reset set_value to 0 for AO%d (configuration changed)\n", channelId);
-                anyChange = true;
-                // Also update the local copy to reflect the change
-                analog_output_configs[idx].set_value = 0.0f;
-            }
-        }
-
-        // --- 3. Update stored old values for next run ---
-        old_source[idx]           = analog_output_configs[idx].source;
-        old_mapping_protocol[idx] = analog_output_configs[idx].mapping_protocol;
-        old_mapping_device[idx]   = analog_output_configs[idx].mapping_device;
-        old_selected_input[idx]   = analog_output_configs[idx].selected_input;
-    }
-
-    mysql_close(&mysql);
-}
-#endif
-
 /**
  * @brief Fetches analog output configuration for up to 4 outputs from the database
  *        and updates the global analog_output_configs array.
@@ -4430,6 +4626,8 @@ void get_analog_output_conf(void)
 
         // Source and mapping - FIXED: Use row[3] for source, row[4] for selected_input
         conf->source = row[3] ? static_cast<unsigned char>(std::stoi(row[3])) : 0;
+        
+        conf->selected_input = row[4] ? static_cast<unsigned char>(std::stoi(row[4])) : 0;
 
         // Constant value (index 5)
         try {
@@ -4537,7 +4735,7 @@ void get_analog_output_conf(void)
     // --- 2. Compare new config with old and reset set_value for changed channels ---
     for (int idx = 0; idx < MAXNUM_ANALOG_OUTPUT; ++idx) {
         int channelId = idx + 1;
-        bool changed = false;
+        // bool changed = false;
 
         // Check if any of the tracked fields have changed
         bool configChanged = (old_source[idx]           != analog_output_configs[idx].source ||
@@ -4547,13 +4745,13 @@ void get_analog_output_conf(void)
                               old_schedule_fallback[idx] != analog_output_configs[idx].schedule_fallback);
 
         // Only act if config changed AND (source == 1) AND (mapping_protocol == 1)
-        if (configChanged &&
-            analog_output_configs[idx].source == METHOD_MAPPING &&
-            analog_output_configs[idx].mapping_protocol == METHOD_MAPPING_TCP) {
-            changed = true;
-        }
+        // if (configChanged &&
+        //     analog_output_configs[idx].source == METHOD_MAPPING &&
+        //     analog_output_configs[idx].mapping_protocol == METHOD_MAPPING_TCP) {
+        //     changed = true;
+        // }
 
-        if (changed) {
+        if (configChanged) {
             // Reset the output value to 0 for this channel
             char updateQuery[128];
             snprintf(updateQuery, sizeof(updateQuery),
@@ -4608,18 +4806,17 @@ bool CleCondition::evaluate(const json& payload) const {
             }
         }
         
-        dbg_printf("CLE: Converted JSON path '%s' -> '%s'\n", 
-                   field_path.c_str(), json_ptr_path.c_str());
+        dbg_printf("CLE: Converted JSON path '%s' -> '%s'\n", field_path.c_str(), json_ptr_path.c_str());
         
         json::json_pointer ptr(json_ptr_path);
         
         if (!payload.contains(ptr)) {
-            dbg_printf("CLE: Field '%s' not found in JSON payload\n", field_path.c_str());
-            dbg_printf("CLE: Available JSON fields: ");
-            for (auto& [key, _] : payload.items()) {
-                dbg_printf("%s ", key.c_str());
-            }
-            dbg_printf("\n");
+            // dbg_printf("CLE: Field '%s' not found in JSON payload\n", field_path.c_str());
+            // dbg_printf("CLE: Available JSON fields: ");
+            // for (auto& [key, _] : payload.items()) {
+            //     dbg_printf("%s ", key.c_str());
+            // }
+            // dbg_printf("\n");
             return false;
         }
         
@@ -4779,6 +4976,169 @@ bool CleRule::evaluateConditions(const json& payload) const {
     return result;
 }
 
+/**
+ * @brief Helper to get database connection
+ */
+static bool getDbConnection(MYSQL* mysql) {
+    mysql_init(mysql);
+    return mysql_real_connect(mysql, "localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0);
+}
+
+/**
+ * @brief Helper function to set analog output value with clamping
+ */
+static bool setAnalogOutputValue(int output_id, float value, float min_value, float max_value, int device_type) {
+    MYSQL mysql;
+    if (!getDbConnection(&mysql)) {
+        dbg_printf("CLE: DB connection failed for analog set\n");
+        mysql_close(&mysql);
+        return false;
+    }
+#ifdef DEBUG
+    float original_value = value;
+#endif    
+    // Step 1: Apply rule-level clamping (min_value/max_value from the rule)
+    if (min_value != 0.0f || max_value != 0.0f) {
+        if (value < min_value) {
+            value = min_value;
+            dbg_printf("CLE: Rule clamp applied - value %.3f clamped to min %.3f\n", original_value, min_value);
+        }
+        if (value > max_value) {
+            value = max_value;
+            dbg_printf("CLE: Rule clamp applied - value %.3f clamped to max %.3f\n", original_value, max_value);
+        }
+    }
+    
+    // Step 2: Apply hardware limits based on device type (safety layer)
+    float hardware_max = (device_type == 0) ? 20.0f : 10.0f;  // 4-20mA = 20, 0-10V = 10
+    float hardware_min = 0.0f;
+    
+    if (value < hardware_min) {
+        value = hardware_min;
+        dbg_printf("CLE: Hardware clamp applied - value clamped to min %.1f\n", hardware_min);
+    }
+    if (value > hardware_max) {
+        value = hardware_max;
+        dbg_printf("CLE: Hardware clamp applied - value clamped to max %.1f\n", hardware_max);
+    }
+    
+    char query[512];
+    int db_id = output_id + 1;
+    snprintf(query, sizeof(query),
+             "UPDATE analog_output SET set_value = %.3f WHERE id = %d",
+             value, db_id);
+    
+    if (mysql_query(&mysql, query) != 0) {
+        dbg_printf("CLE: Failed to update analog output: %s\n", mysql_error(&mysql));
+        mysql_close(&mysql);
+        return false;
+    }
+    
+    mysql_close(&mysql);
+    return true;
+}
+
+/**
+ * @brief Helper function to log an event
+ */
+static bool logEventStatic(const std::string& message) {
+    MYSQL mysql;
+    if (!getDbConnection(&mysql)) {
+        dbg_printf("CLE: DB connection failed for logging\n");
+        return false;
+    }
+    
+    char query[512];
+    snprintf(query, sizeof(query),
+             "INSERT INTO event_log(log_text) VALUES('CLE: %s')",
+             message.c_str());
+    
+    if (mysql_query(&mysql, query) != 0) {
+        mysql_close(&mysql);
+        return false;
+    }
+    
+    mysql_query(&mysql, "DELETE FROM event_log WHERE id NOT IN (SELECT id FROM (SELECT id FROM event_log ORDER BY id DESC LIMIT 150)a)");
+    mysql_close(&mysql);
+    return true;
+}
+
+/**
+ * @brief Helper function to read current value from DB
+ */
+static float getCurrentAnalogValue(int output_id) {
+    MYSQL mysql;
+    float current = 0.0f;
+    
+    if (!getDbConnection(&mysql)) {
+        dbg_printf("CLE: DB connection failed for reading analog value\n");
+        return current;
+    }
+    
+    char query[256];
+    snprintf(query, sizeof(query),
+             "SELECT set_value FROM analog_output WHERE id = %d",
+             output_id + 1);
+    
+    if (mysql_query(&mysql, query) == 0) {
+        MYSQL_RES* res = mysql_store_result(&mysql);
+        if (res) {
+            MYSQL_ROW row = mysql_fetch_row(res);
+            if (row && row[0]) {
+                current = std::stof(row[0]);
+            }
+            mysql_free_result(res);
+        }
+    }
+    
+    mysql_close(&mysql);
+    return current;
+}
+
+/**
+ * @brief Helper function to format float to 3 decimal places
+ */
+static std::string formatFloat(float value) {
+    char buffer[32];
+    snprintf(buffer, sizeof(buffer), "%.3f", value);
+    return std::string(buffer);
+}
+
+/**
+ * @brief Helper function to format float to 1 decimal place
+ */
+static std::string formatFloat1Dec(float value) {
+    char buffer[32];
+    snprintf(buffer, sizeof(buffer), "%.1f", value);
+    return std::string(buffer);
+}
+
+/**
+ * @brief Get device type from database
+ */
+static int getDeviceType() {
+    MYSQL mysql;
+    int device_type = 0;
+    
+    if (!getDbConnection(&mysql)) {
+        dbg_printf("CLE: DB connection failed for getting device type\n");
+        return device_type;
+    }
+    
+    if (mysql_query(&mysql, "SELECT device_type FROM device LIMIT 1") == 0) {
+        MYSQL_RES* res = mysql_store_result(&mysql);
+        if (res) {
+            MYSQL_ROW row = mysql_fetch_row(res);
+            if (row && row[0]) {
+                device_type = std::stoi(row[0]);
+            }
+            mysql_free_result(res);
+        }
+    }
+    
+    mysql_close(&mysql);
+    return device_type;
+}
 
 /**
  * @brief Execute the rule's action on the analog output
@@ -4795,106 +5155,132 @@ void CleRule::executeAction(const nlohmann::json& payload) const {
     static std::mutex output_mutexes[MAXNUM_ANALOG_OUTPUT];
     std::lock_guard<std::mutex> lock(output_mutexes[output_id]);
 
-    // Helper to write value to DB and hardware
-    auto set_analog_value = [&](float value) {
-        MYSQL mysql;
-        mysql_init(&mysql);
-        if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0)) {
-            dbg_printf("CLE: DB connection failed for analog set\n");
-            mysql_close(&mysql);
-            return;
-        }
-        
-        // Apply clamping if min/max are defined
-        if (min_value != 0.0f || max_value != 0.0f) {
-            if (value < min_value) value = min_value;
-            if (value > max_value) value = max_value;
-        }
-        
-        char query[512];
-        int db_id = output_id + 1;
-        snprintf(query, sizeof(query),
-                 "UPDATE analog_output SET set_value = %.3f WHERE id = %d",
-                 value, db_id);
-        mysql_query(&mysql, query);
-        
-        logEvent(&mysql, "Rule " + std::to_string(id) + " " + action + " on AO " + std::to_string(db_id) + " (value: " + std::to_string(value) + ")");
-        mysql_close(&mysql);
-    };
-
-    // Helper to read current value from DB
-    auto get_current_value = [&]() -> float {
-        MYSQL mysql;
-        mysql_init(&mysql);
-        float current = 0.0f;
-        if (mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0)) {
-            char query[256];
-            snprintf(query, sizeof(query),
-                     "SELECT set_value FROM analog_output WHERE id = %d",
-                     output_id + 1);
-            if (mysql_query(&mysql, query) == 0) {
-                MYSQL_RES* res = mysql_store_result(&mysql);
-                if (res) {
-                    MYSQL_ROW row = mysql_fetch_row(res);
-                    if (row && row[0]) current = std::stof(row[0]);
-                    mysql_free_result(res);
-                }
-            }
-            mysql_close(&mysql);
-        }
-        return current;
-    };
+    // Get device type for hardware limits
+    int device_type = getDeviceType();
+    
+    // Log the rule's min/max values
+    dbg_printf("CLE: Rule %d min_value=%.3f, max_value=%.3f\n", id, min_value, max_value);
 
     // ----- Action Dispatch -----
     
     // Basic Actions
     if (action == "set_value") {
-        set_analog_value(action_value_float);
+        float final_value = action_value_float;
+        setAnalogOutputValue(output_id, final_value, min_value, max_value, device_type);
+        
+        std::string clamp_info = "";
+        if (min_value != 0.0f || max_value != 0.0f) {
+            clamp_info = ", clamped: [" + formatFloat(min_value) + ", " + formatFloat(max_value) + "]";
+        }
+        logEventStatic("Rule " + std::to_string(id) + " " + action + 
+                      " on AO " + std::to_string(output_id + 1) + 
+                      " (value: " + formatFloat(final_value) + clamp_info + ")");
     }
     else if (action == "set_with_delay") {
-        std::thread([this, set_analog_value]() {
+        std::thread([this, device_type]() {
             std::this_thread::sleep_for(std::chrono::milliseconds(static_cast<int>((delay_seconds * 1000))));
-            set_analog_value(action_value_float);
+            
+            float final_value = action_value_float;
+            setAnalogOutputValue(output_id, final_value, min_value, max_value, device_type);
+            
+            std::string clamp_info = "";
+            if (min_value != 0.0f || max_value != 0.0f) {
+                clamp_info = ", clamped: [" + formatFloat(min_value) + ", " + formatFloat(max_value) + "]";
+            }
+            logEventStatic("Rule " + std::to_string(id) + " " + action + 
+                          " on AO" + std::to_string(output_id + 1) + 
+                          " (value: " + formatFloat(final_value) + 
+                          ", delay: " + formatFloat1Dec(delay_seconds) + "s" + clamp_info + ")");
         }).detach();
     }
     else if (action == "ramp") {
-        std::thread([this, get_current_value, set_analog_value]() {
-            float start = get_current_value();
-            float end = action_value_float;
-            float duration = ramp_duration;
+        // Capture all values by value for thread safety
+        float start_value = getCurrentAnalogValue(output_id);
+        float end_value = action_value_float;
+        float duration = ramp_duration;
+        int rule_id = id;
+        int ao_id = output_id;
+        float min_val = min_value;
+        float max_val = max_value;
+        int dev_type = device_type;
+        std::string action_name = action;
+        
+        std::thread([start_value, end_value, duration, rule_id, ao_id, min_val, max_val, dev_type, action_name]() {
             if (duration <= 0.0f) {
-                set_analog_value(end);
+                setAnalogOutputValue(ao_id, end_value, min_val, max_val, dev_type);
+                
+                std::string clamp_info = "";
+                if (min_val != 0.0f || max_val != 0.0f) {
+                    clamp_info = ", clamped: [" + formatFloat(min_val) + ", " + formatFloat(max_val) + "]";
+                }
+                logEventStatic("Rule " + std::to_string(rule_id) + " " + action_name + 
+                              " on AO" + std::to_string(ao_id + 1) + 
+                              " (value: " + formatFloat(end_value) + clamp_info + ")");
                 return;
             }
+            
             const int steps = 100;
             float step_time = duration / steps;
+            
+            // Ramp without logging each step
             for (int i = 0; i <= steps; ++i) {
                 float fraction = static_cast<float>(i) / steps;
-                float value = start + (end - start) * fraction;
-                set_analog_value(value);
-                std::this_thread::sleep_for(std::chrono::milliseconds(static_cast<int>((step_time * 1000))));
+                float value = start_value + (end_value - start_value) * fraction;
+                setAnalogOutputValue(ao_id, value, min_val, max_val, dev_type);
+                
+                if (i < steps) {
+                    std::this_thread::sleep_for(std::chrono::milliseconds(static_cast<int>((step_time * 1000))));
+                }
             }
-            set_analog_value(end);
+            
+            // Ensure we end exactly at the target value
+            setAnalogOutputValue(ao_id, end_value, min_val, max_val, dev_type);
+            
+            std::string clamp_info = "";
+            if (min_val != 0.0f || max_val != 0.0f) {
+                clamp_info = ", clamped: [" + formatFloat(min_val) + ", " + formatFloat(max_val) + "]";
+            }
+            
+            // Log once after ramp completes
+            logEventStatic("Rule " + std::to_string(rule_id) + " " + action_name + 
+                          " on AO " + std::to_string(ao_id + 1) + 
+                          " (ramp: " + formatFloat(start_value) + " -> " + 
+                          formatFloat(end_value) + ", duration: " + 
+                          formatFloat1Dec(duration) + "s" + clamp_info + ")");
+            
         }).detach();
     }
     else if (action == "increment") {
-        float current = get_current_value();
-        set_analog_value(current + action_value_float);
+        float current = getCurrentAnalogValue(output_id);
+        float new_value = current + action_value_float;
+        
+        // Apply rule-level limits and hardware limits
+        setAnalogOutputValue(output_id, new_value, min_value, max_value, device_type);
+        
+        std::string clamp_info = "";
+        if (min_value != 0.0f || max_value != 0.0f) {
+            clamp_info = ", clamped: [" + formatFloat(min_value) + ", " + formatFloat(max_value) + "]";
+        }
+        logEventStatic("Rule " + std::to_string(id) + " " + action + 
+                      " on AO" + std::to_string(output_id + 1) + 
+                      " (value: " + formatFloat(current) + " -> " + 
+                      formatFloat(new_value) + clamp_info + ")");
     }
     else if (action == "decrement") {
-        float current = get_current_value();
-        set_analog_value(current - action_value_float);
-    }
-    
-    // Clamp/Limit Action
-    else if (action == "clamp") {
-        float input_value = action_value_float;
-        float clamped_value = input_value;
-        if (clamped_value < min_value) clamped_value = min_value;
-        if (clamped_value > max_value) clamped_value = max_value;
-        dbg_printf("CLE: Clamping %.3f to [%.3f, %.3f] -> %.3f\n", 
-                   input_value, min_value, max_value, clamped_value);
-        set_analog_value(clamped_value);
+        float current = getCurrentAnalogValue(output_id);
+        float new_value = current - action_value_float;
+        
+        // Apply rule-level limits and hardware limits
+        setAnalogOutputValue(output_id, new_value, min_value, max_value, device_type);
+        
+        std::string clamp_info = "";
+        if (min_value != 0.0f || max_value != 0.0f) {
+            clamp_info = ", clamped: [" + formatFloat(min_value) + ", " + formatFloat(max_value) + "]";
+        }
+        logEventStatic("Rule " + std::to_string(id) + " " + action + 
+                      " on AO" + std::to_string(output_id + 1) + 
+                      " (value: " + formatFloat(current) + " -> " + 
+                      formatFloat(new_value) + clamp_info + ")");
     }
     
     // Calculate Action (Expression Evaluation with ExprTk)
@@ -4905,108 +5291,35 @@ void CleRule::executeAction(const nlohmann::json& payload) const {
         const float min_value_copy = min_value;
         const float max_value_copy = max_value;
         const nlohmann::json payload_copy = payload;
+        const std::string action_name = action;
+        const int dev_type = device_type;
+        float fallback_value = action_value_float;
     
-        std::thread([this,
-                     formula_copy,
-                     rule_id,
-                     ao_id,
-                     min_value_copy,
-                     max_value_copy,
-                     payload_copy]() {
-    
+        std::thread([formula_copy, rule_id, ao_id, min_value_copy, max_value_copy, 
+                     payload_copy, action_name, dev_type, fallback_value]() {
+            
             // Read current value
-            float current = 0.0f;
-    
-            MYSQL mysql;
-            mysql_init(&mysql);
-    
-            if (mysql_real_connect(&mysql,
-                                   "localhost",
-                                   "root",
-                                   "rlh@admin",
-                                   "smart_db",
-                                   3306,
-                                   NULL,
-                                   0)) {
-    
-                char query[256];
-    
-                snprintf(query,
-                         sizeof(query),
-                         "SELECT set_value FROM analog_output WHERE id = %d",
-                         ao_id + 1);
-    
-                if (mysql_query(&mysql, query) == 0) {
-                    MYSQL_RES* res = mysql_store_result(&mysql);
-    
-                    if (res) {
-                        MYSQL_ROW row = mysql_fetch_row(res);
-    
-                        if (row && row[0]) {
-                            current = std::stof(row[0]);
-                        }
-    
-                        mysql_free_result(res);
-                    }
-                }
-    
-                mysql_close(&mysql);
-            }
-    
+            //float current = getCurrentAnalogValue(ao_id);
+            
             // Evaluate expression
-            float result = evaluateExpression(
-                formula_copy,
-                payload_copy,
-                current
-            );
-    
-            // Clamp
+            // float result = evaluateExpression(formula_copy, payload_copy, current);
+            
+            float result = evaluateExpression(formula_copy, payload_copy, fallback_value);
+            
+            // Write result (clamping applied in setAnalogOutputValue)
+            setAnalogOutputValue(ao_id, result, min_value_copy, max_value_copy, dev_type);
+            
+            std::string clamp_info = "";
             if (min_value_copy != 0.0f || max_value_copy != 0.0f) {
-                if (result < min_value_copy)
-                    result = min_value_copy;
-    
-                if (result > max_value_copy)
-                    result = max_value_copy;
+                clamp_info = ", clamped: [" + formatFloat(min_value_copy) + ", " + formatFloat(max_value_copy) + "]";
             }
-    
-            // Write result
-            mysql_init(&mysql);
-    
-            if (!mysql_real_connect(&mysql,
-                                   "localhost",
-                                   "root",
-                                   "rlh@admin",
-                                   "smart_db",
-                                   3306,
-                                   NULL,
-                                   0)) {
-                dbg_printf("CLE: DB connection failed for calculate action\n");
-                mysql_close(&mysql);
-                return;
-            }
-    
-            char query[512];
-    
-            snprintf(query,
-                     sizeof(query),
-                     "UPDATE analog_output SET set_value = %.3f WHERE id = %d",
-                     result,
-                     ao_id + 1);
-    
-            mysql_query(&mysql, query);
-    
-            logEvent(
-                &mysql,
-                "Rule " + std::to_string(rule_id) +
-                " calculate on AO " +
-                std::to_string(ao_id + 1) +
-                " (value: " +
-                std::to_string(result) +
-                ")"
-            );
-    
-            mysql_close(&mysql);
-    
+            
+            // Log once after calculation
+            logEventStatic("Rule " + std::to_string(rule_id) + " " + action_name + 
+                          " on AO" + std::to_string(ao_id + 1) + 
+                          " (calculated: " + formatFloat(result) + 
+                          ", formula: " + formula_copy + clamp_info + ")");
+            
         }).detach();
     }
     // Scale Action (Map Range)
@@ -5028,22 +5341,22 @@ void CleRule::executeAction(const nlohmann::json& payload) const {
             dbg_printf("CLE: Invalid scale range (input_min == input_max)\n");
             return;
         }
-        set_analog_value(scaled_value);
+        
+        // Apply rule-level limits and hardware limits
+        setAnalogOutputValue(output_id, scaled_value, min_value, max_value, device_type);
+        
+        std::string clamp_info = "";
+        if (min_value != 0.0f || max_value != 0.0f) {
+            clamp_info = ", clamped: [" + formatFloat(min_value) + ", " + formatFloat(max_value) + "]";
+        }
+        logEventStatic("Rule " + std::to_string(id) + " " + action + 
+                      " on AO" + std::to_string(output_id + 1) + 
+                      " (scaled: " + formatFloat(input_value) + " -> " + 
+                      formatFloat(scaled_value) + ", range: [" + 
+                      formatFloat(scale_input_min) + ", " + formatFloat(scale_input_max) + 
+                      "] -> [" + formatFloat(scale_output_min) + ", " + 
+                      formatFloat(scale_output_max) + "]" + clamp_info + ")");
     }
-}
-
-
-/**
- * @brief Log event to database
- */
-void CleRule::logEvent(MYSQL* mysql, const std::string& message) const {
-    if (!mysql) return;
-    char query[512];
-    snprintf(query, sizeof(query),
-             "INSERT INTO event_log(log_text) VALUES('CLE: %s')",
-             message.c_str());
-    mysql_query(mysql, query);
-    mysql_query(mysql, "DELETE FROM event_log WHERE id NOT IN (SELECT id FROM (SELECT id FROM event_log ORDER BY id DESC LIMIT 150)a)");
 }
 
 // ----- Helper Methods -----
@@ -5089,6 +5402,9 @@ void CleRule::logEvent(MYSQL* mysql, const std::string& message) const {
  * float result = evaluateExpression("(readings[0] + readings[1] + readings[2]) / 3", payload, 0.0f);
  * @endcode
  */
+/**
+ * @brief Evaluates a mathematical expression using ExprTk with access to JSON payload data and current value.
+ */
 float evaluateExpression(const std::string& formula, const nlohmann::json& payload, float current_value) {
     dbg_printf("CLE: Evaluating formula with ExprTk: %s\n", formula.c_str());
     
@@ -5105,14 +5421,15 @@ float evaluateExpression(const std::string& formula, const nlohmann::json& paylo
     // Create symbol table
     symbol_table_t symbol_table;
     
+    // Store variable values in a map so they persist
+    std::map<std::string, float> var_values;
+    
     // 1. Add current value variable
-    float current = current_value;
-    symbol_table.add_variable("current", current);
-    symbol_table.add_variable("value", current);  // Alias for convenience
+    var_values["current"] = current_value;
+    var_values["value"] = current_value;  // Alias
     
     // 2. Add variables from JSON payload
     try {
-        // Method 1: Simple flattening of all numeric values
         std::function<void(const nlohmann::json&, const std::string&)> flatten_json = 
             [&](const nlohmann::json& obj, const std::string& prefix) {
                 if (obj.is_object()) {
@@ -5121,34 +5438,27 @@ float evaluateExpression(const std::string& formula, const nlohmann::json& paylo
                         
                         if (value.is_number()) {
                             float val = value.get<float>();
-                            // Add variable to ExprTk symbol table
-                            symbol_table.add_variable(full_path, val);
+                            var_values[full_path] = val;
                             dbg_printf("CLE: Added variable '%s' = %.3f\n", full_path.c_str(), val);
                         } else if (value.is_object()) {
-                            // Recursively process nested objects
                             flatten_json(value, full_path);
                         } else if (value.is_array()) {
-                            // Handle arrays - add each element as variable_name[0], variable_name[1], etc.
                             for (size_t i = 0; i < value.size(); ++i) {
                                 if (value[i].is_number()) {
                                     std::string array_path = full_path + "[" + std::to_string(i) + "]";
                                     float val = value[i].get<float>();
-                                    symbol_table.add_variable(array_path, val);
+                                    var_values[array_path] = val;
                                     dbg_printf("CLE: Added array variable '%s' = %.3f\n", array_path.c_str(), val);
                                 } else if (value[i].is_object()) {
-                                    // Handle array of objects
                                     std::string array_prefix = full_path + "[" + std::to_string(i) + "]";
                                     flatten_json(value[i], array_prefix);
                                 }
                             }
                         } else if (value.is_boolean()) {
-                            // Convert boolean to float (true=1.0, false=0.0)
                             float val = value.get<bool>() ? 1.0f : 0.0f;
-                            symbol_table.add_variable(full_path, val);
+                            var_values[full_path] = val;
                             dbg_printf("CLE: Added boolean variable '%s' = %.3f\n", full_path.c_str(), val);
                         } else if (value.is_string()) {
-                            // For strings, we can't add them directly to ExprTk
-                            // But we can add a variable with value 0.0 and log a warning
                             dbg_printf("CLE: Skipping string variable '%s' (value: %s)\n", 
                                       full_path.c_str(), value.get<std::string>().c_str());
                         }
@@ -5156,35 +5466,43 @@ float evaluateExpression(const std::string& formula, const nlohmann::json& paylo
                 }
             };
         
-        // Start flattening from root
         flatten_json(payload, "");
         
-        // Method 2: Also add top-level keys directly for convenience
+        // Also add top-level keys directly
         for (auto& [key, value] : payload.items()) {
             if (value.is_number()) {
                 float val = value.get<float>();
-                symbol_table.add_variable(key, val);
+                var_values[key] = val;
                 dbg_printf("CLE: Added top-level variable '%s' = %.3f\n", key.c_str(), val);
             }
         }
         
-        // Method 3: Add aliases for common field names (optional)
-        // This makes formulas work with different message formats
+        // Add aliases for common field names
         if (payload.contains("temperature") && payload["temperature"].is_number()) {
             float temp = payload["temperature"].get<float>();
-            symbol_table.add_variable("temp", temp);
+            var_values["temp"] = temp;
         }
         if (payload.contains("humidity") && payload["humidity"].is_number()) {
             float hum = payload["humidity"].get<float>();
-            symbol_table.add_variable("hum", hum);
+            var_values["hum"] = hum;
         }
         if (payload.contains("pressure") && payload["pressure"].is_number()) {
             float press = payload["pressure"].get<float>();
-            symbol_table.add_variable("press", press);
+            var_values["press"] = press;
         }
         
     } catch (const std::exception& e) {
         dbg_printf("CLE: Error processing payload: %s\n", e.what());
+    }
+    
+    // CRITICAL FIX: Add all variables to the symbol table as references
+    // Use a vector to store the variables so they persist
+    std::vector<float*> variable_pointers;
+    
+    for (auto& [name, value] : var_values) {
+        // Add variable to symbol table (it will reference the value in the map)
+        symbol_table.add_variable(name, value);
+        dbg_printf("CLE: Registered variable '%s' = %.3f\n", name.c_str(), value);
     }
     
     // 3. Add constants
@@ -5195,34 +5513,25 @@ float evaluateExpression(const std::string& formula, const nlohmann::json& paylo
     symbol_table.add_constant("TRUE", 1.0f);
     symbol_table.add_constant("FALSE", 0.0f);
     
-    // 4. Add some useful user-defined functions (optional)
-    // ExprTk allows adding custom functions
-    
-    // 5. Create and register expression
+    // 4. Create and register expression
     expression_t expression;
     expression.register_symbol_table(symbol_table);
     
-    // 6. Compile the formula
+    // 5. Compile the formula
     parser_t parser;
-    
-    // Set parser settings (optional)
-    // parser.enable_unknown_symbol_resolver(); // For handling unknown symbols
     
     if (!parser.compile(formula, expression)) {
         std::string error_msg = parser.error();
-        dbg_printf("CLE: ExprTk parse error at position %zu: %s\n", 
-                   parser.error().c_str() ? 0 : 0,
-                   error_msg.c_str());
+        dbg_printf("CLE: ExprTk parse error: %s\n", error_msg.c_str());
         return current_value;
     }
     
-    // 7. Evaluate expression
+    // 6. Evaluate expression
     float result = expression.value();
     dbg_printf("CLE: Formula '%s' = %.3f\n", formula.c_str(), result);
     
     return result;
 }
-
 
 /**
  * @brief Check if any output uses CLE control method (METHOD_CLE)
@@ -5249,7 +5558,7 @@ bool isAnalogOutputUsingCLE(int output_id) {
 /**
  * @brief Load all CLE rules from database directly (no cache)
  */
-bool loadAllEnabledCleRulesFromDB(std::vector<CleRule>& rules) {
+bool load_all_enabled_Cle_rules_fromDB(std::vector<CleRule>& rules) {
     dbg_printf("CLE: Loading rules from database...\n");
     
     MYSQL mysql;
@@ -5432,7 +5741,7 @@ void mark_message_processed(int message_id) {
  * @brief Process unprocessed CLE messages from the database
  */
 void process_cle_messages(void) {
-    dbg_printf("CLE: process_cle_messages() called\n");
+    //dbg_printf("CLE: process_cle_messages() called\n");
     
     static bool has_cle_outputs = false;
     static time_t last_cle_check = 0;
@@ -5442,22 +5751,22 @@ void process_cle_messages(void) {
     {
         std::lock_guard<std::mutex> lock(g_output_check_mutex);
         if (now - last_cle_check >= OUTPUT_CHECK_INTERVAL) {
-            dbg_printf("CLE: Checking for CLE outputs (interval elapsed)\n");
+            // dbg_printf("CLE: Checking for CLE outputs (interval elapsed)\n");
             has_cle_outputs = hasAnyCleAnalogOutput();
             last_cle_check = now;
             dbg_printf("CLE: has_cle_outputs = %d\n", has_cle_outputs);
             
             if (!has_cle_outputs) {
-                dbg_printf("CLE: No outputs use CLE control method (source=2), skipping processing\n");
+                //dbg_printf("CLE: No outputs use CLE control method (source=2), skipping processing\n");
             }
         } else {
-            dbg_printf("CLE: Using cached has_cle_outputs=%d\n", has_cle_outputs);
+            //  dbg_printf("CLE: Using cached has_cle_outputs=%d\n", has_cle_outputs);
         }
     }
     
     // Step 2: if has_cle_outputs == false, just skip the whole process
     if (!has_cle_outputs) {
-        dbg_printf("CLE: Exiting early - no CLE outputs\n");
+        // dbg_printf("CLE: Exiting early - no CLE outputs\n");
         return;
     }
     
@@ -5475,7 +5784,6 @@ void process_cle_messages(void) {
     
     // Get unprocessed messages (use processed=0 for production)
     const char* query = "SELECT id, protocol, payload FROM cle_incoming_messages WHERE processed = 0 ORDER BY received_at ASC";
-    dbg_printf("CLE: Executing query: %s\n", query);
     
     if (mysql_query(&mysql, query) != 0) {
         dbg_printf("CLE: Failed to query messages: %s\n", mysql_error(&mysql));
@@ -5491,20 +5799,20 @@ void process_cle_messages(void) {
     }
     
     int message_count = mysql_num_rows(res);
-    dbg_printf("CLE: Found %d unprocessed message(s)\n", message_count);
+    //dbg_printf("CLE: Found %d unprocessed message(s)\n", message_count);
     
     if (message_count == 0) {
-        dbg_printf("CLE: No messages to process\n");
+        //dbg_printf("CLE: No messages to process\n");
         mysql_free_result(res);
         mysql_close(&mysql);
         return;
     }
     
-    dbg_printf("CLE: Processing %d message(s)\n", message_count);
+    //dbg_printf("CLE: Processing %d message(s)\n", message_count);
     
     // Step 3a: Load ALL rules directly from database (no cache)
     std::vector<CleRule> all_rules;
-    if (!loadAllEnabledCleRulesFromDB(all_rules)) {
+    if (!load_all_enabled_Cle_rules_fromDB(all_rules)) {
         dbg_printf("CLE: Failed to load rules from database\n");
         mysql_free_result(res);
         mysql_close(&mysql);
@@ -5512,7 +5820,7 @@ void process_cle_messages(void) {
     }
     
     if (all_rules.empty()) {
-        dbg_printf("CLE: No rules found in database\n");
+        //dbg_printf("CLE: No rules found in database\n");
         mysql_free_result(res);
         mysql_close(&mysql);
         return;
@@ -5534,20 +5842,22 @@ void process_cle_messages(void) {
     }
     
     if (rules_by_output.empty()) {
-        dbg_printf("CLE: No rules found for outputs with METHOD_CLE\n");
+        //dbg_printf("CLE: No rules found for outputs with METHOD_CLE\n");
         mysql_free_result(res);
         mysql_close(&mysql);
         return;
     }
     
-    dbg_printf("CLE: Found rules for %zu outputs that use METHOD_CLE\n", rules_by_output.size());
+    //dbg_printf("CLE: Found rules for %zu outputs that use METHOD_CLE\n", rules_by_output.size());
     
     int msg_processed_count = 0;
+    int msg_ignored_count = 0;
+    std::vector<int> messages_to_mark_processed;  // Track which messages triggered rules
     
     // Step 4: Process each incoming message
     while ((row = mysql_fetch_row(res))) {
-        dbg_printf("\nCLE: =========================================\n");
-        dbg_printf("CLE: Processing next message (index %d)\n", msg_processed_count + 1);
+        //dbg_printf("\nCLE: =========================================\n");
+        //dbg_printf("CLE: Processing next message (index %d)\n", msg_processed_count + msg_ignored_count + 1);
         
         int msg_id = row[0] ? std::stoi(row[0]) : 0;
         std::string protocol = row[1] ? row[1] : "";
@@ -5559,12 +5869,13 @@ void process_cle_messages(void) {
         dbg_printf("CLE: Payload: %s\n", payload_str.c_str());
         
         if (protocol.empty()) {
-            dbg_printf("CLE: Message %d has empty protocol, marking as processed\n", msg_id);
-            mark_message_processed(msg_id);
-            continue;
+            dbg_printf("CLE: Message %d has empty protocol, skipping\n", msg_id);
+            msg_ignored_count++;
+            continue;  // Don't mark as processed - just skip
         }
         
-        bool message_processed = false;
+        bool message_triggered_any_rule = false;
+        std::vector<int> triggered_rule_ids;
         
         try {
             dbg_printf("CLE: Parsing JSON payload\n");
@@ -5576,14 +5887,11 @@ void process_cle_messages(void) {
             dbg_printf("CLE: Current timestamp: %ld\n", now_ts);
             
             int total_rules_triggered = 0;
-            std::vector<int> triggered_rule_ids;
             
             // Process each output's rules
             for (auto& [output_id, output_rules] : rules_by_output) {
                 dbg_printf("\nCLE: ----- Checking Output %d (CLE method) -----\n", output_id + 1);
                 dbg_printf("CLE: Output %d has %zu rule(s)\n", output_id + 1, output_rules.size());
-                
-                int output_rules_triggered = 0;
                 
                 for (auto& rule : output_rules) {
                     dbg_printf("\nCLE:   --- Evaluating Rule ID=%d for Output %d ---\n", rule.id, output_id + 1);
@@ -5602,7 +5910,9 @@ void process_cle_messages(void) {
                     }
                     
                     if (!rule.isCooldownExpired(now_ts)) {
+#ifdef DEBUG                        
                         time_t remaining = rule.cooldown_seconds - (now_ts - rule.last_triggered_at);
+#endif                        
                         dbg_printf("CLE:   Rule %d is in cooldown (remaining: %ld seconds), skipping\n", 
                                   rule.id, remaining);
                         continue;
@@ -5628,15 +5938,11 @@ void process_cle_messages(void) {
                         
                         rule.executeAction(payload);
                         triggered_rule_ids.push_back(rule.id);
-                        output_rules_triggered++;
                         total_rules_triggered++;
+                        message_triggered_any_rule = true;  // Message triggered at least one rule
                     } else {
                         dbg_printf("CLE:   ✗ Rule %d conditions NOT met\n", rule.id);
                     }
-                }
-                
-                if (output_rules_triggered > 0) {
-                    dbg_printf("CLE: Output %d triggered %d rule(s)\n", output_id + 1, output_rules_triggered);
                 }
             }
             
@@ -5651,30 +5957,43 @@ void process_cle_messages(void) {
                 dbg_printf("\nCLE: Message %d did not trigger any rules\n", msg_id);
             }
             
-            message_processed = true;
-            
         } catch (const json::parse_error& e) {
             dbg_printf("CLE: JSON parse error for message %d: %s\n", msg_id, e.what());
-            message_processed = true;
+            // JSON parse error - message is malformed, should be marked as processed to avoid retrying
+            message_triggered_any_rule = true;  // Mark as processed because it's invalid
         } catch (const std::exception& e) {
             dbg_printf("CLE: Error processing message %d: %s\n", msg_id, e.what());
-            message_processed = true;
+            // Other errors - also mark as processed to avoid infinite retry loops
+            message_triggered_any_rule = true;
         }
         
-        if (message_processed) {
-            mark_message_processed(msg_id);
+        // IMPORTANT: Only mark message as processed if it triggered at least one rule
+        // OR if there was a fatal error (invalid JSON, etc.)
+        if (message_triggered_any_rule) {
+            messages_to_mark_processed.push_back(msg_id);
             msg_processed_count++;
+            dbg_printf("CLE: Message %d will be marked as processed (triggered rules or had fatal error)\n", msg_id);
         } else {
-            dbg_printf("CLE: WARNING - Forcing message %d to be marked as processed\n", msg_id);
-            mark_message_processed(msg_id);
-            msg_processed_count++;
+            msg_ignored_count++;
+            dbg_printf("CLE: Message %d will NOT be marked as processed (no rules triggered)\n", msg_id);
         }
         
         dbg_printf("CLE: =========================================\n");
     }
     
+    // Step 5: Only mark messages that actually triggered rules
+    dbg_printf("\nCLE: ========== MARKING PROCESSED ==========\n");
+    int marked_count = 0;
+    for (int msg_id : messages_to_mark_processed) {
+        mark_message_processed(msg_id);
+        marked_count++;
+    }
+    dbg_printf("CLE: Marked %d messages as processed\n", marked_count);
+    
     dbg_printf("\nCLE: ========== PROCESSING SUMMARY ==========\n");
     dbg_printf("CLE: Total messages processed: %d\n", msg_processed_count);
+    dbg_printf("CLE: Messages ignored (no rules triggered): %d\n", msg_ignored_count);
+    dbg_printf("CLE: Messages marked as processed: %d\n", marked_count);
     dbg_printf("CLE: ========================================\n");
     
     mysql_free_result(res);
@@ -5696,105 +6015,269 @@ float get_scheduled_value(const nlohmann::json& scheduled_values, float fallback
     time_t now = time(nullptr);
     struct tm* tm_info = localtime(&now);
     
-    // Get current time as minutes since midnight for easier comparison
+    // Get current time as minutes since midnight
     int current_minutes = tm_info->tm_hour * 60 + tm_info->tm_min;
-    
-    // Get day of week (0=Sunday, 1=Monday, ...)
-    int day_of_week = tm_info->tm_wday;
+    int day_of_week = tm_info->tm_wday;  // 0=Sunday, 1=Monday, ...
     bool is_weekday = (day_of_week >= 1 && day_of_week <= 5);
     bool is_weekend = (day_of_week == 0 || day_of_week == 6);
     
+    dbg_printf("Schedule: Current time: %02d:%02d (%d minutes), day: %d\n", 
+               tm_info->tm_hour, tm_info->tm_min, current_minutes, day_of_week);
+    
     float matched_value = fallback;
     int matched_minutes = -1;
-    std::string matched_time_str = "";
-    bool found_match = false;
+    int priority = -1; // Higher priority for more specific matches
+    
+    // Static variable to track if this is the first run
+    static bool is_first_run = true;
     
     try {
-        // Collect all schedules that apply today
-        std::vector<std::pair<int, float>> today_schedules;  // (minutes, value)
-        std::vector<std::pair<int, float>> future_schedules; // For tomorrow
-            
+        // Collect schedules that apply today
+        std::vector<std::tuple<int, float, int>> today_schedules; // minutes, value, priority
+        std::vector<std::tuple<int, float, int>> hourly_schedules; // minute_offset, value, priority
+        
         for (const auto& item : scheduled_values) {
             if (item.contains("time") && item.contains("value")) {
                 std::string item_time = item["time"].get<std::string>();
                 float item_value = item["value"].get<float>();
                 std::string days = item.contains("days") ? item["days"].get<std::string>() : "daily";
                 
-                // Parse time string (HH:MM)
                 int hours, minutes;
-                if (sscanf(item_time.c_str(), "%d:%d", &hours, &minutes) != 2) {
-                    dbg_printf("CLE: Invalid time format: %s\n", item_time.c_str());
-                    continue;
+                bool is_hourly = false;
+                int item_minutes = 0;
+                
+                // Check if this is an hourly schedule (format "00:XX")
+                if (item_time.length() == 5 && item_time[0] == '0' && item_time[1] == '0' && item_time[2] == ':') {
+                    is_hourly = true;
+                    hours = 0;
+                    minutes = std::stoi(item_time.substr(3));
+                    item_minutes = minutes; // Store just the minute offset for hourly
+                } else {
+                    // Regular schedule format: "HH:MM"
+                    if (sscanf(item_time.c_str(), "%d:%d", &hours, &minutes) != 2) {
+                        dbg_printf("Invalid time format: %s\n", item_time.c_str());
+                        continue;
+                    }
+                    item_minutes = hours * 60 + minutes;
                 }
-                int item_minutes = hours * 60 + minutes;
                 
                 // Check if this schedule applies to today
                 bool applies_today = false;
-                bool applies_tomorrow = false;
+                int schedule_priority = 0;
                 
                 if (days == "daily") {
                     applies_today = true;
-                    applies_tomorrow = true;
+                    schedule_priority = 1;
                 } else if (days == "weekdays") {
                     applies_today = is_weekday;
-                    // Tomorrow is weekday if tomorrow is Mon-Fri
-                    int tomorrow_weekday = (day_of_week + 1) % 7;
-                    applies_tomorrow = (tomorrow_weekday >= 1 && tomorrow_weekday <= 5);
+                    schedule_priority = 2;
                 } else if (days == "weekends") {
                     applies_today = is_weekend;
-                    int tomorrow_weekday = (day_of_week + 1) % 7;
-                    applies_tomorrow = (tomorrow_weekday == 0 || tomorrow_weekday == 6);
+                    schedule_priority = 2;
+                } else if (days == "monday") {
+                    applies_today = (day_of_week == 1);
+                    schedule_priority = 3;
+                } else if (days == "tuesday") {
+                    applies_today = (day_of_week == 2);
+                    schedule_priority = 3;
+                } else if (days == "wednesday") {
+                    applies_today = (day_of_week == 3);
+                    schedule_priority = 3;
+                } else if (days == "thursday") {
+                    applies_today = (day_of_week == 4);
+                    schedule_priority = 3;
+                } else if (days == "friday") {
+                    applies_today = (day_of_week == 5);
+                    schedule_priority = 3;
+                } else if (days == "saturday") {
+                    applies_today = (day_of_week == 6);
+                    schedule_priority = 3;
+                } else if (days == "sunday") {
+                    applies_today = (day_of_week == 0);
+                    schedule_priority = 3;
+                } else if (days == "hourly") {
+                    applies_today = true;
+                    schedule_priority = 1;
                 }
                 
                 if (applies_today) {
-                    today_schedules.push_back({item_minutes, item_value});
+                    if (is_hourly || days == "hourly") {
+                        hourly_schedules.push_back({minutes, item_value, schedule_priority + 10});
+                    } else {
+                        today_schedules.push_back({item_minutes, item_value, schedule_priority});
+                    }
                 }
             }
         }
         
-        // Sort by time (earliest first)
-        std::sort(today_schedules.begin(), today_schedules.end(),
-            [](const auto& a, const auto& b) {
-                return a.first < b.first;
-            });
-        
-        // Method 1: Find the most recent schedule that has passed today
-        for (const auto& schedule : today_schedules) {
-            if (schedule.first <= current_minutes) {
-                // This schedule has already occurred today
-                if (schedule.first > matched_minutes) {
-                    matched_minutes = schedule.first;
-                    matched_value = schedule.second;
-                    found_match = true;
+        // Handle regular (non-hourly) schedules
+        if (!today_schedules.empty()) {
+            // Sort by priority (higher priority first), then by time
+            std::sort(today_schedules.begin(), today_schedules.end(),
+                [](const auto& a, const auto& b) {
+                    int priority_a = std::get<2>(a);
+                    int priority_b = std::get<2>(b);
+                    int minutes_a = std::get<0>(a);
+                    int minutes_b = std::get<0>(b);
+                    
+                    if (priority_a != priority_b) return priority_a > priority_b;
+                    return minutes_a < minutes_b;
+                });
+            
+            // Find the most recent schedule that has passed
+            for (const auto& schedule : today_schedules) {
+                int item_minutes = std::get<0>(schedule);
+                float item_value = std::get<1>(schedule);
+                int item_priority = std::get<2>(schedule);
+                
+                if (item_minutes <= current_minutes) {
+                    // Schedule has passed - use the most recent one (highest minutes)
+                    if (item_priority > priority || 
+                        (item_priority == priority && item_minutes > matched_minutes)) {
+                        matched_value = item_value;
+                        matched_minutes = item_minutes;
+                        priority = item_priority;
+                    }
+                }
+            }
+            
+            // If NO schedule has passed yet today
+            if (matched_minutes == -1 && priority == -1) {
+                // On first run, set to 0
+                if (is_first_run) {
+                    matched_value = 0.0f;
+                    matched_minutes = current_minutes;
+                    priority = 0;
+                    dbg_printf("First run - no schedule passed, setting to 0\n");
+                } else {
+                    // Use the LAST schedule from yesterday
+                    int last_minutes = -1;
+                    float last_value = fallback;
+                    int last_priority = -1;
+                    
+                    for (const auto& schedule : today_schedules) {
+                        int item_minutes = std::get<0>(schedule);
+                        float item_value = std::get<1>(schedule);
+                        int item_priority = std::get<2>(schedule);
+                        
+                        if (item_minutes > last_minutes ||
+                            (item_minutes == last_minutes && item_priority > last_priority)) {
+                            last_minutes = item_minutes;
+                            last_value = item_value;
+                            last_priority = item_priority;
+                        }
+                    }
+                    
+                    if (last_minutes != -1) {
+                        matched_value = last_value;
+                        matched_minutes = last_minutes;
+                        priority = last_priority;
+                        dbg_printf("No schedule passed today, using LAST schedule from yesterday: %02d:%02d\n",
+                                   matched_minutes / 60, matched_minutes % 60);
+                    }
                 }
             }
         }
         
-        // Method 2: If no match found today, use the LAST schedule from yesterday
-        // (This handles early morning hours when yesterday's last schedule applies)
-        if (!found_match && !today_schedules.empty()) {
-            // Use the last schedule of the day
-            auto last_schedule = today_schedules.back();
-            matched_value = last_schedule.second;
-            matched_minutes = last_schedule.first;
-            found_match = true;
-            dbg_printf("CLE: No schedule passed today, using last schedule from yesterday: %d:%02d\n",
-                       matched_minutes / 60, matched_minutes % 60);
+        // Handle hourly schedules
+        if (!hourly_schedules.empty()) {
+            // Sort hourly schedules by minute offset
+            std::sort(hourly_schedules.begin(), hourly_schedules.end(),
+                [](const auto& a, const auto& b) {
+                    return std::get<0>(a) < std::get<0>(b);
+                });
+            
+            int current_minute = tm_info->tm_min;
+            int best_hourly_minute = -1;
+            float best_hourly_value = fallback;
+            int best_hourly_priority = -1;
+            
+            // Find the most recent hourly schedule that has passed
+            for (const auto& schedule : hourly_schedules) {
+                int minute_offset = std::get<0>(schedule);
+                float item_value = std::get<1>(schedule);
+                int item_priority = std::get<2>(schedule);
+                
+                if (minute_offset <= current_minute) {
+                    // This schedule has passed in the current hour
+                    // Use the most recent one (highest minute offset)
+                    if (item_priority > best_hourly_priority ||
+                        (item_priority == best_hourly_priority && minute_offset > best_hourly_minute)) {
+                        best_hourly_minute = minute_offset;
+                        best_hourly_value = item_value;
+                        best_hourly_priority = item_priority;
+                    }
+                }
+            }
+            
+            // If NO hourly schedule has passed yet this hour
+            if (best_hourly_minute == -1 && !hourly_schedules.empty()) {
+                // On first run, set to 0
+                if (is_first_run) {
+                    best_hourly_minute = current_minute;
+                    best_hourly_value = 0.0f;
+                    best_hourly_priority = 0;
+                    dbg_printf("First run - no hourly schedule passed, setting to 0\n");
+                } else {
+                    // Use the LAST one from previous hour
+                    int last_minute = -1;
+                    float last_value = fallback;
+                    int last_priority = -1;
+                    
+                    for (const auto& schedule : hourly_schedules) {
+                        int minute_offset = std::get<0>(schedule);
+                        float item_value = std::get<1>(schedule);
+                        int item_priority = std::get<2>(schedule);
+                        
+                        if (minute_offset > last_minute ||
+                            (minute_offset == last_minute && item_priority > last_priority)) {
+                            last_minute = minute_offset;
+                            last_value = item_value;
+                            last_priority = item_priority;
+                        }
+                    }
+                    
+                    if (last_minute != -1) {
+                        best_hourly_minute = last_minute;
+                        best_hourly_value = last_value;
+                        best_hourly_priority = last_priority;
+                        dbg_printf("Hourly: No schedule passed this hour, using LAST from previous hour: minute %02d\n", 
+                                   last_minute);
+                    }
+                }
+            }
+            
+            // Compare hourly match with regular schedule match
+            if (best_hourly_minute != -1) {
+                int hourly_absolute_minutes = tm_info->tm_hour * 60 + best_hourly_minute;
+                
+                // Use hourly if: no regular match, or hourly has higher priority,
+                // or same priority but hourly is more recent
+                if (priority == -1 || 
+                    best_hourly_priority > priority ||
+                    (best_hourly_priority == priority && hourly_absolute_minutes > matched_minutes)) {
+                    matched_value = best_hourly_value;
+                    matched_minutes = hourly_absolute_minutes;
+                    priority = best_hourly_priority;
+                    dbg_printf("Hourly schedule selected - minute: %02d, value: %.3f\n", 
+                               best_hourly_minute, matched_value);
+                }
+            }
         }
         
-        if (!found_match) {
-            dbg_printf("CLE: No schedules found for today\n");
+        // Mark that first run is complete
+        is_first_run = false;
+        
+        if (matched_minutes != -1) {
+            dbg_printf("Final schedule - time: %02d:%02d, value: %.3f\n", 
+                       matched_minutes / 60, matched_minutes % 60, matched_value);
+        } else {
+            dbg_printf("No schedules found for today\n");
             return fallback;
         }
         
-        // Convert minutes back to time string for logging
-        char time_buf[6];
-        snprintf(time_buf, sizeof(time_buf), "%02d:%02d", matched_minutes / 60, matched_minutes % 60);
-        dbg_printf("CLE: Schedule matched - time: %s, value: %.3f\n", 
-                   time_buf, matched_value);
-                   
     } catch (const std::exception& e) {
-        dbg_printf("CLE: Error parsing scheduled values: %s\n", e.what());
+        dbg_printf("Error parsing scheduled values: %s\n", e.what());
         return fallback;
     }
     
@@ -5826,25 +6309,30 @@ void uart_transmitter_thread()
     configure_serial_port_8mbps(fd);
 
     // Initialize last_frame with a default frame: start(0x1A), 8 bytes of 0x00, end(0x1C)
-    static std::array<uint8_t, 10> last_frame = {0x1A, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x1C};
-
+    static std::array<uint8_t, 10> frame = {0x1A, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x1C};
+    // bool last_updated = false;
 
     while (running) {
-        auto data_opt = hexdataDacQueue.try_pop();
-        if (data_opt && data_opt->size() == 8) {
-            const std::vector<uint8_t>& data_vec = *data_opt;
-
-            // Build and send new frame
-            last_frame[0] = 0x1A; // Start marker
-            std::copy(data_vec.begin(), data_vec.end(), last_frame.begin() + 1);
-            last_frame[9] = 0x1C; // End marker
-
-            //ssize_t bytes_written = write(fd, last_frame.data(), last_frame.size());
-            write(fd, last_frame.data(), last_frame.size());
-        } else {
-            // No new data: resend last frame
-            //ssize_t bytes_written = write(fd, last_frame.data(), last_frame.size());
-            write(fd, last_frame.data(), last_frame.size());
+        bool has_new_data = false;
+        
+        // Check if there's new data
+        {
+            std::lock_guard<std::mutex> lock(hex_mutex);
+            if (hexdata_updated) {
+                // Copy the data to frame
+                frame[0] = 0x1A;
+                std::copy(hexdata.begin(), hexdata.end(), frame.begin() + 1);
+                frame[9] = 0x1C;
+                hexdata_updated = false;
+                has_new_data = true;
+            }
+        }
+        
+        //ssize_t bytes_written = write(fd, last_frame.data(), last_frame.size());
+        write(fd, frame.data(), frame.size());
+        
+        // If no new data, sleep a bit
+        if (!has_new_data) {
             std::this_thread::sleep_for(std::chrono::milliseconds(50));
         }
     }
@@ -5967,13 +6455,13 @@ void cle_processing_thread(void) {
  * that have source == METHOD_SCHEDULE (9). If the current time matches a schedule,
  * it updates the output value.
  */
-void analog_output_schedule_thread(void)
+void schudule_analog_output_thread(void)
 {
     static float last_scheduled_value[MAXNUM_ANALOG_OUTPUT] = {0};
-    dbg_printf("CLE: Schedule processing thread started\n");
+    dbg_printf("Schedule: Schedule processing thread started\n");
     
     // Use a steady clock for consistent interval timing
-    const auto update_interval = std::chrono::seconds(10); // Check every 10 seconds
+    const auto update_interval = std::chrono::seconds(2); // Check every 2 seconds
     
     while (running) {
         auto start_time = std::chrono::steady_clock::now();
@@ -5989,14 +6477,15 @@ void analog_output_schedule_thread(void)
             float scheduled_value = get_scheduled_value(analog_output_configs[ch].scheduled_values, 
                                                         analog_output_configs[ch].schedule_fallback);
             // Check if the value has changed since last update
-            if (std::abs(scheduled_value - last_scheduled_value[ch]) > 0.001f) {
+            if (std::abs(scheduled_value - last_scheduled_value[ch]) > 0.001f) 
+            {
                 // Value changed - update the output
                 int db_id = ch + 1; // Convert to 1-based for database
                 
-                // dbg_printf("CLE: Schedule update - AO%d: %.3f %s (previous: %.3f)\n", 
-                //            db_id, scheduled_value, 
-                //            analog_output_configs[ch].schedule_fallback,
-                //            last_scheduled_value[ch]);
+                // dbg_printf("Schedule update - AO%d: %.3f %s (previous: %.3f)\n", 
+                //             db_id, scheduled_value, 
+                //             analog_output_configs[ch].schedule_fallback,
+                //             last_scheduled_value[ch]);
                 
                 // Update database
                 MYSQL mysql;
@@ -6009,7 +6498,7 @@ void analog_output_schedule_thread(void)
                             scheduled_value, db_id);
                     
                     if (mysql_query(&mysql, query) == 0) {
-                        dbg_printf("CLE: Updated AO%d set_value to %.3f (schedule)\n", 
+                        dbg_printf("Updated AO%d set_value to %.3f (schedule)\n", 
                                    db_id, scheduled_value);
                         
                         // Update the local config
@@ -6021,7 +6510,7 @@ void analog_output_schedule_thread(void)
                         
                         // Log the event
                         snprintf(query, sizeof(query),
-                                "INSERT INTO event_log(log_text) VALUES('CLE: Schedule set AO%d to %.3f')",
+                                "INSERT INTO event_log(log_text) VALUES('Schedule set AO%d to %.3f')",
                                 db_id, scheduled_value);
                         mysql_query(&mysql, query);
                         
@@ -6064,7 +6553,8 @@ int main()
     std::thread t4(uart_transmitter_thread);
     std::thread t5(update_analog_output_history_thread);
     std::thread t6(cle_processing_thread);  // Add CLE processing thread
-    std::thread t7(analog_output_schedule_thread);  // Add schedule processing thread
+    std::thread t7(schudule_analog_output_thread);  // Add schedule processing thread
+    std::thread t8(log_analog_output_change_via_tcp_tunnel_thread);
 
     t1.join();
     t2.join();
@@ -6073,6 +6563,7 @@ int main()
     t5.join();
     t6.join();
     t7.join();
+    t8.join();
 
     return 0;
 }

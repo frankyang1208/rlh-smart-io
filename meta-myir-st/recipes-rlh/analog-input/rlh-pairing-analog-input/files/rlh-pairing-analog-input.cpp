@@ -56,13 +56,17 @@ void clear_all_connectors(void)
     }
     
     mysql_close(conn);
-    
+    dbg_printf("[clear_all_connectors] mysql_close done\n");
     // Clear local tracking
-    std::lock_guard<std::mutex> lock(connector_mutex);
-    discovered_connectors.clear();
-    connector_last_seen.clear();
+    dbg_printf("[clear_all_connectors] About to acquire mutex...\n");
+    {
+        std::lock_guard<std::mutex> lock(connector_mutex);
+        dbg_printf("[clear_all_connectors] Mutex acquired!\n");
+        discovered_connectors.clear();
+        connector_last_seen.clear();
+        dbg_printf("Cleared all connectors from tracking (Total: 0)\n");
+    }
     
-    dbg_printf("Cleared all connectors from tracking (Total: 0)\n");
 }
 
 
@@ -361,17 +365,19 @@ void check_stale_connectors(void)
 {
     auto now = std::chrono::steady_clock::now();
     std::vector<std::string> stale_connectors;
-    std::lock_guard<std::mutex> lock(connector_mutex);
     
     for (const auto& pair : connector_last_seen) {
         auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(now - pair.second).count();
         
         if (elapsed > 2000) {  // 2 seconds timeout
+            {
+            std::lock_guard<std::mutex> lock(connector_mutex);
             stale_connectors.push_back(pair.first);
+            }
         } 
     }
     
-    //dbg_printf("DEBUG: Total stale connectors found: %zu\n", stale_connectors.size());
+    dbg_printf("[check_stale_connectors]: Total stale connectors found: %zu\n", stale_connectors.size());
     
     // Process each stale connector
     if (!stale_connectors.empty()) {
@@ -384,21 +390,21 @@ void check_stale_connectors(void)
             update_connector_status_in_db(ip, port, "", "", "stale", 0, 0);
             
             // Remove from discovered sets
+            {
+            std::lock_guard<std::mutex> lock(connector_mutex);
             discovered_connectors.erase(stale_ip);
             connector_last_seen.erase(stale_ip);
+            }
         }
     }
-    
-     // If there are any IPs in discovered_connectors, set tcp_bitmask = 0xFF
+
+    // If there are any IPs in discovered_connectors, set tcp_bitmask = 0xFF
     uint32_t  new_tcp_bitmask = 0;
     
     if (!discovered_connectors.empty()) {
         new_tcp_bitmask = 0xFF;
     }
-    else {
-        new_tcp_bitmask = 0x0;    
-    }
-        
+       
     MYSQL mysql;
     mysql_init(&mysql);
     //dbg_printf("DEBUG: MySQL initialized for update\n");
@@ -494,6 +500,7 @@ void check_stale_connectors(void)
         }
     }
     
+    // Update TCP bitmask
     char query[256];
     dbg_printf("⏱️ [update connection_status] tcp_bitmask = %d\n", new_tcp_bitmask);
     snprintf(query, sizeof(query), "UPDATE connection_status SET tcp_bitmask = %d WHERE id = 1", new_tcp_bitmask);
@@ -635,6 +642,7 @@ void handle_connection_alarm(void)
     
     // Step 5: Update system LED based on connection status
     gpio_set_level(gpio_sysled_s[0], all_connected);
+    dbg_printf("Link LED is %s\n", all_connected ? "ON" : "OFF");
     
     
     // Step 7: Check if connection status changed (for logging and alarm trigger)
@@ -2690,7 +2698,7 @@ void sendout_analog_input_by_tcp(void)
     int          rc, on = 1;
     int          error = -1;
     bool         ret = false;
-    int          newmessage;
+    //int          newmessage;
     
     static time_t checktime;
     static uint64_t last_rx_activity_time = 0;
@@ -2718,6 +2726,7 @@ void sendout_analog_input_by_tcp(void)
             pairai.connection = 0; 
             tcpstate = SM_TCP_PREPARE;
         }
+        clear_all_connectors();
     }
     
     // If no RX activity in last 10s, assume connection lost
@@ -2725,6 +2734,7 @@ void sendout_analog_input_by_tcp(void)
     
     if (pairai.connection && (now_ms  - last_rx_activity_time > LOST_CONNECTION_MILLISECONDS)) {
         tcpstate = SM_CLOSE_SOCK;
+        clear_all_connectors();
         dbg_printf("no last_rx_activity_time, go to SM_CLOSE_SOCK\n");
     }
     
@@ -2764,6 +2774,7 @@ void sendout_analog_input_by_tcp(void)
                 tcpstate = SM_CLOSE_SOCK;
                 break;
             }
+            
             bzero(&server_addr, sizeof(struct sockaddr_in));
             server_addr.sin_family = AF_INET;
             server_addr.sin_port = htons(pairai.tcpport);
@@ -2791,7 +2802,7 @@ void sendout_analog_input_by_tcp(void)
                         if (error == 0) {
                             ret = true;
                         } else {
-                            dbg_printf("Connection failed: %s\n", strerror(error));
+                            // dbg_printf("Connection failed: %s\n", strerror(error));
                         }
                     } else {
                         dbg_printf("Connection timed out.\n");
@@ -2831,13 +2842,13 @@ void sendout_analog_input_by_tcp(void)
             }
             else if (rc == -1 && errno != EINTR ) //|| ret == 0)  // it is not an error
             {
-                dbg_printf("Timeout\n");
+                // dbg_printf("Timeout\n");
                 tcpstate = SM_CHECK_UPDATED;
                 break;
             }
             else if (rc == 0 ) //timeout
             {
-                dbg_printf("Timeout\n");
+                // dbg_printf("Timeout\n");
                 tcpstate = SM_CHECK_UPDATED;
                 break;
             }
@@ -2853,13 +2864,6 @@ void sendout_analog_input_by_tcp(void)
                             pairai.connection = 1;
                             last_rx_activity_time = now_ms;
                         }
-                        #ifdef DEBUG  
-                        // for (i=0;i<wlen;i++) 
-                        // {
-                        //     dbg_printf("%x ", tbuffer[i]);
-                        // }
-                        // dbg_printf("\n");
-                        #endif 
                         tcpstate = SM_CHECK_UPDATED;
                        // break;    
                     }
@@ -2890,7 +2894,6 @@ void sendout_analog_input_by_tcp(void)
                 
                 if (FD_ISSET (socket_fd, &write_fd_set))    
                 {
-                    //newmessage = build_message(buffer);
                     if (build_analog_buffer_strip(message_buffer)) {
                         wlen = send(socket_fd, message_buffer, MESSAGE_BUFFER_SIZE, 0);
                         if (wlen == MESSAGE_BUFFER_SIZE) 
@@ -2995,7 +2998,6 @@ void sendout_analog_input_by_ssl(void)
     
     static fd_set             active_fd_set, write_fd_set, read_fd_set;
     
-    
     if (!(pairai.pair==1 && pairai.type==0 && pairai.crypto==1))
     {
         if (ssl != NULL)
@@ -3009,6 +3011,7 @@ void sendout_analog_input_by_ssl(void)
             pairai.connection = 0; 
             ssl_tcp_state = SM_SSL_PREPARE;
         }
+        
         if (socket_fd != -1) 
         {
             close(socket_fd);
@@ -3038,6 +3041,7 @@ void sendout_analog_input_by_ssl(void)
         }
         
         issetup_server_addr = false;
+        clear_all_connectors();
         pairai.connection = 0; 
         ssl_tcp_state = SM_SSL_PREPARE;
     }
@@ -3048,12 +3052,8 @@ void sendout_analog_input_by_ssl(void)
     if ((now_ms - last_rx_activity_time > LOST_CONNECTION_MILLISECONDS) && pairai.connection)
     {
         ssl_tcp_state = SM_SSL_CLOSE_SOCK;
+        clear_all_connectors();
     }
-  
-    //if ((time(NULL) - last_rx_activity_time >10) && pairai.connection)
-    //{
-    //   ssl_tcp_state = SM_SSL_CLOSE_SOCK;
-    //}
   
     switch (ssl_tcp_state)
     {
@@ -3092,7 +3092,7 @@ void sendout_analog_input_by_ssl(void)
                 break;
             }
             ssl_tcp_state = SM_CREATE_SOCK;
-            //break;     
+            break;     
                 
         case SM_CREATE_SOCK: //create a normal socket
             if((socket_fd = socket(AF_INET, SOCK_STREAM, 0)) == -1)
@@ -3134,7 +3134,7 @@ void sendout_analog_input_by_ssl(void)
             issetup_server_addr = true;
             ssl_tcp_state = SM_SSL_CREATE_SOCK;
             clear_all_connectors();
-            //break;    
+            break;    
             
         case SM_SSL_CREATE_SOCK:
             dbg_printf("SSL create socket\n");
@@ -3149,57 +3149,56 @@ void sendout_analog_input_by_ssl(void)
             }
             ssl_tcp_state = SM_CONNECT;
             //fcntl(socket_fd, F_SETFL, fcntl(socket_fd, F_GETFL) | O_NONBLOCK);  //Set the sink.sockfd to no-block
-            //break;                                
+            break;                                
 
         case SM_CONNECT:  // Normal non-blocking connect
-        {
-            rc = connect(socket_fd, (struct sockaddr*)(&server_addr), sizeof(struct sockaddr));
-        
-            if (rc < 0) {
-                if (errno != EINPROGRESS) {
-                    perror("connect");
-                    std::this_thread::sleep_for(std::chrono::milliseconds(1000));
-                    ssl_tcp_state = SM_SSL_CLOSE_SOCK;
-                    break;
+            {
+                rc = connect(socket_fd, (struct sockaddr*)(&server_addr), sizeof(struct sockaddr));
+                if (rc < 0) {
+                    if (errno != EINPROGRESS) {
+                        perror("connect");
+                        std::this_thread::sleep_for(std::chrono::milliseconds(1000));
+                        ssl_tcp_state = SM_SSL_CLOSE_SOCK;
+                        break;
+                    }
+                
+                    // Connection is in progress, wait for writability
+                    FD_ZERO(&write_fd_set);
+                    FD_SET(socket_fd, &write_fd_set);
+                    timeout.tv_sec = 5;
+                    timeout.tv_usec = 0;
+                
+                    rc = select(socket_fd + 1, NULL, &write_fd_set, NULL, &timeout);
+                    if (rc <= 0) {
+                        // rc == 0: timeout, rc < 0: select error
+                        fprintf(stderr, "Connection timeout or error\n");
+                        std::this_thread::sleep_for(std::chrono::milliseconds(1000));
+                        ssl_tcp_state = SM_SSL_CLOSE_SOCK;
+                        break;
+                    }
+                
+                    // Check the result of the connection
+                    optlen = sizeof(optval);
+                    if (getsockopt(socket_fd, SOL_SOCKET, SO_ERROR, &optval, &optlen) < 0) {
+                        perror("getsockopt");
+                        std::this_thread::sleep_for(std::chrono::milliseconds(1000));
+                        ssl_tcp_state = SM_SSL_CLOSE_SOCK;
+                        break;
+                    }
+                
+                    if (optval != 0) {
+                        fprintf(stderr, "Socket error after select: %s\n", strerror(optval));
+                        std::this_thread::sleep_for(std::chrono::milliseconds(1000));
+                        ssl_tcp_state = SM_SSL_CLOSE_SOCK;
+                        break;
+                    }
                 }
-        
-                // Connection is in progress, wait for writability
-                FD_ZERO(&write_fd_set);
-                FD_SET(socket_fd, &write_fd_set);
-                timeout.tv_sec = 5;
-                timeout.tv_usec = 0;
-        
-                rc = select(socket_fd + 1, NULL, &write_fd_set, NULL, &timeout);
-                if (rc <= 0) {
-                    // rc == 0: timeout, rc < 0: select error
-                    fprintf(stderr, "Connection timeout or error\n");
-                    std::this_thread::sleep_for(std::chrono::milliseconds(1000));
-                    ssl_tcp_state = SM_SSL_CLOSE_SOCK;
-                    break;
-                }
-        
-                // Check the result of the connection
-                optlen = sizeof(optval);
-                if (getsockopt(socket_fd, SOL_SOCKET, SO_ERROR, &optval, &optlen) < 0) {
-                    perror("getsockopt");
-                    std::this_thread::sleep_for(std::chrono::milliseconds(1000));
-                    ssl_tcp_state = SM_SSL_CLOSE_SOCK;
-                    break;
-                }
-        
-                if (optval != 0) {
-                    fprintf(stderr, "Socket error after select: %s\n", strerror(optval));
-                    std::this_thread::sleep_for(std::chrono::milliseconds(1000));
-                    ssl_tcp_state = SM_SSL_CLOSE_SOCK;
-                    break;
-                }
+                
+                // Connection is successfully established
+                fprintf(stdout, "Successfully connected\n");
+                ssl_tcp_state = SM_SSL_CONNECT;
+                break;
             }
-        
-            // Connection is successfully established
-            fprintf(stdout, "Successfully connected\n");
-            ssl_tcp_state = SM_SSL_CONNECT;
-            break;
-        }
             
         case SM_SSL_CONNECT:
             if (SSL_connect(ssl) != 1) 
@@ -3230,7 +3229,7 @@ void sendout_analog_input_by_ssl(void)
             pairai.connection = 1;
             last_rx_activity_time = now_ms;
             ssl_tcp_state = SM_SSL_SEND_DATA;
-               //break;     
+            break;     
              
          case SM_SSL_SEND_DATA:
             //dbg_printf("It is here SM_SSL_SEND_DATA\n");
@@ -3298,7 +3297,7 @@ void sendout_analog_input_by_ssl(void)
                         #endif 
                         break;    
 	                }
-	                else if (wlen < 0) // ==0 server quit; if (length < 0) ,then something is wrong  
+	                else // if (wlen < 0) // ==0 server quit; if (length < 0) ,then something is wrong  
 	                {
 	                	ssl_tcp_state = SM_SSL_CLOSE_SOCK;
 	                	break;
@@ -3442,6 +3441,7 @@ void single_analog_input_to_multiple_analog_output_by_tcp(void)
         open_sockets.clear();
         pairai.connection = 0; 
         tcpstate = SM_SERVER_PREPARE;
+        clear_all_connectors();
     }
     
     // If no RX activity in last 10s, assume connection lost
@@ -3449,6 +3449,7 @@ void single_analog_input_to_multiple_analog_output_by_tcp(void)
     
     if ((now_ms - last_rx_activity_time > LOST_CONNECTION_MILLISECONDS) && pairai.connection) {
         tcpstate = SM_CLOSE_SOCK;
+        clear_all_connectors();
     }  
     
     switch (tcpstate)
@@ -3507,6 +3508,7 @@ void single_analog_input_to_multiple_analog_output_by_tcp(void)
             
             checktime = time(NULL);
             tcpstate = SM_BIND;
+            
             //dbg_printf("create tcp socket successfully!\n");
                break;
         case SM_BIND:
@@ -3522,6 +3524,7 @@ void single_analog_input_to_multiple_analog_output_by_tcp(void)
             }
             checktime = time(NULL);
             tcpstate = SM_LISTEN;
+            clear_all_connectors();
             dbg_printf("SM_BIND\n");
             break;
         case SM_LISTEN:
@@ -3568,7 +3571,7 @@ void single_analog_input_to_multiple_analog_output_by_tcp(void)
             }
             else if (rc == 0 ) //timeout
             {
-                dbg_printf("Timeout\n");
+                //dbg_printf("Timeout\n");
                 tcpstate = SM_CHECK_UPDATED;
                 break;
             }
@@ -3642,11 +3645,11 @@ void single_analog_input_to_multiple_analog_output_by_tcp(void)
                         if (valid_incoming_message(rxbuff, wlen, client_ip, client_port, "Client", "TCP"))  
                         {
 #ifdef DEBUG             
-                            //for (int k=0; k<10; k++) 
-                            //{
-                            //    dbg_printf("%x ", rxbuff[k]);
-                            //}
-                            //dbg_printf("\n");
+                            for (int k=0; k<10; k++) 
+                            {
+                                dbg_printf("%x ", rxbuff[k]);
+                            }
+                            dbg_printf("\n");
 #endif
                             pairai.connection = 1;
                             last_rx_activity_time = now_ms;
@@ -3888,7 +3891,7 @@ void single_analog_input_to_multiple_analog_output_by_ssl(void)
     
     char           tbuffer[11];
     
-    if (!(pairai.pair && pairai.type && pairai.crypto))
+    if (!(pairai.pair==1 && pairai.type==1 && pairai.crypto==1))
     {                                              
         if (ctx != NULL || socket_fd != -1) 
         {
@@ -3944,6 +3947,7 @@ void single_analog_input_to_multiple_analog_output_by_ssl(void)
                ctx = NULL;
             }
         }
+        clear_all_connectors();
         pairai.connection = 0;
         sslstate = SM_SSL_PREPARE;
     }
@@ -3953,11 +3957,8 @@ void single_analog_input_to_multiple_analog_output_by_ssl(void)
     
     if ((now_ms - last_rx_activity_time > LOST_CONNECTION_MILLISECONDS) && pairai.connection) {
         sslstate = SM_SSL_CLOSE_SOCK;
+        clear_all_connectors();
     }
-    
-    //if ((time(NULL) - last_rx_activity_time > 10) && pairai.connection) {
-    //    sslstate = SM_SSL_CLOSE_SOCK;
-    //}
     
     switch (sslstate)
     {
@@ -4062,6 +4063,7 @@ void single_analog_input_to_multiple_analog_output_by_ssl(void)
                 }
                 break;
             }
+            clear_all_connectors();
             sslstate = SM_SSL_LISTEN;
             checktime = time(NULL);
             break;                                
@@ -4093,7 +4095,7 @@ void single_analog_input_to_multiple_analog_output_by_ssl(void)
             {
                map_ssl_socket.clear();
             }
-             //break;
+            break;
              
         //case SM_TCP_ACCEPT:
         case SM_SSL_ACCEPT:
@@ -4215,18 +4217,18 @@ void single_analog_input_to_multiple_analog_output_by_ssl(void)
                         dbg_printf("SSL_read wlen = %d\n",wlen);
                         if (valid_incoming_message(tbuffer, wlen, client_ip, client_port, "Client", "TLS")) {
 #ifdef DEBUG  
-                            //for ( int i=0;i<wlen;i++) 
-                            //{
-                            //    dbg_printf("%x ", tbuffer[i]);
-                            //}
-                            //dbg_printf("\n");
+                            for ( int i=0;i<wlen;i++) 
+                            {
+                                dbg_printf("%x ", tbuffer[i]);
+                            }
+                            dbg_printf("\n");
 #endif                      
                             pairai.connection = 1;
                             last_rx_activity_time = now_ms;
                         }
                         break;    //Only get one, it is ok to break the loop
                     }
-                    else if (wlen < 0) // ==0 client quit; if (length < 0) ,then something is wrong  
+                    else // if (wlen < 0) // ==0 client quit; if (length < 0) ,then something is wrong  
                     {
                         close (sockfd);
                         erase_ssl_socket(sockfd); //Remove the SSL pointer from map

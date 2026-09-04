@@ -20,7 +20,12 @@ S = "${WORKDIR}"
 inherit autotools pkgconfig systemd
 # inherit autotools pkgconfig
 
+# TARGET_CC_ARCH += "${LDFLAGS}"
+
+# Optimize for size and strip debug symbols
 TARGET_CC_ARCH += "${LDFLAGS}"
+CXXFLAGS += "-Os -g0 -flto -ffunction-sections -fdata-sections -fvisibility=hidden -fvisibility-inlines-hidden"
+LDFLAGS += "-Wl,--gc-sections -Wl,-flto"
 
 do_compile() {
    MYSQL_CFLAGS=`mysql_config --cflags`

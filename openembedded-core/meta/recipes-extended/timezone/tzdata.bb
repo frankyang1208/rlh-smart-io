@@ -16,7 +16,9 @@ TZONES = " \
 
 # "slim" is the default since 2020b
 # "fat" is needed by e.g. MariaDB's mysql_tzinfo_to_sql
-ZIC_FMT ?= "slim"
+ZIC_FMT = "fat"
+# ZIC_FMT ?= "slim"
+
 
 do_compile() {
 	for zone in ${TZONES}; do

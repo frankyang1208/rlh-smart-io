@@ -373,7 +373,7 @@ require '_assets/includes/head-include.php';
                         <i class="fas fa-info-circle"></i>
                         <strong>How It Works:</strong>
                         <ul class="mt-2 mb-0">
-                            <li>Each protocol provides connections for output channels (1-8)</li>
+                            <li>Each protocol provides connections for output channels (1-4)</li>
                             <li>MQTT also monitors the publisher connection to the broker</li>
                             <li>The physical alarm activates when ANY monitored protocol loses connection</li>
                             <li>The alarm automatically clears when ALL monitored connections are restored</li>
@@ -390,11 +390,13 @@ require '_assets/includes/head-include.php';
             </div>
         </div>
         
-        <!-- Protocol Connection Status - Only Output Channels (1-8) -->
+        <!-- Protocol Connection Status - Only Output Channels (1-4) -->
         <div class="card">
             <div class="card-header bg-white font-weight-bold py-2">
-                <i class="fas fa-microchip"></i> Protocol Connection Status (Output Channels 1-8)
+                <i class="fas fa-microchip"></i> Protocol Connection Status (Output Channels 1-4)
+                <!--
                 <span class="small text-muted float-right" id="updateTimestamp">Waiting...</span>
+                -->
             </div>
             <div class="card-body p-3">
                 <div class="row">
@@ -414,10 +416,10 @@ require '_assets/includes/head-include.php';
                             </div>
                             <div id="tcp_details" class="small text-muted">Loading...</div>
                             
-                            <!-- Output Channels 1-8 -->
+                            <!-- Output Channels 1-4 -->
                             <div class="channel-section mt-2">
                                 <div class="channel-section-title" id="tcp_output_title">
-                                    <i class="fas fa-arrow-up"></i> Output Channels (1-8)
+                                    <i class="fas fa-arrow-up"></i> Output Channels (1-4)
                                 </div>
                                 <div id="tcp_output_bits" class="channel-bits">
                                     <div class="text-muted small">Loading...</div>
@@ -442,10 +444,10 @@ require '_assets/includes/head-include.php';
                             </div>
                             <div id="mqtt_details" class="small text-muted">Loading...</div>
                             
-                            <!-- Output Channels 1-8 -->
+                            <!-- Output Channels 1-4 -->
                             <div class="channel-section mt-2">
                                 <div class="channel-section-title" id="mqtt_output_title">
-                                    <i class="fas fa-arrow-up"></i> Output Channels (1-8)
+                                    <i class="fas fa-arrow-up"></i> Output Channels (1-4)
                                 </div>
                                 <div id="mqtt_output_bits" class="channel-bits">
                                     <div class="text-muted small">Loading...</div>
@@ -470,10 +472,10 @@ require '_assets/includes/head-include.php';
                             </div>
                             <div id="dds_details" class="small text-muted">Loading...</div>
                             
-                            <!-- Output Channels 1-8 -->
+                            <!-- Output Channels 1-4 -->
                             <div class="channel-section mt-2">
                                 <div class="channel-section-title" id="dds_output_title">
-                                    <i class="fas fa-arrow-up"></i> Output Channels (1-8)
+                                    <i class="fas fa-arrow-up"></i> Output Channels (1-4)
                                 </div>
                                 <div id="dds_output_bits" class="channel-bits">
                                     <div class="text-muted small">Loading...</div>
@@ -647,7 +649,7 @@ function updateProtocolWithMonitoring(protocol, protocolData) {
     const bitmask = protocolData.bitmask !== undefined ? protocolData.bitmask : 0;
     const isProtocolConnected = protocolData.connected === true;
     
-    // Get output channels (1-8 only)
+    // Get output channels (1-4 only)
     let outputChannels = [];
     if (protocolData.outputs && protocolData.outputs.configured_channels) {
         outputChannels = protocolData.outputs.configured_channels.filter(ch => ch >= 1 && ch <= 8);
@@ -839,10 +841,10 @@ function showNoProtocolsMonitored() {
     }
     
     // Update timestamp
-    const timestampElem = document.getElementById('updateTimestamp');
-    if (timestampElem) {
-        timestampElem.innerHTML = '<i class="fas fa-ban"></i> No protocols monitored';
-    }
+    // const timestampElem = document.getElementById('updateTimestamp');
+    // if (timestampElem) {
+    //     timestampElem.innerHTML = '<i class="fas fa-ban"></i> No protocols monitored';
+    // }
     
     // Clear any polling intervals if no protocols monitored
     if (pollingInterval) {
@@ -872,14 +874,14 @@ function fetchProtocolStatus() {
             console.log('Status received:', data);
             
             // Store last update time
-            if (data.last_update) {
-                const updateDate = new Date(data.last_update);
-                lastUpdateTime = updateDate.toLocaleTimeString();
-                const timestampElem = document.getElementById('updateTimestamp');
-                if (timestampElem) {
-                    timestampElem.innerHTML = `<i class="fas fa-clock"></i> ${lastUpdateTime}`;
-                }
-            }
+            // if (data.last_update) {
+            //     const updateDate = new Date(data.last_update);
+            //     lastUpdateTime = updateDate.toLocaleTimeString();
+            //     const timestampElem = document.getElementById('updateTimestamp');
+            //     if (timestampElem) {
+            //         timestampElem.innerHTML = `<i class="fas fa-clock"></i> ${lastUpdateTime}`;
+            //     }
+            // }
             
             // Update alarm status
             if (data.alarm) {

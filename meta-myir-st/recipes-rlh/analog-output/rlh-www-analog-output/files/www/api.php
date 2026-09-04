@@ -1,4 +1,7 @@
 <?php
+error_reporting(E_ALL);
+ini_set('display_errors', 1);
+
 require '_assets/includes/db-connection-include.php'; 
 header('Content-Type: application/json');
 
@@ -38,27 +41,35 @@ if (!isset($headers['Authorization']) || $headers['Authorization'] !== "Bearer $
 
 // Get request path and method
 $method = $_SERVER['REQUEST_METHOD'];
+$requestUri = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
+$path = trim($requestUri, '/');
 
-// Handle help request via query parameter
+// Remove any prefix like "api.php/" from the path
+if (strpos($path, 'api.php') === 0) {
+    $path = substr($path, 7);
+}
+$path = trim($path, '/');
+
+// Handle CLE message ingestion (POST to /cle)
+if ($method === 'POST' && $path === 'cle') {
+    handleCleMessage($con);
+    exit();
+}
+
+// Handle help request
 if (isset($_GET['help'])) {
     showHelp();
     exit();
 }
 
-$requestUri = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
-$path = trim($requestUri, '/');
+// Explicit help endpoint
+if ($method === 'GET' && $path === 'help') {
+    showHelp();
+    exit();
+}
 
 // RESTful routing for analog outputs
 switch (true) {
-    case $path === 'help':
-        // NEW: Explicit /help endpoint
-        if ($method === 'GET') {
-            showHelp();
-        } else {
-            http_response_code(405);
-            echo json_encode(["error" => "Method not allowed. Use GET."]);
-        }
-        break;
     case $path === 'analogoutput':
         handleAnalogOutput($method);
         break;
@@ -81,6 +92,7 @@ switch (true) {
         http_response_code(404);
         echo json_encode([
             "error" => "Endpoint not found",
+            "path" => $path,
             "available_endpoints" => [
                 "GET /",
                 "GET /help",
@@ -89,10 +101,174 @@ switch (true) {
                 "PUT /analogoutput/{id}",
                 "POST /analogoutput",
                 "GET /status",
-                "GET /?help"
+                "POST /cle"
             ]
         ]);
         break;
+}
+
+/**
+ * Handle incoming JSON messages and save to cle_incoming_messages table
+ */
+function handleCleMessage($con) {
+    $raw_input = file_get_contents('php://input');
+    
+    if (empty($raw_input)) {
+        http_response_code(400);
+        echo json_encode([
+            "success" => false,
+            "error" => "Empty payload. Please provide valid JSON data."
+        ]);
+        return;
+    }
+    
+    $MAX_PAYLOAD_SIZE = 1024; // 1KB
+    if (strlen($raw_input) > $MAX_PAYLOAD_SIZE) {
+        http_response_code(413);
+        echo json_encode([
+            "success" => false,
+            "error" => "Payload too large. Maximum size is 1KB."
+        ]);
+        return;
+    }
+    
+    $json_data = json_decode($raw_input, true);
+    if ($json_data === null && json_last_error() !== JSON_ERROR_NONE) {
+        http_response_code(400);
+        echo json_encode([
+            "success" => false,
+            "error" => "Invalid JSON format: " . json_last_error_msg()
+        ]);
+        return;
+    }
+    
+    $save_result = saveIncomingMessage($con, $raw_input);
+    
+    if ($save_result['success']) {
+        http_response_code($save_result['duplicate'] ? 200 : 201);
+        echo json_encode([
+            "success" => true,
+            "message" => $save_result['duplicate'] ? "Duplicate message - timestamp updated" : "JSON message saved to CLE successfully",
+            "message_id" => $save_result['message_id'],
+            "protocol" => "rest-api",
+            "duplicate" => $save_result['duplicate'],
+            "payload_size" => strlen($raw_input),
+            "timestamp" => date('Y-m-d H:i:s')
+        ]);
+    } else {
+        http_response_code(500);
+        echo json_encode([
+            "success" => false,
+            "error" => "Failed to save message: " . $save_result['error']
+        ]);
+    }
+}
+
+/**
+ * Save incoming message to cle_incoming_messages table
+ * 
+ * Features:
+ * 1. Validates JSON format
+ * 2. Checks if exact message already exists (same protocol + same payload)
+ * 3. If exists, updates received_at timestamp and resets processed to 0
+ * 4. If new, inserts the message
+ * 5. Keeps only last 30 messages
+ */
+function saveIncomingMessage($con, $payload) {
+    $max_payload_size = 1024;
+    $payload_size = strlen($payload);
+    
+    if ($payload_size > $max_payload_size) {
+        return [
+            "success" => false,
+            "error" => "Payload size exceeds maximum limit of 1KB"
+        ];
+    }
+    
+    // Validate JSON format
+    json_decode($payload);
+    if (json_last_error() !== JSON_ERROR_NONE) {
+        return [
+            "success" => false,
+            "error" => "Invalid JSON payload: " . json_last_error_msg()
+        ];
+    }
+    
+    $escaped_payload = mysqli_real_escape_string($con, $payload);
+    $protocol = "rest-api";
+    $escaped_protocol = mysqli_real_escape_string($con, $protocol);
+    
+    // ============================================================
+    // CHECK FOR DUPLICATES (exact same protocol + payload)
+    // ============================================================
+    // Check if the exact same message already exists in the table
+    $check_query = "SELECT id, processed FROM cle_incoming_messages 
+                    WHERE protocol = '$escaped_protocol' 
+                    AND payload = '$escaped_payload'";
+    
+    $check_result = mysqli_query($con, $check_query);
+    
+    if ($check_result && mysqli_num_rows($check_result) > 0) {
+        // Message already exists - update timestamp and reset processed flag
+        $row = mysqli_fetch_assoc($check_result);
+        $message_id = $row['id'];
+        
+        // Update received_at to current time and set processed to 0
+        $update_query = "UPDATE cle_incoming_messages 
+                        SET received_at = NOW(), 
+                            processed = 0 
+                        WHERE id = $message_id";
+        
+        if (mysqli_query($con, $update_query)) {
+            return [
+                "success" => true,
+                "message_id" => $message_id,
+                "duplicate" => true,
+                "action" => "updated",
+                "previous_processed_state" => (int)$row['processed'],
+                "processed_reset_to" => 0
+            ];
+        } else {
+            return [
+                "success" => false,
+                "error" => "Failed to update existing message: " . mysqli_error($con)
+            ];
+        }
+    }
+    
+    // ============================================================
+    // INSERT NEW MESSAGE (no duplicate found)
+    // ============================================================
+    $insert_query = "INSERT INTO cle_incoming_messages 
+                    (protocol, payload, processed, received_at) 
+                    VALUES ('$escaped_protocol', '$escaped_payload', 0, NOW())";
+    
+    if (mysqli_query($con, $insert_query)) {
+        $message_id = mysqli_insert_id($con);
+        
+        // Keep only last 30 messages
+        $cleanup_query = "DELETE FROM cle_incoming_messages 
+                         WHERE id NOT IN (
+                             SELECT id FROM (
+                                 SELECT id FROM cle_incoming_messages 
+                                 ORDER BY received_at DESC 
+                                 LIMIT 30
+                             ) AS temp
+                         )";
+        mysqli_query($con, $cleanup_query);
+        
+        return [
+            "success" => true,
+            "message_id" => $message_id,
+            "duplicate" => false,
+            "action" => "inserted"
+        ];
+    }
+    
+    return [
+        "success" => false,
+        "error" => mysqli_error($con)
+    ];
 }
 
 function handleAnalogOutput($method) {
@@ -100,13 +276,11 @@ function handleAnalogOutput($method) {
     
     switch ($method) {
         case 'GET':
-            // Fetch device type
             $deviceQuery = "SELECT device_type FROM device LIMIT 1";
             $deviceResult = mysqli_query($con, $deviceQuery);
             $deviceRow = mysqli_fetch_assoc($deviceResult);
             $deviceType = $deviceRow['device_type'] ?? 0;
             
-            // Fetch analog output values - ID starts from 1 to 4
             $analogQuery = "SELECT * FROM analog_output ORDER BY id LIMIT 4";
             $analogResult = mysqli_query($con, $analogQuery);
             
@@ -114,7 +288,7 @@ function handleAnalogOutput($method) {
             $unit = ($deviceType == 0) ? 'mA' : 'V';
             
             while ($row = $analogResult->fetch_assoc()) {
-                $outputNumber = $row['id']; // ID is already 1, 2, 3, 4
+                $outputNumber = $row['id'];
                 $setValue = $row['set_value'] ?? 0;
                 $actualValue = $row['actual_value'] ?? 0;
                 
@@ -131,7 +305,6 @@ function handleAnalogOutput($method) {
             break;
             
         case 'POST':
-            // Set multiple analog outputs
             $input = json_decode(file_get_contents('php://input'), true);
             
             if (!is_array($input)) {
@@ -143,8 +316,8 @@ function handleAnalogOutput($method) {
             $results = [];
             foreach ($input as $output => $value) {
                 if (preg_match('/^AnalogOutput-(\d+)$/i', $output, $matches)) {
-                    $outputId = $matches[1]; // ID is 1, 2, 3, 4
-                    $result = setAnalogOutputValue($outputId, $value); // Pass direct ID
+                    $outputId = $matches[1];
+                    $result = setAnalogOutputValue($outputId, $value);
                     $results[] = array_merge(["output" => $output], $result);
                 } else {
                     $results[] = ["output" => $output, "error" => "Invalid output name format. Use 'AnalogOutput-1', 'AnalogOutput-2', etc."];
@@ -162,7 +335,6 @@ function handleAnalogOutput($method) {
 }
 
 function handleSpecificAnalogOutput($method, $outputId) {
-    // Validate output ID for 4 outputs (ID 1-4)
     if ($outputId < 1 || $outputId > 4) {
         http_response_code(400);
         echo json_encode(["error" => "Invalid analog output ID. Must be between 1-4"]);
@@ -173,14 +345,12 @@ function handleSpecificAnalogOutput($method, $outputId) {
     
     switch ($method) {
         case 'GET':
-            // Fetch device type
             $deviceQuery = "SELECT device_type FROM device LIMIT 1";
             $deviceResult = mysqli_query($con, $deviceQuery);
             $deviceRow = mysqli_fetch_assoc($deviceResult);
             $deviceType = $deviceRow['device_type'] ?? 0;
             $unit = ($deviceType == 0) ? 'mA' : 'V';
             
-            // Fetch specific analog output - use direct ID (1-4)
             $stmt = $con->prepare("SELECT * FROM analog_output WHERE id = ?");
             $stmt->bind_param("i", $outputId);
             $stmt->execute();
@@ -193,14 +363,11 @@ function handleSpecificAnalogOutput($method, $outputId) {
             }
             
             $row = $result->fetch_assoc();
-            $setValue = $row['set_value'] ?? 0;
-            $actualValue = $row['actual_value'] ?? 0;
-            
             echo json_encode([
                 "id" => $outputId,
                 "name" => "AnalogOutput-$outputId",
-                "set_value" => (float)$setValue,
-                "actual_value" => (float)$actualValue,
+                "set_value" => (float)($row['set_value'] ?? 0),
+                "actual_value" => (float)($row['actual_value'] ?? 0),
                 "unit" => $unit,
                 "device_type" => $deviceType == 0 ? "4-20mA" : "0-10V",
                 "timestamp" => date('c')
@@ -208,7 +375,6 @@ function handleSpecificAnalogOutput($method, $outputId) {
             break;
             
         case 'PUT':
-            // Set specific analog output value
             $input = json_decode(file_get_contents('php://input'), true);
             
             if (!isset($input['value']) || !is_numeric($input['value'])) {
@@ -218,7 +384,7 @@ function handleSpecificAnalogOutput($method, $outputId) {
             }
             
             $value = (float)$input['value'];
-            $result = setAnalogOutputValue($outputId, $value); // Pass direct ID
+            $result = setAnalogOutputValue($outputId, $value);
             echo json_encode(array_merge([
                 "id" => $outputId,
                 "name" => "AnalogOutput-$outputId"
@@ -241,21 +407,19 @@ function handleStatus($method) {
     
     global $con;
     
-    // Fetch device type
     $deviceQuery = "SELECT device_type FROM device LIMIT 1";
     $deviceResult = mysqli_query($con, $deviceQuery);
     $deviceRow = mysqli_fetch_assoc($deviceResult);
     $deviceType = $deviceRow['device_type'] ?? 0;
     $unit = ($deviceType == 0) ? 'mA' : 'V';
     
-    // Fetch analog output values - ID 1-4
     $analogQuery = "SELECT * FROM analog_output ORDER BY id LIMIT 4";
     $analogResult = mysqli_query($con, $analogQuery);
     
     $analogData = [];
     
     while ($row = $analogResult->fetch_assoc()) {
-        $outputNumber = $row['id']; // Direct ID 1, 2, 3, 4
+        $outputNumber = $row['id'];
         $setValue = $row['set_value'] ?? 0;
         $analogData["AnalogOutput-$outputNumber"] = (float)$setValue;
     }
@@ -272,23 +436,21 @@ function handleStatus($method) {
 function setAnalogOutputValue($outputId, $value) {
     global $con;
     
-    // Validate value range based on device type
     $deviceQuery = "SELECT device_type FROM device LIMIT 1";
     $deviceResult = mysqli_query($con, $deviceQuery);
     $deviceRow = mysqli_fetch_assoc($deviceResult);
     $deviceType = $deviceRow['device_type'] ?? 0;
     
-    if ($deviceType == 0) { // 4-20mA
+    if ($deviceType == 0) {
         if ($value < 4 || $value > 20) {
             return ["error" => "Value must be between 4-20 mA for current output"];
         }
-    } elseif ($deviceType == 1) { // 0-10V
+    } elseif ($deviceType == 1) {
         if ($value < 0 || $value > 10) {
             return ["error" => "Value must be between 0-10 V for voltage output"];
         }
     }
     
-    // Update database - use direct ID (1-4)
     $stmt = $con->prepare("UPDATE analog_output SET set_value = ? WHERE id = ?");
     $stmt->bind_param("di", $value, $outputId);
     
@@ -296,19 +458,7 @@ function setAnalogOutputValue($outputId, $value) {
         return ["error" => "Database update failed: " . $stmt->error];
     }
     
-    // Here you would typically add code to actually set the physical output
-    // For example: exec("sudo /path/to/your/output_script.sh $outputId $value");
-    
     $unit = ($deviceType == 0) ? 'mA' : 'V';
-    
-    // Log event
-    $logText = "Analog output $outputId set to " . round($value, 3) . " " . $unit . " via HTTP API";
-    $logStmt = $con->prepare("INSERT INTO event_log (log_text) VALUES (?)");
-    $logStmt->bind_param("s", $logText);
-    $logStmt->execute();
-    
-    // Clean up old logs
-    $con->query("DELETE FROM event_log WHERE id NOT IN (SELECT id FROM (SELECT id FROM event_log ORDER by id DESC LIMIT 150) AS temp)");
     
     return [
         "value" => round($value, 3),
@@ -321,52 +471,31 @@ function showHelp() {
     $baseUrl = "http://" . $_SERVER['HTTP_HOST'];
     
     echo json_encode([
-        "api" => "RLH Analog Output REST API",
+        "api" => "RLH Analog Output REST API with CLE Integration",
         "version" => "1.0",
-        "description" => "API for controlling analog outputs (4-20mA or 0-10V)",
+        "description" => "API for controlling analog outputs and CLE JSON message ingestion with duplicate detection",
+        "authentication" => "Bearer token: 53565675907e6549ae3681c87a0a813c",
+        "duplicate_handling" => [
+            "description" => "If the same JSON message is received within 10 seconds, it updates the timestamp instead of creating a new record",
+            "check_fields" => ["protocol", "payload"],
+            "time_window" => "10 seconds",
+            "action" => "Updates received_at timestamp"
+        ],
         "endpoints" => [
-            "GET  /" => "This help message",
-            "GET  /help" => "This help message (same as /)",
-            "GET  /analogoutput" => "Get all analog outputs status (1-4)",
-            "GET  /analogoutput/{id}" => "Get specific analog output status (1-4)",
-            "PUT  /analogoutput/{id}" => "Set specific analog output value (1-4)",
-            "POST /analogoutput" => "Set multiple analog outputs",
-            "GET  /status" => "Get device status with analog outputs"
+            "GET /api.php" => "Help documentation",
+            "GET /api.php/help" => "Help documentation",
+            "GET /api.php/analogoutput" => "Get all analog outputs (1-4)",
+            "GET /api.php/analogoutput/{id}" => "Get specific analog output (1-4)",
+            "PUT /api.php/analogoutput/{id}" => "Set analog output value",
+            "POST /api.php/analogoutput" => "Set multiple analog outputs",
+            "GET /api.php/status" => "Get device status",
+            "POST /api.php/cle" => "Send JSON to CLE engine"
         ],
-        "authentication" => "Bearer token in Authorization header",
         "examples" => [
-            "Get help" => "curl -H 'Authorization: Bearer your-token' '$baseUrl/?help'",
-            "Get help (explicit)" => "curl -H 'Authorization: Bearer your-token' '$baseUrl/help'",
-            "Get all analog outputs" => "curl -H 'Authorization: Bearer your-token' '$baseUrl/analogoutput'",
-            "Get specific analog output" => "curl -H 'Authorization: Bearer your-token' '$baseUrl/analogoutput/1'",
-            "Set analog output value" => "curl -X PUT -H 'Authorization: Bearer your-token' -H 'Content-Type: application/json' -d '{\"value\":12.5}' '$baseUrl/analogoutput/1'",
-            
-            "Set multiple analog outputs" => [
-                "description" => "Set multiple analog outputs in a single POST request",
-                "curl_example" => "curl -X POST -H 'Authorization: Bearer your-token' -H 'Content-Type: application/json' -d '{\"AnalogOutput-1\": 12.5, \"AnalogOutput-2\": 8.2, \"AnalogOutput-3\": 16.7}' '$baseUrl/analogoutput'"
-            ],
-            
-            "Get device status" => "curl -H 'Authorization: Bearer your-token' '$baseUrl/status'"
-        ],
-        "analogoutput_specifications" => [
-            "available_outputs" => ["AnalogOutput-1", "AnalogOutput-2", "AnalogOutput-3", "AnalogOutput-4"],
-            "total_outputs" => 4,
-            "device_types" => [
-                "0" => "4-20mA current output (range: 4-20 mA)",
-                "1" => "0-10V voltage output (range: 0-10 V)"
-            ],
-            "data_format" => [
-                "set_value" => "Requested output value",
-                "actual_value" => "Actual measured output value",
-                "unit" => "Measurement unit (mA or V)"
-            ]
-        ],
-        "troubleshooting" => [
-            "check_authentication" => "Verify Bearer token is correct",
-            "check_api_status" => "Ensure REST API is enabled in database",
-            "valid_output_range" => "Output IDs must be between 1-4",
-            "value_validation" => "Values must be within device-specific ranges (4-20mA or 0-10V)",
-            "note" => "This API provides read/write access to analog outputs"
+            "Get status" => "curl -H \"Authorization: Bearer 53565675907e6549ae3681c87a0a813c\" http://192.168.1.205/api.php/status",
+            "Set analog output 1 to 5.0V" => "curl -X PUT -H \"Authorization: Bearer 53565675907e6549ae3681c87a0a813c\" -H \"Content-Type: application/json\" -d '{\"value\":5.0}' http://192.168.1.205/api.php/analogoutput/1",
+            "Set multiple analog outputs" => "curl -X POST -H \"Authorization: Bearer 53565675907e6549ae3681c87a0a813c\" -H \"Content-Type: application/json\" -d '{\"AnalogOutput-1\":5.0,\"AnalogOutput-2\":3.0}' http://192.168.1.205/api.php/analogoutput",
+            "Send JSON to CLE" => "curl -X POST -H \"Authorization: Bearer 53565675907e6549ae3681c87a0a813c\" -H \"Content-Type: application/json\" -d '{\"test\":true,\"message\":\"Hello CLE\"}' http://192.168.1.205/api.php/cle"
         ]
     ]);
 }

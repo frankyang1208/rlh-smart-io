@@ -381,7 +381,32 @@ void configReloadThread(AnalogInputConfig &config,
 // ============================================================
 //  Message Generation (JSON only)
 // ============================================================
+// Store previous values and last message globally or as static variables
+static double previous_values[MAX_ANALOG_CHANNELS] = {0.0};
+static bool initialized[MAX_ANALOG_CHANNELS] = {false};
+static std::string last_message = "";
+
+
 std::string generate_mqtt_message(const AnalogInputConfig& config) {
+    // Check if any value changed by more than 0.1
+    bool significantChange = false;
+    
+    for (int i = 0; i < MAX_ANALOG_CHANNELS; i++) {
+        if (config.pair[i] == 1) {
+            if (!initialized[i] || fabs(config.values[i] - previous_values[i]) > 0.1) {
+                significantChange = true;
+                break;
+            }
+        }
+    }
+    
+    // If no significant changes, return the last message
+    if (!significantChange) {
+        dbg_printf("No significant changes (>0.1) in analog values, returning last message\n");
+        return last_message;
+    }
+    
+    // Significant change detected - build new message
     // Get local IP (use first available)
     std::vector<std::string> source_ips = get_all_local_ips();
     std::string source = source_ips.empty() ? "Unknown" : source_ips[0];
@@ -394,7 +419,19 @@ std::string generate_mqtt_message(const AnalogInputConfig& config) {
             message["AI" + std::to_string(i + 1)] = formatted;
         }
     }
-    return message.dump(2);  // pretty print with indent 2
+    
+    // Update previous values
+    for (int i = 0; i < MAX_ANALOG_CHANNELS; i++) {
+        if (config.pair[i] == 1) {
+            previous_values[i] = config.values[i];
+            initialized[i] = true;
+        }
+    }
+    
+    // Store and return the new message
+    last_message = message.dump(2);  // pretty print with indent 2
+    dbg_printf("Significant changes detected, generated new message\n");
+    return last_message;
 }
 
 // ============================================================

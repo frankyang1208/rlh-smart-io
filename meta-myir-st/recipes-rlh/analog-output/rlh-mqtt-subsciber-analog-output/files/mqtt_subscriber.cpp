@@ -140,12 +140,14 @@
 #include <fcntl.h>
 #include <sys/stat.h>
 #include <ctime>
+#include <cmath>
 
 #include <sys/socket.h> 
 #include <netinet/in.h>
 #include <arpa/inet.h>
 #include <cstring>
 #include <unistd.h>
+
 
 // MQTT Libraries
 #include <mqtt/async_client.h>
@@ -165,7 +167,7 @@
 // DEBUG MACROS
 // ============================================================================
 
-// #define DEBUG
+#define DEBUG
 
 #ifdef DEBUG
 #define dbg_printf(fmt, args...) printf(fmt, ##args)
@@ -356,7 +358,7 @@ std::string bits_to_string(uint32_t value, int bits) {
         result += (value & (1UL << i)) ? '1' : '0';
     }
     return result;
-}
+} 
 
 /**
  * @brief Convert integer to hexadecimal string
@@ -417,6 +419,16 @@ class DatabaseManager {
 private:
     DBConfig config;
     
+    // Structure to track last sent values per source
+    struct LastValueEntry {
+        std::map<std::string, double> values;  // AI1, AI2, etc.
+        time_t timestamp;
+    };
+    // Cache for deduplication based on values
+    std::map<std::string, LastValueEntry> value_cache_;
+    static const int VALUE_CACHE_WINDOW_SECONDS = 5;  // 5 seconds window
+    static const size_t MAX_CACHE_SIZE = 100;
+    
     MYSQL* connect() {
         MYSQL* conn = mysql_init(nullptr);
         if (!conn) {
@@ -434,6 +446,116 @@ private:
         return conn;
     }
     
+    void cleanupValueCache() {
+        time_t now = time(nullptr);
+        auto it = value_cache_.begin();
+        while (it != value_cache_.end()) {
+            if (now - it->second.timestamp > VALUE_CACHE_WINDOW_SECONDS) {
+                dbg_printf("Cache cleanup - removing entry for source: '%s'\n", it->first.c_str());
+                it = value_cache_.erase(it);
+            } else {
+                ++it;
+            }
+        }
+        
+        if (value_cache_.size() > MAX_CACHE_SIZE) {
+            auto it = value_cache_.begin();
+            size_t remove_count = value_cache_.size() - MAX_CACHE_SIZE;
+            for (size_t i = 0; i < remove_count && it != value_cache_.end(); ++i) {
+                it = value_cache_.erase(it);
+            }
+        }
+    }
+    
+    // Check if values are significantly different from last sent
+    bool hasSignificantChange(const std::string& source, const std::map<std::string, double>& new_values) {
+        cleanupValueCache();
+        
+        auto it = value_cache_.find(source);
+        if (it == value_cache_.end()) {
+            // First time seeing this source - significant change
+            return true;
+        }
+        
+        // Check if cache entry is still valid
+        time_t now = time(nullptr);
+        if (now - it->second.timestamp > VALUE_CACHE_WINDOW_SECONDS) {
+            // Cache expired - treat as significant change
+            return true;
+        }
+        
+        // Compare each value
+        const auto& cached_values = it->second.values;
+        for (const auto& [key, value] : new_values) {
+            auto cached_it = cached_values.find(key);
+            if (cached_it == cached_values.end()) {
+                // New key not in cache - significant change
+                return true;
+            }
+            
+            // Check if difference exceeds threshold (0.1)
+            if (std::fabs(value - cached_it->second) > 0.1) {
+                dbg_printf("Significant change detected - %s: %.4f -> %.4f (diff: %.4f)\n",
+                          key.c_str(), cached_it->second, value, std::fabs(value - cached_it->second));
+                return true;
+            }
+        }
+        
+        dbg_printf("No significant change for source '%s' (within threshold 0.1)\n", source.c_str());
+        return false;
+    }
+    
+    void updateValueCache(const std::string& source, const std::map<std::string, double>& values) {
+        LastValueEntry entry;
+        entry.values = values;
+        entry.timestamp = time(nullptr);
+        value_cache_[source] = entry;
+        dbg_printf("Updated cache for source '%s' with %zu values\n", 
+                   source.c_str(), values.size());
+    }
+    
+    // Helper to extract AI values from JSON
+    std::map<std::string, double> extractAIValues(const Json::Value& json_data) {
+        std::map<std::string, double> values;
+        const char* ai_keys[] = {"AI1", "AI2", "AI3", "AI4"};
+        
+        for (const char* key : ai_keys) {
+            if (json_data.isMember(key)) {
+                double val = 0.0;
+                bool ok = false;
+                
+                if (json_data[key].isNumeric()) {
+                    val = json_data[key].asDouble();
+                    ok = true;
+                } else if (json_data[key].isString()) {
+                    std::string strVal = json_data[key].asString();
+                    // Check if it's a valid number
+                    bool isNumeric = true;
+                    bool hasDot = false;
+                    for (size_t i = 0; i < strVal.size(); ++i) {
+                        char c = strVal[i];
+                        if (c == '.') {
+                            if (hasDot) { isNumeric = false; break; }
+                            hasDot = true;
+                        } else if (!std::isdigit(static_cast<unsigned char>(c))) {
+                            isNumeric = false;
+                            break;
+                        }
+                    }
+                    if (isNumeric && !strVal.empty()) {
+                        val = std::stod(strVal);
+                        ok = true;
+                    }
+                }
+                
+                if (ok) {
+                    values[key] = val;
+                }
+            }
+        }
+        return values;
+    }
+    
 public:
     DatabaseManager() {
         mysql_library_init(0, nullptr, nullptr);
@@ -444,12 +566,14 @@ public:
     }
     
     /**
-     * @brief Save incoming message to database
+     * @brief Save incoming message to database with value deduplication
      * @param protocol Protocol type (e.g., "MQTT", "DDS")
      * @param payload Message payload to save
+     * @param skip_similar_values If true, skip saving when values are very close
      * @return true if saved successfully, false otherwise
      */
-    bool save_incoming_message(const std::string& protocol, const std::string& payload) {
+    bool save_incoming_message(const std::string& protocol, const std::string& payload, 
+                               bool skip_similar_values = true) {
         // Reject payloads that are too large
         if (payload.length() > MAX_PAYLOAD_SIZE) {
             dbg_printf("Payload too large (%zu bytes), rejecting\n", payload.length());
@@ -461,6 +585,35 @@ public:
             return false;
         }
         
+        // Parse JSON to check for source and AI values
+        Json::Value json_data;
+        Json::CharReaderBuilder builder;
+        std::string errors;
+        std::istringstream iss(payload);
+        
+        if (!Json::parseFromStream(builder, iss, &json_data, &errors)) {
+            dbg_printf("JSON parse error: %s\n", errors.c_str());
+            return false;
+        }
+        
+        // If skip_similar_values is enabled and we have source, check for significant changes
+        if (skip_similar_values && json_data.isMember("source") && json_data["source"].isString()) {
+            std::string source = json_data["source"].asString();
+            auto values = extractAIValues(json_data);
+            
+            if (!values.empty()) {
+                if (!hasSignificantChange(source, values)) {
+                    dbg_printf("Skipping message from '%s' - values not significantly different\n", 
+                               source.c_str());
+                    return true;  // Return true as we're intentionally skipping
+                }
+                
+                // Update cache with new values
+                updateValueCache(source, values);
+            }
+        }
+        
+        // Save to database (original logic)
         MYSQL* conn = connect();
         if (!conn) return false;
         
@@ -474,6 +627,7 @@ public:
         unsigned long existing_id = 0;
         
         if (mysql_query(conn, check_query.c_str())) {
+            err_printf("Failed to check existing message: %s\n", mysql_error(conn));
             delete[] escaped_payload;
             mysql_close(conn);
             return false;
@@ -529,8 +683,13 @@ public:
         return success;
     }
     
-    
-    
+    /**
+     * @brief Save message with forced save (bypasses value deduplication)
+     */
+    bool save_incoming_message_force(const std::string& protocol, const std::string& payload) {
+        return save_incoming_message(protocol, payload, false);
+    }
+
     /**
      * @brief Clear all records from mqtt_publisher_status table
      */
@@ -967,8 +1126,15 @@ public:
         
         dbg_printf("\n  🔧 Processing Analog value with configuration filtering...\n");
         
-        bool anyUpdate = false;
+        // bool anyUpdate = false;
         char query[256];
+        
+        // Store previous values for each channel (index 0 = channel 1, etc.)
+        static double previousValues[MAX_ANALOGS] = {0.0};
+        static bool initialized[MAX_ANALOGS] = {false};
+        static time_t lastLogTime[MAX_ANALOGS] = {0};
+        
+        time_t currentTime = time(nullptr);
         
         for (int outputIdx = 0; outputIdx < MAX_ANALOGS; ++outputIdx) {
             // Check if this relay should be controlled by MQTT from this source
@@ -1003,6 +1169,9 @@ public:
             }
             double newValue = it->second;
             
+            // Get the current previous value for this channel
+            double currentValue = previousValues[outputIdx];
+            
             // Step 5: Build the UPDATE query string
             snprintf(query, sizeof(query),
                      "UPDATE analog_output SET set_value = %.4f WHERE id = %d",
@@ -1015,25 +1184,43 @@ public:
             }
             
             dbg_printf("     ✅ Analog %d set to %.4f (from input %d)\n", outputIdx + 1, newValue, inputBit);
-            anyUpdate = true;
+            //anyUpdate = true;
             
-            // Log the change
-            std::string logMsg = "Analog output " + std::to_string(outputIdx + 1) +
-                                 " set to " + std::to_string(newValue) +
-                                 " via MQTT (source: " + source + ")";
-            std::string query_log = "INSERT INTO event_log (log_text) VALUES ('" + logMsg + "')";
+            // Log the change only if:
+            // 1. Channel is initialized
+            // 2. Value changed by more than 0.1
+            // 3. At least 5 seconds have passed since last log for this channel
+            double changeAmount = fabs(newValue - currentValue);
+            bool significantChange = changeAmount > 0.1;
+            bool timeElapsed = (currentTime - lastLogTime[outputIdx]) >= 5;
+            char logMessage[512];
             
-            std::string query_delete = "DELETE FROM event_log WHERE id NOT IN "
-                            "(SELECT id FROM (SELECT id FROM event_log ORDER BY id DESC LIMIT 150) a)";
+            if (initialized[outputIdx] && significantChange && timeElapsed) {
+                
+                snprintf(logMessage, sizeof(logMessage),
+                         "Analog output %d set to %.3f via MQTT (source: %s)",
+                         outputIdx + 1, newValue, source.c_str());
+                
+                std::string query_log = "INSERT INTO event_log (log_text) VALUES ('" + std::string(logMessage) + "')";
+                
+                std::string query_delete = "DELETE FROM event_log WHERE id NOT IN "
+                                "(SELECT id FROM (SELECT id FROM event_log ORDER BY id DESC LIMIT 150) a)";
+                
+                mysql_query(conn, query_log.c_str());
+                mysql_query(conn, query_delete.c_str());
+                
+                // Update last log time for this channel
+                lastLogTime[outputIdx] = currentTime;
+            }
             
-            mysql_query(conn, query_log.c_str());
-            mysql_query(conn, query_delete.c_str());
-            
+            // Update the stored previous value for this channel
+            previousValues[outputIdx] = newValue;
+            initialized[outputIdx] = true;
         }
         
-        if (!anyUpdate) {
-            dbg_printf("  ℹ️  No analog outputs were updated (no matching values or permissions)\n");
-        }
+        // if (!anyUpdate) {
+        //     dbg_printf("  ℹ️  No analog outputs were updated (no matching values or permissions)\n");
+        // }
         
         mysql_close(conn);
     }
@@ -1052,8 +1239,8 @@ public:
 bool should_control_analog_mqtt(int outputId, 
                                 const std::string& source,
                                 const std::string& mask) {
-    if (outputId < 1 || outputId > MAX_ANALOG_CHANNELS) return false;
-    int idx = outputId - 1;
+    if (outputId < 0 || outputId >= MAX_ANALOG_CHANNELS) return false;
+    int idx = outputId;
 
     // Check source_method and mapping_protocol
     if (g_analogOutputConfig.source[idx] != METHOD_MAPPING) {

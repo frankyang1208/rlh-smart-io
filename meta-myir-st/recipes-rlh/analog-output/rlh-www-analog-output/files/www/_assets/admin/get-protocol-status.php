@@ -31,7 +31,7 @@ function isOutputChannelConnected($bitmask, $channel_id) {
 
 // Get all configured outputs (control == 7 means enabled output channel)
 // id is from 0 to 7 (8 channels only)
-$outputs_query = "SELECT id, mapping_protocol FROM output WHERE control = 7 AND id BETWEEN 0 AND 7 ORDER BY id";
+$outputs_query = "SELECT id, mapping_protocol FROM analog_output WHERE source = 1 AND id BETWEEN 1 AND 4 ORDER BY id";
 $outputs_result = mysqli_query($con, $outputs_query);
 
 if (!$outputs_result) {
@@ -46,9 +46,9 @@ $opcua_outputs = [];
 
 // Process outputs only
 while ($row = mysqli_fetch_assoc($outputs_result)) {
-    $channel_id = $row['id'];  // 0 to 7
+    $channel_id = $row['id'];  // 1 to 4
     $protocol = $row['mapping_protocol'];
-    $channel_number = $channel_id + 1; // Human-readable channel number (1-8)
+    $channel_number = $channel_id; // Human-readable channel number (1-4)
     
     if ($protocol == 1) {
         $tcp_outputs[] = $channel_number;
@@ -91,7 +91,7 @@ $alarm = mysqli_fetch_assoc($alarm_result);
 // Build response (only outputs, no inputs)
 $response = [
     'last_update' => $last_update,
-    'max_channels' => 8,
+    'max_channels' => 4,
     'alarm' => [
         'active' => isset($alarm['alarm_active']) ? (bool)$alarm['alarm_active'] : false,
         'triggered_protocols' => isset($alarm['triggered_protocols']) ? $alarm['triggered_protocols'] : '',
