@@ -23,6 +23,173 @@
     .sub-step-list > li::marker {
         font-size: 0.9em;
     }
+
+    /* ============================================================
+       PURE CSS ZOOM VIEWER — No JavaScript Required
+       ============================================================ */
+    .css-zoom-wrapper {
+        background: #ffffff;
+        border: 1px solid #e9ecef;
+        border-radius: 8px;
+        margin: 2rem 0;
+        overflow: hidden;
+        position: relative;
+    }
+
+    .css-zoom-wrapper > input[type="radio"] {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+        width: 0;
+        height: 0;
+    }
+
+    .css-zoom-toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.75rem 1rem;
+        background: #f8fafc;
+        border-bottom: 1px solid #e9ecef;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        position: relative;
+        z-index: 2;
+    }
+
+    .css-zoom-toolbar-left {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+    }
+
+    .css-zoom-label-title {
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: #1e2a36;
+        margin-right: 0.5rem;
+    }
+
+    .css-zoom-toolbar label {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.4rem 0.85rem;
+        background: #ffffff;
+        border: 1px solid #dce0e6;
+        border-radius: 6px;
+        color: #2c3a4a;
+        font-size: 0.85rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.15s ease;
+        user-select: none;
+        min-width: 52px;
+        text-align: center;
+    }
+
+    .css-zoom-toolbar label:hover {
+        background: #e3f2fd;
+        border-color: #2a5a7a;
+        color: #1a3a5a;
+    }
+
+    .css-zoom-toolbar label:active {
+        transform: scale(0.97);
+    }
+
+    /* Highlight selected zoom level — Analog Input-specific IDs */
+    #ai-tunnel-zoom-100:checked ~ .css-zoom-toolbar .css-zoom-toolbar-left label[for="ai-tunnel-zoom-100"],
+    #ai-tunnel-zoom-125:checked ~ .css-zoom-toolbar .css-zoom-toolbar-left label[for="ai-tunnel-zoom-125"],
+    #ai-tunnel-zoom-150:checked ~ .css-zoom-toolbar .css-zoom-toolbar-left label[for="ai-tunnel-zoom-150"],
+    #ai-tunnel-zoom-200:checked ~ .css-zoom-toolbar .css-zoom-toolbar-left label[for="ai-tunnel-zoom-200"],
+    #ai-tunnel-zoom-300:checked ~ .css-zoom-toolbar .css-zoom-toolbar-left label[for="ai-tunnel-zoom-300"] {
+        background: #2a5a7a;
+        border-color: #2a5a7a;
+        color: #ffffff;
+        font-weight: 700;
+    }
+
+    .css-zoom-hint {
+        font-size: 0.75rem;
+        color: #6c757d;
+    }
+
+    /* Scrollable canvas — height auto-resizes with zoom level */
+    .css-zoom-canvas {
+        width: 100%;
+        height: 600px;
+        overflow: auto;
+        background: #f8f9fa;
+        text-align: center;
+        padding: 20px 0;
+        box-sizing: border-box;
+        position: relative;
+        z-index: 1;
+        transition: height 0.25s ease;
+    }
+
+    .css-zoom-canvas img {
+        display: inline-block;
+        vertical-align: middle;
+        height: auto;
+        max-width: none;
+        transition: width 0.2s ease;
+        user-select: none;
+        -webkit-user-drag: none;
+        width: 100%;
+    }
+
+    /* Zoom levels — Analog Input-specific IDs */
+    #ai-tunnel-zoom-100:checked ~ .css-zoom-canvas img { width: 100%; }
+    #ai-tunnel-zoom-125:checked ~ .css-zoom-canvas img { width: 125%; }
+    #ai-tunnel-zoom-150:checked ~ .css-zoom-canvas img { width: 150%; }
+    #ai-tunnel-zoom-200:checked ~ .css-zoom-canvas img { width: 200%; }
+    #ai-tunnel-zoom-300:checked ~ .css-zoom-canvas img { width: 300%; }
+
+    /* Container auto-resizes with zoom level — Analog Input-specific IDs */
+    #ai-tunnel-zoom-100:checked ~ .css-zoom-canvas { height: 600px;  }
+    #ai-tunnel-zoom-125:checked ~ .css-zoom-canvas { height: 700px;  }
+    #ai-tunnel-zoom-150:checked ~ .css-zoom-canvas { height: 800px;  }
+    #ai-tunnel-zoom-200:checked ~ .css-zoom-canvas { height: 1000px; }
+    #ai-tunnel-zoom-300:checked ~ .css-zoom-canvas { height: 1400px; }
+
+    .css-zoom-caption {
+        padding: 0.75rem 1rem;
+        font-size: 0.85rem;
+        color: #6c757d;
+        background: #ffffff;
+        border-top: 1px solid #e9ecef;
+        text-align: center;
+    }
+
+    .css-zoom-caption strong {
+        color: #1e2a36;
+    }
+
+    @media (max-width: 768px) {
+        .css-zoom-canvas {
+            height: 400px;
+        }
+        #ai-tunnel-zoom-100:checked ~ .css-zoom-canvas { height: 300px; }
+        #ai-tunnel-zoom-125:checked ~ .css-zoom-canvas { height: 400px; }
+        #ai-tunnel-zoom-150:checked ~ .css-zoom-canvas { height: 500px; }
+        #ai-tunnel-zoom-200:checked ~ .css-zoom-canvas { height: 600px; }
+        #ai-tunnel-zoom-300:checked ~ .css-zoom-canvas { height: 900px; }
+
+        .css-zoom-toolbar {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+        .css-zoom-toolbar-left {
+            width: 100%;
+            justify-content: flex-start;
+        }
+        .css-zoom-hint {
+            display: none;
+        }
+    }
     </style>
 </head>
 <body>
@@ -47,7 +214,7 @@
                 Input device to operate as either a <strong>Client</strong> (pairing with a single remote unit)
                 or a <strong>Server</strong> (accepting connections from multiple remote units), with optional
                 TLS encryption for secure data transmission. The tunnel transmits <strong>analog values</strong>
-                (4–20 mA or 0–10 V) from the input device to the output device in real time.
+                (4–20 mA or 0–10 V) from the input device to the output device in real time.
             </p>
 
             <!-- ============================================================
@@ -99,7 +266,7 @@
             </div>
             
             <!-- ============================================================
-            TCP/TLS TUNNEL ARCHITECTURE DIAGRAM
+            TCP/TLS TUNNEL ARCHITECTURE DIAGRAM (ZOOMABLE)
             ============================================================ -->
             <div class="section-block">
                 <h2>TCP/TLS Tunnel Architecture</h2>
@@ -125,15 +292,48 @@
                         X.509 certificate authentication, ensuring data privacy and integrity for sensitive
                         analog measurements.</li>
                 </ul>
-            
-                <div style="text-align: center; margin: 2rem 0; background: white; padding: 20px; border-radius: 8px; border: 1px solid #e9ecef;">
-                    <img src="/documentation/assets/images/tunnel-arch.png"
-                              alt="TCP/TLS Tunnel Architecture"
-                              style="width: 100%; max-width: auto; max-height: 500px; margin: 0 auto;">
-                    <p style="font-size: 0.85rem; color: #6c757d; margin-top: 12px;">
-                        <strong>Figure:</strong> TCP/TLS Tunnel Architecture
-                    </p>
+
+                <!-- ===== PURE CSS ZOOM VIEWER START ===== -->
+                <div class="css-zoom-wrapper">
+
+                    <!-- Radio inputs MUST come before toolbar and canvas for the sibling selector to work -->
+                    <input type="radio" name="aiTunnelZoomLevel" id="ai-tunnel-zoom-100" checked>
+                    <input type="radio" name="aiTunnelZoomLevel" id="ai-tunnel-zoom-125">
+                    <input type="radio" name="aiTunnelZoomLevel" id="ai-tunnel-zoom-150">
+                    <input type="radio" name="aiTunnelZoomLevel" id="ai-tunnel-zoom-200">
+                    <input type="radio" name="aiTunnelZoomLevel" id="ai-tunnel-zoom-300">
+
+                    <!-- Toolbar with labels acting as buttons -->
+                    <div class="css-zoom-toolbar">
+                        <div class="css-zoom-toolbar-left">
+                            <span class="css-zoom-label-title">🔍 Diagram Zoom:</span>
+                            <label for="ai-tunnel-zoom-100">100%</label>
+                            <label for="ai-tunnel-zoom-125">125%</label>
+                            <label for="ai-tunnel-zoom-150">150%</label>
+                            <label for="ai-tunnel-zoom-200">200%</label>
+                            <label for="ai-tunnel-zoom-300">300%</label>
+                        </div>
+
+                        <div class="css-zoom-hint">
+                            Click a zoom level · Scroll to pan
+                        </div>
+                    </div>
+
+                    <!-- Scrollable canvas -->
+                    <div class="css-zoom-canvas">
+                        <img
+                            src="/documentation/assets/images/tunnel-arch.png"
+                            alt="TCP/TLS Tunnel Architecture"
+                            draggable="false"
+                        >
+                    </div>
+
+                    <!-- Caption -->
+                    <div class="css-zoom-caption">
+                        <strong>Figure:</strong> TCP/TLS Tunnel Architecture — Analog Input to Analog Output
+                    </div>
                 </div>
+                <!-- ===== PURE CSS ZOOM VIEWER END ===== -->
             
                 <div style="background: #f8f9fa; border-radius: 8px; padding: 16px 20px; border: 1px solid #e9ecef; margin-top: 16px;">
                     <h4>Key Points</h4>

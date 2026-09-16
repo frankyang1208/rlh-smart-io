@@ -2456,7 +2456,16 @@ void config_ntp(void)
     char manual_date[20] = {0};
     char manual_time[20] = {0};
     
-    exe_shell_cmd("mariadb-tzinfo-to-sql /usr/share/zoneinfo | mysql -uroot -prlh@admin mysql");
+    exe_shell_cmd(
+        "if [ \"$(mysql -uroot -prlh@admin -Nse "
+        "'SELECT COUNT(*) FROM mysql.time_zone_transition;' "
+        "2>/dev/null)\" = \"0\" ]; then "
+        "mariadb-tzinfo-to-sql /usr/share/zoneinfo | "
+        "mysql -uroot -prlh@admin mysql; "
+        "fi"
+    );
+    
+    //exe_shell_cmd("mariadb-tzinfo-to-sql /usr/share/zoneinfo | mysql -uroot -prlh@admin mysql");
 
     // Initialize and connect to MySQL
     mysql_init(&mysql);

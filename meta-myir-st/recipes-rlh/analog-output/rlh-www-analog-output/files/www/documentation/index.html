@@ -26,19 +26,19 @@
 
             <div class="profile-content">
                 <p class="hero-description">
-                    The <strong>Smart 8 Relay Output</strong> is a programmable Ethernet I/O controller
-                    that interfaces with field devices such as sensors, push buttons, alarms, locks, and motors.
-                    The Relay Output channels are configurable through a built-in web management portal,
-                    and can be integrated with network management systems, industrial control systems,
-                    Internet of Things (IoT) frameworks, and script-driven automation platforms.
+                    The <strong>Smart 4 Analog Output</strong> is a programmable Ethernet I/O controller
+                    that interfaces with field devices such as actuators, valves, variable frequency drives (VFDs), 
+                    dampers, and other analog-controlled equipment. The 4 analog output channels are configurable 
+                    through a built-in web management portal, and can be integrated with network management systems, 
+                    industrial control systems, Internet of Things (IoT) frameworks, and script-driven automation platforms.
                 </p>
 
                 <p class="hero-description">
-                    The device can operate as a standalone unit, independently monitoring and controlling the state of its 8 relay outputs.
-                    It can also <strong>receive input states</strong> and <strong>control relays</strong> via multiple industry-standard protocols including
+                    The device can operate as a standalone unit, independently monitoring and controlling the state of its 4 analog outputs.
+                    It can also <strong>receive output commands</strong> and <strong>control analog signals</strong> via multiple industry-standard protocols including
                     <strong>MQTT</strong>, <strong>DDS</strong>, <strong>OPC UA</strong>, <strong>Modbus TCP</strong>,
                     <strong>DNP TCP</strong>, <strong>SNMP</strong>, and <strong>REST API</strong>. Any device or system
-                    that supports these protocols can send commands to control the relay outputs, enabling seamless integration
+                    that supports these protocols can send commands to control the analog outputs, enabling seamless integration
                     with SCADA systems, PLCs, HMIs, cloud platforms, and custom applications.
                 </p>
 
@@ -46,8 +46,8 @@
                 <div class="key-points">
                     <div class="point">
                         <span class="point-icon"><i class="fas fa-arrow-up"></i></span>
-                        <h4>8 Configurable Relays</h4>
-                        <p>Each channel independently programmable via web interface for various output types and logic requirements.</p>
+                        <h4>4 Configurable Analog Outputs</h4>
+                        <p>Each channel independently programmable via web interface with 4-20mA or 0-10V output types and configurable scaling.</p>
                     </div>
                     <div class="point">
                         <span class="point-icon"><i class="fas fa-network-wired"></i></span>
@@ -90,9 +90,20 @@
                         <p>Native AWS IoT Core integration with X.509 certificate authentication and MQTT over TLS/SSL.</p>
                     </div>
                     <div class="point">
+                        <span class="point-icon"><i class="fab fa-microsoft"></i></span>
+                        <h4>Azure IoT Hub Ready</h4>
+                        <p>Seamless Azure IoT Hub integration using MQTT with SAS token or X.509 certificate authentication.</p>
+                    </div>
+                    <!-- Azure Event Grid MQTT -->
+                    <div class="point">
+                        <span class="point-icon"><i class="fab fa-microsoft"></i></span>
+                        <h4>Azure Event Grid MQTT</h4>
+                        <p>Native MQTT broker support via Azure Event Grid, with certificate‑based authentication and TLS 1.2/1.3 encryption.</p>
+                    </div>
+                    <div class="point">
                         <span class="point-icon"><i class="fas fa-project-diagram"></i></span>
                         <h4>MQTT Subscriber</h4>
-                        <p>Built-in MQTT subscriber with support for general brokers and AWS IoT Core, receiving input states in JSON format.</p>
+                        <p>Built-in MQTT subscriber with support for general brokers and AWS IoT Core, receiving output commands in JSON format.</p>
                     </div>
                     <div class="point">
                         <span class="point-icon"><i class="fas fa-project-diagram"></i></span>
@@ -102,7 +113,7 @@
                     <div class="point">
                         <span class="point-icon"><i class="fas fa-brain"></i></span>
                         <h4>Conditional Logic Engine</h4>
-                        <p>Multi-protocol rules engine supporting MQTT, DDS, OPC-UA, and REST-API with AND/OR/XOR logic, delays, and pulse actions. Control relays from any external device using any supported protocol.</p>
+                        <p>Multi-protocol rules engine supporting MQTT, DDS, OPC-UA, and REST-API with AND/OR/XOR logic, delays, and pulse actions. Control analog outputs from any external device using any supported protocol.</p>
                     </div>
                     <div class="point">
                         <span class="point-icon"><i class="fas fa-upload"></i></span>
@@ -119,9 +130,9 @@
                         <i class="fas fa-sitemap" style="color: #5a6c7d;"></i> Protocol Connection Diagram
                     </h4>
                     <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 20px;">
-                        The Smart 8 Relay Output can be controlled via multiple industry-standard protocols and the built-in 
+                        The Smart 4 Analog Output can be controlled via multiple industry-standard protocols and the built-in 
                         <strong>Conditional Logic Engine (CLE)</strong>. The diagram below illustrates how external devices 
-                        and systems can send commands to control the relay outputs:
+                        and systems can send commands to control the analog outputs:
                     </p>
                 
                     <div style="background: #f8f9fa; border-radius: 10px; padding: 24px; border: 1px solid #e9ecef; overflow-x: auto; min-width: 700px;">
@@ -130,10 +141,10 @@
                         <div style="text-align: center; margin-bottom: 20px;">
                             <div style="display: inline-block; background: linear-gradient(135deg, #1a1a2e, #2d2d44); color: white; padding: 12px 24px; border-radius: 10px; font-weight: 700; font-size: 1.1rem; border: 2px solid #00d2ff;">
                                 <i class="fas fa-microchip" style="color: #00d2ff; margin-right: 10px;"></i>
-                                Smart 8 Relay Output
+                                Smart 4 Analog Output
                             </div>
                             <div style="font-size: 0.8rem; color: #6c757d; margin-top: 4px;">
-                                8 Digital Relays
+                                4 Analog Outputs (4-20mA / 0-10V)
                             </div>
                         </div>
                 
@@ -145,21 +156,21 @@
                         <!-- Protocol Connections -->
                         <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; margin-top: 8px;">
                 
-                            <!-- MQTT Subscriber -->
+                            <!-- MQTT -->
                             <div style="background: white; border-radius: 8px; padding: 14px 16px; border: 1px solid #e9ecef; border-top: 4px solid #2c7a4a;">
                                 <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
                                     <i class="fas fa-project-diagram" style="color: #2c7a4a;"></i>
-                                    <span style="font-weight: 700; font-size: 0.9rem;">MQTT Subscriber</span>
+                                    <span style="font-weight: 700; font-size: 0.9rem;">MQTT Publisher</span>
                                 </div>
                                 <div style="display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px;">
                                     <span style="background: #e8f5e9; color: #2e7d32; font-size: 0.65rem; padding: 1px 8px; border-radius: 10px; font-weight: 600;">JSON</span>
                                     <span style="background: #e3f2fd; color: #0d47a1; font-size: 0.65rem; padding: 1px 8px; border-radius: 10px; font-weight: 600;">TLS</span>
                                 </div>
                                 <div style="font-size: 0.75rem; color: #6c757d;">
-                                    <i class="fas fa-arrow-left" style="font-size: 0.6rem;"></i> MQTT Broker (Internal/External)
+                                    <i class="fas fa-arrow-right" style="font-size: 0.6rem;"></i> MQTT Broker (Internal/External)
                                 </div>
                                 <div style="font-size: 0.75rem; color: #6c757d;">
-                                    <i class="fas fa-arrow-left" style="font-size: 0.6rem;"></i> AWS IoT Core
+                                    <i class="fas fa-arrow-right" style="font-size: 0.6rem;"></i> AWS IoT Core / Azure IoT Hub
                                 </div>
                             </div>
                 
@@ -282,10 +293,7 @@
                                     <span style="background: #e3f2fd; color: #0d47a1; font-size: 0.65rem; padding: 1px 8px; border-radius: 10px; font-weight: 600;">Pairing</span>
                                 </div>
                                 <div style="font-size: 0.75rem; color: #6c757d;">
-                                    <i class="fas fa-arrow-left" style="font-size: 0.6rem;"></i> Smart 8 Input Sensor
-                                </div>
-                                <div style="font-size: 0.75rem; color: #6c757d;">
-                                    <i class="fas fa-arrow-left" style="font-size: 0.6rem;"></i> Remote I/O Control
+                                    <i class="fas fa-arrow-left" style="font-size: 0.6rem;"></i> Smart 4 Analog Input
                                 </div>
                             </div>
                 
@@ -316,7 +324,7 @@
                                 <div style="display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px;">
                                     <span style="background: #e3f2fd; color: #0d47a1; font-size: 0.65rem; padding: 1px 8px; border-radius: 10px; font-weight: 600;">Multi-Protocol</span>
                                     <span style="background: #e8f5e9; color: #2e7d32; font-size: 0.65rem; padding: 1px 8px; border-radius: 10px; font-weight: 600;">AND/OR/XOR</span>
-                                    <span style="background: #fff3e0; color: #e65100; font-size: 0.65rem; padding: 1px 8px; border-radius: 10px; font-weight: 600;">Delay/Pulse</span>
+                                    <span style="background: #fff3e0; color: #e65100; font-size: 0.65rem; padding: 1px 8px; border-radius: 10px; font-weight: 600;">Set/Ramp/Calculate/Scale Values</span>
                                 </div>
                                 <div style="font-size: 0.75rem; color: #6c757d;">
                                     <i class="fas fa-arrow-left" style="font-size: 0.6rem;"></i> Any External Device
@@ -326,30 +334,14 @@
                                 </div>
                             </div>
                         </div>
-                
-                        <!-- Legend -->
-                        <div style="margin-top: 20px; padding-top: 16px; border-top: 1px solid #e9ecef;">
-                            <div style="display: flex; flex-wrap: wrap; gap: 16px 24px; justify-content: center; font-size: 0.8rem; color: #495057;">
-                                <span><span style="display: inline-block; width: 12px; height: 12px; border-radius: 2px; background: #2c7a4a; margin-right: 4px;"></span> MQTT</span>
-                                <span><span style="display: inline-block; width: 12px; height: 12px; border-radius: 2px; background: #e65100; margin-right: 4px;"></span> DDS</span>
-                                <span><span style="display: inline-block; width: 12px; height: 12px; border-radius: 2px; background: #1565c0; margin-right: 4px;"></span> OPC UA</span>
-                                <span><span style="display: inline-block; width: 12px; height: 12px; border-radius: 2px; background: #6c757d; margin-right: 4px;"></span> Modbus TCP</span>
-                                <span><span style="display: inline-block; width: 12px; height: 12px; border-radius: 2px; background: #e67e22; margin-right: 4px;"></span> DNP TCP</span>
-                                <span><span style="display: inline-block; width: 12px; height: 12px; border-radius: 2px; background: #8e24aa; margin-right: 4px;"></span> SNMP</span>
-                                <span><span style="display: inline-block; width: 12px; height: 12px; border-radius: 2px; background: #d32f2f; margin-right: 4px;"></span> REST API</span>
-                                <span><span style="display: inline-block; width: 12px; height: 12px; border-radius: 2px; background: #00695c; margin-right: 4px;"></span> Secure Tunnel</span>
-                                <span><span style="display: inline-block; width: 12px; height: 12px; border-radius: 2px; background: #f9a825; margin-right: 4px;"></span> Notifications</span>
-                                <span><span style="display: inline-block; width: 12px; height: 12px; border-radius: 2px; background: #2c7da0; margin-right: 4px;"></span> Logic Engine</span>
-                            </div>
-                        </div>
                     </div>
-					
-					<div style="text-align: center; margin: 1.5rem 0; background: white; padding: 20px; border-radius: 8px; border: 1px solid #e9ecef;">
+                    
+                    <div style="text-align: center; margin: 1.5rem 0; background: white; padding: 20px; border-radius: 8px; border: 1px solid #e9ecef;">
                         <img src="/documentation/assets/images/protocol-connection-diagram.png" 
                              alt="Protocol Connection Diagram" 
                              style="width: 100%; max-width: 1100px; height: auto; display: block; margin: 0 auto;">
                         <p style="font-size: 0.85rem; color: #6c757d; margin-top: 12px;">
-                            <strong>Figure:</strong> Protocol Connection Diagram — Smart 8 Relay Output Communication Architecture
+                            <strong>Figure:</strong> Protocol Connection Diagram — Smart 4 Analog Output Communication Architecture
                         </p>
                     </div>
                 
@@ -409,9 +401,9 @@
                     <h4>Related Topics</h4>
                     <a href="manual.php?page=getting-started.html">Getting Started</a>
                     &nbsp;&nbsp;|&nbsp;&nbsp;
-			    	<a href="manual.php?page=overview.html">Overview</a>
-			    	&nbsp;&nbsp;|&nbsp;&nbsp;
-                    <a href="manual.php?page=configuration.html">Output Configuration</a>
+                    <a href="manual.php?page=overview.html">Overview</a>
+                    &nbsp;&nbsp;|&nbsp;&nbsp;
+                    <a href="manual.php?page=configuration.html">Analog Output Configuration</a>
                     &nbsp;&nbsp;|&nbsp;&nbsp;
                     <a href="manual.php?page=mqtt.html">MQTT Subscriber</a>
                     &nbsp;&nbsp;|&nbsp;&nbsp;

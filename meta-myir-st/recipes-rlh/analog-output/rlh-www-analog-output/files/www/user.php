@@ -1,4 +1,4 @@
-<<?php 
+<?php 
 
 require '_assets/includes/db-connection-include.php'; 
 

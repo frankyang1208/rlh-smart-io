@@ -489,22 +489,6 @@ else if ($page == '/manual.php') {
                             </a>
                         </li>
                         
-                        <li><a href="web-console.php"><i class="fa fa-fw fa-terminal"></i> &nbsp;Linux Console
-                            <?php
-                                if ($current_page == 36) {
-                                    echo ' <i class="fa fa-fw fa-check"></i>';}
-                            ?>
-                            </a>
-                        </li>
-                
-                        <li><a href="restart.php"><i class="fa fa-fw fa-power-off"></i> Restart Device
-                            <?php
-                                if ($current_page == 29) {
-                                    echo ' <i class="fa fa-fw fa-check"></i>';
-                                }
-                            ?>
-                        </a></li>
-                        
                         <li><a href="upgrade-firmware.php"><i class="fa fa-upload"></i> Upgrade Firmware
                             <?php
                                 if ($current_page == 30) {
@@ -512,15 +496,6 @@ else if ($page == '/manual.php') {
                                 }
                             ?>
                         </a></li>
-                        
-                        <li>
-                            <a href="manual.php">
-                                <i class="fa fa-fw fa-book"></i> User Manual
-                                <?php if ($current_page == 38): ?>
-                                    <i class="fa fa-fw fa-check"></i>
-                                <?php endif; ?>
-                            </a>
-                        </li>
                     </ul>
                 </li>
             </ul>
@@ -530,6 +505,22 @@ else if ($page == '/manual.php') {
         <!-- ============================================ -->
         <li><a href="event-log.php"><i class="fa fa-fw fa-file-alt"></i> Event Log</a></li>
         <li><a href="web-console.php"><i class="fa fa-fw fa-terminal"></i> &nbsp;Linux Console</a></li>
+        
+        <li><a href="restart.php"><i class="fa fa-fw fa-power-off"></i> Restart Device
+            <?php
+                if ($current_page == 29) {
+                    echo ' <i class="fa fa-fw fa-check"></i>';
+                }
+            ?>
+        </a></li>
+        <li>
+            <a href="manual.php">
+                <i class="fa fa-fw fa-book"></i> User Manual
+                <?php if ($current_page == 38): ?>
+                    <i class="fa fa-fw fa-check"></i>
+                <?php endif; ?>
+            </a>
+        </li>
         <li><a href="manual.php?page=faq.html" class="<?php echo $doc_page == 'faq.html' ? 'active' : ''; ?>"><i class="fa fa-question-circle"></i> &nbsp;FAQ</a></li>
         <?php endif; ?>
         

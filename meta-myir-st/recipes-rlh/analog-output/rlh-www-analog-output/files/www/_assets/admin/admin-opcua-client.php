@@ -34,6 +34,27 @@ if (!$check || mysqli_num_rows($check) == 0) {
 if (isset($_POST['submit'])) {
     
     $enabled = isset($_POST['enable_opcua_client']) ? 1 : 0;
+     // If disabled, only update the enabled flag and skip everything else
+    if ($enabled == 0) {
+        // Update only the enabled flag
+        $sql = "UPDATE opcua_config SET enabled = 0 WHERE id = 1";
+        
+        if (mysqli_query($con, $sql)) {
+            $_SESSION['success_message_opcua'] = 'OPC UA Client has been disabled.';
+            $_SESSION['error_message_opcua'] = '';
+            
+            // Log the change
+            mysqli_query($con, "UPDATE updated SET opcua = 1");
+            mysqli_query($con, "INSERT INTO event_log (log_text) VALUES ('System: OPC UA Client disabled')");
+        } else {
+            $_SESSION['error_message_opcua'] = 'Database error: ' . mysqli_error($con);
+        }
+        
+        header('Location: ../../opcua-configuration.php');
+        mysqli_close($con);
+        exit();
+    }
+    
     $client_endpoint = isset($_POST['client_endpoint']) ? mysqli_real_escape_string($con, $_POST['client_endpoint']) : '';
     $client_appname = isset($_POST['client_appname']) ? mysqli_real_escape_string($con, $_POST['client_appname']) : '';
     $client_url = isset($_POST['client_url']) ? mysqli_real_escape_string($con, $_POST['client_url']) : 'urn:opcua:client';

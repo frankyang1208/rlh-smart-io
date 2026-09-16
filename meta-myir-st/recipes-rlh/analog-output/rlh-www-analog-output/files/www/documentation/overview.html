@@ -183,6 +183,37 @@
         .gap-2 {
             gap: 0.5rem;
         }
+        .history-features {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 16px;
+            margin: 16px 0;
+        }
+        .history-features .feature-item {
+            background: #f8fafc;
+            padding: 12px 16px;
+            border-radius: 6px;
+            border-left: 3px solid #2c7da0;
+        }
+        .history-features .feature-item strong {
+            color: #1e2a36;
+        }
+        .value-definition {
+            background: #f8f9fa;
+            border-radius: 6px;
+            padding: 12px 16px;
+            margin: 8px 0 12px 0;
+            border-left: 3px solid #28a745;
+        }
+        .value-definition strong {
+            color: #1e2a36;
+        }
+        .value-definition .highlight {
+            background: #fff3cd;
+            padding: 1px 6px;
+            border-radius: 3px;
+            font-weight: 600;
+        }
     </style>
 </head>
 <body>
@@ -204,8 +235,8 @@
             SECTION 1: PURPOSE
             ============================================================ -->
             <p>
-                The <strong>Overview Dashboard</strong> is your central monitoring screen for all 8 relay
-                channels. This chapter describes the main features and provides step‑by‑step instructions
+                The <strong>Overview Dashboard</strong> is your central monitoring screen for all 4 analog
+                output channels. This chapter describes the main features and provides step‑by‑step instructions
                 for everyday use.
             </p>
 
@@ -215,67 +246,172 @@
             <div class="section-block">
                 <h2>Main Features</h2>
                 <p>
-                    The dashboard offers two viewing modes. <strong>Card View</strong> displays each relay
-                    as a visual tile with a colour‑coded status indicator, while <strong>Table View</strong>
-                    presents the same information in a structured list format. Both modes show the relay’s
-                    channel number, custom name, description, and current ON/OFF state.
+                    The dashboard offers two viewing modes. <strong>Gauge Display</strong> presents each analog
+                    output as a visual gauge with colour‑coded status indicators, while <strong>Table Display</strong>
+                    presents the same information in a structured list format. Both modes show the channel number,
+                    custom name, description, current output value, set value, and hexadecimal representation.
                 </p>
                 <p>
-                    The screen updates automatically at a configurable interval (default 2 seconds),
-                    ensuring you always see the latest relay states without manually refreshing. You can
+                    The screen updates automatically at a configurable interval (default 1000 ms),
+                    ensuring you always see the latest analog values without manually refreshing. You can
                     adjust the refresh rate to suit your monitoring needs — shorter intervals provide
                     near‑real‑time feedback, while longer ones reduce network traffic.
                 </p>
                 <p>
-                    Clicking on any relay card (in Card View) or on the channel link (in Table View)
-                    opens that relay’s detailed configuration page, where you can change its name,
-                    description, and other parameters. The dashboard also remembers your preferred
-                    view mode between sessions.
+                    Each gauge displays the current value with a colour‑coded zone indicating the status:
+                    <strong>Green</strong> for normal operating range, <strong>Yellow</strong> for near-limit warnings,
+                    and <strong>Red</strong> for out-of-range or alert conditions. The dashboard also shows
+                    the <strong>hexadecimal value</strong> of the current output for advanced diagnostics.
+                </p>
+                <p>
+                    The dashboard remembers your preferred view mode between sessions and automatically
+                    expands the gauge scale if values exceed the normal range (e.g., above 20mA or 10V).
                 </p>
             </div>
 
             <!-- ============================================================
-            SECTION 3: HOW TO USE
+            SECTION 3: TABLE DISPLAY COLUMN DEFINITIONS
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Understanding Table Display Columns</h2>
+                <p>
+                    When using <strong>Table Display</strong>, each analog output channel is shown with the following columns:
+                </p>
+                
+                <div class="value-definition">
+                    <strong>No.</strong> — The channel number (1 through 4).
+                </div>
+                
+                <div class="value-definition" style="border-left-color: #ffc107;">
+                    <strong>Adjusted</strong> — Indicates whether the channel has been calibrated.
+                    <ul style="margin: 4px 0 0 20px; font-size: 0.9rem;">
+                        <li><strong>Yes</strong> — Calibration is enabled (calibration, offset, or gain adjustments have been applied).</li>
+                        <li><strong>No</strong> — No calibration adjustments are applied; the channel uses default settings.</li>
+                    </ul>
+                </div>
+                
+                <div class="value-definition" style="border-left-color: #28a745;">
+                    <strong>Output Value</strong> — The <span class="highlight">actual</span> output value of the analog channel.
+                    <ul style="margin: 4px 0 0 20px; font-size: 0.9rem;">
+                        <li>This is the <strong>real value</strong> being output by the device.</li>
+                        <li>It <strong>includes</strong> any calibration adjustments (offset, gain, and calibration factors).</li>
+                        <li>Displayed with appropriate units: mA for current output or V for voltage output.</li>
+                        <li>This is the value you would measure with a multimeter at the output terminals.</li>
+                    </ul>
+                </div>
+                
+                <div class="value-definition" style="border-left-color: #17a2b8;">
+                    <strong>Source Value</strong> — The <span class="highlight">raw</span> value before calibration is applied.
+                    <ul style="margin: 4px 0 0 20px; font-size: 0.9rem;">
+                        <li>This is the <strong>raw/uncalibrated</strong> value from the digital-to-analog converter (DAC).</li>
+                        <li>It <strong>does not</strong> include calibration adjustments (offset, gain, or calibration factors).</li>
+                        <li>Displayed with appropriate units: mA for current output or V for voltage output.</li>
+                        <li>Useful for diagnostics and comparing calibrated vs. raw output values.</li>
+                    </ul>
+                </div>
+                
+                <div class="value-definition" style="border-left-color: #6c757d;">
+                    <strong>Hex Value</strong> — The raw output value in hexadecimal format.
+                    <ul style="margin: 4px 0 0 20px; font-size: 0.9rem;">
+                        <li>Shows the digital value sent to the DAC before any conversion.</li>
+                        <li>Useful for advanced diagnostics and low-level debugging.</li>
+                        <li>Format: 4-digit hexadecimal (e.g., <code>0x3FFF</code>).</li>
+                    </ul>
+                </div>
+                
+                <div class="value-definition" style="border-left-color: #e67e22;">
+                    <strong>Name</strong> — The custom name assigned to the channel (e.g., "Pump Speed", "Valve Position").
+                </div>
+                
+                <div class="value-definition" style="border-left-color: #8e44ad;">
+                    <strong>Description</strong> — Additional notes or description for the channel.
+                </div>
+                
+                <div class="value-definition" style="border-left-color: #dc3545;">
+                    <strong>Alert Status</strong> — Current alert condition of the channel.
+                    <ul style="margin: 4px 0 0 20px; font-size: 0.9rem;">
+                        <li><strong style="color: #28a745;">Normal</strong> — Value is within the configured safe range.</li>
+                        <li><strong style="color: #ffc107;">Near Limit</strong> — Value is approaching the threshold (default zones).</li>
+                        <li><strong style="color: #dc3545;">Alert</strong> — Value is outside the configured threshold range (alarm condition).</li>
+                        <li><strong style="color: #dc3545;">Invalid</strong> — Value is outside the valid operating range.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            SECTION 4: HOW TO USE
             ============================================================ -->
             <div class="section-block">
                 <h2>How to Use the Dashboard</h2>
                 <p>
-                    <strong>Switching views:</strong> Use the <em>Card View</em> and <em>Table View</em>
-                    buttons at the top of the dashboard. Card View is ideal for quick visual scanning —
-                    the tile’s left border and channel strip change colour to indicate the relay’s status
-                    (green for ON, red for OFF). Table View is useful for comparing multiple relays or
-                    copying data such as names and descriptions into other documents.
+                    <strong>Switching views:</strong> Use the <em>Gauge Display</em> and <em>Table Display</em>
+                    dropdown at the top of the dashboard. Gauge Display is ideal for quick visual scanning —
+                    the colour‑coded zones instantly indicate the output status (green for normal, yellow for
+                    near-limit, red for invalid/alert). Table Display is useful for comparing multiple outputs
+                    or copying data such as names, descriptions, and values into other documents.
                 </p>
                 <p>
-                    <strong>Changing the refresh rate:</strong> In the <em>Refresh</em> box, enter a
-                    new interval in milliseconds (e.g., <code>1000</code> for 1 second, <code>5000</code>
+                    <strong>Changing the refresh rate:</strong> In the <em>Refresh Interval</em> box, enter a
+                    new interval in milliseconds (e.g., <code>500</code> for 0.5 seconds, <code>5000</code>
                     for 5 seconds). The minimum is 500 ms. Click <em>Apply</em> to activate the new rate.
-                    The default of 2000 ms is suitable for most environments.
+                    The default of 1000 ms is suitable for most environments.
                 </p>
                 <p>
-                    <strong>Opening a relay’s configuration:</strong> In Card View, click anywhere on
-                    the relay tile. In Table View, click the channel link in the first column (e.g.,
-                    <code>OUT01</code>). This will take you to that relay’s settings page.
+                    <strong>Understanding the display:</strong> Each output channel shows:
+                    <ul>
+                        <li><strong>Gauge View:</strong> A circular gauge with the current value, colour‑coded zones, channel name, description, and hex value.</li>
+                        <li><strong>Table View:</strong> A structured table with No., Adjusted status (calibration enabled), Output Value (calibrated), Source Value (raw), Hex Value, Name, Description, and Alert Status.</li>
+                    </ul>
                 </p>
+                <p>
+                    <strong>Viewing output history:</strong> The <em>Analog Output History</em> chart at the
+                    bottom of the page displays the last 24 recorded values for all 4 channels as a line chart.
+                    This allows you to visualize trends and changes in analog output values over time. Key features include:
+                </p>
+                <div class="history-features">
+                    <div class="feature-item">
+                        <strong>📊 Configurable Recording Interval</strong>
+                        <p style="margin: 4px 0 0 0; font-size: 0.9rem; color: #495057;">Set how often values are recorded (default: 1 minute). Click Save to apply changes.</p>
+                    </div>
+                    <div class="feature-item">
+                        <strong>🗑️ Clear History</strong>
+                        <p style="margin: 4px 0 0 0; font-size: 0.9rem; color: #495057;">Remove all historical data from the chart with a single click (confirmation required).</p>
+                    </div>
+                    <div class="feature-item">
+                        <strong>📥 Export to CSV</strong>
+                        <p style="margin: 4px 0 0 0; font-size: 0.9rem; color: #495057;">Download the complete history as a CSV file for offline analysis in spreadsheets.</p>
+                    </div>
+                    <div class="feature-item">
+                        <strong>🎨 Channel Color Coding</strong>
+                        <p style="margin: 4px 0 0 0; font-size: 0.9rem; color: #495057;">Each of the 4 channels is displayed with a unique color for easy identification.</p>
+                    </div>
+                </div>
                 <p>
                     <strong>Viewing recent events:</strong> The <em>Event Log Snapshot</em> at the
-                    bottom of the page shows the 10 most recent actions, such as relays turning on
-                    or off. Click <em>See Full Event Log</em> to view the complete history on a
+                    bottom of the page shows the 10 most recent actions, such as analog output changes or alerts.
+                    Click <em>See Full Event Log</em> to view the complete history on a
                     separate page, or <em>Save Event Log (CSV)</em> to download the entire log as a
                     spreadsheet‑compatible file for offline analysis.
                 </p>
             </div>
 
             <!-- ============================================================
-            SECTION 4: TIPS
+            SECTION 5: TIPS
             ============================================================ -->
             <div class="section-block">
                 <h2>Tips for Efficient Use</h2>
                 <p>
-                    <strong>Card View</strong> is best for quick status checks — the colour coding
-                    makes ON/OFF states instantly recognisable, even from a distance. Use
-                    <strong>Table View</strong> when you need to review detailed information or
+                    <strong>Gauge Display</strong> is best for quick status checks — the colour coding
+                    makes normal, near-limit, and alert states instantly recognisable, even from a distance.
+                    Use <strong>Table Display</strong> when you need to review detailed information or
                     export data for reports.
+                </p>
+                <p>
+                    <strong>Understanding calibrated vs. raw values:</strong> The <em>Output Value</em>
+                    shows the actual calibrated output you would measure with a multimeter. The <em>Source Value</em>
+                    shows the raw value before calibration — this is useful for diagnostics and verifying
+                    that calibration adjustments are working correctly. If a channel shows "Adjusted: No",
+                    the Output Value and Source Value will be identical.
                 </p>
                 <p>
                     Adjust the refresh interval if the dashboard updates too slowly or too quickly
@@ -284,9 +420,21 @@
                     network requests.
                 </p>
                 <p>
+                    <strong>Understanding alert thresholds:</strong> If alerts are configured for an output,
+                    the gauge will show Red for values outside the configured low/high threshold range.
+                    Without alerts configured, the gauge uses default warning zones (4-20mA or 0-10V range).
+                    The <em>Default</em> badge indicates when default zones are being used.
+                </p>
+                <p>
+                    <strong>Using the history chart:</strong> The Analog Output History chart is useful for
+                    monitoring trends over time. Adjust the recording period to suit your needs — shorter
+                    intervals provide more detailed data but generate more records. The chart displays up to
+                    24 data points, showing recent history for all 4 channels simultaneously.
+                </p>
+                <p>
                     If the Event Log section is not visible, your user account may lack the necessary
                     permissions — contact your system administrator if you require access. The dashboard
-                    remembers your view preference, so you don’t have to switch modes every time
+                    remembers your view preference, so you don't have to switch modes every time
                     you log in.
                 </p>
             </div>
@@ -297,10 +445,13 @@
             <div class="summary-box">
                 <h4>At a Glance</h4>
                 <ul>
-                    <li><strong>Card View</strong> — visual tiles with status colouring, name, and description.</li>
-                    <li><strong>Table View</strong> — structured list with clickable channel links and status indicators.</li>
-                    <li><strong>Auto‑Refresh</strong> — configurable update interval (default 2000 ms).</li>
-                    <li><strong>One‑click configuration</strong> — click any relay card or link to open its settings.</li>
+                    <li><strong>Gauge Display</strong> — visual gauges with colour‑coded zones, name, description, and hex value.</li>
+                    <li><strong>Table Display</strong> — structured list with Adjusted status (calibration enabled), Output Value (calibrated), Source Value (raw), Hex Value, and Alert Status.</li>
+                    <li><strong>Auto‑Refresh</strong> — configurable update interval (default 1000 ms).</li>
+                    <li><strong>Colour‑coded alerts</strong> — Green (normal), Yellow (near-limit), Red (invalid/alert).</li>
+                    <li><strong>Automatic scale adjustment</strong> — gauge expands when values exceed normal range.</li>
+                    <li><strong>Hex value display</strong> — shows raw output value in hexadecimal for diagnostics.</li>
+                    <li><strong>Analog Output History</strong> — 24‑point trend chart with configurable recording interval, Clear History, and CSV export.</li>
                     <li><strong>Event log</strong> — recent activity snapshot with full log and CSV export.</li>
                 </ul>
             </div>
@@ -322,32 +473,32 @@
                             <tr><th>Date/Time</th><th>Message</th></tr>
                         </thead>
                         <tbody>
-                            <tr><td>2026-07-24 10:23:45</td><td>Relay 1 turned ON (Main Pump)</td></tr>
-                            <tr><td>2026-07-24 10:20:12</td><td>Relay 3 turned OFF (Fan)</td></tr>
-                            <tr><td>2026-07-24 10:15:33</td><td>Relay 5 turned ON (Alarm)</td></tr>
-                            <tr><td>2026-07-24 10:10:01</td><td>Relay 2 turned OFF (Heater)</td></tr>
-                            <tr><td>2026-07-24 10:05:22</td><td>Relay 7 turned ON (Valve)</td></tr>
-                            <tr><td>2026-07-24 10:00:18</td><td>Relay 4 turned ON (Light)</td></tr>
-                            <tr><td>2026-07-24 09:55:47</td><td>Relay 6 turned OFF (Compressor)</td></tr>
-                            <tr><td>2026-07-24 09:50:09</td><td>Relay 8 turned ON (Motor)</td></tr>
-                            <tr><td>2026-07-24 09:45:30</td><td>Relay 1 turned OFF (Main Pump)</td></tr>
-                            <tr><td>2026-07-24 09:40:12</td><td>Relay 3 turned ON (Fan)</td></tr>
+                            <tr><td>2026-07-24 10:23:45</td><td>AO1 value changed to 12.500 mA (Set: 12.500)</td></tr>
+                            <tr><td>2026-07-24 10:20:12</td><td>AO3 value changed to 8.234 mA (Set: 8.200)</td></tr>
+                            <tr><td>2026-07-24 10:15:33</td><td>AO2 alert triggered - value below threshold (3.450 mA)</td></tr>
+                            <tr><td>2026-07-24 10:10:01</td><td>AO1 value changed to 15.782 mA (Set: 15.800)</td></tr>
+                            <tr><td>2026-07-24 10:05:22</td><td>AO4 value changed to 0.000 V (Set: 0.000)</td></tr>
+                            <tr><td>2026-07-24 10:00:18</td><td>AO3 value changed to 12.456 mA (Set: 12.500)</td></tr>
+                            <tr><td>2026-07-24 09:55:47</td><td>AO2 value changed to 5.678 mA (Set: 5.600)</td></tr>
+                            <tr><td>2026-07-24 09:50:09</td><td>AO1 value changed to 18.234 mA (Set: 18.200)</td></tr>
+                            <tr><td>2026-07-24 09:45:30</td><td>AO4 alert triggered - value above threshold (10.500 V)</td></tr>
+                            <tr><td>2026-07-24 09:40:12</td><td>AO3 value changed to 6.789 mA (Set: 6.800)</td></tr>
                         </tbody>
                     </table>
                 </div>
             </div>
             
-			<!-- ============================================================
+            <!-- ============================================================
             NEXT STEPS
             ============================================================ -->
             <div class="quick-nav">
                 <h4>Related Topics</h4>
                 <a href="manual.php?page=getting-started.html">Getting Started</a>
                 &nbsp;&nbsp;|&nbsp;&nbsp;
-				<a href="manual.php?page=configuration.html">Output Configuration</a>
+                <a href="manual.php?page=configuration.html">Analog Output Configuration</a>
                 &nbsp;&nbsp;|&nbsp;&nbsp;
-				<a href="manual.php?page=email.html">Email Configuration</a>
-				&nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=email.html">Email Configuration</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
                 <a href="manual.php?page=mqtt.html">MQTT Subscriber</a>
                 &nbsp;&nbsp;|&nbsp;&nbsp;
                 <a href="manual.php?page=mqtt-broker.html">MQTT Broker</a>

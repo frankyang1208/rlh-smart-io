@@ -199,13 +199,13 @@
 
                 <p>
                     The MQTT monitoring feature tracks publishers that send messages in a specific
-                    <strong>GPIO Control format</strong>. This format includes the fields
-                    <code>from</code>, <code>status</code>, and <code>mask</code>.
+                    <strong>Analog Input Values format</strong>. This format includes the fields
+                    <code>source</code>, <code>AI1 ~ AI4</code>.
                 </p>
                 
                 <p>
                     When the MQTT subscriber receives a message in this format, the system
-                    identifies the publisher (the <code>from</code> field) and tracks its
+                    identifies the publisher (the <code>source</code> field) and tracks its
                     connection status. If the publisher stops sending messages for more than
                     30 seconds, it is marked as disconnected.
                 </p>
@@ -218,14 +218,14 @@
                 </p>
                 
                <p>
-                    For the complete details of the GPIO Control message format, including
+                    For the complete details of the Analog Input Values format format, including
                     the structure and field descriptions, please refer to the
-                    <a href="/mqtt-sub.php" target="_blank">MQTT Subscriber configuration</a>
+                    <strong><a href="/mqtt-sub.php" target="_blank">MQTT Subscriber configuration</a></strong>
                 </p>
                 
                 <p>
-                    <strong>Example:</strong> An RLH Smart Input device publishes a message
-                    in the GPIO Control format. The system tracks this publisher and
+                    <strong>Example:</strong> An RLH Smart Analog Input device publishes a message
+                    in the above format. The system tracks this publisher and
                     updates the connection status. The same applies to any external device
                     that publishes messages in the same format — they will also be tracked.
                 </p>
@@ -247,7 +247,7 @@
                 <div style="text-align: center; margin: 2rem 0; background: white; padding: 20px; border-radius: 8px; border: 1px solid #e9ecef;">
                     <img src="/documentation/assets/images/connection-alarm-architecture.png" 
                      alt="Modbus TCP Architecture" 
-                     style="width: 100%; max-width: 900px; height: auto; display: block; margin: 0 auto;">
+                     style="width: 100%; max-width: 900px; height: 500px; display: block; margin: 0 auto;">
                     <p style="font-size: 0.85rem; color: #6c757d; margin-top: 12px;">
                         <strong>Figure:</strong> Connection Alarm Architecture — Multi-Protocol Monitoring
                     </p>
@@ -365,7 +365,7 @@
                         <li>If <strong>Output 1</strong> and <strong>Output 4</strong> are configured to use
                             <strong>TCP/TLS Tunnel</strong>, then under the TCP/TLS section you will only
                             see the status for <strong>CH1</strong> and <strong>CH4</strong>.</li>
-                        <li>Similarly, if <strong>Output 2</strong> and <strong>Output 5</strong> are configured
+                        <li>Similarly, if <strong>Output 2</strong> and <strong>Output 3</strong> are configured
                             to use <strong>MQTT</strong>, only those channels will appear under MQTT.</li>
                     </ul>
                     <p>
@@ -487,23 +487,23 @@
             OUTPUT STATE ON DISCONNECTION
             ============================================================ -->
             <div class="section-block">
-                <h2>Output State on Disconnection</h2>
+                <h2>Analog Output value on Disconnection</h2>
 
                 <p>
-                    When an output channel loses connection, the system checks the <strong>Retain State</strong>
-                    setting configured for that output in the Relay Configuration page:
+                    When an output channel loses connection, the system checks the <strong>Retain Last Value if Input Lost</strong>
+                    setting configured for that analog output in the analog output Configuration page:
                 </p>
 
                 <ul>
                     <li>
-                        <strong>Retain State = Off (0):</strong> The output will be <strong>turned OFF</strong>
-                        immediately when the connection is lost. This is the default behavior for outputs
+                        <strong>Retain Last Value if Input Lost (unchecked):</strong> The output will be <strong>Reset 0</strong>
+                        immediately when the connection is lost. This is the default behavior for analog outputs
                         that should not remain active during communication failures.
                     </li>
                     <li>
-                        <strong>Retain State = On (1):</strong> The output will <strong>keep its last known state</strong>
+                        <strong>Retain Last Value if Input Lost (checked)::</strong> The output will <strong>keep its last known value</strong>
                         when the connection is lost. This is useful for critical outputs that must maintain
-                        their state during temporary network interruptions.
+                        their previous value during temporary network interruptions.
                     </li>
                 </ul>
 
@@ -512,8 +512,8 @@
                     during a connection failure. The log entries will show:
                 </p>
                 <ul>
-                    <li><em>"Output X disconnected (retain=0) — State cleared"</em></li>
-                    <li><em>"Output X disconnected (retain=1) — State preserved"</em></li>
+                    <li><em>"AOX disconnected (enable_retain=0) - value cleared"</em></li>
+                    <li><em>"AOX disconnected (enable_retain=1) - value preserved"</em></li>
                 </ul>
             </div>
 
@@ -568,7 +568,7 @@
                     <li><strong>Single Notification:</strong> Email notifications are sent only when the alarm state changes — once when the alarm activates, and once when it clears.</li>
                     <li><strong>System LED:</strong> The system LED turns ON when all connections are established.</li>
                     <li><strong>Event Logging:</strong> All connection state changes are logged to the event log.</li>
-                    <li><strong>Per-Output Monitoring:</strong> Each output channel (1-8) is monitored independently. A disconnect on any channel triggers the alarm.</li>
+                    <li><strong>Per-Output Monitoring:</strong> Each analog output channel (1-4) is monitored independently. A disconnect on any channel triggers the alarm.</li>
                 </ul>
             </div>
 

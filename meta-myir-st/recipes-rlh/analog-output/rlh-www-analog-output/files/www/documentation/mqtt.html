@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MQTT Subscriber — Smart Output Series</title>
+    <title>MQTT Subscriber — Smart Analog Output Series</title>
 
     <!-- Main Styles -->
     <link rel="stylesheet" href="assets/css/style.css">
@@ -244,6 +244,182 @@
             margin: 0;
             line-height: 1.6;
         }
+        .azure-note {
+            background: #eef7ff;
+            border-left: 4px solid #0078d4;
+            padding: 0.8rem 1.2rem;
+            margin: 1rem 0;
+            border-radius: 4px;
+            font-size: 0.9rem;
+        }
+
+        /* ============================================================
+           PURE CSS ZOOM VIEWER — No JavaScript Required
+           (Same approach as the CLE page)
+           ============================================================ */
+        .css-zoom-wrapper {
+            background: #ffffff;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            margin: 2rem 0;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .css-zoom-wrapper > input[type="radio"] {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+            width: 0;
+            height: 0;
+        }
+
+        .css-zoom-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 1rem;
+            background: #f8fafc;
+            border-bottom: 1px solid #e9ecef;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        .css-zoom-toolbar-left {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .css-zoom-label-title {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #1e2a36;
+            margin-right: 0.5rem;
+        }
+
+        .css-zoom-toolbar label {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.4rem 0.85rem;
+            background: #ffffff;
+            border: 1px solid #dce0e6;
+            border-radius: 6px;
+            color: #2c3a4a;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            user-select: none;
+            min-width: 52px;
+            text-align: center;
+        }
+
+        .css-zoom-toolbar label:hover {
+            background: #e3f2fd;
+            border-color: #2a5a7a;
+            color: #1a3a5a;
+        }
+
+        .css-zoom-toolbar label:active {
+            transform: scale(0.97);
+        }
+
+        /* Highlight selected zoom level — MQTT-specific IDs */
+        #mqtt-zoom-100:checked ~ .css-zoom-toolbar .css-zoom-toolbar-left label[for="mqtt-zoom-100"],
+        #mqtt-zoom-125:checked ~ .css-zoom-toolbar .css-zoom-toolbar-left label[for="mqtt-zoom-125"],
+        #mqtt-zoom-150:checked ~ .css-zoom-toolbar .css-zoom-toolbar-left label[for="mqtt-zoom-150"],
+        #mqtt-zoom-200:checked ~ .css-zoom-toolbar .css-zoom-toolbar-left label[for="mqtt-zoom-200"],
+        #mqtt-zoom-300:checked ~ .css-zoom-toolbar .css-zoom-toolbar-left label[for="mqtt-zoom-300"] {
+            background: #2a5a7a;
+            border-color: #2a5a7a;
+            color: #ffffff;
+            font-weight: 700;
+        }
+
+        .css-zoom-hint {
+            font-size: 0.75rem;
+            color: #6c757d;
+        }
+
+        /* Scrollable canvas — height auto-resizes with zoom level */
+        .css-zoom-canvas {
+            width: 100%;
+            height: 600px;
+            overflow: auto;
+            background: #f8f9fa;
+            text-align: center;
+            padding: 20px 0;
+            box-sizing: border-box;
+            position: relative;
+            z-index: 1;
+            transition: height 0.25s ease;
+        }
+
+        .css-zoom-canvas img {
+            display: inline-block;
+            vertical-align: middle;
+            height: auto;
+            max-width: none;
+            transition: width 0.2s ease;
+            user-select: none;
+            -webkit-user-drag: none;
+            width: 100%;
+        }
+
+        /* Zoom levels — MQTT-specific IDs */
+        #mqtt-zoom-100:checked ~ .css-zoom-canvas img { width: 100%; }
+        #mqtt-zoom-125:checked ~ .css-zoom-canvas img { width: 125%; }
+        #mqtt-zoom-150:checked ~ .css-zoom-canvas img { width: 150%; }
+        #mqtt-zoom-200:checked ~ .css-zoom-canvas img { width: 200%; }
+        #mqtt-zoom-300:checked ~ .css-zoom-canvas img { width: 300%; }
+
+        /* Container auto-resizes with zoom level — MQTT-specific IDs */
+        #mqtt-zoom-100:checked ~ .css-zoom-canvas { height: 350px; }
+        #mqtt-zoom-125:checked ~ .css-zoom-canvas { height: 450px; }
+        #mqtt-zoom-150:checked ~ .css-zoom-canvas { height: 550px; }
+        #mqtt-zoom-200:checked ~ .css-zoom-canvas { height: 650px; }
+        #mqtt-zoom-300:checked ~ .css-zoom-canvas { height: 750px; }
+
+        .css-zoom-caption {
+            padding: 0.75rem 1rem;
+            font-size: 0.85rem;
+            color: #6c757d;
+            background: #ffffff;
+            border-top: 1px solid #e9ecef;
+            text-align: center;
+        }
+
+        .css-zoom-caption strong {
+            color: #1e2a36;
+        }
+
+        @media (max-width: 768px) {
+            .css-zoom-canvas {
+                height: 400px;
+            }
+            #mqtt-zoom-100:checked ~ .css-zoom-canvas { height: 400px; }
+            #mqtt-zoom-125:checked ~ .css-zoom-canvas { height: 500px; }
+            #mqtt-zoom-150:checked ~ .css-zoom-canvas { height: 600px; }
+            #mqtt-zoom-200:checked ~ .css-zoom-canvas { height: 700px; }
+            #mqtt-zoom-300:checked ~ .css-zoom-canvas { height: 900px; }
+
+            .css-zoom-toolbar {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .css-zoom-toolbar-left {
+                width: 100%;
+                justify-content: flex-start;
+            }
+            .css-zoom-hint {
+                display: none;
+            }
+        }
     </style>
 </head>
 <body>
@@ -264,10 +440,10 @@
 
             <p>
                 The <strong>MQTT Subscriber</strong> service listens for incoming MQTT messages from publishers
-                (typically RLH Smart Input devices or any compatible device) and processes them to control
-                relay outputs or feed data to the Conditional Logic Engine. The subscriber supports both
-                <strong>general MQTT brokers</strong> and <strong>AWS IoT Core</strong> with certificate-based
-                authentication.
+                (typically RLH Smart Analog Input devices or any compatible device) and processes them to control
+                analog outputs or feed data to the Conditional Logic Engine. The subscriber supports
+                <strong>general MQTT brokers</strong>, <strong>AWS IoT Core</strong>, <strong>Azure IoT Hub</strong>,
+                and <strong>Azure Event Grid MQTT</strong> with certificate-based authentication.
             </p>
 
             <!-- ============================================================
@@ -280,21 +456,39 @@
                     and processes incoming JSON messages. It performs two main functions:
                 </p>
                 <ul>
-                    <li><strong>Relay Control (GPIO Control Messages):</strong> When a message contains the
-                        <code>from</code>, <code>status</code>, and <code>mask</code> fields, the subscriber
-                        controls relay outputs based on the status bitmask. This is how RLH Smart Input devices
-                        (and other compatible devices) can control relays on this OUTPUT device.</li>
+                    <li><strong>Analog Output Control (Analog Input Values):</strong> When a message contains the
+                        <code>source</code> field and <code>AI1</code>–<code>AI4</code> fields, the subscriber
+                        writes those analog values to the corresponding analog output channels. This is how RLH
+                        Smart Analog Input devices (and other compatible devices) can control analog outputs on
+                        this OUTPUT device.</li>
                     <li><strong>CLE Data Ingestion (Other JSON Messages):</strong> Any JSON message that does
-                        not contain the GPIO Control fields is saved to the <span class="code-inline">cle_incoming_messages</span>
+                        not contain the analog control fields is saved to the <span class="code-inline">cle_incoming_messages</span>
                         table for processing by the Conditional Logic Engine (CLE).</li>
                 </ul>
                 <p>
-                    The subscriber also tracks active publishers and updates the <strong>Protocol Status</strong>, which is used by the Connection Alarm feature and displayed on the Protocol Status page.
+                    The subscriber also tracks active publishers and updates the <strong>Protocol Status</strong>,
+                    which is used by the Connection Alarm feature and displayed on the Protocol Status page.
                 </p>
 
+                <div class="info-box">
+                    <h4>Precondition for Analog Output Control</h4>
+                    <p style="margin-bottom: 0;">
+                        For the MQTT Subscriber to write incoming <code>AI1</code>–<code>AI4</code> values to the
+                        analog outputs, each analog output channel must be configured with:
+                    </p>
+                    <ul style="margin-top: 8px; margin-bottom: 0;">
+                        <li><strong>Output Control:</strong> Mapping to the Analog Input</li>
+                        <li><strong>Mapping Protocol:</strong> MQTT</li>
+                    </ul>
+                    <p style="margin-top: 8px; margin-bottom: 0;">
+                        If these conditions are not met, the incoming analog values will not be applied to the
+                        output channel.
+                    </p>
+                </div>
+
                 <p>
-                    Message Size Limit: All incoming messages are limited to <strong>1 KB (1024 bytes)</strong>. Messages larger
-                    than this limit are rejected to ensure efficient processing and storage.
+                    <strong>Message Size Limit:</strong> All incoming messages are limited to <strong>1 KB (1024 bytes)</strong>.
+                    Messages larger than this limit are rejected to ensure efficient processing and storage.
                 </p>
             </div>
 
@@ -304,7 +498,7 @@
             <div class="section-block">
                 <h2>Broker Types</h2>
                 <p>
-                    The MQTT Subscriber supports two types of brokers:
+                    The MQTT Subscriber supports four types of brokers:
                 </p>
 
                 <div class="broker-grid">
@@ -329,11 +523,32 @@
                             private key (<code>client.key</code>), and root CA certificate.
                         </p>
                     </div>
+                    <div class="broker-item">
+                        <h4>Azure IoT Hub</h4>
+                        <p>
+                            Connect to Azure IoT Hub using MQTT with SAS token authentication.
+                            TLS is always enabled.
+                        </p>
+                        <p style="margin-top: 8px;">
+                            <strong>Required:</strong> Hostname, Device ID, SAS Token, and CA certificate.
+                        </p>
+                    </div>
+                    <div class="broker-item">
+                        <h4>Azure Event Grid MQTT</h4>
+                        <p>
+                            Connect to Azure Event Grid MQTT using X.509 client certificate (mTLS).
+                            TLS is always enabled.
+                        </p>
+                        <p style="margin-top: 8px;">
+                            <strong>Certificate Needed:</strong> Client certificate (<code>client.crt</code>),
+                            private key (<code>client.key</code>), and root CA certificate.
+                        </p>
+                    </div>
                 </div>
             </div>
-			
-			<!-- ============================================================
-            MQTT COMMUNICATION ARCHITECTURE DIAGRAM
+
+            <!-- ============================================================
+            MQTT COMMUNICATION ARCHITECTURE DIAGRAM (PURE CSS ZOOM)
             ============================================================ -->
             <div class="section-block">
                 <h2>MQTT Communication Architecture</h2>
@@ -341,15 +556,44 @@
                     The diagram below illustrates the MQTT communication architecture between the
                     RLH Smart INPUT device (Publisher) and the RLH Smart OUTPUT device (Subscriber).
                 </p>
-            
-                <div style="text-align: center; margin: 2rem 0; background: white; padding: 20px; border-radius: 8px; border: 1px solid #e9ecef;">
-                    <img src="/documentation/assets/images/mqtt.png" 
-                         alt="MQTT Communication Architecture" 
-                         style="width: 90%; max-width: 1000px; height: auto; display: block; margin: 0 auto;">
-                    <p style="font-size: 0.85rem; color: #6c757d; margin-top: 12px;">
+
+                <!-- ===== PURE CSS ZOOM VIEWER START ===== -->
+                <div class="css-zoom-wrapper">
+
+                    <!-- Radio inputs MUST come before toolbar and canvas -->
+                    <input type="radio" name="mqttZoomLevel" id="mqtt-zoom-100" checked>
+                    <input type="radio" name="mqttZoomLevel" id="mqtt-zoom-125">
+                    <input type="radio" name="mqttZoomLevel" id="mqtt-zoom-150">
+                    <input type="radio" name="mqttZoomLevel" id="mqtt-zoom-200">
+                    <input type="radio" name="mqttZoomLevel" id="mqtt-zoom-300">
+
+                    <!-- Toolbar with labels acting as buttons -->
+                    <div class="css-zoom-toolbar">
+                        <div class="css-zoom-toolbar-left">
+                            <span class="css-zoom-label-title">🔍 Diagram Zoom:</span>
+                            <label for="mqtt-zoom-100">100%</label>
+                            <label for="mqtt-zoom-125">125%</label>
+                            <label for="mqtt-zoom-150">150%</label>
+                            <label for="mqtt-zoom-200">200%</label>
+                            <label for="mqtt-zoom-300">300%</label>
+                        </div>
+                    </div>
+
+                    <!-- Scrollable canvas -->
+                    <div class="css-zoom-canvas">
+                        <img
+                            src="/documentation/assets/images/mqtt-arch-analog-output.png"
+                            alt="MQTT Communication Architecture"
+                            draggable="false"
+                        >
+                    </div>
+
+                    <!-- Caption -->
+                    <div class="css-zoom-caption">
                         <strong>Figure:</strong> MQTT Publish-Subscribe Communication Architecture
-                    </p>
+                    </div>
                 </div>
+                <!-- ===== PURE CSS ZOOM VIEWER END ===== -->
             </div>
 
             <!-- ============================================================
@@ -360,7 +604,7 @@
                 <ol class="step-list">
                     <li>Log in to the web interface with <strong>administrator</strong> privileges.</li>
                     <li>In the left-hand navigation menu, expand <strong>Configuration</strong>.</li>
-                    <li>Click <strong>Mapping Protocols</strong> → <strong>MQTT Sub</strong>.</li>
+                    <li>Click <strong>Mapping Input(s)</strong> → <strong>MQTT Sub</strong>.</li>
                     <li>The MQTT Subscriber configuration page will load with current settings.</li>
                 </ol>
             </div>
@@ -385,7 +629,7 @@
                         <tr>
                             <td><strong>Broker Type</strong></td>
                             <td>Select the type of MQTT broker to connect to.</td>
-                            <td>MQTT Broker · AWS IoT Core</td>
+                            <td>General MQTT Broker · AWS IoT Core · Azure IoT Hub · Azure Event Grid MQTT</td>
                         </tr>
                     </tbody>
                 </table>
@@ -414,7 +658,7 @@
                         <tr>
                             <td><strong>Login Broker</strong></td>
                             <td>Enable username/password authentication.</td>
-                            <td><span class="status-indicator connecting">Optional</span></td>
+                            <td><span class="status-indicator inactive">Optional</span></td>
                         </tr>
                         <tr>
                             <td><strong>Username</strong></td>
@@ -434,7 +678,7 @@
                         <tr>
                             <td><strong>CA Certificate</strong></td>
                             <td>Status of the CA certificate for TLS verification.</td>
-                            <td><span class="badge badge-present">✔ Present</span></td>
+                            <td><span class="badge badge-present">✔ Available</span></td>
                         </tr>
                     </tbody>
                 </table>
@@ -456,9 +700,72 @@
                             <td><code>us-east-1</code></td>
                         </tr>
                         <tr>
-                            <td><strong>Thing Name</strong></td>
+                            <td><strong>Thing Name (Client ID)</strong></td>
                             <td>Name of the AWS IoT Thing (used as client ID).</td>
                             <td><code>smart_output_01</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Client Certificate</strong></td>
+                            <td>Status of the client certificate file.</td>
+                            <td><span class="badge badge-present">✔ Available</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Private Key</strong></td>
+                            <td>Status of the private key file.</td>
+                            <td><span class="badge badge-present">✔ Available</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Root CA Certificate</strong></td>
+                            <td>Status of the root CA certificate file.</td>
+                            <td><span class="badge badge-present">✔ Available</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h4>Azure IoT Hub Settings</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 25%;">Field</th><th style="width: 45%;">Description</th><th style="width: 30%;">Example</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>IoT Hub Hostname</strong></td>
+                            <td>Your Azure IoT Hub hostname.</td>
+                            <td><code>your-hub.azure-devices.net</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Device ID</strong></td>
+                            <td>The device ID registered in Azure IoT Hub.</td>
+                            <td><code>my-device</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>SAS Token</strong></td>
+                            <td>Shared Access Signature token for authentication.</td>
+                            <td><code>SharedAccessSignature sr=...</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>CA Certificate</strong></td>
+                            <td>Status of the CA certificate for TLS verification.</td>
+                            <td><span class="badge badge-present">✔ Available</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h4>Azure Event Grid MQTT Settings</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr><th style="width: 25%;">Field</th><th style="width: 45%;">Description</th><th style="width: 30%;">Example</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Namespace Hostname</strong></td>
+                            <td>Your Azure Event Grid namespace hostname.</td>
+                            <td><code>your-namespace.region-1.ts.eventgrid.azure.net</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Client ID</strong></td>
+                            <td>Client ID registered in Event Grid.</td>
+                            <td><code>my-mqtt-client</code></td>
                         </tr>
                         <tr>
                             <td><strong>Client Certificate</strong></td>
@@ -505,15 +812,18 @@
                 <h2>Message Format</h2>
             
                 <p>
-                    The MQTT Subscriber accepts JSON messages in any format. However, to control relays via these MQTT subscriber,
-                    the message must contain the <strong>GPIO Control format</strong> with the following valid fields:
+                    The MQTT Subscriber accepts JSON messages in any format. However, to control analog outputs
+                    via this MQTT subscriber, the message should contain the <strong>Analog Input format</strong>
+                    with the <code>source</code> and <code>AI1</code>–<code>AI4</code> fields:
                 </p>
             
                 <div class="code-block">
                     {<br>
-                    &nbsp;&nbsp;<span class="key">"from"</span>: <span class="string">"192.168.1.212"</span>,<br>
-                    &nbsp;&nbsp;<span class="key">"status"</span>: <span class="string">"10101010"</span>,<br>
-                    &nbsp;&nbsp;<span class="key">"mask"</span>: <span class="string">"11111111"</span><br>
+                    &nbsp;&nbsp;<span class="key">"source"</span>: <span class="string">"192.168.1.204"</span>,<br>
+                    &nbsp;&nbsp;<span class="key">"AI1"</span>: <span class="string">"01.234"</span>,<br>
+                    &nbsp;&nbsp;<span class="key">"AI2"</span>: <span class="string">"12.345"</span>,<br>
+                    &nbsp;&nbsp;<span class="key">"AI3"</span>: <span class="string">"03.456"</span>,<br>
+                    &nbsp;&nbsp;<span class="key">"AI4"</span>: <span class="string">"13.567"</span><br>
                     }
                 </div>
             
@@ -523,19 +833,29 @@
                     </thead>
                     <tbody>
                         <tr>
-                            <td><strong>from</strong></td>
-                            <td>IP address or identifier of the publisher.</td>
-                            <td><code>192.168.1.212</code></td>
+                            <td><strong>source</strong></td>
+                            <td>IP address or identifier of the publisher (analog input source).</td>
+                            <td><code>192.168.1.204</code></td>
                         </tr>
                         <tr>
-                            <td><strong>status</strong></td>
-                            <td>Bitmask of input states (1=ON, 0=OFF).</td>
-                            <td><code>"10101010"</code></td>
+                            <td><strong>AI1</strong></td>
+                            <td>Analog Input 1 value. Written to Analog Output channel 1 if mapped.</td>
+                            <td><code>"01.234"</code></td>
                         </tr>
                         <tr>
-                            <td><strong>mask</strong></td>
-                            <td>Bitmask indicating which inputs are active/paired.</td>
-                            <td><code>"11111111"</code></td>
+                            <td><strong>AI2</strong></td>
+                            <td>Analog Input 2 value. Written to Analog Output channel 2 if mapped.</td>
+                            <td><code>"12.345"</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>AI3</strong></td>
+                            <td>Analog Input 3 value. Written to Analog Output channel 3 if mapped.</td>
+                            <td><code>"03.456"</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>AI4</strong></td>
+                            <td>Analog Input 4 value. Written to Analog Output channel 4 if mapped.</td>
+                            <td><code>"13.567"</code></td>
                         </tr>
                     </tbody>
                 </table>
@@ -543,7 +863,7 @@
                 <div class="info-box">
                     <h4>Two Types of Messages</h4>
                     <ul>
-                        <li><strong>GPIO Control Messages:</strong> Contains <code>from</code>, <code>status</code>, and <code>mask</code>. These are processed for relay control.</li>
+                        <li><strong>Analog Control Messages:</strong> Contains <code>source</code> and <code>AI1</code>–<code>AI4</code> fields. These are processed for analog output control.</li>
                         <li><strong>Other JSON Messages:</strong> Any other valid JSON format. These are saved to the CLE database for processing by the Conditional Logic Engine.</li>
                     </ul>
                     <p style="margin-top: 8px;">
@@ -552,29 +872,10 @@
                 </div>
             
                 <p>
-                    <strong>Status String Format:</strong> The status and mask strings use the following character positions (left to right):
+                    <strong>Analog Output Mapping:</strong> If the JSON contains fields <code>AI1</code>, <code>AI2</code>,
+                    <code>AI3</code>, and <code>AI4</code>, their values will be written to the corresponding analog
+                    output channels (1‑4) if configured with <strong>Mapping to the Analog Input</strong> and protocol <strong>MQTT</strong>.
                 </p>
-                <ul>
-                    <li><strong>Character 1 (first):</strong> Input 1</li>
-                    <li><strong>Character 2:</strong> Input 2</li>
-                    <li><strong>Character 3:</strong> Input 3</li>
-                    <li><strong>Character 4:</strong> Input 4</li>
-                    <li><strong>Character 5:</strong> Input 5</li>
-                    <li><strong>Character 6:</strong> Input 6</li>
-                    <li><strong>Character 7:</strong> Input 7</li>
-                    <li><strong>Character 8 (last):</strong> Input 8</li>
-                </ul>
-                <p>For example, <code>"10101010"</code> means:</p>
-                <ul>
-                    <li>Input 1 = <strong>1</strong> (ON)</li>
-                    <li>Input 2 = <strong>0</strong> (OFF)</li>
-                    <li>Input 3 = <strong>1</strong> (ON)</li>
-                    <li>Input 4 = <strong>0</strong> (OFF)</li>
-                    <li>Input 5 = <strong>1</strong> (ON)</li>
-                    <li>Input 6 = <strong>0</strong> (OFF)</li>
-                    <li>Input 7 = <strong>1</strong> (ON)</li>
-                    <li>Input 8 = <strong>0</strong> (OFF)</li>
-                </ul>
             </div>
 
             <!-- ============================================================
@@ -585,25 +886,25 @@
 
                 <h4>Publisher Tracking</h4>
                 <p>
-                    The MQTT Subscriber tracks all publishers that send GPIO Control messages. Each publisher
-                    is identified by the <code>from</code> field in the message. The system records the
+                    The MQTT Subscriber tracks all publishers that send analog control messages. Each publisher
+                    is identified by the <code>source</code> field in the message. The system records the
                     publisher name, the topic it publishes to, and the status of its inputs.
                 </p>
 
-                <h4>Relay Control Logic</h4>
+                <h4>Analog Output Control Logic</h4>
                 <p>
-                    When a GPIO Control message is received, the subscriber checks each output relay to
-                    determine if it should be controlled:
+                    When a message with <code>AI1</code>–<code>AI4</code> fields is received, the subscriber
+                    checks each analog output to determine if it should be controlled:
                 </p>
                 <ul>
-                    <li>The output must be configured with <strong>Mapping to Input</strong> control method.</li>
+                    <li>The output must be configured with <strong>Mapping to the Analog Input</strong> control method.</li>
                     <li>The output must use <strong>MQTT</strong> as the mapping protocol.</li>
-                    <li>The <strong>mapping device</strong> must match the <code>from</code> field, or be set to <code>0.0.0.0</code> (any publisher).</li>
-                    <li>The <strong>selected input</strong> channel must be active in the <code>mask</code> field.</li>
+                    <li>The <strong>mapping device</strong> must match the <code>source</code> field, or be set to <code>0.0.0.0</code> (any publisher).</li>
+                    <li>The <strong>selected input</strong> channel must correspond to an <code>AI</code> field present in the message.</li>
                 </ul>
                 <p>
-                    If all conditions are met, the relay is set to the corresponding bit value from the
-                    <code>status</code> field.
+                    If all conditions are met, the analog output is set to the corresponding value from the
+                    <code>AI</code> field.
                 </p>
 
                 <h4>Connection Status Updates</h4>
@@ -630,47 +931,118 @@
             ============================================================ -->
             <div class="section-block">
                 <h2>Certificate Management</h2>
-
+            
                 <p>
-                    The certificate requirements depend on the broker type you are connecting to.
+                    Certificates are uploaded <strong>directly on the MQTT Subscriber configuration page</strong>.
+                    When you select a broker type, the corresponding certificate upload fields appear inline within
+                    the form — there is no separate Certificate Management page for MQTT certificates.
                 </p>
-
-                <h4>General MQTT Broker with TLS</h4>
-                <p>
-                    When connecting to a general MQTT broker with TLS enabled, the subscriber only needs the
-                    <strong>CA certificate</strong> from the broker to verify the broker's identity. No client
-                    certificate or private key is required.
-                </p>
-                <p>
-                    To upload the CA certificate:
-                </p>
+            
+                <div class="info-box">
+                    <h4>Where to Upload Certificates</h4>
+                    <p style="margin-bottom: 0;">
+                        Navigate to <strong>Configuration → Mapping Input(s) → MQTT Sub</strong>. Select the
+                        broker type from the <strong>Broker Type</strong> dropdown, and the matching certificate
+                        upload fields will be shown in the form.
+                    </p>
+                </div>
+            
+                <h4>Certificate Fields per Broker Type</h4>
+            
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 22%;">Broker Type</th>
+                            <th style="width: 48%;">Certificate Fields Shown</th>
+                            <th style="width: 30%;">Notes</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>General MQTT Broker</strong></td>
+                            <td>
+                                <strong>CA Certificate</strong> (<code>ca.crt</code>)<br>
+                                <em>Shown only when "Enable MQTT TLS" is checked.</em>
+                            </td>
+                            <td>Stored at <code>/etc/ssl/mqtt/certs/ca.crt</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>AWS IoT Core</strong></td>
+                            <td>
+                                <strong>Client Certificate</strong> (<code>client.crt</code>)<br>
+                                <strong>Private Key</strong> (<code>client.key</code>)<br>
+                                <strong>Root CA Certificate</strong> (<code>root-CA.crt</code>)
+                            </td>
+                            <td>Stored at <code>/etc/ssl/mqtt/certs/aws/</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Azure IoT Hub</strong></td>
+                            <td>
+                                <strong>CA Certificate</strong> (<code>ca.crt</code>)<br>
+                                <em>Same field as General MQTT — shared CA file.</em>
+                            </td>
+                            <td>Stored at <code>/etc/ssl/mqtt/certs/ca.crt</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Azure Event Grid MQTT</strong></td>
+                            <td>
+                                <strong>Client Certificate</strong> (<code>client.crt</code>)<br>
+                                <strong>Private Key</strong> (<code>client.key</code>)<br>
+                                <strong>Root CA Certificate</strong> (<code>root-CA.crt</code>)
+                            </td>
+                            <td>Stored at <code>/etc/ssl/mqtt/certs/azure/</code></td>
+                        </tr>
+                    </tbody>
+                </table>
+            
+                <h4>How to Upload a Certificate</h4>
                 <ol class="step-list">
-                    <li>Navigate to <strong>Certificate Management</strong> in the left menu.</li>
-                    <li>Click <strong>Choose Files</strong> and select your <code>ca.crt</code> file.</li>
-                    <li>Check <strong>MQTT Subscriber (ca.crt)</strong> in the upload section.</li>
-                    <li>Click <strong>Upload</strong> to save the certificate.</li>
+                    <li>Navigate to <strong>Configuration → Mapping Input(s) → MQTT Sub</strong>.</li>
+                    <li>From the <strong>Broker Type</strong> dropdown, select the broker you are configuring
+                        (General MQTT Broker, AWS IoT Core, Azure IoT Hub, or Azure Event Grid MQTT).</li>
+                    <li>Scroll to the certificate section for that broker:
+                        <ul>
+                            <li><strong>General MQTT:</strong> check <strong>Enable MQTT TLS</strong> to reveal the
+                                <strong>CA Certificate</strong> upload field.</li>
+                            <li><strong>AWS IoT Core:</strong> the <strong>Client Certificate</strong>,
+                                <strong>Private Key</strong>, and <strong>Root CA Certificate</strong> fields appear
+                                automatically.</li>
+                            <li><strong>Azure IoT Hub:</strong> the <strong>CA Certificate</strong> field appears
+                                automatically.</li>
+                            <li><strong>Azure Event Grid MQTT:</strong> the <strong>Client Certificate</strong>,
+                                <strong>Private Key</strong>, and <strong>Root CA Certificate</strong> fields appear
+                                automatically.</li>
+                        </ul>
+                    </li>
+                    <li>If a certificate is already present, the field shows
+                        <span style="color: green;">✔ Available</span> with a <strong>Replace</strong> button.
+                        Click <strong>Replace</strong> to upload a new file.</li>
+                    <li>If no certificate is present, the field shows
+                        <span style="color: red;">✘ Not available</span> and displays the file input directly.</li>
+                    <li>Choose the certificate file (<code>.crt</code>, <code>.key</code>, or <code>.pem</code>).</li>
+                    <li>Click <strong>Save</strong> at the bottom of the page to upload and apply the certificate.</li>
                 </ol>
-
-                <h4>AWS IoT Core</h4>
-                <p>
-                    AWS IoT Core requires X.509 certificate authentication. You need three certificate files:
-                </p>
+            
+                <h4>Notes</h4>
                 <ul>
-                    <li><strong>Client Certificate</strong> (<code>client.crt</code>) — Required</li>
-                    <li><strong>Private Key</strong> (<code>client.key</code>) — Required</li>
-                    <li><strong>Root CA Certificate</strong> (<code>root-CA.crt</code>) — Optional (system CA used if not provided)</li>
+                    <li><strong>General MQTT</strong> and <strong>Azure IoT Hub</strong> share the same
+                        <code>ca.crt</code> file. Uploading a new CA in either section replaces the same file.</li>
+                    <li><strong>AWS IoT Core</strong> and <strong>Azure Event Grid MQTT</strong> each have their own
+                        separate <strong>client certificate</strong>, <strong>private key</strong>, and
+                        <strong>root CA</strong> files.</li>
+                    <li>Only the certificate fields for the currently selected <strong>Broker Type</strong> are shown.</li>
+                    <li>Certificate files must be in <strong>PEM format</strong> (<code>.crt</code>, <code>.key</code>,
+                        <code>.pem</code>).</li>
                 </ul>
-                <p>
-                    Upload these files via the <strong>Certificate Management</strong> page. The subscriber
-                    will automatically use the uploaded certificates when AWS IoT Core is selected.
-                </p>
-
+            
                 <div class="warn-box">
                     <h4>Important</h4>
                     <ul>
-                        <li>AWS IoT Core <strong>requires</strong> TLS encryption. TLS is automatically enabled when AWS IoT Core is selected.</li>
-                        <li>Certificate files must be in <strong>PEM format</strong> (<code>.crt</code>, <code>.key</code>, <code>.pem</code>).</li>
-                        <li>After uploading, the MQTT Subscriber will automatically use the new certificates.</li>
+                        <li>AWS IoT Core, Azure IoT Hub, and Azure Event Grid <strong>require</strong> TLS encryption.
+                            TLS is automatically enabled for these broker types — you do not need to check any TLS box.</li>
+                        <li>For <strong>General MQTT</strong>, TLS is optional. Check <strong>Enable MQTT TLS</strong>
+                            to reveal the CA Certificate upload field.</li>
+                        <li>After saving, the MQTT Subscriber service will restart automatically and use the new certificates.</li>
                     </ul>
                 </div>
             </div>
@@ -683,21 +1055,25 @@
 
                 <h4>1. Select Broker Type</h4>
                 <ol class="step-list">
-                    <li>Choose <strong>MQTT Broker</strong> for general MQTT brokers.</li>
+                    <li>Choose <strong>General MQTT Broker</strong> for standard MQTT brokers.</li>
                     <li>Choose <strong>AWS IoT Core</strong> for AWS IoT Core connections.</li>
+                    <li>Choose <strong>Azure IoT Hub</strong> for Azure IoT Hub connections.</li>
+                    <li>Choose <strong>Azure Event Grid MQTT</strong> for Azure Event Grid MQTT connections.</li>
                 </ol>
 
                 <h4>2. Configure Connection</h4>
                 <ol class="step-list">
                     <li><strong>General MQTT:</strong> Enter Broker IP, Port, and optional credentials.</li>
                     <li><strong>AWS IoT Core:</strong> Enter Endpoint, Region, Thing Name, and upload certificates.</li>
+                    <li><strong>Azure IoT Hub:</strong> Enter Hostname, Device ID, SAS Token, and upload CA certificate.</li>
+                    <li><strong>Azure Event Grid:</strong> Enter Namespace Hostname, Client ID, and upload certificates.</li>
                 </ol>
 
-                <h4>3. Enable TLS (Optional)</h4>
+                <h4>3. Enable TLS (Optional for General)</h4>
                 <ol class="step-list">
                     <li>Check <strong>Enable MQTT TLS</strong> for general MQTT brokers.</li>
-                    <li>TLS is automatically enabled for AWS IoT Core.</li>
-                    <li>For general MQTT brokers, upload the CA certificate via Certificate Management.</li>
+                    <li>TLS is automatically enabled for AWS IoT Core, Azure IoT Hub, and Azure Event Grid.</li>
+                    <li>For general MQTT brokers, upload the CA certificate via Certificate Management or MQTT Subscriber configuration page.</li>
                 </ol>
 
                 <h4>4. Configure Message Settings</h4>
@@ -706,16 +1082,16 @@
                     <li>Enter the <strong>Topic</strong> to subscribe to.</li>
                 </ol>
 
-                <h4>5. Configure Relay Mapping</h4>
+                <h4>5. Configure Analog Output Mapping</h4>
                 <p>
-                    To enable relay control via MQTT, configure each output relay with:
+                    To enable analog output control via MQTT, configure each analog output with:
                 </p>
                 <ol class="step-list">
-                    <li>Navigate to <strong>Configuration → Relay Configuration</strong>.</li>
-                    <li>For each relay, set <strong>Relay Control</strong> to <strong>Mapping to Input</strong>.</li>
+                    <li>Navigate to <strong>Configuration → Analog Output Configuration</strong>.</li>
+                    <li>For each output, set <strong>Output Control</strong> to <strong>Mapping to the Analog Input</strong>.</li>
                     <li>Set <strong>Mapping Protocol</strong> to <strong>MQTT</strong>.</li>
                     <li>Set <strong>Mapping Device</strong> to the publisher's IP (or <code>0.0.0.0</code> for any publisher).</li>
-                    <li>Set <strong>Selected Input</strong> to the input channel on the publisher device.</li>
+                    <li>Set <strong>Selected Input</strong> to the input channel on the publisher device (AI1–AI4).</li>
                 </ol>
 
                 <h4>6. Save Configuration</h4>
@@ -773,24 +1149,34 @@
                             <td>Upload client.crt, client.key, and root-CA.crt.</td>
                         </tr>
                         <tr>
+                            <td>Azure IoT Hub connection fails</td>
+                            <td>Invalid or expired SAS token</td>
+                            <td>Generate a new SAS token and update the configuration.</td>
+                        </tr>
+                        <tr>
+                            <td>Azure Event Grid connection fails</td>
+                            <td>Missing client certificates</td>
+                            <td>Upload client.crt, client.key, and root-CA.crt.</td>
+                        </tr>
+                        <tr>
                             <td>Messages not received</td>
                             <td>Wrong topic or QoS</td>
                             <td>Verify topic name and QoS level in configuration.</td>
                         </tr>
                         <tr>
-                            <td>Relays not responding</td>
-                            <td>Relay not configured for MQTT mapping</td>
-                            <td>Check Relay Configuration: set control to Mapping to Input and protocol to MQTT.</td>
+                            <td>Outputs not responding</td>
+                            <td>Output not configured for MQTT mapping</td>
+                            <td>Check Analog Output Configuration: set control to Mapping to the Analog Input and protocol to MQTT.</td>
                         </tr>
                         <tr>
-                            <td>Relays not responding</td>
-                            <td>Publisher not sending GPIO Control format</td>
-                            <td>Ensure publisher sends messages with <code>from</code>, <code>status</code>, and <code>mask</code>.</td>
+                            <td>Outputs not responding</td>
+                            <td>Publisher not sending analog format</td>
+                            <td>Ensure publisher sends messages with <code>source</code> and <code>AI1</code>–<code>AI4</code>.</td>
                         </tr>
                         <tr>
-                            <td>Relays not responding</td>
+                            <td>Outputs not responding</td>
                             <td>Mapping device mismatch</td>
-                            <td>Check that <code>from</code> field matches the mapping_device, or use <code>0.0.0.0</code> for any.</td>
+                            <td>Check that <code>source</code> field matches the mapping_device, or use <code>0.0.0.0</code> for any.</td>
                         </tr>
                         <tr>
                             <td>Connection Alarm triggering</td>
@@ -815,10 +1201,10 @@
                             <li>Verify the required certificates are present.</li>
                         </ul>
                     </li>
-                    <li><strong>Check relay configuration:</strong>
+                    <li><strong>Check analog output configuration:</strong>
                         <ul>
-                            <li>Navigate to <strong>Configuration → Relay Configuration</strong>.</li>
-                            <li>Verify relays are set to <strong>Mapping to Input</strong> with <strong>MQTT</strong> protocol.</li>
+                            <li>Navigate to <strong>Configuration → Analog Output Configuration</strong>.</li>
+                            <li>Verify outputs are set to <strong>Mapping to the Analog Input</strong> with <strong>MQTT</strong> protocol.</li>
                         </ul>
                     </li>
                     <li><strong>Check publisher status:</strong>
@@ -830,9 +1216,9 @@
                     </li>
                     <li><strong>Test with a publisher:</strong>
                         <ul>
-                            <li>Use an RLH Smart Input device or a tool like <code>mosquitto_pub</code> to send a test message.</li>
-                            <li>Monitor the relay status on the Overview Dashboard.</li>
-                            <li>Verify the relay responds to the message.</li>
+                            <li>Use an RLH Smart Analog Input device or a tool like <code>mosquitto_pub</code> to send a test message.</li>
+                            <li>Monitor the analog output status on the Overview Dashboard.</li>
+                            <li>Verify the output responds to the message.</li>
                         </ul>
                     </li>
                 </ol>
@@ -852,11 +1238,11 @@
                 </div>
                 
                 <p>
-                    Then, publish a test message in the GPIO Control format:
+                    Then, publish a test message in the Analog Input format:
                 </p>
                 <div class="code-block">
-                    <span class="comment"># Send a message to turn Relay 1 ON and Relay 2 OFF</span><br>
-                    mosquitto_pub -h 192.168.1.100 -p 1883 -t "input/status" -m '{ "from": "192.168.1.200", "status": "01000111", "mask": "11111111" }'
+                    <span class="comment"># Send a message with analog input values for AI1–AI4</span><br>
+                    mosquitto_pub -h 192.168.1.100 -p 1883 -t "input/status" -m '{ "source": "192.168.1.204", "AI1": "01.234", "AI2": "12.345", "AI3": "03.456", "AI4": "13.567" }'
                 </div>
                 
                 <p>
@@ -866,14 +1252,14 @@
                     <li><strong>-h 192.168.1.100</strong> — The IP address of your MQTT broker</li>
                     <li><strong>-p 1883</strong> — The port (default 1883 for TCP, 8883 for TLS)</li>
                     <li><strong>-t "input/status"</strong> — The topic the subscriber is listening to</li>
-                    <li><strong>-m '{ "from": "192.168.1.200", "status": "01000111", "mask": "11111111" }'</strong> — The JSON message payload</li>
+                    <li><strong>-m '{ "source": "192.168.1.204", "AI1": "01.234", ... }'</strong> — The JSON message payload</li>
                 </ul>
                 
                 <p>
-                    In this example, the <code>status</code> field has 8 bits: "01000111" means
-                    Input 1 is OFF and Input 2 is ON. If you have mapped Relay 1 to Input 1
-                    and Relay 2 to Input 2 with <code>mapping_device = "192.168.1.200"</code>,
-                    Relay 1 will turn OFF and Relay 2 will turn ON.
+                    In this example, the <code>AI1</code>–<code>AI4</code> fields contain analog values.
+                    If you have mapped Analog Output 1 to Input AI1 and Analog Output 2 to Input AI2
+                    with <code>mapping_device = "192.168.1.204"</code>, Analog Output 1 will be set to
+                    01.234 and Analog Output 2 will be set to 12.345.
                 </p>
                 
                 <p>
@@ -881,7 +1267,7 @@
                 </p>
                 <ul>
                     <li>The subscriber should receive the message and log it to the event log.</li>
-                    <li>The corresponding relays should change state based on the status bits.</li>
+                    <li>The corresponding analog outputs should update based on the AI values.</li>
                     <li>The publisher will appear on the <strong>Protocol Status</strong> page under MQTT Publishers.</li>
                 </ul>
                 
@@ -889,14 +1275,14 @@
                     If you are using TLS, add the <strong>--cafile</strong> option:
                 </p>
                 <div class="code-block">
-                    mosquitto_pub -h 192.168.1.100 -p 8883 -t "input/status" --cafile /etc/ssl/mqtt/certs/ca.crt -m '{ "from": "192.168.1.200", "status": "01000111", "mask": "11111111" }'
+                    mosquitto_pub -h 192.168.1.100 -p 8883 -t "input/status" --cafile /etc/ssl/mqtt/certs/ca.crt -m '{ "source": "192.168.1.204", "AI1": "01.234", "AI2": "12.345", "AI3": "03.456", "AI4": "13.567" }'
                 </div>
                 
                 <p>
                     If your broker requires authentication:
                 </p>
                 <div class="code-block">
-                    mosquitto_pub -h 192.168.1.100 -p 1883 -u mqtt_user -P your_password -t "input/status" -m '{ "from": "192.168.1.200", "status": "01000111", "mask": "11111111" }'
+                    mosquitto_pub -h 192.168.1.100 -p 1883 -u mqtt_user -P your_password -t "input/status" -m '{ "source": "192.168.1.204", "AI1": "01.234", "AI2": "12.345", "AI3": "03.456", "AI4": "13.567" }'
                 </div>
             </div>
 			<br>
@@ -910,7 +1296,7 @@
                 <div style="background: #f8f9fa; border-radius: 8px; padding: 20px; margin-top: 8px;">
                     <h4 style="font-size: 1rem; color: #1a2a3a; margin-bottom: 8px;">Navigation</h4>
                     <ul>
-                        <li><strong>Path:</strong> <code>Configuration</code> → <code>Mapping Protocols</code> → <code>MQTT Sub</code></li>
+                        <li><strong>Path:</strong> <code>Configuration</code> → <code>Mapping Input(s)</code> → <code>MQTT Sub</code></li>
                     </ul>
 
                     <h4 style="font-size: 1rem; color: #1a2a3a; margin-bottom: 8px;">General MQTT Settings</h4>
@@ -935,22 +1321,44 @@
                         </tbody>
                     </table>
 
-                    <h4 style="font-size: 1rem; color: #1a2a3a; margin-bottom: 8px;">Relay Mapping Requirements</h4>
+                    <h4 style="font-size: 1rem; color: #1a2a3a; margin-bottom: 8px;">Azure IoT Hub Settings</h4>
                     <table class="config-table" style="margin: 0 0 16px 0;">
                         <tbody>
-                            <tr><td style="width: 30%;"><strong>Control Method</strong></td><td>Mapping to Input (7)</td></tr>
-                            <tr><td><strong>Mapping Protocol</strong></td><td>MQTT (2)</td></tr>
+                            <tr><td style="width: 30%;"><strong>Hostname</strong></td><td>your-hub.azure-devices.net</td></tr>
+                            <tr><td><strong>Device ID</strong></td><td>Registered device ID</td></tr>
+                            <tr><td><strong>SAS Token</strong></td><td>Shared Access Signature</td></tr>
+                            <tr><td><strong>Certificate Needed</strong></td><td><strong>CA certificate</strong> (ca.crt)</td></tr>
+                        </tbody>
+                    </table>
+
+                    <h4 style="font-size: 1rem; color: #1a2a3a; margin-bottom: 8px;">Azure Event Grid Settings</h4>
+                    <table class="config-table" style="margin: 0 0 16px 0;">
+                        <tbody>
+                            <tr><td style="width: 30%;"><strong>Namespace</strong></td><td>your-namespace.region-1.ts.eventgrid.azure.net</td></tr>
+                            <tr><td><strong>Client ID</strong></td><td>Registered client ID</td></tr>
+                            <tr><td><strong>Certificates</strong></td><td>client.crt, client.key, root-CA.crt in /etc/ssl/mqtt/certs/azure/</td></tr>
+                            <tr><td><strong>Certificate Needed</strong></td><td><strong>Client certificate + private key</strong></td></tr>
+                        </tbody>
+                    </table>
+
+                    <h4 style="font-size: 1rem; color: #1a2a3a; margin-bottom: 8px;">Analog Output Mapping Requirements</h4>
+                    <table class="config-table" style="margin: 0 0 16px 0;">
+                        <tbody>
+                            <tr><td style="width: 30%;"><strong>Control Method</strong></td><td>Mapping to the Analog Input</td></tr>
+                            <tr><td><strong>Mapping Protocol</strong></td><td>MQTT</td></tr>
                             <tr><td><strong>Mapping Device</strong></td><td>Publisher IP or 0.0.0.0 (any)</td></tr>
-                            <tr><td><strong>Selected Input</strong></td><td>Input channel on publisher (1-32)</td></tr>
+                            <tr><td><strong>Selected Input</strong></td><td>Input channel on publisher (AI1–AI4)</td></tr>
                         </tbody>
                     </table>
 
                     <h4 style="font-size: 1rem; color: #1a2a3a; margin-bottom: 8px;">Message Format</h4>
                     <div class="code-block" style="margin: 0;">
                         {<br>
-                        &nbsp;&nbsp;<span class="key">"from"</span>: <span class="string">"192.168.1.212"</span>,<br>
-                        &nbsp;&nbsp;<span class="key">"status"</span>: <span class="string">"10101010"</span>,<br>
-                        &nbsp;&nbsp;<span class="key">"mask"</span>: <span class="string">"11111111"</span><br>
+                        &nbsp;&nbsp;<span class="key">"source"</span>: <span class="string">"192.168.1.204"</span>,<br>
+                        &nbsp;&nbsp;<span class="key">"AI1"</span>: <span class="string">"01.234"</span>,<br>
+                        &nbsp;&nbsp;<span class="key">"AI2"</span>: <span class="string">"12.345"</span>,<br>
+                        &nbsp;&nbsp;<span class="key">"AI3"</span>: <span class="string">"03.456"</span>,<br>
+                        &nbsp;&nbsp;<span class="key">"AI4"</span>: <span class="string">"13.567"</span><br>
                         }
                     </div>
                 </div>
@@ -961,7 +1369,7 @@
             ============================================================ -->
             <div class="quick-nav">
                 <h4>Related Topics</h4>
-                <a href="manual.php?page=configuration.html">Relay Configuration</a>
+                <a href="manual.php?page=configuration.html">Analog Output Configuration</a>
                 &nbsp;&nbsp;|&nbsp;&nbsp;
                 <a href="manual.php?page=mqtt-broker.html">MQTT Broker</a>
                 &nbsp;&nbsp;|&nbsp;&nbsp;

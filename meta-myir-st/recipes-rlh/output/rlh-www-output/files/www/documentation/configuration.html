@@ -3,202 +3,139 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Relay Configuration — Smart Output Series</title>
+    <title>Output Configuration — Smart Output Series</title>
 
     <!-- Main Styles -->
     <link rel="stylesheet" href="assets/css/style.css">
 
     <!-- Professional spacing and clean design -->
     <style>
-        .doc-content-wrapper {
-            max-width: 1100px;
-            margin: 0 auto;
-            padding: 2rem 2.5rem;
-        }
-        .doc-content-wrapper p {
-            margin-bottom: 1.5rem;
-            line-height: 1.8;
-            color: #2c3a4a;
-        }
-        .doc-content-wrapper .section-block {
-            margin-bottom: 4.5rem;
-        }
-        .doc-content-wrapper h3 {
-            font-size: 1.2rem;
-            font-weight: 600;
-            color: #1e2a36;
-            margin: 0 0 0.8rem 0;
-        }
-        .doc-content-wrapper h4 {
-            font-size: 1.05rem;
-            font-weight: 600;
-            color: #1e2a36;
-            margin: 1.8rem 0 0.6rem 0;
-        }
+        .doc-content-wrapper { max-width: 1100px; margin: 0 auto; padding: 2rem 2.5rem; }
+        .doc-content-wrapper p { margin-bottom: 1.5rem; line-height: 1.8; color: #2c3a4a; }
+        .doc-content-wrapper .section-block { margin-bottom: 4.5rem; }
+        .doc-content-wrapper h3 { font-size: 1.2rem; font-weight: 600; color: #1e2a36; margin: 0 0 0.8rem 0; }
+        .doc-content-wrapper h4 { font-size: 1.05rem; font-weight: 600; color: #1e2a36; margin: 1.8rem 0 0.6rem 0; }
         .doc-content-wrapper ul,
-        .doc-content-wrapper ol {
-            margin-bottom: 1.5rem;
-            padding-left: 1.8rem;
-            color: #2c3a4a;
-        }
+        .doc-content-wrapper ol { margin-bottom: 1.5rem; padding-left: 1.8rem; color: #2c3a4a; }
         .doc-content-wrapper ul li,
-        .doc-content-wrapper ol li {
-            margin-bottom: 0.3rem;
-            line-height: 1.7;
-        }
-        .doc-content-wrapper .chapter > p:first-of-type {
-            font-size: 1.05rem;
-            margin-bottom: 2rem;
-        }
-        .doc-content-wrapper .info-box-custom {
-            background: #f0f7ff;
-            border-left: 4px solid #2a5a7a;
-            padding: 1rem 1.5rem;
-            margin: 1.5rem 0;
-            border-radius: 4px;
-        }
-        .doc-content-wrapper .info-box-custom h4 {
-            margin-top: 0;
-            margin-bottom: 0.4rem;
-            color: #1a3a5a;
-        }
-        .doc-content-wrapper .info-box-custom ul {
-            margin-bottom: 0;
-        }
-        .doc-content-wrapper .warn-box {
-            background: #fff8e6;
-            border-left: 4px solid #e6a700;
-            padding: 1rem 1.5rem;
-            margin: 1.5rem 0;
-            border-radius: 4px;
-        }
-        .doc-content-wrapper .warn-box h4 {
-            margin-top: 0;
-            margin-bottom: 0.4rem;
-            color: #8a6d00;
-        }
-        .doc-content-wrapper .warn-box ul {
-            margin-bottom: 0;
-        }
-        .doc-content-wrapper .success-box {
-            background: #e6f5e6;
-            border-left: 4px solid #2a7a3a;
-            padding: 1rem 1.5rem;
-            margin: 1.5rem 0;
-            border-radius: 4px;
-        }
-        .doc-content-wrapper .success-box h4 {
-            margin-top: 0;
-            margin-bottom: 0.4rem;
-            color: #1a5a2a;
-        }
-        .doc-content-wrapper .success-box ul {
-            margin-bottom: 0;
-        }
-        .doc-content-wrapper .config-table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 0.92rem;
-            margin: 0.5rem 0 1.5rem 0;
-        }
-        .doc-content-wrapper .config-table thead th {
-            background: #2c3e50;
-            color: white;
-            font-weight: 600;
-            padding: 10px 14px;
-            text-align: left;
-            font-size: 0.8rem;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-        .doc-content-wrapper .config-table tbody td {
-            padding: 8px 14px;
-            border-bottom: 1px solid #e9ecef;
-            color: #495057;
-        }
-        .doc-content-wrapper .config-table tbody tr:nth-child(even) {
-            background-color: #f8f9fa;
-        }
-        .doc-content-wrapper .config-table tbody tr:hover {
-            background-color: #e3f2fd;
-        }
-        .doc-content-wrapper .code-inline {
-            background: #eef2f5;
-            padding: 1px 6px;
-            border-radius: 3px;
-            font-family: 'Consolas', 'Monaco', monospace;
-            font-size: 0.8rem;
-            color: #2c3e50;
-        }
-        .doc-content-wrapper .card {
-            background: white;
-            border-radius: 12px;
-            border: 1px solid #e9ecef;
-            overflow: hidden;
-            margin-bottom: 1.8rem;
-        }
-        .doc-content-wrapper .card-header {
-            padding: 1rem 1.5rem;
-            background: #f8fafc;
-            border-bottom: 1px solid #e9ecef;
-            font-weight: 600;
-            color: #1e2a36;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        .doc-content-wrapper .card-body {
-            padding: 0;
-        }
-        .doc-content-wrapper .quick-nav {
-            background: #f8fafc;
-            border: 1px solid #dce0e6;
-            border-radius: 8px;
-            padding: 1.2rem 2rem;
-            margin-top: 2rem;
-        }
-        .doc-content-wrapper .quick-nav h4 {
-            margin-top: 0;
-            margin-bottom: 0.4rem;
-        }
-        .doc-content-wrapper .quick-nav a {
-            color: #2a5a7a;
-            text-decoration: none;
-            font-weight: 500;
-        }
-        .doc-content-wrapper .quick-nav a:hover {
-            text-decoration: underline;
-        }
-        .status-indicator {
+        .doc-content-wrapper ol li { margin-bottom: 0.3rem; line-height: 1.7; }
+        .doc-content-wrapper .chapter > p:first-of-type { font-size: 1.05rem; margin-bottom: 2rem; }
+        .doc-content-wrapper .info-box-custom { background: #f0f7ff; border-left: 4px solid #2a5a7a; padding: 1rem 1.5rem; margin: 1.5rem 0; border-radius: 4px; }
+        .doc-content-wrapper .info-box-custom h4 { margin-top: 0; margin-bottom: 0.4rem; color: #1a3a5a; }
+        .doc-content-wrapper .info-box-custom ul { margin-bottom: 0; }
+        .doc-content-wrapper .warn-box { background: #fff8e6; border-left: 4px solid #e6a700; padding: 1rem 1.5rem; margin: 1.5rem 0; border-radius: 4px; }
+        .doc-content-wrapper .warn-box h4 { margin-top: 0; margin-bottom: 0.4rem; color: #8a6d00; }
+        .doc-content-wrapper .warn-box ul { margin-bottom: 0; }
+        .doc-content-wrapper .success-box { background: #e6f5e6; border-left: 4px solid #2a7a3a; padding: 1rem 1.5rem; margin: 1.5rem 0; border-radius: 4px; }
+        .doc-content-wrapper .success-box h4 { margin-top: 0; margin-bottom: 0.4rem; color: #1a5a2a; }
+        .doc-content-wrapper .success-box ul { margin-bottom: 0; }
+        .doc-content-wrapper .config-table { width: 100%; border-collapse: collapse; font-size: 0.92rem; margin: 0.5rem 0 1.5rem 0; }
+        .doc-content-wrapper .config-table thead th { background: #2c3e50; color: white; font-weight: 600; padding: 10px 14px; text-align: left; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px; }
+        .doc-content-wrapper .config-table tbody td { padding: 8px 14px; border-bottom: 1px solid #e9ecef; color: #495057; }
+        .doc-content-wrapper .config-table tbody tr:nth-child(even) { background-color: #f8f9fa; }
+        .doc-content-wrapper .config-table tbody tr:hover { background-color: #e3f2fd; }
+        .doc-content-wrapper .code-inline { background: #eef2f5; padding: 1px 6px; border-radius: 3px; font-family: 'Consolas', 'Monaco', monospace; font-size: 0.8rem; color: #2c3e50; }
+        .doc-content-wrapper .card { background: white; border-radius: 12px; border: 1px solid #e9ecef; overflow: hidden; margin-bottom: 1.8rem; }
+        .doc-content-wrapper .card-header { padding: 1rem 1.5rem; background: #f8fafc; border-bottom: 1px solid #e9ecef; font-weight: 600; color: #1e2a36; display: flex; justify-content: space-between; align-items: center; }
+        .doc-content-wrapper .card-body { padding: 0; }
+        .doc-content-wrapper .quick-nav { background: #f8fafc; border: 1px solid #dce0e6; border-radius: 8px; padding: 1.2rem 2rem; margin-top: 2rem; }
+        .doc-content-wrapper .quick-nav h4 { margin-top: 0; margin-bottom: 0.4rem; }
+        .doc-content-wrapper .quick-nav a { color: #2a5a7a; text-decoration: none; font-weight: 500; }
+        .doc-content-wrapper .quick-nav a:hover { text-decoration: underline; }
+        .status-indicator { display: inline-block; padding: 2px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 600; }
+        .status-indicator.connected { background: #d4edda; color: #155724; }
+        .status-indicator.inactive { background: #e9ecef; color: #6c757d; }
+        .step-list { padding-left: 1.8rem; margin-bottom: 1.5rem; }
+        .step-list li { margin-bottom: 0.3rem; line-height: 1.7; }
+
+        /* ============================================================
+           Pure-CSS Diagram Zoom (NO JavaScript)
+           ============================================================ */
+        .diagram-zoom {
+            position: relative;
             display: inline-block;
-            padding: 2px 12px;
-            border-radius: 20px;
-            font-size: 0.8rem;
+            max-width: 100%;
+            vertical-align: top;
+        }
+        .diagram-zoom .zoom-input {
+            display: none;
+        }
+        .diagram-zoom .zoom-label {
+            display: block;
+            cursor: zoom-in;
+            position: relative;
+            transition: transform 0.2s ease;
+            margin: 0;
+        }
+        .diagram-zoom .zoom-label:hover {
+            transform: scale(1.01);
+        }
+        .diagram-zoom .zoom-label img {
+            display: block;
+            max-width: 640px;      /* ← cap the default size */
+            width: 100%;           /* ← stay responsive on smaller screens */
+            height: 540px; 
+            border-radius: 6px;
+            margin: 0 auto;        /* ← center it horizontally */
+        }
+        .diagram-zoom .zoom-hint {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(44, 58, 74, 0.85);
+            color: #fff;
+            font-size: 12px;
             font-weight: 600;
+            padding: 5px 12px;
+            border-radius: 20px;
+            pointer-events: none;
+            opacity: 0.9;
+            transition: opacity 0.2s ease, background 0.2s ease;
+            z-index: 2;
         }
-        .status-indicator.connected {
-            background: #d4edda;
-            color: #155724;
+        .diagram-zoom .zoom-label:hover .zoom-hint {
+            opacity: 1;
+            background: rgba(102, 126, 234, 0.95);
         }
-        .status-indicator.inactive {
-            background: #e9ecef;
-            color: #6c757d;
+
+        /* Expanded (zoomed) state */
+        .diagram-zoom .zoom-input:checked ~ .zoom-label {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 99999;
+            background: rgba(10, 14, 20, 0.94);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 30px;
+            cursor: zoom-out;
+            transform: none;
+            border-radius: 0;
+            margin: 0;
         }
-        .step-list {
-            padding-left: 1.8rem;
-            margin-bottom: 1.5rem;
+        .diagram-zoom .zoom-input:checked ~ .zoom-label img {
+            max-width: 96vw;
+            max-height: 96vh;
+            width: auto;
+            height: auto;
+            border-radius: 4px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
         }
-        .step-list li {
-            margin-bottom: 0.3rem;
-            line-height: 1.7;
+        .diagram-zoom .zoom-input:checked ~ .zoom-label .zoom-hint {
+            top: 20px;
+            right: 20px;
+            background: rgba(220, 53, 69, 0.95);
+            font-size: 13px;
+            padding: 6px 14px;
+            opacity: 1;
         }
     </style>
 </head>
 <body>
 
-    <!-- ============================================================
-    MAIN CONTENT (No header/sidebar/footer - loaded via PHP)
-    ============================================================ -->
     <div class="doc-content-wrapper">
 
         <!-- ============================================================
@@ -207,24 +144,22 @@
         <section class="chapter" id="chapter-configuration">
             <div class="chapter-header">
                 <span class="chapter-number-badge">Chapter 7</span>
-                <h2>Relay Configuration</h2>
+                <h2>Relay Output Configuration</h2>
             </div>
 
             <p>
-                The <strong>Relay Configuration</strong> page allows you to customize each of the 8 relay output
+                The <strong>Relay Output Configuration</strong> page allows you to customize each of the 8 relay output
                 channels. You can set a friendly name, add a description, configure control methods, enable alerts,
-                and map relay behavior to various protocols and input sources.
+                and map relay behavior to various protocols, input sources, or time-based schedules.
             </p>
 
-            <!-- ============================================================
-            OVERVIEW
-            ============================================================ -->
+            <!-- OVERVIEW -->
             <div class="section-block">
                 <h2>Overview</h2>
                 <p>
                     Each relay output channel can be individually configured through the web interface. The configuration
                     page provides fields for naming the relay, adding a descriptive note, and configuring the control
-                    method, including manual control, protocol-based control, and advanced logic engines.
+                    method, including manual control, protocol-based control, advanced logic engines, and time-based scheduling.
                 </p>
                 <p>
                     <strong>Deterministic Control:</strong> Each relay output must have exactly <strong>one deterministic control method</strong> selected at all times.
@@ -234,9 +169,7 @@
                 </p>
             </div>
 
-            <!-- ============================================================
-            DETERMINISTIC CONTROL PRINCIPLE
-            ============================================================ -->
+            <!-- DETERMINISTIC CONTROL PRINCIPLE -->
             <div class="section-block">
                 <h2>Deterministic Control Principle</h2>
                 <p>
@@ -251,12 +184,14 @@
                 <p>
                     <strong>Example:</strong> If Relay 1 is set to <strong>Mapping to Input</strong>, the relay follows
                     the input device state. If you switch to <strong>Manual ON</strong>, the relay immediately turns ON
-                    and no longer follows the input device. The control is always deterministic and unambiguous.
+                    and no longer follows the input device. If you switch to <strong>Schedule Control</strong>, the relay
+                    immediately follows the configured time-based schedule. The control is always deterministic and unambiguous.
                 </p>
             </div>
-			
-			<!-- ============================================================
+
+            <!-- ============================================================
             DETERMINISTIC RELAY CONTROL FLOW DIAGRAM
+            (click-to-zoom, same method as OPC UA page)
             ============================================================ -->
             <div class="section-block">
                 <h2>Deterministic Relay Control Flow</h2>
@@ -266,20 +201,26 @@
                     That method exclusively determines the relay state. Optional alerts are triggered only
                     when the state changes.
                 </p>
-            
+
                 <div style="text-align: center; margin: 2rem 0; background: white; padding: 20px; border-radius: 8px; border: 1px solid #e9ecef;">
-                    <img src="/documentation/assets/images/relay-control-flow.png" 
-                              alt="Deterministic Relay Control Flow" 
-                              style="width: 100%; max-width: 1100px; height: auto; display: block; margin: 0 auto;">
+
+                    <!-- Diagram: relay-control-flow.png -->
+                    <div class="diagram-zoom">
+                        <input type="checkbox" id="zoom-relay-flow" class="zoom-input">
+                        <label for="zoom-relay-flow" class="zoom-label">
+                            <span class="zoom-hint">🔍 Click to zoom</span>
+                            <img src="/documentation/assets/images/relay-control-flow.png"
+                                 alt="Deterministic Relay Control Flow">
+                        </label>
+                    </div>
+
                     <p style="font-size: 0.85rem; color: #6c757d; margin-top: 12px;">
                         <strong>Figure:</strong> Deterministic Relay Control Flow — One method, one relay state.
                     </p>
                 </div>
             </div>
 
-            <!-- ============================================================
-            CONFIGURATION FIELDS
-            ============================================================ -->
+            <!-- CONFIGURATION FIELDS -->
             <div class="card">
                 <div class="card-header">Configuration Fields</div>
                 <div class="card-body">
@@ -305,7 +246,7 @@
                             <tr>
                                 <td><strong>Relay Control</strong></td>
                                 <td><strong>Deterministic:</strong> Select the single method used to control the relay.</td>
-                                <td>Manual ON/OFF · REST API · Modbus TCP · SNMP Set · DNPv3 TCP · Trap Receiver · Mapping to Input · Conditional Logic Engine</td>
+                                <td>Manual ON/OFF · REST API · Modbus TCP · SNMP Set · DNPv3 TCP · Trap Receiver · Mapping to Input · Conditional Logic Engine · Schedule Control</td>
                             </tr>
                             <tr>
                                 <td><strong>Send Email Alerts</strong></td>
@@ -322,12 +263,9 @@
                 </div>
             </div>
 
-            <!-- ============================================================
-            RELAY CONTROL METHODS
-            ============================================================ -->
+            <!-- RELAY CONTROL METHODS -->
             <div class="section-block">
                 <h2>Relay Control Methods</h2>
-
                 <p>
                     Each relay can be controlled using <strong>exactly one</strong> of the following deterministic control methods:
                 </p>
@@ -369,7 +307,7 @@
                         <tr>
                             <td><strong>Trap Receiver</strong></td>
                             <td><strong>Event-Driven Control:</strong> Control the relay based on incoming SNMP traps with configurable ON/OFF conditions.</td>
-                            <td><a href="manual.php?page=snmp.html">Trap Receiver Configuration</a></td>
+                            <td><a href="#trap-receiver">Trap Receiver Configuration</a></td>
                         </tr>
                         <tr>
                             <td><strong>Mapping to Input</strong></td>
@@ -379,7 +317,12 @@
                         <tr>
                             <td><strong>Conditional Logic Engine</strong></td>
                             <td><strong>Intelligent Control:</strong> Relay state determined by configurable logic rules using received MQTT/DDS/OPC-UA data variables.</td>
-                            <td><a href="manual.php?page=cle.html">Logic Engine Configuration</a></td>
+                            <td><a href="#cle-control">Logic Engine Configuration</a></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Schedule Control</strong></td>
+                            <td><strong>Time-Based Control:</strong> Relay state determined by a configurable time-based schedule with up to 30 entries per relay.</td>
+                            <td><a href="#schedule-control">Schedule Control</a></td>
                         </tr>
                     </tbody>
                 </table>
@@ -391,12 +334,9 @@
                 </p>
             </div>
 
-            <!-- ============================================================
-            MAPPING TO INPUT
-            ============================================================ -->
+            <!-- MAPPING TO INPUT -->
             <div class="section-block">
                 <h2>Mapping to Input</h2>
-
                 <p>
                     When <strong>Mapping to Input</strong> control method is selected, the relay deterministically follows
                     the state of a paired input device. The following protocols are supported:
@@ -435,11 +375,16 @@
                 </table>
 
                 <p>
-                    <strong>Mapping Configuration Settings:</strong> When configuring mapping to input, you will need
-                    to specify the input device IP address (leave blank or set to 0.0.0.0 to match any device),
-                    select which input port on the remote device to map to this relay (1:1 mapping), and optionally
-                    enable retain relay state on disconnect, which keeps the relay in its last known state if the
-                    connection to the input device is lost.
+                    <strong>Mapping Configuration Settings:</strong> For <strong>TCP/TLS</strong>,
+                    <strong>MQTT</strong>, and <strong>DDS</strong>, you specify the target device via the
+                    <strong>Input Device IP Address</strong> field (labeled <strong>Input Participant Name</strong>
+                    when DDS is selected), leave it blank or set it to <code>0.0.0.0</code> to match any device,
+                    and select which input channel on the remote device maps to this relay using the
+                    <strong>Map to Input Device Channel</strong> dropdown (Input 1 through Input 12, 1:1 mapping).
+                    For <strong>OPC UA</strong>, the IP field and channel dropdown are hidden (addressing is done
+                    via OPC UA nodes on the OPC UA Client page). In all cases you may optionally enable
+                    <strong>Retain Relay State on Disconnect</strong>, which keeps the relay in its last known
+                    state if the connection to the input device is lost.
                 </p>
 
                 <p>
@@ -448,12 +393,9 @@
                 </p>
             </div>
 
-            <!-- ============================================================
-            CONDITIONAL LOGIC ENGINE
-            ============================================================ -->
-            <div class="section-block">
+            <!-- CONDITIONAL LOGIC ENGINE -->
+            <div class="section-block" id="cle-control">
                 <h2>Conditional Logic Engine</h2>
-
                 <p>
                     The <strong>Conditional Logic Engine (CLE)</strong> provides deterministic control by allowing you
                     to define complex rules that determine the relay state based on incoming data from multiple protocols.
@@ -480,16 +422,146 @@
                 <p>
                     <strong>Note:</strong> CLE provides deterministic control — rules are evaluated in priority order,
                     and the first matching rule determines the relay state. For detailed configuration, visit the
-                    <a href="manual.php?page=conditional-logic-engine.html"><strong>Conditional Logic Engine Configuration</strong></a> page.
+                    <a href="manual.php?page=cle.html"><strong>Conditional Logic Engine Configuration</strong></a> page.
                 </p>
             </div>
 
-            <!-- ============================================================
-            TRAP RECEIVER CONFIGURATION
-            ============================================================ -->
-            <div class="section-block">
-                <h2>Trap Receiver Configuration</h2>
+            <!-- SCHEDULE CONTROL -->
+            <div class="section-block" id="schedule-control">
+                <h2>Schedule Control</h2>
+                <p>
+                    The <strong>Schedule Control</strong> method provides deterministic, time-based control of the relay.
+                    When selected, the relay state is determined exclusively by a set of user-defined schedule entries.
+                    This is ideal for lighting, irrigation, HVAC, access control, or any application that needs to
+                    follow a recurring time pattern.
+                </p>
 
+                <h4>Key Features</h4>
+                <ul>
+                    <li><strong>Up to 30 Schedule Entries per Relay:</strong> Each relay can have its own independent schedule list.</li>
+                    <li><strong>Flexible Recurrence:</strong> Daily, Weekdays, Weekends, or Repeat Hourly.</li>
+                    <li><strong>Per-Entry State:</strong> Each schedule entry defines whether the relay turns ON (1) or OFF (0) at that time.</li>
+                    <li><strong>Fallback State:</strong> Configurable relay state (ON or OFF) used when no schedule entry matches the current time.</li>
+                    <li><strong>Deterministic:</strong> The schedule is the sole determinant of relay state — no conflicting sources.</li>
+                </ul>
+
+                <h4>Schedule Recurrence Modes</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 22%;">Mode</th>
+                            <th style="width: 48%;">Description</th>
+                            <th style="width: 30%;">Example</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Daily</strong></td>
+                            <td>Schedule fires every day at the specified time (HH:MM).</td>
+                            <td><code>08:30 → ON (1)</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Weekdays</strong></td>
+                            <td>Schedule fires Monday–Friday at the specified time.</td>
+                            <td><code>07:00 → ON (1)</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Weekends</strong></td>
+                            <td>Schedule fires Saturday–Sunday at the specified time.</td>
+                            <td><code>09:00 → OFF (0)</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Repeat Hourly</strong></td>
+                            <td>Schedule repeats every hour at the specified minute (e.g., :15 fires at 08:15, 09:15, 10:15, …).</td>
+                            <td><code>Minute :15 → ON (1)</code></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h4>Schedule Configuration Fields</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 22%;">Field</th>
+                            <th style="width: 48%;">Description</th>
+                            <th style="width: 30%;">Example</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Fallback State</strong></td>
+                            <td>Relay state to use when no schedule entry matches the current time. Only <code>OFF (0)</code> or <code>ON (1)</code>.</td>
+                            <td><code>OFF (0)</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Time</strong></td>
+                            <td>Time of day in HH:MM (24-hour) for Daily, Weekdays, and Weekends modes.</td>
+                            <td><code>08:30</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Minute</strong></td>
+                            <td>Minute of the hour (00–59) for Repeat Hourly mode.</td>
+                            <td><code>15</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>State</strong></td>
+                            <td>Relay state to apply at that time. Only <code>OFF (0)</code> or <code>ON (1)</code>.</td>
+                            <td><code>ON (1)</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Recurrence</strong></td>
+                            <td>How often the entry fires: Daily, Weekdays, Weekends, or Repeat Hourly.</td>
+                            <td><code>Weekdays</code></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="info-box-custom">
+                    <h4>💡 How It Works</h4>
+                    <ul>
+                        <li>The device evaluates the schedule list continuously. When the current time matches an entry (and its recurrence rule), the relay is set to the entry's configured state.</li>
+                        <li>If no entry matches the current time, the relay uses the <strong>Fallback State</strong>.</li>
+                        <li>Schedule entries are independent — you can mix Daily, Weekdays, Weekends, and Repeat Hourly entries in the same list.</li>
+                        <li>The order of entries does not affect evaluation; the most recent matching time determines the current state.</li>
+                    </ul>
+                </div>
+
+                <div class="warn-box">
+                    <h4>⚠️ Limits &amp; Rules</h4>
+                    <ul>
+                        <li>Maximum of <strong>30 schedule entries</strong> per relay.</li>
+                        <li>State values must be exactly <code>0</code> (OFF) or <code>1</code> (ON). Any other value is rejected on save.</li>
+                        <li>Fallback state must be exactly <code>0</code> (OFF) or <code>1</code> (ON).</li>
+                        <li>Only one control method can be active at a time — selecting Schedule Control disables all other control sources for this relay.</li>
+                    </ul>
+                </div>
+
+                <h4>Example Schedule</h4>
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th>Time / Minute</th>
+                            <th>State</th>
+                            <th>Recurrence</th>
+                            <th>Result</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><code>07:00</code></td><td>ON (1)</td><td>Weekdays</td><td>Relay ON at 07:00 Mon–Fri</td></tr>
+                        <tr><td><code>18:00</code></td><td>OFF (0)</td><td>Weekdays</td><td>Relay OFF at 18:00 Mon–Fri</td></tr>
+                        <tr><td><code>09:00</code></td><td>ON (1)</td><td>Weekends</td><td>Relay ON at 09:00 Sat–Sun</td></tr>
+                        <tr><td><code>22:00</code></td><td>OFF (0)</td><td>Daily</td><td>Relay OFF at 22:00 every day</td></tr>
+                        <tr><td>Minute <code>15</code></td><td>ON (1)</td><td>Repeat Hourly</td><td>Relay ON at :15 every hour</td></tr>
+                    </tbody>
+                </table>
+                <p>
+                    <strong>Fallback:</strong> <code>OFF (0)</code> — if no entry matches, the relay stays OFF.
+                </p>
+            </div>
+
+            <!-- TRAP RECEIVER CONFIGURATION -->
+            <div class="section-block" id="trap-receiver">
+                <h2>Trap Receiver Configuration</h2>
                 <p>
                     When <strong>Trap Receiver</strong> control method is selected, the relay is controlled deterministically
                     based on incoming SNMP traps. You can configure separate conditions for turning the relay ON and OFF.
@@ -530,15 +602,10 @@
                 </p>
             </div>
 
-            <!-- ============================================================
-            ALERT CONFIGURATION
-            ============================================================ -->
+            <!-- ALERT CONFIGURATION -->
             <div class="section-block">
                 <h2>Alert Configuration</h2>
-
-                <p>
-                    Two types of alerts can be configured for each relay:
-                </p>
+                <p>Two types of alerts can be configured for each relay:</p>
 
                 <h4>Email Alerts</h4>
                 <ol class="step-list">
@@ -560,9 +627,7 @@
                 </p>
             </div>
 
-            <!-- ============================================================
-            STEP-BY-STEP GUIDE
-            ============================================================ -->
+            <!-- STEP-BY-STEP GUIDE -->
             <div class="section-block">
                 <h2>Step-by-Step Configuration</h2>
 
@@ -592,6 +657,7 @@
                     <li>Select the desired <strong>Relay Control</strong> method from the available options.</li>
                     <li>This is the <strong>single method</strong> that will control the relay.</li>
                     <li>Additional configuration fields will appear based on your selection.</li>
+                    <li>If you select <strong>Schedule Control</strong>, configure the fallback state and add up to 30 schedule entries.</li>
                 </ol>
 
                 <h4>5. Configure Alerts (Optional)</h4>
@@ -612,9 +678,7 @@
                 </p>
             </div>
 
-            <!-- ============================================================
-            TROUBLESHOOTING
-            ============================================================ -->
+            <!-- TROUBLESHOOTING -->
             <div class="section-block">
                 <h2>Troubleshooting</h2>
 
@@ -647,6 +711,10 @@
                             <td>Check the CLE rules configuration. Verify the incoming data matches the defined conditions.</td>
                         </tr>
                         <tr>
+                            <td>Schedule Control not working</td>
+                            <td>Verify the schedule entries and the fallback state. Ensure the device time is correct. Check that entries do not exceed 30. Confirm state values are 0 or 1.</td>
+                        </tr>
+                        <tr>
                             <td>Trap Receiver not working</td>
                             <td>Check the trap configuration. Ensure SNMP trap receiver is enabled and the trap conditions are correct.</td>
                         </tr>
@@ -666,9 +734,7 @@
                 </table>
             </div>
 
-            <!-- ============================================================
-            QUICK REFERENCE
-            ============================================================ -->
+            <!-- QUICK REFERENCE -->
             <div class="section-block">
                 <h2>Quick Reference</h2>
 
@@ -691,7 +757,7 @@
                             </tr>
                             <tr>
                                 <td><strong>Relay Control</strong></td>
-                                <td><strong>Deterministic:</strong> ON/OFF · REST API · Modbus TCP · SNMP Set · DNPv3 TCP · Trap Receiver · Mapping to Input · Conditional Logic Engine</td>
+                                <td><strong>Deterministic:</strong> ON/OFF · REST API · Modbus TCP · SNMP Set · DNPv3 TCP · Trap Receiver · Mapping to Input · Conditional Logic Engine · Schedule Control</td>
                             </tr>
                             <tr>
                                 <td><strong>Send Email Alerts</strong></td>
@@ -709,30 +775,36 @@
                                 <td><strong>Retain State</strong></td>
                                 <td>Retains relay state on disconnect</td>
                             </tr>
+                            <tr>
+                                <td><strong>Schedule Fallback</strong></td>
+                                <td>Relay state when no schedule matches (OFF / ON)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Schedule Entries</strong></td>
+                                <td>Up to 30 per relay · Daily / Weekdays / Weekends / Repeat Hourly</td>
+                            </tr>
                         </tbody>
                     </table>
                 </div>
             </div>
 
-			<!-- ============================================================
-            NEXT STEPS
-            ============================================================ -->
+            <!-- NEXT STEPS -->
             <div class="quick-nav">
                 <h4>Related Topics</h4>
                 <a href="manual.php?page=getting-started.html">Getting Started</a>
                 &nbsp;&nbsp;|&nbsp;&nbsp;
-				<a href="manual.php?page=tunnel.html">TCP/TLS Tunnel</a>
+                <a href="manual.php?page=tunnel.html">TCP/TLS Tunnel</a>
                 &nbsp;&nbsp;|&nbsp;&nbsp;
-				<a href="manual.php?page=dds.html">DDS</a>
+                <a href="manual.php?page=dds.html">DDS</a>
                 &nbsp;&nbsp;|&nbsp;&nbsp;
-				<a href="manual.php?page=opcua.html">OPC UA</a>
+                <a href="manual.php?page=opcua.html">OPC UA</a>
                 &nbsp;&nbsp;|&nbsp;&nbsp;
-				<a href="manual.php?page=email.html">Email Configuration</a>
-				&nbsp;&nbsp;|&nbsp;&nbsp;
-				<a href="manual.php?page=snmp.html">SNMP</a>
-				&nbsp;&nbsp;|&nbsp;&nbsp;
-				<a href="manual.php?page=rest-api.html">REST API</a>
-				&nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=email.html">Email Configuration</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=snmp.html">SNMP</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=rest-api.html">REST API</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
                 <a href="manual.php?page=mqtt.html">MQTT Subscriber</a>
                 &nbsp;&nbsp;|&nbsp;&nbsp;
                 <a href="manual.php?page=mqtt-broker.html">MQTT Broker</a>

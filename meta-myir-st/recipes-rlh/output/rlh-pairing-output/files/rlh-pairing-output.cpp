@@ -3832,38 +3832,99 @@ void get_relay_cfg(void)
     MYSQL     mysql;
     MYSQL_RES *res;
     MYSQL_ROW row;
-    char s[200];  // Increased buffer size for longer query
+    char s[256];
     unsigned char i;
-    
-    mysql_init(&mysql);  //Before connect mysql, initialize the handler first
-    if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin", "smart_db", 3306, NULL, 0))
+
+    // Initialize MySQL handler
+    mysql_init(&mysql);
+
+    // Connect to database
+    if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin",
+                            "smart_db", 3306, NULL, 0))
     {
-        mysql_close(&mysql);  //close mysql connection
+        dbg_printf("CLE: Failed to connect to MySQL: %s\n", mysql_error(&mysql));
+        mysql_close(&mysql);
         return;
     }
-    
+
     for (i = 0; i < GPIO_MAXNUM_OUTPUT; i++) {
-        snprintf(s, sizeof(s), "SELECT email, trap, control, name, note, retain, selected_input, mapping_protocol, mapping_device FROM output WHERE id = %d;", i);
-        if (mysql_query(&mysql, s) == 0) {
-            res = mysql_store_result(&mysql);
-            if (res && (row = mysql_fetch_row(res))) {
-                relaycfg.email[i]   = row[0] ? atoi(row[0]) : 0;
-                relaycfg.trap[i]    = row[1] ? atoi(row[1]) : 0;
-                relaycfg.control[i] = row[2] ? atoi(row[2]) : 0;
-                
-                // Use std::string assignment instead of strcpy
-                relaycfg.name[i] = (row[3] && row[3][0] != '\0') ? row[3] : "";
-                relaycfg.note[i] = (row[4] && row[4][0] != '\0') ? row[4] : "";
-                
-                relaycfg.retain[i]  = row[5] ? atoi(row[5]) : 0;
-                relaycfg.selected_input[i] = row[6] ? atoi(row[6]) : 0;
-                relaycfg.mapping_protocol[i] = row[7] ? atoi(row[7]) : 0;
-                relaycfg.mapping_device[i] = (row[8] && row[8][0] != '\0') ? row[8] : "";
-            }
-            mysql_free_result(res);
+        snprintf(s, sizeof(s),
+                 "SELECT "
+                 "email, trap, control, name, note, retain, "
+                 "selected_input, mapping_protocol, mapping_device, "
+                 "schedule_values, schedule_fallback "
+                 "FROM output WHERE id = %d;",
+                 static_cast<int>(i));
+
+        if (mysql_query(&mysql, s) != 0) {
+            dbg_printf("CLE: Query failed for Relay %d: %s\n",
+                       static_cast<int>(i) + 1, mysql_error(&mysql));
+            continue;
         }
+
+        res = mysql_store_result(&mysql);
+        if (res == NULL) {
+            dbg_printf("CLE: mysql_store_result failed for Relay %d: %s\n",
+                       static_cast<int>(i) + 1, mysql_error(&mysql));
+            continue;
+        }
+
+        row = mysql_fetch_row(res);
+        if (row == NULL) {
+            // No row for this id — skip cleanly
+            mysql_free_result(res);
+            continue;
+        }
+
+        // ---- Scalar fields (each with NULL-safety) ----
+        relaycfg.email[i]            = (row[0]  != NULL) ? atoi(row[0]) : 0;
+        relaycfg.trap[i]             = (row[1]  != NULL) ? atoi(row[1]) : 0;
+        relaycfg.control[i]          = (row[2]  != NULL) ? atoi(row[2]) : 0;
+
+        // ---- String fields (std::string) ----
+        relaycfg.name[i]             = (row[3]  != NULL) ? row[3] : "";
+        relaycfg.note[i]             = (row[4]  != NULL) ? row[4] : "";
+
+        relaycfg.retain[i]           = (row[5]  != NULL) ? atoi(row[5]) : 0;
+        relaycfg.selected_input[i]   = (row[6]  != NULL) ? atoi(row[6]) : 0;
+
+        // mapping_protocol defaults to 1 (TCP/TLS) when NULL
+        relaycfg.mapping_protocol[i] = (row[7]  != NULL) ? atoi(row[7]) : 1;
+
+        relaycfg.mapping_device[i]   = (row[8]  != NULL) ? row[8] : "0.0.0.0";
+
+        // ---- Schedule fields ----
+        // schedule_fallback: 0 (OFF) or 1 (ON); default 0
+        if (row[10] != NULL) {
+            try {
+                relaycfg.schedule_fallback[i] = std::stoi(row[10]) == 1 ? 1 : 0;
+            } catch (const std::exception&) {
+                relaycfg.schedule_fallback[i] = 0;
+            }
+        } else {
+            relaycfg.schedule_fallback[i] = 0;
+        }
+
+        // schedule_values: JSON array
+        if (row[9] != NULL && row[9][0] != '\0') {
+            try {
+                relaycfg.scheduled_values[i] = nlohmann::json::parse(row[9]);
+                dbg_printf("CLE: Loaded schedule values for Relay %d: %s\n",
+                           static_cast<int>(i) + 1,
+                           relaycfg.scheduled_values[i].dump().c_str());
+            } catch (const std::exception& e) {
+                dbg_printf("CLE: Failed to parse schedule_values for Relay %d: %s\n",
+                           static_cast<int>(i) + 1, e.what());
+                relaycfg.scheduled_values[i] = nlohmann::json::array();
+            }
+        } else {
+            relaycfg.scheduled_values[i] = nlohmann::json::array();
+        }
+
+        mysql_free_result(res);
     }
-    mysql_close(&mysql);  //close mysql connection
+
+    mysql_close(&mysql);
 }
 
 /**
@@ -4737,7 +4798,11 @@ void mark_message_processed(int message_id) {
 }
 
 /**
- * @brief Process unprocessed CLE messages from the database
+ * @brief Process unprocessed CLE messages from the database.
+ *
+ * Only messages that actually trigger at least one rule are marked
+ * as processed (processed = 1). Messages that don't match any rule
+ * stay unprocessed so they can be re-evaluated if rules change.
  */
 void process_cle_messages(void) {
     dbg_printf("CLE: process_cle_messages() called\n");
@@ -4851,6 +4916,7 @@ void process_cle_messages(void) {
     dbg_printf("CLE: Found rules for %zu outputs that use METHOD_CLE\n", rules_by_output.size());
     
     int msg_processed_count = 0;
+    int msg_skipped_count   = 0;
     
     // Step 4: Process each incoming message
     while ((row = mysql_fetch_row(res))) {
@@ -4868,11 +4934,12 @@ void process_cle_messages(void) {
         
         if (protocol.empty()) {
             dbg_printf("CLE: Message %d has empty protocol, marking as processed\n", msg_id);
-            mark_message_processed(msg_id);
+            msg_skipped_count++;
+            // mark_message_processed(msg_id);
             continue;
         }
         
-        bool message_processed = false;
+        int total_rules_triggered = 0;
         
         try {
             dbg_printf("CLE: Parsing JSON payload\n");
@@ -4883,15 +4950,12 @@ void process_cle_messages(void) {
             time_t now_ts = time(nullptr);
             dbg_printf("CLE: Current timestamp: %ld\n", now_ts);
             
-            int total_rules_triggered = 0;
             std::vector<int> triggered_rule_ids;
             
             // Process each output's rules
             for (auto& [output_id, output_rules] : rules_by_output) {
                 dbg_printf("\nCLE: ----- Checking Output %d (CLE method) -----\n", output_id + 1);
                 dbg_printf("CLE: Output %d has %zu rule(s)\n", output_id + 1, output_rules.size());
-                
-                int output_rules_triggered = 0;
                 
                 for (auto& rule : output_rules) {
                     dbg_printf("\nCLE:   --- Evaluating Rule ID=%d for Output %d ---\n", rule.id, output_id + 1);
@@ -4936,15 +5000,10 @@ void process_cle_messages(void) {
                         
                         rule.executeAction();
                         triggered_rule_ids.push_back(rule.id);
-                        output_rules_triggered++;
                         total_rules_triggered++;
                     } else {
                         dbg_printf("CLE:   ✗ Rule %d conditions NOT met\n", rule.id);
                     }
-                }
-                
-                if (output_rules_triggered > 0) {
-                    dbg_printf("CLE: Output %d triggered %d rule(s)\n", output_id + 1, output_rules_triggered);
                 }
             }
             
@@ -4958,31 +5017,36 @@ void process_cle_messages(void) {
             } else {
                 dbg_printf("\nCLE: Message %d did not trigger any rules\n", msg_id);
             }
-            
-            message_processed = true;
-            
         } catch (const json::parse_error& e) {
-            dbg_printf("CLE: JSON parse error for message %d: %s\n", msg_id, e.what());
-            message_processed = true;
+            // JSON parse error: message will be left unprocessed on purpose
+            // so you can inspect/fix it manually. Change to `total_rules_triggered = 1`
+            // below if you'd rather have malformed messages auto-marked as processed.
+            total_rules_triggered = 0;
         } catch (const std::exception& e) {
             dbg_printf("CLE: Error processing message %d: %s\n", msg_id, e.what());
-            message_processed = true;
+            total_rules_triggered = 0;
         }
         
-        if (message_processed) {
+        // ---------------------------------------------------------------
+        // Only mark as processed if at least one rule actually triggered.
+        // Otherwise leave processed = 0 so the message can be re-evaluated.
+        // ---------------------------------------------------------------
+        if (total_rules_triggered > 0) {
             mark_message_processed(msg_id);
             msg_processed_count++;
+            dbg_printf("CLE: Message %d marked as processed (triggered %d rule(s))\n",
+                       msg_id, total_rules_triggered);
         } else {
-            dbg_printf("CLE: WARNING - Forcing message %d to be marked as processed\n", msg_id);
-            mark_message_processed(msg_id);
-            msg_processed_count++;
+            msg_skipped_count++;
+            dbg_printf("CLE: Message %d left UNPROCESSED (no rules triggered)\n", msg_id);
         }
-        
         dbg_printf("CLE: =========================================\n");
     }
     
     dbg_printf("\nCLE: ========== PROCESSING SUMMARY ==========\n");
-    dbg_printf("CLE: Total messages processed: %d\n", msg_processed_count);
+    dbg_printf("CLE: Total messages examined : %d\n", msg_processed_count + msg_skipped_count);
+    dbg_printf("CLE: Messages marked processed: %d\n", msg_processed_count);
+    dbg_printf("CLE: Messages left unprocessed: %d\n", msg_skipped_count);
     dbg_printf("CLE: ========================================\n");
     
     mysql_free_result(res);
@@ -5003,6 +5067,568 @@ void cle_processing_thread(void) {
     dbg_printf("CLE: Processing thread stopped\n");
 }
 
+/**
+ * @brief Load current output status values from the database.
+ *
+ * Populates the given array (size GPIO_MAXNUM_OUTPUT) with the
+ * `status` column for each output id (0..GPIO_MAXNUM_OUTPUT-1).
+ *
+ * Any row that is missing or has a NULL/invalid status defaults to 0.
+ *
+ * @param out_status  Array to fill with current statuses (0/1).
+ * @return true on success, false if the DB connection or query failed.
+ */
+static bool load_output_statuses(int out_status[GPIO_MAXNUM_OUTPUT])
+{
+    // Default all to 0 first
+    for (int i = 0; i < GPIO_MAXNUM_OUTPUT; ++i) {
+        out_status[i] = 0;
+    }
+
+    MYSQL mysql;
+    mysql_init(&mysql);
+
+    if (!mysql_real_connect(&mysql, "localhost", "root", "rlh@admin",
+                            "smart_db", 3306, NULL, 0))
+    {
+        dbg_printf("Schedule: Failed to connect to DB to load output statuses: %s\n",
+                   mysql_error(&mysql));
+        mysql_close(&mysql);
+        return false;
+    }
+
+    const char* query = "SELECT id, status FROM output WHERE id >= 0 AND id < 8 ORDER BY id";
+
+    if (mysql_query(&mysql, query) != 0) {
+        dbg_printf("Schedule: Failed to query output statuses: %s\n",
+                   mysql_error(&mysql));
+        mysql_close(&mysql);
+        return false;
+    }
+
+    MYSQL_RES* res = mysql_store_result(&mysql);
+    if (!res) {
+        dbg_printf("Schedule: No result set for output statuses: %s\n",
+                   mysql_error(&mysql));
+        mysql_close(&mysql);
+        return false;
+    }
+
+    MYSQL_ROW row;
+    while ((row = mysql_fetch_row(res))) {
+        int id     = row[0] ? atoi(row[0]) : -1;
+        int status = row[1] ? ((atoi(row[1]) == 1) ? 1 : 0) : 0;
+
+        if (id >= 0 && id < GPIO_MAXNUM_OUTPUT) {
+            out_status[id] = status;
+        }
+    }
+
+    mysql_free_result(res);
+    mysql_close(&mysql);
+
+    // Debug: dump what we loaded
+    //for (int i = 0; i < GPIO_MAXNUM_OUTPUT; ++i) {
+    //    dbg_printf("Schedule: initial last_scheduled_value[%d] = %d\n",
+    //               i, out_status[i]);
+    //}
+
+    return true;
+}
+
+/**
+ * @brief Get scheduled relay state (0 = OFF, 1 = ON) based on current time.
+ * @param scheduled_values JSON array of schedule items
+ * @param fallback Fallback value when no schedule matches
+ * @return 0 (OFF) or 1 (ON)
+ */
+int get_scheduled_value(const nlohmann::json& scheduled_values, int fallback) {
+    
+    // Normalize fallback to 0/1
+    fallback = (fallback == 1) ? 1 : 0;
+    
+    if (!scheduled_values.is_array() || scheduled_values.empty()) {
+        return fallback;
+    }
+    
+    time_t now = time(nullptr);
+    struct tm* tm_info = localtime(&now);
+    
+    // Get current time as minutes since midnight
+    int current_minutes = tm_info->tm_hour * 60 + tm_info->tm_min;
+    int day_of_week = tm_info->tm_wday;  // 0=Sunday, 1=Monday, ...
+    bool is_weekday = (day_of_week >= 1 && day_of_week <= 5);
+    bool is_weekend = (day_of_week == 0 || day_of_week == 6);
+    
+    dbg_printf("Schedule: Current time: %02d:%02d (%d minutes), day: %d\n", 
+               tm_info->tm_hour, tm_info->tm_min, current_minutes, day_of_week);
+    
+    int matched_value = fallback;
+    int matched_minutes = -1;
+    int priority = -1; // Higher priority for more specific matches
+    
+    // Static variable to track if this is the first run
+    static bool is_first_run = true;
+    
+    try {
+        // Collect schedules that apply today
+        std::vector<std::tuple<int, int, int>> today_schedules; // minutes, value, priority
+        std::vector<std::tuple<int, int, int>> hourly_schedules; // minute_offset, value, priority
+        
+        for (const auto& item : scheduled_values) {
+            if (item.contains("time") && item.contains("value")) {
+                std::string item_time = item["time"].get<std::string>();
+                
+                // Coerce value to 0/1
+                int item_value = 0;
+                try {
+                    int raw = item["value"].is_number()
+                                  ? item["value"].get<int>()
+                                  : std::stoi(item["value"].get<std::string>());
+                    item_value = (raw == 1) ? 1 : 0;
+                } catch (const std::exception&) {
+                    item_value = 0;
+                }
+
+                std::string days = item.contains("days") ? item["days"].get<std::string>() : "daily";
+                
+                int hours =0, minutes = 0;
+                bool is_hourly = false;
+                int item_minutes = 0;
+                
+                // Check if this is an hourly schedule (format "00:XX")
+                if (item_time.length() == 5 && item_time[0] == '0' && item_time[1] == '0' && item_time[2] == ':') {
+                    is_hourly = true;
+                    hours = 0;
+                    minutes = std::stoi(item_time.substr(3));
+                    item_minutes = minutes; // Store just the minute offset for hourly
+                } else {
+                    // Regular schedule format: "HH:MM"
+                    if (sscanf(item_time.c_str(), "%d:%d", &hours, &minutes) != 2) {
+                        dbg_printf("Invalid time format: %s\n", item_time.c_str());
+                        continue;
+                    }
+                    item_minutes = hours * 60 + minutes;
+                }
+                
+                // Check if this schedule applies to today
+                bool applies_today = false;
+                int schedule_priority = 0;
+                
+                if (days == "daily") {
+                    applies_today = true;
+                    schedule_priority = 1;
+                } else if (days == "weekdays") {
+                    applies_today = is_weekday;
+                    schedule_priority = 2;
+                } else if (days == "weekends") {
+                    applies_today = is_weekend;
+                    schedule_priority = 2;
+                } else if (days == "monday") {
+                    applies_today = (day_of_week == 1);
+                    schedule_priority = 3;
+                } else if (days == "tuesday") {
+                    applies_today = (day_of_week == 2);
+                    schedule_priority = 3;
+                } else if (days == "wednesday") {
+                    applies_today = (day_of_week == 3);
+                    schedule_priority = 3;
+                } else if (days == "thursday") {
+                    applies_today = (day_of_week == 4);
+                    schedule_priority = 3;
+                } else if (days == "friday") {
+                    applies_today = (day_of_week == 5);
+                    schedule_priority = 3;
+                } else if (days == "saturday") {
+                    applies_today = (day_of_week == 6);
+                    schedule_priority = 3;
+                } else if (days == "sunday") {
+                    applies_today = (day_of_week == 0);
+                    schedule_priority = 3;
+                } else if (days == "hourly") {
+                    applies_today = true;
+                    schedule_priority = 1;
+                }
+                
+                if (applies_today) {
+                    if (is_hourly || days == "hourly") {
+                        hourly_schedules.push_back({minutes, item_value, schedule_priority + 10});
+                    } else {
+                        today_schedules.push_back({item_minutes, item_value, schedule_priority});
+                    }
+                }
+            }
+        }
+        
+        // Handle regular (non-hourly) schedules
+        if (!today_schedules.empty()) {
+            // Sort by priority (higher priority first), then by time
+            std::sort(today_schedules.begin(), today_schedules.end(),
+                [](const auto& a, const auto& b) {
+                    int priority_a = std::get<2>(a);
+                    int priority_b = std::get<2>(b);
+                    int minutes_a = std::get<0>(a);
+                    int minutes_b = std::get<0>(b);
+                    
+                    if (priority_a != priority_b) return priority_a > priority_b;
+                    return minutes_a < minutes_b;
+                });
+            
+            // Find the most recent schedule that has passed
+            for (const auto& schedule : today_schedules) {
+                int item_minutes = std::get<0>(schedule);
+                int item_value = std::get<1>(schedule);
+                int item_priority = std::get<2>(schedule);
+                
+                if (item_minutes <= current_minutes) {
+                    // Schedule has passed - use the most recent one (highest minutes)
+                    if (item_priority > priority || 
+                        (item_priority == priority && item_minutes > matched_minutes)) {
+                        matched_value = item_value;
+                        matched_minutes = item_minutes;
+                        priority = item_priority;
+                    }
+                }
+            }
+            
+            // If NO schedule has passed yet today
+            if (matched_minutes == -1 && priority == -1) {
+                // On first run, set to 0
+                if (is_first_run) {
+                    matched_value = 0.0f;
+                    matched_minutes = current_minutes;
+                    priority = 0;
+                    dbg_printf("First run - no schedule passed, setting to 0\n");
+                } else {
+                    // Use the LAST schedule from yesterday
+                    int last_minutes = -1;
+                    int last_value = fallback;
+                    int last_priority = -1;
+                    
+                    for (const auto& schedule : today_schedules) {
+                        int item_minutes = std::get<0>(schedule);
+                        int item_value = std::get<1>(schedule);
+                        int item_priority = std::get<2>(schedule);
+                        
+                        if (item_minutes > last_minutes ||
+                            (item_minutes == last_minutes && item_priority > last_priority)) {
+                            last_minutes = item_minutes;
+                            last_value = item_value;
+                            last_priority = item_priority;
+                        }
+                    }
+                    
+                    if (last_minutes != -1) {
+                        matched_value = last_value;
+                        matched_minutes = last_minutes;
+                        priority = last_priority;
+                        dbg_printf("No schedule passed today, using LAST schedule from yesterday: %02d:%02d\n",
+                                   matched_minutes / 60, matched_minutes % 60);
+                    }
+                }
+            }
+        }
+        
+        // Handle hourly schedules
+        if (!hourly_schedules.empty()) {
+            // Sort hourly schedules by minute offset
+            std::sort(hourly_schedules.begin(), hourly_schedules.end(),
+                [](const auto& a, const auto& b) {
+                    return std::get<0>(a) < std::get<0>(b);
+                });
+            
+            int current_minute = tm_info->tm_min;
+            int best_hourly_minute = -1;
+            int best_hourly_value = fallback;
+            int best_hourly_priority = -1;
+            
+            // Find the most recent hourly schedule that has passed
+            for (const auto& schedule : hourly_schedules) {
+                int minute_offset = std::get<0>(schedule);
+                int item_value = std::get<1>(schedule);
+                int item_priority = std::get<2>(schedule);
+                
+                if (minute_offset <= current_minute) {
+                    // This schedule has passed in the current hour
+                    // Use the most recent one (highest minute offset)
+                    if (item_priority > best_hourly_priority ||
+                        (item_priority == best_hourly_priority && minute_offset > best_hourly_minute)) {
+                        best_hourly_minute = minute_offset;
+                        best_hourly_value = item_value;
+                        best_hourly_priority = item_priority;
+                    }
+                }
+            }
+            
+            // If NO hourly schedule has passed yet this hour
+            if (best_hourly_minute == -1 && !hourly_schedules.empty()) {
+                // On first run, set to 0
+                if (is_first_run) {
+                    best_hourly_minute = current_minute;
+                    best_hourly_value = 0;
+                    best_hourly_priority = 0;
+                    dbg_printf("First run - no hourly schedule passed, setting to 0\n");
+                } else {
+                    // Use the LAST one from previous hour
+                    int last_minute = -1;
+                    int last_value = fallback;
+                    int last_priority = -1;
+                    
+                    for (const auto& schedule : hourly_schedules) {
+                        int minute_offset = std::get<0>(schedule);
+                        int item_value = std::get<1>(schedule);
+                        int item_priority = std::get<2>(schedule);
+                        
+                        if (minute_offset > last_minute ||
+                            (minute_offset == last_minute && item_priority > last_priority)) {
+                            last_minute = minute_offset;
+                            last_value = item_value;
+                            last_priority = item_priority;
+                        }
+                    }
+                    
+                    if (last_minute != -1) {
+                        best_hourly_minute = last_minute;
+                        best_hourly_value = last_value;
+                        best_hourly_priority = last_priority;
+                        dbg_printf("Hourly: No schedule passed this hour, using LAST from previous hour: minute %02d\n", 
+                                   last_minute);
+                    }
+                }
+            }
+            
+            // Compare hourly match with regular schedule match
+            if (best_hourly_minute != -1) {
+                int hourly_absolute_minutes = tm_info->tm_hour * 60 + best_hourly_minute;
+                
+                // Use hourly if: no regular match, or hourly has higher priority,
+                // or same priority but hourly is more recent
+                if (priority == -1 || 
+                    best_hourly_priority > priority ||
+                    (best_hourly_priority == priority && hourly_absolute_minutes > matched_minutes)) {
+                    matched_value = best_hourly_value;
+                    matched_minutes = hourly_absolute_minutes;
+                    priority = best_hourly_priority;
+                    dbg_printf("Hourly schedule selected - minute: %02d, value: %d\n", 
+                               best_hourly_minute, matched_value);
+                }
+            }
+        }
+        
+        // Mark that first run is complete
+        is_first_run = false;
+        
+        if (matched_minutes != -1) {
+            dbg_printf("Final schedule - time: %02d:%02d, value: %d\n", 
+                       matched_minutes / 60, matched_minutes % 60, matched_value);
+        } else {
+            dbg_printf("No schedules found for today\n");
+            return fallback;
+        }
+        
+    } catch (const std::exception& e) {
+        dbg_printf("Error parsing scheduled values: %s\n", e.what());
+        return fallback;
+    }
+    
+    return matched_value;
+}
+
+
+
+/**
+ * @brief Thread function to process scheduled values for outputs
+ * 
+ * This thread runs in the background and periodically checks alloutputs
+ * that have source == METHOD_SCHEDULE (9). If the current time matches a schedule,
+ * it updates the output value.
+ */
+void schudule_output_thread(void)
+{
+    int last_scheduled_value[GPIO_MAXNUM_OUTPUT];
+    
+    // Seed from the DB so we don't fight a state we didn't set.
+    // (If the DB is unreachable at startup, fall back to all-zero.)
+    if (!load_output_statuses(last_scheduled_value)) {
+        dbg_printf("Schedule: Could not load initial output statuses — "
+                   "defaulting all channels to 0\n");
+        for (int i = 0; i < GPIO_MAXNUM_OUTPUT; ++i) {
+            last_scheduled_value[i] = 0;
+        }
+    }
+    
+    dbg_printf("Schedule: Schedule processing thread started\n");
+    
+    // Use a steady clock for consistent interval timing
+    const auto update_interval = std::chrono::seconds(1); // Check every 2 seconds
+    
+    while (running) {
+        auto start_time = std::chrono::steady_clock::now();
+        
+        // Process all analog outputs
+        for (int ch = 0; ch < GPIO_MAXNUM_OUTPUT; ch++) {
+            // Check if this output uses schedule mode (source == 9)
+            if (relaycfg.control[ch] != METHOD_SCHEDULE) {
+                continue;
+            }
+            
+            // Get the current scheduled value
+            int scheduled_value = get_scheduled_value(relaycfg.scheduled_values[ch], 
+                                                        relaycfg.schedule_fallback[ch]);
+            // Only act when the scheduled state actually changed
+            if (scheduled_value != last_scheduled_value[ch])
+            {
+                // Remember the last applied state for this channel
+                last_scheduled_value[ch] = scheduled_value;
+            
+                MYSQL mysql;
+                mysql_init(&mysql);
+            
+                if (mysql_real_connect(&mysql, "localhost", "root", "rlh@admin",
+                                       "smart_db", 3306, NULL, 0))
+                {
+                    // ---- 1) Update the output row ----
+                    char query[512];
+            
+                    // Store the new status (0 or 1)
+                    snprintf(query, sizeof(query),
+                             "UPDATE output SET status = %d WHERE id = %d",
+                             scheduled_value, ch);
+                    if (mysql_query(&mysql, query) != 0) {
+                        dbg_printf("Schedule: Failed to update output %d: %s\n",
+                                   ch + 1, mysql_error(&mysql));
+                    }
+            
+                    // ---- 2) Drive the GPIO pins ----
+                    gpio_set_level(gpio_led_s[ch], scheduled_value);
+                    gpio_set_level(gpio_out_s[ch], scheduled_value);
+            
+                    // ---- 3) Event log ----
+                    snprintf(query, sizeof(query),
+                             "INSERT INTO event_log (log_text) "
+                             "VALUES ('Scheduled: output %d turned %s')",
+                             ch + 1,
+                             scheduled_value ? "ON" : "OFF");
+                    mysql_query(&mysql, query);
+            
+                    // ---- 5) Trim event log (keep last 150 entries) ----
+                    mysql_query(&mysql,
+                                "DELETE FROM event_log "
+                                "WHERE id NOT IN ("
+                                "  SELECT id FROM ("
+                                "    SELECT id FROM event_log ORDER BY id DESC LIMIT 150"
+                                "  ) AS keep"
+                                ")");
+            
+                    mysql_close(&mysql);
+                }
+                else
+                {
+                    dbg_printf("Schedule: Failed to connect to database: %s\n",
+                               mysql_error(&mysql));
+                    mysql_close(&mysql);
+                }
+            }
+        }
+        
+        // Calculate time spent and sleep for the remainder of the interval
+        auto end_time = std::chrono::steady_clock::now();
+        auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(end_time - start_time);
+        
+        if (elapsed < update_interval) {
+            std::this_thread::sleep_for(update_interval - elapsed);
+        } 
+    }
+    
+    dbg_printf("CLE: Schedule processing thread stopped\n");
+}
+
+
+void manual_control_output_thread(void)
+{
+    int last_output_value[GPIO_MAXNUM_OUTPUT];
+    
+    // Seed from the DB so we don't fight a state we didn't set.
+    // (If the DB is unreachable at startup, fall back to all-zero.)
+    if (!load_output_statuses(last_output_value)) {
+        for (int i = 0; i < GPIO_MAXNUM_OUTPUT; ++i) {
+            last_output_value[i] = 0;
+        }
+    }
+    
+    // Use a steady clock for consistent interval timing
+    const auto update_interval = std::chrono::seconds(1); // Check every 2 seconds
+    
+    while (running) {
+        auto start_time = std::chrono::steady_clock::now();
+        
+        // Process all analog outputs
+        for (int ch = 0; ch < GPIO_MAXNUM_OUTPUT; ch++) {
+            // Check if this output uses schedule mode (source == 9)
+            if (relaycfg.control[ch] > METHOD_MANUAL_ON) {
+                continue;
+            }
+            
+            if (relaycfg.control[ch] != last_output_value[ch])
+            {
+                MYSQL mysql;
+                mysql_init(&mysql);
+            
+                if (mysql_real_connect(&mysql, "localhost", "root", "rlh@admin",
+                                       "smart_db", 3306, NULL, 0))
+                {
+                    last_output_value[ch] = relaycfg.control[ch];
+                    gpio_set_level(gpio_led_s[ch], relaycfg.control[ch]);
+                    gpio_set_level(gpio_out_s[ch], relaycfg.control[ch]);
+                    
+                    // ---- 1) Update the output row ----
+                    char query[512];
+                    
+                    // Store the new status (0 or 1)
+                    snprintf(query, sizeof(query),
+                             "UPDATE output SET status = %d WHERE id = %d",
+                             relaycfg.control[ch], ch);
+                    mysql_query(&mysql, query);
+                    
+                    // ---- 3) Event log ----
+                    snprintf(query, sizeof(query),
+                             "INSERT INTO event_log (log_text) "
+                             "VALUES ('Manually set output %d to %s')",
+                             ch + 1,
+                             relaycfg.control[ch] ? "ON" : "OFF");
+                    mysql_query(&mysql, query);
+                    
+                    // ---- 5) Trim event log (keep last 150 entries) ----
+                    mysql_query(&mysql,
+                                "DELETE FROM event_log "
+                                "WHERE id NOT IN ("
+                                "  SELECT id FROM ("
+                                "    SELECT id FROM event_log ORDER BY id DESC LIMIT 150"
+                                "  ) AS keep"
+                                ")");
+                    
+                    mysql_close(&mysql);
+                }
+                else
+                {
+                    dbg_printf("Schedule: Failed to connect to database: %s\n",
+                               mysql_error(&mysql));
+                    mysql_close(&mysql);
+                }
+            }
+        }
+        
+        // Calculate time spent and sleep for the remainder of the interval
+        auto end_time = std::chrono::steady_clock::now();
+        auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(end_time - start_time);
+        
+        if (elapsed < update_interval) {
+            std::this_thread::sleep_for(update_interval - elapsed);
+        } 
+    }
+}
+
+
 
 int main()
 {
@@ -5014,11 +5640,15 @@ int main()
     std::thread t1(mapping_input_status_thread);
     std::thread t2(update_thread);
     std::thread t3(cle_processing_thread);  // Add CLE processing thread
+    std::thread t4(schudule_output_thread);  // Add schedule processing thread
+    std::thread t5(manual_control_output_thread);  // Add manual processing thread
     
 
     t1.join();
     t2.join();
     t3.join();
+    t4.join();
+    t5.join();
 
     return 0;
 }

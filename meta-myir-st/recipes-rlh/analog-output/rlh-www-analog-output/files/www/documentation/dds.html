@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DDS Subscriber — Smart Output Series</title>
+    <title>DDS Subscriber — Smart Analog Output Series</title>
 
     <!-- Main Styles -->
     <link rel="stylesheet" href="assets/css/style.css">
@@ -78,6 +78,21 @@
             color: #8a6d00;
         }
         .doc-content-wrapper .warn-box ul {
+            margin-bottom: 0;
+        }
+        .doc-content-wrapper .success-box {
+            background: #e6f5e6;
+            border-left: 4px solid #2a7a3a;
+            padding: 1rem 1.5rem;
+            margin: 1.5rem 0;
+            border-radius: 4px;
+        }
+        .doc-content-wrapper .success-box h4 {
+            margin-top: 0;
+            margin-bottom: 0.4rem;
+            color: #1a5a2a;
+        }
+        .doc-content-wrapper .success-box ul {
             margin-bottom: 0;
         }
         .doc-content-wrapper .config-table {
@@ -283,6 +298,164 @@
             font-weight: 600;
             margin-left: 8px;
         }
+
+        /* ============================================================
+           PURE CSS ZOOM VIEWER — DDS (No JavaScript Required)
+           ============================================================ */
+        .css-zoom-wrapper {
+            background: #ffffff;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            margin: 2rem 0;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .css-zoom-wrapper > input[type="radio"] {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+            width: 0;
+            height: 0;
+        }
+
+        .css-zoom-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 1rem;
+            background: #f8fafc;
+            border-bottom: 1px solid #e9ecef;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        .css-zoom-toolbar-left {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .css-zoom-label-title {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #1e2a36;
+            margin-right: 0.5rem;
+        }
+
+        .css-zoom-toolbar label {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.4rem 0.85rem;
+            background: #ffffff;
+            border: 1px solid #dce0e6;
+            border-radius: 6px;
+            color: #2c3a4a;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            user-select: none;
+            min-width: 52px;
+            text-align: center;
+        }
+
+        .css-zoom-toolbar label:hover {
+            background: #e3f2fd;
+            border-color: #2a5a7a;
+            color: #1a3a5a;
+        }
+
+        .css-zoom-toolbar label:active {
+            transform: scale(0.97);
+        }
+
+        /* Highlight selected zoom level — DDS-specific IDs */
+        #dds-zoom-100:checked ~ .css-zoom-toolbar .css-zoom-toolbar-left label[for="dds-zoom-100"],
+        #dds-zoom-125:checked ~ .css-zoom-toolbar .css-zoom-toolbar-left label[for="dds-zoom-125"],
+        #dds-zoom-150:checked ~ .css-zoom-toolbar .css-zoom-toolbar-left label[for="dds-zoom-150"],
+        #dds-zoom-200:checked ~ .css-zoom-toolbar .css-zoom-toolbar-left label[for="dds-zoom-200"],
+        #dds-zoom-300:checked ~ .css-zoom-toolbar .css-zoom-toolbar-left label[for="dds-zoom-300"] {
+            background: #2a5a7a;
+            border-color: #2a5a7a;
+            color: #ffffff;
+            font-weight: 700;
+        }
+
+        .css-zoom-canvas {
+            width: 100%;
+            height: 450px;
+            overflow: auto;
+            background: #f8f9fa;
+            text-align: center;
+            padding: 20px 0;
+            box-sizing: border-box;
+            position: relative;
+            z-index: 1;
+            transition: height 0.25s ease;
+        }
+
+        .css-zoom-canvas img {
+            display: inline-block;
+            vertical-align: middle;
+            height: auto;
+            max-width: none;
+            transition: width 0.2s ease;
+            user-select: none;
+            -webkit-user-drag: none;
+            width: 100%;
+        }
+
+        /* Zoom levels — DDS-specific IDs */
+        #dds-zoom-100:checked ~ .css-zoom-canvas img { width: 100%; }
+        #dds-zoom-125:checked ~ .css-zoom-canvas img { width: 125%; }
+        #dds-zoom-150:checked ~ .css-zoom-canvas img { width: 150%; }
+        #dds-zoom-200:checked ~ .css-zoom-canvas img { width: 200%; }
+        #dds-zoom-300:checked ~ .css-zoom-canvas img { width: 300%; }
+
+        /* Container auto-resizes with zoom level — DDS-specific IDs */
+        #dds-zoom-100:checked ~ .css-zoom-canvas { height: 300px; }
+        #dds-zoom-125:checked ~ .css-zoom-canvas { height: 300px; }
+        #dds-zoom-150:checked ~ .css-zoom-canvas { height: 350px; }
+        #dds-zoom-200:checked ~ .css-zoom-canvas { height: 450px; }
+        #dds-zoom-300:checked ~ .css-zoom-canvas { height: 550px; }
+
+        .css-zoom-caption {
+            padding: 0.75rem 1rem;
+            font-size: 0.85rem;
+            color: #6c757d;
+            background: #ffffff;
+            border-top: 1px solid #e9ecef;
+            text-align: center;
+        }
+
+        .css-zoom-caption strong {
+            color: #1e2a36;
+        }
+
+        @media (max-width: 768px) {
+            .css-zoom-canvas {
+                height: 400px;
+            }
+            #dds-zoom-100:checked ~ .css-zoom-canvas { height: 400px; }
+            #dds-zoom-125:checked ~ .css-zoom-canvas { height: 500px; }
+            #dds-zoom-150:checked ~ .css-zoom-canvas { height: 600px; }
+            #dds-zoom-200:checked ~ .css-zoom-canvas { height: 700px; }
+            #dds-zoom-300:checked ~ .css-zoom-canvas { height: 900px; }
+
+            .css-zoom-toolbar {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .css-zoom-toolbar-left {
+                width: 100%;
+                justify-content: flex-start;
+            }
+        }
     </style>
 </head>
 <body>
@@ -292,9 +465,6 @@
     ============================================================ -->
     <div class="doc-content-wrapper">
 
-        <!-- ============================================================
-        DDS SUBSCRIBER
-        ============================================================ -->
         <section class="chapter" id="chapter-dds-subscriber">
             <div class="chapter-header">
                 <span class="chapter-number-badge">Chapter 14</span>
@@ -303,9 +473,9 @@
 
             <p>
                 The <strong>Data Distribution Service (DDS)</strong> Subscriber listens for incoming DDS messages
-                from publishers (typically RLH Smart Input devices or any compatible DDS publisher) and processes
-                them to control relay outputs or feed data to the Conditional Logic Engine. The subscriber uses
-                <strong>OpenDDS</strong> and supports both standard and secure communication.
+                from publishers (typically RLH Smart Analog Input devices or any compatible DDS publisher) and
+                processes them to control analog outputs or feed data to the Conditional Logic Engine. The
+                subscriber uses <strong>OpenDDS</strong> and supports both standard and secure communication.
             </p>
 
             <!-- ============================================================
@@ -470,45 +640,96 @@
                     processes incoming JSON messages. It performs two main functions:
                 </p>
                 <ul>
-                    <li><strong>Relay Control (GPIO Control Messages):</strong> When a message contains the
-                        <code>from</code>, <code>status</code>, and <code>mask</code> fields, the subscriber
-                        controls relay outputs based on the status bitmask. This is how RLH Smart Input devices
-                        (and other compatible devices) can control relays on this OUTPUT device.</li>
+                    <li><strong>Analog Output Control (Analog Input Values):</strong> When a message contains the
+                        <code>source</code> field and <code>AI1</code>–<code>AI4</code> fields, the subscriber
+                        writes those analog values to the corresponding analog output channels. This is how RLH
+                        Smart Analog Input devices (and other compatible devices) can control analog outputs on
+                        this OUTPUT device.</li>
                     <li><strong>CLE Data Ingestion (Other JSON Messages):</strong> Any JSON message that does
-                        not contain the GPIO Control fields is saved to the <span class="code-inline">cle_incoming_messages</span>
-                        table for processing by the Conditional Logic Engine (CLE).</li>
+                        not contain the analog control fields is saved to the
+                        <span class="code-inline">cle_incoming_messages</span> table for processing by the
+                        Conditional Logic Engine (CLE).</li>
                 </ul>
                 <p>
-                    The subscriber also tracks active publishers and updates the <span class="code-inline">connection_status</span>
-                    table, which is used by the Connection Alarm feature and displayed on the Protocol Status page.
+                    The subscriber also tracks active publishers and updates the
+                    <span class="code-inline">connection_status</span> table, which is used by the Connection
+                    Alarm feature and displayed on the Protocol Status page.
                 </p>
 
                 <div class="info-box">
+                    <h4>Precondition for Analog Output Control</h4>
+                    <p style="margin-bottom: 0;">
+                        For the DDS Subscriber to write incoming <code>AI1</code>–<code>AI4</code> values to the
+                        analog outputs, each analog output channel must be configured with:
+                    </p>
+                    <ul style="margin-top: 8px; margin-bottom: 0;">
+                        <li><strong>Output Control:</strong> Mapping to the Analog Input</li>
+                        <li><strong>Mapping Protocol:</strong> DDS</li>
+                    </ul>
+                    <p style="margin-top: 8px; margin-bottom: 0;">
+                        If these conditions are not met, the incoming analog values will not be applied to the
+                        output channel.
+                    </p>
+                </div>
+
+                <div class="info-box">
                     <h4>Message Size Limit</h4>
-                    <p>
+                    <p style="margin-bottom: 0;">
                         All incoming messages are limited to <strong>1 KB (1024 bytes)</strong>. Messages larger
                         than this limit are rejected to ensure efficient processing and storage.
                     </p>
                 </div>
             </div>
-			
-			 <!-- ============================================================
-            DDS COMMUNICATION ARCHITECTURE DIAGRAM (Mermaid)
+
+            <!-- ============================================================
+            DDS COMMUNICATION ARCHITECTURE DIAGRAM (PURE CSS ZOOM)
             ============================================================ -->
             <div class="section-block">
                 <h2>DDS Communication Architecture</h2>
                 <p>
                     The diagram below illustrates the DDS communication architecture between the
-                    RLH Smart INPUT device (Publisher) and the RLH Smart OUTPUT device (Subscriber).
+                    RLH Smart Analog INPUT device (Publisher) and the RLH Smart Analog OUTPUT device
+                    (Subscriber). DDS uses <strong>brokerless peer-to-peer discovery</strong> via RTPS —
+                    publishers and subscribers automatically find each other on the same domain and topic.
                 </p>
-                <div style="text-align: center; margin: 2rem 0; background: white; padding: 20px; border-radius: 8px; border: 1px solid #e9ecef;">
-                    <img src="/documentation/assets/images/dds.png"
-                         alt="OPC UA Communication Architecture" 
-                         style="max-width: 100%; height: auto;">
-                    <p style="font-size: 0.85rem; color: #6c757d; margin-top: 12px;">
-                        <strong>Figure:</strong> DDS Publish‑Subscribe Communication Architecture
-                    </p>
-				</div>
+
+                <!-- ===== PURE CSS ZOOM VIEWER START ===== -->
+                <div class="css-zoom-wrapper">
+
+                    <!-- Radio inputs MUST come before toolbar and canvas -->
+                    <input type="radio" name="ddsZoomLevel" id="dds-zoom-100" checked>
+                    <input type="radio" name="ddsZoomLevel" id="dds-zoom-125">
+                    <input type="radio" name="ddsZoomLevel" id="dds-zoom-150">
+                    <input type="radio" name="ddsZoomLevel" id="dds-zoom-200">
+                    <input type="radio" name="ddsZoomLevel" id="dds-zoom-300">
+
+                    <!-- Toolbar with labels acting as buttons -->
+                    <div class="css-zoom-toolbar">
+                        <div class="css-zoom-toolbar-left">
+                            <span class="css-zoom-label-title">🔍 Diagram Zoom:</span>
+                            <label for="dds-zoom-100">100%</label>
+                            <label for="dds-zoom-125">125%</label>
+                            <label for="dds-zoom-150">150%</label>
+                            <label for="dds-zoom-200">200%</label>
+                            <label for="dds-zoom-300">300%</label>
+                        </div>
+                    </div>
+
+                    <!-- Scrollable canvas -->
+                    <div class="css-zoom-canvas">
+                        <img
+                            src="/documentation/assets/images/analog-output-dds.png"
+                            alt="DDS Communication Architecture"
+                            draggable="false"
+                        >
+                    </div>
+
+                    <!-- Caption -->
+                    <div class="css-zoom-caption">
+                        <strong>Figure:</strong> DDS Publish-Subscribe Communication Architecture (Analog Output)
+                    </div>
+                </div>
+                <!-- ===== PURE CSS ZOOM VIEWER END ===== -->
             </div>
 
             <!-- ============================================================
@@ -519,7 +740,7 @@
                 <ol class="step-list">
                     <li>Log in to the web interface with <strong>administrator</strong> privileges.</li>
                     <li>In the left-hand navigation menu, expand <strong>Configuration</strong>.</li>
-                    <li>Click <strong>Mapping Protocols</strong> → <strong>DDS Sub</strong>.</li>
+                    <li>Click <strong>Mapping Input(s)</strong> → <strong>DDS Sub</strong>.</li>
                     <li>The DDS configuration page will load with current settings.</li>
                 </ol>
             </div>
@@ -558,7 +779,7 @@
                         <tr>
                             <td><strong>Topic</strong></td>
                             <td>DDS topic name to subscribe to. Must match the publisher's topic.</td>
-                            <td><code>device/relay/1/state</code></td>
+                            <td><code>aaloginput/values</code></td>
                         </tr>
                     </tbody>
                 </table>
@@ -608,9 +829,10 @@
                 <h2>DDS Security Certificates</h2>
 
                 <p>
-                    When using <strong>RTPS_SECURE</strong>, the device requires DDS security certificates to establish
-                    encrypted communication. The DDS Subscriber uses OpenDDS Security artifacts including X.509 v3 certificates
-                    in PEM format, private keys in PEM format, and PKCS#7 signed permission files with PEM encoding.
+                    When using <strong>RTPS_SECURE</strong>, the device requires DDS security certificates to
+                    establish encrypted communication. The DDS Subscriber uses OpenDDS Security artifacts
+                    including X.509 v3 certificates in PEM format, private keys in PEM format, and PKCS#7
+                    signed permission files with PEM encoding.
                 </p>
 
                 <div class="error-box">
@@ -686,7 +908,8 @@
 
                 <div class="info-box">
                     <h4>Reference</h4>
-                    <p>For detailed DDS security concepts and configuration, please refer to the
+                    <p style="margin-bottom: 0;">
+                        For detailed DDS security concepts and configuration, please refer to the
                         <a href="https://opendds.readthedocs.io/en/latest-release/devguide/dds_security.html"
                            target="_blank" style="color: #2a5a7a; font-weight: 600;">
                             OpenDDS DDS Security Documentation
@@ -696,22 +919,37 @@
             </div>
 
             <!-- ============================================================
-            MESSAGE FORMAT
+            MESSAGE FORMAT — DDS IDL FOR THIRD-PARTY DEVELOPERS
             ============================================================ -->
             <div class="section-block">
-                <h2>Message Format</h2>
+                <h2>Message Format — DDS IDL Specification</h2>
+
+                <div class="info-box">
+                    <h4>For Third-Party Developers</h4>
+                    <p style="margin-bottom: 0;">
+                        The <strong>DDS IDL (Interface Definition Language)</strong> defines the message structure
+                        this device uses to exchange data over DDS. <strong>Any third-party application, device,
+                        or service that wants to publish data to this DDS Subscriber must use the IDL definition
+                        below.</strong> The IDL is the contract between publishers and subscribers — both sides
+                        must agree on the same topic name, data type, and structure for communication to work.
+                    </p>
+                </div>
+
+                <h4>IDL Specification (Messenger.idl)</h4>
 
                 <p>
-                    The DDS Subscriber receives messages in JSON format. The underlying DDS IDL (Interface Definition Language)
-                    defines the message structure:
+                    The DDS Subscriber expects messages of type <code>Messenger::Message</code>. The complete
+                    IDL definition is shown below. Third-party developers should compile this IDL with their
+                    DDS implementation (OpenDDS, RTI Connext, Cyclone DDS, Fast DDS, etc.) to generate the
+                    type-support code needed to publish messages to this device.
                 </p>
 
                 <div class="idl-section">
                     <div class="idl-header">
-                        <h6>IDL Specification (Messenger.idl)</h6>
+                        <h6>IDL Specification — Messenger.idl</h6>
                     </div>
                     <div class="idl-content">
-                        <pre>
+            <pre>
 module Messenger {
 
   @topic
@@ -722,16 +960,92 @@ module Messenger {
                     </div>
                 </div>
 
+                <h4>IDL Structure Explanation</h4>
+
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 25%;">IDL Element</th>
+                            <th style="width: 75%;">Description</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>module Messenger</strong></td>
+                            <td>The IDL module (namespace) that contains the message type. Publishers must reference
+                                <code>Messenger::Message</code> when registering the type.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>@topic</strong></td>
+                            <td>DDS annotation marking the struct as a topic type. This tells the DDS middleware that
+                                <code>Message</code> can be used as a topic data type.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>struct Message</strong></td>
+                            <td>The data structure that is transmitted over DDS. It contains a single field
+                                <code>text</code>.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>string text</strong></td>
+                            <td>The payload field. It must contain a <strong>valid JSON string</strong> (maximum 1 KB).
+                                The JSON content determines what the subscriber does with the message.</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="info-box">
+                    <h4>Why the JSON is Inside a String Field</h4>
+                    <p style="margin-bottom: 0;">
+                        DDS is a strongly-typed middleware — every topic has a fixed data structure. To allow
+                        <strong>flexible, schema-free payloads</strong> while still using a DDS topic, the
+                        <code>text</code> field carries a JSON string. This gives publishers the freedom to send
+                        any JSON structure (analog values, sensor readings, heartbeat messages, etc.) without
+                        changing the IDL definition or recompiling the DDS types.
+                    </p>
+                </div>
+
+                <h4>Minimum Requirements for Third-Party Publishers</h4>
+
                 <p>
-                    The <code>text</code> field must contain a valid JSON string. To control relays, the message
-                    must contain the <strong>GPIO Control format</strong> with the following fields:
+                    To publish data to this DDS Subscriber, a third-party application must meet the following
+                    requirements:
+                </p>
+
+                <ol class="step-list">
+                    <li><strong>Use the same DDS domain ID</strong> — The domain ID configured on the device
+                        (default: <code>42</code>) must match the publisher's domain ID.</li>
+                    <li><strong>Use the same topic name</strong> — The topic configured on the device
+                        (default: <code>analoginput/values</code>) must match the publisher's topic name.</li>
+                    <li><strong>Register the IDL type</strong> — The publisher must register the
+                        <code>Messenger::Message</code> type with its DDS participant.</li>
+                    <li><strong>Send a valid JSON string</strong> — The <code>text</code> field must contain a
+                        valid JSON string that does not exceed <strong>1 KB (1024 bytes)</strong>.</li>
+                    <li><strong>Use a compatible transport</strong> — The publisher must use <code>RTPS_UDP</code>
+                        (standard) or <code>RTPS_SECURE</code> (if the device is configured for encrypted
+                        communication).</li>
+                </ol>
+
+                <h4>JSON Payload Examples</h4>
+
+                <p>
+                    The following examples show valid JSON payloads that can be placed inside the
+                    <code>text</code> field of the DDS message.
+                </p>
+
+                <h4>1. Analog Input Message (Controls Analog Outputs)</h4>
+                <p>
+                    When the JSON contains a <code>source</code> field and one or more <code>AI</code> fields,
+                    the subscriber writes those values to the corresponding analog output channels if they are
+                    mapped via DDS.
                 </p>
 
                 <div class="code-block">
                     {<br>
-                    &nbsp;&nbsp;<span class="key">"from"</span>: <span class="string">"Publisher1"</span>,<br>
-                    &nbsp;&nbsp;<span class="key">"status"</span>: <span class="string">"10101010"</span>,<br>
-                    &nbsp;&nbsp;<span class="key">"mask"</span>: <span class="string">"11111111"</span><br>
+                    &nbsp;&nbsp;<span class="key">"source"</span>: <span class="string">"192.168.1.204"</span>,<br>
+                    &nbsp;&nbsp;<span class="key">"AI1"</span>: <span class="string">"01.234"</span>,<br>
+                    &nbsp;&nbsp;<span class="key">"AI2"</span>: <span class="string">"12.345"</span>,<br>
+                    &nbsp;&nbsp;<span class="key">"AI3"</span>: <span class="string">"03.456"</span>,<br>
+                    &nbsp;&nbsp;<span class="key">"AI4"</span>: <span class="string">"13.567"</span><br>
                     }
                 </div>
 
@@ -741,58 +1055,145 @@ module Messenger {
                     </thead>
                     <tbody>
                         <tr>
-                            <td><strong>from</strong></td>
-                            <td>Publisher name (participant identifier). Must match the mapping device.</td>
-                            <td><code>"Publisher1"</code></td>
+                            <td><strong>source</strong></td>
+                            <td>IP address or identifier of the publisher (analog input source).</td>
+                            <td><code>"192.168.1.204"</code></td>
                         </tr>
                         <tr>
-                            <td><strong>status</strong></td>
-                            <td>Bitmask of input states (1=ON, 0=OFF) for paired channels.</td>
-                            <td><code>"10101010"</code></td>
+                            <td><strong>AI1</strong></td>
+                            <td>Analog Input 1 value. Written to Analog Output channel 1 if mapped.</td>
+                            <td><code>"01.234"</code></td>
                         </tr>
                         <tr>
-                            <td><strong>mask</strong></td>
-                            <td>Bitmask indicating which inputs are active/paired.</td>
-                            <td><code>"11111111"</code></td>
+                            <td><strong>AI2</strong></td>
+                            <td>Analog Input 2 value. Written to Analog Output channel 2 if mapped.</td>
+                            <td><code>"12.345"</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>AI3</strong></td>
+                            <td>Analog Input 3 value. Written to Analog Output channel 3 if mapped.</td>
+                            <td><code>"03.456"</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>AI4</strong></td>
+                            <td>Analog Input 4 value. Written to Analog Output channel 4 if mapped.</td>
+                            <td><code>"13.567"</code></td>
                         </tr>
                     </tbody>
                 </table>
 
+                <h4>2. Sensor Data Message (Any Other Format)</h4>
+                <p>
+                    Any other valid JSON format is accepted. These messages are saved to the CLE database for
+                    processing by the Conditional Logic Engine.
+                </p>
+                <div class="code-block">
+                    {<br>
+                    &nbsp;&nbsp;<span class="key">"temperature"</span>: <span class="number">25.5</span>,<br>
+                    &nbsp;&nbsp;<span class="key">"humidity"</span>: <span class="number">65</span>,<br>
+                    &nbsp;&nbsp;<span class="key">"sensor_id"</span>: <span class="string">"sensor_001"</span>,<br>
+                    &nbsp;&nbsp;<span class="key">"unit"</span>: <span class="string">"celsius"</span><br>
+                    }
+                </div>
+
+                <h4>3. Heartbeat Message</h4>
+                <p>
+                    A simple heartbeat message can be used to keep the publisher's status marked as "online"
+                    without affecting the analog outputs.
+                </p>
+                <div class="code-block">
+                    {<br>
+                    &nbsp;&nbsp;<span class="key">"type"</span>: <span class="string">"heartbeat"</span>,<br>
+                    &nbsp;&nbsp;<span class="key">"timestamp"</span>: <span class="number">1234567890</span>,<br>
+                    &nbsp;&nbsp;<span class="key">"status"</span>: <span class="string">"online"</span><br>
+                    }
+                </div>
+
                 <div class="info-box">
                     <h4>Two Types of Messages</h4>
                     <ul>
-                        <li><strong>GPIO Control Messages:</strong> Contains <code>from</code>, <code>status</code>, and <code>mask</code>. These are processed for relay control.</li>
-                        <li><strong>Other JSON Messages:</strong> Any other valid JSON format. These are saved to the CLE database for processing by the Conditional Logic Engine.</li>
+                        <li><strong>Analog Control Messages:</strong> Contains <code>source</code> and
+                            <code>AI1</code>–<code>AI4</code> fields. These are processed for analog output control.</li>
+                        <li><strong>Other JSON Messages:</strong> Any other valid JSON format. These are saved to
+                            the CLE database for processing by the Conditional Logic Engine.</li>
                     </ul>
-                    <p style="margin-top: 8px;">
+                    <p style="margin-top: 8px; margin-bottom: 0;">
                         <strong>Size Limit:</strong> All JSON messages must be ≤ 1 KB (1024 bytes). Larger messages are rejected.
                     </p>
                 </div>
 
+                <h4>Analog Output Mapping</h4>
                 <p>
-                    <strong>Status String Format:</strong> The status and mask strings use the following character positions (left to right):
+                    If the JSON contains fields <code>AI1</code>, <code>AI2</code>, <code>AI3</code>, and
+                    <code>AI4</code>, their values will be written to the corresponding analog output channels
+                    (1‑4) if the output is configured with <strong>Mapping to the Analog Input</strong> and
+                    protocol <strong>DDS</strong>.
                 </p>
-                <ul>
-                    <li><strong>Character 1 (first):</strong> Input 1</li>
-                    <li><strong>Character 2:</strong> Input 2</li>
-                    <li><strong>Character 3:</strong> Input 3</li>
-                    <li><strong>Character 4:</strong> Input 4</li>
-                    <li><strong>Character 5:</strong> Input 5</li>
-                    <li><strong>Character 6:</strong> Input 6</li>
-                    <li><strong>Character 7:</strong> Input 7</li>
-                    <li><strong>Character 8 (last):</strong> Input 8</li>
-                </ul>
-                <p>For example, <code>"10101010"</code> means:</p>
-                <ul>
-                    <li>Input 1 = <strong>1</strong> (ON)</li>
-                    <li>Input 2 = <strong>0</strong> (OFF)</li>
-                    <li>Input 3 = <strong>1</strong> (ON)</li>
-                    <li>Input 4 = <strong>0</strong> (OFF)</li>
-                    <li>Input 5 = <strong>1</strong> (ON)</li>
-                    <li>Input 6 = <strong>0</strong> (OFF)</li>
-                    <li>Input 7 = <strong>1</strong> (ON)</li>
-                    <li>Input 8 = <strong>0</strong> (OFF)</li>
-                </ul>
+
+                <h4>Compiling the IDL for Third-Party Projects</h4>
+
+                <p>
+                    Third-party developers must compile the IDL file with their DDS implementation to generate
+                    the type-support code. The exact command depends on the DDS vendor:
+                </p>
+
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 25%;">DDS Implementation</th>
+                            <th style="width: 50%;">IDL Compilation Command</th>
+                            <th style="width: 25%;">Output</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>OpenDDS</strong> <span style="color: #2c7a4a; font-weight: 700;">(recommended)</span></td>
+                            <td><code>opendds_idl Messenger.idl</code><br>then <code>tao_idl MessengerTypeSupport.idl</code></td>
+                            <td>Type support source files</td>
+                        </tr>
+                        <tr>
+                            <td><strong>RTI Connext DDS</strong></td>
+                            <td><code>rtiddsgen -language C++ Messenger.idl</code></td>
+                            <td>Generated C++ types</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Cyclone DDS</strong></td>
+                            <td><code>idlc Messenger.idl</code></td>
+                            <td>Generated C types</td>
+                        </tr>
+                        <tr>
+                            <td><strong>eProsima Fast DDS</strong></td>
+                            <td><code>fastddsgen Messenger.idl</code></td>
+                            <td>Generated C++ types</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="warn-box">
+                    <h4>Vendor Interoperability Warning</h4>
+                    <p style="margin-bottom: 8px;">
+                        <strong>Only OpenDDS publishers are guaranteed to interoperate</strong> with this
+                        subscriber. Different DDS vendors use different defaults for <em>XCDR encoding</em> and
+                        <em>type extensibility</em>, which can cause OpenDDS to silently discard incoming
+                        samples from other vendors. For testing and production, use <strong>OpenDDS</strong>
+                        for the publisher as well.
+                    </p>
+                    <p style="margin-bottom: 0;">
+                        If you must use a different vendor, refer to that vendor's documentation to configure
+                        XCDR1 encoding and <code>@final</code> type extensibility to maximize the chance of
+                        interoperability.
+                    </p>
+                </div>
+
+                <div class="warn-box">
+                    <h4>Important Compatibility Notes</h4>
+                    <ul style="margin-bottom: 0;">
+                        <li>The <strong>topic name</strong> and <strong>domain ID</strong> must match the device configuration exactly.</li>
+                        <li>The <strong>IDL type name</strong> (<code>Messenger::Message</code>) must match — otherwise the DDS middleware will not match the publisher and subscriber.</li>
+                        <li>If the device uses <strong>RTPS_SECURE</strong>, the third-party publisher must use the same security certificates and governance/permissions documents.</li>
+                        <li>All JSON strings must be valid and <strong>must not exceed 1 KB</strong>.</li>
+                    </ul>
+                </div>
             </div>
 
             <!-- ============================================================
@@ -807,26 +1208,26 @@ module Messenger {
                     When a message is received, the subscriber:
                 </p>
                 <ol>
-                    <li>Validates the JSON format and size (max 1KB).</li>
-                    <li>Checks if the message contains GPIO Control fields (<code>from</code>, <code>status</code>, <code>mask</code>).</li>
-                    <li>If yes, processes the message for relay control.</li>
+                    <li>Validates the JSON format and size (max 1 KB).</li>
+                    <li>Checks if the message contains analog control fields (<code>source</code> + <code>AI1</code>–<code>AI4</code>).</li>
+                    <li>If yes, processes the message for analog output control.</li>
                     <li>If no, saves the message to the CLE database for processing by the Conditional Logic Engine.</li>
                 </ol>
 
-                <h4>Relay Control Logic</h4>
+                <h4>Analog Output Control Logic</h4>
                 <p>
-                    When a GPIO Control message is received, the subscriber checks each output relay to
+                    When an analog control message is received, the subscriber checks each analog output to
                     determine if it should be controlled:
                 </p>
                 <ul>
-                    <li>The output must be configured with <strong>Mapping to Input</strong> control method.</li>
+                    <li>The output must be configured with <strong>Mapping to the Analog Input</strong> control method.</li>
                     <li>The output must use <strong>DDS</strong> as the mapping protocol.</li>
-                    <li>The <strong>mapping device</strong> must match the <code>from</code> field, or be set to <code>0.0.0.0</code> (any publisher).</li>
-                    <li>The <strong>selected input</strong> channel must be active in the <code>mask</code> field.</li>
+                    <li>The <strong>mapping device</strong> must match the <code>source</code> field, or be set to <code>0.0.0.0</code> (any publisher).</li>
+                    <li>The <strong>selected input</strong> channel must correspond to an <code>AI</code> field present in the message.</li>
                 </ul>
                 <p>
-                    If all conditions are met, the relay is set to the corresponding bit value from the
-                    <code>status</code> field.
+                    If all conditions are met, the analog output is set to the corresponding value from the
+                    <code>AI</code> field.
                 </p>
 
                 <h4>Connection Status Updates</h4>
@@ -849,7 +1250,7 @@ module Messenger {
 
                 <div class="info-box">
                     <h4>Publisher Discovery</h4>
-                    <p>
+                    <p style="margin-bottom: 0;">
                         The DDS Subscriber uses <strong>RTPS discovery</strong> to automatically detect publishers
                         on the same domain and topic. When a publisher is discovered, the subscriber begins
                         receiving messages. When a publisher becomes stale (no messages for 30 seconds), it is
@@ -859,139 +1260,20 @@ module Messenger {
             </div>
 
             <!-- ============================================================
-            TESTING WITH DDS TOOLS
-            ============================================================ -->
-            <div class="section-block">
-                <h2>Testing with DDS Tools</h2>
-            
-                <p>
-                    To verify that your DDS Subscriber is correctly configured and receiving messages,
-                    you can use the following freely available tools to publish test messages from a
-                    computer on the same network. These tools simulate an RLH Smart Input device or
-                    any other DDS publisher.
-                </p>
-            
-                <h4>Option 1: Cyclone DDS pubsub (Recommended)</h4>
-            
-                <p>
-                    <strong>pubsub</strong> is a simple command‑line tool for publishing and subscribing
-                    to DDS topics. It is available as a Python package and can be installed on any
-                    computer running Python 3.
-                </p>
-            
-                <p>
-                    <strong>Installation on your test machine:</strong>
-                </p>
-                <div class="code-block">
-                    pip install cyclonedds
-                </div>
-            
-                <p>
-                    <strong>Publish a test message:</strong>
-                </p>
-                <div class="code-block">
-                    pubsub -d 42 -T "device/relay/1/state" -P --data '{"from":"TestPublisher","status":"01","mask":"11"}'
-                </div>
-            
-                <p>
-                    <strong>Command options:</strong>
-                </p>
-                <ul>
-                    <li><strong>-d 42</strong> — The DDS Domain ID. Must match the domain configured on the device.</li>
-                    <li><strong>-T "device/relay/1/state"</strong> — The topic name. Must match the topic configured on the device.</li>
-                    <li><strong>-P</strong> — Publish mode.</li>
-                    <li><strong>--data '{"from":"TestPublisher","status":"11100101","mask":"11110011"}'</strong> — The JSON payload in GPIO Control format.</li>
-                </ul>
-            
-                <p>
-                    <strong>To subscribe and monitor messages on your test machine:</strong>
-                </p>
-                <div class="code-block">
-                    pubsub -d 42 -T "device/relay/1/state" -S
-                </div>
-            
-                <p>
-                    <strong>Expected results:</strong>
-                </p>
-                <ul>
-                    <li>The device's relays will respond according to the <code>status</code> field.
-                        In the example above, <code>"01100101"</code> means Input 1 = OFF, Input 2 = ON,
-                        so Relay 1 will turn OFF and Relay 2 will turn ON (if mapped accordingly).</li>
-                    <li>The publisher will appear on the <strong>Protocol Status</strong> page under DDS Publishers with status <strong>Online</strong>.</li>
-                    <li>The event log will record the relay state change.</li>
-                </ul>
-            
-                <div class="warn-box">
-                    <h4>Network Requirements</h4>
-                    <ul>
-                        <li>The test machine must be on the <strong>same subnet</strong> as the device.</li>
-                        <li>DDS uses multicast for discovery; ensure your network switch does not block multicast traffic.</li>
-                        <li>For RTPS_SECURE, the test tool must be configured with the same security certificates as the subscriber.</li>
-                    </ul>
-                </div>
-            
-                <h4>Option 2: eProsima Shapes Demo</h4>
-            
-                <p>
-                    <strong>Shapes Demo</strong> is a graphical tool that visualizes DDS publishers and subscribers.
-                    It provides an intuitive interface for testing without command‑line interaction.
-                </p>
-            
-                <ul>
-                    <li><strong>Download:</strong> <a href="https://eprosima-shapes-demo.readthedocs.io/" target="_blank">https://eprosima-shapes-demo.readthedocs.io/</a></li>
-                    <li><strong>Configuration:</strong>
-                        <ul>
-                            <li>Set the domain ID to match the device's configuration.</li>
-                            <li>Create a publisher for the topic (e.g., <code>device/relay/1/state</code>).</li>
-                            <li>Set the payload to a JSON object containing <code>from</code>, <code>status</code>, and <code>mask</code>.</li>
-                            <li>Publish the message and observe the relay response.</li>
-                        </ul>
-                    </li>
-                </ul>
-            
-                <h4>Option 3: RTI DDS Spy (rtiddsspy)</h4>
-            
-                <p>
-                    If your organization uses RTI Connext DDS, <strong>rtiddsspy</strong> is a command‑line
-                    tool that displays all DDS activity on a domain, including topics and participants.
-                </p>
-            
-                <div class="code-block">
-                    rtiddsspy -domain 42
-                </div>
-            
-                <p>
-                    This command will display all publishers and subscribers on domain 42, along with
-                    the topics they are using.
-                </p>
-            
-                <div class="info-box">
-                    <h4>Verification Checklist</h4>
-                    <p>After sending a test message, confirm the following:</p>
-                    <ul>
-                        <li><span style="color: #28a745;">✓</span> The DDS Subscriber service is <strong>active (running)</strong>.</li>
-                        <li><span style="color: #28a745;">✓</span> The relays respond to the test message as expected.</li>
-                        <li><span style="color: #28a745;">✓</span> The publisher appears on the <strong>Protocol Status</strong> page under DDS Publishers.</li>
-                        <li><span style="color: #28a745;">✓</span> The event log shows the relay state change.</li>
-                    </ul>
-                </div>
-            </div>
-
-            <!-- ============================================================
             CHECKING SUBSCRIBER STATUS
             ============================================================ -->
             <div class="section-block">
-                <h4>Checking Subscriber Status</h4>
+                <h2>Checking Subscriber Status</h2>
 
                 <p>
-                    You can check the current status of the DDS Subscriber service using the
-                    <strong>Linux Console</strong> page in the web interface:
+                    You can check the current status of the DDS Subscriber service from the device's
+                    <strong>Linux Console</strong> page or via SSH.
                 </p>
 
                 <ol class="step-list">
                     <li>Log in to the web interface as an administrator.</li>
                     <li>Navigate to the <strong>Linux Console</strong> page.</li>
-                    <li>In the console terminal, run the following command to check the subscriber status:</li>
+                    <li>Run the following command to check the subscriber status:</li>
                 </ol>
 
                 <div class="code-block">
@@ -1002,10 +1284,12 @@ module Messenger {
                     This command will display:
                 </p>
                 <ul>
-                    <li><strong>Active status</strong> — Shows whether the service is <code>active (running)</code>, <code>inactive (dead)</code>, or <code>failed</code>.</li>
+                    <li><strong>Active status</strong> — Shows whether the service is <code>active (running)</code>,
+                        <code>inactive (dead)</code>, or <code>failed</code>.</li>
                     <li><strong>Process ID (PID)</strong> — The process ID of the running subscriber.</li>
                     <li><strong>Memory usage</strong> — Current memory consumption of the subscriber.</li>
-                    <li><strong>Recent logs</strong> — The last few log entries from the subscriber, which can help identify errors.</li>
+                    <li><strong>Recent logs</strong> — The last few log entries from the subscriber, which can
+                        help identify errors.</li>
                 </ul>
 
                 <p>
@@ -1013,21 +1297,10 @@ module Messenger {
                 </p>
                 <div class="code-block">
                     ● rlh-dds-subscriber.service - RLH DDS Subscriber Service<br>
-                       Loaded: loaded (/etc/systemd/system/rlh-dds-subscriber.service; enabled; vendor preset: enabled)<br>
+                       Loaded: loaded (/etc/systemd/system/rlh-dds-subscriber.service; enabled)<br>
                        Active: <span style="color: #28a745;">active (running)</span> since Mon 2026-07-20 10:15:22 UTC; 2h ago<br>
                      Main PID: 1234 (dds_subscriber)<br>
-                       Memory: 8.5M<br>
-                       CGroup: /system.slice/rlh-dds-subscriber.service<br>
-                               └─1234 /usr/local/bin/dds_subscriber
-                </div>
-
-                <p>
-                    <strong>Example output when the subscriber is stopped:</strong>
-                </p>
-                <div class="code-block">
-                    ● rlh-dds-subscriber.service - RLH DDS Subscriber Service<br>
-                       Loaded: loaded (/etc/systemd/system/rlh-dds-subscriber.service; enabled; vendor preset: enabled)<br>
-                       Active: <span style="color: #dc3545;">inactive (dead)</span> since Mon 2026-07-20 12:30:45 UTC; 5s ago
+                       Memory: 8.5M
                 </div>
 
                 <p>
@@ -1053,10 +1326,6 @@ module Messenger {
                         <tr>
                             <td><code>systemctl enable rlh-dds-subscriber</code></td>
                             <td>Enable the subscriber to start automatically on boot</td>
-                        </tr>
-                        <tr>
-                            <td><code>systemctl disable rlh-dds-subscriber</code></td>
-                            <td>Disable automatic startup on boot</td>
                         </tr>
                         <tr>
                             <td><code>journalctl -u rlh-dds-subscriber -n 50 --no-pager</code></td>
@@ -1095,9 +1364,9 @@ module Messenger {
                 <h5>Workflow for Self-Signed Certificate Generation</h5>
                 <p>
                     The following workflow applies when using <strong>self-signed certificates</strong> generated
-                    by the device itself. If you are using your own certificates (uploaded via Certificate Management),
-                    you do not need to follow this workflow — simply upload your certificates after making configuration
-                    changes.
+                    by the device itself. If you are using your own certificates (uploaded via Certificate
+                    Management), you do not need to follow this workflow — simply upload your certificates after
+                    making configuration changes.
                 </p>
                 <ol class="step-list">
                     <li>Update DDS configuration (Domain ID, Subscriber Name, Topic).</li>
@@ -1108,9 +1377,12 @@ module Messenger {
                     <li>The DDS service will automatically use the new certificates.</li>
                 </ol>
 
-                <div class="info-box">
+                <div class="success-box">
                     <h4>Success</h4>
-                    <p>Upon successful save and certificate regeneration, the DDS Subscriber service will start listening for messages with the new configuration and valid certificates.</p>
+                    <p style="margin-bottom: 0;">
+                        Upon successful save and certificate regeneration, the DDS Subscriber service will start
+                        listening for messages with the new configuration and valid certificates.
+                    </p>
                 </div>
             </div>
 
@@ -1134,10 +1406,330 @@ module Messenger {
                         <li><strong>Restart DDS service</strong> — Restart the service if needed.</li>
                     </ol>
 
-                    <p>
-                        <strong>Note:</strong> If you are using custom certificates (uploaded via Certificate Management),
-                        skip step 4 and simply upload your new certificates after making configuration changes.
+                    <p style="margin-bottom: 0;">
+                        <strong>Note:</strong> If you are using custom certificates (uploaded via Certificate
+                        Management), skip step 4 and simply upload your new certificates after making
+                        configuration changes.
                     </p>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            TESTING WITH DDS TOOLS
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Testing with DDS Tools</h2>
+
+                <p>
+                    To verify that your DDS Subscriber is correctly configured and receiving messages,
+                    use one of the following <strong>validated test methods</strong>. Both options use
+                    <strong>OpenDDS</strong> — the same DDS implementation the subscriber is built on —
+                    so message delivery is guaranteed without vendor interoperability issues.
+                </p>
+
+                <div class="info-box">
+                    <h4>Why Only OpenDDS-Based Tools Are Listed</h4>
+                    <p style="margin-bottom: 0;">
+                        The DDS Subscriber is built with <strong>OpenDDS</strong>. Third-party DDS
+                        implementations (such as Cyclone DDS, Fast DDS, or RTI Connext) use different
+                        <strong>XCDR encoding</strong> and <strong>type extensibility</strong> defaults,
+                        which makes them <strong>incompatible</strong> with the subscriber at the wire
+                        level. Only OpenDDS-based publishers will reliably deliver messages to the
+                        subscriber.
+                    </p>
+                </div>
+
+                <!-- ============================================================
+                OPTION 1 — RLH ANALOG INPUT DDS PUBLISHER (RECOMMENDED)
+                ============================================================ -->
+                <h4>Option 1: RLH Analog Input DDS Publisher (Recommended)</h4>
+
+                <p>
+                    The <strong>RLH Smart Analog Input device</strong> is an OpenDDS publisher that uses
+                    the <strong>same IDL</strong> and the <strong>same DDS implementation</strong> as the
+                    Analog Output Subscriber. Because both sides use OpenDDS, messages are guaranteed
+                    to be delivered. This makes it the most reliable way to verify that the subscriber,
+                    the CLE database, and the analog output mapping are all working correctly.
+                </p>
+
+                <div class="success-box">
+                    <h4>Recommended Test Method</h4>
+                    <p style="margin-bottom: 0;">
+                        This method tests the <strong>entire chain end-to-end</strong>:
+                        DDS publisher → DDS discovery → subscriber reception → JSON parsing →
+                        CLE database insert → analog output mapping → physical output update.
+                    </p>
+                </div>
+
+                <h4>Step 1 — Verify the Analog Input Device Configuration</h4>
+
+                <p>
+                    On the RLH Analog Input device, verify the DDS publisher configuration:
+                </p>
+
+                <ol class="step-list">
+                    <li>Log in to the Analog Input device's web interface.</li>
+                    <li>Navigate to <strong>Configuration → Mapping Protocols → DDS Pub</strong>.</li>
+                    <li>Confirm the following settings:
+                        <ul>
+                            <li><strong>Enable DDS Publisher</strong> — checked</li>
+                            <li><strong>Domain ID</strong> — matches the Analog Output Subscriber's
+                                domain (default: <code>42</code>)</li>
+                            <li><strong>Topic</strong> — matches the subscriber's topic
+                                (default: <code>analoginput/values</code>)</li>
+                            <li><strong>Transport</strong> — <code>RTPS_UDP</code> (or
+                                <code>RTPS_SECURE</code> if both devices use it)</li>
+                            <li><strong>Publish Interval</strong> — how often the publisher broadcasts
+                                (e.g., 1 second)</li>
+                        </ul>
+                    </li>
+                    <li>Save the configuration and restart the DDS publisher if needed.</li>
+                </ol>
+
+                <h4>Step 2 — Verify the Analog Output Subscriber Configuration</h4>
+
+                <p>
+                    On the RLH Analog Output device:
+                </p>
+
+                <ol class="step-list">
+                    <li>Navigate to <strong>Configuration → Mapping Input(s) → DDS Sub</strong>.</li>
+                    <li>Confirm the DDS settings match the publisher:
+                        <ul>
+                            <li><strong>Enable DDS</strong> — checked</li>
+                            <li><strong>Domain ID</strong> — same as publisher (default: <code>42</code>)</li>
+                            <li><strong>Topic</strong> — same as publisher</li>
+                            <li><strong>Transport</strong> — same as publisher</li>
+                        </ul>
+                    </li>
+                    <li>Verify the DDS Subscriber service is running (see the
+                        <strong>Checking Subscriber Status</strong> section).</li>
+                </ol>
+
+                <h4>Step 3 — Configure the Analog Output Mapping</h4>
+
+                <p>
+                    For the incoming analog values to drive a physical output, the output channel must
+                    be mapped correctly:
+                </p>
+
+                <ol class="step-list">
+                    <li>Navigate to <strong>Configuration → Analog Output Configuration</strong>.</li>
+                    <li>Select the output channel you want to test (e.g., Analog Output 1).</li>
+                    <li>Set:
+                        <ul>
+                            <li><strong>Output Control</strong> — <strong>Mapping to the Analog Input</strong></li>
+                            <li><strong>Mapping Protocol</strong> — <strong>DDS</strong></li>
+                            <li><strong>Mapping Device</strong> — the publisher name from the analog
+                                input device (or <code>0.0.0.0</code> to accept any publisher)</li>
+                            <li><strong>Selected Input</strong> — the AI channel to map (e.g., AI1)</li>
+                        </ul>
+                    </li>
+                    <li>Click <strong>Save</strong>.</li>
+                </ol>
+
+                <h4>Step 4 — Power On and Observe</h4>
+
+                <ol class="step-list">
+                    <li>Power on the RLH Analog Input device (if not already on).</li>
+                    <li>Verify that the input device is connected to the same network/subnet as the
+                        Analog Output device.</li>
+                    <li>On the Analog Output device, navigate to
+                        <strong>Configuration → Protocol Status</strong>.</li>
+                    <li>Look under <strong>DDS Publishers</strong> — the analog input device should appear
+                        as <span class="badge badge-present">Online</span>.</li>
+                    <li>If the input device has real analog signals connected, the output value will
+                        update in real time.</li>
+                </ol>
+
+                <h4>Step 5 — Verify the Result</h4>
+
+                <p>
+                    After a few seconds, check all of the following on the Analog Output device:
+                </p>
+
+                <ul>
+                    <li><strong>Protocol Status page</strong> — DDS publisher listed as Online with a
+                        recent timestamp.</li>
+                    <li><strong>Analog Output Configuration page</strong> — <code>set_value</code> updated
+                        to match the incoming AI value.</li>
+                    <li><strong>Event Log</strong> — entries like
+                        <em>"Analog output 1 set to X.XXX via DDS (source: PublisherName)"</em>.</li>
+                    <li><strong>CLE Database</strong> — rows appearing in
+                        <span class="code-inline">cle_incoming_messages</span> with
+                        <code>protocol = 'dds'</code>.</li>
+                    <li><strong>Physical output</strong> — if hardware is connected, measure the output
+                        current or voltage with a multimeter to confirm the signal matches the incoming
+                        AI value.</li>
+                </ul>
+
+                <div class="warn-box">
+                    <h4>If the Publisher Does Not Appear</h4>
+                    <ul style="margin-bottom: 0;">
+                        <li><strong>Check network connectivity</strong> — both devices must be on the same
+                            subnet or have multicast routing between them.</li>
+                        <li><strong>Check domain ID</strong> — must match exactly (default: 42).</li>
+                        <li><strong>Check topic name</strong> — must match exactly (case-sensitive).</li>
+                        <li><strong>Check transport mode</strong> — both must use the same mode
+                            (<code>RTPS_UDP</code> or <code>RTPS_SECURE</code>).</li>
+                        <li><strong>Check DDS service is running</strong> — see the
+                            <strong>Checking Subscriber Status</strong> section.</li>
+                        <li><strong>Check firewall</strong> — UDP ports 7400–7600 and 17900–18000 must be
+                            reachable, and multicast (239.255.0.1) must not be blocked.</li>
+                    </ul>
+                </div>
+
+                <!-- ============================================================
+                OPTION 2 — CUSTOM OPENDDS PUBLISHER
+                ============================================================ -->
+                <h4>Option 2: Custom OpenDDS Publisher</h4>
+
+                <p>
+                    If you need to test from a Linux or Windows computer (rather than from an RLH device),
+                    you can build a small <strong>OpenDDS publisher</strong> using the same IDL the
+                    subscriber uses. This is the only software-based method that guarantees message
+                    delivery to the subscriber.
+                </p>
+
+                <div class="info-box">
+                    <h4>Why Not Cyclone DDS, Fast DDS, or RTI Connext?</h4>
+                    <p style="margin-bottom: 0;">
+                        Third-party DDS implementations <strong>cannot reliably publish</strong> to this
+                        subscriber because they use different wire-format defaults. Only an OpenDDS
+                        publisher is guaranteed to work.
+                    </p>
+                </div>
+
+                <h4>Prerequisites</h4>
+
+                <ul>
+                    <li><strong>OpenDDS 3.30</strong> — the same version running on the device.
+                        Download from <a href="https://github.com/objectcomputing/OpenDDS" target="_blank">
+                        https://github.com/objectcomputing/OpenDDS</a>.</li>
+                    <li><strong>ACE+TAO</strong> — ships with OpenDDS.</li>
+                    <li><strong>Perl</strong> — for the build scripts.</li>
+                    <li><strong>C++ compiler</strong> — GCC or Clang.</li>
+                    <li><strong>The device's IDL file</strong> — <code>Messenger.idl</code>:
+                        <div class="code-block" style="margin-top: 8px;">
+module Messenger {<br>
+&nbsp;&nbsp;@topic<br>
+&nbsp;&nbsp;struct Message {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;string text;  // JSON message<br>
+&nbsp;&nbsp;};<br>
+};
+                        </div>
+                    </li>
+                </ul>
+
+                <h4>Step 1 — Build OpenDDS</h4>
+
+                <div class="code-block">
+                    <span class="comment"># Download and build OpenDDS 3.30</span><br>
+                    git clone https://github.com/objectcomputing/OpenDDS.git<br>
+                    cd OpenDDS<br>
+                    git checkout DDS-3.30<br>
+                    ./configure<br>
+                    source setenv.sh<br>
+                    make
+                </div>
+
+                <h4>Step 2 — Compile the IDL</h4>
+
+                <div class="code-block">
+                    <span class="comment"># Compile the IDL to generate type-support code</span><br>
+                    opendds_idl Messenger.idl<br>
+                    tao_idl MessengerTypeSupport.idl<br>
+                    tao_idl Messenger.idl
+                </div>
+
+                <h4>Step 3 — Write a Minimal Publisher</h4>
+
+                <p>
+                    Create <code>publisher.cpp</code> with a simple publisher that sends the JSON payload:
+                </p>
+
+                <div class="code-block">
+<span class="comment">// publisher.cpp — minimal OpenDDS publisher for Messenger::Message</span><br>
+#include "MessengerTypeSupportImpl.h"<br>
+#include &lt;dds/DCPS/Service_Participant.h&gt;<br>
+#include &lt;dds/DCPS/Marked_Default_Qos.h&gt;<br>
+#include &lt;iostream&gt;<br>
+<br>
+int main(int argc, char* argv[]) {<br>
+&nbsp;&nbsp;DDS::DomainParticipantFactory_var dpf =<br>
+&nbsp;&nbsp;&nbsp;&nbsp;TheParticipantFactoryWithArgs(argc, argv);<br>
+&nbsp;&nbsp;DDS::DomainParticipant_var dp =<br>
+&nbsp;&nbsp;&nbsp;&nbsp;dpf->create_participant(42, PARTICIPANT_QOS_DEFAULT, 0,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;OpenDDS::DCPS::DEFAULT_STATUS_MASK);<br>
+&nbsp;&nbsp;Messenger::MessageTypeSupport_var ts = new Messenger::MessageTypeSupportImpl;<br>
+&nbsp;&nbsp;ts->register_type(dp, "");<br>
+&nbsp;&nbsp;DDS::Topic_var topic = dp->create_topic("analoginput/values",<br>
+&nbsp;&nbsp;&nbsp;&nbsp;ts->get_type_name(), TOPIC_QOS_DEFAULT, 0,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;OpenDDS::DCPS::DEFAULT_STATUS_MASK);<br>
+&nbsp;&nbsp;DDS::Publisher_var pub = dp->create_publisher(PUBLISHER_QOS_DEFAULT, 0,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;OpenDDS::DCPS::DEFAULT_STATUS_MASK);<br>
+&nbsp;&nbsp;DDS::DataWriter_var dw = pub->create_datawriter(topic, DATAWRITER_QOS_DEFAULT,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;0, OpenDDS::DCPS::DEFAULT_STATUS_MASK);<br>
+&nbsp;&nbsp;Messenger::MessageDataWriter_var writer =<br>
+&nbsp;&nbsp;&nbsp;&nbsp;Messenger::MessageDataWriter::_narrow(dw);<br>
+<br>
+&nbsp;&nbsp;Messenger::Message msg;<br>
+&nbsp;&nbsp;msg.text = CORBA::string_dup(<br>
+&nbsp;&nbsp;&nbsp;&nbsp;"{\"source\":\"192.168.1.204\",\"AI1\":\"01.234\","<br>
+&nbsp;&nbsp;&nbsp;&nbsp;"\"AI2\":\"12.345\",\"AI3\":\"03.456\",\"AI4\":\"13.567\"}");<br>
+&nbsp;&nbsp;writer->write(msg, DDS::HANDLE_NIL);<br>
+&nbsp;&nbsp;std::cout &lt;&lt; "Published: " &lt;&lt; msg.text &lt;&lt; std::endl;<br>
+<br>
+&nbsp;&nbsp;ACE_OS::sleep(2);<br>
+&nbsp;&nbsp;dp->delete_contained_entities();<br>
+&nbsp;&nbsp;dpf->delete_participant(dp);<br>
+&nbsp;&nbsp;TheServiceParticipant->shutdown();<br>
+&nbsp;&nbsp;return 0;<br>
+}
+                </div>
+
+                <h4>Step 4 — Build and Run</h4>
+
+                <div class="code-block">
+                    <span class="comment"># Compile the publisher</span><br>
+                    g++ -std=c++11 -o publisher publisher.cpp \<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;MessengerC.cpp MessengerTypeSupportC.cpp \<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;MessengerTypeSupportImpl.cpp MessengerTypeSupportS.cpp \<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;-I$DDS_ROOT -I$ACE_ROOT \<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;-L$DDS_ROOT/lib -L$ACE_ROOT/lib \<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;-lOpenDDS_Rtps -lOpenDDS_Dcps -lTAO -lACE<br><br>
+                    <span class="comment"># Run the publisher</span><br>
+                    ./publisher -DCPSConfigFile rtps.ini
+                </div>
+
+                <h4>Step 5 — Verify the Result</h4>
+
+                <p>
+                    The result is identical to Option 1 — check the Protocol Status page, Analog Output
+                    Configuration page, Event Log, and the physical output.
+                </p>
+
+                <!-- ============================================================
+                VERIFICATION CHECKLIST
+                ============================================================ -->
+                <h4>Verification Checklist</h4>
+
+                <div class="info-box">
+                    <p>After sending a test message, confirm the following:</p>
+                    <ul style="margin-bottom: 0;">
+                        <li><span style="color: #28a745;">✓</span> The DDS Subscriber service is
+                            <strong>active (running)</strong> — check with
+                            <code>systemctl status rlh-dds-subscriber</code>.</li>
+                        <li><span style="color: #28a745;">✓</span> The publisher appears on the
+                            <strong>Protocol Status</strong> page under DDS Publishers with status
+                            <strong>Online</strong>.</li>
+                        <li><span style="color: #28a745;">✓</span> The analog output value in
+                            <strong>Analog Output Configuration</strong> matches the incoming AI value.</li>
+                        <li><span style="color: #28a745;">✓</span> The <strong>Event Log</strong> shows
+                            entries for the analog output change.</li>
+                        <li><span style="color: #28a745;">✓</span> The <code>cle_incoming_messages</code>
+                            table contains the new payload with <code>protocol = 'dds'</code>.</li>
+                    </ul>
                 </div>
             </div>
 
@@ -1173,6 +1765,11 @@ module Messenger {
                             <td>Check that the DDS publisher is enabled and running.</td>
                         </tr>
                         <tr>
+                            <td>No messages received</td>
+                            <td>Publisher is a non-OpenDDS vendor</td>
+                            <td>Third-party DDS publishers (Cyclone DDS, Fast DDS, RTI) may not interoperate. Use an OpenDDS-based publisher or the RLH Analog Input device.</td>
+                        </tr>
+                        <tr>
                             <td>RTPS_SECURE connection fails</td>
                             <td>Missing certificates</td>
                             <td>Upload all DDS security certificates via Certificate Management.</td>
@@ -1188,19 +1785,19 @@ module Messenger {
                             <td><strong>Regenerate DDS self-signed certificates</strong> after configuration changes.</td>
                         </tr>
                         <tr>
-                            <td>Relays not responding</td>
-                            <td>Relay not configured for DDS mapping</td>
-                            <td>Check Relay Configuration: set control to Mapping to Input and protocol to DDS.</td>
+                            <td>Outputs not responding</td>
+                            <td>Output not configured for DDS mapping</td>
+                            <td>Check Analog Output Configuration: set control to Mapping to the Analog Input and protocol to DDS.</td>
                         </tr>
                         <tr>
-                            <td>Relays not responding</td>
-                            <td>Publisher not sending GPIO Control format</td>
-                            <td>Ensure publisher sends messages with <code>from</code>, <code>status</code>, and <code>mask</code>.</td>
+                            <td>Outputs not responding</td>
+                            <td>Publisher not sending analog format</td>
+                            <td>Ensure publisher sends messages with <code>source</code> and <code>AI1</code>–<code>AI4</code>.</td>
                         </tr>
                         <tr>
-                            <td>Relays not responding</td>
+                            <td>Outputs not responding</td>
                             <td>Mapping device mismatch</td>
-                            <td>Check that <code>from</code> field matches the mapping_device, or use <code>0.0.0.0</code> for any.</td>
+                            <td>Check that <code>source</code> field matches the mapping_device, or use <code>0.0.0.0</code> for any.</td>
                         </tr>
                         <tr>
                             <td>Certificate generation fails</td>
@@ -1211,11 +1808,6 @@ module Messenger {
                             <td>Connection Alarm triggering</td>
                             <td>Publisher stale (no messages for 30+ seconds)</td>
                             <td>Check the publisher's network connectivity and ensure it is still sending messages.</td>
-                        </tr>
-                        <tr>
-                            <td>pubsub command not found</td>
-                            <td>Cyclone DDS not installed</td>
-                            <td>Install Cyclone DDS: <code>pip install cyclonedds</code></td>
                         </tr>
                     </tbody>
                 </table>
@@ -1242,10 +1834,11 @@ module Messenger {
                             <li>Verify <strong>DDS Subscriber</strong> certificates are present.</li>
                         </ul>
                     </li>
-                    <li><strong>Check relay configuration:</strong>
+                    <li><strong>Check analog output configuration:</strong>
                         <ul>
-                            <li>Navigate to <strong>Configuration → Relay Configuration</strong>.</li>
-                            <li>Verify relays are set to <strong>Mapping to Input</strong> with <strong>DDS</strong> protocol.</li>
+                            <li>Navigate to <strong>Configuration → Analog Output Configuration</strong>.</li>
+                            <li>Verify outputs are set to <strong>Mapping to the Analog Input</strong> with
+                                <strong>DDS</strong> protocol.</li>
                         </ul>
                     </li>
                     <li><strong>Check publisher status:</strong>
@@ -1258,14 +1851,15 @@ module Messenger {
                     <li><strong>Check event log:</strong>
                         <ul>
                             <li>Navigate to <strong>Event Log</strong>.</li>
-                            <li>Look for entries like: <em>"Relay X status changed to ON via DDS from publisher Y."</em></li>
+                            <li>Look for entries like: <em>"Analog output X set to Y via DDS from publisher Z."</em></li>
                         </ul>
                     </li>
                     <li><strong>Test with a DDS publisher:</strong>
                         <ul>
-                            <li>Use <code>pubsub</code> or Shapes Demo to send a test message.</li>
-                            <li>Monitor the relay status on the Overview Dashboard.</li>
-                            <li>Verify the relay responds to messages.</li>
+                            <li>Use the <strong>RLH Analog Input device</strong> (recommended) or a
+                                <strong>custom OpenDDS publisher</strong> to send a test message.</li>
+                            <li>Monitor the analog output status on the Overview Dashboard.</li>
+                            <li>Verify the output responds to messages.</li>
                         </ul>
                     </li>
                 </ol>
@@ -1280,7 +1874,7 @@ module Messenger {
                 <div style="background: #f8f9fa; border-radius: 8px; padding: 20px; margin-top: 12px;">
                     <h4 style="font-size: 1rem; color: #1a2a3a; margin-bottom: 8px;">Navigation</h4>
                     <ul>
-                        <li><strong>Path:</strong> <code>Configuration</code> → <code>Mapping Protocols</code> → <code>DDS Sub</code></li>
+                        <li><strong>Path:</strong> <code>Configuration</code> → <code>Mapping Input(s)</code> → <code>DDS Sub</code></li>
                     </ul>
 
                     <h4 style="font-size: 1rem; color: #1a2a3a; margin-bottom: 8px;">Core Settings</h4>
@@ -1301,13 +1895,13 @@ module Messenger {
                         </tbody>
                     </table>
 
-                    <h4 style="font-size: 1rem; color: #1a2a3a; margin-bottom: 8px;">Relay Mapping Requirements</h4>
+                    <h4 style="font-size: 1rem; color: #1a2a3a; margin-bottom: 8px;">Analog Output Mapping Requirements</h4>
                     <table class="config-table" style="margin: 0 0 16px 0;">
                         <tbody>
-                            <tr><td style="width: 30%;"><strong>Control Method</strong></td><td>Mapping to Input (7)</td></tr>
-                            <tr><td><strong>Mapping Protocol</strong></td><td>DDS (3)</td></tr>
+                            <tr><td style="width: 30%;"><strong>Control Method</strong></td><td>Mapping to the Analog Input</td></tr>
+                            <tr><td><strong>Mapping Protocol</strong></td><td>DDS</td></tr>
                             <tr><td><strong>Mapping Device</strong></td><td>Publisher Name or 0.0.0.0 (any)</td></tr>
-                            <tr><td><strong>Selected Input</strong></td><td>Input channel on publisher (1-8)</td></tr>
+                            <tr><td><strong>Selected Input</strong></td><td>Analog input channel on publisher (AI1–AI4)</td></tr>
                         </tbody>
                     </table>
 
@@ -1324,27 +1918,32 @@ module Messenger {
                     <h4 style="font-size: 1rem; color: #1a2a3a; margin-top: 16px; margin-bottom: 8px;">Message Format</h4>
                     <div class="code-block" style="margin: 0;">
                         {<br>
-                        &nbsp;&nbsp;<span class="key">"from"</span>: <span class="string">"Publisher1"</span>,<br>
-                        &nbsp;&nbsp;<span class="key">"status"</span>: <span class="string">"01101010"</span>,<br>
-                        &nbsp;&nbsp;<span class="key">"mask"</span>: <span class="string">"11111111"</span><br>
+                        &nbsp;&nbsp;<span class="key">"source"</span>: <span class="string">"192.168.1.204"</span>,<br>
+                        &nbsp;&nbsp;<span class="key">"AI1"</span>: <span class="string">"01.234"</span>,<br>
+                        &nbsp;&nbsp;<span class="key">"AI2"</span>: <span class="string">"12.345"</span>,<br>
+                        &nbsp;&nbsp;<span class="key">"AI3"</span>: <span class="string">"03.456"</span>,<br>
+                        &nbsp;&nbsp;<span class="key">"AI4"</span>: <span class="string">"13.567"</span><br>
                         }
                     </div>
 
-                    <h4 style="font-size: 1rem; color: #1a2a3a; margin-top: 16px; margin-bottom: 8px;">Testing with pubsub</h4>
-                    <div class="code-block" style="margin: 0;">
-                        <span class="comment"># Install Cyclone DDS</span><br>
-                        pip install cyclonedds<br><br>
-                        <span class="comment"># Publish a test message</span><br>
-                        pubsub -d 42 -T "device/relay/1/state" -P --data '{"from":"Test","status":"01101010","mask":"11111111"}'
-                    </div>
+                    <h4 style="font-size: 1rem; color: #1a2a3a; margin-top: 16px; margin-bottom: 8px;">Testing</h4>
+                    <p style="font-size: 0.85rem; color: #2c3a4a; margin-bottom: 8px;">
+                        Use one of the two validated test methods:
+                    </p>
+                    <ul style="font-size: 0.85rem; color: #2c3a4a; padding-left: 20px; margin-bottom: 0;">
+                        <li><strong>RLH Analog Input DDS Publisher</strong> — same OpenDDS stack; guaranteed to work (recommended).</li>
+                        <li><strong>Custom OpenDDS Publisher</strong> — build a small publisher using the same IDL.</li>
+                    </ul>
+                    <p style="font-size: 0.8rem; color: #6c757d; margin-top: 8px; margin-bottom: 0;">
+                        Third-party DDS implementations (Cyclone DDS, Fast DDS, RTI) are not guaranteed to interoperate.
+                    </p>
 
                     <h4 style="font-size: 1rem; color: #1a2a3a; margin-top: 16px; margin-bottom: 8px;">Service Status Commands</h4>
                     <table class="config-table" style="margin: 0 0 16px 0;">
                         <tbody>
-                            <tr><td style="width: 40%;"><code>systemctl status rlh-dds-subscriber</code></td><td>Check service status</td></tr>
-                            <tr><td><code>systemctl start rlh-dds-subscriber</code></td><td>Start service</td></tr>
-                            <tr><td><code>systemctl stop rlh-dds-subscriber</code></td><td>Stop service</td></tr>
+                            <tr><td style="width: 50%;"><code>systemctl status rlh-dds-subscriber</code></td><td>Check service status</td></tr>
                             <tr><td><code>systemctl restart rlh-dds-subscriber</code></td><td>Restart service</td></tr>
+                            <tr><td><code>journalctl -u rlh-dds-subscriber -f</code></td><td>Live log tail</td></tr>
                         </tbody>
                     </table>
 
@@ -1356,7 +1955,7 @@ module Messenger {
                         <li><strong>Verify</strong> → Check certificate status</li>
                         <li><strong>Test</strong> → Verify DDS communication</li>
                     </ol>
-                    <p style="font-size: 0.85rem; color: #6c757d; margin-top: 8px;">
+                    <p style="font-size: 0.85rem; color: #6c757d; margin-top: 8px; margin-bottom: 0;">
                         <strong>Note:</strong> The certificate regeneration step applies only to self-signed certificates
                         generated by the device. If you use custom certificates, upload them directly after making
                         configuration changes.
@@ -1414,7 +2013,7 @@ module Messenger {
                 &nbsp;&nbsp;|&nbsp;&nbsp;
                 <a href="manual.php?page=connection-alarm.html">Connection Alarm</a>
                 &nbsp;&nbsp;|&nbsp;&nbsp;
-                <a href="manual.php?page=configuration.html">Relay Configuration</a>
+                <a href="manual.php?page=configuration.html">Analog Output Configuration</a>
                 &nbsp;&nbsp;|&nbsp;&nbsp;
                 <a href="manual.php?page=cle.html">Conditional Logic Engine</a>
             </div>

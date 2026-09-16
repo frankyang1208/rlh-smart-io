@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Relay Configuration — Smart Output Series</title>
+    <title>Analog Output Configuration — Smart Output Series</title>
 
     <!-- Main Styles -->
     <link rel="stylesheet" href="assets/css/style.css">
@@ -192,6 +192,169 @@
             margin-bottom: 0.3rem;
             line-height: 1.7;
         }
+
+        /* ============================================================
+           PURE CSS ZOOM VIEWER — No JavaScript Required
+           ============================================================ */
+        .css-zoom-wrapper {
+            background: #ffffff;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            margin: 2rem 0;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Hide the radio inputs but keep them functional */
+        .css-zoom-wrapper > input[type="radio"] {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+            width: 0;
+            height: 0;
+        }
+
+        .css-zoom-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 1rem;
+            background: #f8fafc;
+            border-bottom: 1px solid #e9ecef;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        .css-zoom-toolbar-left {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .css-zoom-label-title {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #1e2a36;
+            margin-right: 0.5rem;
+        }
+
+        .css-zoom-toolbar label {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.4rem 0.85rem;
+            background: #ffffff;
+            border: 1px solid #dce0e6;
+            border-radius: 6px;
+            color: #2c3a4a;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            user-select: none;
+            min-width: 52px;
+            text-align: center;
+        }
+
+        .css-zoom-toolbar label:hover {
+            background: #e3f2fd;
+            border-color: #2a5a7a;
+            color: #1a3a5a;
+        }
+
+        .css-zoom-toolbar label:active {
+            transform: scale(0.97);
+        }
+
+        /* Highlight the selected zoom level */
+        #zoom-100:checked ~ .css-zoom-toolbar .css-zoom-toolbar-left label[for="zoom-100"],
+        #zoom-125:checked ~ .css-zoom-toolbar .css-zoom-toolbar-left label[for="zoom-125"],
+        #zoom-150:checked ~ .css-zoom-toolbar .css-zoom-toolbar-left label[for="zoom-150"],
+        #zoom-200:checked ~ .css-zoom-toolbar .css-zoom-toolbar-left label[for="zoom-200"],
+        #zoom-300:checked ~ .css-zoom-toolbar .css-zoom-toolbar-left label[for="zoom-300"] {
+            background: #2a5a7a;
+            border-color: #2a5a7a;
+            color: #ffffff;
+            font-weight: 700;
+        }
+
+        .css-zoom-hint {
+            font-size: 0.75rem;
+            color: #6c757d;
+        }
+
+        /* Base canvas — default at 100% */
+        .css-zoom-canvas {
+            width: 100%;
+            height: 600px;          /* default height at 100% */
+            overflow: auto;
+            background: #f8f9fa;
+            text-align: center;
+            padding: 20px 0;
+            box-sizing: border-box;
+            position: relative;
+            z-index: 1;
+            transition: height 0.25s ease;   /* smooth height change */
+        }
+        
+        /* Auto-resize height based on zoom level */
+        #zoom-100:checked ~ .css-zoom-canvas { height: 400px;  }
+        #zoom-125:checked ~ .css-zoom-canvas { height: 500px;  }
+        #zoom-150:checked ~ .css-zoom-canvas { height: 550px;  }
+        #zoom-200:checked ~ .css-zoom-canvas { height: 550px; }
+        #zoom-300:checked ~ .css-zoom-canvas { height: 700px; }
+
+        .css-zoom-canvas img {
+            display: inline-block;
+            vertical-align: middle;
+            height: auto;
+            max-width: none;
+            transition: width 0.2s ease;
+            user-select: none;
+            -webkit-user-drag: none;
+            /* Default width = 100% (fit to container) */
+            width: 100%;
+        }
+
+        /* Zoom levels — controlled by radio buttons */
+        #zoom-100:checked ~ .css-zoom-canvas img { width: 100%; }
+        #zoom-125:checked ~ .css-zoom-canvas img { width: 125%; }
+        #zoom-150:checked ~ .css-zoom-canvas img { width: 150%; }
+        #zoom-200:checked ~ .css-zoom-canvas img { width: 200%; }
+        #zoom-300:checked ~ .css-zoom-canvas img { width: 300%; }
+
+        .css-zoom-caption {
+            padding: 0.75rem 1rem;
+            font-size: 0.85rem;
+            color: #6c757d;
+            background: #ffffff;
+            border-top: 1px solid #e9ecef;
+            text-align: center;
+        }
+
+        .css-zoom-caption strong {
+            color: #1e2a36;
+        }
+
+        @media (max-width: 768px) {
+            .css-zoom-canvas {
+                height: 400px;
+            }
+            .css-zoom-toolbar {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .css-zoom-toolbar-left {
+                width: 100%;
+                justify-content: flex-start;
+            }
+            .css-zoom-hint {
+                display: none;
+            }
+        }
     </style>
 </head>
 <body>
@@ -202,18 +365,19 @@
     <div class="doc-content-wrapper">
 
         <!-- ============================================================
-        CHAPTER 7: RELAY CONFIGURATION
+        CHAPTER 7: ANALOG OUTPUT CONFIGURATION
         ============================================================ -->
         <section class="chapter" id="chapter-configuration">
             <div class="chapter-header">
                 <span class="chapter-number-badge">Chapter 7</span>
-                <h2>Relay Configuration</h2>
+                <h2>Analog Output Configuration</h2>
             </div>
 
             <p>
-                The <strong>Relay Configuration</strong> page allows you to customize each of the 8 relay output
-                channels. You can set a friendly name, add a description, configure control methods, enable alerts,
-                and map relay behavior to various protocols and input sources.
+                The <strong>Analog Output Configuration</strong> page allows you to customize each of the 4 analog output
+                channels. You can set a friendly name, add a description, configure the output source, apply offset and
+                gain adjustments, calibrate the output, enable alerts, and map the output to various protocols and input
+                sources.
             </p>
 
             <!-- ============================================================
@@ -222,15 +386,16 @@
             <div class="section-block">
                 <h2>Overview</h2>
                 <p>
-                    Each relay output channel can be individually configured through the web interface. The configuration
-                    page provides fields for naming the relay, adding a descriptive note, and configuring the control
-                    method, including manual control, protocol-based control, and advanced logic engines.
+                    Each analog output channel can be individually configured through the web interface. The configuration
+                    page provides fields for naming the output, adding a descriptive note, and configuring the output
+                    source, including constant output, mapping to analog input, conditional logic, protocol-based control,
+                    calibration, and scheduled output.
                 </p>
                 <p>
-                    <strong>Deterministic Control:</strong> Each relay output must have exactly <strong>one deterministic control method</strong> selected at all times.
-                    The selected method determines how the relay state is controlled. Only one control method can be active
-                    per relay to ensure predictable and reliable operation. If you change the control method, the new method
-                    immediately takes over control of the relay.
+                    <strong>Deterministic Control:</strong> Each analog output must have exactly <strong>one source</strong> selected at all times.
+                    The selected source determines how the analog output value is controlled. Only one source can be active
+                    per output to ensure predictable and reliable operation. If you change the source, the new source
+                    immediately takes over control of the output.
                 </p>
             </div>
 
@@ -240,41 +405,70 @@
             <div class="section-block">
                 <h2>Deterministic Control Principle</h2>
                 <p>
-                    The relay control system follows a <strong>deterministic control</strong> model where only one
-                    control method can be active per relay at any time. This eliminates conflicts and ensures that
-                    the relay state is always determined by a single, well-defined control source.
+                    The analog output control system follows a <strong>deterministic control</strong> model where only one
+                    source can be active per output at any time. This eliminates conflicts and ensures that
+                    the output value is always determined by a single, well-defined control source.
                 </p>
                 <p>
-                    When you change the control method, the new method immediately takes control of the relay.
+                    When you change the source, the new source immediately takes control of the output.
                     There are no overlapping or conflicting control sources, making the behavior fully predictable.
                 </p>
                 <p>
-                    <strong>Example:</strong> If Relay 1 is set to <strong>Mapping to Input</strong>, the relay follows
-                    the input device state. If you switch to <strong>Manual ON</strong>, the relay immediately turns ON
-                    and no longer follows the input device. The control is always deterministic and unambiguous.
+                    <strong>Example:</strong> If Analog Output 1 is set to <strong>Mapping to the Analog Input</strong>, the output follows
+                    the input device value. If you switch to <strong>Constant Output</strong>, the output immediately changes to
+                    the entered constant value and no longer follows the input device. The control is always deterministic and unambiguous.
                 </p>
             </div>
-			
-			<!-- ============================================================
-            DETERMINISTIC RELAY CONTROL FLOW DIAGRAM
+
+            <!-- ============================================================
+            DETERMINISTIC ANALOG OUTPUT CONTROL FLOW DIAGRAM (PURE CSS ZOOM)
             ============================================================ -->
             <div class="section-block">
-                <h2>Deterministic Relay Control Flow</h2>
+                <h2>Deterministic Analog Output Control Flow</h2>
                 <p>
-                    The diagram below shows the complete configuration workflow for a single relay channel.
-                    Each relay must have <strong>exactly one deterministic control method</strong> selected.
-                    That method exclusively determines the relay state. Optional alerts are triggered only
-                    when the state changes.
+                    The diagram below shows the complete configuration workflow for a single analog output channel.
+                    Each output must have <strong>exactly one source</strong> selected.
+                    That source exclusively determines the output value. Optional alerts are triggered only
+                    when the value crosses the configured thresholds.
                 </p>
-            
-                <div style="text-align: center; margin: 2rem 0; background: white; padding: 20px; border-radius: 8px; border: 1px solid #e9ecef;">
-                    <img src="/documentation/assets/images/relay-control-flow.png" 
-                              alt="Deterministic Relay Control Flow" 
-                              style="width: 100%; max-width: 1100px; height: auto; display: block; margin: 0 auto;">
-                    <p style="font-size: 0.85rem; color: #6c757d; margin-top: 12px;">
-                        <strong>Figure:</strong> Deterministic Relay Control Flow — One method, one relay state.
-                    </p>
+
+                <!-- ===== PURE CSS ZOOM VIEWER START ===== -->
+                <div class="css-zoom-wrapper">
+
+                    <!-- Radio inputs MUST come before toolbar and canvas for the sibling selector to work -->
+                    <input type="radio" name="zoomLevel" id="zoom-100" checked>
+                    <input type="radio" name="zoomLevel" id="zoom-125">
+                    <input type="radio" name="zoomLevel" id="zoom-150">
+                    <input type="radio" name="zoomLevel" id="zoom-200">
+                    <input type="radio" name="zoomLevel" id="zoom-300">
+
+                    <!-- Toolbar with labels acting as buttons -->
+                    <div class="css-zoom-toolbar">
+                        <div class="css-zoom-toolbar-left">
+                            <span class="css-zoom-label-title">🔍 Diagram Zoom:</span>
+                            <label for="zoom-100">100%</label>
+                            <label for="zoom-125">125%</label>
+                            <label for="zoom-150">150%</label>
+                            <label for="zoom-200">200%</label>
+                            <label for="zoom-300">300%</label>
+                        </div>
+                    </div>
+
+                    <!-- Scrollable canvas -->
+                    <div class="css-zoom-canvas">
+                        <img
+                            src="/documentation/assets/images/analog-output-control-flow.png"
+                            alt="Deterministic Analog Output Control Flow"
+                            draggable="false"
+                        >
+                    </div>
+
+                    <!-- Caption -->
+                    <div class="css-zoom-caption">
+                        <strong>Figure:</strong> Deterministic Analog Output Control Flow — One source, one output value.
+                    </div>
                 </div>
+                <!-- ===== PURE CSS ZOOM VIEWER END ===== -->
             </div>
 
             <!-- ============================================================
@@ -294,27 +488,47 @@
                         <tbody>
                             <tr>
                                 <td><strong>Name</strong></td>
-                                <td>A friendly, descriptive name for the relay channel (max 50 characters).</td>
-                                <td><code>Main Gate</code></td>
+                                <td>A friendly, descriptive name for the analog output channel (max 78 characters).</td>
+                                <td><code>Main Gate Position</code></td>
                             </tr>
                             <tr>
                                 <td><strong>Description</strong></td>
-                                <td>Detailed description or notes about the relay (max 200 characters).</td>
-                                <td><code>Front gate actuator control</code></td>
+                                <td>Detailed description or notes about the output (max 280 characters).</td>
+                                <td><code>Front gate actuator position control</code></td>
                             </tr>
                             <tr>
-                                <td><strong>Relay Control</strong></td>
-                                <td><strong>Deterministic:</strong> Select the single method used to control the relay.</td>
-                                <td>Manual ON/OFF · REST API · Modbus TCP · SNMP Set · DNPv3 TCP · Trap Receiver · Mapping to Input · Conditional Logic Engine</td>
+                                <td><strong>Source</strong></td>
+                                <td><strong>Deterministic:</strong> Select the single source used to control the output.</td>
+                                <td>Constant Output · Mapping to Analog Input · Conditional Logic Engine · REST API · Modbus TCP · DNP TCP · SNMP Set · SNMP Trap Receiver · Calibration(Set) · Schedule Output</td>
                             </tr>
                             <tr>
-                                <td><strong>Send Email Alerts</strong></td>
-                                <td>When enabled, an email notification will be sent when the relay state changes.</td>
+                                <td><strong>Offset Adjustment</strong></td>
+                                <td>When enabled, adds a fixed offset to the output value.</td>
+                                <td><span class="status-indicator connected">Enabled</span> +1.5 mA</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Gain Adjustment</strong></td>
+                                <td>When enabled, multiplies the output value by a gain factor.</td>
+                                <td><span class="status-indicator inactive">Disabled</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Calibration</strong></td>
+                                <td>When enabled, the calibrated output is used instead of the raw value.</td>
                                 <td><span class="status-indicator connected">Enabled</span></td>
                             </tr>
                             <tr>
-                                <td><strong>Send Traps on State Change</strong></td>
-                                <td>When enabled, an SNMP trap will be sent when the relay state changes.</td>
+                                <td><strong>Set Calibration</strong></td>
+                                <td>When enabled, allows manual entry of calibration values and recording of calibration points.</td>
+                                <td><span class="status-indicator inactive">Disabled</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Send Email Alerts</strong></td>
+                                <td>When enabled, an email notification will be sent when the output crosses a threshold.</td>
+                                <td><span class="status-indicator connected">Enabled</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Send Traps Alerts</strong></td>
+                                <td>When enabled, an SNMP trap will be sent when the output crosses a threshold.</td>
                                 <td><span class="status-indicator inactive">Disabled</span></td>
                             </tr>
                         </tbody>
@@ -323,83 +537,93 @@
             </div>
 
             <!-- ============================================================
-            RELAY CONTROL METHODS
+            SOURCE OPTIONS
             ============================================================ -->
             <div class="section-block">
-                <h2>Relay Control Methods</h2>
+                <h2>Source Options</h2>
 
                 <p>
-                    Each relay can be controlled using <strong>exactly one</strong> of the following deterministic control methods:
+                    Each analog output can be controlled using <strong>exactly one</strong> of the following deterministic sources:
                 </p>
 
                 <table class="config-table">
                     <thead>
                         <tr>
-                            <th style="width: 25%;">Control Method</th>
+                            <th style="width: 25%;">Source</th>
                             <th style="width: 50%;">Description</th>
                             <th style="width: 25%;">Configuration Link</th>
                         </tr>
                     </thead>
                     <tbody>
                         <tr>
-                            <td><strong>Turn Off / Turn On</strong></td>
-                            <td><strong>Manual Control:</strong> Force the relay OFF or ON. This is the most direct and immediate control method.</td>
+                            <td><strong>Constant Output</strong></td>
+                            <td><strong>Manual Control:</strong> Output fixed to the entered constant value. This is the most direct and immediate control method.</td>
                             <td>—</td>
                         </tr>
                         <tr>
+                            <td><strong>Mapping to the Analog Input</strong></td>
+                            <td><strong>Device Pairing:</strong> Output mirrors the value of a selected analog input via TCP/TLS Tunnel, MQTT, DDS, or OPC UA.</td>
+                            <td><a href="manual.php?page=tunnel.html">TCP/TLS Tunnel</a></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Conditional Logic Engine</strong></td>
+                            <td><strong>Intelligent Control:</strong> Output determined by configurable logic rules using received MQTT/DDS/OPC-UA data variables.</td>
+                            <td><a href="manual.php?page=cle.html">Logic Engine Configuration</a></td>
+                        </tr>
+                        <tr>
                             <td><strong>REST API</strong></td>
-                            <td><strong>API Control:</strong> Control the relay via REST API endpoints with Bearer token authentication.</td>
+                            <td><strong>API Control:</strong> Control the output via REST API endpoints with Bearer token authentication.</td>
                             <td><a href="manual.php?page=getting-started.html">Web Configuration</a></td>
                         </tr>
                         <tr>
                             <td><strong>Modbus TCP</strong></td>
-                            <td><strong>Industrial Protocol:</strong> Control the relay via Modbus TCP protocol using standard Modbus commands.</td>
+                            <td><strong>Industrial Protocol:</strong> Control the output via Modbus TCP protocol using standard Modbus commands.</td>
                             <td><a href="manual.php?page=modbus.html">Modbus Configuration</a></td>
                         </tr>
                         <tr>
-                            <td><strong>SNMP Set</strong></td>
-                            <td><strong>Network Management:</strong> Control the relay via SNMP SET commands using OID-based control.</td>
-                            <td><a href="manual.php?page=snmp.html">SNMP Configuration</a></td>
-                        </tr>
-                        <tr>
-                            <td><strong>DNPv3 TCP</strong></td>
-                            <td><strong>Utility Protocol:</strong> Control the relay via DNPv3 protocol for utility and power grid applications.</td>
+                            <td><strong>DNP TCP</strong></td>
+                            <td><strong>Utility Protocol:</strong> Control the output via DNPv3 protocol for utility and power grid applications.</td>
                             <td><a href="manual.php?page=dnp.html">DNP Configuration</a></td>
                         </tr>
                         <tr>
-                            <td><strong>Trap Receiver</strong></td>
-                            <td><strong>Event-Driven Control:</strong> Control the relay based on incoming SNMP traps with configurable ON/OFF conditions.</td>
+                            <td><strong>SNMP Set</strong></td>
+                            <td><strong>Network Management:</strong> Control the output via SNMP SET commands using OID-based control.</td>
+                            <td><a href="manual.php?page=snmp.html">SNMP Configuration</a></td>
+                        </tr>
+                        <tr>
+                            <td><strong>SNMP Trap Receiver</strong></td>
+                            <td><strong>Event-Driven Control:</strong> Control the output based on incoming SNMP traps with configurable conditions.</td>
                             <td><a href="manual.php?page=snmp.html">Trap Receiver Configuration</a></td>
                         </tr>
                         <tr>
-                            <td><strong>Mapping to Input</strong></td>
-                            <td><strong>Device Pairing:</strong> Relay follows the state of a paired input device via TCP/TLS Tunnel, MQTT, DDS, or OPC UA.</td>
+                            <td><strong>Calibration(Set)</strong></td>
+                            <td><strong>Manual Calibration:</strong> Output value is set via the calibration process. Allows manual entry and recording of calibration points.</td>
                             <td>—</td>
                         </tr>
                         <tr>
-                            <td><strong>Conditional Logic Engine</strong></td>
-                            <td><strong>Intelligent Control:</strong> Relay state determined by configurable logic rules using received MQTT/DDS/OPC-UA data variables.</td>
-                            <td><a href="manual.php?page=cle.html">Logic Engine Configuration</a></td>
+                            <td><strong>Schedule Output</strong></td>
+                            <td><strong>Time-Based Control:</strong> Output follows a time-based schedule with configurable times, values, and day patterns.</td>
+                            <td>—</td>
                         </tr>
                     </tbody>
                 </table>
 
                 <p>
-                    When a control method is selected, it takes <strong>exclusive control</strong> of the relay.
-                    There is no priority hierarchy — the selected method is the <strong>sole determinant</strong>
-                    of the relay state. This ensures predictable and conflict-free operation.
+                    When a source is selected, it takes <strong>exclusive control</strong> of the output.
+                    There is no priority hierarchy — the selected source is the <strong>sole determinant</strong>
+                    of the output value. This ensures predictable and conflict-free operation.
                 </p>
             </div>
 
             <!-- ============================================================
-            MAPPING TO INPUT
+            MAPPING TO ANALOG INPUT
             ============================================================ -->
             <div class="section-block">
-                <h2>Mapping to Input</h2>
+                <h2>Mapping to the Analog Input</h2>
 
                 <p>
-                    When <strong>Mapping to Input</strong> control method is selected, the relay deterministically follows
-                    the state of a paired input device. The following protocols are supported:
+                    When <strong>Mapping to the Analog Input</strong> source is selected, the output deterministically follows
+                    the value of a paired input device. The following protocols are supported:
                 </p>
 
                 <table class="config-table">
@@ -413,22 +637,22 @@
                     <tbody>
                         <tr>
                             <td><strong>TCP/TLS (Secure)</strong></td>
-                            <td>Secure encrypted tunnel to a paired Smart 8 Input Sensor device.</td>
+                            <td>Secure encrypted tunnel to a paired Smart 4 Analog Input device.</td>
                             <td><a href="manual.php?page=tunnel.html">TCP/TLS Tunnel</a></td>
                         </tr>
                         <tr>
                             <td><strong>MQTT</strong></td>
-                            <td>Receive input states from an MQTT broker (internal or external).</td>
+                            <td>Receive input values from an MQTT broker (internal or external).</td>
                             <td><a href="manual.php?page=mqtt.html">MQTT Subscriber</a></td>
                         </tr>
                         <tr>
                             <td><strong>DDS</strong></td>
-                            <td>Receive input states via DDS (Data Distribution Service).</td>
+                            <td>Receive input values via DDS (Data Distribution Service).</td>
                             <td><a href="manual.php?page=dds.html">DDS Configuration</a></td>
                         </tr>
                         <tr>
                             <td><strong>OPC UA</strong></td>
-                            <td>Receive input states through an OPC UA client.</td>
+                            <td>Receive input values through an OPC UA client.</td>
                             <td><a href="manual.php?page=opcua.html">OPC UA Configuration</a></td>
                         </tr>
                     </tbody>
@@ -437,14 +661,14 @@
                 <p>
                     <strong>Mapping Configuration Settings:</strong> When configuring mapping to input, you will need
                     to specify the input device IP address (leave blank or set to 0.0.0.0 to match any device),
-                    select which input port on the remote device to map to this relay (1:1 mapping), and optionally
-                    enable retain relay state on disconnect, which keeps the relay in its last known state if the
+                    select which analog input on the remote device to map to this output (1:1 mapping), and optionally
+                    enable retain last value if input is lost, which keeps the output at its last known value if the
                     connection to the input device is lost.
                 </p>
 
                 <p>
-                    <strong>Note:</strong> Mapping to Input provides deterministic control — the relay state is always
-                    determined by the remote input device state.
+                    <strong>Note:</strong> Mapping to the Analog Input provides deterministic control — the output value is always
+                    determined by the remote input device value.
                 </p>
             </div>
 
@@ -456,78 +680,181 @@
 
                 <p>
                     The <strong>Conditional Logic Engine (CLE)</strong> provides deterministic control by allowing you
-                    to define complex rules that determine the relay state based on incoming data from multiple protocols.
+                    to define complex rules that determine the output value based on incoming data from multiple protocols.
                 </p>
 
                 <h4>Key Features</h4>
                 <ul>
-                    <li><strong>Deterministic Logic:</strong> Rules are evaluated in order, and the first matching rule determines the relay state.</li>
+                    <li><strong>Deterministic Logic:</strong> Rules are evaluated in order, and the first matching rule determines the output value.</li>
                     <li><strong>Multi-Protocol Support:</strong> MQTT, DDS, OPC-UA, and REST-API.</li>
-                    <li><strong>Up to 5 Rules per Relay:</strong> Multiple rules can be defined for each relay.</li>
+                    <li><strong>Up to 5 Rules per Output:</strong> Multiple rules can be defined for each output.</li>
                     <li><strong>AND/OR/XOR Logic:</strong> Combine conditions using logical operators.</li>
-                    <li><strong>Delay &amp; Pulse Actions:</strong> Activate, deactivate, toggle, or pulse the relay with configurable delays.</li>
-                    <li><strong>Third-Party Integration:</strong> Control relays from any external device using any supported protocol.</li>
+                    <li><strong>Seven Action Types:</strong> Set Value, Set with Delay, Ramp to Value, Increment, Decrement, Calculate (Expression), and Scale (Map Range).</li>
+                    <li><strong>Clamp/Limit Safety:</strong> Each rule can define Min/Max limits that apply to all actions to keep the output within safe bounds.</li>
+                    <li><strong>Third-Party Integration:</strong> Control analog outputs from any external device using any supported protocol.</li>
                 </ul>
 
                 <p>
                     <strong>How It Works:</strong> The Conditional Logic Engine monitors incoming data from configured
-                    protocols. When data matches the defined conditions, the relay executes the configured action.
-                    For example: if an MQTT message shows temperature &gt; 30°C, turn ON the relay; or if DDS data
-                    shows pressure &lt; 100 PSI, turn OFF the relay; or if an OPC UA variable has alarm status set
-                    to true, toggle the relay; or if a REST API webhook is received, pulse the relay for 5 seconds.
+                    protocols. When data matches the defined conditions, the output executes the configured action.
+                    For example: if an MQTT message shows temperature &gt; 30°C, <strong>Set Value</strong> to 15 mA;
+                    if DDS data shows pressure &lt; 100 PSI, <strong>Decrement</strong> by 1.5 mA; if an OPC UA variable
+                    has alarm status set to true, <strong>Ramp to Value</strong> 20 mA over 5 seconds; if a REST API
+                    webhook is received, <strong>Set with Delay</strong> 10 mA after 3 seconds; or <strong>Calculate</strong>
+                    the output using a formula such as <code>(temperature * 1.8) + 32</code>.
                 </p>
 
                 <p>
                     <strong>Note:</strong> CLE provides deterministic control — rules are evaluated in priority order,
-                    and the first matching rule determines the relay state. For detailed configuration, visit the
+                    and the first matching rule determines the output value. For detailed configuration, visit the
                     <a href="manual.php?page=conditional-logic-engine.html"><strong>Conditional Logic Engine Configuration</strong></a> page.
                 </p>
             </div>
 
             <!-- ============================================================
-            TRAP RECEIVER CONFIGURATION
+            SNMP TRAP RECEIVER CONFIGURATION
             ============================================================ -->
             <div class="section-block">
-                <h2>Trap Receiver Configuration</h2>
+                <h2>SNMP Trap Receiver Configuration</h2>
 
                 <p>
-                    When <strong>Trap Receiver</strong> control method is selected, the relay is controlled deterministically
-                    based on incoming SNMP traps. You can configure separate conditions for turning the relay ON and OFF.
+                    When <strong>SNMP Trap Receiver</strong> source is selected, the output is controlled deterministically
+                    based on incoming SNMP traps. You can configure the trap conditions to match.
                 </p>
 
-                <h4>SNMP Trap ON Conditions</h4>
+                <h4>SNMP Trap Configuration</h4>
                 <ul>
-                    <li><strong>Enable SNMP Trap to Turn On the Relay</strong> — Enable this feature.</li>
                     <li><strong>SNMP Version</strong> — Select SNMPv1 or SNMPv2c/SNMPv3.</li>
                     <li><strong>Source IP</strong> — Filter traps by source IP address (leave empty for any).</li>
                     <li><strong>Generic Trap Type</strong> — Select from: Cold Start, Warm Start, Link Down, Link Up, Authentication Failure, EGP Neighbor Loss, Enterprise Specific.</li>
                     <li><strong>Specific</strong> — For Enterprise Specific traps (0-2147483647).</li>
                     <li><strong>Enterprise OID</strong> — Enterprise OID (e.g., .1.3.6.1.4.1.xxxx).</li>
                     <li><strong>Agent Address</strong> — Agent IP address or hostname.</li>
-                    <li><strong>Trap OID</strong> — Optional: Specific OID to match within the trap.</li>
-                    <li><strong>Trap Value</strong> — Optional: Expected value(s) to match (comma-separated for multiple).</li>
-                </ul>
-
-                <h4>SNMP Trap OFF Conditions</h4>
-                <ul>
-                    <li><strong>Enable SNMP Trap to Turn Off the Relay</strong> — Enable this feature.</li>
-                    <li><strong>SNMP Version</strong> — Select SNMPv1 or SNMPv2c/SNMPv3.</li>
-                    <li><strong>Source IP</strong> — Filter traps by source IP address (leave empty for any).</li>
-                    <li><strong>Generic Trap Type</strong> — Select from: Cold Start, Warm Start, Link Down, Link Up, Authentication Failure, EGP Neighbor Loss, Enterprise Specific.</li>
-                    <li><strong>Specific</strong> — For Enterprise Specific traps (0-2147483647).</li>
-                    <li><strong>Enterprise OID</strong> — Enterprise OID (e.g., .1.3.6.1.4.1.xxxx).</li>
-                    <li><strong>Agent Address</strong> — Agent IP address or hostname.</li>
-                    <li><strong>Trap OID</strong> — Optional: Specific OID to match within the trap.</li>
-                    <li><strong>Trap Value</strong> — Optional: Expected value(s) to match (comma-separated for multiple).</li>
+                    <li><strong>Variable Binding OID</strong> — Optional: Specific OID to match within the trap.</li>
                 </ul>
 
                 <p>
                     <strong>Trap Receiver Operation:</strong> When a trap is received that matches the configured
-                    conditions, the relay will turn ON if the trap matches the ON conditions, or turn OFF if the
-                    trap matches the OFF conditions. Leave fields blank to match any trap of the selected type.
-                    The Trap Receiver method provides deterministic control — the relay state is solely determined
+                    conditions, the output value will be derived from the trap data (if a numeric value is present).
+                    Leave fields blank to match any trap of the selected type.
+                    The Trap Receiver method provides deterministic control — the output value is solely determined
                     by the received traps.
                 </p>
+            </div>
+
+            <!-- ============================================================
+            CALIBRATION
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Calibration</h2>
+
+                <p>
+                    The analog output channel supports calibration to ensure accurate output values. Calibration can be
+                    enabled and configured through the web interface.
+                </p>
+
+                <h4>Enable Calibration</h4>
+                <p>
+                    When <strong>Enable Calibration</strong> is checked, the calibrated output is used instead of the raw value.
+                    This ensures that the output accurately reflects the desired value.
+                </p>
+
+                <h4>Set Calibration</h4>
+                <p>
+                    When <strong>Set Calibration</strong> is checked, the calibration section is displayed, allowing you to:
+                </p>
+                <ol class="step-list">
+                    <li>Enter a hexadecimal or decimal value in the <strong>Enter Calibration Value</strong> field.</li>
+                    <li>Click <strong>Refresh Output</strong> to apply the value to the device.</li>
+                    <li>Once the device generates the desired analog output (e.g., 4mA or 20mA), click the corresponding
+                        <strong>Record</strong> button to record the value as a calibration point.</li>
+                    <li>When done, uncheck <strong>Set Calibration</strong> and check <strong>Calibration</strong> to enable the calibrated output.</li>
+                </ol>
+
+                <div class="warn-box">
+                    <h4>Important</h4>
+                    <ul>
+                        <li>Calibration values are stored as hexadecimal values (e.g., <code>0x1234</code>) or decimal values (e.g., <code>4660</code>).</li>
+                        <li>The recorded calibration points define the relationship between the raw DAC value and the actual output signal.</li>
+                        <li>Always verify the output with a calibrated meter after setting calibration.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            SCHEDULE OUTPUT
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Schedule Output</h2>
+            
+                <p>
+                    When <strong>Schedule Output</strong> source is selected, the output automatically follows a
+                    time-based schedule. You can define specific times of day and the corresponding output values,
+                    allowing the analog output to change automatically throughout the day or week.
+                </p>
+            
+                <h4>Fallback Value</h4>
+                <p>
+                    The <strong>Fallback Value</strong> is used when no schedule matches the current time.
+                    The value must be within the valid output range (e.g., 0-20 mA or 0-10 V).
+                </p>
+            
+                <h4>Scheduled Values</h4>
+                <p>
+                    You can add up to <strong>30 schedules</strong> per output. Each schedule consists of:
+                </p>
+                <ul>
+                    <li><strong>Time</strong> — The time of day (e.g., 08:30) at which the output should change.</li>
+                    <li><strong>Value</strong> — The output value to set at that time.</li>
+                    <li><strong>Days</strong> — The day pattern that determines when the schedule applies.</li>
+                </ul>
+            
+                <div class="info-box-custom">
+                    <h4>Schedule Types</h4>
+                    <ul>
+                        <li><strong>Daily:</strong> Applies at the specified time every day.</li>
+                        <li><strong>Weekdays:</strong> Applies at the specified time on weekdays only (Monday–Friday).</li>
+                        <li><strong>Weekends:</strong> Applies at the specified time on weekends only (Saturday–Sunday).</li>
+                        <li><strong>Repeat Hourly:</strong> Repeats every hour at the specified minute (e.g., :15 applies at 8:15, 9:15, 10:15, and so on).</li>
+                    </ul>
+                </div>
+            
+                <p>
+                    <strong>Note:</strong> Schedule Output provides deterministic control — the output value is
+                    determined by the schedule entry that matches the current time. If no schedule matches, the
+                    fallback value is used. Changing the source to a different option immediately stops the schedule
+                    and the new source takes over control.
+                </p>
+            </div>
+
+            <!-- ============================================================
+            ADJUSTMENT SETTINGS
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Adjustment Settings</h2>
+
+                <p>
+                    The analog output channel supports offset and gain adjustments to fine-tune the output value.
+                </p>
+
+                <h4>Offset Adjustment</h4>
+                <p>
+                    When enabled, a fixed offset is added to the output value. The offset can be positive or negative,
+                    allowing you to compensate for systematic errors in the output signal.
+                </p>
+
+                <h4>Gain Adjustment</h4>
+                <p>
+                    When enabled, the output value is multiplied by a gain factor. This allows you to scale the output
+                    signal to match the desired range.
+                </p>
+
+                <div class="info-box-custom">
+                    <h4>Adjustment Formula</h4>
+                    <p style="margin-bottom: 0;">
+                        <strong>Adjusted Output = (Raw Output × Gain) + Offset</strong>
+                    </p>
+                </div>
             </div>
 
             <!-- ============================================================
@@ -537,26 +864,37 @@
                 <h2>Alert Configuration</h2>
 
                 <p>
-                    Two types of alerts can be configured for each relay:
+                    Two types of alerts can be configured for each analog output:
                 </p>
 
                 <h4>Email Alerts</h4>
                 <ol class="step-list">
-                    <li>Check <strong>Send Email Alerts on State Change</strong>.</li>
+                    <li>Check <strong>Send Email Alerts</strong>.</li>
                     <li>Ensure email server settings are configured (see <strong>Email Notifications</strong>).</li>
-                    <li>Emails will be sent to the configured recipients when the relay state changes.</li>
+                    <li>Emails will be sent to the configured recipients when the output crosses a threshold.</li>
                 </ol>
 
                 <h4>SNMP Traps</h4>
                 <ol class="step-list">
-                    <li>Check <strong>Send Traps on State Change</strong>.</li>
+                    <li>Check <strong>Send Traps Alerts</strong>.</li>
                     <li>Ensure SNMP configuration is complete (see <strong>SNMP</strong> settings).</li>
                     <li>Traps will be sent to the configured SNMP trap receivers.</li>
                 </ol>
 
+                <h4>Warning Threshold Settings</h4>
                 <p>
-                    <strong>Important:</strong> Alerts are only sent when the relay state <strong>changes</strong>
-                    (from ON to OFF or OFF to ON). They are not sent repeatedly for the same state.
+                    When email or trap alerts are enabled, you can configure warning thresholds:
+                </p>
+                <ul>
+                    <li><strong>Low Threshold</strong> — The lower bound for the warning range.</li>
+                    <li><strong>High Threshold</strong> — The upper bound for the warning range.</li>
+                    <li><strong>Start Time</strong> — The start of the time frame during which alerts are active.</li>
+                    <li><strong>End Time</strong> — The end of the time frame during which alerts are active.</li>
+                </ul>
+
+                <p>
+                    <strong>Important:</strong> Alerts are only sent when the output value crosses a threshold
+                    during the configured time frame. They are not sent repeatedly for the same condition.
                 </p>
             </div>
 
@@ -570,45 +908,59 @@
                 <ol class="step-list">
                     <li>Log in to the web interface with <strong>administrator</strong> privileges.</li>
                     <li>In the left-hand navigation menu, expand <strong>Configuration</strong>.</li>
-                    <li>Select the relay channel you wish to configure (Relay 1 through Relay 8).</li>
+                    <li>Select the analog output channel you wish to configure (Analog Output 1 through Analog Output 4).</li>
                 </ol>
 
-                <h4>2. Set the Relay Name</h4>
+                <h4>2. Set the Output Name</h4>
                 <ol class="step-list">
                     <li>Locate the <strong>Name</strong> field.</li>
-                    <li>Enter a descriptive name for the relay (e.g., "Main Gate", "Siren Control").</li>
+                    <li>Enter a descriptive name for the output (e.g., "Main Gate Position", "Valve Control").</li>
                     <li>The name will appear on the Overview Dashboard and in event logs.</li>
                 </ol>
 
                 <h4>3. Add a Description (Optional)</h4>
                 <ol class="step-list">
                     <li>Locate the <strong>Description</strong> text area.</li>
-                    <li>Enter any additional information about the relay (e.g., location, purpose, wiring details).</li>
+                    <li>Enter any additional information about the output (e.g., location, purpose, wiring details).</li>
                     <li>This description is displayed on the Overview Dashboard for quick reference.</li>
                 </ol>
 
-                <h4>4. Select Deterministic Control Method</h4>
+                <h4>4. Select Deterministic Source</h4>
                 <ol class="step-list">
-                    <li>Select the desired <strong>Relay Control</strong> method from the available options.</li>
-                    <li>This is the <strong>single method</strong> that will control the relay.</li>
+                    <li>Select the desired <strong>Source</strong> from the available options.</li>
+                    <li>This is the <strong>single source</strong> that will control the output.</li>
                     <li>Additional configuration fields will appear based on your selection.</li>
                 </ol>
 
-                <h4>5. Configure Alerts (Optional)</h4>
+                <h4>5. Configure Adjustment (Optional)</h4>
                 <ol class="step-list">
-                    <li>Check <strong>Send Email Alerts</strong> if you want notifications on state changes.</li>
-                    <li>Check <strong>Send Traps on State Change</strong> if you want SNMP trap notifications.</li>
+                    <li>Check <strong>Offset Adjustment</strong> and enter the offset value if needed.</li>
+                    <li>Check <strong>Gain Adjustment</strong> and enter the gain factor if needed.</li>
                 </ol>
 
-                <h4>6. Save Configuration</h4>
+                <h4>6. Configure Calibration (Optional)</h4>
+                <ol class="step-list">
+                    <li>Check <strong>Enable Calibration</strong> to use calibrated output.</li>
+                    <li>Check <strong>Set Calibration</strong> to enter calibration values and record calibration points.</li>
+                    <li>Follow the on-screen instructions to record low and high calibration points.</li>
+                </ol>
+
+                <h4>7. Configure Alerts (Optional)</h4>
+                <ol class="step-list">
+                    <li>Check <strong>Send Email Alerts</strong> if you want email notifications.</li>
+                    <li>Check <strong>Send Traps Alerts</strong> if you want SNMP trap notifications.</li>
+                    <li>Configure the warning thresholds and time frame if alerts are enabled.</li>
+                </ol>
+
+                <h4>8. Save Configuration</h4>
                 <ol class="step-list">
                     <li>After making all changes, click the <strong>Save</strong> button at the bottom of the page.</li>
                     <li>A success message will confirm the configuration has been updated.</li>
-                    <li>The changes take effect immediately and the new control method takes over.</li>
+                    <li>The changes take effect immediately and the new source takes over.</li>
                 </ol>
 
                 <p>
-                    Upon successful save, you will see: <em>"You successfully updated Relay X."</em>
+                    Upon successful save, you will see: <em>"You successfully updated Analog Output X."</em>
                 </p>
             </div>
 
@@ -635,24 +987,32 @@
                             <td>Check for error messages. Ensure all fields contain valid data. Try refreshing the page.</td>
                         </tr>
                         <tr>
-                            <td>Relay not responding to control method</td>
-                            <td>Verify the control method configuration. Ensure the related protocol service is running.</td>
+                            <td>Output not responding to source</td>
+                            <td>Verify the source configuration. Ensure the related protocol service is running.</td>
                         </tr>
                         <tr>
-                            <td>Mapping to Input not working</td>
-                            <td>Verify the input device IP and port are correct. Ensure the input device is configured to publish its state.</td>
+                            <td>Mapping to Analog Input not working</td>
+                            <td>Verify the input device IP and port are correct. Ensure the input device is configured to publish its value.</td>
                         </tr>
                         <tr>
                             <td>Conditional Logic Engine not triggering</td>
                             <td>Check the CLE rules configuration. Verify the incoming data matches the defined conditions.</td>
                         </tr>
                         <tr>
-                            <td>Trap Receiver not working</td>
+                            <td>SNMP Trap Receiver not working</td>
                             <td>Check the trap configuration. Ensure SNMP trap receiver is enabled and the trap conditions are correct.</td>
                         </tr>
                         <tr>
-                            <td>Multiple methods seem to be controlling the relay</td>
-                            <td>Only one control method can be active at a time. Check the relay configuration and ensure only one method is selected.</td>
+                            <td>Schedule Output not working</td>
+                            <td>Check the schedule configuration. Ensure the times and values are correct and within the valid range.</td>
+                        </tr>
+                        <tr>
+                            <td>Calibration not accurate</td>
+                            <td>Verify the calibration points are correctly recorded. Ensure the calibration process was completed correctly.</td>
+                        </tr>
+                        <tr>
+                            <td>Multiple sources seem to be controlling the output</td>
+                            <td>Only one source can be active at a time. Check the output configuration and ensure only one source is selected.</td>
                         </tr>
                         <tr>
                             <td>Email alerts not being sent</td>
@@ -683,56 +1043,76 @@
                         <tbody>
                             <tr>
                                 <td><strong>Name</strong></td>
-                                <td>Friendly name for the relay (max 50 characters)</td>
+                                <td>Friendly name for the output (max 78 characters)</td>
                             </tr>
                             <tr>
                                 <td><strong>Description</strong></td>
-                                <td>Detailed notes about the relay (max 200 characters)</td>
+                                <td>Detailed notes about the output (max 280 characters)</td>
                             </tr>
                             <tr>
-                                <td><strong>Relay Control</strong></td>
-                                <td><strong>Deterministic:</strong> ON/OFF · REST API · Modbus TCP · SNMP Set · DNPv3 TCP · Trap Receiver · Mapping to Input · Conditional Logic Engine</td>
+                                <td><strong>Source</strong></td>
+                                <td><strong>Deterministic:</strong> Constant · Mapping to Input · CLE · REST API · Modbus TCP · DNP TCP · SNMP Set · Trap Receiver · Calibration · Schedule</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Offset Adjustment</strong></td>
+                                <td>Adds a fixed offset to the output value</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Gain Adjustment</strong></td>
+                                <td>Multiplies the output value by a gain factor</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Enable Calibration</strong></td>
+                                <td>Uses calibrated output instead of raw value</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Set Calibration</strong></td>
+                                <td>Allows manual entry and recording of calibration points</td>
                             </tr>
                             <tr>
                                 <td><strong>Send Email Alerts</strong></td>
-                                <td>Sends email notification on state change</td>
+                                <td>Sends email notification on threshold crossing</td>
                             </tr>
                             <tr>
-                                <td><strong>Send Traps</strong></td>
-                                <td>Sends SNMP trap on state change</td>
+                                <td><strong>Send Traps Alerts</strong></td>
+                                <td>Sends SNMP trap on threshold crossing</td>
                             </tr>
                             <tr>
                                 <td><strong>Mapping Protocol</strong></td>
                                 <td>TCP/TLS · MQTT · DDS · OPC UA</td>
                             </tr>
                             <tr>
-                                <td><strong>Retain State</strong></td>
-                                <td>Retains relay state on disconnect</td>
+                                <td><strong>Retain Last Value</strong></td>
+                                <td>Retains output value on disconnect</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Schedule Fallback</strong></td>
+                                <td>Value used when no schedule matches current time</td>
                             </tr>
                         </tbody>
                     </table>
                 </div>
             </div>
 
-			<!-- ============================================================
+            <!-- ============================================================
             NEXT STEPS
             ============================================================ -->
             <div class="quick-nav">
                 <h4>Related Topics</h4>
                 <a href="manual.php?page=getting-started.html">Getting Started</a>
                 &nbsp;&nbsp;|&nbsp;&nbsp;
-				<a href="manual.php?page=tunnel.html">TCP/TLS Tunnel</a>
+                <a href="manual.php?page=tunnel.html">TCP/TLS Tunnel</a>
                 &nbsp;&nbsp;|&nbsp;&nbsp;
-				<a href="manual.php?page=dds.html">DDS</a>
+                <a href="manual.php?page=dds.html">DDS</a>
                 &nbsp;&nbsp;|&nbsp;&nbsp;
-				<a href="manual.php?page=opcua.html">OPC UA</a>
+                <a href="manual.php?page=opcua.html">OPC UA</a>
                 &nbsp;&nbsp;|&nbsp;&nbsp;
-				<a href="manual.php?page=email.html">Email Configuration</a>
-				&nbsp;&nbsp;|&nbsp;&nbsp;
-				<a href="manual.php?page=snmp.html">SNMP</a>
-				&nbsp;&nbsp;|&nbsp;&nbsp;
-				<a href="manual.php?page=rest-api.html">REST API</a>
-				&nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=email.html">Email Configuration</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=snmp.html">SNMP</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=rest-api.html">REST API</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
                 <a href="manual.php?page=mqtt.html">MQTT Subscriber</a>
                 &nbsp;&nbsp;|&nbsp;&nbsp;
                 <a href="manual.php?page=mqtt-broker.html">MQTT Broker</a>

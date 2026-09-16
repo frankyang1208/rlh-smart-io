@@ -67,7 +67,7 @@ $retain = $row['retain'] ?? 0;
 $status = $row['status'] ?? 0;
 $selected_input = $row['selected_input'] ?? 0;
 
-// Get mapping protocol from output table (1=TCP/TLS, 2=MQTT, 3=DDS)
+// Get mapping protocol from output table (1=TCP/TLS, 2=MQTT, 3=DDS, 4=OPCUA)
 $mapping_protocol = $row['mapping_protocol'] ?? 1;
 // Convert to string for select option comparison
 $mapping_protocol_str = '';
@@ -86,13 +86,23 @@ if ($mapping_protocol == 1) {
 // Get input device IP from mapping_device column
 $input_device_ip = $row['mapping_device'] ?? '192.168.1.100';
 
+// Schedule control values
+$schedule_fallback = $row['schedule_fallback'] ?? 0;
+$schedule_values   = $row['schedule_values'] ?? null;
+
+// Parse schedule values for display
+$schedule_values_array = json_decode($schedule_values ?? '[]', true);
+if (!is_array($schedule_values_array)) {
+    $schedule_values_array = [];
+}
+
 $checked1 = ($email == 1) ? 'checked="checked"' : '';
 $checked2 = ($trap == 1) ? 'checked="checked"' : '';
 
-// Set checked states for control radio buttons (0-8)
-$checked = ['', '', '', '', '', '', '', '', ''];
+// Set checked states for control radio buttons (0-9)
+$checked = ['', '', '', '', '', '', '', '', '', ''];
 $checked[$control] = 'checked="checked"';
-list($checked0, $checked1_val, $checked2_val, $checked3_val, $checked4_val, $checked5_val, $checked6_val, $checked7_val, $checked8_val) = $checked;
+list($checked0, $checked1_val, $checked2_val, $checked3_val, $checked4_val, $checked5_val, $checked6_val, $checked7_val, $checked8_val, $checked9_val) = $checked;
 $checked4 = ($retain == 1) ? 'checked="checked"' : '';
 
 // Get trap alarm ON values using trap_id (1-12)
@@ -176,6 +186,123 @@ $checked8 = ($enable_off == 1) ? 'checked="checked"' : '';
             margin-left: 1.5rem;
             margin-top: 0.5rem;
             margin-bottom: 0.5rem;
+        }
+
+        /* ================================
+           Schedule styles
+           ================================ */
+        .scheduled-values-container {
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 10px;
+            background: white;
+            margin-top: 4px;
+            min-height: 60px;
+
+            /* shrink-wrap to content, stack rows vertically */
+            display: inline-flex;
+            flex-direction: column;
+            align-items: flex-start;
+            width: fit-content;
+            max-width: 100%;
+            overflow-x: auto;
+        }
+        .schedule-item {
+            display: flex;
+            flex-direction: row;
+            flex-wrap: nowrap;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+            padding: 6px 8px;
+            background: #f8fafc;
+            border-radius: 4px;
+            border: 1px solid #eef2f6;
+            white-space: nowrap;
+            width: fit-content;
+            max-width: 100%;
+        }
+        .schedule-item:last-of-type {
+            margin-bottom: 0;
+        }
+        .schedule-time-container {
+            display: flex;
+            flex-direction: row;
+            flex-wrap: nowrap;
+            gap: 8px;
+            align-items: center;
+        }
+        .schedule-item input[type="time"] {
+            width: 120px;
+            padding: 4px 8px;
+            border: 1px solid #dce3ec;
+            border-radius: 4px;
+            flex-shrink: 0;
+        }
+        .schedule-item select {
+            padding: 4px 8px;
+            border: 1px solid #dce3ec;
+            border-radius: 4px;
+            flex-shrink: 0;
+        }
+
+        /* Narrow the "Daily / Weekdays / Weekends / Repeat Hourly" dropdown */
+        .schedule-days {
+            width: 130px !important;
+            min-width: 130px;
+            flex-shrink: 0;
+        }
+
+        /* Keep the "OFF (0) / ON (1)" state dropdown compact */
+        .schedule-value {
+            width: 100px !important;
+            min-width: 100px;
+            flex-shrink: 0;
+        }
+
+        /* Minute dropdown inside hourly rows */
+        .schedule-minute-select {
+            width: 70px !important;
+            min-width: 70px;
+        }
+
+        /* Make the delete button always visible and never shrink */
+        .schedule-item .remove-schedule-item {
+            flex-shrink: 0;
+            flex-grow: 0;
+            width: 32px;
+            min-width: 32px;
+            height: 28px;
+            padding: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            visibility: visible !important;
+            opacity: 1 !important;
+        }
+        .schedule-item .remove-schedule-item i {
+            font-size: 12px;
+        }
+
+        #addScheduleItemBtn {
+            align-self: flex-start;
+            white-space: nowrap;
+        }
+        #scheduleSubConfig .form-group.row {
+            margin-bottom: 10px;
+        }
+        #scheduleSubConfig .form-group.row:last-of-type {
+            margin-bottom: 0;
+        }
+        @media (max-width: 768px) {
+            .scheduled-values-container {
+                max-width: 100%;
+                overflow-x: auto;
+            }
+            .schedule-item {
+                flex-direction: row;
+                flex-wrap: nowrap;
+            }
         }
     </style>
 </head>
@@ -563,8 +690,7 @@ $checked8 = ($enable_off == 1) ? 'checked="checked"' : '';
                                     <label class="form-check-label">Mapping to the Input.</label>
                                     <div id="msg_control_7" class="control-message" style="max-width: 400px;">🔗 Relay follows input device state. Configure mapping protocol below.</div>
                                 </div>
-                                
-                                <!-- Mapping Protocol Config - Sub-part of Mapping to Input -->
+                                                                <!-- Mapping Protocol Config - Sub-part of Mapping to Input -->
                                 <div id="mappingProtocolConfig" class="sub-config" style="display: none;">
                                     <div class="form-group row">
                                         <label class="col-sm-2 col-form-label">Protocol:</label>
@@ -607,7 +733,7 @@ $checked8 = ($enable_off == 1) ? 'checked="checked"' : '';
                                             </div>
                                         </div>
                                         <div class="form-group row" id="map_input_port_row">
-                                            <label class="col-sm-2 col-form-label">Map to Input Device Port:</label>
+                                            <label class="col-sm-2 col-form-label">Map to Input Channel:</label>
                                             <div class="col-sm-10">
                                                 <select name="selected_input_advanced" class="form-control default_select">
                                                     <?php
@@ -664,6 +790,110 @@ $checked8 = ($enable_off == 1) ? 'checked="checked"' : '';
                             </div>
                         </div>
                         
+                        <!-- Schedule Control (Method 9) -->
+                        <div class="form-group row mb-0">
+                            <div class="col-sm-2"></div>
+                            <div class="col-sm-10">
+                                <div class="form-check">
+                                    <input id="control_radio9" class="form-check-relay" type="radio" name="control_radio" value="9" <?= $checked9_val ?>>
+                                    <label class="form-check-label">Schedule Control</label>
+                                    <div id="msg_control_9" class="control-message" style="max-width: 600px;">
+                                        ⏰ Relay follows a time-based schedule. Configure schedule below.
+                                    </div>
+                                </div>
+
+                                <!-- Sub‑configuration for Schedule Control -->
+                                <div id="scheduleSubConfig" class="sub-config" style="display: <?= ($control == 9) ? 'block' : 'none' ?>;">
+
+                                    <!-- Fallback State Row -->
+                                    <div class="form-group row">
+                                        <label class="col-sm-2 col-form-label">Fallback State:</label>
+                                        <div class="col-sm-10">
+                                            <select class="form-control default_select" id="schedule_fallback" name="schedule_fallback" style="max-width: 200px;">
+                                                <option value="0" <?= ($schedule_fallback == 0) ? 'selected' : '' ?>>OFF (0)</option>
+                                                <option value="1" <?= ($schedule_fallback == 1) ? 'selected' : '' ?>>ON (1)</option>
+                                            </select>
+                                            <div class="small-help">Relay state to use when no schedule matches the current time. Only 0 (OFF) or 1 (ON).</div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Scheduled Values Row -->
+                                    <div class="form-group row">
+                                        <label class="col-sm-2 col-form-label">Scheduled Values:</label>
+                                        <div class="col-sm-10">
+                                            <div id="scheduleValuesContainer" class="scheduled-values-container">
+                                                <?php
+                                                if (empty($schedule_values_array)) {
+                                                    echo '<div class="text-muted text-center py-2">No scheduled values defined.</div>';
+                                                } else {
+                                                    foreach ($schedule_values_array as $item) {
+                                                        $time  = $item['time'] ?? '08:00';
+                                                        $value = isset($item['value']) ? (int)$item['value'] : 0;
+                                                        $days  = $item['days'] ?? 'daily';
+
+                                                        // Extract minute for hourly mode
+                                                        $minute = 0;
+                                                        if (strpos($time, ':') !== false) {
+                                                            $parts  = explode(':', $time);
+                                                            $minute = (int)$parts[1];
+                                                        }
+                                                        ?>
+                                                        <div class="schedule-item">
+                                                            <div class="schedule-time-container">
+                                                                <input type="time" value="<?= htmlspecialchars($time) ?>" class="form-control form-control-sm schedule-time" style="<?= $days == 'hourly' ? 'display:none;' : 'display:inline-block;' ?>">
+                                                                <div style="<?= $days == 'hourly' ? 'display:inline-flex;' : 'display:none;' ?> align-items:center; gap:6px;">
+                                                                    <span style="font-size:12px; color:#495057;">Minute:</span>
+                                                                    <select class="form-control form-control-sm schedule-minute-select">
+                                                                        <?php for ($m = 0; $m < 60; $m++): ?>
+                                                                            <option value="<?= $m ?>" <?= $m == $minute ? 'selected' : '' ?>>
+                                                                                <?= sprintf('%02d', $m) ?>
+                                                                            </option>
+                                                                        <?php endfor; ?>
+                                                                    </select>
+                                                                    <span style="font-size:12px; color:#6c757d;">State:</span>
+                                                                </div>
+                                                            </div>
+                                                            <select class="form-control form-control-sm schedule-value">
+                                                                <option value="0" <?= $value == 0 ? 'selected' : '' ?>>OFF (0)</option>
+                                                                <option value="1" <?= $value == 1 ? 'selected' : '' ?>>ON (1)</option>
+                                                            </select>
+                                                            <select class="form-control form-control-sm schedule-days">
+                                                                <option value="daily"    <?= $days == 'daily'    ? 'selected' : '' ?>>Daily</option>
+                                                                <option value="weekdays" <?= $days == 'weekdays' ? 'selected' : '' ?>>Weekdays</option>
+                                                                <option value="weekends" <?= $days == 'weekends' ? 'selected' : '' ?>>Weekends</option>
+                                                                <option value="hourly"   <?= $days == 'hourly'   ? 'selected' : '' ?>>Repeat Hourly</option>
+                                                            </select>
+                                                            <button type="button" class="btn btn-danger btn-xs remove-schedule-item">
+                                                                <i class="fas fa-trash"></i>
+                                                            </button>
+                                                        </div>
+                                                        <?php
+                                                    }
+                                                }
+                                                ?>
+
+                                                <!-- Add Schedule button INSIDE the container -->
+                                                <button type="button" class="btn btn-sm btn-secondary mt-2" id="addScheduleItemBtn">
+                                                    <i class="fas fa-plus"></i> Add Schedule
+                                                </button>
+                                            </div>
+
+                                            <!-- Counter + help stay OUTSIDE so they don't affect container width -->
+                                            <span id="scheduleCounter" class="ml-2 text-muted small">0 / 30 schedules used. 30 remaining.</span>
+                                            <div class="small-help mt-1">
+                                                <i class="fas fa-info-circle"></i>
+                                                Define specific times and their corresponding relay state (ON/OFF).<br>
+                                                <strong>Daily/Weekdays/Weekends:</strong> Schedule at specific times (e.g., 08:30).<br>
+                                                <strong>Repeat Hourly:</strong> Schedule repeats every hour at the specified minute (e.g., :15 means 8:15, 9:15, 10:15, etc.).<br>
+                                                Maximum <strong>30</strong> schedules per relay.
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <hr>
+                                </div>
+                            </div>
+                        </div>
+                        
                         <div class="card-footer bg-white">
                             <button type="submit" id="save_button" class="btn btn-primary btn-lg" name="submit">Save</button>
                         </div>
@@ -690,9 +920,11 @@ $checked8 = ($enable_off == 1) ? 'checked="checked"' : '';
         const controlRadio6 = document.getElementById('control_radio6');
         const controlRadio7 = document.getElementById('control_radio7');
         const controlRadio8 = document.getElementById('control_radio8');
+        const controlRadio9 = document.getElementById('control_radio9');
         
         const mappingConfig = document.getElementById('mappingProtocolConfig');
         const trapAlarmContainer = document.getElementById('trapAlarmContainer');
+        const scheduleSub = document.getElementById('scheduleSubConfig');
         
         // Get all control message divs
         const msgControl0 = document.getElementById('msg_control_0');
@@ -704,6 +936,7 @@ $checked8 = ($enable_off == 1) ? 'checked="checked"' : '';
         const msgControl6 = document.getElementById('msg_control_6');
         const msgControl7 = document.getElementById('msg_control_7');
         const msgControl8 = document.getElementById('msg_control_8');
+        const msgControl9 = document.getElementById('msg_control_9');
         
         // Protocol message elements
         const protocolSelect = document.getElementById('mapping_protocol_select');
@@ -719,7 +952,7 @@ $checked8 = ($enable_off == 1) ? 'checked="checked"' : '';
         const inputDeviceContainer = document.getElementById('input_device_field_container');
         const extraFieldsWrapper = document.getElementById('mapping_extra_fields');
         
-        const allMessages = [msgControl0, msgControl1, msgControl2, msgControl3, msgControl4, msgControl5, msgControl6, msgControl7, msgControl8];
+        const allMessages = [msgControl0, msgControl1, msgControl2, msgControl3, msgControl4, msgControl5, msgControl6, msgControl7, msgControl8, msgControl9];
         
         function hideAllMessages() {
             allMessages.forEach(msg => {
@@ -748,6 +981,8 @@ $checked8 = ($enable_off == 1) ? 'checked="checked"' : '';
                 msgControl7.style.display = 'block';
             } else if (controlRadio8 && controlRadio8.checked && msgControl8) {
                 msgControl8.style.display = 'block';
+            } else if (controlRadio9 && controlRadio9.checked && msgControl9) {
+                msgControl9.style.display = 'block';
             }
         }
         
@@ -813,24 +1048,32 @@ $checked8 = ($enable_off == 1) ? 'checked="checked"' : '';
                 // Mapping to the Input selected - show mapping config, hide trap alarms
                 mappingConfig.style.display = 'block';
                 trapAlarmContainer.style.display = 'none';
+                if (scheduleSub) scheduleSub.style.display = 'none';
                 // Show protocol message based on selection
                 showProtocolMessage();
             } else if (controlRadio6 && controlRadio6.checked) {
                 // Trap Receiver selected - show trap alarms, hide mapping config
                 mappingConfig.style.display = 'none';
                 trapAlarmContainer.style.display = 'block';
+                if (scheduleSub) scheduleSub.style.display = 'none';
+            } else if (controlRadio9 && controlRadio9.checked) {
+                // Schedule Control selected
+                mappingConfig.style.display = 'none';
+                trapAlarmContainer.style.display = 'none';
+                if (scheduleSub) scheduleSub.style.display = 'block';
             } else {
                 // Any other selection (including method 8) - hide both
                 mappingConfig.style.display = 'none';
                 trapAlarmContainer.style.display = 'none';
+                if (scheduleSub) scheduleSub.style.display = 'none';
             }
             
             // Show the appropriate help message
             showMessageForSelected();
         }
         
-        // Add event listeners to all radio buttons (including method 8)
-        const allRadios = [controlRadio0, controlRadio1, controlRadio2, controlRadio3, controlRadio4, controlRadio5, controlRadio6, controlRadio7, controlRadio8];
+        // Add event listeners to all radio buttons (including method 8 and 9)
+        const allRadios = [controlRadio0, controlRadio1, controlRadio2, controlRadio3, controlRadio4, controlRadio5, controlRadio6, controlRadio7, controlRadio8, controlRadio9];
         allRadios.forEach(radio => {
             if (radio) {
                 radio.addEventListener('change', updateVisibility);
@@ -922,6 +1165,235 @@ $checked8 = ($enable_off == 1) ? 'checked="checked"' : '';
             snmpVersionOff.addEventListener('change', updateSnmpOffVersion);
             updateSnmpOffVersion();
         }
+        
+        // ------------------------------------------------------------------
+        // Schedule Management (Relay: values are 0 = OFF, 1 = ON)
+        // ------------------------------------------------------------------
+        const MAX_SCHEDULES = 30;
+
+        function validateScheduleValue(value) {
+            return value === 0 || value === 1 || value === '0' || value === '1';
+        }
+
+        function updateScheduleCounter() {
+            const container = document.getElementById('scheduleValuesContainer');
+            if (!container) return;
+
+            const count     = container.querySelectorAll('.schedule-item').length;
+            const remaining = MAX_SCHEDULES - count;
+            const counter   = document.getElementById('scheduleCounter');
+            const addBtn    = document.getElementById('addScheduleItemBtn');
+
+            if (counter) {
+                if (remaining <= 0) {
+                    counter.innerHTML = ` <i class="fas fa-exclamation-triangle"></i> Maximum ${MAX_SCHEDULES} schedules reached.`;
+                    counter.style.color = '#dc2626';
+                } else {
+                    counter.innerHTML = ` ${count} / ${MAX_SCHEDULES} schedules used. ${remaining} remaining.`;
+                    counter.style.color = '#6c7e94';
+                }
+            }
+            if (addBtn) {
+                addBtn.disabled = (remaining <= 0);
+                addBtn.title    = remaining <= 0 ? `Maximum ${MAX_SCHEDULES} schedules reached` : `Add schedule (${remaining} remaining)`;
+            }
+        }
+
+        function addScheduleItem(time, value, days) {
+            const container = document.getElementById('scheduleValuesContainer');
+            if (!container) return;
+
+            if (container.querySelectorAll('.schedule-item').length >= MAX_SCHEDULES) {
+                alert(`Maximum ${MAX_SCHEDULES} schedules allowed.`);
+                return;
+            }
+
+            const emptyMsg = container.querySelector('.text-muted.text-center');
+            if (emptyMsg) emptyMsg.remove();
+
+            // Minute options
+            let minuteOptions = '';
+            const selectedMinute = parseInt((time || '08:00').split(':')[1]) || 0;
+            for (let m = 0; m < 60; m++) {
+                const mm = String(m).padStart(2, '0');
+                minuteOptions += `<option value="${m}" ${m === selectedMinute ? 'selected' : ''}>${mm}</option>`;
+            }
+
+            const div = document.createElement('div');
+            div.className = 'schedule-item';
+            div.innerHTML = `
+                <div class="schedule-time-container">
+                    <input type="time" value="${time || '08:00'}" class="form-control form-control-sm schedule-time" style="${days === 'hourly' ? 'display:none;' : 'display:inline-block;'}">
+                    <div style="${days === 'hourly' ? 'display:inline-flex;' : 'display:none;'} align-items:center; gap:6px;">
+                        <span style="font-size:12px; color:#495057;">Minute:</span>
+                        <select class="form-control form-control-sm schedule-minute-select">
+                            ${minuteOptions}
+                        </select>
+                        <span style="font-size:12px; color:#6c757d;">State:</span>
+                    </div>
+                </div>
+                <select class="form-control form-control-sm schedule-value">
+                    <option value="0" ${value == 0 ? 'selected' : ''}>OFF (0)</option>
+                    <option value="1" ${value == 1 ? 'selected' : ''}>ON (1)</option>
+                </select>
+                <select class="form-control form-control-sm schedule-days">
+                    <option value="daily"    ${days === 'daily'    ? 'selected' : ''}>Daily</option>
+                    <option value="weekdays" ${days === 'weekdays' ? 'selected' : ''}>Weekdays</option>
+                    <option value="weekends" ${days === 'weekends' ? 'selected' : ''}>Weekends</option>
+                    <option value="hourly"   ${days === 'hourly'   ? 'selected' : ''}>Repeat Hourly</option>
+                </select>
+                <button type="button" class="btn btn-danger btn-xs remove-schedule-item">
+                    <i class="fas fa-trash"></i>
+                </button>
+            `;
+
+            // Insert BEFORE the "Add Schedule" button so it always stays at the bottom
+            const addBtn = document.getElementById('addScheduleItemBtn');
+            if (addBtn && addBtn.parentNode === container) {
+                container.insertBefore(div, addBtn);
+            } else {
+                container.appendChild(div);
+            }
+
+            // Toggle hourly/time UI
+            const daysSelect     = div.querySelector('.schedule-days');
+            const timeInput      = div.querySelector('.schedule-time');
+            const minuteContainer= div.querySelector('.schedule-time-container > div');
+            const minuteSelect   = div.querySelector('.schedule-minute-select');
+
+            daysSelect.addEventListener('change', function () {
+                if (this.value === 'hourly') {
+                    timeInput.style.display       = 'none';
+                    minuteContainer.style.display = 'inline-flex';
+                    if (!minuteSelect.value) minuteSelect.value = 0;
+                } else {
+                    timeInput.style.display       = 'inline-block';
+                    minuteContainer.style.display = 'none';
+                    if (!timeInput.value) timeInput.value = '08:00';
+                }
+            });
+
+            div.querySelector('.remove-schedule-item').addEventListener('click', function () {
+                div.remove();
+                updateScheduleCounter();
+            });
+
+            updateScheduleCounter();
+        }
+
+        // Add button
+        document.getElementById('addScheduleItemBtn')?.addEventListener('click', function () {
+            addScheduleItem('08:00', 0, 'daily');
+        });
+
+        // Remove existing items
+        document.querySelectorAll('.remove-schedule-item').forEach(btn => {
+            btn.addEventListener('click', function () {
+                this.closest('.schedule-item').remove();
+                updateScheduleCounter();
+            });
+        });
+
+        // Toggle existing hourly items
+        document.querySelectorAll('.schedule-item').forEach(item => {
+            const daysSelect      = item.querySelector('.schedule-days');
+            const timeInput       = item.querySelector('.schedule-time');
+            const minuteContainer = item.querySelector('.schedule-time-container > div');
+            const minuteSelect    = item.querySelector('.schedule-minute-select');
+
+            if (daysSelect && timeInput && minuteContainer) {
+                if (daysSelect.value === 'hourly') {
+                    timeInput.style.display       = 'none';
+                    minuteContainer.style.display = 'inline-flex';
+                } else {
+                    timeInput.style.display       = 'inline-block';
+                    minuteContainer.style.display = 'none';
+                }
+
+                daysSelect.addEventListener('change', function () {
+                    if (this.value === 'hourly') {
+                        timeInput.style.display       = 'none';
+                        minuteContainer.style.display = 'inline-flex';
+                        if (!minuteSelect.value) minuteSelect.value = 0;
+                    } else {
+                        timeInput.style.display       = 'inline-block';
+                        minuteContainer.style.display = 'none';
+                        if (!timeInput.value) timeInput.value = '08:00';
+                    }
+                });
+            }
+        });
+
+        updateScheduleCounter();
+
+        // Collect schedule data into a hidden input on submit
+        function collectScheduleData() {
+            const container = document.getElementById('scheduleValuesContainer');
+            if (!container) return [];
+
+            const schedules = [];
+            container.querySelectorAll('.schedule-item').forEach(item => {
+                const days  = item.querySelector('.schedule-days').value;
+                const value = parseInt(item.querySelector('.schedule-value').value, 10) || 0;
+                let time;
+
+                if (days === 'hourly') {
+                    const minuteSelect = item.querySelector('.schedule-minute-select');
+                    const minute       = minuteSelect ? minuteSelect.value : '0';
+                    time = '00:' + String(minute).padStart(2, '0');
+                } else {
+                    const timeInput = item.querySelector('.schedule-time');
+                    time = timeInput ? timeInput.value : '08:00';
+                }
+
+                schedules.push({ time, value, days });
+            });
+            return schedules;
+        }
+
+        const relayForm = document.querySelector('form');
+        if (relayForm) {
+            relayForm.addEventListener('submit', function (e) {
+                // Validate all schedule values (must be 0 or 1)
+                const container = document.getElementById('scheduleValuesContainer');
+                if (container) {
+                    const items = container.querySelectorAll('.schedule-item');
+                    let valid = true;
+
+                    items.forEach(item => {
+                        const v = parseInt(item.querySelector('.schedule-value').value, 10);
+                        if (v !== 0 && v !== 1) {
+                            valid = false;
+                            alert('Schedule state must be either 0 (OFF) or 1 (ON).');
+                            item.querySelector('.schedule-value').focus();
+                        }
+                    });
+
+                    // Validate fallback
+                    const fallback = document.getElementById('schedule_fallback');
+                    if (fallback) {
+                        const fv = parseInt(fallback.value, 10);
+                        if (fv !== 0 && fv !== 1) {
+                            valid = false;
+                            alert('Fallback state must be either 0 (OFF) or 1 (ON).');
+                            fallback.focus();
+                        }
+                    }
+
+                    if (!valid) {
+                        e.preventDefault();
+                        return;
+                    }
+
+                    const schedules = collectScheduleData();
+                    const hiddenInput = document.createElement('input');
+                    hiddenInput.type  = 'hidden';
+                    hiddenInput.name  = 'schedule_values';
+                    hiddenInput.value = JSON.stringify(schedules);
+                    this.appendChild(hiddenInput);
+                }
+            });
+        }
     </script>
     
 <?php 
@@ -932,4 +1404,3 @@ $con->close();
 ?>
 
 <?php require '_assets/includes/foot-include.php'; ?>
-

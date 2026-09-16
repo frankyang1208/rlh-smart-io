@@ -102,34 +102,23 @@
 
                 <p style="font-size: 0.95rem; color: #495057; line-height: 1.8; margin-bottom: 12px;">
                     All endpoints support GET requests only (read-only access).
+                    <strong>Note:</strong> The API endpoints are accessed directly without the <code>/api.php</code> prefix.
                 </p>
 
                 <table class="config-table">
                     <thead>
                         <tr>
-                            <th style="width: 15%;">Method</th>
-                            <th style="width: 30%;">Endpoint</th>
-                            <th style="width: 35%;">Description</th>
+                            <th style="width: 12%;">Method</th>
+                            <th style="width: 28%;">Endpoint</th>
+                            <th style="width: 40%;">Description</th>
                             <th style="width: 20%;">Response</th>
                         </tr>
                     </thead>
                     <tbody>
                         <tr>
                             <td><span class="status-indicator connected" style="font-weight: 700;">GET</span></td>
-                            <td><code>/analoginput?help</code></td>
-                            <td>Get help information</td>
-                            <td>JSON</td>
-                        </tr>
-                        <tr>
-                            <td><span class="status-indicator connected" style="font-weight: 700;">GET</span></td>
-                            <td><code>/status?help</code></td>
-                            <td>Get help information</td>
-                            <td>JSON</td>
-                        </tr>
-                        <tr>
-                            <td><span class="status-indicator connected" style="font-weight: 700;">GET</span></td>
-                            <td><code>/analoginput/1?help</code></td>
-                            <td>Get help information</td>
+                            <td><code>/</code> or <code>/help</code></td>
+                            <td>Get API help documentation</td>
                             <td>JSON</td>
                         </tr>
                         <tr>
@@ -155,7 +144,11 @@
 
                 <div class="note-box" style="margin-top: 12px;">
                     <h4><i class="fas fa-info-circle"></i> Help Access</h4>
-                    <p>You can append <code>?help</code> to any of the above endpoints to get the same help information. Additionally, the root path <code>/</code> and explicit <code>/help</code> also return the help message.</p>
+                    <p>You can get help information in multiple ways:</p>
+                    <ul style="margin: 8px 0 0 20px; color: #495057;">
+                        <li>Root path: <code>/</code></li>
+                        <li>Explicit help: <code>/help</code></li>
+                    </ul>
                 </div>
             </div>
 
@@ -171,12 +164,9 @@
 
                 <h4>1. Get Help</h4>
                 <div style="background: #1e1e2f; color: #e0e0e0; padding: 12px 16px; border-radius: 6px; font-family: 'Consolas', 'Monaco', monospace; font-size: 0.85rem; overflow-x: auto; margin: 12px 0;">
-                    curl -H "Authorization: Bearer your-token" "http://192.168.1.201/analoginput?help"
+                    curl -H "Authorization: Bearer your-token" "http://192.168.1.201/help"
                 </div>
-                <p style="font-size: 0.85rem; color: #6c757d; margin-top: 4px; font-style: italic;">
-                    You can also use <code>/status?help</code>, <code>/analoginput/1?help</code>, or simply <code>/help</code> to get the same help information.
-                </p>
-
+                
                 <h4>2. Get All Analog Inputs</h4>
                 <div style="background: #1e1e2f; color: #e0e0e0; padding: 12px 16px; border-radius: 6px; font-family: 'Consolas', 'Monaco', monospace; font-size: 0.85rem; overflow-x: auto; margin: 12px 0;">
                     curl -H "Authorization: Bearer your-token" "http://192.168.1.201/analoginput"
@@ -295,7 +285,7 @@
                         <tr>
                             <td><strong>404</strong></td>
                             <td>Endpoint not found</td>
-                            <td><code>{"error": "Endpoint not found", "available_endpoints": ["GET /", "GET /help", "GET /analoginput", "GET /analoginput/{id}", "GET /status", "GET /?help"]}</code></td>
+                            <td><code>{"error": "Endpoint not found", "available_endpoints": ["GET /", "GET /help", "GET /analoginput", "GET /analoginput/{id}", "GET /status"]}</code></td>
                         </tr>
                         <tr>
                             <td><strong>405</strong></td>
@@ -339,7 +329,7 @@
                         </tr>
                         <tr>
                             <td><strong>404 Not Found</strong></td>
-                            <td>Verify the endpoint path. Use <code>/analoginput</code>, <code>/analoginput/{id}</code>, or <code>/status</code>.</td>
+                            <td>Verify the endpoint path. Use <code>/</code>, <code>/help</code>, <code>/analoginput</code>, <code>/analoginput/{id}</code>, or <code>/status</code>.</td>
                         </tr>
                         <tr>
                             <td><strong>405 Method Not Allowed</strong></td>
@@ -350,8 +340,8 @@
                             <td>Check if the device is reachable and the web server is running. Verify PHP is processing correctly.</td>
                         </tr>
                         <tr>
-                            <td><strong>/?help or /help not working</strong></td>
-                            <td>Use <code>/analoginput?help</code>, <code>/status?help</code>, or <code>/analoginput/1?help</code> instead to get help information.</td>
+                            <td><strong>Help not working</strong></td>
+                            <td>Use <code>/help</code>, the root path <code>/</code>, or append <code>?help</code> to any endpoint (e.g., <code>/analoginput?help</code>).</td>
                         </tr>
                     </tbody>
                 </table>
@@ -373,13 +363,17 @@
                     <h4 style="font-size: 1rem; color: #1a1a2e; margin-bottom: 8px;">API Endpoints</h4>
                     <table class="config-table" style="margin: 0 0 12px 0;">
                         <tbody>
-                            <tr><td style="width: 30%;"><strong>GET /analoginput?help</strong></td><td>Get help information</td></tr>
-                            <tr><td><strong>GET /status?help</strong></td><td>Get help information</td></tr>
+                            <tr><td style="width: 30%;"><strong>GET /</strong> or <strong>/help</strong></td><td>Get help documentation</td></tr>
                             <tr><td><strong>GET /analoginput</strong></td><td>Get all analog inputs (1-4)</td></tr>
                             <tr><td><strong>GET /analoginput/{id}</strong></td><td>Get specific analog input (1-4)</td></tr>
                             <tr><td><strong>GET /status</strong></td><td>Get device status</td></tr>
                         </tbody>
                     </table>
+
+                    <h4 style="font-size: 1rem; color: #1a1a2e; margin-bottom: 8px;">Help Access</h4>
+                    <ul class="step-list" style="margin-bottom: 12px;">
+                        <li><strong>Explicit help:</strong> <code>/help</code></li>
+                    </ul>
 
                     <h4 style="font-size: 1rem; color: #1a1a2e; margin-bottom: 8px;">Analog Input Specifications</h4>
                     <ul class="step-list" style="margin-bottom: 12px;">

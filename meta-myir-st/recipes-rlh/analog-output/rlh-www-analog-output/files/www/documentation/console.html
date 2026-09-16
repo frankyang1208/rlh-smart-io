@@ -376,9 +376,9 @@
                         <span class="comment"># Check MQTT subscriber service</span><br>
                         systemctl status rlh-mqtt-subscriber<br><br>
                         <span class="comment"># Check analog output pairing service</span><br>
-                        systemctl status rlh-pairing-output<br><br>
+                        systemctl status rlh-pairing-analog-output<br><br>
                         <span class="comment"># All essential services at once (quick check)</span><br>
-                        systemctl status check-system-updated modbus rlh-mqtt-subscriber rlh-pairing-output
+                        systemctl status check-system-updated modbus rlh-mqtt-subscriber rlh-pairing-analog-output rlh-opcua-client
                     </div>
                 </div>
 

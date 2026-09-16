@@ -501,10 +501,10 @@ $auth_username = ($client_auth_type == 'UserName') ? 'selected="selected"' : '';
                                                         <option value="Float" <?php echo ($data_type == 'Float') ? 'selected' : ''; ?>>Float (32‑bit)</option>
                                                     </optgroup>
                                                     <optgroup label="Unsigned Integers">
-                                                        <option value="Byte" <?php echo ($data_type == 'Byte') ? 'selected' : ''; ?>>Byte (UInt8) - 8-bit unsigned (0-255)</option>
-                                                        <option value="UInt16" <?php echo ($data_type == 'UInt16') ? 'selected' : ''; ?>>UInt16 - 16-bit unsigned (0-65,535)</option>
-                                                        <option value="UInt32" <?php echo ($data_type == 'UInt32') ? 'selected' : ''; ?>>UInt32 - 32-bit unsigned (0-4.29B)</option>
-                                                        <option value="UInt64" <?php echo ($data_type == 'UInt64') ? 'selected' : ''; ?>>UInt64 - 64-bit unsigned (0-1.84E19)</option>
+                                                        <option value="Byte" <?php echo ($data_type == 'Byte') ? 'selected' : ''; ?>>Byte (UInt8) - 8-bit unsigned</option>
+                                                        <option value="UInt16" <?php echo ($data_type == 'UInt16') ? 'selected' : ''; ?>>UInt16 - 16-bit unsigned</option>
+                                                        <option value="UInt32" <?php echo ($data_type == 'UInt32') ? 'selected' : ''; ?>>UInt32 - 32-bit unsigned</option>
+                                                        <option value="UInt64" <?php echo ($data_type == 'UInt64') ? 'selected' : ''; ?>>UInt64 - 64-bit unsigned</option>
                                                     </optgroup>
                                                 </select>
                                                 <span class="data-type-badge <?php echo $badge_class; ?>" id="badge_<?php echo $i; ?>"><?php echo $data_type; ?></span>

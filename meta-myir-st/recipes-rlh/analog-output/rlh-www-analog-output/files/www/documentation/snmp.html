@@ -8,7 +8,6 @@
     <!-- Main Styles -->
     <link rel="stylesheet" href="assets/css/style.css">
 
-    <!-- Professional spacing and clean design -->
     <style>
         .doc-content-wrapper {
             max-width: 1100px;
@@ -235,7 +234,7 @@
             </div>
 
             <p>
-                The <strong>SNMP</strong> (Simple Network Management Protocol) feature allows the Smart Output device
+                The <strong>SNMP</strong> (Simple Network Management Protocol) feature allows the Smart Analog Output device
                 to be monitored and managed by network management systems (NMS). The device supports
                 <strong>SNMPv1/v2c</strong> for legacy compatibility and <strong>SNMPv3</strong> for secure,
                 authenticated monitoring with encryption. Additionally, the device includes a <strong>SNMP Trap Receiver</strong>
@@ -248,10 +247,10 @@
             <div class="section-block">
                 <h2>Overview</h2>
                 <p>
-                    The Smart Output device implements a full SNMP agent with comprehensive monitoring capabilities
-                    for relay states, configuration settings, and system information. The device also features a
+                    The Smart Analog Output device implements a full SNMP agent with comprehensive monitoring capabilities
+                    for analog output values, configuration settings, and system information. The device also features a
                     <strong>SNMP Trap Receiver</strong> that can listen for incoming trap messages from other SNMP-enabled
-                    devices on the network.
+                    devices on the network and trigger analog output actions.
                 </p>
 
                 <div class="feature-grid">
@@ -314,7 +313,7 @@
                     <li><strong>Enable SNMP</strong> – on the main <em>SNMP</em> page, enable the desired versions (v1/v2c and/or v3).</li>
                     <li><strong>Configure Trap Sender</strong> – set up trap destinations for outgoing alerts.</li>
                     <li><strong>Configure Trap Receiver</strong> – set up the trap receiver to process incoming traps from other devices.</li>
-                    <li><strong>Configure Relay Trap Actions</strong> – for each relay, configure which traps trigger relay ON/OFF actions.</li>
+                    <li><strong>Configure Analog Output Trap Actions</strong> – for each analog output, configure which traps trigger output value changes.</li>
                 </ol>
 
                 <p>
@@ -328,16 +327,16 @@
             MIB OVERVIEW
             ============================================================ -->
             <div class="section-block">
-                <h2>MIB Overview – RLH-OUTPUT</h2>
+                <h2>MIB Overview – RLH-ANALOG-OUTPUT</h2>
 
                 <p>
-                    The <strong>RLH-OUTPUT MIB</strong> (Management Information Base) defines all SNMP objects available
+                    The <strong>RLH-ANALOG-OUTPUT MIB</strong> (Management Information Base) defines all SNMP objects available
                     on this device. The MIB is structured hierarchically under the enterprise OID
                     <code>1.3.6.1.4.1.38714</code> (RLH Industries).
                 </p>
 
                 <p>
-                    <strong>Downloading the MIB File:</strong> The MIB file (<code>RLH-OUTPUT.mib</code>) is available
+                    <strong>Downloading the MIB File:</strong> The MIB file (<code>RLH-ANALOG-OUTPUT.mib</code>) is available
                     for download directly from the device's web interface. Navigate to <strong>Certificate Management</strong>
                     and click on the provided MIB file link to save the file. Importing this file into your SNMP NMS
                     or MIB Browser translates numeric OIDs into human-readable names. Load the file directly via your
@@ -348,8 +347,8 @@
                 <div style="background: #1e1e2f; color: #e0e0e0; padding: 16px 20px; border-radius: 8px; font-family: 'Consolas', 'Monaco', monospace; font-size: 0.85rem; margin: 0.5rem 0 1.5rem 0; overflow-x: auto;">
     <div style="padding-left: 0;">rlh (1.3.6.1.4.1.38714)</div>
     <div style="padding-left: 24px;">├── smartCommonConfig (1) — Common device configuration</div>
-    <div style="padding-left: 48px;">├── networkConfig (1) — Network settings</div>
-    <div style="padding-left: 48px;">├── webConfig (2) — Web server settings</div>
+    <div style="padding-left: 48px;">├── networkConfig (1) — Network settings (copper, fiber, hostname)</div>
+    <div style="padding-left: 48px;">├── webConfig (2) — Web server settings (HTTP/HTTPS, RADIUS)</div>
     <div style="padding-left: 48px;">├── smtpConfig (3) — Email/SMTP settings</div>
     <div style="padding-left: 48px;">├── ntpConfig (4) — Time/NTP settings</div>
     <div style="padding-left: 48px;">├── snmpConfig (5) — SNMP configuration</div>
@@ -365,20 +364,28 @@
     <div style="padding-left: 96px;">└── trapReceiverSnmpv3 (4) — v3 receiver</div>
     <div style="padding-left: 48px;">├── dnpv3Config (6) — DNPv3 protocol settings</div>
     <div style="padding-left: 48px;">├── modbusConfig (7) — Modbus TCP settings</div>
-    <div style="padding-left: 48px;">├── mqttConfig (8) — MQTT settings</div>
-    <div style="padding-left: 48px;">├── ddsConfig (9) — DDS settings</div>
-    <div style="padding-left: 48px;">└── sysConfig (10) — System operations</div>
-    <div style="padding-left: 24px;">└── smartOutput (4) — Smart Output device</div>
+    <div style="padding-left: 48px;">├── mqttConfig (8) — MQTT settings (broker, subscriber)</div>
+    <div style="padding-left: 48px;">└── sysConfig (9) — System operations (certs, restart, factory reset)</div>
+    <div style="padding-left: 24px;">└── smartAnalogOutput (7) — Smart Analog Output device</div>
     <div style="padding-left: 48px;">├── deviceName (1) — Device name (read-only)</div>
     <div style="padding-left: 48px;">├── deviceVersion (2) — Device version (read-only)</div>
-    <div style="padding-left: 48px;">├── outputState (3) — Relay status (1-8)</div>
-    <div style="padding-left: 48px;">├── outputConfig (4) — Relay configuration</div>
-    <div style="padding-left: 72px;">├── output1Config (1) — Relay 1 configuration</div>
-    <div style="padding-left: 96px;">├── output1TrapOn (10) — Trap ON settings</div>
-    <div style="padding-left: 96px;">└── output1TrapOff (11) — Trap OFF settings</div>
-    <div style="padding-left: 72px;">└── ... (2-8) — Relays 2-8 configuration</div>
-    <div style="padding-left: 48px;">├── outputLinkConfig (5) — Link pairing configuration</div>
-    <div style="padding-left: 48px;">└── notification (6) — Trap notifications (1-8)</div>
+    <div style="padding-left: 48px;">├── analogOutputValue (3) — Current analog output values (1-4)</div>
+    <div style="padding-left: 48px;">├── analogOutputConfig (4) — Analog output configuration</div>
+    <div style="padding-left: 72px;">├── analogOutput1Config (1)</div>
+    <div style="padding-left: 96px;">├── Name, Description, Source, Mapping, Constant, Offset, Gain</div>
+    <div style="padding-left: 96px;">├── Calibration, Retain, EmailAlarm, TrapAlarm</div>
+    <div style="padding-left: 96px;">├── LowThreshold, HighThreshold, TimeFrameStart/End</div>
+    <div style="padding-left: 96px;">└── TrapReceiver (20)</div>
+    <div style="padding-left: 120px;">├── EnableTrapReceiver, SnmpVersion, SourceIP</div>
+    <div style="padding-left: 120px;">├── GenericTrapType, VariableBindingOID, EnterpriseOID</div>
+    <div style="padding-left: 120px;">└── TrapReceiverSnmpv1 (7)</div>
+    <div style="padding-left: 144px;">├── EnterpriseSpecificValue, AgentAddress</div>
+    <div style="padding-left: 72px;">├── analogOutput2Config (2) — Same structure</div>
+    <div style="padding-left: 72px;">├── analogOutput3Config (3) — Same structure</div>
+    <div style="padding-left: 72px;">└── analogOutput4Config (4) — Same structure</div>
+    <div style="padding-left: 48px;">├── analogOutputLinkConfig (5) — Link pairing (TCP/TLS tunnel)</div>
+    <div style="padding-left: 48px;">└── notification (6) — Trap notifications</div>
+    <div style="padding-left: 48px;">└── analogOutputTrapEntry (11) — Trap payload objects</div>
 </div>
 
                 <h4>Key OIDs for SNMP Configuration</h4>
@@ -404,9 +411,18 @@
                         <tr><td><code>.1.3.6.1.4.1.38714.1.5.7.4.6</code></td><td>trapReceiverSNMPv3Priv</td></tr>
                         <tr><td><code>.1.3.6.1.4.1.38714.1.5.7.4.7</code></td><td>trapReceiverSNMPv3PrivPassword</td></tr>
                         <tr><td><code>.1.3.6.1.4.1.38714.1.5.7.4.8</code></td><td>trapReceiverSNMPv3EngineID</td></tr>
-                        <tr><td><code>.1.3.6.1.4.1.38714.4.3.1</code></td><td>relay1status</td></tr>
-                        <tr><td><code>.1.3.6.1.4.1.38714.4.4.1.10.1</code></td><td>relay1EnableTrapOn</td></tr>
-                        <tr><td><code>.1.3.6.1.4.1.38714.4.4.1.11.1</code></td><td>relay1EnableTrapOff</td></tr>
+                        <tr><td><code>.1.3.6.1.4.1.38714.7.3.1</code></td><td>analogOutput1Value</td></tr>
+                        <tr><td><code>.1.3.6.1.4.1.38714.7.3.2</code></td><td>analogOutput2Value</td></tr>
+                        <tr><td><code>.1.3.6.1.4.1.38714.7.3.3</code></td><td>analogOutput3Value</td></tr>
+                        <tr><td><code>.1.3.6.1.4.1.38714.7.3.4</code></td><td>analogOutput4Value</td></tr>
+                        <tr><td><code>.1.3.6.1.4.1.38714.7.4.1.20.1</code></td><td>analogOutput1EnableTrapReceiver</td></tr>
+                        <tr><td><code>.1.3.6.1.4.1.38714.7.4.1.20.2</code></td><td>analogOutput1SnmpVersion</td></tr>
+                        <tr><td><code>.1.3.6.1.4.1.38714.7.4.1.20.3</code></td><td>analogOutput1SourceIP</td></tr>
+                        <tr><td><code>.1.3.6.1.4.1.38714.7.4.1.20.4</code></td><td>analogOutput1GenericTrapType</td></tr>
+                        <tr><td><code>.1.3.6.1.4.1.38714.7.5.1</code></td><td>enableLinkPairing</td></tr>
+                        <tr><td><code>.1.3.6.1.4.1.38714.7.5.2</code></td><td>pairingPattern</td></tr>
+                        <tr><td><code>.1.3.6.1.4.1.38714.7.5.6</code></td><td>enableTLSEncryption</td></tr>
+                        <tr><td><code>.1.3.6.1.4.1.38714.7.5.9</code></td><td>linkConnectionStatus</td></tr>
                     </tbody>
                 </table>
             </div>
@@ -468,7 +484,7 @@
 
                 <h4>Adding a New View</h4>
                 <ol class="step-list">
-                    <li>Enter a <strong>View Name</strong> (e.g., <code>systemView</code>, <code>relayView</code>).</li>
+                    <li>Enter a <strong>View Name</strong> (e.g., <code>systemView</code>, <code>analogOutputView</code>).</li>
                     <li>Choose the <strong>View Type</strong>:
                         <ul><li><strong>Included</strong> – the OID subtree is accessible.</li>
                             <li><strong>Excluded</strong> – the OID subtree is blocked.</li></ul>
@@ -478,7 +494,7 @@
                 </ol>
                 <p><strong>Limits:</strong> You can create up to 5 views.</p>
 
-                <h4>Example Views for RLH Smart Output</h4>
+                <h4>Example Views for RLH Smart Analog Output</h4>
                 <table class="config-table">
                     <thead>
                         <tr><th style="width: 25%;">View Name</th><th style="width: 20%;">Type</th><th style="width: 30%;">OID</th><th style="width: 25%;">Purpose</th></tr>
@@ -486,8 +502,9 @@
                     <tbody>
                         <tr><td><code>system</code></td><td>Included</td><td><code>.1.3.6.1.2.1.1</code></td><td>Read system information.</td></tr>
                         <tr><td><code>rlhDevice</code></td><td>Included</td><td><code>.1.3.6.1.4.1.38714</code></td><td>Access all RLH device objects.</td></tr>
-                        <tr><td><code>relayStatus</code></td><td>Included</td><td><code>.1.3.6.1.4.1.38714.4.3</code></td><td>Access relay status values.</td></tr>
-                        <tr><td><code>relayConfig</code></td><td>Included</td><td><code>.1.3.6.1.4.1.38714.4.4</code></td><td>Access relay configuration.</td></tr>
+                        <tr><td><code>analogOutputValues</code></td><td>Included</td><td><code>.1.3.6.1.4.1.38714.7.3</code></td><td>Read current analog output values.</td></tr>
+                        <tr><td><code>analogOutputConfig</code></td><td>Included</td><td><code>.1.3.6.1.4.1.38714.7.4</code></td><td>Access analog output configuration (name, source, thresholds, etc.).</td></tr>
+                        <tr><td><code>analogOutputLink</code></td><td>Included</td><td><code>.1.3.6.1.4.1.38714.7.5</code></td><td>Access link pairing and TLS tunnel configuration.</td></tr>
                         <tr><td><code>snmpConfig</code></td><td>Included</td><td><code>.1.3.6.1.4.1.38714.1.5</code></td><td>Allow SNMP configuration management.</td></tr>
                     </tbody>
                 </table>
@@ -512,8 +529,8 @@
                         <tr><th style="width: 25%;">Field</th><th style="width: 45%;">Description</th><th style="width: 30%;">MIB Object</th></tr>
                     </thead>
                     <tbody>
-                        <tr><td><strong>Read Community</strong></td><td>The read-only string.</td><td><code>readCommunity</code></td></tr>
-                        <tr><td><strong>Write Community</strong></td><td>The read-write string.</td><td><code>writeCommunity</code></td></tr>
+                        <tr><td><strong>Read Community</strong></td><td>The read-only string (max 7 characters).</td><td><code>readCommunity</code></td></tr>
+                        <tr><td><strong>Write Community</strong></td><td>The read-write string (max 7 characters).</td><td><code>writeCommunity</code></td></tr>
                         <tr><td><strong>Selected Views</strong></td><td>Shows which views are already linked (read-only).</td><td>–</td></tr>
                         <tr><td><strong>Views</strong></td><td>Tick the views this community may access.</td><td>–</td></tr>
                     </tbody>
@@ -548,7 +565,7 @@
                 </ol>
                 <p><strong>Limits:</strong> Maximum 10 users.</p>
 
-                <h4>Example User Setup for RLH Smart Output</h4>
+                <h4>Example User Setup for RLH Smart Analog Output</h4>
                 <table class="config-table">
                     <thead>
                         <tr><th style="width: 20%;">Username</th><th style="width: 20%;">Security Level</th><th style="width: 15%;">Auth</th><th style="width: 15%;">Privacy</th><th style="width: 20%;">Assigned Views</th><th style="width: 10%;">ACL</th></tr>
@@ -559,7 +576,7 @@
                             <td>authPriv</td>
                             <td>SHA</td>
                             <td>AES</td>
-                            <td><code>system</code>, <code>relayStatus</code></td>
+                            <td><code>system</code>, <code>analogOutputValues</code></td>
                             <td>Read</td>
                         </tr>
                         <tr>
@@ -567,7 +584,7 @@
                             <td>authPriv</td>
                             <td>SHA</td>
                             <td>AES</td>
-                            <td><code>rlhDevice</code>, <code>snmpConfig</code>, <code>relayConfig</code></td>
+                            <td><code>rlhDevice</code>, <code>snmpConfig</code>, <code>analogOutputConfig</code>, <code>analogOutputLink</code></td>
                             <td>Read &amp; Write</td>
                         </tr>
                     </tbody>
@@ -586,7 +603,7 @@
 
                 <p>
                     <strong>Important:</strong> When trap notifications are enabled, the device sends trap messages
-                    <strong>every second</strong> while the condition is active. This provides continuous alerting
+                    when an analog output alarm condition is triggered or cleared. This provides continuous alerting
                     for critical conditions.
                 </p>
 
@@ -600,7 +617,7 @@
                             <li><strong>Community</strong> – the community string.</li>
                         </ul>
                     </li>
-                    <li>Once enabled, traps will be sent <strong>every second</strong> while the condition persists.</li>
+                    <li>When an alarm condition is triggered or cleared, traps will be sent to the configured receivers.</li>
                 </ul>
 
                 <h4>SNMPv3 Traps</h4>
@@ -610,27 +627,25 @@
                     <li>Enter the <strong>USM User</strong> – must match a user on the receiver side.</li>
                     <li>Select the <strong>Security Level</strong> and fill in the corresponding credentials.</li>
                     <li><strong>Engine ID</strong> – optional.</li>
-                    <li>Once enabled, traps will be sent <strong>every second</strong> while the condition persists.</li>
+                    <li>When an alarm condition is triggered or cleared, traps will be sent to the configured receiver.</li>
                 </ul>
 
                 <p>
-                    <strong>Trap Behavior Details:</strong> When enabled, the device sends a trap notification
-                    every second while the condition is active. When the condition clears, a clear trap is sent
-                    to indicate the condition has returned to normal. This is useful for continuous monitoring
-                    of critical alarms where immediate notification is required. Consider network bandwidth when
-                    enabling traps for multiple conditions.
+                    <strong>Trap Behavior Details:</strong> The device sends a trap notification when an analog output
+                    alarm condition is triggered and when it clears. This is useful for continuous monitoring
+                    of critical analog signals. Consider network bandwidth when enabling traps for multiple conditions.
                 </p>
             </div>
 
             <!-- ============================================================
-            RELAY TRAP CONFIGURATION
+            ANALOG OUTPUT TRAP CONFIGURATION
             ============================================================ -->
             <div class="section-block">
-                <h2>Relay Trap Configuration</h2>
+                <h2>Analog Output Trap Configuration</h2>
 
                 <p>
-                    Each relay can be configured to respond to incoming SNMP traps. When a trap matches the configured
-                    criteria, the relay will turn ON or OFF automatically.
+                    Each analog output can be configured to respond to incoming SNMP traps. When a trap matches the configured
+                    criteria, the analog output value will be set automatically.
                 </p>
 
                 <table class="config-table">
@@ -643,50 +658,189 @@
                     </thead>
                     <tbody>
                         <tr>
-                            <td><strong>Enable Trap On</strong></td>
-                            <td>Enable/Disable turning relay ON via SNMP Trap</td>
-                            <td><code>relayXEnableTrapOn</code></td>
+                            <td><strong>Enable Trap Receiver</strong></td>
+                            <td>Enable/Disable setting the analog output value via SNMP Trap</td>
+                            <td><code>analogOutputXEnableTrapReceiver</code></td>
                         </tr>
                         <tr>
                             <td><strong>Trap Version</strong></td>
                             <td>SNMP version to listen for (v1 or v2c/v3)</td>
-                            <td><code>relayXTrapOnVersion</code></td>
+                            <td><code>analogOutputXSnmpVersion</code></td>
                         </tr>
                         <tr>
                             <td><strong>Source IP</strong></td>
                             <td>Allowed source IP address for the trap</td>
-                            <td><code>relayXTrapOnSourceIP</code></td>
+                            <td><code>analogOutputXSourceIP</code></td>
                         </tr>
                         <tr>
                             <td><strong>Generic Trap Type</strong></td>
                             <td>Generic trap type to match</td>
-                            <td><code>relayXTrapOnGenericTrapType</code></td>
+                            <td><code>analogOutputXGenericTrapType</code></td>
                         </tr>
                         <tr>
-                            <td><strong>Trap OID</strong></td>
+                            <td><strong>Variable Binding OID</strong></td>
                             <td>Variable OID to match in the trap</td>
-                            <td><code>relayXTrapOnTrapOID</code></td>
-                        </tr>
-                        <tr>
-                            <td><strong>Trap Value</strong></td>
-                            <td>Value to match in the trap</td>
-                            <td><code>relayXTrapOnTrapValue</code></td>
+                            <td><code>analogOutputXVariableBindingOID</code></td>
                         </tr>
                         <tr>
                             <td><strong>Enterprise OID</strong></td>
                             <td>Enterprise OID for v1 traps or enterprise-specific</td>
-                            <td><code>relayXTrapOnEnterpriseOID</code></td>
+                            <td><code>analogOutputXEnterpriseOID</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Enterprise Specific Value</strong></td>
+                            <td>Value for enterprise-specific traps (SNMPv1)</td>
+                            <td><code>analogOutputXEnterpriseSpecificValue</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Agent Address</strong></td>
+                            <td>Agent address used in SNMPv1 traps</td>
+                            <td><code>analogOutputXAgentAddress</code></td>
                         </tr>
                     </tbody>
                 </table>
 
                 <p>
-                    <strong>Trap Matching Logic:</strong> Enable Trap On allows the relay to turn ON when a matching
-                    trap is received. Enable Trap Off allows the relay to turn OFF when a matching trap is received.
-                    Source IP provides optional filtering by source IP address. Generic Trap Type matches standard
-                    trap types (ColdStart, WarmStart, LinkDown, etc.). Trap OID + Value matches specific variable
-                    bindings in the trap. Enterprise OID is required for SNMPv1 enterprise-specific traps.
+                    <strong>Trap Matching Logic:</strong> Enable Trap Receiver allows the analog output value to be
+                    set when a matching trap is received. Source IP provides optional filtering by source IP address.
+                    Generic Trap Type matches standard trap types (ColdStart, WarmStart, LinkDown, etc.).
+                    Variable Binding OID matches specific variable bindings in the trap. Enterprise OID is required
+                    for SNMPv1 enterprise-specific traps.
                 </p>
+            </div>
+
+            <!-- ============================================================
+            ANALOG OUTPUT ALARM NOTIFICATIONS
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Analog Output Alarm Notifications</h2>
+
+                <p>
+                    Each analog output supports alarm notifications triggered by threshold crossings. When the
+                    output value crosses a configured threshold during the specified time frame, the device can
+                    send an email notification and/or an SNMP trap.
+                </p>
+
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 30%;">Field</th>
+                            <th style="width: 40%;">Description</th>
+                            <th style="width: 30%;">MIB Object</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Email Alarm</strong></td>
+                            <td>Enable/disable email notifications on threshold crossing.</td>
+                            <td><code>analogOutputXEmailAlarm</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Trap Alarm</strong></td>
+                            <td>Enable/disable SNMP trap notifications on threshold crossing.</td>
+                            <td><code>analogOutputXTrapAlarm</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Low Threshold</strong></td>
+                            <td>Lower threshold value for alarm triggering.</td>
+                            <td><code>analogOutputXLowThreshold</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>High Threshold</strong></td>
+                            <td>Upper threshold value for alarm triggering.</td>
+                            <td><code>analogOutputXHighThreshold</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Time Frame Start</strong></td>
+                            <td>Start time of the monitoring window (hh:mm:ss).</td>
+                            <td><code>analogOutputXTimeFrameStart</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Time Frame End</strong></td>
+                            <td>End time of the monitoring window (hh:mm:ss).</td>
+                            <td><code>analogOutputXTimeFrameEnd</code></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h4>Alarm Notification Objects</h4>
+                <p>
+                    When an alarm is sent, the trap payload includes the following objects:
+                </p>
+                <ul class="step-list">
+                    <li><code>analogOutputAlarm</code> (<code>.1.3.6.1.4.1.38714.7.11.1</code>) – indicates "Alarm" or "Alarm Clear".</li>
+                    <li><code>outputValue</code> (<code>.1.3.6.1.4.1.38714.7.11.2</code>) – the analog output value that triggered the alarm.</li>
+                </ul>
+            </div>
+
+            <!-- ============================================================
+            ANALOG OUTPUT LINK PAIRING (TCP/TLS TUNNEL)
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Analog Output Link Pairing (TCP/TLS Tunnel)</h2>
+
+                <p>
+                    The <strong>analogOutputLinkConfig</strong> subtree allows SNMP to configure the TCP/TLS tunnel that
+                    pairs the analog output device with remote analog input devices. This includes role selection,
+                    TLS encryption, and connection monitoring.
+                </p>
+
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 30%;">Field</th>
+                            <th style="width: 40%;">Description</th>
+                            <th style="width: 30%;">MIB Object</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Enable Link Pairing</strong></td>
+                            <td>Enable/disable mapping with analog input.</td>
+                            <td><code>enableLinkPairing</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Pairing Pattern</strong></td>
+                            <td>Server mode (multiple remote inputs) or Client mode (single remote input).</td>
+                            <td><code>pairingPattern</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Remote IP</strong></td>
+                            <td>Remote IP address used for analog input mapping (client mode).</td>
+                            <td><code>remoteIP</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Server Listen IPs</strong></td>
+                            <td>List of IPs allowed to connect (server mode).</td>
+                            <td><code>serverlistenipTable</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Remote Port</strong></td>
+                            <td>Remote port number for analog input mapping.</td>
+                            <td><code>remotePort</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Enable TLS Encryption</strong></td>
+                            <td>Enable/disable TLS encryption for the tunnel.</td>
+                            <td><code>enableTLSEncryption</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Link Failure Alarm</strong></td>
+                            <td>Enable/disable alarm and notification on connection failure.</td>
+                            <td><code>activateLinkFailureAlarm</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Link Execution</strong></td>
+                            <td>Apply or Save the link configuration.</td>
+                            <td><code>linkExecConfig</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Connection Status</strong></td>
+                            <td>Read-only: whether the remote analog input is connected.</td>
+                            <td><code>linkConnectionStatus</code></td>
+                        </tr>
+                    </tbody>
+                </table>
             </div>
 
             <!-- ============================================================
@@ -726,8 +880,8 @@
                         </tr>
                         <tr>
                             <td><strong>Use Case</strong></td>
-                            <td>React to alerts from other devices</td>
-                            <td>Send alerts to NMS</td>
+                            <td>React to alerts from other devices by setting analog output values</td>
+                            <td>Send analog output alarms to NMS</td>
                         </tr>
                         <tr>
                             <td><strong>Configuration</strong></td>
@@ -750,10 +904,11 @@
                     <li><strong>Limit each user/community</strong> to the absolute minimum set of views required for their role.</li>
                     <li><strong>Use unique, strong passwords</strong> for each user.</li>
                     <li>For trap receivers, make sure your firewall allows inbound traffic on the selected port (usually UDP 162).</li>
-                    <li><strong>Be mindful of trap frequency</strong> – sending traps every second can generate significant network traffic. Enable only for critical conditions.</li>
+                    <li><strong>Be mindful of trap frequency</strong> – sending frequent traps can generate significant network traffic. Enable only for critical conditions.</li>
                     <li><strong>Use the MIB</strong> to understand what objects are available for monitoring and configuration.</li>
                     <li><strong>Import the MIB file</strong> into your SNMP management system to access meaningful object names instead of numeric OIDs.</li>
-                    <li><strong>For relay trap control</strong>, ensure Source IP filtering is used to prevent unauthorized relay control.</li>
+                    <li><strong>For analog output trap control</strong>, ensure Source IP filtering is used to prevent unauthorized output value changes.</li>
+                    <li><strong>Enable Link Failure Alarm</strong> when using TCP/TLS tunnel pairing to receive notifications if the connection to a remote input device is lost.</li>
                 </ul>
             </div>
 
@@ -794,14 +949,19 @@
                             <td>Verify port, UDP/TCP selection, and community/user credentials.</td>
                         </tr>
                         <tr>
-                            <td>Relay not responding to trap</td>
+                            <td>Analog output not responding to trap</td>
                             <td>Trap matching criteria not met</td>
                             <td>Verify Source IP, Generic Trap Type, OID, and Value match.</td>
                         </tr>
                         <tr>
-                            <td>Too many traps flooding the network</td>
-                            <td>Traps enabled and condition continuously active</td>
-                            <td>Disable trap notifications for non-critical conditions.</td>
+                            <td>Analog output alarm not sent</td>
+                            <td>Email/Trap alarm disabled or threshold not configured</td>
+                            <td>Enable Email Alarm and/or Trap Alarm, and verify Low/High thresholds.</td>
+                        </tr>
+                        <tr>
+                            <td>Link pairing connection fails</td>
+                            <td>Wrong remote IP, port, or TLS certificates</td>
+                            <td>Verify <code>remoteIP</code>, <code>remotePort</code>, and TLS certificate configuration.</td>
                         </tr>
                         <tr>
                             <td>Views not visible in user/community list</td>
@@ -824,14 +984,16 @@
                 <h4>Testing SNMP Access</h4>
                 <div class="code-block">
                     <span class="comment"># Test SNMPv2c access</span><br>
-                    snmpget -v 2c -c &lt;community&gt; &lt;device_ip&gt; .1.3.6.1.4.1.38714.4.1<br><br>
+                    snmpget -v 2c -c &lt;community&gt; &lt;device_ip&gt; .1.3.6.1.4.1.38714.7.1<br><br>
                     <span class="comment"># Test SNMPv3 access (authPriv)</span><br>
-                    snmpget -v 3 -u &lt;username&gt; -l authPriv -a SHA -A &lt;authpass&gt; -x AES -X &lt;privpass&gt; &lt;device_ip&gt; .1.3.6.1.4.1.38714.4.1<br><br>
-                    <span class="comment"># Walk the entire RLH MIB</span><br>
+                    snmpget -v 3 -u &lt;username&gt; -l authPriv -a SHA -A &lt;authpass&gt; -x AES -X &lt;privpass&gt; &lt;device_ip&gt; .1.3.6.1.4.1.38714.7.1<br><br>
+                    <span class="comment"># Read all analog output values</span><br>
+                    snmpwalk -v 3 -u &lt;username&gt; -l authPriv -a SHA -A &lt;authpass&gt; -x AES -X &lt;privpass&gt; &lt;device_ip&gt; .1.3.6.1.4.1.38714.7.3<br><br>
+                    <span class="comment"># Walk the entire RLH-ANALOG-OUTPUT MIB</span><br>
                     snmpwalk -v 3 -u &lt;username&gt; -l authPriv -a SHA -A &lt;authpass&gt; -x AES -X &lt;privpass&gt; &lt;device_ip&gt; .1.3.6.1.4.1.38714<br><br>
                     <span class="comment"># Test Trap Receiver</span><br>
                     <span class="comment"># Send a test trap to the device</span><br>
-                    snmptrap -v 2c -c public &lt;device_ip&gt; 162 .1.3.6.1.4.1.38714 .1.3.6.1.4.1.38714.4.3.1 i 1
+                    snmptrap -v 2c -c public &lt;device_ip&gt; 162 .1.3.6.1.4.1.38714 .1.3.6.1.4.1.38714.7.3.1 s "test"
                 </div>
             </div>
 
@@ -844,7 +1006,7 @@
                 &nbsp;&nbsp;|&nbsp;&nbsp;
                 <a href="manual.php?page=protocol-status.html">Protocol Status</a>
                 &nbsp;&nbsp;|&nbsp;&nbsp;
-                <a href="manual.php?page=configuration.html">Relay Configuration</a>
+                <a href="manual.php?page=configuration.html">Analog Output Configuration</a>
                 &nbsp;&nbsp;|&nbsp;&nbsp;
                 <a href="manual.php?page=mqtt.html">MQTT Subscriber</a>
                 &nbsp;&nbsp;|&nbsp;&nbsp;
@@ -853,6 +1015,8 @@
                 <a href="manual.php?page=dds.html">DDS Subscriber</a>
                 &nbsp;&nbsp;|&nbsp;&nbsp;
                 <a href="manual.php?page=opcua.html">OPC-UA Client</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=tunnel.html">TCP/TLS Tunnel</a>
             </div>
 
         </section>

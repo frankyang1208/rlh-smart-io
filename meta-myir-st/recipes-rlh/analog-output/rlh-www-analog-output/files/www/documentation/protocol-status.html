@@ -168,8 +168,8 @@
             color: #155724;
         }
         .status-indicator.inactive {
-            background: #e9ecef;
-            color: #6c757d;
+            background: #d3d3d3;
+            color: #666666;
         }
         .status-indicator.disconnected {
             background: #f8d7da;
@@ -245,7 +245,7 @@
             background: #28a745;
         }
         .input-dot.inactive {
-            background: #dc3545;
+            background: #adb5bd;
             opacity: 0.5;
         }
         .input-label {
@@ -294,12 +294,12 @@
                 </p>
                 <ul>
                     <li><strong>MQTT Publishers</strong> — Shows all MQTT publishers that are sending messages
-                        in the GPIO Control format (with <code>from</code>, <code>status</code>, and <code>mask</code>).
-                        These are typically RLH Smart Input devices or other compatible devices.</li>
+                        in the Analog input message format (with <code>source</code>, <code>AI1 ... AI4</code>).
+                        These are typically RLH Smart Analog Input devices or other compatible devices.</li>
                     <li><strong>DDS Publishers</strong> — Shows all DDS publishers that are connected to the
                         DDS domain and publishing data.</li>
                     <li><strong>TCP/TLS Tunnel Connections</strong> — Shows all active TCP/TLS tunnel connections
-                        from remote devices (usually INPUT devices) to this OUTPUT device.</li>
+                        from remote devices (usually RLH Smart Analog INPUT devices) to this OUTPUT device.</li>
                 </ul>
                 <p>
                     Each section provides a table with detailed information about each connection, including
@@ -314,14 +314,14 @@
                 <h2>MQTT Publishers</h2>
                 <p>
                     This section displays all MQTT publishers that are currently sending messages in the
-                    <strong>GPIO Control format</strong> (containing <code>from</code>, <code>status</code>,
-                    and <code>mask</code> fields). These publishers are typically RLH Smart Input devices
+                    <strong>Analog Input Value format</strong> (containing <code>source</code>, <code>AI1 ... AI4</code>
+                    fields). These publishers are typically RLH Smart Analog Input devices
                     or any external device that emits the same message format.
                 </p>
                 <p>
                     <strong>Note:</strong> MQTT messages in other formats (e.g., general JSON data) are
                     saved for the Conditional Logic Engine but are <strong>not</strong> tracked as
-                    publishers in this table. Only messages with the GPIO Control format are monitored
+                    publishers in this table. Only messages with the Analog Input Value format are monitored
                     for connection status.
                 </p>
                 <p>
@@ -353,11 +353,25 @@
                         </tr>
                         <tr>
                             <td><strong>Channels</strong></td>
-                            <td>Number of input channels this publisher is reporting (from the <code>mask</code> field). A progress bar shows the percentage of active (ON) channels.</td>
+                            <td>
+                                Number of analog input channels currently reported by this publisher.
+                                The progress bar shows the percentage of channels that are currently
+                                active based on the presence of their channel/value pairs in the
+                                received message.
+                            </td>
                         </tr>
                         <tr>
                             <td><strong>Active Inputs</strong></td>
-                            <td>Visual representation of each input channel's current state: <span class="input-dot active"></span> for active (ON / 1) and <span class="input-dot inactive"></span> for inactive (OFF / 0). Channel numbers are shown below each dot.</td>
+                            <td>
+                                Visual representation of each analog input channel. A channel is
+                                <strong>active</strong> when its channel/value pair is present in the
+                                received message (for example, <code>AI1:2.5000</code>).
+                                A channel is <strong>inactive</strong> when its channel/value pair is
+                                not present.
+                                <span class="input-dot active"></span> Green indicates an active channel,
+                                while <span class="input-dot inactive"></span> gray indicates an inactive
+                                channel. Channel numbers are shown below each dot.
+                            </td>
                         </tr>
                         <tr>
                             <td><strong>Last Seen</strong></td>
@@ -374,9 +388,8 @@
                     <h4>How MQTT Publisher Monitoring Works</h4>
                     <p>
                         The system tracks MQTT publishers by looking for messages that contain the
-                        <strong>GPIO Control format</strong> (with <code>from</code>, <code>status</code>,
-                        and <code>mask</code>). When such a message arrives, the publisher (identified by
-                        the <code>from</code> field) is recorded as <strong>Online</strong>.
+                        <strong>Analog Input message format</strong> (with <code>source</code>, <code>AI1 ... AI4</code>,
+                       ). When such a message arrives, the publisher (identified by the <code>source</code> field) is recorded as <strong>Online</strong>.
                     </p>
                     <p>
                         If no message is received from a publisher within <strong>30 seconds</strong>,
@@ -435,11 +448,25 @@
                         </tr>
                         <tr>
                             <td><strong>Channels</strong></td>
-                            <td>Number of input channels this publisher is reporting. A progress bar shows the percentage of active (ON) channels.</td>
+                            <td>
+                                Number of analog input channels currently reported by this publisher.
+                                The progress bar shows the percentage of channels that are currently
+                                active based on the presence of their channel/value pairs in the
+                                received message.
+                            </td>
                         </tr>
                         <tr>
                             <td><strong>Active Inputs</strong></td>
-                            <td>Visual representation of each input channel's state: <span class="input-dot active"></span> for active (ON / 1) and <span class="input-dot inactive"></span> for inactive (OFF / 0). Channel numbers are shown below each dot.</td>
+                            <td>
+                                Visual representation of each analog input channel. A channel is
+                                <strong>active</strong> when its channel/value pair is present in the
+                                received message (for example, <code>AI1:2.5000</code>).
+                                A channel is <strong>inactive</strong> when its channel/value pair is
+                                not present.
+                                <span class="input-dot active"></span> Green indicates an active channel,
+                                while <span class="input-dot inactive"></span> gray indicates an inactive
+                                channel. Channel numbers are shown below each dot.
+                            </td>
                         </tr>
                         <tr>
                             <td><strong>Last Seen</strong></td>
@@ -515,9 +542,12 @@
                             <td><strong>Channels</strong></td>
                             <td>Number of input channels being reported through this tunnel. A progress bar shows the percentage of active (ON) channels.</td>
                         </tr>
-                        <tr>
+                        <tr> 
                             <td><strong>Active Inputs</strong></td>
-                            <td>Visual representation of each input channel's state: <span class="input-dot active"></span> for active (ON / 1) and <span class="input-dot inactive"></span> for inactive (OFF / 0). Channel numbers are shown below each dot.</td>
+                            <td> Visual representation of each input channel's current state. A channel is considered <strong>active</strong> when its pairing marked is present in the received message; 
+                                 otherwise, the channel is considered <strong>inactive</strong>. <span class="input-dot active"></span> indicates an active channel, 
+                                 while <span class="input-dot inactive"></span> indicates an inactive channel. Channel numbers are shown below each dot. 
+                            </td> 
                         </tr>
                         <tr>
                             <td><strong>Last Seen</strong></td>
@@ -546,18 +576,15 @@
             ============================================================ -->
             <div class="section-block">
                 <h2>Understanding the Active Inputs Display</h2>
-                <p>
-                    For each protocol connection, the <strong>Active Inputs</strong> column provides a
-                    visual indication of the current state of all input channels being reported by that
-                    publisher or tunnel. This is derived from the <code>status</code> bitmask sent by
-                    the remote device.
+                <p> The <strong>Active Inputs</strong> column provides a visual representation of the input channels currently reported by each publisher or tunnel. 
+                    A channel is considered <strong>active</strong> when its corresponding channel/value pair is present in the received message. 
                 </p>
                 <p>
                     The display consists of a series of dots, each representing one input channel:
                 </p>
                 <ul>
-                    <li><span class="input-dot active"></span> <strong>Green dot</strong> — The input is active (ON / 1).</li>
-                    <li><span class="input-dot inactive"></span> <strong>Red (dim) dot</strong> — The input is inactive (OFF / 0).</li>
+                    <li><span class="input-dot active"></span> <strong>Green dot</strong> — The input is active.</li>
+                    <li><span class="input-dot inactive"></span> <strong>Red (dim) dot</strong> — The input is inactive.</li>
                 </ul>
                 <p>
                     Below each dot, the channel number is displayed (e.g., 01, 02, …). This allows you
@@ -651,7 +678,7 @@
                             <li><span class="badge badge-stale">Stale</span> — No data for 30+ seconds; investigate network or publisher issues.</li>
                         </ul>
                     </li>
-                    <li><strong>For MQTT:</strong> Confirm that the publisher is sending messages in the GPIO Control format (with <code>from</code>, <code>status</code>, <code>mask</code>).</li>
+                    <li><strong>For MQTT:</strong> Confirm that the publisher is sending messages in analog input message format.</li>
                 </ol>
             </div>
 
@@ -667,22 +694,64 @@
                         <li><strong>Path:</strong> <code>Configuration</code> → <code>Protocol Status</code></li>
                     </ul>
 
-                    <h4 style="font-size: 1rem; color: #1a2a3a; margin-bottom: 8px;">Protocol Summary</h4>
+                    <h4 style="font-size: 1rem; color: #1a2a3a; margin-bottom: 8px;">
+                        Protocol Summary
+                    </h4>
+                    
                     <table class="config-table" style="margin: 0 0 12px 0;">
                         <tbody>
-                            <tr><td style="width: 25%;"><strong>MQTT Publishers</strong></td><td>Shows publishers sending GPIO Control format messages</td></tr>
-                            <tr><td><strong>DDS Publishers</strong></td><td>Shows active DDS publishers</td></tr>
-                            <tr><td><strong>TCP/TLS Tunnels</strong></td><td>Shows active tunnel connections</td></tr>
+                            <tr>
+                                <td style="width: 25%;"><strong>MQTT Publishers</strong></td>
+                                <td>
+                                    Shows publishers sending messages in the Analog Input Value format
+                                    with <code>source</code> and <code>AI1 ... AI4</code> fields.
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>DDS Publishers</strong></td>
+                                <td>Shows active DDS publishers.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>TCP/TLS Tunnels</strong></td>
+                                <td>Shows active tunnel connections.</td>
+                            </tr>
                         </tbody>
                     </table>
-
-                    <h4 style="font-size: 1rem; color: #1a2a3a; margin-bottom: 8px;">Status Indicators</h4>
+                    
+                    <h4 style="font-size: 1rem; color: #1a2a3a; margin-bottom: 8px;">
+                        Status Indicators
+                    </h4>
+                    
                     <table class="config-table" style="margin: 0;">
                         <tbody>
-                            <tr><td style="width: 30%;"><span class="badge badge-online">Online</span></td><td>Protocol is active and communicating</td></tr>
-                            <tr><td><span class="badge badge-stale">Stale</span></td><td>No data received for 30+ seconds</td></tr>
-                            <tr><td><span class="input-dot active"></span> Green dot</td><td>Input is active (ON / 1)</td></tr>
-                            <tr><td><span class="input-dot inactive"></span> Red (dim) dot</td><td>Input is inactive (OFF / 0)</td></tr>
+                            <tr>
+                                <td style="width: 30%;">
+                                    <span class="badge badge-online">Online</span>
+                                </td>
+                                <td>Data is being received from the publisher or connection.</td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <span class="badge badge-stale">Stale</span>
+                                </td>
+                                <td>No data received for 30+ seconds.</td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <span class="input-dot active"></span> Green dot
+                                </td>
+                                <td>
+                                    The channel/value pair is present in the received message.
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <span class="input-dot inactive"></span> Gray dot
+                                </td>
+                                <td>
+                                    The channel/value pair is not present in the received message.
+                                </td>
+                            </tr>
                         </tbody>
                     </table>
                 </div>

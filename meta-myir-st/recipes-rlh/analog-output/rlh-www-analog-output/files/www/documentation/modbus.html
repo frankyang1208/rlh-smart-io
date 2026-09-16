@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Modbus TCP — Smart Output Series</title>
+    <title>Modbus TCP — Smart Analog Output</title>
 
     <!-- Main Styles -->
     <link rel="stylesheet" href="assets/css/style.css">
@@ -146,15 +146,6 @@
         .code-block .comment {
             color: #75715e;
         }
-        .code-block .key {
-            color: #f92672;
-        }
-        .code-block .string {
-            color: #e6db74;
-        }
-        .code-block .number {
-            color: #ae81ff;
-        }
         .code-inline {
             background: #eef2f5;
             padding: 1px 6px;
@@ -162,13 +153,6 @@
             font-family: 'Consolas', 'Monaco', monospace;
             font-size: 0.8rem;
             color: #2c3e50;
-        }
-        .badge {
-            display: inline-block;
-            padding: 2px 10px;
-            border-radius: 12px;
-            font-size: 0.75rem;
-            font-weight: 600;
         }
         .status-indicator {
             display: inline-block;
@@ -189,9 +173,6 @@
 </head>
 <body>
 
-    <!-- ============================================================
-    MAIN CONTENT (No header/sidebar/footer - loaded via PHP)
-    ============================================================ -->
     <div class="doc-content-wrapper">
 
         <!-- ============================================================
@@ -204,10 +185,12 @@
             </div>
 
             <p>
-                The <strong>Modbus TCP</strong> feature allows the Smart Output device to act as a Modbus TCP slave server,
-                exposing all 8 relay outputs to Modbus clients (masters) over the network. Clients can read relay status
-                and send commands to turn relays ON/OFF using standard Modbus function codes. This enables integration
-                with SCADA systems, PLCs, HMIs, and other industrial automation equipment.
+                The <strong>Modbus TCP</strong> feature allows the Smart Analog Output device to act as a Modbus TCP
+                slave server, exposing all 4 analog output channels to Modbus clients (masters) over the network.
+                Clients can read the current analog values and write new setpoints using standard Modbus function
+                codes. Each analog value is transmitted as a <strong>32-bit floating-point number</strong> spread
+                across two consecutive 16-bit registers. This enables integration with SCADA systems, PLCs, HMIs,
+                and other industrial automation equipment that support Modbus TCP.
             </p>
 
             <!-- ============================================================
@@ -216,21 +199,23 @@
             <div class="section-block">
                 <h2>Overview</h2>
                 <p>
-                    The Smart Output device implements a Modbus TCP slave server that provides <strong>read-write access</strong>
-                    to all 8 relay outputs through multiple Modbus data types. The server supports reading and writing
-                    <strong>Coils (0x)</strong> and <strong>Holding Registers (4x)</strong>, and read-only access to
-                    <strong>Discrete Inputs (1x)</strong> and <strong>Input Registers (3x)</strong> for relay status.
-                    Each relay is controlled via a single bit or a 16‑bit register value.
+                    The Smart Analog Output device implements a Modbus TCP slave server that provides
+                    <strong>read-write access</strong> to all 4 analog output channels through holding registers
+                    and read-only access to the current analog output values through input registers. Each channel
+                    uses <strong>two consecutive 16-bit registers</strong> to represent a single 32-bit IEEE-754
+                    floating-point value.
                 </p>
 
                 <div class="info-box">
                     <h4>Key Features</h4>
                     <ul>
-                        <li><strong>8 Relay Outputs</strong> — Control relays 1–8 via Modbus commands</li>
-                        <li><strong>Read-Write Support</strong> — Coils (0x) and Holding Registers (4x) are writable</li>
-                        <li><strong>Read-Only Status</strong> — Discrete Inputs (1x) and Input Registers (3x) reflect relay states</li>
-                        <li><strong>Configurable Base Addresses</strong> — Each data type has an adjustable starting address</li>
-                        <li><strong>Event Logging</strong> — Relay changes are logged to the event log</li>
+                        <li><strong>4 Analog Output Channels</strong> — Control analog outputs 1–4 via Modbus commands</li>
+                        <li><strong>Read-Write Support</strong> — Holding Registers (4x) are writable</li>
+                        <li><strong>Read-Only Status</strong> — Input Registers (3x) reflect the current analog output values</li>
+                        <li><strong>32-Bit Float Format</strong> — Each value occupies 2 consecutive 16-bit registers</li>
+                        <li><strong>Configurable Byte Order</strong> — 4 display formats to match your PLC/SCADA byte ordering</li>
+                        <li><strong>Configurable Base Addresses</strong> — Adjustable starting address for each register type</li>
+                        <li><strong>Event Logging</strong> — Analog output changes are logged to the event log</li>
                         <li><strong>TCP Port</strong> — Configurable listening port (default: 502)</li>
                     </ul>
                 </div>
@@ -243,25 +228,26 @@
                 <h2>Modbus Communication Architecture</h2>
                 <p>
                     The diagram below illustrates the Modbus TCP communication architecture between the
-                    Modbus Master (SCADA, PLC, HMI) and the Smart Output device acting as a Modbus Slave.
-                    The master sends read/write commands over TCP/IP to control the 8 relay outputs and read
-                    their status.
+                    Modbus Master (SCADA, PLC, HMI) and the Smart Analog Output device acting as a Modbus Slave.
+                    The master sends read/write commands over TCP/IP to control the 4 analog output channels
+                    and read their current values.
                 </p>
                 <p>
                     <strong>Key Points:</strong>
                 </p>
                 <ul>
-                    <li><strong>Coils (0x) &amp; Holding Registers (4x):</strong> Writable — control relays.</li>
-                    <li><strong>Discrete Inputs (1x) &amp; Input Registers (3x):</strong> Read-only — report relay state.</li>
-                    <li><strong>Quantity:</strong> 8 for each data type.</li>
+                    <li><strong>Holding Registers (4x):</strong> Writable — set analog output values.</li>
+                    <li><strong>Input Registers (3x):</strong> Read-only — report current analog output values.</li>
+                    <li><strong>Quantity:</strong> 8 registers per type (4 channels × 2 registers each).</li>
+                    <li><strong>Encoding:</strong> 32-bit IEEE-754 floating-point, spread across 2 registers.</li>
                 </ul>
 
                 <div style="text-align: center; margin: 2rem 0; background: white; padding: 20px; border-radius: 8px; border: 1px solid #e9ecef;">
-                    <img src="/documentation/assets/images/modbus-architecture.png" 
-                     alt="Modbus TCP Architecture" 
+                    <img src="/documentation/assets/images/modbus-architecture-analog.png" 
+                     alt="Modbus TCP Architecture — Analog Output" 
                      style="width: 100%; max-width: 900px; height: auto; display: block; margin: 0 auto;">
                     <p style="font-size: 0.85rem; color: #6c757d; margin-top: 12px;">
-                        <strong>Figure:</strong> Modbus TCP Communication Architecture — Relay Control and Status
+                        <strong>Figure:</strong> Modbus TCP Communication Architecture — Analog Output Control and Monitoring
                     </p>
                 </div>
             </div>
@@ -298,26 +284,21 @@
                         <tr>
                             <td><strong>TCP Port</strong></td>
                             <td>Port number for the Modbus server to listen on.</td>
-                            <td><code>502</code> (1-65535)</td>
+                            <td><code>502</code> (0-65535)</td>
                         </tr>
                         <tr>
-                            <td><strong>Coils Address (0x)</strong></td>
-                            <td>Base address for coils (Function Code 01, 05, 15). Quantity: 8.</td>
-                            <td><code>100</code> (PLC: 00101)</td>
-                        </tr>
-                        <tr>
-                            <td><strong>Discrete Inputs Address (1x)</strong></td>
-                            <td>Base address for discrete inputs (Function Code 02). Quantity: 8.</td>
-                            <td><code>200</code> (PLC: 10201)</td>
+                            <td><strong>Display Format</strong></td>
+                            <td>Byte/word ordering for 32-bit floating-point values. Must match the master's expected format.</td>
+                            <td>32 Bit Float Big-endian / Big-endian byte swap / Little-endian / Little-endian byte swap</td>
                         </tr>
                         <tr>
                             <td><strong>Holding Registers Address (4x)</strong></td>
-                            <td>Base address for holding registers (Function Code 03, 06, 16). Quantity: 8.</td>
+                            <td>Base address for holding registers (Function Code 03, 06, 16, 23). Quantity: 8 registers (4 floats).</td>
                             <td><code>300</code> (PLC: 40301)</td>
                         </tr>
                         <tr>
                             <td><strong>Input Registers Address (3x)</strong></td>
-                            <td>Base address for input registers (Function Code 04). Quantity: 8.</td>
+                            <td>Base address for input registers (Function Code 04). Quantity: 8 registers (4 floats).</td>
                             <td><code>400</code> (PLC: 30401)</td>
                         </tr>
                     </tbody>
@@ -325,7 +306,57 @@
 
                 <div class="info-box">
                     <h4>PLC Address Display</h4>
-                    <p>The configuration page shows the corresponding PLC addressing format for each data type, making it easy to map to PLC programs.</p>
+                    <p>The configuration page shows the corresponding PLC addressing format next to each register address, making it easy to map to PLC programs.</p>
+                </div>
+            </div>
+
+            <!-- ============================================================
+            DISPLAY FORMATS
+            ============================================================ -->
+            <div class="section-block">
+                <h2>Display Formats</h2>
+
+                <p>
+                    The Modbus protocol stores 32-bit floating-point values across two consecutive 16-bit registers.
+                    Different PLC and SCADA vendors use different byte/word orderings. The device provides four display
+                    formats to match any master's expectation.
+                </p>
+
+                <table class="config-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 15%;">Value</th>
+                            <th style="width: 35%;">Format Name</th>
+                            <th style="width: 50%;">Description</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><code>0</code></td>
+                            <td><strong>32 Bit Float Big-endian</strong></td>
+                            <td>Big-endian word order, big-endian byte order within each word (AB CD).</td>
+                        </tr>
+                        <tr>
+                            <td><code>1</code></td>
+                            <td><strong>32 Bit Float Big-endian byte swap</strong></td>
+                            <td>Big-endian word order, byte-swapped within each word (BA DC).</td>
+                        </tr>
+                        <tr>
+                            <td><code>2</code></td>
+                            <td><strong>32 Bit Float Little-endian</strong></td>
+                            <td>Little-endian word order, little-endian byte order within each word (CD AB).</td>
+                        </tr>
+                        <tr>
+                            <td><code>3</code></td>
+                            <td><strong>32 Bit Float Little-endian byte swap</strong></td>
+                            <td>Little-endian word order, byte-swapped within each word (DC BA).</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="warn-box">
+                    <h4>Important</h4>
+                    <p>Always verify which format your Modbus master expects. If the master reads values that do not match the expected range (e.g., 4–20 mA or 0–10 V), try a different display format.</p>
                 </div>
             </div>
 
@@ -336,9 +367,9 @@
                 <h2>Register Mapping</h2>
 
                 <p>
-                    The device supports four Modbus data types, each with a configurable base address. The quantity is <strong>fixed at 8</strong>,
-                    corresponding to the 8 relay outputs. Coils (0x) and Holding Registers (4x) are writable, while Discrete Inputs (1x)
-                    and Input Registers (3x) are read-only and reflect the current relay state.
+                    The device supports two Modbus register types. The quantity is fixed at <strong>8 registers</strong>
+                    per type, representing <strong>4 analog output channels</strong>, each using 2 consecutive
+                    registers to store a single 32-bit floating-point value.
                 </p>
 
                 <table class="config-table">
@@ -352,28 +383,16 @@
                     </thead>
                     <tbody>
                         <tr>
-                            <td><strong>Coils (0x)</strong></td>
-                            <td>01, 05, 15</td>
-                            <td>Base Address + 0</td>
-                            <td><strong>Read/Write</strong> — Controls relays</td>
-                        </tr>
-                        <tr>
-                            <td><strong>Discrete Inputs (1x)</strong></td>
-                            <td>02</td>
-                            <td>Base Address + 0</td>
-                            <td><strong>Read-Only</strong> — Relay status</td>
-                        </tr>
-                        <tr>
                             <td><strong>Holding Registers (4x)</strong></td>
-                            <td>03, 06, 16</td>
+                            <td>03, 06, 16, 23</td>
                             <td>Base Address to Base Address + 7</td>
-                            <td><strong>Read/Write</strong> — Controls relays (value ≠ 0 = ON)</td>
+                            <td><strong>Read/Write</strong> — Set analog output values</td>
                         </tr>
                         <tr>
                             <td><strong>Input Registers (3x)</strong></td>
                             <td>04</td>
                             <td>Base Address to Base Address + 7</td>
-                            <td><strong>Read-Only</strong> — Relay status (1 = ON, 0 = OFF)</td>
+                            <td><strong>Read-Only</strong> — Current analog output values</td>
                         </tr>
                     </tbody>
                 </table>
@@ -381,32 +400,42 @@
                 <div class="warn-box">
                     <h4>Note</h4>
                     <ul>
-                        <li>All quantities are fixed at <strong>8</strong>.</li>
-                        <li>Write operations to Coils and Holding Registers will immediately update the corresponding relay output.</li>
-                        <li>Discrete Inputs and Input Registers reflect the <strong>actual physical state</strong> of the relay.</li>
+                        <li>Each analog channel uses <strong>2 consecutive registers</strong> for a single 32-bit float value.</li>
+                        <li>Write operations to Holding Registers will immediately update the corresponding analog output.</li>
+                        <li>Input Registers reflect the <strong>actual physical value</strong> of the analog output.</li>
                     </ul>
                 </div>
 
-                <h4>Default Mapping (Example with Base Address = 0)</h4>
+                <h4>Register Mapping (Example with Base Address = 0)</h4>
                 <table class="config-table">
                     <thead>
                         <tr>
-                            <th style="width: 20%;">Relay</th>
-                            <th style="width: 20%;">Coils (0x)</th>
-                            <th style="width: 20%;">Discrete Inputs (1x)</th>
-                            <th style="width: 20%;">Holding Registers (4x)</th>
-                            <th style="width: 20%;">Input Registers (3x)</th>
+                            <th style="width: 20%;">Channel</th>
+                            <th style="width: 40%;">Holding Registers (4x)</th>
+                            <th style="width: 40%;">Input Registers (3x)</th>
                         </tr>
                     </thead>
                     <tbody>
-                        <tr><td>Relay 1</td><td>Address + 0, Bit 0</td><td>Address + 0, Bit 0</td><td>Address + 0</td><td>Address + 0</td></tr>
-                        <tr><td>Relay 2</td><td>Address + 0, Bit 1</td><td>Address + 0, Bit 1</td><td>Address + 1</td><td>Address + 1</td></tr>
-                        <tr><td>Relay 3</td><td>Address + 0, Bit 2</td><td>Address + 0, Bit 2</td><td>Address + 2</td><td>Address + 2</td></tr>
-                        <tr><td>Relay 4</td><td>Address + 0, Bit 3</td><td>Address + 0, Bit 3</td><td>Address + 3</td><td>Address + 3</td></tr>
-                        <tr><td>Relay 5</td><td>Address + 0, Bit 4</td><td>Address + 0, Bit 4</td><td>Address + 4</td><td>Address + 4</td></tr>
-                        <tr><td>Relay 6</td><td>Address + 0, Bit 5</td><td>Address + 0, Bit 5</td><td>Address + 5</td><td>Address + 5</td></tr>
-                        <tr><td>Relay 7</td><td>Address + 0, Bit 6</td><td>Address + 0, Bit 6</td><td>Address + 6</td><td>Address + 6</td></tr>
-                        <tr><td>Relay 8</td><td>Address + 0, Bit 7</td><td>Address + 0, Bit 7</td><td>Address + 7</td><td>Address + 7</td></tr>
+                        <tr>
+                            <td><strong>Analog Output 1</strong></td>
+                            <td>Address + 0 (high word), Address + 1 (low word)</td>
+                            <td>Address + 0 (high word), Address + 1 (low word)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Analog Output 2</strong></td>
+                            <td>Address + 2 (high word), Address + 3 (low word)</td>
+                            <td>Address + 2 (high word), Address + 3 (low word)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Analog Output 3</strong></td>
+                            <td>Address + 4 (high word), Address + 5 (low word)</td>
+                            <td>Address + 4 (high word), Address + 5 (low word)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Analog Output 4</strong></td>
+                            <td>Address + 6 (high word), Address + 7 (low word)</td>
+                            <td>Address + 6 (high word), Address + 7 (low word)</td>
+                        </tr>
                     </tbody>
                 </table>
             </div>
@@ -422,21 +451,22 @@
                         <tr><th style="width: 25%;">Function Code</th><th style="width: 30%;">Name</th><th style="width: 45%;">Description</th></tr>
                     </thead>
                     <tbody>
-                        <tr><td><strong>0x01 (01)</strong></td><td>Read Coils</td><td>Read relay states as coils (0x)</td></tr>
-                        <tr><td><strong>0x02 (02)</strong></td><td>Read Discrete Inputs</td><td>Read relay states as discrete inputs (1x)</td></tr>
-                        <tr><td><strong>0x03 (03)</strong></td><td>Read Holding Registers</td><td>Read relay states as holding registers (4x)</td></tr>
-                        <tr><td><strong>0x04 (04)</strong></td><td>Read Input Registers</td><td>Read relay states as input registers (3x)</td></tr>
-                        <tr><td><strong>0x05 (05)</strong></td><td>Write Single Coil</td><td>Write a single relay (ON/OFF)</td></tr>
-                        <tr><td><strong>0x06 (06)</strong></td><td>Write Single Register</td><td>Write a single holding register (value ≠ 0 = ON)</td></tr>
-                        <tr><td><strong>0x0F (15)</strong></td><td>Write Multiple Coils</td><td>Write multiple relays at once</td></tr>
-                        <tr><td><strong>0x10 (16)</strong></td><td>Write Multiple Registers</td><td>Write multiple holding registers</td></tr>
+                        <tr><td><strong>0x03 (03)</strong></td><td>Read Holding Registers</td><td>Read current analog output values (writable copy)</td></tr>
+                        <tr><td><strong>0x04 (04)</strong></td><td>Read Input Registers</td><td>Read current analog output values (read-only)</td></tr>
+                        <tr><td><strong>0x06 (06)</strong></td><td>Write Single Register</td><td>Write one register of a 32-bit float value</td></tr>
+                        <tr><td><strong>0x10 (16)</strong></td><td>Write Multiple Registers</td><td>Write multiple registers (recommended for setting full float values)</td></tr>
                         <tr><td><strong>0x17 (23)</strong></td><td>Read/Write Multiple Registers</td><td>Read and write registers in one command</td></tr>
                     </tbody>
                 </table>
 
                 <div class="warn-box">
                     <h4>Important</h4>
-                    <p>Write operations are <strong>only supported</strong> on Coils (0x) and Holding Registers (4x). Writing to Discrete Inputs or Input Registers will return an exception.</p>
+                    <p>
+                        To set an analog output value, write to <strong>both</strong> high and low registers that
+                        represent the 32-bit float. Use <strong>Function Code 16</strong> (Write Multiple Registers)
+                        with a count of <strong>2</strong> per channel — this ensures the value is written atomically
+                        and interpreted correctly.
+                    </p>
                 </div>
             </div>
 
@@ -455,15 +485,20 @@
                 <h4>2. Configure TCP Port</h4>
                 <ol class="step-list">
                     <li>Enter the <strong>TCP Port</strong> number (default: 502).</li>
-                    <li>Valid range is 1-65535.</li>
+                    <li>Valid range is 0-65535.</li>
                     <li>Ensure the port is not already in use by another service.</li>
                 </ol>
 
-                <h4>3. Configure Base Addresses</h4>
+                <h4>3. Select Display Format</h4>
                 <ol class="step-list">
-                    <li>Set the <strong>Coils Address</strong> — base address for Function Code 01, 05, 15.</li>
-                    <li>Set the <strong>Discrete Inputs Address</strong> — base address for Function Code 02.</li>
-                    <li>Set the <strong>Holding Registers Address</strong> — base address for Function Code 03, 06, 16.</li>
+                    <li>Choose the <strong>Display Format</strong> that matches your Modbus master's expected byte ordering.</li>
+                    <li>Refer to the "Display Formats" section above for descriptions.</li>
+                    <li>If values read incorrectly, try a different format.</li>
+                </ol>
+
+                <h4>4. Configure Base Addresses</h4>
+                <ol class="step-list">
+                    <li>Set the <strong>Holding Registers Address</strong> — base address for Function Codes 03, 06, 16, 23.</li>
                     <li>Set the <strong>Input Registers Address</strong> — base address for Function Code 04.</li>
                     <li>The page displays the corresponding PLC address format for reference.</li>
                 </ol>
@@ -471,24 +506,23 @@
                 <div class="info-box">
                     <h4>PLC Address Format</h4>
                     <ul>
-                        <li><strong>Coils (0x):</strong> 0 + 4-digit/5-digit address (e.g., 00001)</li>
-                        <li><strong>Discrete Inputs (1x):</strong> 1 + 4-digit/5-digit address (e.g., 10001)</li>
                         <li><strong>Holding Registers (4x):</strong> 4 + 4-digit/5-digit address (e.g., 40001)</li>
                         <li><strong>Input Registers (3x):</strong> 3 + 4-digit/5-digit address (e.g., 30001)</li>
                     </ul>
                 </div>
 
-                <h4>4. Configure Relay Mapping (Control Method)</h4>
+                <h4>5. Configure Analog Output Source (Control Method)</h4>
                 <p>
-                    To enable relay control via Modbus, each output relay must be set to the <strong>Modbus</strong> control method.
+                    To enable analog output control via Modbus, each analog output channel must be set to the
+                    <strong>Modbus</strong> control method.
                 </p>
                 <ol class="step-list">
-                    <li>Navigate to <strong>Configuration → Relay Configuration</strong>.</li>
-                    <li>For each relay, set <strong>Relay Control</strong> to <strong>Modbus</strong> (Method 3).</li>
-                    <li>This allows the Modbus master to write to coils/registers and control the relay.</li>
+                    <li>Navigate to <strong>Configuration → Analog Output Configuration</strong>.</li>
+                    <li>For each channel, set <strong>Source</strong> to <strong>Modbus TCP</strong> (Method 4).</li>
+                    <li>This allows the Modbus master to write to holding registers and control the analog output.</li>
                 </ol>
 
-                <h4>5. Save Configuration</h4>
+                <h4>6. Save Configuration</h4>
                 <ol class="step-list">
                     <li>After making all changes, click the <strong>Save</strong> button.</li>
                     <li>A success message will confirm the configuration has been updated.</li>
@@ -536,23 +570,21 @@
 
                 <h4>Command-Line Examples (libmodbus)</h4>
                 <div class="code-block">
-                    <span class="comment"># Read Coils (Function Code 01) from address 0</span><br>
-                    modbus_client -m tcp -a 192.168.1.100 -p 502 -t 0x -r 0 -c 8<br><br>
-                    <span class="comment"># Write Single Coil (Function Code 05) — Turn Relay 1 ON</span><br>
-                    modbus_client -m tcp -a 192.168.1.100 -p 502 -t 0x -r 0 -c 1 -v 1<br><br>
-                    <span class="comment"># Write Multiple Coils (Function Code 15) — Turn Relays 1-4 ON</span><br>
-                    modbus_client -m tcp -a 192.168.1.100 -p 502 -t 0x -r 0 -c 4 -v 15<br><br>
-                    <span class="comment"># Read Holding Registers (Function Code 03) from address 0</span><br>
-                    modbus_client -m tcp -a 192.168.1.100 -p 502 -t 4x -r 0 -c 8
+                    <span class="comment"># Read Holding Registers (Function Code 03) starting at address 300</span><br>
+                    modbus_client -m tcp -a 192.168.1.205 -p 502 -t 4x -r 300 -c 8<br><br>
+                    <span class="comment"># Read Input Registers (Function Code 04) starting at address 400</span><br>
+                    modbus_client -m tcp -a 192.168.1.205 -p 502 -t 3x -r 400 -c 8<br><br>
+                    <span class="comment"># Write Multiple Registers (Function Code 16) — Set AO1 to 12.5 mA</span><br>
+                    <span class="comment"># (Value 12.5 encoded as 0x41480000 → registers 0x4148, 0x0000)</span><br>
+                    modbus_client -m tcp -a 192.168.1.205 -p 502 -t 4x -r 300 -c 2 -v 0x4148 0x0000
                 </div>
 
                 <div class="info-box">
                     <h4>Expected Results</h4>
                     <ul>
-                        <li>Reading coils/registers should return the current relay state.</li>
-                        <li>Writing to coils/registers should immediately change the relay output.</li>
-                        <li>Reading discrete inputs/input registers should reflect the updated relay state.</li>
-                        <li>All operations should be logged in the event log.</li>
+                        <li>Reading holding registers or input registers should return the current analog output values as 32-bit floats.</li>
+                        <li>Writing to holding registers should immediately change the analog output value.</li>
+                        <li>All write operations should be logged in the event log.</li>
                     </ul>
                 </div>
             </div>
@@ -587,38 +619,6 @@
                     <li><strong>Memory usage</strong> — Current memory consumption.</li>
                     <li><strong>Recent logs</strong> — The last few log entries, which can help identify errors.</li>
                 </ul>
-
-                <p>
-                    <strong>Example output when the service is running:</strong>
-                </p>
-                <div class="code-block">
-                    ● modbus.service - Modbus TCP Server<br>
-                       Loaded: loaded (/etc/systemd/system/modbus.service; enabled; vendor preset: enabled)<br>
-                       Active: <span style="color: #28a745;">active (running)</span> since Mon 2026-07-20 10:15:22 UTC; 2h ago<br>
-                     Main PID: 1234 (modbus_server)<br>
-                       Memory: 2.1M<br>
-                       CGroup: /system.slice/modbus.service<br>
-                               └─1234 /usr/local/bin/modbus_server
-                </div>
-
-                <p>
-                    <strong>Example output when the service is stopped:</strong>
-                </p>
-                <div class="code-block">
-                    ● modbus.service - Modbus TCP Server<br>
-                       Loaded: loaded (/etc/systemd/system/modbus.service; enabled; vendor preset: enabled)<br>
-                       Active: <span style="color: #dc3545;">inactive (dead)</span> since Mon 2026-07-20 12:30:45 UTC; 5s ago
-                </div>
-
-                <div class="warn-box">
-                    <h4>Command Not Found?</h4>
-                    <p>
-                        If you see <code>command not found</code>, you may need to use the full path:
-                    </p>
-                    <div class="code-block" style="margin: 0;">
-                        /usr/bin/systemctl status modbus
-                    </div>
-                </div>
 
                 <p>
                     <strong>Other useful commands for managing the Modbus service:</strong>
@@ -679,18 +679,33 @@
                         </tr>
                         <tr>
                             <td>Write command fails</td>
-                            <td>Relay not set to Modbus control method</td>
-                            <td>Set relay control to Modbus (Method 3) in Relay Configuration</td>
+                            <td>Analog output not set to Modbus control method</td>
+                            <td>Set the output source to Modbus TCP (Method 4) in Analog Output Configuration</td>
+                        </tr>
+                        <tr>
+                            <td>Values read incorrectly</td>
+                            <td>Display format mismatch</td>
+                            <td>Try a different display format (Big-endian, Big-endian byte swap, Little-endian, Little-endian byte swap)</td>
+                        </tr>
+                        <tr>
+                            <td>Value changes to unexpected number</td>
+                            <td>Only one register written</td>
+                            <td>Use Function Code 16 with count = 2 to write both high and low registers of the float</td>
+                        </tr>
+                        <tr>
+                            <td>Value out of range</td>
+                            <td>Write value exceeds hardware limits</td>
+                            <td>Ensure the value is within the valid output range (0–20 mA or 0–10 V depending on device type)</td>
                         </tr>
                         <tr>
                             <td>Read returns all zeros</td>
-                            <td>Relay not active</td>
-                            <td>Check physical relay connections and control method</td>
+                            <td>Analog output not initialized</td>
+                            <td>Check the analog output source and verify the channel is properly configured</td>
                         </tr>
                         <tr>
                             <td>Exception response</td>
                             <td>Invalid address or quantity</td>
-                            <td>Ensure quantity is 8 and address is within valid range</td>
+                            <td>Ensure the address is within the valid range and quantity ≤ 8 registers</td>
                         </tr>
                         <tr>
                             <td>Slow response</td>
@@ -721,17 +736,17 @@
                             <li>Verify the service is <code>active (running)</code>.</li>
                         </ul>
                     </li>
-                    <li><strong>Check relay configuration:</strong>
+                    <li><strong>Check analog output configuration:</strong>
                         <ul>
-                            <li>Navigate to <strong>Configuration → Relay Configuration</strong>.</li>
-                            <li>Verify the desired relay(s) have control method set to <strong>Modbus</strong> (Method 3).</li>
+                            <li>Navigate to <strong>Configuration → Analog Output Configuration</strong>.</li>
+                            <li>Verify the desired channel(s) have source set to <strong>Modbus TCP</strong> (Method 4).</li>
                         </ul>
                     </li>
                     <li><strong>Test with Modbus client:</strong>
                         <ul>
-                            <li>Use a simple Modbus client tool to read coils (Function Code 01).</li>
-                            <li>Try writing a single coil (Function Code 05) to turn a relay ON/OFF.</li>
-                            <li>Observe the relay state change and verify the response.</li>
+                            <li>Use a simple Modbus client tool to read holding registers.</li>
+                            <li>Try writing a value using Function Code 16 (count = 2).</li>
+                            <li>Observe the analog output change and verify the response.</li>
                         </ul>
                     </li>
                 </ol>
@@ -764,10 +779,21 @@
                             </tr>
                         </thead>
                         <tbody>
-                            <tr><td>Coils</td><td>01,05,15</td><td>0</td><td>00001</td></tr>
-                            <tr><td>Discrete Inputs</td><td>02</td><td>0</td><td>10001</td></tr>
-                            <tr><td>Holding Registers</td><td>03,06,16</td><td>0-7</td><td>40001-40008</td></tr>
-                            <tr><td>Input Registers</td><td>04</td><td>0-7</td><td>30001-30008</td></tr>
+                            <tr><td>Holding Registers (4x)</td><td>03, 06, 16, 23</td><td>0-7</td><td>40001-40008</td></tr>
+                            <tr><td>Input Registers (3x)</td><td>04</td><td>0-7</td><td>30001-30008</td></tr>
+                        </tbody>
+                    </table>
+
+                    <h4 style="font-size: 1rem; color: #1a2a3a; margin-top: 16px; margin-bottom: 8px;">Display Format Reference</h4>
+                    <table class="config-table" style="margin: 0;">
+                        <thead>
+                            <tr><th style="width: 15%;">Value</th><th style="width: 85%;">Format</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><code>0</code></td><td>32 Bit Float Big-endian</td></tr>
+                            <tr><td><code>1</code></td><td>32 Bit Float Big-endian byte swap</td></tr>
+                            <tr><td><code>2</code></td><td>32 Bit Float Little-endian</td></tr>
+                            <tr><td><code>3</code></td><td>32 Bit Float Little-endian byte swap</td></tr>
                         </tbody>
                     </table>
 
@@ -780,14 +806,6 @@
                             <tr>
                                 <td><code>systemctl status modbus</code></td>
                                 <td>Check service status</td>
-                            </tr>
-                            <tr>
-                                <td><code>systemctl start modbus</code></td>
-                                <td>Start service</td>
-                            </tr>
-                            <tr>
-                                <td><code>systemctl stop modbus</code></td>
-                                <td>Stop service</td>
                             </tr>
                             <tr>
                                 <td><code>systemctl restart modbus</code></td>
@@ -807,9 +825,11 @@
             ============================================================ -->
             <div class="quick-nav">
                 <h4>Related Topics</h4>
-                <a href="manual.php?page=configuration.html">Relay Configuration</a>
+                <a href="manual.php?page=configuration.html">Analog Output Configuration</a>
                 &nbsp;&nbsp;|&nbsp;&nbsp;
                 <a href="manual.php?page=dnp.html">DNPv3 TCP</a>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                <a href="manual.php?page=snmp.html">SNMP Configuration</a>
                 &nbsp;&nbsp;|&nbsp;&nbsp;
                 <a href="manual.php?page=protocol-status.html">Protocol Status</a>
                 &nbsp;&nbsp;|&nbsp;&nbsp;
@@ -819,19 +839,6 @@
         </section>
 
     </div>
-
-    <!-- Initialize Mermaid -->
-    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
-    <script>
-        mermaid.initialize({
-            startOnLoad: true,
-            theme: 'neutral',
-            flowchart: {
-                useMaxWidth: true,
-                htmlLabels: true
-            }
-        });
-    </script>
 
 </body>
 </html>

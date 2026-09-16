@@ -505,7 +505,7 @@ $base_url = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? "https" : 
                         <li>
                             <a href="manual.php?page=configuration.html" class="<?php echo $doc_page == 'configuration.html' ? 'active' : ''; ?>">
                                 <i class="fa fa-cog"></i>
-                                Output Configuration
+                                Analog Output Configuration
                                 <span class="chapter-number">Ch. 7</span>
                             </a>
                         </li>

@@ -892,78 +892,202 @@ bool read_node_value(UA_Client *client, const t_opcua_node& node, std::string& o
             
         }
         
+        // if (UA_Variant_isScalar(&variant)) {
+        //     char buf[256] = {0};
+        //     
+        //     // if (node.data_type == "Boolean") {
+        //     //     if (variant.type == &UA_TYPES[UA_TYPES_BOOLEAN] && variant.data) {
+        //     //         UA_Boolean val = *(UA_Boolean*)variant.data;
+        //     //         snprintf(buf, sizeof(buf), "%s", val ? "true" : "false");
+        //     //         success = true;
+        //     //        // dbg_printf("  Read boolean: %s\n", buf);
+        //     //     }
+        //     // } else 
+        //     // -------- Numeric and string types (scalar only) --------    
+        //     if (node.data_type == "Byte") {
+        //         if (variant.type == &UA_TYPES[UA_TYPES_BYTE] && variant.data) {
+        //             UA_Byte val = *(UA_Byte*)variant.data;
+        //             snprintf(buf, sizeof(buf), "%u", val);
+        //             success = true;
+        //             //dbg_printf("  Read Byte (UInt8): %u\n", val);
+        //         }
+        //     } else if (node.data_type == "Int16") {
+        //         if (variant.type == &UA_TYPES[UA_TYPES_INT16] && variant.data) {
+        //             UA_Int16 val = *(UA_Int16*)variant.data;
+        //             snprintf(buf, sizeof(buf), "%d", val);
+        //             success = true;
+        //             //dbg_printf("  Read Int16: %d\n", val);
+        //         }
+        //     } else if (node.data_type == "Int32") {
+        //         if (variant.type == &UA_TYPES[UA_TYPES_INT32] && variant.data) {
+        //             UA_Int32 val = *(UA_Int32*)variant.data;
+        //             snprintf(buf, sizeof(buf), "%d", val);
+        //             success = true;
+        //             //dbg_printf("  Read Int32: %d\n", val);
+        //         }
+        //     } else if (node.data_type == "UInt32") {
+        //         if (variant.type == &UA_TYPES[UA_TYPES_UINT32] && variant.data) {
+        //             UA_UInt32 val = *(UA_UInt32*)variant.data;
+        //             snprintf(buf, sizeof(buf), "%u", val);
+        //             success = true;
+        //             //dbg_printf("  Read UInt32: %u\n", val);
+        //         }
+        //     } else if (node.data_type == "String") {
+        //         if (variant.type == &UA_TYPES[UA_TYPES_STRING] && variant.data) {
+        //             UA_String* val = (UA_String*)variant.data;
+        //             if (val->length > 0 && val->data) {
+        //                 snprintf(buf, sizeof(buf), "%.*s", (int)val->length, val->data);
+        //                 //dbg_printf("  Read String: %s\n", buf);
+        //             }
+        //             success = true;
+        //         }
+        //     } else if (node.data_type == "Float") {
+        //         if (variant.type == &UA_TYPES[UA_TYPES_FLOAT] && variant.data) {
+        //             UA_Float val = *(UA_Float*)variant.data;
+        //             snprintf(buf, sizeof(buf), "%f", val);
+        //             success = true;
+        //         }
+        //     } else if (node.data_type == "Double") {
+        //         if (variant.type == &UA_TYPES[UA_TYPES_DOUBLE] && variant.data) {
+        //             UA_Double val = *(UA_Double*)variant.data;
+        //             snprintf(buf, sizeof(buf), "%f", val);
+        //             success = true;
+        //         }
+        //     }
+        //     // Float and Double have been removed
+        //     if (success) {
+        //         out_value = std::string(buf);
+        //     }
+        // }
+        // else {
+        //     // If the variant is not a scalar, the relay logic may not know how to handle it.
+        //     // You could still set out_value to the printed string as a fallback.
+        //     // Or simply set success = false to skip this node.
+        //     //dbg_printf("  Warning: variant is not a scalar, cannot convert for relay logic\n");
+        //     success = false;    
+        // }
         if (UA_Variant_isScalar(&variant)) {
             char buf[256] = {0};
             
-            // if (node.data_type == "Boolean") {
-            //     if (variant.type == &UA_TYPES[UA_TYPES_BOOLEAN] && variant.data) {
-            //         UA_Boolean val = *(UA_Boolean*)variant.data;
-            //         snprintf(buf, sizeof(buf), "%s", val ? "true" : "false");
-            //         success = true;
-            //        // dbg_printf("  Read boolean: %s\n", buf);
-            //     }
-            // } else 
-            // -------- Numeric and string types (scalar only) --------    
+            // Helper function to get numeric value as double (common intermediate format)
+            double numericValue = 0;
+            bool isNumeric = false;
+            
+            // First, extract the numeric value from whatever type we received
+            if (variant.type == &UA_TYPES[UA_TYPES_BYTE] && variant.data) {
+                numericValue = *(UA_Byte*)variant.data;
+                isNumeric = true;
+            } else if (variant.type == &UA_TYPES[UA_TYPES_INT16] && variant.data) {
+                numericValue = *(UA_Int16*)variant.data;
+                isNumeric = true;
+            } else if (variant.type == &UA_TYPES[UA_TYPES_INT32] && variant.data) {
+                numericValue = *(UA_Int32*)variant.data;
+                isNumeric = true;
+            } else if (variant.type == &UA_TYPES[UA_TYPES_UINT16] && variant.data) {
+                numericValue = *(UA_UInt16*)variant.data;
+                isNumeric = true;
+            } else if (variant.type == &UA_TYPES[UA_TYPES_UINT32] && variant.data) {
+                numericValue = *(UA_UInt32*)variant.data;
+                isNumeric = true;
+            } else if (variant.type == &UA_TYPES[UA_TYPES_UINT64] && variant.data) {
+                numericValue = (double)*(UA_UInt64*)variant.data;
+                isNumeric = true;
+            } else if (variant.type == &UA_TYPES[UA_TYPES_FLOAT] && variant.data) {
+                numericValue = *(UA_Float*)variant.data;
+                isNumeric = true;
+            } else if (variant.type == &UA_TYPES[UA_TYPES_DOUBLE] && variant.data) {
+                numericValue = *(UA_Double*)variant.data;
+                isNumeric = true;
+            }
+            
             if (node.data_type == "Byte") {
-                if (variant.type == &UA_TYPES[UA_TYPES_BYTE] && variant.data) {
-                    UA_Byte val = *(UA_Byte*)variant.data;
-                    snprintf(buf, sizeof(buf), "%u", val);
+            if (isNumeric && variant.data) {
+                long rounded = lround(numericValue);
+        
+                // Clamp to valid UA_Byte range
+                if (rounded < 0)
+                    rounded = 0;
+                else if (rounded > UINT8_MAX)
+                    rounded = UINT8_MAX;
+        
+                UA_Byte val = (UA_Byte)rounded;
+                snprintf(buf, sizeof(buf), "%u", (unsigned int)val);
+                success = true;
+            }
+        
+        } else if (node.data_type == "UInt16") {
+            if (isNumeric && variant.data) {
+                long rounded = lround(numericValue);
+                
+                // Clamp to valid UInt16 range (0-65535)
+                if (rounded < 0)
+                    rounded = 0;
+                else if (rounded > UINT16_MAX)
+                    rounded = UINT16_MAX;
+                
+                UA_UInt16 val = (UA_UInt16)rounded;
+                snprintf(buf, sizeof(buf), "%u", (unsigned int)val);
+                success = true;
+            }
+            
+        } else if (node.data_type == "UInt32") {
+            if (isNumeric && variant.data) {
+                long long rounded = llround(numericValue);
+                
+                // Clamp to valid UInt32 range (0-4294967295)
+                if (rounded < 0)
+                    rounded = 0;
+                else if ((unsigned long long)rounded > UINT32_MAX)
+                    rounded = UINT32_MAX;
+                
+                UA_UInt32 val = (UA_UInt32)rounded;
+                snprintf(buf, sizeof(buf), "%u", (unsigned int)val);
+                success = true;
+            }
+            
+        } else if (node.data_type == "UInt64") {
+            if (isNumeric && variant.data) {
+                long long rounded = llround(numericValue);
+                
+                // Clamp to valid UInt64 range (0-18446744073709551615)
+                if (rounded < 0)
+                    rounded = 0;
+                
+                UA_UInt64 val = (UA_UInt64)rounded;
+                snprintf(buf, sizeof(buf), "%llu", (unsigned long long)val);
+                success = true;
+            }
+            
+        } else if (node.data_type == "Float") {
+                if (isNumeric && variant.data) {
+                    UA_Float val = (UA_Float)numericValue;
+                    snprintf(buf, sizeof(buf), "%.6f", (double)val);
                     success = true;
-                    //dbg_printf("  Read Byte (UInt8): %u\n", val);
                 }
-            } else if (node.data_type == "Int16") {
-                if (variant.type == &UA_TYPES[UA_TYPES_INT16] && variant.data) {
-                    UA_Int16 val = *(UA_Int16*)variant.data;
-                    snprintf(buf, sizeof(buf), "%d", val);
-                    success = true;
-                    //dbg_printf("  Read Int16: %d\n", val);
-                }
-            } else if (node.data_type == "Int32") {
-                if (variant.type == &UA_TYPES[UA_TYPES_INT32] && variant.data) {
-                    UA_Int32 val = *(UA_Int32*)variant.data;
-                    snprintf(buf, sizeof(buf), "%d", val);
-                    success = true;
-                    //dbg_printf("  Read Int32: %d\n", val);
-                }
-            } else if (node.data_type == "UInt32") {
-                if (variant.type == &UA_TYPES[UA_TYPES_UINT32] && variant.data) {
-                    UA_UInt32 val = *(UA_UInt32*)variant.data;
-                    snprintf(buf, sizeof(buf), "%u", val);
-                    success = true;
-                    //dbg_printf("  Read UInt32: %u\n", val);
-                }
-            } else if (node.data_type == "String") {
+            
+        } else if (node.data_type == "Double") {
+            if (isNumeric && variant.data) {
+                UA_Double val = numericValue;
+                snprintf(buf, sizeof(buf), "%.6f", val);
+                success = true;
+            }
+        
+        } else if (node.data_type == "String") {
+                // Strings are handled separately - no conversion needed
                 if (variant.type == &UA_TYPES[UA_TYPES_STRING] && variant.data) {
                     UA_String* val = (UA_String*)variant.data;
                     if (val->length > 0 && val->data) {
                         snprintf(buf, sizeof(buf), "%.*s", (int)val->length, val->data);
-                        //dbg_printf("  Read String: %s\n", buf);
                     }
                     success = true;
                 }
-            } else if (node.data_type == "Float") {
-                if (variant.type == &UA_TYPES[UA_TYPES_FLOAT] && variant.data) {
-                    UA_Float val = *(UA_Float*)variant.data;
-                    snprintf(buf, sizeof(buf), "%f", val);
-                    success = true;
-                }
-            } else if (node.data_type == "Double") {
-                if (variant.type == &UA_TYPES[UA_TYPES_DOUBLE] && variant.data) {
-                    UA_Double val = *(UA_Double*)variant.data;
-                    snprintf(buf, sizeof(buf), "%f", val);
-                    success = true;
-                }
             }
-            // Float and Double have been removed
+            
             if (success) {
                 out_value = std::string(buf);
             }
         }
         else {
-            // If the variant is not a scalar, the relay logic may not know how to handle it.
-            // You could still set out_value to the printed string as a fallback.
-            // Or simply set success = false to skip this node.
-            //dbg_printf("  Warning: variant is not a scalar, cannot convert for relay logic\n");
             success = false;    
         }
     } else {
@@ -1600,6 +1724,8 @@ void update_analog_output(const t_opcua_node& node, const std::string& value) {
     snprintf(update_query, sizeof(update_query),
              "UPDATE analog_output SET set_value = %.4f WHERE id = %d",
              new_val, node.relay_number);
+             
+    dbg_printf(update_query);         
 
     if (mysql_query(&mysql, update_query)) {
         mysql_close(&mysql);
@@ -1680,48 +1806,85 @@ void opcua_client_loop() {
                 std::string value;
                 
                 if (read_node_value(client, node, value)) {
-                    //dbg_printf("  Node '%s' read value: '%s' (current: '%s')\n", 
-                    //           node.node_id.c_str(), value.c_str(), node.current_value.c_str());
+                    dbg_printf("  Node '%s' read value: '%s' (current: '%s')\n", 
+                               node.node_id.c_str(), value.c_str(), node.current_value.c_str());
                     // Skip nodes not used for relay source unless you need them for other purposes
                     if (!(node.source == METHOD_MAPPING && node.mapping_protocol == METHOD_MAPPING_OPCUA))
                         continue;   // skip reading this node
 #if 0                    
                     if (node.current_value != value) {
-                        //dbg_printf("  Value changed for node '%s' (relay=%d)\n", 
-                        //           node.node_id.c_str(), node.relay_number);
+                        dbg_printf("  Value changed for node '%s' (relay=%d)\n", 
+                                   node.node_id.c_str(), node.relay_number);
                         
                         node.current_value = value;
                         
-                        //dbg_printf("  Node is mapped to physical relay (source=%d, protocol=%d)\n",
-                        //           node.source, node.mapping_protocol);
+                        dbg_printf("  Node is mapped to physical relay (source=%d, protocol=%d)\n",
+                                   node.source, node.mapping_protocol);
                         
-                        // int idx = node.relay_number - 1;
-                        //dbg_printf("  Relay index: %d (relay_number=%d)\n", idx, node.relay_number);
+                         int idx = node.relay_number - 1;
+                        dbg_printf("  Relay index: %d (relay_number=%d)\n", idx, node.relay_number);
                         
                         if (node.relay_numbe >= 1 && node.relay_numbe <= MAX_ANALOGS) {
                             update_analog_output(node, value);
                         } 
                     }  
 #endif
-                    // Convert string values to double for numeric comparison
+                    // Check if value is empty
+                    if (value.empty()) {
+                        dbg_printf("WARNING: Empty value received for node '%s' - skipping\n", node.node_id.c_str());
+                        continue;
+                    }
+                    
                     double currentVal, newVal;
                     try {
+                        // CRITICAL FIX: Handle empty current_value (first time initialization)
+                        if (node.current_value.empty()) {
+                            dbg_printf("Node '%s' - FIRST UPDATE: initializing with value '%s'\n", 
+                                       node.node_id.c_str(), value.c_str());
+                            // Store the value immediately without comparison
+                            node.current_value = value;
+                            
+                            // Still update analog output if relay is valid
+                            if (node.relay_number >= 1 && node.relay_number <= MAX_ANALOGS) {
+                                dbg_printf("  Initializing analog output for relay %d with value: %s\n", 
+                                           node.relay_number, value.c_str());
+                                update_analog_output(node, value);
+                            }
+                            continue;  // Skip the rest of the comparison for first update
+                        }
+                        
+                        // Now both values should be valid strings
                         currentVal = std::stod(node.current_value);
                         newVal = std::stod(value);
+                        
+                        dbg_printf("Node '%s' - current: %.6f, new: %.6f\n", 
+                                   node.node_id.c_str(), currentVal, newVal);
+                                   
                     } catch (const std::exception& e) {
-                        // Conversion failed – log and skip this update
-                        // dbg_printf("Conversion error for node '%s': %s\n", node.node_id.c_str(), e.what());
+                        dbg_printf("ERROR: Node '%s' conversion failed: %s\n", node.node_id.c_str(), e.what());
+                        dbg_printf("  current='%s', new='%s'\n", node.current_value.c_str(), value.c_str());
                         continue;
                     }
                     
                     // Compare with tolerance
                     if (std::fabs(currentVal - newVal) > 0.05) {
+                        dbg_printf("Value changed: currentVal=%.2f, newVal=%.2f, diff=%.2f\n", 
+                                   currentVal, newVal, std::fabs(currentVal - newVal));
+                        
                         node.current_value = value;   // store the new string value
                     
                         // Update physical relay/analog output if relay number is valid
                         if (node.relay_number >= 1 && node.relay_number <= MAX_ANALOGS) {
+                            dbg_printf("Updating analog output for relay %d with value: %s\n", 
+                                       node.relay_number, value.c_str());
                             update_analog_output(node, value);
+                        } else {
+                            dbg_printf("Skipping analog update - invalid relay_number: %d (must be 1-%d)\n", 
+                                       node.relay_number, MAX_ANALOGS);
                         }
+                    } else {
+                        dbg_printf("Value change too small: currentVal=%.2f, newVal=%.2f, diff=%.2f (threshold=0.05)\n", 
+                                   currentVal, newVal, std::fabs(currentVal - newVal));
                     }
                     
                 } 
@@ -1741,7 +1904,7 @@ void opcua_client_loop() {
             std::this_thread::sleep_for(std::chrono::milliseconds(2000));
         }
     }
-    //dbg_printf("=== OPCUA_CLIENT_LOOP ENDED ===\n");
+    dbg_printf("=== OPCUA_CLIENT_LOOP ENDED ===\n");
 }
 
 // Thread to reload node mappings periodically

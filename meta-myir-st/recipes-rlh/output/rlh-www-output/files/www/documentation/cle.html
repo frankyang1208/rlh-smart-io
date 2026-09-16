@@ -289,35 +289,14 @@
             word-break: break-all;
             font-family: 'Consolas', 'Monaco', monospace;
         }
-        .flow-table .highlight-warning {
-            background: #fdf6ec;
-        }
         .flow-table .highlight-success {
             background: #ecf7f0;
         }
         .flow-table .step-left-border {
             border-left: 3px solid #6a8a9f;
         }
-        .badge-duplicate {
-            background: #d4a04a;
-            color: white;
-            padding: 2px 10px;
-            border-radius: 3px;
-            font-size: 0.65rem;
-            font-weight: 600;
-            letter-spacing: 0.5px;
-        }
         .badge-processed {
             background: #5a8a6a;
-            color: white;
-            padding: 2px 10px;
-            border-radius: 3px;
-            font-size: 0.65rem;
-            font-weight: 600;
-            letter-spacing: 0.5px;
-        }
-        .badge-skip {
-            background: #b0b8c0;
             color: white;
             padding: 2px 10px;
             border-radius: 3px;
@@ -374,14 +353,8 @@
 </head>
 <body>
 
-    <!-- ============================================================
-    MAIN CONTENT (No header/sidebar/footer - loaded via PHP)
-    ============================================================ -->
     <div class="doc-content-wrapper">
 
-        <!-- ============================================================
-        CHAPTER 8: CONDITIONAL LOGIC ENGINE (CLE)
-        ============================================================ -->
         <section class="chapter" id="chapter-cle">
             <div class="chapter-header">
                 <span class="chapter-number-badge">Chapter 8</span>
@@ -395,23 +368,27 @@
                 <h2>Overview</h2>
                 <p>
                     The <strong>Conditional Logic Engine (CLE)</strong> is a powerful rules-based automation system
-                    that enables intelligent, deterministic control of relay outputs based on incoming data from
+                    that enables intelligent control of relay outputs based on incoming data from
                     <strong>MQTT</strong>, <strong>DDS</strong>, <strong>OPC-UA</strong>, and <strong>REST-API</strong>
                     publishers. It processes incoming messages, evaluates them against configurable rules, and executes
                     actions on relay outputs when conditions are met.
                 </p>
                 <p>
-                    <strong>Deterministic Control:</strong> Rules are evaluated in order, and the first matching rule
-                    determines the relay state. This ensures predictable and conflict-free operation.
+                    <strong>How rules are evaluated:</strong> For each incoming message, <strong>every enabled
+                    rule whose source protocol matches and whose conditions are met executes its action</strong>
+                    — the engine does not stop after the first match. To keep behavior predictable, design
+                    rules so their conditions are mutually exclusive for any given message and relay.
                 </p>
                 <p>
-                    <strong>Intelligent Message Processing:</strong> The CLE automatically detects duplicate messages.
-                    If an incoming message has the same content as the last stored message (same protocol, topic/path, and payload),
-                    the system will <strong>not process it</strong> again, preventing unnecessary rule evaluations and reducing system load.
+                    <strong>Message Processing:</strong> Every incoming message is evaluated against your rules.
+                    When a message matches at least one rule, the corresponding relay action is performed and
+                    the message is marked as handled. Messages that don't match any rule stay in the queue and
+                    are re-checked on the next cycle — so if you add a new rule later, it can still catch
+                    messages that arrived earlier.
                 </p>
             </div>
-			
-			<!-- ============================================================
+
+            <!-- ============================================================
             CLE ARCHITECTURE DIAGRAM
             ============================================================ -->
             <div class="section-block">
@@ -426,17 +403,25 @@
                 </p>
                 <p>
                     The CLE operates in real‑time with a background processing thread that runs every 100ms,
-                    ensuring immediate response to incoming data. Messages are automatically deduplicated to
-                    prevent unnecessary rule evaluations, and only the latest 30 messages are retained to 
-                    optimize memory usage.
+                    ensuring immediate response to incoming data.
                 </p>
-            
+
                 <div style="text-align: center; margin: 2rem 0; background: white; padding: 20px; border-radius: 8px; border: 1px solid #e0e4e8;">
-                    <img src="/documentation/assets/images/cle.png" 
-                         alt="CLE Architecture Diagram" 
+                    <img src="/documentation/assets/images/cle.png"
+                         alt="CLE Architecture Diagram"
                          style="width: 100%; max-width: 1100px; height: auto; display: block; margin: 0 auto;">
                     <p style="font-size: 0.85rem; color: #6c757d; margin-top: 12px;">
                         <strong>Figure:</strong> Conditional Logic Engine (CLE) Data Flow Architecture
+                    </p>
+                </div>
+
+                <div class="info-box-custom">
+                    <h4>ℹ️ What the CLE Handles vs. the Ingestion Layer</h4>
+                    <p>
+                        The CLE processor evaluates incoming messages against your rules and executes relay
+                        actions. Message storage, size limits, retention, and duplicate filtering are handled
+                        by the protocol ingestion layer (MQTT / DDS / OPC-UA / REST-API) before messages reach
+                        the CLE.
                     </p>
                 </div>
             </div>
@@ -466,11 +451,11 @@
                     </div>
                     <div class="concept-item">
                         <h4>Protocols</h4>
-                        <p>Rules can trigger on messages from <strong>MQTT</strong>, <strong>DDS</strong>, <strong>OPC-UA</strong>, <strong>REST-API</strong>, or <strong>any</strong> protocol.</p>
+                        <p>Rules can trigger on messages from <strong>MQTT</strong>, <strong>DDS</strong>, <strong>OPC-UA</strong>, <strong>REST-API</strong>.</p>
                     </div>
                     <div class="concept-item" style="background: #f7f9fa;">
-                        <h4>Message Deduplication</h4>
-                        <p><strong>Duplicate Detection:</strong> Compares protocol, topic/path, and payload.<br><strong>Auto-Skip:</strong> Duplicates are stored but <strong>not processed</strong>.<br><strong>History Limit:</strong> Only the <strong>latest 30 messages</strong> are kept.</p>
+                        <h4>Multiple Matches</h4>
+                        <p>If several rules match the same message, <strong>all of them execute their actions</strong>. Design conditions to be mutually exclusive per relay to keep behavior predictable.</p>
                     </div>
                 </div>
             </div>
@@ -490,39 +475,32 @@
                                 <span style="font-size: 0.85rem; color: #6a7a88; display: block;">Messages from MQTT, DDS, OPC-UA, and REST-API are received and timestamped.</span>
                             </div>
                         </div>
-                        <div style="display: flex; align-items: center; gap: 16px; background: #fdf6ec; padding: 12px 16px; border-radius: 6px; border: 1px solid #dcc8a0;">
-                            <div style="background: #c4a050; color: white; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 0.8rem; flex-shrink: 0;">1.5</div>
-                            <div style="flex: 1;">
-                                <span style="font-weight: 600; color: #4a3e2a;">Duplicate Detection</span>
-                                <span style="font-size: 0.85rem; color: #5a4e3a; display: block;">System checks if the same content (protocol + topic/path + payload) was already received. If duplicate: stored but <strong>NOT processed</strong> (skips to step 5).</span>
-                            </div>
-                        </div>
                         <div style="display: flex; align-items: center; gap: 16px; background: white; padding: 12px 16px; border-radius: 6px; border: 1px solid #e0e4e8;">
                             <div style="background: #4a6a7f; color: white; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 0.8rem; flex-shrink: 0;">2</div>
                             <div style="flex: 1;">
                                 <span style="font-weight: 600; color: #2c3e50;">Message Storage</span>
-                                <span style="font-size: 0.85rem; color: #6a7a88; display: block;">Message is stored in the <span class="code-inline">cle_incoming_messages</span> table. Oldest messages are automatically removed when exceeding 30.</span>
+                                <span style="font-size: 0.85rem; color: #6a7a88; display: block;">Each message is stored so the CLE can evaluate it against your rules.</span>
                             </div>
                         </div>
                         <div style="display: flex; align-items: center; gap: 16px; background: white; padding: 12px 16px; border-radius: 6px; border: 1px solid #e0e4e8;">
                             <div style="background: #4a6a7f; color: white; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 0.8rem; flex-shrink: 0;">3</div>
                             <div style="flex: 1;">
                                 <span style="font-weight: 600; color: #2c3e50;">Background Processing</span>
-                                <span style="font-size: 0.85rem; color: #6a7a88; display: block;">A dedicated thread processes unprocessed (non-duplicate) messages every 100ms.</span>
+                                <span style="font-size: 0.85rem; color: #6a7a88; display: block;">A dedicated thread checks the queue every 100 ms and picks up messages to evaluate.</span>
                             </div>
                         </div>
                         <div style="display: flex; align-items: center; gap: 16px; background: white; padding: 12px 16px; border-radius: 6px; border: 1px solid #e0e4e8;">
                             <div style="background: #4a6a7f; color: white; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 0.8rem; flex-shrink: 0;">4</div>
                             <div style="flex: 1;">
                                 <span style="font-weight: 600; color: #2c3e50;">Rule &amp; Condition Evaluation</span>
-                                <span style="font-size: 0.85rem; color: #6a7a88; display: block;">Enabled rules are evaluated against the JSON payload using JSON Pointer syntax.</span>
+                                <span style="font-size: 0.85rem; color: #6a7a88; display: block;">Rules are loaded from the database. For each message, the engine iterates through <strong>all enabled rules</strong> whose source protocol matches. Every rule whose conditions are met <strong>executes its action</strong> — multiple rules can fire for the same message.</span>
                             </div>
                         </div>
                         <div style="display: flex; align-items: center; gap: 16px; background: white; padding: 12px 16px; border-radius: 6px; border: 1px solid #e0e4e8;">
                             <div style="background: #4a6a7f; color: white; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 0.8rem; flex-shrink: 0;">5</div>
                             <div style="flex: 1;">
-                                <span style="font-weight: 600; color: #2c3e50;">Action Execution</span>
-                                <span style="font-size: 0.85rem; color: #6a7a88; display: block;">When conditions are met, the action is executed on the relay. Message is marked as processed.</span>
+                                <span style="font-weight: 600; color: #2c3e50;">Action Execution &amp; Message Status</span>
+                                <span style="font-size: 0.85rem; color: #6a7a88; display: block;">When a rule matches, the relay action runs in the background so delays and pulses don't block other rules. If at least one rule matched, the message is marked as handled. If no rule matched, the message stays in the queue and is checked again on the next cycle.</span>
                             </div>
                         </div>
                     </div>
@@ -573,10 +551,6 @@
                             <td><strong>REST-API</strong></td>
                             <td>Data received from REST-API endpoints (JSON format)</td>
                         </tr>
-                        <tr>
-                            <td><strong>Any</strong></td>
-                            <td>Rule triggers on messages from any protocol</td>
-                        </tr>
                     </tbody>
                 </table>
 
@@ -591,7 +565,7 @@
                     <tbody>
                         <tr>
                             <td><strong>Field Path</strong></td>
-                            <td>JSON pointer path to the value in the payload (e.g., <span class="code-inline">sensor.temperature</span> or <span class="code-inline">data.values[0]</span>)</td>
+                            <td>Dot-notation path to the value in the payload (e.g., <span class="code-inline">sensor.temperature</span> or <span class="code-inline">data.values.0</span>).</td>
                         </tr>
                         <tr>
                             <td><strong>Operator</strong></td>
@@ -677,33 +651,42 @@
             <div class="section-block">
                 <h2>Step-by-Step Configuration</h2>
 
-                <h4>1. Access the CLE Page</h4>
+                <h4>1. Set the Output Relay control to Conditional Logic Engine</h4>
+                <ol class="step-list">
+                    <li>Navigate to <strong>Configuration → Relay</strong>.</li>
+                    <li>Select the relay channel you want the CLE to control (1-8).</li>
+                    <li>Under <strong>Relay control</strong>, select <strong>Conditional Logic Engine</strong>.</li>
+                    <li>Click <strong>Save</strong>.</li>
+                    <li>Repeat for each output that will use CLE rules.</li>
+                </ol>
+
+                <p>
+                    Without this step, CLE rules will not execute against the output, even if the rules are
+                    correctly configured.
+                </p>
+
+                <h4>2. Access the CLE Page</h4>
                 <ol class="step-list">
                     <li>Log in to the web interface with <strong>administrator</strong> privileges.</li>
                     <li>Navigate to <strong>Configuration → Logic Engine</strong>.</li>
                     <li>The CLE page will display incoming messages and existing rules.</li>
                 </ol>
 
-                <h4>2. Review Incoming Messages</h4>
+                <h4>3. Review Incoming Messages</h4>
                 <ol class="step-list">
                     <li>The top section shows recent incoming messages from MQTT, DDS, OPC-UA, and REST-API.</li>
                     <li>Use the protocol tabs to filter messages by protocol.</li>
                     <li>Click <strong>Refresh</strong> to load the latest messages.</li>
                     <li>Examine the JSON payload to understand the data structure for your conditions.</li>
-                    <li>
-                        <span style="background: #fdf6ec; padding: 2px 10px; border-radius: 3px; font-size: 0.85rem; border: 1px solid #dcc8a0;">
-                            <strong>Note:</strong> Only the <strong>latest 30 messages</strong> are retained. Duplicate messages are stored but marked as <strong>duplicate</strong> and <strong>not processed</strong>.
-                        </span>
-                    </li>
                 </ol>
 
-                <h4>3. Create a New Rule</h4>
+                <h4>4. Create a New Rule</h4>
                 <ol class="step-list">
                     <li>Click the <strong>Add Rule</strong> button for the desired relay.</li>
                     <li>In the modal dialog, configure the rule:
                         <ul>
                             <li><strong>Relay:</strong> Select the output channel (1-8).</li>
-                            <li><strong>Source Protocol:</strong> MQTT, DDS, OPC-UA, REST-API, or Any.</li>
+                            <li><strong>Source Protocol:</strong> MQTT, DDS, OPC-UA, REST-API.</li>
                             <li><strong>Logic Operator:</strong> AND, OR, or XOR.</li>
                             <li><strong>Action:</strong> Activate, Deactivate, Toggle, Pulse On, or Pulse Off.</li>
                             <li><strong>Action Value:</strong> Delay or duration in seconds.</li>
@@ -725,17 +708,15 @@
                 <div class="info-box-custom">
                     <h4>Important Notes</h4>
                     <ul>
-                        <li>Each relay can have up to <strong>5 rules</strong>.</li>
-                        <li>Each rule can have up to <strong>5 conditions</strong>.</li>
-                        <li>Only the <strong>first matching rule</strong> executes its action (deterministic control).</li>
-                        <li>Rules only trigger when a message arrives from their assigned protocol.</li>
-                        <li><strong>Message size limit:</strong> Maximum payload size is <strong>1KB</strong> per message.</li>
-                        <li><strong>Duplicate messages:</strong> If the same content (protocol + topic/path + payload) is received, it is stored but <strong>will not trigger rule evaluation</strong> to prevent unnecessary processing.</li>
-                        <li><strong>Message limit:</strong> The system automatically keeps only the <strong>latest 30 messages</strong>. Older messages are deleted.</li>
+                        <li>For each incoming message, <strong>all matching rules execute</strong> — the engine does not stop after the first match.</li>
+                        <li>Rules only trigger on messages whose <strong>protocol matches</strong> their source protocol.</li>
+                        <li>If at least one rule matches a message, the relay action runs. If no rule matches, the message is kept and checked again later.</li>
+                        <li>JSON paths use <strong>dot notation only</strong>. Array indices must also use dots (e.g., <span class="code-inline">readings.0.value</span>).</li>
+                        <li>Malformed JSON payloads are left <strong>unprocessed</strong> for manual inspection.</li>
                     </ul>
                 </div>
 
-                <h4>4. Edit or Delete Rules</h4>
+                <h4>5. Edit or Delete Rules</h4>
                 <ol class="step-list">
                     <li>Each rule card shows:
                         <ul>
@@ -749,11 +730,10 @@
                     <li>Click <strong>Enable</strong> or <strong>Disable</strong> to toggle the rule status.</li>
                 </ol>
 
-                <h4>5. Import/Export Rules</h4>
+                <h4>6. Import/Export Rules</h4>
                 <ol class="step-list">
                     <li>Click <strong>Export Rules</strong> to download a JSON backup of all rules.</li>
                     <li>Click <strong>Import Rules</strong> to upload a previously exported JSON file.</li>
-                    <li>Click <strong>Reset to Defaults</strong> to clear all rules.</li>
                 </ol>
 
                 <div class="success-box">
@@ -767,33 +747,41 @@
             ============================================================ -->
             <div class="section-block">
                 <h2>Example Scenarios</h2>
-
+            
                 <div style="background: white; border-radius: 6px; padding: 16px 20px; border: 1px solid #e0e4e8; margin-bottom: 12px;">
                     <h4 style="font-size: 0.95rem; font-weight: 600; color: #2c3e50; margin-bottom: 4px;">Example 1: Temperature Threshold</h4>
                     <div class="code-block">
-                        <span class="comment">// Incoming MQTT Message</span><br>
                         {<span class="key">"sensor"</span>: {<span class="key">"temperature"</span>: <span class="value">35.5</span>, <span class="key">"humidity"</span>: <span class="value">60</span>}}<br><br>
                         <span class="comment">// Rule Configuration</span><br>
-                        <span class="key">Protocol</span>: MQTT<br>
-                        <span class="key">Conditions</span>: sensor.temperature &gt; 30 (Number)<br>
+                        <span class="key">Protocol</span>: REST-API<br>
+                        <span class="key">Field Path</span>: sensor.temperature<br>
+                        <span class="key">Operator</span>: &gt;<br>
+                        <span class="key">Value</span>: 30<br>
+                        <span class="key">Data Type</span>: Number<br>
                         <span class="key">Logic</span>: AND (single condition)<br>
                         <span class="key">Action</span>: Activate Relay 1 (delay: 2 seconds)<br>
                     </div>
                     <p style="font-size: 0.85rem; color: #495057; margin-top: 8px;">
                         <strong>Result:</strong> When temperature exceeds 30°C, Relay 1 turns ON after 2 seconds.
                     </p>
-                    <div style="background: #fdf6ec; padding: 6px 12px; border-radius: 3px; font-size: 0.8rem; margin-top: 4px; border: 1px solid #dcc8a0;">
-                        <strong>Duplicate Handling:</strong> If the same temperature value (35.5) is received again, the message is stored but <strong>not processed</strong>, preventing repeated relay activation.
+                    <p style="font-size: 0.85rem; color: #495057; margin-top: 8px;">
+                        <strong>Test with curl:</strong>
+                    </p>
+                    <div class="code-block">
+            curl -H "Authorization: Bearer &lt;API-TOKEN&gt;" \<br>
+                 -H "Content-Type: application/json" \<br>
+                 -X POST \<br>
+                 -d '{"sensor":{"id":"temp_01","temperature":35.5,"humidity":60}}' \<br>
+                 "http://&lt;device-ip&gt;/cle"
                     </div>
                 </div>
-
+            
                 <div style="background: white; border-radius: 6px; padding: 16px 20px; border: 1px solid #e0e4e8; margin-bottom: 12px;">
                     <h4 style="font-size: 0.95rem; font-weight: 600; color: #2c3e50; margin-bottom: 4px;">Example 2: Pressure Alarm with AND Logic</h4>
                     <div class="code-block">
-                        <span class="comment">// Incoming DDS Data</span><br>
                         {<span class="key">"pressure"</span>: <span class="value">85</span>, <span class="key">"alarm"</span>: <span class="value">true</span>}<br><br>
                         <span class="comment">// Rule Configuration</span><br>
-                        <span class="key">Protocol</span>: DDS<br>
+                        <span class="key">Protocol</span>: REST-API<br>
                         <span class="key">Conditions</span>: alarm == true (Boolean) <strong style="color: #d4b06a;">AND</strong> pressure &lt; 100 (Number)<br>
                         <span class="key">Logic</span>: AND<br>
                         <span class="key">Action</span>: Toggle Relay 2 (delay: 0 seconds)<br>
@@ -801,12 +789,21 @@
                     <p style="font-size: 0.85rem; color: #495057; margin-top: 8px;">
                         <strong>Result:</strong> When alarm is true AND pressure is below 100, Relay 2 toggles immediately.
                     </p>
+                    <p style="font-size: 0.85rem; color: #495057; margin-top: 8px;">
+                        <strong>Test with curl:</strong>
+                    </p>
+                    <div class="code-block">
+            curl -H "Authorization: Bearer &lt;API-TOKEN&gt;" \<br>
+                 -H "Content-Type: application/json" \<br>
+                 -X POST \<br>
+                 -d '{"alarm":true,"pressure":85}' \<br>
+                 "http://&lt;device-ip&gt;/cle"
+                    </div>
                 </div>
-
+            
                 <div style="background: white; border-radius: 6px; padding: 16px 20px; border: 1px solid #e0e4e8; margin-bottom: 12px;">
                     <h4 style="font-size: 0.95rem; font-weight: 600; color: #2c3e50; margin-bottom: 4px;">Example 3: Emergency Stop with OR Logic</h4>
                     <div class="code-block">
-                        <span class="comment">// Incoming REST-API Webhook</span><br>
                         {<span class="key">"status"</span>: <span class="value">"emergency_stop"</span>}<br><br>
                         <span class="comment">// Rule Configuration</span><br>
                         <span class="key">Protocol</span>: REST-API<br>
@@ -817,15 +814,24 @@
                     <p style="font-size: 0.85rem; color: #495057; margin-top: 8px;">
                         <strong>Result:</strong> When status contains "emergency" OR "shutdown", Relay 3 pulses ON for 5 seconds.
                     </p>
+                    <p style="font-size: 0.85rem; color: #495057; margin-top: 8px;">
+                        <strong>Test with curl:</strong>
+                    </p>
+                    <div class="code-block">
+            curl -H "Authorization: Bearer &lt;API-TOKEN&gt;" \<br>
+                 -H "Content-Type: application/json" \<br>
+                 -X POST \<br>
+                 -d '{"status":"emergency_stop","device":"pump_03"}' \<br>
+                 "http://&lt;device-ip&gt;/cle"
+                    </div>
                 </div>
-
-                <div style="background: white; border-radius: 6px; padding: 16px 20px; border: 1px solid #e0e4e8;">
+            
+                <div style="background: white; border-radius: 6px; padding: 16px 20px; border: 1px solid #e0e4e8; margin-bottom: 12px;">
                     <h4 style="font-size: 0.95rem; font-weight: 600; color: #2c3e50; margin-bottom: 4px;">Example 4: Complex XOR Logic</h4>
                     <div class="code-block">
-                        <span class="comment">// Incoming OPC-UA Data</span><br>
                         {<span class="key">"valve1"</span>: <span class="value">true</span>, <span class="key">"valve2"</span>: <span class="value">false</span>, <span class="key">"valve3"</span>: <span class="value">true</span>}<br><br>
                         <span class="comment">// Rule Configuration</span><br>
-                        <span class="key">Protocol</span>: OPC-UA<br>
+                        <span class="key">Protocol</span>: REST-API<br>
                         <span class="key">Conditions</span>: valve1 == true (Boolean) <strong style="color: #d4b06a;">XOR</strong> valve2 == true (Boolean)<br>
                         <span class="key">Logic</span>: XOR<br>
                         <span class="key">Action</span>: Deactivate Relay 4 (delay: 1 second)<br>
@@ -833,51 +839,172 @@
                     <p style="font-size: 0.85rem; color: #495057; margin-top: 8px;">
                         <strong>Result:</strong> When exactly one of valve1 or valve2 is true, Relay 4 turns OFF after 1 second.
                     </p>
+                    <p style="font-size: 0.85rem; color: #495057; margin-top: 8px;">
+                        <strong>Test with curl:</strong>
+                    </p>
+                    <div class="code-block">
+            curl -H "Authorization: Bearer &lt;API-TOKEN&gt;" \<br>
+                 -H "Content-Type: application/json" \<br>
+                 -X POST \<br>
+                 -d '{"valve1":true,"valve2":false,"valve3":true}' \<br>
+                 "http://&lt;device-ip&gt;/cle"
+                    </div>
                 </div>
-            </div>
-
-            <!-- ============================================================
-            MESSAGE HISTORY MANAGEMENT
-            ============================================================ -->
-            <div class="section-block">
-                <h2>Message History Management</h2>
-
-                <div style="background: white; border-radius: 6px; padding: 20px 24px; border: 1px solid #e0e4e8; margin-bottom: 12px;">
-                    <h4 style="font-size: 1rem; font-weight: 600; color: #2c3e50; margin-bottom: 8px;">How Messages Are Stored</h4>
-                    <table class="config-table">
-                        <thead>
-                            <tr>
-                                <th style="width: 25%;">Feature</th>
-                                <th style="width: 75%;">Description</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td><strong>Storage Limit</strong></td>
-                                <td>The system keeps only the <strong>latest 30 messages</strong>.</td>
-                            </tr>
-                            <tr>
-                                <td><strong>Auto-Cleanup</strong></td>
-                                <td>When a new message arrives and the limit is reached, the <strong>oldest</strong> message is automatically removed.</td>
-                            </tr>
-                            <tr>
-                                <td><strong>Duplicate Detection</strong></td>
-                                <td>Messages are identified as duplicates if they share the same <strong>Protocol + Topic/Path + Payload</strong>.</td>
-                            </tr>
-                            <tr>
-                                <td><strong>Duplicate Handling</strong></td>
-                                <td>Duplicates are <strong>stored</strong> in the history but marked as duplicate and <strong>NOT processed</strong> by the CLE.</td>
-                            </tr>
-                            <tr>
-                                <td><strong>Processing Status</strong></td>
-                                <td>Each message has a <span class="code-inline">processed</span> flag. Only non-duplicate messages are processed.</td>
-                            </tr>
-                            <tr>
-                                <td><strong>Message Size Limit</strong></td>
-                                <td>Maximum payload size is <strong>1KB</strong> per message. Larger messages may be truncated.</td>
-                            </tr>
-                        </tbody>
-                    </table>
+            
+                <!-- ============================================================
+                JSON PATH VERIFICATION TESTS
+                ============================================================ -->
+                <div style="background: white; border-radius: 6px; padding: 16px 20px; border: 1px solid #e0e4e8; margin-bottom: 12px;">
+                    <h4 style="font-size: 0.95rem; font-weight: 600; color: #2c3e50; margin-bottom: 4px;">Example 5: Verify Dot Notation with Nested Objects</h4>
+                    <div class="code-block">
+                        <span class="comment">// Rule Configuration</span><br>
+                        <span class="key">Protocol</span>: REST-API<br>
+                        <span class="key">Field Path</span>: sensor.temperature<br>
+                        <span class="key">Operator</span>: &gt;<br>
+                        <span class="key">Value</span>: 30<br>
+                        <span class="key">Data Type</span>: Number<br>
+                        <span class="key">Action</span>: Activate Relay 1<br>
+                    </div>
+                    <p style="font-size: 0.85rem; color: #495057; margin-top: 8px;">
+                        <strong>Test with curl:</strong> Send a nested JSON payload and verify the rule fires.
+                    </p>
+                    <div class="code-block">
+            curl -H "Authorization: Bearer &lt;API-TOKEN&gt;" \<br>
+                 -H "Content-Type: application/json" \<br>
+                 -X POST \<br>
+                 -d '{"sensor":{"id":"temp_01","temperature":35.5,"humidity":60}}' \<br>
+                 "http://&lt;device-ip&gt;/cle"
+                    </div>
+                </div>
+            
+                <!-- ============================================================
+                ARRAY INDEXING WITH DOTS
+                ============================================================ -->
+                <div style="background: white; border-radius: 6px; padding: 16px 20px; border: 1px solid #e0e4e8; margin-bottom: 12px;">
+                    <h4 style="font-size: 0.95rem; font-weight: 600; color: #2c3e50; margin-bottom: 4px;">Example 6: Verify Array Indexing with Dots</h4>
+                    <div class="code-block">
+                        <span class="comment">// Rule Configuration — use DOT for array index, NOT brackets</span><br>
+                        <span class="key">Protocol</span>: REST-API<br>
+                        <span class="key">Field Path</span>: data.values.0      <span class="comment">// NOT data.values[0]</span><br>
+                        <span class="key">Operator</span>: ==<br>
+                        <span class="key">Value</span>: 42<br>
+                        <span class="key">Data Type</span>: Number<br>
+                        <span class="key">Action</span>: Activate Relay 3<br>
+                    </div>
+                    <p style="font-size: 0.85rem; color: #495057; margin-top: 8px;">
+                        <strong>Test with curl:</strong> Send an array payload and verify the rule fires.
+                    </p>
+                    <div class="code-block">
+            curl -H "Authorization: Bearer &lt;API-TOKEN&gt;" \<br>
+                 -H "Content-Type: application/json" \<br>
+                 -X POST \<br>
+                 -d '{"data":{"values":[42,100,200]}}' \<br>
+                 "http://&lt;device-ip&gt;/cle"
+                    </div>
+                </div>
+            
+                <!-- ============================================================
+                DEEPLY NESTED ARRAY OF OBJECTS
+                ============================================================ -->
+                <div style="background: white; border-radius: 6px; padding: 16px 20px; border: 1px solid #e0e4e8; margin-bottom: 12px;">
+                    <h4 style="font-size: 0.95rem; font-weight: 600; color: #2c3e50; margin-bottom: 4px;">Example 7: Verify Array of Objects with Dot Index</h4>
+                    <div class="code-block">
+                        <span class="comment">// Rule Configuration</span><br>
+                        <span class="key">Protocol</span>: REST-API<br>
+                        <span class="key">Field Path</span>: readings.2.value   <span class="comment">// third element's "value"</span><br>
+                        <span class="key">Operator</span>: &gt;<br>
+                        <span class="key">Value</span>: 15<br>
+                        <span class="key">Data Type</span>: Number<br>
+                        <span class="key">Action</span>: Activate Relay 4<br>
+                    </div>
+                    <p style="font-size: 0.85rem; color: #495057; margin-top: 8px;">
+                        <strong>Test with curl:</strong> Send an array of objects and verify the deep field resolves.
+                    </p>
+                    <div class="code-block">
+            curl -H "Authorization: Bearer &lt;API-TOKEN&gt;" \<br>
+                 -H "Content-Type: application/json" \<br>
+                 -X POST \<br>
+                 -d '{"readings":[{"value":10.0},{"value":15.5},{"value":18.7}]}' \<br>
+                 "http://&lt;device-ip&gt;/cle"
+                    </div>
+                </div>
+            
+                <!-- ============================================================
+                MISSING FIELD - SHOULD NOT TRIGGER
+                ============================================================ -->
+                <div style="background: white; border-radius: 6px; padding: 16px 20px; border: 1px solid #e0e4e8; margin-bottom: 12px;">
+                    <h4 style="font-size: 0.95rem; font-weight: 600; color: #2c3e50; margin-bottom: 4px;">Example 8: Missing Field — Condition Returns False</h4>
+                    <div class="code-block">
+                        <span class="comment">// Rule Configuration — the field "nonexistent" is NOT in the payload below</span><br>
+                        <span class="key">Protocol</span>: REST-API<br>
+                        <span class="key">Field Path</span>: nonexistent<br>
+                        <span class="key">Operator</span>: ==<br>
+                        <span class="key">Value</span>: 1<br>
+                        <span class="key">Data Type</span>: Number<br>
+                        <span class="key">Action</span>: Activate Relay 8<br>
+                    </div>
+                    <p style="font-size: 0.85rem; color: #495057; margin-top: 8px;">
+                        <strong>Expected:</strong> No rule fires, no relay changes. The condition silently returns false.
+                    </p>
+                    <div class="code-block">
+            curl -H "Authorization: Bearer &lt;API-TOKEN&gt;" \<br>
+                 -H "Content-Type: application/json" \<br>
+                 -X POST \<br>
+                 -d '{"temperature":20.0}' \<br>
+                 "http://&lt;device-ip&gt;/cle"
+                    </div>
+                </div>
+            
+                <!-- ============================================================
+                TYPE MISMATCH - SHOULD NOT TRIGGER
+                ============================================================ -->
+                <div style="background: white; border-radius: 6px; padding: 16px 20px; border: 1px solid #e0e4e8; margin-bottom: 12px;">
+                    <h4 style="font-size: 0.95rem; font-weight: 600; color: #2c3e50; margin-bottom: 4px;">Example 9: Type Mismatch — Condition Returns False</h4>
+                    <div class="code-block">
+                        <span class="comment">// Rule Configuration — expects a Number</span><br>
+                        <span class="key">Protocol</span>: REST-API<br>
+                        <span class="key">Field Path</span>: temperature<br>
+                        <span class="key">Operator</span>: &gt;<br>
+                        <span class="key">Value</span>: 20<br>
+                        <span class="key">Data Type</span>: Number<br>
+                        <span class="key">Action</span>: Activate Relay 1<br>
+                    </div>
+                    <p style="font-size: 0.85rem; color: #495057; margin-top: 8px;">
+                        <strong>Expected:</strong> No rule fires — the payload sends a string, but the rule expects a number.
+                    </p>
+                    <div class="code-block">
+            curl -H "Authorization: Bearer &lt;API-TOKEN&gt;" \<br>
+                 -H "Content-Type: application/json" \<br>
+                 -X POST \<br>
+                 -d '{"temperature":"not-a-number"}' \<br>
+                 "http://&lt;device-ip&gt;/cle"
+                    </div>
+                </div>
+            
+                <!-- ============================================================
+                BOOLEAN TRUTHY AS 1
+                ============================================================ -->
+                <div style="background: white; border-radius: 6px; padding: 16px 20px; border: 1px solid #e0e4e8;">
+                    <h4 style="font-size: 0.95rem; font-weight: 600; color: #2c3e50; margin-bottom: 4px;">Example 10: Boolean Truthy as <code>1</code></h4>
+                    <div class="code-block">
+                        <span class="comment">// Rule Configuration</span><br>
+                        <span class="key">Protocol</span>: REST-API<br>
+                        <span class="key">Field Path</span>: alarm<br>
+                        <span class="key">Operator</span>: ==<br>
+                        <span class="key">Value</span>: true<br>
+                        <span class="key">Data Type</span>: Boolean<br>
+                        <span class="key">Action</span>: Activate Relay 5<br>
+                    </div>
+                    <p style="font-size: 0.85rem; color: #495057; margin-top: 8px;">
+                        <strong>Expected:</strong> Rule fires — <code>1</code> is treated as <code>true</code>.
+                    </p>
+                    <div class="code-block">
+            curl -H "Authorization: Bearer &lt;API-TOKEN&gt;" \<br>
+                 -H "Content-Type: application/json" \<br>
+                 -X POST \<br>
+                 -d '{"alarm":1}' \<br>
+                 "http://&lt;device-ip&gt;/cle"
+                    </div>
                 </div>
             </div>
 
@@ -888,43 +1015,68 @@
                 <h2>JSON Path Reference</h2>
 
                 <p>
-                    Conditions use <strong>JSON Pointer</strong> syntax to access nested fields in the payload.
-                    The field path is automatically converted from dot notation to JSON Pointer format:
+                    Conditions use <strong>dot notation</strong> to navigate the JSON payload. Only dot notation
+                    is supported — <strong>bracket notation is not parsed</strong>.
                 </p>
+
+                <div class="info-box-custom" style="background: #fff8e6; border-left-color: #e6a700;">
+                    <h4 style="color: #8a6d00;">⚠️ Array Indexing — Important</h4>
+                    <p>
+                        Index arrays with a <strong>dot</strong>, not brackets.
+                    </p>
+                    <table class="config-table" style="margin-top: 0.6rem;">
+                        <thead>
+                            <tr>
+                                <th style="width: 40%;">❌ Will NOT work (brackets)</th>
+                                <th style="width: 60%;">✅ Use this instead (dot)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><span class="code-inline">data.values[0]</span></td>
+                                <td><span class="code-inline">data.values.0</span></td>
+                            </tr>
+                            <tr>
+                                <td><span class="code-inline">readings[2].value</span></td>
+                                <td><span class="code-inline">readings.2.value</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
 
                 <table class="config-table">
                     <thead>
                         <tr>
                             <th style="width: 40%;">Dot Notation (Enter in UI)</th>
-                            <th style="width: 40%;">JSON Pointer (Internal)</th>
-                            <th style="width: 20%;">Example</th>
+                            <th style="width: 40%;">Example Value</th>
+                            <th style="width: 20%;">Data Type</th>
                         </tr>
                     </thead>
                     <tbody>
                         <tr>
                             <td><span class="code-inline">sensor.temperature</span></td>
-                            <td><span class="code-inline">/sensor/temperature</span></td>
                             <td><span class="code-inline">25.5</span></td>
+                            <td>Number</td>
                         </tr>
                         <tr>
-                            <td><span class="code-inline">data.values[0]</span></td>
-                            <td><span class="code-inline">/data/values/0</span></td>
+                            <td><span class="code-inline">data.values.0</span></td>
                             <td><span class="code-inline">42</span></td>
+                            <td>Number</td>
                         </tr>
                         <tr>
                             <td><span class="code-inline">status.alarm.active</span></td>
-                            <td><span class="code-inline">/status/alarm/active</span></td>
                             <td><span class="code-inline">true</span></td>
+                            <td>Boolean</td>
                         </tr>
                         <tr>
                             <td><span class="code-inline">device.name</span></td>
-                            <td><span class="code-inline">/device/name</span></td>
                             <td><span class="code-inline">"Sensor_01"</span></td>
+                            <td>String</td>
                         </tr>
                         <tr>
-                            <td><span class="code-inline">readings[2].value</span></td>
-                            <td><span class="code-inline">/readings/2/value</span></td>
+                            <td><span class="code-inline">readings.2.value</span></td>
                             <td><span class="code-inline">18.7</span></td>
+                            <td>Number</td>
                         </tr>
                     </tbody>
                 </table>
@@ -980,12 +1132,12 @@
                         <p>Use the Export Rules feature to backup your configuration. This allows easy recovery and migration between devices.</p>
                     </div>
                     <div class="concept-item" style="background: #f7f9fa;">
-                        <h4>Understand Duplicate Behavior</h4>
-                        <p>If your rules depend on every message (even duplicates), consider adding a unique identifier (like timestamp) to the payload to ensure each message is unique.</p>
+                        <h4>Design Mutually Exclusive Rules</h4>
+                        <p>If several rules can match the same message, all of them will fire. Design conditions so that only one rule matches per relay for any given message.</p>
                     </div>
                     <div class="concept-item" style="background: #f0f5f9;">
                         <h4>Keep Messages Small</h4>
-                        <p>Maximum payload size is <strong>1KB</strong>. Keep messages concise to ensure reliable processing and storage.</p>
+                        <p>Payload size limits are enforced at the protocol ingestion layer. Keep messages concise to ensure reliable processing.</p>
                     </div>
                 </div>
             </div>
@@ -1026,7 +1178,7 @@
                         <tr>
                             <td class="step-num">2</td>
                             <td class="step-desc step-left-border">
-                                <strong style="color: #2c3e50;">Receive New JSON Message (max 1KB)</strong>
+                                <strong style="color: #2c3e50;">Receive New JSON Message</strong>
                                 <div class="step-detail">
                                     <strong>Topic:</strong> <span class="code-inline">sensors/temperature</span><br>
                                     <strong>Payload:</strong>
@@ -1046,14 +1198,11 @@
                         </tr>
                         <tr>
                             <td class="step-num">3</td>
-                            <td class="step-desc step-left-border highlight-warning">
-                                <strong style="color: #4a3e2a;">Store &amp; Check for Duplicate</strong>
+                            <td class="step-desc step-left-border">
+                                <strong style="color: #2c3e50;">Store Message</strong>
                                 <div class="step-detail">
-                                    • Store message in <span class="code-inline">cle_incoming_messages</span> table<br>
-                                    • Check: Same protocol + topic + payload?<br>
-                                    &nbsp;&nbsp;→ If YES: <span class="badge-duplicate">DUPLICATE</span> Mark as duplicate, <span class="badge-skip">SKIP</span> processing<br>
-                                    &nbsp;&nbsp;→ If NO: Mark as pending, proceed to processing<br>
-                                    • Keep only latest <strong>30 messages</strong>
+                                    • Store message for CLE evaluation<br>
+                                    • Message becomes available to the CLE processor on the next 100 ms cycle
                                 </div>
                             </td>
                         </tr>
@@ -1065,7 +1214,7 @@
                             <td class="step-desc step-left-border">
                                 <strong style="color: #2c3e50;">Background Thread Processing (every 100ms)</strong>
                                 <div class="step-detail">
-                                    • Fetch pending messages from database<br>
+                                    • Fetch messages from the queue<br>
                                     • For each rule assigned to MQTT protocol:<br>
                                     &nbsp;&nbsp;- Evaluate: <span class="code-inline">sensor.temperature &gt; 30</span> → <span class="text-true">True</span><br>
                                     &nbsp;&nbsp;- Logic: AND (single condition)<br>
@@ -1118,7 +1267,7 @@
                         <tr>
                             <td class="step-num">2</td>
                             <td class="step-desc step-left-border">
-                                <strong style="color: #2c3e50;">Receive New JSON Message (max 1KB)</strong>
+                                <strong style="color: #2c3e50;">Receive New JSON Message</strong>
                                 <div class="step-detail">
                                     <strong>Node Path:</strong> <span class="code-inline">/Objects/Device/Temperature</span><br>
                                     <strong>Payload:</strong>
@@ -1137,14 +1286,11 @@
                         </tr>
                         <tr>
                             <td class="step-num">3</td>
-                            <td class="step-desc step-left-border highlight-warning">
-                                <strong style="color: #4a3e2a;">Store &amp; Check for Duplicate</strong>
+                            <td class="step-desc step-left-border">
+                                <strong style="color: #2c3e50;">Store Message</strong>
                                 <div class="step-detail">
-                                    • Store message in <span class="code-inline">cle_incoming_messages</span> table<br>
-                                    • Check: Same protocol + node_path + payload?<br>
-                                    &nbsp;&nbsp;→ If YES: <span class="badge-duplicate">DUPLICATE</span> Mark as duplicate, <span class="badge-skip">SKIP</span> processing<br>
-                                    &nbsp;&nbsp;→ If NO: Mark as pending, proceed to processing<br>
-                                    • Keep only latest <strong>30 messages</strong>
+                                    • Store message for CLE evaluation<br>
+                                    • Message becomes available to the CLE processor on the next 100 ms cycle
                                 </div>
                             </td>
                         </tr>
@@ -1156,7 +1302,7 @@
                             <td class="step-desc step-left-border">
                                 <strong style="color: #2c3e50;">Background Thread Processing (every 100ms)</strong>
                                 <div class="step-detail">
-                                    • Fetch pending messages from database<br>
+                                    • Fetch messages from the queue<br>
                                     • For each rule assigned to OPC-UA protocol:<br>
                                     &nbsp;&nbsp;- Evaluate: <span class="code-inline">value &gt; 80.0</span> → <span class="text-true">True</span><br>
                                     &nbsp;&nbsp;- Evaluate: <span class="code-inline">status == "Running"</span> → <span class="text-true">True</span><br>
@@ -1197,7 +1343,7 @@
                                 <div class="step-detail">
                                     • Navigate to <strong>Configuration → REST-API</strong><br>
                                     • Enable REST-API Listener<br>
-                                    • Set Endpoint: <span class="code-inline">/api/webhook</span><br>
+                                    • Set Endpoint: <span class="code-inline">/cle</span><br>
                                     • Set Method: <span class="code-inline">POST</span><br>
                                     • Set Authentication: API Key<br>
                                     • Port: <span class="code-inline">8080</span>
@@ -1210,9 +1356,9 @@
                         <tr>
                             <td class="step-num">2</td>
                             <td class="step-desc step-left-border">
-                                <strong style="color: #2c3e50;">Receive New JSON Message (max 1KB)</strong>
+                                <strong style="color: #2c3e50;">Receive New JSON Message</strong>
                                 <div class="step-detail">
-                                    <strong>Endpoint:</strong> <span class="code-inline">/api/webhook</span><br>
+                                    <strong>Endpoint:</strong> <span class="code-inline">/cle</span><br>
                                     <strong>Headers:</strong> <span class="code-inline">{ "X-API-Key": "abc123", "Content-Type": "json" }</span><br>
                                     <strong>Payload:</strong>
                                     <div class="payload-example">{
@@ -1230,14 +1376,11 @@
                         </tr>
                         <tr>
                             <td class="step-num">3</td>
-                            <td class="step-desc step-left-border highlight-warning">
-                                <strong style="color: #4a3e2a;">Store &amp; Check for Duplicate</strong>
+                            <td class="step-desc step-left-border">
+                                <strong style="color: #2c3e50;">Store Message</strong>
                                 <div class="step-detail">
-                                    • Store message in <span class="code-inline">cle_incoming_messages</span> table<br>
-                                    • Check: Same protocol + endpoint + payload?<br>
-                                    &nbsp;&nbsp;→ If YES: <span class="badge-duplicate">DUPLICATE</span> Mark as duplicate, <span class="badge-skip">SKIP</span> processing<br>
-                                    &nbsp;&nbsp;→ If NO: Mark as pending, proceed to processing<br>
-                                    • Keep only latest <strong>30 messages</strong>
+                                    • Store message for CLE evaluation<br>
+                                    • Message becomes available to the CLE processor on the next 100 ms cycle
                                 </div>
                             </td>
                         </tr>
@@ -1249,7 +1392,7 @@
                             <td class="step-desc step-left-border">
                                 <strong style="color: #2c3e50;">Background Thread Processing (every 100ms)</strong>
                                 <div class="step-detail">
-                                    • Fetch pending messages from database<br>
+                                    • Fetch messages from the queue<br>
                                     • For each rule assigned to REST-API protocol:<br>
                                     &nbsp;&nbsp;- Evaluate: <span class="code-inline">event contains "emergency"</span> → <span class="text-true">True</span><br>
                                     &nbsp;&nbsp;- Evaluate: <span class="code-inline">status contains "shutdown"</span> → <span class="text-true">True</span><br>
@@ -1290,7 +1433,7 @@
                                 <div class="step-detail">
                                     • Navigate to <strong>Configuration → DDS Subscriber</strong><br>
                                     • Enable DDS Subscriber<br>
-                                    • Set Domain ID: <span class="code-inline">0</span><br>
+                                    • Set Domain ID: <span class="code-inline">42</span><br>
                                     • Set Topic: <span class="code-inline">SensorData</span><br>
                                     • Set Type: <span class="code-inline">JSON</span><br>
                                     • Configure QoS: <span class="code-inline">RELIABLE</span>
@@ -1303,7 +1446,7 @@
                         <tr>
                             <td class="step-num">2</td>
                             <td class="step-desc step-left-border">
-                                <strong style="color: #2c3e50;">Receive New JSON Message (max 1KB)</strong>
+                                <strong style="color: #2c3e50;">Receive New JSON Message</strong>
                                 <div class="step-detail">
                                     <strong>Topic:</strong> <span class="code-inline">SensorData</span><br>
                                     <strong>Payload:</strong>
@@ -1323,14 +1466,11 @@
                         </tr>
                         <tr>
                             <td class="step-num">3</td>
-                            <td class="step-desc step-left-border highlight-warning">
-                                <strong style="color: #4a3e2a;">Store &amp; Check for Duplicate</strong>
+                            <td class="step-desc step-left-border">
+                                <strong style="color: #2c3e50;">Store Message</strong>
                                 <div class="step-detail">
-                                    • Store message in <span class="code-inline">cle_incoming_messages</span> table<br>
-                                    • Check: Same protocol + topic + payload?<br>
-                                    &nbsp;&nbsp;→ If YES: <span class="badge-duplicate">DUPLICATE</span> Mark as duplicate, <span class="badge-skip">SKIP</span> processing<br>
-                                    &nbsp;&nbsp;→ If NO: Mark as pending, proceed to processing<br>
-                                    • Keep only latest <strong>30 messages</strong>
+                                    • Store message for CLE evaluation<br>
+                                    • Message becomes available to the CLE processor on the next 100 ms cycle
                                 </div>
                             </td>
                         </tr>
@@ -1342,7 +1482,7 @@
                             <td class="step-desc step-left-border">
                                 <strong style="color: #2c3e50;">Background Thread Processing (every 100ms)</strong>
                                 <div class="step-detail">
-                                    • Fetch pending messages from database<br>
+                                    • Fetch messages from the queue<br>
                                     • For each rule assigned to DDS protocol:<br>
                                     &nbsp;&nbsp;- Evaluate: <span class="code-inline">alarm == true</span> → <span class="text-true">True</span><br>
                                     &nbsp;&nbsp;- Evaluate: <span class="code-inline">pressure &lt; 100</span> → <span class="text-true">True</span><br>
@@ -1382,14 +1522,12 @@
                         <span class="pipeline-arrow">→</span>
                         <span class="pipeline-step" style="background: #4a7a5a; color: white;">Store</span>
                         <span class="pipeline-arrow">→</span>
-                        <span class="pipeline-step" style="background: #c4a050; color: white;">Deduplicate</span>
-                        <span class="pipeline-arrow">→</span>
-                        <span class="pipeline-step" style="background: #8a5a5a; color: white;">Process</span>
+                        <span class="pipeline-step" style="background: #8a5a5a; color: white;">Evaluate</span>
                         <span class="pipeline-arrow">→</span>
                         <span class="pipeline-step" style="background: #b0703a; color: white;">Execute</span>
                     </div>
                     <div style="text-align: center; margin-top: 10px; font-size: 0.8rem; color: #7a8a98;">
-                        All protocols follow the same 5-step pipeline with 1KB message size limit and 30-message history
+                        All protocols follow the same pipeline — messages are stored, evaluated against rules, and actions are executed on the relay outputs.
                     </div>
                 </div>
             </div>
@@ -1416,7 +1554,6 @@
                                     <li>Check that the <strong>Source Protocol</strong> matches the incoming message protocol.</li>
                                     <li>Verify the <strong>Field Path</strong> exists in the JSON payload.</li>
                                     <li>Check the <strong>Relay</strong> is set to CLE control method (Method 8).</li>
-                                    <li>Check if message is a <strong>duplicate</strong> — duplicates are stored but NOT processed.</li>
                                 </ul>
                             </td>
                         </tr>
@@ -1437,7 +1574,9 @@
                                 <ul>
                                     <li>Check the <strong>Field Path</strong> spelling and nesting.</li>
                                     <li>Use dot notation (e.g., <span class="code-inline">sensor.temperature</span>).</li>
-                                    <li>For arrays, use bracket notation (e.g., <span class="code-inline">data.values[0]</span>).</li>
+                                    <li>For arrays, use <strong>dot</strong> notation for the index (e.g., <span class="code-inline">data.values.0</span>).
+                                        Bracket notation like <span class="code-inline">data.values[0]</span> is <strong>not</strong> parsed.
+                                    </li>
                                     <li>View the message payload in the incoming messages section.</li>
                                 </ul>
                             </td>
@@ -1463,36 +1602,6 @@
                                 </ul>
                             </td>
                         </tr>
-                        <tr>
-                            <td>Messages not being processed</td>
-                            <td>
-                                <ul>
-                                    <li>Check if the message is marked as <strong>duplicate</strong> (same protocol + topic + payload).</li>
-                                    <li>If you need to process duplicates, modify the payload to include a unique timestamp or ID.</li>
-                                    <li>Check the message history limit — only 30 messages are kept.</li>
-                                </ul>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>Missing old messages</td>
-                            <td>
-                                <ul>
-                                    <li>The system only keeps the <strong>latest 30 messages</strong>.</li>
-                                    <li>Older messages are automatically deleted when the limit is exceeded.</li>
-                                    <li>If you need longer history, consider using an external logging system.</li>
-                                </ul>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>Message too large</td>
-                            <td>
-                                <ul>
-                                    <li>Maximum payload size is <strong>1KB</strong>.</li>
-                                    <li>Reduce message size or split into multiple messages.</li>
-                                    <li>Check that JSON is properly formatted.</li>
-                                </ul>
-                            </td>
-                        </tr>
                     </tbody>
                 </table>
             </div>
@@ -1514,7 +1623,7 @@
                         <tbody>
                             <tr>
                                 <td><strong>Source Protocol</strong></td>
-                                <td>MQTT · DDS · OPC-UA · REST-API · Any</td>
+                                <td>MQTT · DDS · OPC-UA · REST-API</td>
                             </tr>
                             <tr>
                                 <td><strong>Logic Operator</strong></td>
@@ -1533,28 +1642,28 @@
                                 <td>Delay or duration in seconds</td>
                             </tr>
                             <tr>
-                                <td><strong>Max Rules per Relay</strong></td>
-                                <td>5 rules per relay</td>
-                            </tr>
-                            <tr>
-                                <td><strong>Max Conditions per Rule</strong></td>
-                                <td>5 conditions per rule</td>
-                            </tr>
-                            <tr>
-                                <td><strong>Message Size Limit</strong></td>
-                                <td><strong>1KB</strong> maximum payload size</td>
-                            </tr>
-                            <tr>
-                                <td><strong>Message History Limit</strong></td>
-                                <td><strong>30</strong> messages</td>
-                            </tr>
-                            <tr>
-                                <td><strong>Duplicate Detection</strong></td>
-                                <td>Protocol + Topic/Path + Payload match = <strong>skip processing</strong></td>
-                            </tr>
-                            <tr>
                                 <td><strong>Processing Frequency</strong></td>
                                 <td>Every <strong>100ms</strong> (background thread)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Multiple Matches</strong></td>
+                                <td>All matching rules fire — use mutually exclusive conditions to keep behavior predictable</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Unmatched Messages</strong></td>
+                                <td>Kept in the queue and re-checked every 100 ms until a rule matches</td>
+                            </tr>
+                            <tr>
+                                <td><strong>JSON Path Syntax</strong></td>
+                                <td>Dot notation only — arrays indexed as <span class="code-inline">arr.0.field</span> (no brackets)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Missing Field / Type Mismatch</strong></td>
+                                <td>Condition returns <strong>false</strong> (silent)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Message Storage / Size / Retention</strong></td>
+                                <td>Handled by the protocol ingestion layer, not the CLE processor</td>
                             </tr>
                         </tbody>
                     </table>

@@ -76,7 +76,7 @@ $standard_files = [
     'server.crt' => '/etc/ssl/certs/server.crt',
     'server.key' => '/etc/ssl/certs/server.key',
     'broker-server.cnf' => '/etc/ssl/certs/broker-server.cnf',
-    'RLH-OUTPUT.mib' => '/etc/snmp/RLH-OUTPUT.txt',
+    'RLH-ANALOG-OUTPUT.mib' => '/etc/snmp/RLH-ANALOG-OUTPUT.txt',
 ];
 
 // Merge standard files with DDS files

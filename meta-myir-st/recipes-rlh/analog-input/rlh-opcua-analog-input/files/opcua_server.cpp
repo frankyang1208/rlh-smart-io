@@ -35,6 +35,7 @@
 #include <fcntl.h>
 #include <errno.h>
 #include <mysql/mysql.h>
+#include <cmath>
 
 #include <sys/socket.h>
 #include <netinet/in.h>
@@ -703,20 +704,49 @@ static void update_client_offline(const char *client_application) {
     mysql_close(conn);
 }
 
+// static void update_opcua_bitmask(int online_count) {
+//     MYSQL *conn = db_connect();
+//     if (!conn) return;
+// 
+//     int opcua_bit = (online_count > 0) ? 1 : 0;
+// 
+//     char query[256];
+//     snprintf(query, sizeof(query),
+//              "UPDATE connection_status SET opcua_bitmask = %d WHERE id = 1",
+//              opcua_bit);
+// 
+//     mysql_query(conn, query);
+//     mysql_close(conn);
+// }
+
 static void update_opcua_bitmask(int online_count) {
     MYSQL *conn = db_connect();
-    if (!conn) return;
+    if (!conn) {
+        dbg_printf("❌ update_opcua_bitmask: db_connect() failed!\n");
+        return;
+    }
 
     int opcua_bit = (online_count > 0) ? 1 : 0;
+    
+    dbg_printf("📊 update_opcua_bitmask: online_count=%d, opcua_bit=%d (thread: %lu)\n", 
+               online_count, opcua_bit, pthread_self());
 
     char query[256];
     snprintf(query, sizeof(query),
              "UPDATE connection_status SET opcua_bitmask = %d WHERE id = 1",
              opcua_bit);
 
-    mysql_query(conn, query);
+    if (mysql_query(conn, query) != 0) {
+        dbg_printf("❌ MySQL error: %s\n", mysql_error(conn));
+    } else {
+        dbg_printf("✅ Updated opcua_bitmask to %d (affected rows: %lu)\n", 
+                   opcua_bit, mysql_affected_rows(conn));
+    }
+    
     mysql_close(conn);
 }
+
+
 
 static void mark_dead_clients_offline(void) {
     MYSQL *conn = db_connect();
@@ -1515,6 +1545,7 @@ void* health_check_thread(void *arg) {
  * This thread reads the `analog_input` table (id=1..4) at the configured scan interval
  * and updates the OPC UA variables when values change. Only channels with pair=1 are updated.
  */
+#if 0 
 void* analog_monitor_thread(void *arg) {
     UA_Server *server = (UA_Server*)arg;
     dbg_printf("Analog monitor thread started (scan interval: %d ms)\n", g_server_config.scan_interval_ms);
@@ -1592,7 +1623,115 @@ void* analog_monitor_thread(void *arg) {
     dbg_printf("Analog monitor thread exiting\n");
     return NULL;
 }
+#endif
 
+void* analog_monitor_thread(void *arg) {
+    UA_Server *server = (UA_Server*)arg;
+    dbg_printf("Analog monitor thread started (scan interval: %d ms)\n", g_server_config.scan_interval_ms);
+    
+    // Initialize last_published_values array to track previous published values
+    static double last_published_values[4] = {0.0, 0.0, 0.0, 0.0};
+    static bool first_run[4] = {true, true, true, true};
+    
+    while (g_running) {
+        MYSQL *conn = db_connect();
+        if (!conn) {
+            dbg_printf("Failed to connect to DB for analog read\n");
+            usleep(g_server_config.scan_interval_ms * 1000);
+            continue;
+        }
+        
+        // Read all analog values (id 1..4)
+        if (mysql_query(conn, "SELECT id, decimal_value FROM analog_input ORDER BY id LIMIT 4")) {
+            dbg_printf("Failed to query analog_input: %s\n", mysql_error(conn));
+            mysql_close(conn);
+            usleep(g_server_config.scan_interval_ms * 1000);
+            continue;
+        }
+        
+        MYSQL_RES *result = mysql_store_result(conn);
+        if (!result) {
+            dbg_printf("No result from analog_input query\n");
+            mysql_close(conn);
+            usleep(g_server_config.scan_interval_ms * 1000);
+            continue;
+        }
+        
+        int rows = mysql_num_rows(result);
+        for (int i = 0; i < rows && i < 4; i++) {
+            MYSQL_ROW row = mysql_fetch_row(result);
+            if (!row) break;
+            
+            int id = atoi(row[0]);          // 1..4
+            double new_value = atof(row[1]);
+            int ch = id - 1;                // convert to 0-based index
+            
+            if (ch >= 0 && ch < 4) {
+                pthread_mutex_lock(&g_mutex);
+                // Only update if pair == 1 (channel is active in OPC UA)
+                if (g_channels[ch].pair == 1) {
+                    double value_to_publish;
+                    
+                    // Check if this is first run
+                    if (first_run[ch]) {
+                        value_to_publish = new_value;
+                        last_published_values[ch] = new_value;
+                        first_run[ch] = false;
+                    }
+                    // Check if difference > 0.1
+                    else if (fabs(new_value - last_published_values[ch]) > 0.1) {
+                        value_to_publish = new_value;
+                        last_published_values[ch] = new_value;
+                    }
+                    else {
+                        // Use last published value (sticky)
+                        value_to_publish = last_published_values[ch];
+                    }
+                    
+                    // Apply rounding for integer types
+                    const char* data_type = g_channels[ch].data_type;
+                    //double rounded_value = value_to_publish;
+                    
+                    if (strcmp(data_type, "Byte") == 0 ||
+                        strcmp(data_type, "UInt16") == 0 ||
+                        strcmp(data_type, "UInt32") == 0 ||
+                        strcmp(data_type, "UInt64") == 0) {
+                        // Round to nearest integer using lround()
+                        value_to_publish = (double)lround(value_to_publish);
+                    }
+                    
+                    g_channels[ch].current_value = value_to_publish;
+                    
+                    pthread_mutex_unlock(&g_mutex);
+                    
+                    // Update OPC UA variable
+                    UA_NodeId nodeId;
+                    UA_NodeId_init(&nodeId);
+                    nodeId.namespaceIndex = 1;  // Assuming namespace index 1
+                    nodeId.identifierType = UA_NODEIDTYPE_STRING;
+                    nodeId.identifier.string = UA_STRING_ALLOC(g_channels[ch].node_id);
+                    
+                    UA_Variant variant;
+                    UA_Variant_init(&variant);
+                    set_variant_value(&variant, value_to_publish, g_channels[ch].data_type);
+                    
+                    UA_Server_writeValue(server, nodeId, variant);
+                    UA_NodeId_clear(&nodeId);
+                } else {
+                    pthread_mutex_unlock(&g_mutex);
+                }
+            }
+        }
+        
+        mysql_free_result(result);
+        mysql_close(conn);
+        
+        usleep(g_server_config.scan_interval_ms * 1000);
+    }
+    
+    dbg_printf("Analog monitor thread exiting\n");
+    return NULL;
+}
 //******************************************************************************
 // Signal Handler
 //******************************************************************************

@@ -317,7 +317,7 @@ function handleAnalogOutput($method) {
             foreach ($input as $output => $value) {
                 if (preg_match('/^AnalogOutput-(\d+)$/i', $output, $matches)) {
                     $outputId = $matches[1];
-                    $result = setAnalogOutputValue($outputId, $value);
+                    $result = setAnalogOutputValue($outputId, $value);  // Source check happens inside
                     $results[] = array_merge(["output" => $output], $result);
                 } else {
                     $results[] = ["output" => $output, "error" => "Invalid output name format. Use 'AnalogOutput-1', 'AnalogOutput-2', etc."];
@@ -384,7 +384,7 @@ function handleSpecificAnalogOutput($method, $outputId) {
             }
             
             $value = (float)$input['value'];
-            $result = setAnalogOutputValue($outputId, $value);
+            $result = setAnalogOutputValue($outputId, $value);  // Source check happens inside
             echo json_encode(array_merge([
                 "id" => $outputId,
                 "name" => "AnalogOutput-$outputId"
@@ -435,6 +435,17 @@ function handleStatus($method) {
 
 function setAnalogOutputValue($outputId, $value) {
     global $con;
+    
+    // First, verify the output exists and has source = 3 (REST API enabled)
+    $checkQuery = "SELECT source FROM analog_output WHERE id = ? AND source = 3";
+    $checkStmt = $con->prepare($checkQuery);
+    $checkStmt->bind_param("i", $outputId);
+    $checkStmt->execute();
+    $checkResult = $checkStmt->get_result();
+    
+    if ($checkResult->num_rows === 0) {
+        return ["error" => "Analog output not found or not configured for REST API access (source != 3)"];
+    }
     
     $deviceQuery = "SELECT device_type FROM device LIMIT 1";
     $deviceResult = mysqli_query($con, $deviceQuery);
